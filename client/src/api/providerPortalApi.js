@@ -1,0 +1,125 @@
+import { api } from "./client";
+
+/* ----------------------------- Events ----------------------------- */
+export const getMyEvents = async (params = {}) => {
+  const res = await api.get("/events/provider/mine", { params });
+  return res.data;
+};
+export const createProviderEvent = async (payload) => {
+  const res = await api.post("/events/provider", payload);
+  return res.data;
+};
+export const updateProviderEvent = async (id, payload) => {
+  const res = await api.put(`/events/provider/${id}`, payload);
+  return res.data;
+};
+export const changeProviderEventStatus = async (id, action) => {
+  const res = await api.patch(`/events/provider/${id}/status`, { action });
+  return res.data;
+};
+export const getPublicEvents = async (params = {}) => {
+  const res = await api.get("/events", { params });
+  return res.data;
+};
+
+/* ----------------------------- Clients ---------------------------- */
+export const getInviteLink = async () => {
+  const res = await api.get("/clients/provider/link");
+  return res.data;
+};
+export const regenerateInviteLink = async () => {
+  const res = await api.post("/clients/provider/link/regenerate");
+  return res.data;
+};
+export const getClientInvites = async (params = {}) => {
+  const res = await api.get("/clients/provider/invites", { params });
+  return res.data;
+};
+export const sendClientInvites = async (emails) => {
+  const res = await api.post("/clients/provider/invites", { emails });
+  return res.data;
+};
+export const revokeClientInvite = async (id) => {
+  const res = await api.delete(`/clients/provider/invites/${id}`);
+  return res.data;
+};
+export const regenerateClientInvite = async (id) => {
+  const res = await api.post(`/clients/provider/invites/${id}/regenerate`);
+  return res.data;
+};
+export const resolveInvite = async (code) => {
+  const res = await api.get(`/clients/join/${code}`);
+  return res.data;
+};
+export const acceptInvite = async (code) => {
+  const res = await api.post("/clients/accept", { code });
+  return res.data;
+};
+
+/* ----------------------------- Finance ---------------------------- */
+export const getFinanceSummary = async () => {
+  const res = await api.get("/payouts/provider/summary");
+  return res.data;
+};
+export const getFinanceTransactions = async (params = {}) => {
+  const res = await api.get("/payouts/provider/transactions", { params });
+  return res.data;
+};
+export const getWithdrawals = async () => {
+  const res = await api.get("/payouts/provider/withdrawals");
+  return res.data;
+};
+export const requestWithdrawal = async (payload) => {
+  const res = await api.post("/payouts/provider/withdrawals", payload);
+  return res.data;
+};
+export const cancelWithdrawal = async (id) => {
+  const res = await api.post(`/payouts/provider/withdrawals/${id}/cancel`);
+  return res.data;
+};
+
+/* ----------------------------- Settings --------------------------- */
+export const getProviderSettings = async () => {
+  const res = await api.get("/settings/provider");
+  return res.data;
+};
+export const updateProviderSettings = async (payload) => {
+  const res = await api.put("/settings/provider", payload);
+  return res.data;
+};
+export const updateProviderSecurity = async (payload) => {
+  const res = await api.put("/settings/provider/security", payload);
+  return res.data;
+};
+export const changePassword = async (payload) => {
+  const res = await api.put("/auth/changePassword", payload);
+  return res.data;
+};
+
+/* ------------------------------ Chat ------------------------------ */
+export const getConversations = async () => {
+  const res = await api.get("/chat/conversations");
+  return res.data;
+};
+export const getConversation = async (id) => {
+  const res = await api.get(`/chat/conversations/${id}`);
+  return res.data;
+};
+export const sendChatMessage = async (id, body) => {
+  const res = await api.post(`/chat/conversations/${id}/messages`, { body });
+  return res.data;
+};
+export const markConversationSeen = async (id) => {
+  const res = await api.post(`/chat/conversations/${id}/seen`);
+  return res.data;
+};
+
+/* ----------------------------- Profile ---------------------------- */
+export const getProviderProfile = async (id) => {
+  const res = await api.get(`/serviceProvider/${id}`);
+  return res.data;
+};
+export const updateProviderProfile = async (payload) => {
+  const res = await api.put("/serviceProvider", payload);
+  return res.data;
+};

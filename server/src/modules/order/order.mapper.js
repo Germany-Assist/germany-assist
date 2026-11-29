@@ -19,6 +19,15 @@ export function sanitizeOrders(orders) {
         currency: order.Payout.currency,
         createdAt: order.Payout.createdAt,
         updatedAt: order.Payout.updatedAt,
+        client: order.User
+          ? {
+              id: hashIdUtil.hashIdEncode(order.User.id),
+              name: [order.User.firstName, order.User.lastName]
+                .filter(Boolean)
+                .join(" "),
+              email: order.User.email,
+            }
+          : null,
         dispute: null,
       };
     } else {
@@ -35,6 +44,15 @@ export function sanitizeOrders(orders) {
         currency: order.currency,
         createdAt: order.createdAt,
         updatedAt: order.updatedAt,
+        client: order.User
+          ? {
+              id: hashIdUtil.hashIdEncode(order.User.id),
+              name: [order.User.firstName, order.User.lastName]
+                .filter(Boolean)
+                .join(" "),
+              email: order.User.email,
+            }
+          : null,
         dispute: order.Dispute
           ? {
               id: hashIdUtil.hashIdEncode(order.Dispute.id),

@@ -37,6 +37,11 @@ export async function getOrdersForSP(SPId, filters = {}) {
       attributes: ["title"],
     },
     {
+      model: db.User,
+      attributes: ["id", "firstName", "lastName", "email"],
+      required: false,
+    },
+    {
       model: db.Payout,
       required: false,
     },

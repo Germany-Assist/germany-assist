@@ -179,3 +179,79 @@ body {
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: #22d3ee; /* Solid Cyan-500 when dragging */
 }
+
+/* ----------------------- Provider portal (updated dashboard) ----------------------- */
+.ga-card {
+  background: #fff;
+  border: 1px solid rgba(2,76,238,0.10);
+  border-radius: 12px;
+}
+.ga-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 8px;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 12.5px;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+.ga-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.ga-btn-primary { background: #024CEE; color: #fff; }
+.ga-btn-primary:hover:not(:disabled) { background: #0341cc; transform: translateY(-1px); }
+.ga-btn-secondary { background: #fff; color: #0a0f1e; border-color: rgba(2,76,238,0.16); }
+.ga-btn-secondary:hover:not(:disabled) { border-color: #024CEE; color: #024CEE; }
+.ga-btn-danger { background: #DC2626; color: #fff; }
+.ga-btn-danger:hover:not(:disabled) { background: #b91c1c; }
+.ga-btn-success { background: #059669; color: #fff; }
+.ga-btn-success:hover:not(:disabled) { background: #047857; }
+.ga-btn-ghost { background: transparent; color: #6b7280; border-color: transparent; }
+.ga-btn-ghost:hover:not(:disabled) { background: rgba(2,76,238,0.06); color: #024CEE; }
+.ga-input {
+  width: 100%;
+  border: 1px solid rgba(2,76,238,0.14);
+  border-radius: 8px;
+  padding: 9px 11px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  color: #0a0f1e;
+  background: #fff;
+  outline: none;
+  transition: border 0.15s, box-shadow 0.15s;
+}
+.ga-input:focus { border-color: #024CEE; box-shadow: 0 0 0 3px rgba(2,76,238,0.08); }
+.ga-input::placeholder { color: #9ca3af; }
+.ga-tab {
+  border: 1px solid rgba(2,76,238,0.12);
+  background: #fff;
+  color: #6b7280;
+  font-family: 'Outfit', sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 99px;
+  cursor: pointer;
+  transition: all 0.13s;
+  white-space: nowrap;
+}
+.ga-tab:hover { border-color: #024CEE; color: #024CEE; }
+.ga-tab.active { background: #024CEE; color: #fff; border-color: #024CEE; }
+.ga-row { transition: background 0.12s; }
+.ga-row:hover { background: rgba(2,76,238,0.035); }
+.ga-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+.ga-scroll::-webkit-scrollbar-thumb { background: rgba(2,76,238,0.18); border-radius: 99px; }
+.ga-scroll::-webkit-scrollbar-track { background: transparent; }
+@media (max-width: 900px) {
+  .ga-hide-sm { display: none !important; }
+  .ga-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .ga-grid-3 { grid-template-columns: 1fr !important; }
+  .ga-grid-2 { grid-template-columns: 1fr !important; }
+}
+@media (max-width: 620px) {
+  .ga-grid-4 { grid-template-columns: 1fr !important; }
+}

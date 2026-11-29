@@ -1,5 +1,5 @@
 import React from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Bell, MessageSquare, HelpCircle, Menu } from "lucide-react";
 import { useProfile } from "../../contexts/ProfileContext";
 
@@ -20,6 +20,7 @@ const pageTitles = {
 
 export default function UpdatedDashboardTopbar({ onToggleSidebar }) {
   const location = useLocation();
+  const navigate = useNavigate();
   const { profile } = useProfile();
 
   const getInitials = (name) => {
@@ -66,6 +67,7 @@ export default function UpdatedDashboardTopbar({ onToggleSidebar }) {
         {/* Notifications */}
         <button 
           className="tb-icon-btn"
+          onClick={() => navigate("/updated-dashboard/notifications")}
           style={{
             width: "32px", height: "32px", borderRadius: "8px", border: "1px solid rgba(2,76,238,0.10)", 
             background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", 
@@ -79,6 +81,7 @@ export default function UpdatedDashboardTopbar({ onToggleSidebar }) {
         {/* Messages */}
         <button 
           className="tb-icon-btn"
+          onClick={() => navigate("/updated-dashboard/messages")}
           style={{
             width: "32px", height: "32px", borderRadius: "8px", border: "1px solid rgba(2,76,238,0.10)", 
             background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", 
@@ -91,6 +94,7 @@ export default function UpdatedDashboardTopbar({ onToggleSidebar }) {
         {/* Help */}
         <button 
           title="Help & Guide"
+          onClick={() => navigate("/updated-dashboard/guide")}
           style={{
             width: "32px", height: "32px", borderRadius: "8px", border: "1px solid rgba(2,76,238,0.20)", 
             background: "rgba(2,76,238,0.07)", display: "flex", alignItems: "center", justifyContent: "center", 
@@ -102,6 +106,7 @@ export default function UpdatedDashboardTopbar({ onToggleSidebar }) {
 
         {/* Profile Avatar */}
         <div 
+          onClick={() => navigate("/updated-dashboard/profile")}
           style={{
             width: "32px", height: "32px", borderRadius: "8px", background: "#024CEE", 
             display: "flex", alignItems: "center", justifyContent: "center", 

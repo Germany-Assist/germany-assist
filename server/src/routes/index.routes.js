@@ -13,6 +13,11 @@ import dashboardRouter from "../modules/dashboard/dashboard.routes.js";
 import disputeRouter from "../modules/disputes/dispute.routes.js";
 import verificationRequestRouter from "../modules/verificationRequests/verificationRequest.routes.js";
 import notificationRouter from "../modules/notification/notification.routes.js";
+import eventRouter from "../modules/events/event.routes.js";
+import clientRouter from "../modules/clients/client.routes.js";
+import payoutRouter from "../modules/payouts/payout.routes.js";
+import settingsRouter from "../modules/providerSettings/providerSetting.routes.js";
+import chatRouter from "../modules/chat/chat.routes.js";
 
 const apiRouter = Router();
 apiRouter
@@ -29,6 +34,11 @@ apiRouter
   .use("/dashboard", dashboardRouter)
   .use("/dispute", disputeRouter)
   .use("/requests", verificationRequestRouter)
-  .use("/notification", notificationRouter);
+  .use("/notification", notificationRouter)
+  .use("/events", eventRouter)
+  .use("/clients", clientRouter)
+  .use("/payouts", payoutRouter)
+  .use("/settings", settingsRouter)
+  .use("/chat", chatRouter);
 
 export default apiRouter;

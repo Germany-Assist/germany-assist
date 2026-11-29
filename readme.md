@@ -6,12 +6,55 @@
 
 ## 🛠 Tech Stack
 
-- **Frontend:** React 18 + Vite
+- **Frontend:** React 19 + Vite + Tailwind
 - **Backend:** Node.js + Express
 - **Database:** PostgreSQL (Sequelize ORM)
 - **Caching:** Redis (BullMQ/Caching)
 - **Cloud Simulation:** LocalStack (AWS S3)
 - **Orchestration:** Docker Compose
+
+---
+
+## 🧭 Provider Portal (`/updated-dashboard`)
+
+Service providers land in a dedicated portal after sign-in (the role-aware
+router sends `service_provider_root` accounts there automatically).
+
+| Page | Route | What it does |
+| --- | --- | --- |
+| Dashboard | `/updated-dashboard` | Wallet KPIs, orders needing action, listing and event summaries |
+| Orders | `/updated-dashboard/orders` | Filter orders, review clients, submit deliveries |
+| My Services | `/updated-dashboard/services` | Filter listings, pause/resume, submit drafts for review |
+| My Events | `/updated-dashboard/events` | Create/manage free, always-recorded events (capacity + deadline) |
+| Clients | `/updated-dashboard/clients` | Personal signup link, QR code, email invitations and status |
+| Finance | `/updated-dashboard/finance` | Wallet summary, transactions, withdrawal requests and history |
+| Notifications | `/updated-dashboard/notifications` | Read/unread feed and persisted notification preferences |
+| Messages | `/updated-dashboard/messages` | Client conversations with persisted message history |
+| Profile | `/updated-dashboard/profile` | Public profile details, completeness checks and services |
+| Verification | `/updated-dashboard/verification` | Identity, business and category verification |
+| Settings | `/updated-dashboard/settings` | Password, 2FA, notification, payout and region settings |
+| Guide | `/updated-dashboard/guide` | Step-by-step provider playbook |
+
+Invitees open `/join/:code` — a public landing page that attributes the signup
+to the inviting provider and can accept the invite for signed-in clients.
+
+### Provider API additions
+
+All routes are mounted under `/api` and require a provider bearer token
+(`service_provider_root` / `service_provider_rep`) unless marked public.
+
+- `GET/POST/PUT/PATCH /events/*` — provider events; `GET /events` and
+  `GET /events/:id` are public.
+- `GET/POST/DELETE /clients/*` — personal link, invitations, revoke/regenerate;
+  `GET /clients/join/:code` and `POST /clients/accept` complete the loop.
+- `GET /payouts/provider/summary|transactions|withdrawals`,
+  `POST /payouts/provider/withdrawals`, `POST .../:id/cancel` — wallet and
+  withdrawals (minimum €50, balance-checked, cancellable while requested).
+- `GET/PUT /settings/provider`, `PUT /settings/provider/security` — region,
+  notification, payout and 2FA preferences.
+- `GET /chat/conversations`, `GET /chat/conversations/:id`,
+  `POST /chat/conversations/:id/messages|seen` — persisted chat history.
+- `PUT /auth/changePassword` (existing) is wired into the Settings page.
 
 ---
 
@@ -37,7 +80,7 @@ npm run install-all
 
 ### 2. Infrastructure Setup
 
-Start the required persistent services (PostgreSQL, Redis, and LocalStack) in detached mode:c
+Start the required persistent services (PostgreSQL, Redis, and LocalStack) in detached mode:
 
 ```bash
 docker compose up -d
@@ -90,10 +133,31 @@ npm run test:e2e  # runs server/tests/routes/coreFlows.e2e.test.js
 
 It covers login, admin-created providers, creating/approving/listing services
 (one-time and timeline), buying a service (free and Stripe flows), client
-services, disputes and admin orders. The older unit/controller suite is still
-available with `npm run test:legacy`; parts of it target APIs that no longer
-exist in this snapshot.
+services, disputes, admin orders, plus the provider-portal features added from
+the handover pack: provider events, client invitations, finance/withdrawals,
+provider settings and chat conversations. The older unit/controller suite is
+still available with `npm run test:legacy`; parts of it target APIs that no
+longer exist in this snapshot.
 
-### 7. Notes
+For a full local app (API + built SPA) you also need Redis on port `6378`
+(password `redis123`) and the seeded demo accounts:
+
+```bash
+cd server
+npm run seed:test   # dev/test data + deterministic accounts
+npm start           # serves the API and client/public on :3000
+```
+
+Demo accounts (password in the seed output): `provider@germanyassist.dev`,
+`client@germanyassist.dev`, `admin@germanyassist.dev`.
+
+### 7. Provider dashboard smoke check
+
+After building (`npm run build`), sign in as the provider demo account and walk
+`/updated-dashboard` → Orders → Services → Events → Clients → Finance →
+Notifications → Messages → Profile → Settings → Guide. The pages render from
+live API data; no placeholder screens remain.
+
+### 8. Notes
 
 - Some Features like stripe requires manual installation and configuration for stripe cli.

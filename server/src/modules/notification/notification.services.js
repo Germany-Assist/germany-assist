@@ -41,6 +41,9 @@ export const getAll = async (id, userType, query) => {
       id: hashIdUtil.hashIdEncode(notification.id),
       message: notification.message,
       isRead: notification.isRead,
+      type: notification.type,
+      url: notification.url,
+      metadata: notification.metadata,
       createdAt: notification.createdAt,
     };
   });

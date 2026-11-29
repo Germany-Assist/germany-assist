@@ -1,6 +1,7 @@
 import React from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { useProfile } from "../../contexts/ProfileContext";
+import { useNotifications } from "../../contexts/NotificationContext";
 import { 
   LayoutDashboard, MessageSquare, Bell, ShoppingBag, Briefcase, 
   Calendar, Users, Wallet, UserCircle, ShieldCheck, Settings, 
@@ -10,11 +11,11 @@ import {
 const navItems = [
   { section: "Overview", items: [
     { path: "/updated-dashboard", icon: LayoutDashboard, label: "Dashboard", badge: null },
-    { path: "/updated-dashboard/messages", icon: MessageSquare, label: "Messages", badge: "5", badgeColor: "nb-red" },
-    { path: "/updated-dashboard/notifications", icon: Bell, label: "Notifications", badge: "3", badgeColor: "nb-red" },
+    { path: "/updated-dashboard/messages", icon: MessageSquare, label: "Messages", badge: null },
+    { path: "/updated-dashboard/notifications", icon: Bell, label: "Notifications", badge: "unread", badgeColor: "nb-red" },
   ]},
   { section: "Work", items: [
-    { path: "/updated-dashboard/orders", icon: ShoppingBag, label: "Orders", badge: "14", badgeColor: "nb-blue" },
+    { path: "/updated-dashboard/orders", icon: ShoppingBag, label: "Orders", badge: null },
     { path: "/updated-dashboard/services", icon: Briefcase, label: "My Services", badge: null },
     { path: "/updated-dashboard/events", icon: Calendar, label: "My Events", badge: null },
     { path: "/updated-dashboard/clients", icon: Users, label: "Clients", badge: null },
@@ -35,6 +36,7 @@ const navItems = [
 export default function UpdatedDashboardSidebar({ collapsed, open, onToggleCollapse, onCloseMobile }) {
   const location = useLocation();
   const { profile } = useProfile();
+  const { unreadCount } = useNotifications();
 
   const getInitials = (name) => {
     if (!name) return "GA";
@@ -109,6 +111,12 @@ export default function UpdatedDashboardSidebar({ collapsed, open, onToggleColla
             {section.items.map((item, itemIdx) => {
               const Icon = item.icon;
               const active = isActive(item.path);
+              const badgeValue =
+                item.badge === "unread"
+                  ? unreadCount > 0
+                    ? String(unreadCount)
+                    : null
+                  : item.badge;
               return (
                 <NavLink
                   key={itemIdx}
@@ -135,13 +143,13 @@ export default function UpdatedDashboardSidebar({ collapsed, open, onToggleColla
                 >
                   <Icon size={15} style={{ flexShrink: 0 }} />
                   <span className="nav-text" style={{ flex: 1 }}>{item.label}</span>
-                  {item.badge && (
+                  {badgeValue && (
                     <span className={`nb ${item.badgeColor}`} style={{
                       marginLeft: "auto", fontSize: "10px", fontWeight: 600, 
                       padding: "1px 6px", borderRadius: "20px", color: "#fff",
                       background: item.badgeColor === "nb-red" ? "#E53E3E" : item.badgeColor === "nb-blue" ? "#024CEE" : "#49B7DF"
                     }}>
-                      {item.badge}
+                      {badgeValue}
                     </span>
                   )}
                 </NavLink>

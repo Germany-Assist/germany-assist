@@ -30,6 +30,10 @@ import AuditLog from "./models/auditLog.js";
 import Subcategory from "./models/subcategory.js";
 
 import VerificationRequest from "./models/verificationRequest.js";
+import ProviderEvent from "./models/providerEvent.js";
+import ClientInvite from "./models/clientInvite.js";
+import Withdrawal from "./models/withdrawal.js";
+import ProviderSetting from "./models/providerSetting.js";
 import UserProfile from "./models/userProfile.js";
 import PostAsset from "./models/post_asset.js";
 import ServiceAsset from "./models/service_asset.js";
@@ -281,6 +285,32 @@ export const defineConstrains = () => {
   //category - serviceProvider
 
   ServiceProvider.hasMany(Notification, { foreignKey: "serviceProviderId" });
+  ServiceProvider.hasMany(ProviderEvent, {
+    foreignKey: "serviceProviderId",
+    as: "events",
+  });
+  ProviderEvent.belongsTo(ServiceProvider, { foreignKey: "serviceProviderId" });
+  ServiceProvider.hasMany(ClientInvite, {
+    foreignKey: "serviceProviderId",
+    as: "clientInvites",
+  });
+  ClientInvite.belongsTo(ServiceProvider, { foreignKey: "serviceProviderId" });
+  ClientInvite.belongsTo(User, {
+    foreignKey: "invitedUserId",
+    as: "invitedUser",
+  });
+  ServiceProvider.hasMany(Withdrawal, {
+    foreignKey: "serviceProviderId",
+    as: "withdrawals",
+  });
+  Withdrawal.belongsTo(ServiceProvider, { foreignKey: "serviceProviderId" });
+  ServiceProvider.hasOne(ProviderSetting, {
+    foreignKey: "serviceProviderId",
+    as: "settings",
+  });
+  ProviderSetting.belongsTo(ServiceProvider, {
+    foreignKey: "serviceProviderId",
+  });
 
   //category
   Category.hasMany(Subcategory, {
@@ -359,6 +389,10 @@ const db = {
   Payout,
   AuditLog,
   VerificationRequest,
+  ProviderEvent,
+  ClientInvite,
+  Withdrawal,
+  ProviderSetting,
   PostAsset,
   ServiceAsset,
   UserAsset,

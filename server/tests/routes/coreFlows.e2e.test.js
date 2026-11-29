@@ -623,3 +623,333 @@ describe("E2E: admin order routes", () => {
     assert.equal(detail.body.id, order.id);
   });
 });
+
+describe("E2E: provider events", () => {
+  it("creates, lists, updates and cancels a free event", async () => {
+    const provider = await createProvider({ email: "events@e2e.test" });
+
+    const payload = {
+      title: "How to apply for a German student visa",
+      description:
+        "A complete walkthrough of the student visa process, required documents and common rejection reasons. Bring your questions.",
+      eventDate: "2027-01-20",
+      startTime: "18:00",
+      registrationDeadline: "2027-01-18",
+      eventLink: "https://meet.google.com/abc-defg-hij",
+      capacity: 100,
+      timezone: "Europe/Berlin",
+    };
+
+    const createRes = await request(app)
+      .post("/api/events/provider")
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send(payload);
+
+    assert.equal(createRes.status, 201);
+    assert.ok(createRes.body.id);
+    assert.equal(createRes.body.price, 0);
+
+    const listRes = await request(app)
+      .get("/api/events/provider/mine")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(listRes.status, 200);
+    assert.equal(listRes.body.data.length, 1);
+    assert.equal(listRes.body.stats.active, 1);
+
+    const updateRes = await request(app)
+      .put(`/api/events/provider/${createRes.body.id}`)
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({ capacity: 150 });
+    assert.equal(updateRes.status, 200);
+    assert.equal(updateRes.body.capacity, 150);
+
+    const publicRes = await request(app).get("/api/events");
+    assert.equal(publicRes.status, 200);
+    assert.equal(publicRes.body.data.length, 1);
+
+    const cancelRes = await request(app)
+      .patch(`/api/events/provider/${createRes.body.id}/status`)
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({ action: "cancel" });
+    assert.equal(cancelRes.status, 200);
+    assert.equal(cancelRes.body.status, "cancelled");
+  });
+
+  it("rejects invalid events and prevents cross-provider access", async () => {
+    const provider = await createProvider({ email: "events-owner@e2e.test" });
+    const other = await createProvider({ email: "events-other@e2e.test" });
+
+    const invalid = await request(app)
+      .post("/api/events/provider")
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({
+        title: "Too short",
+        description: "nope",
+        eventDate: "2027-01-20",
+        startTime: "18:00",
+        registrationDeadline: "2027-01-18",
+        eventLink: "not-a-url",
+        capacity: 0,
+      });
+    assert.equal(invalid.status, 422);
+
+    const created = await request(app)
+      .post("/api/events/provider")
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({
+        title: "Career coaching live session",
+        description:
+          "Learn how to tailor your CV for the German market, understand the hiring timeline and get feedback on your application.",
+        eventDate: "2027-02-01",
+        startTime: "17:30",
+        registrationDeadline: "2027-01-30",
+        eventLink: "https://zoom.us/j/123456789",
+        capacity: 50,
+      });
+    assert.equal(created.status, 201);
+
+    const forbidden = await request(app)
+      .get(`/api/events/provider/${created.body.id}`)
+      .set("Authorization", `Bearer ${other.token}`);
+    assert.equal(forbidden.status, 404);
+  });
+});
+
+describe("E2E: provider client invites", () => {
+  it("creates a personal link, invites clients and accepts an invite", async () => {
+    const provider = await createProvider({ email: "clients@e2e.test" });
+    const client = await createClient({ email: "invited@e2e.test" });
+
+    const linkRes = await request(app)
+      .get("/api/clients/provider/link")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(linkRes.status, 200);
+    assert.match(linkRes.body.link, /\/join\//);
+
+    const inviteRes = await request(app)
+      .post("/api/clients/provider/invites")
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({ emails: ["invited@e2e.test", "second@e2e.test"] });
+    assert.equal(inviteRes.status, 201);
+    assert.equal(inviteRes.body.data.length, 2);
+
+    const resolveRes = await request(app).get(
+      `/api/clients/join/${inviteRes.body.data[0].code}`,
+    );
+    assert.equal(resolveRes.status, 200);
+    assert.equal(resolveRes.body.provider.name, provider.provider.name);
+
+    const listRes = await request(app)
+      .get("/api/clients/provider/invites")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(listRes.status, 200);
+    assert.equal(listRes.body.data.length, 2);
+    assert.equal(listRes.body.stats.pending, 2);
+
+    const acceptRes = await request(app)
+      .post("/api/clients/accept")
+      .set("Authorization", `Bearer ${client.token}`)
+      .send({ code: inviteRes.body.data[0].code });
+    assert.equal(acceptRes.status, 200);
+    assert.equal(acceptRes.body.status, "accepted");
+
+    const afterRes = await request(app)
+      .get("/api/clients/provider/invites?status=accepted")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(afterRes.status, 200);
+    assert.equal(afterRes.body.data.length, 1);
+
+    const revokeRes = await request(app)
+      .delete(`/api/clients/provider/invites/${inviteRes.body.data[1].id}`)
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(revokeRes.status, 200);
+    assert.equal(revokeRes.body.status, "revoked");
+  });
+});
+
+async function seedProviderPayout(provider) {
+  const subcategory = await firstSubcategory();
+  const service = await db.Service.create({
+    title: "Finance E2E Service",
+    description: "Service created by the finance end to end test.",
+    userId: provider.user.id,
+    serviceProviderId: provider.provider.id,
+    type: "oneTime",
+    subcategoryId: subcategory.id,
+    status: "approved",
+  });
+  const client = await createClient({ email: `finance-client-${Date.now()}@e2e.test` });
+  const order = await db.Order.create({
+    status: "completed",
+    userId: client.user.id,
+    relatedId: 1,
+    relatedType: "oneTime",
+    serviceId: service.id,
+    serviceProviderId: provider.provider.id,
+    amount: 100,
+    currency: "eur",
+  });
+  await db.Payout.create({
+    orderId: order.id,
+    amount: 10000,
+    amountToPay: 9000,
+    currency: "EUR",
+    status: "pending",
+    serviceProviderId: provider.provider.id,
+  });
+  return { service, order, client };
+}
+
+describe("E2E: provider finance and withdrawals", () => {
+  it("reports the wallet, lists transactions and processes a withdrawal", async () => {
+    const provider = await createProvider({ email: "finance@e2e.test" });
+    await seedProviderPayout(provider);
+
+    const summaryRes = await request(app)
+      .get("/api/payouts/provider/summary")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(summaryRes.status, 200);
+    assert.equal(summaryRes.body.balance, 90);
+    assert.equal(summaryRes.body.available, 90);
+
+    const txRes = await request(app)
+      .get("/api/payouts/provider/transactions")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(txRes.status, 200);
+    assert.equal(txRes.body.data.length, 1);
+    assert.equal(txRes.body.data[0].net, 90);
+    assert.equal(txRes.body.data[0].service.title, "Finance E2E Service");
+
+    const tooMuch = await request(app)
+      .post("/api/payouts/provider/withdrawals")
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({ amount: 500, destination: "Deutsche Bank ···4821" });
+    assert.equal(tooMuch.status, 422);
+
+    const created = await request(app)
+      .post("/api/payouts/provider/withdrawals")
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({ amount: 50, destination: "Deutsche Bank ···4821" });
+    assert.equal(created.status, 201);
+    assert.equal(created.body.status, "requested");
+
+    const after = await request(app)
+      .get("/api/payouts/provider/summary")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(after.body.available, 40);
+
+    const list = await request(app)
+      .get("/api/payouts/provider/withdrawals")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(list.status, 200);
+    assert.equal(list.body.data.length, 1);
+
+    const cancelled = await request(app)
+      .post(`/api/payouts/provider/withdrawals/${created.body.id}/cancel`)
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(cancelled.status, 200);
+    assert.equal(cancelled.body.status, "cancelled");
+  });
+
+  it("enforces the minimum withdrawal amount", async () => {
+    const provider = await createProvider({ email: "finance-min@e2e.test" });
+    await seedProviderPayout(provider);
+
+    const res = await request(app)
+      .post("/api/payouts/provider/withdrawals")
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({ amount: 10, destination: "Commerzbank ···3309" });
+    assert.equal(res.status, 422);
+  });
+});
+
+describe("E2E: provider settings", () => {
+  it("returns defaults and persists notification, region and 2FA settings", async () => {
+    const provider = await createProvider({ email: "settings@e2e.test" });
+
+    const getRes = await request(app)
+      .get("/api/settings/provider")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(getRes.status, 200);
+    assert.equal(getRes.body.notificationPreferences.orderUpdates, true);
+
+    const putRes = await request(app)
+      .put("/api/settings/provider")
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({
+        language: "de",
+        timezone: "Europe/Berlin",
+        notificationPreferences: { performanceReports: true, clientMessages: false },
+      });
+    assert.equal(putRes.status, 200);
+    assert.equal(putRes.body.language, "de");
+    assert.equal(putRes.body.notificationPreferences.performanceReports, true);
+    assert.equal(putRes.body.notificationPreferences.clientMessages, false);
+
+    const secRes = await request(app)
+      .put("/api/settings/provider/security")
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({ twoFactorEnabled: true, twoFactorMethod: "authenticator" });
+    assert.equal(secRes.status, 200);
+    assert.equal(secRes.body.twoFactorEnabled, true);
+    assert.equal(secRes.body.twoFactorMethod, "authenticator");
+
+    const invalid = await request(app)
+      .put("/api/settings/provider/security")
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({ twoFactorEnabled: true, twoFactorMethod: "carrier-pigeon" });
+    assert.equal(invalid.status, 422);
+  });
+});
+
+describe("E2E: provider chat", () => {
+  it("lists conversations, sends and reads messages, and enforces membership", async () => {
+    const provider = await createProvider({ email: "chat@e2e.test" });
+    const client = await createClient({ email: "chat-client@e2e.test" });
+    const outsider = await createClient({ email: "chat-outsider@e2e.test" });
+
+    const chat = await db.Chat.create({
+      conversation: [],
+      participants: {
+        [provider.user.id]: { lastFetch: Date.now().toString() },
+        [client.user.id]: { lastFetch: Date.now().toString() },
+      },
+    });
+
+    const listRes = await request(app)
+      .get("/api/chat/conversations")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(listRes.status, 200);
+    assert.equal(listRes.body.data.length, 1);
+    assert.equal(listRes.body.data[0].participants[0].name, "Carla Client");
+
+    const sendRes = await request(app)
+      .post(`/api/chat/conversations/${chat.id}/messages`)
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({ body: "Welcome! I have received your order." });
+    assert.equal(sendRes.status, 201);
+    assert.equal(sendRes.body.senderId, provider.user.id);
+
+    const getRes = await request(app)
+      .get(`/api/chat/conversations/${chat.id}`)
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(getRes.status, 200);
+    assert.equal(getRes.body.conversation.length, 1);
+
+    const invalidSend = await request(app)
+      .post(`/api/chat/conversations/${chat.id}/messages`)
+      .set("Authorization", `Bearer ${outsider.token}`)
+      .send({ body: "I should not be here" });
+    assert.equal(invalidSend.status, 403);
+
+    const seenRes = await request(app)
+      .post(`/api/chat/conversations/${chat.id}/seen`)
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(seenRes.status, 200);
+
+    const afterSeen = await request(app)
+      .get(`/api/chat/conversations/${chat.id}`)
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(afterSeen.body.conversation[0].seen, true);
+  });
+});

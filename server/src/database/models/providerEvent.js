@@ -1,0 +1,111 @@
+import { DataTypes, Model } from "sequelize";
+import { sequelize } from "../../configs/database.js";
+
+/**
+ * Provider-hosted events (free webinars / live sessions).
+ * Mirrors the "My Events" + "Create Event" flows in the provider portal:
+ * events are always free, always recorded, have a capacity and a
+ * registration deadline, and are linked through an external event URL.
+ */
+class ProviderEvent extends Model {}
+
+ProviderEvent.init(
+  {
+    id: {
+      type: DataTypes.INTEGER,
+      primaryKey: true,
+      autoIncrement: true,
+    },
+    serviceProviderId: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+    },
+    title: {
+      type: DataTypes.STRING(80),
+      allowNull: false,
+      validate: {
+        notEmpty: { msg: "Event title is required" },
+        len: { args: [3, 80], msg: "Event title must be 3-80 characters" },
+      },
+    },
+    description: {
+      type: DataTypes.TEXT,
+      allowNull: false,
+      validate: {
+        len: {
+          args: [100, 2000],
+          msg: "Event description must be 100-2000 characters",
+        },
+      },
+    },
+    thumbnail: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
+    eventDate: {
+      type: DataTypes.DATEONLY,
+      allowNull: false,
+    },
+    startTime: {
+      type: DataTypes.STRING(5),
+      allowNull: false,
+      validate: { is: { args: /^([01]\d|2[0-3]):[0-5]\d$/, msg: "Invalid time" } },
+    },
+    timezone: {
+      type: DataTypes.STRING(64),
+      allowNull: false,
+      defaultValue: "Europe/Berlin",
+    },
+    registrationDeadline: {
+      type: DataTypes.DATEONLY,
+      allowNull: false,
+    },
+    eventLink: {
+      type: DataTypes.TEXT,
+      allowNull: false,
+      validate: { isUrl: { msg: "Event link must be a valid URL" } },
+    },
+    capacity: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      validate: { min: { args: [1], msg: "Capacity must be at least 1" } },
+    },
+    registeredCount: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      defaultValue: 0,
+    },
+    notes: {
+      type: DataTypes.STRING(500),
+      allowNull: true,
+    },
+    price: {
+      type: DataTypes.FLOAT,
+      allowNull: false,
+      defaultValue: 0,
+      validate: { isIn: { args: [[0]], msg: "Events are always free" } },
+    },
+    isRecorded: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: true,
+    },
+    status: {
+      type: DataTypes.ENUM("active", "completed", "cancelled", "archived"),
+      allowNull: false,
+      defaultValue: "active",
+    },
+  },
+  {
+    sequelize,
+    tableName: "provider_events",
+    paranoid: true,
+    indexes: [
+      { fields: ["service_provider_id"] },
+      { fields: ["status"] },
+      { fields: ["event_date"] },
+    ],
+  },
+);
+
+export default ProviderEvent;

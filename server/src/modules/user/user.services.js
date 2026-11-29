@@ -9,6 +9,7 @@ import hashIdUtil from "../../utils/hashId.util.js";
 import { errorLogger } from "../../utils/loggers.js";
 import AssetRepository from "../assets/assets.repository.js";
 import authServices from "../auth/auth.service.js";
+import clientService from "../clients/client.services.js";
 import permissionServices from "../permission/permission.services.js";
 import verificationRequestRepository from "../verificationRequests/verificationRequest.repository.js";
 import userDomain from "./user.domain.js";
@@ -132,6 +133,13 @@ export const registerClient = async (body, files) => {
       });
     }
     await t.commit();
+    if (body.referralCode) {
+      try {
+        await clientService.acceptInvite(body.referralCode, user.id);
+      } catch {
+        // Referral codes are best-effort; a bad code must not block signup.
+      }
+    }
     await authServices.sendVerificationEmail(email, user.id);
     return {
       user: sanitizedUser,

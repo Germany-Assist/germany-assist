@@ -19,6 +19,7 @@ import {
   Bell,
   Calendar,
   Settings,
+  BookOpen,
 } from "lucide-react";
 
 // Updated Dashboard
@@ -34,6 +35,7 @@ const UpdatedFinance = lazy(() => import("../features/updatedDashboard/pages/Fin
 const UpdatedProfile = lazy(() => import("../features/updatedDashboard/pages/Profile"));
 const UpdatedVerification = lazy(() => import("../features/updatedDashboard/pages/VerificationCentre"));
 const UpdatedSettings = lazy(() => import("../features/updatedDashboard/pages/Settings"));
+const UpdatedGuide = lazy(() => import("../features/updatedDashboard/pages/Guide"));
 
 // Public Pages
 const Homepage = lazy(() => import("../pages/HomePage"));
@@ -59,6 +61,7 @@ const ForgotPasswordPage = lazy(
   () => import("../features/auth/pages/ForgotPasswordPage"),
 );
 const NotFoundPage = lazy(() => import("../pages/NotFoundPage"));
+const JoinPage = lazy(() => import("../pages/JoinPage"));
 
 // Dashboard Layout
 const DashboardPage = lazy(() => import("../pages/DashboardPage"));
@@ -192,6 +195,11 @@ export const routesConfig = [
     path: "/forgot-password",
     element: ForgotPasswordPage,
     handle: { label: "Forgot Password", icon: Key },
+  },
+  {
+    path: "/join/:code",
+    element: JoinPage,
+    handle: { label: "Provider Invite" },
   },
   {
     path: "/services",
@@ -472,6 +480,11 @@ export const routesConfig = [
         path: "settings",
         element: UpdatedSettings,
         handle: { label: "Settings", icon: Settings },
+      },
+      {
+        path: "guide",
+        element: UpdatedGuide,
+        handle: { label: "Guide", icon: BookOpen },
       },
     ]
   },

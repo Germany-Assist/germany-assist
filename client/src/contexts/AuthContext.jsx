@@ -96,12 +96,15 @@ export const AuthProvider = ({ children }) => {
   }, [accessToken, refreshAccessToken, logOut]);
 
   // 6. Auth Actions
+  const landingFor = (user) =>
+    user?.role === "service_provider_root" ? "/updated-dashboard" : "/";
+
   const login = async (credentials) => {
     const { user, accessToken } = await loginRequest(credentials);
     setUser(user);
     setAccessToken(accessToken);
     scheduleRefresh(accessToken);
-    navigate("/");
+    navigate(landingFor(user));
   };
 
   const signUp = async (data) => {
@@ -117,7 +120,7 @@ export const AuthProvider = ({ children }) => {
     setUser(user);
     setAccessToken(accessToken);
     scheduleRefresh(accessToken);
-    navigate("/");
+    navigate(landingFor(user));
     return { user, accessToken };
   };
 
