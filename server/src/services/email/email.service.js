@@ -4,6 +4,7 @@ import {
   EMAIL_PASS,
   EMAIL_SMTP_PORT,
   EMAIL_USER,
+  EMAIL_FROM,
   SEND_EMAILS,
 } from "../../configs/email.config.js";
 import { NODE_ENV } from "../../configs/serverConfig.js";
@@ -20,7 +21,7 @@ class EmailService {
     if (!SEND_EMAILS) return;
     try {
       const { data, error } = await getResend().emails.send({
-        from: "GERMANY-ASSIST <staging@germany-assist.com>",
+        from: EMAIL_FROM,
         to: [to],
         subject: subject,
         html: html,

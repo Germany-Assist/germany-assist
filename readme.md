@@ -52,8 +52,11 @@ All routes are mounted under `/api` and require a provider bearer token
   users are registered from their account; visitors supply `name`, `profession`
   and `email`. A confirmation email containing the Google Meet link is queued.
   The join link is never returned by the public/provider event APIs, so attendees
-  must register to receive it. Set `SEND_EMAILS=true` and `RESEND_API_KEY` in the
-  environment for real email delivery (staging defaults to disabled).
+  must register to receive it. Email delivery is configured with `SEND_EMAILS=true`,
+  `RESEND_API_KEY` and `EMAIL_FROM` (defaults to `Germany Assist
+  <onboarding@resend.dev>` until a sending domain is verified). The deploy
+  workflow writes these values from GitHub environment secrets/variables into the
+  server's `.env` on every deploy, so new hosts are provisioned automatically.
 - `GET/POST/DELETE /clients/*` — personal link, invitations, revoke/regenerate;
   `GET /clients/join/:code` and `POST /clients/accept` complete the loop.
 - `GET /payouts/provider/summary|transactions|withdrawals`,

@@ -31,18 +31,38 @@ jobs:
     steps:
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.0.3
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          SEND_EMAILS: ${{ vars.SEND_EMAILS || 'true' }}
+          EMAIL_FROM: ${{ vars.EMAIL_FROM || 'Germany Assist <onboarding@resend.dev>' }}
         with:
           host: ${{ vars.SERVER_DOMAIN }}
           username: deploy
           key: ${{ secrets.DEPLOY_KEY }}
+          envs: RESEND_API_KEY,SEND_EMAILS,EMAIL_FROM
           script: |
             set -e
 
             cd /var/www/germany-assist
 
+            if [ -z "$RESEND_API_KEY" ]; then
+              echo "RESEND_API_KEY is not configured in the production environment."
+              exit 1
+            fi
+
             echo "Pulling latest code..."
             git fetch origin
             git reset --hard origin/${{ github.ref_name }}
+
+            echo "Writing email configuration..."
+            touch .env
+            tmp_env="$(mktemp)"
+            grep -v -E '^(RESEND_API_KEY|SEND_EMAILS|EMAIL_FROM)=' .env > "$tmp_env" || true
+            printf 'RESEND_API_KEY=%s\n' "$RESEND_API_KEY" >> "$tmp_env"
+            printf 'SEND_EMAILS=%s\n' "$SEND_EMAILS" >> "$tmp_env"
+            printf 'EMAIL_FROM="%s"\n' "$EMAIL_FROM" >> "$tmp_env"
+            mv "$tmp_env" .env
+            chmod 600 .env
 
             echo "Rebuilding and restarting the staging stack..."
             docker compose -f docker-compose.staging.yml up --build -d --wait app

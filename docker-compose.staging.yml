@@ -41,6 +41,7 @@ x-app-env: &app-env
   EMAIL_SMTP_PORT: "1025"
   SEND_EMAILS: "${SEND_EMAILS:-false}"
   RESEND_API_KEY: "${RESEND_API_KEY:-}"
+  EMAIL_FROM: "${EMAIL_FROM:-Germany Assist <onboarding@resend.dev>}"
   SENTRY_DSN: ""
 
 services:
