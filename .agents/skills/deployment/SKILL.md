@@ -30,6 +30,14 @@ description: Deploy, operate, seed, or troubleshoot the Germany Assist staging s
 - GitHub environment `production` holds:
   - variable `SERVER_DOMAIN=167.233.108.26`
   - secret `DEPLOY_KEY` (the private deploy key above)
+  - secret `RESEND_API_KEY` (send-only key)
+  - variable `SEND_EMAILS=true`
+  - variable `EMAIL_FROM=Germany Assist <onboarding@resend.dev>` until a sending
+    domain is verified
+- The deploy workflow writes `RESEND_API_KEY`, `SEND_EMAILS` and `EMAIL_FROM`
+  into `/var/www/germany-assist/.env` on every deploy and fails if
+  `RESEND_API_KEY` is missing. New hosts therefore receive the email
+  configuration automatically once the GitHub environment is set.
 - **Never** point `SERVER_DOMAIN` at `www.germany-assist.com`: that name has no
   DNS record. The apex `germany-assist.com` points at a stale Azure IP, not this
   server. TLS/domain wiring is still pending.
@@ -69,6 +77,9 @@ docker compose -f docker-compose.staging.yml exec -T app node src/database/seeds
   here.
 - App URL on the server: <http://167.233.108.26/> (nginx catch-all → port 3002).
 - Login endpoint: `POST /api/auth/login` with `{ "email", "password" }`.
+- Email: the app sends through Resend when `SEND_EMAILS=true` and
+  `RESEND_API_KEY` is set. `EMAIL_FROM` defaults to the Resend onboarding sender
+  until `germany-assist.com` (or another domain) is verified in Resend.
 
 ## Known issues
 
