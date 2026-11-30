@@ -69,6 +69,12 @@ const ACCOUNTS = {
   },
 };
 
+const dateOnlyFromNow = (days) => {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return date.toISOString().slice(0, 10);
+};
+
 async function upsertUser({ email, password, firstName, lastName, dob }) {
   let user = await db.User.findOne({ where: { email } });
   if (!user) {
@@ -378,6 +384,166 @@ export default async function seedDevAccounts() {
       status: "processing",
     },
   });
+  // A pending payout gives the provider an available wallet balance so the
+  // finance page and withdrawal flow have realistic data.
+  await db.Payout.findOrCreate({
+    where: { orderId: createdOrders[2].id },
+    defaults: {
+      orderId: createdOrders[2].id,
+      serviceProviderId: provider.id,
+      amount: 89.0,
+      amountToPay: 80.1,
+      currency: "usd",
+      status: "pending",
+    },
+  });
+
+  // -------------------- Provider portal seeds --------------------
+  // Free, always-recorded events (active, completed and cancelled states).
+  const eventDefs = [
+    {
+      title: "Student Visa Q&A — Live",
+      description:
+        "A live walkthrough of the German student visa process: blocked account, APS, UNI-Assist and embassy interview preparation. Bring your questions for the open Q&A at the end.",
+      eventDate: dateOnlyFromNow(14),
+      startTime: "18:00",
+      timezone: "Europe/Berlin",
+      registrationDeadline: dateOnlyFromNow(12),
+      eventLink: "https://meet.google.com/dev-student-visa-qa",
+      capacity: 100,
+      registeredCount: 34,
+      notes: "Have your passport and admission letter ready if you want live feedback.",
+      status: "active",
+    },
+    {
+      title: "Anmeldung & First Week in Berlin",
+      description:
+        "Everything you need during your first week in Germany: city registration, health insurance, bank account, SIM card and public transport. Includes a printable checklist.",
+      eventDate: dateOnlyFromNow(21),
+      startTime: "17:30",
+      timezone: "Europe/Berlin",
+      registrationDeadline: dateOnlyFromNow(19),
+      eventLink: "https://zoom.us/j/dev-anmeldung-workshop",
+      capacity: 50,
+      registeredCount: 12,
+      notes: "Bring your rental contract if you already have one.",
+      status: "active",
+    },
+    {
+      title: "Career Coaching Open Session",
+      description:
+        "How to tailor your CV and LinkedIn profile for the German job market, with real examples of applications that led to interviews at Berlin tech companies.",
+      eventDate: dateOnlyFromNow(-10),
+      startTime: "19:00",
+      timezone: "Europe/Berlin",
+      registrationDeadline: dateOnlyFromNow(-12),
+      eventLink: "https://teams.microsoft.com/l/meetup-join/dev-career-coaching",
+      capacity: 80,
+      registeredCount: 67,
+      notes: "Recording is available in the event library.",
+      status: "completed",
+    },
+    {
+      title: "Interview Preparation Workshop",
+      description:
+        "A practical workshop covering common German interview questions, salary negotiation and the probation period. Cancelled because the host was unavailable.",
+      eventDate: dateOnlyFromNow(-3),
+      startTime: "18:30",
+      timezone: "Europe/Berlin",
+      registrationDeadline: dateOnlyFromNow(-5),
+      eventLink: "https://meet.google.com/dev-interview-workshop",
+      capacity: 40,
+      registeredCount: 0,
+      notes: "Registered attendees were notified and offered the next session.",
+      status: "cancelled",
+    },
+  ];
+  for (const def of eventDefs) {
+    await db.ProviderEvent.findOrCreate({
+      where: { serviceProviderId: provider.id, title: def.title },
+      defaults: { serviceProviderId: provider.id, price: 0, isRecorded: true, ...def },
+    });
+  }
+
+  // Personal signup link, a pending email invite and an accepted client invite.
+  const inviteDefs = [
+    {
+      email: null,
+      code: "devlink01",
+      status: "pending",
+      invitedUserId: null,
+      acceptedAt: null,
+    },
+    {
+      email: "invited.client@example.com",
+      code: "devinvite1",
+      status: "pending",
+      invitedUserId: null,
+      acceptedAt: null,
+    },
+    {
+      email: client.email,
+      code: "devaccepted1",
+      status: "accepted",
+      invitedUserId: client.id,
+      acceptedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
+    },
+  ];
+  for (const def of inviteDefs) {
+    await db.ClientInvite.findOrCreate({
+      where: { serviceProviderId: provider.id, email: def.email },
+      defaults: { serviceProviderId: provider.id, ...def },
+    });
+  }
+
+  // Withdrawals: one still pending (cancellable) and one already paid out.
+  const withdrawalDefs = [
+    {
+      amount: 50.0,
+      destination: "Deutsche Bank ···4821",
+      reference: "WD-DEVSEED1",
+      status: "requested",
+      adminNote: null,
+    },
+    {
+      amount: 100.0,
+      destination: "Commerzbank ···3309",
+      reference: "WD-DEVSEED2",
+      status: "paid",
+      adminNote: "Paid out by the staging admin.",
+    },
+  ];
+  for (const def of withdrawalDefs) {
+    await db.Withdrawal.findOrCreate({
+      where: { serviceProviderId: provider.id, reference: def.reference },
+      defaults: { serviceProviderId: provider.id, currency: "EUR", ...def },
+    });
+  }
+
+  // Provider portal settings, notification preferences and payout details.
+  await db.ProviderSetting.findOrCreate({
+    where: { serviceProviderId: provider.id },
+    defaults: {
+      serviceProviderId: provider.id,
+      language: "en",
+      timezone: "Europe/Berlin",
+      notificationPreferences: {
+        disputeAlerts: true,
+        orderUpdates: true,
+        payoutNotifications: true,
+        verificationReminders: true,
+        clientMessages: true,
+        performanceReports: true,
+      },
+      twoFactorEnabled: false,
+      twoFactorMethod: "none",
+      payoutMethod: {
+        holder: "Berlin Relocation Experts",
+        bank: "Deutsche Bank",
+        iban: "DE89 3704 0044 0532 0130 00",
+      },
+    },
+  });
 
   // Verification requests (identity / category / badge) for the admin dashboard
   const verificationDefs = [
@@ -423,39 +589,65 @@ export default async function seedDevAccounts() {
     },
   });
 
-  // A chat between the client and the provider
+  // A chat between the client and the provider, in the format used by the
+  // portal chat API (senderId / timestamp / seen). Existing seed rows from the
+  // older format are upgraded in place.
   const existingChat = await db.Chat.findOne({
     where: {
       [sequelize.Sequelize.Op.and]: [
-        sequelize.where(
-          sequelize.literal(`"participants"->>'${client.id}'`),
-          sequelize.literal(`'client'`),
-        ),
-        sequelize.where(
-          sequelize.literal(`"participants"->>'${providerUser.id}'`),
-          sequelize.literal(`'provider'`),
-        ),
+        { [`participants.${client.id}`]: { [sequelize.Sequelize.Op.ne]: null } },
+        {
+          [`participants.${providerUser.id}`]: {
+            [sequelize.Sequelize.Op.ne]: null,
+          },
+        },
       ],
     },
   });
+  const chatMessages = [
+    {
+      id: uuidv4(),
+      body: "Hi! Is the visa assistance still available for next month?",
+      type: "text",
+      timestamp: String(Date.now() - 24 * 60 * 60 * 1000),
+      senderId: client.id,
+      stored: true,
+      seen: true,
+      delivered: true,
+    },
+    {
+      id: uuidv4(),
+      body: "Hello Max, yes it is. I will send you the document checklist today.",
+      type: "text",
+      timestamp: String(Date.now() - 23 * 60 * 60 * 1000),
+      senderId: providerUser.id,
+      stored: true,
+      seen: false,
+      delivered: true,
+    },
+  ];
+  const chatParticipants = {
+    [String(client.id)]: {
+      lastFetch: Date.now().toString(),
+      lastUpdated: Date.now().toString(),
+    },
+    [String(providerUser.id)]: {
+      lastFetch: Date.now().toString(),
+      lastUpdated: Date.now().toString(),
+    },
+  };
   if (!existingChat) {
     await db.Chat.create({
-      participants: {
-        [String(client.id)]: "client",
-        [String(providerUser.id)]: "provider",
-      },
-      conversation: [
-        {
-          from: client.id,
-          body: "Hi! Is the visa assistance still available for next month?",
-          sentAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
-        },
-        {
-          from: providerUser.id,
-          body: "Hello Max, yes it is. I will send you the document checklist today.",
-          sentAt: new Date(Date.now() - 23 * 60 * 60 * 1000).toISOString(),
-        },
-      ],
+      participants: chatParticipants,
+      conversation: chatMessages,
+    });
+  } else if (
+    !Array.isArray(existingChat.conversation) ||
+    existingChat.conversation.some((message) => !message.senderId)
+  ) {
+    await existingChat.update({
+      participants: chatParticipants,
+      conversation: chatMessages,
     });
   }
 
@@ -519,6 +711,18 @@ export default async function seedDevAccounts() {
     const existing = await db.Notification.findOne({ where: def });
     if (!existing) await db.Notification.create(def);
   }
+
+  const [eventCount, inviteCount, withdrawalCount, settingCount] =
+    await Promise.all([
+      db.ProviderEvent.count({ where: { serviceProviderId: provider.id } }),
+      db.ClientInvite.count({ where: { serviceProviderId: provider.id } }),
+      db.Withdrawal.count({ where: { serviceProviderId: provider.id } }),
+      db.ProviderSetting.count({ where: { serviceProviderId: provider.id } }),
+    ]);
+  console.log(
+    `   Portal seeds: ${eventCount} events, ${inviteCount} client invites, ` +
+      `${withdrawalCount} withdrawals, ${settingCount} settings`,
+  );
 
   console.log("✅ Dev accounts ready:");
   for (const [key, account] of Object.entries(ACCOUNTS)) {
