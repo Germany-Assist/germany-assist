@@ -21,6 +21,10 @@ export const getPublicEvents = async (params = {}) => {
   const res = await api.get("/events", { params });
   return res.data;
 };
+export const registerForEvent = async (id, payload = {}) => {
+  const res = await api.post(`/events/${id}/register`, payload);
+  return res.data;
+};
 
 /* Admin-managed events */
 export const getAdminEvents = async (params = {}) => {

@@ -10,6 +10,7 @@ import {
   Radio,
 } from "lucide-react";
 import { getMyEvents } from "../../../api/providerPortalApi";
+import EventRegistrationModal from "../../events/EventRegistrationModal";
 import {
   PageHeader,
   Card,
@@ -52,6 +53,7 @@ export default function MyEvents() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [detail, setDetail] = useState(null);
+  const [registerEvent, setRegisterEvent] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -276,15 +278,15 @@ export default function MyEvents() {
                   >
                     Details
                   </Button>
-                  <a href={event.eventLink} target="_blank" rel="noreferrer">
-                    <Button
-                      variant="ghost"
-                      icon={ExternalLink}
-                      style={{ padding: "5px 10px", fontSize: "11px" }}
-                    >
-                      Event link
-                    </Button>
-                  </a>
+                  <Button
+                    variant="ghost"
+                    icon={ExternalLink}
+                    onClick={() => setRegisterEvent(event)}
+                    disabled={event.registrationOpen === false}
+                    style={{ padding: "5px 10px", fontSize: "11px" }}
+                  >
+                    {event.registrationOpen === false ? "Closed" : "Register"}
+                  </Button>
                 </div>
               </div>
             </Card>
@@ -328,7 +330,6 @@ export default function MyEvents() {
                 label="Capacity"
                 value={`${detail.registeredCount} / ${detail.capacity} registered`}
               />
-              <SummaryRow label="Event link" value={detail.eventLink} />
               {detail.notes && (
                 <SummaryRow label="Notes" value={detail.notes} />
               )}
@@ -342,15 +343,30 @@ export default function MyEvents() {
                 justifyContent: "flex-end",
               }}
             >
-              <a href={detail.eventLink} target="_blank" rel="noreferrer">
-                <Button variant="primary" icon={ExternalLink}>
-                  Open event link
-                </Button>
-              </a>
+              <Button
+                variant="primary"
+                icon={ExternalLink}
+                onClick={() => {
+                  setRegisterEvent(detail);
+                  setDetail(null);
+                }}
+                disabled={detail.registrationOpen === false}
+              >
+                {detail.registrationOpen === false
+                  ? "Registration closed"
+                  : "Register for this event"}
+              </Button>
             </div>
           </div>
         )}
       </Modal>
+
+      <EventRegistrationModal
+        event={registerEvent}
+        open={Boolean(registerEvent)}
+        onClose={() => setRegisterEvent(null)}
+        onRegistered={load}
+      />
     </div>
   );
 }

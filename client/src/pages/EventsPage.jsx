@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Calendar, Clock, Users, Video, ArrowRight, Radio } from "lucide-react";
 import NavigationBar from "../components/ui/NavigationBar";
+import EventRegistrationModal from "../features/events/EventRegistrationModal";
 import { getPublicEvents } from "../api/providerPortalApi";
 import {
   Card,
@@ -21,6 +22,7 @@ export default function EventsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [detail, setDetail] = useState(null);
+  const [registerEvent, setRegisterEvent] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -144,9 +146,13 @@ export default function EventsPage() {
                     <Button variant="secondary" onClick={() => setDetail(event)} style={{ padding: "6px 11px", fontSize: "11.5px" }}>
                       Details
                     </Button>
-                    <a href={event.eventLink} target="_blank" rel="noreferrer">
-                      <Button style={{ padding: "6px 11px", fontSize: "11.5px" }}>Register free</Button>
-                    </a>
+                    <Button
+                      onClick={() => setRegisterEvent(event)}
+                      disabled={event.registrationOpen === false}
+                      style={{ padding: "6px 11px", fontSize: "11.5px" }}
+                    >
+                      {event.registrationOpen === false ? "Registration closed" : "Register free"}
+                    </Button>
                   </div>
                 </div>
               </Card>
@@ -179,13 +185,27 @@ export default function EventsPage() {
               {detail.notes && <Row label="Notes" value={detail.notes} />}
             </div>
             <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "18px" }}>
-              <a href={detail.eventLink} target="_blank" rel="noreferrer">
-                <Button icon={Video}>Register free</Button>
-              </a>
+              <Button
+                icon={Video}
+                onClick={() => {
+                  setRegisterEvent(detail);
+                  setDetail(null);
+                }}
+                disabled={detail.registrationOpen === false}
+              >
+                {detail.registrationOpen === false ? "Registration closed" : "Register free"}
+              </Button>
             </div>
           </div>
         )}
       </Modal>
+
+      <EventRegistrationModal
+        event={registerEvent}
+        open={Boolean(registerEvent)}
+        onClose={() => setRegisterEvent(null)}
+        onRegistered={load}
+      />
     </div>
   );
 }

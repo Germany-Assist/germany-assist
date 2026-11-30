@@ -8,6 +8,7 @@ import {
   Video,
 } from "lucide-react";
 import { getPublicEvents } from "../../../../api/providerPortalApi";
+import EventRegistrationModal from "../../../events/EventRegistrationModal";
 import {
   PageHeader,
   Card,
@@ -27,6 +28,7 @@ export default function ClientEvents() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [detail, setDetail] = useState(null);
+  const [registerEvent, setRegisterEvent] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -123,11 +125,15 @@ export default function ClientEvents() {
                   <Button variant="secondary" onClick={() => setDetail(event)} style={{ padding: "5px 10px", fontSize: "11px" }}>
                     Details
                   </Button>
-                  <a href={event.eventLink} target="_blank" rel="noreferrer">
-                    <Button variant="ghost" icon={ExternalLink} style={{ padding: "5px 10px", fontSize: "11px" }}>
-                      Register
-                    </Button>
-                  </a>
+                  <Button
+                    variant="ghost"
+                    icon={ExternalLink}
+                    onClick={() => setRegisterEvent(event)}
+                    disabled={event.registrationOpen === false}
+                    style={{ padding: "5px 10px", fontSize: "11px" }}
+                  >
+                    {event.registrationOpen === false ? "Closed" : "Register"}
+                  </Button>
                 </div>
               </div>
             </Card>
@@ -159,13 +165,27 @@ export default function ClientEvents() {
               {detail.notes && <Row label="Notes" value={detail.notes} />}
             </div>
             <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "16px" }}>
-              <a href={detail.eventLink} target="_blank" rel="noreferrer">
-                <Button icon={Video}>Register now</Button>
-              </a>
+              <Button
+                icon={Video}
+                onClick={() => {
+                  setRegisterEvent(detail);
+                  setDetail(null);
+                }}
+                disabled={detail.registrationOpen === false}
+              >
+                {detail.registrationOpen === false ? "Registration closed" : "Register now"}
+              </Button>
             </div>
           </div>
         )}
       </Modal>
+
+      <EventRegistrationModal
+        event={registerEvent}
+        open={Boolean(registerEvent)}
+        onClose={() => setRegisterEvent(null)}
+        onRegistered={load}
+      />
     </div>
   );
 }

@@ -13,6 +13,13 @@ const eventRouter = Router();
 
 /* Public */
 eventRouter.get("/", eventController.listPublic);
+eventRouter.post(
+  "/:id/register",
+  jwtUtils.optionalAuthenticateJwt,
+  idHashedParamValidator,
+  validateExpress,
+  eventController.register,
+);
 
 /* Admin — the only role allowed to create and manage events */
 eventRouter.get(

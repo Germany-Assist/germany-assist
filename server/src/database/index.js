@@ -31,6 +31,7 @@ import Subcategory from "./models/subcategory.js";
 
 import VerificationRequest from "./models/verificationRequest.js";
 import ProviderEvent from "./models/providerEvent.js";
+import EventRegistration from "./models/eventRegistration.js";
 import ClientInvite from "./models/clientInvite.js";
 import Withdrawal from "./models/withdrawal.js";
 import ProviderSetting from "./models/providerSetting.js";
@@ -290,6 +291,19 @@ export const defineConstrains = () => {
     as: "events",
   });
   ProviderEvent.belongsTo(ServiceProvider, { foreignKey: "serviceProviderId" });
+  ProviderEvent.hasMany(EventRegistration, {
+    foreignKey: "eventId",
+    as: "registrations",
+  });
+  EventRegistration.belongsTo(ProviderEvent, { foreignKey: "eventId" });
+  EventRegistration.belongsTo(User, {
+    foreignKey: "userId",
+    as: "user",
+  });
+  User.hasMany(EventRegistration, {
+    foreignKey: "userId",
+    as: "eventRegistrations",
+  });
   ServiceProvider.hasMany(ClientInvite, {
     foreignKey: "serviceProviderId",
     as: "clientInvites",
@@ -390,6 +404,7 @@ const db = {
   AuditLog,
   VerificationRequest,
   ProviderEvent,
+  EventRegistration,
   ClientInvite,
   Withdrawal,
   ProviderSetting,

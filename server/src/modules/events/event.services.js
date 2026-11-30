@@ -2,6 +2,11 @@ import db from "../../database/index.js";
 import { AppError } from "../../utils/error.class.js";
 import hashIdUtil from "../../utils/hashId.util.js";
 import { Op } from "sequelize";
+import { sequelize } from "../../configs/database.js";
+import { NODE_ENV } from "../../configs/serverConfig.js";
+import { errorLogger } from "../../utils/loggers.js";
+import emailQueue from "../../jobs/queues/email.queue.js";
+import eventRegistrationTemplate from "../../services/email/templates/eventRegistrationTemplate.js";
 
 const EDITABLE_FIELDS = [
   "title",
@@ -23,10 +28,16 @@ const PROVIDER_INCLUDE = {
   required: false,
 };
 
-function serialize(event) {
+function serialize(event, { includeLink = false } = {}) {
   const plain = event.toJSON ? event.toJSON() : event;
   const provider = plain.ServiceProvider;
   const hostName = provider?.name || "Germany Assists";
+  const deadlinePassed =
+    new Date(`${plain.registrationDeadline}T23:59:59Z`).getTime() < Date.now();
+  const spotsLeft = Math.max(
+    Number(plain.capacity) - Number(plain.registeredCount),
+    0,
+  );
   return {
     id: hashIdUtil.hashIdEncode(plain.id),
     title: plain.title,
@@ -36,9 +47,12 @@ function serialize(event) {
     startTime: plain.startTime,
     timezone: plain.timezone,
     registrationDeadline: plain.registrationDeadline,
-    eventLink: plain.eventLink,
+    ...(includeLink ? { eventLink: plain.eventLink } : {}),
     capacity: plain.capacity,
     registeredCount: plain.registeredCount,
+    spotsLeft,
+    registrationOpen:
+      plain.status === "active" && !deadlinePassed && spotsLeft > 0,
     notes: plain.notes,
     price: 0,
     isRecorded: plain.isRecorded,
@@ -105,10 +119,10 @@ export async function createEvent(createdByUserId, payload) {
     notes: payload.notes || null,
     isRecorded: payload.isRecorded !== false,
   });
-  return serialize(event);
+  return serialize(event, { includeLink: true });
 }
 
-export async function listEvents(filters = {}) {
+export async function listEvents(filters = {}, options = {}) {
   const page = Math.max(Number(filters.page) || 1, 1);
   const limit = Math.min(Number(filters.limit) || 20, 100);
   const where = {};
@@ -135,7 +149,7 @@ export async function listEvents(filters = {}) {
   ]);
 
   return {
-    data: rows.map(serialize),
+    data: rows.map((row) => serialize(row, options)),
     stats: {
       active,
       completed,
@@ -154,14 +168,14 @@ export async function listProviderEvents(filters = {}) {
   return listEvents(filters);
 }
 
-export async function getEvent(eventId) {
+export async function getEvent(eventId, options = {}) {
   const event = await db.ProviderEvent.findByPk(eventId, {
     include: [PROVIDER_INCLUDE],
   });
   if (!event) {
     throw new AppError(404, "Event not found", true, "Event not found");
   }
-  return serialize(event);
+  return serialize(event, options);
 }
 
 export async function updateEvent(eventId, payload) {
@@ -189,7 +203,7 @@ export async function updateEvent(eventId, payload) {
   });
 
   await event.update(updates);
-  return getEvent(eventId);
+  return getEvent(eventId, { includeLink: true });
 }
 
 export async function changeEventStatus(eventId, action) {
@@ -208,7 +222,7 @@ export async function changeEventStatus(eventId, action) {
     throw new AppError(404, "Event not found", true, "Event not found");
   }
   await event.update({ status: nextStatus });
-  return getEvent(eventId);
+  return getEvent(eventId, { includeLink: true });
 }
 
 export async function listPublicEvents(filters = {}) {
@@ -232,6 +246,167 @@ export async function getPublicEvent(eventId) {
   return serialize(event);
 }
 
+async function sendRegistrationConfirmation(event, registration) {
+  if (NODE_ENV === "test") return false;
+  try {
+    const html = eventRegistrationTemplate({
+      name: registration.name,
+      eventTitle: event.title,
+      eventDate: new Date(`${event.eventDate}T00:00:00Z`).toLocaleDateString(
+        "en-GB",
+        { day: "2-digit", month: "long", year: "numeric", timeZone: "UTC" },
+      ),
+      startTime: event.startTime,
+      timezone: event.timezone,
+      eventLink: event.eventLink,
+      notes: event.notes,
+    });
+    await emailQueue.add("sendEmail", {
+      to: registration.email,
+      subject: `You're registered: ${event.title}`,
+      html,
+    });
+    await registration.update({ confirmationSentAt: new Date() });
+    return true;
+  } catch (error) {
+    errorLogger(error);
+    return false;
+  }
+}
+
+export async function registerForEvent(eventId, payload = {}, authUser = null) {
+  const transaction = await sequelize.transaction();
+  try {
+    const event = await db.ProviderEvent.findByPk(eventId, {
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+    if (!event) {
+      throw new AppError(404, "Event not found", true, "Event not found");
+    }
+    if (event.status !== "active") {
+      throw new AppError(
+        409,
+        "Registration is closed for this event",
+        true,
+        "Registration is closed for this event",
+      );
+    }
+    const deadlineEnd = new Date(`${event.registrationDeadline}T23:59:59Z`);
+    if (deadlineEnd.getTime() < Date.now()) {
+      throw new AppError(
+        409,
+        "The registration deadline has passed",
+        true,
+        "The registration deadline has passed",
+      );
+    }
+
+    let name;
+    let email;
+    let profession = null;
+    let userId = null;
+
+    if (authUser?.id) {
+      const user = await db.User.findByPk(authUser.id, { transaction });
+      if (!user) {
+        throw new AppError(404, "User not found", true, "User not found");
+      }
+      userId = user.id;
+      name =
+        [user.firstName, user.lastName].filter(Boolean).join(" ") ||
+        user.email;
+      email = String(user.email).toLowerCase();
+      if (payload.profession) {
+        profession = String(payload.profession).trim().slice(0, 120) || null;
+      }
+    } else {
+      name = String(payload.name || "").trim();
+      email = String(payload.email || "").trim().toLowerCase();
+      profession = String(payload.profession || "").trim().slice(0, 120);
+      if (name.length < 2) {
+        throw new AppError(422, "Your name is required", true, "Your name is required");
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        throw new AppError(
+          422,
+          "A valid email address is required",
+          true,
+          "A valid email address is required",
+        );
+      }
+      if (profession.length < 2) {
+        throw new AppError(
+          422,
+          "Your profession is required",
+          true,
+          "Your profession is required",
+        );
+      }
+    }
+
+    const existing = await db.EventRegistration.findOne({
+      where: { eventId, email },
+      transaction,
+    });
+    if (existing) {
+      await transaction.commit();
+      if (!existing.confirmationSentAt) {
+        await sendRegistrationConfirmation(event, existing);
+      }
+      return {
+        success: true,
+        alreadyRegistered: true,
+        email,
+        registration: {
+          id: hashIdUtil.hashIdEncode(existing.id),
+          name: existing.name,
+          email: existing.email,
+          profession: existing.profession,
+        },
+      };
+    }
+
+    if (Number(event.registeredCount) >= Number(event.capacity)) {
+      throw new AppError(409, "This event is full", true, "This event is full");
+    }
+
+    const registration = await db.EventRegistration.create(
+      {
+        eventId,
+        userId,
+        name,
+        email,
+        profession,
+        status: "confirmed",
+      },
+      { transaction },
+    );
+    await event.update(
+      { registeredCount: Number(event.registeredCount) + 1 },
+      { transaction },
+    );
+    await transaction.commit();
+
+    const emailQueued = await sendRegistrationConfirmation(event, registration);
+    return {
+      success: true,
+      alreadyRegistered: false,
+      email,
+      emailQueued,
+      registration: {
+        id: hashIdUtil.hashIdEncode(registration.id),
+        name: registration.name,
+        email: registration.email,
+        profession: registration.profession,
+      },
+    };
+  } catch (error) {
+    if (!transaction.finished) await transaction.rollback();
+    throw error;
+  }
+}
+
 const eventService = {
   createEvent,
   listEvents,
@@ -241,6 +416,7 @@ const eventService = {
   changeEventStatus,
   listPublicEvents,
   getPublicEvent,
+  registerForEvent,
 };
 
 export default eventService;

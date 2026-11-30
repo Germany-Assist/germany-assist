@@ -48,6 +48,12 @@ All routes are mounted under `/api` and require a provider bearer token
   visitors use the public `GET /events` and `GET /events/:id`. The public
   `/events` page is linked from the main navigation, and clients also have
   `/dashboard/events`.
+- `POST /events/:id/register` — event registration with optional auth. Signed-in
+  users are registered from their account; visitors supply `name`, `profession`
+  and `email`. A confirmation email containing the Google Meet link is queued.
+  The join link is never returned by the public/provider event APIs, so attendees
+  must register to receive it. Set `SEND_EMAILS=true` and `RESEND_API_KEY` in the
+  environment for real email delivery (staging defaults to disabled).
 - `GET/POST/DELETE /clients/*` — personal link, invitations, revoke/regenerate;
   `GET /clients/join/:code` and `POST /clients/accept` complete the loop.
 - `GET /payouts/provider/summary|transactions|withdrawals`,

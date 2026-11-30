@@ -10,7 +10,9 @@ const ADMIN_ROLES = ["admin", "super_admin"];
 export async function adminList(req, res, next) {
   try {
     await authUtil.checkRoleAndPermission(req.auth, ADMIN_ROLES);
-    res.status(200).json(await eventService.listEvents(req.query));
+    res
+      .status(200)
+      .json(await eventService.listEvents(req.query, { includeLink: true }));
   } catch (error) {
     next(error);
   }
@@ -31,7 +33,11 @@ export async function adminGet(req, res, next) {
     await authUtil.checkRoleAndPermission(req.auth, ADMIN_ROLES);
     res
       .status(200)
-      .json(await eventService.getEvent(hashIdUtil.hashIdDecode(req.params.id)));
+      .json(
+        await eventService.getEvent(hashIdUtil.hashIdDecode(req.params.id), {
+          includeLink: true,
+        }),
+      );
   } catch (error) {
     next(error);
   }
@@ -95,6 +101,19 @@ export async function getForProvider(req, res, next) {
 
 /* ----------------------------- Public ----------------------------- */
 
+export async function register(req, res, next) {
+  try {
+    const result = await eventService.registerForEvent(
+      hashIdUtil.hashIdDecode(req.params.id),
+      req.body,
+      req.auth,
+    );
+    res.status(result.alreadyRegistered ? 200 : 201).json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function listPublic(req, res, next) {
   try {
     res
@@ -127,6 +146,7 @@ const eventController = {
   adminChangeStatus,
   listForProvider,
   getForProvider,
+  register,
   listPublic,
   getPublic,
 };

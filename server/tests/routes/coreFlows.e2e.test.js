@@ -744,6 +744,90 @@ describe("E2E: platform events (admin-managed)", () => {
       .set("Authorization", `Bearer ${provider.token}`);
     assert.equal(providerAdminList.status, 403);
   });
+
+  it("registers anonymous and signed-in attendees and hides the join link", async () => {
+    const admin = await createAdmin({ email: "events-register-admin@e2e.test" });
+    const provider = await createProvider({ email: "events-register-provider@e2e.test" });
+    const client = await createClient({ email: "events-register-client@e2e.test" });
+
+    const created = await request(app)
+      .post("/api/events/admin")
+      .set("Authorization", `Bearer ${admin.token}`)
+      .send({
+        title: "Registration flow live session",
+        description:
+          "A session used to verify that attendees can register and receive the join link by email instead of being sent straight into the call.",
+        eventDate: "2027-03-10",
+        startTime: "18:00",
+        registrationDeadline: "2027-03-08",
+        eventLink: "https://meet.google.com/registration-flow",
+        capacity: 2,
+      });
+    assert.equal(created.status, 201);
+
+    const anonymous = await request(app)
+      .post(`/api/events/${created.body.id}/register`)
+      .send({
+        name: "Amina Visitor",
+        profession: "Student",
+        email: "amina@example.com",
+      });
+    assert.equal(anonymous.status, 201);
+    assert.equal(anonymous.body.alreadyRegistered, false);
+    assert.equal(anonymous.body.email, "amina@example.com");
+
+    const duplicate = await request(app)
+      .post(`/api/events/${created.body.id}/register`)
+      .send({
+        name: "Amina Visitor",
+        profession: "Student",
+        email: "amina@example.com",
+      });
+    assert.equal(duplicate.status, 200);
+    assert.equal(duplicate.body.alreadyRegistered, true);
+
+    const invalid = await request(app)
+      .post(`/api/events/${created.body.id}/register`)
+      .send({ name: "A", profession: "", email: "not-an-email" });
+    assert.equal(invalid.status, 422);
+
+    const signedIn = await request(app)
+      .post(`/api/events/${created.body.id}/register`)
+      .set("Authorization", `Bearer ${client.token}`)
+      .send({});
+    assert.equal(signedIn.status, 201);
+    assert.equal(signedIn.body.registration.name, "Carla Client");
+    assert.equal(signedIn.body.registration.email, client.user.email);
+
+    const full = await request(app)
+      .post(`/api/events/${created.body.id}/register`)
+      .send({
+        name: "Third Visitor",
+        profession: "Engineer",
+        email: "third@example.com",
+      });
+    assert.equal(full.status, 409);
+
+    const publicDetail = await request(app).get(
+      `/api/events/${created.body.id}`,
+    );
+    assert.equal(publicDetail.status, 200);
+    assert.equal(publicDetail.body.registeredCount, 2);
+    assert.equal(publicDetail.body.eventLink, undefined);
+    assert.equal(publicDetail.body.registrationOpen, false);
+
+    const providerDetail = await request(app)
+      .get(`/api/events/provider/${created.body.id}`)
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(providerDetail.status, 200);
+    assert.equal(providerDetail.body.eventLink, undefined);
+
+    const adminDetail = await request(app)
+      .get(`/api/events/admin/${created.body.id}`)
+      .set("Authorization", `Bearer ${admin.token}`);
+    assert.equal(adminDetail.status, 200);
+    assert.equal(adminDetail.body.eventLink, "https://meet.google.com/registration-flow");
+  });
 });
 
 describe("E2E: provider client invites", () => {

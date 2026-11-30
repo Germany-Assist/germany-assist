@@ -8,18 +8,29 @@ import {
 import jwt from "jsonwebtoken";
 import { AppError } from "../utils/error.class.js";
 
+const getBearerToken = (req) => {
+  if (
+    req.headers.authorization &&
+    req.headers.authorization.split(" ")[0] === "Bearer"
+  ) {
+    return req.headers.authorization.split(" ")[1];
+  }
+  return null;
+};
+
 const authenticateJwt = expressjwt({
   secret: ACCESS_TOKEN_SECRET,
   algorithms: ["HS256"],
-  getToken: (req) => {
-    if (
-      req.headers.authorization &&
-      req.headers.authorization.split(" ")[0] === "Bearer"
-    ) {
-      return req.headers.authorization.split(" ")[1];
-    }
-    return null;
-  },
+  getToken: getBearerToken,
+});
+
+// Used by public endpoints that behave differently for signed-in users
+// (e.g. event registration). A missing token is allowed; a bad token is not.
+const optionalAuthenticateJwt = expressjwt({
+  secret: ACCESS_TOKEN_SECRET,
+  algorithms: ["HS256"],
+  credentialsRequired: false,
+  getToken: getBearerToken,
 });
 
 function verifyRefreshToken(token) {
@@ -66,6 +77,7 @@ const jwtUtils = {
   verifyAccessToken,
   verifyRefreshToken,
   authenticateJwt,
+  optionalAuthenticateJwt,
 };
 
 export default jwtUtils;
