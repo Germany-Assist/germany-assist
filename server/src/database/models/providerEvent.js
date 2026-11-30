@@ -2,10 +2,10 @@ import { DataTypes, Model } from "sequelize";
 import { sequelize } from "../../configs/database.js";
 
 /**
- * Provider-hosted events (free webinars / live sessions).
- * Mirrors the "My Events" + "Create Event" flows in the provider portal:
- * events are always free, always recorded, have a capacity and a
- * registration deadline, and are linked through an external event URL.
+ * Platform events (free webinars / live sessions) published by admins.
+ * Events are always free, always recorded, have a capacity and a registration
+ * deadline, and are linked through an external event URL. Providers and clients
+ * can view them but only admins can create or manage them.
  */
 class ProviderEvent extends Model {}
 
@@ -18,7 +18,11 @@ ProviderEvent.init(
     },
     serviceProviderId: {
       type: DataTypes.INTEGER,
-      allowNull: false,
+      allowNull: true,
+    },
+    createdByUserId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
     },
     title: {
       type: DataTypes.STRING(80),
@@ -102,6 +106,7 @@ ProviderEvent.init(
     paranoid: true,
     indexes: [
       { fields: ["service_provider_id"] },
+      { fields: ["created_by_user_id"] },
       { fields: ["status"] },
       { fields: ["event_date"] },
     ],

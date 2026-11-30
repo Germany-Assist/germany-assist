@@ -449,10 +449,19 @@ export default async function seedDevAccounts() {
     },
   ];
   for (const def of eventDefs) {
-    await db.ProviderEvent.findOrCreate({
-      where: { serviceProviderId: provider.id, title: def.title },
-      defaults: { serviceProviderId: provider.id, price: 0, isRecorded: true, ...def },
+    const values = {
+      serviceProviderId: null,
+      createdByUserId: accounts.admin.id,
+      price: 0,
+      isRecorded: true,
+      ...def,
+    };
+    const existing = await db.ProviderEvent.findOne({
+      where: { title: def.title },
+      order: [["id", "ASC"]],
     });
+    if (existing) await existing.update(values);
+    else await db.ProviderEvent.create(values);
   }
 
   // Personal signup link, a pending email invite and an accepted client invite.
@@ -713,7 +722,9 @@ export default async function seedDevAccounts() {
 
   const [eventCount, inviteCount, withdrawalCount, settingCount] =
     await Promise.all([
-      db.ProviderEvent.count({ where: { serviceProviderId: provider.id } }),
+      db.ProviderEvent.count({
+        where: { createdByUserId: accounts.admin.id },
+      }),
       db.ClientInvite.count({ where: { serviceProviderId: provider.id } }),
       db.Withdrawal.count({ where: { serviceProviderId: provider.id } }),
       db.ProviderSetting.count({ where: { serviceProviderId: provider.id } }),

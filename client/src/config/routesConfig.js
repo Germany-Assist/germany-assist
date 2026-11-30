@@ -42,6 +42,7 @@ const Homepage = lazy(() => import("../pages/HomePage"));
 const AboutPage = lazy(() => import("../pages/AboutPage"));
 const JobsPage = lazy(() => import("../pages/JobsPage"));
 const ServicesPage = lazy(() => import("../pages/ServicesPage"));
+const EventsPage = lazy(() => import("../pages/EventsPage"));
 const ServiceProfile = lazy(
   () => import("../features/service/serviceProfile/ServiceProfile"),
 );
@@ -94,6 +95,9 @@ const AdminVerificationRequests = lazy(
 const AdminNotifications = lazy(
   () => import("../features/Dashboard/tabs/admin/AdminNotifications"),
 );
+const AdminEvents = lazy(
+  () => import("../features/Dashboard/tabs/admin/AdminEvents"),
+);
 const CreateNewSP = lazy(
   () => import("../features/Dashboard/tabs/admin/features/CreateNewSP"),
 );
@@ -119,6 +123,9 @@ const ClientFavorite = lazy(
 );
 const ClientNotifications = lazy(
   () => import("../features/Dashboard/tabs/client/ClientNotifications"),
+);
+const ClientEvents = lazy(
+  () => import("../features/Dashboard/tabs/client/ClientEvents"),
 );
 
 // Service Provider Tabs
@@ -207,6 +214,11 @@ export const routesConfig = [
     handle: { label: "Services" },
   },
   {
+    path: "/events",
+    element: EventsPage,
+    handle: { label: "Events", icon: Calendar },
+  },
+  {
     path: "/service/:serviceId",
     element: ServiceProfile,
     handle: { label: "Service Profile" },
@@ -273,6 +285,12 @@ export const routesConfig = [
         roles: ["admin", "super_admin"],
       },
       {
+        path: "events",
+        element: AdminEvents,
+        handle: { label: "Events", icon: Calendar },
+        roles: ["admin", "super_admin"],
+      },
+      {
         path: "finance",
         element: AdminFinance,
         handle: { label: "Finance", icon: Wallet },
@@ -326,6 +344,12 @@ export const routesConfig = [
         path: "notifications",
         element: ClientNotifications,
         handle: { label: "Notifications", icon: MessageSquare },
+        roles: ["client"],
+      },
+      {
+        path: "events",
+        element: ClientEvents,
+        handle: { label: "Events", icon: Calendar },
         roles: ["client"],
       },
       {

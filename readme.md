@@ -25,7 +25,7 @@ router sends `service_provider_root` accounts there automatically).
 | Dashboard | `/updated-dashboard` | Wallet KPIs, orders needing action, listing and event summaries |
 | Orders | `/updated-dashboard/orders` | Filter orders, review clients, submit deliveries |
 | My Services | `/updated-dashboard/services` | Filter listings, pause/resume, submit drafts for review |
-| My Events | `/updated-dashboard/events` | Create/manage free, always-recorded events (capacity + deadline) |
+| Events | `/updated-dashboard/events` | Browse free, always-recorded events published by admins |
 | Clients | `/updated-dashboard/clients` | Personal signup link, QR code, email invitations and status |
 | Finance | `/updated-dashboard/finance` | Wallet summary, transactions, withdrawal requests and history |
 | Notifications | `/updated-dashboard/notifications` | Read/unread feed and persisted notification preferences |
@@ -43,8 +43,11 @@ to the inviting provider and can accept the invite for signed-in clients.
 All routes are mounted under `/api` and require a provider bearer token
 (`service_provider_root` / `service_provider_rep`) unless marked public.
 
-- `GET/POST/PUT/PATCH /events/*` — provider events; `GET /events` and
-  `GET /events/:id` are public.
+- `GET/POST/PUT/PATCH /events/admin/*` — admin-only event creation and
+  management. Providers have read-only `GET /events/provider/mine`; clients and
+  visitors use the public `GET /events` and `GET /events/:id`. The public
+  `/events` page is linked from the main navigation, and clients also have
+  `/dashboard/events`.
 - `GET/POST/DELETE /clients/*` — personal link, invitations, revoke/regenerate;
   `GET /clients/join/:code` and `POST /clients/accept` complete the loop.
 - `GET /payouts/provider/summary|transactions|withdrawals`,
@@ -134,8 +137,9 @@ npm run test:e2e  # runs server/tests/routes/coreFlows.e2e.test.js
 It covers login, admin-created providers, creating/approving/listing services
 (one-time and timeline), buying a service (free and Stripe flows), client
 services, disputes, admin orders, plus the provider-portal features added from
-the handover pack: provider events, client invitations, finance/withdrawals,
-provider settings and chat conversations. The older unit/controller suite is
+the handover pack: admin-managed platform events (visible to providers and
+clients), client invitations, finance/withdrawals, provider settings and chat
+conversations. The older unit/controller suite is
 still available with `npm run test:legacy`; parts of it target APIs that no
 longer exist in this snapshot.
 

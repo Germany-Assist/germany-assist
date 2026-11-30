@@ -3,75 +3,103 @@ import authUtil from "../../utils/authorize.util.js";
 import hashIdUtil from "../../utils/hashId.util.js";
 
 const PROVIDER_ROLES = ["service_provider_root", "service_provider_rep"];
+const ADMIN_ROLES = ["admin", "super_admin"];
 
-export async function createEvent(req, res, next) {
+/* ------------------------------ Admin ------------------------------ */
+
+export async function adminList(req, res, next) {
   try {
-    await authUtil.checkRoleAndPermission(req.auth, PROVIDER_ROLES);
-    const event = await eventService.createEvent(req.auth.relatedId, req.body);
+    await authUtil.checkRoleAndPermission(req.auth, ADMIN_ROLES);
+    res.status(200).json(await eventService.listEvents(req.query));
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function adminCreate(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, ADMIN_ROLES);
+    const event = await eventService.createEvent(req.auth.id, req.body);
     res.status(201).json(event);
   } catch (error) {
     next(error);
   }
 }
 
-export async function listMyEvents(req, res, next) {
+export async function adminGet(req, res, next) {
   try {
-    await authUtil.checkRoleAndPermission(req.auth, PROVIDER_ROLES);
-    const result = await eventService.listProviderEvents(
-      req.auth.relatedId,
-      req.query,
-    );
-    res.status(200).json(result);
+    await authUtil.checkRoleAndPermission(req.auth, ADMIN_ROLES);
+    res
+      .status(200)
+      .json(await eventService.getEvent(hashIdUtil.hashIdDecode(req.params.id)));
   } catch (error) {
     next(error);
   }
 }
 
-export async function getMyEvent(req, res, next) {
+export async function adminUpdate(req, res, next) {
   try {
-    await authUtil.checkRoleAndPermission(req.auth, PROVIDER_ROLES);
-    const event = await eventService.getProviderEvent(
-      req.auth.relatedId,
-      hashIdUtil.hashIdDecode(req.params.id),
-    );
-    res.status(200).json(event);
+    await authUtil.checkRoleAndPermission(req.auth, ADMIN_ROLES);
+    res
+      .status(200)
+      .json(
+        await eventService.updateEvent(
+          hashIdUtil.hashIdDecode(req.params.id),
+          req.body,
+        ),
+      );
   } catch (error) {
     next(error);
   }
 }
 
-export async function updateEvent(req, res, next) {
+export async function adminChangeStatus(req, res, next) {
   try {
-    await authUtil.checkRoleAndPermission(req.auth, PROVIDER_ROLES);
-    const event = await eventService.updateEvent(
-      req.auth.relatedId,
-      hashIdUtil.hashIdDecode(req.params.id),
-      req.body,
-    );
-    res.status(200).json(event);
+    await authUtil.checkRoleAndPermission(req.auth, ADMIN_ROLES);
+    res
+      .status(200)
+      .json(
+        await eventService.changeEventStatus(
+          hashIdUtil.hashIdDecode(req.params.id),
+          req.body.action,
+        ),
+      );
   } catch (error) {
     next(error);
   }
 }
 
-export async function changeStatus(req, res, next) {
+/* ---------------------------- Provider ---------------------------- */
+
+export async function listForProvider(req, res, next) {
   try {
     await authUtil.checkRoleAndPermission(req.auth, PROVIDER_ROLES);
-    const event = await eventService.changeEventStatus(
-      req.auth.relatedId,
-      hashIdUtil.hashIdDecode(req.params.id),
-      req.body.action,
-    );
-    res.status(200).json(event);
+    res
+      .status(200)
+      .json(await eventService.listProviderEvents(req.query));
   } catch (error) {
     next(error);
   }
 }
+
+export async function getForProvider(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, PROVIDER_ROLES);
+    res
+      .status(200)
+      .json(await eventService.getEvent(hashIdUtil.hashIdDecode(req.params.id)));
+  } catch (error) {
+    next(error);
+  }
+}
+
+/* ----------------------------- Public ----------------------------- */
 
 export async function listPublic(req, res, next) {
   try {
-    const events = await eventService.listPublicEvents(req.query);
-    res.status(200).json({ data: events });
+    res
+      .status(200)
+      .json({ data: await eventService.listPublicEvents(req.query) });
   } catch (error) {
     next(error);
   }
@@ -79,21 +107,26 @@ export async function listPublic(req, res, next) {
 
 export async function getPublic(req, res, next) {
   try {
-    const event = await eventService.getPublicEvent(
-      hashIdUtil.hashIdDecode(req.params.id),
-    );
-    res.status(200).json(event);
+    res
+      .status(200)
+      .json(
+        await eventService.getPublicEvent(
+          hashIdUtil.hashIdDecode(req.params.id),
+        ),
+      );
   } catch (error) {
     next(error);
   }
 }
 
 const eventController = {
-  createEvent,
-  listMyEvents,
-  getMyEvent,
-  updateEvent,
-  changeStatus,
+  adminList,
+  adminCreate,
+  adminGet,
+  adminUpdate,
+  adminChangeStatus,
+  listForProvider,
+  getForProvider,
   listPublic,
   getPublic,
 };

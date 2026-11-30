@@ -45,6 +45,9 @@ const NavigationBar = () => {
               <Link to="/services" className={getLinkStyles("/services")}>
                 Services
               </Link>
+              <Link to="/events" className={getLinkStyles("/events")}>
+                Events
+              </Link>
               <Link to="/jobs" className={getLinkStyles("/jobs")}>
                 Jobs
                 <span className="ml-2 bg-accent/10 text-accent text-[10px] px-2 py-0.5 rounded-full border border-accent/20 uppercase font-bold">

@@ -85,8 +85,8 @@ const quickActions = [
   {
     to: "/updated-dashboard/events",
     icon: CalendarPlus,
-    title: "Host an event",
-    text: "Free, recorded sessions for your audience.",
+    title: "Browse events",
+    text: "Free, recorded sessions from the platform team.",
   },
   {
     to: "/updated-dashboard/clients",
@@ -356,7 +356,7 @@ export default function Dashboard() {
                     textDecoration: "none",
                   }}
                 >
-                  Manage →
+                  Browse →
                 </Link>
               }
             />

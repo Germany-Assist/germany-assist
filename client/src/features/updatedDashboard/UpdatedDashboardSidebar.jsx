@@ -17,7 +17,7 @@ const navItems = [
   { section: "Work", items: [
     { path: "/updated-dashboard/orders", icon: ShoppingBag, label: "Orders", badge: null },
     { path: "/updated-dashboard/services", icon: Briefcase, label: "My Services", badge: null },
-    { path: "/updated-dashboard/events", icon: Calendar, label: "My Events", badge: null },
+    { path: "/updated-dashboard/events", icon: Calendar, label: "Events", badge: null },
     { path: "/updated-dashboard/clients", icon: Users, label: "Clients", badge: null },
   ]},
   { section: "Finance", items: [

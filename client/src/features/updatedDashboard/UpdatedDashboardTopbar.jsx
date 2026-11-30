@@ -9,7 +9,7 @@ const pageTitles = {
   "/updated-dashboard/notifications": "Notifications",
   "/updated-dashboard/orders": "Orders",
   "/updated-dashboard/services": "My Services",
-  "/updated-dashboard/events": "My Events",
+  "/updated-dashboard/events": "Events",
   "/updated-dashboard/clients": "Clients",
   "/updated-dashboard/finance": "Finance",
   "/updated-dashboard/profile": "Profile",

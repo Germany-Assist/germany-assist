@@ -14,44 +14,58 @@ const eventRouter = Router();
 /* Public */
 eventRouter.get("/", eventController.listPublic);
 
-/* Provider */
+/* Admin — the only role allowed to create and manage events */
 eventRouter.get(
-  "/provider/mine",
+  "/admin",
   jwtUtils.authenticateJwt,
-  eventController.listMyEvents,
+  eventController.adminList,
 );
 eventRouter.post(
-  "/provider",
+  "/admin",
   jwtUtils.authenticateJwt,
   createEventValidator,
   validateExpress,
-  eventController.createEvent,
+  eventController.adminCreate,
 );
 eventRouter.get(
-  "/provider/:id",
+  "/admin/:id",
   jwtUtils.authenticateJwt,
   idHashedParamValidator,
   validateExpress,
-  eventController.getMyEvent,
+  eventController.adminGet,
 );
 eventRouter.put(
-  "/provider/:id",
+  "/admin/:id",
   jwtUtils.authenticateJwt,
   idHashedParamValidator,
   updateEventValidator,
   validateExpress,
-  eventController.updateEvent,
+  eventController.adminUpdate,
 );
 eventRouter.patch(
-  "/provider/:id/status",
+  "/admin/:id/status",
   jwtUtils.authenticateJwt,
   idHashedParamValidator,
   eventStatusValidator,
   validateExpress,
-  eventController.changeStatus,
+  eventController.adminChangeStatus,
 );
 
-/* Public single event (keep last so /provider/* is not swallowed) */
+/* Providers — read-only view of published platform events */
+eventRouter.get(
+  "/provider/mine",
+  jwtUtils.authenticateJwt,
+  eventController.listForProvider,
+);
+eventRouter.get(
+  "/provider/:id",
+  jwtUtils.authenticateJwt,
+  idHashedParamValidator,
+  validateExpress,
+  eventController.getForProvider,
+);
+
+/* Public single event (keep last so /admin/* and /provider/* are not swallowed) */
 eventRouter.get(
   "/:id",
   idHashedParamValidator,

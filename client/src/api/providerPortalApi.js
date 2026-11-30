@@ -22,6 +22,24 @@ export const getPublicEvents = async (params = {}) => {
   return res.data;
 };
 
+/* Admin-managed events */
+export const getAdminEvents = async (params = {}) => {
+  const res = await api.get("/events/admin", { params });
+  return res.data;
+};
+export const createAdminEvent = async (payload) => {
+  const res = await api.post("/events/admin", payload);
+  return res.data;
+};
+export const updateAdminEvent = async (id, payload) => {
+  const res = await api.put(`/events/admin/${id}`, payload);
+  return res.data;
+};
+export const changeAdminEventStatus = async (id, action) => {
+  const res = await api.patch(`/events/admin/${id}/status`, { action });
+  return res.data;
+};
+
 /* ----------------------------- Clients ---------------------------- */
 export const getInviteLink = async () => {
   const res = await api.get("/clients/provider/link");

@@ -624,8 +624,9 @@ describe("E2E: admin order routes", () => {
   });
 });
 
-describe("E2E: provider events", () => {
-  it("creates, lists, updates and cancels a free event", async () => {
+describe("E2E: platform events (admin-managed)", () => {
+  it("lets only admins create events and exposes them to providers and the public", async () => {
+    const admin = await createAdmin({ email: "events-admin@e2e.test" });
     const provider = await createProvider({ email: "events@e2e.test" });
 
     const payload = {
@@ -641,47 +642,65 @@ describe("E2E: provider events", () => {
     };
 
     const createRes = await request(app)
-      .post("/api/events/provider")
-      .set("Authorization", `Bearer ${provider.token}`)
+      .post("/api/events/admin")
+      .set("Authorization", `Bearer ${admin.token}`)
       .send(payload);
 
     assert.equal(createRes.status, 201);
     assert.ok(createRes.body.id);
     assert.equal(createRes.body.price, 0);
+    assert.equal(createRes.body.hostName, "Germany Assists");
 
-    const listRes = await request(app)
+    const providerCreate = await request(app)
+      .post("/api/events/provider")
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send(payload);
+    assert.ok([403, 404].includes(providerCreate.status));
+
+    const providerList = await request(app)
       .get("/api/events/provider/mine")
       .set("Authorization", `Bearer ${provider.token}`);
-    assert.equal(listRes.status, 200);
-    assert.equal(listRes.body.data.length, 1);
-    assert.equal(listRes.body.stats.active, 1);
+    assert.equal(providerList.status, 200);
+    assert.equal(providerList.body.data.length, 1);
+    assert.equal(providerList.body.data[0].id, createRes.body.id);
+    assert.equal(providerList.body.stats.active, 1);
+
+    const publicList = await request(app).get("/api/events");
+    assert.equal(publicList.status, 200);
+    assert.equal(publicList.body.data.length, 1);
+
+    const publicDetail = await request(app).get(
+      `/api/events/${createRes.body.id}`,
+    );
+    assert.equal(publicDetail.status, 200);
+    assert.equal(publicDetail.body.title, payload.title);
 
     const updateRes = await request(app)
-      .put(`/api/events/provider/${createRes.body.id}`)
-      .set("Authorization", `Bearer ${provider.token}`)
+      .put(`/api/events/admin/${createRes.body.id}`)
+      .set("Authorization", `Bearer ${admin.token}`)
       .send({ capacity: 150 });
     assert.equal(updateRes.status, 200);
     assert.equal(updateRes.body.capacity, 150);
 
-    const publicRes = await request(app).get("/api/events");
-    assert.equal(publicRes.status, 200);
-    assert.equal(publicRes.body.data.length, 1);
-
     const cancelRes = await request(app)
-      .patch(`/api/events/provider/${createRes.body.id}/status`)
-      .set("Authorization", `Bearer ${provider.token}`)
+      .patch(`/api/events/admin/${createRes.body.id}/status`)
+      .set("Authorization", `Bearer ${admin.token}`)
       .send({ action: "cancel" });
     assert.equal(cancelRes.status, 200);
     assert.equal(cancelRes.body.status, "cancelled");
+
+    const afterCancel = await request(app).get("/api/events");
+    assert.equal(afterCancel.status, 200);
+    assert.equal(afterCancel.body.data.length, 0);
   });
 
-  it("rejects invalid events and prevents cross-provider access", async () => {
+  it("rejects invalid events and blocks provider management", async () => {
+    const admin = await createAdmin({ email: "events-admin-2@e2e.test" });
     const provider = await createProvider({ email: "events-owner@e2e.test" });
-    const other = await createProvider({ email: "events-other@e2e.test" });
 
     const invalid = await request(app)
-      .post("/api/events/provider")
-      .set("Authorization", `Bearer ${provider.token}`)
+      .post("/api/events/admin")
+      .set("Authorization", `Bearer ${admin.token}`)
       .send({
         title: "Too short",
         description: "nope",
@@ -694,8 +713,8 @@ describe("E2E: provider events", () => {
     assert.equal(invalid.status, 422);
 
     const created = await request(app)
-      .post("/api/events/provider")
-      .set("Authorization", `Bearer ${provider.token}`)
+      .post("/api/events/admin")
+      .set("Authorization", `Bearer ${admin.token}`)
       .send({
         title: "Career coaching live session",
         description:
@@ -708,10 +727,22 @@ describe("E2E: provider events", () => {
       });
     assert.equal(created.status, 201);
 
-    const forbidden = await request(app)
-      .get(`/api/events/provider/${created.body.id}`)
-      .set("Authorization", `Bearer ${other.token}`);
-    assert.equal(forbidden.status, 404);
+    const providerUpdate = await request(app)
+      .put(`/api/events/admin/${created.body.id}`)
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({ capacity: 10 });
+    assert.equal(providerUpdate.status, 403);
+
+    const adminList = await request(app)
+      .get("/api/events/admin")
+      .set("Authorization", `Bearer ${admin.token}`);
+    assert.equal(adminList.status, 200);
+    assert.equal(adminList.body.data.length, 1);
+
+    const providerAdminList = await request(app)
+      .get("/api/events/admin")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(providerAdminList.status, 403);
   });
 });
 
