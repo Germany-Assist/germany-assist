@@ -1,5 +1,16 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, {
+  cloneElement,
+  isValidElement,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
+// This module intentionally exports design tokens and helpers next to components.
+/* eslint-disable react-refresh/only-export-components */
 import { AlertCircle, CheckCircle2, Info, Loader2, X } from "lucide-react";
+import { useDialogA11y } from "../../components/ui/useDialogA11y";
 
 export const C = {
   blue: "#024CEE",
@@ -15,12 +26,19 @@ export const C = {
   soft: "rgba(2,76,238,0.07)",
 };
 
-export function money(value, currency = "€") {
+export function money(value, currency = "EUR") {
   const number = Number(value) || 0;
-  return `${currency}${number.toLocaleString("en-DE", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
+  const code = /^[A-Z]{3}$/i.test(String(currency))
+    ? String(currency).toUpperCase()
+    : "EUR";
+  try {
+    return new Intl.NumberFormat("de-DE", {
+      style: "currency",
+      currency: code,
+    }).format(number);
+  } catch {
+    return `€${number.toFixed(2)}`;
+  }
 }
 
 export function formatDate(value, fallback = "—") {
@@ -106,9 +124,9 @@ export function PageHeader({ title, subtitle, actions }) {
   );
 }
 
-export function Card({ children, style, className = "" }) {
+export function Card({ children, style, className = "", ...rest }) {
   return (
-    <div className={`ga-card ${className}`} style={style}>
+    <div className={`ga-card ${className}`} style={style} {...rest}>
       {children}
     </div>
   );
@@ -197,16 +215,24 @@ export function Badge({ tone = "gray", children }) {
 }
 
 export function StatCard({ label, value, hint, icon: Icon, tone = C.blue, onClick }) {
+  const Wrapper = onClick ? "button" : "div";
   return (
-    <div
+    <Wrapper
       className="ga-card"
       onClick={onClick}
+      type={onClick ? "button" : undefined}
+      aria-label={onClick ? label : undefined}
       style={{
         padding: "14px 16px",
         cursor: onClick ? "pointer" : "default",
         display: "flex",
         gap: "10px",
         alignItems: "flex-start",
+        width: "100%",
+        textAlign: "left",
+        fontFamily: "inherit",
+        color: "inherit",
+        border: onClick ? `1px solid ${C.border}` : undefined,
       }}
     >
       {Icon && (
@@ -255,7 +281,7 @@ export function StatCard({ label, value, hint, icon: Icon, tone = C.blue, onClic
           </div>
         )}
       </div>
-    </div>
+    </Wrapper>
   );
 }
 
@@ -285,9 +311,21 @@ export function Tabs({ items, value, onChange }) {
 }
 
 export function Field({ label, hint, required, children, style }) {
+  const generatedId = useId();
+  const child = isValidElement(children)
+    ? cloneElement(children, {
+        id: children.props.id || generatedId,
+        "aria-required": required || undefined,
+        required: required || children.props.required,
+      })
+    : children;
+  const controlId = isValidElement(child) ? child.props.id : generatedId;
+  const hintId = hint ? `${controlId}-hint` : undefined;
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "5px", ...style }}>
       <label
+        htmlFor={controlId}
         style={{
           fontSize: "11.5px",
           fontWeight: 600,
@@ -299,8 +337,17 @@ export function Field({ label, hint, required, children, style }) {
         {label}
         {required && <span style={{ color: C.red }}>*</span>}
       </label>
-      {children}
-      {hint && <span style={{ fontSize: "10.5px", color: C.muted }}>{hint}</span>}
+      {isValidElement(child)
+        ? cloneElement(child, {
+            "aria-describedby":
+              child.props["aria-describedby"] || hintId,
+          })
+        : child}
+      {hint && (
+        <span id={hintId} style={{ fontSize: "10.5px", color: C.muted }}>
+          {hint}
+        </span>
+      )}
     </div>
   );
 }
@@ -329,12 +376,9 @@ export function Select({ children, ...props }) {
 }
 
 export function Modal({ open, title, subtitle, onClose, children, width = 560 }) {
-  useEffect(() => {
-    if (!open) return undefined;
-    const onKey = (event) => event.key === "Escape" && onClose?.();
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  const dialogRef = useRef(null);
+  const titleId = useId();
+  useDialogA11y(open, onClose, dialogRef);
 
   if (!open) return null;
   return (
@@ -355,12 +399,18 @@ export function Modal({ open, title, subtitle, onClose, children, width = 560 })
       }}
     >
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={title ? titleId : undefined}
+        tabIndex={-1}
         className="ga-card"
         style={{
           width: "100%",
           maxWidth: `${width}px`,
           boxShadow: "0 24px 60px rgba(10,15,30,0.22)",
           overflow: "hidden",
+          outline: "none",
         }}
       >
         <div
@@ -373,7 +423,9 @@ export function Modal({ open, title, subtitle, onClose, children, width = 560 })
           }}
         >
           <div style={{ flex: 1 }}>
-            <div style={{ fontSize: "15px", fontWeight: 700 }}>{title}</div>
+            <div id={titleId} style={{ fontSize: "15px", fontWeight: 700 }}>
+              {title}
+            </div>
             {subtitle && (
               <div style={{ fontSize: "11.5px", color: C.muted, marginTop: "2px" }}>
                 {subtitle}
@@ -383,13 +435,13 @@ export function Modal({ open, title, subtitle, onClose, children, width = 560 })
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label="Close dialog"
             style={{
               border: "none",
               background: C.soft,
               borderRadius: "7px",
-              width: "26px",
-              height: "26px",
+              width: "44px",
+              height: "44px",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -397,7 +449,7 @@ export function Modal({ open, title, subtitle, onClose, children, width = 560 })
               color: C.muted,
             }}
           >
-            <X size={13} />
+            <X size={15} />
           </button>
         </div>
         <div style={{ padding: "16px 18px 20px" }}>{children}</div>
@@ -542,4 +594,46 @@ export function errorText(error) {
   if (message?.publicMessage) return message.publicMessage;
   if (typeof error?.message === "string") return error.message;
   return "Something went wrong";
+}
+
+export function useMediaQuery(query) {
+  const [matches, setMatches] = useState(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return false;
+    return window.matchMedia(query).matches;
+  });
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return undefined;
+    const media = window.matchMedia(query);
+    const onChange = (event) => setMatches(event.matches);
+    setMatches(media.matches);
+    if (media.addEventListener) {
+      media.addEventListener("change", onChange);
+      return () => media.removeEventListener("change", onChange);
+    }
+    media.addListener(onChange);
+    return () => media.removeListener(onChange);
+  }, [query]);
+
+  return matches;
+}
+
+export function isNotFoundError(error) {
+  return error?.response?.status === 404;
+}
+
+export function isUnavailableError(error) {
+  const status = error?.response?.status;
+  if (status === 404 || status === 405 || status === 501 || status === 503) {
+    return true;
+  }
+  const text = String(
+    error?.response?.data?.message || error?.message || "",
+  ).toLowerCase();
+  return (
+    text.includes("not available") ||
+    text.includes("not implemented") ||
+    text.includes("cannot post") ||
+    text.includes("cannot get")
+  );
 }

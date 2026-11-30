@@ -1,0 +1,48 @@
+import React from "react";
+import { Navigate, useLocation } from "react-router-dom";
+import { Loader2 } from "lucide-react";
+import { useAuth } from "../../contexts/AuthContext";
+import { useProfile } from "../../contexts/ProfileContext";
+
+export default function RequireAuth({ roles, children }) {
+  const { isAuthenticated, user } = useAuth();
+  const { profile, loading, error } = useProfile();
+  const location = useLocation();
+
+  if (!isAuthenticated) {
+    const next = encodeURIComponent(`${location.pathname}${location.search}`);
+    return <Navigate to={`/signin?next=${next}`} replace />;
+  }
+
+  // Right after sign-in the profile fetch has not started yet, so `loading` is
+  // still false and `profile` is null. Do not bounce the user back to sign-in
+  // in that window; show the pending state until ProfileContext reports an
+  // error or a profile.
+  if (
+    loading ||
+    (isAuthenticated && !profile && (user || !error))
+  ) {
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        aria-busy="true"
+        className="min-h-[60vh] flex flex-col items-center justify-center gap-3 text-slate-500"
+      >
+        <Loader2 className="animate-spin text-accent" size={28} aria-hidden="true" />
+        <span className="text-sm">Checking your account…</span>
+      </div>
+    );
+  }
+
+  if (!profile) {
+    const next = encodeURIComponent(`${location.pathname}${location.search}`);
+    return <Navigate to={`/signin?next=${next}`} replace />;
+  }
+
+  if (roles?.length && !roles.includes(profile.role)) {
+    return <Navigate to="/forbidden" replace />;
+  }
+
+  return children;
+}

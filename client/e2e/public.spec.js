@@ -1,0 +1,89 @@
+import { test, expect } from "@playwright/test";
+import { installApiMocks } from "./support/mocks.js";
+
+test.beforeEach(async ({ page }) => {
+  await installApiMocks(page, { role: "guest" });
+});
+
+test("guest home shows real services and honest copy", async ({ page }) => {
+  await page.goto("/");
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: /find the right specialist/i }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: /explore services/i })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /view relocation package from pia provider/i }),
+  ).toBeVisible();
+  await expect(page.getByText(/42 new roles/i)).toHaveCount(0);
+  await expect(page.getByText(/match rate/i)).toHaveCount(0);
+});
+
+test("services catalogue shows counts, filters, and EUR cards", async ({ page }) => {
+  await page.goto("/services");
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: /find a service for your move/i }),
+  ).toBeVisible();
+  await expect(page.getByText(/2 services available/i)).toBeVisible();
+
+  await page.getByRole("button", { name: /rating/i }).click();
+  await page.getByRole("button", { name: /4 stars/i }).click();
+
+  await expect(page).toHaveURL(/minRating=4/);
+  await expect(page.getByText(/rating: 4 stars & up/i)).toBeVisible();
+  await expect(page.getByRole("button", { name: /clear filters/i })).toBeVisible();
+  await expect(page.getByText(/€49/)).toBeVisible();
+});
+
+test("404 page uses the shared shell and recovery links", async ({ page }) => {
+  await page.goto("/this-route-does-not-exist");
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: /page not found/i }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: /browse services/i })).toBeVisible();
+  await expect(page.getByRole("link", { name: /back to home/i })).toBeVisible();
+});
+
+test("legal pages are real and linked from the footer", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: /^terms of service$/i })).toBeVisible();
+  await page.getByRole("link", { name: /^terms of service$/i }).click();
+
+  await expect(page).toHaveURL(/\/legal\/terms/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: /terms of service/i }),
+  ).toBeVisible();
+  await expect(page.getByText(/template/i).first()).toBeVisible();
+});
+
+test("events page renders live events", async ({ page }) => {
+  await page.goto("/events");
+  await expect(page.getByText(/blue card q&a/i)).toBeVisible();
+});
+
+test("mobile navigation opens, navigates, and closes", async ({ page }) => {
+  const viewport = page.viewportSize();
+  test.skip(viewport.width >= 1024, "desktop layout has a permanent nav");
+
+  await page.goto("/");
+  const trigger = page.getByRole("button", { name: /open navigation menu/i });
+  await expect(trigger).toBeVisible();
+  await trigger.click();
+
+  await expect(
+    page.getByRole("button", { name: /close navigation menu/i }),
+  ).toHaveAttribute("aria-expanded", "true");
+  await expect(
+    page.getByRole("navigation", { name: /mobile navigation/i }),
+  ).toBeVisible();
+  await page
+    .getByRole("navigation", { name: /mobile navigation/i })
+    .getByRole("link", { name: /^services$/i })
+    .click();
+  await expect(page).toHaveURL(/\/services/);
+  await expect(
+    page.getByRole("button", { name: /open navigation menu/i }),
+  ).toHaveAttribute("aria-expanded", "false");
+});

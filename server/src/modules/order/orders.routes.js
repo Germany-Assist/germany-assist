@@ -39,6 +39,16 @@ ordersRouter.get(
   orderController.getOrdersClient,
 );
 ordersRouter.get(
+  "/client/:orderId",
+  jwtMiddleware.authenticateJwt,
+  orderController.getClientOrderDetail,
+);
+ordersRouter.get(
+  "/provider/:orderId",
+  jwtMiddleware.authenticateJwt,
+  orderController.getProviderOrderDetail,
+);
+ordersRouter.get(
   "/serviceProvider/close/:orderId",
   jwtMiddleware.authenticateJwt,
   orderController.serviceProviderCloseOrder,

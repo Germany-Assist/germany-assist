@@ -1,15 +1,20 @@
-import React from "react";
+import React, { useId, useState } from "react";
+import { ImagePlus, Trash2 } from "lucide-react";
 
 const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
 
 const ProfileImageUpload = ({ file, onUpload, onRemove }) => {
+  const inputId = useId();
+  const [error, setError] = useState("");
+
   const handleFileChange = (e) => {
     const selectedFile = e.target.files[0];
+    setError("");
     if (selectedFile && selectedFile.size > MAX_FILE_SIZE) {
-      alert("File size must be less than 2MB");
+      setError("File size must be less than 2MB.");
       return;
     }
-    onUpload(selectedFile);
+    if (selectedFile) onUpload(selectedFile);
   };
 
   const handleRemove = () => {
@@ -24,25 +29,31 @@ const ProfileImageUpload = ({ file, onUpload, onRemove }) => {
 
   return (
     <div>
-      <label className="block text-sm font-medium text-[#111827] mb-1">
-        Profile Photo
+      <label
+        htmlFor={inputId}
+        className="block text-sm font-medium text-[#111827] mb-1"
+      >
+        Profile photo
         <span className="text-[#6B7280] font-normal text-xs">
           {" "}
-          — Square 1:1
+          — optional, square 1:1
         </span>
       </label>
-      <div className="relative border-2 border-dashed border-[#E5E7EB] rounded-xl py-5 text-center cursor-pointer bg-[#F9FAFB] transition-all hover:border-[#024CEE]">
+      <div className="relative border-2 border-dashed border-[#E5E7EB] rounded-xl py-5 text-center bg-[#F9FAFB] transition-all focus-within:border-[#024CEE] focus-within:ring-2 focus-within:ring-[#024CEE] focus-within:ring-offset-2 hover:border-[#024CEE]">
         <input
+          id={inputId}
           type="file"
           accept=".jpg,.jpeg,.png"
-          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+          className="sr-only"
           onChange={handleFileChange}
+          aria-invalid={error ? "true" : "false"}
+          aria-describedby={error ? `${inputId}-error` : undefined}
         />
-        {file ? (
+        {imgSrc ? (
           <div className="flex flex-col items-center">
             <img
               src={imgSrc}
-              alt="Preview"
+              alt="Profile photo preview"
               className="w-20 h-20 rounded-xl object-cover mb-2"
               onError={(e) => {
                 e.target.src = "";
@@ -50,30 +61,41 @@ const ProfileImageUpload = ({ file, onUpload, onRemove }) => {
               }}
             />
             <div className="flex items-center gap-2">
-              <span className="text-xs text-emerald-600 font-medium">
-                {isFile ? `✓ ${file.name}` : "✓ Current image"}
-              </span>
+              <label
+                htmlFor={inputId}
+                className="text-xs text-emerald-700 font-medium cursor-pointer underline underline-offset-2"
+              >
+                {isFile ? file.name : "Current image"} — change
+              </label>
               <button
                 type="button"
                 onClick={handleRemove}
-                className="text-xs text-red-500 hover:text-red-700"
+                aria-label="Remove profile photo"
+                className="w-11 h-11 flex items-center justify-center rounded-lg text-red-600 hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
               >
-                ✕
+                <Trash2 size={16} aria-hidden="true" />
               </button>
             </div>
           </div>
         ) : (
-          <div>
-            <div className="text-2xl mb-1">🖼️</div>
-            <p className="text-sm text-[#024CEE] font-medium">
-              <span className="font-semibold">Click to upload</span> your photo
-            </p>
-            <p className="text-xs text-[#9CA3AF] mt-0.5">
-              JPG or PNG — Square (1:1) — min 400×400px — max 2MB
-            </p>
-          </div>
+          <label htmlFor={inputId} className="block cursor-pointer px-4">
+            <span className="flex justify-center text-[#024CEE] mb-1">
+              <ImagePlus size={26} aria-hidden="true" />
+            </span>
+            <span className="text-sm text-[#024CEE] font-medium">
+              Click to upload your photo
+            </span>
+            <span className="block text-xs text-[#9CA3AF] mt-0.5">
+              JPG or PNG — square (1:1) — min 400×400px — max 2MB
+            </span>
+          </label>
         )}
       </div>
+      {error && (
+        <p id={`${inputId}-error`} role="alert" className="text-xs text-red-600 mt-1">
+          {error}
+        </p>
+      )}
     </div>
   );
 };

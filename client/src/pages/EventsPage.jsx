@@ -1,21 +1,26 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Calendar, Clock, Users, Video, ArrowRight, Radio } from "lucide-react";
+import {
+  ArrowRight,
+  Calendar,
+  Clock,
+  RefreshCw,
+  Users,
+  Video,
+} from "lucide-react";
 import NavigationBar from "../components/ui/NavigationBar";
+import FooterSection from "../components/ui/FooterSection";
 import EventRegistrationModal from "../features/events/EventRegistrationModal";
 import { getPublicEvents } from "../api/providerPortalApi";
-import {
-  Card,
-  Badge,
-  Button,
-  EmptyState,
-  Loading,
-  ErrorBox,
-  Modal,
-  formatDate,
-  errorText,
-  C,
-} from "../features/updatedDashboard/ui";
+import { Modal, formatDate, errorText } from "../features/updatedDashboard/ui";
+
+const BRAND_FALLBACK = "Germany Assist";
+
+function eventHostName(event) {
+  const name = event?.hostName;
+  if (!name || name === "Germany Assists") return BRAND_FALLBACK;
+  return name;
+}
 
 export default function EventsPage() {
   const [events, setEvents] = useState([]);
@@ -29,8 +34,9 @@ export default function EventsPage() {
     setError("");
     try {
       const data = await getPublicEvents();
-      setEvents(data.data || []);
+      setEvents(Array.isArray(data?.data) ? data.data : []);
     } catch (err) {
+      setEvents([]);
       setError(errorText(err));
     } finally {
       setLoading(false);
@@ -42,159 +48,277 @@ export default function EventsPage() {
   }, [load]);
 
   return (
-    <div style={{ minHeight: "100vh", background: C.light, fontFamily: "'Outfit', sans-serif" }}>
+    <div className="min-h-screen bg-white text-left transition-colors selection:bg-sky-200/60 dark:bg-slate-950 dark:selection:bg-sky-500/30">
       <NavigationBar />
-      <div style={{ maxWidth: "1120px", margin: "0 auto", padding: "34px 20px 60px" }}>
-        <div
-          style={{
-            borderRadius: "18px",
-            padding: "28px 26px",
-            marginBottom: "18px",
-            background:
-              "linear-gradient(120deg, rgba(2,76,238,0.10), rgba(73,183,223,0.16))",
-            border: `1px solid ${C.border}`,
-          }}
+
+      <main id="main-content" className="scroll-mt-16 lg:scroll-mt-20">
+        <section className="bg-gradient-to-b from-sky-50 via-white to-white px-4 py-12 sm:px-6 sm:py-16 dark:from-slate-900 dark:via-slate-950 dark:to-slate-950">
+          <div className="mx-auto max-w-7xl">
+            <p className="inline-flex items-center rounded-full border border-sky-200 bg-white px-3 py-1 text-xs font-bold uppercase tracking-widest text-sky-800 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300">
+              Events
+            </p>
+            <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+              Free live sessions
+            </h1>
+            <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-400">
+              Webinars and live Q&amp;A sessions from Germany Assist and
+              verified providers. Registration is free; recordings are added to
+              your library when a session is recorded.
+            </p>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <Link
+                to="/services"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-sky-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+              >
+                Browse services
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link
+                to="/signup"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+              >
+                Create a free account
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        <section
+          aria-labelledby="upcoming-events-title"
+          className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12"
         >
-          <div style={{ display: "flex", alignItems: "center", gap: "7px", marginBottom: "6px" }}>
-            <Badge tone="red">
-              <Radio size={9} /> Live sessions
-            </Badge>
-            <Badge tone="sky">Always free</Badge>
+          <div className="flex items-end justify-between gap-4">
+            <h2
+              id="upcoming-events-title"
+              className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white"
+            >
+              Upcoming events
+            </h2>
           </div>
-          <h1 style={{ margin: 0, fontSize: "28px", fontWeight: 800, letterSpacing: "-0.02em", color: C.text }}>
-            Events & live sessions
-          </h1>
-          <p style={{ margin: "6px 0 0", maxWidth: "680px", fontSize: "13.5px", lineHeight: 1.65, color: C.muted }}>
-            Free webinars and live Q&amp;A sessions hosted by the Germany Assists team.
-            Every event is recorded and saved to your event library so you never miss out.
-          </p>
-          <div style={{ display: "flex", gap: "8px", marginTop: "16px", flexWrap: "wrap" }}>
-            <Link to="/services">
-              <Button variant="secondary">
-                Browse services <ArrowRight size={13} />
-              </Button>
-            </Link>
-            <Link to="/signup">
-              <Button>Create a free account</Button>
-            </Link>
-          </div>
-        </div>
 
-        <ErrorBox>{error}</ErrorBox>
-
-        {loading ? (
-          <Loading label="Loading events…" />
-        ) : events.length === 0 ? (
-          <Card>
-            <EmptyState
-              title="No upcoming events"
-              text="New free sessions are published regularly. Check back soon."
-            />
-          </Card>
-        ) : (
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
-              gap: "14px",
-            }}
-          >
-            {events.map((event) => (
-              <Card key={event.id} style={{ overflow: "hidden" }}>
-                <div
-                  style={{
-                    height: "120px",
-                    background: event.thumbnail
-                      ? `url(${event.thumbnail}) center/cover`
-                      : "linear-gradient(120deg, rgba(2,76,238,0.14), rgba(73,183,223,0.22))",
-                    position: "relative",
-                  }}
-                >
-                  <div style={{ position: "absolute", top: "10px", left: "10px", display: "flex", gap: "5px" }}>
-                    <Badge tone="green">Upcoming</Badge>
-                    <Badge tone="sky">FREE</Badge>
-                  </div>
-                </div>
-                <div style={{ padding: "15px 16px" }}>
-                  <div style={{ fontSize: "14px", fontWeight: 700, color: C.text }}>{event.title}</div>
-                  <div
-                    style={{
-                      fontSize: "12px",
-                      color: C.muted,
-                      marginTop: "4px",
-                      lineHeight: 1.55,
-                      display: "-webkit-box",
-                      WebkitLineClamp: 2,
-                      WebkitBoxOrient: "vertical",
-                      overflow: "hidden",
-                    }}
-                  >
-                    {event.description}
-                  </div>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginTop: "10px", fontSize: "11.5px", color: C.muted }}>
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
-                      <Calendar size={12} /> {formatDate(event.eventDate)}
-                    </span>
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
-                      <Clock size={12} /> {event.startTime}
-                    </span>
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
-                      <Users size={12} /> {event.registeredCount}/{event.capacity}
-                    </span>
-                  </div>
-                  <div style={{ display: "flex", gap: "6px", marginTop: "13px" }}>
-                    <Button variant="secondary" onClick={() => setDetail(event)} style={{ padding: "6px 11px", fontSize: "11.5px" }}>
-                      Details
-                    </Button>
-                    <Button
-                      onClick={() => setRegisterEvent(event)}
-                      disabled={event.registrationOpen === false}
-                      style={{ padding: "6px 11px", fontSize: "11.5px" }}
+          <div className="mt-6">
+            {loading ? (
+              <>
+                <p className="sr-only" role="status" aria-live="polite">
+                  Loading events…
+                </p>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  {Array.from({ length: 3 }).map((_, index) => (
+                    <div
+                      key={index}
+                      className="h-[320px] animate-pulse overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
                     >
-                      {event.registrationOpen === false ? "Registration closed" : "Register free"}
-                    </Button>
-                  </div>
+                      <div className="h-32 bg-slate-200 dark:bg-slate-800" />
+                      <div className="space-y-3 p-5">
+                        <div className="h-5 w-3/4 rounded bg-slate-200 dark:bg-slate-800" />
+                        <div className="h-3 w-full rounded bg-slate-200 dark:bg-slate-800" />
+                        <div className="h-3 w-5/6 rounded bg-slate-200 dark:bg-slate-800" />
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              </Card>
-            ))}
+              </>
+            ) : error ? (
+              <div
+                role="alert"
+                className="rounded-2xl border border-red-200 bg-red-50 p-8 dark:border-red-500/30 dark:bg-red-500/10"
+              >
+                <h2 className="text-lg font-bold text-red-800 dark:text-red-300">
+                  We couldn't load events
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-red-700 dark:text-red-300/80">
+                  {error}
+                </p>
+                <button
+                  type="button"
+                  onClick={load}
+                  className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-red-800 shadow-sm ring-1 ring-red-200 transition-colors hover:bg-red-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 dark:bg-red-500/10 dark:text-red-200 dark:ring-red-500/30 dark:hover:bg-red-500/20"
+                >
+                  <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                  Try again
+                </button>
+              </div>
+            ) : events.length === 0 ? (
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-8 text-center dark:border-slate-800 dark:bg-slate-900">
+                <span
+                  className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-white text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+                  aria-hidden="true"
+                >
+                  <Calendar className="h-6 w-6" />
+                </span>
+                <h2 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">
+                  No upcoming events
+                </h2>
+                <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                  New free sessions are published regularly. Check back soon or
+                  browse the service catalogue in the meantime.
+                </p>
+                <Link
+                  to="/services"
+                  className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-sky-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+                >
+                  Browse services
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </div>
+            ) : (
+              <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {events.map((event) => (
+                  <li key={event.id}>
+                    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
+                      <div className="relative h-32 w-full overflow-hidden bg-sky-50 dark:bg-slate-800">
+                        {event.thumbnail ? (
+                          <img
+                            src={event.thumbnail}
+                            alt=""
+                            loading="lazy"
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-sky-100 to-white text-sky-700 dark:from-slate-800 dark:to-slate-900 dark:text-sky-300">
+                            <Video className="h-8 w-8" aria-hidden="true" />
+                          </div>
+                        )}
+                        <div className="absolute left-3 top-3 flex flex-wrap gap-2">
+                          <span className="rounded-full bg-emerald-600 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white">
+                            Free
+                          </span>
+                          {event.isRecorded && (
+                            <span className="rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-700 backdrop-blur dark:bg-slate-950/80 dark:text-slate-200">
+                              Recorded
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex flex-1 flex-col p-5">
+                        <h3 className="text-base font-bold leading-snug text-slate-900 dark:text-white">
+                          {event.title}
+                        </h3>
+                        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                          {event.description}
+                        </p>
+
+                        <dl className="mt-4 space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
+                          <div className="flex items-center gap-2">
+                            <Calendar
+                              className="h-3.5 w-3.5 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <dt className="sr-only">Date</dt>
+                            <dd>{formatDate(event.eventDate)}</dd>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Clock
+                              className="h-3.5 w-3.5 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <dt className="sr-only">Time</dt>
+                            <dd>
+                              {event.startTime}
+                              {event.timezone ? ` ${event.timezone}` : ""}
+                            </dd>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Users
+                              className="h-3.5 w-3.5 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <dt className="sr-only">Capacity</dt>
+                            <dd>
+                              {event.registeredCount}/{event.capacity}{" "}
+                              registered
+                            </dd>
+                          </div>
+                        </dl>
+
+                        <p className="mt-3 text-xs font-medium text-slate-500 dark:text-slate-500">
+                          Hosted by {eventHostName(event)}
+                        </p>
+
+                        <div className="mt-auto flex gap-2 pt-4">
+                          <button
+                            type="button"
+                            onClick={() => setDetail(event)}
+                            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                          >
+                            Details
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setRegisterEvent(event)}
+                            disabled={event.registrationOpen === false}
+                            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-sky-700 px-3 text-sm font-semibold text-white transition-colors hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {event.registrationOpen === false
+                              ? "Registration closed"
+                              : "Register free"}
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
-        )}
-      </div>
+        </section>
+      </main>
 
       <Modal
         open={Boolean(detail)}
         onClose={() => setDetail(null)}
         title={detail?.title}
-        subtitle={`${formatDate(detail?.eventDate)} · ${detail?.startTime} ${detail?.timezone || ""}`}
+        subtitle={`${formatDate(detail?.eventDate)} · ${detail?.startTime || ""} ${
+          detail?.timezone || ""
+        }`}
         width={560}
       >
         {detail && (
-          <div>
-            <div style={{ display: "flex", gap: "6px", marginBottom: "10px" }}>
-              <Badge tone="green">Upcoming</Badge>
-              <Badge tone="sky">FREE</Badge>
-              {detail.isRecorded && <Badge tone="blue">Always recorded</Badge>}
+          <div className="text-left">
+            <div className="flex flex-wrap gap-2">
+              <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400">
+                Free
+              </span>
+              {detail.isRecorded && (
+                <span className="rounded-full bg-sky-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-sky-800 dark:bg-sky-500/10 dark:text-sky-300">
+                  Recorded
+                </span>
+              )}
             </div>
-            <p style={{ fontSize: "13px", color: C.muted, lineHeight: 1.65, margin: "0 0 12px" }}>
+
+            <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
               {detail.description}
             </p>
-            <div style={{ display: "grid", gap: "8px", fontSize: "12.5px" }}>
-              <Row label="Host" value={detail.hostName} />
-              <Row label="Registration deadline" value={formatDate(detail.registrationDeadline)} />
-              <Row label="Capacity" value={`${detail.registeredCount} / ${detail.capacity}`} />
+
+            <dl className="mt-4 grid gap-2 text-sm">
+              <Row label="Host" value={eventHostName(detail)} />
+              <Row
+                label="Registration deadline"
+                value={formatDate(detail.registrationDeadline)}
+              />
+              <Row
+                label="Capacity"
+                value={`${detail.registeredCount} / ${detail.capacity}`}
+              />
               {detail.notes && <Row label="Notes" value={detail.notes} />}
-            </div>
-            <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "18px" }}>
-              <Button
-                icon={Video}
+            </dl>
+
+            <div className="mt-6 flex justify-end">
+              <button
+                type="button"
                 onClick={() => {
                   setRegisterEvent(detail);
                   setDetail(null);
                 }}
                 disabled={detail.registrationOpen === false}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-sky-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {detail.registrationOpen === false ? "Registration closed" : "Register free"}
-              </Button>
+                <Video className="h-4 w-4" aria-hidden="true" />
+                {detail.registrationOpen === false
+                  ? "Registration closed"
+                  : "Register free"}
+              </button>
             </div>
           </div>
         )}
@@ -206,15 +330,19 @@ export default function EventsPage() {
         onClose={() => setRegisterEvent(null)}
         onRegistered={load}
       />
+
+      <FooterSection />
     </div>
   );
 }
 
 function Row({ label, value }) {
   return (
-    <div style={{ display: "flex", gap: "12px", justifyContent: "space-between" }}>
-      <span style={{ color: C.muted }}>{label}</span>
-      <span style={{ fontWeight: 600, textAlign: "right" }}>{value || "—"}</span>
+    <div className="flex items-start justify-between gap-4">
+      <dt className="text-slate-500 dark:text-slate-400">{label}</dt>
+      <dd className="text-right font-semibold text-slate-900 dark:text-white">
+        {value || "—"}
+      </dd>
     </div>
   );
 }

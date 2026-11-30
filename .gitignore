@@ -17,3 +17,6 @@ server/.vscode/*
 server/public
 .DS_Store
 coverage/
+client/playwright-report/
+client/test-results/
+client/.playwright/

@@ -84,7 +84,7 @@ export default function ServiceProviderVariants() {
     setLoading(true);
     try {
       const cleanParams = Object.fromEntries(
-        Object.entries(filters).filter(([_, v]) => v !== undefined && v !== ""),
+        Object.entries(filters).filter(([, v]) => v !== undefined && v !== ""),
       );
       const response = await serviceProviderApis.getAllServices(cleanParams);
       if (response) {

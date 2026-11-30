@@ -1,4 +1,6 @@
-import React, { useState } from "react";
+import React, { useId } from "react";
+import { Eye, EyeOff } from "lucide-react";
+import { useT } from "../../../i18n";
 
 const getPasswordStrength = (password) => {
   let s = 0;
@@ -21,37 +23,81 @@ const PasswordInput = ({
   onTogglePassword,
   showStrength = false,
   inputBaseStyle,
+  autoComplete = "new-password",
+  name,
+  id,
+  hint,
 }) => {
-  const inputStyle = inputBaseStyle || "w-full py-2.5 px-3 border-2 border-[#E5E7EB] rounded-xl text-sm text-[#111827] bg-white outline-none transition-colors duration-300 focus:border-[#024CEE] focus:shadow-[0_0_0_3px_rgba(2,76,238,0.07)]";
+  const t = useT();
+  const generatedId = useId();
+  const inputId = id || `${generatedId}-password`;
+  const errorId = `${inputId}-error`;
+  const hintId = `${inputId}-hint`;
+  const describedBy =
+    [error ? errorId : null, hint ? hintId : null].filter(Boolean).join(" ") ||
+    undefined;
+
+  const inputStyle =
+    inputBaseStyle ||
+    "w-full py-2.5 px-3 border-2 border-[#E5E7EB] rounded-xl text-sm text-[#111827] bg-white outline-none transition-colors duration-300 focus:border-[#024CEE] focus:shadow-[0_0_0_3px_rgba(2,76,238,0.07)]";
 
   return (
     <div>
-      <label className="block text-[0.8rem] font-medium text-[#111827] mb-1.5">
+      <label
+        htmlFor={inputId}
+        className="block text-[0.8rem] font-medium text-[#111827] mb-1.5"
+      >
         {label} {required && <span className="text-red-600">*</span>}
       </label>
       <div className="relative">
-        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280] text-[15px] pointer-events-none">🔒</span>
         <input
+          id={inputId}
+          name={name}
           type={showPassword ? "text" : "password"}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className={`${inputStyle} pl-10 pr-10 ${
-            error ? "border-red-500 focus:border-red-500" : "border-[#E5E7EB] focus:border-[#024CEE]"
+          autoComplete={autoComplete}
+          required={required}
+          aria-invalid={error ? "true" : "false"}
+          aria-describedby={describedBy}
+          className={`${inputStyle} pr-12 ${
+            error
+              ? "border-red-500 focus:border-red-500"
+              : "border-[#E5E7EB] focus:border-[#024CEE]"
           }`}
         />
         <button
           type="button"
           onClick={onTogglePassword}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7280] text-sm cursor-pointer select-none p-1"
+          aria-label={showPassword ? t("common.hidePassword") : t("common.showPassword")}
+          aria-pressed={Boolean(showPassword)}
+          className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-lg text-[#6B7280] hover:text-[#111827] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#024CEE] focus-visible:ring-offset-2"
         >
-          {showPassword ? "🙈" : "👁"}
+          {showPassword ? (
+            <EyeOff size={18} aria-hidden="true" />
+          ) : (
+            <Eye size={18} aria-hidden="true" />
+          )}
         </button>
       </div>
-      {error && <p className="text-[0.73rem] text-red-600 mt-[5px] ml-1 flex items-center gap-1">⚠ {error}</p>}
+      {hint && !error && (
+        <p id={hintId} className="text-[0.73rem] text-[#6B7280] mt-1 ml-1">
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p
+          id={errorId}
+          role="alert"
+          className="text-[0.73rem] text-red-600 mt-[5px] ml-1"
+        >
+          {error}
+        </p>
+      )}
       {showStrength && value && (
         <>
-          <div className="mt-2 flex gap-1 px-1">
+          <div className="mt-2 flex gap-1 px-1" aria-hidden="true">
             {[1, 2, 3, 4, 5].map((i) => (
               <div
                 key={i}
@@ -59,13 +105,9 @@ const PasswordInput = ({
                   i <= getPasswordStrength(value)
                     ? i <= 1
                       ? "bg-[#49B7DF]"
-                      : i <= 2
-                      ? "bg-[#024CEE]"
-                      : i <= 3
-                      ? "bg-[#024CEE]"
                       : i <= 4
-                      ? "bg-[#024CEE]"
-                      : "bg-[#0229a8]"
+                        ? "bg-[#024CEE]"
+                        : "bg-[#0229a8]"
                     : "bg-[#E5E7EB]"
                 }`}
               />

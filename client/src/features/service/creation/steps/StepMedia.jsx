@@ -13,7 +13,6 @@ const StepMedia = ({
   onAssetDeleted,
   onBack,
   onNext,
-  isEditMode,
 }) => {
   const handleFileChange = (e, type) => {
     const file = e.target.files[0];

@@ -1,46 +1,130 @@
-import React from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { useProfile } from "../../contexts/ProfileContext";
 import { useNotifications } from "../../contexts/NotificationContext";
-import { 
-  LayoutDashboard, MessageSquare, Bell, ShoppingBag, Briefcase, 
-  Calendar, Users, Wallet, UserCircle, ShieldCheck, Settings, 
-  BookOpen, ChevronLeft, ChevronRight, LogOut, Home
+import { getVerificationProfile } from "../../api/providerPortalApi";
+import {
+  LayoutDashboard,
+  MessageSquare,
+  Bell,
+  ShoppingBag,
+  Briefcase,
+  Calendar,
+  Users,
+  Wallet,
+  UserCircle,
+  ShieldCheck,
+  Settings,
+  BookOpen,
+  ChevronLeft,
+  ChevronRight,
+  AlertCircle,
+  Video,
+  X,
 } from "lucide-react";
 
 const navItems = [
-  { section: "Overview", items: [
-    { path: "/updated-dashboard", icon: LayoutDashboard, label: "Dashboard", badge: null },
-    { path: "/updated-dashboard/messages", icon: MessageSquare, label: "Messages", badge: null },
-    { path: "/updated-dashboard/notifications", icon: Bell, label: "Notifications", badge: "unread", badgeColor: "nb-red" },
-  ]},
-  { section: "Work", items: [
-    { path: "/updated-dashboard/orders", icon: ShoppingBag, label: "Orders", badge: null },
-    { path: "/updated-dashboard/services", icon: Briefcase, label: "My Services", badge: null },
-    { path: "/updated-dashboard/events", icon: Calendar, label: "Events", badge: null },
-    { path: "/updated-dashboard/clients", icon: Users, label: "Clients", badge: null },
-  ]},
-  { section: "Finance", items: [
-    { path: "/updated-dashboard/finance", icon: Wallet, label: "Finance", badge: null },
-  ]},
-  { section: "Account", items: [
-    { path: "/updated-dashboard/profile", icon: UserCircle, label: "Profile", badge: null },
-    { path: "/updated-dashboard/verification", icon: ShieldCheck, label: "Verification Centre", badge: "!", badgeColor: "nb-sky" },
-    { path: "/updated-dashboard/settings", icon: Settings, label: "Settings", badge: null },
-  ]},
-  { section: "Help", items: [
-    { path: "/updated-dashboard/guide", icon: BookOpen, label: "Guide", badge: null },
-  ]},
+  {
+    section: "Overview",
+    items: [
+      { path: "/updated-dashboard", icon: LayoutDashboard, label: "Dashboard" },
+      { path: "/updated-dashboard/messages", icon: MessageSquare, label: "Messages" },
+      { path: "/updated-dashboard/notifications", icon: Bell, label: "Notifications", badge: "unread", badgeColor: "nb-red" },
+    ],
+  },
+  {
+    section: "Work",
+    items: [
+      { path: "/updated-dashboard/orders", icon: ShoppingBag, label: "Orders" },
+      { path: "/updated-dashboard/services", icon: Briefcase, label: "My Services" },
+      { path: "/updated-dashboard/disputes", icon: AlertCircle, label: "Disputes" },
+      { path: "/updated-dashboard/events", icon: Calendar, label: "Events" },
+      { path: "/updated-dashboard/event-library", icon: Video, label: "Event Library" },
+      { path: "/updated-dashboard/clients", icon: Users, label: "Clients" },
+    ],
+  },
+  {
+    section: "Finance",
+    items: [{ path: "/updated-dashboard/finance", icon: Wallet, label: "Finance" }],
+  },
+  {
+    section: "Account",
+    items: [
+      { path: "/updated-dashboard/profile", icon: UserCircle, label: "Profile" },
+      { path: "/updated-dashboard/verification", icon: ShieldCheck, label: "Verification Centre", badge: "verification", badgeColor: "nb-sky" },
+      { path: "/updated-dashboard/settings", icon: Settings, label: "Settings" },
+    ],
+  },
+  {
+    section: "Help",
+    items: [{ path: "/updated-dashboard/guide", icon: BookOpen, label: "Guide" }],
+  },
 ];
 
-export default function UpdatedDashboardSidebar({ collapsed, open, onToggleCollapse, onCloseMobile }) {
+function verificationNeedsAction(requests) {
+  if (!Array.isArray(requests) || requests.length === 0) return true;
+  const latestByType = {};
+  requests.forEach((request) => {
+    if (!latestByType[request.type]) latestByType[request.type] = request;
+  });
+  if (!latestByType.identity) return true;
+  return Object.values(latestByType).some((request) =>
+    ["rejected", "adminRequest"].includes(request.status),
+  );
+}
+
+export default function UpdatedDashboardSidebar({
+  collapsed,
+  open,
+  onToggleCollapse,
+  onCloseMobile,
+}) {
   const location = useLocation();
   const { profile } = useProfile();
   const { unreadCount } = useNotifications();
+  const [verificationBadge, setVerificationBadge] = useState(false);
+  const [verificationTick, setVerificationTick] = useState(0);
+  const sidebarRef = useRef(null);
+
+  useEffect(() => {
+    const handler = () => setVerificationTick((value) => value + 1);
+    window.addEventListener("ga:verification-updated", handler);
+    return () => window.removeEventListener("ga:verification-updated", handler);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const timer = window.setTimeout(() => {
+      const firstLink = sidebarRef.current?.querySelector("a, button");
+      firstLink?.focus?.({ preventScroll: true });
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [open]);
+
+  useEffect(() => {
+    let cancelled = false;
+    getVerificationProfile()
+      .then((data) => {
+        if (!cancelled) {
+          setVerificationBadge(verificationNeedsAction(data?.data || []));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setVerificationBadge(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [location.pathname, verificationTick]);
 
   const getInitials = (name) => {
     if (!name) return "GA";
-    return name.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
+    return name
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .toUpperCase()
+      .slice(0, 2);
   };
 
   const getRoleLabel = (role) => {
@@ -48,18 +132,34 @@ export default function UpdatedDashboardSidebar({ collapsed, open, onToggleColla
       service_provider_root: "Service Provider",
       admin: "Admin",
       super_admin: "Super Admin",
-      client: "Client"
+      client: "Client",
     };
     return roles[role] || "User";
   };
 
-  const isActive = (path) => location.pathname === path || (path !== "/updated-dashboard" && location.pathname.startsWith(path));
+  const isActive = (path) =>
+    location.pathname === path ||
+    (path !== "/updated-dashboard" && location.pathname.startsWith(path));
+
+  const badgeFor = (item) => {
+    if (item.badge === "unread") {
+      return unreadCount > 0 ? String(unreadCount) : null;
+    }
+    if (item.badge === "verification") {
+      return verificationBadge ? "!" : null;
+    }
+    return item.badge || null;
+  };
+
+  const nav = useMemo(() => navItems, []);
 
   return (
-    <aside 
-      className={`sidebar ${collapsed ? 'collapsed' : ''} ${open ? 'open' : ''}`}
+    <aside
+      ref={sidebarRef}
+      id="ga-portal-sidebar"
+      aria-label="Provider portal navigation"
+      className={`ga-portal-sidebar ${collapsed ? "is-collapsed" : ""} ${open ? "is-open" : ""}`}
       style={{
-        width: collapsed ? "56px" : "220px",
         background: "#fff",
         borderRight: "1px solid rgba(2,76,238,0.10)",
         display: "flex",
@@ -67,88 +167,169 @@ export default function UpdatedDashboardSidebar({ collapsed, open, onToggleColla
         position: "sticky",
         top: 0,
         height: "100vh",
-        flexShrink: 0,
-        transition: "width 0.25s",
         overflow: "hidden",
         zIndex: 100,
       }}
     >
       {/* Logo Area */}
-      <div className="logo-area" style={{ padding: "16px 14px 14px", borderBottom: "1px solid rgba(2,76,238,0.10)", display: "flex", alignItems: "center", gap: "8px" }}>
-        <div className="ga-mark" style={{ width: "32px", height: "32px", borderRadius: "8px", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", background: "#fff", border: "1px solid rgba(2,76,238,0.10)", flexShrink: 0 }}>
+      <div
+        className="logo-area"
+        style={{
+          padding: "14px 12px 12px",
+          borderBottom: "1px solid rgba(2,76,238,0.10)",
+          display: "flex",
+          alignItems: "center",
+          gap: "8px",
+          minHeight: "60px",
+        }}
+      >
+        <div
+          className="ga-mark"
+          aria-hidden="true"
+          style={{
+            width: "32px",
+            height: "32px",
+            borderRadius: "8px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            overflow: "hidden",
+            background: "#fff",
+            border: "1px solid rgba(2,76,238,0.10)",
+            flexShrink: 0,
+          }}
+        >
           <div style={{ display: "flex", flexDirection: "column", width: "100%", height: "100%" }}>
             <div style={{ flex: 1, background: "#000" }}></div>
             <div style={{ flex: 1, background: "#d60d2e" }}></div>
             <div style={{ flex: 1, background: "#f6ce17" }}></div>
           </div>
         </div>
-        <div className="ga-logo-text" style={{ display: "flex", flexDirection: "column", transition: "opacity 0.2s" }}>
-          <span style={{ fontSize: "13px", fontWeight: 700, color: "#0a0f1e", lineHeight: 1.1 }}>Germany Assists</span>
+        <div className="ga-logo-text" style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+          <span style={{ fontSize: "13px", fontWeight: 700, color: "#0a0f1e", lineHeight: 1.1 }}>
+            Germany Assist
+          </span>
           <span style={{ fontSize: "10px", color: "#6b7280" }}>Provider Portal</span>
         </div>
-        <button 
+        <button
+          type="button"
+          className="ga-collapse-btn"
           onClick={onToggleCollapse}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           style={{
-            width: "22px", height: "22px", borderRadius: "6px", border: "1px solid rgba(2,76,238,0.10)", 
-            background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", 
-            cursor: "pointer", flexShrink: 0, color: "#6b7280", transition: "background 0.13s", marginLeft: "auto"
+            width: "32px",
+            height: "32px",
+            borderRadius: "6px",
+            border: "1px solid rgba(2,76,238,0.10)",
+            background: "#fff",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            cursor: "pointer",
+            flexShrink: 0,
+            color: "#6b7280",
+            marginLeft: "auto",
           }}
         >
-          {collapsed ? <ChevronRight size={12} /> : <ChevronLeft size={12} />}
+          {collapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
+        </button>
+        <button
+          type="button"
+          className="ga-portal-hamburger"
+          onClick={onCloseMobile}
+          aria-label="Close navigation menu"
+          style={{
+            width: "44px",
+            height: "44px",
+            borderRadius: "10px",
+            border: "1px solid rgba(2,76,238,0.10)",
+            background: "#fff",
+            alignItems: "center",
+            justifyContent: "center",
+            cursor: "pointer",
+            flexShrink: 0,
+            color: "#6b7280",
+            marginLeft: "auto",
+          }}
+        >
+          <X size={18} />
         </button>
       </div>
 
       {/* Navigation */}
-      <nav className="nav" style={{ flex: 1, padding: "10px 8px", overflowY: "auto", overflowX: "hidden" }}>
-        {navItems.map((section, idx) => (
-          <div key={idx}>
-            <div className="nav-label" style={{ 
-              fontSize: "9.5px", fontWeight: 600, letterSpacing: "0.08em", 
-              color: "#6b7280", textTransform: "uppercase", padding: "8px 8px 3px", whiteSpace: "nowrap" 
-            }}>
+      <nav
+        className="nav"
+        style={{ flex: 1, padding: "10px 8px", overflowY: "auto", overflowX: "hidden" }}
+      >
+        {nav.map((section) => (
+          <div key={section.section}>
+            <div
+              className="ga-nav-label nav-label"
+              style={{
+                fontSize: "9.5px",
+                fontWeight: 600,
+                letterSpacing: "0.08em",
+                color: "#6b7280",
+                textTransform: "uppercase",
+                padding: "8px 8px 3px",
+                whiteSpace: "nowrap",
+              }}
+            >
               {section.section}
             </div>
-            {section.items.map((item, itemIdx) => {
+            {section.items.map((item) => {
               const Icon = item.icon;
               const active = isActive(item.path);
-              const badgeValue =
-                item.badge === "unread"
-                  ? unreadCount > 0
-                    ? String(unreadCount)
-                    : null
-                  : item.badge;
+              const badgeValue = badgeFor(item);
               return (
                 <NavLink
-                  key={itemIdx}
+                  key={item.path}
                   to={item.path}
                   onClick={onCloseMobile}
-                  className={`nav-item ${active ? 'active' : ''}`}
+                  title={collapsed ? item.label : undefined}
+                  className={`ga-portal-nav-item nav-item ${active ? "active" : ""}`}
                   style={{
                     display: "flex",
                     alignItems: "center",
                     gap: "9px",
-                    padding: "8px 9px",
+                    padding: "9px 9px",
                     borderRadius: "8px",
                     fontSize: "13px",
-                    fontWeight: 400,
+                    fontWeight: active ? 600 : 400,
                     color: active ? "#024CEE" : "#6b7280",
-                    cursor: "pointer",
                     transition: "all 0.13s",
                     marginBottom: "1px",
                     position: "relative",
                     whiteSpace: "nowrap",
                     background: active ? "rgba(2,76,238,0.07)" : "transparent",
-                    textDecoration: "none"
+                    textDecoration: "none",
                   }}
                 >
-                  <Icon size={15} style={{ flexShrink: 0 }} />
-                  <span className="nav-text" style={{ flex: 1 }}>{item.label}</span>
+                  <Icon size={16} style={{ flexShrink: 0 }} aria-hidden="true" />
+                  <span className="ga-nav-text nav-text" style={{ flex: 1 }}>
+                    {item.label}
+                  </span>
                   {badgeValue && (
-                    <span className={`nb ${item.badgeColor}`} style={{
-                      marginLeft: "auto", fontSize: "10px", fontWeight: 600, 
-                      padding: "1px 6px", borderRadius: "20px", color: "#fff",
-                      background: item.badgeColor === "nb-red" ? "#E53E3E" : item.badgeColor === "nb-blue" ? "#024CEE" : "#49B7DF"
-                    }}>
+                    <span
+                      className={`nb ${item.badgeColor}`}
+                      aria-label={item.badge === "verification" ? "Verification action needed" : undefined}
+                      style={{
+                        marginLeft: "auto",
+                        fontSize: "10px",
+                        fontWeight: 700,
+                        minWidth: "18px",
+                        textAlign: "center",
+                        padding: "1px 6px",
+                        borderRadius: "20px",
+                        color: "#fff",
+                        background:
+                          item.badgeColor === "nb-red"
+                            ? "#E53E3E"
+                            : item.badgeColor === "nb-blue"
+                              ? "#024CEE"
+                              : "#49B7DF",
+                      }}
+                    >
                       {badgeValue}
                     </span>
                   )}
@@ -160,39 +341,65 @@ export default function UpdatedDashboardSidebar({ collapsed, open, onToggleColla
       </nav>
 
       {/* Sidebar Footer - Profile */}
-      <div className="sidebar-footer" style={{ padding: "10px 8px 14px", borderTop: "1px solid rgba(2,76,238,0.10)" }}>
-        <div 
+      <div
+        className="sidebar-footer"
+        style={{ padding: "10px 8px 14px", borderTop: "1px solid rgba(2,76,238,0.10)" }}
+      >
+        <NavLink
+          to="/updated-dashboard/profile"
+          onClick={onCloseMobile}
           className="sp-profile"
-          onClick={() => window.location.href = '/updated-dashboard/profile'}
           style={{
             display: "flex",
             alignItems: "center",
             gap: "9px",
             padding: "9px",
             borderRadius: "9px",
-            cursor: "pointer",
-            transition: "background 0.13s"
+            transition: "background 0.13s",
+            textDecoration: "none",
+            minHeight: "48px",
           }}
         >
-          <div className="s-av" style={{
-            width: "32px", height: "32px", borderRadius: "8px", background: "#024CEE", 
-            display: "flex", alignItems: "center", justifyContent: "center", 
-            color: "#fff", fontSize: "11px", fontWeight: 700, flexShrink: 0
-          }}>
+          <div
+            className="s-av"
+            style={{
+              width: "32px",
+              height: "32px",
+              borderRadius: "8px",
+              background: "#024CEE",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              color: "#fff",
+              fontSize: "11px",
+              fontWeight: 700,
+              flexShrink: 0,
+            }}
+          >
             {getInitials(profile?.name)}
           </div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div className="sp-nm" style={{ fontSize: "12.5px", fontWeight: 600, color: "#0a0f1e", whiteSpace: "nowrap" }}>
-              {profile?.name || "Germany Assists"}
+          <div className="ga-profile-meta" style={{ flex: 1, minWidth: 0 }}>
+            <div
+              className="sp-nm"
+              style={{
+                fontSize: "12.5px",
+                fontWeight: 600,
+                color: "#0a0f1e",
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+              }}
+            >
+              {profile?.name || "Germany Assist"}
             </div>
             <div className="sp-rl" style={{ fontSize: "10.5px", color: "#6b7280", whiteSpace: "nowrap" }}>
               {getRoleLabel(profile?.role)}
             </div>
           </div>
-          <div className="pf-arrow" style={{ marginLeft: "auto", color: "#6b7280" }}>
+          <div className="ga-profile-arrow pf-arrow" style={{ marginLeft: "auto", color: "#6b7280" }}>
             <ChevronRight size={13} />
           </div>
-        </div>
+        </NavLink>
       </div>
     </aside>
   );

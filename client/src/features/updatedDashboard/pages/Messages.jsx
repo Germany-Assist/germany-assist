@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { MessageSquare, Send, RefreshCw, Search, Inbox } from "lucide-react";
 import { useAuth } from "../../../contexts/AuthContext";
 import {
@@ -26,6 +27,9 @@ import {
 export default function Messages() {
   const { user } = useAuth();
   const { snack, showSnack } = useSnack();
+  const [searchParams] = useSearchParams();
+  const withEmail = searchParams.get("with");
+  const conversationParam = searchParams.get("conversation");
   const [conversations, setConversations] = useState([]);
   const [active, setActive] = useState(null);
   const [activeId, setActiveId] = useState(null);
@@ -36,6 +40,7 @@ export default function Messages() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const threadRef = useRef(null);
+  const autoOpenedRef = useRef("");
 
   const loadConversations = useCallback(async () => {
     setLoading(true);
@@ -60,7 +65,8 @@ export default function Messages() {
     }
   }, [active]);
 
-  const open = async (conversation) => {
+  const open = useCallback(async (conversation) => {
+    if (!conversation) return;
     setActiveId(conversation.id);
     setThreadLoading(true);
     setError("");
@@ -76,7 +82,32 @@ export default function Messages() {
     } finally {
       setThreadLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (loading) return;
+    if (!conversationParam && !withEmail) return;
+    const key = `${conversationParam || ""}|${withEmail || ""}`;
+    if (autoOpenedRef.current === key) return;
+    let target = null;
+    if (conversationParam) {
+      target = conversations.find(
+        (conversation) => String(conversation.id) === String(conversationParam),
+      );
+    }
+    if (!target && withEmail) {
+      const needle = withEmail.toLowerCase();
+      target = conversations.find((conversation) =>
+        (conversation.participants || []).some(
+          (participant) => participant.email?.toLowerCase() === needle,
+        ),
+      );
+    }
+    if (target) {
+      autoOpenedRef.current = key;
+      open(target);
+    }
+  }, [loading, conversations, conversationParam, withEmail, open]);
 
   const send = async () => {
     if (!active || !body.trim()) return;
@@ -100,11 +131,22 @@ export default function Messages() {
     if (!search.trim()) return conversations;
     const needle = search.trim().toLowerCase();
     return conversations.filter((conversation) =>
-      conversation.participants.some((participant) =>
-        participant.name.toLowerCase().includes(needle),
+      (conversation.participants || []).some(
+        (participant) =>
+          participant.name?.toLowerCase().includes(needle) ||
+          participant.email?.toLowerCase().includes(needle),
       ),
     );
   }, [conversations, search]);
+
+  const withMissing =
+    Boolean(withEmail) &&
+    !loading &&
+    !conversations.some((conversation) =>
+      (conversation.participants || []).some(
+        (participant) => participant.email?.toLowerCase() === withEmail.toLowerCase(),
+      ),
+    );
 
   const unread = conversations.reduce((sum, conversation) => sum + (conversation.unread || 0), 0);
 
@@ -122,6 +164,24 @@ export default function Messages() {
       />
 
       <ErrorBox>{error}</ErrorBox>
+
+      {withMissing && (
+        <div
+          style={{
+            background: C.light,
+            border: `1px solid ${C.border}`,
+            borderRadius: "9px",
+            padding: "10px 13px",
+            marginBottom: "12px",
+            fontSize: "12px",
+            color: C.muted,
+            lineHeight: 1.55,
+          }}
+        >
+          No conversation with <strong style={{ color: C.text }}>{withEmail}</strong> exists yet.
+          A thread appears here after the client orders a service or starts a chat.
+        </div>
+      )}
 
       <div
         className="ga-grid-2"
@@ -249,7 +309,6 @@ export default function Messages() {
               <CardHeader
                 title={active.participants?.[0]?.name || "Conversation"}
                 subtitle={active.participants?.[0]?.email || "Client"}
-                actions={<Badge tone="green">Escrow protected</Badge>}
               />
               {threadLoading ? (
                 <Loading label="Loading messages…" />

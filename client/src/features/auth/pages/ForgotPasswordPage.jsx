@@ -1,12 +1,21 @@
-import React, { useState, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { forgotPassword, verifyResetCode, resetPassword } from "../../../api/authService";
+import { Eye, EyeOff, Mail } from "lucide-react";
+import {
+  forgotPassword,
+  verifyResetCode,
+  resetPassword,
+} from "../../../api/authService";
+import { useT } from "../../../i18n";
+
+const CODE_LENGTH = 8;
 
 const ForgotPasswordPage = () => {
+  const t = useT();
   const [step, setStep] = useState(1);
   const [email, setEmail] = useState("");
   const [resetToken, setResetToken] = useState("");
-  const [code, setCode] = useState(["", "", "", "", "", "", "", ""]);
+  const [code, setCode] = useState(Array(CODE_LENGTH).fill(""));
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
@@ -17,57 +26,84 @@ const ForgotPasswordPage = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const codeInputs = useRef([]);
+  const mountedRef = useRef(true);
   const navigate = useNavigate();
 
-  const startTimer = () => {
-    setTimer(180);
-    const interval = setInterval(() => {
-      setTimer((prev) => {
-        if (prev <= 1) {
-          clearInterval(interval);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  // Single countdown, cleaned up when the page unmounts or the timer restarts.
+  useEffect(() => {
+    if (timer <= 0) return undefined;
+    const timeout = setTimeout(
+      () => setTimer((value) => Math.max(0, value - 1)),
+      1000,
+    );
+    return () => clearTimeout(timeout);
+  }, [timer]);
+
+  const startTimer = () => setTimer(180);
+
+  const maskEmail = (value) => {
+    const [local = "", domain = ""] = String(value).split("@");
+    if (!local || !domain) return value;
+    return `${local[0]}***${local[local.length - 1]}@${domain}`;
   };
 
-  const maskEmail = (email) => {
-    const [local, domain] = email.split("@");
-    return local[0] + "***" + local[local.length - 1] + "@" + domain;
-  };
-
-  const validateEmail = (email) => {
-    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return regex.test(email);
-  };
+  const validateEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
   const handleSendCode = async () => {
     setError("");
-    if (!validateEmail(email)) {
+    if (!validateEmail(email.trim())) {
       setError("Please enter a valid email address.");
       return;
     }
     setIsLoading(true);
     try {
-      await forgotPassword(email);
+      await forgotPassword(email.trim());
+      if (!mountedRef.current) return;
       setStep(2);
       startTimer();
-      setTimeout(() => codeInputs.current[0]?.focus(), 200);
     } catch (err) {
-      setError(err.response?.data?.message || "Failed to send reset code. Please try again.");
+      if (!mountedRef.current) return;
+      setError(
+        err.response?.data?.message ||
+          "Failed to send reset code. Please try again.",
+      );
     } finally {
-      setIsLoading(false);
+      if (mountedRef.current) setIsLoading(false);
     }
   };
 
-  const handleCodeChange = (index, value) => {
-    if (!/^[a-zA-Z0-9]*$/.test(value)) return;
-    const newCode = [...code];
-    newCode[index] = value;
-    setCode(newCode);
+  const fillCode = (rawValue) => {
+    const digits = String(rawValue)
+      .replace(/[^a-zA-Z0-9]/g, "")
+      .slice(0, CODE_LENGTH);
+    if (!digits) return;
+    const nextCode = Array(CODE_LENGTH).fill("");
+    digits.split("").forEach((char, index) => {
+      nextCode[index] = char;
+    });
+    setCode(nextCode);
+    setError("");
+    codeInputs.current[Math.min(digits.length, CODE_LENGTH - 1)]?.focus();
+  };
 
-    if (value && index < 7) {
+  const handleCodeChange = (index, value) => {
+    if (value.length > 1) {
+      fillCode(value);
+      return;
+    }
+    const char = value.replace(/[^a-zA-Z0-9]/g, "");
+    const newCode = [...code];
+    newCode[index] = char;
+    setCode(newCode);
+    setError("");
+    if (char && index < CODE_LENGTH - 1) {
       codeInputs.current[index + 1]?.focus();
     }
   };
@@ -76,34 +112,45 @@ const ForgotPasswordPage = () => {
     if (e.key === "Backspace" && !code[index] && index > 0) {
       codeInputs.current[index - 1]?.focus();
     }
+    if (e.key === "ArrowLeft" && index > 0) {
+      e.preventDefault();
+      codeInputs.current[index - 1]?.focus();
+    }
+    if (e.key === "ArrowRight" && index < CODE_LENGTH - 1) {
+      e.preventDefault();
+      codeInputs.current[index + 1]?.focus();
+    }
   };
 
   const handleCodePaste = (e) => {
-    e.preventDefault();
-    const pasted = e.clipboardData.getData("text").slice(0, 8);
-    const newCode = pasted.split("").concat(Array(8).fill("")).slice(0, 8);
-    setCode(newCode);
-    if (pasted.length === 8) {
-      codeInputs.current[7]?.focus();
+    const pasted = e.clipboardData?.getData("text") || "";
+    if (pasted) {
+      e.preventDefault();
+      fillCode(pasted);
     }
   };
 
   const handleVerifyCode = async () => {
     const codeStr = code.join("");
-    if (codeStr.length < 8) {
-      setError("Please enter the 8-character code.");
+    if (codeStr.length < CODE_LENGTH) {
+      setError(t("auth.forgot.codeRequired"));
       return;
     }
+    setError("");
     setIsLoading(true);
     try {
       const result = await verifyResetCode(codeStr);
+      if (!mountedRef.current) return;
       setResetToken(result.newToken);
       setStep(3);
-      setTimeout(() => document.getElementById("passwordInput")?.focus(), 200);
     } catch (err) {
-      setError(err.response?.data?.message || "Invalid code. Please check and try again.");
+      if (!mountedRef.current) return;
+      setError(
+        err.response?.data?.message ||
+          "Invalid code. Please check and try again.",
+      );
     } finally {
-      setIsLoading(false);
+      if (mountedRef.current) setIsLoading(false);
     }
   };
 
@@ -111,10 +158,12 @@ const ForgotPasswordPage = () => {
     setError("");
     setSuccessMsg("");
     try {
-      await forgotPassword(email);
-      setSuccessMsg("New code sent! Check your inbox.");
+      await forgotPassword(email.trim());
+      if (!mountedRef.current) return;
+      setSuccessMsg(t("auth.forgot.newCodeSent"));
       startTimer();
-    } catch (err) {
+    } catch {
+      if (!mountedRef.current) return;
       setError("Failed to resend code. Please try again.");
     }
   };
@@ -159,11 +208,16 @@ const ForgotPasswordPage = () => {
     setIsLoading(true);
     try {
       await resetPassword({ token: resetToken, password });
+      if (!mountedRef.current) return;
       setStep(4);
     } catch (err) {
-      setError(err.response?.data?.message || "Failed to reset password. Please try again.");
+      if (!mountedRef.current) return;
+      setError(
+        err.response?.data?.message ||
+          "Failed to reset password. Please try again.",
+      );
     } finally {
-      setIsLoading(false);
+      if (mountedRef.current) setIsLoading(false);
     }
   };
 
@@ -177,31 +231,39 @@ const ForgotPasswordPage = () => {
   const strength = getPasswordStrength();
   const strengthInfo = strengthLevel[Math.max(0, strength - 1)] || strengthLevel[0];
 
+  const isCodeComplete = code.every(Boolean);
+
   return (
     <div className="min-h-screen bg-white text-[#111827] font-[Outfit,sans-serif]">
-      <header className="flex items-center justify-between px-8 py-3.5 border-b border-[#E5E7EB]">
+      <header className="flex items-center justify-between px-4 sm:px-8 py-3.5 border-b border-[#E5E7EB]">
         <Link to="/" className="flex items-center gap-2.5 no-underline">
-          <div className="w-9 h-9 bg-[#024CEE] rounded-lg flex items-center justify-center">
+          <div
+            aria-hidden="true"
+            className="w-9 h-9 bg-[#024CEE] rounded-lg flex items-center justify-center"
+          >
             <svg viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
               <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
               <polyline points="9 22 9 12 15 12 15 22" />
             </svg>
           </div>
           <span className="text-base font-bold text-[#111827]">
-            Germany<span className="text-[#024CEE]">Assists</span>
+            Germany<span className="text-[#024CEE]"> Assist</span>
           </span>
         </Link>
-        <Link to="/signin" className="text-sm text-[#6B7280] no-underline hover:text-[#024CEE] flex items-center gap-1.5">
-          ← Back to Sign In
+        <Link
+          to="/signin"
+          className="text-sm text-[#6B7280] no-underline hover:text-[#024CEE] flex items-center gap-1.5 min-h-11"
+        >
+          <span aria-hidden="true">←</span> {t("auth.forgot.signIn")}
         </Link>
       </header>
 
-      <div className="flex h-[calc(100vh-65px)] bg-[#f8faff]">
-        <div className="flex-1 flex items-center justify-center p-5 overflow-auto">
+      <main className="flex min-h-[calc(100vh-65px)] bg-[#f8faff]">
+        <div className="flex-1 flex items-center justify-center p-4 sm:p-5 overflow-auto">
           <div className="w-full max-w-[420px]">
             {step < 4 && (
               <>
-                <div className="flex items-center gap-0 mb-7">
+                <div className="flex items-center gap-0 mb-7" aria-hidden="true">
                   {[1, 2, 3].map((s) => (
                     <React.Fragment key={s}>
                       <div
@@ -209,52 +271,81 @@ const ForgotPasswordPage = () => {
                           s < step
                             ? "border-green-500 bg-green-500 text-white"
                             : s === step
-                            ? "border-[#024CEE] bg-[#024CEE] text-white shadow-[0_0_0_4px_rgba(2,76,238,0.12)]"
-                            : "border-[#E5E7EB] bg-white text-[#6B7280]"
+                              ? "border-[#024CEE] bg-[#024CEE] text-white shadow-[0_0_0_4px_rgba(2,76,238,0.12)]"
+                              : "border-[#E5E7EB] bg-white text-[#6B7280]"
                         }`}
                       >
                         {s < step ? "✓" : s}
                       </div>
                       {s < 3 && (
-                        <div className={`flex-1 h-0.5 transition-all ${s < step ? "bg-green-500" : "bg-[#E5E7EB]"}`} />
+                        <div
+                          className={`flex-1 h-0.5 transition-all ${s < step ? "bg-green-500" : "bg-[#E5E7EB]"}`}
+                        />
                       )}
                     </React.Fragment>
                   ))}
                 </div>
-                <div className="flex justify-between mb-5">
-                  {["Email", "Verify", "New Password"].map((label, i) => (
+                <div className="flex justify-between mb-5" aria-hidden="true">
+                  {["Email", "Verify", "New password"].map((label, i) => (
                     <span
                       key={label}
                       className={`text-[11px] font-medium text-center flex-1 ${
-                        i + 1 === step ? "text-[#024CEE] font-bold" : i + 1 < step ? "text-green-500" : "text-[#6B7280]"
+                        i + 1 === step
+                          ? "text-[#024CEE] font-bold"
+                          : i + 1 < step
+                            ? "text-green-500"
+                            : "text-[#6B7280]"
                       }`}
                     >
                       {label}
                     </span>
                   ))}
                 </div>
+                <p className="sr-only" role="status">
+                  Step {step} of 3
+                </p>
               </>
             )}
 
             {step === 1 && (
               <div className="animate-fade-up">
-                <div className="text-xs font-semibold text-[#024CEE] uppercase tracking-wider mb-2">Step 1 of 3</div>
-                <h2 className="text-2xl font-extrabold mb-1.5">Forgot your password?</h2>
-                <p className="text-sm text-[#6B7280] mb-5">Enter your email and we'll send you a reset code.</p>
+                <div className="text-xs font-semibold text-[#024CEE] uppercase tracking-wider mb-2">
+                  Step 1 of 3
+                </div>
+                <h1 className="text-2xl font-extrabold mb-1.5">
+                  {t("auth.forgot.title")}
+                </h1>
+                <p className="text-sm text-[#6B7280] mb-5">
+                  {t("auth.forgot.subtitle")}
+                </p>
 
                 {error && (
-                  <div className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-sm mb-4">
-                    <span>⚠</span>
+                  <div
+                    role="alert"
+                    className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-sm mb-4"
+                  >
+                    <span aria-hidden="true">⚠</span>
                     <span>{error}</span>
                   </div>
                 )}
 
                 <div className="mb-5">
-                  <label className="block text-sm font-medium text-[#111827] mb-1.5">Email address</label>
+                  <label
+                    htmlFor="forgot-email"
+                    className="block text-sm font-medium text-[#111827] mb-1.5"
+                  >
+                    {t("common.email")}
+                  </label>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280]">✉</span>
+                    <Mail
+                      size={16}
+                      aria-hidden="true"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280] pointer-events-none"
+                    />
                     <input
+                      id="forgot-email"
                       type="email"
+                      autoComplete="email"
                       value={email}
                       onChange={(e) => {
                         setEmail(e.target.value);
@@ -262,60 +353,89 @@ const ForgotPasswordPage = () => {
                       }}
                       onKeyDown={(e) => e.key === "Enter" && handleSendCode()}
                       placeholder="you@example.com"
-                      className="w-full py-2.5 pl-9 pr-3 border border-[#E5E7EB] rounded-xl text-sm text-[#111827] bg-white outline-none focus:border-[#024CEE] focus:shadow-[0_0_0_3px_rgba(2,76,238,0.07)]"
+                      aria-invalid={error ? "true" : "false"}
+                      className="w-full min-h-11 py-2.5 pl-9 pr-3 border border-[#E5E7EB] rounded-xl text-sm text-[#111827] bg-white outline-none focus:border-[#024CEE] focus:shadow-[0_0_0_3px_rgba(2,76,238,0.07)]"
                     />
                   </div>
                 </div>
 
                 <button
+                  type="button"
                   onClick={handleSendCode}
                   disabled={isLoading}
-                  className="w-full py-3 rounded-xl bg-[#024CEE] text-white font-bold text-sm cursor-pointer transition-all hover:bg-[#0341cc] hover:-translate-y-0.5 hover:shadow-[0_5px_20px_rgba(2,76,238,0.3)] disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="w-full min-h-11 py-3 rounded-xl bg-[#024CEE] text-white font-bold text-sm cursor-pointer transition-all hover:bg-[#0341cc] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
                 >
-                  {isLoading ? "Sending..." : "Send Reset Code"}
+                  {isLoading ? t("auth.forgot.sending") : t("auth.forgot.send")}
                 </button>
 
                 <div className="text-center mt-4 text-sm text-[#6B7280]">
-                  Remembered it? <Link to="/signin" className="text-[#024CEE] font-semibold no-underline hover:underline">Sign in instead</Link>
+                  {t("auth.forgot.remembered")}{" "}
+                  <Link to="/signin" className="text-[#024CEE] font-semibold no-underline hover:underline">
+                    {t("auth.forgot.signIn")}
+                  </Link>
                 </div>
               </div>
             )}
 
             {step === 2 && (
               <div className="animate-fade-up">
-                <div className="text-xs font-semibold text-[#024CEE] uppercase tracking-wider mb-2">Step 2 of 3</div>
-                <h2 className="text-2xl font-extrabold mb-1.5">Check your email</h2>
+                <div className="text-xs font-semibold text-[#024CEE] uppercase tracking-wider mb-2">
+                  Step 2 of 3
+                </div>
+                <h1 className="text-2xl font-extrabold mb-1.5">
+                  {t("auth.forgot.checkEmail")}
+                </h1>
                 <p className="text-sm text-[#6B7280] mb-5">
-                  We sent an 8-character code to <b className="text-[#111827]">{maskEmail(email)}</b>
+                  {t("auth.forgot.sentTo")}{" "}
+                  <b className="text-[#111827] break-all">{maskEmail(email)}</b>
                 </p>
 
                 {error && (
-                  <div className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-sm mb-4">
-                    <span>⚠</span>
+                  <div
+                    role="alert"
+                    className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-sm mb-4"
+                  >
+                    <span aria-hidden="true">⚠</span>
                     <span>{error}</span>
                   </div>
                 )}
                 {successMsg && (
-                  <div className="flex items-start gap-2.5 p-3 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] text-[#166534] text-sm mb-4">
-                    <span>✓</span>
+                  <div
+                    role="status"
+                    className="flex items-start gap-2.5 p-3 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] text-[#166534] text-sm mb-4"
+                  >
+                    <span aria-hidden="true">✓</span>
                     <span>{successMsg}</span>
                   </div>
                 )}
 
                 <div className="mb-4">
-                  <label className="block text-sm font-medium text-[#111827] mb-1.5">Verification code</label>
-                  <div className="flex gap-2.5 justify-between">
+                  <span id="forgot-code-label" className="block text-sm font-medium text-[#111827] mb-1.5">
+                    {t("auth.verify.label")}
+                  </span>
+                  <div
+                    role="group"
+                    aria-labelledby="forgot-code-label"
+                    className="grid grid-cols-8 gap-1 sm:gap-2"
+                  >
                     {code.map((c, i) => (
                       <input
                         key={i}
                         ref={(el) => (codeInputs.current[i] = el)}
                         type="text"
+                        inputMode="text"
+                        autoComplete={i === 0 ? "one-time-code" : "off"}
+                        pattern="[A-Za-z0-9]*"
                         maxLength={1}
                         value={c}
+                        autoFocus={i === 0}
                         onChange={(e) => handleCodeChange(i, e.target.value)}
                         onKeyDown={(e) => handleCodeKeyDown(e, i)}
                         onPaste={handleCodePaste}
-                        className={`w-12 h-14 border rounded-xl text-center text-xl font-bold outline-none transition-all ${
+                        onFocus={(e) => e.target.select()}
+                        aria-label={`${t("auth.verify.charLabel")} ${i + 1} / ${CODE_LENGTH}`}
+                        aria-invalid={error ? "true" : "false"}
+                        className={`w-full min-w-0 h-11 sm:h-14 border-2 rounded-lg sm:rounded-xl text-center text-base sm:text-xl font-bold text-[#111827] bg-white outline-none transition-all ${
                           c
                             ? "border-[#024CEE] bg-[#EBF4FF]"
                             : "border-[#E5E7EB] focus:border-[#024CEE] focus:shadow-[0_0_0_3px_rgba(2,76,238,0.1)]"
@@ -325,35 +445,43 @@ const ForgotPasswordPage = () => {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-xs text-[#6B7280]">Didn't receive it?</span>
+                <div className="flex items-center justify-between mb-4 gap-2">
+                  <span className="text-xs text-[#6B7280]">
+                    {t("auth.verify.didntReceive")}
+                  </span>
                   <button
+                    type="button"
                     onClick={handleResendCode}
                     disabled={timer > 0}
-                    className="text-xs text-[#024CEE] font-semibold bg-none border-none cursor-pointer font-[Outfit] disabled:text-[#6B7280] disabled:cursor-not-allowed"
+                    className="text-xs min-h-11 px-2 text-[#024CEE] font-semibold bg-transparent border-none cursor-pointer disabled:text-[#6B7280] disabled:cursor-not-allowed underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
                   >
-                    {timer > 0 ? `Resend (${Math.floor(timer / 60)}:${(timer % 60).toString().padStart(2, "0")})` : "Resend code"}
+                    {timer > 0
+                      ? `${t("auth.verify.resend")} (${Math.floor(timer / 60)}:${(timer % 60).toString().padStart(2, "0")})`
+                      : t("auth.verify.resend")}
                   </button>
                 </div>
 
                 <button
+                  type="button"
                   onClick={handleVerifyCode}
-                  disabled={isLoading || code.join("").length < 8}
-                  className="w-full py-3 rounded-xl bg-[#024CEE] text-white font-bold text-sm cursor-pointer transition-all hover:bg-[#0341cc] hover:-translate-y-0.5 hover:shadow-[0_5px_20px_rgba(2,76,238,0.3)] disabled:opacity-40 disabled:cursor-not-allowed"
+                  disabled={isLoading || !isCodeComplete}
+                  className="w-full min-h-11 py-3 rounded-xl bg-[#024CEE] text-white font-bold text-sm cursor-pointer transition-all hover:bg-[#0341cc] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
                 >
-                  {isLoading ? "Verifying..." : "Verify Code"}
+                  {isLoading ? t("auth.forgot.verifying") : t("auth.forgot.verify")}
                 </button>
 
                 <div className="text-center mt-4">
                   <button
+                    type="button"
                     onClick={() => {
                       setStep(1);
-                      setCode(["", "", "", "", "", "", "", ""]);
+                      setCode(Array(CODE_LENGTH).fill(""));
                       setError("");
+                      setSuccessMsg("");
                     }}
-                    className="text-sm text-[#6B7280] bg-none border-none cursor-pointer font-[Outfit]"
+                    className="text-sm min-h-11 px-2 text-[#6B7280] bg-transparent border-none cursor-pointer hover:text-[#111827] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
                   >
-                    ← Use a different email
+                    <span aria-hidden="true">←</span> {t("auth.forgot.useDifferent")}
                   </button>
                 </div>
               </div>
@@ -361,24 +489,38 @@ const ForgotPasswordPage = () => {
 
             {step === 3 && (
               <div className="animate-fade-up">
-                <div className="text-xs font-semibold text-[#024CEE] uppercase tracking-wider mb-2">Step 3 of 3</div>
-                <h2 className="text-2xl font-extrabold mb-1.5">Create new password</h2>
-                <p className="text-sm text-[#6B7280] mb-5">Choose a strong password you haven't used before.</p>
+                <div className="text-xs font-semibold text-[#024CEE] uppercase tracking-wider mb-2">
+                  Step 3 of 3
+                </div>
+                <h1 className="text-2xl font-extrabold mb-1.5">
+                  {t("auth.forgot.newPassword")}
+                </h1>
+                <p className="text-sm text-[#6B7280] mb-5">
+                  {t("auth.forgot.newPasswordSubtitle")}
+                </p>
 
                 {error && (
-                  <div className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-sm mb-4">
-                    <span>⚠</span>
+                  <div
+                    role="alert"
+                    className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-sm mb-4"
+                  >
+                    <span aria-hidden="true">⚠</span>
                     <span>{error}</span>
                   </div>
                 )}
 
                 <div className="mb-5">
-                  <label className="block text-sm font-medium text-[#111827] mb-1.5">New password</label>
+                  <label
+                    htmlFor="passwordInput"
+                    className="block text-sm font-medium text-[#111827] mb-1.5"
+                  >
+                    {t("auth.forgot.newPasswordLabel")}
+                  </label>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280]">🔒</span>
                     <input
                       id="passwordInput"
                       type={showPassword ? "text" : "password"}
+                      autoComplete="new-password"
                       value={password}
                       onChange={(e) => {
                         setPassword(e.target.value);
@@ -386,19 +528,22 @@ const ForgotPasswordPage = () => {
                       }}
                       onKeyDown={(e) => e.key === "Enter" && handleResetPassword()}
                       placeholder="At least 8 characters"
-                      className="w-full py-2.5 pl-9 pr-10 border border-[#E5E7EB] rounded-xl text-sm text-[#111827] bg-white outline-none focus:border-[#024CEE] focus:shadow-[0_0_0_3px_rgba(2,76,238,0.07)]"
+                      aria-invalid={error ? "true" : "false"}
+                      className="w-full min-h-11 py-2.5 pl-3 pr-12 border border-[#E5E7EB] rounded-xl text-sm text-[#111827] bg-white outline-none focus:border-[#024CEE] focus:shadow-[0_0_0_3px_rgba(2,76,238,0.07)]"
                     />
                     <button
                       type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7280] cursor-pointer"
+                      onClick={() => setShowPassword((value) => !value)}
+                      aria-label={showPassword ? t("common.hidePassword") : t("common.showPassword")}
+                      aria-pressed={showPassword}
+                      className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-lg text-[#6B7280] hover:text-[#111827] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
                     >
-                      {showPassword ? "🙈" : "👁"}
+                      {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
                     </button>
                   </div>
                   {password && (
                     <div className="mt-2">
-                      <div className="h-1 rounded-full bg-[#E5E7EB] overflow-hidden">
+                      <div className="h-1 rounded-full bg-[#E5E7EB] overflow-hidden" aria-hidden="true">
                         <div
                           className="h-full rounded-full transition-all"
                           style={{ width: strengthInfo.width, background: strengthInfo.color }}
@@ -416,6 +561,7 @@ const ForgotPasswordPage = () => {
                         className={`flex items-center gap-1.5 text-[11px] transition-colors ${req.met ? "text-green-600" : "text-[#6B7280]"}`}
                       >
                         <span
+                          aria-hidden="true"
                           className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center text-[8px] ${
                             req.met ? "bg-green-500 border-green-500 text-white" : "border-[#E5E7EB]"
                           }`}
@@ -429,11 +575,17 @@ const ForgotPasswordPage = () => {
                 </div>
 
                 <div className="mb-5">
-                  <label className="block text-sm font-medium text-[#111827] mb-1.5">Confirm password</label>
+                  <label
+                    htmlFor="confirmPasswordInput"
+                    className="block text-sm font-medium text-[#111827] mb-1.5"
+                  >
+                    {t("common.confirmPassword")}
+                  </label>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280]">🔒</span>
                     <input
+                      id="confirmPasswordInput"
                       type={showConfirmPassword ? "text" : "password"}
+                      autoComplete="new-password"
                       value={confirmPassword}
                       onChange={(e) => {
                         setConfirmPassword(e.target.value);
@@ -441,14 +593,17 @@ const ForgotPasswordPage = () => {
                       }}
                       onKeyDown={(e) => e.key === "Enter" && handleResetPassword()}
                       placeholder="Repeat your password"
-                      className="w-full py-2.5 pl-9 pr-10 border border-[#E5E7EB] rounded-xl text-sm text-[#111827] bg-white outline-none focus:border-[#024CEE] focus:shadow-[0_0_0_3px_rgba(2,76,238,0.07)]"
+                      aria-invalid={confirmPassword && password !== confirmPassword ? "true" : "false"}
+                      className="w-full min-h-11 py-2.5 pl-3 pr-12 border border-[#E5E7EB] rounded-xl text-sm text-[#111827] bg-white outline-none focus:border-[#024CEE] focus:shadow-[0_0_0_3px_rgba(2,76,238,0.07)]"
                     />
                     <button
                       type="button"
-                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7280] cursor-pointer"
+                      onClick={() => setShowConfirmPassword((value) => !value)}
+                      aria-label={showConfirmPassword ? t("common.hidePassword") : t("common.showPassword")}
+                      aria-pressed={showConfirmPassword}
+                      className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-lg text-[#6B7280] hover:text-[#111827] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
                     >
-                      {showConfirmPassword ? "🙈" : "👁"}
+                      {showConfirmPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
                     </button>
                   </div>
                   {confirmPassword && (
@@ -459,24 +614,26 @@ const ForgotPasswordPage = () => {
                 </div>
 
                 <button
+                  type="button"
                   onClick={handleResetPassword}
                   disabled={isLoading}
-                  className="w-full py-3 rounded-xl bg-[#024CEE] text-white font-bold text-sm cursor-pointer transition-all hover:bg-[#0341cc] hover:-translate-y-0.5 hover:shadow-[0_5px_20px_rgba(2,76,238,0.3)] disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="w-full min-h-11 py-3 rounded-xl bg-[#024CEE] text-white font-bold text-sm cursor-pointer transition-all hover:bg-[#0341cc] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
                 >
-                  {isLoading ? "Resetting..." : "Reset Password"}
+                  {isLoading ? t("auth.forgot.resetting") : t("auth.forgot.reset")}
                 </button>
 
                 <div className="text-center mt-4">
                   <button
+                    type="button"
                     onClick={() => {
                       setStep(2);
                       setPassword("");
                       setConfirmPassword("");
                       setError("");
                     }}
-                    className="text-sm text-[#6B7280] bg-none border-none cursor-pointer font-[Outfit]"
+                    className="text-sm min-h-11 px-2 text-[#6B7280] bg-transparent border-none cursor-pointer hover:text-[#111827] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
                   >
-                    ← Back to code
+                    <span aria-hidden="true">←</span> {t("auth.forgot.backToCode")}
                   </button>
                 </div>
               </div>
@@ -484,24 +641,30 @@ const ForgotPasswordPage = () => {
 
             {step === 4 && (
               <div className="animate-fade-up text-center">
-                <div className="w-[72px] h-[72px] rounded-full bg-gradient-to-br from-green-100 to-green-200 border-2 border-green-400 flex items-center justify-center text-4xl mx-auto mb-5">
+                <div
+                  aria-hidden="true"
+                  className="w-[72px] h-[72px] rounded-full bg-gradient-to-br from-green-100 to-green-200 border-2 border-green-400 flex items-center justify-center text-4xl mx-auto mb-5"
+                >
                   🎉
                 </div>
-                <h2 className="text-2xl font-extrabold mb-2">Password reset!</h2>
+                <h1 className="text-2xl font-extrabold mb-2">
+                  {t("auth.forgot.successTitle")}
+                </h1>
                 <p className="text-sm text-[#6B7280] mb-6 leading-relaxed">
-                  Your password has been updated successfully. You can now sign in with your new password.
+                  {t("auth.forgot.successBody")}
                 </p>
                 <button
+                  type="button"
                   onClick={() => navigate("/signin")}
-                  className="w-full py-3 rounded-xl bg-[#024CEE] text-white font-bold text-sm cursor-pointer transition-all hover:bg-[#0341cc] hover:-translate-y-0.5 hover:shadow-[0_5px_20px_rgba(2,76,238,0.3)]"
+                  className="w-full min-h-11 py-3 rounded-xl bg-[#024CEE] text-white font-bold text-sm cursor-pointer transition-all hover:bg-[#0341cc] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
                 >
-                  Go to Sign In
+                  {t("auth.forgot.goSignIn")}
                 </button>
               </div>
             )}
           </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 };

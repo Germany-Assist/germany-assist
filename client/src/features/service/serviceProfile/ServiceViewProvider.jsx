@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { ChevronRight, Loader2, ShieldCheck, Mail, Globe } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
-import adminApis from "../../../api/adminApis";
 import ImageGallery from "../../../components/ui/ImageGallery";
 import NavigationBar from "../../../components/ui/NavigationBar";
 import StatusModal from "../../../components/ui/StatusModal";
 import { providerPrivateView } from "../../../api/serviceProviderApis";
+import { formatPrice } from "./formatPrice";
 
 const ServiceViewProvider = () => {
   const { id } = useParams();
@@ -190,7 +190,7 @@ const ServiceViewProvider = () => {
                         {option.label}
                       </span>
                       <span className="text-lg font-black text-emerald-500">
-                        ${option.price}
+                        {formatPrice(option.price)}
                       </span>
                     </div>
 

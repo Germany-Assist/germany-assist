@@ -45,19 +45,19 @@ const SigninLeftPanel = () => {
         Everything in one place
       </div>
 
-      <h1
+      <h2
         className="text-2xl font-extrabold text-[#0a1a3a] tracking-tight leading-tight mb-2 animate-fade-up"
         style={{ animationDelay: "0.1s" }}
       >
         Everything you need
         <br />
         <span className="text-[#024CEE]">to thrive in Germany</span>
-      </h1>
+      </h2>
       <p
         className="text-sm text-[#4a6080] leading-relaxed mb-5 animate-fade-up"
         style={{ animationDelay: "0.15s" }}
       >
-        From visa consulting to language courses — Germany Assists connects you
+        From visa consulting to language courses — Germany Assist connects you
         with the right services at the right time.
       </p>
 

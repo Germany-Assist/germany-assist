@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import NavigationBar from "../components/ui/NavigationBar";
 import TimelineView from "../features/timeline/timelineView";
-import { fetchAllPostsApi, fetchTimelineApi } from "../api/profile";
+import { fetchTimelineApi } from "../api/profile";
 import { useParams } from "react-router-dom";
 import banner from "../../src/assets/placeholders/t4.avif";
 import { Loader2 } from "lucide-react";

@@ -1,6 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
 import { MoreVertical } from "lucide-react";
-import { createPortal } from "react-dom";
 
 const ActionMenu = ({ actions }) => {
   const [open, setOpen] = useState(false);
@@ -16,10 +15,13 @@ const ActionMenu = ({ actions }) => {
   return (
     <div ref={ref} className="relative text-right">
       <button
+        type="button"
         onClick={() => setOpen(!open)}
-        className="p-1 rounded-md hover:bg-gray-100"
+        aria-label="Open actions menu"
+        aria-expanded={open}
+        className="flex h-11 w-11 items-center justify-center rounded-md hover:bg-gray-100"
       >
-        <MoreVertical size={16} />
+        <MoreVertical size={16} aria-hidden="true" />
       </button>
 
       {open && (

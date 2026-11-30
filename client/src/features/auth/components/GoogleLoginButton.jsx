@@ -10,6 +10,7 @@ export default function GoogleLoginButton({
   signin = false,
   setError,
   rememberMe = true,
+  returnTo,
 }) {
   const { googleLogin } = useAuth();
   const callbackRef = useRef(handleGoogleResponse);
@@ -40,7 +41,7 @@ export default function GoogleLoginButton({
             credential: response.credential,
             rememberMe, // This will now correctly pull the fresh prop value
           };
-          await googleLogin(payload);
+          await googleLogin(payload, { returnTo });
         } else {
           const resp = await googleRetrieveInfo(response.credential);
           if (callbackRef.current) {
@@ -69,7 +70,7 @@ export default function GoogleLoginButton({
     }
 
     // Adding rememberMe here ensures the effect re-runs and captures the new state
-  }, [signin, googleLogin, rememberMe]);
+  }, [signin, googleLogin, rememberMe, returnTo, setError]);
 
   /**
    * This function triggers the actual Google Account Picker.

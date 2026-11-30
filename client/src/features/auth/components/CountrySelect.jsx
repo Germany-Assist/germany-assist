@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useId, useMemo } from "react";
 import Select from "react-select";
 import countryList from "react-select-country-list";
 
@@ -9,7 +9,12 @@ const CountrySelect = ({
   error,
   placeholder,
   required,
+  id,
 }) => {
+  const generatedId = useId();
+  const inputId = id || `${generatedId}-country`;
+  const errorId = `${inputId}-error`;
+
   // 1. Get standardized list
   const options = useMemo(() => countryList().getData(), []);
 
@@ -37,16 +42,22 @@ const CountrySelect = ({
 
   return (
     <div className="w-full">
-      <label className="block text-sm font-medium text-[#111827] mb-1">
+      <label
+        htmlFor={inputId}
+        className="block text-sm font-medium text-[#111827] mb-1"
+      >
         {label} {required && <span className="text-red-600">*</span>}
       </label>
       <Select
+        inputId={inputId}
         options={customOptions}
         isClearable={true}
         value={currentSelection}
         // Pass the CODE (DE) back to the form state
         onChange={(opt) => onChange(opt ? opt.value : null)}
         placeholder={placeholder}
+        aria-invalid={error ? "true" : "false"}
+        aria-describedby={error ? errorId : undefined}
         classNamePrefix="react-select"
         styles={{
           control: (base, state) => ({
@@ -63,7 +74,11 @@ const CountrySelect = ({
           }),
         }}
       />
-      {error && <p className="text-xs text-red-500 mt-1 ml-1">{error}</p>}
+      {error && (
+        <p id={errorId} role="alert" className="text-xs text-red-600 mt-1 ml-1">
+          {error}
+        </p>
+      )}
     </div>
   );
 };

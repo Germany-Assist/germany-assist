@@ -36,5 +36,55 @@ export async function updateSecurity(req, res, next) {
   }
 }
 
-const settingsController = { get, update, updateSecurity };
+export async function setupTwoFactor(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, PROVIDER_ROLES);
+    res
+      .status(200)
+      .json(await settingsService.setupTwoFactor(req.auth.relatedId));
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function enableTwoFactor(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, PROVIDER_ROLES);
+    res
+      .status(200)
+      .json(
+        await settingsService.enableTwoFactor(
+          req.auth.relatedId,
+          req.body.code,
+        ),
+      );
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function disableTwoFactor(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, PROVIDER_ROLES);
+    res
+      .status(200)
+      .json(
+        await settingsService.disableTwoFactor(
+          req.auth.relatedId,
+          req.body.code,
+        ),
+      );
+  } catch (error) {
+    next(error);
+  }
+}
+
+const settingsController = {
+  get,
+  update,
+  updateSecurity,
+  setupTwoFactor,
+  enableTwoFactor,
+  disableTwoFactor,
+};
 export default settingsController;

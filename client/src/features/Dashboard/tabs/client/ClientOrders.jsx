@@ -1,47 +1,61 @@
-import React, { useCallback, useEffect, useState } from "react";
-import {
-  fetchClientOrders,
-  openNewDispute,
-} from "../../../../api/clientUserApis";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Link, Outlet, useLocation, useSearchParams } from "react-router-dom";
 import {
   AlertTriangle,
+  ArrowRight,
+  CalendarClock,
   Filter,
-  Gavel,
   LayoutGrid,
-  Loader2,
-  History,
+  MessageSquare,
+  Package,
+  RefreshCw,
+  Search,
+  ShoppingBag,
 } from "lucide-react";
-import ActionGroup from "../../../../components/ui/dashboard/ActionGroup";
-import MultiUseTable from "../../../../components/ui/dashboard/MultiUseTable";
-import TransactionCell from "../../../../components/ui/dashboard/TransactionCell";
-import OrderStatusBadge from "../../../../components/ui/dashboard/OrderStatusBadge";
+import { fetchClientOrders, openNewDispute } from "../../../../api/clientUserApis";
 import DisputeModal from "../../../../components/ui/dashboard/DisputeModal";
-import StatusModal from "../../../../components/ui/StatusModal";
-import { getErrorMessage } from "../../../../api/errorMessages";
-import { Navigate, useNavigate } from "react-router-dom";
-import DashboardHeader from "../../../../components/ui/dashboard/DashboardHeader";
-import LoadingIcon from "../../../../components/ui/LoadingIcon";
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  ErrorState,
+  InlineNotice,
+  Input,
+  LoadingState,
+  PageHeader,
+  Pagination,
+  Select,
+  StatusBadge,
+  errorText,
+  formatDate,
+  formatMoney,
+} from "../../clientUi";
+
 export default function ClientOrders() {
+  const [searchParams] = useSearchParams();
+  const { pathname } = useLocation();
+  const isOrderDetail = /^\/dashboard\/orders\/[^/]+/.test(pathname);
   const [orders, setOrders] = useState([]);
   const [meta, setMeta] = useState({ page: 1, totalPages: 1, total: 0 });
-  const [tableLoading, setTableLoading] = useState(false);
-  const [disputeOrderId, setDisputeOrderId] = useState(null);
-  const [statusModalCon, setStatusModalCon] = useState(null);
-  const navigate = useNavigate(null);
-
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [noticeTone, setNoticeTone] = useState("success");
+  const [disputeOrder, setDisputeOrder] = useState(null);
+  const [search, setSearch] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
   const [filters, setFilters] = useState({
     page: 1,
     limit: 20,
-    status: "",
+    status: searchParams.get("status") || "",
     type: "",
-    onlyDisputed: false,
+    onlyDisputed: searchParams.get("disputed") === "true",
   });
 
-  const handleFilterChange = (key, value) => {
-    setFilters((prev) => ({ ...prev, [key]: value, page: 1 }));
-  };
-  const fetchFilteredData = useCallback(async () => {
-    setTableLoading(true);
+  const loadOrders = useCallback(async () => {
+    setLoading(true);
+    setError("");
     try {
       const params = {
         page: filters.page,
@@ -51,170 +65,388 @@ export default function ClientOrders() {
         ...(filters.onlyDisputed && { onlyDisputed: true }),
       };
       const response = await fetchClientOrders(params);
-      setOrders(response.data || []);
-      setMeta(response.meta || { page: 1, totalPages: 1 });
+      setOrders(response?.data || []);
+      setMeta(response?.meta || { page: 1, totalPages: 1, total: 0 });
     } catch (err) {
-      console.error(err);
+      setError(errorText(err, "Could not load your orders."));
     } finally {
-      setTableLoading(false);
+      setLoading(false);
     }
   }, [filters]);
 
   useEffect(() => {
-    fetchFilteredData(filters);
-  }, [filters]);
+    if (isOrderDetail) return;
+    loadOrders();
+  }, [loadOrders, reloadKey, isOrderDetail]);
+
+  const updateFilter = (key, value) => {
+    setFilters((current) => ({ ...current, [key]: value, page: 1 }));
+  };
+
+  const visibleOrders = useMemo(() => {
+    const needle = search.trim().toLowerCase();
+    if (!needle) return orders;
+    return orders.filter((order) =>
+      [
+        order.serviceTitle,
+        order.orderId,
+        order.status,
+        order.type,
+        order.client?.name,
+        order.client?.email,
+      ]
+        .filter(Boolean)
+        .some((value) => String(value).toLowerCase().includes(needle)),
+    );
+  }, [orders, search]);
 
   const handleDispute = async (data) => {
+    if (!disputeOrder) return;
+    setNotice("");
+    setNoticeTone("success");
     try {
-      const payload = { ...data, orderId: disputeOrderId };
-      const res = await openNewDispute(payload);
-      setStatusModalCon({
-        isOpen: true,
-        message: res.message || "Dispute is now open",
-        onClose: () => setStatusModalCon(null),
+      const response = await openNewDispute({
+        ...data,
+        orderId: disputeOrder.orderId,
       });
-    } catch (error) {
-      const errorMessage = getErrorMessage(error);
-      setStatusModalCon({
-        isOpen: true,
-        type: "error",
-        message: errorMessage,
-        onClose: () => setStatusModalCon(null),
-      });
+      setNotice(response?.message || "Your dispute has been opened.");
+      setDisputeOrder(null);
+      setReloadKey((key) => key + 1);
+    } catch (err) {
+      setNoticeTone("error");
+      setNotice(errorText(err, "The dispute could not be opened."));
     }
   };
-  // flag i stopped here im to sleepy i need to fix this
-  const columns = [
-    {
-      header: "Transaction",
-      render: (order) => {
-        const isDisputed = order.dispute !== null;
-        return (
-          <TransactionCell
-            title={order.serviceTitle}
-            subtext={`ORDER ID ${order.orderId}`}
-            icon={isDisputed ? Gavel : History}
-            variant={isDisputed ? "danger" : "default"}
-          />
-        );
-      },
-    },
-    {
-      header: "Status",
-      render: (row) => <OrderStatusBadge status={row.status} />,
-    },
-    {
-      header: "Action",
-      align: "right",
-      render: (row) => (
-        <ActionGroup
-          actions={[
-            {
-              label: "Open Dispute",
-              show:
-                (row.status === "pending_completion" ||
-                  row.status === "active") &&
-                !row.dispute,
-              onClick: () => setDisputeOrderId(row.orderId),
-              variant: "danger",
-            },
-            {
-              label: "Go To Dispute Center",
-              show: Boolean(row.dispute),
-              onClick: () => console.log(row.dispute.id),
-              variant: "danger",
-            },
-            {
-              label: "Go To Conversation",
-              show: row.serviceType === "oneTime",
-              onClick: () => console.log(row),
-              variant: "secondary",
-            },
-            {
-              label: "Go To Timeline",
-              show: row.serviceType === "timeline",
-              onClick: () => navigate(`/timeline/${row.relatedId}`),
-              variant: "secondary",
-            },
-          ]}
-        />
-      ),
-    },
-  ];
+
+  const hasFilters =
+    Boolean(filters.status) || Boolean(filters.type) || filters.onlyDisputed;
+  const shownCount = visibleOrders.length;
+
+  if (isOrderDetail) return <Outlet />;
+
   return (
-    <div className="max-w-7xl mx-auto space-y-6 p-6">
+    <div className="space-y-5">
       <DisputeModal
-        isOpen={disputeOrderId}
-        onClose={() => setDisputeOrderId(null)}
-        itemName={`Order id ${disputeOrderId}`}
+        isOpen={Boolean(disputeOrder)}
+        onClose={() => setDisputeOrder(null)}
+        itemName={disputeOrder?.serviceTitle || `order ${disputeOrder?.orderId || ""}`}
         onSubmit={handleDispute}
       />
-      <StatusModal {...statusModalCon} />
-      <div className="max-w-6xl mx-auto space-y-8">
-        <DashboardHeader
-          title={"Orders Console"}
-          subtitle={"Client Order Control center"}
-        />
-      </div>
-      {/* TODO i should create reuseable component */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-        <div className="relative group col-span-1">
-          <Filter
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400"
-            size={14}
-          />
-          <select
-            value={filters.status}
-            onChange={(e) => handleFilterChange("status", e.target.value)}
-            className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/5 pl-10 pr-4 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest appearance-none focus:ring-2 ring-blue-500/20 transition-all outline-none"
-          >
-            <option value="">All Statuses</option>
-            <option value="active">Active</option>
-            <option value="pending_completion">Pending</option>
-            <option value="completed">Completed</option>
-          </select>
+
+      <PageHeader
+        title="Your orders"
+        description="Open an order to see its details, contact the provider, or raise a dispute if something went wrong."
+        actions={
+          <>
+            <Button
+              variant="secondary"
+              icon={RefreshCw}
+              loading={loading}
+              onClick={() => setReloadKey((key) => key + 1)}
+            >
+              Refresh
+            </Button>
+            <Link
+              to="/services"
+              className="inline-flex min-h-11 items-center rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+            >
+              Browse services
+            </Link>
+          </>
+        }
+      />
+
+      {notice && <InlineNotice tone={noticeTone}>{notice}</InlineNotice>}
+
+      <Card className="p-4">
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+          <div className="relative xl:col-span-2">
+            <label htmlFor="order-search" className="sr-only">
+              Search loaded orders
+            </label>
+            <Search
+              size={17}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              aria-hidden="true"
+            />
+            <Input
+              id="order-search"
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search loaded orders"
+              className="pl-10"
+            />
+            <p className="mt-1.5 text-xs text-slate-500">
+              Search only covers the {orders.length} order
+              {orders.length === 1 ? "" : "s"} loaded on this page.
+            </p>
+          </div>
+
+          <div>
+            <label htmlFor="order-status" className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Status
+            </label>
+            <Select
+              id="order-status"
+              value={filters.status}
+              onChange={(event) => updateFilter("status", event.target.value)}
+            >
+              <option value="">All statuses</option>
+              <option value="active">Active</option>
+              <option value="pending_completion">Pending completion</option>
+              <option value="completed">Completed</option>
+              <option value="cancelled">Cancelled</option>
+            </Select>
+          </div>
+
+          <div>
+            <label htmlFor="order-type" className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Service type
+            </label>
+            <Select
+              id="order-type"
+              value={filters.type}
+              onChange={(event) => updateFilter("type", event.target.value)}
+            >
+              <option value="">All types</option>
+              <option value="oneTime">One-time service</option>
+              <option value="timeline">Timeline service</option>
+            </Select>
+          </div>
         </div>
 
-        <div className="relative group col-span-1">
-          <LayoutGrid
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400"
-            size={14}
-          />
-          <select
-            value={filters.type}
-            onChange={(e) => handleFilterChange("type", e.target.value)}
-            className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/5 pl-10 pr-4 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest appearance-none outline-none"
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <Button
+            variant={filters.onlyDisputed ? "danger" : "secondary"}
+            icon={AlertTriangle}
+            aria-pressed={filters.onlyDisputed}
+            onClick={() => updateFilter("onlyDisputed", !filters.onlyDisputed)}
           >
-            <option value="">All Types</option>
-            <option value="oneTime">One-Time</option>
-            <option value="timeline">Timeline</option>
-          </select>
+            Only disputed
+          </Button>
+          {hasFilters && (
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setSearch("");
+                setFilters({
+                  page: 1,
+                  limit: 20,
+                  status: "",
+                  type: "",
+                  onlyDisputed: false,
+                });
+              }}
+            >
+              Clear filters
+            </Button>
+          )}
+          <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-slate-500">
+            <Filter size={14} aria-hidden="true" />
+            {loading
+              ? "Updating results…"
+              : `${shownCount} shown · ${meta.total ?? orders.length} total`}
+          </span>
         </div>
+      </Card>
 
-        <button
-          onClick={() =>
-            handleFilterChange("onlyDisputed", !filters.onlyDisputed)
-          }
-          className={`flex items-center justify-center gap-2 px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all border ${
-            filters.onlyDisputed
-              ? "bg-red-500 border-red-500 text-white shadow-lg shadow-red-500/20"
-              : "bg-white dark:bg-zinc-900 border-zinc-200 dark:border-white/5 text-zinc-500 hover:border-red-500/50"
-          }`}
-        >
-          <AlertTriangle size={14} /> Only Disputed
-        </button>
-      </div>
-      {tableLoading && <LoadingIcon />}
-      <div className="overflow-x-auto">
-        <MultiUseTable
-          columns={columns}
-          data={orders}
-          loading={tableLoading}
-          pagination={meta}
-          onPageChange={(newPage) =>
-            setFilters((f) => ({ ...f, page: newPage }))
-          }
-        />
+      {error ? (
+        <ErrorState message={error} onRetry={() => setReloadKey((key) => key + 1)} />
+      ) : loading ? (
+        <LoadingState label="Loading orders" rows={4} />
+      ) : visibleOrders.length === 0 ? (
+        <Card>
+          <EmptyState
+            icon={ShoppingBag}
+            title={orders.length === 0 ? "No orders yet" : "No orders match this search"}
+            description={
+              orders.length === 0
+                ? "When you buy a service, the order and its progress will appear here."
+                : "Clear the search or choose a different filter to see your loaded orders."
+            }
+            action={
+              orders.length === 0 ? (
+                <Link
+                  to="/services"
+                  className="inline-flex min-h-11 items-center rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800"
+                >
+                  Browse services
+                </Link>
+              ) : (
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setSearch("");
+                    setFilters({
+                      page: 1,
+                      limit: 20,
+                      status: "",
+                      type: "",
+                      onlyDisputed: false,
+                    });
+                  }}
+                >
+                  Clear search and filters
+                </Button>
+              )
+            }
+          />
+        </Card>
+      ) : (
+        <>
+          <ul className="grid gap-3 lg:grid-cols-2">
+            {visibleOrders.map((order) => {
+              const disputed = Boolean(order.dispute);
+              const canDispute =
+                !disputed &&
+                (order.status === "active" || order.status === "pending_completion");
+              const conversationTarget =
+                order.conversationId ||
+                order.serviceProvider?.email ||
+                order.provider?.email ||
+                order.client?.email ||
+                "";
+              return (
+                <li key={order.orderId}>
+                  <Card className="flex h-full flex-col">
+                    <div className="flex flex-1 flex-col gap-4 p-5">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <StatusBadge status={order.status} />
+                            {order.serviceType && (
+                              <Badge tone="slate">
+                                {order.serviceType === "timeline"
+                                  ? "Timeline"
+                                  : "One-time"}
+                              </Badge>
+                            )}
+                            {disputed && <Badge tone="red">Disputed</Badge>}
+                          </div>
+                          <h2 className="mt-2 text-lg font-semibold leading-6 text-slate-900">
+                            <Link
+                              to={`/dashboard/orders/${order.orderId}`}
+                              className="hover:text-sky-700 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+                            >
+                              {order.serviceTitle || "Service order"}
+                            </Link>
+                          </h2>
+                          <p className="mt-1 text-sm text-slate-500">
+                            Order {order.orderId}
+                          </p>
+                        </div>
+                        <p className="shrink-0 text-lg font-bold text-slate-900">
+                          {formatMoney(order.amount, order.currency)}
+                        </p>
+                      </div>
+
+                      <dl className="grid grid-cols-2 gap-3 text-sm">
+                        <div>
+                          <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                            Ordered
+                          </dt>
+                          <dd className="mt-0.5 flex items-center gap-1.5 text-slate-700">
+                            <CalendarClock size={14} className="text-slate-400" aria-hidden="true" />
+                            {formatDate(order.createdAt)}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                            Last update
+                          </dt>
+                          <dd className="mt-0.5 text-slate-700">
+                            {formatDate(order.updatedAt || order.createdAt)}
+                          </dd>
+                        </div>
+                      </dl>
+
+                      {order.dispute && (
+                        <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">
+                          Dispute status:{" "}
+                          <strong className="font-semibold">
+                            {(order.dispute.status || "open").replaceAll("_", " ")}
+                          </strong>
+                          {order.dispute.reason
+                            ? ` · ${String(order.dispute.reason).replaceAll("_", " ")}`
+                            : ""}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap gap-2 border-t border-slate-100 p-4">
+                      <Link
+                        to={`/dashboard/orders/${order.orderId}`}
+                        className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+                      >
+                        View details
+                        <ArrowRight size={15} aria-hidden="true" />
+                      </Link>
+
+                      {canDispute && (
+                        <Button
+                          variant="danger"
+                          icon={AlertTriangle}
+                          onClick={() => setDisputeOrder(order)}
+                        >
+                          Open dispute
+                        </Button>
+                      )}
+
+                      {disputed && (
+                        <Link
+                          to={`/dashboard/disputes?order=${encodeURIComponent(order.orderId)}`}
+                          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-rose-200 px-4 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
+                        >
+                          <AlertTriangle size={15} aria-hidden="true" />
+                          Dispute centre
+                        </Link>
+                      )}
+
+                      {order.serviceType === "oneTime" && (
+                        <Link
+                          to={
+                            conversationTarget
+                              ? `/dashboard/messages?with=${encodeURIComponent(conversationTarget)}`
+                              : "/dashboard/messages"
+                          }
+                          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:border-sky-500 hover:text-sky-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+                        >
+                          <MessageSquare size={15} aria-hidden="true" />
+                          Conversation
+                        </Link>
+                      )}
+
+                      {order.serviceType === "timeline" && order.relatedId && (
+                        <Link
+                          to={`/timeline/${order.relatedId}`}
+                          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:border-sky-500 hover:text-sky-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+                        >
+                          <Package size={15} aria-hidden="true" />
+                          Timeline
+                        </Link>
+                      )}
+                    </div>
+                  </Card>
+                </li>
+              );
+            })}
+          </ul>
+
+          <Card>
+            <Pagination
+              page={meta.page || filters.page}
+              totalPages={meta.totalPages || 1}
+              onChange={(page) => setFilters((current) => ({ ...current, page }))}
+              label="Orders pagination"
+            />
+          </Card>
+        </>
+      )}
+
+      <div className="flex items-center gap-2 text-sm text-slate-500">
+        <LayoutGrid size={16} aria-hidden="true" />
+        Orders are sorted newest first.
       </div>
     </div>
   );

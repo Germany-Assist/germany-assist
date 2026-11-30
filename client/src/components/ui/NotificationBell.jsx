@@ -2,40 +2,49 @@ import React from "react";
 import { Bell } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useNotifications } from "../../contexts/NotificationContext";
+import { useProfile } from "../../contexts/ProfileContext";
 
-const NotificationBell = ({ className }) => {
+const isProvider = (role) =>
+  role === "service_provider_root" || role === "service_provider_rep";
+
+const NotificationBell = ({ className = "" }) => {
   const navigate = useNavigate();
   const { unreadCount } = useNotifications();
-  const notificationsPath = "/dashboard/notifications";
-  const handleClick = () => {
-    navigate(notificationsPath);
-  };
+  const { profile } = useProfile();
+
+  const notificationsPath = isProvider(profile?.role)
+    ? "/updated-dashboard/notifications"
+    : "/dashboard/notifications";
+
+  const label =
+    unreadCount > 0
+      ? `Notifications, ${unreadCount} unread`
+      : "Notifications";
 
   return (
-    <div
-      onClick={handleClick}
-      className={`relative cursor-pointer group ${className}`}
+    <button
+      type="button"
+      onClick={() => navigate(notificationsPath)}
+      aria-label={label}
+      className={`relative inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white ${className}`}
     >
-      {/* Bell Icon */}
       <Bell
-        size={32}
-        className={`transition-all duration-300 
-        ${
-          unreadCount > 0
-            ? "text-red-500 animate-pulse"
-            : "text-zinc-600 dark:text-zinc-300"
+        size={22}
+        aria-hidden="true"
+        className={
+          unreadCount > 0 ? "text-sky-700 dark:text-sky-400" : undefined
         }
-        group-hover:scale-110`}
       />
-
-      {/* Badge */}
       {unreadCount > 0 && (
-        <span className="absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[10px] font-bold min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full shadow-md ring-2 ring-white dark:ring-zinc-900">
+        <span
+          aria-hidden="true"
+          className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white ring-2 ring-white dark:ring-slate-950"
+        >
           {unreadCount > 9 ? "9+" : unreadCount}
         </span>
       )}
-    </div>
+    </button>
   );
-}
+};
 
-export default NotificationBell
+export default NotificationBell;

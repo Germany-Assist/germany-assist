@@ -1,0 +1,553 @@
+const now = new Date("2026-11-30T10:00:00.000Z").toISOString();
+
+// jwt-decode only reads the payload; the signature is irrelevant for tests.
+const mockToken = (() => {
+  const header = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" }))
+    .toString("base64url");
+  const payload = Buffer.from(
+    JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 60 * 60, id: 1 }),
+  ).toString("base64url");
+  return `${header}.${payload}.test-signature`;
+})();
+
+export const clientProfile = {
+  id: 2,
+  firstName: "Carla",
+  lastName: "Client",
+  email: "client@example.com",
+  role: "client",
+  relatedId: null,
+  relatedType: "client",
+  image: null,
+  isVerified: true,
+  unReadNotifications: 2,
+  favorites: [
+    {
+      id: 1,
+      service: {
+        id: "srv_1",
+        title: "Relocation package",
+        description: "End-to-end relocation support.",
+      },
+    },
+  ],
+};
+
+export const providerProfile = {
+  id: 7,
+  firstName: "Pia",
+  lastName: "Provider",
+  email: "provider@example.com",
+  role: "service_provider_root",
+  relatedId: 7,
+  relatedType: "ServiceProvider",
+  name: "Pia Provider",
+  image: null,
+  isVerified: true,
+  unReadNotifications: 1,
+  favorites: [],
+};
+
+export const adminProfile = {
+  id: 9,
+  firstName: "Ada",
+  lastName: "Admin",
+  email: "admin@example.com",
+  role: "admin",
+  relatedId: null,
+  relatedType: "admin",
+  image: null,
+  isVerified: true,
+  unReadNotifications: 0,
+  favorites: [],
+};
+
+export const serviceList = [
+  {
+    id: "srv_1",
+    title: "Relocation package",
+    description: "End-to-end relocation support with a verified specialist.",
+    image: null,
+    serviceProvider: "Pia Provider",
+    rating: 4.8,
+    totalReviews: 12,
+    type: "oneTime",
+    variants: { minPrice: 49, maxPrice: 129 },
+  },
+  {
+    id: "srv_2",
+    title: "Visa consultation",
+    description: "A focused consultation for your Blue Card application.",
+    image: null,
+    serviceProvider: "Pia Provider",
+    rating: 0,
+    totalReviews: 0,
+    type: "oneTime",
+    variants: { minPrice: 0, maxPrice: 0 },
+  },
+];
+
+export const serviceDetail = {
+  id: "srv_1",
+  title: "Relocation package",
+  description:
+    "End-to-end relocation support: visa guidance, Anmeldung, and housing search.",
+  type: "oneTime",
+  rating: 4.8,
+  totalReviews: 12,
+  assets: [],
+  category: { id: 1, title: "relocation", label: "Relocation" },
+  serviceProvider: {
+    id: 7,
+    name: "Pia Provider",
+    isVerified: true,
+  },
+  variants: [
+    { id: "var_1", label: "Basic", price: 49, deliveryTime: 7 },
+    { id: "var_2", label: "Premium", price: 129, deliveryTime: 3 },
+  ],
+  timelines: [],
+  reviews: [],
+};
+
+export const providerPublic = {
+  id: 7,
+  name: "Pia Provider",
+  about: "Verified relocation specialist with ten years of experience.",
+  image: null,
+  isVerified: true,
+  rating: 4.8,
+  totalReviews: 12,
+  type: "company",
+  services: [
+    {
+      id: "srv_1",
+      title: "Relocation package",
+      rating: 4.8,
+      image: null,
+    },
+  ],
+};
+
+export const clientOrder = {
+  orderId: "ord_1",
+  serviceId: "srv_1",
+  serviceType: "oneTime",
+  relatedId: "var_1",
+  amount: 49,
+  currency: "eur",
+  serviceTitle: "Relocation package",
+  status: "active",
+  createdAt: now,
+  updatedAt: now,
+  client: null,
+  dispute: null,
+};
+
+export const providerOrder = {
+  ...clientOrder,
+  client: { id: "usr_2", name: "Carla Client", email: "client@example.com" },
+};
+
+export const orderDetail = {
+  id: "ord_1",
+  orderId: "ord_1",
+  serviceId: "srv_1",
+  serviceTitle: "Relocation package",
+  serviceType: "oneTime",
+  relatedId: "var_1",
+  related: {
+    type: "oneTime",
+    id: "var_1",
+    label: "Basic",
+    price: 49,
+    deliveryTime: 7,
+  },
+  variant: {
+    type: "oneTime",
+    id: "var_1",
+    label: "Basic",
+    price: 49,
+    deliveryTime: 7,
+  },
+  timeline: null,
+  amount: 49,
+  currency: "eur",
+  status: "active",
+  createdAt: now,
+  updatedAt: now,
+  provider: { id: 7, name: "Pia Provider", image: null },
+  client: null,
+  dispute: null,
+};
+
+export const providerOrderDetail = {
+  ...orderDetail,
+  client: { id: "usr_2", name: "Carla Client", email: "client@example.com" },
+};
+
+export const dispute = {
+  id: "dsp_1",
+  orderId: "ord_1",
+  reason: "not_delivered",
+  description: "The service has not been delivered yet.",
+  status: "open",
+  resolution: null,
+  createdAt: now,
+  updatedAt: now,
+  providerResponse: null,
+};
+
+const providerParticipant = {
+  id: 7,
+  name: "Pia Provider",
+  email: "provider@example.com",
+};
+const clientParticipant = {
+  id: 2,
+  name: "Carla Client",
+  email: "client@example.com",
+};
+
+export const conversationForClient = {
+  id: "conv_1",
+  participants: [providerParticipant],
+  unread: 1,
+  lastMessage: {
+    id: "msg_1",
+    body: "Hello, I can help with that.",
+    senderId: 7,
+    timestamp: String(Date.now()),
+    seen: false,
+  },
+  updatedAt: now,
+};
+
+export const conversationForProvider = {
+  ...conversationForClient,
+  participants: [clientParticipant],
+};
+
+export const threadForClient = {
+  id: "conv_1",
+  participants: [providerParticipant],
+  conversation: [
+    {
+      id: "msg_1",
+      body: "Hello, I can help with that.",
+      senderId: 7,
+      timestamp: String(Date.now()),
+      seen: true,
+    },
+  ],
+  updatedAt: now,
+};
+
+export const threadForProvider = {
+  ...threadForClient,
+  participants: [clientParticipant],
+  conversation: [
+    {
+      id: "msg_1",
+      body: "Hello, can you help?",
+      senderId: 2,
+      timestamp: String(Date.now()),
+      seen: true,
+    },
+  ],
+};
+
+export const event = {
+  id: "evt_1",
+  title: "Blue Card Q&A",
+  description: "A free live session about the Blue Card process.",
+  eventDate: now,
+  startTime: "18:00",
+  timezone: "Europe/Berlin",
+  registeredCount: 12,
+  capacity: 100,
+  registrationOpen: true,
+  isRecorded: true,
+  hostName: "Germany Assist",
+};
+
+export const providerService = {
+  id: "srv_1",
+  title: "Relocation package",
+  description: "End-to-end relocation support.",
+  type: "oneTime",
+  status: "approved",
+  isPaused: false,
+  rating: 4.8,
+  totalReviews: 12,
+  variants: [{ id: "var_1", label: "Basic", price: 49, deliveryTime: 7 }],
+  timelines: [],
+};
+
+export const financeSummary = {
+  available: 1200,
+  escrow: 340,
+  monthRevenue: 500,
+  totalOrders: 3,
+  activeServices: 2,
+  openDisputes: 0,
+  withdrawals: { requested: 0, processing: 0, paid: 0 },
+};
+
+export const settings = {
+  language: "en",
+  timezone: "Europe/Berlin",
+  notificationPreferences: {
+    disputeAlerts: true,
+    orderUpdates: true,
+    payoutNotifications: true,
+    verificationReminders: true,
+    clientMessages: true,
+    performanceReports: false,
+  },
+  twoFactorEnabled: false,
+  twoFactorMethod: "none",
+  payoutMethod: { bank: "", iban: "", holder: "" },
+};
+
+const profileForRole = (role) =>
+  role === "provider"
+    ? providerProfile
+    : role === "admin"
+      ? adminProfile
+      : clientProfile;
+
+const json = (route, body, status = 200) =>
+  route.fulfill({
+    status,
+    contentType: "application/json",
+    body: JSON.stringify(body),
+  });
+
+/**
+ * Deterministic API mock for browser E2E. Unknown routes return a safe empty
+ * envelope so no test ever touches the real backend.
+ */
+export async function installApiMocks(page, options = {}) {
+  const role = options.role || "guest";
+  const twoFactor = Boolean(options.twoFactor);
+  const profile = profileForRole(role);
+  const isProvider = role === "provider";
+
+  const routeList = async (route, list) =>
+    json(route, { data: list, total: list.length, totalPages: 1, limit: 20 });
+
+  await page.route("**/api/**", async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    const path = url.pathname.replace(/^\/api/, "");
+    const method = request.method();
+
+    // Auth bootstrap and session
+    if (path === "/auth/refresh-token") {
+      const guest = role === "guest" || options.authenticated === false;
+      return guest
+        ? json(route, { message: "no session" }, 401)
+        : json(route, { accessToken: mockToken });
+    }
+    if (path === "/auth/profile") {
+      return role === "guest" ? json(route, { message: "no session" }, 401) : json(route, profile);
+    }
+    if (path === "/auth/login" && method === "POST") {
+      if (twoFactor) {
+        return json(route, {
+          requires2fa: true,
+          challengeToken: "test-challenge",
+          email: profile.email,
+        });
+      }
+      return json(route, { user: profile, accessToken: mockToken });
+    }
+    if (path === "/auth/login/2fa" && method === "POST") {
+      return json(route, { user: profile, accessToken: mockToken });
+    }
+    if (path === "/auth/logout") return json(route, { success: true });
+
+    // Metadata / categories
+    if (path === "/meta" || path === "/meta/") {
+      return json(route, {
+        categories: [
+          { id: 1, title: "relocation", label: "Relocation", subcategories: [] },
+          { id: 2, title: "visa", label: "Visa", subcategories: [] },
+        ],
+        serviceProviderTypes: ["freelancer", "company"],
+      });
+    }
+    if (path === "/category") {
+      return json(route, {
+        data: [
+          { id: 1, title: "relocation", label: "Relocation" },
+          { id: 2, title: "visa", label: "Visa" },
+        ],
+      });
+    }
+
+    // Public catalogue and profiles
+    if (path === "/service" && method === "GET") return routeList(route, serviceList);
+    if (path === "/serviceProvider/7") return json(route, providerPublic);
+    if (path.startsWith("/serviceProvider/")) {
+      return json(route, providerPublic);
+    }
+    if (path === "/service/srv_1" || path === "/service/1") {
+      return json(route, serviceDetail);
+    }
+    if (/^\/service\/[^/]+$/.test(path) && method === "GET") {
+      return json(route, serviceDetail);
+    }
+
+    // Events
+    if (path === "/events") return routeList(route, [event]);
+    if (path === "/events/provider/mine") {
+      return json(route, { data: [event], stats: { active: 1, totalRegistrations: 12 } });
+    }
+    if (path.startsWith("/events/") && path.endsWith("/register")) {
+      return json(route, { success: true, alreadyRegistered: false, email: profile.email });
+    }
+
+    // Client orders and disputes
+    if (path === "/order/client/getAll") return routeList(route, [clientOrder]);
+    if (path === "/order/client/checkIfBought/srv_1") return json(route, []);
+    if (/^\/order\/client\/checkIfBought\//.test(path)) return json(route, []);
+    if (path === "/order/client/ord_1") return json(route, orderDetail);
+    if (path === "/dispute" && method === "GET") {
+      return json(route, { data: [dispute], meta: { page: 1, totalPages: 1, total: 1 } });
+    }
+    if (path === "/dispute" && method === "POST") return json(route, { success: true });
+    if (path.startsWith("/dispute/") && path.endsWith("/cancel")) {
+      return json(route, { success: true });
+    }
+
+    // Provider orders, services, finance, settings, verification
+    if (path === "/order/serviceProvider/getAll") {
+      return routeList(route, [providerOrder]);
+    }
+    if (path === "/order/provider/ord_1") return json(route, providerOrderDetail);
+    if (path.startsWith("/order/serviceProvider/close/")) {
+      return json(route, { success: true });
+    }
+    if (path === "/service/provider/services") {
+      return routeList(route, [providerService]);
+    }
+    if (path === "/service/provider/services/srv_1") return json(route, providerService);
+    if (path === "/payouts/provider/summary") return json(route, financeSummary);
+    if (path === "/payouts/provider/transactions") {
+      return routeList(route, [
+        {
+          id: "tx_1",
+          service: { title: "Relocation package" },
+          client: { name: "Carla Client" },
+          orderId: "ord_1",
+          date: now,
+          gross: 49,
+          net: 44.1,
+          status: "paid",
+        },
+      ]);
+    }
+    if (path === "/payouts/provider/withdrawals") return routeList(route, []);
+    if (path === "/settings/provider") return json(route, settings);
+    if (path === "/settings/provider/security") return json(route, settings);
+    if (path === "/settings/provider/2fa/setup") {
+      return json(route, {
+        secret: "JBSWY3DPEHPK3PXP",
+        otpauthUrl:
+          "otpauth://totp/Germany%20Assist:provider@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Germany%20Assist",
+      });
+    }
+    if (path === "/settings/provider/2fa/enable") {
+      return json(route, {
+        success: true,
+        recoveryCodes: ["AAAA-BBBB", "CCCC-DDDD", "EEEE-FFFF"],
+      });
+    }
+    if (path === "/settings/provider/2fa/disable") {
+      return json(route, { success: true });
+    }
+    if (path === "/verification-requests/provider/profile") {
+      return json(route, { success: true, data: [] });
+    }
+    if (path === "/requests/provider/profile") {
+      return json(route, { success: true, data: [] });
+    }
+    if (path === "/chat/conversations" && method === "GET") {
+      return json(route, {
+        data: [isProvider ? conversationForProvider : conversationForClient],
+      });
+    }
+    if (/^\/chat\/conversations\/[^/]+$/.test(path) && method === "GET") {
+      return json(route, isProvider ? threadForProvider : threadForClient);
+    }
+    if (/^\/chat\/conversations\/[^/]+\/messages$/.test(path) && method === "POST") {
+      const payload = request.postDataJSON() || {};
+      return json(route, {
+        id: `msg_${Date.now()}`,
+        body: payload.body || "",
+        senderId: profile.id,
+        timestamp: String(Date.now()),
+        seen: false,
+      });
+    }
+    if (/^\/chat\/conversations\/[^/]+\/seen$/.test(path)) {
+      return json(route, { success: true });
+    }
+    if (/^\/chat\/conversations\/provider\/[^/]+$/.test(path)) {
+      return json(route, isProvider ? conversationForProvider : conversationForClient, 201);
+    }
+
+    // Notifications
+    if (path === "/notification") {
+      return json(route, {
+        notifications: [
+          {
+            id: 1,
+            message: "Your order was updated.",
+            type: "order",
+            isRead: false,
+            createdAt: now,
+            url: "/dashboard/orders/ord_1",
+          },
+        ],
+        meta: { total: 1, pages: 1 },
+      });
+    }
+    if (path.startsWith("/notification/")) return json(route, { success: true });
+
+    // Admin overview
+    if (path === "/dashboard/admin/services") {
+      return json(route, { totalServices: 4, pendingServices: 1, approvedServices: 3 });
+    }
+    if (path === "/dashboard/admin/finance") {
+      return json(route, { totalRevenue: 1200, escrow: 340, payouts: 800 });
+    }
+    if (path === "/order/admin") return routeList(route, [providerOrder]);
+    if (path === "/user/admin/all") return routeList(route, [clientProfile]);
+    if (path === "/verification-requests/admin") return routeList(route, []);
+
+    // Reviews
+    if (path.startsWith("/review/serviceUser/")) return json(route, null);
+    if (path.startsWith("/review/service/")) return routeList(route, []);
+
+    // Safe defaults for anything else
+    if (method === "GET") {
+      return json(route, { data: [], total: 0, totalPages: 1, page: 1, limit: 20 });
+    }
+    return json(route, { success: true });
+  });
+}
+
+export const expectNoHorizontalScroll = async (page) => {
+  const result = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  if (result.scrollWidth > result.clientWidth + 1) {
+    throw new Error(
+      `Horizontal overflow: ${result.scrollWidth}px > ${result.clientWidth}px`,
+    );
+  }
+};

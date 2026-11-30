@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import React, {
   createContext,
   useContext,
@@ -6,10 +7,12 @@ import React, {
   useState,
   useCallback,
 } from "react";
+import { flushSync } from "react-dom";
 import { jwtDecode } from "jwt-decode";
-import { setupInterceptors } from "../api/client";
+import { api, setupInterceptors } from "../api/client";
 import {
   loginRequest,
+  loginWith2faRequest,
   refreshTokenRequest,
   logoutRequest,
   signUpClient,
@@ -43,6 +46,18 @@ export const AuthProvider = ({ children }) => {
       const { accessToken } = await refreshTokenRequest();
       setAccessToken(accessToken);
       scheduleRefresh(accessToken);
+      // Hydrate the user object too. Without this, `user` stays null after a
+      // hard refresh even though the session is valid, and role-aware actions
+      // that read `user.role`/`user.id` break until the next sign-in.
+      try {
+        const profile = await api.get("/auth/profile", {
+          headers: { Authorization: `Bearer ${accessToken}` },
+          skipAuthRefresh: true,
+        });
+        setUser(profile.data);
+      } catch {
+        // ProfileProvider will retry/report the failure separately.
+      }
       return accessToken;
     } catch (err) {
       clearAuthState();
@@ -55,7 +70,7 @@ export const AuthProvider = ({ children }) => {
     async (goHome) => {
       try {
         await logoutRequest();
-      } catch (err) {
+      } catch {
         console.warn("Server logout failed, clearing local state.");
       } finally {
         clearAuthState();
@@ -96,15 +111,65 @@ export const AuthProvider = ({ children }) => {
   }, [accessToken, refreshAccessToken, logOut]);
 
   // 6. Auth Actions
-  const landingFor = (user) =>
-    user?.role === "service_provider_root" ? "/updated-dashboard" : "/";
+  const landingFor = (user) => {
+    if (
+      user?.role === "service_provider_root" ||
+      user?.role === "service_provider_rep"
+    ) {
+      return "/updated-dashboard";
+    }
+    if (
+      user?.role === "client" ||
+      user?.role === "admin" ||
+      user?.role === "super_admin"
+    ) {
+      return "/dashboard";
+    }
+    return "/";
+  };
 
-  const login = async (credentials) => {
-    const { user, accessToken } = await loginRequest(credentials);
-    setUser(user);
-    setAccessToken(accessToken);
+  const safeReturnTo = (returnTo) => {
+    if (typeof returnTo !== "string") return null;
+    if (!returnTo.startsWith("/") || returnTo.startsWith("//")) return null;
+    return returnTo;
+  };
+
+  const commitSession = (nextUser, nextToken) => {
+    // The private-route guard runs during the same tick as navigate(); commit
+    // the session first so it never sees a half-applied login and bounces the
+    // user back to /signin.
+    flushSync(() => {
+      setUser(nextUser);
+      setAccessToken(nextToken);
+    });
+  };
+
+  const login = async (credentials, options = {}) => {
+    const result = await loginRequest(credentials);
+    if (result?.requires2fa) return result;
+    const { user, accessToken } = result;
+    commitSession(user, accessToken);
     scheduleRefresh(accessToken);
-    navigate(landingFor(user));
+    navigate(safeReturnTo(options.returnTo) || landingFor(user), {
+      replace: true,
+    });
+    return result;
+  };
+
+  const complete2faLogin = async (
+    { challengeToken, code },
+    options = {},
+  ) => {
+    const { user, accessToken } = await loginWith2faRequest({
+      challengeToken,
+      code,
+    });
+    commitSession(user, accessToken);
+    scheduleRefresh(accessToken);
+    navigate(safeReturnTo(options.returnTo) || landingFor(user), {
+      replace: true,
+    });
+    return { user, accessToken };
   };
 
   const signUp = async (data) => {
@@ -115,12 +180,13 @@ export const AuthProvider = ({ children }) => {
     return { user, accessToken };
   };
 
-  const googleLogin = async (payload) => {
+  const googleLogin = async (payload, options = {}) => {
     const { user, accessToken } = await googleLoginRequest(payload);
-    setUser(user);
-    setAccessToken(accessToken);
+    commitSession(user, accessToken);
     scheduleRefresh(accessToken);
-    navigate(landingFor(user));
+    navigate(safeReturnTo(options.returnTo) || landingFor(user), {
+      replace: true,
+    });
     return { user, accessToken };
   };
 
@@ -133,6 +199,7 @@ export const AuthProvider = ({ children }) => {
         authLoading,
         setAuthLoading,
         login,
+        complete2faLogin,
         signUp,
         googleLogin,
         logOut,

@@ -41,6 +41,19 @@ const initialErrors = {
   general: "",
 };
 
+const TEXT_FIELDS = [
+  "firstName",
+  "lastName",
+  "email",
+  "phone",
+  "password",
+  "confirmPassword",
+  "nationality",
+  "countryOfResidence",
+  "companyName",
+  "about",
+];
+
 const createFormData = (data) => {
   const formData = new FormData();
   Object.keys(data).forEach((key) => {
@@ -51,7 +64,17 @@ const createFormData = (data) => {
       formData.append(key, value);
     }
   });
+  // Keep the consent state so going back and forward does not silently drop it.
+  formData.set("termsAccepted", data.termsAccepted ? "true" : "false");
   return formData;
+};
+
+const normalizeInitialValues = (source) => {
+  if (!source) return null;
+  if (source instanceof FormData) {
+    return Object.fromEntries(source.entries());
+  }
+  return source;
 };
 
 const BasicInfoForm = ({
@@ -72,8 +95,30 @@ const BasicInfoForm = ({
 
   // Sync with initialValues when provided (e.g., when going back)
   useEffect(() => {
-    if (initialValues) {
-      setFormData((prev) => ({ ...prev, ...initialValues }));
+    const values = normalizeInitialValues(initialValues);
+    if (!values) return;
+
+    setFormData((prev) => {
+      const next = { ...prev };
+      TEXT_FIELDS.forEach((field) => {
+        if (values[field] !== undefined && values[field] !== null) {
+          next[field] = String(values[field]);
+        }
+      });
+      [
+        "profileImage",
+        "about",
+        "idDocument",
+        "proofOfResidence",
+        "businessRegistration",
+      ].forEach((field) => {
+        if (values[field] !== undefined) next[field] = values[field];
+      });
+      return next;
+    });
+
+    if (values.termsAccepted === true || values.termsAccepted === "true") {
+      setAgreedToTerms(true);
     }
   }, [initialValues]);
 
@@ -103,30 +148,6 @@ const BasicInfoForm = ({
 
   const inputBaseStyle =
     "w-full py-2.5 px-3 border-2 border-[#E5E7EB] rounded-xl text-sm text-[#111827] bg-white outline-none transition-colors duration-300 focus:border-[#024CEE] focus:shadow-[0_0_0_3px_rgba(2,76,238,0.07)]";
-
-  const isFormReady = () => {
-    const requiredFields = [
-      "firstName",
-      "lastName",
-      "email",
-      "phone",
-      "nationality",
-      "countryOfResidence",
-      "password",
-      "confirmPassword",
-    ];
-
-    if (role === "provider" && subRole === "company") {
-      requiredFields.push("companyName");
-    }
-
-    const hasAllFields = requiredFields.every(
-      (field) => !!formData[field]?.toString().trim(),
-    );
-    const hasNoErrors = Object.values(errors).every((err) => !err);
-
-    return hasAllFields && hasNoErrors && agreedToTerms && !checkingEmail;
-  };
 
   const updateField = (field, value) => {
     const newFormData = { ...formData, [field]: value };
@@ -230,7 +251,7 @@ const BasicInfoForm = ({
       setCheckingEmail(false);
     }
 
-    onContinue(createFormData(formData));
+    onContinue(createFormData({ ...formData, termsAccepted: agreedToTerms }));
   };
 
   return (
@@ -255,8 +276,11 @@ const BasicInfoForm = ({
       </div>
 
       {(error || errors.general) && (
-        <div className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-sm mb-4">
-          <span>⚠</span>
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-sm mb-4"
+        >
+          <span aria-hidden="true">⚠</span>
           <span>{error || errors.general}</span>
         </div>
       )}
@@ -407,15 +431,16 @@ const BasicInfoForm = ({
       </div>
 
       <button
+        type="button"
         onClick={handleSubmit}
-        disabled={!isFormReady()}
+        disabled={checkingEmail}
         className={`w-full py-3 rounded-xl font-semibold text-sm transition-all btn-ripple ${
-          isFormReady()
-            ? "bg-[#024CEE] text-white cursor-pointer hover:bg-[#0341cc] hover:shadow-lg hover:-translate-y-0.5 active:scale-[0.98]"
-            : "bg-[#E5E7EB] text-[#9CA3AF] cursor-not-allowed"
+          checkingEmail
+            ? "bg-[#E5E7EB] text-[#9CA3AF] cursor-not-allowed"
+            : "bg-[#024CEE] text-white cursor-pointer hover:bg-[#0341cc] hover:shadow-lg hover:-translate-y-0.5 active:scale-[0.98]"
         }`}
       >
-        {checkingEmail ? "Checking email..." : "Continue →"}
+        {checkingEmail ? "Checking email…" : "Continue →"}
       </button>
     </div>
   );

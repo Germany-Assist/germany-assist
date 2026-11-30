@@ -36,6 +36,18 @@ const UpdatedProfile = lazy(() => import("../features/updatedDashboard/pages/Pro
 const UpdatedVerification = lazy(() => import("../features/updatedDashboard/pages/VerificationCentre"));
 const UpdatedSettings = lazy(() => import("../features/updatedDashboard/pages/Settings"));
 const UpdatedGuide = lazy(() => import("../features/updatedDashboard/pages/Guide"));
+const UpdatedEventLibrary = lazy(
+  () => import("../features/updatedDashboard/pages/EventLibrary"),
+);
+const UpdatedOrderDetail = lazy(
+  () => import("../features/updatedDashboard/pages/OrderDetail"),
+);
+const UpdatedServiceEditor = lazy(
+  () => import("../features/updatedDashboard/pages/ServiceEditor"),
+);
+const UpdatedDisputes = lazy(
+  () => import("../features/updatedDashboard/pages/Disputes"),
+);
 
 // Public Pages
 const Homepage = lazy(() => import("../pages/HomePage"));
@@ -63,6 +75,13 @@ const ForgotPasswordPage = lazy(
 );
 const NotFoundPage = lazy(() => import("../pages/NotFoundPage"));
 const JoinPage = lazy(() => import("../pages/JoinPage"));
+const ProviderProfilePage = lazy(
+  () => import("../pages/ProviderProfilePage"),
+);
+const ForbiddenPage = lazy(() => import("../pages/ForbiddenPage"));
+const TermsPage = lazy(() => import("../pages/legal/TermsPage"));
+const PrivacyPage = lazy(() => import("../pages/legal/PrivacyPage"));
+const ImprintPage = lazy(() => import("../pages/legal/ImprintPage"));
 
 // Dashboard Layout
 const DashboardPage = lazy(() => import("../pages/DashboardPage"));
@@ -126,6 +145,12 @@ const ClientNotifications = lazy(
 );
 const ClientEvents = lazy(
   () => import("../features/Dashboard/tabs/client/ClientEvents"),
+);
+const ClientMessages = lazy(
+  () => import("../features/Dashboard/tabs/client/ClientMessages"),
+);
+const ClientOrderDetail = lazy(
+  () => import("../features/Dashboard/tabs/client/ClientOrderDetail"),
 );
 
 // Service Provider Tabs
@@ -224,6 +249,31 @@ export const routesConfig = [
     handle: { label: "Service Profile" },
   },
   {
+    path: "/service-provider/:providerId",
+    element: ProviderProfilePage,
+    handle: { label: "Provider Profile" },
+  },
+  {
+    path: "/legal/terms",
+    element: TermsPage,
+    handle: { label: "Terms of Service" },
+  },
+  {
+    path: "/legal/privacy",
+    element: PrivacyPage,
+    handle: { label: "Privacy Policy" },
+  },
+  {
+    path: "/legal/imprint",
+    element: ImprintPage,
+    handle: { label: "Imprint" },
+  },
+  {
+    path: "/forbidden",
+    element: ForbiddenPage,
+    handle: { label: "Forbidden" },
+  },
+  {
     path: "/admin/service/:id",
     element: ServiceProfileAdmin,
     handle: { label: "Service Admin View" },
@@ -233,7 +283,7 @@ export const routesConfig = [
     path: "/provider/service/:id",
     element: ServiceViewProvider,
     handle: { label: "Service Provider View" },
-    roles: ["service_provider_root"],
+    roles: ["service_provider_root", "service_provider_rep"],
   },
   {
     path: "/timeline/:timelineId",
@@ -244,13 +294,19 @@ export const routesConfig = [
     path: "/provider/timeline/:id",
     element: ProviderTimeline,
     handle: { label: "Provider Timeline" },
-    roles: ["service_provider_root"],
+    roles: ["service_provider_root", "service_provider_rep"],
   },
   {
     path: "/dashboard",
     element: DashboardPage,
     handle: { label: "Dashboard" },
-    roles: ["admin", "super_admin", "client", "service_provider_root"],
+    roles: [
+      "admin",
+      "super_admin",
+      "client",
+      "service_provider_root",
+      "service_provider_rep",
+    ],
     children: [
       // Admin Routes
       {
@@ -339,6 +395,13 @@ export const routesConfig = [
         element: ClientOrders,
         handle: { label: "Orders", icon: ShoppingBag },
         roles: ["client"],
+        children: [
+          {
+            path: ":orderId",
+            element: ClientOrderDetail,
+            handle: { label: "Order Details" },
+          },
+        ],
       },
       {
         path: "notifications",
@@ -372,7 +435,7 @@ export const routesConfig = [
       },
       {
         path: "messages",
-        element: ClientOrders,
+        element: ClientMessages,
         handle: { label: "Messages", icon: MessageSquare },
         roles: ["client"],
       },
@@ -382,13 +445,13 @@ export const routesConfig = [
         path: "",
         element: ServiceProviderGeneral,
         handle: { label: "General", icon: LayoutDashboard },
-        roles: ["service_provider_root"],
+        roles: ["service_provider_root", "service_provider_rep"],
       },
       {
         path: "services",
         element: ServiceProviderServices,
         handle: { label: "Services", icon: Briefcase },
-        roles: ["service_provider_root"],
+        roles: ["service_provider_root", "service_provider_rep"],
         children: [
           {
             path: "service",
@@ -416,25 +479,25 @@ export const routesConfig = [
         path: "notifications",
         element: SPNotifications,
         handle: { label: "Notifications", icon: MessageSquare },
-        roles: ["service_provider_root"],
+        roles: ["service_provider_root", "service_provider_rep"],
       },
       {
         path: "finance",
         element: ServiceProviderFinance,
         handle: { label: "Finance", icon: Wallet },
-        roles: ["service_provider_root"],
+        roles: ["service_provider_root", "service_provider_rep"],
       },
       {
         path: "disputes",
         element: SPDisputes,
         handle: { label: "Disputes", icon: AlertCircle },
-        roles: ["service_provider_root"],
+        roles: ["service_provider_root", "service_provider_rep"],
       },
       {
         path: "verification",
         element: ProviderVerification,
         handle: { label: "Verification", icon: ShieldCheck },
-        roles: ["service_provider_root"],
+        roles: ["service_provider_root", "service_provider_rep"],
       },
     ],
   },
@@ -448,7 +511,7 @@ export const routesConfig = [
     path: "/updated-dashboard",
     element: UpdatedDashboardLayout,
     handle: { label: "Dashboard", icon: LayoutDashboard },
-    roles: ["service_provider_root"],
+    roles: ["service_provider_root", "service_provider_rep"],
     children: [
       {
         path: "",
@@ -469,11 +532,40 @@ export const routesConfig = [
         path: "orders",
         element: UpdatedOrders,
         handle: { label: "Orders", icon: ShoppingBag },
+        children: [
+          {
+            path: ":orderId",
+            element: UpdatedOrderDetail,
+            handle: { label: "Order Details" },
+          },
+        ],
+      },
+      {
+        path: "event-library",
+        element: UpdatedEventLibrary,
+        handle: { label: "Event Library", icon: Calendar },
       },
       {
         path: "services",
         element: UpdatedMyServices,
         handle: { label: "My Services", icon: Briefcase },
+        children: [
+          {
+            path: "new",
+            element: UpdatedServiceEditor,
+            handle: { label: "New Service" },
+          },
+          {
+            path: ":serviceId/edit",
+            element: UpdatedServiceEditor,
+            handle: { label: "Edit Service" },
+          },
+        ],
+      },
+      {
+        path: "disputes",
+        element: UpdatedDisputes,
+        handle: { label: "Disputes", icon: AlertCircle },
       },
       {
         path: "events",

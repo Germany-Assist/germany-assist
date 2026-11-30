@@ -7,24 +7,16 @@ import FooterSection from "../components/ui/FooterSection";
 
 const HomePage = () => {
   return (
-    <div className="min-h-screen bg-light-950 dark:bg-dark-950 transition-colors duration-700 ease-elegant selection:bg-accent/20">
+    <div className="min-h-screen bg-white text-left transition-colors selection:bg-sky-200/60 dark:bg-slate-950 dark:selection:bg-sky-500/30">
       <NavigationBar />
-      <main>
+      <main id="main-content" className="scroll-mt-16 lg:scroll-mt-20">
         <Hero />
-
-        <div className="bg-light-900/50 dark:bg-white/5 border-y border-light-700 dark:border-white/5">
-          <PartnerMarquee />
-        </div>
-
-        <section className="py-20 px-6 max-w-7xl mx-auto">
-          <ServiceGrid />
-        </section>
+        <PartnerMarquee />
+        <ServiceGrid />
       </main>
-
-      
-
-      <FooterSection/>
+      <FooterSection />
     </div>
   );
 };
+
 export default HomePage;

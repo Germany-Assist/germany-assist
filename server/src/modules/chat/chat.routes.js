@@ -6,6 +6,11 @@ const chatRouter = Router();
 
 chatRouter.get("/conversations", jwtUtils.authenticateJwt, chatController.list);
 chatRouter.post("/conversations", jwtUtils.authenticateJwt, chatController.start);
+chatRouter.post(
+  "/conversations/provider/:providerId",
+  jwtUtils.authenticateJwt,
+  chatController.startWithProvider,
+);
 chatRouter.get(
   "/conversations/:conversationId",
   jwtUtils.authenticateJwt,

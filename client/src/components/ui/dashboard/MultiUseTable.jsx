@@ -95,16 +95,18 @@ const MultiUseTable = ({
             <button
               disabled={pagination.page <= 1}
               onClick={() => onPageChange(pagination.page - 1)}
+              aria-label="Previous page"
               className="p-3 rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-800 hover:border-blue-500/50 transition-all active:scale-90 disabled:opacity-20"
             >
-              <ChevronLeft size={16} />
+              <ChevronLeft size={16} aria-hidden="true" />
             </button>
             <button
               disabled={pagination.page >= pagination.totalPages}
               onClick={() => onPageChange(pagination.page + 1)}
+              aria-label="Next page"
               className="p-3 rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-800 hover:border-blue-500/50 transition-all active:scale-90 disabled:opacity-20"
             >
-              <ChevronRight size={16} />
+              <ChevronRight size={16} aria-hidden="true" />
             </button>
           </div>
         </div>

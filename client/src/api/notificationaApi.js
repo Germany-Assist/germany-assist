@@ -3,9 +3,8 @@ import { api } from "./client";
 // Get notifications
 export const getNotifications = async (params) => {
   const { data } = await api.get("/notification", {
-    params
+    params,
   });
- console.log("notifications response", data);
   return data;
 };
 

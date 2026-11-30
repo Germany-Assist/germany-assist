@@ -459,7 +459,7 @@ export default async function seedTestData() {
         relatedType: "timeline",
         amount,
         status,
-        currency: "usd",
+        currency: "eur",
         stripePaymentIntentId: `pi_test_${uuidv4().replace(/-/g, '')}`,
       });
     }
@@ -725,7 +725,7 @@ export default async function seedTestData() {
             object: {
               id: `pi_test_${uuidv4().replace(/-/g, '')}`,
               amount: randomInt(1000, 50000),
-              currency: "usd",
+              currency: "eur",
             },
           },
         },

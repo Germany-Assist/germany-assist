@@ -1,320 +1,401 @@
-import React, { useEffect, useState, useCallback } from "react";
-import { getNotifications, markNotifications, toggleNotificationsStatus } from "../../../api/notificationaApi"; 
-import NotificationsTable from "../../ui/dashboard/NotificationTable";
-import {markAllNotificationsAsRead} from "../../../api/notificationaApi";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  ArrowRight,
+  Bell,
+  Check,
+  CheckCheck,
+  ExternalLink,
+  Filter,
+  MailCheck,
+  RefreshCw,
+} from "lucide-react";
+import {
+  getNotifications,
+  markAllNotificationsAsRead,
+  markNotifications,
+} from "../../../api/notificationaApi";
 import { useProfile } from "../../../contexts/ProfileContext";
-import { Filter ,MailCheck,Check} from "lucide-react";
-import StatusModal from "../StatusModal";
-const NotificationsPage = ({role}) => {
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  ErrorState,
+  InlineNotice,
+  LoadingState,
+  PageHeader,
+  Pagination,
+  errorText,
+  formatDateTime,
+  timeAgo,
+} from "../../../features/Dashboard/clientUi";
 
-    const { profile, fetchProfile, setProfile } = useProfile();  
-    const [notifications, setNotifications] = useState([]);
-    const [loading, setLoading] = useState(false);
-    const [totalPages, setTotalPages] = useState(1);  
-    const [selectedNotification, setSelectedNotification] = useState(null);
-    const [isModalOpen, setIsModalOpen] = useState(false);
-    const [filters, setFilters] = useState({
-    page: 1,
-    limit: 10,
-    readStatus: "" 
-    });
-    const [selectedIds, setSelectedIds] = useState([]);
-    const [open, setOpen] = useState(false);
-    const [statusModal, setStatusModal] = useState(null);
-    const showError = (error) => {
-    setStatusModal({
-      isOpen: true,
-      type: "error",
-      message: getErrorMessage(error),
-      onClose() {
-        setStatusModal(null);
-      },
-    });
-    };
-      const fetchNotifications = useCallback(async () => {
-      try {
-        setLoading(true);
-
-        const params = {
-        page: filters.page,
-        limit: filters.limit,
-          ...(filters.readStatus === "read" && { isRead: true }),
-          ...(filters.readStatus === "unread" && { isRead: false }),
-          ...(filters.readStatus === "all" && { isRead: "all" }),
-        };
-
-        const res = await getNotifications(params);
-
-        setNotifications(res.notifications || []);
-        setSelectedIds([]); // reset selection
-        setTotalPages(res.meta?.pages || 1);
-
-      } catch (error) {
-        console.error("Error fetching notifications:", error);
-        showError(error);
-      } finally {
-        setLoading(false);
-      }
-      }, [filters]);
-  
-    useEffect(() => {
-      fetchNotifications();
-    }, [filters,fetchNotifications]);
-    
-      const handlePageChange = (newPage) => {
-        setSelectedIds([]); // reset selection
-        setFilters((prev) => ({
-        ...prev,
-        page: newPage
-        }));
-      };
-    
-      // Full modification: View opens Modal + makes the message read
-      const handleView = async (notification) => {
-        setSelectedNotification(notification);
-        // open Modal
-        setIsModalOpen(true);
-        
-        // If it is unread
-        if (!notification.isRead) {
-          try {
-            // This modifies the read state in the DB.
-            await markNotifications([notification.id]);
-            // (Optimistic Update)
-            setNotifications((prev) =>
-              prev.map((n) =>
-                n.id === notification.id ? { ...n, isRead: true } : n
-              )
-            );
-
-          
-              setProfile(prev => ({
-                ...prev,
-                unReadNotifications: Math.max(0, prev.unReadNotifications - 1)
-              }));
-          } catch (error) {
-            console.error("Error marking as read:", error);
-            showError(error);
-          }
-        }
-      };
-    
-      const handleFilterChange = (key, value) => {
-        setSelectedIds([]); // reset selection
-        setFilters((prev) => ({
-          ...prev,
-          [key]: value,
-          page: 1
-        }));
-      };
-    
-      const handleMarkAllAsRead = async () => {
-      try {
-        await markAllNotificationsAsRead();
-        // update interface
-        fetchNotifications();
-        // update notification counter
-        setProfile(prev => ({
-          ...prev,
-          unReadNotifications: 0
-        }));
-      
-      } catch (error) {
-        showError(error);
-      }
-    
-      };
-    
-      const toggleSelectNotification = (id) => {
-      setSelectedIds((prev) =>
-        prev.includes(id)
-          ? prev.filter((nId) => nId !== id)
-          : [...prev, id]
-      );
-      };
-    
-      const toggleSelectAll = (checked) => {
-    
-      if (checked) {
-        setSelectedIds(notifications.map(n => n.id));
-      } else {
-        setSelectedIds([]);
-      }
-    
-      };
-    
-
-        const handleMarkAsReadOrUnread = async (markAs) => {
-          console.log("selectedIds:", selectedIds);
-          if (!selectedIds.length) return;
-
-          try {
-
-            await toggleNotificationsStatus(selectedIds, markAs);
-
-            // Optimistic UI
-            setNotifications((prev) =>
-              prev.map((n) =>
-                selectedIds.includes(n.id)
-                  ? { ...n, isRead: markAs === "read" }
-                  : n
-              )
-            );
-
-            setSelectedIds([]);
-            setProfile(prev => {
-              let delta = 0;
-
-              notifications.forEach(n => {
-                if (selectedIds.includes(n.id)) {
-                  if (markAs === "read" && !n.isRead) delta--;     
-                  if (markAs === "unread" && n.isRead) delta++;    
-                }
-              });
-
-              return {
-                ...prev,
-                unReadNotifications: Math.max(
-                  0,
-                  (prev.unReadNotifications || 0) + delta
-                )
-              };
-            });
-           
-
-          } catch (error) {
-            console.error(error);
-            showError(error);
-          }
-
-        };
-    return (
-        <div className="p-10 space-y-8">
-    <div className="flex flex-wrap items-center gap-4">
-        
-        <div className="relative group min-w-[160px]">
-        <Filter
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none"
-            size={14}
-        />
-        <select
-            value={filters.readStatus}
-            onChange={(e) => handleFilterChange("readStatus", e.target.value)}
-            className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/5 pl-10 pr-8 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest appearance-none focus:ring-2 ring-blue-500/20 transition-all outline-none cursor-pointer"
-        >
-          <option value="">Unread</option>
-          <option value="all">All Notifications</option>
-          <option value="read">Read</option>
-          {/* <option value="unread">Unread</option> */}
-        </select>
-        </div>
-
-        
-        <div className="relative group">
-
-        <button
-          onClick={() => setOpen(!open)}
-          disabled={!selectedIds.length}
-          className={`
-            flex items-center gap-2 px-6 py-3 rounded-2xl
-            text-[10px] font-black uppercase tracking-widest
-            border border-zinc-200 dark:border-white/5
-            bg-white dark:bg-zinc-900
-            transition-all
-            ${selectedIds.length
-              ? "hover:bg-zinc-100 dark:hover:bg-white/5"
-              : "opacity-40 cursor-not-allowed"
-            }
-          `}
-        >
-          <Check size={16} />
-          Actions
-        </button>
-
-        {/* Dropdown */}
-        {open && selectedIds.length > 0 && (
-        <div className="absolute top-full mt-2 w-48 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 rounded-xl shadow-lg z-50">
-          
-          <button
-            onClick={() => {
-              handleMarkAsReadOrUnread("read");
-              setOpen(false);
-            }}
-            className="w-full text-left px-4 py-2 text-xs hover:bg-zinc-100 dark:hover:bg-white/5"
-          >
-            Mark as read
-          </button>
-
-          <button
-            onClick={() => {
-              handleMarkAsReadOrUnread("unread");
-              setOpen(false);
-            }}
-            className="w-full text-left px-4 py-2 text-xs hover:bg-zinc-100 dark:hover:bg-white/5"
-          >
-            Mark as unread
-          </button>
-
-        </div>
-       )}
-
-       </div>
-
-        
-        <button
-        onClick={handleMarkAllAsRead}
-        disabled={!profile?.unReadNotifications}
-        className={`
-            flex items-center gap-3 px-6 py-3 rounded-2xl
-            text-[10px] font-black uppercase tracking-widest whitespace-nowrap
-            border border-zinc-200 dark:border-white/5
-            transition-all focus:ring-2 ring-blue-500/20
-            ${profile?.unReadNotifications > 0 
-            ? "bg-white dark:bg-zinc-900 text-zinc-700 dark:text-white hover:bg-zinc-100 dark:hover:bg-white/5" 
-            : "bg-zinc-50 dark:bg-zinc-800/50 text-zinc-400 cursor-not-allowed"}
-        `}
-        >
-        <MailCheck size={16} className="shrink-0" />
-        <span>Mark all as read</span>
-        
-        {profile?.unReadNotifications > 0 && (
-            <span className="ml-1 px-2 py-0.5 text-[9px] bg-blue-500 text-white rounded-full font-bold">
-            {profile?.unReadNotifications}
-            </span>
-        )}
-        </button>
-    </div>
-
-    
-    <NotificationsTable
-        notifications={notifications}
-        loading={loading}
-        pagination={{ page: filters.page, totalPages }}
-        onPageChange={handlePageChange}
-        onView={handleView}
-        selectedIds={selectedIds}
-        toggleSelectNotification={toggleSelectNotification}
-        toggleSelectAll={toggleSelectAll}
-    />
-    
-    <StatusModal
-      isOpen={isModalOpen}
-      onClose={() => setIsModalOpen(false)}
-      type="info"
-      message={selectedNotification?.message || ""}
-      buttonText="Close"
-    />
-
-    {statusModal && (
-      <StatusModal
-        isOpen={statusModal.isOpen}
-        onClose={statusModal.onClose}
-        type={statusModal.type}
-        message={statusModal.message}
-      />
-    )}
-    </div>
-    )
+function isSafeUrl(value) {
+  if (typeof value !== "string" || !value.trim()) return null;
+  if (value.startsWith("/") && !value.startsWith("//")) return value;
+  try {
+    const url = new URL(value);
+    if (url.protocol === "http:" || url.protocol === "https:") return value;
+  } catch {
+    return null;
+  }
+  return null;
 }
 
-export default NotificationsPage
+function notificationLink(notification, role) {
+  const direct = isSafeUrl(notification?.url);
+  if (direct) return direct;
+
+  const orderId = notification?.metadata?.orderId;
+  const serviceId = notification?.metadata?.serviceId;
+  const normalizedRole = String(role || "").toLowerCase();
+
+  if (normalizedRole === "client") {
+    if (orderId) return `/dashboard/orders/${orderId}`;
+    if (serviceId) return `/service/${serviceId}`;
+  }
+  if (normalizedRole === "admin" || normalizedRole === "super_admin") {
+    if (orderId) return `/dashboard/orders/${orderId}`;
+    if (serviceId) return `/admin/service/${serviceId}`;
+  }
+  if (normalizedRole.startsWith("service_provider")) {
+    if (orderId) return `/updated-dashboard/orders/${orderId}`;
+    if (serviceId) return `/provider/service/${serviceId}`;
+  }
+  return null;
+}
+
+export default function NotificationsPage({ role = "client" }) {
+  const { profile, setProfile } = useProfile();
+  const navigate = useNavigate();
+  const [notifications, setNotifications] = useState([]);
+  const [meta, setMeta] = useState({ page: 1, pages: 1, total: 0 });
+  const [filter, setFilter] = useState("all");
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [noticeTone, setNoticeTone] = useState("success");
+  const [markingId, setMarkingId] = useState(null);
+  const [markingAll, setMarkingAll] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const response = await getNotifications({
+        page,
+        limit: 10,
+        isRead: filter === "unread" ? false : "all",
+      });
+      setNotifications(response?.notifications || []);
+      setMeta(response?.meta || { page: 1, pages: 1, total: 0 });
+    } catch (err) {
+      setError(errorText(err, "Could not load your notifications."));
+    } finally {
+      setLoading(false);
+    }
+  }, [filter, page]);
+
+  useEffect(() => {
+    load();
+  }, [load, reloadKey]);
+
+  const unreadCount = useMemo(
+    () => Number(profile?.unReadNotifications) || 0,
+    [profile?.unReadNotifications],
+  );
+
+  const currentFilterUnread = useMemo(
+    () => notifications.filter((item) => !item.isRead).length,
+    [notifications],
+  );
+
+  const adjustUnreadCount = (delta) => {
+    setProfile((current) =>
+      current
+        ? {
+            ...current,
+            unReadNotifications: Math.max(
+              0,
+              (Number(current.unReadNotifications) || 0) + delta,
+            ),
+          }
+        : current,
+    );
+  };
+
+  const handleMarkRead = async (notification) => {
+    if (!notification || notification.isRead) return;
+    setMarkingId(notification.id);
+    setNotice("");
+    setNoticeTone("success");
+    try {
+      await markNotifications([notification.id]);
+      setNotifications((current) =>
+        filter === "unread"
+          ? current.filter((item) => item.id !== notification.id)
+          : current.map((item) =>
+              item.id === notification.id ? { ...item, isRead: true } : item,
+            ),
+      );
+      adjustUnreadCount(-1);
+    } catch (err) {
+      setNoticeTone("error");
+      setNotice(errorText(err, "This notification could not be marked as read."));
+    } finally {
+      setMarkingId(null);
+    }
+  };
+
+  const handleOpen = async (notification, link) => {
+    if (!notification.isRead) {
+      try {
+        await handleMarkRead(notification);
+      } catch {
+        // Navigation should still work if marking read fails.
+      }
+    }
+    if (link) navigate(link);
+  };
+
+  const handleMarkAll = async () => {
+    setMarkingAll(true);
+    setNotice("");
+    setNoticeTone("success");
+    try {
+      await markAllNotificationsAsRead();
+      setProfile((current) =>
+        current ? { ...current, unReadNotifications: 0 } : current,
+      );
+      setNotice("All notifications are marked as read.");
+      setReloadKey((key) => key + 1);
+    } catch (err) {
+      setNoticeTone("error");
+      setNotice(errorText(err, "Notifications could not be marked as read."));
+    } finally {
+      setMarkingAll(false);
+    }
+  };
+
+  const filterButtons = [
+    { value: "all", label: "All" },
+    { value: "unread", label: "Unread" },
+  ];
+
+  return (
+    <div className="space-y-5">
+      <PageHeader
+        title="Notifications"
+        description="Order, dispute and account updates. Open one to jump straight to the related page."
+        actions={
+          <>
+            <Button
+              variant="secondary"
+              icon={RefreshCw}
+              loading={loading}
+              onClick={() => setReloadKey((key) => key + 1)}
+            >
+              Refresh
+            </Button>
+            <Button
+              icon={MailCheck}
+              loading={markingAll}
+              onClick={handleMarkAll}
+              disabled={unreadCount === 0}
+            >
+              Mark all as read
+            </Button>
+          </>
+        }
+      />
+
+      {notice && <InlineNotice tone={noticeTone}>{notice}</InlineNotice>}
+
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="inline-flex items-center gap-1.5 text-sm text-slate-500">
+          <Filter size={15} aria-hidden="true" />
+          Show:
+        </span>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter notifications">
+          {filterButtons.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              aria-pressed={filter === option.value}
+              onClick={() => {
+                setFilter(option.value);
+                setPage(1);
+              }}
+              className={`inline-flex min-h-11 items-center rounded-xl border px-4 py-2 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 ${
+                filter === option.value
+                  ? "border-sky-700 bg-sky-700 text-white"
+                  : "border-slate-300 bg-white text-slate-600 hover:border-sky-500 hover:text-sky-700"
+              }`}
+            >
+              {option.label}
+              {option.value === "unread" && unreadCount > 0 && (
+                <span
+                  className={`ml-2 rounded-full px-1.5 py-0.5 text-[11px] font-bold ${
+                    filter === "unread"
+                      ? "bg-white/20 text-white"
+                      : "bg-sky-100 text-sky-800"
+                  }`}
+                >
+                  {unreadCount}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+        {!loading && !error && (
+          <span className="ml-auto text-sm text-slate-500">
+            {currentFilterUnread} unread on this page
+          </span>
+        )}
+      </div>
+
+      {error ? (
+        <ErrorState message={error} onRetry={() => setReloadKey((key) => key + 1)} />
+      ) : loading ? (
+        <LoadingState label="Loading notifications" rows={4} />
+      ) : notifications.length === 0 ? (
+        <Card>
+          <EmptyState
+            icon={filter === "unread" ? CheckCheck : Bell}
+            title={filter === "unread" ? "You are all caught up" : "No notifications yet"}
+            description={
+              filter === "unread"
+                ? "There are no unread notifications right now."
+                : "Order, dispute and account updates will appear here."
+            }
+            action={
+              filter === "unread" && (
+                <Button variant="secondary" onClick={() => setFilter("all")}>
+                  View all notifications
+                </Button>
+              )
+            }
+          />
+        </Card>
+      ) : (
+        <>
+          <ul className="space-y-3">
+            {notifications.map((notification) => {
+              const link = notificationLink(notification, profile?.role || role);
+              const externalLink = Boolean(link && /^https?:\/\//i.test(link));
+              const busy = markingId === notification.id;
+              return (
+                <li key={notification.id}>
+                  <Card
+                    className={`p-4 sm:p-5 ${
+                      notification.isRead ? "" : "border-sky-200 bg-sky-50/40"
+                    }`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <span
+                        className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                          notification.isRead
+                            ? "bg-slate-100 text-slate-500"
+                            : "bg-sky-100 text-sky-700"
+                        }`}
+                      >
+                        <Bell size={18} aria-hidden="true" />
+                      </span>
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          {!notification.isRead && <Badge tone="sky">Unread</Badge>}
+                          {notification.isRead && <Badge tone="slate">Read</Badge>}
+                          <time
+                            dateTime={
+                              notification.createdAt
+                                ? new Date(notification.createdAt).toISOString()
+                                : undefined
+                            }
+                            title={formatDateTime(notification.createdAt)}
+                            className="text-xs text-slate-500"
+                          >
+                            {timeAgo(notification.createdAt)}
+                          </time>
+                        </div>
+                        <p className="mt-2 text-sm leading-6 text-slate-800">
+                          {notification.message}
+                        </p>
+                        <p className="mt-1 text-xs text-slate-400">
+                          {formatDateTime(notification.createdAt)}
+                        </p>
+
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {link ? (
+                            externalLink ? (
+                              <a
+                                href={link}
+                                target="_blank"
+                                rel="noreferrer"
+                                onClick={() => {
+                                  if (!notification.isRead) {
+                                    handleMarkRead(notification);
+                                  }
+                                }}
+                                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+                              >
+                                Open
+                                <ExternalLink size={15} aria-hidden="true" />
+                              </a>
+                            ) : (
+                              <Link
+                                to={link}
+                                onClick={(event) => {
+                                  if (!notification.isRead) {
+                                    event.preventDefault();
+                                    handleOpen(notification, link);
+                                  }
+                                }}
+                                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+                              >
+                                Open
+                                <ExternalLink size={15} aria-hidden="true" />
+                              </Link>
+                            )
+                          ) : null}
+                          {!notification.isRead && (
+                            <Button
+                              variant="secondary"
+                              icon={Check}
+                              loading={busy}
+                              onClick={() => handleMarkRead(notification)}
+                            >
+                              Mark as read
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+
+                      <ArrowRight
+                        size={17}
+                        className="mt-2 hidden shrink-0 text-slate-300 sm:block"
+                        aria-hidden="true"
+                      />
+                    </div>
+                  </Card>
+                </li>
+              );
+            })}
+          </ul>
+
+          <Card>
+            <Pagination
+              page={meta.page || page}
+              totalPages={meta.pages || meta.totalPages || 1}
+              onChange={setPage}
+              label="Notifications pagination"
+            />
+          </Card>
+        </>
+      )}
+    </div>
+  );
+}

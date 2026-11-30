@@ -10,111 +10,152 @@ const pageTitles = {
   "/updated-dashboard/orders": "Orders",
   "/updated-dashboard/services": "My Services",
   "/updated-dashboard/events": "Events",
+  "/updated-dashboard/event-library": "Event Library",
   "/updated-dashboard/clients": "Clients",
   "/updated-dashboard/finance": "Finance",
+  "/updated-dashboard/disputes": "Disputes",
   "/updated-dashboard/profile": "Profile",
   "/updated-dashboard/verification": "Verification Centre",
   "/updated-dashboard/settings": "Settings",
   "/updated-dashboard/guide": "Guide",
 };
 
-export default function UpdatedDashboardTopbar({ onToggleSidebar }) {
+function pageTitle(pathname) {
+  if (pageTitles[pathname]) return pageTitles[pathname];
+  if (pathname.startsWith("/updated-dashboard/orders/")) return "Order details";
+  if (pathname.endsWith("/edit")) return "Edit service";
+  if (pathname.endsWith("/services/new")) return "New service";
+  return "Dashboard";
+}
+
+export default function UpdatedDashboardTopbar({ onToggleSidebar, sidebarOpen }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { profile } = useProfile();
 
   const getInitials = (name) => {
     if (!name) return "GA";
-    return name.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
+    return name
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .toUpperCase()
+      .slice(0, 2);
   };
 
-  const title = pageTitles[location.pathname] || "Dashboard";
+  const iconButton = {
+    width: "44px",
+    height: "44px",
+    borderRadius: "10px",
+    border: "1px solid rgba(2,76,238,0.10)",
+    background: "#fff",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    cursor: "pointer",
+    color: "#6b7280",
+    transition: "all 0.13s",
+    flexShrink: 0,
+  };
 
   return (
-    <header className="topbar" style={{
-      background: "#fff",
-      borderBottom: "1px solid rgba(2,76,238,0.10)",
-      padding: "0 24px",
-      display: "flex",
-      alignItems: "center",
-      gap: "10px",
-      height: "52px",
-      position: "sticky",
-      top: 0,
-      zIndex: 20
-    }}>
-      {/* Mobile Hamburger */}
-      <button 
-        className="ham"
+    <header
+      className="topbar"
+      style={{
+        background: "#fff",
+        borderBottom: "1px solid rgba(2,76,238,0.10)",
+        padding: "0 14px",
+        display: "flex",
+        alignItems: "center",
+        gap: "8px",
+        height: "58px",
+        position: "sticky",
+        top: 0,
+        zIndex: 20,
+      }}
+    >
+      <button
+        type="button"
+        className="ga-portal-hamburger"
         onClick={onToggleSidebar}
-        style={{
-          display: "none",
-          width: "32px", height: "32px", border: "1px solid rgba(2,76,238,0.10)", 
-          borderRadius: "8px", background: "#fff", alignItems: "center", 
-          justifyContent: "center", cursor: "pointer", marginRight: "4px"
-        }}
+        aria-label={sidebarOpen ? "Close navigation menu" : "Open navigation menu"}
+        aria-expanded={sidebarOpen}
+        aria-controls="ga-portal-sidebar"
+        style={{ ...iconButton, marginRight: "2px" }}
       >
-        <Menu size={14} />
+        <Menu size={18} />
       </button>
 
-      {/* Page Title */}
-      <div className="tb-title" style={{ fontSize: "14px", fontWeight: 600, color: "#0a0f1e" }}>
-        {title}
+      <div
+        className="tb-title"
+        style={{ fontSize: "14px", fontWeight: 600, color: "#0a0f1e" }}
+      >
+        {pageTitle(location.pathname)}
       </div>
 
-      {/* Right Side */}
-      <div className="tb-right" style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "8px" }}>
-        {/* Notifications */}
-        <button 
+      <div
+        className="tb-right"
+        style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "6px" }}
+      >
+        <button
+          type="button"
           className="tb-icon-btn"
+          aria-label="Open notifications"
           onClick={() => navigate("/updated-dashboard/notifications")}
-          style={{
-            width: "32px", height: "32px", borderRadius: "8px", border: "1px solid rgba(2,76,238,0.10)", 
-            background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", 
-            cursor: "pointer", color: "#6b7280", transition: "all 0.13s", position: "relative"
-          }}
+          style={{ ...iconButton, position: "relative" }}
         >
-          <Bell size={14} />
-          <span style={{ position: "absolute", top: "5px", right: "5px", width: "7px", height: "7px", borderRadius: "50%", background: "#E53E3E", border: "1.5px solid #fff" }}></span>
+          <Bell size={16} />
+          <span
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              top: "9px",
+              right: "9px",
+              width: "7px",
+              height: "7px",
+              borderRadius: "50%",
+              background: "#E53E3E",
+              border: "1.5px solid #fff",
+            }}
+          ></span>
         </button>
 
-        {/* Messages */}
-        <button 
+        <button
+          type="button"
           className="tb-icon-btn"
+          aria-label="Open messages"
           onClick={() => navigate("/updated-dashboard/messages")}
-          style={{
-            width: "32px", height: "32px", borderRadius: "8px", border: "1px solid rgba(2,76,238,0.10)", 
-            background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", 
-            cursor: "pointer", color: "#6b7280", transition: "all 0.13s"
-          }}
+          style={iconButton}
         >
-          <MessageSquare size={14} />
+          <MessageSquare size={16} />
         </button>
 
-        {/* Help */}
-        <button 
+        <button
+          type="button"
+          className="tb-icon-btn"
           title="Help & Guide"
+          aria-label="Open help and guide"
           onClick={() => navigate("/updated-dashboard/guide")}
-          style={{
-            width: "32px", height: "32px", borderRadius: "8px", border: "1px solid rgba(2,76,238,0.20)", 
-            background: "rgba(2,76,238,0.07)", display: "flex", alignItems: "center", justifyContent: "center", 
-            cursor: "pointer", color: "#024CEE", transition: "all 0.13s"
-          }}
+          style={{ ...iconButton, borderColor: "rgba(2,76,238,0.20)", background: "rgba(2,76,238,0.07)", color: "#024CEE" }}
         >
-          <HelpCircle size={15} />
+          <HelpCircle size={17} />
         </button>
 
-        {/* Profile Avatar */}
-        <div 
+        <button
+          type="button"
+          aria-label="Open your profile"
           onClick={() => navigate("/updated-dashboard/profile")}
           style={{
-            width: "32px", height: "32px", borderRadius: "8px", background: "#024CEE", 
-            display: "flex", alignItems: "center", justifyContent: "center", 
-            color: "#fff", fontSize: "11px", fontWeight: 700, cursor: "pointer"
+            ...iconButton,
+            background: "#024CEE",
+            borderColor: "#024CEE",
+            color: "#fff",
+            fontSize: "11px",
+            fontWeight: 700,
           }}
         >
           {getInitials(profile?.name)}
-        </div>
+        </button>
       </div>
     </header>
   );

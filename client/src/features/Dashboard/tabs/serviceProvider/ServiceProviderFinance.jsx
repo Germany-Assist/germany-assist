@@ -34,8 +34,8 @@ const ServiceProviderFinance = () => {
   const [meta, setMeta] = useState({ page: 1, totalPages: 1, total: 0 });
   const [loading, setLoading] = useState(true);
   const [tableLoading, setTableLoading] = useState(false);
-  const [processingId, setProcessingId] = useState(null);
-  const [statusModalCon, setStatusModalCon] = useState(null);
+  const [processingId] = useState(null);
+  const [, setStatusModalCon] = useState(null);
 
   const [filters, setFilters] = useState({
     page: 1,
@@ -72,7 +72,7 @@ const ServiceProviderFinance = () => {
   };
   const handleCloseOrder = async (id) => {
     try {
-      const res = await serviceProviderCloseOrder(id);
+      await serviceProviderCloseOrder(id);
     } catch (error) {
       setStatusModalCon({
         isOpen: true,

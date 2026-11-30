@@ -22,7 +22,6 @@ import DashboardHeader from "../../../../components/ui/dashboard/DashboardHeader
 // API & Utils
 import adminApis from "../../../../api/adminApis";
 import { getErrorMessage } from "../../../../api/errorMessages";
-import { useNavigate } from "react-router-dom";
 import { useMeta } from "../../../../contexts/MetadataContext";
 
 /* ---------------- MAIN COMPONENT ---------------- */
@@ -41,19 +40,16 @@ export default function AdminVerificationManager() {
     type: undefined,
   });
 
-  const navigate = useNavigate();
-
   /* ---------------- DATA FETCHING ---------------- */
 
   const fetchRequests = useCallback(async () => {
     setLoading(true);
     try {
       const cleanParams = Object.fromEntries(
-        Object.entries(filters).filter(([_, v]) => v !== undefined && v !== ""),
+        Object.entries(filters).filter(([, value]) => value !== undefined && value !== ""),
       );
 
       const response = await adminApis.getAllRequests(cleanParams);
-      console.log(response);
       if (response) {
         setRequests(response.data || []);
         setMeta(response.meta || { page: 1, totalPages: 1, total: 0 });

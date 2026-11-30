@@ -34,6 +34,7 @@ authRouter.post(
 );
 //token
 authRouter.get("/login", jwtUtils.authenticateJwt, authController.loginToken);
+authRouter.post("/login/2fa", authController.loginWith2fa);
 authRouter.get(
   "/profile",
   jwtUtils.authenticateJwt,

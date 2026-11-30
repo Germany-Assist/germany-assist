@@ -6,19 +6,27 @@ import {
   ChevronDown,
   Send,
 } from "lucide-react";
-import React, { useState } from "react";
-//TODO
-// im gonna fetch this later on from the backend
+import React, { useEffect, useState } from "react";
+// These values match the dispute reason enum accepted by the API.
 const DISPUTE_REASONS = [
-  "Failed to deliver within the agreement period",
-  "Failed to deliver agreement criteria",
-  "Privacy Concern",
-  "Other",
+  { value: "service_not_delivered", label: "The service was not delivered" },
+  { value: "poor_quality", label: "The delivery does not match the agreed quality" },
+  { value: "late_delivery", label: "The delivery was late" },
+  { value: "other", label: "Other" },
 ];
 
-function DisputeModal({ isOpen, onClose, onSubmit, itemName = "this post" }) {
+function DisputeModal({ isOpen, onClose, onSubmit, itemName = "this order" }) {
   const [reason, setReason] = useState("");
   const [description, setDescription] = useState("");
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") onClose?.();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -27,7 +35,6 @@ function DisputeModal({ isOpen, onClose, onSubmit, itemName = "this post" }) {
     onSubmit({
       reason,
       description: description.trim(),
-      timestamp: new Date().toISOString(),
     });
     // Reset and close
     setReason("");
@@ -39,101 +46,116 @@ function DisputeModal({ isOpen, onClose, onSubmit, itemName = "this post" }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/60 backdrop-blur-md animate-in fade-in duration-500"
+        className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
         onClick={onClose}
+        aria-hidden="true"
       />
 
       {/* Modal Container */}
       <div
-        onClick={(e) => e.stopPropagation()}
-        className="relative z-10 w-full max-w-lg rounded-[32px] bg-white dark:bg-zinc-900 shadow-2xl overflow-hidden animate-in zoom-in-95 slide-in-from-bottom-4 duration-300"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="dispute-modal-title"
+        aria-describedby="dispute-modal-description"
+        className="relative z-10 w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl"
       >
         {/* Header Section */}
-        <div className="bg-amber-500/10 p-8 pb-12">
+        <div className="bg-amber-50 p-8 pb-12">
           <button
+            type="button"
             onClick={onClose}
-            className="absolute top-6 right-6 rounded-full p-2 text-amber-900/40 hover:bg-amber-500/10 transition-colors"
+            aria-label="Close dispute dialog"
+            className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full text-slate-500 hover:bg-amber-100 hover:text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
           >
-            <X size={20} />
+            <X size={20} aria-hidden="true" />
           </button>
 
           <div className="flex flex-col items-center text-center">
-            <div className="w-16 h-16 rounded-2xl bg-amber-500 flex items-center justify-center text-white shadow-xl shadow-amber-500/20 mb-4 animate-pulse">
-              <Scale size={32} />
+            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-500 text-white shadow-xl shadow-amber-500/20">
+              <Scale size={32} aria-hidden="true" />
             </div>
-            <h3 className="text-2xl font-black text-slate-900 dark:text-white leading-none">
-              Open a Dispute
+            <h3 id="dispute-modal-title" className="text-2xl font-bold text-slate-900">
+              Open a dispute
             </h3>
-            <p className="text-slate-500 text-sm mt-3 max-w-[280px]">
+            <p id="dispute-modal-description" className="mt-3 max-w-sm text-sm leading-6 text-slate-500">
               You are disputing{" "}
-              <span className="font-bold text-slate-700 dark:text-slate-300">
-                {itemName}
-              </span>
-              . Our team will review your claim.
+              <span className="font-semibold text-slate-700">{itemName}</span>.
+              Our team will review your claim.
             </p>
           </div>
         </div>
 
-        <form
-          onSubmit={handleSubmit}
-          className="p-8 -mt-6 bg-white dark:bg-zinc-900 rounded-t-[32px] relative z-20"
-        >
+        <form onSubmit={handleSubmit} className="relative z-20 -mt-6 rounded-t-3xl bg-white p-8">
           {/* Reason Select */}
           <div className="mb-6">
-            <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-3">
-              <AlertTriangle size={12} /> Primary Reason
+            <label
+              htmlFor="dispute-reason"
+              className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500"
+            >
+              <AlertTriangle size={13} aria-hidden="true" /> Primary reason
             </label>
             <div className="relative">
               <select
+                id="dispute-reason"
                 required
+                autoFocus
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                className="w-full p-4 pr-10 rounded-2xl bg-slate-50 dark:bg-zinc-800/50 border-2 border-transparent focus:border-amber-500 outline-none appearance-none transition-all text-slate-900 dark:text-white font-bold"
+                className="w-full appearance-none rounded-2xl border border-slate-300 bg-slate-50 p-4 pr-10 font-medium text-slate-900 outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
               >
                 <option value="" disabled>
-                  Select a reason...
+                  Select a reason…
                 </option>
-                {DISPUTE_REASONS.map((r) => (
-                  <option key={r} value={r}>
-                    {r}
+                {DISPUTE_REASONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
                   </option>
                 ))}
               </select>
               <ChevronDown
                 size={18}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+                className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"
+                aria-hidden="true"
               />
             </div>
           </div>
 
           {/* Detailed Description */}
           <div className="mb-8">
-            <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-3">
-              <MessageSquare size={12} /> Detailed Description
+            <label
+              htmlFor="dispute-description"
+              className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500"
+            >
+              <MessageSquare size={13} aria-hidden="true" /> Detailed description
             </label>
             <textarea
+              id="dispute-description"
               required
+              maxLength={500}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Please provide as much detail as possible..."
-              className="w-full min-h-[120px] p-4 rounded-2xl bg-slate-50 dark:bg-zinc-800/50 border-2 border-transparent focus:border-amber-500 focus:bg-white dark:focus:bg-zinc-800 outline-none transition-all text-slate-900 dark:text-white resize-none text-sm leading-relaxed"
+              placeholder="Please provide as much detail as possible…"
+              className="min-h-32 w-full resize-none rounded-2xl border border-slate-300 bg-slate-50 p-4 text-sm leading-relaxed text-slate-900 outline-none transition focus:border-amber-500 focus:bg-white focus:ring-2 focus:ring-amber-500/20"
             />
+            <p className="mt-1 text-right text-xs text-slate-400">
+              {description.length}/500
+            </p>
           </div>
 
           {/* Action Buttons */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <button
               type="button"
               onClick={onClose}
-              className="py-4 rounded-2xl font-black uppercase tracking-widest text-xs text-slate-500 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-all"
+              className="min-h-11 rounded-xl px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-600"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="flex items-center justify-center gap-2 bg-amber-500 text-white py-4 rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-amber-600 transition-all active:scale-[0.97] shadow-lg shadow-amber-500/20"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-amber-500/20 transition hover:bg-amber-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 active:scale-[0.98]"
             >
-              Submit <Send size={16} />
+              Submit dispute <Send size={16} aria-hidden="true" />
             </button>
           </div>
         </form>

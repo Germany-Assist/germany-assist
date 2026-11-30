@@ -28,7 +28,7 @@ Withdrawal.init(
     currency: {
       type: DataTypes.STRING(3),
       allowNull: false,
-      defaultValue: "EUR",
+      defaultValue: "eur",
     },
     destination: {
       type: DataTypes.STRING(255),

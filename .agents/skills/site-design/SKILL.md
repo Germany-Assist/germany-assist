@@ -30,6 +30,17 @@ disagree, the live code wins and both the code and this file get corrected.
   presentational component. Cross-page state lives in `client/src/contexts/`
   (`AuthContext`, `ProfileContext`, `MetadataContext`, `NotificationContext`,
   `SocketContext`).
+- **Language:** `client/src/i18n/index.jsx` exports `LanguageProvider`,
+  `useLanguage()` and `useT()`. EN/DE/AR dictionaries live in that file; the
+  selected language is persisted in `localStorage` (`ga_language`) and applied
+  to `<html lang/dir>`. Add new copy through keys, not hard-coded strings, on
+  public/auth/legal surfaces.
+- **Auth guard:** `components/auth/RequireAuth.jsx` wraps every route with
+  `roles`. A missing session redirects to `/signin?next=<path>`; the sign-in
+  page passes that `next` back to `AuthContext.login` / `complete2faLogin`.
+  `AuthContext` hydrates `user` after a refresh and commits the session
+  synchronously before navigating. Do not add a second route guard or a second
+  auth store.
 - **UI libraries already installed:** `lucide-react` (primary icon set),
   `@heroicons/react` and `react-icons` (legacy), `framer-motion` (sparingly),
   `react-modal`, `react-toastify`, `react-select`, `chart.js`/`react-chartjs-2`,
@@ -39,7 +50,15 @@ disagree, the live code wins and both the code and this file get corrected.
   - `npm run build` — client production build (`vite build`).
   - `npm run lint --prefix client` — ESLint.
   - `npm run dbInit` — migrate and seed the database.
-  - No test runner is configured on `main`; verify changes with lint + build.
+  - `npm run test:e2e --prefix server` — API end-to-end suite (real
+    PostgreSQL test DB, `node:test` + `supertest`).
+  - `npm run test:e2e:ui --prefix client` — browser end-to-end suite
+    (Playwright, mocked `/api/**`; run `npm run build --prefix client` first
+    because it serves the production build).
+  - `npm run lint --prefix client` — ESLint.
+  - Verify changes with lint, build, the API E2E suite, and the browser E2E
+    suite. The API suite is the source of truth for backend contracts; the
+    browser suite is the source of truth for public/client/provider journeys.
 
 ## Design language
 
@@ -205,6 +224,41 @@ hierarchy.
     colour never as the only signal (pair status dots with text), and visible
     focus order that matches reading order.
 
+## Verified product rules (November 2026)
+
+These were implemented and covered by the API and browser E2E suites; keep them
+true in new work.
+
+- **Money is EUR end-to-end.** Stripe uses `currency: "eur"`, client/payout
+  defaults are `eur`, and UI formatting uses `Intl.NumberFormat("de-DE", {
+  style: "currency", currency: "EUR" })` (e.g. `49,00 €`). Never show `$`.
+- **No fabricated screen data.** Verification Centre, Finance payout details,
+  active sessions, provider profiles and dashboards read real APIs or show an
+  honest empty/unavailable state. Do not restore the old mock documents,
+  "Deutsche Bank ···4821" placeholder, fake rejection alerts or invented
+  partner logos.
+- **Roles are complete.** `service_provider_root` **and**
+  `service_provider_rep` can use the provider portal. Route `roles` arrays must
+  include both. Guests hitting a private route go to `/signin?next=…`, not a
+  blank shell or 404.
+- **2FA is real TOTP.** Providers enrol through `/settings/provider/2fa/setup`
+  → `/enable` → `/disable`; password login returns
+  `{ requires2fa, challengeToken }` and completes through `/auth/login/2fa`.
+  Challenge tokens must never be accepted as normal bearer tokens.
+- **Booking requires a session.** `Book Now` and the favourite control route
+  guests to `/signin?next=<current path>`; authenticated actions show inline
+  `role="alert"` errors and refresh purchased state after success.
+- **Mobile is a first-class layout.** Every page must pass 320px with no
+  horizontal scroll; both dashboards use an accessible off-canvas drawer with
+  Escape/outside close; auth headers and OTP rows must fit 320px.
+- **Provider search/pagination are server-backed.** Orders pass `search` to the
+  API; services use API `total`/`totalPages`; notification/client lists state
+  when they are page-scoped.
+- **Legal routes exist and are linked.** Terms, Privacy and Imprint are real
+  pages with template placeholders; the footer and sign-up consent link to them.
+- **Tests are part of the feature.** Add API coverage for new endpoints and
+  permissions, and a browser spec for every new public/client/provider journey.
+
 ## Navigation and product model
 
 Keep this mental map; new features fit inside it rather than becoming a new
@@ -214,32 +268,47 @@ top-level tab.
 
 - **Home** (`/`) — hero, trust strip, service discovery. The same public home
   is shown to signed-in users; the role-aware overview lives in `/dashboard`.
-- **Services** (`/services`) — the catalog: search, category, price and rating
-  filters, sort, three-column card grid, pagination, empty and skeleton states.
-  Deep links use `?category=`.
+- **Services** (`/services`) — the catalog: search, category and rating
+  filters, sort, result count, active-filter chips, three-column card grid,
+  API-meta pagination, empty/error/skeleton states. Deep links use `?category=`.
+  Do not offer a price filter until the service list API supports price
+  filtering; the current API orders by service columns only.
 - **Service profile** (`/service/:serviceId`) — provider, gallery, description,
-  variants or timelines, reviews, and the booking sidebar. Role variants exist
-  at `/admin/service/:id` and `/provider/service/:id`; keep them visually
-  consistent with the public profile and show the role-specific controls only.
+  variants or timelines, reviews, and the booking sidebar. Guest booking and
+  favourites redirect to `/signin?next=…`; prices are EUR; payment is an
+  accessible dialog. Role variants exist at `/admin/service/:id` and
+  `/provider/service/:id`.
+- **Provider profile** (`/service-provider/:providerId`) — public bio,
+  conditional verified badge, rating/reviews, services, share, and
+  client-only "Message provider". Do not expose private contact fields unless
+  the provider has opted in.
+- **Legal** (`/legal/terms`, `/legal/privacy`, `/legal/imprint`) — shared
+  header/footer, one `<h1>`, visible "Last updated", and clearly marked
+  template placeholders for company/legal review. Never invent registration
+  numbers or addresses.
 - **Jobs** (`/jobs`) — currently a `MaintenancePage` placeholder and labelled
   "Soon" in the nav. Keep that label until the feature is real; do not
   deep-link it from marketing copy.
 - **About** (`/about`) — founders, values, contact CTA.
 - **Auth** — `/signin`, `/signup`, `/signup/individual`, `/signup/provider`,
-  `/forgot-password` (split-panel layout).
-- **Footer** — Company (About, Services, Jobs), Legal (Terms, Privacy), social
-  links. Add new legal/contact pages here, not in the header.
+  `/forgot-password` (split-panel layout). Sign-in supports a TOTP second step.
+- **Footer** — Company (About, Services, Events, Jobs), Legal (Terms, Privacy,
+  Imprint). Add new legal/contact pages here, not in the header.
 
 **Signed-in surfaces**
 
-- `/dashboard` — the legacy role-aware dashboard shell with tabs per role:
-  admin (users, services, orders, finance, providers, verification,
-  notifications, profile), client (orders, favorites, profile, disputes,
-  messages, notifications), provider (services, variants, timelines, finance,
-  disputes, verification, notifications).
-- `/updated-dashboard` — the newer service-provider shell (sidebar, topbar,
-  grouped nav: Overview, Work, Finance, Account, Help). New provider dashboard
-  work goes here; do not duplicate a feature across both shells.
+- `/dashboard` — the role-aware dashboard shell. Client tabs are real:
+  General (live overview), Orders (list + `/dashboard/orders/:orderId` detail),
+  Disputes, Messages, Favourites, Notifications, Events, Profile. Admin has a
+  live General overview plus users, services, orders, finance, providers,
+  verification, notifications, profile. Provider legacy tabs remain for
+  compatibility; do not add new provider features here.
+- `/updated-dashboard` — the service-provider shell (mobile drawer + desktop
+  sidebar, topbar, grouped nav: Overview, Work, Finance, Account, Help). Real
+  features: Dashboard, Messages, Notifications, Orders (+ `/orders/:orderId`),
+  My Services (+ `/services/new`, `/services/:id/edit`), Disputes, Events,
+  Event Library, Clients, Finance, Profile, Verification Centre, Settings,
+  Guide. `service_provider_root` and `service_provider_rep` both have access.
 - `/timeline/:timelineId` and `/provider/timeline/:id` — the order journey
   view for clients and providers.
 - `/admin/service/:id` and `/provider/service/:id` — role-specific service
@@ -376,6 +445,22 @@ Run the app (`npm run dev`) and check:
 8. **Async pass** — slow the network in DevTools: skeletons match the final
    layout, buttons disable and relabel, errors appear where the action was,
    and a refresh does not repeat a one-shot message.
+
+## Automated checks
+
+- **API E2E:** `npm run test:e2e --prefix server`. Add a test for every new
+  route, permission boundary, and money/currency change. Never weaken an
+  existing assertion to make a new feature pass.
+- **Browser E2E:** `npm run test:e2e:ui --prefix client`. The suite mocks
+  `/api/**` so it is deterministic; cover the guest home, services discovery,
+  service profile booking gate, sign-in/sign-up, client dashboard, provider
+  dashboard, mobile navigation, legal pages, and 404. Run both desktop and
+  mobile projects.
+- **Role pass is automated:** at minimum assert that a guest is redirected to
+  `/signin?next=…` from `/dashboard` and `/updated-dashboard`, and that the
+  mobile menu opens and exposes Services/About.
+- **No fake data in tests:** fixtures must be clearly named as fixtures, but
+  production screens must only render API data or honest empty states.
 
 When the review changes a rule, update this file in the same change — it is
 part of the product, not an afterthought.

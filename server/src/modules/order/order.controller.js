@@ -97,6 +97,35 @@ export async function getOrderAdmin(req, res, next) {
   }
 }
 
+export async function getClientOrderDetail(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, ["client"]);
+    const order = await orderService.getClientOrderDetail(
+      req.auth.id,
+      hashIdUtil.hashIdDecode(req.params.orderId),
+    );
+    res.send(order);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getProviderOrderDetail(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, [
+      "service_provider_rep",
+      "service_provider_root",
+    ]);
+    const order = await orderService.getProviderOrderDetail(
+      req.auth.relatedId,
+      hashIdUtil.hashIdDecode(req.params.orderId),
+    );
+    res.send(order);
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function checkIfUserBoughtService(req, res, next) {
   try {
     await authUtil.checkRoleAndPermission(req.auth, ["client"]);
@@ -115,6 +144,8 @@ const orderController = {
   checkIfUserBoughtService,
   getOrdersAdmin,
   getOrderAdmin,
+  getClientOrderDetail,
+  getProviderOrderDetail,
   payOrder,
   getOrdersSP,
   getOrdersClient,

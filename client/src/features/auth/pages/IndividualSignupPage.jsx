@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import SignupLayout from "../components/SignupLayout";
 import BasicInfoForm from "../components/BasicInfoForm";
 import AdditionalInfo from "../components/AdditionalInfo";
@@ -10,8 +10,10 @@ import {
   resendVerificationEmail,
 } from "../../../api/authService";
 import { getErrorMessage } from "../../../api/errorMessages";
+import { useT } from "../../../i18n";
 
 const IndividualSignupPage = () => {
+  const t = useT();
   const {
     currentStep,
     setCurrentStep,
@@ -29,17 +31,28 @@ const IndividualSignupPage = () => {
   } = useSignup(1);
 
   const [formData, setFormData] = useState(null);
+  const [additionalData, setAdditionalData] = useState(null);
+
+  const basicInfoValues = useMemo(() => {
+    if (!formData) return undefined;
+    return formData instanceof FormData
+      ? Object.fromEntries(formData.entries())
+      : formData;
+  }, [formData]);
 
   const getValue = (source, key) => {
     if (source instanceof FormData) return source.get(key);
     return source?.[key];
   };
 
-  const handleSignUpSubmit = async (additionalData = {}) => {
+  const handleSignUpSubmit = async (extraData = {}) => {
     if (!formData) {
       setError("Please complete the previous step first.");
       return;
     }
+
+    const mergedAdditionalData = { ...(additionalData || {}), ...extraData };
+    setAdditionalData(mergedAdditionalData);
     setIsSubmitting(true);
     setError("");
 
@@ -52,9 +65,10 @@ const IndividualSignupPage = () => {
           : Object.keys(formData);
 
       keys.forEach((key) => {
-        if (key !== "profileImage") {
-          fd.append(key, getValue(formData, key));
-        }
+        if (key === "profileImage" || key === "termsAccepted") return;
+        const value = getValue(formData, key);
+        if (value === null || value === undefined || value === "") return;
+        fd.append(key, value);
       });
 
       const profileImage = getValue(formData, "profileImage");
@@ -62,29 +76,29 @@ const IndividualSignupPage = () => {
         fd.append("profileImageUrl", profileImage);
       }
 
-      if (additionalData.profileImage) {
-        const pImg = Array.isArray(additionalData.profileImage)
-          ? additionalData.profileImage[0]
-          : additionalData.profileImage;
+      if (mergedAdditionalData.profileImage) {
+        const pImg = Array.isArray(mergedAdditionalData.profileImage)
+          ? mergedAdditionalData.profileImage[0]
+          : mergedAdditionalData.profileImage;
 
         if (pImg instanceof File) {
+          fd.set("profileImage", pImg);
           fd.delete("profileImageUrl");
-          fd.append("profileImage", pImg);
         } else if (typeof pImg === "string" && !pImg.startsWith("http")) {
-          fd.append("profileImageUrl", pImg);
+          fd.set("profileImageUrl", pImg);
         }
       }
 
-      if (additionalData.idDocument) {
-        fd.append("idDocument", additionalData.idDocument);
+      if (mergedAdditionalData.idDocument) {
+        fd.set("idDocument", mergedAdditionalData.idDocument);
       }
 
-      fd.append("role", "individual");
-      fd.append("subRole", "");
+      fd.set("role", "individual");
+      fd.set("subRole", "");
       const referralCode =
         new URLSearchParams(window.location.search).get("ref") ||
         localStorage.getItem("ga_referral_code");
-      if (referralCode) fd.append("referralCode", referralCode);
+      if (referralCode) fd.set("referralCode", referralCode);
 
       const userEmail = fd.get("email");
       setEmail(userEmail);
@@ -104,19 +118,25 @@ const IndividualSignupPage = () => {
   const handleVerify = async (code) => {
     try {
       await verifyAccountConfirmResponse({ token: code, email });
-      navigate("/");
-    } catch (err) {
-      setError("Invalid verification code. Please try again.");
+      navigate(
+        `/signin?next=${encodeURIComponent("/dashboard")}&email=${encodeURIComponent(email)}&verified=1`,
+        { replace: true },
+      );
+    } catch {
+      setError(t("auth.verify.invalid"));
     }
   };
 
   const handleResend = async () => {
-    if (resendCooldown > 0) return;
+    if (resendCooldown > 0) return false;
     try {
       await resendVerificationEmail(email);
       startResendCooldown(180);
+      setError("");
+      return true;
     } catch (err) {
       setError(getErrorMessage(err));
+      return false;
     }
   };
 
@@ -143,53 +163,65 @@ const IndividualSignupPage = () => {
           }}
           error={error}
           setError={setError}
-          initialValues={
-            formData instanceof FormData
-              ? Object.fromEntries(formData.entries())
-              : formData
-          }
+          initialValues={basicInfoValues}
         />
       )}
 
       {currentStep === 2 && (
         <div className="w-full max-w-[560px] px-4 sm:px-0 text-left animate-fade-up">
           <button
+            type="button"
             onClick={() => setCurrentStep(1)}
-            className="flex items-center p-3 gap-1.5 bg-none border border-[#E5E7EB] text-[#6B7280] text-[0.79rem] py-1.5 px-2.75 rounded-lg cursor-pointer transition-all hover:border-[#93b4f7] hover:text-[#111827] mb-4"
+            className="flex items-center gap-1.5 bg-transparent border border-[#E5E7EB] text-[#6B7280] text-[0.79rem] min-h-11 py-1.5 px-3 rounded-lg cursor-pointer transition-all hover:border-[#93b4f7] hover:text-[#111827] mb-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
           >
-            ← Back
+            <span aria-hidden="true">←</span> {t("common.back")}
           </button>
-          <div className="text-[1.35rem] font-bold text-[#111827] mb-1">
-            Almost there! 🎉
-          </div>
-          <div className="text-[0.83rem] text-[#6B7280] mb-5 leading-relaxed">
-            Your basic account is ready. Would you like to add location and
-            documents now?
-          </div>
+          {error && (
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-sm mb-4"
+            >
+              <span aria-hidden="true">⚠</span>
+              <span>{error}</span>
+            </div>
+          )}
+          <h1 className="text-[1.35rem] font-bold text-[#111827] mb-1">
+            {t("auth.signup.almostTitle")}
+          </h1>
+          <p className="text-[0.83rem] text-[#6B7280] mb-5 leading-relaxed">
+            {t("auth.signup.almostSubtitle")}
+          </p>
           <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-[13px] p-5 mb-4.5 text-center">
-            <div className="text-[34px] mb-2.5">📋</div>
-            <h3 className="text-[0.95rem] font-semibold text-[#111827] mb-1">
-              Add Profile Details
-            </h3>
+            <div aria-hidden="true" className="text-[34px] mb-2.5">
+              📋
+            </div>
+            <h2 className="text-[0.95rem] font-semibold text-[#111827] mb-1">
+              {t("auth.signup.addDetails")}
+            </h2>
             <p className="text-[0.8rem] text-[#6B7280] leading-relaxed mb-4">
-              Adding your location and documents helps verify your account
-              faster and unlocks all features. It only takes 2 minutes.
+              {t("auth.signup.addDetailsBody")}
             </p>
             <div className="flex flex-col gap-2">
               <button
+                type="button"
                 onClick={() => setCurrentStep(3)}
-                className="w-full py-3 rounded-[10px] bg-[#024CEE] text-white font-semibold text-[0.9rem] cursor-pointer transition-all hover:bg-[#0341cc] hover:-translate-y-0.5"
+                className="w-full min-h-11 py-3 rounded-[10px] bg-[#024CEE] text-white font-semibold text-[0.9rem] cursor-pointer transition-all hover:bg-[#0341cc] hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
                 style={{ boxShadow: "0 2px 10px rgba(2,76,238,0.18)" }}
               >
-                Yes, add details →
+                {t("auth.signup.addDetailsCta")} →
               </button>
               <button
+                type="button"
                 onClick={() => handleSignUpSubmit()}
-                className="w-full py-[11px] border border-[#E5E7EB] rounded-[10px] bg-white text-[#6B7280] text-[0.9rem] font-medium cursor-pointer transition-all hover:border-[#93b4f7] hover:text-[#111827]"
+                disabled={isSubmitting}
+                className="w-full min-h-11 py-[11px] border border-[#E5E7EB] rounded-[10px] bg-white text-[#6B7280] text-[0.9rem] font-medium cursor-pointer transition-all hover:border-[#93b4f7] hover:text-[#111827] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
               >
-                Skip for now — verify my email
+                {isSubmitting ? t("common.loading") : t("auth.signup.skip")}
               </button>
             </div>
+            <p className="text-[0.72rem] text-[#9CA3AF] mt-3">
+              {t("auth.signup.skipNote")}
+            </p>
           </div>
         </div>
       )}
@@ -197,8 +229,12 @@ const IndividualSignupPage = () => {
       {currentStep === 3 && (
         <AdditionalInfo
           role="individual"
-          onBack={() => setCurrentStep(2)}
-          onSkip={() => handleSignUpSubmit()}
+          initialData={additionalData}
+          onBack={(data) => {
+            if (data) setAdditionalData(data);
+            setCurrentStep(2);
+          }}
+          onSkip={(data) => handleSignUpSubmit(data)}
           onComplete={(data) => handleSignUpSubmit(data)}
           initialProfileImage={getValue(formData, "profileImage")}
           isSubmitting={isSubmitting}

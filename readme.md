@@ -139,9 +139,14 @@ database (`server/test.env`). Start PostgreSQL and create the
 `germany_assist_testing` database first, then from the repository root run:
 
 ```bash
-npm test          # same as: npm run test:e2e
-npm run test:e2e  # runs server/tests/routes/coreFlows.e2e.test.js
+npm test            # API E2E, then browser E2E
+npm run test:e2e    # server API suite (Node test + supertest)
+npm run test:e2e:ui # builds the client, then runs Playwright (desktop + mobile)
 ```
+
+The browser suite mocks `/api/**`, so it does not need Redis, S3 or a running
+API server. It serves the production build from `server/public` through Vite
+preview. Start PostgreSQL for the API suite.
 
 It covers login, admin-created providers, creating/approving/listing services
 (one-time and timeline), buying a service (free and Stripe flows), client

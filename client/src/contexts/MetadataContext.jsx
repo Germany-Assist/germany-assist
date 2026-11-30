@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import { useContext, useState, useEffect, createContext } from "react";
 import { fetchMetadata } from "../api/meta.api";
 

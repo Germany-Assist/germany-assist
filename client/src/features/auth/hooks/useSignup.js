@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { getErrorMessage } from "../../../api/errorMessages";
 
 export const useSignup = (initialStep = 1) => {
   const navigate = useNavigate();

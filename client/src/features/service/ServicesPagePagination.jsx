@@ -1,52 +1,48 @@
 import React from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
-const ServicesPagePagination = ({ page, setPage, hasMore }) => {
+const ServicesPagePagination = ({ page, setPage, totalPages = 1 }) => {
+  const safeTotalPages = Math.max(1, Number(totalPages) || 1);
+  const currentPage = Math.min(Math.max(1, page), safeTotalPages);
+
+  const navButtonClass =
+    "inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:disabled:hover:bg-slate-900";
+
   return (
-    <footer className="mt-32 pb-20 flex justify-center items-center gap-8">
+    <nav
+      aria-label="Services pagination"
+      className="mt-12 flex flex-wrap items-center justify-center gap-3 pb-4"
+    >
       <button
-        disabled={page === 1}
-        onClick={() => setPage((p) => p - 1)}
-        className="group flex items-center gap-2 text-slate-500 hover:text-white disabled:opacity-10 transition-all uppercase text-[10px] font-bold tracking-[0.2em]"
+        type="button"
+        disabled={currentPage <= 1}
+        onClick={() => setPage((current) => Math.max(1, current - 1))}
+        aria-label="Previous page"
+        className={navButtonClass}
       >
-        <svg
-          className="w-5 h-5 group-hover:-translate-x-1 transition-transform"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M15 19l-7-7 7-7"
-          />
-        </svg>
-        Prev
+        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+        Previous
       </button>
-      <span className="h-12 w-12 flex items-center justify-center rounded-2xl bg-cyan-500 text-black font-black text-lg shadow-[0_0_20px_rgba(34,211,238,0.3)]">
-        {page}
+
+      <span
+        className="inline-flex min-h-11 min-w-[7rem] items-center justify-center rounded-xl bg-sky-700 px-3 text-sm font-semibold text-white"
+        aria-current="page"
+        aria-label={`Page ${currentPage} of ${safeTotalPages}`}
+      >
+        Page {currentPage} of {safeTotalPages}
       </span>
+
       <button
-        disabled={!hasMore}
-        onClick={() => setPage((p) => p + 1)}
-        className="group flex items-center gap-2 text-slate-500 hover:text-white disabled:opacity-10 transition-all uppercase text-[10px] font-bold tracking-[0.2em]"
+        type="button"
+        disabled={currentPage >= safeTotalPages}
+        onClick={() => setPage((current) => Math.min(safeTotalPages, current + 1))}
+        aria-label="Next page"
+        className={navButtonClass}
       >
         Next
-        <svg
-          className="w-5 h-5 group-hover:translate-x-1 transition-transform"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M9 5l7 7-7 7"
-          />
-        </svg>
+        <ChevronRight className="h-4 w-4" aria-hidden="true" />
       </button>
-    </footer>
+    </nav>
   );
 };
 

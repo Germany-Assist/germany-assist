@@ -18,20 +18,42 @@ const getBearerToken = (req) => {
   return null;
 };
 
-const authenticateJwt = expressjwt({
-  secret: ACCESS_TOKEN_SECRET,
-  algorithms: ["HS256"],
-  getToken: getBearerToken,
-});
+const rejectTwoFactorChallenge = (req, res, next) => {
+  // A first-factor challenge token proves the password only. It must never be
+  // accepted as a normal bearer token by authenticated endpoints.
+  if (req.auth?.type === "2fa") {
+    return next(
+      new AppError(
+        401,
+        "two-factor challenge token cannot be used as an access token",
+        true,
+        "Two-factor authentication required",
+      ),
+    );
+  }
+  return next();
+};
+
+const authenticateJwt = [
+  expressjwt({
+    secret: ACCESS_TOKEN_SECRET,
+    algorithms: ["HS256"],
+    getToken: getBearerToken,
+  }),
+  rejectTwoFactorChallenge,
+];
 
 // Used by public endpoints that behave differently for signed-in users
 // (e.g. event registration). A missing token is allowed; a bad token is not.
-const optionalAuthenticateJwt = expressjwt({
-  secret: ACCESS_TOKEN_SECRET,
-  algorithms: ["HS256"],
-  credentialsRequired: false,
-  getToken: getBearerToken,
-});
+const optionalAuthenticateJwt = [
+  expressjwt({
+    secret: ACCESS_TOKEN_SECRET,
+    algorithms: ["HS256"],
+    credentialsRequired: false,
+    getToken: getBearerToken,
+  }),
+  rejectTwoFactorChallenge,
+];
 
 function verifyRefreshToken(token) {
   try {
@@ -44,6 +66,14 @@ function verifyRefreshToken(token) {
 function verifyAccessToken(token) {
   try {
     const decode = jwt.verify(token, ACCESS_TOKEN_SECRET);
+    if (decode?.type === "2fa") {
+      throw new AppError(
+        401,
+        "two-factor challenge token cannot be used as an access token",
+        true,
+        "Two-factor authentication required",
+      );
+    }
     return decode;
   } catch (error) {
     throw new AppError(401, error.message, true, "invalid token");
@@ -70,10 +100,35 @@ function generateTokens(user) {
   const refreshToken = generateRefreshToken(user);
   return { accessToken, refreshToken };
 }
+
+// Short-lived token proving the first factor (password) succeeded. It is not an
+// access token: it carries type "2fa" and is rejected by authenticateJwt,
+// optionalAuthenticateJwt and verifyAccessToken.
+function generateTwoFactorChallengeToken(user) {
+  return jwt.sign({ id: user.id, type: "2fa" }, ACCESS_TOKEN_SECRET, {
+    expiresIn: "5m",
+  });
+}
+
+function verifyTwoFactorChallengeToken(token) {
+  try {
+    const decoded = jwt.verify(token, ACCESS_TOKEN_SECRET);
+    if (decoded.type !== "2fa" || !decoded.id) {
+      throw new AppError(401, "invalid challenge token", true, "invalid challenge token");
+    }
+    return decoded;
+  } catch (error) {
+    if (error instanceof AppError) throw error;
+    throw new AppError(401, "invalid challenge token", true, "invalid challenge token");
+  }
+}
+
 const jwtUtils = {
   generateTokens,
   generateRefreshToken,
   generateAccessToken,
+  generateTwoFactorChallengeToken,
+  verifyTwoFactorChallengeToken,
   verifyAccessToken,
   verifyRefreshToken,
   authenticateJwt,

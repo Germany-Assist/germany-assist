@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, use } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { fetchCategoriesForRegister } from "../../../api/meta.api";
 
 const MAX_FILES_PER_CATEGORY = 10;
@@ -114,15 +114,22 @@ const CategorySelect = ({
   return (
     <div>
       <div className="relative" ref={dropdownRef}>
-        <label className="block text-sm font-medium text-[#111827] mb-2">
-          Main Category{" "}
+        <span
+          id="category-trigger-label"
+          className="block text-sm font-medium text-[#111827] mb-2"
+        >
+          Main category{" "}
           <span className="text-[#6B7280] font-normal text-xs">
             (choose one)
           </span>
-        </label>
+        </span>
 
-        <div
-          className="flex items-center justify-between px-3 py-2.5 border-2 border-[#E5E7EB] rounded-xl bg-white cursor-pointer transition-colors hover:border-[#024CEE] focus:border-[#024CEE] focus:shadow-[0_0_0_3px_rgba(2,76,238,0.07)]"
+        <button
+          type="button"
+          aria-expanded={isDropdownOpen}
+          aria-controls="category-listbox"
+          aria-labelledby="category-trigger-label"
+          className="flex w-full min-h-11 text-left items-center justify-between px-3 py-2.5 border-2 border-[#E5E7EB] rounded-xl bg-white cursor-pointer transition-colors hover:border-[#024CEE] focus:border-[#024CEE] focus:shadow-[0_0_0_3px_rgba(2,76,238,0.07)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
           onClick={() => setIsDropdownOpen(!isDropdownOpen)}
         >
           <div className="flex-1 flex flex-wrap gap-1.5">
@@ -143,27 +150,37 @@ const CategorySelect = ({
             )}
           </div>
           <span
+            aria-hidden="true"
             className={`text-[#6B7280] text-xs transition-transform ${isDropdownOpen ? "rotate-180" : ""}`}
           >
             ▼
           </span>
-        </div>
+        </button>
 
         {isDropdownOpen && (
-          <div className="absolute top-full left-0 right-0 mt-1 bg-white border-2 border-[#024CEE] rounded-xl z-50 max-h-[220px] overflow-y-auto shadow-lg">
+          <div
+            id="category-listbox"
+            role="listbox"
+            aria-labelledby="category-trigger-label"
+            className="absolute top-full left-0 right-0 mt-1 bg-white border-2 border-[#024CEE] rounded-xl z-50 max-h-[220px] overflow-y-auto shadow-lg"
+          >
             {categories.map((category) => {
               const isSelected = selectedCategories.includes(category.id);
               return (
-                <div
+                <button
                   key={category.id}
+                  type="button"
+                  role="option"
+                  aria-selected={isSelected}
                   onClick={() => toggleCategory(category.id)}
-                  className={`flex items-center gap-3 px-3 py-2.5 cursor-pointer transition-colors ${
+                  className={`flex w-full text-left items-center gap-3 px-3 py-2.5 min-h-11 cursor-pointer transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#024CEE] ${
                     isSelected
                       ? "bg-[#EBF1FD] hover:bg-[#dbe8fd]"
                       : "hover:bg-[#EBF1FD]"
                   }`}
                 >
                   <div
+                    aria-hidden="true"
                     className={`w-4 h-4 rounded-full border-2 flex items-center justify-center transition-all ${
                       isSelected
                         ? "border-[#024CEE] bg-[#024CEE]"
@@ -174,11 +191,11 @@ const CategorySelect = ({
                       <div className="w-1.5 h-1.5 rounded-full bg-white" />
                     )}
                   </div>
-                  <span className="text-lg">{category.icon}</span>
+                  <span aria-hidden="true" className="text-lg">{category.icon}</span>
                   <span className="text-sm text-[#111827]">
                     {category.label}
                   </span>
-                </div>
+                </button>
               );
             })}
           </div>

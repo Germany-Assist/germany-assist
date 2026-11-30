@@ -34,6 +34,7 @@ apiRouter
   .use("/dashboard", dashboardRouter)
   .use("/dispute", disputeRouter)
   .use("/requests", verificationRequestRouter)
+  .use("/verification-requests", verificationRequestRouter)
   .use("/notification", notificationRouter)
   .use("/events", eventRouter)
   .use("/clients", clientRouter)

@@ -7,7 +7,6 @@ export default function ProfileAvatar({ navDir, className, showBadge = false }) 
   const [imageUrl, setImageUrl] = useState("");
   const [imageError, setImageError] = useState(false);
 
-  //const [notificationCount, setNotificationCount] = useState(0);
   const { unreadCount } = useNotifications();
   const { profile } = useProfile();
   const navigate = useNavigate();
@@ -23,42 +22,45 @@ export default function ProfileAvatar({ navDir, className, showBadge = false }) 
     }`.toUpperCase() || "??";
 
   return (
-    <div className="flex flex-col justify-center items-center">
-      {/* Outer Glow Container */}
-      <div
+    <div className="flex flex-col items-center justify-center">
+      <button
+        type="button"
         onClick={() => navDir && navigate(navDir)}
-        className={`relative p-1 rounded-full bg-gradient-to-tr from-light-700/50 to-transparent dark:from-white/10 dark:to-transparent group cursor-pointer transition-all duration-500 ${
+        aria-label={
+          profile?.firstName
+            ? `Open profile for ${profile.firstName}`
+            : "Open profile"
+        }
+        className={`group relative rounded-full bg-gradient-to-tr from-slate-200/60 to-transparent p-1 transition-all duration-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 dark:from-white/10 dark:to-transparent ${
           className || "w-16 h-16"
         }`}
       >
-        {/* Notification Badge */}
-        {showBadge && unreadCount  > 0 && (
-          <div className="absolute -top-1 -right-1 z-20 flex h-6 w-6 items-center justify-center rounded-full bg-red-600  text-[10px] font-bold text-white text-xs shadow-lg  ring-2 ring-white dark:ring-dark-900 animate-in zoom-in duration-300">
-            {unreadCount  > 9 ? "9+" : unreadCount }
-          </div>
+        {showBadge && unreadCount > 0 && (
+          <span
+            aria-hidden="true"
+            className="absolute -right-1 -top-1 z-20 flex h-6 w-6 items-center justify-center rounded-full bg-red-600 text-[10px] font-bold text-white shadow-lg ring-2 ring-white dark:ring-slate-900"
+          >
+            {unreadCount > 9 ? "9+" : unreadCount}
+          </span>
         )}
 
-        {/* Main Avatar Body */}
-        <div className="w-full h-full rounded-full p-[2px] bg-white dark:bg-dark-900 shadow-2xl ring-1 ring-black/5 dark:ring-white/10 overflow-hidden">
+        <span className="block h-full w-full overflow-hidden rounded-full bg-white p-[2px] shadow-2xl ring-1 ring-black/5 dark:bg-slate-900 dark:ring-white/10">
           {imageUrl && !imageError ? (
             <img
-              alt="Profile Avatar"
+              alt=""
               src={imageUrl}
               onError={() => setImageError(true)}
-              className="w-full h-full rounded-full object-cover transition-transform duration-700 group-hover:scale-110"
+              className="h-full w-full rounded-full object-cover transition-transform duration-700 group-hover:scale-110"
             />
           ) : (
-            <div className="w-full h-full rounded-full bg-slate-50 dark:bg-dark-800 flex items-center justify-center transition-colors duration-500 group-hover:bg-blue-50 dark:group-hover:bg-blue-900/20">
-              <span className="text-slate-400 dark:text-slate-500 font-black text-sm tracking-[0.1em] group-hover:text-blue-600 dark:group-hover:text-accent transition-colors">
+            <span className="flex h-full w-full items-center justify-center rounded-full bg-slate-50 transition-colors duration-500 group-hover:bg-sky-50 dark:bg-slate-800 dark:group-hover:bg-sky-900/20">
+              <span className="text-sm font-black tracking-[0.1em] text-slate-500 transition-colors group-hover:text-sky-700 dark:text-slate-400 dark:group-hover:text-sky-300">
                 {initials}
               </span>
-            </div>
+            </span>
           )}
-        </div>
-
-        {/* Online Status Dot */}
-        <div className="absolute bottom-1 right-1 z-10 w-3.5 h-3.5 bg-emerald-500 border-2 border-white dark:border-dark-900 rounded-full shadow-lg" />
-      </div>
+        </span>
+      </button>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import seedTestData from "./testData.seed.js";
 import seedDevAccounts from "./devAccounts.seed.js";
 import { backfillServiceImages } from "./backfillServiceImages.js";
 import { applyProviderEventMigrations } from "../migrations/providerEventMigrations.js";
+import { applyProviderSettingMigrations } from "../migrations/providerSettingMigrations.js";
 
 async function runSeed() {
   try {
@@ -15,6 +16,7 @@ async function runSeed() {
     console.log(`📝 Environment: ${NODE_ENV || "dev"}\n`);
 
     await applyProviderEventMigrations();
+    await applyProviderSettingMigrations();
     await seedTestData();
     await seedDevAccounts();
     await backfillServiceImages();

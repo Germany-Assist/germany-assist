@@ -28,7 +28,7 @@ Payout.init(
     currency: {
       type: DataTypes.STRING(10),
       allowNull: false,
-      defaultValue: "USD",
+      defaultValue: "eur",
     },
     status: {
       type: DataTypes.ENUM("pending", "processing", "paid", "failed"),

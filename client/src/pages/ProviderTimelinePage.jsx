@@ -73,7 +73,7 @@ const ProviderTimeline = () => {
       } else {
         setHasMore(false);
       }
-    } catch (error) {
+    } catch {
       setHasMore(false);
     } finally {
       setFetchingMore(false);

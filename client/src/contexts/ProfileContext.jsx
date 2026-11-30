@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import {
   useState,
   useContext,
@@ -33,15 +34,13 @@ export const ProfileProvider = ({ children }) => {
     }
   }, []);
   const toggleFavorite = async (service) => {
-    if (profile) {
-      const isFav = isInFavorite(service.id);
-      const resp = isFav
-        ? await removeFromFavorite(service)
-        : await addToFavorite(service);
-      return resp;
-    } else {
-      // TODO create error message
+    if (!profile) {
+      return { authRequired: true };
     }
+    const isFav = isInFavorite(service.id);
+    return isFav
+      ? await removeFromFavorite(service)
+      : await addToFavorite(service);
   };
   const addToFavorite = async (service) => {
     if (profile && service.id) {
@@ -57,7 +56,7 @@ export const ProfileProvider = ({ children }) => {
         };
         setProfile((p) => ({
           ...p,
-          favorites: [...p.favorites, newFavElement],
+          favorites: [...(p.favorites || []), newFavElement],
         }));
       }
       return resp;
@@ -73,7 +72,9 @@ export const ProfileProvider = ({ children }) => {
       if (resp)
         setProfile((p) => ({
           ...p,
-          favorites: p.favorites.filter((i) => i.service.id !== service.id),
+          favorites: (p.favorites || []).filter(
+            (i) => i.service?.id !== service.id,
+          ),
         }));
       return resp;
     } else {
@@ -83,15 +84,8 @@ export const ProfileProvider = ({ children }) => {
     }
   };
   const isInFavorite = (id) => {
-    if (profile) {
-      const exist = profile.favorites?.filter((i) => {
-        return i.service.id == id;
-      });
-
-      if (exist) return exist.length > 0;
-    } else {
-      return false;
-    }
+    if (!profile) return false;
+    return (profile.favorites || []).some((i) => i.service?.id == id);
   };
 
   useEffect(() => {

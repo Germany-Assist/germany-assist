@@ -7,7 +7,6 @@ export default function NotificationsTable({
   loading,
   pagination,
   onPageChange,
-  onMarkAsRead,
   onView,
   selectedIds,
   toggleSelectNotification,
@@ -57,6 +56,7 @@ const formatDate = (dateString) => {
             selectedIds.length === notifications.length
           }
           onChange={(e) => toggleSelectAll(e.target.checked)}
+          aria-label="Select all notifications"
           className="w-4 h-4"
         />
       ),
@@ -66,6 +66,7 @@ const formatDate = (dateString) => {
           type="checkbox"
           checked={selectedIds?.includes(row.id)}
           onChange={() => toggleSelectNotification(row.id)}
+          aria-label={`Select notification: ${row.message || row.id}`}
           className="w-4 h-4"
         />
       )

@@ -15,5 +15,20 @@ settingsRouter.put(
   jwtUtils.authenticateJwt,
   settingsController.updateSecurity,
 );
+settingsRouter.post(
+  "/provider/2fa/setup",
+  jwtUtils.authenticateJwt,
+  settingsController.setupTwoFactor,
+);
+settingsRouter.post(
+  "/provider/2fa/enable",
+  jwtUtils.authenticateJwt,
+  settingsController.enableTwoFactor,
+);
+settingsRouter.post(
+  "/provider/2fa/disable",
+  jwtUtils.authenticateJwt,
+  settingsController.disableTwoFactor,
+);
 
 export default settingsRouter;

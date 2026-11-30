@@ -56,7 +56,7 @@ export async function payOrder(req) {
         relatedType: type,
         relatedId: optionId,
         stripePaymentIntentId: uuidv4(),
-        currency: "usd",
+        currency: "eur",
       };
       const order = await orderRepository.createOrder(orderData, t);
       const logData = {
@@ -124,10 +124,38 @@ export async function getOrderById(orderId) {
   return await orderRepository.getOrderById(orderId);
 }
 
+export async function getClientOrderDetail(userId, orderId) {
+  const order = await orderRepository.getOrderDetailById(orderId);
+  if (!order) throw new AppError(404, "Order not found", true, "Order not found");
+  if (Number(order.userId) !== Number(userId)) {
+    throw new AppError(403, "Forbidden", true, "Forbidden");
+  }
+  const related = await orderRepository.getRelatedOrderItem(order);
+  return ordersMapper.sanitizeOrderDetail(order, {
+    perspective: "client",
+    related,
+  });
+}
+
+export async function getProviderOrderDetail(serviceProviderId, orderId) {
+  const order = await orderRepository.getOrderDetailById(orderId);
+  if (!order) throw new AppError(404, "Order not found", true, "Order not found");
+  if (Number(order.serviceProviderId) !== Number(serviceProviderId)) {
+    throw new AppError(403, "Forbidden", true, "Forbidden");
+  }
+  const related = await orderRepository.getRelatedOrderItem(order);
+  return ordersMapper.sanitizeOrderDetail(order, {
+    perspective: "provider",
+    related,
+  });
+}
+
 export const orderService = {
   getOrdersForSP,
   getOrdersForAdmin,
   getOrderById,
+  getClientOrderDetail,
+  getProviderOrderDetail,
   serviceProviderCloseOrder,
   getOrdersForClient,
   payOrder,

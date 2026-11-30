@@ -20,6 +20,7 @@ import passwordResetTemplate from "../../services/email/templates/passwordResetT
 import emailQueue from "../../jobs/queues/email.queue.js";
 import db from "../../database/index.js";
 import { TOKENS_CONSTANTS } from "../../configs/constants.js";
+import providerSettingServices from "../providerSettings/providerSetting.services.js";
 const client = new OAuth2Client(googleOAuthConfig.clientId);
 const generateNumericCode = (length = 5) => {
   return Math.floor(
@@ -256,6 +257,17 @@ export async function refreshUserToken(refreshToken) {
   return accessToken;
 }
 
+const PROVIDER_ROLES = ["service_provider_root", "service_provider_rep"];
+
+async function providerRequiresTwoFactor(user) {
+  const role = user.UserRole?.role;
+  if (!PROVIDER_ROLES.includes(role) || !user.UserRole?.relatedId) return false;
+  const setting = await db.ProviderSetting.findOne({
+    where: { serviceProviderId: user.UserRole.relatedId },
+  });
+  return Boolean(setting?.twoFactorEnabled && setting?.twoFactorSecret);
+}
+
 export const loginUser = async (body) => {
   const { email, password } = body;
   const user = await userRepository.loginUser(email);
@@ -264,6 +276,15 @@ export const loginUser = async (body) => {
   const compare = bcryptUtil.hashCompare(password, user.password);
   if (!compare)
     throw new AppError(401, "wrong password", true, "invalid credentials");
+
+  if (await providerRequiresTwoFactor(user)) {
+    return {
+      requires2fa: true,
+      challengeToken: jwtUtils.generateTwoFactorChallengeToken(user),
+      email: user.email,
+    };
+  }
+
   const { accessToken, refreshToken } = jwtUtils.generateTokens(user);
   const sanitizedUser = await userMapper.sanitizeUser(user);
   return {
@@ -272,6 +293,35 @@ export const loginUser = async (body) => {
     refreshToken,
   };
 };
+
+export async function loginWith2fa({ challengeToken, code }) {
+  if (!challengeToken) {
+    throw new AppError(401, "Missing challenge token", true, "Missing challenge token");
+  }
+  const decoded = jwtUtils.verifyTwoFactorChallengeToken(challengeToken);
+  const user = await userRepository.getUserById(decoded.id);
+  if (!user || !PROVIDER_ROLES.includes(user.UserRole?.role)) {
+    throw new AppError(401, "Invalid challenge token", true, "Invalid challenge token");
+  }
+
+  const valid = await providerSettingServices.verifySecondFactor(
+    user.UserRole.relatedId,
+    code,
+    { consumeRecoveryCode: true },
+  );
+  if (!valid) {
+    throw new AppError(
+      401,
+      "Invalid authentication code",
+      true,
+      "Invalid authentication code",
+    );
+  }
+
+  const { accessToken, refreshToken } = jwtUtils.generateTokens(user);
+  const sanitizedUser = await userMapper.sanitizeUser(user);
+  return { user: sanitizedUser, accessToken, refreshToken };
+}
 export async function loginToken(auth) {
   const user = await userRepository.getUserById(auth.id);
   const sanitizedUser = await userMapper.sanitizeUser(user);
@@ -439,6 +489,7 @@ const authServices = {
   resendVerificationEmail,
   googleAuthSignin,
   loginUser,
+  loginWith2fa,
   loginToken,
   refreshUserToken,
   verifyUserManual,

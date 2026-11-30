@@ -1,6 +1,5 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { useLocation } from "react-router-dom";
 import { 
   Bell, 
   MessageSquare, 
@@ -48,7 +47,6 @@ const accountItems = [
 
 export default function SimpleDashboard() {
   const navigate = useNavigate();
-  const location = useLocation();
 
   // Sample data - replace with real data from props/API
   const kpis = {
@@ -112,10 +110,11 @@ export default function SimpleDashboard() {
         {/* Nav */}
         <nav className="flex-1 p-3 overflow-y-auto">
           {navItems.map((item, idx) => (
-            <div
+            <button
+              type="button"
               key={idx}
               onClick={() => navigate(item.path)}
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm cursor-pointer transition-colors mb-0.5 ${
+              className={`flex w-full items-center gap-2.5 px-3 py-2 rounded-lg text-sm cursor-pointer transition-colors mb-0.5 ${
                 item.active 
                   ? "bg-[rgba(2,76,238,0.07)] text-[#024CEE] font-medium" 
                   : "text-[#6b7280] hover:bg-[rgba(2,76,238,0.07)] hover:text-[#024CEE]"
@@ -132,15 +131,16 @@ export default function SimpleDashboard() {
                   {item.badge}
                 </span>
               )}
-            </div>
+            </button>
           ))}
 
           <div className="text-[9.5px] font-semibold uppercase text-[#6b7280] mt-4 mb-2 px-3">Account</div>
           {accountItems.map((item, idx) => (
-            <div
+            <button
+              type="button"
               key={idx}
               onClick={() => navigate(item.path)}
-              className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm cursor-pointer text-[#6b7280] hover:bg-[rgba(2,76,238,0.07)] hover:text-[#024CEE] transition-colors mb-0.5"
+              className="flex w-full items-center gap-2.5 px-3 py-2 rounded-lg text-sm cursor-pointer text-[#6b7280] hover:bg-[rgba(2,76,238,0.07)] hover:text-[#024CEE] transition-colors mb-0.5"
             >
               <item.icon size={15} />
               <span className="flex-1">{item.label}</span>
@@ -149,7 +149,7 @@ export default function SimpleDashboard() {
                   {item.badge}
                 </span>
               )}
-            </div>
+            </button>
           ))}
         </nav>
 
@@ -180,14 +180,14 @@ export default function SimpleDashboard() {
             <button className="px-3 py-1.5 text-[11.5px] text-[#6b7280] hover:text-[#024CEE]">Custom</button>
           </div>
 
-          <button className="w-8 h-8 rounded-lg border border-[rgba(2,76,238,0.10)] flex items-center justify-center text-[#6b7280] hover:text-[#024CEE]">
-            <Bell size={16} />
+          <button aria-label="Notifications" className="w-8 h-8 rounded-lg border border-[rgba(2,76,238,0.10)] flex items-center justify-center text-[#6b7280] hover:text-[#024CEE]">
+            <Bell size={16} aria-hidden="true" />
           </button>
-          <button className="w-8 h-8 rounded-lg border border-[rgba(2,76,238,0.10)] flex items-center justify-center text-[#6b7280] hover:text-[#024CEE]">
-            <MessageSquare size={16} />
+          <button aria-label="Messages" className="w-8 h-8 rounded-lg border border-[rgba(2,76,238,0.10)] flex items-center justify-center text-[#6b7280] hover:text-[#024CEE]">
+            <MessageSquare size={16} aria-hidden="true" />
           </button>
-          <button className="w-8 h-8 rounded-lg border border-[rgba(2,76,238,0.10)] flex items-center justify-center text-[#6b7280] hover:text-[#024CEE]">
-            <HelpCircle size={16} />
+          <button aria-label="Help" className="w-8 h-8 rounded-lg border border-[rgba(2,76,238,0.10)] flex items-center justify-center text-[#6b7280] hover:text-[#024CEE]">
+            <HelpCircle size={16} aria-hidden="true" />
           </button>
           <div className="w-8 h-8 rounded-lg bg-[#024CEE] flex items-center justify-center text-white text-xs font-bold">
             GA
@@ -241,7 +241,7 @@ export default function SimpleDashboard() {
             </div>
             <ActionFeed 
               items={actionFeedItems}
-              onItemClick={(item) => console.log("Clicked:", item)}
+              onItemClick={(item) => navigate(item.type === "message" ? "/dashboard/messages" : "/dashboard/orders")}
             />
           </div>
 
@@ -263,7 +263,7 @@ export default function SimpleDashboard() {
             </div>
             <PendingOrders
               items={pendingOrdersItems}
-              onItemClick={(item) => console.log("Clicked:", item)}
+              onItemClick={() => navigate("/dashboard/orders")}
             />
           </div>
 
@@ -274,7 +274,7 @@ export default function SimpleDashboard() {
             </div>
             <StatusBreakdown
               items={statusBreakdownItems}
-              onItemClick={(item) => console.log("Clicked:", item)}
+              onItemClick={() => navigate("/dashboard/orders")}
             />
           </div>
         </div>
@@ -282,7 +282,7 @@ export default function SimpleDashboard() {
         {/* ORDERS TABLE */}
         <OrdersTable
           data={ordersData}
-          onRowClick={(row) => console.log("Clicked:", row)}
+          onRowClick={() => navigate("/dashboard/orders")}
         />
       </main>
     </div>

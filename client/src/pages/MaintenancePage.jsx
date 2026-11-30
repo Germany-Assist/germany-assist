@@ -1,81 +1,67 @@
 import React from "react";
-import { Construction, Instagram, Twitter, Mail } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowRight, Clock, Search } from "lucide-react";
 import NavigationBar from "../components/ui/NavigationBar";
+import FooterSection from "../components/ui/FooterSection";
 
-function MaintenancePage({ nav = true }) {
+function MaintenancePage({
+  nav = true,
+  eyebrow = "Coming soon",
+  title = "This area is coming soon",
+  description = "We're still building this part of Germany Assist. Check back soon for updates.",
+}) {
+  const Shell = nav ? "main" : "section";
+
   return (
-    <div className="relative min-h-screen w-full bg-zinc-50 dark:bg-black flex flex-col items-center justify-center overflow-hidden transition-colors duration-700 selection:bg-amber-500/30">
+    <div
+      className={`${
+        nav ? "min-h-screen" : ""
+      } bg-white text-left transition-colors dark:bg-slate-950`}
+    >
       {nav && <NavigationBar />}
 
-      {/* 1. MATCHING AMBIENT GLOWS (From your Dashboard) */}
-      <div className="absolute top-[-10%] right-[-10%] w-[600px] h-[600px] bg-amber-500/10 dark:bg-amber-400/5 blur-[120px] rounded-full pointer-events-none" />
-      <div className="absolute bottom-[10%] left-[10%] w-[500px] h-[500px] bg-orange-500/10 dark:bg-orange-400/5 blur-[120px] rounded-full pointer-events-none" />
+      <Shell
+        id={nav ? "main-content" : undefined}
+        className="mx-auto flex min-h-[60vh] max-w-3xl scroll-mt-16 flex-col items-center justify-center px-4 py-16 text-center sm:px-6 lg:scroll-mt-20"
+      >
+        <span
+          className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-sky-50 text-sky-700 dark:bg-sky-500/10 dark:text-sky-300"
+          aria-hidden="true"
+        >
+          <Clock className="h-8 w-8" />
+        </span>
 
-      {/* 2. REPLACED DATA-SVG WITH PURE TAILWIND GRID (Build-Safe) */}
-      <div className="absolute inset-0 opacity-[0.15] dark:opacity-[0.2] pointer-events-none [mask-image:radial-gradient(ellipse_at_center,white,transparent)]">
-        <div className="absolute inset-0 h-full w-full bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:40px_40px]" />
-      </div>
-
-      <div className="relative z-10 w-full max-w-2xl px-6 flex flex-col items-center">
-        {/* Animated Icon Pod */}
-        <div className="relative mb-10 group">
-          <div className="absolute -inset-4 bg-amber-500/20 rounded-full blur-2xl group-hover:bg-amber-500/30 transition duration-1000"></div>
-          <div className="relative w-28 h-28 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 rounded-[2.5rem] flex items-center justify-center shadow-2xl">
-            <Construction
-              size={44}
-              className="text-amber-500 animate-bounce [animation-duration:3s]"
-            />
-          </div>
-        </div>
-
-        {/* Badge */}
-        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-500/10 border border-amber-500/20 mb-8">
-          <div className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-          <span className="text-amber-600 dark:text-amber-400 text-[10px] font-black uppercase tracking-[0.3em]">
-            System Upgrade in Progress
-          </span>
-        </div>
-
-        <h1 className="text-7xl md:text-9xl font-black text-zinc-900 dark:text-white text-center mb-8 tracking-tighter italic leading-none">
-          STAY <br /> <span className="text-amber-500">TUNED.</span>
+        <p className="mt-6 text-xs font-bold uppercase tracking-[0.3em] text-sky-800 dark:text-sky-300">
+          {eyebrow}
+        </p>
+        <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl dark:text-white">
+          {title}
         </h1>
+        <p className="mt-4 max-w-md text-base leading-relaxed text-slate-600 dark:text-slate-400">
+          {description}
+        </p>
 
-        {/* Glass Content Card */}
-        <div className="w-full max-w-md bg-white/40 dark:bg-zinc-900/40 backdrop-blur-2xl p-10 rounded-[2.5rem] border border-zinc-200 dark:border-white/5 shadow-2xl text-center">
-          <p className="text-zinc-600 dark:text-zinc-400 font-medium mb-10 leading-relaxed">
-            We are refining our digital workspace to bring you a more seamless
-            experience. Join the waitlist for updates.
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-3">
-            <div className="relative flex-1">
-              <Mail
-                size={16}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400"
-              />
-              <input
-                type="email"
-                placeholder="email@example.com"
-                className="w-full bg-white dark:bg-black border border-zinc-200 dark:border-white/10 rounded-2xl py-4 pl-12 pr-4 text-sm focus:outline-none focus:ring-2 ring-amber-500/50 transition-all dark:text-white"
-              />
-            </div>
-            <button className="bg-zinc-900 dark:bg-white text-white dark:text-black font-bold text-xs uppercase tracking-widest px-8 py-4 rounded-2xl hover:scale-105 transition-all active:scale-95 shadow-lg shadow-amber-500/10">
-              Notify
-            </button>
+        {nav && (
+          <div className="mt-8 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
+            <Link
+              to="/services"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-sky-700 px-6 text-sm font-semibold text-white transition-colors hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+            >
+              <Search className="h-4 w-4" aria-hidden="true" />
+              Browse services
+            </Link>
+            <Link
+              to="/events"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-6 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+            >
+              See free events
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
-        </div>
+        )}
+      </Shell>
 
-        {/* Social Links */}
-        <div className="mt-12 flex gap-10">
-          {[Twitter, Instagram].map((Icon, i) => (
-            <Icon
-              key={i}
-              className="text-zinc-400 hover:text-amber-500 cursor-pointer transition-all duration-300 hover:scale-110"
-              size={22}
-            />
-          ))}
-        </div>
-      </div>
+      {nav && <FooterSection />}
     </div>
   );
 }

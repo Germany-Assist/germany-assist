@@ -1,4 +1,3 @@
-import { update } from "lodash";
 import { api } from "./client";
 
 export const getAllServices = async (params) => {

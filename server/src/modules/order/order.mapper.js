@@ -16,7 +16,7 @@ export function sanitizeOrders(orders) {
           ? parseFloat(order.Payout.amountToPay / 100)
           : null,
         status: order.Payout.status,
-        currency: order.Payout.currency,
+        currency: String(order.Payout.currency || "eur").toLowerCase(),
         createdAt: order.Payout.createdAt,
         updatedAt: order.Payout.updatedAt,
         client: order.User
@@ -41,7 +41,7 @@ export function sanitizeOrders(orders) {
         amount: parseFloat(order.amount) / 100,
         serviceTitle: order.Service.title,
         status: order.status,
-        currency: order.currency,
+        currency: String(order.currency || "eur").toLowerCase(),
         createdAt: order.createdAt,
         updatedAt: order.updatedAt,
         client: order.User
@@ -69,5 +69,88 @@ export function sanitizeOrders(orders) {
   });
 }
 
-const ordersMapper = { sanitizeOrders };
+function serializeRelated(order, related) {
+  if (!related) return null;
+  const plain = related.toJSON ? related.toJSON() : related;
+  if (order.relatedType === "timeline") {
+    return {
+      type: "timeline",
+      id: hashIdUtil.hashIdEncode(plain.id),
+      label: plain.label,
+      price: Number(plain.price),
+      startDate: plain.startDate,
+      endDate: plain.endDate,
+      deadlineDate: plain.deadlineDate,
+      maxParticipants: plain.maxParticipants,
+    };
+  }
+  return {
+    type: "oneTime",
+    id: hashIdUtil.hashIdEncode(plain.id),
+    label: plain.label,
+    price: Number(plain.price),
+    deliveryTime: plain.deliveryTime,
+    isOffer: plain.isOffer,
+  };
+}
+
+export function sanitizeOrderDetail(order, { perspective = "client", related = null } = {}) {
+  const plain = order.toJSON ? order.toJSON() : order;
+  const service = plain.Service || null;
+  const provider = plain.ServiceProvider || null;
+  const user = plain.User || null;
+  const dispute = plain.Dispute || null;
+
+  const detail = {
+    type: "order",
+    id: hashIdUtil.hashIdEncode(plain.id),
+    orderId: hashIdUtil.hashIdEncode(plain.id),
+    serviceId: hashIdUtil.hashIdEncode(plain.serviceId),
+    serviceTitle: service?.title || null,
+    serviceType: plain.relatedType,
+    relatedType: plain.relatedType,
+    relatedId: hashIdUtil.hashIdEncode(plain.relatedId),
+    related: serializeRelated(plain, related),
+    timeline: plain.relatedType === "timeline" ? serializeRelated(plain, related) : null,
+    variant: plain.relatedType === "oneTime" ? serializeRelated(plain, related) : null,
+    amount: Number((Number(plain.amount || 0) / 100).toFixed(2)),
+    currency: String(plain.currency || "eur").toLowerCase(),
+    status: plain.status,
+    createdAt: plain.createdAt,
+    updatedAt: plain.updatedAt,
+    provider: provider
+      ? {
+          id: provider.id,
+          name: provider.name,
+          image: provider.image || null,
+        }
+      : null,
+    dispute: dispute
+      ? {
+          id: hashIdUtil.hashIdEncode(dispute.id),
+          openedBy: dispute.userId,
+          reason: dispute.reason,
+          description: dispute.description || null,
+          status: dispute.status,
+          resolution: dispute.resolution || null,
+          createdAt: dispute.createdAt,
+          updatedAt: dispute.updatedAt,
+        }
+      : null,
+  };
+
+  if (perspective === "provider" && user) {
+    detail.client = {
+      id: hashIdUtil.hashIdEncode(user.id),
+      name: [user.firstName, user.lastName].filter(Boolean).join(" "),
+      email: user.email,
+    };
+  } else {
+    detail.client = null;
+  }
+
+  return detail;
+}
+
+const ordersMapper = { sanitizeOrders, sanitizeOrderDetail };
 export default ordersMapper;

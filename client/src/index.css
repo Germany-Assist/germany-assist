@@ -130,22 +130,65 @@
 .stagger-7 { animation-delay: 0.43s; }
 .stagger-8 { animation-delay: 0.47s; }
 
-@layer components {
-  /* This creates the 'floating' glass look across all components */
-  .glass-card {
-    @apply bg-[#141414]/60 backdrop-blur-xl border border-white/10 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.5)];
+@layer base {
+  html {
+    scroll-behavior: smooth;
   }
 
-  /* Custom glow for active elements */
-  .accent-glow {
-    @apply shadow-[0_0_20px_rgba(34,211,238,0.2)] border-accent/30;
+  :focus-visible {
+    outline: 2px solid theme("colors.sky.700");
+    outline-offset: 2px;
   }
 }
 
-/* Global body style to ensure the dark theme looks right */
+@layer components {
+  /* Floating glass surface that works in both light and dark themes. */
+  .glass-card {
+    @apply rounded-2xl border border-slate-200/80 bg-white/80 backdrop-blur-xl shadow-[0_18px_45px_rgba(15,23,42,0.08)] dark:border-slate-700/70 dark:bg-slate-900/70 dark:shadow-[0_18px_45px_rgba(0,0,0,0.35)];
+  }
+
+  /* Custom glow for decorative active elements only. */
+  .accent-glow {
+    @apply border-accent/30 shadow-[0_0_20px_rgba(34,211,238,0.2)];
+  }
+}
+
+/* Global body style. Light is the default; dark is opt-in via the .dark class. */
 body {
-  @apply bg-light-950 dark:bg-dark-950 text-light-text dark:text-white custom-scrollbar;
+  @apply bg-light-950 text-light-text dark:bg-dark-950 dark:text-slate-100 custom-scrollbar antialiased;
   overflow-x: hidden;
+}
+
+/* Disable decorative motion for people who ask for it. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-fade-up,
+  .animate-fade-in,
+  .animate-slide-in-left,
+  .animate-shake,
+  .animate-alert-in,
+  .animate-count-up,
+  .animate-feat-in,
+  .animate-pop,
+  .animate-float,
+  .animate-shimmer,
+  .animate-marquee,
+  .animate-pulse-ring,
+  .animate-loading-bar,
+  .animate-bounce,
+  .animate-pulse,
+  .animate-ping {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -166,18 +209,17 @@ body {
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(34, 211, 238, 0.2); /* Cyan-500 with low opacity */
+  background: rgba(2, 132, 199, 0.25); /* Sky-700 with low opacity */
   border-radius: 20px;
   transition: all 0.3s ease;
 }
 
 .custom-scrollbar:hover::-webkit-scrollbar-thumb {
-  background: rgba(34, 211, 238, 0.5); /* Brightens when hovering the area */
-  box-shadow: 0 0 10px rgba(34, 211, 238, 0.3); /* Subtle neon glow */
+  background: rgba(2, 132, 199, 0.45);
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #22d3ee; /* Solid Cyan-500 when dragging */
+  background: #0284c7; /* Solid sky-700 when dragging */
 }
 
 /* ----------------------- Provider portal (updated dashboard) ----------------------- */

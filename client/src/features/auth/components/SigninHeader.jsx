@@ -3,9 +3,13 @@ import { Link } from "react-router-dom";
 
 const SigninHeader = () => {
   return (
-    <header className="flex items-center justify-between px-8 py-3.5 border-b border-[#E5E7EB] bg-white">
-      <Link to="/" className="flex items-center gap-2.25 no-underline gap-2">
-        <div className="w-9 h-9 bg-[#024CEE] rounded-lg flex  items-center justify-center">
+    <header className="flex items-center justify-between gap-2 border-b border-[#E5E7EB] bg-white px-4 py-3.5 sm:px-8">
+      <Link
+        to="/"
+        className="flex min-w-0 items-center gap-2 no-underline"
+        aria-label="Germany Assist home"
+      >
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#024CEE]">
           <svg
             width="20"
             height="20"
@@ -20,16 +24,16 @@ const SigninHeader = () => {
             <polyline points="9 22 9 12 15 12 15 22" />
           </svg>
         </div>
-        <span className="text-base font-bold text-[#111827] tracking-tight">
-          Germany<span className="text-[#024CEE]">Assists</span>
+        <span className="truncate text-sm font-bold tracking-tight text-[#111827] sm:text-base">
+          Germany<span className="text-[#024CEE]"> Assist</span>
         </span>
       </Link>
       <Link
         to="/signup"
-        className="text-sm text-[#6B7280] no-underline whitespace-nowrap"
+        className="shrink-0 whitespace-nowrap text-xs text-[#6B7280] no-underline sm:text-sm"
       >
-        New here?{" "}
-        <b className="text-[#024CEE] font-semibold">Create account →</b>
+        <span className="hidden sm:inline">New here? </span>
+        <b className="font-semibold text-[#024CEE]">Create account →</b>
       </Link>
     </header>
   );

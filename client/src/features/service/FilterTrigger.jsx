@@ -1,82 +1,113 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
+import { Check, ChevronDown } from "lucide-react";
 
-function FilterTrigger({ label, options = [], onSelect, activeValue }) {
+function FilterTrigger({
+  label,
+  options = [],
+  onSelect,
+  activeValue,
+  align = "left",
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef(null);
+  const triggerRef = useRef(null);
+  const panelId = useId();
 
   const activeLabel = options.find((opt) => opt.title === activeValue)?.label;
 
   useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (menuRef.current && !menuRef.current.contains(e.target))
+    if (!isOpen) return undefined;
+
+    const handleClickOutside = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
         setIsOpen(false);
+      }
     };
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen]);
 
   return (
-    <div className="relative" ref={menuRef}>
+    <div className="relative w-full sm:w-auto" ref={menuRef}>
       <button
-        onClick={() => setIsOpen(!isOpen)}
-        className={`group flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 border transition-all duration-300 ${
+        ref={triggerRef}
+        type="button"
+        onClick={() => setIsOpen((open) => !open)}
+        aria-expanded={isOpen}
+        aria-controls={panelId}
+        aria-label={`${label} filter${activeLabel ? `: ${activeLabel}` : ""}`}
+        className={`inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 sm:w-auto sm:justify-start ${
           isOpen || activeValue
-            ? "border-cyan-500/50 bg-cyan-500/10 shadow-[0_0_15px_rgba(34,211,238,0.1)]"
-            : "border-white/10"
+            ? "border-sky-300 bg-sky-50 text-sky-800 dark:border-sky-500/40 dark:bg-sky-500/10 dark:text-sky-300"
+            : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
         }`}
       >
-        <span className="text-sm font-semibold text-slate-300 group-hover:text-white">
-          {activeLabel || label}
-        </span>
-        <svg
-          className={`w-4 h-4 text-slate-500 transition-transform duration-300 ${
+        <span className="max-w-[10rem] truncate">{activeLabel || label}</span>
+        <ChevronDown
+          className={`h-4 w-4 shrink-0 transition-transform ${
             isOpen ? "rotate-180" : ""
           }`}
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M19 9l-7 7-7-7"
-          />
-        </svg>
+          aria-hidden="true"
+        />
       </button>
 
       {isOpen && (
-        <div className="absolute top-full mt-3 left-0 min-w-[260px] bg-[#1a1d23]/95 backdrop-blur-2xl border border-white/10 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] p-2 z-[100]">
-          {/* APPLYING THE COOL SCROLLBAR HERE */}
-          <div className="max-h-64 overflow-y-auto custom-scrollbar pr-2">
+        <div
+          id={panelId}
+          className={`absolute top-full z-50 mt-2 min-w-[220px] max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900 ${
+            align === "right" ? "right-0" : "left-0"
+          }`}
+        >
+          <div className="max-h-64 overflow-y-auto pr-1 custom-scrollbar">
             <button
+              type="button"
               onClick={() => {
                 onSelect("");
                 setIsOpen(false);
+                triggerRef.current?.focus();
               }}
-              className="w-full text-left px-4 py-2.5 text-[10px] font-bold text-slate-500 hover:text-white uppercase tracking-[0.2em] transition-colors"
+              className="flex min-h-11 w-full items-center rounded-lg px-3 text-left text-xs font-bold uppercase tracking-widest text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
             >
               Reset {label}
             </button>
 
-            <div className="h-[1px] bg-white/5 my-1 mx-2" />
+            <div className="my-1 h-px bg-slate-100 dark:bg-slate-800" />
 
-            {options.map((opt) => (
-              <button
-                key={opt.title}
-                onClick={() => {
-                  onSelect(opt.title);
-                  setIsOpen(false);
-                }}
-                className={`w-full text-left px-4 py-2.5 text-sm rounded-lg transition-all ${
-                  activeValue === opt.title
-                    ? "bg-cyan-500 text-black font-bold shadow-[0_0_15px_rgba(34,211,238,0.4)]"
-                    : "text-slate-300 hover:bg-white/5 hover:text-white"
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
+            {options.map((opt) => {
+              const isActive = activeValue === opt.title;
+              return (
+                <button
+                  key={opt.title}
+                  type="button"
+                  onClick={() => {
+                    onSelect(opt.title);
+                    setIsOpen(false);
+                    triggerRef.current?.focus();
+                  }}
+                  className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 ${
+                    isActive
+                      ? "bg-sky-100 font-semibold text-sky-900 dark:bg-sky-500/20 dark:text-sky-200"
+                      : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                  }`}
+                >
+                  <span className="truncate">{opt.label}</span>
+                  {isActive && (
+                    <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
       )}

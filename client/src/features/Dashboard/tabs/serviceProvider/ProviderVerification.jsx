@@ -328,7 +328,8 @@ const VerificationHub = () => {
 };
 
 /* --- TAB COMPONENT --- */
-const VerificationTab = ({ icon: Icon, label, status, isActive, onClick }) => {
+// eslint-disable-next-line no-unused-vars
+const VerificationTab = ({ icon: IconComponent, label, status, isActive, onClick }) => {
   const statusConfig = {
     approved: {
       color: "text-emerald-500",
@@ -359,7 +360,7 @@ const VerificationTab = ({ icon: Icon, label, status, isActive, onClick }) => {
       }`}
     >
       <div className="flex items-center gap-4">
-        <Icon size={20} className={isActive ? "text-black" : "text-zinc-500"} />
+        <IconComponent size={20} className={isActive ? "text-black" : "text-zinc-500"} />
         <span
           className={`text-xs font-black uppercase tracking-tight ${isActive ? "text-black" : "text-zinc-400"}`}
         >

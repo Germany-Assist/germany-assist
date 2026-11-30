@@ -1,90 +1,156 @@
-import React from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight, RefreshCw } from "lucide-react";
+import ServiceCard from "../service/ServiceCard";
+import { useProfile } from "../../contexts/ProfileContext";
+import { fetchServicesApi } from "../../api/publicApis";
 
-export default function ServiceGrid() {
+const HOME_SERVICE_LIMIT = 6;
+
+function ServiceSkeleton() {
   return (
-    <section
-      className="py-20 max-w-7xl mx-auto px-6"
-      aria-labelledby="services-title"
-    >
-    <h2
-      className="text-3xl font-bold text-white mb-12 text-center"
-      id="services-title"
-    >
-      Comprehensive Solutions
-    </h2>
-
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-      {/* Tall Box */}
-      <div
-        className="md:row-span-2 glass-card p-8 group hover:border-accent/50 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-      >
-        <div
-          className="w-12 h-12 bg-accent/10 rounded-xl mb-6 flex items-center justify-center text-accent"
-          aria-hidden="true"
-        >
-          <svg
-            className="w-6 h-6"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-            />
-          </svg>
-        </div>
-
-        <h3 className="text-xl font-bold text-white mb-4">Visa & Relocation</h3>
-        <p className="text-gray-400 text-sm leading-relaxed">
-          Full legal support for Blue Card and working visas, ensuring a smooth transition to Germany.
-        </p>
-      </div>
-
-      {/* Wide Box */}
-      <div className="md:col-span-2 glass-card p-8 group hover:border-accent/50 transition-all flex flex-col md:flex-row gap-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
-        <div className="flex-1">
-          <h3 className="text-xl font-bold text-white mb-4">Executive Job Matching</h3>
-          <p className="text-gray-400 text-sm">
-            We connect you with Germany's hidden champions and DAX companies.
-          </p>
-        </div>
-
-        <div
-          className="bg-dark-950 rounded-xl p-4 border border-white/5 flex-1 shadow-inner"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={94}
-          aria-label="Match Rate: 94%"
-        >
-          <div className="flex justify-between text-xs mb-2 text-gray-500">
-            <span>Match Rate</span>
-            <span>94%</span>
-          </div>
-          <div className="w-full bg-white/5 h-1.5 rounded-full overflow-hidden">
-            <div className="bg-accent h-full w-[94%] shadow-[0_0_10px_#22d3ee]" />
-          </div>
-        </div>
-      </div>
-
-      {/* Small Boxes */}
-      <div className="glass-card p-8 group hover:border-accent/50 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
-        <h3 className="text-lg font-bold text-white">Housing</h3>
-        <p className="text-gray-400 text-xs mt-2">
-          Personalized search for your new home.
-        </p>
-      </div>
-
-      <div className="glass-card p-8 group hover:border-accent/50 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
-        <h3 className="text-lg font-bold text-white">Integration</h3>
-        <p className="text-gray-400 text-xs mt-2">
-          Language and cultural coaching.
-        </p>
+    <div className="h-[430px] animate-pulse overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+      <div className="h-44 w-full bg-slate-200 dark:bg-slate-800" />
+      <div className="space-y-4 p-5">
+        <div className="h-5 w-3/4 rounded bg-slate-200 dark:bg-slate-800" />
+        <div className="h-3 w-full rounded bg-slate-200 dark:bg-slate-800" />
+        <div className="h-3 w-5/6 rounded bg-slate-200 dark:bg-slate-800" />
+        <div className="h-10 w-1/2 rounded bg-slate-200 dark:bg-slate-800" />
       </div>
     </div>
-  </section>
+  );
+}
+
+export default function ServiceGrid() {
+  const { isInFavorite, toggleFavorite } = useProfile();
+  const [services, setServices] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const loadServices = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const query = new URLSearchParams({
+        page: "1",
+        limit: String(HOME_SERVICE_LIMIT),
+        orderBy: "createdAt",
+        order: "desc",
+      });
+      const payload = await fetchServicesApi(query);
+      const list = Array.isArray(payload?.data)
+        ? payload.data
+        : Array.isArray(payload)
+          ? payload
+          : [];
+      setServices(list.slice(0, HOME_SERVICE_LIMIT));
+    } catch (err) {
+      console.error(err);
+      setServices([]);
+      setError("We couldn't load services right now.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadServices();
+  }, [loadServices]);
+
+  return (
+    <section
+      aria-labelledby="home-services-title"
+      className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20"
+    >
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2
+            id="home-services-title"
+            className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white"
+          >
+            Services for your move
+          </h2>
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+            A sample of approved services from verified providers. Browse the
+            full catalogue to compare categories, prices, and ratings.
+          </p>
+        </div>
+        <Link
+          to="/services"
+          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-sky-700 transition-colors hover:bg-sky-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 dark:text-sky-300 dark:hover:bg-sky-500/10"
+        >
+          View all services
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      </div>
+
+      <div className="mt-8" aria-busy={loading}>
+        {loading ? (
+          <>
+            <p className="sr-only" role="status" aria-live="polite">
+              Loading services…
+            </p>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: HOME_SERVICE_LIMIT }).map((_, index) => (
+                <ServiceSkeleton key={index} />
+              ))}
+            </div>
+          </>
+        ) : error ? (
+          <div
+            role="alert"
+            className="rounded-2xl border border-red-200 bg-red-50 p-6 text-left dark:border-red-500/30 dark:bg-red-500/10"
+          >
+            <p className="text-sm font-semibold text-red-800 dark:text-red-300">
+              {error}
+            </p>
+            <p className="mt-1 text-sm text-red-700 dark:text-red-300/80">
+              Check your connection and try again.
+            </p>
+            <button
+              type="button"
+              onClick={loadServices}
+              className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-red-800 shadow-sm ring-1 ring-red-200 transition-colors hover:bg-red-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 dark:bg-red-500/10 dark:text-red-200 dark:ring-red-500/30 dark:hover:bg-red-500/20"
+            >
+              <RefreshCw className="h-4 w-4" aria-hidden="true" />
+              Try again
+            </button>
+          </div>
+        ) : services.length === 0 ? (
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-8 text-center dark:border-slate-800 dark:bg-slate-900">
+            <p className="text-base font-semibold text-slate-900 dark:text-white">
+              No services are published yet.
+            </p>
+            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+              New services appear here as soon as providers are approved.
+            </p>
+            <Link
+              to="/services"
+              className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-sky-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+            >
+              Browse services
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {services.map((service) => (
+              <ServiceCard
+                key={service.id}
+                data={service}
+                favorite={isInFavorite(service.id)}
+                onFavoriteClick={() =>
+                  toggleFavorite({
+                    id: service.id,
+                    title: service.title,
+                    description: service.description,
+                  })
+                }
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
   );
 }

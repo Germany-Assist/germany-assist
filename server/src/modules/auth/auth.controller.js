@@ -93,8 +93,13 @@ export async function resendVerificationEmail(req, res, next) {
 export async function login(req, res, next) {
   try {
     const result = await authServices.loginUser(req.body);
+    if (result.requires2fa) {
+      // Do not issue a refresh cookie before the second factor succeeds.
+      res.status(200).json(result);
+      return;
+    }
     const rememberMe = req.body.rememberMe;
-    const { refreshToken, accessToken, user, status } = result;
+    const { refreshToken, accessToken, user } = result;
 
     if (rememberMe) {
       res
@@ -109,6 +114,26 @@ export async function login(req, res, next) {
         .json({ accessToken, user });
       return;
     }
+  } catch (error) {
+    next(error);
+  }
+}
+export async function loginWith2fa(req, res, next) {
+  try {
+    const result = await authServices.loginWith2fa(req.body);
+    const rememberMe = req.body.rememberMe;
+    const { refreshToken, accessToken, user } = result;
+    if (rememberMe) {
+      res
+        .cookie("refreshToken", refreshToken, authDomain.cookieOptions)
+        .status(200)
+        .json({ accessToken, user });
+      return;
+    }
+    res
+      .cookie("refreshToken", refreshToken, authDomain.forgetMeCookieOptions)
+      .status(200)
+      .json({ accessToken, user });
   } catch (error) {
     next(error);
   }
@@ -201,6 +226,7 @@ const authController = {
   verifyAccountByDigits,
   resendVerificationEmail,
   login,
+  loginWith2fa,
   loginToken,
   verifyUserManual,
   refreshUserToken,

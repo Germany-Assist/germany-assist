@@ -8,6 +8,7 @@ import { ProfileProvider } from "./contexts/ProfileContext.jsx";
 import { MetaContextProvider } from "./contexts/MetadataContext.jsx";
 import { SocketProvider } from "./contexts/SocketContext.jsx";
 import { NotificationProvider } from "./contexts/NotificationContext.jsx";
+import { LanguageProvider } from "./i18n/index.jsx";
 export const BootstrapGate = ({ children }) => {
   const { refreshAccessToken } = useAuth();
   const [bootstrapped, setBootstrapped] = useState(false);
@@ -17,7 +18,7 @@ export const BootstrapGate = ({ children }) => {
       try {
         await refreshAccessToken();
         // Profile will fetch itself automatically because accessToken changed
-      } catch (err) {
+      } catch {
         // Not logged in, that's fine
       } finally {
         setBootstrapped(true);
@@ -26,25 +27,36 @@ export const BootstrapGate = ({ children }) => {
     bootstrap();
   }, []);
 
-  if (!bootstrapped) return <div>Loading Application...</div>;
+  if (!bootstrapped)
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        className="min-h-screen flex items-center justify-center text-sm text-slate-500"
+      >
+        Loading application…
+      </div>
+    );
   return children;
 };
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <MetaContextProvider>
-      <BrowserRouter>
-        <AuthProvider>
-          <ProfileProvider>
-            <SocketProvider>
-              <NotificationProvider>
-                <BootstrapGate>
-                  <App />
-                </BootstrapGate>
-              </NotificationProvider>
-            </SocketProvider>
-          </ProfileProvider>
-        </AuthProvider>
-      </BrowserRouter>
-    </MetaContextProvider>
+    <LanguageProvider>
+      <MetaContextProvider>
+        <BrowserRouter>
+          <AuthProvider>
+            <ProfileProvider>
+              <SocketProvider>
+                <NotificationProvider>
+                  <BootstrapGate>
+                    <App />
+                  </BootstrapGate>
+                </NotificationProvider>
+              </SocketProvider>
+            </ProfileProvider>
+          </AuthProvider>
+        </BrowserRouter>
+      </MetaContextProvider>
+    </LanguageProvider>
   </React.StrictMode>,
 );

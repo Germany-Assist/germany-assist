@@ -1,6 +1,7 @@
 import { SERVICES_STATUS } from "../../configs/constants.js";
 import db from "../../database/index.js";
 import { AppError } from "../../utils/error.class.js";
+import hashIdUtil from "../../utils/hashId.util.js";
 import { Op } from "sequelize";
 
 export async function getOrdersForSP(SPId, filters = {}) {
@@ -24,6 +25,20 @@ export async function getOrdersForSP(SPId, filters = {}) {
   }
   if (filters.serviceId) {
     where.serviceId = filters.serviceId;
+  }
+  // free-text search across service title, client identity and hashed order id
+  const search = typeof filters.search === "string" ? filters.search.trim() : "";
+  if (search) {
+    const like = `%${search}%`;
+    const or = [
+      { "$Service.title$": { [Op.iLike]: like } },
+      { "$User.first_name$": { [Op.iLike]: like } },
+      { "$User.last_name$": { [Op.iLike]: like } },
+      { "$User.email$": { [Op.iLike]: like } },
+    ];
+    const decodedOrderId = hashIdUtil.hashIdDecode(search);
+    if (decodedOrderId) or.push({ id: decodedOrderId });
+    where[Op.or] = or;
   }
   // ALWAYS include dispute info (1-to-1)
   const include = [
@@ -59,6 +74,8 @@ export async function getOrdersForSP(SPId, filters = {}) {
     include,
     limit,
     offset,
+    subQuery: false,
+    distinct: true,
     order: [["createdAt", "DESC"]],
   });
 
@@ -238,6 +255,38 @@ export async function getOrderById(orderId) {
   });
 }
 
+export async function getOrderDetailById(orderId) {
+  return await db.Order.findByPk(orderId, {
+    include: [
+      {
+        model: db.Service,
+        attributes: ["id", "title", "type"],
+        required: false,
+      },
+      {
+        model: db.ServiceProvider,
+        attributes: ["id", "name", "image"],
+        required: false,
+      },
+      {
+        model: db.User,
+        attributes: ["id", "firstName", "lastName", "email"],
+        required: false,
+      },
+      { model: db.Dispute, required: false },
+      { model: db.Payout, required: false },
+    ],
+  });
+}
+
+export async function getRelatedOrderItem(order) {
+  if (!order) return null;
+  if (order.relatedType === "timeline") {
+    return db.Timeline.findByPk(order.relatedId);
+  }
+  return db.Variant.findByPk(order.relatedId);
+}
+
 export const checkIfUserBoughtService = async (userId, serviceId) => {
   const bought = db.Order.findAll({
     attributes: ["relatedId"],
@@ -254,6 +303,8 @@ const orderRepository = {
   findOrderById,
   getOrdersAdmin,
   getOrderById,
+  getOrderDetailById,
+  getRelatedOrderItem,
   getOrdersForSP,
   getOrdersForClient,
   getServiceForPayment,

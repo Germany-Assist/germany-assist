@@ -1,130 +1,250 @@
-import React, { useState, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { Check, Clock, Lock, Mail } from "lucide-react";
+import { useT } from "../../../i18n";
 
-const EmailVerification = ({ email, onVerify, onResend, error, setError, cooldown = 0 }) => {
-  const [code, setCode] = useState(["", "", "", "", "", "", "", ""]);
+const CODE_LENGTH = 8;
+
+const EmailVerification = ({
+  email,
+  onVerify,
+  onResend,
+  error,
+  setError,
+  cooldown = 0,
+}) => {
+  const t = useT();
+  const [code, setCode] = useState(Array(CODE_LENGTH).fill(""));
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [isResending, setIsResending] = useState(false);
+  const [success, setSuccess] = useState("");
   const inputRefs = useRef([]);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  const fillCode = (rawValue) => {
+    const digits = rawValue.replace(/[^a-zA-Z0-9]/g, "").slice(0, CODE_LENGTH);
+    if (!digits) return false;
+    const next = Array(CODE_LENGTH).fill("");
+    digits.split("").forEach((char, i) => {
+      if (i < CODE_LENGTH) next[i] = char;
+    });
+    setCode(next);
+    setError?.("");
+    const focusIndex = Math.min(digits.length, CODE_LENGTH - 1);
+    inputRefs.current[focusIndex]?.focus();
+    return true;
+  };
 
   const handleChange = (index, value) => {
-    if (value.length > 1) value = value[0];
-    value = value.replace(/[^a-zA-Z0-9]/g, "");
-    const newCode = [...code];
-    newCode[index] = value;
-    setCode(newCode);
-    if (value && index < 7) inputRefs.current[index + 1]?.focus();
+    if (value.length > 1) {
+      fillCode(value);
+      return;
+    }
+    const char = value.replace(/[^a-zA-Z0-9]/g, "");
+    const next = [...code];
+    next[index] = char;
+    setCode(next);
+    if (char) {
+      setError?.("");
+      if (index < CODE_LENGTH - 1) inputRefs.current[index + 1]?.focus();
+    }
   };
 
   const handleKeyDown = (index, e) => {
-    if (e.key === "Backspace" && !code[index] && index > 0)
+    if (e.key === "Backspace" && !code[index] && index > 0) {
       inputRefs.current[index - 1]?.focus();
+    }
+    if (e.key === "ArrowLeft" && index > 0) {
+      e.preventDefault();
+      inputRefs.current[index - 1]?.focus();
+    }
+    if (e.key === "ArrowRight" && index < CODE_LENGTH - 1) {
+      e.preventDefault();
+      inputRefs.current[index + 1]?.focus();
+    }
   };
 
-  const handleVerify = () => {
-    const enteredCode = code.join("");
-    onVerify(enteredCode);
+  const handlePaste = (e) => {
+    const pasted = e.clipboardData?.getData("text") || "";
+    if (pasted) {
+      e.preventDefault();
+      fillCode(pasted);
+    }
   };
 
-  const isComplete = code.every((d) => d);
+  const isComplete = code.every((digit) => digit);
+
+  const handleVerify = async () => {
+    if (!isComplete || isVerifying) return;
+    setError?.("");
+    setSuccess("");
+    setIsVerifying(true);
+    try {
+      await onVerify(code.join(""));
+    } finally {
+      if (mountedRef.current) setIsVerifying(false);
+    }
+  };
+
+  const handleResend = async () => {
+    if (cooldown > 0 || isResending) return;
+    setSuccess("");
+    setError?.("");
+    setIsResending(true);
+    try {
+      const ok = await onResend();
+      if (ok !== false && mountedRef.current) {
+        setSuccess(t("auth.verify.sent"));
+      }
+    } finally {
+      if (mountedRef.current) setIsResending(false);
+    }
+  };
+
+  const formatCooldown = (seconds) =>
+    `${Math.floor(seconds / 60)}:${(seconds % 60).toString().padStart(2, "0")}`;
 
   return (
     <div className="w-full max-w-[560px] px-4 sm:px-0">
       {error && (
-        <div className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-sm mb-3.5">
-          <span>⚠</span>
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-sm mb-3.5"
+        >
+          <span aria-hidden="true">⚠</span>
           <span>{error}</span>
         </div>
       )}
 
-      <div className=" flex flex-col items-center text-center py-1.5">
-        <div className="w-16 h-16 rounded-full bg-[#EBF1FD] flex items-center justify-center text-3xl mx-auto mb-4">
-          📬
+      <div className="flex flex-col items-center text-center py-1.5">
+        <div
+          aria-hidden="true"
+          className="w-16 h-16 rounded-full bg-[#EBF1FD] text-[#024CEE] flex items-center justify-center mx-auto mb-4"
+        >
+          <Mail size={30} />
         </div>
-        <div className="text-xl font-bold text-[#111827] mb-1.5">
-          Verify Your Email
-        </div>
-        {/* Email */}
-        <div className="flex items-center justify-center mb-4 border-2 gap-2 w-fit px-3 py-1.5 bg-blue-50 border border-blue-100 rounded-full transition-all hover:bg-blue-100 group">
-          <svg
-            className="w-3.5 h-3.5 text-blue-500"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-            />
-          </svg>
-
-          <span className="text-sm font-medium text-blue-700">
+        <h1 className="text-xl font-bold text-[#111827] mb-1.5">
+          {t("auth.verify.title")}
+        </h1>
+        <div className="flex items-center justify-center mb-4 gap-2 w-fit max-w-full px-3 py-1.5 bg-blue-50 border border-blue-100 rounded-full">
+          <Mail size={14} className="text-blue-500 flex-shrink-0" aria-hidden="true" />
+          <span className="text-sm font-medium text-blue-700 break-all">
             {email || "your@email.com"}
           </span>
-
-          {/* Optional: A small "x" or "check" if needed */}
-          <div className="w-1.5 h-1.5 rounded-full bg-blue-400 group-hover:scale-125 transition-transform"></div>
         </div>
-        <div className="text-sm text-[#6B7280] max-w-[340px] mx-auto mb-2 leading-relaxed">
-          We sent an 8-character verification code to your email. Enter it below
-          to activate your account.
+        <p className="text-sm text-[#6B7280] max-w-[340px] mx-auto mb-2 leading-relaxed">
+          {t("auth.verify.subtitle")}
+        </p>
+      </div>
+
+      <div className="my-4">
+        <span id="verify-code-label" className="sr-only">
+          {t("auth.verify.label")}
+        </span>
+        <div
+          role="group"
+          aria-labelledby="verify-code-label"
+          className="grid grid-cols-8 gap-1 sm:gap-2"
+        >
+          {code.map((digit, i) => (
+            <input
+              key={i}
+              ref={(el) => (inputRefs.current[i] = el)}
+              type="text"
+              inputMode="text"
+              autoComplete={i === 0 ? "one-time-code" : "off"}
+              pattern="[A-Za-z0-9]*"
+              maxLength={1}
+              value={digit}
+              onChange={(e) => handleChange(i, e.target.value)}
+              onKeyDown={(e) => handleKeyDown(i, e)}
+              onPaste={handlePaste}
+              onFocus={(e) => e.target.select()}
+              aria-label={`${t("auth.verify.charLabel")} ${i + 1} / ${CODE_LENGTH}`}
+              aria-invalid={error ? "true" : "false"}
+              className={`w-full min-w-0 h-11 sm:h-14 border-2 rounded-lg sm:rounded-xl text-center text-base sm:text-lg font-bold text-[#111827] bg-white outline-none transition-all ${
+                digit ? "border-sky-400" : "border-[#E5E7EB]"
+              } focus:border-[#024CEE] focus:shadow-[0_0_0_3px_rgba(2,76,238,0.1)] ${
+                error ? "border-red-500 bg-[#FEF2F2]" : ""
+              }`}
+            />
+          ))}
         </div>
       </div>
 
-      <div className="flex  justify-center my-4 gap-2">
-        {code.map((digit, i) => (
-          <input
-            key={i}
-            ref={(el) => (inputRefs.current[i] = el)}
-            type="text"
-            inputMode="text"
-            maxLength={1}
-            value={digit}
-            onChange={(e) => handleChange(i, e.target.value)}
-            onKeyDown={(e) => handleKeyDown(i, e)}
-            className={`w-16 h-[60px] border-2 rounded-xl text-center text-xl font-bold text-[#111827] bg-white outline-none transition-all ${digit ? "border-sky-400" : "border-[#E5E7EB]"} focus:border-[#024CEE] focus:shadow-[0_0_0_3px_rgba(2,76,238,0.1)]`}
-          />
-        ))}
-      </div>
+      {success && (
+        <div
+          role="status"
+          className="flex items-start gap-2.5 p-3 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] text-[#166534] text-sm mb-3"
+        >
+          <span aria-hidden="true">✓</span>
+          <span>{success}</span>
+        </div>
+      )}
 
       <button
+        type="button"
         onClick={handleVerify}
-        disabled={!isComplete}
-        className="w-full py-3 rounded-xl bg-[#024CEE] mb-2 text-white font-semibold text-sm cursor-pointer transition-all hover:bg-[#0341cc] disabled:opacity-40 disabled:cursor-not-allowed"
+        disabled={!isComplete || isVerifying}
+        className="w-full min-h-11 py-3 rounded-xl bg-[#024CEE] mb-2 text-white font-semibold text-sm cursor-pointer transition-all hover:bg-[#0341cc] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
       >
-        Verify & Activate →
+        {isVerifying ? t("auth.verify.verifying") : t("auth.verify.submit")}
       </button>
 
-      <div
-        className={`text-center mt-2.25 text-xs ${cooldown > 0 ? "text-gray-400 cursor-not-allowed" : "text-[#024CEE] cursor-pointer hover:underline"}`}
-        onClick={cooldown > 0 ? undefined : onResend}
-      >
-        {cooldown > 0 
-          ? `Resend code in ${Math.floor(cooldown / 60)}:${(cooldown % 60).toString().padStart(2, '0')}` 
-          : "Didn't receive it? Resend code"}
+      {isVerifying && (
+        <p role="status" aria-live="polite" className="sr-only">
+          {t("auth.verify.pending")}
+        </p>
+      )}
+
+      <div className="text-center mt-2 text-xs">
+        <span className="text-[#6B7280]">{t("auth.verify.didntReceive")} </span>
+        <button
+          type="button"
+          onClick={handleResend}
+          disabled={cooldown > 0 || isResending}
+          className="min-h-11 px-2 text-[#024CEE] font-semibold bg-transparent border-none cursor-pointer underline-offset-2 hover:underline disabled:text-[#6B7280] disabled:no-underline disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
+        >
+          {isResending
+            ? t("auth.verify.verifying")
+            : cooldown > 0
+              ? `${t("auth.verify.resendIn")} ${formatCooldown(cooldown)}`
+              : t("auth.verify.resend")}
+        </button>
       </div>
 
       <div className="border border-[#E5E7EB] rounded-xl overflow-hidden mt-3.5">
         {[
-          { icon: "✓", done: true, text: "Account created successfully" },
-          { icon: "⏳", done: false, text: "Email verification pending" },
+          { icon: Check, done: true, text: "Account created successfully" },
+          { icon: Clock, done: false, text: "Email verification pending" },
           {
-            icon: "🔒",
+            icon: Lock,
             done: false,
             text: "Escrow protection ready on activation",
           },
-        ].map((item, i) => (
-          <div
-            key={i}
-            className="flex items-center gap-2.5 py-2.5 px-3.5 text-sm text-[#6B7280] border-b border-[#E5E7EB] last:border-b-0"
-          >
+        ].map((item) => {
+          const Icon = item.icon;
+          return (
             <div
-              className={`w-5 h-5 rounded-full flex items-center justify-center text-xs ${item.done ? "bg-[#D1FAE5] text-emerald-600" : "bg-[#EBF1FD] text-[#024CEE]"}`}
+              key={item.text}
+              className="flex items-center gap-2.5 py-2.5 px-3.5 text-sm text-[#6B7280] border-b border-[#E5E7EB] last:border-b-0"
             >
-              {item.icon}
+              <div
+                aria-hidden="true"
+                className={`w-5 h-5 rounded-full flex items-center justify-center ${item.done ? "bg-[#D1FAE5] text-emerald-600" : "bg-[#EBF1FD] text-[#024CEE]"}`}
+              >
+                <Icon size={12} />
+              </div>
+              {item.text}
             </div>
-            {item.text}
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

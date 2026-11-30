@@ -33,7 +33,6 @@ import {
   Loading,
   ErrorBox,
   Modal,
-  money,
   useSnack,
   errorText,
   C,
@@ -53,7 +52,10 @@ export default function Profile() {
   const [formError, setFormError] = useState("");
 
   const load = useCallback(async () => {
-    if (!profile?.relatedId) return;
+    if (!profile?.relatedId) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError("");
     try {
@@ -100,6 +102,10 @@ export default function Profile() {
   };
 
   const share = async () => {
+    if (!profile?.relatedId) {
+      showSnack("Your public profile link is not available yet.", "error");
+      return;
+    }
     const url = `${window.location.origin}/service-provider/${profile?.relatedId}`;
     try {
       await navigator.clipboard.writeText(url);
@@ -271,7 +277,7 @@ export default function Profile() {
           <CardHeader title="Your services" subtitle="Public listings on your profile" />
           {services.length === 0 ? (
             <div style={{ padding: "28px", textAlign: "center", fontSize: "12.5px", color: C.muted }}>
-              No services yet. <Link to="/dashboard/services/create" style={{ color: C.blue }}>Create your first listing →</Link>
+              No services yet. <Link to="/updated-dashboard/services/new" style={{ color: C.blue }}>Create your first listing →</Link>
             </div>
           ) : (
             <div>

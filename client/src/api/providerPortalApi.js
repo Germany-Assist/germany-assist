@@ -113,6 +113,18 @@ export const updateProviderSecurity = async (payload) => {
   const res = await api.put("/settings/provider/security", payload);
   return res.data;
 };
+export const setupProvider2fa = async () => {
+  const res = await api.post("/settings/provider/2fa/setup");
+  return res.data;
+};
+export const enableProvider2fa = async (code) => {
+  const res = await api.post("/settings/provider/2fa/enable", { code });
+  return res.data;
+};
+export const disableProvider2fa = async (code) => {
+  const res = await api.post("/settings/provider/2fa/disable", { code });
+  return res.data;
+};
 export const changePassword = async (payload) => {
   const res = await api.put("/auth/changePassword", payload);
   return res.data;
@@ -139,6 +151,26 @@ export const markConversationSeen = async (id) => {
 /* ----------------------------- Profile ---------------------------- */
 export const getProviderProfile = async (id) => {
   const res = await api.get(`/serviceProvider/${id}`);
+  return res.data;
+};
+export const getProviderOrderDetail = async (orderId) => {
+  const res = await api.get(`/order/provider/${orderId}`);
+  return res.data;
+};
+export const getProviderDisputes = async (params = {}) => {
+  const res = await api.get("/dispute", { params });
+  return res.data;
+};
+export const getVerificationProfile = async () => {
+  const res = await api.get("/verification-requests/provider/profile");
+  return res.data;
+};
+export const submitVerification = async (payload) => {
+  const res = await api.post("/verification-requests/provider", payload);
+  return res.data;
+};
+export const updateVerification = async (payload) => {
+  const res = await api.put("/verification-requests/provider", payload);
   return res.data;
 };
 export const updateProviderProfile = async (payload) => {

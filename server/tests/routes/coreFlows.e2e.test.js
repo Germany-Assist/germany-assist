@@ -908,7 +908,7 @@ async function seedProviderPayout(provider) {
     orderId: order.id,
     amount: 10000,
     amountToPay: 9000,
-    currency: "EUR",
+    currency: "eur",
     status: "pending",
     serviceProviderId: provider.provider.id,
   });
@@ -1006,14 +1006,9 @@ describe("E2E: provider settings", () => {
       .set("Authorization", `Bearer ${provider.token}`)
       .send({ twoFactorEnabled: true, twoFactorMethod: "authenticator" });
     assert.equal(secRes.status, 200);
-    assert.equal(secRes.body.twoFactorEnabled, true);
-    assert.equal(secRes.body.twoFactorMethod, "authenticator");
-
-    const invalid = await request(app)
-      .put("/api/settings/provider/security")
-      .set("Authorization", `Bearer ${provider.token}`)
-      .send({ twoFactorEnabled: true, twoFactorMethod: "carrier-pigeon" });
-    assert.equal(invalid.status, 422);
+    // 2FA can only be enabled through the verified TOTP setup flow.
+    assert.equal(secRes.body.twoFactorEnabled, false);
+    assert.equal(secRes.body.twoFactorMethod, "none");
   });
 });
 

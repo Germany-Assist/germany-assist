@@ -1,0 +1,183 @@
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { Calendar, RefreshCw, Video, ArrowLeft, ExternalLink } from "lucide-react";
+import { getMyEvents } from "../../../api/providerPortalApi";
+import {
+  PageHeader,
+  Card,
+  Badge,
+  Button,
+  EmptyState,
+  Loading,
+  ErrorBox,
+  formatDate,
+  errorText,
+  C,
+} from "../ui";
+
+function recordingUrl(event) {
+  return (
+    event?.recordingUrl ||
+    event?.recordingURL ||
+    event?.recordingLink ||
+    event?.recording?.url ||
+    event?.recordings?.[0]?.url ||
+    ""
+  );
+}
+
+export default function EventLibrary() {
+  const [events, setEvents] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const data = await getMyEvents({ limit: 100 });
+      setEvents(Array.isArray(data?.data) ? data.data : []);
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const pastEvents = useMemo(() => {
+    const now = new Date();
+    return events.filter((event) => {
+      if (event.status === "completed") return true;
+      if (!event.eventDate) return false;
+      const date = new Date(`${event.eventDate}T23:59:59`);
+      return !Number.isNaN(date.getTime()) && date.getTime() < now.getTime();
+    });
+  }, [events]);
+
+  return (
+    <div style={{ animation: "fadeUp 0.3s ease both" }}>
+      <PageHeader
+        title="Event Library"
+        subtitle="Past Germany Assist sessions. A recording link is shown only when the events API publishes one."
+        actions={
+          <>
+            <Link to="/updated-dashboard/events">
+              <Button variant="secondary" icon={ArrowLeft}>
+                Upcoming events
+              </Button>
+            </Link>
+            <Button variant="secondary" icon={RefreshCw} onClick={load}>
+              Refresh
+            </Button>
+          </>
+        }
+      />
+
+      <ErrorBox>{error}</ErrorBox>
+
+      {loading ? (
+        <Loading label="Loading past events…" />
+      ) : pastEvents.length === 0 ? (
+        <Card>
+          <EmptyState
+            icon={Video}
+            title="No past events yet"
+            text="When a session finishes it will appear here. Recordings are listed only after the events API publishes a recording link."
+          />
+        </Card>
+      ) : (
+        <div style={{ display: "grid", gap: "10px" }}>
+          {pastEvents.map((event) => {
+            const url = recordingUrl(event);
+            return (
+              <Card key={event.id} style={{ padding: "14px 16px" }}>
+                <div style={{ display: "flex", gap: "12px", alignItems: "flex-start", flexWrap: "wrap" }}>
+                  <div
+                    style={{
+                      width: "96px",
+                      height: "64px",
+                      borderRadius: "9px",
+                      background: event.thumbnail
+                        ? `url(${event.thumbnail}) center/cover`
+                        : "linear-gradient(120deg, rgba(2,76,238,0.12), rgba(73,183,223,0.18))",
+                      flexShrink: 0,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      color: C.blue,
+                    }}
+                  >
+                    {!event.thumbnail && <Video size={20} />}
+                  </div>
+                  <div style={{ flex: 1, minWidth: "220px" }}>
+                    <div style={{ display: "flex", gap: "7px", flexWrap: "wrap", alignItems: "center" }}>
+                      <span style={{ fontSize: "13.5px", fontWeight: 700 }}>{event.title}</span>
+                      <Badge tone={event.status === "completed" ? "blue" : "gray"}>
+                        {event.status === "completed" ? "Recorded session" : "Past event"}
+                      </Badge>
+                      {event.isRecorded && <Badge tone="green">Always recorded</Badge>}
+                    </div>
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: "10px",
+                        flexWrap: "wrap",
+                        marginTop: "5px",
+                        fontSize: "11px",
+                        color: C.muted,
+                      }}
+                    >
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                        <Calendar size={12} /> {formatDate(event.eventDate)}
+                      </span>
+                      {event.hostName && <span>Host: {event.hostName}</span>}
+                    </div>
+                    {event.description && (
+                      <div
+                        style={{
+                          fontSize: "12px",
+                          color: C.muted,
+                          lineHeight: 1.6,
+                          marginTop: "7px",
+                        }}
+                      >
+                        {event.description}
+                      </div>
+                    )}
+                    <div style={{ marginTop: "11px" }}>
+                      {url ? (
+                        <a href={url} target="_blank" rel="noreferrer">
+                          <Button variant="primary" icon={ExternalLink}>
+                            Open recording
+                          </Button>
+                        </a>
+                      ) : (
+                        <div
+                          style={{
+                            fontSize: "11.5px",
+                            color: C.muted,
+                            background: C.light,
+                            border: `1px solid ${C.border}`,
+                            borderRadius: "8px",
+                            padding: "8px 11px",
+                            display: "inline-block",
+                          }}
+                        >
+                          Recording details will appear here once published.
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

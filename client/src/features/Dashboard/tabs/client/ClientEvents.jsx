@@ -51,7 +51,7 @@ export default function ClientEvents() {
     <div>
       <PageHeader
         title="Events"
-        subtitle="Free live sessions from the Germany Assists team. Every event is recorded and saved to your library."
+        subtitle="Free live sessions from the Germany Assist team. Find past sessions in your event library."
         actions={
           <Button variant="secondary" icon={RefreshCw} onClick={load}>
             Refresh
@@ -67,7 +67,7 @@ export default function ClientEvents() {
         <Card>
           <EmptyState
             title="No upcoming events"
-            text="New free sessions will appear here as soon as the Germany Assists team publishes them."
+            text="New free sessions will appear here as soon as the Germany Assist team publishes them."
           />
         </Card>
       ) : (

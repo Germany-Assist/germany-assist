@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   Calendar,
   Clock,
@@ -96,11 +97,18 @@ export default function MyEvents() {
     <div style={{ animation: "fadeUp 0.3s ease both" }}>
       <PageHeader
         title="Events"
-        subtitle="Free live sessions published by the Germany Assists team. All events are recorded and saved in your event library."
+        subtitle="Free live sessions published by the Germany Assist team. Recordings appear in your event library when they are published."
         actions={
-          <Button variant="secondary" icon={RefreshCw} onClick={load}>
-            Refresh
-          </Button>
+          <>
+            <Link to="/updated-dashboard/event-library">
+              <Button variant="secondary" icon={Video}>
+                Event library
+              </Button>
+            </Link>
+            <Button variant="secondary" icon={RefreshCw} onClick={load}>
+              Refresh
+            </Button>
+          </>
         }
       />
 
@@ -121,7 +129,7 @@ export default function MyEvents() {
         }}
       >
         <Info size={14} color={C.blue} style={{ flexShrink: 0, marginTop: "1px" }} />
-        Events are created and managed by Germany Assists admins. You can browse the
+        Events are created and managed by Germany Assist admins. You can browse the
         schedule and share event links with your clients.
       </div>
 
@@ -169,7 +177,7 @@ export default function MyEvents() {
         <Card>
           <EmptyState
             title="No events in this view"
-            text="New platform events will appear here as soon as the Germany Assists team publishes them."
+            text="New platform events will appear here as soon as the Germany Assist team publishes them."
           />
         </Card>
       ) : (

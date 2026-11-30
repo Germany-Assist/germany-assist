@@ -4,20 +4,19 @@ import {
   CheckCircle2,
   X,
   Info,
-  Trash2,
   MessageSquare,
   Shield,
 } from "lucide-react";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 
 const STYLES = {
   success: {
-    icon: <CheckCircle2 size={48} className="animate-bounce" />,
+    icon: <CheckCircle2 size={48} className="animate-bounce motion-reduce:animate-none" />,
     bgIcon: "bg-emerald-500/10 text-emerald-500",
     title: "Success!",
   },
   error: {
-    icon: <AlertCircle size={48} className="animate-pulse" />,
+    icon: <AlertCircle size={48} className="animate-pulse motion-reduce:animate-none" />,
     bgIcon: "bg-rose-500/10 text-rose-500",
     title: "System Error",
   },
@@ -32,7 +31,7 @@ const STYLES = {
     title: "Information",
   },
   operation: {
-    icon: <Shield size={48} className="animate-pulse" />,
+    icon: <Shield size={48} className="animate-pulse motion-reduce:animate-none" />,
     bgIcon: "bg-red-500/10 text-red-600",
     title: "Confirm Operation",
   },
@@ -42,6 +41,66 @@ const STYLES = {
     title: "Action Required",
   },
 };
+
+function useDialogFocus(isOpen, onClose) {
+  const panelRef = useRef(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const previouslyFocused = document.activeElement;
+    const panel = panelRef.current;
+
+    const getFocusable = () =>
+      panel
+        ? Array.from(
+            panel.querySelectorAll(
+              'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+            ),
+          ).filter((el) => el.offsetParent !== null)
+        : [];
+
+    const initialFocus =
+      panel?.querySelector("textarea") || getFocusable()[0];
+    initialFocus?.focus();
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        closeRef.current?.();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusable = getFocusable();
+      if (focusable.length === 0) {
+        event.preventDefault();
+        return;
+      }
+      const firstEl = focusable[0];
+      const lastEl = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === firstEl) {
+        event.preventDefault();
+        lastEl.focus();
+      } else if (!event.shiftKey && document.activeElement === lastEl) {
+        event.preventDefault();
+        firstEl.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previouslyFocused?.focus?.();
+    };
+  }, [isOpen]);
+
+  return panelRef;
+}
 
 /**
  * @param {boolean} isOpen Whether the modal is open.
@@ -61,7 +120,7 @@ function StatusModal({
   onClose,
   onConfirm,
   type = "success",
-  title, // Added title prop
+  title,
   message = "",
   buttonText = "Continue",
   secondaryButtonText = "Cancel",
@@ -70,6 +129,9 @@ function StatusModal({
   inputPlaceholder = "Enter reason...",
 }) {
   const [inputValue, setInputValue] = useState("");
+  const titleId = useId();
+  const descriptionId = useId();
+  const panelRef = useDialogFocus(isOpen, onClose);
 
   useEffect(() => {
     if (isOpen) setInputValue("");
@@ -78,48 +140,73 @@ function StatusModal({
       const timer = setTimeout(() => onClose(), autoCloseMs);
       return () => clearTimeout(timer);
     }
+    return undefined;
   }, [isOpen, autoCloseMs, onClose]);
 
   if (!isOpen) return null;
 
   const currentStyle = STYLES[type] || STYLES.success;
   const isConfirmation = !!onConfirm;
+  const heading = title || currentStyle.title;
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-      <div
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-hidden="true"
         onClick={onClose}
+        className="absolute inset-0 h-full w-full cursor-default bg-black/60 backdrop-blur-sm"
       />
 
-      <div className="relative z-10 w-full max-w-md rounded-[2.5rem] bg-white dark:bg-zinc-900 shadow-2xl p-8 animate-in zoom-in-95 duration-200 border border-zinc-100 dark:border-white/5">
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={message ? descriptionId : undefined}
+        className="relative z-10 w-full max-w-md rounded-[2.5rem] bg-white dark:bg-zinc-900 shadow-2xl p-8 animate-in zoom-in-95 duration-200 border border-zinc-100 dark:border-white/5 motion-reduce:animate-none"
+      >
         <button
+          type="button"
           onClick={onClose}
-          className="absolute top-6 right-6 p-2 text-slate-400 hover:text-slate-600 dark:hover:text-white transition"
+          aria-label="Close dialog"
+          className="absolute top-6 right-6 h-11 w-11 inline-flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-white transition rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
-          <X size={18} />
+          <X size={18} aria-hidden="true" />
         </button>
 
         <div className="flex flex-col items-center text-center">
           <div
             className={`w-20 h-20 rounded-3xl flex items-center justify-center mb-6 ${currentStyle.bgIcon}`}
+            aria-hidden="true"
           >
             {currentStyle.icon}
           </div>
 
-          <h3 className="text-2xl font-black text-slate-900 dark:text-white mb-2 uppercase tracking-tighter">
-            {title || currentStyle.title}{" "}
-            {/* Uses passed title or default from STYLES */}
+          <h3
+            id={titleId}
+            className="text-2xl font-black text-slate-900 dark:text-white mb-2 uppercase tracking-tighter"
+          >
+            {heading}
           </h3>
 
-          <p className="text-slate-500 dark:text-slate-400 mb-6 text-sm leading-relaxed">
-            {message}
-          </p>
+          {message && (
+            <p
+              id={descriptionId}
+              className="text-slate-500 dark:text-slate-400 mb-6 text-sm leading-relaxed"
+            >
+              {message}
+            </p>
+          )}
 
           {showInput && (
             <div className="w-full mb-6">
+              <label htmlFor="status-modal-input" className="sr-only">
+                {inputPlaceholder}
+              </label>
               <textarea
-                autoFocus
+                id="status-modal-input"
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 placeholder={inputPlaceholder}
@@ -131,24 +218,26 @@ function StatusModal({
           <div className="flex flex-col sm:flex-row gap-3 w-full font-black uppercase tracking-widest text-[10px]">
             {isConfirmation && (
               <button
+                type="button"
                 onClick={onClose}
-                className="flex-1 px-6 py-4 rounded-2xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 transition-all"
+                className="flex-1 px-6 py-4 rounded-2xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 {secondaryButtonText}
               </button>
             )}
 
             <button
+              type="button"
               disabled={showInput && !inputValue.trim()}
               onClick={() => (onConfirm ? onConfirm(inputValue) : onClose())}
-              className={`flex-1 flex items-center justify-center gap-2 px-6 py-4 rounded-2xl transition-all active:scale-95 disabled:opacity-30
+              className={`flex-1 flex items-center justify-center gap-2 px-6 py-4 rounded-2xl transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent
                 ${
                   type === "operation" || type === "input"
                     ? "bg-red-600 text-white shadow-lg shadow-red-600/20"
                     : "bg-zinc-900 text-white dark:bg-white dark:text-black shadow-lg shadow-black/10"
                 }`}
             >
-              {buttonText} <ArrowRight size={16} />
+              {buttonText} <ArrowRight size={16} aria-hidden="true" />
             </button>
           </div>
         </div>

@@ -77,7 +77,7 @@ const statusLabel = (order) => {
 
 const quickActions = [
   {
-    to: "/dashboard/services/create",
+    to: "/updated-dashboard/services/new",
     icon: PlusCircle,
     title: "Add a service",
     text: "Create a new listing and request publish.",
@@ -156,7 +156,7 @@ export default function Dashboard() {
         title={`Welcome back, ${firstName} 👋`}
         subtitle="Here is a live snapshot of your earnings, orders and listings."
         actions={
-          <Link to="/dashboard/services/create">
+          <Link to="/updated-dashboard/services/new">
             <Button icon={PlusCircle}>Add service</Button>
           </Link>
         }
@@ -345,7 +345,7 @@ export default function Dashboard() {
           <Card>
             <CardHeader
               title="Events"
-              subtitle="Free, always-recorded sessions"
+              subtitle="Free live sessions from the Germany Assist team"
               actions={
                 <Link
                   to="/updated-dashboard/events"

@@ -13,7 +13,7 @@ try {
 export async function createPaymentIntent({ amount, metadata }) {
   return await stripe.paymentIntents.create({
     amount: Math.round(amount * 100),
-    currency: "usd",
+    currency: "eur",
     metadata,
     automatic_payment_methods: { enabled: true, allow_redirects: "never" },
   });

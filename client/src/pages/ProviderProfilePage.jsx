@@ -1,0 +1,365 @@
+import React, { useCallback, useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import {
+  BadgeCheck,
+  Star,
+  MessageSquare,
+  Briefcase,
+  ArrowLeft,
+  Share2,
+  AlertCircle,
+} from "lucide-react";
+import NavigationBar from "../components/ui/NavigationBar";
+import FooterSection from "../components/ui/FooterSection";
+import { useAuth } from "../contexts/AuthContext";
+import { fetchProviderProfile, startConversationWithProvider } from "../api/publicApis";
+import {
+  Card,
+  Badge,
+  Button,
+  EmptyState,
+  Loading,
+  ErrorBox,
+  errorText,
+  C,
+} from "../features/updatedDashboard/ui";
+
+function initialsOf(name) {
+  if (!name) return "GA";
+  return name
+    .split(" ")
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
+
+export default function ProviderProfilePage() {
+  const { providerId } = useParams();
+  const navigate = useNavigate();
+  const { isAuthenticated, user } = useAuth();
+  const [provider, setProvider] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [ctaError, setCtaError] = useState("");
+  const [starting, setStarting] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const data = await fetchProviderProfile(providerId);
+      setProvider(data);
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setLoading(false);
+    }
+  }, [providerId]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const messageProvider = async () => {
+    setCtaError("");
+    if (!isAuthenticated) {
+      const next = encodeURIComponent(`/service-provider/${providerId}`);
+      navigate(`/signin?next=${next}`);
+      return;
+    }
+    if (user?.role !== "client") {
+      setCtaError(
+        "Messaging a provider is available from a client account. You are currently signed in with a provider or admin account.",
+      );
+      return;
+    }
+    setStarting(true);
+    try {
+      const conversation = await startConversationWithProvider(providerId);
+      const id = conversation?.id;
+      navigate(
+        id
+          ? `/dashboard/messages?conversation=${encodeURIComponent(id)}`
+          : "/dashboard/messages",
+      );
+    } catch (err) {
+      setCtaError(errorText(err));
+    } finally {
+      setStarting(false);
+    }
+  };
+
+  const share = async () => {
+    const url = `${window.location.origin}/service-provider/${providerId}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: provider?.name || "Germany Assist provider", url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setCtaError("Could not copy the profile link.");
+    }
+  };
+
+  if (loading) {
+    return (
+      <div style={{ minHeight: "100vh", background: C.light, fontFamily: "'Outfit', sans-serif" }}>
+        <NavigationBar />
+        <div style={{ maxWidth: "1040px", margin: "0 auto", padding: "40px 20px" }}>
+          <Loading label="Loading provider profile…" />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ minHeight: "100vh", background: C.light, fontFamily: "'Outfit', sans-serif" }}>
+      <style>{`.ga-btn { min-height: 44px; }`}</style>
+      <NavigationBar />
+      <main style={{ maxWidth: "1040px", margin: "0 auto", padding: "28px 20px 60px" }}>
+        <div style={{ marginBottom: "14px" }}>
+          <Link
+            to="/services"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "5px",
+              fontSize: "12.5px",
+              color: C.muted,
+              textDecoration: "none",
+            }}
+          >
+            <ArrowLeft size={14} /> Back to services
+          </Link>
+        </div>
+
+        <ErrorBox>{error}</ErrorBox>
+
+        {!provider && !error ? (
+          <Card>
+            <EmptyState
+              icon={Briefcase}
+              title="Provider not found"
+              text="This provider profile does not exist or is no longer available."
+            />
+          </Card>
+        ) : provider ? (
+          <>
+            <Card style={{ overflow: "hidden", marginBottom: "16px" }}>
+              <div
+                style={{
+                  height: "128px",
+                  background:
+                    "linear-gradient(120deg, rgba(2,76,238,0.16), rgba(73,183,223,0.24))",
+                }}
+              />
+              <div style={{ padding: "0 20px 20px" }}>
+                <div style={{ display: "flex", gap: "16px", alignItems: "flex-end", flexWrap: "wrap" }}>
+                  <div
+                    style={{
+                      width: "92px",
+                      height: "92px",
+                      borderRadius: "18px",
+                      background: provider.image
+                        ? `url(${provider.image}) center/cover`
+                        : C.blue,
+                      color: "#fff",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontSize: "30px",
+                      fontWeight: 700,
+                      border: "4px solid #fff",
+                      marginTop: "-42px",
+                      flexShrink: 0,
+                    }}
+                    aria-hidden="true"
+                  >
+                    {!provider.image && initialsOf(provider.name)}
+                  </div>
+                  <div style={{ flex: 1, minWidth: "220px", paddingBottom: "2px" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                      <h1 style={{ margin: 0, fontSize: "25px", fontWeight: 800, color: C.text }}>
+                        {provider.name || "Provider"}
+                      </h1>
+                      {provider.isVerified === true && (
+                        <Badge tone="green">
+                          <BadgeCheck size={11} /> Verified
+                        </Badge>
+                      )}
+                    </div>
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: "14px",
+                        flexWrap: "wrap",
+                        marginTop: "6px",
+                        fontSize: "12.5px",
+                        color: C.muted,
+                      }}
+                    >
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                        <Star size={13} color="#D97706" />
+                        {provider.rating ? Number(provider.rating).toFixed(1) : "No rating yet"}
+                        {" · "}
+                        {provider.totalReviews || 0} review{(provider.totalReviews || 0) === 1 ? "" : "s"}
+                      </span>
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", paddingBottom: "2px" }}>
+                    <Button variant="secondary" icon={Share2} onClick={share}>
+                      {copied ? "Link copied" : "Share profile"}
+                    </Button>
+                    <Button icon={MessageSquare} loading={starting} onClick={messageProvider}>
+                      Message provider
+                    </Button>
+                  </div>
+                </div>
+
+                {ctaError && (
+                  <div
+                    role="alert"
+                    style={{
+                      marginTop: "12px",
+                      display: "flex",
+                      gap: "8px",
+                      alignItems: "flex-start",
+                      background: "rgba(217,119,6,0.07)",
+                      border: "1px solid rgba(217,119,6,0.20)",
+                      borderRadius: "8px",
+                      padding: "9px 12px",
+                      fontSize: "12px",
+                      color: C.warn,
+                      lineHeight: 1.55,
+                    }}
+                  >
+                    <AlertCircle size={14} style={{ flexShrink: 0, marginTop: "1px" }} />
+                    {ctaError}
+                  </div>
+                )}
+              </div>
+            </Card>
+
+            <div
+              className="ga-grid-2"
+              style={{
+                display: "grid",
+                gridTemplateColumns: "1.5fr 1fr",
+                gap: "14px",
+                alignItems: "start",
+              }}
+            >
+              <Card>
+                <div style={{ padding: "16px 18px" }}>
+                  <div
+                    style={{
+                      fontSize: "10px",
+                      fontWeight: 700,
+                      letterSpacing: "0.07em",
+                      textTransform: "uppercase",
+                      color: C.muted,
+                      marginBottom: "6px",
+                    }}
+                  >
+                    About
+                  </div>
+                  <div style={{ fontSize: "13px", lineHeight: 1.7, color: C.text }}>
+                    {provider.about || "This provider has not added a bio yet."}
+                  </div>
+                </div>
+              </Card>
+
+              <Card>
+                <div style={{ padding: "16px 18px", display: "grid", gap: "10px" }}>
+                  <div style={{ fontSize: "13px", fontWeight: 700 }}>Why book here?</div>
+                  <div style={{ fontSize: "12px", color: C.muted, lineHeight: 1.6 }}>
+                    Every order is paid through Germany Assist. Review the service,
+                    message the provider with questions, and keep the conversation in
+                    one place.
+                  </div>
+                  <div style={{ fontSize: "11px", color: C.muted }}>
+                    Prices are shown in EUR (€).
+                  </div>
+                </div>
+              </Card>
+            </div>
+
+            <div style={{ marginTop: "20px" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", marginBottom: "10px", flexWrap: "wrap" }}>
+                <h2 style={{ margin: 0, fontSize: "17px", fontWeight: 700, color: C.text }}>
+                  Services
+                </h2>
+                <Badge tone="blue">
+                  {(provider.services || []).length} live listing
+                  {(provider.services || []).length === 1 ? "" : "s"}
+                </Badge>
+              </div>
+
+              {(provider.services || []).length === 0 ? (
+                <Card>
+                  <EmptyState
+                    icon={Briefcase}
+                    title="No live services yet"
+                    text="This provider has no published services at the moment."
+                  />
+                </Card>
+              ) : (
+                <div
+                  className="ga-grid-3"
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+                    gap: "10px",
+                  }}
+                >
+                  {(provider.services || []).map((service) => (
+                    <Link
+                      key={service.id}
+                      to={`/service/${service.id}`}
+                      style={{ textDecoration: "none", color: "inherit" }}
+                    >
+                      <Card
+                        className="ga-row"
+                        style={{ overflow: "hidden", height: "100%", display: "flex", flexDirection: "column" }}
+                      >
+                        <div
+                          style={{
+                            height: "92px",
+                            background: service.image
+                              ? `url(${service.image}) center/cover`
+                              : "linear-gradient(120deg, rgba(2,76,238,0.10), rgba(73,183,223,0.16))",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            color: C.blue,
+                          }}
+                        >
+                          {!service.image && <Briefcase size={20} />}
+                        </div>
+                        <div style={{ padding: "11px 13px", display: "grid", gap: "5px" }}>
+                          <div style={{ fontSize: "12.5px", fontWeight: 600, color: C.text, lineHeight: 1.35 }}>
+                            {service.title}
+                          </div>
+                          <div style={{ display: "flex", alignItems: "center", gap: "4px", fontSize: "11px", color: C.muted }}>
+                            <Star size={11} color="#D97706" />
+                            {service.rating ? Number(service.rating).toFixed(1) : "No rating"}
+                          </div>
+                        </div>
+                      </Card>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          </>
+        ) : null}
+      </main>
+      <FooterSection />
+    </div>
+  );
+}

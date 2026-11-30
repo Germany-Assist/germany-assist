@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, Outlet, useMatch } from "react-router-dom";
 import {
   Briefcase,
   Plus,
@@ -10,7 +10,8 @@ import {
   Send,
   ExternalLink,
   Star,
-  Eye,
+  Pencil,
+  Archive,
 } from "lucide-react";
 import {
   getAllServices,
@@ -29,8 +30,8 @@ import {
   EmptyState,
   Loading,
   ErrorBox,
+  Modal,
   money,
-  formatDate,
   useSnack,
   errorText,
   C,
@@ -81,12 +82,17 @@ function priceOf(service) {
 
 export default function MyServices() {
   const { snack, showSnack } = useSnack();
+  const newMatch = useMatch("/updated-dashboard/services/new");
+  const editMatch = useMatch("/updated-dashboard/services/:serviceId/edit");
+  const isChildRoute = Boolean(newMatch || editMatch);
   const [services, setServices] = useState([]);
   const [tab, setTab] = useState("all");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState(null);
+  const [archiveTarget, setArchiveTarget] = useState(null);
+  const [archiving, setArchiving] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -102,8 +108,9 @@ export default function MyServices() {
   }, []);
 
   useEffect(() => {
+    if (isChildRoute) return;
     load();
-  }, [load]);
+  }, [load, isChildRoute]);
 
   const counts = useMemo(
     () => ({
@@ -169,18 +176,39 @@ export default function MyServices() {
     }
   };
 
+  const archive = async () => {
+    if (!archiveTarget) return;
+    setArchiving(true);
+    try {
+      await pauseResumeService(archiveTarget.id, "pause");
+      setServices((rows) =>
+        rows.map((row) =>
+          row.id === archiveTarget.id ? { ...row, isPaused: true } : row,
+        ),
+      );
+      showSnack("Listing archived (paused and hidden from clients). Resume it from Offline.");
+      setArchiveTarget(null);
+    } catch (err) {
+      showSnack(errorText(err), "error");
+    } finally {
+      setArchiving(false);
+    }
+  };
+
+  if (isChildRoute) return <Outlet />;
+
   return (
     <div style={{ animation: "fadeUp 0.3s ease both" }}>
       {snack}
       <PageHeader
         title="My Services"
-        subtitle="Your storefront on Germany Assists. Keep listings polished and up to date."
+        subtitle="Your storefront on Germany Assist. Keep listings polished and up to date."
         actions={
           <>
             <Button variant="secondary" icon={RefreshCw} onClick={load}>
               Refresh
             </Button>
-            <Link to="/dashboard/services/create">
+            <Link to="/updated-dashboard/services/new">
               <Button icon={Plus}>Add Service</Button>
             </Link>
           </>
@@ -238,7 +266,7 @@ export default function MyServices() {
             title="No services in this view"
             text="Create your first listing to start receiving orders."
             action={
-              <Link to="/dashboard/services/create">
+              <Link to="/updated-dashboard/services/new">
                 <Button icon={Plus}>Add Service</Button>
               </Link>
             }
@@ -341,6 +369,17 @@ export default function MyServices() {
                             </Button>
                           </Link>
                           {(service.status === "draft" || service.status === "rejected") && (
+                            <Link to={`/updated-dashboard/services/${service.id}/edit`}>
+                              <Button
+                                variant="secondary"
+                                icon={Pencil}
+                                style={{ padding: "5px 9px", fontSize: "11px" }}
+                              >
+                                Edit
+                              </Button>
+                            </Link>
+                          )}
+                          {(service.status === "draft" || service.status === "rejected") && (
                             <Button
                               variant="primary"
                               icon={Send}
@@ -362,6 +401,17 @@ export default function MyServices() {
                               {service.isPaused ? "Resume" : "Pause"}
                             </Button>
                           )}
+                          {service.status === "approved" && (
+                            <Button
+                              variant="ghost"
+                              icon={Archive}
+                              aria-label={`Archive ${service.title}`}
+                              onClick={() => setArchiveTarget(service)}
+                              style={{ padding: "5px 9px", fontSize: "11px" }}
+                            >
+                              Archive
+                            </Button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -372,6 +422,27 @@ export default function MyServices() {
           </div>
         )}
       </Card>
+
+      <Modal
+        open={Boolean(archiveTarget)}
+        onClose={() => setArchiveTarget(null)}
+        title="Archive this listing?"
+        subtitle="Archiving hides the listing from clients and pauses new orders. You can restore it from the Offline tab."
+        width={440}
+      >
+        <div style={{ fontSize: "12.5px", color: C.muted, lineHeight: 1.6 }}>
+          <strong style={{ color: C.text }}>{archiveTarget?.title}</strong> will be paused.
+          Existing orders and conversations are not affected.
+        </div>
+        <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", marginTop: "18px", flexWrap: "wrap" }}>
+          <Button variant="secondary" onClick={() => setArchiveTarget(null)}>
+            Cancel
+          </Button>
+          <Button variant="danger" icon={Archive} loading={archiving} onClick={archive}>
+            Archive listing
+          </Button>
+        </div>
+      </Modal>
     </div>
   );
 }

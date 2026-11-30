@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useEffect } from "react";
 import { socket } from "../socket";
 import { useAuth } from "./AuthContext";
@@ -11,15 +12,11 @@ export const SocketProvider = ({ children }) => {
     if (accessToken) {
       socket.auth = { token: accessToken };
       socket.connect();
-      socket.on("notification", (d) => console.log(d));
-      console.log("Socket connecting...");
     } else {
       socket.disconnect();
-      console.log("Socket disconnected");
     }
 
     const handleAuthError = (err) => {
-      console.log("Socket connection error:", err);
       if (err.message === "Unauthorized") {
         logOut(true);
       }

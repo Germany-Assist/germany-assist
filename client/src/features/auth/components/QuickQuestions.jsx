@@ -123,32 +123,34 @@ const QuickQuestions = () => {
             — takes under 30 seconds.
           </div>
           <div className="text-[0.72rem] font-semibold text-[#6B7280] uppercase tracking-wider mb-3">
-            What's your main goal on Germany Assists?
+            What's your main goal on Germany Assist?
           </div>
           <div className="flex flex-col gap-[10px]">
-            {goalOptions.map((option, index) => (
-              <div
+            {goalOptions.map((option) => (
+              <button
                 key={option.value}
+                type="button"
                 onClick={() => handleGoalSelect(option.value)}
-                className="flex items-start gap-3.5 p-[18px] border-2 border-[#E5E7EB] rounded-[16px] cursor-pointer bg-white hover:border-[#93b4f7] hover:bg-[#F8FAFF] transition-all"
+                className="flex w-full text-left items-start gap-3.5 p-[18px] border-2 border-[#E5E7EB] rounded-[16px] cursor-pointer bg-white hover:border-[#93b4f7] hover:bg-[#F8FAFF] transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
                 style={{ boxShadow: "0 2px 12px rgba(2,76,238,0.06)" }}
               >
                 <div
+                  aria-hidden="true"
                   className="w-[46px] h-[46px] rounded-xl flex items-center justify-center text-[22px] flex-shrink-0 mt-0.5"
                   style={{ backgroundColor: option.bg }}
                 >
                   {option.icon}
                 </div>
                 <div className="flex-1">
-                  <div className="text-[0.93rem] font-bold text-[#111827] mb-1">
+                  <span className="block text-[0.93rem] font-bold text-[#111827] mb-1">
                     {option.title}
-                  </div>
-                  <p className="text-[0.78rem] text-[#6B7280] leading-relaxed">
+                  </span>
+                  <span className="block text-[0.78rem] text-[#6B7280] leading-relaxed">
                     {option.desc}
-                  </p>
+                  </span>
                 </div>
-                <div className="w-5 h-5 rounded-full border-2 border-[#E5E7EB] flex-shrink-0 mt-0.5" />
-              </div>
+                <div aria-hidden="true" className="w-5 h-5 rounded-full border-2 border-[#E5E7EB] flex-shrink-0 mt-0.5" />
+              </button>
             ))}
           </div>
         </div>
@@ -172,29 +174,31 @@ const QuickQuestions = () => {
             How do you offer your services?
           </div>
           <div className="flex flex-col gap-[10px]">
-            {typeOptions.map((option, index) => (
-              <div
+            {typeOptions.map((option) => (
+              <button
                 key={option.value}
+                type="button"
                 onClick={() => handleTypeSelect(option.value)}
-                className="flex items-start gap-3.5 p-[18px] border-2 border-[#E5E7EB] rounded-[16px] cursor-pointer bg-white hover:border-[#93b4f7] hover:bg-[#F8FAFF] transition-all"
+                className="flex w-full text-left items-start gap-3.5 p-[18px] border-2 border-[#E5E7EB] rounded-[16px] cursor-pointer bg-white hover:border-[#93b4f7] hover:bg-[#F8FAFF] transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
                 style={{ boxShadow: "0 2px 12px rgba(2,76,238,0.06)" }}
               >
                 <div
+                  aria-hidden="true"
                   className="w-[46px] h-[46px] rounded-xl flex items-center justify-center text-[22px] flex-shrink-0 mt-0.5"
                   style={{ backgroundColor: option.bg }}
                 >
                   {option.icon}
                 </div>
                 <div className="flex-1">
-                  <div className="text-[0.93rem] font-bold text-[#111827] mb-1">
+                  <span className="block text-[0.93rem] font-bold text-[#111827] mb-1">
                     {option.title}
-                  </div>
-                  <p className="text-[0.78rem] text-[#6B7280] leading-relaxed">
+                  </span>
+                  <span className="block text-[0.78rem] text-[#6B7280] leading-relaxed">
                     {option.desc}
-                  </p>
+                  </span>
                 </div>
-                <div className="w-5 h-5 rounded-full border-2 border-[#E5E7EB] flex-shrink-0 mt-0.5" />
-              </div>
+                <div aria-hidden="true" className="w-5 h-5 rounded-full border-2 border-[#E5E7EB] flex-shrink-0 mt-0.5" />
+              </button>
             ))}
           </div>
         </div>

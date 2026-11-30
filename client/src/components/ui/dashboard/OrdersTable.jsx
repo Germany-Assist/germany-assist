@@ -28,7 +28,7 @@ export function OrdersTable({
 }) {
   const { status = "all", search = "" } = filterConfig;
 
-  const handleSearch = (e) => {
+  const handleSearch = () => {
     // TODO: implement search
   };
 

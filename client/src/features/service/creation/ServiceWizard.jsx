@@ -17,7 +17,7 @@ import { getErrorMessage } from "../../../api/errorMessages";
 
 const ServiceWizard = ({ initialData = null, isEditMode = false }) => {
   const [currentStep, setCurrentStep] = useState(1);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [, setIsSubmitting] = useState(false);
   const [successServiceId, setSuccessServiceId] = useState(null);
   const [statusModalCon, setStatusModalCon] = useState(null);
   const [subcategories, setSubcategories] = useState([]);
@@ -50,7 +50,7 @@ const ServiceWizard = ({ initialData = null, isEditMode = false }) => {
         } else if (Array.isArray(initialData.requirements)) {
           requirementsArray = initialData.requirements;
         }
-      } catch (e) {
+      } catch {
         requirementsArray = initialData.requirements
           ? [initialData.requirements]
           : [""];

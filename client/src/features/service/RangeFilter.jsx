@@ -1,81 +1,114 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
+import { ChevronDown } from "lucide-react";
 
 function RangeFilter({ label, minKey, maxKey, filters, onUpdate }) {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef(null);
+  const triggerRef = useRef(null);
+  const panelId = useId();
 
-  // Button glows cyan if any value is entered
-  const isActive = filters[minKey] || filters[maxKey];
+  const minValue = filters[minKey];
+  const maxValue = filters[maxKey];
+  const isActive = Boolean(minValue || maxValue);
 
   useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (menuRef.current && !menuRef.current.contains(e.target))
+    if (!isOpen) return undefined;
+
+    const handleClickOutside = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
         setIsOpen(false);
+      }
     };
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen]);
 
   return (
-    <div className="relative" ref={menuRef}>
+    <div className="relative w-full sm:w-auto" ref={menuRef}>
       <button
-        onClick={() => setIsOpen(!isOpen)}
-        className={`group flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 border transition-all duration-300 ${
+        ref={triggerRef}
+        type="button"
+        onClick={() => setIsOpen((open) => !open)}
+        aria-expanded={isOpen}
+        aria-controls={panelId}
+        aria-label={`Price filter${isActive ? " (active)" : ""}`}
+        className={`inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 sm:w-auto sm:justify-start ${
           isOpen || isActive
-            ? "border-cyan-500/50 bg-cyan-500/10 shadow-[0_0_15px_rgba(34,211,238,0.1)]"
-            : "border-white/10"
+            ? "border-sky-300 bg-sky-50 text-sky-800 dark:border-sky-500/40 dark:bg-sky-500/10 dark:text-sky-300"
+            : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
         }`}
       >
-        <span className="text-sm font-semibold text-slate-300 group-hover:text-white">
-          {label}
-        </span>
-        <svg
-          className={`w-4 h-4 text-slate-500 transition-transform ${
+        <span>{label}</span>
+        <ChevronDown
+          className={`h-4 w-4 shrink-0 transition-transform ${
             isOpen ? "rotate-180" : ""
           }`}
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M19 9l-7 7-7-7"
-          />
-        </svg>
+          aria-hidden="true"
+        />
       </button>
 
       {isOpen && (
-        <div className="absolute top-full mt-3 right-0 min-w-[240px] bg-[#1a1d23]/95 backdrop-blur-2xl border border-white/10 rounded-2xl shadow-2xl p-5 z-[110]">
-          <div className="space-y-4">
-            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-              Set {label} Range
-            </p>
-            <div className="flex items-center gap-2">
-              <input
-                type="number"
-                placeholder="Min"
-                value={filters[minKey]}
-                onChange={(e) => onUpdate(minKey, e.target.value)}
-                className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:ring-1 focus:ring-cyan-500 outline-none"
-              />
-              <span className="text-slate-600">-</span>
-              <input
-                type="number"
-                placeholder="Max"
-                value={filters[maxKey]}
-                onChange={(e) => onUpdate(maxKey, e.target.value)}
-                className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:ring-1 focus:ring-cyan-500 outline-none"
-              />
-            </div>
-            <button
-              onClick={() => setIsOpen(false)}
-              className="w-full bg-cyan-500 text-black text-[10px] font-bold py-2 rounded-lg uppercase"
-            >
-              Done
-            </button>
+        <div
+          id={panelId}
+          className="absolute left-0 top-full z-50 mt-2 w-[260px] max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl sm:left-auto sm:right-0 dark:border-slate-700 dark:bg-slate-900"
+        >
+          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
+            Set {label.toLowerCase()} range (EUR)
+          </p>
+          <div className="mt-3 flex items-center gap-2">
+            <label className="sr-only" htmlFor={`${panelId}-min`}>
+              Minimum price in euros
+            </label>
+            <input
+              id={`${panelId}-min`}
+              type="number"
+              min="0"
+              step="1"
+              inputMode="decimal"
+              placeholder="Min €"
+              value={minValue}
+              onChange={(event) => onUpdate(minKey, event.target.value)}
+              className="min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-sky-700 focus:ring-1 focus:ring-sky-700 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500"
+            />
+            <span className="text-slate-400" aria-hidden="true">
+              –
+            </span>
+            <label className="sr-only" htmlFor={`${panelId}-max`}>
+              Maximum price in euros
+            </label>
+            <input
+              id={`${panelId}-max`}
+              type="number"
+              min="0"
+              step="1"
+              inputMode="decimal"
+              placeholder="Max €"
+              value={maxValue}
+              onChange={(event) => onUpdate(maxKey, event.target.value)}
+              className="min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-sky-700 focus:ring-1 focus:ring-sky-700 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500"
+            />
           </div>
+          <button
+            type="button"
+            onClick={() => {
+              setIsOpen(false);
+              triggerRef.current?.focus();
+            }}
+            className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-sky-700 px-3 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+          >
+            Done
+          </button>
         </div>
       )}
     </div>

@@ -4,21 +4,22 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
+        sans: ["Plus Jakarta Sans", "Outfit", "system-ui", "sans-serif"],
         outfit: ["Outfit", "sans-serif"],
       },
       colors: {
         dark: {
-          950: "#04080f", // Deepest background
-          900: "#3f3f3fff", // Section background
-          800: "#313131ff", // Card background
-          700: "#1f1f1f", // Borders / Hover states
+          950: "#020617", // slate-950 page background
+          900: "#0f172a", // slate-900 section background
+          800: "#1e293b", // slate-800 card surface
+          700: "#334155", // slate-700 borders / hover
         },
         light: {
-          950: "#efeee5", // The Page Background (Matches across all pages)
-          900: "#e5e4da", // HUD/Section backgrounds
-          800: "#f5f4f0", // Card surfaces
-          700: "#d6d3c4", // Borders
-          text: "#1e293b", // Slate 800 for elegant readability
+          950: "#ffffff", // Page background
+          900: "#f8fafc", // Section wash
+          800: "#ffffff", // Raised surface
+          700: "#e2e8f0", // Borders
+          text: "#1e293b", // Slate 800 body ink
         },
         // --- Common Accents ---
         accent: {

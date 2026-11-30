@@ -22,7 +22,7 @@ import { PageHeader, Card, CardHeader, Badge, Button, C } from "../ui";
 const QUICK_START = [
   { title: "Complete your profile", text: "Add your photo, bio, contact information and expertise.", to: "/updated-dashboard/profile", key: "profile" },
   { title: "Get verified", text: "Submit your ID and professional credentials for review.", to: "/updated-dashboard/verification", key: "verification" },
-  { title: "Add a service", text: "Create your first listing with pricing and delivery details.", to: "/dashboard/services/create", key: "services" },
+  { title: "Add a service", text: "Create your first listing with pricing and delivery details.", to: "/updated-dashboard/services/new", key: "services" },
   { title: "Set up payouts", text: "Add your bank details to receive withdrawals.", to: "/updated-dashboard/settings", key: "payout" },
 ];
 
@@ -135,7 +135,7 @@ export default function Guide() {
     <div style={{ animation: "fadeUp 0.3s ease both" }}>
       <PageHeader
         title="Guide & Tutorials"
-        subtitle="Everything you need to set up, manage and grow your services on Germany Assists."
+        subtitle="Everything you need to set up, manage and grow your services on Germany Assist."
       />
 
       <Card style={{ marginBottom: "14px", background: "linear-gradient(120deg, rgba(2,76,238,0.06), rgba(73,183,223,0.08))" }}>
@@ -257,7 +257,7 @@ export default function Guide() {
         <div style={{ padding: "14px 16px", display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap", fontSize: "12.5px", color: C.muted }}>
           <Mail size={15} color={C.blue} />
           <span style={{ flex: 1, minWidth: "220px" }}>
-            Contact the Germany Assists team from Settings → Report a Problem or email support.
+            Contact the Germany Assist team from Settings → Report a Problem or email support.
           </span>
           <Link to="/updated-dashboard/settings">
             <Button variant="secondary">Open Settings</Button>

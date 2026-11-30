@@ -12,7 +12,7 @@ export async function orderFactory(overrides = {}) {
       amount: 12345,
       status: "paid",
       stripePaymentIntentId: uuid(),
-      currency: "usd",
+      currency: "eur",
       ...overrides,
     };
     return await db.Order.create(data);

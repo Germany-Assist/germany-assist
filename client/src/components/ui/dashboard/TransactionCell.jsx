@@ -1,6 +1,7 @@
 const TransactionCell = ({
   subtext,
-  icon: Icon = History, // Default icon
+// eslint-disable-next-line no-unused-vars
+  icon: IconComponent = History, // Default icon
   variant = "default", // "default", "danger", "success"
   title,
 }) => {
@@ -13,7 +14,7 @@ const TransactionCell = ({
   return (
     <div className="flex items-center gap-3">
       <div className={`p-2 rounded-xl ${variants[variant]}`}>
-        <Icon size={16} />
+        <IconComponent size={16} />
       </div>
 
       <div>

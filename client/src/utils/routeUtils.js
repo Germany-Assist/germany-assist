@@ -37,12 +37,34 @@ export function useActiveRoute() {
  * Recursively filters children as well.
  */
 export const filterRoutesByRole = (routes, role) => {
-  if (!role) return routes;
-  
   return routes
-    .filter((route) => !route.roles || route.roles.includes(role))
-    .map((route) => ({
-      ...route,
-      children: route.children ? filterRoutesByRole(route.children, role) : undefined,
-    }));
+    .map((route) => {
+      const allowed = !route.roles || (role && route.roles.includes(role));
+      if (!allowed) return null;
+      return {
+        ...route,
+        children: route.children
+          ? filterRoutesByRole(route.children, role)
+          : undefined,
+      };
+    })
+    .filter(Boolean);
 };
+
+const PRIVATE_PREFIXES = [
+  "/dashboard",
+  "/updated-dashboard",
+  "/admin/service",
+  "/provider/service",
+  "/provider/timeline",
+];
+
+export const isPrivatePath = (pathname = "") =>
+  PRIVATE_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+
+export const dashboardPathForRole = (role) =>
+  role === "service_provider_root" || role === "service_provider_rep"
+    ? "/updated-dashboard"
+    : "/dashboard";

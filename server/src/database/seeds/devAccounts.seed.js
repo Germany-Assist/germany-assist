@@ -321,7 +321,7 @@ export default async function seedDevAccounts() {
         relatedId: timeline.id,
         relatedType: "timeline",
         amount: def.amount,
-        currency: "usd",
+        currency: "eur",
         status: def.status,
         stripePaymentIntentId: `pi_dev_${uuidv4().replace(/-/g, "")}`,
       },
@@ -376,14 +376,14 @@ export default async function seedDevAccounts() {
       defaults: {
         orderId: def.orderId,
         serviceProviderId: provider.id,
-        currency: "EUR",
+        currency: "eur",
         ...def,
       },
     });
     await payout.update({
       amount: def.amount,
       amountToPay: def.amountToPay,
-      currency: "EUR",
+      currency: "eur",
       status: def.status,
     });
   }
@@ -521,7 +521,7 @@ export default async function seedDevAccounts() {
   for (const def of withdrawalDefs) {
     await db.Withdrawal.findOrCreate({
       where: { serviceProviderId: provider.id, reference: def.reference },
-      defaults: { serviceProviderId: provider.id, currency: "EUR", ...def },
+      defaults: { serviceProviderId: provider.id, currency: "eur", ...def },
     });
   }
 

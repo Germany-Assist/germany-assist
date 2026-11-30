@@ -51,6 +51,14 @@ ProviderSetting.init(
       allowNull: false,
       defaultValue: "none",
     },
+    twoFactorSecret: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    twoFactorRecoveryCodes: {
+      type: DataTypes.JSONB,
+      allowNull: true,
+    },
     payoutMethod: {
       type: DataTypes.JSONB,
       allowNull: false,

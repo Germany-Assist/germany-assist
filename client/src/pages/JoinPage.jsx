@@ -8,14 +8,14 @@ export default function JoinPage() {
   const { code } = useParams();
   const navigate = useNavigate();
   const { accessToken, user } = useAuth();
-  const [state, setState] = useState({ loading: true, error: "", invite: null });
+  const [state, setState] = useState({ loading: true, error: "", joinError: "", invite: null });
   const [joining, setJoining] = useState(false);
 
   useEffect(() => {
     let mounted = true;
     resolveInvite(code)
       .then((invite) => {
-        if (mounted) setState({ loading: false, error: "", invite });
+        if (mounted) setState({ loading: false, error: "", joinError: "", invite });
       })
       .catch((err) => {
         if (mounted)
@@ -24,6 +24,7 @@ export default function JoinPage() {
             error:
               err?.response?.data?.message ||
               "This invite link is invalid or has been revoked.",
+            joinError: "",
             invite: null,
           });
       });
@@ -44,6 +45,7 @@ export default function JoinPage() {
       return;
     }
     setJoining(true);
+    setState((current) => ({ ...current, joinError: "" }));
     try {
       await acceptInvite(code);
       localStorage.removeItem("ga_referral_code");
@@ -51,15 +53,19 @@ export default function JoinPage() {
     } catch (err) {
       setState((current) => ({
         ...current,
-        error: err?.response?.data?.message || "Could not accept this invite.",
+        joinError: err?.response?.data?.message || "Could not accept this invite.",
       }));
     } finally {
       setJoining(false);
     }
   };
 
+  const providerName = state.invite?.provider?.name;
+  const isVerified = Boolean(state.invite?.provider?.isVerified);
+
   return (
-    <div
+    <main
+      aria-busy={state.loading || joining}
       style={{
         minHeight: "100vh",
         background: "#f7f9ff",
@@ -82,14 +88,16 @@ export default function JoinPage() {
         }}
       >
         <div style={{ fontSize: "12px", fontWeight: 700, color: "#024CEE", letterSpacing: "0.08em", textTransform: "uppercase" }}>
-          Germany Assists
+          Germany Assist
         </div>
         {state.loading ? (
-          <p style={{ color: "#6b7280", fontSize: "13px" }}>Checking your invite…</p>
+          <p role="status" aria-live="polite" style={{ color: "#6b7280", fontSize: "13px" }}>
+            Checking your invite…
+          </p>
         ) : state.error ? (
           <>
             <h1 style={{ fontSize: "22px", margin: "8px 0 6px" }}>Invite unavailable</h1>
-            <p style={{ fontSize: "13px", color: "#6b7280", lineHeight: 1.6 }}>{state.error}</p>
+            <p role="alert" style={{ fontSize: "13px", color: "#6b7280", lineHeight: 1.6 }}>{state.error}</p>
             <button
               type="button"
               className="ga-btn ga-btn-primary"
@@ -101,10 +109,11 @@ export default function JoinPage() {
           </>
         ) : (
           <>
-            <h1 style={{ fontSize: "22px", margin: "8px 0 4px" }}>You're invited 🎉</h1>
+            <h1 style={{ fontSize: "22px", margin: "8px 0 4px" }}>You're invited</h1>
             <p style={{ fontSize: "13px", color: "#6b7280", lineHeight: 1.6 }}>
-              {state.invite?.provider?.name || "A verified provider"} invited you to join
-              Germany Assists and start your journey with expert support.
+              {providerName
+                ? `${providerName} invited you to join Germany Assist and start your journey with expert support.`
+                : "A provider on Germany Assist invited you to join and start your journey with expert support."}
             </p>
             <div
               style={{
@@ -131,7 +140,7 @@ export default function JoinPage() {
                   fontWeight: 700,
                 }}
               >
-                {(state.invite?.provider?.name || "GA")
+                {String(providerName || "GA")
                   .split(" ")
                   .map((part) => part[0])
                   .join("")
@@ -140,34 +149,46 @@ export default function JoinPage() {
               </div>
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: "13px", fontWeight: 600 }}>
-                  {state.invite?.provider?.name}
+                  {providerName || "Germany Assist provider"}
                 </div>
-                <div style={{ display: "flex", alignItems: "center", gap: "4px", fontSize: "11px", color: "#059669" }}>
-                  <BadgeCheck size={12} /> Verified provider
-                </div>
+                {isVerified ? (
+                  <div style={{ display: "flex", alignItems: "center", gap: "4px", fontSize: "11px", color: "#059669" }}>
+                    <BadgeCheck size={12} aria-hidden="true" /> Verified provider
+                  </div>
+                ) : (
+                  <div style={{ display: "flex", alignItems: "center", gap: "4px", fontSize: "11px", color: "#6b7280" }}>
+                    <ShieldCheck size={12} aria-hidden="true" /> Not yet verified — check their profile before booking
+                  </div>
+                )}
               </div>
               <span style={{ fontSize: "11px", color: "#6b7280" }}>
                 {state.invite?.provider?.type === "company" ? "Company" : "Freelancer"}
               </span>
             </div>
+            {state.joinError && (
+              <p role="alert" style={{ fontSize: "12px", color: "#b91c1c", marginBottom: "8px" }}>
+                {state.joinError}
+              </p>
+            )}
             <button
               type="button"
               className="ga-btn ga-btn-primary"
-              style={{ width: "100%", padding: "11px" }}
+              style={{ width: "100%", padding: "11px", minHeight: "44px" }}
               onClick={join}
               disabled={joining}
+              aria-busy={joining}
             >
-              <UserPlus size={15} />
+              <UserPlus size={15} aria-hidden="true" />
               {joining ? "Joining…" : accessToken ? "Accept invite" : "Create my free account"}
-              <ArrowRight size={14} />
+              <ArrowRight size={14} aria-hidden="true" />
             </button>
             <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "11px", color: "#6b7280", marginTop: "12px" }}>
-              <ShieldCheck size={13} color="#059669" />
+              <ShieldCheck size={13} color="#059669" aria-hidden="true" />
               Free individual registration · escrow-protected orders
             </div>
           </>
         )}
       </div>
-    </div>
+    </main>
   );
 }

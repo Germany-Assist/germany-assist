@@ -16,6 +16,18 @@ export const loginRequest = async (credentials) => {
     headers: { "Content-Type": "application/json" },
     skipAuthRefresh: true,
   });
+  return res.data; // { user, accessToken } or { requires2fa, challengeToken }
+};
+
+export const loginWith2faRequest = async ({ challengeToken, code }) => {
+  const res = await api.post(
+    "/auth/login/2fa",
+    { challengeToken, code },
+    {
+      headers: { "Content-Type": "application/json" },
+      skipAuthRefresh: true,
+    },
+  );
   return res.data; // { user, accessToken }
 };
 export const refreshTokenRequest = async () => {

@@ -108,7 +108,7 @@ export default function AdminServices() {
     setLoading(true);
     try {
       const cleanParams = Object.fromEntries(
-        Object.entries(filters).filter(([_, v]) => v !== undefined && v !== ""),
+        Object.entries(filters).filter(([, v]) => v !== undefined && v !== ""),
       );
       const response = await adminApis.getAllServices(cleanParams);
       if (response && response.data) {
@@ -258,7 +258,7 @@ export default function AdminServices() {
                     <span className="text-[10px] font-black uppercase text-blue-600">
                       {t.label}
                     </span>
-                    <span className="text-[10px] font-bold">${t.price}</span>
+                    <span className="text-[10px] font-bold">€{t.price}</span>
                   </div>
                   <div className="text-[9px] font-semibold text-zinc-400 mt-2 uppercase">
                     {new Date(t.startDate).toLocaleDateString()} —{" "}

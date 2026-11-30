@@ -1,4 +1,8 @@
 import chatService from "./chat.services.js";
+import db from "../../database/index.js";
+import authUtil from "../../utils/authorize.util.js";
+import hashIdUtil from "../../utils/hashId.util.js";
+import { AppError } from "../../utils/error.class.js";
 
 export async function list(req, res, next) {
   try {
@@ -28,6 +32,57 @@ export async function start(req, res, next) {
   }
 }
 
+export async function startWithProvider(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, ["client"]);
+    const rawProviderId = req.params.providerId;
+    const providerId = /^\d+$/.test(rawProviderId)
+      ? Number(rawProviderId)
+      : hashIdUtil.hashIdDecode(rawProviderId);
+    if (!providerId) {
+      throw new AppError(
+        404,
+        "Service Provider not found",
+        true,
+        "Service Provider not found",
+      );
+    }
+    const provider = await db.ServiceProvider.findByPk(providerId, {
+      attributes: ["id"],
+    });
+    if (!provider) {
+      throw new AppError(
+        404,
+        "Service Provider not found",
+        true,
+        "Service Provider not found",
+      );
+    }
+    const rootRole = await db.UserRole.findOne({
+      where: {
+        relatedId: providerId,
+        role: "service_provider_root",
+      },
+      attributes: ["userId"],
+    });
+    if (!rootRole) {
+      throw new AppError(
+        404,
+        "Service Provider account not found",
+        true,
+        "Service Provider account not found",
+      );
+    }
+    res
+      .status(201)
+      .json(
+        await chatService.startConversation(req.auth.id, rootRole.userId),
+      );
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function send(req, res, next) {
   try {
     const message = await chatService.sendMessage(
@@ -51,5 +106,5 @@ export async function seen(req, res, next) {
   }
 }
 
-const chatController = { list, get, start, send, seen };
+const chatController = { list, get, start, startWithProvider, send, seen };
 export default chatController;

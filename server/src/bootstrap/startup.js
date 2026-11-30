@@ -3,6 +3,7 @@ import { connectRedis } from "../configs/redis.js";
 import { infoLogger } from "../utils/loggers.js";
 import { DB_NAME } from "../configs/database.js";
 import { applyProviderEventMigrations } from "../database/migrations/providerEventMigrations.js";
+import { applyProviderSettingMigrations } from "../database/migrations/providerSettingMigrations.js";
 
 export async function startup() {
   infoLogger("🚀 Starting application...");
@@ -12,6 +13,7 @@ export async function startup() {
   await sequelize.sync({ alter: true });
   await import("../database/index.js");
   await applyProviderEventMigrations();
+  await applyProviderSettingMigrations();
   infoLogger(`✅ Database connected (${DB_NAME})`);
 
   // Redis

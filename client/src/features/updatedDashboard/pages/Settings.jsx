@@ -4,21 +4,25 @@ import {
   Bell,
   Globe2,
   CreditCard,
-  ShieldCheck,
   Lock,
   Eye,
   EyeOff,
   Save,
   RefreshCw,
   Smartphone,
-  Laptop,
+  ShieldCheck,
+  Copy,
+  Check,
   KeyRound,
 } from "lucide-react";
 import { useProfile } from "../../../contexts/ProfileContext";
+import { useLanguage } from "../../../i18n";
 import {
   getProviderSettings,
   updateProviderSettings,
-  updateProviderSecurity,
+  setupProvider2fa,
+  enableProvider2fa,
+  disableProvider2fa,
   changePassword,
 } from "../../../api/providerPortalApi";
 import {
@@ -34,6 +38,7 @@ import {
   ErrorBox,
   useSnack,
   errorText,
+  isUnavailableError,
   C,
 } from "../ui";
 
@@ -64,6 +69,7 @@ const TIMEZONES = [
 
 export default function Settings() {
   const { profile } = useProfile();
+  const { language, setLanguage } = useLanguage();
   const { snack, showSnack } = useSnack();
   const [section, setSection] = useState("account");
   const [settings, setSettings] = useState(null);
@@ -109,12 +115,12 @@ export default function Settings() {
     }
   };
 
-  const saveRegion = async () => {
+  const saveRegion = async (nextLanguage = language, nextTimezone = settings?.timezone) => {
     setSaving(true);
     try {
       const data = await updateProviderSettings({
-        language: settings.language,
-        timezone: settings.timezone,
+        language: nextLanguage,
+        timezone: nextTimezone || "Europe/Berlin",
       });
       setSettings(data);
       showSnack("Region preferences saved.");
@@ -123,6 +129,11 @@ export default function Settings() {
     } finally {
       setSaving(false);
     }
+  };
+
+  const changeLanguage = async (code) => {
+    setLanguage(code);
+    await saveRegion(code, settings?.timezone);
   };
 
   const savePayout = async () => {
@@ -155,22 +166,6 @@ export default function Settings() {
       });
       setPasswordForm({ password: "", newPassword: "", confirm: "" });
       showSnack("Password updated.");
-    } catch (err) {
-      showSnack(errorText(err), "error");
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const toggle2FA = async (nextEnabled, method = "authenticator") => {
-    setSaving(true);
-    try {
-      const data = await updateProviderSecurity({
-        twoFactorEnabled: nextEnabled,
-        twoFactorMethod: nextEnabled ? method : "none",
-      });
-      setSettings(data);
-      showSnack(nextEnabled ? "Two-factor authentication enabled." : "Two-factor authentication disabled.");
     } catch (err) {
       showSnack(errorText(err), "error");
     } finally {
@@ -286,45 +281,26 @@ export default function Settings() {
                 </div>
               </Card>
 
-              <Card>
-                <CardHeader
-                  title="Two-factor authentication"
-                  subtitle="An extra layer of security for your earnings and data."
-                  actions={<Badge tone={settings?.twoFactorEnabled ? "green" : "warn"}>{settings?.twoFactorEnabled ? "Enabled" : "Not enabled"}</Badge>}
-                />
-                <div style={{ padding: "14px 16px", display: "grid", gap: "10px" }}>
-                  <SecurityRow
-                    icon={Smartphone}
-                    title="Authenticator app (recommended)"
-                    text="Use Google Authenticator or Authy."
-                    enabled={settings?.twoFactorEnabled && settings?.twoFactorMethod === "authenticator"}
-                    onToggle={() => toggle2FA(!(settings?.twoFactorEnabled && settings?.twoFactorMethod === "authenticator"), "authenticator")}
-                    disabled={saving}
-                  />
-                  <SecurityRow
-                    icon={KeyRound}
-                    title="SMS verification"
-                    text="Receive a code via text message."
-                    enabled={settings?.twoFactorEnabled && settings?.twoFactorMethod === "sms"}
-                    onToggle={() => toggle2FA(!(settings?.twoFactorEnabled && settings?.twoFactorMethod === "sms"), "sms")}
-                    disabled={saving}
-                  />
-                </div>
-              </Card>
+              <TwoFactorCard
+                settings={settings}
+                onUpdated={(nextSettings) => {
+                  if (nextSettings) setSettings(nextSettings);
+                  else load();
+                }}
+                showSnack={showSnack}
+              />
 
               <Card>
-                <CardHeader title="Active sessions" subtitle="Devices currently logged in to your account" />
-                <div style={{ padding: "13px 16px", display: "grid", gap: "10px" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: "9px", fontSize: "12px" }}>
-                    <div style={{ width: "28px", height: "28px", borderRadius: "8px", background: "rgba(5,150,105,0.10)", color: C.green, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                      <Laptop size={14} />
-                    </div>
-                    <div style={{ flex: 1 }}>
-                      <div style={{ fontWeight: 600 }}>This browser</div>
-                      <div style={{ fontSize: "10.5px", color: C.muted }}>Active now</div>
-                    </div>
-                    <Badge tone="green">Current</Badge>
-                  </div>
+                <CardHeader
+                  title="Active sessions"
+                  subtitle="Session management is not exposed by the provider API yet."
+                />
+                <div style={{ padding: "13px 16px", display: "flex", gap: "9px", alignItems: "flex-start", fontSize: "12px", color: C.muted, lineHeight: 1.55 }}>
+                  <ShieldCheck size={15} color={C.blue} style={{ flexShrink: 0, marginTop: "1px" }} />
+                  <span>
+                    Session management coming soon. We will not display invented devices or
+                    locations here. To sign out everywhere, change your password.
+                  </span>
                 </div>
               </Card>
             </>
@@ -345,7 +321,7 @@ export default function Settings() {
                         disabled={saving}
                         onClick={() =>
                           savePrefs({
-                            ...settings.notificationPreferences,
+                            ...(settings?.notificationPreferences || {}),
                             [row.key]: !enabled,
                           })
                         }
@@ -410,10 +386,11 @@ export default function Settings() {
             <Card>
               <CardHeader title="Language & region" subtitle="Used for dates, deadlines and scheduling" />
               <div style={{ padding: "14px 16px", display: "grid", gap: "11px", maxWidth: "460px" }}>
-                <Field label="Interface language">
+                <Field label="Interface language" hint="Changes the interface language immediately.">
                   <Select
-                    value={settings?.language || "en"}
-                    onChange={(event) => setSettings({ ...settings, language: event.target.value })}
+                    value={language}
+                    onChange={(event) => changeLanguage(event.target.value)}
+                    disabled={saving}
                   >
                     <option value="en">English</option>
                     <option value="de">Deutsch</option>
@@ -433,8 +410,12 @@ export default function Settings() {
                   </Select>
                 </Field>
                 <div>
-                  <Button icon={Save} loading={saving} onClick={saveRegion}>
-                    Save preferences
+                  <Button
+                    icon={Save}
+                    loading={saving}
+                    onClick={() => saveRegion(language, settings?.timezone)}
+                  >
+                    Save timezone
                   </Button>
                 </div>
               </div>
@@ -446,24 +427,324 @@ export default function Settings() {
   );
 }
 
-function SecurityRow({ icon: Icon, title, text, enabled, onToggle, disabled }) {
+function TwoFactorCard({ settings, onUpdated, showSnack }) {
+  const enabled = Boolean(settings?.twoFactorEnabled);
+  const method = settings?.twoFactorMethod || "none";
+  const [phase, setPhase] = useState("idle");
+  const [setup, setSetup] = useState(null);
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notAvailable, setNotAvailable] = useState(false);
+  const [recoveryCodes, setRecoveryCodes] = useState([]);
+  const [copied, setCopied] = useState("");
+
+  const reset = () => {
+    setPhase("idle");
+    setSetup(null);
+    setCode("");
+    setError("");
+  };
+
+  const copy = async (value, key) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(key);
+      window.setTimeout(() => setCopied(""), 1800);
+    } catch {
+      showSnack?.("Could not copy to the clipboard.", "error");
+    }
+  };
+
+  const startSetup = async () => {
+    setBusy(true);
+    setError("");
+    setNotAvailable(false);
+    try {
+      const data = await setupProvider2fa();
+      if (!data?.secret || !data?.otpauthUrl) {
+        setNotAvailable(true);
+        return;
+      }
+      setSetup(data);
+      setPhase("setup");
+    } catch (err) {
+      if (isUnavailableError(err)) setNotAvailable(true);
+      else setError(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const confirmEnable = async () => {
+    if (!/^\d{6}$/.test(code.trim())) {
+      setError("Enter the 6-digit code from your authenticator app.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      const data = await enableProvider2fa(code.trim());
+      const codes = data?.recoveryCodes || data?.recovery_codes || data?.codes || [];
+      setRecoveryCodes(Array.isArray(codes) ? codes : String(codes).split(",").filter(Boolean));
+      setPhase("done");
+      setCode("");
+      onUpdated?.({ ...settings, twoFactorEnabled: true, twoFactorMethod: "authenticator" });
+    } catch (err) {
+      if (isUnavailableError(err)) setNotAvailable(true);
+      else setError(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const confirmDisable = async () => {
+    if (!/^\d{6}$/.test(code.trim())) {
+      setError("Enter the 6-digit code from your authenticator app.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      await disableProvider2fa(code.trim());
+      setCode("");
+      setPhase("idle");
+      showSnack?.("Two-factor authentication disabled.");
+      onUpdated?.({ ...settings, twoFactorEnabled: false, twoFactorMethod: "none" });
+    } catch (err) {
+      if (isUnavailableError(err)) setNotAvailable(true);
+      else setError(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "12px" }}>
-      <div style={{ width: "30px", height: "30px", borderRadius: "8px", background: C.soft, color: C.blue, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-        <Icon size={14} />
+    <Card>
+      <CardHeader
+        title="Two-factor authentication"
+        subtitle="Authenticator app (TOTP). Enable it to protect your earnings and client data."
+        actions={
+          <Badge tone={enabled ? "green" : notAvailable ? "gray" : "warn"}>
+            {enabled ? "Enabled" : notAvailable ? "Not available" : "Not enabled"}
+          </Badge>
+        }
+      />
+      <div style={{ padding: "14px 16px", display: "grid", gap: "11px", maxWidth: "560px" }}>
+        <ErrorBox>{error}</ErrorBox>
+
+        {notAvailable ? (
+          <div
+            style={{
+              display: "flex",
+              gap: "9px",
+              alignItems: "flex-start",
+              background: "rgba(107,114,128,0.07)",
+              border: `1px solid ${C.border}`,
+              borderRadius: "8px",
+              padding: "10px 12px",
+              fontSize: "12px",
+              color: C.muted,
+              lineHeight: 1.55,
+            }}
+          >
+            <KeyRound size={15} style={{ flexShrink: 0, marginTop: "1px" }} />
+            <span>
+              Authenticator setup is not available on this server yet. The provider
+              security API does not expose TOTP enrolment, so no toggle is shown. Your
+              account is not claiming to be protected by 2FA.
+            </span>
+          </div>
+        ) : enabled ? (
+          <>
+            <div
+              style={{
+                display: "flex",
+                gap: "9px",
+                alignItems: "center",
+                background: "rgba(5,150,105,0.07)",
+                border: "1px solid rgba(5,150,105,0.18)",
+                borderRadius: "8px",
+                padding: "10px 12px",
+                fontSize: "12px",
+                color: C.green,
+              }}
+            >
+              <ShieldCheck size={15} />
+              <span>
+                Two-factor authentication is enabled
+                {method && method !== "none" ? ` (${method}).` : "."}
+              </span>
+            </div>
+            {phase === "disable" ? (
+              <div style={{ display: "grid", gap: "9px" }}>
+                <Field label="6-digit code" required hint="Enter the current code from your authenticator app.">
+                  <Input
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={6}
+                    value={code}
+                    onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
+                    data-autofocus
+                  />
+                </Field>
+                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                  <Button variant="danger" loading={busy} onClick={confirmDisable}>
+                    Disable 2FA
+                  </Button>
+                  <Button variant="secondary" onClick={reset}>
+                    Cancel
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <Button variant="secondary" onClick={() => setPhase("disable")}>
+                Disable two-factor authentication
+              </Button>
+            )}
+          </>
+        ) : phase === "idle" ? (
+          <>
+            <div style={{ fontSize: "12px", color: C.muted, lineHeight: 1.6 }}>
+              Use any TOTP authenticator app (Google Authenticator, Authy, 1Password).
+              We will show you a setup secret and an otpauth link — no external QR
+              service is used.
+            </div>
+            <Button icon={Smartphone} loading={busy} onClick={startSetup}>
+              Set up authenticator app
+            </Button>
+          </>
+        ) : null}
+
+        {phase === "setup" && setup && (
+          <div style={{ display: "grid", gap: "10px" }}>
+            <div
+              style={{
+                background: C.light,
+                border: `1px solid ${C.border}`,
+                borderRadius: "8px",
+                padding: "10px 12px",
+                display: "grid",
+                gap: "7px",
+              }}
+            >
+              <div style={{ fontSize: "10px", fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: C.muted }}>
+                Setup secret
+              </div>
+              <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
+                <code
+                  style={{
+                    fontFamily: "monospace",
+                    fontSize: "12.5px",
+                    wordBreak: "break-all",
+                    background: "#fff",
+                    border: `1px solid ${C.border}`,
+                    borderRadius: "6px",
+                    padding: "6px 8px",
+                    flex: 1,
+                    minWidth: "180px",
+                  }}
+                >
+                  {setup.secret}
+                </code>
+                <Button
+                  variant="secondary"
+                  icon={copied === "secret" ? Check : Copy}
+                  onClick={() => copy(setup.secret, "secret")}
+                >
+                  {copied === "secret" ? "Copied" : "Copy"}
+                </Button>
+              </div>
+              <div style={{ fontSize: "10px", fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: C.muted, marginTop: "2px" }}>
+                otpauth URL
+              </div>
+              <code style={{ fontFamily: "monospace", fontSize: "10.5px", wordBreak: "break-all", color: C.muted }}>
+                {setup.otpauthUrl}
+              </code>
+            </div>
+            <Field label="6-digit code" required hint="Enter the code shown in your authenticator app after adding the secret.">
+              <Input
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                value={code}
+                onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
+                data-autofocus
+              />
+            </Field>
+            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+              <Button loading={busy} onClick={confirmEnable}>
+                Verify and enable
+              </Button>
+              <Button variant="secondary" onClick={reset}>
+                Cancel
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {phase === "done" && (
+          <div style={{ display: "grid", gap: "10px" }}>
+            <div
+              style={{
+                background: "rgba(5,150,105,0.07)",
+                border: "1px solid rgba(5,150,105,0.18)",
+                borderRadius: "8px",
+                padding: "10px 12px",
+                fontSize: "12px",
+                color: C.green,
+              }}
+            >
+              Two-factor authentication is now enabled.
+            </div>
+            <div style={{ display: "grid", gap: "7px" }}>
+              <div style={{ fontSize: "12px", fontWeight: 600 }}>
+                Recovery codes
+              </div>
+              <div style={{ fontSize: "11.5px", color: C.muted, lineHeight: 1.55 }}>
+                Store these somewhere safe. Each code can be used once if you lose
+                access to your authenticator app.
+              </div>
+              {recoveryCodes.length === 0 ? (
+                <div style={{ fontSize: "11.5px", color: C.warn }}>
+                  The server did not return recovery codes. Keep access to your
+                  authenticator app safe.
+                </div>
+              ) : (
+                <>
+                  <pre
+                    style={{
+                      margin: 0,
+                      fontFamily: "monospace",
+                      fontSize: "12px",
+                      background: C.light,
+                      border: `1px solid ${C.border}`,
+                      borderRadius: "8px",
+                      padding: "10px 12px",
+                      whiteSpace: "pre-wrap",
+                      wordBreak: "break-all",
+                    }}
+                  >
+                    {recoveryCodes.join("\n")}
+                  </pre>
+                  <div>
+                    <Button
+                      variant="secondary"
+                      icon={copied === "recovery" ? Check : Copy}
+                      onClick={() => copy(recoveryCodes.join("\n"), "recovery")}
+                    >
+                      {copied === "recovery" ? "Copied" : "Copy recovery codes"}
+                    </Button>
+                  </div>
+                </>
+              )}
+            </div>
+            <div>
+              <Button onClick={reset}>Done</Button>
+            </div>
+          </div>
+        )}
       </div>
-      <div style={{ flex: 1 }}>
-        <div style={{ fontWeight: 600 }}>{title}</div>
-        <div style={{ fontSize: "10.5px", color: C.muted }}>{text}</div>
-      </div>
-      <Button
-        variant={enabled ? "secondary" : "primary"}
-        onClick={onToggle}
-        disabled={disabled}
-        style={{ padding: "5px 10px", fontSize: "11px" }}
-      >
-        {enabled ? "Disable" : "Enable"}
-      </Button>
-    </div>
+    </Card>
   );
 }

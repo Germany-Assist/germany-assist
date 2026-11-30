@@ -3,7 +3,8 @@ import React from "react";
 const MetricCard = ({
   title,
   amount,
-  icon: Icon,
+// eslint-disable-next-line no-unused-vars
+  icon: IconComponent,
   sub,
   variant = "default",
   isCount = false,
@@ -50,7 +51,7 @@ const MetricCard = ({
         <div
           className={`p-3 rounded-2xl transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3 ${currentStyle.icon}`}
         >
-          <Icon size={24} strokeWidth={2.5} />
+          <IconComponent size={24} strokeWidth={2.5} />
         </div>
       </div>
 

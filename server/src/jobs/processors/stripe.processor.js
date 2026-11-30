@@ -42,7 +42,7 @@ export async function stripeProcessor(job) {
             relatedType: metadata.relatedType,
             serviceProviderId: metadata.serviceProviderId,
             stripePaymentIntentId: pi.id,
-            currency: "usd",
+            currency: "eur",
           };
           const order = await orderRepository.createOrder(orderData, t);
           const logData = {

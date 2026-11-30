@@ -10,6 +10,16 @@ export const fetchCategories = async () => {
   return data.data;
 };
 
+export const fetchProviderProfile = async (providerId) => {
+  const res = await api.get(`/serviceProvider/${providerId}`);
+  return res.data;
+};
+
+export const startConversationWithProvider = async (providerId) => {
+  const res = await api.post(`/chat/conversations/provider/${providerId}`);
+  return res.data;
+};
+
 export const fetchServicesApi = async (query) => {
   const data = await api.get(`/service?${query.toString()}`);
   return data.data;

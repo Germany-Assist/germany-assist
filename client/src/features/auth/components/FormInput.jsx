@@ -1,6 +1,5 @@
-import React from "react";
-import PhoneInput, { isValidPhoneNumber } from "react-phone-number-input";
-// Make sure to import the CSS in your main file or here
+import React, { useId } from "react";
+import PhoneInput from "react-phone-number-input";
 import "react-phone-number-input/style.css";
 
 const FormInput = ({
@@ -15,8 +14,20 @@ const FormInput = ({
   error = "",
   inputBaseStyle,
   autoComplete,
+  name,
+  id,
+  inputMode,
+  disabled = false,
+  hint,
 }) => {
-  // Custom wrapper for the phone input's onChange
+  const generatedId = useId();
+  const inputId = id || `${generatedId}-input`;
+  const errorId = `${inputId}-error`;
+  const hintId = `${inputId}-hint`;
+  const describedBy =
+    [error ? errorId : null, hint ? hintId : null].filter(Boolean).join(" ") ||
+    undefined;
+
   const handlePhoneChange = (val) => {
     if (onChange) onChange(val);
     if (onInput) onInput(val);
@@ -27,21 +38,38 @@ const FormInput = ({
     if (onChange) onChange(e.target.value);
   };
 
+  const sharedFieldProps = {
+    id: inputId,
+    name: name || inputId,
+    required,
+    disabled,
+    "aria-invalid": error ? "true" : "false",
+    "aria-describedby": describedBy,
+  };
+
   return (
     <div className="w-full">
-      <label className="block text-sm font-medium text-[#111827] mb-1">
+      <label
+        htmlFor={inputId}
+        className="block text-sm font-medium text-[#111827] mb-1"
+      >
         {label} {required && <span className="text-red-600">*</span>}
       </label>
 
       {type === "tel" ? (
         <PhoneInput
           international
-          defaultCountry="DE" // Germany default
+          defaultCountry="DE"
           value={value}
           onChange={handlePhoneChange}
           onBlur={onBlur}
           placeholder={placeholder}
-          autoComplete={autoComplete}
+          autoComplete={autoComplete || "tel"}
+          disabled={disabled}
+          numberInputProps={{
+            ...sharedFieldProps,
+            inputMode: "tel",
+          }}
           className={`phone-input-container ${inputBaseStyle} ${
             error
               ? "border-red-500 ring-1 ring-red-500"
@@ -50,12 +78,14 @@ const FormInput = ({
         />
       ) : (
         <input
+          {...sharedFieldProps}
           type={type}
           value={value}
           onChange={handleStandardInput}
           onBlur={onBlur}
           placeholder={placeholder}
           autoComplete={autoComplete}
+          inputMode={inputMode}
           className={`${inputBaseStyle} ${
             error
               ? "border-red-500 focus:border-red-500"
@@ -64,7 +94,20 @@ const FormInput = ({
         />
       )}
 
-      {error && <p className="text-xs text-red-500 mt-1 ml-1">{error}</p>}
+      {hint && !error && (
+        <p id={hintId} className="text-xs text-[#6B7280] mt-1 ml-1">
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p
+          id={errorId}
+          role="alert"
+          className="text-xs text-red-600 mt-1 ml-1"
+        >
+          {error}
+        </p>
+      )}
     </div>
   );
 };

@@ -1,5 +1,6 @@
 import db from "../../database/index.js";
 import { AppError } from "../../utils/error.class.js";
+import totpUtil from "../../utils/totp.util.js";
 
 const DEFAULT_PREFERENCES = {
   disputeAlerts: true,
@@ -93,24 +94,155 @@ export async function updateSettings(serviceProviderId, payload) {
   return serialize(setting);
 }
 
-export async function updateSecurity(serviceProviderId, payload) {
+/**
+ * Two-factor authentication can only be changed through the dedicated
+ * /2fa/setup, /2fa/enable and /2fa/disable endpoints (which require a valid
+ * TOTP code). This endpoint is intentionally a no-op for 2FA fields and only
+ * exists for unrelated security preferences.
+ */
+export async function updateSecurity(serviceProviderId, _payload = {}) {
   const setting = await getOrCreate(serviceProviderId);
-  const enabled = Boolean(payload.twoFactorEnabled);
-  const method = payload.twoFactorMethod || (enabled ? "authenticator" : "none");
-  if (!["none", "authenticator", "sms"].includes(method)) {
-    throw new AppError(
-      422,
-      "Invalid two-factor method",
-      true,
-      "Invalid two-factor method",
-    );
-  }
-  await setting.update({
-    twoFactorEnabled: enabled,
-    twoFactorMethod: enabled ? method : "none",
-  });
   return serialize(setting);
 }
 
-const settingsService = { getSettings, updateSettings, updateSecurity };
+export async function setupTwoFactor(serviceProviderId) {
+  const setting = await getOrCreate(serviceProviderId);
+  const provider = await db.ServiceProvider.findByPk(serviceProviderId, {
+    attributes: ["id", "email", "name"],
+  });
+  if (!provider) {
+    throw new AppError(
+      404,
+      "Service Provider not found",
+      true,
+      "Service Provider not found",
+    );
+  }
+
+  const secret = totpUtil.createSecret();
+  const account = provider.email || provider.name || String(serviceProviderId);
+  const otpauthUrl = totpUtil.buildOtpauthUrl(secret, account);
+
+  // A secret is pending until the provider proves possession with /2fa/enable.
+  await setting.update({
+    twoFactorSecret: secret,
+    twoFactorRecoveryCodes: null,
+    twoFactorEnabled: false,
+    twoFactorMethod: "none",
+  });
+
+  return { secret, otpauthUrl };
+}
+
+export async function enableTwoFactor(serviceProviderId, code) {
+  const setting = await getOrCreate(serviceProviderId);
+  if (!setting.twoFactorSecret) {
+    throw new AppError(
+      422,
+      "Two-factor setup has not been started",
+      true,
+      "Two-factor setup has not been started",
+    );
+  }
+  if (setting.twoFactorEnabled) {
+    throw new AppError(
+      409,
+      "Two-factor authentication is already enabled",
+      true,
+      "Two-factor authentication is already enabled",
+    );
+  }
+  if (!totpUtil.verifyCode(setting.twoFactorSecret, code)) {
+    throw new AppError(
+      422,
+      "Invalid authentication code",
+      true,
+      "Invalid authentication code",
+    );
+  }
+
+  const recoveryCodes = totpUtil.generateRecoveryCodes();
+  await setting.update({
+    twoFactorEnabled: true,
+    twoFactorMethod: "authenticator",
+    twoFactorRecoveryCodes: totpUtil.hashRecoveryCodes(recoveryCodes),
+  });
+
+  return { success: true, recoveryCodes };
+}
+
+export async function disableTwoFactor(serviceProviderId, code) {
+  const setting = await getOrCreate(serviceProviderId);
+  if (!setting.twoFactorEnabled || !setting.twoFactorSecret) {
+    throw new AppError(
+      422,
+      "Two-factor authentication is not enabled",
+      true,
+      "Two-factor authentication is not enabled",
+    );
+  }
+
+  const valid = await verifySecondFactor(serviceProviderId, code, {
+    consumeRecoveryCode: true,
+  });
+  if (!valid) {
+    throw new AppError(
+      422,
+      "Invalid authentication code",
+      true,
+      "Invalid authentication code",
+    );
+  }
+
+  await setting.update({
+    twoFactorEnabled: false,
+    twoFactorMethod: "none",
+    twoFactorSecret: null,
+    twoFactorRecoveryCodes: null,
+  });
+
+  return { success: true };
+}
+
+/**
+ * Verifies a TOTP token or a one-time recovery code for a provider. Returns
+ * true when the code is accepted and consumes the recovery code when used.
+ */
+export async function verifySecondFactor(
+  serviceProviderId,
+  code,
+  { consumeRecoveryCode = false } = {},
+) {
+  if (!serviceProviderId) return false;
+  const setting = await db.ProviderSetting.findOne({
+    where: { serviceProviderId },
+  });
+  if (!setting || !setting.twoFactorEnabled || !setting.twoFactorSecret) {
+    return false;
+  }
+  if (totpUtil.verifyCode(setting.twoFactorSecret, code)) return true;
+
+  const { index } = totpUtil.matchRecoveryCode(
+    setting.twoFactorRecoveryCodes,
+    code,
+  );
+  if (index < 0) return false;
+
+  if (consumeRecoveryCode) {
+    const remaining = [...setting.twoFactorRecoveryCodes];
+    remaining.splice(index, 1);
+    await setting.update({ twoFactorRecoveryCodes: remaining });
+  }
+  return true;
+}
+
+const settingsService = {
+  getSettings,
+  updateSettings,
+  updateSecurity,
+  setupTwoFactor,
+  enableTwoFactor,
+  disableTwoFactor,
+  verifySecondFactor,
+};
 export default settingsService;

@@ -1,62 +1,141 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { Link, Outlet, useLocation } from "react-router-dom";
+import { Bell, Loader2, Menu } from "lucide-react";
 import { useProfile } from "../contexts/ProfileContext";
 import DashboardSideBar from "../features/Dashboard/DashboardSideBar";
-import { Loader2 } from "lucide-react";
-import { Outlet } from "react-router-dom";
 import { useActiveRoute, filterRoutesByRole } from "../utils/routeUtils";
 import { routesConfig } from "../config/routesConfig";
+import { Avatar, cx } from "../features/Dashboard/clientUi";
 
 export default function DashboardPage() {
   const { profile } = useProfile();
   const { label } = useActiveRoute();
+  const location = useLocation();
+  const [mobileOpen, setMobileOpen] = useState(false);
   const role = profile?.role;
 
-  // Derive dashboard-specific routes from the global config based on role
   const dashboardRoutes = useMemo(() => {
-    const dashboardRoot = routesConfig.find((r) => r.path === "/dashboard");
+    const dashboardRoot = routesConfig.find((route) => route.path === "/dashboard");
     if (!dashboardRoot || !role) return [];
     return filterRoutesByRole(dashboardRoot.children, role);
   }, [role]);
 
-  if (!profile?.role)
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname]);
+
+  const profileRoute = useMemo(() => {
+    const item = dashboardRoutes.find(
+      (route) => route.handle?.label?.toLowerCase() === "profile",
+    );
+    return item ? (item.path ? `/dashboard/${item.path}` : "/dashboard") : "/dashboard";
+  }, [dashboardRoutes]);
+
+  const notificationsRoute = useMemo(() => {
+    const item = dashboardRoutes.find(
+      (route) => route.handle?.label?.toLowerCase() === "notifications",
+    );
+    return item ? (item.path ? `/dashboard/${item.path}` : "/dashboard") : null;
+  }, [dashboardRoutes]);
+
+  if (!profile?.role) {
     return (
-      <div className="min-h-screen bg-zinc-50 dark:bg-black flex items-center justify-center">
-        <div className="relative">
-          <div className="absolute inset-0 bg-blue-500/20 blur-xl rounded-full animate-pulse" />
-          <Loader2 className="relative w-8 h-8 animate-spin text-blue-600 dark:text-blue-400" />
+      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+        <div role="status" className="flex items-center gap-3 text-slate-600">
+          <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
+          <span>Loading your dashboard…</span>
         </div>
       </div>
     );
+  }
+
+  const displayName =
+    [profile.firstName, profile.lastName].filter(Boolean).join(" ") ||
+    profile.email ||
+    "Account";
 
   return (
-    <div className="flex h-screen bg-zinc-50 dark:bg-black text-zinc-900 dark:text-zinc-100 transition-colors duration-700 overflow-hidden">
-      {/* Sidebar - Floating Pod */}
-      <DashboardSideBar navElements={dashboardRoutes} />
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <a
+        href="#dashboard-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-sky-700 focus:shadow-lg"
+      >
+        Skip to dashboard content
+      </a>
 
-      {/* Main Viewport */}
-      <div className="flex-1 relative flex flex-col p-4 overflow-hidden">
-        {/* Ambient Background Glows - Fixed to the viewport */}
-        <div className="absolute top-[-10%] right-[-10%] w-[600px] h-[600px] bg-blue-500/10 dark:bg-blue-400/10 blur-[120px] rounded-full pointer-events-none" />
-        <div className="absolute bottom-[10%] left-[10%] w-[500px] h-[500px] bg-indigo-500/10 dark:bg-indigo-400/10 blur-[120px] rounded-full pointer-events-none" />
+      <DashboardSideBar
+        navElements={dashboardRoutes}
+        mobileOpen={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+      />
 
-        {/* Dynamic Page Header */}
-        <header className="relative z-20 px-8 py-4 flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-black uppercase tracking-tighter italic">
-              {label}
-            </h1>
-            <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
-              Dashboard / {label}
-            </p>
+      <div className="flex min-h-screen flex-col lg:pl-72">
+        <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+          <div className="flex min-h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open navigation menu"
+              aria-expanded={mobileOpen}
+              aria-controls="dashboard-sidebar"
+              className="flex h-11 w-11 items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 lg:hidden"
+            >
+              <Menu size={22} aria-hidden="true" />
+            </button>
+
+            <div className="min-w-0 flex-1">
+              <p className="hidden text-xs font-medium uppercase tracking-wide text-slate-400 sm:block">
+                Dashboard
+              </p>
+              <h1 className="truncate text-lg font-semibold text-slate-900 sm:text-xl">
+                {label}
+              </h1>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              {notificationsRoute && (
+                <Link
+                  to={notificationsRoute}
+                  aria-label={
+                    profile.unReadNotifications
+                      ? `Notifications, ${profile.unReadNotifications} unread`
+                      : "Notifications"
+                  }
+                  className="relative flex h-11 w-11 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+                >
+                  <Bell size={20} aria-hidden="true" />
+                  {Number(profile.unReadNotifications) > 0 && (
+                    <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold leading-none text-white">
+                      {Number(profile.unReadNotifications) > 9
+                        ? "9+"
+                        : profile.unReadNotifications}
+                    </span>
+                  )}
+                </Link>
+              )}
+              <Link
+                to={profileRoute}
+                aria-label="Open your account profile"
+                className={cx(
+                  "flex min-h-11 items-center gap-2 rounded-xl px-1.5 py-1 text-left hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700",
+                )}
+              >
+                <Avatar src={profile.image} name={displayName} size="sm" />
+                <span className="hidden max-w-36 truncate text-sm font-semibold text-slate-700 md:block">
+                  {displayName}
+                </span>
+              </Link>
+            </div>
           </div>
         </header>
 
-        {/* The Main Glass Pod */}
-        <main className="relative z-10 flex-1 bg-white/40 dark:bg-zinc-900/40 backdrop-blur-2xl border border-zinc-200 dark:border-white/5 rounded-[2.5rem] overflow-hidden shadow-2xl flex flex-col">
-          <div className="flex-1 overflow-y-auto custom-scrollbar p-8 lg:p-12">
-            <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 ease-out">
-              <Outlet />
-            </div>
+        <main
+          id="dashboard-main"
+          tabIndex={-1}
+          className="flex-1 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8"
+        >
+          <div className="mx-auto w-full max-w-7xl">
+            <Outlet />
           </div>
         </main>
       </div>

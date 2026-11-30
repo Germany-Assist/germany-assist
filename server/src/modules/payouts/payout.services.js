@@ -13,7 +13,7 @@ function serializeWithdrawal(withdrawal) {
   return {
     id: hashIdUtil.hashIdEncode(plain.id),
     amount: Number(plain.amount),
-    currency: plain.currency,
+    currency: String(plain.currency || "eur").toLowerCase(),
     destination: plain.destination,
     status: plain.status,
     reference: plain.reference,
@@ -149,7 +149,7 @@ export async function getTransactions(serviceProviderId, filters = {}) {
           : null,
         gross: eurosFromCents(plain.amount),
         net: eurosFromCents(plain.amountToPay),
-        currency: plain.currency,
+        currency: String(plain.currency || "eur").toLowerCase(),
         status: plain.status,
         date: plain.createdAt,
       };

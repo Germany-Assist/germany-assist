@@ -5,6 +5,7 @@ import adminApis from "../../../api/adminApis";
 import ImageGallery from "../../../components/ui/ImageGallery";
 import NavigationBar from "../../../components/ui/NavigationBar";
 import StatusModal from "../../../components/ui/StatusModal";
+import { formatPrice } from "./formatPrice";
 
 const ServiceProfileAdmin = () => {
   const { id } = useParams();
@@ -189,7 +190,7 @@ const ServiceProfileAdmin = () => {
                         {option.label}
                       </span>
                       <span className="text-lg font-black text-emerald-500">
-                        ${option.price}
+                        {formatPrice(option.price)}
                       </span>
                     </div>
 
