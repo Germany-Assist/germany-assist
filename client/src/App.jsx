@@ -15,9 +15,9 @@ function RouteFallback() {
     <div
       role="status"
       aria-live="polite"
-      className="min-h-screen flex flex-col items-center justify-center gap-3 text-slate-500"
+      className="min-h-screen flex flex-col items-center justify-center gap-3 text-ink-500"
     >
-      <div className="w-8 h-8 border-4 border-sky-700 border-t-transparent rounded-full animate-spin" />
+      <div className="w-8 h-8 border-4 border-ink-900 border-t-transparent rounded-full animate-spin" />
       <span className="text-sm">{t("common.loading", "Loading…")}</span>
     </div>
   );

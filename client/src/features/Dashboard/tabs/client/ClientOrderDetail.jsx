@@ -122,7 +122,7 @@ export default function ClientOrderDetail() {
       <div className="space-y-5">
         <Link
           to="/dashboard/orders"
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl text-sm font-semibold text-sky-700 hover:text-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl text-sm font-semibold text-ink-900 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
         >
           <ArrowLeft size={16} aria-hidden="true" />
           {t("client.orderDetail.back")}
@@ -146,7 +146,11 @@ export default function ClientOrderDetail() {
               : t("client.orderDetail.unavailable")
           }
           message={error}
-          onRetry={status === 403 || status === 404 ? undefined : () => setReloadKey((key) => key + 1)}
+          onRetry={
+            status === 403 || status === 404
+              ? undefined
+              : () => setReloadKey((key) => key + 1)
+          }
         />
       </div>
     );
@@ -176,7 +180,7 @@ export default function ClientOrderDetail() {
 
       <Link
         to="/dashboard/orders"
-        className="inline-flex min-h-11 items-center gap-2 rounded-xl text-sm font-semibold text-sky-700 hover:text-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+        className="inline-flex min-h-11 items-center gap-2 rounded-xl text-sm font-semibold text-ink-900 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
       >
         <ArrowLeft size={16} aria-hidden="true" />
         {t("client.orderDetail.back")}
@@ -210,33 +214,31 @@ export default function ClientOrderDetail() {
                   ? t("client.orders.timeline")
                   : t("client.orders.oneTime")}
               </Badge>
-              {hasDispute && (
-                <Badge tone="red">{t("home.disputed")}</Badge>
-              )}
+              {hasDispute && <Badge tone="red">{t("home.disputed")}</Badge>}
             </div>
-            <h2 className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
+            <h2 className="mt-3 text-2xl font-bold tracking-tight text-ink-950">
               {order.serviceTitle || t("client.orders.serviceOrder")}
             </h2>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-ink-500">
               {t("client.orderDetail.purchasedOn", null, {
                 date: formatDateTime(order.createdAt),
               })}
             </p>
           </div>
-          <div className="shrink-0 rounded-2xl bg-slate-50 px-5 py-4 text-left sm:text-right">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+          <div className="shrink-0 rounded-2xl bg-ink-50 px-5 py-4 text-left sm:text-right">
+            <p className="text-xs font-semibold uppercase tracking-wide text-ink-500">
               {t("client.table.amount")}
             </p>
-            <p className="mt-1 text-2xl font-bold text-slate-900">
+            <p className="mt-1 text-2xl font-bold text-ink-950">
               {formatMoney(order.amount, order.currency)}
             </p>
           </div>
         </div>
-        <div className="flex flex-wrap gap-2 border-t border-slate-100 p-4">
+        <div className="flex flex-wrap gap-2 border-t border-ink-100 p-4">
           {order.serviceType === "timeline" && order.relatedId && (
             <Link
               to={`/timeline/${order.relatedId}`}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-ink-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
             >
               <ExternalLink size={16} aria-hidden="true" />
               {t("client.orderDetail.openTimeline")}
@@ -245,17 +247,17 @@ export default function ClientOrderDetail() {
           <Link
             to={
               conversationTarget
-                ? `/dashboard/messages?with=${encodeURIComponent(conversationTarget)}`
+                ? `/dashboard/messages?order=${encodeURIComponent(order.orderId)}`
                 : "/dashboard/messages"
             }
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:border-sky-500 hover:text-sky-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-ink-300 px-4 py-2.5 text-sm font-semibold text-ink-700 hover:border-ink-500 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
           >
             <MessageSquare size={16} aria-hidden="true" />
             {t("client.orderDetail.goConversation")}
           </Link>
           <Link
             to={order.serviceId ? `/service/${order.serviceId}` : "/services"}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:border-sky-500 hover:text-sky-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-ink-300 px-4 py-2.5 text-sm font-semibold text-ink-700 hover:border-ink-500 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
           >
             <ShoppingBag size={16} aria-hidden="true" />
             {t("client.common.viewService")}
@@ -267,7 +269,10 @@ export default function ClientOrderDetail() {
         <Card className="lg:col-span-2">
           <CardHeader title={t("client.orderDetail.info")} />
           <dl className="grid gap-5 p-5 sm:grid-cols-2">
-            <Detail label={t("client.orderDetail.orderId")} value={order.orderId} />
+            <Detail
+              label={t("client.orderDetail.orderId")}
+              value={order.orderId}
+            />
             <Detail
               label={t("client.orders.status")}
               value={statusLabel(order.status || "unknown", t)}
@@ -312,7 +317,7 @@ export default function ClientOrderDetail() {
                 icon={UserRound}
               />
             ) : (
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-ink-500">
                 {t("client.orderDetail.clientMissing")}
               </p>
             )}
@@ -323,7 +328,7 @@ export default function ClientOrderDetail() {
                 icon={UserRound}
               />
             ) : (
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-ink-500">
                 {t("client.orderDetail.providerMissing")}
               </p>
             )}
@@ -389,8 +394,8 @@ export default function ClientOrderDetail() {
               </Link>
             </div>
           ) : canDispute ? (
-            <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-slate-600">
+            <div className="flex flex-col gap-3 rounded-xl border border-ink-200 bg-ink-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-ink-600">
                 {t("client.orderDetail.noDispute")}
               </p>
               <Button
@@ -402,7 +407,7 @@ export default function ClientOrderDetail() {
               </Button>
             </div>
           ) : (
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-ink-500">
               {t("client.orderDetail.disputeWindow", null, {
                 status: order.status
                   ? statusLabel(order.status, t)
@@ -419,11 +424,11 @@ export default function ClientOrderDetail() {
 function Detail({ label, value, icon: Icon }) {
   return (
     <div>
-      <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+      <dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">
         {label}
       </dt>
-      <dd className="mt-1 flex items-center gap-2 text-sm font-medium text-slate-800">
-        {Icon && <Icon size={15} className="text-slate-400" aria-hidden="true" />}
+      <dd className="mt-1 flex items-center gap-2 text-sm font-medium text-ink-900">
+        {Icon && <Icon size={15} className="text-ink-500" aria-hidden="true" />}
         {value || "—"}
       </dd>
     </div>
@@ -439,20 +444,20 @@ function PersonCard({ title, person, icon }) {
     person.email ||
     t("client.orderDetail.unknown");
   return (
-    <div className="rounded-xl border border-slate-200 p-3">
+    <div className="rounded-xl border border-ink-200 p-3">
       <div className="flex items-start gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ink-100 text-ink-500">
           <Icon size={18} aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink-500">
             {title}
           </p>
-          <p className="truncate text-sm font-semibold text-slate-900">{name}</p>
+          <p className="truncate text-sm font-semibold text-ink-950">{name}</p>
           {person.email && (
             <a
               href={`mailto:${person.email}`}
-              className="mt-1 inline-flex items-center gap-1.5 text-sm text-sky-700 hover:underline"
+              className="mt-1 inline-flex items-center gap-1.5 text-sm text-ink-900 hover:underline"
             >
               <Mail size={14} aria-hidden="true" />
               {person.email}

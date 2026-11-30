@@ -2,51 +2,99 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Animations from examples */
+/* ---------------------------------------------------------------------------
+ Motion
+ --------------------------------------------------------------------------- */
 @keyframes fadeUp {
-  from { opacity: 0; transform: translateY(22px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes slideInLeft {
-  from { opacity: 0; transform: translateX(-30px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes borderGlow {
-  0%, 100% { border-color: #024CEE; box-shadow: 0 0 0 3px rgba(2,76,238,0.07); }
-  50% { border-color: #49B7DF; box-shadow: 0 0 0 4px rgba(73,183,223,0.12); }
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 @keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  20%, 60% { transform: translateX(-5px); }
-  40%, 80% { transform: translateX(5px); }
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-5px);
+  }
+  40%,
+  80% {
+    transform: translateX(5px);
+  }
 }
 
 @keyframes alertIn {
-  from { opacity: 0; transform: translateY(-8px); max-height: 0; }
-  to { opacity: 1; transform: translateY(0); max-height: 80px; }
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+    max-height: 0;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: 80px;
+  }
 }
 
 @keyframes countUp {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes featIn {
-  from { opacity: 0; transform: translateX(-16px); }
-  to { opacity: 1; transform: translateX(0); }
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 @keyframes pop {
-  from { transform: scale(0); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 .animate-fade-up {
@@ -83,83 +131,371 @@
 
 /* Loading spinner */
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .spinner {
   width: 18px;
   height: 18px;
-  border: 2.5px solid rgba(255,255,255,0.35);
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
   border-top-color: #fff;
   border-radius: 50%;
   animation: spin 0.65s linear infinite;
   flex-shrink: 0;
 }
 
-/* Focus glow animation */
-.focus-glow:focus {
-  animation: borderGlow 2s ease infinite;
-}
-
-/* Button ripple effect */
-.btn-ripple {
-  position: relative;
-  overflow: hidden;
-}
-
-.btn-ripple::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255,255,255,0.25) 0%, transparent 60%);
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-
-.btn-ripple:hover::after {
-  opacity: 1;
-}
-
 /* Staggered animation delays */
-.stagger-1 { animation-delay: 0.1s; }
-.stagger-2 { animation-delay: 0.18s; }
-.stagger-3 { animation-delay: 0.24s; }
-.stagger-4 { animation-delay: 0.3s; }
-.stagger-5 { animation-delay: 0.34s; }
-.stagger-6 { animation-delay: 0.38s; }
-.stagger-7 { animation-delay: 0.43s; }
-.stagger-8 { animation-delay: 0.47s; }
+.stagger-1 {
+  animation-delay: 0.1s;
+}
+.stagger-2 {
+  animation-delay: 0.18s;
+}
+.stagger-3 {
+  animation-delay: 0.24s;
+}
+.stagger-4 {
+  animation-delay: 0.3s;
+}
+.stagger-5 {
+  animation-delay: 0.34s;
+}
+.stagger-6 {
+  animation-delay: 0.38s;
+}
+.stagger-7 {
+  animation-delay: 0.43s;
+}
+.stagger-8 {
+  animation-delay: 0.47s;
+}
 
+/* ---------------------------------------------------------------------------
+ Base
+ --------------------------------------------------------------------------- */
 @layer base {
   html {
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-white text-ink-800 antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: #0a0a0a;
+    color: #ffffff;
   }
 
   :focus-visible {
-    outline: 2px solid theme("colors.sky.700");
+    outline: 2px solid #0a0a0a;
     outline-offset: 2px;
   }
+
+  /* Instrument Serif is a display face: never let it render below 28px. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
 }
 
+/* ---------------------------------------------------------------------------
+ Editorial primitives — the Resend language
+ --------------------------------------------------------------------------- */
 @layer components {
-  /* Floating glass surface that works in both light and dark themes. */
+  /* Small mono label above a heading or beside a section number. */
+  .eyebrow {
+    @apply inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-ink-500;
+  }
+
+  /* Display serif. Use for h1 / hero and large section statements only. */
+  .display {
+    @apply font-display font-normal tracking-[-0.01em] text-ink-900;
+  }
+
+  .display-xl {
+    @apply font-display font-normal leading-[0.92] tracking-[-0.02em] text-ink-900;
+    font-size: clamp(2.9rem, 8vw, 6.5rem);
+  }
+
+  .display-lg {
+    @apply font-display font-normal leading-[0.98] tracking-[-0.015em] text-ink-900;
+    font-size: clamp(2.3rem, 5vw, 4rem);
+  }
+
+  /* Monochrome buttons. Primary is always black; secondary is a hairline pill. */
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 text-sm font-medium transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  .btn-primary {
+    @apply btn bg-ink-900 text-white hover:bg-ink-700;
+  }
+
+  .btn-secondary {
+    @apply btn border border-paper-line bg-white text-ink-900 hover:border-ink-300 hover:bg-paper-subtle;
+  }
+
+  .btn-ghost {
+    @apply btn px-3 text-ink-600 hover:bg-ink-50 hover:text-ink-900;
+  }
+
+  .btn-danger {
+    @apply btn bg-red-600 text-white hover:bg-red-700;
+  }
+
+  /* Square-ish app control used inside forms and dashboards. */
+  .btn-square {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-ink-900 px-4 text-sm font-medium text-white transition-colors hover:bg-ink-700 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  .link-underline {
+    @apply font-medium text-ink-900 underline decoration-ink-300 underline-offset-4 transition-colors hover:decoration-ink-900;
+  }
+
+  .surface {
+    @apply rounded-2xl border border-paper-line bg-white;
+  }
+
+  .surface-quiet {
+    @apply rounded-2xl border border-paper-line bg-paper-subtle;
+  }
+
+  /* Form field: 1px hairline, black focus ring, no glow. */
+  .field {
+    @apply min-h-11 w-full rounded-lg border border-paper-line bg-white px-3.5 text-[15px] text-ink-900 outline-none transition-colors placeholder:text-ink-400 focus:border-ink-900 focus:ring-1 focus:ring-ink-900 disabled:cursor-not-allowed disabled:bg-ink-50;
+  }
+
+  /* Small metadata line. */
+  .meta {
+    @apply font-mono text-[11px] uppercase tracking-[0.12em] text-ink-500;
+  }
+
+  /* Hairline section rule used between editorial sections. */
+  .rule {
+    @apply border-t border-paper-line;
+  }
+
   .glass-card {
-    @apply rounded-2xl border border-slate-200/80 bg-white/80 backdrop-blur-xl shadow-[0_18px_45px_rgba(15,23,42,0.08)] dark:border-slate-700/70 dark:bg-slate-900/70 dark:shadow-[0_18px_45px_rgba(0,0,0,0.35)];
+    @apply rounded-2xl border border-paper-line bg-white/90 backdrop-blur-xl;
   }
 
-  /* Custom glow for decorative active elements only. */
+  /* Subtle press highlight for legacy full-width submit buttons. */
+  .btn-ripple {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-ripple::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      circle at var(--x, 50%) var(--y, 50%),
+      rgba(255, 255, 255, 0.22) 0%,
+      transparent 60%
+    );
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .btn-ripple:hover::after {
+    opacity: 1;
+  }
+
   .accent-glow {
-    @apply border-accent/30 shadow-[0_0_20px_rgba(34,211,238,0.2)];
+    @apply border-accent/30 shadow-[0_0_20px_rgba(0,163,255,0.14)];
   }
 }
 
-/* Global body style. Light is the default; dark is opt-in via the .dark class. */
-body {
-  @apply bg-light-950 text-light-text dark:bg-dark-950 dark:text-slate-100 custom-scrollbar antialiased;
-  overflow-x: hidden;
+/* ---------------------------------------------------------------------------
+ Scrollbars
+ --------------------------------------------------------------------------- */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
-/* Disable decorative motion for people who ask for it. */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(10, 10, 10, 0.18);
+  border-radius: 20px;
+}
+
+.custom-scrollbar:hover::-webkit-scrollbar-thumb {
+  background: rgba(10, 10, 10, 0.32);
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #0a0a0a;
+}
+
+/* ---------------------------------------------------------------------------
+ Provider portal (updated dashboard) — retuned to the monochrome system.
+ --------------------------------------------------------------------------- */
+.ga-card {
+  background: #fff;
+  border: 1px solid #ebeced;
+  border-radius: 12px;
+}
+.ga-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 999px;
+  font-family: "Inter", sans-serif;
+  font-weight: 500;
+  font-size: 12.5px;
+  padding: 9px 16px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+.ga-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.ga-btn-primary {
+  background: #0a0a0a;
+  color: #fff;
+}
+.ga-btn-primary:hover:not(:disabled) {
+  background: #3a3a3a;
+}
+.ga-btn-secondary {
+  background: #fff;
+  color: #0a0a0a;
+  border-color: #ebeced;
+}
+.ga-btn-secondary:hover:not(:disabled) {
+  border-color: #0a0a0a;
+}
+.ga-btn-danger {
+  background: #dc2626;
+  color: #fff;
+}
+.ga-btn-danger:hover:not(:disabled) {
+  background: #b91c1c;
+}
+.ga-btn-success {
+  background: #0a0a0a;
+  color: #fff;
+}
+.ga-btn-success:hover:not(:disabled) {
+  background: #3a3a3a;
+}
+.ga-btn-ghost {
+  background: transparent;
+  color: #6c6c6c;
+  border-color: transparent;
+}
+.ga-btn-ghost:hover:not(:disabled) {
+  background: #f7f7f7;
+  color: #0a0a0a;
+}
+.ga-input {
+  width: 100%;
+  border: 1px solid #ebeced;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+  color: #0a0a0a;
+  background: #fff;
+  outline: none;
+  transition:
+    border 0.15s,
+    box-shadow 0.15s;
+}
+.ga-input:focus {
+  border-color: #0a0a0a;
+  box-shadow: 0 0 0 3px rgba(10, 10, 10, 0.06);
+}
+.ga-input::placeholder {
+  color: #a0a0a0;
+}
+.ga-tab {
+  border: 1px solid #ebeced;
+  background: #fff;
+  color: #6c6c6c;
+  font-family: "Inter", sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.13s;
+  white-space: nowrap;
+}
+.ga-tab:hover {
+  border-color: #0a0a0a;
+  color: #0a0a0a;
+}
+.ga-tab.active {
+  background: #0a0a0a;
+  color: #fff;
+  border-color: #0a0a0a;
+}
+.ga-row {
+  transition: background 0.12s;
+}
+.ga-row:hover {
+  background: #fafafa;
+}
+.ga-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.ga-scroll::-webkit-scrollbar-thumb {
+  background: #dddddd;
+  border-radius: 99px;
+}
+.ga-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+@media (max-width: 900px) {
+  .ga-hide-sm {
+    display: none !important;
+  }
+  .ga-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .ga-grid-3 {
+    grid-template-columns: 1fr !important;
+  }
+  .ga-grid-2 {
+    grid-template-columns: 1fr !important;
+  }
+}
+@media (max-width: 620px) {
+  .ga-grid-4 {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ Reduced motion
+ --------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -189,111 +525,4 @@ body {
   *::after {
     transition-duration: 0.01ms !important;
   }
-}
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
-/* Hide scrollbar for IE, Edge and Firefox */
-.no-scrollbar {
-  -ms-overflow-style: none; /* IE and Edge */
-  scrollbar-width: none; /* Firefox */
-}
-
-.custom-scrollbar::-webkit-scrollbar {
-  width: 5px; /* Very thin for a sleek look */
-}
-
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent; /* Stays invisible so it doesn't look "boxy" */
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(2, 132, 199, 0.25); /* Sky-700 with low opacity */
-  border-radius: 20px;
-  transition: all 0.3s ease;
-}
-
-.custom-scrollbar:hover::-webkit-scrollbar-thumb {
-  background: rgba(2, 132, 199, 0.45);
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #0284c7; /* Solid sky-700 when dragging */
-}
-
-/* ----------------------- Provider portal (updated dashboard) ----------------------- */
-.ga-card {
-  background: #fff;
-  border: 1px solid rgba(2,76,238,0.10);
-  border-radius: 12px;
-}
-.ga-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  border-radius: 8px;
-  font-family: 'Outfit', sans-serif;
-  font-weight: 600;
-  font-size: 12.5px;
-  padding: 8px 14px;
-  border: 1px solid transparent;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  white-space: nowrap;
-}
-.ga-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-.ga-btn-primary { background: #024CEE; color: #fff; }
-.ga-btn-primary:hover:not(:disabled) { background: #0341cc; transform: translateY(-1px); }
-.ga-btn-secondary { background: #fff; color: #0a0f1e; border-color: rgba(2,76,238,0.16); }
-.ga-btn-secondary:hover:not(:disabled) { border-color: #024CEE; color: #024CEE; }
-.ga-btn-danger { background: #DC2626; color: #fff; }
-.ga-btn-danger:hover:not(:disabled) { background: #b91c1c; }
-.ga-btn-success { background: #059669; color: #fff; }
-.ga-btn-success:hover:not(:disabled) { background: #047857; }
-.ga-btn-ghost { background: transparent; color: #6b7280; border-color: transparent; }
-.ga-btn-ghost:hover:not(:disabled) { background: rgba(2,76,238,0.06); color: #024CEE; }
-.ga-input {
-  width: 100%;
-  border: 1px solid rgba(2,76,238,0.14);
-  border-radius: 8px;
-  padding: 9px 11px;
-  font-family: 'Outfit', sans-serif;
-  font-size: 13px;
-  color: #0a0f1e;
-  background: #fff;
-  outline: none;
-  transition: border 0.15s, box-shadow 0.15s;
-}
-.ga-input:focus { border-color: #024CEE; box-shadow: 0 0 0 3px rgba(2,76,238,0.08); }
-.ga-input::placeholder { color: #9ca3af; }
-.ga-tab {
-  border: 1px solid rgba(2,76,238,0.12);
-  background: #fff;
-  color: #6b7280;
-  font-family: 'Outfit', sans-serif;
-  font-size: 11.5px;
-  font-weight: 600;
-  padding: 5px 11px;
-  border-radius: 99px;
-  cursor: pointer;
-  transition: all 0.13s;
-  white-space: nowrap;
-}
-.ga-tab:hover { border-color: #024CEE; color: #024CEE; }
-.ga-tab.active { background: #024CEE; color: #fff; border-color: #024CEE; }
-.ga-row { transition: background 0.12s; }
-.ga-row:hover { background: rgba(2,76,238,0.035); }
-.ga-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
-.ga-scroll::-webkit-scrollbar-thumb { background: rgba(2,76,238,0.18); border-radius: 99px; }
-.ga-scroll::-webkit-scrollbar-track { background: transparent; }
-@media (max-width: 900px) {
-  .ga-hide-sm { display: none !important; }
-  .ga-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-  .ga-grid-3 { grid-template-columns: 1fr !important; }
-  .ga-grid-2 { grid-template-columns: 1fr !important; }
-}
-@media (max-width: 620px) {
-  .ga-grid-4 { grid-template-columns: 1fr !important; }
 }

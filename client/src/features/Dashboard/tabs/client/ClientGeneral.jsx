@@ -13,9 +13,15 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useProfile } from "../../../../contexts/ProfileContext";
-import { fetchClientOrders, fetchClientDisputes } from "../../../../api/clientUserApis";
+import {
+  fetchClientOrders,
+  fetchClientDisputes,
+} from "../../../../api/clientUserApis";
 import { getNotifications } from "../../../../api/notificationaApi";
-import { getConversations, getPublicEvents } from "../../../../api/providerPortalApi";
+import {
+  getConversations,
+  getPublicEvents,
+} from "../../../../api/providerPortalApi";
 import { useT } from "../../../../i18n/index.jsx";
 import {
   Badge,
@@ -58,14 +64,21 @@ export default function ClientGeneral() {
       getPublicEvents(),
     ]);
 
-    const [ordersResult, disputesResult, conversationsResult, notificationsResult, eventsResult] =
-      results;
+    const [
+      ordersResult,
+      disputesResult,
+      conversationsResult,
+      notificationsResult,
+      eventsResult,
+    ] = results;
     const nextErrors = {};
 
     if (ordersResult.status === "rejected") nextErrors.orders = true;
     if (disputesResult.status === "rejected") nextErrors.disputes = true;
-    if (conversationsResult.status === "rejected") nextErrors.conversations = true;
-    if (notificationsResult.status === "rejected") nextErrors.notifications = true;
+    if (conversationsResult.status === "rejected")
+      nextErrors.conversations = true;
+    if (notificationsResult.status === "rejected")
+      nextErrors.notifications = true;
     if (eventsResult.status === "rejected") nextErrors.events = true;
 
     setData({
@@ -86,7 +99,9 @@ export default function ClientGeneral() {
           ? notificationsResult.value?.notifications || []
           : [],
       events:
-        eventsResult.status === "fulfilled" ? eventsResult.value?.data || [] : [],
+        eventsResult.status === "fulfilled"
+          ? eventsResult.value?.data || []
+          : [],
     });
     setErrors(nextErrors);
     setLoading(false);
@@ -124,7 +139,10 @@ export default function ClientGeneral() {
 
   const unreadMessages = useMemo(
     () =>
-      conversations.reduce((total, conversation) => total + (conversation.unread || 0), 0),
+      conversations.reduce(
+        (total, conversation) => total + (conversation.unread || 0),
+        0,
+      ),
     [conversations],
   );
 
@@ -180,7 +198,7 @@ export default function ClientGeneral() {
       actions.push({
         id: "messages",
         icon: MessageSquare,
-        tone: "text-sky-700 bg-sky-50",
+        tone: "text-ink-900 bg-ink-50",
         title: t("client.general.unreadMessagesCount", null, {
           count: unreadMessages,
         }),
@@ -212,7 +230,9 @@ export default function ClientGeneral() {
   }, [openDisputes, orders, unreadMessages, upcomingEvents, t]);
 
   const unreadNotifications = Number(profile?.unReadNotifications) || 0;
-  const favoritesCount = Array.isArray(profile?.favorites) ? profile.favorites.length : 0;
+  const favoritesCount = Array.isArray(profile?.favorites)
+    ? profile.favorites.length
+    : 0;
   const displayName = profile?.firstName || t("client.general.there");
   const hour = new Date().getHours();
   const greeting =
@@ -224,13 +244,21 @@ export default function ClientGeneral() {
   const partialError = Object.keys(errors).length > 0;
 
   const quickLinks = [
-    { to: "/dashboard/orders", label: t("client.general.allOrders"), icon: ShoppingBag },
+    {
+      to: "/dashboard/orders",
+      label: t("client.general.allOrders"),
+      icon: ShoppingBag,
+    },
     {
       to: "/dashboard/disputes",
       label: t("client.common.disputeCentre"),
       icon: AlertTriangle,
     },
-    { to: "/dashboard/messages", label: t("home.messages"), icon: MessageSquare },
+    {
+      to: "/dashboard/messages",
+      label: t("home.messages"),
+      icon: MessageSquare,
+    },
     { to: "/dashboard/events", label: t("home.events"), icon: Calendar },
     {
       to: "/dashboard/favorite",
@@ -250,14 +278,22 @@ export default function ClientGeneral() {
         <LoadingState label={t("client.general.loadingOverview")} rows={2} />
         <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {Array.from({ length: 4 }).map((_, index) => (
-            <div key={index} className="h-28 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+            <div
+              key={index}
+              className="h-28 animate-pulse rounded-2xl border border-ink-200 bg-white"
+            />
           ))}
         </div>
       </div>
     );
   }
 
-  if (errors.orders && errors.disputes && errors.conversations && errors.notifications) {
+  if (
+    errors.orders &&
+    errors.disputes &&
+    errors.conversations &&
+    errors.notifications
+  ) {
     return (
       <div>
         <PageHeader
@@ -298,7 +334,10 @@ export default function ClientGeneral() {
         </div>
       )}
 
-      <section aria-label={t("client.general.orderOverviewAria")} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <section
+        aria-label={t("client.general.orderOverviewAria")}
+        className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
+      >
         <StatCard
           label={t("home.activeOrders")}
           value={errors.orders ? "—" : activeOrders.length}
@@ -357,14 +396,14 @@ export default function ClientGeneral() {
               }
             />
           ) : (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-ink-100">
               {nextActions.map((action) => {
                 const Icon = action.icon;
                 return (
                   <li key={action.id}>
                     <Link
                       to={action.to}
-                      className="flex min-h-16 items-start gap-3 px-5 py-4 transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sky-700"
+                      className="flex min-h-16 items-start gap-3 px-5 py-4 transition hover:bg-ink-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ink-900"
                     >
                       <span
                         className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${action.tone}`}
@@ -372,14 +411,14 @@ export default function ClientGeneral() {
                         <Icon size={18} aria-hidden="true" />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-semibold text-slate-900">
+                        <span className="block text-sm font-semibold text-ink-950">
                           {action.title}
                         </span>
-                        <span className="mt-0.5 block text-sm text-slate-500">
+                        <span className="mt-0.5 block text-sm text-ink-500">
                           {action.description}
                         </span>
                       </span>
-                      <span className="mt-1 hidden shrink-0 items-center gap-1 text-sm font-semibold text-sky-700 sm:flex">
+                      <span className="mt-1 hidden shrink-0 items-center gap-1 text-sm font-semibold text-ink-900 sm:flex">
                         {action.cta}
                         <ArrowRight size={15} aria-hidden="true" />
                       </span>
@@ -394,28 +433,38 @@ export default function ClientGeneral() {
         <div className="space-y-4">
           <Card>
             <CardHeader title={t("client.general.accountGlance")} />
-            <dl className="divide-y divide-slate-100 text-sm">
+            <dl className="divide-y divide-ink-100 text-sm">
               <div className="flex items-center justify-between gap-3 px-5 py-3">
-                <dt className="text-slate-500">{t("client.general.emailStatus")}</dt>
+                <dt className="text-ink-500">
+                  {t("client.general.emailStatus")}
+                </dt>
                 <dd>
                   {profile?.isVerified ? (
                     <Badge tone="green">{t("home.verified")}</Badge>
                   ) : (
-                    <Badge tone="amber">{t("client.profile.notVerified")}</Badge>
+                    <Badge tone="amber">
+                      {t("client.profile.notVerified")}
+                    </Badge>
                   )}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-3 px-5 py-3">
-                <dt className="text-slate-500">{t("home.savedServices")}</dt>
-                <dd className="font-semibold text-slate-900">{favoritesCount}</dd>
+                <dt className="text-ink-500">{t("home.savedServices")}</dt>
+                <dd className="font-semibold text-ink-950">{favoritesCount}</dd>
               </div>
               <div className="flex items-center justify-between gap-3 px-5 py-3">
-                <dt className="text-slate-500">{t("home.unreadNotifications")}</dt>
-                <dd className="font-semibold text-slate-900">{unreadNotifications}</dd>
+                <dt className="text-ink-500">
+                  {t("home.unreadNotifications")}
+                </dt>
+                <dd className="font-semibold text-ink-950">
+                  {unreadNotifications}
+                </dd>
               </div>
               <div className="flex items-center justify-between gap-3 px-5 py-3">
-                <dt className="text-slate-500">{t("client.general.upcomingEvents")}</dt>
-                <dd className="font-semibold text-slate-900">
+                <dt className="text-ink-500">
+                  {t("client.general.upcomingEvents")}
+                </dt>
+                <dd className="font-semibold text-ink-950">
                   {errors.events ? "—" : upcomingEvents.length}
                 </dd>
               </div>
@@ -431,25 +480,27 @@ export default function ClientGeneral() {
                 description={t("client.general.notificationsBody")}
               />
             ) : (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-ink-100">
                 {notifications.map((notification) => {
                   const link = notificationLink(notification);
                   const external = Boolean(link && /^https?:\/\//i.test(link));
                   const content = (
                     <>
-                      <span className="block text-sm font-medium text-slate-800">
+                      <span className="block text-sm font-medium text-ink-900">
                         {notification.message}
                       </span>
-                      <span className="mt-1 flex items-center gap-2 text-xs text-slate-500">
+                      <span className="mt-1 flex items-center gap-2 text-xs text-ink-500">
                         {timeAgo(notification.createdAt, t)}
                         {!notification.isRead && (
-                          <Badge tone="sky">{t("client.notifications.unread")}</Badge>
+                          <Badge tone="sky">
+                            {t("client.notifications.unread")}
+                          </Badge>
                         )}
                       </span>
                     </>
                   );
                   const className =
-                    "block px-5 py-3 transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sky-700";
+                    "block px-5 py-3 transition hover:bg-ink-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ink-900";
                   return (
                     <li key={notification.id}>
                       {link && external ? (
@@ -473,10 +524,10 @@ export default function ClientGeneral() {
                 })}
               </ul>
             )}
-            <div className="border-t border-slate-100 px-5 py-3">
+            <div className="border-t border-ink-100 px-5 py-3">
               <Link
                 to="/dashboard/notifications"
-                className="inline-flex min-h-11 items-center text-sm font-semibold text-sky-700 hover:text-sky-800"
+                className="inline-flex min-h-11 items-center text-sm font-semibold text-ink-900 hover:text-ink-950"
               >
                 {t("client.notifications.viewAll")}
               </Link>
@@ -497,11 +548,15 @@ export default function ClientGeneral() {
               <Link
                 key={link.to}
                 to={link.to}
-                className="flex min-h-12 items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-sky-300 hover:bg-sky-50 hover:text-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+                className="flex min-h-12 items-center gap-3 rounded-xl border border-ink-200 px-4 py-3 text-sm font-semibold text-ink-700 transition hover:border-ink-300 hover:bg-ink-50 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
               >
-                <Icon size={18} className="text-sky-700" aria-hidden="true" />
+                <Icon size={18} className="text-ink-900" aria-hidden="true" />
                 {link.label}
-                <ArrowRight size={16} className="ml-auto text-slate-400" aria-hidden="true" />
+                <ArrowRight
+                  size={16}
+                  className="ml-auto text-ink-500"
+                  aria-hidden="true"
+                />
               </Link>
             );
           })}
@@ -519,23 +574,25 @@ export default function ClientGeneral() {
               </LinkButton>
             }
           />
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-ink-100">
             {upcomingEvents.slice(0, 3).map((event) => (
               <li key={event.id} className="flex items-center gap-4 px-5 py-4">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700">
                   <Calendar size={19} aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold text-slate-900">
+                  <span className="block truncate text-sm font-semibold text-ink-950">
                     {event.title}
                   </span>
-                  <span className="block text-xs text-slate-500">
+                  <span className="block text-xs text-ink-500">
                     {event.startTime
                       ? `${formatDate(event.eventDate)} · ${event.startTime}`
                       : formatDate(event.eventDate)}
                   </span>
                 </span>
-                <Badge tone={event.registrationOpen === false ? "slate" : "green"}>
+                <Badge
+                  tone={event.registrationOpen === false ? "slate" : "green"}
+                >
                   {event.registrationOpen === false
                     ? t("client.events.registrationClosed")
                     : t("client.events.registrationOpen")}

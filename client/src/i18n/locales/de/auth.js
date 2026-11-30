@@ -30,10 +30,13 @@ const messages = {
   "auth.sidebar.verificationSub": "Bestätige deine E-Mail",
   "auth.sidebar.escrow": "Treuhandgeschützte Transaktionen",
   "auth.sidebar.verifiedProviders": "Nur verifizierte Dienstleister",
-  "auth.sidebar.freeRegistration": "Kostenlose Registrierung für Privatpersonen",
+  "auth.sidebar.freeRegistration":
+    "Kostenlose Registrierung für Privatpersonen",
 
   // Sign-in left marketing panel
   "auth.marketing.badge": "Alles an einem Ort",
+  "auth.progress.eyebrow": "Registrieren",
+  "auth.marketing.verified": "Geprüfte Anbieter · Preise in EUR",
   "auth.marketing.titleLine1": "Alles, was du brauchst",
   "auth.marketing.titleLine2": "um in Deutschland durchzustarten",
   "auth.marketing.subtitle":
@@ -189,13 +192,11 @@ const messages = {
 
   // Validation messages
   "auth.validation.firstNameRequired": "Vorname ist erforderlich",
-  "auth.validation.firstNameMax":
-    "Vorname darf höchstens 50 Zeichen lang sein",
+  "auth.validation.firstNameMax": "Vorname darf höchstens 50 Zeichen lang sein",
   "auth.validation.firstNameInvalid":
     "Vorname darf nur Buchstaben, Leerzeichen, Bindestriche und Apostrophe enthalten",
   "auth.validation.lastNameRequired": "Nachname ist erforderlich",
-  "auth.validation.lastNameMax":
-    "Nachname darf höchstens 50 Zeichen lang sein",
+  "auth.validation.lastNameMax": "Nachname darf höchstens 50 Zeichen lang sein",
   "auth.validation.lastNameInvalid":
     "Nachname darf nur Buchstaben, Leerzeichen, Bindestriche und Apostrophe enthalten",
   "auth.validation.emailRequired": "E-Mail ist erforderlich",
@@ -215,12 +216,10 @@ const messages = {
   "auth.validation.passwordSpecial":
     "Das Passwort muss mindestens ein Sonderzeichen enthalten",
   "auth.validation.confirmRequired": "Bitte bestätige dein Passwort",
-  "auth.validation.passwordsMismatch":
-    "Die Passwörter stimmen nicht überein",
+  "auth.validation.passwordsMismatch": "Die Passwörter stimmen nicht überein",
   "auth.validation.nationalityRequired":
     "Bitte wähle deine Staatsangehörigkeit",
-  "auth.validation.countryRequired":
-    "Bitte wähle dein Wohnsitzland",
+  "auth.validation.countryRequired": "Bitte wähle dein Wohnsitzland",
   "auth.validation.companyRequired": "Firmenname ist erforderlich",
   "auth.validation.companyMax":
     "Firmenname darf höchstens 100 Zeichen lang sein",
@@ -336,10 +335,8 @@ const messages = {
   "auth.forgot.reqNumber": "Enthält eine Zahl",
   "auth.forgot.reqSpecial": "Enthält ein Sonderzeichen",
   "auth.forgot.passwordRequired": "Bitte gib ein neues Passwort ein.",
-  "auth.forgot.passwordWeak":
-    "Das Passwort erfüllt die Anforderungen nicht.",
-  "auth.forgot.passwordMismatch":
-    "Die Passwörter stimmen nicht überein.",
+  "auth.forgot.passwordWeak": "Das Passwort erfüllt die Anforderungen nicht.",
+  "auth.forgot.passwordMismatch": "Die Passwörter stimmen nicht überein.",
   "auth.forgot.resetFailed":
     "Das Passwort konnte nicht zurückgesetzt werden. Bitte versuche es erneut.",
   "auth.forgot.strengthVeryWeak": "Sehr schwach",
@@ -367,8 +364,7 @@ const messages = {
     "Du musst den Nutzungsbedingungen und der Datenschutzerklärung zustimmen.",
   "auth.signup.completePreviousStep":
     "Bitte schließe zuerst den vorherigen Schritt ab.",
-  "auth.signup.completeBasicInfo":
-    "Bitte schließe zuerst die Basisdaten ab.",
+  "auth.signup.completeBasicInfo": "Bitte schließe zuerst die Basisdaten ab.",
 
   // Skip page
   "auth.skip.title": "Fast geschafft!",

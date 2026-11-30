@@ -1,4 +1,5 @@
 import React from "react";
+import { AlertCircle, ClipboardList } from "lucide-react";
 import { useT } from "../../../i18n";
 
 const SkipPage = ({
@@ -10,44 +11,52 @@ const SkipPage = ({
 }) => {
   const t = useT();
   return (
-    <div className="w-full max-w-[560px] text-left px-4  sm:px-0">
+    <div className="w-full max-w-[560px] px-4 text-left sm:px-0">
       {error && (
-        <div className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-sm mb-3.5 animate-shake">
-          <span>⚠</span>
+        <div className="mb-4 flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 p-3 text-[13px] text-red-800 animate-shake">
+          <AlertCircle className="mt-px h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{error}</span>
         </div>
       )}
 
       <button
+        type="button"
         onClick={onBack}
-        className="flex p-3 items-center gap-1.5 p-3 border border-[#E5E7EB] rounded-lg py-1.5 px-2.75 text-sm text-[#6B7280] cursor-pointer transition-all hover:border-[#93b4f7] hover:text-[#111827] mb-5 disabled:opacity-50 disabled:cursor-not-allowed"
         disabled={isSubmitting}
+        className="mb-5 inline-flex min-h-11 items-center gap-1.5 text-[13px] text-ink-500 transition-colors hover:text-ink-950 disabled:cursor-not-allowed disabled:opacity-50"
       >
         ← {t("common.back")}
       </button>
 
-      <div className="text-[1.375rem] font-bold text-[#111827] mb-1">
-        {t("auth.skip.title")} <span aria-hidden="true">🎉</span>
-      </div>
-      <div className="text-sm text-[#6B7280] mb-5">
+      <p className="eyebrow">{t("auth.progress.eyebrow", "Sign up")}</p>
+      <h1 className="mt-3 font-display text-[40px] leading-[1.02] tracking-[-0.01em] text-ink-950">
+        {t("auth.skip.title")}
+      </h1>
+      <p className="mb-6 mt-3 text-[13.5px] leading-relaxed text-ink-500">
         {t("auth.skip.subtitle")}
-      </div>
+      </p>
 
-      <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-xl p-5 mb-5 text-center">
-        <div className="text-3xl mb-2.5">📋</div>
-        <h3 className="text-base font-semibold text-[#111827] mb-1">
+      <div className="mb-5 rounded-xl border border-paper-line bg-paper-subtle p-6 text-center">
+        <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full border border-paper-line bg-white">
+          <ClipboardList
+            className="h-5 w-5 text-ink-800"
+            strokeWidth={1.5}
+            aria-hidden="true"
+          />
+        </div>
+        <h3 className="mb-1 text-[15px] font-medium text-ink-950">
           {t("auth.signup.addDetails")}
         </h3>
-        <p className="text-sm text-[#6B7280] mb-4 leading-relaxed">
+        <p className="mb-5 text-[13px] leading-relaxed text-ink-500">
           {t("auth.skip.addDetailsBody")}
         </p>
         {isSubmitting && (
-          <div className="flex flex-col items-center justify-center gap-2 p-4 mb-4 bg-blue-50 rounded-lg border border-blue-500">
-            {/* Loader Circle */}
-            <div className="w-5 h-5 border-3 border-blue-600 border-t-transparent rounded-full animate-spin" />
-
-            {/* Text */}
-            <span className="font-medium text-blue-600 text-sm">
+          <div
+            role="status"
+            className="mb-4 flex flex-col items-center justify-center gap-2 rounded-lg border border-paper-line bg-white p-4"
+          >
+            <div className="h-5 w-5 animate-spin rounded-full border-2 border-ink-900 border-t-transparent" />
+            <span className="text-[13px] font-medium text-ink-700">
               {t("auth.skip.processing")}
             </span>
           </div>
@@ -55,18 +64,20 @@ const SkipPage = ({
 
         <div className="flex flex-col gap-2">
           <button
+            type="button"
             onClick={onAddDetails}
             disabled={isSubmitting}
-            className="w-full p-3 py-2.75 rounded-xl bg-[#024CEE] text-white font-semibold text-sm cursor-pointer transition-all hover:bg-[#0341cc] disabled:opacity-60 disabled:cursor-not-allowed"
+            className="btn-primary w-full disabled:opacity-60"
           >
             {isSubmitting
               ? t("auth.skip.processingShort")
               : `${t("auth.signup.addDetailsCta")} →`}
           </button>
           <button
+            type="button"
             onClick={onSkip}
             disabled={isSubmitting}
-            className="w-full p-3 py-2.75 bg-white rounded-xl border border-[#E5E7EB] text-[#6B7280] font-medium text-sm cursor-pointer transition-all hover:border-[#93b4f7] hover:text-[#111827] disabled:opacity-60 disabled:cursor-not-allowed"
+            className="btn-secondary w-full disabled:opacity-60"
           >
             {isSubmitting
               ? t("auth.skip.processingShort")

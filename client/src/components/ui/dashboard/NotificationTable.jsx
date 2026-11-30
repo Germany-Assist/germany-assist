@@ -10,49 +10,47 @@ export default function NotificationsTable({
   onView,
   selectedIds,
   toggleSelectNotification,
-  toggleSelectAll
+  toggleSelectAll,
 }) {
   const t = useT();
-// update the date
-const formatDate = (dateString) => {
-  const date = new Date(dateString);
-  const now = new Date();
+  // update the date
+  const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    const now = new Date();
 
-  const isToday =
-    date.toDateString() === now.toDateString();
+    const isToday = date.toDateString() === now.toDateString();
 
-  const yesterday = new Date();
-  yesterday.setDate(now.getDate() - 1);
+    const yesterday = new Date();
+    yesterday.setDate(now.getDate() - 1);
 
-  const isYesterday =
-    date.toDateString() === yesterday.toDateString();
+    const isYesterday = date.toDateString() === yesterday.toDateString();
 
-  if (isToday) {
-    return t("client.table.today", null, {
-      time: date.toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
+    if (isToday) {
+      return t("client.table.today", null, {
+        time: date.toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+      });
+    }
+
+    if (isYesterday) {
+      return t("client.table.yesterday", null, {
+        time: date.toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+      });
+    }
+
+    return date.toLocaleDateString([], {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
     });
-  }
-
-  if (isYesterday) {
-    return t("client.table.yesterday", null, {
-      time: date.toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-    });
-  }
-
-  return date.toLocaleDateString([], {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-};
+  };
   const columns = [
-      {
+    {
       header: (
         <input
           type="checkbox"
@@ -76,7 +74,7 @@ const formatDate = (dateString) => {
           })}
           className="w-4 h-4"
         />
-      )
+      ),
     },
     {
       header: t("client.table.message"),
@@ -85,11 +83,9 @@ const formatDate = (dateString) => {
     {
       header: t("client.table.date"),
       key: "createdAt",
-      render: (row) =>(
-        <span className="whitespace-nowrap">
-          {formatDate(row.createdAt)}
-        </span>
-      ),  
+      render: (row) => (
+        <span className="whitespace-nowrap">{formatDate(row.createdAt)}</span>
+      ),
     },
     {
       header: t("client.table.action"),
@@ -97,18 +93,17 @@ const formatDate = (dateString) => {
       align: "right",
       render: (row) => (
         <div className="">
-
           <button
             onClick={() => onView(row)}
             disabled={row.isRead}
             className={`
-              px-4 py-2 text-xs rounded-lg border transition
-              ${
-                !row.isRead
-                  ? "bg-blue-600 text-white hover:bg-blue-700 border-blue-600"
-                  : "bg-zinc-100 dark:bg-zinc-800 text-zinc-400 border-zinc-200 cursor-not-allowed"
-              }
-            `}
+ px-4 py-2 text-xs rounded-lg border transition
+ ${
+   !row.isRead
+     ? "bg-ink-900 text-white hover:bg-ink-800 border-ink-900"
+     : "bg-zinc-100 text-zinc-400 border-zinc-200 cursor-not-allowed"
+ }
+ `}
           >
             {t("client.table.view")}
           </button>
@@ -117,18 +112,15 @@ const formatDate = (dateString) => {
     },
   ];
 
-  return ( 
+  return (
     <MultiUseTable
       columns={columns}
       data={notifications}
       loading={loading}
       pagination={pagination}
       onPageChange={onPageChange}
-      rowClassName={(row) =>
-      !row.isRead ? "bg-blue-100 dark:bg-gray-800" : ""
-      }
+      rowClassName={(row) => (!row.isRead ? "bg-blue-100 " : "")}
       emptyMessage={t("client.table.noNotifications")}
-
     />
   );
 }

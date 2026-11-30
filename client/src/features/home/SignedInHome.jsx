@@ -18,7 +18,10 @@ import {
 } from "lucide-react";
 import { useProfile } from "../../contexts/ProfileContext";
 import { useT } from "../../i18n";
-import { fetchClientOrders, fetchClientDisputes } from "../../api/clientUserApis";
+import {
+  fetchClientOrders,
+  fetchClientDisputes,
+} from "../../api/clientUserApis";
 import {
   getFinanceSummary,
   getPublicEvents,
@@ -61,14 +64,14 @@ function statusBadge(status, hasDispute) {
   if (hasDispute) return "bg-rose-50 text-rose-700 ring-1 ring-rose-200";
   switch (status) {
     case "active":
-      return "bg-sky-50 text-sky-700 ring-1 ring-sky-200";
+      return "bg-ink-50 text-ink-900 ring-1 ring-ink-200";
     case "pending_acceptance":
     case "pending_completion":
       return "bg-amber-50 text-amber-700 ring-1 ring-amber-200";
     case "completed":
       return "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200";
     default:
-      return "bg-slate-100 text-slate-600 ring-1 ring-slate-200";
+      return "bg-ink-100 text-ink-600 ring-1 ring-ink-200";
   }
 }
 
@@ -80,7 +83,9 @@ function greetingKey() {
 }
 
 function initials(profile) {
-  const name = [profile?.firstName, profile?.lastName].filter(Boolean).join(" ");
+  const name = [profile?.firstName, profile?.lastName]
+    .filter(Boolean)
+    .join(" ");
   if (!name) return "GA";
   return name
     .split(" ")
@@ -94,30 +99,37 @@ function initials(profile) {
 function StatRow({ icon: Icon, label, value, hint, to }) {
   const content = (
     <>
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-paper-line bg-white text-ink-900">
         <Icon className="h-5 w-5" aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <span className="block font-mono text-[10px] uppercase tracking-[0.1em] text-ink-500">
           {label}
         </span>
-        <span className="block text-lg font-bold leading-tight text-slate-900">
+        <span className="block text-lg font-medium leading-tight text-ink-950">
           {value}
         </span>
-        {hint && <span className="block text-xs text-slate-500">{hint}</span>}
+        {hint && <span className="block text-xs text-ink-500">{hint}</span>}
       </span>
-      {to && <ArrowRight className="h-4 w-4 shrink-0 text-slate-300" aria-hidden="true" />}
+      {to && (
+        <ArrowRight
+          className="h-4 w-4 shrink-0 text-ink-300"
+          aria-hidden="true"
+        />
+      )}
     </>
   );
 
   if (!to) {
-    return <div className="flex items-center gap-3 rounded-xl p-2">{content}</div>;
+    return (
+      <div className="flex items-center gap-3 rounded-xl p-2">{content}</div>
+    );
   }
 
   return (
     <Link
       to={to}
-      className="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+      className="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-ink-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
     >
       {content}
     </Link>
@@ -129,9 +141,9 @@ function QuickLink({ icon: Icon, label, to }) {
   return (
     <Link
       to={to}
-      className="flex min-h-11 items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:border-sky-200 hover:bg-sky-50 hover:text-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+      className="flex min-h-11 items-center gap-2.5 rounded-lg border border-paper-line bg-white px-3 py-2.5 text-[13px] font-medium text-ink-700 transition-colors hover:border-ink-300 hover:bg-paper-subtle hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
     >
-      <Icon className="h-4 w-4 text-sky-700" aria-hidden="true" />
+      <Icon className="h-4 w-4 text-ink-900" aria-hidden="true" />
       <span className="truncate">{label}</span>
     </Link>
   );
@@ -144,7 +156,9 @@ export default function SignedInHome() {
   const isProvider = PROVIDER_ROLES.includes(role);
   const isAdmin = ADMIN_ROLES.includes(role);
   const dashboardHref = isProvider ? "/updated-dashboard" : "/dashboard";
-  const ordersHref = isProvider ? "/updated-dashboard/orders" : "/dashboard/orders";
+  const ordersHref = isProvider
+    ? "/updated-dashboard/orders"
+    : "/dashboard/orders";
 
   const [data, setData] = useState({
     orders: [],
@@ -202,9 +216,12 @@ export default function SignedInHome() {
         admin: {
           services: serviceStats,
           finance: financeStats,
-          orders: orders.status === "fulfilled" ? orders.value?.meta || null : null,
+          orders:
+            orders.status === "fulfilled" ? orders.value?.meta || null : null,
           requests:
-            requests.status === "fulfilled" ? requests.value?.meta || null : null,
+            requests.status === "fulfilled"
+              ? requests.value?.meta || null
+              : null,
         },
       });
       return;
@@ -216,7 +233,8 @@ export default function SignedInHome() {
         orders: orders.status === "fulfilled" ? orders.value?.data || [] : [],
         disputes: [],
         events: [],
-        services: services.status === "fulfilled" ? services.value?.data || [] : [],
+        services:
+          services.status === "fulfilled" ? services.value?.data || [] : [],
         finance: finance.status === "fulfilled" ? finance.value || null : null,
         admin: null,
       });
@@ -226,7 +244,8 @@ export default function SignedInHome() {
     const [orders, disputes, events] = results;
     setData({
       orders: orders.status === "fulfilled" ? orders.value?.data || [] : [],
-      disputes: disputes.status === "fulfilled" ? disputes.value?.data || [] : [],
+      disputes:
+        disputes.status === "fulfilled" ? disputes.value?.data || [] : [],
       events: events.status === "fulfilled" ? events.value?.data || [] : [],
       services: [],
       finance: null,
@@ -246,19 +265,26 @@ export default function SignedInHome() {
       : t("home.roleClient", "Client");
 
   const openDisputes = useMemo(
-    () => data.disputes.filter((dispute) => OPEN_DISPUTE_STATUSES.has(dispute.status)),
+    () =>
+      data.disputes.filter((dispute) =>
+        OPEN_DISPUTE_STATUSES.has(dispute.status),
+      ),
     [data.disputes],
   );
 
   const activeOrders = useMemo(
     () =>
       data.orders.filter((order) =>
-        ["active", "pending_acceptance", "pending_completion"].includes(order.status),
+        ["active", "pending_acceptance", "pending_completion"].includes(
+          order.status,
+        ),
       ),
     [data.orders],
   );
 
-  const favoritesCount = Array.isArray(profile?.favorites) ? profile.favorites.length : 0;
+  const favoritesCount = Array.isArray(profile?.favorites)
+    ? profile.favorites.length
+    : 0;
   const unreadNotifications = Number(profile?.unReadNotifications) || 0;
   const listedServices = data.services.length;
 
@@ -272,7 +298,7 @@ export default function SignedInHome() {
         {
           icon: Briefcase,
           label: t("home.platformServices", "Platform services"),
-          value: services ? services.totalServices ?? 0 : "—",
+          value: services ? (services.totalServices ?? 0) : "—",
           to: "/dashboard/services",
         },
         {
@@ -290,7 +316,9 @@ export default function SignedInHome() {
         {
           icon: Wallet,
           label: t("home.platformRevenue", "Platform revenue"),
-          value: finance ? money(finance.grossTotal ?? finance.totalRevenue ?? 0) : "—",
+          value: finance
+            ? money(finance.grossTotal ?? finance.totalRevenue ?? 0)
+            : "—",
           to: "/dashboard/finance",
         },
       ];
@@ -371,7 +399,9 @@ export default function SignedInHome() {
     const list = [];
 
     if (isAdmin) {
-      const pendingServices = Number(data.admin?.services?.totalPendingServices ?? 0);
+      const pendingServices = Number(
+        data.admin?.services?.totalPendingServices ?? 0,
+      );
       const pendingRequests = Number(data.admin?.requests?.total ?? 0);
       if (pendingServices > 0) {
         list.push({
@@ -475,7 +505,10 @@ export default function SignedInHome() {
         list.push({
           icon: Bell,
           title: `${unreadNotifications} ${t("home.unreadNotificationsLower", "unread notification(s)")}`,
-          description: t("home.catchUp", "See what changed since your last visit."),
+          description: t(
+            "home.catchUp",
+            "See what changed since your last visit.",
+          ),
           to: "/dashboard/notifications",
           cta: t("home.viewNotifications", "View notifications"),
         });
@@ -506,35 +539,98 @@ export default function SignedInHome() {
 
   const quickLinks = isAdmin
     ? [
-        { icon: Briefcase, label: t("home.services", "Services"), to: "/dashboard/services" },
-        { icon: ShoppingBag, label: t("home.orders", "Orders"), to: "/dashboard/orders" },
-        { icon: UserCircle, label: t("home.users", "Users"), to: "/dashboard/users" },
+        {
+          icon: Briefcase,
+          label: t("home.services", "Services"),
+          to: "/dashboard/services",
+        },
+        {
+          icon: ShoppingBag,
+          label: t("home.orders", "Orders"),
+          to: "/dashboard/orders",
+        },
+        {
+          icon: UserCircle,
+          label: t("home.users", "Users"),
+          to: "/dashboard/users",
+        },
         {
           icon: ShieldCheck,
           label: t("home.verification", "Verification"),
           to: "/dashboard/service-providers/verification",
         },
-        { icon: Wallet, label: t("home.finance", "Finance"), to: "/dashboard/finance" },
+        {
+          icon: Wallet,
+          label: t("home.finance", "Finance"),
+          to: "/dashboard/finance",
+        },
       ]
     : isProvider
       ? [
-          { icon: ShoppingBag, label: t("home.orders", "Orders"), to: "/updated-dashboard/orders" },
-          { icon: Briefcase, label: t("home.myServices", "My services"), to: "/updated-dashboard/services" },
-          { icon: Wallet, label: t("home.finance", "Finance"), to: "/updated-dashboard/finance" },
-          { icon: MessageSquare, label: t("home.messages", "Messages"), to: "/updated-dashboard/messages" },
-          { icon: ShieldCheck, label: t("home.verification", "Verification"), to: "/updated-dashboard/verification" },
-          { icon: Sparkles, label: t("nav.services", "Services"), to: "/services" },
+          {
+            icon: ShoppingBag,
+            label: t("home.orders", "Orders"),
+            to: "/updated-dashboard/orders",
+          },
+          {
+            icon: Briefcase,
+            label: t("home.myServices", "My services"),
+            to: "/updated-dashboard/services",
+          },
+          {
+            icon: Wallet,
+            label: t("home.finance", "Finance"),
+            to: "/updated-dashboard/finance",
+          },
+          {
+            icon: MessageSquare,
+            label: t("home.messages", "Messages"),
+            to: "/updated-dashboard/messages",
+          },
+          {
+            icon: ShieldCheck,
+            label: t("home.verification", "Verification"),
+            to: "/updated-dashboard/verification",
+          },
+          {
+            icon: Sparkles,
+            label: t("nav.services", "Services"),
+            to: "/services",
+          },
         ]
       : [
-          { icon: ShoppingBag, label: t("home.orders", "Orders"), to: "/dashboard/orders" },
-          { icon: MessageSquare, label: t("home.messages", "Messages"), to: "/dashboard/messages" },
-          { icon: Heart, label: t("home.savedServices", "Saved services"), to: "/dashboard/favorite" },
-          { icon: Calendar, label: t("home.events", "Events"), to: "/dashboard/events" },
-          { icon: Sparkles, label: t("nav.services", "Services"), to: "/services" },
+          {
+            icon: ShoppingBag,
+            label: t("home.orders", "Orders"),
+            to: "/dashboard/orders",
+          },
+          {
+            icon: MessageSquare,
+            label: t("home.messages", "Messages"),
+            to: "/dashboard/messages",
+          },
+          {
+            icon: Heart,
+            label: t("home.savedServices", "Saved services"),
+            to: "/dashboard/favorite",
+          },
+          {
+            icon: Calendar,
+            label: t("home.events", "Events"),
+            to: "/dashboard/events",
+          },
+          {
+            icon: Sparkles,
+            label: t("nav.services", "Services"),
+            to: "/services",
+          },
         ];
 
   const intro = isAdmin
-    ? t("home.adminIntro", "Here is the latest platform activity and what needs your approval.")
+    ? t(
+        "home.adminIntro",
+        "Here is the latest platform activity and what needs your approval.",
+      )
     : isProvider
       ? t(
           "home.providerIntro",
@@ -549,53 +645,48 @@ export default function SignedInHome() {
     <>
       <section
         aria-labelledby="member-home-title"
-        className="border-b border-slate-200 bg-gradient-to-br from-sky-50 via-white to-white"
+        className="border-b border-paper-line bg-paper-subtle"
       >
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[1.4fr_1fr] lg:py-16">
+        <div className="mx-auto grid max-w-[1240px] grid-cols-1 items-start gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[1.4fr_1fr] lg:py-16">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-white px-3 py-1 text-xs font-bold uppercase tracking-widest text-sky-800">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+            <p className="inline-flex items-center gap-2 rounded-full border border-paper-line bg-white px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-600">
+              <span
+                className="h-1.5 w-1.5 rounded-full bg-emerald-500"
+                aria-hidden="true"
+              />
               {t("home.yourAccount", "Your account")} · {roleLabel}
             </p>
-            <h1
-              id="member-home-title"
-              className="mt-5 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl"
-            >
+            <h1 id="member-home-title" className="display-xl mt-5">
               {t(greetingKey(), "Welcome back")}
               {firstName ? `, ${firstName}.` : "."}
             </h1>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
+            <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-ink-500">
               {intro}
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <Link
-                to={dashboardHref}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-sky-700 px-6 text-sm font-semibold text-white transition-colors hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
-              >
+              <Link to={dashboardHref} className="btn-primary min-h-12 px-6">
                 <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
                 {t("home.openDashboard", "Open dashboard")}
               </Link>
-              <Link
-                to="/services"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-6 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
-              >
+              <Link to="/services" className="btn-secondary min-h-12 px-6">
                 {t("home.browseServices", "Browse services")}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-700 text-sm font-bold text-white">
+          <div className="rounded-2xl border border-paper-line bg-white p-5">
+            <div className="flex items-center gap-3 border-b border-ink-100 pb-4">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ink-900 font-mono text-[12px] font-medium text-white">
                 {initials(profile)}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-bold text-slate-900">
-                  {[profile?.firstName, profile?.lastName].filter(Boolean).join(" ") ||
-                    profile?.email}
+                <span className="block truncate text-sm font-bold text-ink-950">
+                  {[profile?.firstName, profile?.lastName]
+                    .filter(Boolean)
+                    .join(" ") || profile?.email}
                 </span>
-                <span className="block truncate text-xs text-slate-500">
+                <span className="block truncate text-xs text-ink-500">
                   {profile?.email}
                 </span>
               </span>
@@ -606,9 +697,7 @@ export default function SignedInHome() {
                 </span>
               )}
             </div>
-            <h2 className="mt-4 text-xs font-bold uppercase tracking-widest text-slate-500">
-              {t("home.atAGlance", "At a glance")}
-            </h2>
+            <h2 className="meta mt-5">{t("home.atAGlance", "At a glance")}</h2>
             <div className="mt-2 space-y-1" aria-busy={loading}>
               {stats.map((stat) => (
                 <StatRow key={stat.label} {...stat} />
@@ -628,16 +717,19 @@ export default function SignedInHome() {
 
       <section
         aria-labelledby="member-next-title"
-        className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12"
+        className="mx-auto max-w-[1240px] px-4 py-10 sm:px-6 sm:py-12"
       >
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.4fr_1fr]">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+          <div className="rounded-2xl border border-paper-line bg-white p-5 sm:p-6">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h2 id="member-next-title" className="text-lg font-bold text-slate-900">
+                <h2
+                  id="member-next-title"
+                  className="font-display text-2xl tracking-[-0.01em] text-ink-950"
+                >
                   {t("home.nextSteps", "Next steps")}
                 </h2>
-                <p className="mt-1 text-sm text-slate-600">
+                <p className="mt-1 text-sm text-ink-600">
                   {t(
                     "home.nextStepsHint",
                     "The items that need your attention first.",
@@ -646,7 +738,7 @@ export default function SignedInHome() {
               </div>
               <Link
                 to={dashboardHref}
-                className="shrink-0 text-sm font-semibold text-sky-700 hover:text-sky-900"
+                className="shrink-0 text-sm font-semibold text-ink-900 hover:text-ink-950"
               >
                 {t("home.viewAll", "View all")}
               </Link>
@@ -654,27 +746,32 @@ export default function SignedInHome() {
 
             {loading ? (
               <div className="mt-5 space-y-3" role="status" aria-live="polite">
-                <span className="sr-only">{t("common.loading", "Loading…")}</span>
+                <span className="sr-only">
+                  {t("common.loading", "Loading…")}
+                </span>
                 {[0, 1, 2].map((row) => (
-                  <div key={row} className="h-16 animate-pulse rounded-xl bg-slate-100" />
+                  <div
+                    key={row}
+                    className="h-16 animate-pulse rounded-xl bg-ink-100"
+                  />
                 ))}
               </div>
             ) : actions.length === 0 ? (
-              <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-5">
-                <p className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-                  <CheckCircle2 className="h-5 w-5 text-emerald-600" aria-hidden="true" />
+              <div className="mt-5 rounded-xl border border-paper-line bg-paper-subtle p-5">
+                <p className="flex items-center gap-2 text-sm font-semibold text-ink-900">
+                  <CheckCircle2
+                    className="h-5 w-5 text-emerald-600"
+                    aria-hidden="true"
+                  />
                   {t("home.allCaughtUp", "You're all caught up.")}
                 </p>
-                <p className="mt-1 text-sm text-slate-600">
+                <p className="mt-1 text-sm text-ink-600">
                   {t(
                     "home.allCaughtUpHint",
                     "New orders, messages and approvals will appear here.",
                   )}
                 </p>
-                <Link
-                  to="/services"
-                  className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-sky-700 px-4 text-sm font-semibold text-white hover:bg-sky-800"
-                >
+                <Link to="/services" className="mt-4 btn-primary mt-4">
                   {t("home.browseServices", "Browse services")}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
@@ -687,20 +784,20 @@ export default function SignedInHome() {
                     <li key={`${action.to}-${action.title}`}>
                       <Link
                         to={action.to}
-                        className="flex items-start gap-3 rounded-xl border border-slate-200 p-3 transition-colors hover:border-sky-200 hover:bg-sky-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+                        className="flex items-start gap-3 rounded-xl border border-paper-line p-3 transition-colors hover:border-ink-300 hover:bg-paper-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                       >
-                        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-sky-700">
+                        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-paper-line bg-white text-ink-900">
                           <Icon className="h-4 w-4" aria-hidden="true" />
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block text-sm font-semibold text-slate-900">
+                          <span className="block text-sm font-semibold text-ink-950">
                             {action.title}
                           </span>
-                          <span className="mt-0.5 block text-xs leading-relaxed text-slate-600">
+                          <span className="mt-0.5 block text-xs leading-relaxed text-ink-600">
                             {action.description}
                           </span>
                         </span>
-                        <span className="shrink-0 self-center text-xs font-semibold text-sky-700">
+                        <span className="shrink-0 self-center text-xs font-semibold text-ink-900">
                           {action.cta} →
                         </span>
                       </Link>
@@ -711,11 +808,11 @@ export default function SignedInHome() {
             )}
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-            <h2 className="text-lg font-bold text-slate-900">
+          <div className="rounded-2xl border border-paper-line bg-white p-5 sm:p-6">
+            <h2 className="font-display text-2xl tracking-[-0.01em] text-ink-950">
               {t("home.quickLinks", "Quick links")}
             </h2>
-            <p className="mt-1 text-sm text-slate-600">
+            <p className="mt-1 text-sm text-ink-600">
               {t("home.quickLinksHint", "Jump straight to the page you need.")}
             </p>
             <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
@@ -727,39 +824,42 @@ export default function SignedInHome() {
         </div>
 
         {!isAdmin && (
-          <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+          <div className="mt-5 rounded-2xl border border-paper-line bg-white p-5 sm:p-6">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-lg font-bold text-slate-900">
+              <h2 className="font-display text-2xl tracking-[-0.01em] text-ink-950">
                 {t("home.recentOrders", "Recent orders")}
               </h2>
               <Link
                 to={ordersHref}
-                className="text-sm font-semibold text-sky-700 hover:text-sky-900"
+                className="text-sm font-semibold text-ink-900 hover:text-ink-950"
               >
                 {t("home.viewAll", "View all")}
               </Link>
             </div>
             {data.orders.length === 0 ? (
-              <p className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
-                {t("home.noOrders", "No orders yet. New orders will appear here.")}
+              <p className="mt-4 rounded-xl border border-paper-line bg-paper-subtle p-4 text-[13px] text-ink-500">
+                {t(
+                  "home.noOrders",
+                  "No orders yet. New orders will appear here.",
+                )}
               </p>
             ) : (
-              <ul className="mt-3 divide-y divide-slate-100">
+              <ul className="mt-3 divide-y divide-paper-line">
                 {data.orders.slice(0, 4).map((order) => (
                   <li key={order.orderId}>
                     <Link
                       to={`${ordersHref}/${order.orderId}`}
-                      className="flex flex-wrap items-center gap-3 py-3 transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+                      className="flex flex-wrap items-center gap-3 py-3 transition-colors hover:bg-ink-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                     >
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-semibold text-slate-900">
+                        <span className="block truncate text-sm font-semibold text-ink-950">
                           {order.serviceTitle || t("home.order", "Order")}
                         </span>
-                        <span className="block text-xs text-slate-500">
+                        <span className="block text-xs text-ink-500">
                           {formatDate(order.createdAt)}
                         </span>
                       </span>
-                      <span className="text-sm font-bold text-slate-900">
+                      <span className="text-sm font-bold text-ink-950">
                         {money(order.amount ?? 0, order.currency)}
                       </span>
                       <span

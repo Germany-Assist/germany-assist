@@ -1,6 +1,7 @@
 const messages = {
   // Home page
-  "public.home.loadErrorTitle": "Deine Kontoübersicht konnte nicht geladen werden",
+  "public.home.loadErrorTitle":
+    "Deine Kontoübersicht konnte nicht geladen werden",
   "public.home.loadErrorBody":
     "Deine Sitzung ist aktiv. Lade die Übersicht erneut oder öffne direkt dein Dashboard.",
   "public.home.loadingOverview": "Deine Kontoübersicht wird geladen…",
@@ -14,6 +15,19 @@ const messages = {
   "public.hero.explore": "Leistungen entdecken",
   "public.hero.getStarted": "Kostenlos starten",
   "public.hero.examplePlan": "Beispielplan",
+  "public.hero.proofVerified": "Geprüfte Anbieter",
+  "public.hero.proofCurrency": "Preise in EUR",
+  "public.hero.proofTracking": "Nachverfolgte Aufträge",
+  "public.hero.escrowShort": "Treuhandgeschützt",
+  "public.hero.verifiedBadge": "Geprüfter Anbieter",
+  "public.serviceGrid.eyebrow": "Katalog",
+  "public.serviceGrid.label": "Geprüfte Anbieter",
+  "public.services.eyebrowMeta": "01 — Entdecken",
+  "public.about.valuesEyebrow": "Grundsätze",
+  "public.about.teamEyebrow": "Team",
+  "public.about.startEyebrow": "Nächster Schritt",
+  "public.forbidden.eyebrow": "Zugriff verweigert",
+  "public.events.eyebrowMeta": "Live-Sitzungen",
   "public.hero.planTitle": "Dein Umzugsplan",
   "public.hero.onTrack": "Auf Kurs",
   "public.hero.stepFind": "Verifizierte Fachkraft finden",
@@ -39,7 +53,8 @@ const messages = {
   // Home service grid
   "public.serviceGrid.viewAll": "Alle Leistungen ansehen",
   "public.serviceGrid.loading": "Leistungen werden geladen…",
-  "public.serviceGrid.loadError": "Leistungen konnten gerade nicht geladen werden.",
+  "public.serviceGrid.loadError":
+    "Leistungen konnten gerade nicht geladen werden.",
   "public.serviceGrid.checkConnection":
     "Prüfe deine Verbindung und versuche es erneut.",
   "public.serviceGrid.emptyTitle": "Noch keine Leistungen veröffentlicht.",
@@ -85,7 +100,8 @@ const messages = {
   "public.events.createAccount": "Kostenloses Konto erstellen",
   "public.events.upcoming": "Kommende Veranstaltungen",
   "public.events.loading": "Veranstaltungen werden geladen…",
-  "public.events.loadErrorTitle": "Veranstaltungen konnten nicht geladen werden",
+  "public.events.loadErrorTitle":
+    "Veranstaltungen konnten nicht geladen werden",
   "public.events.emptyTitle": "Keine kommenden Veranstaltungen",
   "public.events.emptyBody":
     "Regelmäßig werden neue kostenlose Sitzungen veröffentlicht. Schau bald wieder vorbei oder entdecke in der Zwischenzeit den Leistungskatalog.",
@@ -120,7 +136,8 @@ const messages = {
   "public.events.fullNamePlaceholder": "Dein vollständiger Name",
   "public.events.profession": "Beruf",
   "public.events.professionPlaceholder": "z. B. Student, Ingenieur, Lehrer",
-  "public.events.emailHint": "Wir senden den Google-Meet-Link an diese Adresse.",
+  "public.events.emailHint":
+    "Wir senden den Google-Meet-Link an diese Adresse.",
   "public.events.emailPlaceholder": "du@beispiel.com",
   "public.events.confirmRegistration": "Anmeldung bestätigen",
   "public.events.nameRequired": "Bitte gib deinen vollständigen Namen ein.",
@@ -149,7 +166,8 @@ const messages = {
 
   // Provider invite / join
   "public.join.checking": "Deine Einladung wird geprüft…",
-  "public.join.invalid": "Dieser Einladungslink ist ungültig oder wurde widerrufen.",
+  "public.join.invalid":
+    "Dieser Einladungslink ist ungültig oder wurde widerrufen.",
   "public.join.acceptError": "Diese Einladung konnte nicht angenommen werden.",
   "public.join.unavailableTitle": "Einladung nicht verfügbar",
   "public.join.createInstead": "Stattdessen ein Konto erstellen",
@@ -211,14 +229,16 @@ const messages = {
   "public.services.resultAvailableOne": "{count} Leistung verfügbar",
   "public.services.resultAvailableMany": "{count} Leistungen verfügbar",
   "public.services.resultMatchOne": "{count} Leistung passt zu deinen Filtern",
-  "public.services.resultMatchMany": "{count} Leistungen passen zu deinen Filtern",
+  "public.services.resultMatchMany":
+    "{count} Leistungen passen zu deinen Filtern",
   "public.services.clear": "Filter zurücksetzen",
   "public.services.activeFilters": "Aktive Filter",
   "public.services.removeFilter": "Filter entfernen",
   "public.services.loadError":
     "Leistungen konnten gerade nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
   "public.services.loadErrorTitle": "Der Katalog konnte nicht geladen werden",
-  "public.services.emptyFilteredTitle": "Keine Leistungen passen zu diesen Filtern",
+  "public.services.emptyFilteredTitle":
+    "Keine Leistungen passen zu diesen Filtern",
   "public.services.emptyTitle": "Noch keine Leistungen veröffentlicht",
   "public.services.emptyFilteredBody":
     "Versuche einen anderen Suchbegriff oder entferne einen der aktiven Filter, um mehr aus dem Katalog zu sehen.",
@@ -455,7 +475,8 @@ const messages = {
     "Produktanalysen und Verbesserung",
   "public.legal.privacy.purposes.analyticsBody":
     "Art. 6 Abs. 1 lit. f DSGVO oder Art. 6 Abs. 1 lit. a DSGVO, wenn eine Einwilligung erforderlich ist (zum Beispiel nicht notwendige Cookies).",
-  "public.legal.privacy.purposes.claimsLabel": "Rechtliche Ansprüche und Compliance",
+  "public.legal.privacy.purposes.claimsLabel":
+    "Rechtliche Ansprüche und Compliance",
   "public.legal.privacy.purposes.claimsBody":
     "Art. 6 Abs. 1 lit. f und Art. 6 Abs. 1 lit. c DSGVO.",
   "public.legal.privacy.purposes.p1":
@@ -504,7 +525,8 @@ const messages = {
     "auf Löschung von Daten (Art. 17 DSGVO), vorbehaltlich gesetzlicher Aufbewahrungspflichten;",
   "public.legal.privacy.rights.item4":
     "auf Einschränkung der Verarbeitung (Art. 18 DSGVO);",
-  "public.legal.privacy.rights.item5": "auf Datenübertragbarkeit (Art. 20 DSGVO);",
+  "public.legal.privacy.rights.item5":
+    "auf Datenübertragbarkeit (Art. 20 DSGVO);",
   "public.legal.privacy.rights.item6":
     "auf Widerspruch gegen die Verarbeitung aufgrund berechtigter Interessen (Art. 21 DSGVO);",
   "public.legal.privacy.rights.item7":
@@ -571,6 +593,10 @@ const messages = {
     "Berufshaftpflichtversicherung (falls zutreffend): ",
   "public.legal.imprint.notices.p2":
     "Die Plattforminhalte sind in Englisch, Deutsch und Arabisch verfügbar. Rechtstexte werden derzeit nur auf Englisch bereitgestellt; eine professionelle Übersetzung steht wie oben angegeben noch aus.",
+  "public.share.shortSentence":
+    "Verifizierte Unterstützung für Visum, Wohnung und Alltag in Deutschland.",
+  "public.share.previewAlt": "Service-Vorschaubild",
+  "public.share.previewTitle": "Ein Service auf Germany Assist",
 };
 
 export default messages;

@@ -79,7 +79,8 @@ export default function ClientDisputes() {
   const openCount = useMemo(
     () =>
       disputes.filter(
-        (dispute) => dispute.status === "open" || dispute.status === "in_review",
+        (dispute) =>
+          dispute.status === "open" || dispute.status === "in_review",
       ).length,
     [disputes],
   );
@@ -98,7 +99,11 @@ export default function ClientDisputes() {
       setDisputes((current) =>
         current.map((item) =>
           item.id === dispute.id
-            ? { ...item, status: "cancelled", updatedAt: new Date().toISOString() }
+            ? {
+                ...item,
+                status: "cancelled",
+                updatedAt: new Date().toISOString(),
+              }
             : item,
         ),
       );
@@ -131,7 +136,7 @@ export default function ClientDisputes() {
       />
 
       {orderFilter && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-800">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ink-200 bg-ink-50 px-4 py-3 text-sm text-ink-950">
           <span>
             {t("client.disputes.showingForOrder", null, { id: orderFilter })}
           </span>
@@ -150,7 +155,11 @@ export default function ClientDisputes() {
         </div>
       )}
 
-      <div className="flex flex-wrap gap-2" role="group" aria-label={t("client.disputes.filterAria")}>
+      <div
+        className="flex flex-wrap gap-2"
+        role="group"
+        aria-label={t("client.disputes.filterAria")}
+      >
         {STATUS_FILTERS.map((filter) => {
           const active = status === filter.value;
           return (
@@ -159,10 +168,10 @@ export default function ClientDisputes() {
               type="button"
               onClick={() => handleStatusChange(filter.value)}
               aria-pressed={active}
-              className={`inline-flex min-h-11 items-center rounded-xl border px-4 py-2 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 ${
+              className={`inline-flex min-h-11 items-center rounded-xl border px-4 py-2 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 ${
                 active
-                  ? "border-sky-700 bg-sky-700 text-white"
-                  : "border-slate-300 bg-white text-slate-600 hover:border-sky-500 hover:text-sky-700"
+                  ? "border-ink-900 bg-ink-900 text-white"
+                  : "border-ink-300 bg-white text-ink-600 hover:border-ink-500 hover:text-ink-900"
               }`}
             >
               {t(filter.label)}
@@ -174,7 +183,10 @@ export default function ClientDisputes() {
       {notice && <InlineNotice tone={noticeTone}>{notice}</InlineNotice>}
 
       {error ? (
-        <ErrorState message={error} onRetry={() => setReloadKey((key) => key + 1)} />
+        <ErrorState
+          message={error}
+          onRetry={() => setReloadKey((key) => key + 1)}
+        />
       ) : loading ? (
         <LoadingState label={t("client.disputes.loading")} rows={3} />
       ) : disputes.length === 0 ? (
@@ -194,7 +206,7 @@ export default function ClientDisputes() {
             action={
               <Link
                 to="/dashboard/orders"
-                className="inline-flex min-h-11 items-center rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+                className="inline-flex min-h-11 items-center rounded-xl bg-ink-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
               >
                 {t("client.disputes.goOrders")}
               </Link>
@@ -203,7 +215,7 @@ export default function ClientDisputes() {
         </Card>
       ) : (
         <>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-ink-500">
             {t("client.disputes.count", null, {
               count: meta.total ?? disputes.length,
             })}
@@ -218,11 +230,15 @@ export default function ClientDisputes() {
               return (
                 <li key={dispute.id}>
                   <Card className="overflow-hidden">
-                    <div className="flex flex-col gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="flex flex-col gap-4 border-b border-ink-100 p-5 sm:flex-row sm:items-start sm:justify-between">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <Scale size={18} className="text-rose-600" aria-hidden="true" />
-                          <h2 className="text-base font-semibold text-slate-900">
+                          <Scale
+                            size={18}
+                            className="text-rose-600"
+                            aria-hidden="true"
+                          />
+                          <h2 className="text-base font-semibold text-ink-950">
                             {disputeReasonLabel(dispute.reason, t)}
                           </h2>
                           <StatusBadge status={dispute.status} />
@@ -232,13 +248,14 @@ export default function ClientDisputes() {
                             </Badge>
                           )}
                         </div>
-                        <p className="mt-2 whitespace-pre-line text-sm leading-6 text-slate-600">
-                          {dispute.description || t("client.disputes.noDescription")}
+                        <p className="mt-2 whitespace-pre-line text-sm leading-6 text-ink-600">
+                          {dispute.description ||
+                            t("client.disputes.noDescription")}
                         </p>
                       </div>
                       <Link
                         to={`/dashboard/orders/${dispute.orderId}`}
-                        className="inline-flex min-h-11 shrink-0 items-center rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:border-sky-500 hover:text-sky-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+                        className="inline-flex min-h-11 shrink-0 items-center rounded-xl border border-ink-300 px-4 py-2.5 text-sm font-semibold text-ink-700 hover:border-ink-500 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                       >
                         {t("client.disputes.viewOrder", null, {
                           id: dispute.orderId,
@@ -248,49 +265,55 @@ export default function ClientDisputes() {
 
                     <dl className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
                       <div>
-                        <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                        <dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">
                           {t("client.disputes.opened")}
                         </dt>
-                        <dd className="mt-1 text-sm text-slate-700">
+                        <dd className="mt-1 text-sm text-ink-700">
                           {formatDateTime(dispute.createdAt)}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                        <dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">
                           {t("client.disputes.lastUpdate")}
                         </dt>
-                        <dd className="mt-1 text-sm text-slate-700">
-                          {formatDateTime(dispute.updatedAt || dispute.resolvedAt || dispute.createdAt)}
+                        <dd className="mt-1 text-sm text-ink-700">
+                          {formatDateTime(
+                            dispute.updatedAt ||
+                              dispute.resolvedAt ||
+                              dispute.createdAt,
+                          )}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                        <dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">
                           {t("client.disputes.order")}
                         </dt>
-                        <dd className="mt-1 text-sm text-slate-700">{dispute.orderId}</dd>
+                        <dd className="mt-1 text-sm text-ink-700">
+                          {dispute.orderId}
+                        </dd>
                       </div>
                       <div>
-                        <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                        <dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">
                           {t("client.disputes.status")}
                         </dt>
-                        <dd className="mt-1 text-sm text-slate-700">
+                        <dd className="mt-1 text-sm text-ink-700">
                           {statusLabel(dispute.status || "unknown", t)}
                         </dd>
                       </div>
                     </dl>
 
-                    <div className="border-t border-slate-100 bg-slate-50/60 px-5 py-4">
+                    <div className="border-t border-ink-100 bg-ink-50/60 px-5 py-4">
                       <div className="flex items-start gap-2">
                         <MessageSquare
                           size={17}
-                          className="mt-0.5 shrink-0 text-slate-400"
+                          className="mt-0.5 shrink-0 text-ink-500"
                           aria-hidden="true"
                         />
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                          <p className="text-xs font-semibold uppercase tracking-wide text-ink-500">
                             {t("client.disputes.providerResponse")}
                           </p>
-                          <p className="mt-1 whitespace-pre-line text-sm leading-6 text-slate-700">
+                          <p className="mt-1 whitespace-pre-line text-sm leading-6 text-ink-700">
                             {dispute.providerResponse ||
                               t("client.disputes.noResponse")}
                           </p>
@@ -301,7 +324,7 @@ export default function ClientDisputes() {
                         <div className="mt-4">
                           {confirmId === dispute.id ? (
                             <div className="rounded-xl border border-rose-200 bg-white p-4">
-                              <p className="text-sm font-medium text-slate-800">
+                              <p className="text-sm font-medium text-ink-900">
                                 {t("client.disputes.cancelConfirm")}
                               </p>
                               <div className="mt-3 flex flex-wrap gap-2">

@@ -38,17 +38,17 @@ export default function PathSpotlight() {
   };
 
   return (
-    <div className="mb-12 rounded-2xl border border-sky-200 bg-gradient-to-br from-sky-50 via-white to-white p-6 md:p-8">
+    <div className="mb-12 rounded-2xl border border-ink-200 bg-gradient-to-br from-ink-50 via-white to-white p-6 md:p-8">
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-end">
         <div className="min-w-0">
-          <p className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-white px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-sky-800">
+          <p className="inline-flex items-center gap-2 rounded-full border border-ink-200 bg-white px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-ink-950">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             {t("service.paths.spotlight.badge")}
           </p>
-          <h3 className="mt-4 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          <h3 className="mt-4 text-2xl font-bold tracking-tight text-ink-950 sm:text-3xl">
             {t("service.paths.spotlight.title")}
           </h3>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-600 sm:text-base">
             {t("service.paths.spotlight.body")}
           </p>
         </div>
@@ -63,7 +63,7 @@ export default function PathSpotlight() {
           />
 
           <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-ink-500">
               {t(
                 "service.paths.spotlight.meta",
                 "{count} steps · {xp} XP · saved on this device",
@@ -72,7 +72,7 @@ export default function PathSpotlight() {
             </p>
             <Link
               to={getPathHref(path)}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-sky-700 bg-white px-5 text-sm font-semibold text-sky-800 transition-colors hover:bg-sky-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-ink-900 bg-white px-5 text-sm font-semibold text-ink-950 transition-colors hover:bg-ink-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
             >
               {t("service.paths.spotlight.cta")}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -81,19 +81,19 @@ export default function PathSpotlight() {
         </div>
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-sky-100 pt-4">
-        <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-500">
+      <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-ink-100 pt-4">
+        <span className="text-[10px] font-semibold uppercase tracking-widest text-ink-500">
           {t("service.paths.spotlight.sample")}
         </span>
         {path.steps.slice(0, 3).map((step) => (
           <span
             key={step.id}
-            className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs text-slate-600"
+            className="rounded-full border border-ink-200 bg-white px-3 py-1 text-xs text-ink-600"
           >
             {step.title}
           </span>
         ))}
-        <span className="text-xs text-slate-500">
+        <span className="text-xs text-ink-500">
           {t("service.paths.spotlight.more", "+{count} more", {
             count: Math.max(path.steps.length - 3, 0),
           })}

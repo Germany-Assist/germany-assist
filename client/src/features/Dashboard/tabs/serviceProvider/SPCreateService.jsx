@@ -32,8 +32,8 @@ export default function SPCreateService() {
   if (isLoading) {
     return (
       <div className="w-full min-h-[60vh] flex flex-col items-center justify-center space-y-4">
-        <div className="w-10 h-10 border-4 border-slate-200 border-t-slate-900 rounded-full animate-spin" />
-        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">
+        <div className="w-10 h-10 border-4 border-ink-200 border-t-ink-950 rounded-full animate-spin" />
+        <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-ink-500">
           {t("provider.legacy.loadingServiceData")}
         </p>
       </div>
@@ -43,7 +43,11 @@ export default function SPCreateService() {
   return (
     <div>
       {id ? (
-        <ServiceWizard isEditMode={true} initialData={existingServiceData} />
+        <ServiceWizard
+          isEditMode={true}
+          initialData={existingServiceData}
+          priceLocked={Boolean(existingServiceData?.priceLocked)}
+        />
       ) : (
         <ServiceWizard />
       )}

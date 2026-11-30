@@ -87,17 +87,27 @@ export default function ClientEvents() {
                   height: "100px",
                   background: event.thumbnail
                     ? `url(${event.thumbnail}) center/cover`
-                    : "linear-gradient(120deg, rgba(2,76,238,0.12), rgba(73,183,223,0.18))",
+                    : "linear-gradient(120deg, rgba(10, 10, 10,0.12), rgba(160, 160, 160,0.18))",
                   position: "relative",
                 }}
               >
-                <div style={{ position: "absolute", top: "9px", left: "9px", display: "flex", gap: "5px" }}>
+                <div
+                  style={{
+                    position: "absolute",
+                    top: "9px",
+                    left: "9px",
+                    display: "flex",
+                    gap: "5px",
+                  }}
+                >
                   <Badge tone="green">{t("client.events.upcoming")}</Badge>
                   <Badge tone="sky">{t("client.events.free")}</Badge>
                 </div>
               </div>
               <div style={{ padding: "13px 15px" }}>
-                <div style={{ fontSize: "13.5px", fontWeight: 600 }}>{event.title}</div>
+                <div style={{ fontSize: "13.5px", fontWeight: 600 }}>
+                  {event.title}
+                </div>
                 <div
                   style={{
                     fontSize: "11.5px",
@@ -112,19 +122,50 @@ export default function ClientEvents() {
                 >
                   {event.description}
                 </div>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginTop: "9px", fontSize: "11px", color: C.muted }}>
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: "10px",
+                    marginTop: "9px",
+                    fontSize: "11px",
+                    color: C.muted,
+                  }}
+                >
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "4px",
+                    }}
+                  >
                     <Calendar size={12} /> {formatDate(event.eventDate)}
                   </span>
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "4px",
+                    }}
+                  >
                     <Clock size={12} /> {event.startTime}
                   </span>
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "4px",
+                    }}
+                  >
                     <Users size={12} /> {event.registeredCount}/{event.capacity}
                   </span>
                 </div>
                 <div style={{ display: "flex", gap: "6px", marginTop: "12px" }}>
-                  <Button variant="secondary" onClick={() => setDetail(event)} style={{ padding: "5px 10px", fontSize: "11px" }}>
+                  <Button
+                    variant="secondary"
+                    onClick={() => setDetail(event)}
+                    style={{ padding: "5px 10px", fontSize: "11px" }}
+                  >
                     {t("client.events.details")}
                   </Button>
                   <Button
@@ -161,7 +202,14 @@ export default function ClientEvents() {
                 <Badge tone="blue">{t("client.events.alwaysRecorded")}</Badge>
               )}
             </div>
-            <p style={{ fontSize: "12.5px", color: C.muted, lineHeight: 1.6, margin: "0 0 12px" }}>
+            <p
+              style={{
+                fontSize: "12.5px",
+                color: C.muted,
+                lineHeight: 1.6,
+                margin: "0 0 12px",
+              }}
+            >
               {detail.description}
             </p>
             <div style={{ display: "grid", gap: "7px", fontSize: "12px" }}>
@@ -178,7 +226,13 @@ export default function ClientEvents() {
                 <Row label={t("client.events.notes")} value={detail.notes} />
               )}
             </div>
-            <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "16px" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+                marginTop: "16px",
+              }}
+            >
               <Button
                 icon={Video}
                 onClick={() => {
@@ -208,9 +262,13 @@ export default function ClientEvents() {
 
 function Row({ label, value }) {
   return (
-    <div style={{ display: "flex", gap: "12px", justifyContent: "space-between" }}>
+    <div
+      style={{ display: "flex", gap: "12px", justifyContent: "space-between" }}
+    >
       <span style={{ color: C.muted }}>{label}</span>
-      <span style={{ fontWeight: 600, textAlign: "right" }}>{value || "—"}</span>
+      <span style={{ fontWeight: 600, textAlign: "right" }}>
+        {value || "—"}
+      </span>
     </div>
   );
 }

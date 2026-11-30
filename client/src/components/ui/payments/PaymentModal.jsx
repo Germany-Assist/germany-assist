@@ -1,10 +1,4 @@
-import React, {
-  useCallback,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from "react";
+import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import { loadStripe } from "@stripe/stripe-js";
 import {
   Elements,
@@ -44,9 +38,7 @@ function withAmount(text, amountText) {
   return parts.map((part, index) => (
     <React.Fragment key={index}>
       {index > 0 && (
-        <span className="font-bold not-italic text-slate-900 dark:text-white">
-          {amountText}
-        </span>
+        <span className="font-bold not-italic text-ink-950 ">{amountText}</span>
       )}
       {part}
     </React.Fragment>
@@ -135,7 +127,12 @@ const CheckoutForm = ({
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (!stripe || !elements) {
-      setError(t("public.payment.formLoading", "The payment form is still loading. Please try again."));
+      setError(
+        t(
+          "public.payment.formLoading",
+          "The payment form is still loading. Please try again.",
+        ),
+      );
       return;
     }
     setLoading(true);
@@ -147,14 +144,20 @@ const CheckoutForm = ({
       });
 
       if (result.error) {
-        setError(result.error.message || t("public.payment.declined", "Your card was declined."));
+        setError(
+          result.error.message ||
+            t("public.payment.declined", "Your card was declined."),
+        );
         return;
       }
       if (result.paymentIntent?.status === "succeeded") {
         onPaymentSuccess?.();
       } else {
         setError(
-          t("public.payment.confirmError", "We could not confirm the payment. Please try again."),
+          t(
+            "public.payment.confirmError",
+            "We could not confirm the payment. Please try again.",
+          ),
         );
       }
     } catch (err) {
@@ -173,10 +176,10 @@ const CheckoutForm = ({
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="space-y-4">
-        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-500">
           {t("public.payment.cardDetails", "Card details")}
         </p>
-        <div className="rounded-2xl border border-light-200 bg-white p-5 dark:border-white/5 dark:bg-dark-900 shadow-inner">
+        <div className="rounded-2xl border border-paper-line bg-white p-5 shadow-inner">
           <CardElement
             options={{
               style: {
@@ -195,9 +198,13 @@ const CheckoutForm = ({
       {error && (
         <p
           role="alert"
-          className="flex items-start gap-2 text-sm text-red-600 dark:text-red-400 font-semibold bg-red-500/10 p-3 rounded-xl"
+          className="flex items-start gap-2 text-sm text-red-600 font-semibold bg-red-500/10 p-3 rounded-xl"
         >
-          <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+          <AlertCircle
+            size={16}
+            className="mt-0.5 shrink-0"
+            aria-hidden="true"
+          />
           <span>{error}</span>
         </p>
       )}
@@ -206,7 +213,7 @@ const CheckoutForm = ({
         type="submit"
         disabled={loading || !stripe}
         aria-busy={loading}
-        className="w-full bg-accent py-5 rounded-2xl text-white font-black uppercase tracking-widest hover:brightness-110 transition-all active:scale-95 shadow-xl shadow-accent/25 disabled:grayscale disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+        className="w-full bg-ink-900 py-5 rounded-2xl text-white font-semibold uppercase tracking-widest hover:brightness-110 transition-all active:scale-95 shadow-xl shadow-accent/25 disabled:grayscale disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
       >
         {loading ? (
           <span className="inline-flex items-center gap-2">
@@ -224,7 +231,7 @@ const CheckoutForm = ({
         )}
       </button>
 
-      <div className="flex items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+      <div className="flex items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-widest text-ink-500">
         <Lock size={12} aria-hidden="true" />{" "}
         {t("public.payment.secure", "Secure payment · EUR")}
       </div>
@@ -272,7 +279,10 @@ const PaymentModal = ({
   };
 
   const successCopy = isFree
-    ? t("public.payment.freeSuccess", "This service is free. Your booking has been confirmed.")
+    ? t(
+        "public.payment.freeSuccess",
+        "This service is free. Your booking has been confirmed.",
+      )
     : t(
         "public.payment.paidSuccess",
         "Your payment was received and your booking is confirmed.",
@@ -285,7 +295,7 @@ const PaymentModal = ({
         tabIndex={-1}
         aria-hidden="true"
         onClick={handleClose}
-        className="absolute inset-0 h-full w-full cursor-default bg-light-950/60 backdrop-blur-md dark:bg-black/80 animate-in fade-in"
+        className="absolute inset-0 h-full w-full cursor-default bg-white/60 backdrop-blur-md animate-in fade-in"
       />
 
       <div
@@ -294,14 +304,14 @@ const PaymentModal = ({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={step === "success" ? descriptionId : undefined}
-        className="relative z-10 w-full max-w-md bg-white dark:bg-dark-950 rounded-[3rem] overflow-hidden shadow-[0_32px_64px_-15px_rgba(0,0,0,0.3)] ring-1 ring-black/5 animate-in zoom-in-95 max-h-[90vh] overflow-y-auto"
+        className="relative z-10 w-full max-w-md bg-white rounded-2xl overflow-hidden shadow-[0_32px_64px_-15px_rgba(0,0,0,0.3)] ring-1 ring-black/5 animate-in zoom-in-95 max-h-[90vh] overflow-y-auto"
       >
         <button
           type="button"
           onClick={handleClose}
           disabled={processing}
           aria-label={t("public.payment.close", "Close checkout")}
-          className="absolute right-6 top-6 h-11 w-11 inline-flex items-center justify-center text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors z-10 rounded-full disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="absolute right-6 top-6 h-11 w-11 inline-flex items-center justify-center text-ink-500 hover:text-ink-950 transition-colors z-10 rounded-full disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900"
         >
           <X size={20} aria-hidden="true" />
         </button>
@@ -309,22 +319,22 @@ const PaymentModal = ({
         {step !== "success" ? (
           <>
             <div className="p-10 pb-0">
-              <div className="w-14 h-14 bg-accent/10 rounded-2xl flex items-center justify-center text-accent mb-6">
+              <div className="w-14 h-14 bg-ink-100 rounded-2xl flex items-center justify-center text-ink-900 mb-6">
                 <ShieldCheck size={32} aria-hidden="true" />
               </div>
               <h2
                 id={titleId}
-                className="text-3xl font-black text-slate-900 dark:text-white tracking-tight"
+                className="text-3xl font-semibold text-ink-950 tracking-tight"
               >
                 {t("public.payment.checkout", "Checkout")}
               </h2>
               {serviceTitle && (
-                <p className="text-sm font-bold text-slate-600 dark:text-slate-300 mt-2">
+                <p className="text-sm font-bold text-ink-600 mt-2">
                   {serviceTitle}
                   {optionLabel ? ` · ${optionLabel}` : ""}
                 </p>
               )}
-              <p className="text-slate-500 dark:text-slate-400 mt-2 mb-8 italic">
+              <p className="text-ink-500 mt-2 mb-8 italic">
                 {withAmount(
                   t(
                     "public.payment.chargeIntro",
@@ -334,7 +344,7 @@ const PaymentModal = ({
                 )}
               </p>
             </div>
-            <div className="bg-light-50/50 dark:bg-white/5 p-10 pt-8">
+            <div className="bg-light-50/50 p-10 pt-8">
               <Elements stripe={stripePromise}>
                 <CheckoutForm
                   clientSecret={clientSecret}
@@ -352,13 +362,13 @@ const PaymentModal = ({
             </div>
             <h2
               id={titleId}
-              className="text-3xl font-black text-slate-900 dark:text-white tracking-tight"
+              className="text-3xl font-semibold text-ink-950 tracking-tight"
             >
               {t("public.payment.confirmed", "Booking confirmed")}
             </h2>
             <p
               id={descriptionId}
-              className="text-slate-600 dark:text-slate-300 mt-3 mb-8 text-sm leading-relaxed"
+              className="text-ink-600 mt-3 mb-8 text-sm leading-relaxed"
             >
               {successCopy}
               {!isFree && amount > 0 && (
@@ -376,7 +386,7 @@ const PaymentModal = ({
               <Link
                 to="/dashboard/orders"
                 onClick={handleClose}
-                className="w-full flex items-center justify-center gap-2 bg-slate-900 dark:bg-white text-white dark:text-black font-black uppercase tracking-widest text-xs py-4 rounded-2xl hover:bg-accent hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+                className="w-full flex items-center justify-center gap-2 bg-ink-950 text-white font-semibold uppercase tracking-widest text-xs py-4 rounded-2xl hover:bg-ink-900 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
               >
                 {t("public.payment.viewOrders", "View my orders")}
                 <ArrowRight size={16} aria-hidden="true" />
@@ -386,7 +396,7 @@ const PaymentModal = ({
                 <Link
                   to={`/timeline/${timelineId}`}
                   onClick={handleClose}
-                  className="w-full flex items-center justify-center gap-2 border border-light-200 dark:border-white/10 text-slate-700 dark:text-slate-200 font-black uppercase tracking-widest text-xs py-4 rounded-2xl hover:border-accent hover:text-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="w-full flex items-center justify-center gap-2 border border-paper-line text-ink-700 font-semibold uppercase tracking-widest text-xs py-4 rounded-2xl hover:border-ink-900 hover:text-ink-900 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900"
                 >
                   {t("public.payment.openTimeline", "Open my timeline")}
                   <ArrowRight size={16} aria-hidden="true" />
@@ -396,7 +406,7 @@ const PaymentModal = ({
               <button
                 type="button"
                 onClick={handleClose}
-                className="w-full text-slate-500 dark:text-slate-400 font-bold uppercase tracking-widest text-[10px] py-3 rounded-2xl hover:text-slate-900 dark:hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="w-full text-ink-500 font-bold uppercase tracking-widest text-[10px] py-3 rounded-2xl hover:text-ink-950 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900"
               >
                 {t("public.payment.closeButton", "Close")}
               </button>

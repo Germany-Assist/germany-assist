@@ -95,9 +95,7 @@ export default function NotificationsPage({ role = "client" }) {
       setNotifications(response?.notifications || []);
       setMeta(response?.meta || { page: 1, pages: 1, total: 0 });
     } catch (err) {
-      setError(
-        errorText(err, t("client.notifications.loadError"), t),
-      );
+      setError(errorText(err, t("client.notifications.loadError"), t));
     } finally {
       setLoading(false);
     }
@@ -148,13 +146,7 @@ export default function NotificationsPage({ role = "client" }) {
       adjustUnreadCount(-1);
     } catch (err) {
       setNoticeTone("error");
-      setNotice(
-        errorText(
-          err,
-          t("client.notifications.markReadError"),
-          t,
-        ),
-      );
+      setNotice(errorText(err, t("client.notifications.markReadError"), t));
     } finally {
       setMarkingId(null);
     }
@@ -184,9 +176,7 @@ export default function NotificationsPage({ role = "client" }) {
       setReloadKey((key) => key + 1);
     } catch (err) {
       setNoticeTone("error");
-      setNotice(
-        errorText(err, t("client.notifications.markAllError"), t),
-      );
+      setNotice(errorText(err, t("client.notifications.markAllError"), t));
     } finally {
       setMarkingAll(false);
     }
@@ -227,7 +217,7 @@ export default function NotificationsPage({ role = "client" }) {
       {notice && <InlineNotice tone={noticeTone}>{notice}</InlineNotice>}
 
       <div className="flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 text-sm text-slate-500">
+        <span className="inline-flex items-center gap-1.5 text-sm text-ink-500">
           <Filter size={15} aria-hidden="true" />
           {t("client.notifications.show")}
         </span>
@@ -245,10 +235,10 @@ export default function NotificationsPage({ role = "client" }) {
                 setFilter(option.value);
                 setPage(1);
               }}
-              className={`inline-flex min-h-11 items-center rounded-xl border px-4 py-2 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 ${
+              className={`inline-flex min-h-11 items-center rounded-xl border px-4 py-2 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 ${
                 filter === option.value
-                  ? "border-sky-700 bg-sky-700 text-white"
-                  : "border-slate-300 bg-white text-slate-600 hover:border-sky-500 hover:text-sky-700"
+                  ? "border-ink-900 bg-ink-900 text-white"
+                  : "border-ink-300 bg-white text-ink-600 hover:border-ink-500 hover:text-ink-900"
               }`}
             >
               {option.label}
@@ -257,7 +247,7 @@ export default function NotificationsPage({ role = "client" }) {
                   className={`ml-2 rounded-full px-1.5 py-0.5 text-[11px] font-bold ${
                     filter === "unread"
                       ? "bg-white/20 text-white"
-                      : "bg-sky-100 text-sky-800"
+                      : "bg-ink-100 text-ink-950"
                   }`}
                 >
                   {unreadCount}
@@ -267,7 +257,7 @@ export default function NotificationsPage({ role = "client" }) {
           ))}
         </div>
         {!loading && !error && (
-          <span className="ml-auto text-sm text-slate-500">
+          <span className="ml-auto text-sm text-ink-500">
             {t("client.notifications.unreadOnPage", null, {
               count: currentFilterUnread,
             })}
@@ -276,7 +266,10 @@ export default function NotificationsPage({ role = "client" }) {
       </div>
 
       {error ? (
-        <ErrorState message={error} onRetry={() => setReloadKey((key) => key + 1)} />
+        <ErrorState
+          message={error}
+          onRetry={() => setReloadKey((key) => key + 1)}
+        />
       ) : loading ? (
         <LoadingState label={t("client.notifications.loading")} rows={4} />
       ) : notifications.length === 0 ? (
@@ -306,22 +299,25 @@ export default function NotificationsPage({ role = "client" }) {
         <>
           <ul className="space-y-3">
             {notifications.map((notification) => {
-              const link = notificationLink(notification, profile?.role || role);
+              const link = notificationLink(
+                notification,
+                profile?.role || role,
+              );
               const externalLink = Boolean(link && /^https?:\/\//i.test(link));
               const busy = markingId === notification.id;
               return (
                 <li key={notification.id}>
                   <Card
                     className={`p-4 sm:p-5 ${
-                      notification.isRead ? "" : "border-sky-200 bg-sky-50/40"
+                      notification.isRead ? "" : "border-ink-200 bg-ink-50/40"
                     }`}
                   >
                     <div className="flex items-start gap-3">
                       <span
                         className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
                           notification.isRead
-                            ? "bg-slate-100 text-slate-500"
-                            : "bg-sky-100 text-sky-700"
+                            ? "bg-ink-100 text-ink-500"
+                            : "bg-ink-100 text-ink-900"
                         }`}
                       >
                         <Bell size={18} aria-hidden="true" />
@@ -346,15 +342,15 @@ export default function NotificationsPage({ role = "client" }) {
                                 : undefined
                             }
                             title={formatDateTime(notification.createdAt)}
-                            className="text-xs text-slate-500"
+                            className="text-xs text-ink-500"
                           >
                             {timeAgo(notification.createdAt, t)}
                           </time>
                         </div>
-                        <p className="mt-2 text-sm leading-6 text-slate-800">
+                        <p className="mt-2 text-sm leading-6 text-ink-900">
                           {notification.message}
                         </p>
-                        <p className="mt-1 text-xs text-slate-400">
+                        <p className="mt-1 text-xs text-ink-500">
                           {formatDateTime(notification.createdAt)}
                         </p>
 
@@ -370,7 +366,7 @@ export default function NotificationsPage({ role = "client" }) {
                                     handleMarkRead(notification);
                                   }
                                 }}
-                                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+                                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-ink-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                               >
                                 {t("client.notifications.open")}
                                 <ExternalLink size={15} aria-hidden="true" />
@@ -384,7 +380,7 @@ export default function NotificationsPage({ role = "client" }) {
                                     handleOpen(notification, link);
                                   }
                                 }}
-                                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+                                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-ink-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                               >
                                 {t("client.notifications.open")}
                                 <ExternalLink size={15} aria-hidden="true" />
@@ -406,7 +402,7 @@ export default function NotificationsPage({ role = "client" }) {
 
                       <ArrowRight
                         size={17}
-                        className="mt-2 hidden shrink-0 text-slate-300 sm:block"
+                        className="mt-2 hidden shrink-0 text-ink-300 sm:block"
                         aria-hidden="true"
                       />
                     </div>

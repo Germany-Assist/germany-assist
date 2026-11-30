@@ -1,9 +1,9 @@
 import React, { useEffect } from "react";
+import { Check } from "lucide-react";
 import { useT } from "../../../i18n";
 
 const GuideModal = ({ isOpen, onClose, data }) => {
   const t = useT();
-  // Prevent scrolling when modal is open
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
@@ -15,59 +15,78 @@ const GuideModal = ({ isOpen, onClose, data }) => {
     };
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen || !data) return null;
 
-  const { icon, title, desc, benefits } = data;
+  const { Icon, title, desc, benefits } = data;
 
   return (
     <div
-      className="fixed inset-0 z-[500] flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[500] flex items-center justify-center bg-ink-950/60 p-4 backdrop-blur-sm"
       onClick={onClose}
+      role="presentation"
     >
       <div
-        className="relative w-full max-w-lg transform overflow-hidden rounded-2xl bg-white shadow-2xl transition-all"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="guide-title"
+        className="relative w-full max-w-md overflow-hidden rounded-2xl border border-paper-line bg-white shadow-lift"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Accent Bar (Optional style touch) */}
-        <div className="h-2 bg-blue-600" />
-
-        <div className="p-8">
-          {/* Header */}
-          <div className="mb-6 text-center">
-            <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-blue-50 text-4xl">
-              {icon}
-            </div>
-            <h2 className="text-2xl font-bold text-slate-800">{title}</h2>
-            <p className="mt-2 text-slate-600 leading-relaxed">{desc}</p>
+        <div className="p-7 sm:p-8">
+          <div className="mb-6">
+            {Icon && (
+              <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-full border border-paper-line text-ink-900">
+                <Icon
+                  className="h-5 w-5"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
+              </div>
+            )}
+            <h2
+              id="guide-title"
+              className="font-display text-3xl leading-tight text-ink-950"
+            >
+              {title}
+            </h2>
+            <p className="mt-2 text-[13.5px] leading-relaxed text-ink-500">
+              {desc}
+            </p>
           </div>
 
-          {/* Benefits List */}
-          <ul className="mb-8 space-y-4">
+          <ul className="mb-8 space-y-3 border-t border-paper-line pt-5">
             {benefits.map((benefit, index) => (
               <li key={index} className="flex items-start gap-3">
-                <span className="flex-shrink-0 text-xl">{benefit.icon}</span>
-                <span className="text-sm leading-snug text-slate-700">
+                <span className="mt-0.5 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full bg-ink-900 text-white">
+                  <Check
+                    className="h-2.5 w-2.5"
+                    strokeWidth={3}
+                    aria-hidden="true"
+                  />
+                </span>
+                <span className="text-[13px] leading-snug text-ink-700">
                   {benefit.text}
                 </span>
               </li>
             ))}
           </ul>
 
-          {/* Action Buttons */}
-          <div className="space-y-3">
+          <div className="space-y-2">
             <button
+              type="button"
               onClick={onClose}
-              className="w-full rounded-xl bg-blue-600 py-4 font-bold text-white shadow-lg shadow-blue-200 transition-all hover:bg-blue-700 active:scale-[0.98]"
+              className="btn-primary w-full"
             >
               {t("auth.guide.gotIt")}
-            </button>
-
-            <button
-              onClick={() => alert(t("auth.guide.comingSoon"))}
-              className="group flex w-full items-center justify-center gap-2 py-2 text-sm font-medium text-slate-400 hover:text-blue-600 transition-colors"
-            >
-              <span>📄</span>
-              <span className="group-hover:underline">{t("auth.guide.viewFull")}</span>
             </button>
           </div>
         </div>

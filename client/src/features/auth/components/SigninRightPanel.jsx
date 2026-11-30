@@ -1,6 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Eye, EyeOff, ShieldCheck } from "lucide-react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  ShieldCheck,
+} from "lucide-react";
 import { useAuth } from "../../../contexts/AuthContext";
 import { getErrorMessage } from "../../../api/errorMessages";
 import { useT } from "../../../i18n";
@@ -201,35 +207,36 @@ const SigninRightPanel = () => {
     <div
       id="main-content"
       role="main"
-      className="flex-1 flex flex-col justify-center items-center py-9 px-5 overflow-y-auto text-left"
+      className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-5 py-12 text-left sm:px-10"
     >
-      <div className="w-full max-w-[560px]">
+      <div className="w-full max-w-[400px]">
         {justVerified && !challenge && (
           <div
             role="status"
-            className="flex items-start gap-2.5 p-3 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] text-[#166534] text-sm mb-4"
+            className="mb-5 flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-[13px] text-emerald-800"
           >
-            <span aria-hidden="true">✓</span>
+            <CheckCircle2
+              className="mt-px h-4 w-4 shrink-0"
+              aria-hidden="true"
+            />
             <span>{t("auth.signin.verified")}</span>
           </div>
         )}
 
         {challenge ? (
           <>
-            <div className="text-[0.6rem] font-bold text-[#3f75e7] tracking-widest mb-1 uppercase">
-              {t("auth.2fa.title")}
-            </div>
-            <h1 className="text-[1.35rem] font-bold text-[#111827] tracking-tight mb-1">
+            <p className="eyebrow">{t("auth.2fa.title")}</p>
+            <h1 className="mt-3 font-display text-[38px] leading-[1.02] tracking-[-0.01em] text-[#0a0a0a]">
               {t("auth.2fa.title")}
             </h1>
-            <p className="text-[0.83rem] text-[#6B7280] mb-5 leading-relaxed">
+            <p className="mb-6 mt-3 text-[13.5px] leading-relaxed text-[#6c6c6c]">
               {t("auth.2fa.subtitle")}
             </p>
 
-            <div className="flex items-center gap-2 p-3 rounded-xl bg-[#F9FAFB] border border-[#E5E7EB] text-sm text-[#111827] mb-4">
+            <div className="mb-4 flex items-center gap-2.5 rounded-lg border border-[#ebecED] bg-[#fafafa] p-3 text-[13px] text-[#0a0a0a]">
               <ShieldCheck
-                size={18}
-                className="text-[#024CEE] flex-shrink-0"
+                size={16}
+                className="flex-shrink-0 text-[#0a0a0a]"
                 aria-hidden="true"
               />
               <span className="break-all">{email}</span>
@@ -238,28 +245,34 @@ const SigninRightPanel = () => {
             {error && (
               <div
                 role="alert"
-                className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-sm mb-3.5"
+                className="mb-4 flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 p-3 text-[13px] text-red-800"
               >
-                <span aria-hidden="true">⚠</span>
+                <AlertCircle
+                  className="mt-px h-4 w-4 shrink-0"
+                  aria-hidden="true"
+                />
                 <span>{error}</span>
               </div>
             )}
             {status && (
               <div
                 role="status"
-                className="flex items-start gap-2.5 p-3 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] text-[#166534] text-sm mb-3.5"
+                className="mb-4 flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-[13px] text-emerald-800"
               >
-                <span aria-hidden="true">✓</span>
+                <CheckCircle2
+                  className="mt-px h-4 w-4 shrink-0"
+                  aria-hidden="true"
+                />
                 <span>{status}</span>
               </div>
             )}
 
             <form onSubmit={handleVerify2fa}>
               <fieldset>
-                <legend className="block text-xs font-medium text-[#111827] mb-2">
+                <legend className="mb-2 block text-[13px] font-medium text-[#0a0a0a]">
                   {t("auth.2fa.label")}
                 </legend>
-                <div className="grid grid-cols-6 gap-2 mb-4">
+                <div className="mb-5 grid grid-cols-6 gap-2">
                   {code.map((digit, index) => (
                     <input
                       key={index}
@@ -276,10 +289,10 @@ const SigninRightPanel = () => {
                       onFocus={(e) => e.target.select()}
                       aria-label={`${t("auth.2fa.codeLabel")} ${index + 1} / ${CODE_LENGTH}`}
                       aria-invalid={error ? "true" : "false"}
-                      className={`w-full min-w-0 h-12 sm:h-14 border-2 rounded-xl text-center text-lg font-bold text-[#111827] bg-white outline-none transition-all ${
-                        digit ? "border-[#024CEE] bg-[#EBF4FF]" : "border-[#E5E7EB]"
-                      } focus:border-[#024CEE] focus:shadow-[0_0_0_3px_rgba(2,76,238,0.1)] ${
-                        error ? "border-red-500 bg-[#FEF2F2]" : ""
+                      className={`h-12 w-full min-w-0 rounded-lg border text-center text-lg font-medium text-[#0a0a0a] outline-none transition-colors sm:h-14 ${
+                        digit ? "border-[#0a0a0a] bg-white" : "border-[#ebecED]"
+                      } focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a] ${
+                        error ? "border-red-500 bg-red-50" : ""
                       }`}
                     />
                   ))}
@@ -289,7 +302,7 @@ const SigninRightPanel = () => {
               <button
                 type="submit"
                 disabled={isPending || !isCodeComplete}
-                className="w-full min-h-11 py-3 rounded-lg bg-[#024CEE] text-white font-semibold text-sm cursor-pointer transition-all hover:bg-[#0341cc] disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
+                className="btn-primary w-full disabled:opacity-40"
               >
                 {isPending ? t("auth.2fa.verifying") : t("auth.2fa.verify")}
               </button>
@@ -299,12 +312,12 @@ const SigninRightPanel = () => {
                 </p>
               )}
 
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mt-3">
+              <div className="mt-4 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                 <button
                   type="button"
                   onClick={handleResend2fa}
                   disabled={resendCooldown > 0 || isResending}
-                  className="min-h-11 px-2 text-sm text-[#024CEE] font-medium bg-transparent border-none cursor-pointer underline-offset-2 hover:underline disabled:text-[#6B7280] disabled:no-underline disabled:cursor-not-allowed text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
+                  className="inline-flex min-h-11 items-center px-0 text-left text-[13px] font-medium text-[#0a0a0a] underline decoration-[#dddddd] underline-offset-4 hover:decoration-[#0a0a0a] disabled:cursor-not-allowed disabled:text-[#6c6c6c] disabled:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
                 >
                   {isResending
                     ? t("auth.2fa.resending")
@@ -315,7 +328,7 @@ const SigninRightPanel = () => {
                 <button
                   type="button"
                   onClick={handleBackToCredentials}
-                  className="min-h-11 px-2 text-sm text-[#6B7280] bg-transparent border-none cursor-pointer hover:text-[#111827] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
+                  className="inline-flex min-h-11 items-center px-0 text-left text-[13px] text-[#6c6c6c] hover:text-[#0a0a0a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
                 >
                   ← {t("auth.2fa.back")}
                 </button>
@@ -324,27 +337,25 @@ const SigninRightPanel = () => {
           </>
         ) : (
           <>
-            <div className="text-[0.6rem] font-bold text-[#3f75e7] tracking-widest mb-1 uppercase">
-              {t("auth.signin.eyebrow")}
-            </div>
-            <h1 className="text-[1.35rem] font-bold text-[#111827] tracking-tight mb-1">
+            <p className="eyebrow">{t("auth.signin.eyebrow")}</p>
+            <h1 className="mt-3 font-display text-[40px] leading-[1.02] tracking-[-0.01em] text-[#0a0a0a]">
               {t("auth.signin.title")}
             </h1>
-            <p className="text-[0.83rem] text-[#6B7280] mb-5 leading-relaxed">
+            <p className="mb-6 mt-3 text-[13.5px] leading-relaxed text-[#6c6c6c]">
               {t("auth.signin.subtitle")}
             </p>
 
             {next && (
-              <p className="text-xs text-[#6B7280] mb-4">
+              <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.08em] text-[#6c6c6c]">
                 {t("auth.signin.redirectHint")}
               </p>
             )}
 
-            <div className="flex flex-col gap-2.25 mb-4">
+            <div className="mb-4 flex flex-col gap-2">
               <GoogleLoginButton
                 signin={true}
                 authStyle={
-                  "flex items-center justify-center gap-2.5 w-full min-h-11 py-[11px] border border-[#E5E7EB] rounded-[10px] bg-white text-[0.86rem] font-medium text-[#111827] cursor-pointer transition-all hover:bg-[#F9FAFB] hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
+                  "flex items-center justify-center gap-2.5 w-full min-h-11 py-[11px] border border-[#ebecED] rounded-full bg-white text-[13px] font-medium text-[#0a0a0a] cursor-pointer transition-colors hover:border-[#c4c4c4] hover:bg-[#fafafa] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
                 }
                 setError={setError}
                 rememberMe={rememberMe}
@@ -352,28 +363,31 @@ const SigninRightPanel = () => {
               />
             </div>
 
-            <div className="flex items-center gap-3 mb-4 text-[0.76rem] text-[#6B7280]">
-              <span className="flex-1 h-px bg-[#E5E7EB]" aria-hidden="true" />
+            <div className="mb-5 flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.1em] text-[#a0a0a0]">
+              <span className="h-px flex-1 bg-[#ebecED]" aria-hidden="true" />
               {t("auth.signin.orEmail")}
-              <span className="flex-1 h-px bg-[#E5E7EB]" aria-hidden="true" />
+              <span className="h-px flex-1 bg-[#ebecED]" aria-hidden="true" />
             </div>
 
             {error && (
               <div
                 id="signin-error"
                 role="alert"
-                className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-sm mb-3.5"
+                className="mb-4 flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 p-3 text-[13px] text-red-800"
               >
-                <span aria-hidden="true">⚠</span>
+                <AlertCircle
+                  className="mt-px h-4 w-4 shrink-0"
+                  aria-hidden="true"
+                />
                 <span>{error}</span>
               </div>
             )}
 
             <form onSubmit={handleSubmit} noValidate>
-              <div className="mb-2.5">
+              <div className="mb-4">
                 <label
                   htmlFor="signin-email"
-                  className="block text-xs font-medium text-[#111827] mb-1.5"
+                  className="mb-1.5 block text-[13px] font-medium text-[#0a0a0a]"
                 >
                   {t("auth.signin.emailLabel")}
                 </label>
@@ -390,14 +404,14 @@ const SigninRightPanel = () => {
                   placeholder={t("auth.emailPlaceholder")}
                   aria-invalid={error ? "true" : "false"}
                   aria-describedby={error ? "signin-error" : undefined}
-                  className="w-full h-11 px-3 border border-[#E5E7EB] rounded-lg text-sm text-[#111827] bg-white outline-none transition-all focus:border-[#024CEE] focus:shadow-[0_0_0_3px_rgba(2,76,238,0.07)]"
+                  className="field"
                 />
               </div>
 
-              <div className="mb-2.5">
+              <div className="mb-4">
                 <label
                   htmlFor="signin-password"
-                  className="block text-xs font-medium text-[#111827] mb-1.5"
+                  className="mb-1.5 block text-[13px] font-medium text-[#0a0a0a]"
                 >
                   {t("auth.signin.passwordLabel")}
                 </label>
@@ -415,7 +429,7 @@ const SigninRightPanel = () => {
                     placeholder={t("auth.signin.passwordPlaceholder")}
                     aria-invalid={error ? "true" : "false"}
                     aria-describedby={error ? "signin-error" : undefined}
-                    className="w-full h-11 px-3 pr-12 border border-[#E5E7EB] rounded-lg text-sm text-[#111827] bg-white outline-none transition-all focus:border-[#024CEE] focus:shadow-[0_0_0_3px_rgba(2,76,238,0.07)]"
+                    className="field pr-12"
                   />
                   <button
                     type="button"
@@ -426,32 +440,32 @@ const SigninRightPanel = () => {
                         : t("common.showPassword")
                     }
                     aria-pressed={showPassword}
-                    className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-lg text-[#6B7280] hover:text-[#111827] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
+                    className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-[#6c6c6c] hover:text-[#0a0a0a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
                   >
                     {showPassword ? (
-                      <EyeOff size={18} aria-hidden="true" />
+                      <EyeOff size={17} aria-hidden="true" />
                     ) : (
-                      <Eye size={18} aria-hidden="true" />
+                      <Eye size={17} aria-hidden="true" />
                     )}
                   </button>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between mb-3.5 gap-3">
-                <label className="flex items-center gap-2.5 min-h-11 cursor-pointer select-none">
+              <div className="mb-5 flex items-center justify-between gap-3">
+                <label className="flex min-h-11 cursor-pointer select-none items-center gap-2.5">
                   <input
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="w-4 h-4 rounded border-[#E5E7EB] accent-[#024CEE] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
+                    className="h-4 w-4 rounded border-[#dddddd] accent-[#0a0a0a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
                   />
-                  <span className="text-sm text-[#6B7280]">
+                  <span className="text-[13px] text-[#6c6c6c]">
                     {t("auth.signin.remember")}
                   </span>
                 </label>
                 <Link
                   to="/forgot-password"
-                  className="text-sm text-[#024CEE] no-underline font-medium hover:underline min-h-11 inline-flex items-center"
+                  className="inline-flex min-h-11 items-center text-[13px] font-medium text-[#0a0a0a] no-underline hover:underline"
                 >
                   {t("auth.signin.forgot")}
                 </Link>
@@ -461,8 +475,7 @@ const SigninRightPanel = () => {
                 type="submit"
                 disabled={isPending}
                 aria-busy={isPending}
-                className="w-full min-h-11 py-3 rounded-lg bg-[#024CEE] text-white font-semibold text-sm cursor-pointer transition-all hover:bg-[#0341cc] hover:-translate-y-0.5 hover:shadow-lg disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
-                style={{ boxShadow: "0 2px 10px rgba(2,76,238,0.18)" }}
+                className="btn-primary w-full disabled:opacity-40"
               >
                 {isPending ? (
                   <>
@@ -480,11 +493,11 @@ const SigninRightPanel = () => {
               )}
             </form>
 
-            <div className="text-center mt-3.5 text-sm text-[#6B7280]">
+            <div className="mt-6 text-center text-[13px] text-[#6c6c6c]">
               {t("auth.signin.noAccount")}{" "}
               <Link
                 to="/signup"
-                className="text-[#024CEE] font-semibold no-underline hover:underline"
+                className="font-medium text-[#0a0a0a] no-underline underline-offset-4 hover:underline"
               >
                 {t("auth.signin.createAccount")}
               </Link>

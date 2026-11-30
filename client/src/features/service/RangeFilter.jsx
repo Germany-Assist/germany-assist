@@ -49,10 +49,10 @@ function RangeFilter({ label, minKey, maxKey, filters, onUpdate }) {
             ? t("service.filters.priceAriaActive")
             : t("service.filters.priceAria")
         }
-        className={`inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 sm:w-auto sm:justify-start ${
+        className={`inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 sm:w-auto sm:justify-start ${
           isOpen || isActive
-            ? "border-sky-300 bg-sky-50 text-sky-800 dark:border-sky-500/40 dark:bg-sky-500/10 dark:text-sky-300"
-            : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            ? "border-ink-300 bg-ink-50 text-ink-950 "
+            : "border-ink-200 bg-white text-ink-700 hover:bg-ink-50 "
         }`}
       >
         <span>{label}</span>
@@ -67,9 +67,9 @@ function RangeFilter({ label, minKey, maxKey, filters, onUpdate }) {
       {isOpen && (
         <div
           id={panelId}
-          className="absolute left-0 top-full z-50 mt-2 w-[260px] max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl sm:left-auto sm:right-0 dark:border-slate-700 dark:bg-slate-900"
+          className="absolute left-0 top-full z-50 mt-2 w-[260px] max-w-[calc(100vw-2rem)] rounded-2xl border border-ink-200 bg-white p-4 shadow-xl sm:left-auto sm:right-0 "
         >
-          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-ink-500 ">
             {t("service.filters.rangeTitle", "Set {label} range (EUR)", {
               label,
             })}
@@ -87,9 +87,9 @@ function RangeFilter({ label, minKey, maxKey, filters, onUpdate }) {
               placeholder={t("service.filters.minPlaceholder")}
               value={minValue}
               onChange={(event) => onUpdate(minKey, event.target.value)}
-              className="min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-sky-700 focus:ring-1 focus:ring-sky-700 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500"
+              className="min-h-11 w-full rounded-lg border border-ink-200 bg-white px-3 text-sm text-ink-950 outline-none transition-colors placeholder:text-ink-400 focus:border-ink-900 focus:ring-1 focus:ring-ink-900 "
             />
-            <span className="text-slate-400" aria-hidden="true">
+            <span className="text-ink-500" aria-hidden="true">
               –
             </span>
             <label className="sr-only" htmlFor={`${panelId}-max`}>
@@ -104,7 +104,7 @@ function RangeFilter({ label, minKey, maxKey, filters, onUpdate }) {
               placeholder={t("service.filters.maxPlaceholder")}
               value={maxValue}
               onChange={(event) => onUpdate(maxKey, event.target.value)}
-              className="min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-sky-700 focus:ring-1 focus:ring-sky-700 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500"
+              className="min-h-11 w-full rounded-lg border border-ink-200 bg-white px-3 text-sm text-ink-950 outline-none transition-colors placeholder:text-ink-400 focus:border-ink-900 focus:ring-1 focus:ring-ink-900 "
             />
           </div>
           <button
@@ -113,7 +113,7 @@ function RangeFilter({ label, minKey, maxKey, filters, onUpdate }) {
               setIsOpen(false);
               triggerRef.current?.focus();
             }}
-            className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-sky-700 px-3 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+            className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-ink-900 px-3 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
           >
             {t("service.filters.done")}
           </button>

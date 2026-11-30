@@ -151,7 +151,7 @@ const BasicInfoForm = ({
   };
 
   const inputBaseStyle =
-    "w-full py-2.5 px-3 border-2 border-[#E5E7EB] rounded-xl text-sm text-[#111827] bg-white outline-none transition-colors duration-300 focus:border-[#024CEE] focus:shadow-[0_0_0_3px_rgba(2,76,238,0.07)]";
+    "w-full py-2.5 px-3 border-2 border-[#ebecED] rounded-xl text-sm text-[#0a0a0a] bg-white outline-none transition-colors duration-300 focus:border-[#0a0a0a] focus:shadow-[0_0_0_3px_rgba(10, 10, 10,0.07)]";
 
   const updateField = (field, value) => {
     const newFormData = { ...formData, [field]: value };
@@ -160,10 +160,7 @@ const BasicInfoForm = ({
     const fieldError = validateField(field, value, role, subRole, newFormData);
     setErrors((prev) => {
       const newErrors = { ...prev, [field]: fieldError };
-      if (
-        field !== "email" &&
-        prev.email === EMAIL_EXISTS_ERROR
-      ) {
+      if (field !== "email" && prev.email === EMAIL_EXISTS_ERROR) {
         newErrors.email = prev.email;
       }
       return newErrors;
@@ -262,12 +259,12 @@ const BasicInfoForm = ({
     <div className="w-full max-w-[560px] text-left px-4 sm:px-0 animate-fade-up">
       <button
         onClick={onBack}
-        className="flex items-center justify-center gap-1.5 border border-[#E5E7EB] rounded-lg py-1.5 px-2.75 text-sm text-[#6B7280] cursor-pointer transition-all hover:border-[#93b4f7] hover:text-[#111827] mb-5 pl-2.5 pr-2.5"
+        className="flex items-center justify-center gap-1.5 border border-[#ebecED] rounded-lg py-1.5 px-2.75 text-sm text-[#6c6c6c] cursor-pointer transition-all hover:border-[#dddddd] hover:text-[#0a0a0a] mb-5 pl-2.5 pr-2.5"
       >
         <span className="flex items-center">←</span> {t("common.back")}
       </button>
 
-      <div className="text-xl font-bold text-[#111827] mb-1">
+      <div className="text-xl font-bold text-[#0a0a0a] mb-1">
         {role === "provider"
           ? subRole === "company"
             ? t("auth.basic.accountCompany")
@@ -275,7 +272,7 @@ const BasicInfoForm = ({
           : t("auth.role.guide.individualTitle")}
       </div>
 
-      <div className="text-sm text-[#6B7280] mb-5.5">
+      <div className="text-sm text-[#6c6c6c] mb-5.5">
         {t("auth.basic.subtitle")}
       </div>
 
@@ -350,7 +347,7 @@ const BasicInfoForm = ({
           />
         </div>
 
-        <p className="text-xs text-[#6B7280] mt-[-1rem] mb-4">
+        <p className="text-xs text-[#6c6c6c] mt-[-1rem] mb-4">
           {t("auth.basic.nameHint")}
         </p>
 
@@ -440,8 +437,8 @@ const BasicInfoForm = ({
         disabled={checkingEmail}
         className={`w-full py-3 rounded-xl font-semibold text-sm transition-all btn-ripple ${
           checkingEmail
-            ? "bg-[#E5E7EB] text-[#9CA3AF] cursor-not-allowed"
-            : "bg-[#024CEE] text-white cursor-pointer hover:bg-[#0341cc] hover:shadow-lg hover:-translate-y-0.5 active:scale-[0.98]"
+            ? "bg-[#ebecED] text-[#a0a0a0] cursor-not-allowed"
+            : "bg-[#0a0a0a] text-white cursor-pointer hover:bg-[#3a3a3a] hover:shadow-lg hover:-translate-y-0.5 active:scale-[0.98]"
         }`}
       >
         {checkingEmail

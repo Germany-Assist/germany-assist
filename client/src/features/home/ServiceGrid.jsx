@@ -10,13 +10,13 @@ const HOME_SERVICE_LIMIT = 6;
 
 function ServiceSkeleton() {
   return (
-    <div className="h-[430px] animate-pulse overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-      <div className="h-44 w-full bg-slate-200 dark:bg-slate-800" />
+    <div className="h-[430px] animate-pulse overflow-hidden rounded-2xl border border-paper-line bg-white">
+      <div className="h-48 w-full border-b border-paper-line bg-ink-50" />
       <div className="space-y-4 p-5">
-        <div className="h-5 w-3/4 rounded bg-slate-200 dark:bg-slate-800" />
-        <div className="h-3 w-full rounded bg-slate-200 dark:bg-slate-800" />
-        <div className="h-3 w-5/6 rounded bg-slate-200 dark:bg-slate-800" />
-        <div className="h-10 w-1/2 rounded bg-slate-200 dark:bg-slate-800" />
+        <div className="h-5 w-3/4 rounded bg-ink-100" />
+        <div className="h-3 w-full rounded bg-ink-100" />
+        <div className="h-3 w-5/6 rounded bg-ink-100" />
+        <div className="mt-8 h-10 w-1/2 rounded bg-ink-100" />
       </div>
     </div>
   );
@@ -62,19 +62,23 @@ export default function ServiceGrid({ signedIn = false }) {
   return (
     <section
       aria-labelledby="home-services-title"
-      className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20"
+      className="mx-auto max-w-[1240px] px-4 py-16 sm:px-6 sm:py-24"
     >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-6 border-b border-paper-line pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2
-            id="home-services-title"
-            className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white"
-          >
+          <p className="eyebrow">
+            {t("public.serviceGrid.eyebrow", "Catalogue")}{" "}
+            <span className="text-ink-300" aria-hidden="true">
+              /
+            </span>{" "}
+            {t("public.serviceGrid.label", "Verified providers")}
+          </p>
+          <h2 id="home-services-title" className="display-lg mt-4 max-w-[16ch]">
             {signedIn
               ? t("home.recommendedServices", "Recommended services")
               : t("home.servicesForMove", "Services for your move")}
           </h2>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+          <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-500">
             {signedIn
               ? t(
                   "home.recommendedSubtitle",
@@ -88,7 +92,7 @@ export default function ServiceGrid({ signedIn = false }) {
         </div>
         <Link
           to="/services"
-          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-sky-700 transition-colors hover:bg-sky-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 dark:text-sky-300 dark:hover:bg-sky-500/10"
+          className="inline-flex min-h-11 shrink-0 items-center gap-2 text-sm font-medium text-ink-900 underline decoration-ink-300 underline-offset-[6px] transition-colors hover:decoration-ink-900"
         >
           {t("public.serviceGrid.viewAll", "View all services")}
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -101,7 +105,7 @@ export default function ServiceGrid({ signedIn = false }) {
             <p className="sr-only" role="status" aria-live="polite">
               {t("public.serviceGrid.loading", "Loading services…")}
             </p>
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {Array.from({ length: HOME_SERVICE_LIMIT }).map((_, index) => (
                 <ServiceSkeleton key={index} />
               ))}
@@ -110,44 +114,50 @@ export default function ServiceGrid({ signedIn = false }) {
         ) : error ? (
           <div
             role="alert"
-            className="rounded-2xl border border-red-200 bg-red-50 p-6 text-left dark:border-red-500/30 dark:bg-red-500/10"
+            className="rounded-2xl border border-red-200 bg-red-50 p-6 text-left"
           >
-            <p className="text-sm font-semibold text-red-800 dark:text-red-300">
-              {t("public.serviceGrid.loadError", "We couldn't load services right now.")}
+            <p className="text-sm font-medium text-red-800">
+              {t(
+                "public.serviceGrid.loadError",
+                "We couldn't load services right now.",
+              )}
             </p>
-            <p className="mt-1 text-sm text-red-700 dark:text-red-300/80">
-              {t("public.serviceGrid.checkConnection", "Check your connection and try again.")}
+            <p className="mt-1 text-sm text-red-700">
+              {t(
+                "public.serviceGrid.checkConnection",
+                "Check your connection and try again.",
+              )}
             </p>
             <button
               type="button"
               onClick={loadServices}
-              className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-red-800 shadow-sm ring-1 ring-red-200 transition-colors hover:bg-red-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 dark:bg-red-500/10 dark:text-red-200 dark:ring-red-500/30 dark:hover:bg-red-500/20"
+              className="btn-secondary mt-4 border-red-200 text-red-800 hover:border-red-300 hover:bg-red-100"
             >
               <RefreshCw className="h-4 w-4" aria-hidden="true" />
               {t("common.retry")}
             </button>
           </div>
         ) : services.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-8 text-center dark:border-slate-800 dark:bg-slate-900">
-            <p className="text-base font-semibold text-slate-900 dark:text-white">
-              {t("public.serviceGrid.emptyTitle", "No services are published yet.")}
+          <div className="rounded-2xl border border-paper-line bg-paper-subtle p-10 text-center">
+            <p className="text-base font-medium text-ink-900">
+              {t(
+                "public.serviceGrid.emptyTitle",
+                "No services are published yet.",
+              )}
             </p>
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+            <p className="mt-2 text-sm text-ink-500">
               {t(
                 "public.serviceGrid.emptyBody",
                 "New services appear here as soon as providers are approved.",
               )}
             </p>
-            <Link
-              to="/services"
-              className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-sky-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
-            >
+            <Link to="/services" className="btn-primary mt-6">
               {t("home.browseServices")}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {services.map((service) => (
               <ServiceCard
                 key={service.id}

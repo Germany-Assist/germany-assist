@@ -34,7 +34,7 @@ export const BootstrapGate = ({ children }) => {
       <div
         role="status"
         aria-live="polite"
-        className="min-h-screen flex items-center justify-center text-sm text-slate-500"
+        className="min-h-screen flex items-center justify-center text-sm text-ink-500"
       >
         {t("common.loadingApplication", "Loading application…")}
       </div>

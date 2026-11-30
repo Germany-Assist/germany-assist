@@ -14,6 +14,19 @@ const messages = {
   "public.hero.explore": "استكشف الخدمات",
   "public.hero.getStarted": "ابدأ مجانًا",
   "public.hero.examplePlan": "خطة نموذجية",
+  "public.hero.proofVerified": "مزوّدون موثّقون",
+  "public.hero.proofCurrency": "الأسعار باليورو",
+  "public.hero.proofTracking": "طلبات متتبَّعة",
+  "public.hero.escrowShort": "مدفوعات محمية بالضمان",
+  "public.hero.verifiedBadge": "مزوّد موثّق",
+  "public.serviceGrid.eyebrow": "الكتالوج",
+  "public.serviceGrid.label": "مزوّدون موثّقون",
+  "public.services.eyebrowMeta": "٠١ — تصفّح",
+  "public.about.valuesEyebrow": "المبادئ",
+  "public.about.teamEyebrow": "الفريق",
+  "public.about.startEyebrow": "الخطوة التالية",
+  "public.forbidden.eyebrow": "تم رفض الوصول",
+  "public.events.eyebrowMeta": "جلسات مباشرة",
   "public.hero.planTitle": "خطة انتقالك",
   "public.hero.onTrack": "على المسار",
   "public.hero.stepFind": "اعثر على مختص موثّق",
@@ -29,8 +42,7 @@ const messages = {
   "public.trust.reviewedTitle": "خدمات مراجَعة",
   "public.trust.reviewedBody": "تُراجع كل خدمة مدرجة قبل نشرها.",
   "public.trust.escrowTitle": "طلبات محمية بالضمان",
-  "public.trust.escrowBody":
-    "يُحتجز مبلغ الدفع حتى تسليم العمل المتفق عليه.",
+  "public.trust.escrowBody": "يُحتجز مبلغ الدفع حتى تسليم العمل المتفق عليه.",
   "public.trust.eventsTitle": "فعاليات مباشرة مجانية",
   "public.trust.eventsBody":
     "انضم إلى ندوات وجلسات أسئلة وأجوبة مجانية، واعثر على الفعاليات السابقة في مكتبتك.",
@@ -247,8 +259,7 @@ const messages = {
   "public.share.copied": "تم النسخ",
   "public.share.copy": "نسخ",
   "public.share.copiedNotice": "تم نسخ الرابط إلى الحافظة.",
-  "public.share.error":
-    "تم إلغاء المشاركة أو أنها غير متاحة على هذا الجهاز.",
+  "public.share.error": "تم إلغاء المشاركة أو أنها غير متاحة على هذا الجهاز.",
   "public.share.copyError": "تعذّر نسخ الرابط. يرجى نسخه يدويًا.",
   "public.share.close": "إغلاق نافذة المشاركة",
   "public.share.discover": "اكتشف هذه الخدمة على Germany Assist",
@@ -290,21 +301,17 @@ const messages = {
   "public.payment.formLoading":
     "نموذج الدفع لا يزال قيد التحميل. يرجى المحاولة مرة أخرى.",
   "public.payment.declined": "تم رفض بطاقتك.",
-  "public.payment.confirmError":
-    "تعذّر تأكيد الدفع. يرجى المحاولة مرة أخرى.",
+  "public.payment.confirmError": "تعذّر تأكيد الدفع. يرجى المحاولة مرة أخرى.",
   "public.payment.genericError": "حدث خطأ أثناء معالجة الدفع.",
   "public.payment.processing": "جارٍ المعالجة…",
   "public.payment.pay": "ادفع {amount}",
   "public.payment.secure": "دفع آمن · EUR",
   "public.payment.close": "إغلاق الدفع",
   "public.payment.checkout": "إتمام الدفع",
-  "public.payment.chargeIntro":
-    "أكمل حجزك بأمان. سيُخصم منك {amount}.",
+  "public.payment.chargeIntro": "أكمل حجزك بأمان. سيُخصم منك {amount}.",
   "public.payment.confirmed": "تم تأكيد الحجز",
-  "public.payment.freeSuccess":
-    "هذه الخدمة مجانية. تم تأكيد حجزك.",
-  "public.payment.paidSuccess":
-    "تم استلام دفعتك وتم تأكيد حجزك.",
+  "public.payment.freeSuccess": "هذه الخدمة مجانية. تم تأكيد حجزك.",
+  "public.payment.paidSuccess": "تم استلام دفعتك وتم تأكيد حجزك.",
   "public.payment.charged": "تم خصم {amount}.",
   "public.payment.viewOrders": "عرض طلباتي",
   "public.payment.openTimeline": "فتح جدولي الزمني",
@@ -334,8 +341,7 @@ const messages = {
   "public.legal.terms.scope.title": "2. نطاق هذه الشروط",
   "public.legal.terms.scope.p1a":
     "تنطبق هذه الشروط على استخدامك لموقع Germany Assist ولوحات التحكم والرسائل وإدراجات السوق وأي خدمات ذات صلة (يُشار إليها مجتمعة بـ«المنصة»). بإنشاء حساب أو باستخدام المنصة فإنك توافق على هذه الشروط وعلى ",
-  "public.legal.terms.scope.p1b":
-    ". إذا لم توافق، يرجى عدم استخدام المنصة.",
+  "public.legal.terms.scope.p1b": ". إذا لم توافق، يرجى عدم استخدام المنصة.",
   "public.legal.terms.scope.p2":
     "قد تنطبق شروط إضافية على خدمات محددة (مثل مدفوعات الضمان أو التحقق من مزوّدي الخدمات). وعند تعارض تلك الشروط مع هذه الشروط، تُرجَّح الشروط الخاصة.",
   "public.legal.terms.accounts.title": "3. الحسابات والأهلية",
@@ -451,8 +457,7 @@ const messages = {
     "المادة 6(1)(و) والمادة 6(1)(ج) من GDPR.",
   "public.legal.privacy.purposes.p1":
     "حيثما تستند المعالجة إلى الموافقة، يمكنك سحبها في أي وقت بأثر مستقبلي. ولا يؤثر السحب على مشروعية المعالجة قبل السحب.",
-  "public.legal.privacy.recipients.title":
-    "4. المستلمون والاستضافة والمعالجون",
+  "public.legal.privacy.recipients.title": "4. المستلمون والاستضافة والمعالجون",
   "public.legal.privacy.recipients.intro":
     "لا نشارك البيانات الشخصية إلا عند الضرورة. وقد يشمل المستلمون:",
   "public.legal.privacy.recipients.item1":
@@ -493,8 +498,7 @@ const messages = {
     "تصحيح البيانات غير الدقيقة أو غير المكتملة (المادة 16 من GDPR)؛",
   "public.legal.privacy.rights.item3":
     "محو البيانات (المادة 17 من GDPR)، رهناً بواجبات الاحتفاظ القانونية؛",
-  "public.legal.privacy.rights.item4":
-    "تقييد المعالجة (المادة 18 من GDPR)؛",
+  "public.legal.privacy.rights.item4": "تقييد المعالجة (المادة 18 من GDPR)؛",
   "public.legal.privacy.rights.item5": "نقل البيانات (المادة 20 من GDPR)؛",
   "public.legal.privacy.rights.item6":
     "الاعتراض على المعالجة القائمة على المصالح المشروعة (المادة 21 من GDPR)؛",
@@ -539,8 +543,7 @@ const messages = {
   "public.legal.imprint.registrationNumber": "رقم التسجيل:",
   "public.legal.imprint.vat":
     "رقم تعريف ضريبة القيمة المضافة بموجب § 27a UStG:",
-  "public.legal.imprint.responsible":
-    "المسؤول عن المحتوى بموجب § 18(2) MStV:",
+  "public.legal.imprint.responsible": "المسؤول عن المحتوى بموجب § 18(2) MStV:",
   "public.legal.imprint.disputeP1a":
     "توفّر المفوضية الأوروبية منصة لتسوية المنازعات عبر الإنترنت (ODR): ",
   "public.legal.imprint.disputeP1b": ".",
@@ -554,14 +557,15 @@ const messages = {
     "المحتوى والأعمال التي ينشئها المشغّل على هذه الصفحات تخضع لقانون حقوق النشر الألماني. ويستلزم النسخ والتحرير والتوزيع وأي شكل من أشكال الاستخدام خارج حدود حقوق النشر موافقة كتابية من المؤلف أو المنشئ المعني. ولا يُسمح بتنزيل هذه الصفحات أو نسخها إلا للاستخدام الخاص غير التجاري.",
   "public.legal.imprint.copyright.p2":
     "وحيثما لم يكن المحتوى على هذا الموقع من إنشاء المشغّل، فتُحترم حقوق نشر الغير. وإذا علمت بانتهاك لحقوق النشر، فيرجى التواصل معنا لنزيل المحتوى.",
-  "public.legal.imprint.notices.p1a":
-    "سلطة الإشراف المسؤولة (إن وجدت): ",
-  "public.legal.imprint.notices.p1b":
-    "المسمى المهني والغرفة (إن وجدت): ",
-  "public.legal.imprint.notices.p1c":
-    "تأمين المسؤولية المهنية (إن وجد): ",
+  "public.legal.imprint.notices.p1a": "سلطة الإشراف المسؤولة (إن وجدت): ",
+  "public.legal.imprint.notices.p1b": "المسمى المهني والغرفة (إن وجدت): ",
+  "public.legal.imprint.notices.p1c": "تأمين المسؤولية المهنية (إن وجد): ",
   "public.legal.imprint.notices.p2":
     "محتوى المنصة متاح بالإنجليزية والألمانية والعربية. وتُقدَّم النصوص القانونية حاليًا بالإنجليزية فقط؛ والترجمة الاحترافية قيد الإعداد كما هو مذكور أعلاه.",
+  "public.share.shortSentence":
+    "دعم موثّق للتأشيرات والسكن والحياة اليومية في ألمانيا.",
+  "public.share.previewAlt": "صورة الخدمة المصغرة",
+  "public.share.previewTitle": "خدمة على Germany Assist",
 };
 
 export default messages;

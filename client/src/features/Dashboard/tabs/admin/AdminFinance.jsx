@@ -91,7 +91,7 @@ const AdminFinance = () => {
   // Specialized cell for Currency
   const CurrencyCell = ({ amount, isDisputed }) => (
     <p
-      className={`text-xl font-black italic tracking-tighter ${isDisputed ? "text-red-500" : "text-blue-600 dark:text-blue-400"}`}
+      className={`text-xl font-semibold italic tracking-tight ${isDisputed ? "text-red-500" : "text-ink-900 "}`}
     >
       €{Number(amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
     </p>
@@ -130,7 +130,7 @@ const AdminFinance = () => {
 
   if (loading)
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#050505]">
+      <div className="min-h-screen flex items-center justify-center bg-[#0a0a0a]">
         <Loader2 className="animate-spin text-zinc-700" size={40} />
       </div>
     );
@@ -141,7 +141,7 @@ const AdminFinance = () => {
         {/* HEADER */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <h1 className="text-5xl font-black tracking-tighter uppercase italic dark:text-white">
+            <h1 className="text-5xl font-semibold tracking-tight uppercase italic ">
               {t("admin.finance.title")}
             </h1>
             <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-[0.3em]">
@@ -184,11 +184,13 @@ const AdminFinance = () => {
             <select
               value={filters.status}
               onChange={(e) => handleFilterChange("status", e.target.value)}
-              className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/5 pl-10 pr-4 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest appearance-none focus:ring-2 ring-blue-500/20 transition-all outline-none"
+              className="w-full bg-white border border-zinc-200 pl-10 pr-4 py-3 rounded-2xl text-[10px] font-semibold uppercase tracking-widest appearance-none focus:ring-2 ring-blue-500/20 transition-all outline-none"
             >
               <option value="">{t("admin.finance.allStatuses")}</option>
               <option value="active">{t("admin.status.active")}</option>
-              <option value="pending_completion">{t("admin.status.pending")}</option>
+              <option value="pending_completion">
+                {t("admin.status.pending")}
+              </option>
               <option value="completed">{t("admin.status.completed")}</option>
             </select>
           </div>
@@ -201,7 +203,7 @@ const AdminFinance = () => {
             <select
               value={filters.type}
               onChange={(e) => handleFilterChange("type", e.target.value)}
-              className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/5 pl-10 pr-4 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest appearance-none outline-none"
+              className="w-full bg-white border border-zinc-200 pl-10 pr-4 py-3 rounded-2xl text-[10px] font-semibold uppercase tracking-widest appearance-none outline-none"
             >
               <option value="">{t("admin.finance.allTypes")}</option>
               <option value="oneTime">{t("admin.finance.oneTime")}</option>
@@ -213,10 +215,10 @@ const AdminFinance = () => {
             onClick={() =>
               handleFilterChange("onlyDisputed", !filters.onlyDisputed)
             }
-            className={`flex items-center justify-center gap-2 px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all border ${
+            className={`flex items-center justify-center gap-2 px-6 py-3 rounded-2xl text-[10px] font-semibold uppercase tracking-widest transition-all border ${
               filters.onlyDisputed
                 ? "bg-red-500 border-red-500 text-white shadow-lg shadow-red-500/20"
-                : "bg-white dark:bg-zinc-900 border-zinc-200 dark:border-white/5 text-zinc-500 hover:border-red-500/50"
+                : "bg-white border-zinc-200 text-zinc-500 hover:border-red-500/50"
             }`}
           >
             <AlertTriangle size={14} /> {t("admin.finance.onlyDisputed")}
@@ -224,10 +226,10 @@ const AdminFinance = () => {
         </div>
 
         {/* LEDGER */}
-        <div className="bg-white dark:bg-zinc-900 rounded-[2.5rem] border border-zinc-200 dark:border-white/5 shadow-sm overflow-hidden relative">
+        <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden relative">
           {tableLoading && (
-            <div className="absolute inset-0 bg-white/60 dark:bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center">
-              <Loader2 className="animate-spin text-blue-500" />
+            <div className="absolute inset-0 bg-white/60 backdrop-blur-sm z-50 flex items-center justify-center">
+              <Loader2 className="animate-spin text-ink-700" />
             </div>
           )}
 

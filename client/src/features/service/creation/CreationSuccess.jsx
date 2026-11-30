@@ -21,7 +21,7 @@ const CreationSuccess = ({ serviceId, isEditMode, status }) => {
         title: t("service.create.success.changesSaved"),
         desc: t("service.create.success.changesSavedHint"),
         icon: <Check size={48} />,
-        color: "bg-blue-500",
+        color: "bg-ink-500",
         shadow: "shadow-blue-500/40",
       };
     }
@@ -48,8 +48,8 @@ const CreationSuccess = ({ serviceId, isEditMode, status }) => {
       title: t("service.create.success.allSet"),
       desc: t("service.create.success.allSetHint"),
       icon: <PartyPopper size={48} />,
-      color: "bg-slate-900 dark:bg-white",
-      shadow: "shadow-slate-900/20 dark:shadow-white/10",
+      color: "bg-ink-950 ",
+      shadow: "shadow-ink-950/20 ",
     };
   };
 
@@ -63,7 +63,7 @@ const CreationSuccess = ({ serviceId, isEditMode, status }) => {
           className={`absolute inset-0 ${content.color} blur-3xl opacity-20 animate-pulse`}
         />
         <div
-          className={`relative w-24 h-24 ${content.color} ${content.color === "bg-slate-900 dark:bg-white" ? "text-white dark:text-black" : "text-white"} rounded-[2.5rem] flex items-center justify-center shadow-2xl ${content.shadow} transition-transform duration-500 hover:scale-110`}
+          className={`relative w-24 h-24 ${content.color} ${content.color === "bg-ink-950 " ? "text-white " : "text-white"} rounded-2xl flex items-center justify-center shadow-2xl ${content.shadow} transition-transform duration-500 hover:scale-110`}
         >
           {content.icon}
         </div>
@@ -71,10 +71,10 @@ const CreationSuccess = ({ serviceId, isEditMode, status }) => {
 
       {/* Dynamic Text Content */}
       <div className="space-y-4 mb-12">
-        <h1 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white leading-tight tracking-tight">
+        <h1 className="text-4xl md:text-5xl font-semibold text-ink-950 leading-tight tracking-tight">
           {content.title}
         </h1>
-        <p className="text-slate-500 dark:text-slate-400 text-lg max-w-sm mx-auto leading-relaxed font-medium">
+        <p className="text-ink-500 text-lg max-w-sm mx-auto leading-relaxed font-medium">
           {content.desc}
         </p>
       </div>
@@ -83,7 +83,7 @@ const CreationSuccess = ({ serviceId, isEditMode, status }) => {
       <div className="flex flex-col gap-4 w-full max-w-sm">
         <button
           onClick={() => navigate(`/provider/service/${serviceId}`)}
-          className="group flex items-center justify-center gap-3 bg-slate-900 dark:bg-white text-white dark:text-black font-black py-5 px-8 rounded-[2rem] shadow-xl transition-all hover:scale-[1.02] active:scale-95"
+          className="group flex items-center justify-center gap-3 bg-ink-950 text-white font-semibold py-5 px-8 rounded-[2rem] shadow-xl transition-all hover:scale-[1.02] active:scale-95"
         >
           {t("service.create.success.preview")}
           <ArrowRight
@@ -94,7 +94,7 @@ const CreationSuccess = ({ serviceId, isEditMode, status }) => {
 
         <button
           onClick={() => navigate("/provider/dashboard")}
-          className="font-bold text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors py-2"
+          className="font-bold text-ink-500 hover:text-ink-950 transition-colors py-2"
         >
           {t("service.create.success.dashboard")}
         </button>

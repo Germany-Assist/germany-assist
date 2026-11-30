@@ -35,10 +35,26 @@ import {
 } from "../ui";
 
 const STATUS = {
-  approved: { labelKey: "provider.status.approved", tone: "green", icon: CheckCircle2 },
-  pending: { labelKey: "provider.status.underReview", tone: "blue", icon: Clock },
-  rejected: { labelKey: "provider.status.rejected", tone: "red", icon: AlertCircle },
-  adminRequest: { labelKey: "provider.verification.requested", tone: "warn", icon: AlertCircle },
+  approved: {
+    labelKey: "provider.status.approved",
+    tone: "green",
+    icon: CheckCircle2,
+  },
+  pending: {
+    labelKey: "provider.status.underReview",
+    tone: "blue",
+    icon: Clock,
+  },
+  rejected: {
+    labelKey: "provider.status.rejected",
+    tone: "red",
+    icon: AlertCircle,
+  },
+  adminRequest: {
+    labelKey: "provider.verification.requested",
+    tone: "warn",
+    icon: AlertCircle,
+  },
 };
 
 const TYPE_KEY = {
@@ -82,7 +98,11 @@ export default function VerificationCentre() {
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [form, setForm] = useState({ type: "identity", relatedId: "", file: null });
+  const [form, setForm] = useState({
+    type: "identity",
+    relatedId: "",
+    files: [],
+  });
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
@@ -129,8 +149,12 @@ export default function VerificationCentre() {
     return "";
   }, [requests, latest, t]);
 
-  const identityStatus = latest.identity ? statusMeta(latest.identity.status) : null;
-  const categoryRequests = requests.filter((request) => request.type === "category");
+  const identityStatus = latest.identity
+    ? statusMeta(latest.identity.status)
+    : null;
+  const categoryRequests = requests.filter(
+    (request) => request.type === "category",
+  );
   const badgeRequests = requests.filter((request) => request.type === "badge");
 
   const existingForType = latest[form.type];
@@ -140,12 +164,22 @@ export default function VerificationCentre() {
     setFormError("");
     setSuccessMessage("");
 
-    if (!form.file) {
+    const files = Array.isArray(form.files) ? form.files.filter(Boolean) : [];
+    if (files.length === 0) {
       setFormError(t("provider.verification.chooseFile"));
       return;
     }
-    if (form.file.size > MAX_FILE_BYTES) {
-      setFormError(t("provider.verification.fileTooLarge"));
+    const tooLarge = files.find((file) => file.size > MAX_FILE_BYTES);
+    if (tooLarge) {
+      setFormError(
+        t(
+          "provider.verification.fileTooLargeNamed",
+          "{name} is larger than 5 MB.",
+          {
+            name: tooLarge.name,
+          },
+        ),
+      );
       return;
     }
     if (form.type !== "identity" && !form.relatedId.trim()) {
@@ -154,10 +188,12 @@ export default function VerificationCentre() {
     }
 
     const body = new FormData();
-    const fieldName = form.file.type.startsWith("image/")
-      ? "verificationImage"
-      : "verificationDocument";
-    body.append(fieldName, form.file);
+    files.forEach((file) => {
+      const fieldName = file.type.startsWith("image/")
+        ? "verificationImage"
+        : "verificationDocument";
+      body.append(fieldName, file);
+    });
     body.append("type", form.type);
     if (form.relatedId.trim()) body.append("relatedId", form.relatedId.trim());
 
@@ -170,7 +206,7 @@ export default function VerificationCentre() {
         await submitVerification(body);
         setSuccessMessage(t("provider.verification.submitted"));
       }
-      setForm({ type: form.type, relatedId: "", file: null });
+      setForm({ type: form.type, relatedId: "", files: [] });
       setFileKey((value) => value + 1);
       await load();
       window.dispatchEvent(new Event("ga:verification-updated"));
@@ -225,90 +261,100 @@ export default function VerificationCentre() {
         <>
           {!error && (
             <>
-          <div
-            className="ga-grid-3"
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-              gap: "10px",
-              marginBottom: "16px",
-            }}
-          >
-            <SummaryCard
-              icon={ShieldCheck}
-              title={t("provider.verification.typeIdentity")}
-              value={
-                identityStatus ? (
-                  <Badge tone={identityStatus.tone}>{t(identityStatus.labelKey)}</Badge>
-                ) : (
-                  <Badge tone="gray">{t("provider.status.notSubmitted")}</Badge>
-                )
-              }
-              hint={
-                requests.length === 0
-                  ? t("provider.verification.noDocuments")
-                  : t("provider.verification.requestsOnRecord", {
-                      count: requests.filter((request) => request.type === "identity").length,
-                    })
-              }
-            />
-            <SummaryCard
-              icon={Building2}
-              title={t("provider.verification.typeCategory")}
-              value={
-                categoryRequests.length > 0 ? (
-                  <Badge tone={statusMeta(categoryRequests[0].status).tone}>
-                    {t(statusMeta(categoryRequests[0].status).labelKey)}
-                  </Badge>
-                ) : (
-                  <Badge tone="gray">{t("provider.status.notSubmitted")}</Badge>
-                )
-              }
-              hint={t("provider.verification.requestsOnRecord", {
-                count: categoryRequests.length,
-              })}
-            />
-            <SummaryCard
-              icon={Award}
-              title={t("provider.verification.typeBadge")}
-              value={
-                badgeRequests.length > 0 ? (
-                  <Badge tone={statusMeta(badgeRequests[0].status).tone}>
-                    {t(statusMeta(badgeRequests[0].status).labelKey)}
-                  </Badge>
-                ) : (
-                  <Badge tone="gray">{t("provider.status.notSubmitted")}</Badge>
-                )
-              }
-              hint={t("provider.verification.requestsOnRecord", {
-                count: badgeRequests.length,
-              })}
-            />
-          </div>
-
-          <Card style={{ marginBottom: "14px" }}>
-            <CardHeader
-              title={t("provider.verification.requestsTitle")}
-              subtitle={t("provider.verification.requestsHint")}
-              actions={
-                <Button variant="secondary" onClick={load}>
-                  {t("provider.common.refresh")}
-                </Button>
-              }
-            />
-            {requests.length === 0 ? (
-              <EmptyState
-                title={t("provider.verification.emptyTitle")}
-                text={t("provider.verification.emptyText")}
-              />
-            ) : (
-              <div>
-                {requests.map((request) => (
-                  <RequestCard key={request.id} request={request} />
-                ))}
+              <div
+                className="ga-grid-3"
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+                  gap: "10px",
+                  marginBottom: "16px",
+                }}
+              >
+                <SummaryCard
+                  icon={ShieldCheck}
+                  title={t("provider.verification.typeIdentity")}
+                  value={
+                    identityStatus ? (
+                      <Badge tone={identityStatus.tone}>
+                        {t(identityStatus.labelKey)}
+                      </Badge>
+                    ) : (
+                      <Badge tone="gray">
+                        {t("provider.status.notSubmitted")}
+                      </Badge>
+                    )
+                  }
+                  hint={
+                    requests.length === 0
+                      ? t("provider.verification.noDocuments")
+                      : t("provider.verification.requestsOnRecord", {
+                          count: requests.filter(
+                            (request) => request.type === "identity",
+                          ).length,
+                        })
+                  }
+                />
+                <SummaryCard
+                  icon={Building2}
+                  title={t("provider.verification.typeCategory")}
+                  value={
+                    categoryRequests.length > 0 ? (
+                      <Badge tone={statusMeta(categoryRequests[0].status).tone}>
+                        {t(statusMeta(categoryRequests[0].status).labelKey)}
+                      </Badge>
+                    ) : (
+                      <Badge tone="gray">
+                        {t("provider.status.notSubmitted")}
+                      </Badge>
+                    )
+                  }
+                  hint={t("provider.verification.requestsOnRecord", {
+                    count: categoryRequests.length,
+                  })}
+                />
+                <SummaryCard
+                  icon={Award}
+                  title={t("provider.verification.typeBadge")}
+                  value={
+                    badgeRequests.length > 0 ? (
+                      <Badge tone={statusMeta(badgeRequests[0].status).tone}>
+                        {t(statusMeta(badgeRequests[0].status).labelKey)}
+                      </Badge>
+                    ) : (
+                      <Badge tone="gray">
+                        {t("provider.status.notSubmitted")}
+                      </Badge>
+                    )
+                  }
+                  hint={t("provider.verification.requestsOnRecord", {
+                    count: badgeRequests.length,
+                  })}
+                />
               </div>
-            )}
-          </Card>
+
+              <Card style={{ marginBottom: "14px" }}>
+                <CardHeader
+                  title={t("provider.verification.requestsTitle")}
+                  subtitle={t("provider.verification.requestsHint")}
+                  actions={
+                    <Button variant="secondary" onClick={load}>
+                      {t("provider.common.refresh")}
+                    </Button>
+                  }
+                />
+                {requests.length === 0 ? (
+                  <EmptyState
+                    title={t("provider.verification.emptyTitle")}
+                    text={t("provider.verification.emptyText")}
+                  />
+                ) : (
+                  <div>
+                    {requests.map((request) => (
+                      <RequestCard key={request.id} request={request} />
+                    ))}
+                  </div>
+                )}
+              </Card>
             </>
           )}
 
@@ -327,10 +373,12 @@ export default function VerificationCentre() {
               lineHeight: 1.5,
             }}
           >
-            <HelpCircle size={14} color={C.blue} style={{ flexShrink: 0, marginTop: "1px" }} />
-            <span>
-              {t("provider.verification.formatsInfo")}
-            </span>
+            <HelpCircle
+              size={14}
+              color={C.blue}
+              style={{ flexShrink: 0, marginTop: "1px" }}
+            />
+            <span>{t("provider.verification.formatsInfo")}</span>
           </div>
 
           <Card id="verification-upload" style={{ scrollMarginTop: "76px" }}>
@@ -342,7 +390,15 @@ export default function VerificationCentre() {
               }
               subtitle={t("provider.verification.uploadHint")}
             />
-            <form onSubmit={submit} style={{ padding: "14px 16px", display: "grid", gap: "11px", maxWidth: "560px" }}>
+            <form
+              onSubmit={submit}
+              style={{
+                padding: "14px 16px",
+                display: "grid",
+                gap: "11px",
+                maxWidth: "560px",
+              }}
+            >
               <ErrorBox>{formError}</ErrorBox>
               {successMessage && (
                 <div
@@ -362,12 +418,22 @@ export default function VerificationCentre() {
                 <Select
                   value={form.type}
                   onChange={(event) =>
-                    setForm({ ...form, type: event.target.value, relatedId: "" })
+                    setForm({
+                      ...form,
+                      type: event.target.value,
+                      relatedId: "",
+                    })
                   }
                 >
-                  <option value="identity">{t("provider.verification.typeIdentity")}</option>
-                  <option value="category">{t("provider.verification.typeCategory")}</option>
-                  <option value="badge">{t("provider.verification.typeBadge")}</option>
+                  <option value="identity">
+                    {t("provider.verification.typeIdentity")}
+                  </option>
+                  <option value="category">
+                    {t("provider.verification.typeCategory")}
+                  </option>
+                  <option value="badge">
+                    {t("provider.verification.typeBadge")}
+                  </option>
                 </Select>
               </Field>
               {form.type !== "identity" && (
@@ -378,8 +444,12 @@ export default function VerificationCentre() {
                 >
                   <Input
                     value={form.relatedId}
-                    onChange={(event) => setForm({ ...form, relatedId: event.target.value })}
-                    placeholder={t("provider.verification.relatedIdPlaceholder")}
+                    onChange={(event) =>
+                      setForm({ ...form, relatedId: event.target.value })
+                    }
+                    placeholder={t(
+                      "provider.verification.relatedIdPlaceholder",
+                    )}
                   />
                 </Field>
               )}
@@ -392,19 +462,43 @@ export default function VerificationCentre() {
                   key={fileKey}
                   className="ga-input"
                   type="file"
+                  multiple
                   aria-label={t("provider.verification.documentAria")}
                   accept=".pdf,.jpg,.jpeg,.png,image/jpeg,image/png,application/pdf"
                   onChange={(event) =>
-                    setForm({ ...form, file: event.target.files?.[0] || null })
+                    setForm({
+                      ...form,
+                      files: Array.from(event.target.files || []),
+                    })
                   }
                 />
               </Field>
-              {form.file && (
-                <div style={{ fontSize: "11.5px", color: C.muted }}>
-                  {t("provider.verification.selected", {
-                    name: form.file.name,
-                    size: Math.round(form.file.size / 1024),
-                  })}
+              {form.files?.length > 0 && (
+                <div
+                  style={{
+                    fontSize: "11.5px",
+                    color: C.muted,
+                    display: "grid",
+                    gap: "3px",
+                  }}
+                >
+                  <strong style={{ color: C.text }}>
+                    {t(
+                      "provider.verification.selectedCount",
+                      "{count} document(s) ready to upload",
+                      {
+                        count: form.files.length,
+                      },
+                    )}
+                  </strong>
+                  {form.files.map((file) => (
+                    <span key={`${file.name}-${file.size}`}>
+                      {t("provider.verification.selected", {
+                        name: file.name,
+                        size: Math.round(file.size / 1024),
+                      })}
+                    </span>
+                  ))}
                 </div>
               )}
               <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
@@ -417,7 +511,7 @@ export default function VerificationCentre() {
                   variant="secondary"
                   type="button"
                   onClick={() => {
-                    setForm({ type: "identity", relatedId: "", file: null });
+                    setForm({ type: "identity", relatedId: "", files: [] });
                     setFormError("");
                     setSuccessMessage("");
                     setFileKey((value) => value + 1);
@@ -472,7 +566,7 @@ function RequestCard({ request }) {
     <div
       style={{
         padding: "13px 16px",
-        borderBottom: `1px solid rgba(2,76,238,0.06)`,
+        borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
         display: "flex",
         gap: "11px",
         alignItems: "flex-start",
@@ -494,7 +588,14 @@ function RequestCard({ request }) {
         <TypeIcon size={16} />
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
+        <div
+          style={{
+            display: "flex",
+            gap: "8px",
+            alignItems: "center",
+            flexWrap: "wrap",
+          }}
+        >
           <span style={{ fontSize: "12.5px", fontWeight: 600 }}>
             {TYPE_KEY[request.type] ? t(TYPE_KEY[request.type]) : request.type}
           </span>
@@ -510,9 +611,13 @@ function RequestCard({ request }) {
               fontSize: "11.5px",
               color: request.status === "approved" ? C.muted : C.warn,
               background:
-                request.status === "approved" ? "transparent" : "rgba(217,119,6,0.07)",
+                request.status === "approved"
+                  ? "transparent"
+                  : "rgba(217,119,6,0.07)",
               border:
-                request.status === "approved" ? "none" : "1px solid rgba(217,119,6,0.16)",
+                request.status === "approved"
+                  ? "none"
+                  : "1px solid rgba(217,119,6,0.16)",
               borderRadius: "7px",
               padding: request.status === "approved" ? 0 : "6px 9px",
               lineHeight: 1.5,
@@ -524,7 +629,14 @@ function RequestCard({ request }) {
           </div>
         )}
 
-        <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", marginTop: "8px" }}>
+        <div
+          style={{
+            display: "flex",
+            gap: "6px",
+            flexWrap: "wrap",
+            marginTop: "8px",
+          }}
+        >
           {assets.length === 0 ? (
             <span style={{ fontSize: "11px", color: C.muted }}>
               {t("provider.verification.noAttachment")}
@@ -554,7 +666,12 @@ function RequestCard({ request }) {
                   <img
                     src={asset.url}
                     alt={asset.label || t("provider.verification.documentAlt")}
-                    style={{ width: "24px", height: "24px", objectFit: "cover", borderRadius: "4px" }}
+                    style={{
+                      width: "24px",
+                      height: "24px",
+                      objectFit: "cover",
+                      borderRadius: "4px",
+                    }}
                   />
                 ) : (
                   <FileText size={12} />

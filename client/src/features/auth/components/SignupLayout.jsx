@@ -1,25 +1,31 @@
 import React from "react";
+import { Menu, X } from "lucide-react";
 import SignupHeader from "./SignupHeader";
 import SignupSidebar from "./SignupSidebar";
 import { useT } from "../../../i18n";
 
-const SignupLayout = ({ currentSidebarStep, children, sidebarOpen, setSidebarOpen }) => {
+const SignupLayout = ({
+  currentSidebarStep,
+  children,
+  sidebarOpen,
+  setSidebarOpen,
+}) => {
   const t = useT();
   return (
-    <div className="flex flex-col h-screen bg-white text-[#111827] font-[Outfit,sans-serif]">
+    <div className="flex h-screen flex-col bg-white font-sans text-ink-950">
       <SignupHeader />
 
-      <div className="flex flex-1 overflow-hidden h-[calc(100vh-65px)]">
+      <div className="flex h-[calc(100vh-64px)] flex-1 overflow-hidden">
         <aside
           id="signup-progress"
           aria-label={t("auth.progress.label")}
           className={`
-            ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} 
-            lg:translate-x-0 fixed lg:static z-40 w-[280px] h-full 
-            bg-[#F9FAFB] border-r border-[#E5E7EB] px-6 py-9 
-            transition-transform duration-300 ease-in-out
-            flex flex-col flex-shrink-0 
-          `}
+ ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
+ fixed z-40 flex h-full w-[280px] flex-shrink-0 flex-col
+ overflow-y-auto border-r border-paper-line bg-paper-subtle px-6 py-8
+ transition-transform duration-300 ease-in-out
+ lg:static lg:translate-x-0
+ `}
         >
           <SignupSidebar currentStep={currentSidebarStep} />
         </aside>
@@ -28,31 +34,31 @@ const SignupLayout = ({ currentSidebarStep, children, sidebarOpen, setSidebarOpe
           <button
             type="button"
             aria-label={t("auth.progress.close")}
-            className="lg:hidden fixed inset-0 bg-black/50 z-30 cursor-default"
+            className="fixed inset-0 z-30 cursor-default bg-black/40 lg:hidden"
             onClick={() => setSidebarOpen(false)}
           />
         )}
 
         <main className="flex-1 overflow-y-auto bg-white">
-          <div className="min-h-full flex flex-col items-center px-4 sm:px-10 py-12">
-            <div className="w-full max-w-xl">
-              {children}
-            </div>
+          <div className="flex min-h-full flex-col items-center px-4 py-10 sm:px-10 sm:py-14">
+            <div className="w-full max-w-xl">{children}</div>
           </div>
         </main>
 
         <button
           type="button"
-          aria-label={sidebarOpen ? t("auth.progress.close") : t("auth.progress.open")}
+          aria-label={
+            sidebarOpen ? t("auth.progress.close") : t("auth.progress.open")
+          }
           aria-expanded={sidebarOpen}
           aria-controls="signup-progress"
           onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="lg:hidden fixed bottom-6 right-6 z-50 w-12 h-12 bg-[#024CEE] text-white rounded-full shadow-xl flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
+          className="fixed bottom-6 right-6 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-ink-900 text-white shadow-lift focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 lg:hidden"
         >
           {sidebarOpen ? (
-            <span aria-hidden="true">✕</span>
+            <X className="h-5 w-5" aria-hidden="true" />
           ) : (
-            <span aria-hidden="true">☰</span>
+            <Menu className="h-5 w-5" aria-hidden="true" />
           )}
         </button>
       </div>

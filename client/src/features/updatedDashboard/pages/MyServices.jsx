@@ -12,12 +12,17 @@ import {
   Star,
   Pencil,
   Archive,
+  Share2,
+  ShieldAlert,
 } from "lucide-react";
 import {
   getAllServices,
   pauseResumeService,
   requestApproval as requestServiceApproval,
 } from "../../../api/serviceProviderApis";
+import { getProviderProfile } from "../../../api/providerPortalApi";
+import ShareSheet from "../../../components/ui/ShareSheet";
+import { useProfile } from "../../../contexts/ProfileContext";
 import { useT } from "../../../i18n";
 import {
   PageHeader,
@@ -49,7 +54,8 @@ const TABS = [
 ];
 
 function serviceStatus(service) {
-  if (service.isPaused) return { labelKey: "provider.status.offline", tone: "warn" };
+  if (service.isPaused)
+    return { labelKey: "provider.status.offline", tone: "warn" };
   switch (service.status) {
     case "approved":
       return { labelKey: "provider.status.online", tone: "green" };
@@ -83,11 +89,14 @@ function priceOf(service) {
 
 export default function MyServices() {
   const t = useT();
+  const { profile } = useProfile();
   const { snack, showSnack } = useSnack();
   const newMatch = useMatch("/updated-dashboard/services/new");
   const editMatch = useMatch("/updated-dashboard/services/:serviceId/edit");
   const isChildRoute = Boolean(newMatch || editMatch);
   const [services, setServices] = useState([]);
+  const [provider, setProvider] = useState(null);
+  const [shareService, setShareService] = useState(null);
   const [tab, setTab] = useState("all");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -100,14 +109,20 @@ export default function MyServices() {
     setLoading(true);
     setError("");
     try {
-      const data = await getAllServices({ page: 1, limit: 100 });
+      const [data, providerData] = await Promise.all([
+        getAllServices({ page: 1, limit: 100 }),
+        profile?.relatedId
+          ? getProviderProfile(profile.relatedId).catch(() => null)
+          : Promise.resolve(null),
+      ]);
       setServices(data.data || []);
+      setProvider(providerData);
     } catch (err) {
       setError(errorText(err, t));
     } finally {
       setLoading(false);
     }
-  }, [t]);
+  }, [t, profile?.relatedId]);
 
   useEffect(() => {
     if (isChildRoute) return;
@@ -117,7 +132,8 @@ export default function MyServices() {
   const counts = useMemo(
     () => ({
       all: services.length,
-      approved: services.filter((s) => s.status === "approved" && !s.isPaused).length,
+      approved: services.filter((s) => s.status === "approved" && !s.isPaused)
+        .length,
       paused: services.filter((s) => s.isPaused).length,
       draft: services.filter((s) => s.status === "draft").length,
       pending: services.filter((s) => s.status === "pending").length,
@@ -129,7 +145,8 @@ export default function MyServices() {
 
   const filtered = useMemo(() => {
     let rows = services;
-    if (tab === "approved") rows = rows.filter((s) => s.status === "approved" && !s.isPaused);
+    if (tab === "approved")
+      rows = rows.filter((s) => s.status === "approved" && !s.isPaused);
     else if (tab === "paused") rows = rows.filter((s) => s.isPaused);
     else if (tab !== "all") rows = rows.filter((s) => s.status === tab);
     if (search.trim()) {
@@ -140,6 +157,9 @@ export default function MyServices() {
     }
     return rows;
   }, [services, tab, search]);
+
+  const needsVerification =
+    provider?.type === "company" && !provider?.isVerified;
 
   const togglePause = async (service) => {
     setBusyId(service.id);
@@ -214,14 +234,64 @@ export default function MyServices() {
             <Button variant="secondary" icon={RefreshCw} onClick={load}>
               {t("provider.common.refresh")}
             </Button>
-            <Link to="/updated-dashboard/services/new">
-              <Button icon={Plus}>{t("provider.myServices.add")}</Button>
-            </Link>
+            {needsVerification ? (
+              <Link to="/updated-dashboard/verification">
+                <Button variant="secondary" icon={ShieldAlert}>
+                  {t(
+                    "provider.myServices.verifyToAdd",
+                    "Verify company to add services",
+                  )}
+                </Button>
+              </Link>
+            ) : (
+              <Link to="/updated-dashboard/services/new">
+                <Button icon={Plus}>{t("provider.myServices.add")}</Button>
+              </Link>
+            )}
           </>
         }
       />
 
       <ErrorBox>{error}</ErrorBox>
+
+      {needsVerification && (
+        <div
+          style={{
+            display: "flex",
+            gap: "9px",
+            alignItems: "flex-start",
+            background: "rgba(217,119,6,0.07)",
+            border: "1px solid rgba(217,119,6,0.20)",
+            borderRadius: "10px",
+            padding: "10px 13px",
+            marginBottom: "14px",
+            color: C.warn,
+            fontSize: "12px",
+            lineHeight: 1.55,
+          }}
+        >
+          <ShieldAlert size={16} style={{ flexShrink: 0, marginTop: "1px" }} />
+          <span>
+            {t(
+              "provider.myServices.verificationNotice",
+              "Company accounts can create services after identity verification is approved. Freelancers are not affected.",
+            )}
+          </span>
+        </div>
+      )}
+
+      <ShareSheet
+        isOpen={Boolean(shareService)}
+        onClose={() => setShareService(null)}
+        url={
+          shareService && typeof window !== "undefined"
+            ? `${window.location.origin}/service/${shareService.id}`
+            : ""
+        }
+        title={shareService?.title || ""}
+        description={shareService?.description || ""}
+        image={shareService?.image || ""}
+      />
 
       <div
         className="ga-grid-4"
@@ -232,10 +302,30 @@ export default function MyServices() {
           marginBottom: "16px",
         }}
       >
-        <StatCard label={t("provider.myServices.totalListings")} value={counts.all} hint={t("provider.myServices.allStatuses")} icon={Briefcase} />
-        <StatCard label={t("provider.status.online")} value={counts.approved} hint={t("provider.myServices.liveVisible")} tone={C.green} />
-        <StatCard label={t("provider.status.underReview")} value={counts.pending} hint={t("provider.myServices.beingChecked")} tone={C.warn} />
-        <StatCard label={t("provider.myServices.drafts")} value={counts.draft} hint={t("provider.myServices.notSubmitted")} tone={C.muted} />
+        <StatCard
+          label={t("provider.myServices.totalListings")}
+          value={counts.all}
+          hint={t("provider.myServices.allStatuses")}
+          icon={Briefcase}
+        />
+        <StatCard
+          label={t("provider.status.online")}
+          value={counts.approved}
+          hint={t("provider.myServices.liveVisible")}
+          tone={C.green}
+        />
+        <StatCard
+          label={t("provider.status.underReview")}
+          value={counts.pending}
+          hint={t("provider.myServices.beingChecked")}
+          tone={C.warn}
+        />
+        <StatCard
+          label={t("provider.myServices.drafts")}
+          value={counts.draft}
+          hint={t("provider.myServices.notSubmitted")}
+          tone={C.muted}
+        />
       </div>
 
       <Tabs
@@ -260,7 +350,12 @@ export default function MyServices() {
               <Search
                 size={13}
                 color={C.muted}
-                style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)" }}
+                style={{
+                  position: "absolute",
+                  left: "10px",
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                }}
               />
               <Input
                 placeholder={t("provider.myServices.searchPlaceholder")}
@@ -286,7 +381,13 @@ export default function MyServices() {
           />
         ) : (
           <div style={{ overflowX: "auto" }} className="ga-scroll">
-            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12px" }}>
+            <table
+              style={{
+                width: "100%",
+                borderCollapse: "collapse",
+                fontSize: "12px",
+              }}
+            >
               <thead>
                 <tr style={{ color: C.muted, textAlign: "left" }}>
                   {[
@@ -320,14 +421,27 @@ export default function MyServices() {
                   const price = priceOf(service);
                   return (
                     <tr key={service.id} className="ga-row">
-                      <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)` }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: "9px" }}>
+                      <td
+                        style={{
+                          padding: "11px 14px",
+                          borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "9px",
+                          }}
+                        >
                           <div
                             style={{
                               width: "38px",
                               height: "30px",
                               borderRadius: "7px",
-                              background: service.image ? `url(${service.image}) center/cover` : C.soft,
+                              background: service.image
+                                ? `url(${service.image}) center/cover`
+                                : C.soft,
                               flexShrink: 0,
                               display: "flex",
                               alignItems: "center",
@@ -338,7 +452,9 @@ export default function MyServices() {
                             {!service.image && <Briefcase size={14} />}
                           </div>
                           <div style={{ minWidth: 0 }}>
-                            <div style={{ fontWeight: 600 }}>{service.title}</div>
+                            <div style={{ fontWeight: 600 }}>
+                              {service.title}
+                            </div>
                             <div
                               style={{
                                 fontSize: "10.5px",
@@ -351,36 +467,98 @@ export default function MyServices() {
                             >
                               {service.description}
                             </div>
-                            {service.status === "rejected" && service.rejectionReason && (
-                              <div style={{ fontSize: "10.5px", color: C.red, marginTop: "2px" }}>
-                                {service.rejectionReason}
-                              </div>
-                            )}
+                            {service.status === "rejected" &&
+                              service.rejectionReason && (
+                                <div
+                                  style={{
+                                    fontSize: "10.5px",
+                                    color: C.red,
+                                    marginTop: "2px",
+                                  }}
+                                >
+                                  {service.rejectionReason}
+                                </div>
+                              )}
                           </div>
                         </div>
                       </td>
-                      <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)` }}>
+                      <td
+                        style={{
+                          padding: "11px 14px",
+                          borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                        }}
+                      >
                         {service.type === "timeline"
                           ? t("provider.type.course")
                           : t("provider.type.oneTimeShort")}
                       </td>
-                      <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)`, fontWeight: 700 }}>
+                      <td
+                        style={{
+                          padding: "11px 14px",
+                          borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                          fontWeight: 700,
+                        }}
+                      >
                         {price === null ? "—" : money(price)}
+                        {service.priceLocked && (
+                          <div
+                            style={{
+                              fontSize: "10px",
+                              fontWeight: 500,
+                              color: C.muted,
+                              marginTop: "2px",
+                            }}
+                          >
+                            {t(
+                              "provider.myServices.priceLocked",
+                              "Price locked after purchase",
+                            )}
+                          </div>
+                        )}
                       </td>
-                      <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)` }}>
-                        <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                      <td
+                        style={{
+                          padding: "11px 14px",
+                          borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                        }}
+                      >
+                        <span
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "4px",
+                          }}
+                        >
                           <Star size={12} color="#D97706" />
-                          {service.rating ? Number(service.rating).toFixed(1) : "—"}
+                          {service.rating
+                            ? Number(service.rating).toFixed(1)
+                            : "—"}
                           <span style={{ color: C.muted, fontSize: "10.5px" }}>
                             ({service.totalReviews || 0})
                           </span>
                         </span>
                       </td>
-                      <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)` }}>
+                      <td
+                        style={{
+                          padding: "11px 14px",
+                          borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                        }}
+                      >
                         <Badge tone={st.tone}>{t(st.labelKey)}</Badge>
                       </td>
-                      <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)` }}>
-                        <div style={{ display: "flex", gap: "5px", flexWrap: "wrap" }}>
+                      <td
+                        style={{
+                          padding: "11px 14px",
+                          borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: "flex",
+                            gap: "5px",
+                            flexWrap: "wrap",
+                          }}
+                        >
                           <Link to={`/provider/service/${service.id}`}>
                             <Button
                               variant="secondary"
@@ -390,8 +568,12 @@ export default function MyServices() {
                               {t("provider.common.view")}
                             </Button>
                           </Link>
-                          {(service.status === "draft" || service.status === "rejected") && (
-                            <Link to={`/updated-dashboard/services/${service.id}/edit`}>
+                          {!["pending", "archived"].includes(
+                            service.status,
+                          ) && (
+                            <Link
+                              to={`/updated-dashboard/services/${service.id}/edit`}
+                            >
                               <Button
                                 variant="secondary"
                                 icon={Pencil}
@@ -401,7 +583,16 @@ export default function MyServices() {
                               </Button>
                             </Link>
                           )}
-                          {(service.status === "draft" || service.status === "rejected") && (
+                          <Button
+                            variant="ghost"
+                            icon={Share2}
+                            onClick={() => setShareService(service)}
+                            style={{ padding: "5px 9px", fontSize: "11px" }}
+                          >
+                            {t("provider.common.share", "Share")}
+                          </Button>
+                          {(service.status === "draft" ||
+                            service.status === "rejected") && (
                             <Button
                               variant="primary"
                               icon={Send}
@@ -429,7 +620,9 @@ export default function MyServices() {
                             <Button
                               variant="ghost"
                               icon={Archive}
-                              aria-label={t("provider.myServices.archiveAria", { title: service.title })}
+                              aria-label={t("provider.myServices.archiveAria", {
+                                title: service.title,
+                              })}
                               onClick={() => setArchiveTarget(service)}
                               style={{ padding: "5px 9px", fontSize: "11px" }}
                             >
@@ -455,13 +648,28 @@ export default function MyServices() {
         width={440}
       >
         <div style={{ fontSize: "12.5px", color: C.muted, lineHeight: 1.6 }}>
-          {t("provider.myServices.archiveBody", { title: archiveTarget?.title })}
+          {t("provider.myServices.archiveBody", {
+            title: archiveTarget?.title,
+          })}
         </div>
-        <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", marginTop: "18px", flexWrap: "wrap" }}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            gap: "8px",
+            marginTop: "18px",
+            flexWrap: "wrap",
+          }}
+        >
           <Button variant="secondary" onClick={() => setArchiveTarget(null)}>
             {t("common.cancel")}
           </Button>
-          <Button variant="danger" icon={Archive} loading={archiving} onClick={archive}>
+          <Button
+            variant="danger"
+            icon={Archive}
+            loading={archiving}
+            onClick={archive}
+          >
             {t("provider.myServices.archiveConfirm")}
           </Button>
         </div>

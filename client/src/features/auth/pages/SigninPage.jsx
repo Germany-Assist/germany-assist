@@ -5,10 +5,10 @@ import SigninRightPanel from "../components/SigninRightPanel";
 
 const SigninPage = () => {
   return (
-    <div className="min-h-screen bg-white text-[#111827] font-[Outfit,sans-serif]">
+    <div className="min-h-screen bg-white font-sans text-ink-950">
       <SigninHeader />
-      <div className="flex min-h-[calc(100vh-56px)]">
-        <div className="hidden lg:flex w-[280px] flex-shrink-0">
+      <div className="flex min-h-[calc(100vh-64px)]">
+        <div className="hidden w-[380px] flex-shrink-0 lg:flex xl:w-[440px]">
           <SigninLeftPanel />
         </div>
         <SigninRightPanel />

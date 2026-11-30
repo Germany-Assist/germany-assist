@@ -14,17 +14,17 @@ import { useDialogA11y } from "../../components/ui/useDialogA11y";
 import { useT } from "../../i18n";
 
 export const C = {
-  blue: "#024CEE",
-  sky: "#49B7DF",
+  blue: "#0a0a0a",
+  sky: "#a0a0a0",
   green: "#059669",
   red: "#DC2626",
   warn: "#D97706",
-  text: "#0a0f1e",
-  muted: "#6b7280",
-  light: "#f7f9ff",
+  text: "#0a0a0a",
+  muted: "#6c6c6c",
+  light: "#fafafa",
   white: "#fff",
-  border: "rgba(2,76,238,0.10)",
-  soft: "rgba(2,76,238,0.07)",
+  border: "rgba(10, 10, 10,0.10)",
+  soft: "rgba(10, 10, 10,0.07)",
 };
 
 export function money(value, currency = "EUR") {
@@ -78,11 +78,14 @@ export function timeAgo(value, t) {
   const diff = Date.now() - new Date(value).getTime();
   const mins = Math.round(diff / 60000);
   if (mins < 1) return tr("provider.time.justNow", "just now");
-  if (mins < 60) return tr("provider.time.minutesAgo", "{count}m ago", { count: mins });
+  if (mins < 60)
+    return tr("provider.time.minutesAgo", "{count}m ago", { count: mins });
   const hours = Math.round(mins / 60);
-  if (hours < 24) return tr("provider.time.hoursAgo", "{count}h ago", { count: hours });
+  if (hours < 24)
+    return tr("provider.time.hoursAgo", "{count}h ago", { count: hours });
   const days = Math.round(hours / 24);
-  if (days < 30) return tr("provider.time.daysAgo", "{count}d ago", { count: days });
+  if (days < 30)
+    return tr("provider.time.daysAgo", "{count}d ago", { count: days });
   return formatDate(value);
 }
 
@@ -194,10 +197,10 @@ export function Button({
 const TONES = {
   green: { bg: "rgba(5,150,105,0.10)", color: C.green },
   red: { bg: "rgba(220,38,38,0.10)", color: C.red },
-  blue: { bg: "rgba(2,76,238,0.09)", color: C.blue },
+  blue: { bg: "rgba(10, 10, 10,0.09)", color: C.blue },
   warn: { bg: "rgba(217,119,6,0.12)", color: C.warn },
   gray: { bg: "rgba(107,114,128,0.10)", color: C.muted },
-  sky: { bg: "rgba(73,183,223,0.14)", color: "#1a7fa3" },
+  sky: { bg: "rgba(160, 160, 160,0.14)", color: "#1a7fa3" },
 };
 
 export function Badge({ tone = "gray", children }) {
@@ -222,7 +225,14 @@ export function Badge({ tone = "gray", children }) {
   );
 }
 
-export function StatCard({ label, value, hint, icon: Icon, tone = C.blue, onClick }) {
+export function StatCard({
+  label,
+  value,
+  hint,
+  icon: Icon,
+  tone = C.blue,
+  onClick,
+}) {
   const Wrapper = onClick ? "button" : "div";
   return (
     <Wrapper
@@ -331,7 +341,9 @@ export function Field({ label, hint, required, children, style }) {
   const hintId = hint ? `${controlId}-hint` : undefined;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "5px", ...style }}>
+    <div
+      style={{ display: "flex", flexDirection: "column", gap: "5px", ...style }}
+    >
       <label
         htmlFor={controlId}
         style={{
@@ -347,8 +359,7 @@ export function Field({ label, hint, required, children, style }) {
       </label>
       {isValidElement(child)
         ? cloneElement(child, {
-            "aria-describedby":
-              child.props["aria-describedby"] || hintId,
+            "aria-describedby": child.props["aria-describedby"] || hintId,
           })
         : child}
       {hint && (
@@ -383,7 +394,14 @@ export function Select({ children, ...props }) {
   );
 }
 
-export function Modal({ open, title, subtitle, onClose, children, width = 560 }) {
+export function Modal({
+  open,
+  title,
+  subtitle,
+  onClose,
+  children,
+  width = 560,
+}) {
   const t = useT();
   const dialogRef = useRef(null);
   const titleId = useId();
@@ -436,7 +454,9 @@ export function Modal({ open, title, subtitle, onClose, children, width = 560 })
               {title}
             </div>
             {subtitle && (
-              <div style={{ fontSize: "11.5px", color: C.muted, marginTop: "2px" }}>
+              <div
+                style={{ fontSize: "11.5px", color: C.muted, marginTop: "2px" }}
+              >
                 {subtitle}
               </div>
             )}
@@ -568,7 +588,7 @@ export function useSnack() {
         bottom: "22px",
         left: "50%",
         transform: "translateX(-50%)",
-        background: "#0a0f1e",
+        background: "#0a0a0a",
         color: "#fff",
         padding: "9px 16px",
         borderRadius: "8px",

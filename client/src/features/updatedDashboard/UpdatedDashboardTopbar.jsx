@@ -24,13 +24,17 @@ const pageTitles = {
 
 function pageTitle(pathname) {
   if (pageTitles[pathname]) return pageTitles[pathname];
-  if (pathname.startsWith("/updated-dashboard/orders/")) return "provider.topbar.orderDetails";
+  if (pathname.startsWith("/updated-dashboard/orders/"))
+    return "provider.topbar.orderDetails";
   if (pathname.endsWith("/edit")) return "provider.topbar.editService";
   if (pathname.endsWith("/services/new")) return "provider.topbar.newService";
   return "nav.dashboard";
 }
 
-export default function UpdatedDashboardTopbar({ onToggleSidebar, sidebarOpen }) {
+export default function UpdatedDashboardTopbar({
+  onToggleSidebar,
+  sidebarOpen,
+}) {
   const location = useLocation();
   const navigate = useNavigate();
   const { profile } = useProfile();
@@ -50,13 +54,13 @@ export default function UpdatedDashboardTopbar({ onToggleSidebar, sidebarOpen })
     width: "44px",
     height: "44px",
     borderRadius: "10px",
-    border: "1px solid rgba(2,76,238,0.10)",
+    border: "1px solid rgba(10, 10, 10,0.10)",
     background: "#fff",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
     cursor: "pointer",
-    color: "#6b7280",
+    color: "#6c6c6c",
     transition: "all 0.13s",
     flexShrink: 0,
   };
@@ -66,7 +70,7 @@ export default function UpdatedDashboardTopbar({ onToggleSidebar, sidebarOpen })
       className="topbar"
       style={{
         background: "#fff",
-        borderBottom: "1px solid rgba(2,76,238,0.10)",
+        borderBottom: "1px solid rgba(10, 10, 10,0.10)",
         padding: "0 14px",
         display: "flex",
         alignItems: "center",
@@ -81,7 +85,11 @@ export default function UpdatedDashboardTopbar({ onToggleSidebar, sidebarOpen })
         type="button"
         className="ga-portal-hamburger"
         onClick={onToggleSidebar}
-        aria-label={sidebarOpen ? t("provider.portal.closeNav") : t("provider.portal.openNav")}
+        aria-label={
+          sidebarOpen
+            ? t("provider.portal.closeNav")
+            : t("provider.portal.openNav")
+        }
         aria-expanded={sidebarOpen}
         aria-controls="ga-portal-sidebar"
         style={{ ...iconButton, marginRight: "2px" }}
@@ -91,14 +99,19 @@ export default function UpdatedDashboardTopbar({ onToggleSidebar, sidebarOpen })
 
       <div
         className="tb-title"
-        style={{ fontSize: "14px", fontWeight: 600, color: "#0a0f1e" }}
+        style={{ fontSize: "14px", fontWeight: 600, color: "#0a0a0a" }}
       >
         {t(pageTitle(location.pathname))}
       </div>
 
       <div
         className="tb-right"
-        style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "6px" }}
+        style={{
+          marginLeft: "auto",
+          display: "flex",
+          alignItems: "center",
+          gap: "6px",
+        }}
       >
         <LanguageSwitcher compact className="hidden sm:inline-flex" />
         <Link
@@ -106,7 +119,11 @@ export default function UpdatedDashboardTopbar({ onToggleSidebar, sidebarOpen })
           aria-label={t("provider.topbar.backToMain")}
           title={t("provider.topbar.backToMain")}
           className="ga-topbar-secondary"
-          style={{ ...iconButton, color: "#024CEE", background: "rgba(2,76,238,0.07)" }}
+          style={{
+            ...iconButton,
+            color: "#0a0a0a",
+            background: "rgba(10, 10, 10,0.07)",
+          }}
         >
           <Home size={16} aria-hidden="true" />
         </Link>
@@ -149,7 +166,12 @@ export default function UpdatedDashboardTopbar({ onToggleSidebar, sidebarOpen })
           title={t("provider.topbar.helpGuide")}
           aria-label={t("provider.topbar.openHelpGuide")}
           onClick={() => navigate("/updated-dashboard/guide")}
-          style={{ ...iconButton, borderColor: "rgba(2,76,238,0.20)", background: "rgba(2,76,238,0.07)", color: "#024CEE" }}
+          style={{
+            ...iconButton,
+            borderColor: "rgba(10, 10, 10,0.20)",
+            background: "rgba(10, 10, 10,0.07)",
+            color: "#0a0a0a",
+          }}
         >
           <HelpCircle size={17} />
         </button>
@@ -160,8 +182,8 @@ export default function UpdatedDashboardTopbar({ onToggleSidebar, sidebarOpen })
           onClick={() => navigate("/updated-dashboard/profile")}
           style={{
             ...iconButton,
-            background: "#024CEE",
-            borderColor: "#024CEE",
+            background: "#0a0a0a",
+            borderColor: "#0a0a0a",
             color: "#fff",
             fontSize: "11px",
             fontWeight: 700,

@@ -1,6 +1,22 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import { MessageSquare, Send, RefreshCw, Search, Inbox } from "lucide-react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import {
+  MessageSquare,
+  Send,
+  RefreshCw,
+  Search,
+  Inbox,
+  ShoppingBag,
+  Wallet,
+  Users,
+  ExternalLink,
+} from "lucide-react";
 import { useAuth } from "../../../contexts/AuthContext";
 import { useT } from "../../../i18n";
 import {
@@ -8,6 +24,7 @@ import {
   getConversation,
   sendChatMessage,
   markConversationSeen,
+  startOrderConversation,
 } from "../../../api/providerPortalApi";
 import {
   PageHeader,
@@ -22,8 +39,69 @@ import {
   timeAgo,
   useSnack,
   errorText,
+  money,
   C,
 } from "../ui";
+
+function OrderContextCard({ order, compact = false }) {
+  if (!order) return null;
+  return (
+    <div
+      style={{
+        margin: compact ? "6px 0 0" : "0 0 12px",
+        padding: compact ? "7px 9px" : "10px 13px",
+        borderRadius: "9px",
+        border: "1px solid rgba(10, 10, 10,0.14)",
+        background: "rgba(10, 10, 10,0.05)",
+        display: "grid",
+        gap: compact ? "3px" : "5px",
+        fontSize: compact ? "10.5px" : "11.5px",
+        color: C.muted,
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "6px",
+          flexWrap: "wrap",
+        }}
+      >
+        <ShoppingBag size={compact ? 11 : 13} color={C.blue} />
+        <strong style={{ color: C.text }}>#{order.orderId}</strong>
+        <span style={{ color: C.text, fontWeight: 600 }}>
+          {order.serviceTitle || "Service"}
+        </span>
+        {order.optionLabel && (
+          <span style={{ color: C.muted }}>· {order.optionLabel}</span>
+        )}
+      </div>
+      <div
+        style={{
+          display: "flex",
+          gap: "10px",
+          flexWrap: "wrap",
+          alignItems: "center",
+        }}
+      >
+        <span
+          style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}
+        >
+          <Wallet size={compact ? 10 : 12} />
+          {money(order.amount, order.currency)}
+        </span>
+        <span>
+          {order.serviceType === "timeline" ? "Timeline" : "One-time"}
+        </span>
+        {order.provider?.name && <span>Provider: {order.provider.name}</span>}
+        {order.client?.name && <span>Client: {order.client.name}</span>}
+        <Badge tone={order.status === "completed" ? "green" : "blue"}>
+          {String(order.status || "").replace(/_/g, " ")}
+        </Badge>
+      </div>
+    </div>
+  );
+}
 
 export default function Messages() {
   const t = useT();
@@ -32,6 +110,7 @@ export default function Messages() {
   const [searchParams] = useSearchParams();
   const withEmail = searchParams.get("with");
   const conversationParam = searchParams.get("conversation");
+  const orderParam = searchParams.get("order");
   const [conversations, setConversations] = useState([]);
   const [active, setActive] = useState(null);
   const [activeId, setActiveId] = useState(null);
@@ -67,34 +146,44 @@ export default function Messages() {
     }
   }, [active]);
 
-  const open = useCallback(async (conversation) => {
-    if (!conversation) return;
-    setActiveId(conversation.id);
-    setThreadLoading(true);
-    setError("");
-    try {
-      const data = await getConversation(conversation.id);
-      setActive(data);
-      await markConversationSeen(conversation.id);
-      setConversations((rows) =>
-        rows.map((row) => (row.id === conversation.id ? { ...row, unread: 0 } : row)),
-      );
-    } catch (err) {
-      setError(errorText(err, t));
-    } finally {
-      setThreadLoading(false);
-    }
-  }, [t]);
+  const open = useCallback(
+    async (conversation) => {
+      if (!conversation) return;
+      setActiveId(conversation.id);
+      setThreadLoading(true);
+      setError("");
+      try {
+        const data = await getConversation(conversation.id);
+        setActive(data);
+        await markConversationSeen(conversation.id);
+        setConversations((rows) =>
+          rows.map((row) =>
+            row.id === conversation.id ? { ...row, unread: 0 } : row,
+          ),
+        );
+      } catch (err) {
+        setError(errorText(err, t));
+      } finally {
+        setThreadLoading(false);
+      }
+    },
+    [t],
+  );
 
   useEffect(() => {
     if (loading) return;
-    if (!conversationParam && !withEmail) return;
-    const key = `${conversationParam || ""}|${withEmail || ""}`;
+    if (!conversationParam && !withEmail && !orderParam) return;
+    const key = `${conversationParam || ""}|${withEmail || ""}|${orderParam || ""}`;
     if (autoOpenedRef.current === key) return;
     let target = null;
     if (conversationParam) {
       target = conversations.find(
         (conversation) => String(conversation.id) === String(conversationParam),
+      );
+    }
+    if (!target && orderParam) {
+      target = conversations.find(
+        (conversation) => String(conversation.orderId) === String(orderParam),
       );
     }
     if (!target && withEmail) {
@@ -108,8 +197,31 @@ export default function Messages() {
     if (target) {
       autoOpenedRef.current = key;
       open(target);
+      return;
     }
-  }, [loading, conversations, conversationParam, withEmail, open]);
+    if (orderParam) {
+      autoOpenedRef.current = key;
+      (async () => {
+        try {
+          const conversation = await startOrderConversation(orderParam);
+          await loadConversations();
+          await open(conversation);
+        } catch (err) {
+          showSnack(errorText(err, t), "error");
+        }
+      })();
+    }
+  }, [
+    loading,
+    conversations,
+    conversationParam,
+    withEmail,
+    orderParam,
+    open,
+    loadConversations,
+    showSnack,
+    t,
+  ]);
 
   const send = async () => {
     if (!active || !body.trim()) return;
@@ -132,12 +244,15 @@ export default function Messages() {
   const filtered = useMemo(() => {
     if (!search.trim()) return conversations;
     const needle = search.trim().toLowerCase();
-    return conversations.filter((conversation) =>
-      (conversation.participants || []).some(
-        (participant) =>
-          participant.name?.toLowerCase().includes(needle) ||
-          participant.email?.toLowerCase().includes(needle),
-      ),
+    return conversations.filter(
+      (conversation) =>
+        (conversation.participants || []).some(
+          (participant) =>
+            participant.name?.toLowerCase().includes(needle) ||
+            participant.email?.toLowerCase().includes(needle),
+        ) ||
+        conversation.order?.serviceTitle?.toLowerCase().includes(needle) ||
+        conversation.orderId?.toLowerCase?.().includes(needle),
     );
   }, [conversations, search]);
 
@@ -146,11 +261,15 @@ export default function Messages() {
     !loading &&
     !conversations.some((conversation) =>
       (conversation.participants || []).some(
-        (participant) => participant.email?.toLowerCase() === withEmail.toLowerCase(),
+        (participant) =>
+          participant.email?.toLowerCase() === withEmail.toLowerCase(),
       ),
     );
 
-  const unread = conversations.reduce((sum, conversation) => sum + (conversation.unread || 0), 0);
+  const unread = conversations.reduce(
+    (sum, conversation) => sum + (conversation.unread || 0),
+    0,
+  );
 
   return (
     <div style={{ animation: "fadeUp 0.3s ease both" }}>
@@ -159,7 +278,11 @@ export default function Messages() {
         title={t("home.messages")}
         subtitle={t("provider.messages.subtitle")}
         actions={
-          <Button variant="secondary" icon={RefreshCw} onClick={loadConversations}>
+          <Button
+            variant="secondary"
+            icon={RefreshCw}
+            onClick={loadConversations}
+          >
             {t("provider.common.refresh")}
           </Button>
         }
@@ -193,7 +316,14 @@ export default function Messages() {
           alignItems: "stretch",
         }}
       >
-        <Card style={{ overflow: "hidden", display: "flex", flexDirection: "column", maxHeight: "620px" }}>
+        <Card
+          style={{
+            overflow: "hidden",
+            display: "flex",
+            flexDirection: "column",
+            maxHeight: "620px",
+          }}
+        >
           <CardHeader
             title={t("provider.messages.conversations")}
             subtitle={`${t("provider.messages.total", { count: conversations.length })}${unread ? t("provider.messages.unreadSuffix", { count: unread }) : ""}`}
@@ -203,7 +333,12 @@ export default function Messages() {
               <Search
                 size={13}
                 color={C.muted}
-                style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)" }}
+                style={{
+                  position: "absolute",
+                  left: "10px",
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                }}
               />
               <Input
                 style={{ paddingLeft: "29px" }}
@@ -238,11 +373,11 @@ export default function Messages() {
                       alignItems: "center",
                       padding: "10px 13px",
                       border: "none",
-                      borderBottom: `1px solid rgba(2,76,238,0.06)`,
-                      background: selected ? "rgba(2,76,238,0.06)" : "#fff",
+                      borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                      background: selected ? "rgba(10, 10, 10,0.06)" : "#fff",
                       cursor: "pointer",
                       textAlign: "left",
-                      fontFamily: "'Outfit', sans-serif",
+                      fontFamily: "Inter, sans-serif",
                     }}
                   >
                     <div
@@ -250,7 +385,7 @@ export default function Messages() {
                         width: "32px",
                         height: "32px",
                         borderRadius: "50%",
-                        background: "rgba(2,76,238,0.10)",
+                        background: "rgba(10, 10, 10,0.10)",
                         color: C.blue,
                         display: "flex",
                         alignItems: "center",
@@ -268,11 +403,29 @@ export default function Messages() {
                         .toUpperCase()}
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", gap: "6px" }}>
-                        <span style={{ fontSize: "12.5px", fontWeight: 600, color: C.text }}>
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          gap: "6px",
+                        }}
+                      >
+                        <span
+                          style={{
+                            fontSize: "12.5px",
+                            fontWeight: 600,
+                            color: C.text,
+                          }}
+                        >
                           {participant?.name || t("home.roleClient")}
                         </span>
-                        <span style={{ fontSize: "10px", color: C.muted, flexShrink: 0 }}>
+                        <span
+                          style={{
+                            fontSize: "10px",
+                            color: C.muted,
+                            flexShrink: 0,
+                          }}
+                        >
                           {timeAgo(conversation.updatedAt, t)}
                         </span>
                       </div>
@@ -285,10 +438,29 @@ export default function Messages() {
                           textOverflow: "ellipsis",
                         }}
                       >
-                        {conversation.lastMessage?.body || t("provider.messages.noMessages")}
+                        {conversation.lastMessage?.body ||
+                          t("provider.messages.noMessages")}
                       </div>
+                      {conversation.order && (
+                        <div
+                          style={{
+                            marginTop: "3px",
+                            fontSize: "10px",
+                            color: C.blue,
+                            fontWeight: 600,
+                            whiteSpace: "nowrap",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                          }}
+                        >
+                          #{conversation.order.orderId} ·{" "}
+                          {conversation.order.serviceTitle}
+                        </div>
+                      )}
                     </div>
-                    {conversation.unread > 0 && <Badge tone="red">{conversation.unread}</Badge>}
+                    {conversation.unread > 0 && (
+                      <Badge tone="red">{conversation.unread}</Badge>
+                    )}
                   </button>
                 );
               })
@@ -296,9 +468,23 @@ export default function Messages() {
           </div>
         </Card>
 
-        <Card style={{ display: "flex", flexDirection: "column", minHeight: "480px", maxHeight: "620px" }}>
+        <Card
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            minHeight: "480px",
+            maxHeight: "620px",
+          }}
+        >
           {!active ? (
-            <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <div
+              style={{
+                flex: 1,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
               <EmptyState
                 icon={Inbox}
                 title={t("provider.messages.selectTitle")}
@@ -308,25 +494,81 @@ export default function Messages() {
           ) : (
             <>
               <CardHeader
-                title={active.participants?.[0]?.name || t("provider.messages.conversation")}
-                subtitle={active.participants?.[0]?.email || t("home.roleClient")}
+                title={
+                  active.participants?.[0]?.name ||
+                  t("provider.messages.conversation")
+                }
+                subtitle={
+                  active.participants?.[0]?.email || t("home.roleClient")
+                }
               />
+              {active.order && (
+                <div style={{ padding: "10px 14px 0" }}>
+                  <OrderContextCard order={active.order} />
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: "8px",
+                      flexWrap: "wrap",
+                      marginBottom: "10px",
+                    }}
+                  >
+                    <Link
+                      to={`/updated-dashboard/orders/${active.order.orderId}`}
+                    >
+                      <Button
+                        variant="secondary"
+                        icon={ExternalLink}
+                        style={{ padding: "5px 9px", fontSize: "11px" }}
+                      >
+                        View order
+                      </Button>
+                    </Link>
+                    <span
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "4px",
+                        fontSize: "11px",
+                        color: C.muted,
+                      }}
+                    >
+                      <Users size={12} />
+                      {active.order.client?.name || "Client"} ↔{" "}
+                      {active.order.provider?.name || "Provider"}
+                    </span>
+                  </div>
+                </div>
+              )}
               {threadLoading ? (
                 <Loading label={t("provider.messages.loadingThread")} />
               ) : (
                 <>
                   <div
                     ref={threadRef}
-                    style={{ flex: 1, overflowY: "auto", padding: "14px 16px", background: C.light }}
+                    style={{
+                      flex: 1,
+                      overflowY: "auto",
+                      padding: "14px 16px",
+                      background: C.light,
+                    }}
                     className="ga-scroll"
                   >
                     {(active.conversation || []).length === 0 ? (
-                      <div style={{ textAlign: "center", fontSize: "12px", color: C.muted, padding: "30px" }}>
+                      <div
+                        style={{
+                          textAlign: "center",
+                          fontSize: "12px",
+                          color: C.muted,
+                          padding: "30px",
+                        }}
+                      >
                         {t("provider.messages.emptyThread")}
                       </div>
                     ) : (
                       (active.conversation || []).map((message) => {
-                        const mine = Number(message.senderId) === Number(user?.id);
+                        const mine =
+                          Number(message.senderId) === Number(user?.id);
                         return (
                           <div
                             key={message.id}
@@ -342,14 +584,21 @@ export default function Messages() {
                                 background: mine ? C.blue : "#fff",
                                 color: mine ? "#fff" : C.text,
                                 border: mine ? "none" : `1px solid ${C.border}`,
-                                borderRadius: mine ? "12px 12px 3px 12px" : "12px 12px 12px 3px",
+                                borderRadius: mine
+                                  ? "12px 12px 3px 12px"
+                                  : "12px 12px 12px 3px",
                                 padding: "8px 11px",
                                 fontSize: "12.5px",
                                 lineHeight: 1.5,
                                 boxShadow: "0 1px 2px rgba(10,15,30,0.04)",
                               }}
                             >
-                              <div style={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
+                              <div
+                                style={{
+                                  whiteSpace: "pre-wrap",
+                                  wordBreak: "break-word",
+                                }}
+                              >
                                 {message.body}
                               </div>
                               <div
@@ -361,12 +610,16 @@ export default function Messages() {
                                 }}
                               >
                                 {message.timestamp
-                                  ? new Date(Number(message.timestamp)).toLocaleTimeString("en-GB", {
+                                  ? new Date(
+                                      Number(message.timestamp),
+                                    ).toLocaleTimeString("en-GB", {
                                       hour: "2-digit",
                                       minute: "2-digit",
                                     })
                                   : ""}
-                                {mine && message.seen ? t("provider.messages.seen") : ""}
+                                {mine && message.seen
+                                  ? t("provider.messages.seen")
+                                  : ""}
                               </div>
                             </div>
                           </div>
@@ -395,7 +648,12 @@ export default function Messages() {
                         }
                       }}
                     />
-                    <Button icon={Send} loading={sending} onClick={send} disabled={!body.trim()}>
+                    <Button
+                      icon={Send}
+                      loading={sending}
+                      onClick={send}
+                      disabled={!body.trim()}
+                    >
                       {t("provider.common.send")}
                     </Button>
                   </div>

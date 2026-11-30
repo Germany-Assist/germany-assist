@@ -44,7 +44,11 @@ import {
 
 const SECTIONS = [
   { value: "account", labelKey: "provider.settings.account", icon: UserCog },
-  { value: "notifications", labelKey: "provider.nav.notifications", icon: Bell },
+  {
+    value: "notifications",
+    labelKey: "provider.nav.notifications",
+    icon: Bell,
+  },
   { value: "billing", labelKey: "provider.settings.billing", icon: CreditCard },
   { value: "region", labelKey: "provider.settings.region", icon: Globe2 },
 ];
@@ -53,7 +57,10 @@ const PREFERENCE_ROWS = [
   { key: "disputeAlerts", labelKey: "provider.pref.disputeAlerts" },
   { key: "orderUpdates", labelKey: "provider.pref.orderUpdates" },
   { key: "payoutNotifications", labelKey: "provider.pref.payoutNotifications" },
-  { key: "verificationReminders", labelKey: "provider.pref.verificationReminders" },
+  {
+    key: "verificationReminders",
+    labelKey: "provider.pref.verificationReminders",
+  },
   { key: "clientMessages", labelKey: "provider.pref.clientMessages" },
   { key: "performanceReports", labelKey: "provider.pref.performanceReports" },
 ];
@@ -77,7 +84,11 @@ export default function Settings() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
-  const [passwordForm, setPasswordForm] = useState({ password: "", newPassword: "", confirm: "" });
+  const [passwordForm, setPasswordForm] = useState({
+    password: "",
+    newPassword: "",
+    confirm: "",
+  });
   const [showPassword, setShowPassword] = useState(false);
   const [payout, setPayout] = useState({ bank: "", iban: "", holder: "" });
 
@@ -106,7 +117,9 @@ export default function Settings() {
   const savePrefs = async (nextPrefs) => {
     setSaving(true);
     try {
-      const data = await updateProviderSettings({ notificationPreferences: nextPrefs });
+      const data = await updateProviderSettings({
+        notificationPreferences: nextPrefs,
+      });
       setSettings(data);
       showSnack(t("provider.settings.prefsSaved"));
     } catch (err) {
@@ -116,7 +129,10 @@ export default function Settings() {
     }
   };
 
-  const saveRegion = async (nextLanguage = language, nextTimezone = settings?.timezone) => {
+  const saveRegion = async (
+    nextLanguage = language,
+    nextTimezone = settings?.timezone,
+  ) => {
     setSaving(true);
     try {
       const data = await updateProviderSettings({
@@ -193,7 +209,12 @@ export default function Settings() {
 
       <div
         className="ga-grid-2"
-        style={{ display: "grid", gridTemplateColumns: "220px 1fr", gap: "12px", alignItems: "start" }}
+        style={{
+          display: "grid",
+          gridTemplateColumns: "220px 1fr",
+          gap: "12px",
+          alignItems: "start",
+        }}
       >
         <Card style={{ padding: "8px" }}>
           {SECTIONS.map((item) => {
@@ -209,7 +230,10 @@ export default function Settings() {
                   justifyContent: "flex-start",
                   padding: "9px 10px",
                   marginBottom: "2px",
-                  background: section === item.value ? "rgba(2,76,238,0.07)" : "transparent",
+                  background:
+                    section === item.value
+                      ? "rgba(10, 10, 10,0.07)"
+                      : "transparent",
                   color: section === item.value ? C.blue : C.muted,
                 }}
               >
@@ -224,9 +248,27 @@ export default function Settings() {
           {section === "account" && (
             <>
               <Card>
-                <CardHeader title={t("common.email")} subtitle={t("provider.settings.emailHint")} />
-                <div style={{ padding: "14px 16px", display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-                  <div style={{ flex: 1, minWidth: "200px", fontSize: "13px", fontWeight: 500 }}>
+                <CardHeader
+                  title={t("common.email")}
+                  subtitle={t("provider.settings.emailHint")}
+                />
+                <div
+                  style={{
+                    padding: "14px 16px",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "10px",
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <div
+                    style={{
+                      flex: 1,
+                      minWidth: "200px",
+                      fontSize: "13px",
+                      fontWeight: 500,
+                    }}
+                  >
                     {profile?.email}
                   </div>
                   <Badge tone={profile?.isVerified ? "green" : "warn"}>
@@ -238,12 +280,31 @@ export default function Settings() {
               </Card>
 
               <Card>
-                <CardHeader title={t("provider.settings.changePassword")} subtitle={t("provider.settings.passwordHint")} />
-                <div style={{ padding: "14px 16px", display: "grid", gap: "10px", maxWidth: "460px" }}>
+                <CardHeader
+                  title={t("provider.settings.changePassword")}
+                  subtitle={t("provider.settings.passwordHint")}
+                />
+                <div
+                  style={{
+                    padding: "14px 16px",
+                    display: "grid",
+                    gap: "10px",
+                    maxWidth: "460px",
+                  }}
+                >
                   {[
-                    { key: "password", labelKey: "provider.settings.currentPassword" },
-                    { key: "newPassword", labelKey: "auth.forgot.newPasswordLabel" },
-                    { key: "confirm", labelKey: "provider.settings.confirmNew" },
+                    {
+                      key: "password",
+                      labelKey: "provider.settings.currentPassword",
+                    },
+                    {
+                      key: "newPassword",
+                      labelKey: "auth.forgot.newPasswordLabel",
+                    },
+                    {
+                      key: "confirm",
+                      labelKey: "provider.settings.confirmNew",
+                    },
                   ].map((row) => (
                     <Field key={row.key} label={t(row.labelKey)} required>
                       <div style={{ position: "relative" }}>
@@ -251,7 +312,10 @@ export default function Settings() {
                           type={showPassword ? "text" : "password"}
                           value={passwordForm[row.key]}
                           onChange={(event) =>
-                            setPasswordForm({ ...passwordForm, [row.key]: event.target.value })
+                            setPasswordForm({
+                              ...passwordForm,
+                              [row.key]: event.target.value,
+                            })
                           }
                           style={{ paddingRight: "34px" }}
                         />
@@ -271,13 +335,21 @@ export default function Settings() {
                             display: "flex",
                           }}
                         >
-                          {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
+                          {showPassword ? (
+                            <EyeOff size={14} />
+                          ) : (
+                            <Eye size={14} />
+                          )}
                         </button>
                       </div>
                     </Field>
                   ))}
                   <div>
-                    <Button icon={Lock} loading={saving} onClick={updatePassword}>
+                    <Button
+                      icon={Lock}
+                      loading={saving}
+                      onClick={updatePassword}
+                    >
                       {t("provider.settings.updatePassword")}
                     </Button>
                   </div>
@@ -298,11 +370,23 @@ export default function Settings() {
                   title={t("provider.settings.sessionsTitle")}
                   subtitle={t("provider.settings.sessionsHint")}
                 />
-                <div style={{ padding: "13px 16px", display: "flex", gap: "9px", alignItems: "flex-start", fontSize: "12px", color: C.muted, lineHeight: 1.55 }}>
-                  <ShieldCheck size={15} color={C.blue} style={{ flexShrink: 0, marginTop: "1px" }} />
-                  <span>
-                    {t("provider.settings.sessionsBody")}
-                  </span>
+                <div
+                  style={{
+                    padding: "13px 16px",
+                    display: "flex",
+                    gap: "9px",
+                    alignItems: "flex-start",
+                    fontSize: "12px",
+                    color: C.muted,
+                    lineHeight: 1.55,
+                  }}
+                >
+                  <ShieldCheck
+                    size={15}
+                    color={C.blue}
+                    style={{ flexShrink: 0, marginTop: "1px" }}
+                  />
+                  <span>{t("provider.settings.sessionsBody")}</span>
                 </div>
               </Card>
             </>
@@ -310,16 +394,35 @@ export default function Settings() {
 
           {section === "notifications" && (
             <Card>
-              <CardHeader title={t("provider.pref.title")} subtitle={t("provider.pref.subtitleShort")} />
-              <div style={{ padding: "14px 16px", display: "grid", gap: "12px" }}>
+              <CardHeader
+                title={t("provider.pref.title")}
+                subtitle={t("provider.pref.subtitleShort")}
+              />
+              <div
+                style={{ padding: "14px 16px", display: "grid", gap: "12px" }}
+              >
                 {PREFERENCE_ROWS.map((row) => {
-                  const enabled = Boolean(settings?.notificationPreferences?.[row.key]);
+                  const enabled = Boolean(
+                    settings?.notificationPreferences?.[row.key],
+                  );
                   return (
-                    <div key={row.key} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px" }}>
-                      <span style={{ fontSize: "12.5px" }}>{t(row.labelKey)}</span>
+                    <div
+                      key={row.key}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: "10px",
+                      }}
+                    >
+                      <span style={{ fontSize: "12.5px" }}>
+                        {t(row.labelKey)}
+                      </span>
                       <button
                         type="button"
-                        aria-label={t("provider.pref.toggle", { label: t(row.labelKey) })}
+                        aria-label={t("provider.pref.toggle", {
+                          label: t(row.labelKey),
+                        })}
                         disabled={saving}
                         onClick={() =>
                           savePrefs({
@@ -332,7 +435,9 @@ export default function Settings() {
                           height: "19px",
                           borderRadius: "99px",
                           border: "none",
-                          background: enabled ? C.blue : "rgba(107,114,128,0.28)",
+                          background: enabled
+                            ? C.blue
+                            : "rgba(107,114,128,0.28)",
                           cursor: "pointer",
                           position: "relative",
                           flexShrink: 0,
@@ -361,16 +466,47 @@ export default function Settings() {
 
           {section === "billing" && (
             <Card>
-              <CardHeader title={t("provider.settings.payoutTitle")} subtitle={t("provider.settings.payoutHint")} />
-              <div style={{ padding: "14px 16px", display: "grid", gap: "11px", maxWidth: "520px" }}>
+              <CardHeader
+                title={t("provider.settings.payoutTitle")}
+                subtitle={t("provider.settings.payoutHint")}
+              />
+              <div
+                style={{
+                  padding: "14px 16px",
+                  display: "grid",
+                  gap: "11px",
+                  maxWidth: "520px",
+                }}
+              >
                 <Field label={t("provider.settings.holder")}>
-                  <Input value={payout.holder} onChange={(event) => setPayout({ ...payout, holder: event.target.value })} placeholder={t("provider.settings.holderPlaceholder")} />
+                  <Input
+                    value={payout.holder}
+                    onChange={(event) =>
+                      setPayout({ ...payout, holder: event.target.value })
+                    }
+                    placeholder={t("provider.settings.holderPlaceholder")}
+                  />
                 </Field>
                 <Field label={t("provider.settings.bank")}>
-                  <Input value={payout.bank} onChange={(event) => setPayout({ ...payout, bank: event.target.value })} placeholder={t("provider.settings.bankPlaceholder")} />
+                  <Input
+                    value={payout.bank}
+                    onChange={(event) =>
+                      setPayout({ ...payout, bank: event.target.value })
+                    }
+                    placeholder={t("provider.settings.bankPlaceholder")}
+                  />
                 </Field>
-                <Field label={t("provider.settings.iban")} hint={t("provider.settings.ibanHint")}>
-                  <Input value={payout.iban} onChange={(event) => setPayout({ ...payout, iban: event.target.value })} placeholder="DE89 3704 0044 0532 0130 00" />
+                <Field
+                  label={t("provider.settings.iban")}
+                  hint={t("provider.settings.ibanHint")}
+                >
+                  <Input
+                    value={payout.iban}
+                    onChange={(event) =>
+                      setPayout({ ...payout, iban: event.target.value })
+                    }
+                    placeholder="DE89 3704 0044 0532 0130 00"
+                  />
                 </Field>
                 <div>
                   <Button icon={Save} loading={saving} onClick={savePayout}>
@@ -386,9 +522,22 @@ export default function Settings() {
 
           {section === "region" && (
             <Card>
-              <CardHeader title={t("provider.settings.regionTitle")} subtitle={t("provider.settings.regionHint")} />
-              <div style={{ padding: "14px 16px", display: "grid", gap: "11px", maxWidth: "460px" }}>
-                <Field label={t("provider.settings.interfaceLanguage")} hint={t("provider.settings.languageHint")}>
+              <CardHeader
+                title={t("provider.settings.regionTitle")}
+                subtitle={t("provider.settings.regionHint")}
+              />
+              <div
+                style={{
+                  padding: "14px 16px",
+                  display: "grid",
+                  gap: "11px",
+                  maxWidth: "460px",
+                }}
+              >
+                <Field
+                  label={t("provider.settings.interfaceLanguage")}
+                  hint={t("provider.settings.languageHint")}
+                >
                   <Select
                     value={language}
                     onChange={(event) => changeLanguage(event.target.value)}
@@ -402,7 +551,9 @@ export default function Settings() {
                 <Field label={t("provider.settings.timezone")}>
                   <Select
                     value={settings?.timezone || "Europe/Berlin"}
-                    onChange={(event) => setSettings({ ...settings, timezone: event.target.value })}
+                    onChange={(event) =>
+                      setSettings({ ...settings, timezone: event.target.value })
+                    }
                   >
                     {TIMEZONES.map((timezone) => (
                       <option key={timezone} value={timezone}>
@@ -488,11 +639,18 @@ function TwoFactorCard({ settings, onUpdated, showSnack }) {
     setError("");
     try {
       const data = await enableProvider2fa(code.trim());
-      const codes = data?.recoveryCodes || data?.recovery_codes || data?.codes || [];
-      setRecoveryCodes(Array.isArray(codes) ? codes : String(codes).split(",").filter(Boolean));
+      const codes =
+        data?.recoveryCodes || data?.recovery_codes || data?.codes || [];
+      setRecoveryCodes(
+        Array.isArray(codes) ? codes : String(codes).split(",").filter(Boolean),
+      );
       setPhase("done");
       setCode("");
-      onUpdated?.({ ...settings, twoFactorEnabled: true, twoFactorMethod: "authenticator" });
+      onUpdated?.({
+        ...settings,
+        twoFactorEnabled: true,
+        twoFactorMethod: "authenticator",
+      });
     } catch (err) {
       if (isUnavailableError(err)) setNotAvailable(true);
       else setError(errorText(err, t));
@@ -513,7 +671,11 @@ function TwoFactorCard({ settings, onUpdated, showSnack }) {
       setCode("");
       setPhase("idle");
       showSnack?.(t("provider.settings.twoFactorDisabled"));
-      onUpdated?.({ ...settings, twoFactorEnabled: false, twoFactorMethod: "none" });
+      onUpdated?.({
+        ...settings,
+        twoFactorEnabled: false,
+        twoFactorMethod: "none",
+      });
     } catch (err) {
       if (isUnavailableError(err)) setNotAvailable(true);
       else setError(errorText(err, t));
@@ -537,7 +699,14 @@ function TwoFactorCard({ settings, onUpdated, showSnack }) {
           </Badge>
         }
       />
-      <div style={{ padding: "14px 16px", display: "grid", gap: "11px", maxWidth: "560px" }}>
+      <div
+        style={{
+          padding: "14px 16px",
+          display: "grid",
+          gap: "11px",
+          maxWidth: "560px",
+        }}
+      >
         <ErrorBox>{error}</ErrorBox>
 
         {notAvailable ? (
@@ -556,9 +725,7 @@ function TwoFactorCard({ settings, onUpdated, showSnack }) {
             }}
           >
             <KeyRound size={15} style={{ flexShrink: 0, marginTop: "1px" }} />
-            <span>
-              {t("provider.settings.twoFactorUnavailable")}
-            </span>
+            <span>{t("provider.settings.twoFactorUnavailable")}</span>
           </div>
         ) : enabled ? (
           <>
@@ -584,18 +751,28 @@ function TwoFactorCard({ settings, onUpdated, showSnack }) {
             </div>
             {phase === "disable" ? (
               <div style={{ display: "grid", gap: "9px" }}>
-                <Field label={t("provider.settings.codeLabel")} required hint={t("provider.settings.codeHintCurrent")}>
+                <Field
+                  label={t("provider.settings.codeLabel")}
+                  required
+                  hint={t("provider.settings.codeHintCurrent")}
+                >
                   <Input
                     inputMode="numeric"
                     autoComplete="one-time-code"
                     maxLength={6}
                     value={code}
-                    onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
+                    onChange={(event) =>
+                      setCode(event.target.value.replace(/\D/g, ""))
+                    }
                     data-autofocus
                   />
                 </Field>
                 <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-                  <Button variant="danger" loading={busy} onClick={confirmDisable}>
+                  <Button
+                    variant="danger"
+                    loading={busy}
+                    onClick={confirmDisable}
+                  >
                     {t("provider.settings.disable2fa")}
                   </Button>
                   <Button variant="secondary" onClick={reset}>
@@ -632,10 +809,25 @@ function TwoFactorCard({ settings, onUpdated, showSnack }) {
                 gap: "7px",
               }}
             >
-              <div style={{ fontSize: "10px", fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: C.muted }}>
+              <div
+                style={{
+                  fontSize: "10px",
+                  fontWeight: 700,
+                  letterSpacing: "0.06em",
+                  textTransform: "uppercase",
+                  color: C.muted,
+                }}
+              >
                 {t("provider.settings.setupSecret")}
               </div>
-              <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
+              <div
+                style={{
+                  display: "flex",
+                  gap: "8px",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                }}
+              >
                 <code
                   style={{
                     fontFamily: "monospace",
@@ -661,20 +853,42 @@ function TwoFactorCard({ settings, onUpdated, showSnack }) {
                     : t("provider.common.copy")}
                 </Button>
               </div>
-              <div style={{ fontSize: "10px", fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: C.muted, marginTop: "2px" }}>
+              <div
+                style={{
+                  fontSize: "10px",
+                  fontWeight: 700,
+                  letterSpacing: "0.06em",
+                  textTransform: "uppercase",
+                  color: C.muted,
+                  marginTop: "2px",
+                }}
+              >
                 {t("provider.settings.otpauthUrl")}
               </div>
-              <code style={{ fontFamily: "monospace", fontSize: "10.5px", wordBreak: "break-all", color: C.muted }}>
+              <code
+                style={{
+                  fontFamily: "monospace",
+                  fontSize: "10.5px",
+                  wordBreak: "break-all",
+                  color: C.muted,
+                }}
+              >
                 {setup.otpauthUrl}
               </code>
             </div>
-            <Field label={t("provider.settings.codeLabel")} required hint={t("provider.settings.codeHintSetup")}>
+            <Field
+              label={t("provider.settings.codeLabel")}
+              required
+              hint={t("provider.settings.codeHintSetup")}
+            >
               <Input
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 maxLength={6}
                 value={code}
-                onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
+                onChange={(event) =>
+                  setCode(event.target.value.replace(/\D/g, ""))
+                }
                 data-autofocus
               />
             </Field>
@@ -707,7 +921,9 @@ function TwoFactorCard({ settings, onUpdated, showSnack }) {
               <div style={{ fontSize: "12px", fontWeight: 600 }}>
                 {t("provider.settings.recoveryCodes")}
               </div>
-              <div style={{ fontSize: "11.5px", color: C.muted, lineHeight: 1.55 }}>
+              <div
+                style={{ fontSize: "11.5px", color: C.muted, lineHeight: 1.55 }}
+              >
                 {t("provider.settings.recoveryHint")}
               </div>
               {recoveryCodes.length === 0 ? (

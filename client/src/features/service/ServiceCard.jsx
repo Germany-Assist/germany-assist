@@ -90,7 +90,7 @@ const ServiceCard = ({
 
   const cardContent = (
     <>
-      <div className="relative h-44 w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
+      <div className="relative h-48 w-full overflow-hidden border-b border-paper-line bg-ink-50">
         <img
           src={dummyProfileImage || image || LOCAL_FALLBACK}
           alt={displayTitle}
@@ -102,7 +102,7 @@ const ServiceCard = ({
           }}
         />
         {serviceProvider && (
-          <span className="absolute left-3 top-3 max-w-[70%] truncate rounded-lg bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-slate-700 backdrop-blur dark:bg-slate-950/80 dark:text-slate-200">
+          <span className="absolute left-3 top-3 max-w-[72%] truncate rounded-full bg-white/95 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-700 backdrop-blur">
             {serviceProvider}
           </span>
         )}
@@ -110,51 +110,51 @@ const ServiceCard = ({
 
       <div className="flex flex-1 flex-col p-5">
         <div className="flex-1">
-          <h3 className="text-lg font-bold leading-snug text-slate-900 transition-colors group-hover:text-sky-800 dark:text-white dark:group-hover:text-sky-300">
+          <h3 className="text-[17px] font-medium leading-snug tracking-[-0.01em] text-ink-900 transition-colors group-hover:text-ink-600">
             {displayTitle}
           </h3>
-          <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+          <p className="mt-2 line-clamp-2 text-[13.5px] leading-relaxed text-ink-500">
             {displayDescription}
           </p>
 
-          <div className="mt-3 flex items-center gap-2 text-sm">
+          <div className="mt-4 flex items-center gap-1.5 text-xs">
             {hasReviews ? (
               <>
                 <Star
-                  className="h-4 w-4 text-amber-500"
+                  className="h-3.5 w-3.5 text-ink-900"
                   fill="currentColor"
                   aria-hidden="true"
                 />
-                <span className="font-semibold text-slate-900 dark:text-white">
+                <span className="font-medium text-ink-900">
                   {Number(rating).toFixed(1)}
                 </span>
-                <span className="text-slate-500 dark:text-slate-400">
+                <span className="font-mono text-[11px] text-ink-500">
                   ({totalReviews})
                 </span>
               </>
             ) : (
-              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              <span className="rounded-full border border-paper-line px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-500">
                 {t("service.common.new")}
               </span>
             )}
           </div>
         </div>
 
-        <div className="mt-5 flex items-end justify-between gap-3 border-t border-slate-200 pt-4 dark:border-slate-800">
+        <div className="mt-5 flex items-end justify-between gap-3 border-t border-paper-line pt-4">
           <div>
             {hasPrice ? (
               <>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
+                <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500">
                   {t("service.catalogue.from")}
                 </p>
-                <p className="text-xl font-extrabold text-slate-900 dark:text-white">
+                <p className="mt-1 text-lg font-medium tracking-[-0.01em] text-ink-900">
                   {minPriceLabel}
-                  <span className="ml-1 align-middle text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                  <span className="ml-1 align-middle font-mono text-[10px] uppercase tracking-[0.08em] text-ink-500">
                     EUR
                   </span>
                 </p>
                 {maxPriceLabel && (
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="font-mono text-[10px] text-ink-500">
                     {t("service.catalogue.upTo", "up to {price}", {
                       price: maxPriceLabel,
                     })}
@@ -162,21 +162,21 @@ const ServiceCard = ({
                 )}
               </>
             ) : isFree ? (
-              <p className="text-xl font-extrabold text-emerald-700 dark:text-emerald-400">
+              <p className="text-lg font-medium text-ink-900">
                 {t("service.common.free")}
               </p>
             ) : (
-              <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+              <p className="text-[13px] font-medium text-ink-500">
                 {t("service.catalogue.priceOnRequest")}
               </p>
             )}
           </div>
 
           <span
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-700 transition-colors group-hover:border-sky-700 group-hover:bg-sky-700 group-hover:text-white dark:border-slate-700 dark:text-slate-200 dark:group-hover:border-sky-500 dark:group-hover:bg-sky-600"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-paper-line text-ink-900 transition-colors group-hover:border-ink-900 group-hover:bg-ink-900 group-hover:text-white"
             aria-hidden="true"
           >
-            <ArrowUpRight className="h-5 w-5" />
+            <ArrowUpRight className="h-4 w-4" />
           </span>
         </div>
       </div>
@@ -184,7 +184,7 @@ const ServiceCard = ({
   );
 
   const cardClassName =
-    "flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 group-hover:-translate-y-0.5 group-hover:border-slate-300 group-hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 dark:border-slate-800 dark:bg-slate-900 dark:group-hover:border-slate-700";
+    "flex h-full flex-col overflow-hidden rounded-2xl border border-paper-line bg-white transition-colors duration-300 group-hover:border-ink-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900";
 
   return (
     <article className="group relative h-full w-full">
@@ -223,25 +223,23 @@ const ServiceCard = ({
                   "Remove {title} from favourites",
                   { title: displayTitle },
                 )
-              : t(
-                  "service.catalogue.saveAria",
-                  "Save {title} to favourites",
-                  { title: displayTitle },
-                )
+              : t("service.catalogue.saveAria", "Save {title} to favourites", {
+                  title: displayTitle,
+                })
           }
           title={
             isFavorite
               ? t("service.catalogue.remove")
               : t("service.catalogue.save")
           }
-          className={`absolute right-3 top-3 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full border shadow-sm backdrop-blur transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 disabled:cursor-wait disabled:opacity-70 ${
+          className={`absolute right-3 top-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:cursor-wait disabled:opacity-70 ${
             isFavorite
-              ? "border-red-200 bg-white text-red-600 dark:border-red-500/30 dark:bg-slate-900 dark:text-red-400"
-              : "border-white/60 bg-white/90 text-slate-700 hover:bg-white hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900/90 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white"
+              ? "border-red-200 bg-white text-red-600"
+              : "border-transparent bg-white/90 text-ink-700 hover:bg-white hover:text-ink-950"
           }`}
         >
           <Heart
-            className="h-5 w-5"
+            className="h-4 w-4"
             fill={isFavorite ? "currentColor" : "none"}
             aria-hidden="true"
           />

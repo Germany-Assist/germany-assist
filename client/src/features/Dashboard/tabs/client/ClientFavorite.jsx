@@ -1,12 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  ArrowRight,
-  Heart,
-  HeartOff,
-  RefreshCw,
-  Sparkles,
-} from "lucide-react";
+import { ArrowRight, Heart, HeartOff, RefreshCw, Sparkles } from "lucide-react";
 import { useProfile } from "../../../../contexts/ProfileContext";
 import { useT } from "../../../../i18n/index.jsx";
 import {
@@ -23,7 +17,8 @@ import {
 
 export default function ClientFavorite() {
   const t = useT();
-  const { profile, loading, error, toggleFavorite, fetchProfile } = useProfile();
+  const { profile, loading, error, toggleFavorite, fetchProfile } =
+    useProfile();
   const [removingId, setRemovingId] = useState(null);
   const [notice, setNotice] = useState("");
   const [noticeTone, setNoticeTone] = useState("success");
@@ -54,9 +49,7 @@ export default function ClientFavorite() {
       }
     } catch (err) {
       setNoticeTone("error");
-      setNotice(
-        errorText(err, t("client.favorites.removeError"), t),
-      );
+      setNotice(errorText(err, t("client.favorites.removeError"), t));
     } finally {
       setRemovingId(null);
     }
@@ -80,11 +73,7 @@ export default function ClientFavorite() {
         <PageHeader title={t("home.savedServices")} />
         <ErrorState
           title={t("client.favorites.unavailable")}
-          message={errorText(
-            error,
-            t("client.favorites.loadError"),
-            t,
-          )}
+          message={errorText(error, t("client.favorites.loadError"), t)}
           onRetry={fetchProfile}
         />
       </div>
@@ -108,11 +97,7 @@ export default function ClientFavorite() {
         }
       />
 
-      {notice && (
-        <InlineNotice tone={noticeTone}>
-          {notice}
-        </InlineNotice>
-      )}
+      {notice && <InlineNotice tone={noticeTone}>{notice}</InlineNotice>}
 
       {!profile ? (
         <Card>
@@ -142,7 +127,7 @@ export default function ClientFavorite() {
         </Card>
       ) : (
         <>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-ink-500">
             {t("client.favorites.count", null, {
               count: favorites.length,
             })}
@@ -160,10 +145,10 @@ export default function ClientFavorite() {
                         <Heart size={19} aria-hidden="true" />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <h2 className="text-base font-semibold text-slate-900">
+                        <h2 className="text-base font-semibold text-ink-950">
                           {service?.title || t("client.favorites.savedService")}
                         </h2>
-                        <p className="mt-1 line-clamp-3 text-sm leading-6 text-slate-500">
+                        <p className="mt-1 line-clamp-3 text-sm leading-6 text-ink-500">
                           {service?.description ||
                             t("client.favorites.noDescription")}
                         </p>
@@ -172,7 +157,7 @@ export default function ClientFavorite() {
                     <div className="mt-4 flex flex-wrap gap-2">
                       <Link
                         to={serviceId ? `/service/${serviceId}` : "/services"}
-                        className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-ink-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                       >
                         {t("client.common.viewService")}
                         <ArrowRight size={15} aria-hidden="true" />
@@ -195,9 +180,12 @@ export default function ClientFavorite() {
         </>
       )}
 
-      <Card className="p-4 text-sm text-slate-500">
+      <Card className="p-4 text-sm text-ink-500">
         {t("client.favorites.footerQuestion")}{" "}
-        <Link to="/services" className="font-semibold text-sky-700 hover:underline">
+        <Link
+          to="/services"
+          className="font-semibold text-ink-900 hover:underline"
+        >
           {t("client.favorites.footerLink")}
         </Link>
         .

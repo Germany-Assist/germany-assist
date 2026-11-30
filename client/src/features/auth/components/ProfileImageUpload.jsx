@@ -33,15 +33,15 @@ const ProfileImageUpload = ({ file, onUpload, onRemove }) => {
     <div>
       <label
         htmlFor={inputId}
-        className="block text-sm font-medium text-[#111827] mb-1"
+        className="block text-sm font-medium text-[#0a0a0a] mb-1"
       >
         {t("auth.profile.label")}
-        <span className="text-[#6B7280] font-normal text-xs">
+        <span className="text-[#6c6c6c] font-normal text-xs">
           {" "}
           — {t("auth.profile.optional")}
         </span>
       </label>
-      <div className="relative border-2 border-dashed border-[#E5E7EB] rounded-xl py-5 text-center bg-[#F9FAFB] transition-all focus-within:border-[#024CEE] focus-within:ring-2 focus-within:ring-[#024CEE] focus-within:ring-offset-2 hover:border-[#024CEE]">
+      <div className="relative border-2 border-dashed border-[#ebecED] rounded-xl py-5 text-center bg-[#fafafa] transition-all focus-within:border-[#0a0a0a] focus-within:ring-2 focus-within:ring-[#0a0a0a] focus-within:ring-offset-2 hover:border-[#0a0a0a]">
         <input
           id={inputId}
           type="file"
@@ -74,7 +74,7 @@ const ProfileImageUpload = ({ file, onUpload, onRemove }) => {
                 type="button"
                 onClick={handleRemove}
                 aria-label={t("auth.profile.remove")}
-                className="w-11 h-11 flex items-center justify-center rounded-lg text-red-600 hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
+                className="w-11 h-11 flex items-center justify-center rounded-lg text-red-600 hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
               >
                 <Trash2 size={16} aria-hidden="true" />
               </button>
@@ -82,20 +82,24 @@ const ProfileImageUpload = ({ file, onUpload, onRemove }) => {
           </div>
         ) : (
           <label htmlFor={inputId} className="block cursor-pointer px-4">
-            <span className="flex justify-center text-[#024CEE] mb-1">
+            <span className="flex justify-center text-[#0a0a0a] mb-1">
               <ImagePlus size={26} aria-hidden="true" />
             </span>
-            <span className="text-sm text-[#024CEE] font-medium">
+            <span className="text-sm text-[#0a0a0a] font-medium">
               {t("auth.profile.upload")}
             </span>
-            <span className="block text-xs text-[#9CA3AF] mt-0.5">
+            <span className="block text-xs text-[#a0a0a0] mt-0.5">
               {t("auth.profile.specs")}
             </span>
           </label>
         )}
       </div>
       {error && (
-        <p id={`${inputId}-error`} role="alert" className="text-xs text-red-600 mt-1">
+        <p
+          id={`${inputId}-error`}
+          role="alert"
+          className="text-xs text-red-600 mt-1"
+        >
           {error}
         </p>
       )}

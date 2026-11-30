@@ -18,7 +18,9 @@ export default function DashboardPage() {
   const role = profile?.role;
 
   const dashboardRoutes = useMemo(() => {
-    const dashboardRoot = routesConfig.find((route) => route.path === "/dashboard");
+    const dashboardRoot = routesConfig.find(
+      (route) => route.path === "/dashboard",
+    );
     if (!dashboardRoot || !role) return [];
     return filterRoutesByRole(dashboardRoot.children, role);
   }, [role]);
@@ -31,7 +33,11 @@ export default function DashboardPage() {
     const item = dashboardRoutes.find(
       (route) => route.handle?.label?.toLowerCase() === "profile",
     );
-    return item ? (item.path ? `/dashboard/${item.path}` : "/dashboard") : "/dashboard";
+    return item
+      ? item.path
+        ? `/dashboard/${item.path}`
+        : "/dashboard"
+      : "/dashboard";
   }, [dashboardRoutes]);
 
   const notificationsRoute = useMemo(() => {
@@ -43,8 +49,8 @@ export default function DashboardPage() {
 
   if (!profile?.role) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div role="status" className="flex items-center gap-3 text-slate-600">
+      <div className="flex min-h-screen items-center justify-center bg-ink-50">
+        <div role="status" className="flex items-center gap-3 text-ink-600">
           <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
           <span>{t("client.dashboard.loading")}</span>
         </div>
@@ -58,10 +64,10 @@ export default function DashboardPage() {
     t("client.dashboard.accountFallback");
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-ink-50 text-ink-950">
       <a
         href="#dashboard-main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-sky-700 focus:shadow-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-ink-900 focus:shadow-lg"
       >
         {t("client.dashboard.skipToContent")}
       </a>
@@ -73,7 +79,7 @@ export default function DashboardPage() {
       />
 
       <div className="flex min-h-screen flex-col lg:pl-72">
-        <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <header className="sticky top-0 z-30 border-b border-ink-200 bg-white/95 backdrop-blur">
           <div className="flex min-h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
             <button
               type="button"
@@ -81,16 +87,16 @@ export default function DashboardPage() {
               aria-label={t("client.dashboard.openMenu")}
               aria-expanded={mobileOpen}
               aria-controls="dashboard-sidebar"
-              className="flex h-11 w-11 items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 lg:hidden"
+              className="flex h-11 w-11 items-center justify-center rounded-xl text-ink-600 hover:bg-ink-100 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 lg:hidden"
             >
               <Menu size={22} aria-hidden="true" />
             </button>
 
             <div className="min-w-0 flex-1">
-              <p className="hidden text-xs font-medium uppercase tracking-wide text-slate-400 sm:block">
+              <p className="hidden text-xs font-medium uppercase tracking-wide text-ink-500 sm:block">
                 {t("client.dashboard.eyebrow")}
               </p>
-              <h1 className="truncate text-lg font-semibold text-slate-900 sm:text-xl">
+              <h1 className="truncate text-lg font-semibold text-ink-950 sm:text-xl">
                 {t(labelKey, label)}
               </h1>
             </div>
@@ -101,7 +107,7 @@ export default function DashboardPage() {
                 to="/"
                 aria-label={t("client.dashboard.backToSite")}
                 title={t("client.dashboard.backToSite")}
-                className="flex min-h-11 items-center gap-2 rounded-xl px-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+                className="flex min-h-11 items-center gap-2 rounded-xl px-2 text-ink-600 hover:bg-ink-100 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
               >
                 <Home size={19} aria-hidden="true" />
                 <span className="hidden text-sm font-semibold xl:inline">
@@ -118,7 +124,7 @@ export default function DashboardPage() {
                         })
                       : t("client.notifications.title")
                   }
-                  className="relative flex h-11 w-11 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+                  className="relative flex h-11 w-11 items-center justify-center rounded-xl text-ink-500 hover:bg-ink-100 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                 >
                   <Bell size={20} aria-hidden="true" />
                   {Number(profile.unReadNotifications) > 0 && (
@@ -134,11 +140,11 @@ export default function DashboardPage() {
                 to={profileRoute}
                 aria-label={t("client.dashboard.openProfile")}
                 className={cx(
-                  "flex min-h-11 items-center gap-2 rounded-xl px-1.5 py-1 text-left hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700",
+                  "flex min-h-11 items-center gap-2 rounded-xl px-1.5 py-1 text-left hover:bg-ink-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900",
                 )}
               >
                 <Avatar src={profile.image} name={displayName} size="sm" />
-                <span className="hidden max-w-36 truncate text-sm font-semibold text-slate-700 md:block">
+                <span className="hidden max-w-36 truncate text-sm font-semibold text-ink-700 md:block">
                   {displayName}
                 </span>
               </Link>

@@ -12,7 +12,10 @@ import {
 import NavigationBar from "../components/ui/NavigationBar";
 import FooterSection from "../components/ui/FooterSection";
 import { useAuth } from "../contexts/AuthContext";
-import { fetchProviderProfile, startConversationWithProvider } from "../api/publicApis";
+import {
+  fetchProviderProfile,
+  startConversationWithProvider,
+} from "../api/publicApis";
 import { useT } from "../i18n";
 import {
   Card,
@@ -100,33 +103,62 @@ export default function ProviderProfilePage() {
     const url = `${window.location.origin}/service-provider/${providerId}`;
     try {
       if (navigator.share) {
-        await navigator.share({ title: provider?.name || t("public.join.providerFallback", "Germany Assist provider"), url });
+        await navigator.share({
+          title:
+            provider?.name ||
+            t("public.join.providerFallback", "Germany Assist provider"),
+          url,
+        });
         return;
       }
       await navigator.clipboard.writeText(url);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
-      setCtaError(t("public.provider.copyError", "Could not copy the profile link."));
+      setCtaError(
+        t("public.provider.copyError", "Could not copy the profile link."),
+      );
     }
   };
 
   if (loading) {
     return (
-      <div style={{ minHeight: "100vh", background: C.light, fontFamily: "'Outfit', sans-serif" }}>
+      <div
+        style={{
+          minHeight: "100vh",
+          background: C.light,
+          fontFamily: "Inter, sans-serif",
+        }}
+      >
         <NavigationBar />
-        <div style={{ maxWidth: "1040px", margin: "0 auto", padding: "40px 20px" }}>
-          <Loading label={t("public.provider.loading", "Loading provider profile…")} />
+        <div
+          style={{ maxWidth: "1040px", margin: "0 auto", padding: "40px 20px" }}
+        >
+          <Loading
+            label={t("public.provider.loading", "Loading provider profile…")}
+          />
         </div>
       </div>
     );
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: C.light, fontFamily: "'Outfit', sans-serif" }}>
+    <div
+      style={{
+        minHeight: "100vh",
+        background: C.light,
+        fontFamily: "Inter, sans-serif",
+      }}
+    >
       <style>{`.ga-btn { min-height: 44px; }`}</style>
       <NavigationBar />
-      <main style={{ maxWidth: "1040px", margin: "0 auto", padding: "28px 20px 60px" }}>
+      <main
+        style={{
+          maxWidth: "1040px",
+          margin: "0 auto",
+          padding: "28px 20px 60px",
+        }}
+      >
         <div style={{ marginBottom: "14px" }}>
           <Link
             to="/services"
@@ -139,7 +171,8 @@ export default function ProviderProfilePage() {
               textDecoration: "none",
             }}
           >
-            <ArrowLeft size={14} /> {t("public.provider.backToServices", "Back to services")}
+            <ArrowLeft size={14} />{" "}
+            {t("public.provider.backToServices", "Back to services")}
           </Link>
         </div>
 
@@ -163,11 +196,18 @@ export default function ProviderProfilePage() {
                 style={{
                   height: "128px",
                   background:
-                    "linear-gradient(120deg, rgba(2,76,238,0.16), rgba(73,183,223,0.24))",
+                    "linear-gradient(120deg, rgba(10, 10, 10,0.16), rgba(160, 160, 160,0.24))",
                 }}
               />
               <div style={{ padding: "0 20px 20px" }}>
-                <div style={{ display: "flex", gap: "16px", alignItems: "flex-end", flexWrap: "wrap" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    gap: "16px",
+                    alignItems: "flex-end",
+                    flexWrap: "wrap",
+                  }}
+                >
                   <div
                     style={{
                       width: "92px",
@@ -190,10 +230,27 @@ export default function ProviderProfilePage() {
                   >
                     {!provider.image && initialsOf(provider.name)}
                   </div>
-                  <div style={{ flex: 1, minWidth: "220px", paddingBottom: "2px" }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-                      <h1 style={{ margin: 0, fontSize: "25px", fontWeight: 800, color: C.text }}>
-                        {provider.name || t("public.provider.fallbackName", "Provider")}
+                  <div
+                    style={{ flex: 1, minWidth: "220px", paddingBottom: "2px" }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "8px",
+                        flexWrap: "wrap",
+                      }}
+                    >
+                      <h1
+                        style={{
+                          margin: 0,
+                          fontSize: "25px",
+                          fontWeight: 800,
+                          color: C.text,
+                        }}
+                      >
+                        {provider.name ||
+                          t("public.provider.fallbackName", "Provider")}
                       </h1>
                       {provider.isVerified === true && (
                         <Badge tone="green">
@@ -211,7 +268,13 @@ export default function ProviderProfilePage() {
                         color: C.muted,
                       }}
                     >
-                      <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                      <span
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "4px",
+                        }}
+                      >
                         <Star size={13} color="#D97706" />
                         {provider.rating
                           ? Number(provider.rating).toFixed(1)
@@ -223,13 +286,24 @@ export default function ProviderProfilePage() {
                       </span>
                     </div>
                   </div>
-                  <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", paddingBottom: "2px" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: "8px",
+                      flexWrap: "wrap",
+                      paddingBottom: "2px",
+                    }}
+                  >
                     <Button variant="secondary" icon={Share2} onClick={share}>
                       {copied
                         ? t("public.provider.linkCopied", "Link copied")
                         : t("public.provider.share", "Share profile")}
                     </Button>
-                    <Button icon={MessageSquare} loading={starting} onClick={messageProvider}>
+                    <Button
+                      icon={MessageSquare}
+                      loading={starting}
+                      onClick={messageProvider}
+                    >
                       {t("public.provider.message", "Message provider")}
                     </Button>
                   </div>
@@ -252,7 +326,10 @@ export default function ProviderProfilePage() {
                       lineHeight: 1.55,
                     }}
                   >
-                    <AlertCircle size={14} style={{ flexShrink: 0, marginTop: "1px" }} />
+                    <AlertCircle
+                      size={14}
+                      style={{ flexShrink: 0, marginTop: "1px" }}
+                    />
                     {ctaError}
                   </div>
                 )}
@@ -282,34 +359,66 @@ export default function ProviderProfilePage() {
                   >
                     {t("public.provider.about", "About")}
                   </div>
-                  <div style={{ fontSize: "13px", lineHeight: 1.7, color: C.text }}>
+                  <div
+                    style={{ fontSize: "13px", lineHeight: 1.7, color: C.text }}
+                  >
                     {provider.about ||
-                      t("public.provider.noBio", "This provider has not added a bio yet.")}
+                      t(
+                        "public.provider.noBio",
+                        "This provider has not added a bio yet.",
+                      )}
                   </div>
                 </div>
               </Card>
 
               <Card>
-                <div style={{ padding: "16px 18px", display: "grid", gap: "10px" }}>
+                <div
+                  style={{ padding: "16px 18px", display: "grid", gap: "10px" }}
+                >
                   <div style={{ fontSize: "13px", fontWeight: 700 }}>
                     {t("public.provider.whyTitle", "Why book here?")}
                   </div>
-                  <div style={{ fontSize: "12px", color: C.muted, lineHeight: 1.6 }}>
+                  <div
+                    style={{
+                      fontSize: "12px",
+                      color: C.muted,
+                      lineHeight: 1.6,
+                    }}
+                  >
                     {t(
                       "public.provider.whyBody",
                       "Every order is paid through Germany Assist. Review the service, message the provider with questions, and keep the conversation in one place.",
                     )}
                   </div>
                   <div style={{ fontSize: "11px", color: C.muted }}>
-                    {t("public.provider.pricesEur", "Prices are shown in EUR (€).")}
+                    {t(
+                      "public.provider.pricesEur",
+                      "Prices are shown in EUR (€).",
+                    )}
                   </div>
                 </div>
               </Card>
             </div>
 
             <div style={{ marginTop: "20px" }}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", marginBottom: "10px", flexWrap: "wrap" }}>
-                <h2 style={{ margin: 0, fontSize: "17px", fontWeight: 700, color: C.text }}>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "8px",
+                  marginBottom: "10px",
+                  flexWrap: "wrap",
+                }}
+              >
+                <h2
+                  style={{
+                    margin: 0,
+                    fontSize: "17px",
+                    fontWeight: 700,
+                    color: C.text,
+                  }}
+                >
                   {t("home.services")}
                 </h2>
                 <Badge tone="blue">
@@ -323,7 +432,10 @@ export default function ProviderProfilePage() {
                 <Card>
                   <EmptyState
                     icon={Briefcase}
-                    title={t("public.provider.noLiveTitle", "No live services yet")}
+                    title={t(
+                      "public.provider.noLiveTitle",
+                      "No live services yet",
+                    )}
                     text={t(
                       "public.provider.noLiveText",
                       "This provider has no published services at the moment.",
@@ -347,14 +459,19 @@ export default function ProviderProfilePage() {
                     >
                       <Card
                         className="ga-row"
-                        style={{ overflow: "hidden", height: "100%", display: "flex", flexDirection: "column" }}
+                        style={{
+                          overflow: "hidden",
+                          height: "100%",
+                          display: "flex",
+                          flexDirection: "column",
+                        }}
                       >
                         <div
                           style={{
                             height: "92px",
                             background: service.image
                               ? `url(${service.image}) center/cover`
-                              : "linear-gradient(120deg, rgba(2,76,238,0.10), rgba(73,183,223,0.16))",
+                              : "linear-gradient(120deg, rgba(10, 10, 10,0.10), rgba(160, 160, 160,0.16))",
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center",
@@ -363,11 +480,32 @@ export default function ProviderProfilePage() {
                         >
                           {!service.image && <Briefcase size={20} />}
                         </div>
-                        <div style={{ padding: "11px 13px", display: "grid", gap: "5px" }}>
-                          <div style={{ fontSize: "12.5px", fontWeight: 600, color: C.text, lineHeight: 1.35 }}>
+                        <div
+                          style={{
+                            padding: "11px 13px",
+                            display: "grid",
+                            gap: "5px",
+                          }}
+                        >
+                          <div
+                            style={{
+                              fontSize: "12.5px",
+                              fontWeight: 600,
+                              color: C.text,
+                              lineHeight: 1.35,
+                            }}
+                          >
                             {service.title}
                           </div>
-                          <div style={{ display: "flex", alignItems: "center", gap: "4px", fontSize: "11px", color: C.muted }}>
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "4px",
+                              fontSize: "11px",
+                              color: C.muted,
+                            }}
+                          >
                             <Star size={11} color="#D97706" />
                             {service.rating
                               ? Number(service.rating).toFixed(1)

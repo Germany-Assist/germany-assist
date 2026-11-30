@@ -21,7 +21,11 @@ function childPathFor(item, child) {
   return `/dashboard/${item.path}/${child.path}`;
 }
 
-export default function DashboardSideBar({ navElements = [], mobileOpen = false, onClose }) {
+export default function DashboardSideBar({
+  navElements = [],
+  mobileOpen = false,
+  onClose,
+}) {
   const t = useT();
   const { logOut } = useAuth();
   const { profile } = useProfile();
@@ -60,7 +64,7 @@ export default function DashboardSideBar({ navElements = [], mobileOpen = false,
     <>
       <div
         className={cx(
-          "fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-[2px] transition-opacity lg:hidden",
+          "fixed inset-0 z-40 bg-ink-950/40 backdrop-blur-[2px] transition-opacity lg:hidden",
           mobileOpen ? "opacity-100" : "pointer-events-none opacity-0",
         )}
         onClick={onClose}
@@ -71,29 +75,31 @@ export default function DashboardSideBar({ navElements = [], mobileOpen = false,
         id="dashboard-sidebar"
         aria-label={t("client.sidebar.navigation")}
         className={cx(
-          "fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-slate-200 bg-white transition-transform duration-200 ease-out lg:visible lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-ink-200 bg-white transition-transform duration-200 ease-out lg:visible lg:translate-x-0",
           mobileOpen
             ? "visible translate-x-0 shadow-2xl"
             : "invisible -translate-x-full lg:shadow-none",
         )}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-ink-100 px-5 py-4">
           <Link
             to={profileRoute}
             onClick={onClose}
-            className="group flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+            className="group flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
             aria-label={t("client.dashboard.openProfile")}
           >
             <Avatar src={profile?.image} name={displayName} size="md" />
             <span className="min-w-0">
-              <span className="block truncate text-sm font-semibold text-slate-900 group-hover:text-sky-700">
+              <span className="block truncate text-sm font-semibold text-ink-950 group-hover:text-ink-900">
                 {displayName}
               </span>
-              <span className="block truncate text-xs text-slate-500">
+              <span className="block truncate text-xs text-ink-500">
                 {profile?.email || t("client.dashboard.accountFallback")}
               </span>
-              <span className="mt-0.5 block text-[11px] font-semibold uppercase tracking-wide text-sky-700">
-                {profile?.role ? roleLabel(profile.role, t) : t("client.sidebar.member")}
+              <span className="mt-0.5 block text-[11px] font-semibold uppercase tracking-wide text-ink-900">
+                {profile?.role
+                  ? roleLabel(profile.role, t)
+                  : t("client.sidebar.member")}
               </span>
             </span>
           </Link>
@@ -101,17 +107,23 @@ export default function DashboardSideBar({ navElements = [], mobileOpen = false,
             type="button"
             onClick={onClose}
             aria-label={t("client.sidebar.closeMenu")}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 lg:hidden"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-ink-500 hover:bg-ink-100 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 lg:hidden"
           >
             <X size={20} aria-hidden="true" />
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label={t("client.sidebar.sections")}>
+        <nav
+          className="flex-1 overflow-y-auto px-3 py-4"
+          aria-label={t("client.sidebar.sections")}
+        >
           <ul className="space-y-1">
             {navElements.map((item) => {
               const Icon = item.handle?.icon;
-              const label = item.handle?.label || item.path || t("client.dashboard.eyebrow");
+              const label =
+                item.handle?.label ||
+                item.path ||
+                t("client.dashboard.eyebrow");
               const labelText = t(routeLabelKey(label), label);
               const active = isRouteActive(location.pathname, item);
               const children = (item.children || []).filter(
@@ -122,7 +134,9 @@ export default function DashboardSideBar({ navElements = [], mobileOpen = false,
                   child.handle.label !== label,
               );
               const expanded = expandedMenus[label] ?? active;
-              const basePath = item.path ? `/dashboard/${item.path}` : "/dashboard";
+              const basePath = item.path
+                ? `/dashboard/${item.path}`
+                : "/dashboard";
 
               return (
                 <li key={`${label}-${item.path || "home"}`}>
@@ -133,20 +147,23 @@ export default function DashboardSideBar({ navElements = [], mobileOpen = false,
                       onClick={onClose}
                       aria-current={active ? "page" : undefined}
                       className={cx(
-                        "flex min-h-11 flex-1 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700",
+                        "flex min-h-11 flex-1 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900",
                         active
-                          ? "bg-sky-50 text-sky-800"
-                          : "text-slate-600 hover:bg-slate-50 hover:text-slate-900",
+                          ? "bg-ink-50 text-ink-950"
+                          : "text-ink-600 hover:bg-ink-50 hover:text-ink-950",
                       )}
                     >
                       {Icon ? (
                         <Icon
                           size={18}
                           aria-hidden="true"
-                          className={active ? "text-sky-700" : "text-slate-400"}
+                          className={active ? "text-ink-900" : "text-ink-500"}
                         />
                       ) : (
-                        <span className="h-[18px] w-[18px]" aria-hidden="true" />
+                        <span
+                          className="h-[18px] w-[18px]"
+                          aria-hidden="true"
+                        />
                       )}
                       <span className="truncate">{labelText}</span>
                     </NavLink>
@@ -159,9 +176,17 @@ export default function DashboardSideBar({ navElements = [], mobileOpen = false,
                             [label]: !expanded,
                           }))
                         }
-                        aria-label={expanded ? t("client.sidebar.collapseMenu", null, { label: labelText }) : t("client.sidebar.expandMenu", null, { label: labelText })}
+                        aria-label={
+                          expanded
+                            ? t("client.sidebar.collapseMenu", null, {
+                                label: labelText,
+                              })
+                            : t("client.sidebar.expandMenu", null, {
+                                label: labelText,
+                              })
+                        }
                         aria-expanded={expanded}
-                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-50 hover:text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-ink-500 hover:bg-ink-50 hover:text-ink-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                       >
                         <ChevronDown
                           size={16}
@@ -176,7 +201,7 @@ export default function DashboardSideBar({ navElements = [], mobileOpen = false,
                   </div>
 
                   {children.length > 0 && expanded && (
-                    <ul className="mt-1 space-y-1 border-l border-slate-200 pl-3 ml-4">
+                    <ul className="mt-1 space-y-1 border-l border-ink-200 pl-3 ml-4">
                       {children.map((child) => {
                         const to = childPathFor(item, child);
                         const childActive =
@@ -189,10 +214,10 @@ export default function DashboardSideBar({ navElements = [], mobileOpen = false,
                               onClick={onClose}
                               aria-current={childActive ? "page" : undefined}
                               className={cx(
-                                "block min-h-11 rounded-lg px-3 py-2.5 text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700",
+                                "block min-h-11 rounded-lg px-3 py-2.5 text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900",
                                 childActive
-                                  ? "font-semibold text-sky-700"
-                                  : "text-slate-500 hover:bg-slate-50 hover:text-slate-900",
+                                  ? "font-semibold text-ink-900"
+                                  : "text-ink-500 hover:bg-ink-50 hover:text-ink-950",
                               )}
                             >
                               {t(
@@ -211,9 +236,9 @@ export default function DashboardSideBar({ navElements = [], mobileOpen = false,
           </ul>
         </nav>
 
-        <div className="border-t border-slate-100 p-3">
+        <div className="border-t border-ink-100 p-3">
           <div className="mb-1 flex items-center justify-between gap-2 px-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">
               {t("common.language")}
             </span>
             <LanguageSwitcher compact />
@@ -221,7 +246,7 @@ export default function DashboardSideBar({ navElements = [], mobileOpen = false,
           <Link
             to="/"
             onClick={onClose}
-            className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+            className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink-600 hover:bg-ink-50 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
           >
             <Home size={18} aria-hidden="true" />
             {t("client.dashboard.mainSite")}
@@ -229,16 +254,20 @@ export default function DashboardSideBar({ navElements = [], mobileOpen = false,
           <Link
             to={profileRoute}
             onClick={onClose}
-            className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+            className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink-600 hover:bg-ink-50 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
           >
             <UserCircle size={18} aria-hidden="true" />
             {t("client.sidebar.account")}
           </Link>
           {favoritesRoute && (
             <Link
-              to={favoritesRoute.path ? `/dashboard/${favoritesRoute.path}` : "/dashboard"}
+              to={
+                favoritesRoute.path
+                  ? `/dashboard/${favoritesRoute.path}`
+                  : "/dashboard"
+              }
               onClick={onClose}
-              className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+              className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink-600 hover:bg-ink-50 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
             >
               <Heart size={18} aria-hidden="true" />
               {t("home.savedServices")}

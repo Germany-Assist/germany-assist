@@ -39,7 +39,9 @@ const AdditionalInfo = ({
   useEffect(() => {
     if (initialProfileImage) {
       setFormData((prev) =>
-        prev.profileImage ? prev : { ...prev, profileImage: initialProfileImage },
+        prev.profileImage
+          ? prev
+          : { ...prev, profileImage: initialProfileImage },
       );
     }
   }, [initialProfileImage]);
@@ -116,7 +118,7 @@ const AdditionalInfo = ({
   };
 
   const inputBaseStyle =
-    "w-full py-2.5 px-3 border-2 border-[#E5E7EB] rounded-xl text-sm text-[#111827] bg-white outline-none transition-colors duration-300 focus:border-[#024CEE] focus:shadow-[0_0_0_3px_rgba(2,76,238,0.07)]";
+    "w-full py-2.5 px-3 border-2 border-[#ebecED] rounded-xl text-sm text-[#0a0a0a] bg-white outline-none transition-colors duration-300 focus:border-[#0a0a0a] focus:shadow-[0_0_0_3px_rgba(10, 10, 10,0.07)]";
 
   return (
     <div className="w-full max-w-[560px] text-left px-4 sm:px-0 animate-fade-up">
@@ -138,9 +140,9 @@ const AdditionalInfo = ({
                 aria-hidden="true"
                 className={`w-6 h-6 rounded-full border-2 flex items-center justify-center text-xs font-bold transition-all ${
                   currentSubStep === step
-                    ? "bg-[#024CEE] border-[#024CEE] text-white ring-4 ring-blue-50"
+                    ? "bg-[#0a0a0a] border-[#0a0a0a] text-white ring-4 ring-blue-50"
                     : currentSubStep > step
-                      ? "bg-blue-50 border-blue-400 text-blue-400"
+                      ? "bg-ink-50 border-blue-400 text-blue-400"
                       : "bg-white border-gray-200 text-gray-400"
                 }`}
               >
@@ -166,7 +168,7 @@ const AdditionalInfo = ({
         type="button"
         onClick={handleBack}
         disabled={isSubmitting}
-        className="flex items-center gap-1.5 border border-gray-200 rounded-lg min-h-11 py-1.5 px-3 text-sm text-gray-500 hover:border-blue-300 hover:text-gray-900 mb-6 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
+        className="flex items-center gap-1.5 border border-gray-200 rounded-lg min-h-11 py-1.5 px-3 text-sm text-gray-500 hover:border-blue-300 hover:text-gray-900 mb-6 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
       >
         <span aria-hidden="true">←</span> {t("common.back")}
       </button>
@@ -175,10 +177,10 @@ const AdditionalInfo = ({
         <div
           role="status"
           aria-live="polite"
-          className="flex flex-col items-center justify-center gap-2 p-4 mb-6 bg-blue-50 rounded-xl border border-blue-200"
+          className="flex flex-col items-center justify-center gap-2 p-4 mb-6 bg-ink-50 rounded-xl border border-paper-line"
         >
-          <div className="w-5 h-5 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
-          <span className="text-sm font-medium text-blue-600">
+          <div className="w-5 h-5 border-2 border-ink-900 border-t-transparent rounded-full animate-spin" />
+          <span className="text-sm font-medium text-ink-900">
             {t("common.loading")}
           </span>
         </div>
@@ -328,9 +330,7 @@ const AdditionalInfo = ({
                     ? t("common.required")
                     : t("common.optional")
                 }
-                error={
-                  subRole === "company" ? errors.businessRegistration : ""
-                }
+                error={subRole === "company" ? errors.businessRegistration : ""}
                 files={
                   formData.businessRegistration
                     ? [formData.businessRegistration]
@@ -363,7 +363,7 @@ const AdditionalInfo = ({
                 formData.categories.length > 0 &&
                 !canProceedFromCategories())
             }
-            className="w-full min-h-11 py-3 bg-[#024CEE] text-white rounded-xl font-bold hover:bg-blue-700 transition-all disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
+            className="w-full min-h-11 py-3 bg-[#0a0a0a] text-white rounded-xl font-bold hover:bg-ink-800 transition-all disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
           >
             {isSubmitting
               ? t("common.loading")
@@ -375,7 +375,7 @@ const AdditionalInfo = ({
             type="button"
             onClick={handleSkip}
             disabled={isSubmitting}
-            className="w-full min-h-11 py-3 border border-gray-200 text-gray-500 rounded-xl font-medium hover:border-blue-300 hover:text-gray-900 transition-all disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
+            className="w-full min-h-11 py-3 border border-gray-200 text-gray-500 rounded-xl font-medium hover:border-blue-300 hover:text-gray-900 transition-all disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
           >
             {t("auth.signup.skip")}
           </button>

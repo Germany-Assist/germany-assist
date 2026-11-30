@@ -4,6 +4,7 @@ import {
   CreditCard,
   ArrowRight,
   Calendar,
+  Clock,
   Check,
   CheckCircle2,
   MessageCircle,
@@ -61,21 +62,21 @@ const BookingSidebar = ({
     rating > 0 ? Number(rating).toFixed(1) : t("service.common.new");
 
   return (
-    <div className="sticky top-32 bg-white dark:bg-dark-900 border border-light-700 dark:border-white/5 rounded-[2.5rem] p-8 shadow-2xl shadow-light-900/50 dark:shadow-none transition-all duration-500">
+    <div className="sticky top-32 rounded-2xl border border-paper-line bg-white p-6">
       {/* Price and Rating Header */}
       <div className="flex justify-between items-start mb-8">
         <div>
-          <span className="text-4xl font-black text-slate-900 dark:text-white">
+          <span className="font-display text-[42px] leading-none tracking-[-0.01em] text-ink-950">
             {hasOptions ? formatPrice(selectedOption?.price, freeLabel) : "—"}
           </span>
-          <p className="text-[10px] uppercase font-bold tracking-widest text-slate-400 mt-1">
+          <p className="meta mt-2">
             {serviceType === "timeline"
               ? t("service.booking.perSchedule")
               : t("service.booking.selectedVariant")}
           </p>
         </div>
         <div
-          className="flex items-center bg-light-50 dark:bg-dark-800 px-3 py-1.5 rounded-xl border border-light-200 dark:border-white/5"
+          className="flex items-center rounded-full border border-paper-line bg-white px-3 py-1.5"
           aria-label={
             rating > 0
               ? t("service.booking.ratingAria", "Rating: {rating} out of 5", {
@@ -84,8 +85,8 @@ const BookingSidebar = ({
               : t("service.booking.ratingNone")
           }
         >
-          <Star size={14} className="mr-1.5 fill-accent text-accent" />
-          <span className="text-sm font-bold text-slate-900 dark:text-white">
+          <Star size={14} className="mr-1.5 fill-ink-900 text-ink-900" />
+          <span className="font-mono text-[11px] font-medium text-ink-900">
             {ratingLabel}
           </span>
         </div>
@@ -93,7 +94,7 @@ const BookingSidebar = ({
 
       {/* Selection Area */}
       <div className="space-y-3 mb-8">
-        <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">
+        <span className="meta mb-2 block">
           {serviceType === "timeline"
             ? t("service.booking.chooseSchedule")
             : t("service.booking.choosePackage")}
@@ -125,7 +126,8 @@ const BookingSidebar = ({
                           "{label}, {price}, already purchased",
                           {
                             label:
-                              option.label || t("service.booking.optionFallback"),
+                              option.label ||
+                              t("service.booking.optionFallback"),
                             price: formatPrice(option.price, freeLabel),
                           },
                         )
@@ -135,20 +137,18 @@ const BookingSidebar = ({
                           price: formatPrice(option.price, freeLabel),
                         })
                   }
-                  className={`w-full text-left p-4 rounded-2xl border transition-all relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-dark-900 ${
+                  className={`group relative w-full rounded-lg border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2 ${
                     isSelected
-                      ? "border-accent bg-accent/5 ring-2 ring-accent/20"
-                      : "border-light-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20"
+                      ? "border-ink-900 bg-paper-subtle"
+                      : "border-paper-line hover:border-ink-300"
                   }`}
                 >
                   <div className="flex justify-between items-center">
                     <div className="flex-1 pr-4">
                       <div className="flex items-center gap-2">
                         <p
-                          className={`font-bold text-sm ${
-                            isSelected
-                              ? "text-accent"
-                              : "text-slate-700 dark:text-slate-200"
+                          className={`text-[13.5px] font-medium ${
+                            isSelected ? "text-ink-950" : "text-ink-700"
                           }`}
                         >
                           {option.label || t("service.common.session")}
@@ -163,7 +163,7 @@ const BookingSidebar = ({
                       </div>
 
                       {serviceType === "timeline" && option.startDate && (
-                        <p className="text-[10px] text-slate-500 mt-1 flex items-center gap-1">
+                        <p className="text-[10px] text-ink-500 mt-1 flex items-center gap-1">
                           <Calendar size={10} aria-hidden="true" />
                           {new Date(option.startDate).toLocaleDateString(
                             undefined,
@@ -176,10 +176,22 @@ const BookingSidebar = ({
                           )}
                         </p>
                       )}
+
+                      {serviceType !== "timeline" &&
+                        Number(option.deliveryTime) > 0 && (
+                          <p className="text-[10px] text-ink-500 mt-1 flex items-center gap-1">
+                            <Clock size={10} aria-hidden="true" />
+                            {t(
+                              "service.booking.deliveryTime",
+                              "Delivery in {days} day(s)",
+                              { days: option.deliveryTime },
+                            )}
+                          </p>
+                        )}
                     </div>
 
                     <div className="text-right">
-                      <p className="font-black text-slate-900 dark:text-white">
+                      <p className="font-mono text-[12px] font-medium text-ink-950">
                         {formatPrice(option.price, freeLabel)}
                       </p>
                     </div>
@@ -187,7 +199,7 @@ const BookingSidebar = ({
 
                   {isSelected && (
                     <div
-                      className="absolute top-0 right-0 p-1 bg-accent text-white rounded-bl-lg"
+                      className="absolute top-0 right-0 p-1 bg-ink-900 text-white rounded-bl-md"
                       aria-hidden="true"
                     >
                       <Check size={10} strokeWidth={4} />
@@ -200,7 +212,7 @@ const BookingSidebar = ({
         ) : (
           <div
             role="status"
-            className="p-4 rounded-2xl border border-dashed border-light-200 dark:border-white/10 text-sm text-slate-500 dark:text-slate-400"
+            className="rounded-lg border border-dashed border-paper-line p-4 text-[13px] text-ink-500"
           >
             {t("service.booking.noOptions")}
           </div>
@@ -211,19 +223,24 @@ const BookingSidebar = ({
       {bookingError && (
         <div
           role="alert"
-          className="mb-6 p-4 rounded-2xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/20 text-rose-700 dark:text-rose-300 text-sm"
+          className="mb-5 rounded-lg border border-rose-200 bg-rose-50 p-4 text-[13px] text-rose-700"
         >
           <div className="flex items-start gap-2">
-            <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+            <AlertCircle
+              size={16}
+              className="mt-0.5 shrink-0"
+              aria-hidden="true"
+            />
             <div className="flex-1">
               <p>{bookingError}</p>
               {hasOptions && (
                 <button
                   type="button"
                   onClick={() => onRetryBooking?.(selectedOption)}
-                  className="mt-3 inline-flex items-center gap-1 text-xs font-black uppercase tracking-widest underline underline-offset-4 hover:text-rose-900 dark:hover:text-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 rounded"
+                  className="mt-3 inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-widest underline underline-offset-4 hover:text-rose-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 rounded"
                 >
-                  {t("common.retry")} <ArrowRight size={12} aria-hidden="true" />
+                  {t("common.retry")}{" "}
+                  <ArrowRight size={12} aria-hidden="true" />
                 </button>
               )}
             </div>
@@ -236,7 +253,7 @@ const BookingSidebar = ({
         <button
           type="button"
           onClick={() => onNavigate?.(selectedId)}
-          className="w-full bg-emerald-500 text-white font-black uppercase tracking-widest py-5 rounded-2xl transition-all active:scale-[0.98] mb-4 shadow-xl shadow-emerald-500/20 flex items-center justify-center gap-3 group hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+          className="mb-4 flex w-full items-center justify-center gap-3 rounded-full bg-ink-900 px-5 py-4 text-[13px] font-medium text-white transition-colors hover:bg-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
         >
           <span>{t("service.booking.viewTimeline")}</span>
           <ArrowRight
@@ -248,7 +265,7 @@ const BookingSidebar = ({
       ) : isAlreadyPurchased ? (
         <Link
           to="/dashboard/orders"
-          className="w-full bg-emerald-500 text-white font-black uppercase tracking-widest py-5 rounded-2xl transition-all active:scale-[0.98] mb-4 shadow-xl shadow-emerald-500/20 flex items-center justify-center gap-3 group hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+          className="mb-4 flex w-full items-center justify-center gap-3 rounded-full bg-ink-900 px-5 py-4 text-[13px] font-medium text-white transition-colors hover:bg-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
         >
           <span>{t("service.booking.viewOrders")}</span>
           <ArrowRight
@@ -263,11 +280,15 @@ const BookingSidebar = ({
           onClick={() => onBuy?.(selectedOption)}
           disabled={isProcessing || !hasOptions}
           aria-busy={isProcessing}
-          className="w-full bg-slate-900 dark:bg-white text-white dark:text-black font-black uppercase tracking-widest py-5 rounded-2xl transition-all active:scale-[0.98] mb-4 shadow-xl flex items-center justify-center gap-3 group hover:bg-accent hover:text-white disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+          className="mb-4 flex w-full items-center justify-center gap-3 rounded-full bg-ink-900 px-5 py-4 text-[13px] font-medium text-white transition-colors hover:bg-ink-700 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
         >
           {isProcessing ? (
             <>
-              <Loader2 className="animate-spin motion-reduce:animate-none" size={20} aria-hidden="true" />
+              <Loader2
+                className="animate-spin motion-reduce:animate-none"
+                size={20}
+                aria-hidden="true"
+              />
               <span>{t("service.booking.preparing")}</span>
             </>
           ) : (
@@ -286,7 +307,7 @@ const BookingSidebar = ({
       {!isAuthenticated && !isAlreadyPurchased && (
         <p
           role="status"
-          className="text-center text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-4"
+          className="mb-4 text-center text-[11.5px] text-ink-500"
         >
           {t("service.booking.signIn")}
         </p>
@@ -300,10 +321,14 @@ const BookingSidebar = ({
             onClick={onContactProvider}
             disabled={isContacting}
             aria-busy={isContacting}
-            className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl border border-light-200 dark:border-white/10 text-xs font-black uppercase tracking-widest text-slate-700 dark:text-slate-200 hover:border-accent hover:text-accent transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+            className="flex w-full items-center justify-center gap-2 rounded-full border border-paper-line px-4 py-3 text-[12.5px] font-medium text-ink-700 transition-colors hover:border-ink-300 hover:text-ink-950 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
           >
             {isContacting ? (
-              <Loader2 size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+              <Loader2
+                size={14}
+                className="animate-spin motion-reduce:animate-none"
+                aria-hidden="true"
+              />
             ) : (
               <MessageCircle size={14} aria-hidden="true" />
             )}
@@ -316,7 +341,7 @@ const BookingSidebar = ({
         {providerId && (
           <Link
             to={`/service-provider/${providerId}`}
-            className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 hover:text-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-2xl"
+            className="flex w-full items-center justify-center gap-2 rounded-full px-4 py-3 text-[12.5px] text-ink-500 transition-colors hover:text-ink-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900"
           >
             <ExternalLink size={14} aria-hidden="true" />
             {t("service.booking.viewProviderProfile")}
@@ -324,26 +349,24 @@ const BookingSidebar = ({
         )}
 
         {contactError && (
-          <p role="alert" className="text-xs text-rose-600 dark:text-rose-400 text-center">
+          <p role="alert" className="text-xs text-rose-600 text-center">
             {contactError}
           </p>
         )}
       </div>
 
       {/* Footer Details */}
-      <div className="space-y-4 pt-6 border-t border-light-100 dark:border-white/5">
+      <div className="space-y-4 border-t border-paper-line pt-5">
         <div className="flex items-center justify-between text-xs">
-          <span className="text-slate-400 font-bold uppercase tracking-tighter">
-            {t("service.common.category")}
-          </span>
-          <span className="font-bold text-slate-700 dark:text-slate-200">
+          <span className="meta">{t("service.common.category")}</span>
+          <span className="text-[12.5px] font-medium text-ink-800">
             {category?.label || t("service.common.general")}
           </span>
         </div>
 
         {anyPurchased && (
-          <div className="p-3 bg-emerald-50 dark:bg-emerald-500/5 rounded-xl border border-emerald-100 dark:border-emerald-500/10">
-            <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold uppercase text-center">
+          <div className="rounded-lg border border-paper-line bg-paper-subtle p-3">
+            <p className="text-center font-mono text-[10px] uppercase tracking-[0.08em] text-ink-600">
               {isAlreadyPurchased
                 ? t("service.booking.ownOption")
                 : t("service.booking.ownAnother")}
@@ -352,9 +375,9 @@ const BookingSidebar = ({
         )}
 
         {providerName && (
-          <p className="text-[10px] text-slate-400 text-center">
+          <p className="text-center font-mono text-[10px] uppercase tracking-[0.06em] text-ink-500">
             {t("service.booking.providedBy")}{" "}
-            <span className="font-bold text-slate-600 dark:text-slate-300">
+            <span className="font-medium normal-case tracking-normal text-ink-700">
               {providerName}
             </span>
           </p>

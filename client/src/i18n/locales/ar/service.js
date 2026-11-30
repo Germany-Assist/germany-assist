@@ -78,6 +78,7 @@ const messages = {
   "service.profile.breadcrumbAria": "مسار التنقل",
   "service.profile.shareAria": "مشاركة هذه الخدمة",
   "service.profile.share": "مشاركة",
+  "service.profile.eyebrow": "خدمة",
   "service.profile.addFavorite": "إضافة إلى المفضلة",
   "service.profile.removeFavorite": "إزالة من المفضلة",
   "service.profile.favorite": "المفضلة",
@@ -99,8 +100,7 @@ const messages = {
   "service.booking.packagesAria": "الباقات المتاحة",
   "service.booking.optionFallback": "خيار",
   "service.booking.optionAria": "{label}، {price}",
-  "service.booking.optionAriaPurchased":
-    "{label}، {price}، تم شراؤه بالفعل",
+  "service.booking.optionAriaPurchased": "{label}، {price}، تم شراؤه بالفعل",
   "service.booking.purchased": "تم الشراء",
   "service.booking.noOptions": "لا توجد خيارات حجز لهذه الخدمة بعد.",
   "service.booking.viewTimeline": "عرض الجدول الزمني",
@@ -122,10 +122,8 @@ const messages = {
   "service.review.updating": "جارٍ تحديث التقييمات…",
   "service.review.updated": "تم تحديث تقييمك.",
   "service.review.published": "شكرًا لك! تم نشر تقييمك.",
-  "service.review.saveError":
-    "تعذّر حفظ تقييمك. يرجى المحاولة مرة أخرى.",
-  "service.review.validationEmpty":
-    "يرجى كتابة بضع كلمات عن تجربتك.",
+  "service.review.saveError": "تعذّر حفظ تقييمك. يرجى المحاولة مرة أخرى.",
+  "service.review.validationEmpty": "يرجى كتابة بضع كلمات عن تجربتك.",
   "service.review.validationLong":
     "تقييمك طويل جدًا. يرجى إبقاؤه دون {max} حرفًا.",
   "service.review.dismissAria": "إغلاق تأكيد التقييم",
@@ -136,8 +134,7 @@ const messages = {
   "service.review.helpCommunity": "ساعد المجتمع بمشاركة تجربتك.",
   "service.review.edit": "تعديل التقييم",
   "service.review.leave": "اكتب تقييمًا",
-  "service.review.none":
-    "لا توجد تقييمات بعد. كن أول من يشارك تجربته.",
+  "service.review.none": "لا توجد تقييمات بعد. كن أول من يشارك تجربته.",
   "service.review.showAll": "عرض كل التقييمات",
   "service.review.dialogDescription":
     "قيّم هذه الخدمة من نجمة إلى خمس نجوم واكتب تقييمًا قصيرًا.",
@@ -160,8 +157,7 @@ const messages = {
   "service.review.panelCountMany": "{count} تجربة موثّقة",
   "service.review.panelCloseAria": "إغلاق لوحة التقييمات",
   "service.review.panelEmpty": "لا توجد تقييمات بعد.",
-  "service.review.loadError":
-    "تعذّر تحميل التقييمات. يرجى المحاولة مرة أخرى.",
+  "service.review.loadError": "تعذّر تحميل التقييمات. يرجى المحاولة مرة أخرى.",
 
   /* ---------- صفحة الخدمة (عرض مزوّد الخدمة/المشرف) ---------- */
   "service.sp.loading": "جارٍ جلب التفاصيل…",
@@ -220,8 +216,7 @@ const messages = {
     "مثال: استشارات تأشيرة احترافية",
   "service.create.stepBasics.subcategory": "الفئة الفرعية",
   "service.create.stepBasics.description": "وصف الخدمة",
-  "service.create.stepBasics.descriptionPlaceholder":
-    "صف ما تقدمه بالتفصيل…",
+  "service.create.stepBasics.descriptionPlaceholder": "صف ما تقدمه بالتفصيل…",
   "service.create.stepBasics.requirements": "متطلبات العميل",
   "service.create.stepBasics.requirementsHint":
     "ما الذي يجب أن يقدّمه الشخص للحصول على خدمتك؟",
@@ -234,8 +229,7 @@ const messages = {
     "تتوقف الخدمة تلقائيًا بعد هذا العدد من الطلبات النشطة (اضبطه على صفر للتعطيل).",
   "service.create.stepBasics.next": "التالي: التسعير",
   "service.create.pricing.title": "التسعير والهيكل",
-  "service.create.pricing.subtitle":
-    "حدّد طريقة تقديم هذه الخدمة وسعتك.",
+  "service.create.pricing.subtitle": "حدّد طريقة تقديم هذه الخدمة وسعتك.",
   "service.create.pricing.oneTime": "لمرة واحدة",
   "service.create.pricing.oneTimeHint": "مستويات ثابتة وتسليم",
   "service.create.pricing.timeline": "الجدول الزمني",
@@ -256,8 +250,7 @@ const messages = {
   "service.create.pricing.addTimeline": "إضافة جدول زمني",
   "service.create.pricing.next": "التالي: الوسائط",
   "service.create.media.title": "الصور تهم",
-  "service.create.media.subtitle":
-    "ارفع صورة غلاف ومعرض أعمالك.",
+  "service.create.media.subtitle": "ارفع صورة غلاف ومعرض أعمالك.",
   "service.create.media.mainPhoto": "الصورة الرئيسية",
   "service.create.media.profileAlt": "الصورة الشخصية",
   "service.create.media.galleryAlt": "صورة المعرض",
@@ -266,8 +259,7 @@ const messages = {
   "service.create.media.galleryOptional": "المعرض (اختياري)",
   "service.create.media.next": "التالي: الحالة والمراجعة",
   "service.create.review.title": "جاهز للانطلاق؟",
-  "service.create.review.subtitle":
-    "اختر كيف تريد المتابعة بإدراج خدمتك.",
+  "service.create.review.subtitle": "اختر كيف تريد المتابعة بإدراج خدمتك.",
   "service.create.review.saveDraft": "حفظ كمسودة",
   "service.create.review.saveDraftHint":
     "احفظ تقدمك بشكل خاص. يمكنك إكمالها ونشرها متى شئت.",
@@ -287,8 +279,7 @@ const messages = {
   "service.create.success.reviewHint":
     "استلمنا طلبك! سيراجع فريقنا خدمتك. سيتم إشعارك بعد الموافقة عليها.",
   "service.create.success.allSet": "كل شيء جاهز!",
-  "service.create.success.allSetHint":
-    "خدمتك متاحة الآن ويمكن حجزها.",
+  "service.create.success.allSetHint": "خدمتك متاحة الآن ويمكن حجزها.",
   "service.create.success.preview": "معاينة الخدمة",
   "service.create.success.dashboard": "الذهاب إلى لوحة التحكم",
 
@@ -310,8 +301,7 @@ const messages = {
   "service.paths.picker.goal": "هدفك",
   "service.paths.picker.goalOption": "{goal} — {description}",
   "service.paths.spotlight.badge": "جديد: مسارات تفاعلية",
-  "service.paths.spotlight.title":
-    "انتقالك ليس نمطيًا، فلا تكن خطتك كذلك.",
+  "service.paths.spotlight.title": "انتقالك ليس نمطيًا، فلا تكن خطتك كذلك.",
   "service.paths.spotlight.body":
     "اختر مهنتك وجنسيتك. احصل على مسار انتقال إلى ألمانيا خطوة بخطوة مع نقاط الخبرة والشارات وقوائم المستندات ورابط إلى المصدر الرسمي لكل خطوة.",
   "service.paths.spotlight.meta":
@@ -327,8 +317,7 @@ const messages = {
   "service.paths.progress.keep": "الاحتفاظ به",
   "service.paths.progress.reset": "إعادة تعيين",
   "service.paths.progress.aria": "تقدم المسار: {percent}% مكتمل",
-  "service.paths.progress.completed":
-    "{completed} من {total} خطوة مكتملة",
+  "service.paths.progress.completed": "{completed} من {total} خطوة مكتملة",
   "service.paths.progress.toNext": "{xp} XP حتى {level}",
   "service.paths.progress.topLevel": "وصلت إلى أعلى مستوى",
   "service.paths.progress.badges": "الشارات",
@@ -361,8 +350,7 @@ const messages = {
   "service.paths.badge.landed.description":
     "استعد للوصول وأكمل تسجيل عنوانك (Anmeldung).",
   "service.paths.badge.settled.label": "مستقر",
-  "service.paths.badge.settled.description":
-    "أكمل كل خطوة في المسار.",
+  "service.paths.badge.settled.description": "أكمل كل خطوة في المسار.",
 
   /* ---------- المسارات التفاعلية: الهيكل العام ---------- */
   "service.paths.phase.prepare": "قبل التقديم",
@@ -394,8 +382,7 @@ const messages = {
     "سيرة ذاتية بالألمانية أو الإنجليزية",
   "service.paths.profession.software-engineer.document.2":
     "عرض عمل موقّع أو عقد توظيف",
-  "service.paths.profession.software-engineer.document.3":
-    "إثبات مستوى اللغة",
+  "service.paths.profession.software-engineer.document.3": "إثبات مستوى اللغة",
   "service.paths.profession.nurse.label": "ممرض / مختص رعاية",
   "service.paths.profession.nurse.shortLabel": "تمريض",
   "service.paths.profession.nurse.group": "الصحة والرعاية",
@@ -407,8 +394,7 @@ const messages = {
     "التمريض مهنة منظمة في ألمانيا. تقدّم بطلب الاعتراف كممرض/ممرضة مؤهلة لدى السلطة المختصة في الولاية. قد تطلب السلطة دورة تأهيل (Anpassungslehrgang) أو اختبار معارف (Kenntnisprüfung)، وتحدد مستوى الألمانية المطلوب — غالبًا B1 أو B2. لا تحجز دورة لغة قبل أن تؤكد السلطة المتطلب.",
   "service.paths.profession.nurse.languageNote":
     "تحدد سلطة الاعتراف مستوى الألمانية، غالبًا B1 أو B2. اطلب القرار كتابيًا قبل أن تدفع مقابل دورة.",
-  "service.paths.profession.nurse.document.0":
-    "مؤهل التمريض وكشوف الدرجات",
+  "service.paths.profession.nurse.document.0": "مؤهل التمريض وكشوف الدرجات",
   "service.paths.profession.nurse.document.1":
     "المنهج وإثبات ساعات التدريب العملي",
   "service.paths.profession.nurse.document.2":
@@ -420,21 +406,18 @@ const messages = {
   "service.paths.profession.doctor.group": "الصحة والرعاية",
   "service.paths.profession.doctor.summary":
     "مارس الطب في ألمانيا. يحتاج الأطباء إلى ترخيص بمزاولة المهنة (Approbation) من السلطة المختصة في الولاية، وليس مجرد شهادة مترجمة.",
-  "service.paths.profession.doctor.recognitionTitle":
-    "تقدّم بطلب Approbation",
+  "service.paths.profession.doctor.recognitionTitle": "تقدّم بطلب Approbation",
   "service.paths.profession.doctor.recognitionBody":
     "يحتاج الأطباء إلى ترخيص بمزاولة المهنة (Approbation) من السلطة المختصة في الولاية. توقّع فحص المستندات واختبار لغة ألمانية (متقدم غالبًا، وفي الغالب C1) وربما اختبار معارف (Kenntnisprüfung). يعتمد المسار الدقيق على مؤهلك والولاية الاتحادية؛ ابدأ من بوابة الاعتراف والسلطة الولائية قبل توقيع عقد العمل.",
   "service.paths.profession.doctor.languageNote":
     "الألمانية الطبية متطلبة. تتطلب Approbation عادةً مستوى متقدمًا، وغالبًا C1؛ وتؤكد السلطة الولائية المستوى الدقيق.",
-  "service.paths.profession.doctor.document.0":
-    "شهادة الطب وكشوف الدرجات",
+  "service.paths.profession.doctor.document.0": "شهادة الطب وكشوف الدرجات",
   "service.paths.profession.doctor.document.1":
     "شهادات التخصص أو الدراسات العليا",
   "service.paths.profession.doctor.document.2": "شهادة اللغة الألمانية",
   "service.paths.profession.doctor.document.3":
     "طلب Approbation ومراسلات السلطة الولائية",
-  "service.paths.profession.engineer.label":
-    "مهندس (ميكانيكا، مدني، كهرباء)",
+  "service.paths.profession.engineer.label": "مهندس (ميكانيكا، مدني، كهرباء)",
   "service.paths.profession.engineer.shortLabel": "مهندس",
   "service.paths.profession.engineer.group": "تقنية المعلومات والهندسة",
   "service.paths.profession.engineer.summary":
@@ -443,14 +426,12 @@ const messages = {
     "تدعم شهادة بيان المقارنة من ZAB ملف التأشيرة لمعظم وظائف الهندسة. بعض الأنشطة — خصوصًا ذات المسؤولية عن السلامة — منظمة وتحتاج إلى اعتراف من الغرفة أو السلطة المختصة. تحقق من مسمّاك الوظيفي الدقيق في بوابة الاعتراف.",
   "service.paths.profession.engineer.languageNote":
     "تعمل فرق الهندسة غالبًا بالإنجليزية، لكن الألمانية شائعة في مواقع البناء والبنية التحتية العامة والأدوار التي تتعامل مع العملاء.",
-  "service.paths.profession.engineer.document.0":
-    "شهادة الهندسة وكشوف الدرجات",
+  "service.paths.profession.engineer.document.0": "شهادة الهندسة وكشوف الدرجات",
   "service.paths.profession.engineer.document.1":
     "بيان ZAB أو قرار الاعتراف إن وُجد",
   "service.paths.profession.engineer.document.2":
     "سيرة ذاتية تقنية وقائمة مشاريع",
-  "service.paths.profession.engineer.document.3":
-    "عرض عمل موقّع أو عقد",
+  "service.paths.profession.engineer.document.3": "عرض عمل موقّع أو عقد",
   "service.paths.profession.teacher.label": "مدرّس / محاضر",
   "service.paths.profession.teacher.shortLabel": "مدرّس",
   "service.paths.profession.teacher.group": "التعليم",
@@ -462,8 +443,7 @@ const messages = {
     "يخضع التدريس المدرسي لتنظيم الولايات الاتحادية (Land). تقدّم بطلب اعتماد التدريس (Lehramtsanerkennung) لدى سلطة التعليم في الولاية. توقّع فحص المستندات ومتطلبًا لغويًا وربما تدريبًا إضافيًا أو فترة تجريبية. قد يختلف مسار معهد اللغات أو تعليم الكبار — تحقق من المسمّى الوظيفي الدقيق مع صاحب العمل.",
   "service.paths.profession.teacher.languageNote":
     "يتطلب التدريس عادةً مستوى متقدمًا في الألمانية، وغالبًا C1 أو C2، تحدده سلطة التعليم أو صاحب العمل.",
-  "service.paths.profession.teacher.document.0":
-    "شهادة التدريس وكشوف الدرجات",
+  "service.paths.profession.teacher.document.0": "شهادة التدريس وكشوف الدرجات",
   "service.paths.profession.teacher.document.1": "إثبات الخبرة في التدريس",
   "service.paths.profession.teacher.document.2": "شهادة اللغة الألمانية",
   "service.paths.profession.teacher.document.3":
@@ -481,8 +461,7 @@ const messages = {
     "شهادة التخرج وكشوف الدرجات",
   "service.paths.profession.accountant.document.1":
     "سيرة ذاتية بخبرة في الأنظمة والتقارير",
-  "service.paths.profession.accountant.document.2":
-    "عرض عمل موقّع أو عقد",
+  "service.paths.profession.accountant.document.2": "عرض عمل موقّع أو عقد",
   "service.paths.profession.accountant.document.3":
     "شهادة اللغة الألمانية إذا تطلبها الوظيفة",
   "service.paths.profession.chef.label": "طاهٍ / مختص ضيافة",
@@ -497,10 +476,8 @@ const messages = {
   "service.paths.profession.chef.document.0":
     "شهادة مهنية أو إثبات الخبرة المهنية",
   "service.paths.profession.chef.document.1": "سيرة ذاتية وتوصيات",
-  "service.paths.profession.chef.document.2":
-    "عرض عمل موقّع أو عقد تدريب",
-  "service.paths.profession.chef.document.3":
-    "شهادة اللغة الألمانية إذا لزمت",
+  "service.paths.profession.chef.document.2": "عرض عمل موقّع أو عقد تدريب",
+  "service.paths.profession.chef.document.3": "شهادة اللغة الألمانية إذا لزمت",
   "service.paths.profession.electrician.label": "كهربائي / مهنة حرفية",
   "service.paths.profession.electrician.shortLabel": "كهربائي",
   "service.paths.profession.electrician.group": "الحرف اليدوية",
@@ -512,10 +489,8 @@ const messages = {
     "الأعمال الكهربائية منظمة. تقدّم بطلب اعتراف غرفة الحرف المختصة (HWK) بمؤهلك. قد تطلب الغرفة إجراء تعويضي أو فترة تَكيّف أو اختبارًا مهنيًا، وتحدد مستوى الألمانية — غالبًا B1. لا تبدأ العمل بشكل مستقل قبل قرار الاعتراف.",
   "service.paths.profession.electrician.languageNote":
     "تتوقع الغرفة وصاحب العمل عادةً مستوى B1 على الأقل في الألمانية لتعليمات السلامة والتواصل مع العملاء.",
-  "service.paths.profession.electrician.document.0":
-    "شهادة مهنية وسجل التدريب",
-  "service.paths.profession.electrician.document.1":
-    "إثبات الخبرة العملية",
+  "service.paths.profession.electrician.document.0": "شهادة مهنية وسجل التدريب",
+  "service.paths.profession.electrician.document.1": "إثبات الخبرة العملية",
   "service.paths.profession.electrician.document.2": "شهادة اللغة الألمانية",
   "service.paths.profession.electrician.document.3":
     "مراسلات الاعتراف مع غرفة الحرف",
@@ -528,8 +503,7 @@ const messages = {
     "ليس لدينا بعد قاعدة خاصة بمهنتك. استخدم بوابة الاعتراف الرسمية للتحقق مما إذا كان مؤهلك منظمًا، وQuick-Check لتأكيد مسار التأشيرة. قد يساعد بيان المقارنة من ZAB رغم ذلك.",
   "service.paths.profession.general.languageNote":
     "يعتمد مستوى اللغة على مهنتك وصاحب العمل وسلطة الاعتراف. تحقق منه قبل حجز اختبار.",
-  "service.paths.profession.general.document.0":
-    "شهادات المؤهل وكشوف الدرجات",
+  "service.paths.profession.general.document.0": "شهادات المؤهل وكشوف الدرجات",
   "service.paths.profession.general.document.1": "سيرة ذاتية",
   "service.paths.profession.general.document.2": "جواز السفر",
   "service.paths.profession.general.document.3":
@@ -578,13 +552,11 @@ const messages = {
     "تحقق من جدول حالة HCCH لمعرفة ما إذا كان بلدك يصدر Apostille، أو ما إذا كانت البعثة الألمانية تحتاج إلى اعتماد قنصلي. تعتمد المتطلبات على الوثيقة والسلطة الطالبة.",
 
   /* ---------- المسارات التفاعلية: الأهداف ---------- */
-  "service.paths.goal.work.label":
-    "لديّ (أو أريد) عرض عمل مؤهل",
+  "service.paths.goal.work.label": "لديّ (أو أريد) عرض عمل مؤهل",
   "service.paths.goal.work.shortLabel": "عمل",
   "service.paths.goal.work.description":
     "تريد الوصول بعقد عمل والتقديم على تأشيرة عامل مؤهل أو البطاقة الزرقاء.",
-  "service.paths.goal.jobseeker.label":
-    "أريد الوصول أولًا ثم البحث عن عمل",
+  "service.paths.goal.jobseeker.label": "أريد الوصول أولًا ثم البحث عن عمل",
   "service.paths.goal.jobseeker.shortLabel": "البحث عن عمل",
   "service.paths.goal.jobseeker.description":
     "تريد استخدام Chancenkarte (بطاقة الفرص) أو مسار آخر للباحثين عن عمل للعثور على وظيفة مؤهلة في ألمانيا.",
@@ -592,8 +564,7 @@ const messages = {
   "service.paths.goal.study.shortLabel": "الدراسة",
   "service.paths.goal.study.description":
     "تريد القبول في جامعة ألمانية وتأشيرة طالب.",
-  "service.paths.goal.vocational.label":
-    "أريد بدء تدريب مهني (Ausbildung)",
+  "service.paths.goal.vocational.label": "أريد بدء تدريب مهني (Ausbildung)",
   "service.paths.goal.vocational.shortLabel": "التدريب المهني",
   "service.paths.goal.vocational.description":
     "تريد مقعد تدريب مهني مزدوجًا أو مدرسيًا والتأشيرة المناسبة.",
@@ -623,10 +594,8 @@ const messages = {
     "Make it in Germany — التدريب المهني في ألمانيا",
   "service.paths.source.anerkennungPortal.label":
     "الاعتراف في ألمانيا — بوابة الاعتراف الرسمية",
-  "service.paths.source.zab.label":
-    "ZAB — بيان مقارنة للمؤهلات الأجنبية",
-  "service.paths.source.bamf.label":
-    "BAMF — المكتب الاتحادي للهجرة واللاجئين",
+  "service.paths.source.zab.label": "ZAB — بيان مقارنة للمؤهلات الأجنبية",
+  "service.paths.source.bamf.label": "BAMF — المكتب الاتحادي للهجرة واللاجئين",
   "service.paths.source.auswaertigesAmt.label":
     "وزارة الخارجية الاتحادية — البعثات الألمانية في الخارج",
   "service.paths.source.hcchApostille.label":
@@ -639,8 +608,7 @@ const messages = {
     "APS فيتنام — السفارة الألمانية في هانوي",
   "service.paths.source.arbeitsagentur.label":
     "Bundesagentur für Arbeit — البحث عن عمل",
-  "service.paths.source.daad.label":
-    "DAAD — الدراسة والبحث في ألمانيا",
+  "service.paths.source.daad.label": "DAAD — الدراسة والبحث في ألمانيا",
   "service.paths.source.hochschulkompass.label":
     "Hochschulkompass — برامج الجامعات الألمانية",
   "service.paths.source.bmg.label": "وزارة الصحة الاتحادية",
@@ -648,10 +616,8 @@ const messages = {
     "المكتب الضريبي المركزي الاتحادي — رقم التعريف الضريبي",
 
   /* ---------- المسارات التفاعلية: الحقائق المتغيرة ---------- */
-  "service.paths.claim.blueCardSalary.label":
-    "حد الراتب للبطاقة الزرقاء",
-  "service.paths.claim.blueCardSalary.value":
-    "50,700 يورو إجمالًا في السنة",
+  "service.paths.claim.blueCardSalary.label": "حد الراتب للبطاقة الزرقاء",
+  "service.paths.claim.blueCardSalary.value": "50,700 يورو إجمالًا في السنة",
   "service.paths.claim.blueCardSalary.detail": "الحد العام لعام 2026.",
   "service.paths.claim.blueCardSalary.fallback":
     "حد الراتب العام الحالي للبطاقة الزرقاء",
@@ -697,8 +663,7 @@ const messages = {
     "{note} تتحقق APS من مستنداتك الأكاديمية قبل أن تعالجها البعثة الألمانية أو الجامعة. ابدأ مبكرًا — تشمل العملية فحص المستندات وفي بعض الحالات مقابلة.",
   "service.paths.step.aps-certificate.document.0":
     "كشوف الدرجات الأكاديمية والشهادات",
-  "service.paths.step.aps-certificate.document.1":
-    "نسخة من جواز السفر",
+  "service.paths.step.aps-certificate.document.1": "نسخة من جواز السفر",
   "service.paths.step.aps-certificate.document.2":
     "نموذج طلب APS وإيصال الرسوم",
   "service.paths.step.apostille-documents.title":
@@ -719,8 +684,7 @@ const messages = {
     "{note} يختلف الاعتماد القنصلي عن Apostille: تؤكد البعثة الألمانية سلسلة الوثائق. احجز الموعد واطلب قائمة المستندات الدقيقة قبل الدفع مقابل الترجمات.",
   "service.paths.step.legalise-documents.document.0":
     "المستندات الأصلية ونسخ منها",
-  "service.paths.step.legalise-documents.document.1":
-    "ترجمات ألمانية معتمدة",
+  "service.paths.step.legalise-documents.document.1": "ترجمات ألمانية معتمدة",
   "service.paths.step.legalise-documents.document.2":
     "تأكيد موعد البعثة الألمانية",
   "service.paths.step.check-document-authentication.title":
@@ -733,19 +697,15 @@ const messages = {
     "نسخة من جواز السفر",
   "service.paths.step.check-document-authentication.document.2":
     "قائمة تحقق البعثة الألمانية",
-  "service.paths.step.recognitionStudy.title":
-    "تحقق من شهاداتك للقبول الجامعي",
+  "service.paths.step.recognitionStudy.title": "تحقق من شهاداتك للقبول الجامعي",
   "service.paths.step.recognitionStudy.body":
     "تتحقق الجامعات الألمانية وuni-assist من شهادة إنهاء المدرسة والشهادة السابقة. قد تُطلب تقييم ZAB للشهادة الأجنبية، وتطلب بعض البرامج تقييمًا تخصصيًا. أكّد قائمة المستندات مع كل جامعة قبل التقديم.",
-  "service.paths.step.recognitionStudy.document.0":
-    "شهادة إنهاء المدرسة",
+  "service.paths.step.recognitionStudy.document.0": "شهادة إنهاء المدرسة",
   "service.paths.step.recognitionStudy.document.1":
     "شهادة التخرج وكشوف الدرجات",
   "service.paths.step.recognitionStudy.document.2": "تقييم ZAB إذا طُلب",
-  "service.paths.step.recognitionStudy.document.3":
-    "ترجمات معتمدة عند الحاجة",
-  "service.paths.step.recognition.title.required":
-    "احصل على اعتماد مؤهلك",
+  "service.paths.step.recognitionStudy.document.3": "ترجمات معتمدة عند الحاجة",
+  "service.paths.step.recognition.title.required": "احصل على اعتماد مؤهلك",
   "service.paths.step.recognition.title.recommended":
     "احصل على بيان مقارنة (مُوصى به)",
   "service.paths.step.recognition.title.check":
@@ -761,49 +721,37 @@ const messages = {
   "service.paths.step.job-offer.title": "أمّن عرض عمل مؤهلًا",
   "service.paths.step.job-offer.body":
     "يجب أن تتوافق وظيفتك مع مؤهلك. اسأل صاحب العمل عما إذا كان سيستخدم إجراء العمالة المؤهلة المعجّل (beschleunigtes Fachkräfteverfahren)، حيث يبدأ صاحب العمل الإجراء لدى سلطة الأجانب المحلية. لا يكفي المسمّى الوظيفي وحده — يجب أن تتوافق المهام والراتب مع مسار التأشيرة.",
-  "service.paths.step.job-offer.document.0":
-    "عقد عمل أو عرض عمل موقّع",
+  "service.paths.step.job-offer.document.0": "عقد عمل أو عرض عمل موقّع",
   "service.paths.step.job-offer.document.1": "وصف الوظيفة والمهام",
-  "service.paths.step.job-offer.document.2":
-    "إثبات أن الوظيفة تتوافق مع مؤهلك",
+  "service.paths.step.job-offer.document.2": "إثبات أن الوظيفة تتوافق مع مؤهلك",
   "service.paths.step.work.apply-visa.title":
     "تقدّم بطلب البطاقة الزرقاء أو تأشيرة عامل مؤهل",
   "service.paths.step.work.apply-visa.titleNoBlueCard":
     "تقدّم بطلب تأشيرة عامل مؤهل",
   "service.paths.step.work.apply-visa.body":
     "قدّم الطلب لدى البعثة الألمانية المسؤولة عن بلد إقامتك. يعتمد المسار على مؤهلك وراتبك ومهنتك. تحقق من حد الراتب الحالي قبل توقيع العقد، واحفظ مستندات الاعتراف أو ZAB في الملف نفسه مع جواز سفرك.",
-  "service.paths.step.work.apply-visa.document.0":
-    "جواز السفر وصور بيومترية",
-  "service.paths.step.work.apply-visa.document.1":
-    "طلب تأشيرة مكتمل",
-  "service.paths.step.work.apply-visa.document.2":
-    "عرض عمل أو عقد توظيف",
-  "service.paths.step.work.apply-visa.document.3":
-    "مؤهل معترف به أو بيان ZAB",
-  "service.paths.step.work.apply-visa.document.4":
-    "إثبات مستوى اللغة",
-  "service.paths.step.work.apply-visa.document.5":
-    "تأمين صحي للفترة الأولى",
+  "service.paths.step.work.apply-visa.document.0": "جواز السفر وصور بيومترية",
+  "service.paths.step.work.apply-visa.document.1": "طلب تأشيرة مكتمل",
+  "service.paths.step.work.apply-visa.document.2": "عرض عمل أو عقد توظيف",
+  "service.paths.step.work.apply-visa.document.3": "مؤهل معترف به أو بيان ZAB",
+  "service.paths.step.work.apply-visa.document.4": "إثبات مستوى اللغة",
+  "service.paths.step.work.apply-visa.document.5": "تأمين صحي للفترة الأولى",
   "service.paths.step.chancenkarte-check.title":
     "تحقق مما إذا كانت Chancenkarte تناسبك",
   "service.paths.step.chancenkarte-check.body":
     "تتيح لك Chancenkarte دخول ألمانيا للبحث عن عمل. تحتاج إلى مؤهل معترف به أو مسار النقاط، وألمانية أو إنجليزية بمستوى الأساس المطلوب، وإثبات قدرتك على تغطية تكاليف معيشتك. استخدم Quick-Check الرسمي قبل الدفع مقابل أي شيء.",
-  "service.paths.step.chancenkarte-check.document.0":
-    "مستندات المؤهل",
+  "service.paths.step.chancenkarte-check.document.0": "مستندات المؤهل",
   "service.paths.step.chancenkarte-check.document.1": "شهادة اللغة",
   "service.paths.step.chancenkarte-check.document.2": "سيرة ذاتية",
-  "service.paths.step.chancenkarte-check.document.3":
-    "إثبات الموارد المالية",
-  "service.paths.step.chancenkarte-funds.title":
-    "رتّب إثبات الموارد المالية",
+  "service.paths.step.chancenkarte-check.document.3": "إثبات الموارد المالية",
+  "service.paths.step.chancenkarte-funds.title": "رتّب إثبات الموارد المالية",
   "service.paths.step.chancenkarte-funds.body":
     "يجب أن تثبت قدرتك على تغطية تكاليف معيشتك أثناء البحث عن عمل. تشمل الإثباتات المقبولة حسابًا مجمدًا أو تعهدًا بالدعم أو أدلة أخرى تقبلها البعثة الألمانية. تحقق من المبلغ الحالي ومزوّدي الخدمة المقبولين لدى بعثتك الألمانية — يتغير الرقم بمرور الوقت.",
   "service.paths.step.chancenkarte-funds.document.0":
     "تأكيد الحساب المجمد أو تعهد بالدعم أو إثبات مقبول آخر",
   "service.paths.step.chancenkarte-funds.document.1":
     "كشوف الحساب المصرفي إذا طُلبت",
-  "service.paths.step.jobseeker.apply-visa.title":
-    "تقدّم بطلب Chancenkarte",
+  "service.paths.step.jobseeker.apply-visa.title": "تقدّم بطلب Chancenkarte",
   "service.paths.step.jobseeker.apply-visa.body":
     "قدّم الطلب لدى البعثة الألمانية المسؤولة عن بلد إقامتك. تُصدر البطاقة لمدة بحث عن عمل محدودة؛ تحقق من المدة الحالية وقواعد العمل بدوام جزئي والعمل التجريبي قبل حجز الرحلات.",
   "service.paths.step.jobseeker.apply-visa.document.0":
@@ -812,18 +760,15 @@ const messages = {
     "طلب Chancenkarte مكتمل",
   "service.paths.step.jobseeker.apply-visa.document.2":
     "مستندات المؤهل أو إثبات النقاط",
-  "service.paths.step.jobseeker.apply-visa.document.3":
-    "إثبات الموارد المالية",
+  "service.paths.step.jobseeker.apply-visa.document.3": "إثبات الموارد المالية",
   "service.paths.step.jobseeker.apply-visa.document.4":
     "تأمين صحي للفترة الأولى",
   "service.paths.step.university-admission.title":
     "احصل على القبول في جامعة ألمانية",
   "service.paths.step.university-admission.body":
     "قدّم مباشرة أو عبر uni-assist حسب البرنامج. تحقق مما إذا كانت شهادة إنهاء المدرسة أو شهادتك معترفًا بها، وما إذا كان البرنامج يتطلب إتقان الألمانية أو الإنجليزية. احفظ خطاب القبول ومتطلب اللغة للبرنامج في ملف التأشيرة.",
-  "service.paths.step.university-admission.document.0":
-    "شهادة إنهاء المدرسة",
-  "service.paths.step.university-admission.document.1":
-    "كشوف درجات الدراسة",
+  "service.paths.step.university-admission.document.0": "شهادة إنهاء المدرسة",
+  "service.paths.step.university-admission.document.1": "كشوف درجات الدراسة",
   "service.paths.step.university-admission.document.2": "شهادة اللغة",
   "service.paths.step.university-admission.document.3":
     "سيرة ذاتية وخطاب دافع إذا طُلب",
@@ -834,33 +779,25 @@ const messages = {
     "يحتاج المتقدمون لتأشيرة الطالب عادةً إلى إثبات موارد مالية للسنة الأولى. الحساب المجمد (Sperrkonto) شائع؛ وقد تُحتسب أيضًا المنح الدراسية أو تعهد بالدعم. تحقق من المبلغ الحالي ومزوّدي الخدمة المقبولين لدى البعثة الألمانية — فهو يتغير بمرور الوقت.",
   "service.paths.step.proof-of-funds.document.0":
     "تأكيد الحساب المجمد أو قرار المنحة",
-  "service.paths.step.proof-of-funds.document.1":
-    "تعهد بالدعم إن وُجد",
-  "service.paths.step.proof-of-funds.document.2":
-    "بيانات مصرفية للتحويل",
-  "service.paths.step.study.apply-visa.title":
-    "تقدّم بطلب تأشيرة طالب",
+  "service.paths.step.proof-of-funds.document.1": "تعهد بالدعم إن وُجد",
+  "service.paths.step.proof-of-funds.document.2": "بيانات مصرفية للتحويل",
+  "service.paths.step.study.apply-visa.title": "تقدّم بطلب تأشيرة طالب",
   "service.paths.step.study.apply-visa.body":
     "قدّم الطلب لدى البعثة الألمانية المسؤولة عن بلد إقامتك مع خطاب القبول وإثبات الموارد المالية والتأمين الصحي وشهادة اللغة. تحقق قبل الموعد مما إذا كانت شهادتك تحتاج إلى تقييم ZAB.",
-  "service.paths.step.study.apply-visa.document.0":
-    "جواز السفر وصور بيومترية",
+  "service.paths.step.study.apply-visa.document.0": "جواز السفر وصور بيومترية",
   "service.paths.step.study.apply-visa.document.1": "خطاب القبول",
-  "service.paths.step.study.apply-visa.document.2":
-    "إثبات الموارد المالية",
+  "service.paths.step.study.apply-visa.document.2": "إثبات الموارد المالية",
   "service.paths.step.study.apply-visa.document.3": "تأمين صحي",
   "service.paths.step.study.apply-visa.document.4": "شهادة اللغة",
-  "service.paths.step.study.apply-visa.document.5":
-    "تقييم ZAB إذا لزم",
+  "service.paths.step.study.apply-visa.document.5": "تقييم ZAB إذا لزم",
   "service.paths.step.training-place.title":
     "اعثر على مقعد تدريب مهني (Ausbildung)",
   "service.paths.step.training-place.body":
     "ابحث في لوحة الوظائف الرسمية وقدّم مبكرًا. يجب أن تستوفي شهاداتك المدرسية ومستوى ألمانيتك متطلبات صاحب العمل؛ وتتطلب بعض المهن أيضًا اعترافًا بمؤهلك المهني السابق. عقد التدريب هو أساس التأشيرة.",
-  "service.paths.step.training-place.document.0":
-    "عقد تدريب أو عرض موقّع",
+  "service.paths.step.training-place.document.0": "عقد تدريب أو عرض موقّع",
   "service.paths.step.training-place.document.1":
     "الشهادات المدرسية والسيرة الذاتية",
-  "service.paths.step.training-place.document.2":
-    "شهادة اللغة الألمانية",
+  "service.paths.step.training-place.document.2": "شهادة اللغة الألمانية",
   "service.paths.step.training-place.document.3":
     "قرار الاعتراف إذا كانت المهنة تتطلبه",
   "service.paths.step.vocational.apply-visa.title":
@@ -870,8 +807,7 @@ const messages = {
   "service.paths.step.vocational.apply-visa.document.0":
     "جواز السفر وصور بيومترية",
   "service.paths.step.vocational.apply-visa.document.1": "عقد تدريب",
-  "service.paths.step.vocational.apply-visa.document.2":
-    "الشهادات المدرسية",
+  "service.paths.step.vocational.apply-visa.document.2": "الشهادات المدرسية",
   "service.paths.step.vocational.apply-visa.document.3": "شهادة اللغة",
   "service.paths.step.vocational.apply-visa.document.4":
     "قرار الاعتراف إذا لزم",
@@ -880,51 +816,54 @@ const messages = {
   "service.paths.step.arrival-prep.title": "استعد لأسبوعك الأول",
   "service.paths.step.arrival-prep.body":
     "رتّب سكنًا مؤقتًا والسفر والتأمين الصحي قبل الطيران. احفظ نسخًا رقمية وورقية من جواز سفرك وتأشيرتك وعقدك وتأمينك. سجّل عنوان مكتب التسجيل المحلي وساعات عمله.",
-  "service.paths.step.arrival-prep.document.0":
-    "جواز السفر والتأشيرة",
-  "service.paths.step.arrival-prep.document.1":
-    "حجز السفر والإقامة",
+  "service.paths.step.arrival-prep.document.0": "جواز السفر والتأشيرة",
+  "service.paths.step.arrival-prep.document.1": "حجز السفر والإقامة",
   "service.paths.step.arrival-prep.document.2": "تأكيد التأمين الصحي",
-  "service.paths.step.arrival-prep.document.3":
-    "نسخ من عقدك وشهاداتك",
+  "service.paths.step.arrival-prep.document.3": "نسخ من عقدك وشهاداتك",
   "service.paths.step.anmeldung.title": "سجّل عنوانك (Anmeldung)",
   "service.paths.step.anmeldung.body":
     "سجّل عنوانك لدى مكتب تسجيل السكان المحلي (Bürgeramt) بعد الانتقال. تحتاج إلى جواز سفرك وتأشيرتك أو وثيقة إقامتك وتأكيد من المالك (Wohnungsgeberbestätigung). احجز الموعد مبكرًا — تختلف أوقات الانتظار حسب المدينة.",
   "service.paths.step.anmeldung.document.0": "جواز السفر",
   "service.paths.step.anmeldung.document.1":
     "تأكيد المالك (Wohnungsgeberbestätigung)",
-  "service.paths.step.anmeldung.document.2":
-    "عقد الإيجار أو تأكيد الانتقال",
-  "service.paths.step.residence-permit.title":
-    "تقدّم بطلب تصريح الإقامة",
+  "service.paths.step.anmeldung.document.2": "عقد الإيجار أو تأكيد الانتقال",
+  "service.paths.step.residence-permit.title": "تقدّم بطلب تصريح الإقامة",
   "service.paths.step.residence-permit.body":
     "احجز موعدًا لدى سلطة الأجانب المحلية (Ausländerbehörde) قبل انتهاء تأشيرتك. أحضر جواز سفرك وصورة بيومترية وتأمينك وإثبات الدخل أو الموارد المالية ومستندات مؤهلك. الموعد ليس تلقائيًا — احجزه بمجرد حصولك على تسجيل العنوان.",
-  "service.paths.step.residence-permit.document.0":
-    "جواز السفر والتأشيرة",
+  "service.paths.step.residence-permit.document.0": "جواز السفر والتأشيرة",
   "service.paths.step.residence-permit.document.1": "صورة بيومترية",
   "service.paths.step.residence-permit.document.2": "تأمين صحي",
   "service.paths.step.residence-permit.document.3":
     "إثبات الدخل أو الموارد المالية",
-  "service.paths.step.residence-permit.document.4":
-    "مستندات المؤهل",
-  "service.paths.step.residence-permit.document.5":
-    "تأكيد Anmeldung",
+  "service.paths.step.residence-permit.document.4": "مستندات المؤهل",
+  "service.paths.step.residence-permit.document.5": "تأكيد Anmeldung",
   "service.paths.step.admin-setup.title":
     "جهّز الحساب المصرفي والرقم الضريبي والتأمين",
   "service.paths.step.admin-setup.body":
     "افتح حسابًا مصرفيًا ألمانيًا، وفعّل رقم التعريف الضريبي (Steuer-ID)، وأكّد تأمينك الصحي. يحتاج بعض أصحاب العمل إلى رقمك الضريبي قبل أول كشف رواتب. احفظ تأكيد التسجيل — ستطلبه عدة جهات.",
   "service.paths.step.admin-setup.document.0": "تأكيد Anmeldung",
   "service.paths.step.admin-setup.document.1": "جواز السفر",
-  "service.paths.step.admin-setup.document.2":
-    "عقد عمل أو خطاب قبول",
-  "service.paths.step.admin-setup.document.3":
-    "تأكيد العضوية في التأمين الصحي",
-  "service.paths.step.start-life.title":
-    "ابدأ العمل أو الدراسة وابنِ شبكتك",
+  "service.paths.step.admin-setup.document.2": "عقد عمل أو خطاب قبول",
+  "service.paths.step.admin-setup.document.3": "تأكيد العضوية في التأمين الصحي",
+  "service.paths.step.start-life.title": "ابدأ العمل أو الدراسة وابنِ شبكتك",
   "service.paths.step.start-life.body":
     "التحق بدورة لغة أو شبكة مهنية أو نادٍ محلي. تكون أشهرك الأولى أسهل مع مجموعة صغيرة من الأشخاص الذين يستطيعون شرح الأنظمة المحلية. احفظ نسخًا من كل خطاب رسمي حتى تعرف أنك لم تعد بحاجة إليه.",
   "service.paths.step.start-life.document.0":
     "أول كشف راتب أو تأكيد التسجيل الدراسي",
+  "service.create.pricing.priceLocked":
+    "هذه الخدمة لديها طلب بالفعل. يمكنك تحديث الوصف والصور وأسماء الحزم، لكن الأسعار وبنية الحزم مقفلة.",
+  "service.booking.deliveryTime": "التسليم في {days} يوم",
+  "service.create.media.highlighted": "الوسائط المميزة (تظهر أولاً)",
+  "service.create.media.firstBadge": "أولاً",
+  "service.create.media.uploadFirst": "ارفع أول صورة أو فيديو",
+  "service.create.media.imageRequired":
+    "أضف صورة واحدة على الأقل — تُستخدم كصورة مصغرة للخدمة في البحث والمشاركة الاجتماعية.",
+  "service.create.media.images": "صور",
+  "service.create.media.videos": "فيديو",
+  "service.create.media.highlightHint":
+    "استخدم «إظهار أولاً» على أي صورة أو فيديو ليكون أول ما يراه الزوار.",
+  "service.create.media.showFirst": "إظهار أولاً",
+  "service.create.media.addMedia": "إضافة صور أو فيديو",
 };
 
 export default messages;

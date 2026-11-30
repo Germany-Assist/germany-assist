@@ -15,7 +15,10 @@ import {
   markAllNotificationsAsRead,
   markNotifications,
 } from "../../../api/notificationaApi";
-import { getProviderSettings, updateProviderSettings } from "../../../api/providerPortalApi";
+import {
+  getProviderSettings,
+  updateProviderSettings,
+} from "../../../api/providerPortalApi";
 import { useT } from "../../../i18n";
 import {
   PageHeader,
@@ -34,12 +37,36 @@ import {
 } from "../ui";
 
 const PREFERENCE_ROWS = [
-  { key: "disputeAlerts", labelKey: "provider.pref.disputeAlerts", hintKey: "provider.pref.disputeAlertsHint" },
-  { key: "orderUpdates", labelKey: "provider.pref.orderUpdates", hintKey: "provider.pref.orderUpdatesHint" },
-  { key: "payoutNotifications", labelKey: "provider.pref.payoutNotifications", hintKey: "provider.pref.payoutNotificationsHint" },
-  { key: "verificationReminders", labelKey: "provider.pref.verificationReminders", hintKey: "provider.pref.verificationRemindersHint" },
-  { key: "clientMessages", labelKey: "provider.pref.clientMessages", hintKey: "provider.pref.clientMessagesHint" },
-  { key: "performanceReports", labelKey: "provider.pref.performanceReports", hintKey: "provider.pref.performanceReportsHint" },
+  {
+    key: "disputeAlerts",
+    labelKey: "provider.pref.disputeAlerts",
+    hintKey: "provider.pref.disputeAlertsHint",
+  },
+  {
+    key: "orderUpdates",
+    labelKey: "provider.pref.orderUpdates",
+    hintKey: "provider.pref.orderUpdatesHint",
+  },
+  {
+    key: "payoutNotifications",
+    labelKey: "provider.pref.payoutNotifications",
+    hintKey: "provider.pref.payoutNotificationsHint",
+  },
+  {
+    key: "verificationReminders",
+    labelKey: "provider.pref.verificationReminders",
+    hintKey: "provider.pref.verificationRemindersHint",
+  },
+  {
+    key: "clientMessages",
+    labelKey: "provider.pref.clientMessages",
+    hintKey: "provider.pref.clientMessagesHint",
+  },
+  {
+    key: "performanceReports",
+    labelKey: "provider.pref.performanceReports",
+    hintKey: "provider.pref.performanceReportsHint",
+  },
 ];
 
 function iconFor(type) {
@@ -49,9 +76,9 @@ function iconFor(type) {
     case "warning":
       return { Icon: AlertTriangle, tone: C.warn, bg: "rgba(217,119,6,0.10)" };
     case "system":
-      return { Icon: ShieldCheck, tone: C.blue, bg: "rgba(2,76,238,0.08)" };
+      return { Icon: ShieldCheck, tone: C.blue, bg: "rgba(10, 10, 10,0.08)" };
     default:
-      return { Icon: Info, tone: C.blue, bg: "rgba(2,76,238,0.08)" };
+      return { Icon: Info, tone: C.blue, bg: "rgba(10, 10, 10,0.08)" };
   }
 }
 
@@ -71,7 +98,10 @@ export default function SPNotifications() {
     setError("");
     try {
       const [notificationData, settings] = await Promise.all([
-        getNotifications({ isRead: tab === "unread" ? "false" : "all", limit: 50 }),
+        getNotifications({
+          isRead: tab === "unread" ? "false" : "all",
+          limit: 50,
+        }),
         getProviderSettings(),
       ]);
       setNotifications(notificationData.notifications || []);
@@ -102,7 +132,10 @@ export default function SPNotifications() {
 
   const markOne = async (notification) => {
     try {
-      await markNotifications([notification.id], notification.isRead ? "unread" : "read");
+      await markNotifications(
+        [notification.id],
+        notification.isRead ? "unread" : "read",
+      );
       setNotifications((rows) =>
         rows.map((row) =>
           row.id === notification.id ? { ...row, isRead: !row.isRead } : row,
@@ -153,7 +186,11 @@ export default function SPNotifications() {
 
       <div
         className="ga-grid-2"
-        style={{ display: "grid", gridTemplateColumns: "1.5fr 1fr", gap: "12px" }}
+        style={{
+          display: "grid",
+          gridTemplateColumns: "1.5fr 1fr",
+          gap: "12px",
+        }}
       >
         <Card>
           <CardHeader
@@ -167,7 +204,11 @@ export default function SPNotifications() {
             <Tabs
               items={[
                 { value: "all", label: t("provider.common.all") },
-                { value: "unread", label: t("provider.common.unread"), count: unread },
+                {
+                  value: "unread",
+                  label: t("provider.common.unread"),
+                  count: unread,
+                },
               ]}
               value={tab}
               onChange={setTab}
@@ -181,7 +222,10 @@ export default function SPNotifications() {
               text={t("provider.notifications.emptyText")}
             />
           ) : (
-            <div style={{ maxHeight: "540px", overflowY: "auto" }} className="ga-scroll">
+            <div
+              style={{ maxHeight: "540px", overflowY: "auto" }}
+              className="ga-scroll"
+            >
               {notifications.map((notification) => {
                 const { Icon, tone, bg } = iconFor(notification.type);
                 return (
@@ -196,11 +240,13 @@ export default function SPNotifications() {
                       width: "100%",
                       textAlign: "left",
                       padding: "11px 14px",
-                      background: notification.isRead ? "#fff" : "rgba(2,76,238,0.025)",
+                      background: notification.isRead
+                        ? "#fff"
+                        : "rgba(10, 10, 10,0.025)",
                       border: "none",
-                      borderBottom: `1px solid rgba(2,76,238,0.06)`,
+                      borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
                       cursor: "pointer",
-                      fontFamily: "'Outfit', sans-serif",
+                      fontFamily: "Inter, sans-serif",
                     }}
                   >
                     <div
@@ -229,12 +275,23 @@ export default function SPNotifications() {
                       >
                         {notification.message}
                       </div>
-                      <div style={{ display: "flex", gap: "8px", marginTop: "4px", alignItems: "center" }}>
+                      <div
+                        style={{
+                          display: "flex",
+                          gap: "8px",
+                          marginTop: "4px",
+                          alignItems: "center",
+                        }}
+                      >
                         <span style={{ fontSize: "10.5px", color: C.muted }}>
                           {timeAgo(notification.createdAt, t)}
                         </span>
                         <Badge tone="gray">{notification.type || "info"}</Badge>
-                        {!notification.isRead && <Badge tone="blue">{t("provider.common.unread")}</Badge>}
+                        {!notification.isRead && (
+                          <Badge tone="blue">
+                            {t("provider.common.unread")}
+                          </Badge>
+                        )}
                       </div>
                     </div>
                   </button>
@@ -248,21 +305,38 @@ export default function SPNotifications() {
           <CardHeader
             title={t("provider.pref.title")}
             subtitle={t("provider.pref.subtitle")}
-            actions={savingPrefs ? <Badge tone="blue">{t("provider.common.saving")}</Badge> : null}
+            actions={
+              savingPrefs ? (
+                <Badge tone="blue">{t("provider.common.saving")}</Badge>
+              ) : null
+            }
           />
-          <div style={{ padding: "10px 16px 16px", display: "grid", gap: "12px" }}>
+          <div
+            style={{ padding: "10px 16px 16px", display: "grid", gap: "12px" }}
+          >
             {PREFERENCE_ROWS.map((row) => (
-              <div key={row.key} style={{ display: "flex", gap: "10px", alignItems: "flex-start" }}>
+              <div
+                key={row.key}
+                style={{
+                  display: "flex",
+                  gap: "10px",
+                  alignItems: "flex-start",
+                }}
+              >
                 <button
                   type="button"
-                  aria-label={t("provider.pref.toggle", { label: t(row.labelKey) })}
+                  aria-label={t("provider.pref.toggle", {
+                    label: t(row.labelKey),
+                  })}
                   onClick={() => togglePreference(row.key)}
                   style={{
                     width: "32px",
                     height: "18px",
                     borderRadius: "99px",
                     border: "none",
-                    background: preferences?.[row.key] ? C.blue : "rgba(107,114,128,0.28)",
+                    background: preferences?.[row.key]
+                      ? C.blue
+                      : "rgba(107,114,128,0.28)",
                     cursor: "pointer",
                     position: "relative",
                     flexShrink: 0,
@@ -285,8 +359,18 @@ export default function SPNotifications() {
                   />
                 </button>
                 <div>
-                  <div style={{ fontSize: "12.5px", fontWeight: 600 }}>{t(row.labelKey)}</div>
-                  <div style={{ fontSize: "11px", color: C.muted, lineHeight: 1.45 }}>{t(row.hintKey)}</div>
+                  <div style={{ fontSize: "12.5px", fontWeight: 600 }}>
+                    {t(row.labelKey)}
+                  </div>
+                  <div
+                    style={{
+                      fontSize: "11px",
+                      color: C.muted,
+                      lineHeight: 1.45,
+                    }}
+                  >
+                    {t(row.hintKey)}
+                  </div>
                 </div>
               </div>
             ))}
@@ -303,7 +387,11 @@ export default function SPNotifications() {
                 color: C.muted,
               }}
             >
-              <Settings2 size={13} color={C.blue} style={{ flexShrink: 0, marginTop: "1px" }} />
+              <Settings2
+                size={13}
+                color={C.blue}
+                style={{ flexShrink: 0, marginTop: "1px" }}
+              />
               {t("provider.pref.footer")}
             </div>
           </div>

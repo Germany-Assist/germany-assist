@@ -80,6 +80,7 @@ const messages = {
   "service.profile.breadcrumbAria": "Brotkrümelnavigation",
   "service.profile.shareAria": "Diese Leistung teilen",
   "service.profile.share": "Teilen",
+  "service.profile.eyebrow": "Leistung",
   "service.profile.addFavorite": "Zu Favoriten hinzufügen",
   "service.profile.removeFavorite": "Aus Favoriten entfernen",
   "service.profile.favorite": "Favorit",
@@ -101,8 +102,7 @@ const messages = {
   "service.booking.packagesAria": "Verfügbare Pakete",
   "service.booking.optionFallback": "Option",
   "service.booking.optionAria": "{label}, {price}",
-  "service.booking.optionAriaPurchased":
-    "{label}, {price}, bereits gekauft",
+  "service.booking.optionAriaPurchased": "{label}, {price}, bereits gekauft",
   "service.booking.purchased": "Gekauft",
   "service.booking.noOptions":
     "Für diese Leistung gibt es noch keine Buchungsoptionen.",
@@ -110,21 +110,18 @@ const messages = {
   "service.booking.viewOrders": "Meine Bestellungen ansehen",
   "service.booking.preparing": "Zahlung wird vorbereitet…",
   "service.booking.bookNow": "Jetzt buchen",
-  "service.booking.signIn":
-    "Melde dich an, um diese Leistung zu buchen.",
+  "service.booking.signIn": "Melde dich an, um diese Leistung zu buchen.",
   "service.booking.contactProvider": "Dienstleister kontaktieren",
   "service.booking.viewProviderProfile": "Dienstleisterprofil ansehen",
   "service.booking.ownOption": "Du besitzt diese Option bereits",
-  "service.booking.ownAnother":
-    "Du besitzt eine andere Option dieser Leistung",
+  "service.booking.ownAnother": "Du besitzt eine andere Option dieser Leistung",
   "service.booking.providedBy": "Angeboten von",
 
   /* ---------- Bewertungen ---------- */
   "service.review.countOne": "1 Bewertung",
   "service.review.countMany": "{count} Bewertungen",
   "service.review.ratingAria": "Durchschnittsbewertung: {rating} von 5",
-  "service.review.ratingNone":
-    "Durchschnittsbewertung: noch keine Bewertungen",
+  "service.review.ratingNone": "Durchschnittsbewertung: noch keine Bewertungen",
   "service.review.updating": "Bewertungen werden aktualisiert…",
   "service.review.updated": "Deine Bewertung wurde aktualisiert.",
   "service.review.published": "Danke! Deine Bewertung wurde veröffentlicht.",
@@ -139,8 +136,7 @@ const messages = {
   "service.review.shareThoughts": "Teile deine Erfahrung",
   "service.review.alreadyReviewed":
     "Du hast diese Leistung bereits bewertet. Möchtest du etwas ändern?",
-  "service.review.helpCommunity":
-    "Hilf der Community mit deiner Erfahrung.",
+  "service.review.helpCommunity": "Hilf der Community mit deiner Erfahrung.",
   "service.review.edit": "Bewertung bearbeiten",
   "service.review.leave": "Bewertung schreiben",
   "service.review.none":
@@ -152,8 +148,7 @@ const messages = {
   "service.review.rateAria": "{star} von 5 Sternen vergeben",
   "service.review.experienceLabel": "Deine Erfahrung",
   "service.review.placeholder": "Wie fandest du die Leistung?",
-  "service.review.requiredHint":
-    "Pflichtfeld. Sag, was dir aufgefallen ist.",
+  "service.review.requiredHint": "Pflichtfeld. Sag, was dir aufgefallen ist.",
   "service.review.saving": "Wird gespeichert…",
   "service.review.update": "Bewertung aktualisieren",
   "service.review.submit": "Bewertung abschicken",
@@ -183,11 +178,9 @@ const messages = {
   "service.sp.typeOneTime": "Einmalige Leistung",
   "service.sp.typeTimeline": "Laufende Leistung",
   "service.sp.secureTitle": "Sicherer Ablauf",
-  "service.sp.secureBody":
-    "Verschlüsselte Verarbeitung deiner Dokumente.",
+  "service.sp.secureBody": "Verschlüsselte Verarbeitung deiner Dokumente.",
   "service.sp.onlineTitle": "100 % online",
-  "service.sp.onlineBody":
-    "Digital verwaltet für weltweiten Zugriff.",
+  "service.sp.onlineBody": "Digital verwaltet für weltweiten Zugriff.",
   "service.sp.about": "Über diese Leistung",
   "service.sp.noDescription": "Keine Beschreibung angegeben.",
   "service.sp.priceConfigs": "Preisgestaltung",
@@ -251,8 +244,7 @@ const messages = {
   "service.create.pricing.timeline": "Zeitplan",
   "service.create.pricing.timelineHint": "Termine & Kapazität",
   "service.create.pricing.variants": "Varianten der Leistung",
-  "service.create.pricing.variantName":
-    "Name der Variante (z. B. Basispaket)",
+  "service.create.pricing.variantName": "Name der Variante (z. B. Basispaket)",
   "service.create.pricing.deliveryTime":
     "Lieferzeit in Tagen (z. B. 3) — null lassen, wenn die Lieferzeit unbekannt ist",
   "service.create.pricing.price": "Preis",
@@ -349,8 +341,7 @@ const messages = {
   "service.paths.progress.earned": "Erreicht",
   "service.paths.progress.notEarned": "Noch nicht erreicht",
   "service.paths.step.sourceFallback": "Offizielle Quelle",
-  "service.paths.step.markComplete":
-    "{title} als abgeschlossen markieren",
+  "service.paths.step.markComplete": "{title} als abgeschlossen markieren",
   "service.paths.step.markIncomplete":
     "{title} als nicht abgeschlossen markieren",
   "service.paths.step.documentsOne": "{count} Dokument",
@@ -395,8 +386,7 @@ const messages = {
   /* ---------- Spielerische Wege: Berufe ---------- */
   "service.paths.profession.software-engineer.label":
     "Softwareentwickler / IT-Spezialist",
-  "service.paths.profession.software-engineer.shortLabel":
-    "IT-Spezialist",
+  "service.paths.profession.software-engineer.shortLabel": "IT-Spezialist",
   "service.paths.profession.software-engineer.group": "IT & Technik",
   "service.paths.profession.software-engineer.summary":
     "Entwickle Software, Daten oder Infrastruktur für einen deutschen Arbeitgeber. Viele Teams arbeiten auf Englisch, aber kundennahe und öffentliche Stellen verlangen oft Deutsch.",
@@ -410,8 +400,7 @@ const messages = {
     "Lebenslauf auf Deutsch oder Englisch",
   "service.paths.profession.software-engineer.document.2":
     "Unterzeichnetes Stellenangebot oder Arbeitsvertrag",
-  "service.paths.profession.software-engineer.document.3":
-    "Sprachnachweis",
+  "service.paths.profession.software-engineer.document.3": "Sprachnachweis",
   "service.paths.profession.nurse.label": "Pflegefachkraft / Pflegeprofi",
   "service.paths.profession.nurse.shortLabel": "Pflege",
   "service.paths.profession.nurse.group": "Gesundheit & Pflege",
@@ -485,8 +474,7 @@ const messages = {
   "service.paths.profession.teacher.document.2": "Deutschzertifikat",
   "service.paths.profession.teacher.document.3":
     "Schriftverkehr zur Anerkennung mit der Landesbehörde",
-  "service.paths.profession.accountant.label":
-    "Buchhalter / Finanzfachkraft",
+  "service.paths.profession.accountant.label": "Buchhalter / Finanzfachkraft",
   "service.paths.profession.accountant.shortLabel": "Buchhaltung",
   "service.paths.profession.accountant.group": "Wirtschaft & Finanzen",
   "service.paths.profession.accountant.summary":
@@ -519,8 +507,7 @@ const messages = {
     "Unterzeichnetes Stellenangebot oder Ausbildungsvertrag",
   "service.paths.profession.chef.document.3":
     "Deutschzertifikat, falls erforderlich",
-  "service.paths.profession.electrician.label":
-    "Elektriker / Handwerksberuf",
+  "service.paths.profession.electrician.label": "Elektriker / Handwerksberuf",
   "service.paths.profession.electrician.shortLabel": "Elektriker",
   "service.paths.profession.electrician.group": "Handwerk",
   "service.paths.profession.electrician.summary":
@@ -535,12 +522,10 @@ const messages = {
     "Berufsabschluss und Ausbildungsnachweis",
   "service.paths.profession.electrician.document.1":
     "Nachweis praktischer Berufserfahrung",
-  "service.paths.profession.electrician.document.2":
-    "Deutschzertifikat",
+  "service.paths.profession.electrician.document.2": "Deutschzertifikat",
   "service.paths.profession.electrician.document.3":
     "Schriftverkehr zur Anerkennung mit der Handwerkskammer",
-  "service.paths.profession.general.label":
-    "Anderer Beruf / nicht aufgeführt",
+  "service.paths.profession.general.label": "Anderer Beruf / nicht aufgeführt",
   "service.paths.profession.general.shortLabel": "Andere",
   "service.paths.profession.general.group": "Andere",
   "service.paths.profession.general.summary":
@@ -614,8 +599,7 @@ const messages = {
   "service.paths.goal.study.shortLabel": "Studium",
   "service.paths.goal.study.description":
     "Du möchtest eine Zulassung an einer deutschen Hochschule und ein Studentenvisum.",
-  "service.paths.goal.vocational.label":
-    "Ich möchte eine Ausbildung beginnen",
+  "service.paths.goal.vocational.label": "Ich möchte eine Ausbildung beginnen",
   "service.paths.goal.vocational.shortLabel": "Ausbildung",
   "service.paths.goal.vocational.description":
     "Du möchtest einen dualen oder schulischen Ausbildungsplatz und das passende Visum.",
@@ -637,8 +621,7 @@ const messages = {
     "Make it in Germany — Erste Schritte in Deutschland",
   "service.paths.source.miigJobSearch.label":
     "Make it in Germany — Jobsuche und Bewerbung",
-  "service.paths.source.miigJobBoard.label":
-    "Make it in Germany — Jobbörse",
+  "service.paths.source.miigJobBoard.label": "Make it in Germany — Jobbörse",
   "service.paths.source.miigStudy.label":
     "Make it in Germany — Studieren in Deutschland",
   "service.paths.source.miigAusbildung.label":
@@ -672,8 +655,7 @@ const messages = {
   /* ---------- Spielerische Wege: veränderliche Fakten ---------- */
   "service.paths.claim.blueCardSalary.label":
     "Gehaltsschwelle der Blauen Karte EU",
-  "service.paths.claim.blueCardSalary.value":
-    "50.700 € brutto pro Jahr",
+  "service.paths.claim.blueCardSalary.value": "50.700 € brutto pro Jahr",
   "service.paths.claim.blueCardSalary.detail":
     "Die allgemeine Schwelle für 2026.",
   "service.paths.claim.blueCardSalary.fallback":
@@ -715,14 +697,12 @@ const messages = {
     "Beantworte den Quick-Check der Bundesregierung für dein Vorhaben: Arbeit, Studium, Ausbildung, Unternehmensgründung oder Forschung. Er bestätigt, welcher Visumweg zu deiner Situation passt, bevor du Geld für Dokumente oder Kurse ausgibst.",
   "service.paths.step.quick-check.document.0":
     "Deine Antworten im Quick-Check (Screenshot oder PDF)",
-  "service.paths.step.aps-certificate.title":
-    "Beantrage dein APS-Zertifikat",
+  "service.paths.step.aps-certificate.title": "Beantrage dein APS-Zertifikat",
   "service.paths.step.aps-certificate.body":
     "{note} Die APS prüft deine akademischen Unterlagen, bevor eine deutsche Auslandsvertretung oder Hochschule sie bearbeitet. Starte früh — der Prozess umfasst Dokumentenprüfungen und in einigen Fällen ein Interview.",
   "service.paths.step.aps-certificate.document.0":
     "Akademische Notenspiegel und Zeugnisse",
-  "service.paths.step.aps-certificate.document.1":
-    "Kopie des Reisepasses",
+  "service.paths.step.aps-certificate.document.1": "Kopie des Reisepasses",
   "service.paths.step.aps-certificate.document.2":
     "APS-Antragsformular und Gebührenbeleg",
   "service.paths.step.apostille-documents.title":
@@ -761,8 +741,7 @@ const messages = {
     "Prüfe deine Zeugnisse für die Hochschulzulassung",
   "service.paths.step.recognitionStudy.body":
     "Deutsche Hochschulen und uni-assist prüfen dein Schulabschlusszeugnis und deinen bisherigen Abschluss. Für einen ausländischen Abschluss kann eine ZAB-Bewertung nötig sein, und einige Studiengänge verlangen eine fachliche Bewertung. Bestätige die Dokumentenliste vor der Bewerbung mit jeder Hochschule.",
-  "service.paths.step.recognitionStudy.document.0":
-    "Schulabschlusszeugnis",
+  "service.paths.step.recognitionStudy.document.0": "Schulabschlusszeugnis",
   "service.paths.step.recognitionStudy.document.1":
     "Abschlusszeugnis und Notenspiegel",
   "service.paths.step.recognitionStudy.document.2":
@@ -789,8 +768,7 @@ const messages = {
     "Deine Stelle muss zu deiner Qualifikation passen. Frage deinen Arbeitgeber, ob er das beschleunigte Fachkräfteverfahren nutzt; dabei startet der Arbeitgeber das Verfahren bei der örtlichen Ausländerbehörde. Ein Jobtitel allein reicht nicht — Aufgaben und Gehalt müssen zum Visumweg passen.",
   "service.paths.step.job-offer.document.0":
     "Arbeitsvertrag oder unterzeichnetes Stellenangebot",
-  "service.paths.step.job-offer.document.1":
-    "Stellenbeschreibung und Aufgaben",
+  "service.paths.step.job-offer.document.1": "Stellenbeschreibung und Aufgaben",
   "service.paths.step.job-offer.document.2":
     "Nachweis, dass die Stelle zu deiner Qualifikation passt",
   "service.paths.step.work.apply-visa.title":
@@ -801,8 +779,7 @@ const messages = {
     "Beantrage das Visum bei der deutschen Auslandsvertretung, die für dein Wohnsitzland zuständig ist. Der Weg hängt von Qualifikation, Gehalt und Beruf ab. Prüfe die aktuelle Gehaltsschwelle, bevor du einen Vertrag unterschreibst, und bewahre Anerkennungs- oder ZAB-Dokumente zusammen mit deinem Reisepass auf.",
   "service.paths.step.work.apply-visa.document.0":
     "Reisepass und biometrische Fotos",
-  "service.paths.step.work.apply-visa.document.1":
-    "Ausgefüllter Visumantrag",
+  "service.paths.step.work.apply-visa.document.1": "Ausgefüllter Visumantrag",
   "service.paths.step.work.apply-visa.document.2":
     "Stellenangebot oder Arbeitsvertrag",
   "service.paths.step.work.apply-visa.document.3":
@@ -816,11 +793,9 @@ const messages = {
     "Mit der Chancenkarte kannst du nach Deutschland einreisen, um Arbeit zu suchen. Du brauchst eine anerkannte Qualifikation oder den Punkteweg, Deutsch oder Englisch auf dem geforderten Grundniveau und einen Nachweis, dass du deinen Lebensunterhalt decken kannst. Nutze den offiziellen Quick-Check, bevor du für etwas zahlst.",
   "service.paths.step.chancenkarte-check.document.0":
     "Qualifikationsunterlagen",
-  "service.paths.step.chancenkarte-check.document.1":
-    "Sprachzertifikat",
+  "service.paths.step.chancenkarte-check.document.1": "Sprachzertifikat",
   "service.paths.step.chancenkarte-check.document.2": "Lebenslauf",
-  "service.paths.step.chancenkarte-check.document.3":
-    "Finanzierungsnachweis",
+  "service.paths.step.chancenkarte-check.document.3": "Finanzierungsnachweis",
   "service.paths.step.chancenkarte-funds.title":
     "Sorge für einen Finanzierungsnachweis",
   "service.paths.step.chancenkarte-funds.body":
@@ -829,8 +804,7 @@ const messages = {
     "Sperrkonto-Bestätigung, Verpflichtungserklärung oder anderer anerkannter Nachweis",
   "service.paths.step.chancenkarte-funds.document.1":
     "Kontoauszüge, falls verlangt",
-  "service.paths.step.jobseeker.apply-visa.title":
-    "Beantrage die Chancenkarte",
+  "service.paths.step.jobseeker.apply-visa.title": "Beantrage die Chancenkarte",
   "service.paths.step.jobseeker.apply-visa.body":
     "Beantrage sie bei der deutschen Auslandsvertretung, die für dein Wohnsitzland zuständig ist. Die Karte wird für einen begrenzten Jobsuche-Zeitraum ausgestellt; prüfe die aktuelle Dauer und die Regeln für Teilzeitarbeit und Probearbeit, bevor du Flüge buchst.",
   "service.paths.step.jobseeker.apply-visa.document.0":
@@ -839,24 +813,20 @@ const messages = {
     "Ausgefüllter Chancenkarte-Antrag",
   "service.paths.step.jobseeker.apply-visa.document.2":
     "Qualifikationsunterlagen oder Punktenachweis",
-  "service.paths.step.jobseeker.apply-visa.document.3":
-    "Finanzierungsnachweis",
+  "service.paths.step.jobseeker.apply-visa.document.3": "Finanzierungsnachweis",
   "service.paths.step.jobseeker.apply-visa.document.4":
     "Krankenversicherung für die erste Zeit",
   "service.paths.step.university-admission.title":
     "Erhalte die Zulassung an einer deutschen Hochschule",
   "service.paths.step.university-admission.body":
     "Bewirb dich je nach Studiengang direkt oder über uni-assist. Prüfe, ob dein Schulabschluss oder dein Abschluss anerkannt wird und ob der Studiengang Deutsch oder Englisch verlangt. Bewahre den Zulassungsbescheid und die Sprachanforderung des Studiengangs für die Visumakte auf.",
-  "service.paths.step.university-admission.document.0":
-    "Schulabschlusszeugnis",
+  "service.paths.step.university-admission.document.0": "Schulabschlusszeugnis",
   "service.paths.step.university-admission.document.1":
     "Notenspiegel des Studiums",
-  "service.paths.step.university-admission.document.2":
-    "Sprachzertifikat",
+  "service.paths.step.university-admission.document.2": "Sprachzertifikat",
   "service.paths.step.university-admission.document.3":
     "Lebenslauf und Motivationsschreiben, falls verlangt",
-  "service.paths.step.university-admission.document.4":
-    "Zulassungsbescheid",
+  "service.paths.step.university-admission.document.4": "Zulassungsbescheid",
   "service.paths.step.proof-of-funds.title":
     "Richte dein Sperrkonto ein oder sichere dein Stipendium",
   "service.paths.step.proof-of-funds.body":
@@ -867,23 +837,18 @@ const messages = {
     "Verpflichtungserklärung, falls zutreffend",
   "service.paths.step.proof-of-funds.document.2":
     "Bankdaten für die Überweisung",
-  "service.paths.step.study.apply-visa.title":
-    "Beantrage ein Studentenvisum",
+  "service.paths.step.study.apply-visa.title": "Beantrage ein Studentenvisum",
   "service.paths.step.study.apply-visa.body":
     "Beantrage das Visum bei der deutschen Auslandsvertretung, die für dein Wohnsitzland zuständig ist — mit Zulassungsbescheid, Finanzierungsnachweis, Krankenversicherung und Sprachzertifikat. Prüfe vor dem Termin, ob dein Abschluss eine ZAB-Bewertung braucht.",
   "service.paths.step.study.apply-visa.document.0":
     "Reisepass und biometrische Fotos",
-  "service.paths.step.study.apply-visa.document.1":
-    "Zulassungsbescheid",
-  "service.paths.step.study.apply-visa.document.2":
-    "Finanzierungsnachweis",
-  "service.paths.step.study.apply-visa.document.3":
-    "Krankenversicherung",
+  "service.paths.step.study.apply-visa.document.1": "Zulassungsbescheid",
+  "service.paths.step.study.apply-visa.document.2": "Finanzierungsnachweis",
+  "service.paths.step.study.apply-visa.document.3": "Krankenversicherung",
   "service.paths.step.study.apply-visa.document.4": "Sprachzertifikat",
   "service.paths.step.study.apply-visa.document.5":
     "ZAB-Bewertung, falls erforderlich",
-  "service.paths.step.training-place.title":
-    "Finde einen Ausbildungsplatz",
+  "service.paths.step.training-place.title": "Finde einen Ausbildungsplatz",
   "service.paths.step.training-place.body":
     "Suche in der offiziellen Jobbörse und bewirb dich früh. Deine Schulzeugnisse und dein Deutschniveau müssen die Anforderungen des Arbeitgebers erfüllen; manche Berufe verlangen zusätzlich die Anerkennung deines bisherigen Berufsabschlusses. Ein Ausbildungsvertrag ist die Grundlage für das Visum.",
   "service.paths.step.training-place.document.0":
@@ -899,11 +864,9 @@ const messages = {
     "Du brauchst einen Ausbildungsvertrag und das Sprachniveau, das dein Arbeitgeber und die deutsche Auslandsvertretung verlangen. Prüfe vor der Antragstellung, ob dein bisheriger Abschluss anerkannt werden muss, und bewahre den Schriftverkehr zur Anerkennung bei deinen Visumunterlagen auf.",
   "service.paths.step.vocational.apply-visa.document.0":
     "Reisepass und biometrische Fotos",
-  "service.paths.step.vocational.apply-visa.document.1":
-    "Ausbildungsvertrag",
+  "service.paths.step.vocational.apply-visa.document.1": "Ausbildungsvertrag",
   "service.paths.step.vocational.apply-visa.document.2": "Schulzeugnisse",
-  "service.paths.step.vocational.apply-visa.document.3":
-    "Sprachzertifikat",
+  "service.paths.step.vocational.apply-visa.document.3": "Sprachzertifikat",
   "service.paths.step.vocational.apply-visa.document.4":
     "Anerkennungsbescheid, falls erforderlich",
   "service.paths.step.vocational.apply-visa.document.5":
@@ -912,18 +875,15 @@ const messages = {
   "service.paths.step.arrival-prep.body":
     "Kläre kurzfristige Unterkunft, Reise und Krankenversicherung, bevor du fliegst. Bewahre digitale und ausgedruckte Kopien von Reisepass, Visum, Vertrag und Versicherung auf. Speichere Adresse und Öffnungszeiten deines örtlichen Bürgeramts.",
   "service.paths.step.arrival-prep.document.0": "Reisepass und Visum",
-  "service.paths.step.arrival-prep.document.1":
-    "Reise- und Unterkunftsbuchung",
-  "service.paths.step.arrival-prep.document.2":
-    "Krankenversicherungsnachweis",
+  "service.paths.step.arrival-prep.document.1": "Reise- und Unterkunftsbuchung",
+  "service.paths.step.arrival-prep.document.2": "Krankenversicherungsnachweis",
   "service.paths.step.arrival-prep.document.3":
     "Kopien deines Vertrags und deiner Zeugnisse",
   "service.paths.step.anmeldung.title": "Melde deinen Wohnsitz an (Anmeldung)",
   "service.paths.step.anmeldung.body":
     "Melde dich nach dem Einzug beim örtlichen Bürgeramt an. Du brauchst deinen Reisepass, dein Visum oder deinen Aufenthaltstitel und eine Wohnungsgeberbestätigung. Buche den Termin früh — die Wartezeiten unterscheiden sich je nach Stadt.",
   "service.paths.step.anmeldung.document.0": "Reisepass",
-  "service.paths.step.anmeldung.document.1":
-    "Wohnungsgeberbestätigung",
+  "service.paths.step.anmeldung.document.1": "Wohnungsgeberbestätigung",
   "service.paths.step.anmeldung.document.2":
     "Mietvertrag oder Einzugsbestätigung",
   "service.paths.step.residence-permit.title":
@@ -931,15 +891,12 @@ const messages = {
   "service.paths.step.residence-permit.body":
     "Buche einen Termin bei der örtlichen Ausländerbehörde, bevor dein Visum abläuft. Bring deinen Reisepass, ein biometrisches Foto, deine Versicherung, Einkommens- oder Finanzierungsnachweise und deine Qualifikationsunterlagen mit. Der Termin kommt nicht automatisch — buche ihn, sobald du deine Anmeldung hast.",
   "service.paths.step.residence-permit.document.0": "Reisepass und Visum",
-  "service.paths.step.residence-permit.document.1":
-    "Biometrisches Foto",
+  "service.paths.step.residence-permit.document.1": "Biometrisches Foto",
   "service.paths.step.residence-permit.document.2": "Krankenversicherung",
   "service.paths.step.residence-permit.document.3":
     "Einkommens- oder Finanzierungsnachweis",
-  "service.paths.step.residence-permit.document.4":
-    "Qualifikationsunterlagen",
-  "service.paths.step.residence-permit.document.5":
-    "Anmeldebestätigung",
+  "service.paths.step.residence-permit.document.4": "Qualifikationsunterlagen",
+  "service.paths.step.residence-permit.document.5": "Anmeldebestätigung",
   "service.paths.step.admin-setup.title":
     "Richte Bank, Steuer-ID und Versicherung ein",
   "service.paths.step.admin-setup.body":
@@ -956,6 +913,20 @@ const messages = {
     "Mach einen Sprachkurs, tritt einem beruflichen Netzwerk oder einem lokalen Verein bei. Die ersten Monate sind leichter mit ein paar Menschen, die dir lokale Systeme erklären können. Bewahre Kopien jedes amtlichen Schreibens auf, bis du weißt, dass du sie nicht mehr brauchst.",
   "service.paths.step.start-life.document.0":
     "Deine erste Gehaltsabrechnung oder Immatrikulationsbescheinigung",
+  "service.create.pricing.priceLocked":
+    "Dieser Service hat bereits eine Bestellung. Beschreibung, Bilder und Paketnamen kannst du weiterhin ändern, Preise und Paketstruktur sind jedoch gesperrt.",
+  "service.booking.deliveryTime": "Lieferung in {days} Tag(en)",
+  "service.create.media.highlighted": "Hervorgehobene Medien (zuerst sichtbar)",
+  "service.create.media.firstBadge": "Zuerst",
+  "service.create.media.uploadFirst": "Lade dein erstes Foto oder Video hoch",
+  "service.create.media.imageRequired":
+    "Füge mindestens ein Bild hinzu — es wird als Service-Vorschaubild in Suche und Social Shares verwendet.",
+  "service.create.media.images": "Bilder",
+  "service.create.media.videos": "Video",
+  "service.create.media.highlightHint":
+    "Wähle bei einem Foto oder Video „Zuerst anzeigen“, damit es Besucher als erstes sehen.",
+  "service.create.media.showFirst": "Zuerst anzeigen",
+  "service.create.media.addMedia": "Bilder oder Video hinzufügen",
 };
 
 export default messages;

@@ -9,20 +9,20 @@ export default function PathProgressPanel({ path, summary, onReset }) {
 
   return (
     <section
-      className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_1px_3px_rgba(15,23,42,0.06)]"
+      className="rounded-2xl border border-ink-200 bg-white p-6 shadow-[0_1px_3px_rgba(15,23,42,0.06)]"
       aria-labelledby="path-progress-title"
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500">
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-ink-500">
             {t("service.paths.progress.eyebrow")}
           </p>
           <h2
             id="path-progress-title"
-            className="mt-1 text-2xl font-bold tracking-tight text-slate-900"
+            className="mt-1 text-2xl font-bold tracking-tight text-ink-950"
           >
             {t(summary.level.labelKey, summary.level.label)}
-            <span className="ml-3 align-middle text-sm font-medium text-slate-500">
+            <span className="ml-3 align-middle text-sm font-medium text-ink-500">
               {t("service.paths.progress.xp", "{xp} / {total} XP", {
                 xp: summary.xp,
                 total: path.totalXp,
@@ -35,11 +35,9 @@ export default function PathProgressPanel({ path, summary, onReset }) {
           <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
             <Flame className="h-3.5 w-3.5" aria-hidden="true" />
             {summary.streak > 0
-              ? t(
-                  "service.paths.progress.streak",
-                  "{count}-day streak",
-                  { count: summary.streak },
-                )
+              ? t("service.paths.progress.streak", "{count}-day streak", {
+                  count: summary.streak,
+                })
               : t("service.paths.progress.startStreak")}
           </span>
           {confirming ? (
@@ -57,7 +55,7 @@ export default function PathProgressPanel({ path, summary, onReset }) {
               <button
                 type="button"
                 onClick={() => setConfirming(false)}
-                className="min-h-11 rounded-xl border border-slate-300 px-3 text-xs font-semibold text-slate-600 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+                className="min-h-11 rounded-xl border border-ink-300 px-3 text-xs font-semibold text-ink-600 hover:bg-ink-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
               >
                 {t("service.paths.progress.keep")}
               </button>
@@ -66,7 +64,7 @@ export default function PathProgressPanel({ path, summary, onReset }) {
             <button
               type="button"
               onClick={() => setConfirming(true)}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-500 hover:border-slate-300 hover:text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-ink-200 px-3 text-xs font-semibold text-ink-500 hover:border-ink-300 hover:text-ink-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               {t("service.paths.progress.reset")}
@@ -77,7 +75,7 @@ export default function PathProgressPanel({ path, summary, onReset }) {
 
       <div className="mt-5">
         <div
-          className="h-2 w-full overflow-hidden rounded-full bg-slate-100"
+          className="h-2 w-full overflow-hidden rounded-full bg-ink-100"
           role="progressbar"
           aria-valuemin={0}
           aria-valuemax={100}
@@ -89,11 +87,11 @@ export default function PathProgressPanel({ path, summary, onReset }) {
           )}
         >
           <div
-            className="h-full rounded-full bg-sky-700 transition-all duration-500 ease-elegant"
+            className="h-full rounded-full bg-ink-900 transition-all duration-500 ease-elegant"
             style={{ width: `${summary.percent}%` }}
           />
         </div>
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-500">
           <span>
             {t(
               "service.paths.progress.completed",
@@ -118,10 +116,10 @@ export default function PathProgressPanel({ path, summary, onReset }) {
         </div>
       </div>
 
-      <div className="mt-6 border-t border-slate-100 pt-5">
+      <div className="mt-6 border-t border-ink-100 pt-5">
         <div className="flex items-center gap-2">
-          <Trophy className="h-4 w-4 text-sky-700" aria-hidden="true" />
-          <h3 className="text-sm font-bold text-slate-900">
+          <Trophy className="h-4 w-4 text-ink-900" aria-hidden="true" />
+          <h3 className="text-sm font-bold text-ink-950">
             {t("service.paths.progress.badges")}
           </h3>
         </div>
@@ -133,25 +131,25 @@ export default function PathProgressPanel({ path, summary, onReset }) {
                 key={badge.id}
                 className={`flex items-start gap-3 rounded-xl border px-3 py-2.5 ${
                   badge.earned
-                    ? "border-sky-200 bg-sky-50"
-                    : "border-slate-200 bg-white opacity-60"
+                    ? "border-ink-200 bg-ink-50"
+                    : "border-ink-200 bg-white opacity-60"
                 }`}
               >
                 <span
                   className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
                     badge.earned
-                      ? "bg-sky-700 text-white"
-                      : "bg-slate-100 text-slate-500"
+                      ? "bg-ink-900 text-white"
+                      : "bg-ink-100 text-ink-500"
                   }`}
                   aria-hidden="true"
                 >
                   <Icon className="h-4 w-4" strokeWidth={2} />
                 </span>
                 <span>
-                  <span className="block text-xs font-bold text-slate-900">
+                  <span className="block text-xs font-bold text-ink-950">
                     {t(badge.labelKey, badge.label)}
                   </span>
-                  <span className="block text-[11px] leading-snug text-slate-500">
+                  <span className="block text-[11px] leading-snug text-ink-500">
                     {t(badge.descriptionKey, badge.description)}
                   </span>
                 </span>

@@ -9,6 +9,7 @@ const VALUES = [
   {
     id: "verified",
     icon: ShieldCheck,
+    number: "01",
     titleKey: "public.about.valueVerifiedTitle",
     titleFallback: "Verified specialists",
     descriptionKey: "public.about.valueVerifiedBody",
@@ -18,6 +19,7 @@ const VALUES = [
   {
     id: "pricing",
     icon: Euro,
+    number: "02",
     titleKey: "public.about.valuePricingTitle",
     titleFallback: "Clear EUR pricing",
     descriptionKey: "public.about.valuePricingBody",
@@ -27,6 +29,7 @@ const VALUES = [
   {
     id: "support",
     icon: LifeBuoy,
+    number: "03",
     titleKey: "public.about.valueSupportTitle",
     titleFallback: "Support along the way",
     descriptionKey: "public.about.valueSupportBody",
@@ -68,22 +71,28 @@ const FOUNDERS = [
 const AboutPage = () => {
   const t = useT();
   return (
-    <div className="min-h-screen bg-white text-left transition-colors selection:bg-sky-200/60 dark:bg-slate-950 dark:selection:bg-sky-500/30">
+    <div className="min-h-screen bg-white text-left">
       <NavigationBar />
 
       <main id="main-content" className="scroll-mt-16 lg:scroll-mt-20">
-        <section className="bg-gradient-to-b from-sky-50 via-white to-white px-4 py-14 sm:px-6 sm:py-20 dark:from-slate-900 dark:via-slate-950 dark:to-slate-950">
-          <div className="mx-auto max-w-4xl text-center">
-            <p className="inline-flex items-center rounded-full border border-sky-200 bg-white px-3 py-1 text-xs font-bold uppercase tracking-widest text-sky-800 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300">
-              {t("public.about.mission", "Our mission")}
-            </p>
-            <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl dark:text-white">
-              {t("public.about.titleLead", "Your bridge to")}{" "}
-              <span className="bg-gradient-to-r from-sky-700 to-sky-500 bg-clip-text text-transparent dark:from-sky-400 dark:to-sky-300">
-                {t("public.about.titleAccent", "Germany")}
-              </span>
-            </h1>
-            <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
+        <section className="border-b border-paper-line px-4 pb-16 pt-16 sm:px-6 sm:pb-24 sm:pt-24">
+          <div className="mx-auto grid max-w-[1240px] gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
+            <div>
+              <p className="eyebrow">
+                {t("public.about.mission", "Our mission")}
+                <span className="text-ink-300" aria-hidden="true">
+                  /
+                </span>
+                <span className="text-ink-500">Germany Assist</span>
+              </p>
+              <h1 className="display-xl mt-6 max-w-[12ch]">
+                {t("public.about.titleLead", "Your bridge to")}{" "}
+                <span className="italic text-ink-500">
+                  {t("public.about.titleAccent", "Germany")}
+                </span>
+              </h1>
+            </div>
+            <p className="max-w-lg text-[16px] leading-[1.7] text-ink-500 lg:pb-2">
               {t(
                 "public.about.intro",
                 "Germany Assist was founded by Amr, Amer, and Hadi around a simple idea: moving to Germany shouldn't feel like a maze. We bring verified providers and clear offers together so you can plan each step with confidence.",
@@ -94,30 +103,43 @@ const AboutPage = () => {
 
         <section
           aria-labelledby="about-values-title"
-          className="border-y border-slate-200 bg-slate-50 px-4 py-14 sm:px-6 dark:border-slate-800 dark:bg-slate-900/60"
+          className="border-b border-paper-line bg-paper-subtle px-4 py-16 sm:px-6 sm:py-24"
         >
-          <div className="mx-auto max-w-7xl">
-            <h2
-              id="about-values-title"
-              className="text-center text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white"
-            >
-              {t("public.about.valuesTitle", "What we focus on")}
-            </h2>
-            <ul className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="mx-auto max-w-[1240px]">
+            <div className="max-w-2xl">
+              <p className="eyebrow">
+                {t("public.about.valuesEyebrow", "Principles")}
+                <span className="text-ink-300" aria-hidden="true">
+                  /
+                </span>
+                <span className="text-ink-500">01 — 03</span>
+              </p>
+              <h2 id="about-values-title" className="display-lg mt-4">
+                {t("public.about.valuesTitle", "What we focus on")}
+              </h2>
+            </div>
+
+            <ul className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-paper-line bg-paper-line md:grid-cols-3">
               {VALUES.map((value) => {
                 const Icon = value.icon;
                 return (
-                  <li
-                    key={value.id}
-                    className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
-                  >
-                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-sky-50 text-sky-700 dark:bg-sky-500/10 dark:text-sky-300">
-                      <Icon className="h-5 w-5" aria-hidden="true" />
-                    </span>
-                    <h3 className="mt-4 text-base font-semibold text-slate-900 dark:text-white">
+                  <li key={value.id} className="bg-white p-7 sm:p-9">
+                    <div className="flex items-center justify-between">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full border border-paper-line text-ink-800">
+                        <Icon
+                          className="h-4 w-4"
+                          strokeWidth={1.5}
+                          aria-hidden="true"
+                        />
+                      </span>
+                      <span className="font-mono text-[10px] tracking-[0.12em] text-ink-300">
+                        {value.number}
+                      </span>
+                    </div>
+                    <h3 className="mt-8 text-[17px] font-medium tracking-[-0.01em] text-ink-900">
                       {t(value.titleKey, value.titleFallback)}
                     </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                    <p className="mt-2.5 text-[13.5px] leading-relaxed text-ink-500">
                       {t(value.descriptionKey, value.descriptionFallback)}
                     </p>
                   </li>
@@ -129,37 +151,49 @@ const AboutPage = () => {
 
         <section
           aria-labelledby="about-founders-title"
-          className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20"
+          className="mx-auto max-w-[1240px] border-b border-paper-line px-4 py-16 sm:px-6 sm:py-24"
         >
-          <h2
-            id="about-founders-title"
-            className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white"
-          >
-            {t("public.about.foundersTitle", "The founders")}
-          </h2>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-            {t("public.about.foundersSubtitle", "The people behind the platform.")}
-          </p>
-
-          <ul className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
-            {FOUNDERS.map((founder) => (
-              <li
-                key={founder.id}
-                className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
-              >
-                <span
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-sky-100 text-sm font-bold text-sky-800 dark:bg-sky-500/20 dark:text-sky-200"
-                  aria-hidden="true"
-                >
-                  {founder.name.charAt(0)}
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="eyebrow">
+                {t("public.about.teamEyebrow", "Team")}
+                <span className="text-ink-300" aria-hidden="true">
+                  /
                 </span>
-                <h3 className="mt-4 text-xl font-bold text-slate-900 dark:text-white">
-                  {founder.name}
-                </h3>
-                <p className="mt-1 text-xs font-bold uppercase tracking-widest text-sky-800 dark:text-sky-300">
-                  {t(founder.roleKey, founder.roleFallback)}
-                </p>
-                <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                <span className="text-ink-500">Founders</span>
+              </p>
+              <h2 id="about-founders-title" className="display-lg mt-4">
+                {t("public.about.foundersTitle", "The founders")}
+              </h2>
+            </div>
+            <p className="max-w-xs text-sm leading-relaxed text-ink-500">
+              {t(
+                "public.about.foundersSubtitle",
+                "The people behind the platform.",
+              )}
+            </p>
+          </div>
+
+          <ul className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-6">
+            {FOUNDERS.map((founder) => (
+              <li key={founder.id} className="border-t border-paper-line pt-6">
+                <div className="flex items-center gap-3">
+                  <span
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-paper-line bg-white font-mono text-xs font-medium text-ink-700"
+                    aria-hidden="true"
+                  >
+                    {founder.name.charAt(0)}
+                  </span>
+                  <div>
+                    <h3 className="text-base font-medium text-ink-900">
+                      {founder.name}
+                    </h3>
+                    <p className="meta mt-0.5 normal-case tracking-[0.08em]">
+                      {t(founder.roleKey, founder.roleFallback)}
+                    </p>
+                  </div>
+                </div>
+                <p className="mt-5 text-[13.5px] leading-relaxed text-ink-500">
                   {t(founder.bioKey, founder.bioFallback)}
                 </p>
               </li>
@@ -167,28 +201,31 @@ const AboutPage = () => {
           </ul>
         </section>
 
-        <section className="px-4 pb-16 sm:px-6 sm:pb-20">
-          <div className="mx-auto max-w-4xl rounded-2xl border border-sky-200 bg-sky-50 p-8 text-center sm:p-10 dark:border-sky-500/30 dark:bg-sky-500/10">
-            <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
+        <section className="px-4 py-16 sm:px-6 sm:py-24">
+          <div className="mx-auto max-w-[1240px] overflow-hidden rounded-2xl bg-ink-950 px-7 py-14 text-center sm:px-12 sm:py-20">
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-500">
+              {t("public.about.startEyebrow", "Next step")}
+            </p>
+            <h2 className="mx-auto mt-5 max-w-[18ch] font-display text-4xl leading-[0.98] tracking-[-0.01em] text-white sm:text-6xl">
               {t("public.about.startTitle", "Start your journey")}
             </h2>
-            <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            <p className="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-ink-300">
               {t(
                 "public.about.startBody",
                 "Browse approved services from verified providers, or create a free account to save services and register for live events.",
               )}
             </p>
-            <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+            <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link
                 to="/services"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-sky-700 px-6 text-sm font-semibold text-white transition-colors hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+                className="btn min-h-12 bg-white px-6 text-[15px] text-ink-950 hover:bg-ink-100"
               >
                 {t("home.browseServices")}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 to="/signup"
-                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-6 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+                className="inline-flex min-h-11 items-center px-1 text-[15px] font-medium text-white underline decoration-white/30 underline-offset-[6px] hover:decoration-white"
               >
                 {t("public.about.getStarted", "Get started free")}
               </Link>

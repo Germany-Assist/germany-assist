@@ -20,19 +20,22 @@ export default function RequireAuth({ roles, children }) {
   // still false and `profile` is null. Do not bounce the user back to sign-in
   // in that window; show the pending state until ProfileContext reports an
   // error or a profile.
-  if (
-    loading ||
-    (isAuthenticated && !profile && (user || !error))
-  ) {
+  if (loading || (isAuthenticated && !profile && (user || !error))) {
     return (
       <div
         role="status"
         aria-live="polite"
         aria-busy="true"
-        className="min-h-[60vh] flex flex-col items-center justify-center gap-3 text-slate-500"
+        className="min-h-[60vh] flex flex-col items-center justify-center gap-3 text-ink-500"
       >
-        <Loader2 className="animate-spin text-accent" size={28} aria-hidden="true" />
-        <span className="text-sm">{t("common.checkingAccount", "Checking your account…")}</span>
+        <Loader2
+          className="animate-spin text-ink-900"
+          size={28}
+          aria-hidden="true"
+        />
+        <span className="text-sm">
+          {t("common.checkingAccount", "Checking your account…")}
+        </span>
       </div>
     );
   }

@@ -9,8 +9,12 @@ import {
   ExternalLink,
   Info,
   Radio,
+  Plus,
 } from "lucide-react";
-import { getMyEvents } from "../../../api/providerPortalApi";
+import {
+  getMyEvents,
+  createProviderEvent,
+} from "../../../api/providerPortalApi";
 import EventRegistrationModal from "../../events/EventRegistrationModal";
 import { useT } from "../../../i18n";
 import {
@@ -24,6 +28,10 @@ import {
   Loading,
   ErrorBox,
   Modal,
+  Field,
+  Input,
+  Textarea,
+  useSnack,
   formatDate,
   errorText,
   C,
@@ -52,9 +60,27 @@ const statusTone = {
   archived: "gray",
 };
 
+const EMPTY_EVENT_FORM = {
+  title: "",
+  description: "",
+  thumbnail: "",
+  eventDate: "",
+  startTime: "18:00",
+  timezone: "Europe/Berlin",
+  registrationDeadline: "",
+  eventLink: "",
+  capacity: 50,
+  notes: "",
+  isRecorded: true,
+};
+
 export default function MyEvents() {
   const t = useT();
+  const { snack, showSnack } = useSnack();
   const [events, setEvents] = useState([]);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [eventForm, setEventForm] = useState(EMPTY_EVENT_FORM);
+  const [savingEvent, setSavingEvent] = useState(false);
   const [stats, setStats] = useState({
     active: 0,
     completed: 0,
@@ -103,8 +129,30 @@ export default function MyEvents() {
     [events],
   );
 
+  const updateEventForm = (key, value) =>
+    setEventForm((current) => ({ ...current, [key]: value }));
+
+  const createEvent = async () => {
+    setSavingEvent(true);
+    try {
+      await createProviderEvent({
+        ...eventForm,
+        capacity: Number(eventForm.capacity) || 1,
+      });
+      showSnack(t("provider.events.created", "Event published successfully."));
+      setCreateOpen(false);
+      setEventForm(EMPTY_EVENT_FORM);
+      load();
+    } catch (err) {
+      showSnack(errorText(err, t), "error");
+    } finally {
+      setSavingEvent(false);
+    }
+  };
+
   return (
     <div style={{ animation: "fadeUp 0.3s ease both" }}>
+      {snack}
       <PageHeader
         title={t("home.events")}
         subtitle={t("provider.events.subtitle")}
@@ -115,6 +163,9 @@ export default function MyEvents() {
                 {t("provider.events.library")}
               </Button>
             </Link>
+            <Button icon={Plus} onClick={() => setCreateOpen(true)}>
+              {t("provider.events.create", "Create event")}
+            </Button>
             <Button variant="secondary" icon={RefreshCw} onClick={load}>
               {t("provider.common.refresh")}
             </Button>
@@ -129,7 +180,7 @@ export default function MyEvents() {
           display: "flex",
           gap: "8px",
           alignItems: "flex-start",
-          background: "rgba(2,76,238,0.05)",
+          background: "rgba(10, 10, 10,0.05)",
           border: `1px solid ${C.border}`,
           borderRadius: "9px",
           padding: "10px 13px",
@@ -138,7 +189,11 @@ export default function MyEvents() {
           color: C.muted,
         }}
       >
-        <Info size={14} color={C.blue} style={{ flexShrink: 0, marginTop: "1px" }} />
+        <Info
+          size={14}
+          color={C.blue}
+          style={{ flexShrink: 0, marginTop: "1px" }}
+        />
         {t("provider.events.info")}
       </div>
 
@@ -209,7 +264,7 @@ export default function MyEvents() {
                   height: "96px",
                   background: event.thumbnail
                     ? `url(${event.thumbnail}) center/cover`
-                    : "linear-gradient(120deg, rgba(2,76,238,0.12), rgba(73,183,223,0.18))",
+                    : "linear-gradient(120deg, rgba(10, 10, 10,0.12), rgba(160, 160, 160,0.18))",
                   position: "relative",
                 }}
               >
@@ -228,7 +283,9 @@ export default function MyEvents() {
                   <Badge tone="sky">{t("provider.events.freeBadge")}</Badge>
                 </div>
                 {event.status === "active" && (
-                  <div style={{ position: "absolute", top: "9px", right: "9px" }}>
+                  <div
+                    style={{ position: "absolute", top: "9px", right: "9px" }}
+                  >
                     <Badge tone="red">
                       <Radio size={9} /> {t("provider.events.liveSoon")}
                     </Badge>
@@ -236,7 +293,9 @@ export default function MyEvents() {
                 )}
               </div>
               <div style={{ padding: "13px 15px" }}>
-                <div style={{ fontSize: "13.5px", fontWeight: 600, color: C.text }}>
+                <div
+                  style={{ fontSize: "13.5px", fontWeight: 600, color: C.text }}
+                >
                   {event.title}
                 </div>
                 <div
@@ -331,7 +390,9 @@ export default function MyEvents() {
                 {t(statusKey(detail.status))}
               </Badge>
               <Badge tone="sky">{t("provider.events.freeBadge")}</Badge>
-              {detail.isRecorded && <Badge tone="blue">{t("provider.events.alwaysRecorded")}</Badge>}
+              {detail.isRecorded && (
+                <Badge tone="blue">{t("provider.events.alwaysRecorded")}</Badge>
+              )}
             </div>
             <p
               style={{
@@ -344,7 +405,10 @@ export default function MyEvents() {
               {detail.description}
             </p>
             <div style={{ display: "grid", gap: "7px", fontSize: "12px" }}>
-              <SummaryRow label={t("provider.events.host")} value={detail.hostName} />
+              <SummaryRow
+                label={t("provider.events.host")}
+                value={detail.hostName}
+              />
               <SummaryRow
                 label={t("provider.events.deadline")}
                 value={formatDate(detail.registrationDeadline)}
@@ -357,7 +421,10 @@ export default function MyEvents() {
                 })}
               />
               {detail.notes && (
-                <SummaryRow label={t("provider.events.notes")} value={detail.notes} />
+                <SummaryRow
+                  label={t("provider.events.notes")}
+                  value={detail.notes}
+                />
               )}
             </div>
             <div
@@ -387,6 +454,166 @@ export default function MyEvents() {
         )}
       </Modal>
 
+      <Modal
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
+        title={t("provider.events.create", "Create event")}
+        subtitle={t(
+          "provider.events.createSubtitle",
+          "Publish a free live session. Attendees register through Germany Assist.",
+        )}
+        width={640}
+      >
+        <div style={{ display: "grid", gap: "10px" }}>
+          <Field label={t("provider.events.titleLabel", "Title")} required>
+            <Input
+              value={eventForm.title}
+              maxLength={80}
+              onChange={(event) => updateEventForm("title", event.target.value)}
+            />
+          </Field>
+          <Field
+            label={t("provider.events.descriptionLabel", "Description")}
+            required
+            hint={t(
+              "provider.events.descriptionHint",
+              "At least 100 characters so attendees know what to expect.",
+            )}
+          >
+            <Textarea
+              rows={4}
+              value={eventForm.description}
+              maxLength={2000}
+              onChange={(event) =>
+                updateEventForm("description", event.target.value)
+              }
+            />
+          </Field>
+          <Field
+            label={t("provider.events.thumbnailLabel", "Thumbnail URL")}
+            hint={t(
+              "provider.events.thumbnailHint",
+              "Shown in the event catalogue and in social previews.",
+            )}
+          >
+            <Input
+              value={eventForm.thumbnail}
+              placeholder="https://…"
+              onChange={(event) =>
+                updateEventForm("thumbnail", event.target.value)
+              }
+            />
+          </Field>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
+              gap: "10px",
+            }}
+          >
+            <Field
+              label={t("provider.events.dateLabel", "Event date")}
+              required
+            >
+              <Input
+                type="date"
+                value={eventForm.eventDate}
+                onChange={(event) =>
+                  updateEventForm("eventDate", event.target.value)
+                }
+              />
+            </Field>
+            <Field
+              label={t("provider.events.startLabel", "Start time")}
+              required
+            >
+              <Input
+                type="time"
+                value={eventForm.startTime}
+                onChange={(event) =>
+                  updateEventForm("startTime", event.target.value)
+                }
+              />
+            </Field>
+            <Field
+              label={t(
+                "provider.events.deadlineLabel",
+                "Registration deadline",
+              )}
+              required
+            >
+              <Input
+                type="date"
+                value={eventForm.registrationDeadline}
+                onChange={(event) =>
+                  updateEventForm("registrationDeadline", event.target.value)
+                }
+              />
+            </Field>
+            <Field
+              label={t("provider.events.capacityLabel", "Capacity")}
+              required
+            >
+              <Input
+                type="number"
+                min={1}
+                value={eventForm.capacity}
+                onChange={(event) =>
+                  updateEventForm("capacity", event.target.value)
+                }
+              />
+            </Field>
+          </div>
+          <Field
+            label={t("provider.events.linkLabel", "Join link")}
+            required
+            hint={t(
+              "provider.events.linkHint",
+              "The link is only sent to registered attendees.",
+            )}
+          >
+            <Input
+              value={eventForm.eventLink}
+              placeholder="https://meet.google.com/…"
+              onChange={(event) =>
+                updateEventForm("eventLink", event.target.value)
+              }
+            />
+          </Field>
+          <Field label={t("provider.events.timezoneLabel", "Timezone")}>
+            <Input
+              value={eventForm.timezone}
+              onChange={(event) =>
+                updateEventForm("timezone", event.target.value)
+              }
+            />
+          </Field>
+          <Field label={t("provider.events.notesLabel", "Notes for attendees")}>
+            <Input
+              value={eventForm.notes}
+              maxLength={500}
+              onChange={(event) => updateEventForm("notes", event.target.value)}
+            />
+          </Field>
+        </div>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            gap: "8px",
+            marginTop: "16px",
+            flexWrap: "wrap",
+          }}
+        >
+          <Button variant="secondary" onClick={() => setCreateOpen(false)}>
+            {t("common.cancel")}
+          </Button>
+          <Button loading={savingEvent} onClick={createEvent}>
+            {t("provider.events.publish", "Publish event")}
+          </Button>
+        </div>
+      </Modal>
+
       <EventRegistrationModal
         event={registerEvent}
         open={Boolean(registerEvent)}
@@ -399,7 +626,9 @@ export default function MyEvents() {
 
 function SummaryRow({ label, value }) {
   return (
-    <div style={{ display: "flex", gap: "12px", justifyContent: "space-between" }}>
+    <div
+      style={{ display: "flex", gap: "12px", justifyContent: "space-between" }}
+    >
       <span style={{ color: C.muted, flexShrink: 0 }}>{label}</span>
       <span
         style={{ fontWeight: 600, textAlign: "right", wordBreak: "break-word" }}

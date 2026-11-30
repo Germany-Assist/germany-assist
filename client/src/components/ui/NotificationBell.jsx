@@ -30,19 +30,17 @@ const NotificationBell = ({ className = "" }) => {
       type="button"
       onClick={() => navigate(notificationsPath)}
       aria-label={label}
-      className={`relative inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white ${className}`}
+      className={`relative inline-flex h-11 w-11 items-center justify-center rounded-xl text-ink-600 transition-colors hover:bg-ink-100 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 ${className}`}
     >
       <Bell
         size={22}
         aria-hidden="true"
-        className={
-          unreadCount > 0 ? "text-sky-700 dark:text-sky-400" : undefined
-        }
+        className={unreadCount > 0 ? "text-ink-900 " : undefined}
       />
       {unreadCount > 0 && (
         <span
           aria-hidden="true"
-          className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white ring-2 ring-white dark:ring-slate-950"
+          className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white ring-2 ring-white "
         >
           {unreadCount > 9 ? "9+" : unreadCount}
         </span>

@@ -61,8 +61,13 @@ export default function AdminGeneral() {
       getAllRequests({ page: 1, limit: 1, status: "pending" }),
     ]);
 
-    const [servicesResult, financeResult, ordersResult, usersResult, verificationResult] =
-      results;
+    const [
+      servicesResult,
+      financeResult,
+      ordersResult,
+      usersResult,
+      verificationResult,
+    ] = results;
     const nextErrors = {};
 
     if (servicesResult.status === "fulfilled") {
@@ -103,7 +108,7 @@ export default function AdminGeneral() {
     () => [
       {
         label: t("nav.services"),
-        value: errors.services ? "—" : services?.totalServices ?? 0,
+        value: errors.services ? "—" : (services?.totalServices ?? 0),
         hint: errors.services
           ? t("admin.common.couldNotLoad")
           : t("admin.general.servicesHint", undefined, {
@@ -116,7 +121,7 @@ export default function AdminGeneral() {
       },
       {
         label: t("home.orders"),
-        value: errors.orders ? "—" : orders?.total ?? 0,
+        value: errors.orders ? "—" : (orders?.total ?? 0),
         hint: errors.finance
           ? t("admin.general.orderTotal")
           : t("admin.general.disputesAwaiting", undefined, {
@@ -128,7 +133,7 @@ export default function AdminGeneral() {
       },
       {
         label: t("home.users"),
-        value: errors.users ? "—" : users?.length ?? 0,
+        value: errors.users ? "—" : (users?.length ?? 0),
         hint: t("admin.general.usersHint"),
         icon: Users,
         tone: "green",
@@ -204,7 +209,10 @@ export default function AdminGeneral() {
         </div>
       )}
 
-      <section aria-label={t("admin.general.overviewAria")} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <section
+        aria-label={t("admin.general.overviewAria")}
+        className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
+      >
         {overviewCards.map((card) => (
           <StatCard key={card.label} {...card} />
         ))}
@@ -218,7 +226,9 @@ export default function AdminGeneral() {
             actions={
               <Badge tone={pendingApprovals > 0 ? "amber" : "green"}>
                 {pendingApprovals > 0
-                  ? t("admin.general.waiting", undefined, { count: pendingApprovals })
+                  ? t("admin.general.waiting", undefined, {
+                      count: pendingApprovals,
+                    })
                   : t("admin.general.allClear")}
               </Badge>
             }
@@ -230,7 +240,7 @@ export default function AdminGeneral() {
               description={t("admin.general.noApprovalsHint")}
             />
           ) : (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-ink-100">
               <ApprovalRow
                 icon={Briefcase}
                 title={t("admin.general.serviceApprovals")}
@@ -255,17 +265,32 @@ export default function AdminGeneral() {
           <CardHeader title={t("admin.general.platformFinance")} />
           {errors.finance || !finance ? (
             <div className="p-5">
-              <p className="text-sm text-slate-500">{t("admin.general.financeUnavailable")}</p>
+              <p className="text-sm text-ink-500">
+                {t("admin.general.financeUnavailable")}
+              </p>
             </div>
           ) : (
-            <dl className="divide-y divide-slate-100 text-sm">
-              <FinanceRow label={t("admin.general.grossRevenue")} value={formatMoney(finance.grossTotal ?? 0)} />
-              <FinanceRow label={t("admin.general.heldInEscrow")} value={formatMoney(finance.escrow ?? 0)} />
-              <FinanceRow label={t("home.openDisputes")} value={finance.disputes ?? 0} />
+            <dl className="divide-y divide-ink-100 text-sm">
+              <FinanceRow
+                label={t("admin.general.grossRevenue")}
+                value={formatMoney(finance.grossTotal ?? 0)}
+              />
+              <FinanceRow
+                label={t("admin.general.heldInEscrow")}
+                value={formatMoney(finance.escrow ?? 0)}
+              />
+              <FinanceRow
+                label={t("home.openDisputes")}
+                value={finance.disputes ?? 0}
+              />
             </dl>
           )}
-          <div className="border-t border-slate-100 px-5 py-3">
-            <LinkButton to="/dashboard/finance" variant="secondary" icon={CreditCard}>
+          <div className="border-t border-ink-100 px-5 py-3">
+            <LinkButton
+              to="/dashboard/finance"
+              variant="secondary"
+              icon={CreditCard}
+            >
               {t("admin.general.openFinance")}
             </LinkButton>
           </div>
@@ -276,17 +301,35 @@ export default function AdminGeneral() {
         <Card>
           <CardHeader title={t("nav.services")} />
           {errors.services || !services ? (
-            <p className="p-5 text-sm text-slate-500">{t("admin.general.servicesUnavailable")}</p>
+            <p className="p-5 text-sm text-ink-500">
+              {t("admin.general.servicesUnavailable")}
+            </p>
           ) : (
-            <dl className="divide-y divide-slate-100 text-sm">
-              <FinanceRow label={t("admin.general.total")} value={services.totalServices ?? 0} />
-              <FinanceRow label={t("admin.general.live")} value={services.totalLiveServices ?? 0} />
-              <FinanceRow label={t("admin.status.pending")} value={services.totalPendingServices ?? 0} />
-              <FinanceRow label={t("admin.status.rejected")} value={services.totalRejectedServices ?? 0} />
+            <dl className="divide-y divide-ink-100 text-sm">
+              <FinanceRow
+                label={t("admin.general.total")}
+                value={services.totalServices ?? 0}
+              />
+              <FinanceRow
+                label={t("admin.general.live")}
+                value={services.totalLiveServices ?? 0}
+              />
+              <FinanceRow
+                label={t("admin.status.pending")}
+                value={services.totalPendingServices ?? 0}
+              />
+              <FinanceRow
+                label={t("admin.status.rejected")}
+                value={services.totalRejectedServices ?? 0}
+              />
             </dl>
           )}
-          <div className="border-t border-slate-100 px-5 py-3">
-            <LinkButton to="/dashboard/services" variant="secondary" icon={Briefcase}>
+          <div className="border-t border-ink-100 px-5 py-3">
+            <LinkButton
+              to="/dashboard/services"
+              variant="secondary"
+              icon={Briefcase}
+            >
               {t("admin.general.manageServices")}
             </LinkButton>
           </div>
@@ -295,16 +338,20 @@ export default function AdminGeneral() {
         <Card>
           <CardHeader title={t("admin.general.verificationQueue")} />
           {errors.verification ? (
-            <p className="p-5 text-sm text-slate-500">{t("admin.general.verificationUnavailable")}</p>
+            <p className="p-5 text-sm text-ink-500">
+              {t("admin.general.verificationUnavailable")}
+            </p>
           ) : (
             <div className="p-5">
-              <p className="text-3xl font-bold text-slate-900">{verification?.total ?? 0}</p>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="text-3xl font-bold text-ink-950">
+                {verification?.total ?? 0}
+              </p>
+              <p className="mt-1 text-sm text-ink-500">
                 {t("admin.general.pendingVerification")}
               </p>
             </div>
           )}
-          <div className="border-t border-slate-100 px-5 py-3">
+          <div className="border-t border-ink-100 px-5 py-3">
             <LinkButton
               to="/dashboard/service-providers/verification"
               variant="secondary"
@@ -318,10 +365,26 @@ export default function AdminGeneral() {
         <Card>
           <CardHeader title={t("admin.general.quickActions")} />
           <div className="grid gap-2 p-4">
-            <QuickAction to="/dashboard/users" icon={Users} label={t("admin.general.manageUsers")} />
-            <QuickAction to="/dashboard/orders" icon={ShoppingBag} label={t("admin.general.reviewOrders")} />
-            <QuickAction to="/dashboard/service-providers" icon={Briefcase} label={t("admin.general.serviceProviders")} />
-            <QuickAction to="/dashboard/events" icon={Calendar} label={t("nav.events")} />
+            <QuickAction
+              to="/dashboard/users"
+              icon={Users}
+              label={t("admin.general.manageUsers")}
+            />
+            <QuickAction
+              to="/dashboard/orders"
+              icon={ShoppingBag}
+              label={t("admin.general.reviewOrders")}
+            />
+            <QuickAction
+              to="/dashboard/service-providers"
+              icon={Briefcase}
+              label={t("admin.general.serviceProviders")}
+            />
+            <QuickAction
+              to="/dashboard/events"
+              icon={Calendar}
+              label={t("nav.events")}
+            />
           </div>
         </Card>
       </div>
@@ -335,18 +398,22 @@ function ApprovalRow({ icon, title, description, count, to, unavailable }) {
     <li>
       <Link
         to={to}
-        className="flex min-h-16 items-start gap-3 px-5 py-4 transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sky-700"
+        className="flex min-h-16 items-start gap-3 px-5 py-4 transition hover:bg-ink-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ink-900"
       >
         <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
           <Icon size={18} aria-hidden="true" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-semibold text-slate-900">{title}</span>
-          <span className="mt-0.5 block text-sm text-slate-500">{description}</span>
+          <span className="block text-sm font-semibold text-ink-950">
+            {title}
+          </span>
+          <span className="mt-0.5 block text-sm text-ink-500">
+            {description}
+          </span>
         </span>
-        <span className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+        <span className="flex items-center gap-2 text-sm font-semibold text-ink-950">
           {unavailable ? "—" : count}
-          <ArrowRight size={16} className="text-slate-400" aria-hidden="true" />
+          <ArrowRight size={16} className="text-ink-500" aria-hidden="true" />
         </span>
       </Link>
     </li>
@@ -356,8 +423,8 @@ function ApprovalRow({ icon, title, description, count, to, unavailable }) {
 function FinanceRow({ label, value }) {
   return (
     <div className="flex items-center justify-between gap-3 px-5 py-3">
-      <dt className="text-slate-500">{label}</dt>
-      <dd className="font-semibold text-slate-900">{value}</dd>
+      <dt className="text-ink-500">{label}</dt>
+      <dd className="font-semibold text-ink-950">{value}</dd>
     </div>
   );
 }
@@ -365,7 +432,12 @@ function FinanceRow({ label, value }) {
 function QuickAction({ to, icon, label }) {
   const Icon = icon;
   return (
-    <LinkButton to={to} variant="secondary" icon={Icon} className="justify-start">
+    <LinkButton
+      to={to}
+      variant="secondary"
+      icon={Icon}
+      className="justify-start"
+    >
       {label}
     </LinkButton>
   );

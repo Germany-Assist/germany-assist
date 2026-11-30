@@ -51,7 +51,7 @@ const FormInput = ({
     <div className="w-full">
       <label
         htmlFor={inputId}
-        className="block text-sm font-medium text-[#111827] mb-1"
+        className="mb-1.5 block text-[13px] font-medium text-ink-900"
       >
         {label} {required && <span className="text-red-600">*</span>}
       </label>
@@ -73,7 +73,7 @@ const FormInput = ({
           className={`phone-input-container ${inputBaseStyle} ${
             error
               ? "border-red-500 ring-1 ring-red-500"
-              : "border-[#E5E7EB] focus-within:border-[#024CEE] focus-within:ring-1 focus-within:ring-[#024CEE]"
+              : "border-paper-line focus-within:border-ink-900 focus-within:ring-1 focus-within:ring-ink-900"
           }`}
         />
       ) : (
@@ -89,13 +89,13 @@ const FormInput = ({
           className={`${inputBaseStyle} ${
             error
               ? "border-red-500 focus:border-red-500"
-              : "border-[#E5E7EB] focus:border-[#024CEE]"
+              : "border-paper-line focus:border-ink-900"
           }`}
         />
       )}
 
       {hint && !error && (
-        <p id={hintId} className="text-xs text-[#6B7280] mt-1 ml-1">
+        <p id={hintId} className="ml-0.5 mt-1.5 text-[11.5px] text-ink-500">
           {hint}
         </p>
       )}
@@ -103,7 +103,7 @@ const FormInput = ({
         <p
           id={errorId}
           role="alert"
-          className="text-xs text-red-600 mt-1 ml-1"
+          className="ml-0.5 mt-1.5 text-[11.5px] text-red-600"
         >
           {error}
         </p>

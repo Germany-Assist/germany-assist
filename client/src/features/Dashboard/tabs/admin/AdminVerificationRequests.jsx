@@ -48,7 +48,9 @@ export default function AdminVerificationManager() {
     setLoading(true);
     try {
       const cleanParams = Object.fromEntries(
-        Object.entries(filters).filter(([, value]) => value !== undefined && value !== ""),
+        Object.entries(filters).filter(
+          ([, value]) => value !== undefined && value !== "",
+        ),
       );
 
       const response = await adminApis.getAllRequests(cleanParams);
@@ -142,8 +144,12 @@ export default function AdminVerificationManager() {
       header: t("admin.verification.table.request"),
       render: (req) => (
         <TransactionCell
-          title={t("admin.verification.requestTitle", undefined, { id: req.id })}
-          subtext={t("admin.verification.providerLabel", undefined, { id: req.serviceProviderId })}
+          title={t("admin.verification.requestTitle", undefined, {
+            id: req.id,
+          })}
+          subtext={t("admin.verification.providerLabel", undefined, {
+            id: req.serviceProviderId,
+          })}
           icon={ShieldCheck}
           variant={req.status === "rejected" ? "danger" : "default"}
         />
@@ -153,9 +159,11 @@ export default function AdminVerificationManager() {
       header: t("admin.verification.table.type"),
       render: (req) => {
         const category =
-          req.relatedId && req.type !== "identity" ? getCategory(req.relatedId) : null;
+          req.relatedId && req.type !== "identity"
+            ? getCategory(req.relatedId)
+            : null;
         return (
-          <span className="text-[10px] font-black uppercase px-2.5 py-1 bg-blue-500/5 text-blue-400 rounded-lg border border-blue-500/10 tracking-widest">
+          <span className="text-[10px] font-semibold uppercase px-2.5 py-1 bg-ink-500/5 text-blue-400 rounded-lg border border-blue-500/10 tracking-widest">
             {category
               ? t("admin.verification.typeWithCategory", undefined, {
                   type: typeText(req.type),
@@ -180,7 +188,11 @@ export default function AdminVerificationManager() {
                   target="_blank"
                   rel="noreferrer"
                   className="p-2 rounded-xl bg-zinc-800 border border-white/5 hover:bg-zinc-700 hover:border-blue-500/50 transition-all group"
-                  title={isPdf ? t("admin.verification.openDocument") : t("admin.verification.openImage")}
+                  title={
+                    isPdf
+                      ? t("admin.verification.openDocument")
+                      : t("admin.verification.openImage")
+                  }
                 >
                   {isPdf ? (
                     <FileText size={16} className="text-purple-400" />
@@ -235,7 +247,7 @@ export default function AdminVerificationManager() {
             className={`flex items-center gap-2 px-3 py-1 rounded-full border border-current bg-transparent w-fit ${s.color} opacity-90`}
           >
             <span className={`w-1.5 h-1.5 rounded-full ${s.dot}`} />
-            <span className="text-[10px] font-black uppercase tracking-tight">
+            <span className="text-[10px] font-semibold uppercase tracking-tight">
               {s.label}
             </span>
           </div>
@@ -329,17 +341,21 @@ export default function AdminVerificationManager() {
 
       <FilterContainer hideSearch={true}>
         <div className="flex items-center gap-3">
-          <span className="text-[10px] font-black uppercase text-zinc-500 ml-2">
+          <span className="text-[10px] font-semibold uppercase text-zinc-500 ml-2">
             {t("admin.verification.typeLabel")}
           </span>
           <select
             value={filters.type || ""}
             onChange={(e) => handleFilterChange("type", e.target.value)}
-            className="bg-zinc-900 border border-white/5 px-4 py-2.5 rounded-xl text-[10px] font-black uppercase outline-none focus:ring-2 ring-blue-500/20 transition-all"
+            className="bg-zinc-900 border border-white/5 px-4 py-2.5 rounded-xl text-[10px] font-semibold uppercase outline-none focus:ring-2 ring-blue-500/20 transition-all"
           >
             <option value="">{t("admin.verification.allTypes")}</option>
-            <option value="identity">{t("admin.verification.type.identity")}</option>
-            <option value="category">{t("admin.verification.type.category")}</option>
+            <option value="identity">
+              {t("admin.verification.type.identity")}
+            </option>
+            <option value="category">
+              {t("admin.verification.type.category")}
+            </option>
           </select>
         </div>
 

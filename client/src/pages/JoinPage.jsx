@@ -10,14 +10,20 @@ export default function JoinPage() {
   const { code } = useParams();
   const navigate = useNavigate();
   const { accessToken, user } = useAuth();
-  const [state, setState] = useState({ loading: true, error: "", joinError: "", invite: null });
+  const [state, setState] = useState({
+    loading: true,
+    error: "",
+    joinError: "",
+    invite: null,
+  });
   const [joining, setJoining] = useState(false);
 
   useEffect(() => {
     let mounted = true;
     resolveInvite(code)
       .then((invite) => {
-        if (mounted) setState({ loading: false, error: "", joinError: "", invite });
+        if (mounted)
+          setState({ loading: false, error: "", joinError: "", invite });
       })
       .catch((err) => {
         if (mounted)
@@ -25,7 +31,10 @@ export default function JoinPage() {
             loading: false,
             error:
               err?.response?.data?.message ||
-              t("public.join.invalid", "This invite link is invalid or has been revoked."),
+              t(
+                "public.join.invalid",
+                "This invite link is invalid or has been revoked.",
+              ),
             joinError: "",
             invite: null,
           });
@@ -55,7 +64,9 @@ export default function JoinPage() {
     } catch (err) {
       setState((current) => ({
         ...current,
-        joinError: err?.response?.data?.message || t("public.join.acceptError", "Could not accept this invite."),
+        joinError:
+          err?.response?.data?.message ||
+          t("public.join.acceptError", "Could not accept this invite."),
       }));
     } finally {
       setJoining(false);
@@ -70,8 +81,8 @@ export default function JoinPage() {
       aria-busy={state.loading || joining}
       style={{
         minHeight: "100vh",
-        background: "#f7f9ff",
-        fontFamily: "'Outfit', sans-serif",
+        background: "#fafafa",
+        fontFamily: "Inter, sans-serif",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -83,17 +94,29 @@ export default function JoinPage() {
           width: "100%",
           maxWidth: "440px",
           background: "#fff",
-          border: "1px solid rgba(2,76,238,0.10)",
+          border: "1px solid rgba(10, 10, 10,0.10)",
           borderRadius: "16px",
           padding: "28px",
-          boxShadow: "0 18px 50px rgba(2,76,238,0.10)",
+          boxShadow: "0 18px 50px rgba(10, 10, 10,0.10)",
         }}
       >
-        <div style={{ fontSize: "12px", fontWeight: 700, color: "#024CEE", letterSpacing: "0.08em", textTransform: "uppercase" }}>
+        <div
+          style={{
+            fontSize: "12px",
+            fontWeight: 700,
+            color: "#0a0a0a",
+            letterSpacing: "0.08em",
+            textTransform: "uppercase",
+          }}
+        >
           Germany Assist
         </div>
         {state.loading ? (
-          <p role="status" aria-live="polite" style={{ color: "#6b7280", fontSize: "13px" }}>
+          <p
+            role="status"
+            aria-live="polite"
+            style={{ color: "#6c6c6c", fontSize: "13px" }}
+          >
             {t("public.join.checking", "Checking your invite…")}
           </p>
         ) : state.error ? (
@@ -101,7 +124,12 @@ export default function JoinPage() {
             <h1 style={{ fontSize: "22px", margin: "8px 0 6px" }}>
               {t("public.join.unavailableTitle", "Invite unavailable")}
             </h1>
-            <p role="alert" style={{ fontSize: "13px", color: "#6b7280", lineHeight: 1.6 }}>{state.error}</p>
+            <p
+              role="alert"
+              style={{ fontSize: "13px", color: "#6c6c6c", lineHeight: 1.6 }}
+            >
+              {state.error}
+            </p>
             <button
               type="button"
               className="ga-btn ga-btn-primary"
@@ -116,7 +144,7 @@ export default function JoinPage() {
             <h1 style={{ fontSize: "22px", margin: "8px 0 4px" }}>
               {t("public.join.invitedTitle", "You're invited")}
             </h1>
-            <p style={{ fontSize: "13px", color: "#6b7280", lineHeight: 1.6 }}>
+            <p style={{ fontSize: "13px", color: "#6c6c6c", lineHeight: 1.6 }}>
               {providerName
                 ? t(
                     "public.join.invitedBy",
@@ -133,8 +161,8 @@ export default function JoinPage() {
                 display: "flex",
                 alignItems: "center",
                 gap: "10px",
-                border: "1px solid rgba(2,76,238,0.12)",
-                background: "#f7f9ff",
+                border: "1px solid rgba(10, 10, 10,0.12)",
+                background: "#fafafa",
                 borderRadius: "10px",
                 padding: "12px",
                 margin: "16px 0",
@@ -145,7 +173,7 @@ export default function JoinPage() {
                   width: "38px",
                   height: "38px",
                   borderRadius: "9px",
-                  background: "#024CEE",
+                  background: "#0a0a0a",
                   color: "#fff",
                   display: "flex",
                   alignItems: "center",
@@ -162,15 +190,35 @@ export default function JoinPage() {
               </div>
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: "13px", fontWeight: 600 }}>
-                  {providerName || t("public.join.providerFallback", "Germany Assist provider")}
+                  {providerName ||
+                    t(
+                      "public.join.providerFallback",
+                      "Germany Assist provider",
+                    )}
                 </div>
                 {isVerified ? (
-                  <div style={{ display: "flex", alignItems: "center", gap: "4px", fontSize: "11px", color: "#059669" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "4px",
+                      fontSize: "11px",
+                      color: "#059669",
+                    }}
+                  >
                     <BadgeCheck size={12} aria-hidden="true" />{" "}
                     {t("public.join.verifiedProvider", "Verified provider")}
                   </div>
                 ) : (
-                  <div style={{ display: "flex", alignItems: "center", gap: "4px", fontSize: "11px", color: "#6b7280" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "4px",
+                      fontSize: "11px",
+                      color: "#6c6c6c",
+                    }}
+                  >
                     <ShieldCheck size={12} aria-hidden="true" />{" "}
                     {t(
                       "public.join.notVerified",
@@ -179,14 +227,21 @@ export default function JoinPage() {
                   </div>
                 )}
               </div>
-              <span style={{ fontSize: "11px", color: "#6b7280" }}>
+              <span style={{ fontSize: "11px", color: "#6c6c6c" }}>
                 {state.invite?.provider?.type === "company"
                   ? t("public.join.company", "Company")
                   : t("public.join.freelancer", "Freelancer")}
               </span>
             </div>
             {state.joinError && (
-              <p role="alert" style={{ fontSize: "12px", color: "#b91c1c", marginBottom: "8px" }}>
+              <p
+                role="alert"
+                style={{
+                  fontSize: "12px",
+                  color: "#b91c1c",
+                  marginBottom: "8px",
+                }}
+              >
                 {state.joinError}
               </p>
             )}
@@ -199,12 +254,28 @@ export default function JoinPage() {
               aria-busy={joining}
             >
               <UserPlus size={15} aria-hidden="true" />
-              {joining ? t("public.join.joining", "Joining…") : accessToken ? t("public.join.accept", "Accept invite") : t("public.join.createAccount", "Create my free account")}
+              {joining
+                ? t("public.join.joining", "Joining…")
+                : accessToken
+                  ? t("public.join.accept", "Accept invite")
+                  : t("public.join.createAccount", "Create my free account")}
               <ArrowRight size={14} aria-hidden="true" />
             </button>
-            <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "11px", color: "#6b7280", marginTop: "12px" }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "6px",
+                fontSize: "11px",
+                color: "#6c6c6c",
+                marginTop: "12px",
+              }}
+            >
               <ShieldCheck size={13} color="#059669" aria-hidden="true" />
-              {t("public.join.perks", "Free individual registration · escrow-protected orders")}
+              {t(
+                "public.join.perks",
+                "Free individual registration · escrow-protected orders",
+              )}
             </div>
           </>
         )}

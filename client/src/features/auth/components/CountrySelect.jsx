@@ -44,7 +44,7 @@ const CountrySelect = ({
     <div className="w-full">
       <label
         htmlFor={inputId}
-        className="block text-sm font-medium text-[#111827] mb-1"
+        className="block text-sm font-medium text-[#0a0a0a] mb-1"
       >
         {label} {required && <span className="text-red-600">*</span>}
       </label>
@@ -67,10 +67,10 @@ const CountrySelect = ({
             borderColor: error
               ? "#ef4444"
               : state.isFocused
-                ? "#024CEE"
-                : "#E5E7EB",
+                ? "#0a0a0a"
+                : "#ebecED",
             boxShadow: "none",
-            "&:hover": { borderColor: error ? "#ef4444" : "#E5E7EB" },
+            "&:hover": { borderColor: error ? "#ef4444" : "#ebecED" },
           }),
         }}
       />

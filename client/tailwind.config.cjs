@@ -4,35 +4,86 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Plus Jakarta Sans", "Outfit", "system-ui", "sans-serif"],
-        outfit: ["Outfit", "sans-serif"],
+        // Inter carries the interface, exactly like Resend.
+        sans: [
+          "Inter",
+          "ui-sans-serif",
+          "system-ui",
+          "-apple-system",
+          "BlinkMacSystemFont",
+          "Segoe UI",
+          "sans-serif",
+        ],
+        // High-contrast editorial serif for hero and page titles.
+        display: [
+          "Instrument Serif",
+          "Iowan Old Style",
+          "Georgia",
+          "Times New Roman",
+          "serif",
+        ],
+        // Monospace micro-labels, metadata and numeric detail.
+        mono: [
+          "Geist Mono",
+          "ui-monospace",
+          "SFMono-Regular",
+          "Menlo",
+          "Monaco",
+          "Consolas",
+          "monospace",
+        ],
+        // Legacy alias kept so older screens inherit Inter instead of Outfit.
+        outfit: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       colors: {
+        // Monochrome ink scale derived from the Resend palette.
+        ink: {
+          50: "#f7f7f7",
+          100: "#ebeced",
+          200: "#dddddd",
+          300: "#c4c4c4",
+          400: "#a0a0a0",
+          500: "#6c6c6c",
+          600: "#535353",
+          700: "#3a3a3a",
+          800: "#1b1b1b",
+          900: "#0a0a0a",
+          950: "#000000",
+        },
+        paper: {
+          DEFAULT: "#ffffff",
+          subtle: "#fafafa",
+          muted: "#f5f5f5",
+          line: "#ebecED",
+        },
         dark: {
-          950: "#020617", // slate-950 page background
-          900: "#0f172a", // slate-900 section background
-          800: "#1e293b", // slate-800 card surface
-          700: "#334155", // slate-700 borders / hover
+          950: "#ffffff", // legacy alias — the product is light-only
+          900: "#fafafa",
+          800: "#ffffff",
+          700: "#ebecED",
         },
         light: {
           950: "#ffffff", // Page background
-          900: "#f8fafc", // Section wash
+          900: "#fafafa", // Section wash
           800: "#ffffff", // Raised surface
-          700: "#e2e8f0", // Borders
-          text: "#1e293b", // Slate 800 body ink
+          700: "#ebecED", // Borders
+          text: "#1b1b1b", // Near-black body ink
         },
-        // --- Common Accents ---
         accent: {
-          DEFAULT: "#22d3ee", // Electric Cyan (Dark Mode)
-          soft: "#0a8eccff", // Azure/Sky (Light Mode)
+          DEFAULT: "#00a3ff", // Resend's single cool accent — decoration only
+          soft: "#007ee6",
         },
+      },
+      boxShadow: {
+        soft: "0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.04)",
+        lift: "0 2px 4px rgba(0,0,0,0.04), 0 16px 40px rgba(0,0,0,0.08)",
       },
       animation: {
         float: "floating 6s ease-in-out infinite",
         shimmer: "shimmer 2.5s linear infinite",
         marquee: "marquee 20s linear infinite",
         "pulse-ring": "pulseRing 2.5s ease-out infinite",
-        "loading-bar": "loading-bar 1.5s infinite ease-in-out", // Added for HUD
+        "loading-bar": "loading-bar 1.5s infinite ease-in-out",
       },
       keyframes: {
         scan: {
@@ -52,7 +103,6 @@ module.exports = {
           "100%": { backgroundPosition: "200% 0" },
         },
         "loading-bar": {
-          // Added for HUD
           "0%": { width: "0%", left: "0%" },
           "50%": { width: "100%", left: "0%" },
           "100%": { width: "0%", left: "100%" },
@@ -63,7 +113,7 @@ module.exports = {
         },
       },
       transitionTimingFunction: {
-        elegant: "cubic-bezier(0.23, 1, 0.32, 1)", // For smooth HUD interactions
+        elegant: "cubic-bezier(0.23, 1, 0.32, 1)",
       },
     },
   },

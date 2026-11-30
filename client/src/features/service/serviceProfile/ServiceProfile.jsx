@@ -320,10 +320,10 @@ const ServiceProfile = ({ previewData = null }) => {
       <div
         role="status"
         aria-live="polite"
-        className="min-h-screen bg-light-950 dark:bg-dark-950 flex items-center justify-center"
+        className="min-h-screen bg-white flex items-center justify-center"
       >
         <Loader2
-          className="animate-spin motion-reduce:animate-none text-accent"
+          className="animate-spin motion-reduce:animate-none text-ink-900"
           size={32}
           aria-hidden="true"
         />
@@ -375,13 +375,25 @@ const ServiceProfile = ({ previewData = null }) => {
   const providerInitial = providerName?.charAt(0)?.toUpperCase() || "P";
 
   return (
-    <div className="min-h-screen bg-light-950 dark:bg-dark-950 text-slate-900 dark:text-slate-100 pb-20 relative transition-colors duration-500">
+    <div className="relative min-h-screen bg-white pb-20 text-ink-950">
       {!previewData && <NavigationBar />}
       <ShareSheet
         isOpen={isShareOpen}
         onClose={() => setIsShareOpen(false)}
         url={typeof window !== "undefined" ? window.location.href : ""}
         title={data.title}
+        description={data.description}
+        image={
+          data.assets?.find(
+            (asset) =>
+              asset.mediaType !== "video" &&
+              !String(asset.key || "")
+                .toLowerCase()
+                .includes("video"),
+          )?.url ||
+          data.assets?.[0]?.url ||
+          ""
+        }
       />
       <PaymentModal
         isOpen={paymentConfig.isOpen}
@@ -399,34 +411,40 @@ const ServiceProfile = ({ previewData = null }) => {
       {/* Breadcrumb Header */}
       <nav
         aria-label={t("service.profile.breadcrumbAria")}
-        className="border-b border-light-700 dark:border-white/5 bg-light-900/50 dark:bg-black/20 backdrop-blur-md sticky top-0"
+        className="sticky top-16 z-30 border-b border-paper-line bg-white/90 backdrop-blur-xl lg:top-[72px]"
       >
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-2 text-sm">
+        <div className="mx-auto flex h-14 max-w-[1240px] items-center justify-between gap-2 px-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2 text-[13px]">
             <Link
               to="/services"
-              className="shrink-0 text-slate-400 transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded"
+              className="shrink-0 text-ink-500 transition-colors hover:text-ink-950"
             >
               {t("nav.services")}
             </Link>
-            <ChevronRight size={14} className="shrink-0 text-slate-600" aria-hidden="true" />
+            <ChevronRight
+              size={13}
+              className="shrink-0 text-ink-300"
+              aria-hidden="true"
+            />
             <span
               aria-current="page"
-              className="min-w-0 truncate font-bold tracking-tight text-slate-900 dark:text-white"
+              className="min-w-0 truncate font-medium text-ink-900"
             >
               {data.category?.label || t("service.common.general")}
             </span>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1 sm:gap-6">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-4">
             <button
               type="button"
               onClick={() => setIsShareOpen(true)}
               aria-label={t("service.profile.shareAria")}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-[10px] font-black uppercase tracking-widest transition-all hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:h-auto sm:w-auto"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[12px] font-medium text-ink-600 transition-colors hover:bg-ink-50 hover:text-ink-950 sm:w-auto sm:gap-2 sm:px-3"
             >
-              <Share2 size={16} className="sm:mr-2" aria-hidden="true" />
-              <span className="hidden sm:inline">{t("service.profile.share")}</span>
+              <Share2 size={15} aria-hidden="true" />
+              <span className="hidden sm:inline">
+                {t("service.profile.share")}
+              </span>
             </button>
             <button
               type="button"
@@ -437,11 +455,11 @@ const ServiceProfile = ({ previewData = null }) => {
                   ? t("service.profile.removeFavorite")
                   : t("service.profile.addFavorite")
               }
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-[10px] font-black uppercase tracking-widest transition-all hover:text-red-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 sm:h-auto sm:w-auto"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[12px] font-medium text-ink-600 transition-colors hover:bg-ink-50 hover:text-red-600 sm:w-auto sm:gap-2 sm:px-3"
             >
               <Heart
-                size={16}
-                className={`sm:mr-2 ${isFavorite ? "fill-red-500 text-red-500" : ""}`}
+                size={15}
+                className={isFavorite ? "fill-red-500 text-red-500" : ""}
                 aria-hidden="true"
               />
               <span className="hidden sm:inline">
@@ -455,10 +473,10 @@ const ServiceProfile = ({ previewData = null }) => {
       </nav>
 
       {favoriteError && (
-        <div className="max-w-7xl mx-auto px-6 pt-4">
+        <div className="mx-auto max-w-[1240px] px-4 pt-4 sm:px-6">
           <p
             role="alert"
-            className="flex items-center gap-2 text-sm text-rose-600 dark:text-rose-400"
+            className="flex items-center gap-2 text-sm text-rose-600"
           >
             <AlertCircle size={16} aria-hidden="true" />
             {favoriteError}
@@ -466,41 +484,43 @@ const ServiceProfile = ({ previewData = null }) => {
         </div>
       )}
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
+      <main className="mx-auto max-w-[1240px] px-4 py-10 sm:px-6 sm:py-14">
         {/* Title & Provider */}
-        <div className="mb-10">
-          <h1 className="mb-4 text-4xl font-black capitalize tracking-tighter sm:text-5xl md:text-7xl">
-            {data.title}
-          </h1>
-          <div className="flex flex-wrap items-center gap-4">
+        <div className="mb-10 border-b border-paper-line pb-10">
+          <p className="eyebrow">{t("service.profile.eyebrow", "Service")}</p>
+          <h1 className="display-lg mt-4 max-w-[22ch]">{data.title}</h1>
+          <div className="mt-6 flex flex-wrap items-center gap-4">
             {providerId ? (
               <Link
                 to={`/service-provider/${providerId}`}
-                className="flex items-center gap-3 group rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+                className="group flex items-center gap-3 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
                 aria-label={t(
                   "service.profile.viewProviderAria",
                   "View {provider} profile",
-                  { provider: providerName || t("service.profile.defaultProvider") },
+                  {
+                    provider:
+                      providerName || t("service.profile.defaultProvider"),
+                  },
                 )}
               >
-                <div className="h-8 w-8 rounded-full bg-accent/20 flex items-center justify-center text-accent font-bold text-xs group-hover:bg-accent group-hover:text-white transition-colors">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-ink-900 text-[11px] font-medium text-white">
                   {providerInitial}
                 </div>
-                <span className="text-slate-500 dark:text-slate-400 font-bold uppercase text-[10px] tracking-[0.2em]">
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500">
                   {t("service.profile.by")}{" "}
-                  <span className="text-slate-900 dark:text-white group-hover:text-accent transition-colors underline-offset-4 group-hover:underline">
+                  <span className="text-ink-900 underline-offset-4 group-hover:underline">
                     {providerName}
                   </span>
                 </span>
               </Link>
             ) : (
               <div className="flex items-center gap-3">
-                <div className="h-8 w-8 rounded-full bg-accent/20 flex items-center justify-center text-accent font-bold text-xs">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-ink-900 text-[11px] font-medium text-white">
                   {providerInitial}
                 </div>
-                <span className="text-slate-500 dark:text-slate-400 font-bold uppercase text-[10px] tracking-[0.2em]">
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500">
                   {t("service.profile.by")}{" "}
-                  <span className="text-slate-900 dark:text-white">
+                  <span className="text-ink-900">
                     {providerName || t("service.profile.defaultProvider")}
                   </span>
                 </span>
@@ -513,7 +533,7 @@ const ServiceProfile = ({ previewData = null }) => {
                 onClick={handleContactProvider}
                 disabled={isContactingProvider}
                 aria-busy={isContactingProvider}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-light-200 dark:border-white/10 text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-300 hover:border-accent hover:text-accent transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="inline-flex min-h-10 items-center gap-2 rounded-full border border-paper-line px-4 text-[12px] font-medium text-ink-700 transition-colors hover:border-ink-300 hover:text-ink-950 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900"
               >
                 {isContactingProvider ? (
                   <Loader2
@@ -534,7 +554,7 @@ const ServiceProfile = ({ previewData = null }) => {
           {contactError && (
             <p
               role="alert"
-              className="mt-3 flex items-center gap-2 text-sm text-rose-600 dark:text-rose-400"
+              className="mt-3 flex items-center gap-2 text-sm text-rose-600"
             >
               <AlertCircle size={16} aria-hidden="true" />
               {contactError}
@@ -543,23 +563,23 @@ const ServiceProfile = ({ previewData = null }) => {
         </div>
 
         {/* Media Section */}
-        <div className="rounded-[3rem] overflow-hidden shadow-2xl border border-light-700 dark:border-white/5 mb-16 aspect-video lg:aspect-auto">
+        <div className="mb-14 overflow-hidden rounded-2xl border border-paper-line">
           <ImageGallery assets={galleryAssets} title={data.title} />
         </div>
 
         {/* Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-16">
-          <div className="lg:col-span-2 space-y-16">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-16">
+          <div className="space-y-14">
             <section>
-              <h3 className="text-xs font-black uppercase tracking-[0.3em] text-accent mb-8">
+              <h2 className="eyebrow mb-5">
                 {t("service.profile.experience")}
-              </h3>
-              <p className="text-slate-600 dark:text-slate-400 text-xl md:text-2xl font-light leading-relaxed whitespace-pre-line break-words">
+              </h2>
+              <p className="whitespace-pre-line break-words text-[16.5px] leading-[1.75] text-ink-600">
                 {data.description}
               </p>
             </section>
 
-            <section className="pt-10 border-t border-light-700 dark:border-white/5">
+            <section className="border-t border-paper-line pt-10">
               <ReviewsSection
                 reviews={data.reviews || []}
                 totalReviews={data.totalReviews || 0}

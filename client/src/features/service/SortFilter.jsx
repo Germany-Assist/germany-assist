@@ -60,24 +60,22 @@ function SortFilter({ currentSort, currentOrder, onUpdate }) {
         aria-controls={panelId}
         aria-label={
           activeOption
-            ? t(
-                "service.filters.sortAriaWithValue",
-                "Sort services: {value}",
-                { value: activeOption.label },
-              )
+            ? t("service.filters.sortAriaWithValue", "Sort services: {value}", {
+                value: activeOption.label,
+              })
             : t("service.filters.sortAria")
         }
-        className={`inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 sm:w-auto sm:max-w-[14rem] sm:justify-start ${
+        className={`inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-full border px-4 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 sm:w-auto sm:max-w-[14rem] sm:justify-start ${
           isOpen
-            ? "border-sky-300 bg-sky-50 text-sky-800 dark:border-sky-500/40 dark:bg-sky-500/10 dark:text-sky-300"
-            : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            ? "border-ink-900 bg-ink-900 text-white"
+            : "border-paper-line bg-white text-ink-600 hover:border-ink-300 hover:text-ink-900"
         }`}
       >
         <span className="truncate">
           {activeOption?.label || t("service.filters.sort")}
         </span>
         <ChevronDown
-          className={`h-4 w-4 shrink-0 transition-transform ${
+          className={`h-3.5 w-3.5 shrink-0 transition-transform ${
             isOpen ? "rotate-180" : ""
           }`}
           aria-hidden="true"
@@ -87,7 +85,7 @@ function SortFilter({ currentSort, currentOrder, onUpdate }) {
       {isOpen && (
         <div
           id={panelId}
-          className="absolute left-0 top-full z-50 mt-2 min-w-[220px] max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 bg-white p-2 shadow-xl sm:left-auto sm:right-0 dark:border-slate-700 dark:bg-slate-900"
+          className="absolute left-0 top-full z-50 mt-2 min-w-[220px] max-w-[calc(100vw-2rem)] rounded-xl border border-paper-line bg-white p-1.5 shadow-lift sm:left-auto sm:right-0"
         >
           {options.map((option) => {
             const isActive =
@@ -102,10 +100,10 @@ function SortFilter({ currentSort, currentOrder, onUpdate }) {
                   setIsOpen(false);
                   triggerRef.current?.focus();
                 }}
-                className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 ${
+                className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 ${
                   isActive
-                    ? "bg-sky-100 font-semibold text-sky-900 dark:bg-sky-500/20 dark:text-sky-200"
-                    : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                    ? "bg-ink-100 font-medium text-ink-900"
+                    : "text-ink-600 hover:bg-ink-50 hover:text-ink-900"
                 }`}
               >
                 <span>{option.label}</span>

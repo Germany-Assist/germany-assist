@@ -15,7 +15,7 @@ export default function PathStep({ step, done, onToggle }) {
   return (
     <li
       className={`rounded-xl border transition-colors ${
-        done ? "border-sky-200 bg-sky-50/60" : "border-slate-200 bg-white"
+        done ? "border-ink-200 bg-ink-50/60" : "border-ink-200 bg-white"
       }`}
     >
       <div className="flex items-start gap-2 p-3 sm:p-4">
@@ -27,17 +27,15 @@ export default function PathStep({ step, done, onToggle }) {
                   "Mark {title} not complete",
                   { title: step.title },
                 )
-              : t(
-                  "service.paths.step.markComplete",
-                  "Mark {title} complete",
-                  { title: step.title },
-                )}
+              : t("service.paths.step.markComplete", "Mark {title} complete", {
+                  title: step.title,
+                })}
           </span>
           <input
             type="checkbox"
             checked={done}
             onChange={() => onToggle(step.id)}
-            className="h-5 w-5 rounded border-slate-300 text-sky-700 accent-sky-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+            className="h-5 w-5 rounded border-ink-300 text-ink-900 accent-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
           />
         </label>
 
@@ -45,23 +43,23 @@ export default function PathStep({ step, done, onToggle }) {
           type="button"
           onClick={() => setOpen((value) => !value)}
           aria-expanded={open}
-          className="flex min-w-0 flex-1 items-start justify-between gap-3 rounded-lg py-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+          className="flex min-w-0 flex-1 items-start justify-between gap-3 rounded-lg py-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
         >
           <span className="min-w-0">
             <span
               className={`block text-sm font-semibold ${
-                done ? "text-sky-900" : "text-slate-900"
+                done ? "text-ink-950" : "text-ink-950"
               }`}
             >
               {step.title}
               {step.optional && (
-                <span className="ml-2 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-slate-500">
+                <span className="ml-2 rounded-full border border-ink-200 bg-white px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-ink-500">
                   {t("common.optional")}
                 </span>
               )}
             </span>
-            <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
-              <span className="inline-flex items-center gap-1 font-semibold text-sky-800">
+            <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink-500">
+              <span className="inline-flex items-center gap-1 font-semibold text-ink-950">
                 <Star className="h-3 w-3" aria-hidden="true" />
                 {step.xp} XP
               </span>
@@ -69,11 +67,9 @@ export default function PathStep({ step, done, onToggle }) {
                 <span className="inline-flex items-center gap-1">
                   <FileText className="h-3 w-3" aria-hidden="true" />
                   {step.documents.length === 1
-                    ? t(
-                        "service.paths.step.documentsOne",
-                        "{count} document",
-                        { count: 1 },
-                      )
+                    ? t("service.paths.step.documentsOne", "{count} document", {
+                        count: 1,
+                      })
                     : t(
                         "service.paths.step.documentsMany",
                         "{count} documents",
@@ -89,7 +85,7 @@ export default function PathStep({ step, done, onToggle }) {
             </span>
           </span>
           <ChevronDown
-            className={`mt-1 h-4 w-4 shrink-0 text-slate-400 transition-transform ${
+            className={`mt-1 h-4 w-4 shrink-0 text-ink-500 transition-transform ${
               open ? "rotate-180" : ""
             }`}
             aria-hidden="true"
@@ -98,22 +94,22 @@ export default function PathStep({ step, done, onToggle }) {
       </div>
 
       {open && (
-        <div className="border-t border-slate-200/70 px-4 pb-4 pt-3 sm:px-5">
-          <p className="text-sm leading-relaxed text-slate-600">{step.body}</p>
+        <div className="border-t border-ink-200/70 px-4 pb-4 pt-3 sm:px-5">
+          <p className="text-sm leading-relaxed text-ink-600">{step.body}</p>
 
           {step.documents.length > 0 && (
             <div className="mt-4">
-              <h4 className="text-[10px] font-semibold uppercase tracking-widest text-slate-500">
+              <h4 className="text-[10px] font-semibold uppercase tracking-widest text-ink-500">
                 {t("service.paths.step.documentsTitle")}
               </h4>
               <ul className="mt-2 space-y-1.5">
                 {step.documents.map((document) => (
                   <li
                     key={document}
-                    className="flex items-start gap-2 text-sm text-slate-700"
+                    className="flex items-start gap-2 text-sm text-ink-700"
                   >
                     <span
-                      className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-sky-700"
+                      className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ink-900"
                       aria-hidden="true"
                     />
                     <span>{document}</span>
@@ -130,7 +126,7 @@ export default function PathStep({ step, done, onToggle }) {
             {step.serviceCategory && (
               <Link
                 to={`/services?category=${step.serviceCategory}`}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-300 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-ink-300 px-3 text-xs font-semibold text-ink-700 hover:bg-ink-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
               >
                 {t("service.paths.step.findHelp")}
               </Link>
@@ -149,7 +145,7 @@ function OfficialSourceLink({ sourceId }) {
       href={sourceHref(sourceId)}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg text-xs font-semibold text-sky-800 underline decoration-sky-300 underline-offset-2 hover:text-sky-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg text-xs font-semibold text-ink-950 underline decoration-ink-300 underline-offset-2 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
     >
       {sourceLabel(sourceId, t) || t("service.paths.step.sourceFallback")}
       <ExternalLink className="h-3 w-3" aria-hidden="true" />

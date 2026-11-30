@@ -50,36 +50,36 @@ export default function EventsPage() {
   }, [load]);
 
   return (
-    <div className="min-h-screen bg-white text-left transition-colors selection:bg-sky-200/60 dark:bg-slate-950 dark:selection:bg-sky-500/30">
+    <div className="min-h-screen bg-white text-left selection:bg-ink-950 selection:text-white">
       <NavigationBar />
 
       <main id="main-content" className="scroll-mt-16 lg:scroll-mt-20">
-        <section className="bg-gradient-to-b from-sky-50 via-white to-white px-4 py-12 sm:px-6 sm:py-16 dark:from-slate-900 dark:via-slate-950 dark:to-slate-950">
-          <div className="mx-auto max-w-7xl">
-            <p className="inline-flex items-center rounded-full border border-sky-200 bg-white px-3 py-1 text-xs font-bold uppercase tracking-widest text-sky-800 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300">
+        <section className="border-b border-paper-line px-4 pb-12 pt-12 sm:px-6 sm:pb-16 sm:pt-16">
+          <div className="mx-auto max-w-[1240px]">
+            <p className="eyebrow">
               {t("nav.events")}
+              <span className="text-ink-300" aria-hidden="true">
+                /
+              </span>
+              <span className="text-ink-500">
+                {t("public.events.eyebrowMeta", "Live sessions")}
+              </span>
             </p>
-            <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+            <h1 className="display-lg mt-5 max-w-[16ch]">
               {t("public.events.title", "Free live sessions")}
             </h1>
-            <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-400">
+            <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-ink-500">
               {t(
                 "public.events.subtitle",
                 "Webinars and live Q&A sessions from Germany Assist and verified providers. Registration is free; recordings are added to your library when a session is recorded.",
               )}
             </p>
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <Link
-                to="/services"
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-sky-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
-              >
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Link to="/services" className="btn-primary min-h-12 px-6">
                 {t("home.browseServices")}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-              <Link
-                to="/signup"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
-              >
+              <Link to="/signup" className="btn-secondary min-h-12 px-6">
                 {t("public.events.createAccount", "Create a free account")}
               </Link>
             </div>
@@ -88,12 +88,12 @@ export default function EventsPage() {
 
         <section
           aria-labelledby="upcoming-events-title"
-          className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12"
+          className="mx-auto max-w-[1240px] px-4 py-12 sm:px-6 sm:py-16"
         >
-          <div className="flex items-end justify-between gap-4">
+          <div className="flex items-end justify-between gap-4 border-b border-paper-line pb-5">
             <h2
               id="upcoming-events-title"
-              className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white"
+              className="font-display text-3xl leading-none tracking-[-0.01em] text-ink-950"
             >
               {t("public.events.upcoming", "Upcoming events")}
             </h2>
@@ -109,13 +109,13 @@ export default function EventsPage() {
                   {Array.from({ length: 3 }).map((_, index) => (
                     <div
                       key={index}
-                      className="h-[320px] animate-pulse overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+                      className="h-[320px] animate-pulse overflow-hidden rounded-2xl border border-ink-200 bg-white "
                     >
-                      <div className="h-32 bg-slate-200 dark:bg-slate-800" />
+                      <div className="h-32 bg-ink-200 " />
                       <div className="space-y-3 p-5">
-                        <div className="h-5 w-3/4 rounded bg-slate-200 dark:bg-slate-800" />
-                        <div className="h-3 w-full rounded bg-slate-200 dark:bg-slate-800" />
-                        <div className="h-3 w-5/6 rounded bg-slate-200 dark:bg-slate-800" />
+                        <div className="h-5 w-3/4 rounded bg-ink-200 " />
+                        <div className="h-3 w-full rounded bg-ink-200 " />
+                        <div className="h-3 w-5/6 rounded bg-ink-200 " />
                       </div>
                     </div>
                   ))}
@@ -124,35 +124,35 @@ export default function EventsPage() {
             ) : error ? (
               <div
                 role="alert"
-                className="rounded-2xl border border-red-200 bg-red-50 p-8 dark:border-red-500/30 dark:bg-red-500/10"
+                className="rounded-2xl border border-red-200 bg-red-50 p-8"
               >
-                <h2 className="text-lg font-bold text-red-800 dark:text-red-300">
+                <h2 className="text-lg font-bold text-red-800 ">
                   {t("public.events.loadErrorTitle", "We couldn't load events")}
                 </h2>
-                <p className="mt-2 text-sm leading-relaxed text-red-700 dark:text-red-300/80">
+                <p className="mt-2 text-sm leading-relaxed text-red-700 ">
                   {error}
                 </p>
                 <button
                   type="button"
                   onClick={load}
-                  className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-red-800 shadow-sm ring-1 ring-red-200 transition-colors hover:bg-red-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 dark:bg-red-500/10 dark:text-red-200 dark:ring-red-500/30 dark:hover:bg-red-500/20"
+                  className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-red-800 shadow-sm ring-1 ring-red-200 transition-colors hover:bg-red-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 "
                 >
                   <RefreshCw className="h-4 w-4" aria-hidden="true" />
                   {t("common.retry")}
                 </button>
               </div>
             ) : events.length === 0 ? (
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-8 text-center dark:border-slate-800 dark:bg-slate-900">
+              <div className="rounded-2xl border border-paper-line bg-paper-subtle p-10 text-center">
                 <span
-                  className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-white text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+                  className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-white text-ink-500 "
                   aria-hidden="true"
                 >
                   <Calendar className="h-6 w-6" />
                 </span>
-                <h2 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">
+                <h2 className="mt-4 text-lg font-medium text-ink-950">
                   {t("public.events.emptyTitle", "No upcoming events")}
                 </h2>
-                <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ink-600 ">
                   {t(
                     "public.events.emptyBody",
                     "New free sessions are published regularly. Check back soon or browse the service catalogue in the meantime.",
@@ -160,18 +160,18 @@ export default function EventsPage() {
                 </p>
                 <Link
                   to="/services"
-                  className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-sky-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+                  className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-ink-900 px-4 text-sm font-semibold text-white transition-colors hover:bg-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                 >
                   {t("home.browseServices")}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </div>
             ) : (
-              <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <ul className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                 {events.map((event) => (
                   <li key={event.id}>
-                    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
-                      <div className="relative h-32 w-full overflow-hidden bg-sky-50 dark:bg-slate-800">
+                    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-paper-line bg-white transition-colors hover:border-ink-300">
+                      <div className="relative h-36 w-full overflow-hidden border-b border-paper-line bg-ink-50">
                         {event.thumbnail ? (
                           <img
                             src={event.thumbnail}
@@ -180,16 +180,16 @@ export default function EventsPage() {
                             className="h-full w-full object-cover"
                           />
                         ) : (
-                          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-sky-100 to-white text-sky-700 dark:from-slate-800 dark:to-slate-900 dark:text-sky-300">
+                          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-ink-100 to-white text-ink-900 ">
                             <Video className="h-8 w-8" aria-hidden="true" />
                           </div>
                         )}
                         <div className="absolute left-3 top-3 flex flex-wrap gap-2">
-                          <span className="rounded-full bg-emerald-600 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white">
+                          <span className="rounded-full border border-paper-line bg-white/95 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-700 backdrop-blur">
                             {t("public.events.free", "Free")}
                           </span>
                           {event.isRecorded && (
-                            <span className="rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-700 backdrop-blur dark:bg-slate-950/80 dark:text-slate-200">
+                            <span className="rounded-full border border-paper-line bg-white/95 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-500 backdrop-blur">
                               {t("public.events.recorded", "Recorded")}
                             </span>
                           )}
@@ -197,20 +197,22 @@ export default function EventsPage() {
                       </div>
 
                       <div className="flex flex-1 flex-col p-5">
-                        <h3 className="text-base font-bold leading-snug text-slate-900 dark:text-white">
+                        <h3 className="text-[16px] font-medium leading-snug tracking-[-0.01em] text-ink-950">
                           {event.title}
                         </h3>
-                        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                        <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-ink-500">
                           {event.description}
                         </p>
 
-                        <dl className="mt-4 space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
+                        <dl className="mt-4 space-y-1.5 font-mono text-[11px] text-ink-500">
                           <div className="flex items-center gap-2">
                             <Calendar
                               className="h-3.5 w-3.5 shrink-0"
                               aria-hidden="true"
                             />
-                            <dt className="sr-only">{t("public.events.date", "Date")}</dt>
+                            <dt className="sr-only">
+                              {t("public.events.date", "Date")}
+                            </dt>
                             <dd>{formatDate(event.eventDate)}</dd>
                           </div>
                           <div className="flex items-center gap-2">
@@ -218,7 +220,9 @@ export default function EventsPage() {
                               className="h-3.5 w-3.5 shrink-0"
                               aria-hidden="true"
                             />
-                            <dt className="sr-only">{t("public.events.time", "Time")}</dt>
+                            <dt className="sr-only">
+                              {t("public.events.time", "Time")}
+                            </dt>
                             <dd>
                               {event.startTime}
                               {event.timezone ? ` ${event.timezone}` : ""}
@@ -229,7 +233,9 @@ export default function EventsPage() {
                               className="h-3.5 w-3.5 shrink-0"
                               aria-hidden="true"
                             />
-                            <dt className="sr-only">{t("public.events.capacity", "Capacity")}</dt>
+                            <dt className="sr-only">
+                              {t("public.events.capacity", "Capacity")}
+                            </dt>
                             <dd>
                               {t(
                                 "public.events.registered",
@@ -243,7 +249,7 @@ export default function EventsPage() {
                           </div>
                         </dl>
 
-                        <p className="mt-3 text-xs font-medium text-slate-500 dark:text-slate-500">
+                        <p className="mt-3 text-[11.5px] text-ink-500">
                           {t("public.events.hostedBy", "Hosted by {host}", {
                             host: eventHostName(event),
                           })}
@@ -253,7 +259,7 @@ export default function EventsPage() {
                           <button
                             type="button"
                             onClick={() => setDetail(event)}
-                            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border border-paper-line bg-white px-3 text-[13px] font-medium text-ink-700 transition-colors hover:border-ink-300 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                           >
                             {t("public.events.details", "Details")}
                           </button>
@@ -261,11 +267,17 @@ export default function EventsPage() {
                             type="button"
                             onClick={() => setRegisterEvent(event)}
                             disabled={event.registrationOpen === false}
-                            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-sky-700 px-3 text-sm font-semibold text-white transition-colors hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-ink-900 px-3 text-[13px] font-medium text-white transition-colors hover:bg-ink-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             {event.registrationOpen === false
-                              ? t("public.events.registrationClosed", "Registration closed")
-                              : t("public.events.registerFree", "Register free")}
+                              ? t(
+                                  "public.events.registrationClosed",
+                                  "Registration closed",
+                                )
+                              : t(
+                                  "public.events.registerFree",
+                                  "Register free",
+                                )}
                           </button>
                         </div>
                       </div>
@@ -290,24 +302,30 @@ export default function EventsPage() {
         {detail && (
           <div className="text-left">
             <div className="flex flex-wrap gap-2">
-              <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400">
+              <span className="rounded-full border border-paper-line px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-600">
                 {t("public.events.free", "Free")}
               </span>
               {detail.isRecorded && (
-                <span className="rounded-full bg-sky-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-sky-800 dark:bg-sky-500/10 dark:text-sky-300">
+                <span className="rounded-full border border-paper-line px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-500">
                   {t("public.events.recorded", "Recorded")}
                 </span>
               )}
             </div>
 
-            <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            <p className="mt-3 text-sm leading-relaxed text-ink-600 ">
               {detail.description}
             </p>
 
             <dl className="mt-4 grid gap-2 text-sm">
-              <Row label={t("public.events.host", "Host")} value={eventHostName(detail)} />
               <Row
-                label={t("public.events.registrationDeadline", "Registration deadline")}
+                label={t("public.events.host", "Host")}
+                value={eventHostName(detail)}
+              />
+              <Row
+                label={t(
+                  "public.events.registrationDeadline",
+                  "Registration deadline",
+                )}
                 value={formatDate(detail.registrationDeadline)}
               />
               <Row
@@ -315,7 +333,10 @@ export default function EventsPage() {
                 value={`${detail.registeredCount} / ${detail.capacity}`}
               />
               {detail.notes && (
-                <Row label={t("public.events.notes", "Notes")} value={detail.notes} />
+                <Row
+                  label={t("public.events.notes", "Notes")}
+                  value={detail.notes}
+                />
               )}
             </dl>
 
@@ -327,7 +348,7 @@ export default function EventsPage() {
                   setDetail(null);
                 }}
                 disabled={detail.registrationOpen === false}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-sky-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-ink-900 px-4 text-sm font-semibold text-white transition-colors hover:bg-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Video className="h-4 w-4" aria-hidden="true" />
                 {detail.registrationOpen === false
@@ -354,10 +375,8 @@ export default function EventsPage() {
 function Row({ label, value }) {
   return (
     <div className="flex items-start justify-between gap-4">
-      <dt className="text-slate-500 dark:text-slate-400">{label}</dt>
-      <dd className="text-right font-semibold text-slate-900 dark:text-white">
-        {value || "—"}
-      </dd>
+      <dt className="text-ink-500 ">{label}</dt>
+      <dd className="text-right font-semibold text-ink-950 ">{value || "—"}</dd>
     </div>
   );
 }

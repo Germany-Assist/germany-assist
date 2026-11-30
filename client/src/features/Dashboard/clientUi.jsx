@@ -8,18 +8,18 @@ export const cx = (...parts) => parts.filter(Boolean).join(" ");
 
 const BUTTON_VARIANTS = {
   primary:
-    "bg-sky-700 text-white border border-sky-700 hover:bg-sky-800 hover:border-sky-800",
+    "bg-ink-900 text-white border border-ink-900 hover:bg-ink-950 hover:border-ink-950",
   secondary:
-    "bg-white text-slate-700 border border-slate-300 hover:border-sky-600 hover:text-sky-700",
+    "bg-white text-ink-700 border border-ink-300 hover:border-ink-700 hover:text-ink-900",
   ghost:
-    "bg-transparent text-slate-600 border border-transparent hover:bg-slate-100 hover:text-slate-900",
+    "bg-transparent text-ink-600 border border-transparent hover:bg-ink-100 hover:text-ink-950",
   danger:
     "bg-rose-600 text-white border border-rose-600 hover:bg-rose-700 hover:border-rose-700",
 };
 
 export function buttonClasses(variant = "primary", extra = "") {
   return cx(
-    "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 disabled:cursor-not-allowed disabled:opacity-50",
+    "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:cursor-not-allowed disabled:opacity-50",
     BUTTON_VARIANTS[variant] || BUTTON_VARIANTS.primary,
     extra,
   );
@@ -51,7 +51,14 @@ export function Button({
   );
 }
 
-export function LinkButton({ to, variant = "secondary", icon: Icon, children, className = "", ...props }) {
+export function LinkButton({
+  to,
+  variant = "secondary",
+  icon: Icon,
+  children,
+  className = "",
+  ...props
+}) {
   return (
     <Link to={to} className={buttonClasses(variant, className)} {...props}>
       {Icon && <Icon size={16} aria-hidden="true" />}
@@ -64,11 +71,11 @@ export function PageHeader({ title, description, actions }) {
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+        <h1 className="text-2xl font-bold tracking-tight text-ink-950 sm:text-3xl">
           {title}
         </h1>
         {description && (
-          <p className="mt-1.5 max-w-3xl text-sm leading-6 text-slate-500">
+          <p className="mt-1.5 max-w-3xl text-sm leading-6 text-ink-500">
             {description}
           </p>
         )}
@@ -83,7 +90,7 @@ export function Card({ children, className = "", as = "section" }) {
   return (
     <Element
       className={cx(
-        "rounded-2xl border border-slate-200 bg-white shadow-sm",
+        "rounded-2xl border border-ink-200 bg-white shadow-sm",
         className,
       )}
     >
@@ -96,14 +103,14 @@ export function CardHeader({ title, description, actions, className = "" }) {
   return (
     <div
       className={cx(
-        "flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between",
+        "flex flex-col gap-3 border-b border-ink-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between",
         className,
       )}
     >
       <div className="min-w-0">
-        <h2 className="text-base font-semibold text-slate-900">{title}</h2>
+        <h2 className="text-base font-semibold text-ink-950">{title}</h2>
         {description && (
-          <p className="mt-0.5 text-sm text-slate-500">{description}</p>
+          <p className="mt-0.5 text-sm text-ink-500">{description}</p>
         )}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -112,11 +119,11 @@ export function CardHeader({ title, description, actions, className = "" }) {
 }
 
 const TONES = {
-  sky: "bg-sky-50 text-sky-700 ring-sky-600/20",
+  sky: "bg-ink-50 text-ink-900 ring-ink-700/20",
   green: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
   amber: "bg-amber-50 text-amber-700 ring-amber-600/20",
   red: "bg-rose-50 text-rose-700 ring-rose-600/20",
-  slate: "bg-slate-100 text-slate-600 ring-slate-500/20",
+  slate: "bg-ink-100 text-ink-600 ring-ink-500/20",
   indigo: "bg-indigo-50 text-indigo-700 ring-indigo-600/20",
 };
 
@@ -239,7 +246,7 @@ export function StatCard({
 }) {
   const Icon = icon;
   const toneClasses = {
-    sky: "bg-sky-50 text-sky-700",
+    sky: "bg-ink-50 text-ink-900",
     green: "bg-emerald-50 text-emerald-700",
     amber: "bg-amber-50 text-amber-700",
     red: "bg-rose-50 text-rose-700",
@@ -248,7 +255,7 @@ export function StatCard({
   const content = (
     <>
       <div className="flex items-start justify-between gap-3">
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <p className="text-xs font-semibold uppercase tracking-wide text-ink-500">
           {label}
         </p>
         {Icon && (
@@ -263,25 +270,25 @@ export function StatCard({
         )}
       </div>
       {loading ? (
-        <div className="mt-3 h-8 w-20 animate-pulse rounded-lg bg-slate-100" />
+        <div className="mt-3 h-8 w-20 animate-pulse rounded-lg bg-ink-100" />
       ) : (
-        <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
+        <p className="mt-2 text-3xl font-bold tracking-tight text-ink-950">
           {value}
         </p>
       )}
-      {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-ink-500">{hint}</p>}
     </>
   );
 
   const className =
-    "block rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition";
+    "block rounded-2xl border border-ink-200 bg-white p-5 shadow-sm transition";
   if (to) {
     return (
       <Link
         to={to}
         className={cx(
           className,
-          "hover:border-sky-300 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700",
+          "hover:border-ink-300 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900",
         )}
       >
         {content}
@@ -291,23 +298,18 @@ export function StatCard({
   return <div className={className}>{content}</div>;
 }
 
-export function EmptyState({
-  icon = Inbox,
-  title,
-  description,
-  action,
-}) {
+export function EmptyState({ icon = Inbox, title, description, action }) {
   const t = useT();
   const Icon = icon;
   const heading = title ?? t("client.ui.emptyTitle");
   return (
     <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
-      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
+      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-ink-100 text-ink-500">
         <Icon size={26} aria-hidden="true" />
       </span>
-      <h2 className="mt-4 text-base font-semibold text-slate-900">{heading}</h2>
+      <h2 className="mt-4 text-base font-semibold text-ink-950">{heading}</h2>
       {description && (
-        <p className="mt-1 max-w-md text-sm leading-6 text-slate-500">
+        <p className="mt-1 max-w-md text-sm leading-6 text-ink-500">
           {description}
         </p>
       )}
@@ -319,7 +321,7 @@ export function EmptyState({
 export function Skeleton({ className = "" }) {
   return (
     <div
-      className={cx("animate-pulse rounded-xl bg-slate-100", className)}
+      className={cx("animate-pulse rounded-xl bg-ink-100", className)}
       aria-hidden="true"
     />
   );
@@ -334,7 +336,7 @@ export function LoadingState({ label, rows = 3 }) {
       {Array.from({ length: rows }).map((_, index) => (
         <div
           key={index}
-          className="rounded-2xl border border-slate-200 bg-white p-5"
+          className="rounded-2xl border border-ink-200 bg-white p-5"
         >
           <Skeleton className="h-4 w-1/3" />
           <Skeleton className="mt-3 h-3 w-2/3" />
@@ -389,7 +391,14 @@ export function InlineNotice({ tone = "success", children }) {
   );
 }
 
-export function Field({ label, hint, error, required, children, className = "" }) {
+export function Field({
+  label,
+  hint,
+  error,
+  required,
+  children,
+  className = "",
+}) {
   const id = useId();
   const child =
     React.isValidElement(children) && !children.props.id
@@ -403,7 +412,7 @@ export function Field({ label, hint, error, required, children, className = "" }
   return (
     <div className={cx("space-y-1.5", className)}>
       {label && (
-        <label htmlFor={id} className="block text-sm font-medium text-slate-700">
+        <label htmlFor={id} className="block text-sm font-medium text-ink-700">
           {label}
           {required && (
             <span className="ml-1 text-rose-600" aria-hidden="true">
@@ -418,7 +427,7 @@ export function Field({ label, hint, error, required, children, className = "" }
           id={`${id}-hint`}
           className={cx(
             "text-xs leading-5",
-            error ? "text-rose-700" : "text-slate-500",
+            error ? "text-rose-700" : "text-ink-500",
           )}
         >
           {error || hint}
@@ -429,7 +438,7 @@ export function Field({ label, hint, error, required, children, className = "" }
 }
 
 export const inputClasses =
-  "block min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600/20 disabled:bg-slate-50 disabled:text-slate-500";
+  "block min-h-11 w-full rounded-xl border border-ink-300 bg-white px-3.5 py-2.5 text-sm text-ink-950 placeholder:text-ink-400 focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-ink-700/20 disabled:bg-ink-50 disabled:text-ink-500";
 
 export function Input({ className = "", ...props }) {
   return <input className={cx(inputClasses, className)} {...props} />;
@@ -473,7 +482,7 @@ export function Avatar({ src, name = "", size = "md", className = "" }) {
   return (
     <span
       className={cx(
-        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-sky-700 font-bold text-white",
+        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-ink-900 font-bold text-white",
         sizes[size] || sizes.md,
         className,
       )}
@@ -502,9 +511,9 @@ export function Pagination({ page = 1, totalPages = 1, onChange, label }) {
   return (
     <nav
       aria-label={label ?? t("client.ui.pagination")}
-      className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-5 py-4"
+      className="flex flex-wrap items-center justify-between gap-3 border-t border-ink-100 px-5 py-4"
     >
-      <p className="text-sm text-slate-500">
+      <p className="text-sm text-ink-500">
         {t("client.ui.pageOf", null, { page, total: totalPages })}
       </p>
       <div className="flex gap-2">
@@ -574,9 +583,10 @@ export function formatDateTime(value, fallback = "—") {
 
 export function formatTime(value, fallback = "") {
   const numeric = Number(value);
-  const date = Number.isFinite(numeric) && String(value).length > 8
-    ? new Date(numeric)
-    : new Date(value);
+  const date =
+    Number.isFinite(numeric) && String(value).length > 8
+      ? new Date(numeric)
+      : new Date(value);
   if (Number.isNaN(date.getTime())) return fallback;
   return date.toLocaleTimeString(activeLocale(), {
     hour: "2-digit",
@@ -631,7 +641,10 @@ export function errorText(error, fallback, t) {
 export function Spinner({ label }) {
   const t = useT();
   return (
-    <span role="status" className="inline-flex items-center gap-2 text-sm text-slate-500">
+    <span
+      role="status"
+      className="inline-flex items-center gap-2 text-sm text-ink-500"
+    >
       <Loader2 size={16} className="animate-spin" aria-hidden="true" />
       <span className="sr-only">{label ?? t("client.ui.loading")}</span>
     </span>

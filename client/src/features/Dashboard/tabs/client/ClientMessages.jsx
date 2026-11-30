@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { jwtDecode } from "jwt-decode";
 import {
@@ -9,6 +15,8 @@ import {
   Search,
   Send,
   ShieldCheck,
+  ShoppingBag,
+  ExternalLink,
 } from "lucide-react";
 import { useAuth } from "../../../../contexts/AuthContext";
 import {
@@ -16,6 +24,7 @@ import {
   getConversations,
   markConversationSeen,
   sendChatMessage,
+  startOrderConversation,
 } from "../../../../api/providerPortalApi";
 import { useT } from "../../../../i18n/index.jsx";
 import {
@@ -31,6 +40,7 @@ import {
   PageHeader,
   errorText,
   formatDateTime,
+  formatMoney,
   formatTime,
   timeAgo,
 } from "../../clientUi";
@@ -38,12 +48,48 @@ import {
 function otherParticipant(conversation) {
   return conversation?.participants?.[0] || null;
 }
+
+function OrderContext({ order }) {
+  if (!order) return null;
+  return (
+    <div className="rounded-xl border border-ink-200 bg-ink-50/70 p-3 text-xs text-ink-600">
+      <div className="flex flex-wrap items-center gap-2">
+        <ShoppingBag size={14} className="text-ink-900" aria-hidden="true" />
+        <span className="font-mono font-semibold text-ink-950">
+          #{order.orderId}
+        </span>
+        <span className="font-semibold text-ink-950">
+          {order.serviceTitle || "Service"}
+        </span>
+        {order.optionLabel && <span>· {order.optionLabel}</span>}
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span>{formatMoney(order.amount, order.currency)}</span>
+        <span>
+          {order.serviceType === "timeline" ? "Timeline" : "One-time"}
+        </span>
+        {order.provider?.name && <span>Provider: {order.provider.name}</span>}
+        {order.client?.name && <span>Client: {order.client.name}</span>}
+        <Badge tone={order.status === "completed" ? "green" : "blue"}>
+          {String(order.status || "").replace(/_/g, " ")}
+        </Badge>
+        <Link
+          to={`/dashboard/orders/${order.orderId}`}
+          className="inline-flex items-center gap-1 font-semibold text-ink-900 hover:text-ink-950"
+        >
+          View order <ExternalLink size={11} aria-hidden="true" />
+        </Link>
+      </div>
+    </div>
+  );
+}
 export default function ClientMessages() {
   const t = useT();
   const { accessToken } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedConversation = searchParams.get("conversation") || "";
   const requestedWith = searchParams.get("with") || "";
+  const requestedOrder = searchParams.get("order") || "";
 
   const [conversations, setConversations] = useState([]);
   const [listLoading, setListLoading] = useState(true);
@@ -62,6 +108,7 @@ export default function ClientMessages() {
   const messagesEndRef = useRef(null);
   const messagesContainerRef = useRef(null);
   const textareaRef = useRef(null);
+  const orderResolvedRef = useRef("");
 
   const currentUserId = useMemo(() => {
     if (!accessToken) return null;
@@ -89,15 +136,22 @@ export default function ClientMessages() {
     loadConversations();
   }, [loadConversations, listReloadKey]);
 
-  // Resolve ?conversation=<id> and ?with=<email|id|name> once conversations are loaded.
+  // Resolve ?conversation=<id>, ?with=<email|id|name> and ?order=<orderId>
+  // once conversations are loaded. Order links always open the order thread,
+  // creating it on the server the first time.
   useEffect(() => {
-    if (conversations.length === 0) return;
     if (selectedId) return;
+    if (listLoading) return;
 
     let match = null;
     if (requestedConversation) {
       match = conversations.find(
         (item) => String(item.id) === String(requestedConversation),
+      );
+    }
+    if (!match && requestedOrder) {
+      match = conversations.find(
+        (item) => String(item.orderId) === String(requestedOrder),
       );
     }
     if (!match && requestedWith) {
@@ -120,33 +174,57 @@ export default function ClientMessages() {
     if (match) {
       setWithNotice("");
       setSelectedId(match.id);
+      return;
     }
-  }, [conversations, selectedId, requestedConversation, requestedWith, t]);
+    if (requestedOrder && orderResolvedRef.current !== requestedOrder) {
+      orderResolvedRef.current = requestedOrder;
+      (async () => {
+        try {
+          const conversation = await startOrderConversation(requestedOrder);
+          setConversations((current) => [conversation, ...current]);
+          setSelectedId(conversation.id);
+        } catch (err) {
+          setWithNotice(errorText(err, t("client.messages.loadError"), t));
+        }
+      })();
+    }
+  }, [
+    conversations,
+    selectedId,
+    listLoading,
+    requestedConversation,
+    requestedWith,
+    requestedOrder,
+    t,
+  ]);
 
-  const loadThread = useCallback(async (conversationId) => {
-    setThreadLoading(true);
-    setThreadError("");
-    setSendError("");
-    try {
-      const response = await getConversation(conversationId);
-      setThread(response);
-      setConversations((current) =>
-        current.map((item) =>
-          item.id === conversationId ? { ...item, unread: 0 } : item,
-        ),
-      );
+  const loadThread = useCallback(
+    async (conversationId) => {
+      setThreadLoading(true);
+      setThreadError("");
+      setSendError("");
       try {
-        await markConversationSeen(conversationId);
-      } catch {
-        // Reading the thread still works even if the seen update fails.
+        const response = await getConversation(conversationId);
+        setThread(response);
+        setConversations((current) =>
+          current.map((item) =>
+            item.id === conversationId ? { ...item, unread: 0 } : item,
+          ),
+        );
+        try {
+          await markConversationSeen(conversationId);
+        } catch {
+          // Reading the thread still works even if the seen update fails.
+        }
+      } catch (err) {
+        setThread(null);
+        setThreadError(errorText(err, t("client.messages.threadError"), t));
+      } finally {
+        setThreadLoading(false);
       }
-    } catch (err) {
-      setThread(null);
-      setThreadError(errorText(err, t("client.messages.threadError"), t));
-    } finally {
-      setThreadLoading(false);
-    }
-  }, [t]);
+    },
+    [t],
+  );
 
   useEffect(() => {
     if (!selectedId) {
@@ -256,7 +334,9 @@ export default function ClientMessages() {
 
   const activeParticipant = otherParticipant(thread);
   const activeTitle = thread
-    ? activeParticipant?.name || activeParticipant?.email || t("client.messages.conversation")
+    ? activeParticipant?.name ||
+      activeParticipant?.email ||
+      t("client.messages.conversation")
     : "";
 
   return (
@@ -281,20 +361,20 @@ export default function ClientMessages() {
 
       {withNotice && <InlineNotice tone="error">{withNotice}</InlineNotice>}
 
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-sm">
         <div className="grid min-h-[32rem] lg:grid-cols-[20rem_minmax(0,1fr)]">
           <section
             aria-label={t("client.messages.listAria")}
-            className={`${selectedId ? "hidden lg:flex" : "flex"} min-h-0 flex-col border-b border-slate-200 lg:border-b-0 lg:border-r`}
+            className={`${selectedId ? "hidden lg:flex" : "flex"} min-h-0 flex-col border-b border-ink-200 lg:border-b-0 lg:border-r`}
           >
-            <div className="border-b border-slate-100 p-3">
+            <div className="border-b border-ink-100 p-3">
               <label htmlFor="conversation-search" className="sr-only">
                 {t("client.messages.searchLabel")}
               </label>
               <div className="relative">
                 <Search
                   size={17}
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-500"
                   aria-hidden="true"
                 />
                 <Input
@@ -318,7 +398,10 @@ export default function ClientMessages() {
               </div>
             ) : listLoading ? (
               <div className="p-4">
-                <LoadingState label={t("client.messages.listLoading")} rows={3} />
+                <LoadingState
+                  label={t("client.messages.listLoading")}
+                  rows={3}
+                />
               </div>
             ) : filteredConversations.length === 0 ? (
               <EmptyState
@@ -337,7 +420,7 @@ export default function ClientMessages() {
                   !search && (
                     <Link
                       to="/dashboard/orders"
-                      className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:border-sky-500 hover:text-sky-700"
+                      className="inline-flex min-h-11 items-center rounded-xl border border-ink-300 px-4 py-2.5 text-sm font-semibold text-ink-700 hover:border-ink-500 hover:text-ink-900"
                     >
                       {t("client.messages.goOrders")}
                     </Link>
@@ -345,7 +428,7 @@ export default function ClientMessages() {
                 }
               />
             ) : (
-              <ul className="min-h-0 flex-1 divide-y divide-slate-100 overflow-y-auto">
+              <ul className="min-h-0 flex-1 divide-y divide-ink-100 overflow-y-auto">
                 {filteredConversations.map((conversation) => {
                   const participant = otherParticipant(conversation);
                   const title =
@@ -355,24 +438,29 @@ export default function ClientMessages() {
                   const preview =
                     conversation.lastMessage?.body ||
                     t("client.messages.noMessagesPreview");
-                  const selected = String(selectedId) === String(conversation.id);
+                  const selected =
+                    String(selectedId) === String(conversation.id);
                   return (
                     <li key={conversation.id}>
                       <button
                         type="button"
                         onClick={() => selectConversation(conversation.id)}
                         aria-pressed={selected}
-                        className={`flex min-h-20 w-full items-start gap-3 px-4 py-3 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sky-700 ${
-                          selected ? "bg-sky-50" : "hover:bg-slate-50"
+                        className={`flex min-h-20 w-full items-start gap-3 px-4 py-3 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ink-900 ${
+                          selected ? "bg-ink-50" : "hover:bg-ink-50"
                         }`}
                       >
-                        <Avatar src={participant?.image} name={title} size="md" />
+                        <Avatar
+                          src={participant?.image}
+                          name={title}
+                          size="md"
+                        />
                         <span className="min-w-0 flex-1">
                           <span className="flex items-center justify-between gap-2">
-                            <span className="truncate text-sm font-semibold text-slate-900">
+                            <span className="truncate text-sm font-semibold text-ink-950">
                               {title}
                             </span>
-                            <span className="shrink-0 text-xs text-slate-400">
+                            <span className="shrink-0 text-xs text-ink-500">
                               {timeAgo(
                                 conversation.updatedAt ||
                                   conversation.lastMessage?.timestamp,
@@ -381,11 +469,19 @@ export default function ClientMessages() {
                             </span>
                           </span>
                           <span className="mt-0.5 flex items-center gap-2">
-                            <span className="line-clamp-1 flex-1 text-sm text-slate-500">
-                              {preview}
+                            <span className="min-w-0 flex-1">
+                              <span className="line-clamp-1 block text-sm text-ink-500">
+                                {preview}
+                              </span>
+                              {conversation.order && (
+                                <span className="mt-0.5 line-clamp-1 block text-[11px] font-semibold text-ink-900">
+                                  #{conversation.order.orderId} ·{" "}
+                                  {conversation.order.serviceTitle}
+                                </span>
+                              )}
                             </span>
                             {conversation.unread > 0 && (
-                              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-sky-700 px-1.5 py-0.5 text-[11px] font-bold text-white">
+                              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-ink-900 px-1.5 py-0.5 text-[11px] font-bold text-white">
                                 {conversation.unread}
                               </span>
                             )}
@@ -413,12 +509,12 @@ export default function ClientMessages() {
               </div>
             ) : (
               <>
-                <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 px-3 py-3 sm:px-4">
+                <div className="flex flex-wrap items-center gap-3 border-b border-ink-100 px-3 py-3 sm:px-4">
                   <button
                     type="button"
                     onClick={closeThread}
                     aria-label={t("client.messages.back")}
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 lg:hidden"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-ink-500 hover:bg-ink-100 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 lg:hidden"
                   >
                     <ArrowLeft size={20} aria-hidden="true" />
                   </button>
@@ -428,10 +524,10 @@ export default function ClientMessages() {
                     size="sm"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-slate-900">
+                    <p className="truncate text-sm font-semibold text-ink-950">
                       {activeTitle}
                     </p>
-                    <p className="truncate text-xs text-slate-500">
+                    <p className="truncate text-xs text-ink-500">
                       {activeParticipant?.email ||
                         t("client.messages.serviceProvider")}
                     </p>
@@ -446,15 +542,21 @@ export default function ClientMessages() {
                     type="button"
                     onClick={() => loadThread(selectedId)}
                     aria-label={t("client.messages.refreshThread")}
-                    className="flex h-11 w-11 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+                    className="flex h-11 w-11 items-center justify-center rounded-xl text-ink-500 hover:bg-ink-100 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                   >
                     <RefreshCw size={18} aria-hidden="true" />
                   </button>
                 </div>
 
+                {thread?.order && (
+                  <div className="border-b border-ink-100 px-3 py-3 sm:px-4">
+                    <OrderContext order={thread.order} />
+                  </div>
+                )}
+
                 <div
                   ref={messagesContainerRef}
-                  className="min-h-0 flex-1 overflow-y-auto bg-slate-50/60 px-3 py-4 sm:px-4"
+                  className="min-h-0 flex-1 overflow-y-auto bg-ink-50/60 px-3 py-4 sm:px-4"
                 >
                   {threadError ? (
                     <ErrorState
@@ -479,14 +581,17 @@ export default function ClientMessages() {
                         const own = isOwnMessage(message);
                         return (
                           <li
-                            key={message.id || `${message.timestamp}-${message.body}`}
+                            key={
+                              message.id ||
+                              `${message.timestamp}-${message.body}`
+                            }
                             className={`flex ${own ? "justify-end" : "justify-start"}`}
                           >
                             <div
                               className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm shadow-sm sm:max-w-[75%] ${
                                 own
-                                  ? "rounded-br-md bg-sky-700 text-white"
-                                  : "rounded-bl-md border border-slate-200 bg-white text-slate-800"
+                                  ? "rounded-br-md bg-ink-900 text-white"
+                                  : "rounded-bl-md border border-ink-200 bg-white text-ink-900"
                               }`}
                             >
                               <p className="whitespace-pre-line break-words leading-6">
@@ -494,13 +599,15 @@ export default function ClientMessages() {
                               </p>
                               <p
                                 className={`mt-1 flex items-center justify-end gap-1 text-[11px] ${
-                                  own ? "text-sky-100" : "text-slate-400"
+                                  own ? "text-ink-100" : "text-ink-500"
                                 }`}
                               >
                                 <time
                                   dateTime={
                                     Number.isFinite(Number(message.timestamp))
-                                      ? new Date(Number(message.timestamp)).toISOString()
+                                      ? new Date(
+                                          Number(message.timestamp),
+                                        ).toISOString()
                                       : undefined
                                   }
                                   title={formatDateTime(message.timestamp)}
@@ -527,7 +634,7 @@ export default function ClientMessages() {
 
                 <form
                   onSubmit={handleSend}
-                  className="border-t border-slate-100 bg-white p-3"
+                  className="border-t border-ink-100 bg-white p-3"
                 >
                   {sendError && (
                     <div className="mb-2">
@@ -553,10 +660,10 @@ export default function ClientMessages() {
                     maxLength={1000}
                     rows={2}
                     placeholder={t("client.messages.placeholder")}
-                    className="block w-full resize-none rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600/20"
+                    className="block w-full resize-none rounded-xl border border-ink-300 px-3.5 py-2.5 text-sm text-ink-950 placeholder:text-ink-400 focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-ink-700/20"
                   />
                   <div className="mt-2 flex items-center justify-between gap-3">
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-ink-500">
                       {t("client.messages.hint", null, {
                         count: body.length,
                       })}
@@ -577,7 +684,7 @@ export default function ClientMessages() {
         </div>
       </div>
 
-      <Card className="p-4 text-sm text-slate-500">
+      <Card className="p-4 text-sm text-ink-500">
         {t("client.messages.disclaimer")}
       </Card>
     </div>

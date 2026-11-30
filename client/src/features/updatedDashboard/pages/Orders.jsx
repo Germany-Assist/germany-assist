@@ -13,8 +13,8 @@ import {
   serviceProviderCloseOrder,
 } from "../../../api/serviceProviderApis";
 import {
-  getConversations,
   sendChatMessage,
+  startOrderConversation,
 } from "../../../api/providerPortalApi";
 import { useT } from "../../../i18n";
 import {
@@ -124,7 +124,12 @@ export default function Orders() {
     if (!debouncedSearch) return orders;
     const needle = debouncedSearch.toLowerCase();
     return orders.filter((order) =>
-      [order.serviceTitle, order.client?.name, order.client?.email, order.orderId]
+      [
+        order.serviceTitle,
+        order.client?.name,
+        order.client?.email,
+        order.orderId,
+      ]
         .filter(Boolean)
         .some((value) => String(value).toLowerCase().includes(needle)),
     );
@@ -144,20 +149,12 @@ export default function Orders() {
     try {
       const note = deliveryNote.trim();
       if (note) {
-        const conversationData = await getConversations();
-        const conversations = conversationData?.data || [];
-        const clientEmail = actionOrder.client?.email?.toLowerCase();
-        const conversation = conversations.find((item) =>
-          (item.participants || []).some(
-            (participant) =>
-              (clientEmail && participant.email?.toLowerCase() === clientEmail) ||
-              (actionOrder.client?.name &&
-                participant.name === actionOrder.client.name),
-          ),
-        );
-        if (conversation) {
+        try {
+          const conversation = await startOrderConversation(
+            actionOrder.orderId,
+          );
           await sendChatMessage(conversation.id, `Delivery note: ${note}`);
-        } else {
+        } catch {
           noteSkipped = true;
         }
       }
@@ -186,7 +183,11 @@ export default function Orders() {
         title={t("home.orders")}
         subtitle={t("provider.orders.subtitle")}
         actions={
-          <Button variant="secondary" icon={RefreshCw} onClick={() => load(meta.page)}>
+          <Button
+            variant="secondary"
+            icon={RefreshCw}
+            onClick={() => load(meta.page)}
+          >
             {t("provider.common.refresh")}
           </Button>
         }
@@ -205,7 +206,14 @@ export default function Orders() {
           title={t("provider.orders.count", { count: meta.total || 0 })}
           subtitle={t("provider.orders.escrowHint")}
           actions={
-            <div style={{ position: "relative", minWidth: "220px", flex: 1, maxWidth: "320px" }}>
+            <div
+              style={{
+                position: "relative",
+                minWidth: "220px",
+                flex: 1,
+                maxWidth: "320px",
+              }}
+            >
               <Search
                 size={13}
                 color={C.muted}
@@ -242,7 +250,13 @@ export default function Orders() {
           />
         ) : (
           <div style={{ overflowX: "auto" }} className="ga-scroll">
-            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12px" }}>
+            <table
+              style={{
+                width: "100%",
+                borderCollapse: "collapse",
+                fontSize: "12px",
+              }}
+            >
               <thead>
                 <tr style={{ textAlign: "left", color: C.muted }}>
                   {[
@@ -254,33 +268,46 @@ export default function Orders() {
                     "provider.table.status",
                     "provider.table.action",
                   ].map((headerKey) => (
-                      <th
-                        key={headerKey}
-                        style={{
-                          padding: "9px 14px",
-                          fontSize: "10px",
-                          fontWeight: 700,
-                          letterSpacing: "0.06em",
-                          textTransform: "uppercase",
-                          borderBottom: `1px solid ${C.border}`,
-                          whiteSpace: "nowrap",
-                        }}
-                      >
-                        {t(headerKey)}
-                      </th>
-                    ))}
+                    <th
+                      key={headerKey}
+                      style={{
+                        padding: "9px 14px",
+                        fontSize: "10px",
+                        fontWeight: 700,
+                        letterSpacing: "0.06em",
+                        textTransform: "uppercase",
+                        borderBottom: `1px solid ${C.border}`,
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      {t(headerKey)}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody>
                 {filtered.map((order) => {
                   const st = status(order);
-                  const chatHref = order.client?.email
-                    ? `/updated-dashboard/messages?with=${encodeURIComponent(order.client.email)}`
-                    : "/updated-dashboard/messages";
+                  const chatHref = order.orderId
+                    ? `/updated-dashboard/messages?order=${encodeURIComponent(order.orderId)}`
+                    : order.client?.email
+                      ? `/updated-dashboard/messages?with=${encodeURIComponent(order.client.email)}`
+                      : "/updated-dashboard/messages";
                   return (
                     <tr key={order.orderId} className="ga-row">
-                      <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)` }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                      <td
+                        style={{
+                          padding: "11px 14px",
+                          borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "8px",
+                          }}
+                        >
                           <div
                             style={{
                               width: "28px",
@@ -297,7 +324,10 @@ export default function Orders() {
                             <PackageCheck size={14} />
                           </div>
                           <div>
-                            <div style={{ fontWeight: 600 }}>{order.serviceTitle || t("provider.common.service")}</div>
+                            <div style={{ fontWeight: 600 }}>
+                              {order.serviceTitle ||
+                                t("provider.common.service")}
+                            </div>
                             <div style={{ fontSize: "10.5px", color: C.muted }}>
                               {order.serviceType === "timeline"
                                 ? t("provider.type.timeline")
@@ -306,8 +336,15 @@ export default function Orders() {
                           </div>
                         </div>
                       </td>
-                      <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)` }}>
-                        <div style={{ fontWeight: 500 }}>{order.client?.name || t("home.roleClient")}</div>
+                      <td
+                        style={{
+                          padding: "11px 14px",
+                          borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                        }}
+                      >
+                        <div style={{ fontWeight: 500 }}>
+                          {order.client?.name || t("home.roleClient")}
+                        </div>
                         <div style={{ fontSize: "10.5px", color: C.muted }}>
                           {order.client?.email || ""}
                         </div>
@@ -315,7 +352,7 @@ export default function Orders() {
                       <td
                         style={{
                           padding: "11px 14px",
-                          borderBottom: `1px solid rgba(2,76,238,0.06)`,
+                          borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
                           fontFamily: "monospace",
                           fontSize: "11px",
                         }}
@@ -327,27 +364,57 @@ export default function Orders() {
                           #{order.orderId}
                         </Link>
                       </td>
-                      <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)` }}>
+                      <td
+                        style={{
+                          padding: "11px 14px",
+                          borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                        }}
+                      >
                         {formatDate(order.createdAt)}
                       </td>
-                      <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)`, fontWeight: 700 }}>
+                      <td
+                        style={{
+                          padding: "11px 14px",
+                          borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                          fontWeight: 700,
+                        }}
+                      >
                         {money(order.amount)}
                       </td>
-                      <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)` }}>
+                      <td
+                        style={{
+                          padding: "11px 14px",
+                          borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                        }}
+                      >
                         <Badge tone={st.tone}>{t(st.labelKey)}</Badge>
                       </td>
-                      <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)` }}>
-                        <div style={{ display: "flex", gap: "5px", flexWrap: "wrap" }}>
-                          {order.status === "active" && order.serviceType === "oneTime" && (
-                            <Button
-                              variant="success"
-                              onClick={() => openDeliver(order)}
-                              style={{ padding: "5px 9px", fontSize: "11px" }}
-                            >
-                              {t("provider.orders.deliver")}
-                            </Button>
-                          )}
-                          <Link to={`/updated-dashboard/orders/${order.orderId}`}>
+                      <td
+                        style={{
+                          padding: "11px 14px",
+                          borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: "flex",
+                            gap: "5px",
+                            flexWrap: "wrap",
+                          }}
+                        >
+                          {order.status === "active" &&
+                            order.serviceType === "oneTime" && (
+                              <Button
+                                variant="success"
+                                onClick={() => openDeliver(order)}
+                                style={{ padding: "5px 9px", fontSize: "11px" }}
+                              >
+                                {t("provider.orders.deliver")}
+                              </Button>
+                            )}
+                          <Link
+                            to={`/updated-dashboard/orders/${order.orderId}`}
+                          >
                             <Button
                               variant="secondary"
                               icon={ExternalLink}
@@ -396,7 +463,11 @@ export default function Orders() {
               })}
             </span>
             <div style={{ display: "flex", gap: "6px" }}>
-              <Button variant="secondary" disabled={meta.page <= 1} onClick={() => load(meta.page - 1)}>
+              <Button
+                variant="secondary"
+                disabled={meta.page <= 1}
+                onClick={() => load(meta.page - 1)}
+              >
                 {t("provider.common.previous")}
               </Button>
               <Button
@@ -439,11 +510,26 @@ export default function Orders() {
           </Field>
         </div>
         {noteStatus && (
-          <div style={{ marginTop: "9px", fontSize: "11.5px", color: C.warn, lineHeight: 1.5 }}>
+          <div
+            style={{
+              marginTop: "9px",
+              fontSize: "11.5px",
+              color: C.warn,
+              lineHeight: 1.5,
+            }}
+          >
             {noteStatus}
           </div>
         )}
-        <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", marginTop: "18px", flexWrap: "wrap" }}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            gap: "8px",
+            marginTop: "18px",
+            flexWrap: "wrap",
+          }}
+        >
           <Button variant="secondary" onClick={() => setActionOrder(null)}>
             {t("common.cancel")}
           </Button>

@@ -16,10 +16,7 @@ import {
 } from "lucide-react";
 import { useProfile } from "../../../contexts/ProfileContext";
 import { useT } from "../../../i18n";
-import {
-  getFinanceSummary,
-  getMyEvents,
-} from "../../../api/providerPortalApi";
+import { getFinanceSummary, getMyEvents } from "../../../api/providerPortalApi";
 import {
   getAllServices,
   serviceProviderGetAllOrders,
@@ -163,7 +160,9 @@ export default function Dashboard() {
         subtitle={t("provider.dashboard.subtitle")}
         actions={
           <Link to="/updated-dashboard/services/new">
-            <Button icon={PlusCircle}>{t("provider.dashboard.addService")}</Button>
+            <Button icon={PlusCircle}>
+              {t("provider.dashboard.addService")}
+            </Button>
           </Link>
         }
       />
@@ -252,7 +251,7 @@ export default function Dashboard() {
                     alignItems: "center",
                     gap: "10px",
                     padding: "11px 16px",
-                    borderBottom: `1px solid rgba(2,76,238,0.06)`,
+                    borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
                   }}
                 >
                   <div
@@ -284,7 +283,8 @@ export default function Dashboard() {
                       {order.serviceTitle || t("provider.common.serviceOrder")}
                     </div>
                     <div style={{ fontSize: "11px", color: C.muted }}>
-                      {order.client?.name || t("home.roleClient")} · {formatDate(order.createdAt)}
+                      {order.client?.name || t("home.roleClient")} ·{" "}
+                      {formatDate(order.createdAt)}
                     </div>
                   </div>
                   <Badge tone={statusTone(order.status)}>
@@ -308,12 +308,27 @@ export default function Dashboard() {
 
         <div style={{ display: "grid", gap: "12px" }}>
           <Card>
-            <CardHeader title={t("provider.dashboard.yourListings")} subtitle={t("provider.dashboard.yourListingsHint")} />
+            <CardHeader
+              title={t("provider.dashboard.yourListings")}
+              subtitle={t("provider.dashboard.yourListingsHint")}
+            />
             <div style={{ padding: "14px 16px", display: "grid", gap: "9px" }}>
               {[
-                { labelKey: "provider.status.online", value: online, tone: "green" },
-                { labelKey: "provider.status.underReview", value: underReview, tone: "warn" },
-                { labelKey: "provider.status.draft", value: drafts, tone: "gray" },
+                {
+                  labelKey: "provider.status.online",
+                  value: online,
+                  tone: "green",
+                },
+                {
+                  labelKey: "provider.status.underReview",
+                  value: underReview,
+                  tone: "warn",
+                },
+                {
+                  labelKey: "provider.status.draft",
+                  value: drafts,
+                  tone: "gray",
+                },
               ].map((row) => (
                 <div
                   key={row.labelKey}
@@ -369,7 +384,10 @@ export default function Dashboard() {
               }
             />
             <div style={{ padding: "14px 16px", display: "grid", gap: "8px" }}>
-              <MetricLine label={t("provider.stat.activeEvents")} value={events?.stats?.active ?? 0} />
+              <MetricLine
+                label={t("provider.stat.activeEvents")}
+                value={events?.stats?.active ?? 0}
+              />
               <MetricLine
                 label={t("provider.stat.totalRegistrations")}
                 value={events?.stats?.totalRegistrations ?? 0}

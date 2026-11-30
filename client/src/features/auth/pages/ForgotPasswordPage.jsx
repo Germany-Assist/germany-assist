@@ -7,6 +7,7 @@ import {
   resetPassword,
 } from "../../../api/authService";
 import { useT } from "../../../i18n";
+import BrandLogo from "../../../components/ui/BrandLogo";
 
 const CODE_LENGTH = 8;
 
@@ -70,10 +71,7 @@ const ForgotPasswordPage = () => {
       startTimer();
     } catch (err) {
       if (!mountedRef.current) return;
-      setError(
-        err.response?.data?.message ||
-          t("auth.forgot.sendFailed"),
-      );
+      setError(err.response?.data?.message || t("auth.forgot.sendFailed"));
     } finally {
       if (mountedRef.current) setIsLoading(false);
     }
@@ -145,10 +143,7 @@ const ForgotPasswordPage = () => {
       setStep(3);
     } catch (err) {
       if (!mountedRef.current) return;
-      setError(
-        err.response?.data?.message ||
-          t("auth.forgot.invalidCode"),
-      );
+      setError(err.response?.data?.message || t("auth.forgot.invalidCode"));
     } finally {
       if (mountedRef.current) setIsLoading(false);
     }
@@ -232,17 +227,18 @@ const ForgotPasswordPage = () => {
       setStep(4);
     } catch (err) {
       if (!mountedRef.current) return;
-      setError(
-        err.response?.data?.message ||
-          t("auth.forgot.resetFailed"),
-      );
+      setError(err.response?.data?.message || t("auth.forgot.resetFailed"));
     } finally {
       if (mountedRef.current) setIsLoading(false);
     }
   };
 
   const strengthLevel = [
-    { labelKey: "auth.forgot.strengthVeryWeak", color: "#DC2626", width: "20%" },
+    {
+      labelKey: "auth.forgot.strengthVeryWeak",
+      color: "#DC2626",
+      width: "20%",
+    },
     { labelKey: "auth.forgot.strengthWeak", color: "#F97316", width: "40%" },
     { labelKey: "auth.forgot.strengthFair", color: "#EAB308", width: "60%" },
     { labelKey: "auth.forgot.strengthStrong", color: "#22C55E", width: "85%" },
@@ -253,41 +249,38 @@ const ForgotPasswordPage = () => {
     },
   ];
   const strength = getPasswordStrength();
-  const strengthInfo = strengthLevel[Math.max(0, strength - 1)] || strengthLevel[0];
+  const strengthInfo =
+    strengthLevel[Math.max(0, strength - 1)] || strengthLevel[0];
 
   const isCodeComplete = code.every(Boolean);
 
   return (
-    <div className="min-h-screen bg-white text-[#111827] font-[Outfit,sans-serif]">
-      <header className="flex items-center justify-between px-4 sm:px-8 py-3.5 border-b border-[#E5E7EB]">
-        <Link to="/" className="flex items-center gap-2.5 no-underline">
-          <div
-            aria-hidden="true"
-            className="w-9 h-9 bg-[#024CEE] rounded-lg flex items-center justify-center"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
-              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-              <polyline points="9 22 9 12 15 12 15 22" />
-            </svg>
-          </div>
-          <span className="text-base font-bold text-[#111827]">
-            Germany<span className="text-[#024CEE]"> Assist</span>
-          </span>
+    <div className="min-h-screen bg-white font-sans text-ink-950">
+      <header className="flex h-16 items-center justify-between gap-2 border-b border-paper-line bg-white px-4 sm:px-8">
+        <Link
+          to="/"
+          className="flex items-center rounded-md no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink-900"
+          aria-label={t("auth.header.homeLabel")}
+        >
+          <BrandLogo />
         </Link>
         <Link
           to="/signin"
-          className="text-sm text-[#6B7280] no-underline hover:text-[#024CEE] flex items-center gap-1.5 min-h-11"
+          className="inline-flex min-h-11 items-center gap-1.5 text-[13px] text-ink-500 no-underline transition-colors hover:text-ink-950"
         >
           <span aria-hidden="true">←</span> {t("auth.forgot.signIn")}
         </Link>
       </header>
 
-      <main className="flex min-h-[calc(100vh-65px)] bg-[#f8faff]">
+      <main className="flex min-h-[calc(100vh-65px)] bg-[#fafafa]">
         <div className="flex-1 flex items-center justify-center p-4 sm:p-5 overflow-auto">
           <div className="w-full max-w-[420px]">
             {step < 4 && (
               <>
-                <div className="flex items-center gap-0 mb-7" aria-hidden="true">
+                <div
+                  className="flex items-center gap-0 mb-7"
+                  aria-hidden="true"
+                >
                   {[1, 2, 3].map((s) => (
                     <React.Fragment key={s}>
                       <div
@@ -295,15 +288,15 @@ const ForgotPasswordPage = () => {
                           s < step
                             ? "border-green-500 bg-green-500 text-white"
                             : s === step
-                              ? "border-[#024CEE] bg-[#024CEE] text-white shadow-[0_0_0_4px_rgba(2,76,238,0.12)]"
-                              : "border-[#E5E7EB] bg-white text-[#6B7280]"
+                              ? "border-[#0a0a0a] bg-[#0a0a0a] text-white shadow-[0_0_0_4px_rgba(10, 10, 10,0.12)]"
+                              : "border-[#ebecED] bg-white text-[#6c6c6c]"
                         }`}
                       >
                         {s < step ? "✓" : s}
                       </div>
                       {s < 3 && (
                         <div
-                          className={`flex-1 h-0.5 transition-all ${s < step ? "bg-green-500" : "bg-[#E5E7EB]"}`}
+                          className={`flex-1 h-0.5 transition-all ${s < step ? "bg-green-500" : "bg-[#ebecED]"}`}
                         />
                       )}
                     </React.Fragment>
@@ -319,10 +312,10 @@ const ForgotPasswordPage = () => {
                       key={labelKey}
                       className={`text-[11px] font-medium text-center flex-1 ${
                         i + 1 === step
-                          ? "text-[#024CEE] font-bold"
+                          ? "text-[#0a0a0a] font-bold"
                           : i + 1 < step
                             ? "text-green-500"
-                            : "text-[#6B7280]"
+                            : "text-[#6c6c6c]"
                       }`}
                     >
                       {t(labelKey)}
@@ -340,16 +333,16 @@ const ForgotPasswordPage = () => {
 
             {step === 1 && (
               <div className="animate-fade-up">
-                <div className="text-xs font-semibold text-[#024CEE] uppercase tracking-wider mb-2">
+                <div className="eyebrow mb-2">
                   {t("auth.forgot.stepOf", "Step {step} of {total}", {
                     step: 1,
                     total: 3,
                   })}
                 </div>
-                <h1 className="text-2xl font-extrabold mb-1.5">
+                <h1 className="mb-2 font-display text-[38px] leading-[1.02] tracking-[-0.01em] text-ink-950">
                   {t("auth.forgot.title")}
                 </h1>
-                <p className="text-sm text-[#6B7280] mb-5">
+                <p className="text-sm text-[#6c6c6c] mb-5">
                   {t("auth.forgot.subtitle")}
                 </p>
 
@@ -366,7 +359,7 @@ const ForgotPasswordPage = () => {
                 <div className="mb-5">
                   <label
                     htmlFor="forgot-email"
-                    className="block text-sm font-medium text-[#111827] mb-1.5"
+                    className="block text-sm font-medium text-[#0a0a0a] mb-1.5"
                   >
                     {t("common.email")}
                   </label>
@@ -374,7 +367,7 @@ const ForgotPasswordPage = () => {
                     <Mail
                       size={16}
                       aria-hidden="true"
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280] pointer-events-none"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6c6c6c] pointer-events-none"
                     />
                     <input
                       id="forgot-email"
@@ -388,7 +381,7 @@ const ForgotPasswordPage = () => {
                       onKeyDown={(e) => e.key === "Enter" && handleSendCode()}
                       placeholder={t("auth.emailPlaceholder")}
                       aria-invalid={error ? "true" : "false"}
-                      className="w-full min-h-11 py-2.5 pl-9 pr-3 border border-[#E5E7EB] rounded-xl text-sm text-[#111827] bg-white outline-none focus:border-[#024CEE] focus:shadow-[0_0_0_3px_rgba(2,76,238,0.07)]"
+                      className="w-full min-h-11 py-2.5 pl-9 pr-3 border border-[#ebecED] rounded-xl text-sm text-[#0a0a0a] bg-white outline-none focus:border-[#0a0a0a] focus:shadow-[0_0_0_3px_rgba(10, 10, 10,0.07)]"
                     />
                   </div>
                 </div>
@@ -397,14 +390,17 @@ const ForgotPasswordPage = () => {
                   type="button"
                   onClick={handleSendCode}
                   disabled={isLoading}
-                  className="w-full min-h-11 py-3 rounded-xl bg-[#024CEE] text-white font-bold text-sm cursor-pointer transition-all hover:bg-[#0341cc] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
+                  className="w-full min-h-11 py-3 rounded-xl bg-[#0a0a0a] text-white font-bold text-sm cursor-pointer transition-all hover:bg-[#3a3a3a] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
                 >
                   {isLoading ? t("auth.forgot.sending") : t("auth.forgot.send")}
                 </button>
 
-                <div className="text-center mt-4 text-sm text-[#6B7280]">
+                <div className="text-center mt-4 text-sm text-[#6c6c6c]">
                   {t("auth.forgot.remembered")}{" "}
-                  <Link to="/signin" className="text-[#024CEE] font-semibold no-underline hover:underline">
+                  <Link
+                    to="/signin"
+                    className="text-[#0a0a0a] font-semibold no-underline hover:underline"
+                  >
                     {t("auth.forgot.signIn")}
                   </Link>
                 </div>
@@ -413,18 +409,18 @@ const ForgotPasswordPage = () => {
 
             {step === 2 && (
               <div className="animate-fade-up">
-                <div className="text-xs font-semibold text-[#024CEE] uppercase tracking-wider mb-2">
+                <div className="eyebrow mb-2">
                   {t("auth.forgot.stepOf", "Step {step} of {total}", {
                     step: 2,
                     total: 3,
                   })}
                 </div>
-                <h1 className="text-2xl font-extrabold mb-1.5">
+                <h1 className="mb-2 font-display text-[38px] leading-[1.02] tracking-[-0.01em] text-ink-950">
                   {t("auth.forgot.checkEmail")}
                 </h1>
-                <p className="text-sm text-[#6B7280] mb-5">
+                <p className="text-sm text-[#6c6c6c] mb-5">
                   {t("auth.forgot.sentTo")}{" "}
-                  <b className="text-[#111827] break-all">{maskEmail(email)}</b>
+                  <b className="text-[#0a0a0a] break-all">{maskEmail(email)}</b>
                 </p>
 
                 {error && (
@@ -447,7 +443,10 @@ const ForgotPasswordPage = () => {
                 )}
 
                 <div className="mb-4">
-                  <span id="forgot-code-label" className="block text-sm font-medium text-[#111827] mb-1.5">
+                  <span
+                    id="forgot-code-label"
+                    className="block text-sm font-medium text-[#0a0a0a] mb-1.5"
+                  >
                     {t("auth.verify.label")}
                   </span>
                   <div
@@ -472,10 +471,10 @@ const ForgotPasswordPage = () => {
                         onFocus={(e) => e.target.select()}
                         aria-label={`${t("auth.verify.charLabel")} ${i + 1} / ${CODE_LENGTH}`}
                         aria-invalid={error ? "true" : "false"}
-                        className={`w-full min-w-0 h-11 sm:h-14 border-2 rounded-lg sm:rounded-xl text-center text-base sm:text-xl font-bold text-[#111827] bg-white outline-none transition-all ${
+                        className={`w-full min-w-0 h-11 sm:h-14 border-2 rounded-lg sm:rounded-xl text-center text-base sm:text-xl font-bold text-[#0a0a0a] bg-white outline-none transition-all ${
                           c
-                            ? "border-[#024CEE] bg-[#EBF4FF]"
-                            : "border-[#E5E7EB] focus:border-[#024CEE] focus:shadow-[0_0_0_3px_rgba(2,76,238,0.1)]"
+                            ? "border-[#0a0a0a] bg-[#f5f5f5]"
+                            : "border-[#ebecED] focus:border-[#0a0a0a] focus:shadow-[0_0_0_3px_rgba(10, 10, 10,0.1)]"
                         } ${error ? "border-red-500 bg-[#FEF2F2]" : ""}`}
                       />
                     ))}
@@ -483,14 +482,14 @@ const ForgotPasswordPage = () => {
                 </div>
 
                 <div className="flex items-center justify-between mb-4 gap-2">
-                  <span className="text-xs text-[#6B7280]">
+                  <span className="text-xs text-[#6c6c6c]">
                     {t("auth.verify.didntReceive")}
                   </span>
                   <button
                     type="button"
                     onClick={handleResendCode}
                     disabled={timer > 0}
-                    className="text-xs min-h-11 px-2 text-[#024CEE] font-semibold bg-transparent border-none cursor-pointer disabled:text-[#6B7280] disabled:cursor-not-allowed underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
+                    className="text-xs min-h-11 px-2 text-[#0a0a0a] font-semibold bg-transparent border-none cursor-pointer disabled:text-[#6c6c6c] disabled:cursor-not-allowed underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
                   >
                     {timer > 0
                       ? `${t("auth.verify.resend")} (${Math.floor(timer / 60)}:${(timer % 60).toString().padStart(2, "0")})`
@@ -502,9 +501,11 @@ const ForgotPasswordPage = () => {
                   type="button"
                   onClick={handleVerifyCode}
                   disabled={isLoading || !isCodeComplete}
-                  className="w-full min-h-11 py-3 rounded-xl bg-[#024CEE] text-white font-bold text-sm cursor-pointer transition-all hover:bg-[#0341cc] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
+                  className="w-full min-h-11 py-3 rounded-xl bg-[#0a0a0a] text-white font-bold text-sm cursor-pointer transition-all hover:bg-[#3a3a3a] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
                 >
-                  {isLoading ? t("auth.forgot.verifying") : t("auth.forgot.verify")}
+                  {isLoading
+                    ? t("auth.forgot.verifying")
+                    : t("auth.forgot.verify")}
                 </button>
 
                 <div className="text-center mt-4">
@@ -516,9 +517,10 @@ const ForgotPasswordPage = () => {
                       setError("");
                       setSuccessMsg("");
                     }}
-                    className="text-sm min-h-11 px-2 text-[#6B7280] bg-transparent border-none cursor-pointer hover:text-[#111827] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
+                    className="text-sm min-h-11 px-2 text-[#6c6c6c] bg-transparent border-none cursor-pointer hover:text-[#0a0a0a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
                   >
-                    <span aria-hidden="true">←</span> {t("auth.forgot.useDifferent")}
+                    <span aria-hidden="true">←</span>{" "}
+                    {t("auth.forgot.useDifferent")}
                   </button>
                 </div>
               </div>
@@ -526,16 +528,16 @@ const ForgotPasswordPage = () => {
 
             {step === 3 && (
               <div className="animate-fade-up">
-                <div className="text-xs font-semibold text-[#024CEE] uppercase tracking-wider mb-2">
+                <div className="eyebrow mb-2">
                   {t("auth.forgot.stepOf", "Step {step} of {total}", {
                     step: 3,
                     total: 3,
                   })}
                 </div>
-                <h1 className="text-2xl font-extrabold mb-1.5">
+                <h1 className="mb-2 font-display text-[38px] leading-[1.02] tracking-[-0.01em] text-ink-950">
                   {t("auth.forgot.newPassword")}
                 </h1>
-                <p className="text-sm text-[#6B7280] mb-5">
+                <p className="text-sm text-[#6c6c6c] mb-5">
                   {t("auth.forgot.newPasswordSubtitle")}
                 </p>
 
@@ -552,7 +554,7 @@ const ForgotPasswordPage = () => {
                 <div className="mb-5">
                   <label
                     htmlFor="passwordInput"
-                    className="block text-sm font-medium text-[#111827] mb-1.5"
+                    className="block text-sm font-medium text-[#0a0a0a] mb-1.5"
                   >
                     {t("auth.forgot.newPasswordLabel")}
                   </label>
@@ -566,30 +568,49 @@ const ForgotPasswordPage = () => {
                         setPassword(e.target.value);
                         setError("");
                       }}
-                      onKeyDown={(e) => e.key === "Enter" && handleResetPassword()}
+                      onKeyDown={(e) =>
+                        e.key === "Enter" && handleResetPassword()
+                      }
                       placeholder={t("auth.forgot.passwordPlaceholder")}
                       aria-invalid={error ? "true" : "false"}
-                      className="w-full min-h-11 py-2.5 pl-3 pr-12 border border-[#E5E7EB] rounded-xl text-sm text-[#111827] bg-white outline-none focus:border-[#024CEE] focus:shadow-[0_0_0_3px_rgba(2,76,238,0.07)]"
+                      className="w-full min-h-11 py-2.5 pl-3 pr-12 border border-[#ebecED] rounded-xl text-sm text-[#0a0a0a] bg-white outline-none focus:border-[#0a0a0a] focus:shadow-[0_0_0_3px_rgba(10, 10, 10,0.07)]"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((value) => !value)}
-                      aria-label={showPassword ? t("common.hidePassword") : t("common.showPassword")}
+                      aria-label={
+                        showPassword
+                          ? t("common.hidePassword")
+                          : t("common.showPassword")
+                      }
                       aria-pressed={showPassword}
-                      className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-lg text-[#6B7280] hover:text-[#111827] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
+                      className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-lg text-[#6c6c6c] hover:text-[#0a0a0a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
                     >
-                      {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                      {showPassword ? (
+                        <EyeOff size={18} aria-hidden="true" />
+                      ) : (
+                        <Eye size={18} aria-hidden="true" />
+                      )}
                     </button>
                   </div>
                   {password && (
                     <div className="mt-2">
-                      <div className="h-1 rounded-full bg-[#E5E7EB] overflow-hidden" aria-hidden="true">
+                      <div
+                        className="h-1 rounded-full bg-[#ebecED] overflow-hidden"
+                        aria-hidden="true"
+                      >
                         <div
                           className="h-full rounded-full transition-all"
-                          style={{ width: strengthInfo.width, background: strengthInfo.color }}
+                          style={{
+                            width: strengthInfo.width,
+                            background: strengthInfo.color,
+                          }}
                         />
                       </div>
-                      <div className="text-[11px] mt-1" style={{ color: strengthInfo.color }}>
+                      <div
+                        className="text-[11px] mt-1"
+                        style={{ color: strengthInfo.color }}
+                      >
                         {t(strengthInfo.labelKey)}
                       </div>
                     </div>
@@ -598,12 +619,14 @@ const ForgotPasswordPage = () => {
                     {passwordRequirements.map((req) => (
                       <div
                         key={req.id}
-                        className={`flex items-center gap-1.5 text-[11px] transition-colors ${req.met ? "text-green-600" : "text-[#6B7280]"}`}
+                        className={`flex items-center gap-1.5 text-[11px] transition-colors ${req.met ? "text-green-600" : "text-[#6c6c6c]"}`}
                       >
                         <span
                           aria-hidden="true"
                           className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center text-[8px] ${
-                            req.met ? "bg-green-500 border-green-500 text-white" : "border-[#E5E7EB]"
+                            req.met
+                              ? "bg-green-500 border-green-500 text-white"
+                              : "border-[#ebecED]"
                           }`}
                         >
                           ✓
@@ -617,7 +640,7 @@ const ForgotPasswordPage = () => {
                 <div className="mb-5">
                   <label
                     htmlFor="confirmPasswordInput"
-                    className="block text-sm font-medium text-[#111827] mb-1.5"
+                    className="block text-sm font-medium text-[#0a0a0a] mb-1.5"
                   >
                     {t("common.confirmPassword")}
                   </label>
@@ -631,23 +654,39 @@ const ForgotPasswordPage = () => {
                         setConfirmPassword(e.target.value);
                         setError("");
                       }}
-                      onKeyDown={(e) => e.key === "Enter" && handleResetPassword()}
+                      onKeyDown={(e) =>
+                        e.key === "Enter" && handleResetPassword()
+                      }
                       placeholder={t("auth.forgot.confirmPlaceholder")}
-                      aria-invalid={confirmPassword && password !== confirmPassword ? "true" : "false"}
-                      className="w-full min-h-11 py-2.5 pl-3 pr-12 border border-[#E5E7EB] rounded-xl text-sm text-[#111827] bg-white outline-none focus:border-[#024CEE] focus:shadow-[0_0_0_3px_rgba(2,76,238,0.07)]"
+                      aria-invalid={
+                        confirmPassword && password !== confirmPassword
+                          ? "true"
+                          : "false"
+                      }
+                      className="w-full min-h-11 py-2.5 pl-3 pr-12 border border-[#ebecED] rounded-xl text-sm text-[#0a0a0a] bg-white outline-none focus:border-[#0a0a0a] focus:shadow-[0_0_0_3px_rgba(10, 10, 10,0.07)]"
                     />
                     <button
                       type="button"
                       onClick={() => setShowConfirmPassword((value) => !value)}
-                      aria-label={showConfirmPassword ? t("common.hidePassword") : t("common.showPassword")}
+                      aria-label={
+                        showConfirmPassword
+                          ? t("common.hidePassword")
+                          : t("common.showPassword")
+                      }
                       aria-pressed={showConfirmPassword}
-                      className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-lg text-[#6B7280] hover:text-[#111827] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
+                      className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-lg text-[#6c6c6c] hover:text-[#0a0a0a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
                     >
-                      {showConfirmPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                      {showConfirmPassword ? (
+                        <EyeOff size={18} aria-hidden="true" />
+                      ) : (
+                        <Eye size={18} aria-hidden="true" />
+                      )}
                     </button>
                   </div>
                   {confirmPassword && (
-                    <div className={`text-xs mt-1.5 ml-1 ${password === confirmPassword ? "text-green-600" : "text-red-600"}`}>
+                    <div
+                      className={`text-xs mt-1.5 ml-1 ${password === confirmPassword ? "text-green-600" : "text-red-600"}`}
+                    >
                       {password === confirmPassword
                         ? `✓ ${t("auth.forgot.matchOk")}`
                         : `✗ ${t("auth.forgot.matchFail")}`}
@@ -659,9 +698,11 @@ const ForgotPasswordPage = () => {
                   type="button"
                   onClick={handleResetPassword}
                   disabled={isLoading}
-                  className="w-full min-h-11 py-3 rounded-xl bg-[#024CEE] text-white font-bold text-sm cursor-pointer transition-all hover:bg-[#0341cc] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
+                  className="w-full min-h-11 py-3 rounded-xl bg-[#0a0a0a] text-white font-bold text-sm cursor-pointer transition-all hover:bg-[#3a3a3a] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
                 >
-                  {isLoading ? t("auth.forgot.resetting") : t("auth.forgot.reset")}
+                  {isLoading
+                    ? t("auth.forgot.resetting")
+                    : t("auth.forgot.reset")}
                 </button>
 
                 <div className="text-center mt-4">
@@ -673,9 +714,10 @@ const ForgotPasswordPage = () => {
                       setConfirmPassword("");
                       setError("");
                     }}
-                    className="text-sm min-h-11 px-2 text-[#6B7280] bg-transparent border-none cursor-pointer hover:text-[#111827] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
+                    className="text-sm min-h-11 px-2 text-[#6c6c6c] bg-transparent border-none cursor-pointer hover:text-[#0a0a0a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
                   >
-                    <span aria-hidden="true">←</span> {t("auth.forgot.backToCode")}
+                    <span aria-hidden="true">←</span>{" "}
+                    {t("auth.forgot.backToCode")}
                   </button>
                 </div>
               </div>
@@ -692,13 +734,13 @@ const ForgotPasswordPage = () => {
                 <h1 className="text-2xl font-extrabold mb-2">
                   {t("auth.forgot.successTitle")}
                 </h1>
-                <p className="text-sm text-[#6B7280] mb-6 leading-relaxed">
+                <p className="text-sm text-[#6c6c6c] mb-6 leading-relaxed">
                   {t("auth.forgot.successBody")}
                 </p>
                 <button
                   type="button"
                   onClick={() => navigate("/signin")}
-                  className="w-full min-h-11 py-3 rounded-xl bg-[#024CEE] text-white font-bold text-sm cursor-pointer transition-all hover:bg-[#0341cc] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
+                  className="w-full min-h-11 py-3 rounded-xl bg-[#0a0a0a] text-white font-bold text-sm cursor-pointer transition-all hover:bg-[#3a3a3a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
                 >
                   {t("auth.forgot.goSignIn")}
                 </button>

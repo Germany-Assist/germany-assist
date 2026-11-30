@@ -30,37 +30,101 @@ const navItems = [
   {
     sectionKey: "provider.nav.overview",
     items: [
-      { path: "/updated-dashboard", icon: LayoutDashboard, labelKey: "nav.dashboard" },
-      { path: "/updated-dashboard/messages", icon: MessageSquare, labelKey: "home.messages" },
-      { path: "/updated-dashboard/notifications", icon: Bell, labelKey: "provider.nav.notifications", badge: "unread", badgeColor: "nb-red" },
+      {
+        path: "/updated-dashboard",
+        icon: LayoutDashboard,
+        labelKey: "nav.dashboard",
+      },
+      {
+        path: "/updated-dashboard/messages",
+        icon: MessageSquare,
+        labelKey: "home.messages",
+      },
+      {
+        path: "/updated-dashboard/notifications",
+        icon: Bell,
+        labelKey: "provider.nav.notifications",
+        badge: "unread",
+        badgeColor: "nb-red",
+      },
     ],
   },
   {
     sectionKey: "provider.nav.work",
     items: [
-      { path: "/updated-dashboard/orders", icon: ShoppingBag, labelKey: "home.orders" },
-      { path: "/updated-dashboard/services", icon: Briefcase, labelKey: "home.myServices" },
-      { path: "/updated-dashboard/disputes", icon: AlertCircle, labelKey: "provider.nav.disputes" },
-      { path: "/updated-dashboard/events", icon: Calendar, labelKey: "home.events" },
-      { path: "/updated-dashboard/event-library", icon: Video, labelKey: "provider.nav.eventLibrary" },
-      { path: "/updated-dashboard/clients", icon: Users, labelKey: "provider.nav.clients" },
+      {
+        path: "/updated-dashboard/orders",
+        icon: ShoppingBag,
+        labelKey: "home.orders",
+      },
+      {
+        path: "/updated-dashboard/services",
+        icon: Briefcase,
+        labelKey: "home.myServices",
+      },
+      {
+        path: "/updated-dashboard/disputes",
+        icon: AlertCircle,
+        labelKey: "provider.nav.disputes",
+      },
+      {
+        path: "/updated-dashboard/events",
+        icon: Calendar,
+        labelKey: "home.events",
+      },
+      {
+        path: "/updated-dashboard/event-library",
+        icon: Video,
+        labelKey: "provider.nav.eventLibrary",
+      },
+      {
+        path: "/updated-dashboard/clients",
+        icon: Users,
+        labelKey: "provider.nav.clients",
+      },
     ],
   },
   {
     sectionKey: "home.finance",
-    items: [{ path: "/updated-dashboard/finance", icon: Wallet, labelKey: "home.finance" }],
+    items: [
+      {
+        path: "/updated-dashboard/finance",
+        icon: Wallet,
+        labelKey: "home.finance",
+      },
+    ],
   },
   {
     sectionKey: "provider.nav.account",
     items: [
-      { path: "/updated-dashboard/profile", icon: UserCircle, labelKey: "provider.nav.profile" },
-      { path: "/updated-dashboard/verification", icon: ShieldCheck, labelKey: "provider.nav.verificationCentre", badge: "verification", badgeColor: "nb-sky" },
-      { path: "/updated-dashboard/settings", icon: Settings, labelKey: "provider.nav.settings" },
+      {
+        path: "/updated-dashboard/profile",
+        icon: UserCircle,
+        labelKey: "provider.nav.profile",
+      },
+      {
+        path: "/updated-dashboard/verification",
+        icon: ShieldCheck,
+        labelKey: "provider.nav.verificationCentre",
+        badge: "verification",
+        badgeColor: "nb-sky",
+      },
+      {
+        path: "/updated-dashboard/settings",
+        icon: Settings,
+        labelKey: "provider.nav.settings",
+      },
     ],
   },
   {
     sectionKey: "provider.nav.help",
-    items: [{ path: "/updated-dashboard/guide", icon: BookOpen, labelKey: "provider.nav.guide" }],
+    items: [
+      {
+        path: "/updated-dashboard/guide",
+        icon: BookOpen,
+        labelKey: "provider.nav.guide",
+      },
+    ],
   },
 ];
 
@@ -165,7 +229,7 @@ export default function UpdatedDashboardSidebar({
       className={`ga-portal-sidebar ${collapsed ? "is-collapsed" : ""} ${open ? "is-open" : ""}`}
       style={{
         background: "#fff",
-        borderRight: "1px solid rgba(2,76,238,0.10)",
+        borderRight: "1px solid rgba(10, 10, 10,0.10)",
         display: "flex",
         flexDirection: "column",
         position: "sticky",
@@ -180,7 +244,7 @@ export default function UpdatedDashboardSidebar({
         className="logo-area"
         style={{
           padding: "14px 12px 12px",
-          borderBottom: "1px solid rgba(2,76,238,0.10)",
+          borderBottom: "1px solid rgba(10, 10, 10,0.10)",
           display: "flex",
           alignItems: "center",
           gap: "8px",
@@ -199,39 +263,66 @@ export default function UpdatedDashboardSidebar({
             justifyContent: "center",
             overflow: "hidden",
             background: "#fff",
-            border: "1px solid rgba(2,76,238,0.10)",
+            border: "1px solid rgba(10, 10, 10,0.10)",
             flexShrink: 0,
           }}
         >
-          <div style={{ display: "flex", flexDirection: "column", width: "100%", height: "100%" }}>
-            <div style={{ flex: 1, background: "#000" }}></div>
-            <div style={{ flex: 1, background: "#d60d2e" }}></div>
-            <div style={{ flex: 1, background: "#f6ce17" }}></div>
-          </div>
+          <span
+            style={{
+              fontSize: "11px",
+              fontWeight: 700,
+              letterSpacing: "0.02em",
+              color: "#fff",
+              background: "#0a0a0a",
+              width: "100%",
+              height: "100%",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            GA
+          </span>
         </div>
-        <div className="ga-logo-text" style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-          <span style={{ fontSize: "13px", fontWeight: 700, color: "#0a0f1e", lineHeight: 1.1 }}>
+        <div
+          className="ga-logo-text"
+          style={{ display: "flex", flexDirection: "column", minWidth: 0 }}
+        >
+          <span
+            style={{
+              fontSize: "13px",
+              fontWeight: 700,
+              color: "#0a0a0a",
+              lineHeight: 1.1,
+            }}
+          >
             Germany Assist
           </span>
-          <span style={{ fontSize: "10px", color: "#6b7280" }}>{t("provider.portal.title")}</span>
+          <span style={{ fontSize: "10px", color: "#6c6c6c" }}>
+            {t("provider.portal.title")}
+          </span>
         </div>
         <button
           type="button"
           className="ga-collapse-btn"
           onClick={onToggleCollapse}
-          aria-label={collapsed ? t("provider.portal.expandSidebar") : t("provider.portal.collapseSidebar")}
+          aria-label={
+            collapsed
+              ? t("provider.portal.expandSidebar")
+              : t("provider.portal.collapseSidebar")
+          }
           style={{
             width: "32px",
             height: "32px",
             borderRadius: "6px",
-            border: "1px solid rgba(2,76,238,0.10)",
+            border: "1px solid rgba(10, 10, 10,0.10)",
             background: "#fff",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             cursor: "pointer",
             flexShrink: 0,
-            color: "#6b7280",
+            color: "#6c6c6c",
             marginLeft: "auto",
           }}
         >
@@ -246,13 +337,13 @@ export default function UpdatedDashboardSidebar({
             width: "44px",
             height: "44px",
             borderRadius: "10px",
-            border: "1px solid rgba(2,76,238,0.10)",
+            border: "1px solid rgba(10, 10, 10,0.10)",
             background: "#fff",
             alignItems: "center",
             justifyContent: "center",
             cursor: "pointer",
             flexShrink: 0,
-            color: "#6b7280",
+            color: "#6c6c6c",
             marginLeft: "auto",
           }}
         >
@@ -263,7 +354,12 @@ export default function UpdatedDashboardSidebar({
       {/* Navigation */}
       <nav
         className="nav"
-        style={{ flex: 1, padding: "10px 8px", overflowY: "auto", overflowX: "hidden" }}
+        style={{
+          flex: 1,
+          padding: "10px 8px",
+          overflowY: "auto",
+          overflowX: "hidden",
+        }}
       >
         {nav.map((section) => (
           <div key={section.sectionKey}>
@@ -273,7 +369,7 @@ export default function UpdatedDashboardSidebar({
                 fontSize: "9.5px",
                 fontWeight: 600,
                 letterSpacing: "0.08em",
-                color: "#6b7280",
+                color: "#6c6c6c",
                 textTransform: "uppercase",
                 padding: "8px 8px 3px",
                 whiteSpace: "nowrap",
@@ -300,23 +396,33 @@ export default function UpdatedDashboardSidebar({
                     borderRadius: "8px",
                     fontSize: "13px",
                     fontWeight: active ? 600 : 400,
-                    color: active ? "#024CEE" : "#6b7280",
+                    color: active ? "#0a0a0a" : "#6c6c6c",
                     transition: "all 0.13s",
                     marginBottom: "1px",
                     position: "relative",
                     whiteSpace: "nowrap",
-                    background: active ? "rgba(2,76,238,0.07)" : "transparent",
+                    background: active
+                      ? "rgba(10, 10, 10,0.07)"
+                      : "transparent",
                     textDecoration: "none",
                   }}
                 >
-                  <Icon size={16} style={{ flexShrink: 0 }} aria-hidden="true" />
+                  <Icon
+                    size={16}
+                    style={{ flexShrink: 0 }}
+                    aria-hidden="true"
+                  />
                   <span className="ga-nav-text nav-text" style={{ flex: 1 }}>
                     {t(item.labelKey)}
                   </span>
                   {badgeValue && (
                     <span
                       className={`nb ${item.badgeColor}`}
-                      aria-label={item.badge === "verification" ? t("provider.portal.verificationAction") : undefined}
+                      aria-label={
+                        item.badge === "verification"
+                          ? t("provider.portal.verificationAction")
+                          : undefined
+                      }
                       style={{
                         marginLeft: "auto",
                         fontSize: "10px",
@@ -330,8 +436,8 @@ export default function UpdatedDashboardSidebar({
                           item.badgeColor === "nb-red"
                             ? "#E53E3E"
                             : item.badgeColor === "nb-blue"
-                              ? "#024CEE"
-                              : "#49B7DF",
+                              ? "#0a0a0a"
+                              : "#a0a0a0",
                       }}
                     >
                       {badgeValue}
@@ -347,7 +453,10 @@ export default function UpdatedDashboardSidebar({
       {/* Sidebar Footer - Profile */}
       <div
         className="sidebar-footer"
-        style={{ padding: "10px 8px 14px", borderTop: "1px solid rgba(2,76,238,0.10)" }}
+        style={{
+          padding: "10px 8px 14px",
+          borderTop: "1px solid rgba(10, 10, 10,0.10)",
+        }}
       >
         <Link
           to="/"
@@ -360,7 +469,7 @@ export default function UpdatedDashboardSidebar({
             padding: "9px",
             borderRadius: "8px",
             fontSize: "13px",
-            color: "#6b7280",
+            color: "#6c6c6c",
             textDecoration: "none",
             marginBottom: "4px",
           }}
@@ -378,7 +487,10 @@ export default function UpdatedDashboardSidebar({
             padding: "6px 9px 8px",
           }}
         >
-          <span className="ga-nav-label" style={{ fontSize: "10px", color: "#6b7280" }}>
+          <span
+            className="ga-nav-label"
+            style={{ fontSize: "10px", color: "#6c6c6c" }}
+          >
             {t("common.language")}
           </span>
           <LanguageSwitcher compact />
@@ -404,7 +516,7 @@ export default function UpdatedDashboardSidebar({
               width: "32px",
               height: "32px",
               borderRadius: "8px",
-              background: "#024CEE",
+              background: "#0a0a0a",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -422,7 +534,7 @@ export default function UpdatedDashboardSidebar({
               style={{
                 fontSize: "12.5px",
                 fontWeight: 600,
-                color: "#0a0f1e",
+                color: "#0a0a0a",
                 whiteSpace: "nowrap",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
@@ -430,11 +542,21 @@ export default function UpdatedDashboardSidebar({
             >
               {profile?.name || "Germany Assist"}
             </div>
-            <div className="sp-rl" style={{ fontSize: "10.5px", color: "#6b7280", whiteSpace: "nowrap" }}>
+            <div
+              className="sp-rl"
+              style={{
+                fontSize: "10.5px",
+                color: "#6c6c6c",
+                whiteSpace: "nowrap",
+              }}
+            >
               {getRoleLabel(profile?.role)}
             </div>
           </div>
-          <div className="ga-profile-arrow pf-arrow" style={{ marginLeft: "auto", color: "#6b7280" }}>
+          <div
+            className="ga-profile-arrow pf-arrow"
+            style={{ marginLeft: "auto", color: "#6c6c6c" }}
+          >
             <ChevronRight size={13} />
           </div>
         </NavLink>

@@ -76,9 +76,7 @@ export default function ClientProfile() {
         tone: "success",
       });
     } catch (err) {
-      setUploadError(
-        errorText(err, t("client.profile.uploadError"), t),
-      );
+      setUploadError(errorText(err, t("client.profile.uploadError"), t));
     } finally {
       setUploading(false);
     }
@@ -99,11 +97,7 @@ export default function ClientProfile() {
     } catch (err) {
       setVerificationState({
         loading: false,
-        message: errorText(
-          err,
-          t("client.profile.verificationError"),
-          t,
-        ),
+        message: errorText(err, t("client.profile.verificationError"), t),
         tone: "error",
       });
     }
@@ -127,11 +121,7 @@ export default function ClientProfile() {
         <PageHeader title={t("client.profile.title")} />
         <ErrorState
           title={t("client.profile.unavailable")}
-          message={errorText(
-            error,
-            t("client.profile.loadError"),
-            t,
-          )}
+          message={errorText(error, t("client.profile.loadError"), t)}
           onRetry={fetchProfile}
         />
       </div>
@@ -148,7 +138,11 @@ export default function ClientProfile() {
             title={t("client.profile.noDataTitle")}
             description={t("client.profile.noDataBody")}
             action={
-              <Button variant="secondary" icon={RefreshCw} onClick={fetchProfile}>
+              <Button
+                variant="secondary"
+                icon={RefreshCw}
+                onClick={fetchProfile}
+              >
                 {t("common.retry")}
               </Button>
             }
@@ -179,7 +173,12 @@ export default function ClientProfile() {
       <Card>
         <div className="flex flex-col gap-6 p-5 sm:flex-row sm:items-center sm:p-6">
           <div className="flex flex-col items-center gap-3 sm:items-start">
-            <Avatar src={profile.image} name={fullName} size="lg" className="h-24 w-24 text-2xl" />
+            <Avatar
+              src={profile.image}
+              name={fullName}
+              size="lg"
+              className="h-24 w-24 text-2xl"
+            />
             <div>
               <input
                 ref={fileInputRef}
@@ -188,16 +187,22 @@ export default function ClientProfile() {
                 accept="image/*"
                 className="peer sr-only"
                 onChange={handleImageChange}
-                aria-describedby={uploadError ? "profile-photo-error" : "profile-photo-hint"}
+                aria-describedby={
+                  uploadError ? "profile-photo-error" : "profile-photo-hint"
+                }
               />
               <label
                 htmlFor="profile-photo"
-                className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-sky-500 hover:text-sky-700 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky-700 ${
+                className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-ink-300 bg-white px-4 py-2.5 text-sm font-semibold text-ink-700 transition hover:border-ink-500 hover:text-ink-900 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink-900 ${
                   uploading ? "pointer-events-none opacity-60" : ""
                 }`}
               >
                 {uploading ? (
-                  <RefreshCw size={16} className="animate-spin" aria-hidden="true" />
+                  <RefreshCw
+                    size={16}
+                    className="animate-spin"
+                    aria-hidden="true"
+                  />
                 ) : (
                   <Camera size={16} aria-hidden="true" />
                 )}
@@ -205,11 +210,18 @@ export default function ClientProfile() {
                   ? t("client.profile.uploading")
                   : t("client.profile.changePhoto")}
               </label>
-              <p id="profile-photo-hint" className="mt-1.5 text-center text-xs text-slate-500 sm:text-left">
+              <p
+                id="profile-photo-hint"
+                className="mt-1.5 text-center text-xs text-ink-500 sm:text-left"
+              >
                 {t("client.profile.photoHint")}
               </p>
               {uploadError && (
-                <p id="profile-photo-error" role="alert" className="mt-1.5 text-center text-xs text-rose-700 sm:text-left">
+                <p
+                  id="profile-photo-error"
+                  role="alert"
+                  className="mt-1.5 text-center text-xs text-rose-700 sm:text-left"
+                >
                   {uploadError}
                 </p>
               )}
@@ -217,10 +229,10 @@ export default function ClientProfile() {
           </div>
 
           <div className="min-w-0 flex-1">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-2xl font-bold tracking-tight text-ink-950">
               {fullName}
             </h1>
-            <p className="mt-1 flex items-center gap-2 text-sm text-slate-500">
+            <p className="mt-1 flex items-center gap-2 text-sm text-ink-500">
               <Mail size={15} aria-hidden="true" />
               {profile.email || t("client.profile.noEmail")}
             </p>
@@ -246,12 +258,14 @@ export default function ClientProfile() {
         </div>
 
         {!profile.isVerified && (
-          <div className="flex flex-col gap-3 border-t border-slate-100 bg-amber-50/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 border-t border-ink-100 bg-amber-50/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3 text-sm text-amber-900">
-              <ShieldCheck size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-              <p>
-                {t("client.profile.verifyPrompt")}
-              </p>
+              <ShieldCheck
+                size={18}
+                className="mt-0.5 shrink-0"
+                aria-hidden="true"
+              />
+              <p>{t("client.profile.verifyPrompt")}</p>
             </div>
             <Button
               variant="secondary"
@@ -269,14 +283,8 @@ export default function ClientProfile() {
         <Card className="lg:col-span-2">
           <CardHeader title={t("client.profile.accountDetails")} />
           <dl className="grid gap-5 p-5 sm:grid-cols-2">
-            <Detail
-              label={t("common.firstName")}
-              value={profile.firstName}
-            />
-            <Detail
-              label={t("common.lastName")}
-              value={profile.lastName}
-            />
+            <Detail label={t("common.firstName")} value={profile.firstName} />
+            <Detail label={t("common.lastName")} value={profile.lastName} />
             <Detail label={t("common.email")} value={profile.email} />
             <Detail
               label={t("client.profile.dob")}
@@ -286,9 +294,7 @@ export default function ClientProfile() {
             <Detail
               label={t("client.profile.accountType")}
               value={
-                profile.relatedType
-                  ? roleLabel(profile.relatedType, t)
-                  : null
+                profile.relatedType ? roleLabel(profile.relatedType, t) : null
               }
             />
             <Detail
@@ -310,7 +316,7 @@ export default function ClientProfile() {
             actions={
               <Link
                 to="/dashboard/favorite"
-                className="inline-flex min-h-11 items-center text-sm font-semibold text-sky-700 hover:text-sky-800"
+                className="inline-flex min-h-11 items-center text-sm font-semibold text-ink-900 hover:text-ink-950"
               >
                 {t("client.profile.manage")}
               </Link>
@@ -328,19 +334,23 @@ export default function ClientProfile() {
               }
             />
           ) : (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-ink-100">
               {favorites.slice(0, 4).map((favorite) => (
                 <li key={favorite.id || favorite.service?.id}>
                   <Link
-                    to={favorite.service?.id ? `/service/${favorite.service.id}` : "/services"}
-                    className="block px-5 py-3 transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sky-700"
+                    to={
+                      favorite.service?.id
+                        ? `/service/${favorite.service.id}`
+                        : "/services"
+                    }
+                    className="block px-5 py-3 transition hover:bg-ink-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ink-900"
                   >
-                    <span className="block truncate text-sm font-semibold text-slate-900">
+                    <span className="block truncate text-sm font-semibold text-ink-950">
                       {favorite.service?.title ||
                         t("client.favorites.savedService")}
                     </span>
                     {favorite.service?.description && (
-                      <span className="mt-0.5 line-clamp-1 block text-sm text-slate-500">
+                      <span className="mt-0.5 line-clamp-1 block text-sm text-ink-500">
                         {favorite.service.description}
                       </span>
                     )}
@@ -381,7 +391,7 @@ export default function ClientProfile() {
         </div>
       </Card>
 
-      <div className="flex items-center gap-2 text-sm text-slate-500">
+      <div className="flex items-center gap-2 text-sm text-ink-500">
         <CheckCircle2 size={16} aria-hidden="true" />
         {t("client.profile.managedBySupport")}
       </div>
@@ -393,11 +403,11 @@ function Detail({ label, value, icon: Icon }) {
   const t = useT();
   return (
     <div>
-      <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+      <dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">
         {label}
       </dt>
-      <dd className="mt-1 flex items-center gap-2 text-sm font-medium text-slate-800">
-        {Icon && <Icon size={15} className="text-slate-400" aria-hidden="true" />}
+      <dd className="mt-1 flex items-center gap-2 text-sm font-medium text-ink-900">
+        {Icon && <Icon size={15} className="text-ink-500" aria-hidden="true" />}
         {value || t("client.common.notProvided")}
       </dd>
     </div>
@@ -409,9 +419,9 @@ function QuickLink({ to, icon, label }) {
   return (
     <Link
       to={to}
-      className="flex min-h-12 items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-sky-300 hover:bg-sky-50 hover:text-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+      className="flex min-h-12 items-center gap-3 rounded-xl border border-ink-200 px-4 py-3 text-sm font-semibold text-ink-700 transition hover:border-ink-300 hover:bg-ink-50 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
     >
-      <Icon size={17} className="text-sky-700" aria-hidden="true" />
+      <Icon size={17} className="text-ink-900" aria-hidden="true" />
       {label}
     </Link>
   );

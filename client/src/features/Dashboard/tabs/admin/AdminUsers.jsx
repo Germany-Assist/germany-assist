@@ -89,11 +89,11 @@ export default function AdminUsers() {
       header: t("admin.users.table.contact"),
       render: (user) => (
         <div className="flex flex-col">
-          <div className="flex items-center gap-1 text-sm font-black italic">
+          <div className="flex items-center gap-1 text-sm font-semibold italic">
             <Mail size={12} className="text-zinc-500" />
             {user.email}
           </div>
-          <span className="text-[9px] font-bold text-zinc-400 uppercase tracking-tighter">
+          <span className="text-[9px] font-bold text-zinc-400 uppercase tracking-tight">
             {user.phoneNumber || t("admin.users.noPhone")}
           </span>
         </div>
@@ -104,13 +104,15 @@ export default function AdminUsers() {
       render: (user) => (
         <div className="flex items-center gap-2">
           {user.isVerified ? (
-            <div className="flex items-center gap-1.5 text-blue-500 bg-blue-500/10 px-3 py-1 rounded-full border border-blue-500/20">
+            <div className="flex items-center gap-1.5 text-ink-700 bg-ink-500/10 px-3 py-1 rounded-full border border-blue-500/20">
               <ShieldCheck size={12} />
-              <span className="text-[9px] font-black uppercase">{t("home.verified")}</span>
+              <span className="text-[9px] font-semibold uppercase">
+                {t("home.verified")}
+              </span>
             </div>
           ) : (
             <div className="flex items-center gap-1.5 text-zinc-500 bg-zinc-500/10 px-3 py-1 rounded-full border border-zinc-500/20">
-              <span className="text-[9px] font-black uppercase">
+              <span className="text-[9px] font-semibold uppercase">
                 {t("admin.status.unverified")}
               </span>
             </div>
@@ -164,7 +166,7 @@ export default function AdminUsers() {
       {/* HEADER */}
       <div className="flex justify-between items-end">
         <div>
-          <h1 className="text-4xl font-black italic tracking-tighter uppercase">
+          <h1 className="text-4xl font-semibold italic tracking-tight uppercase">
             {t("admin.users.title")}
           </h1>
           <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
@@ -215,10 +217,10 @@ export default function AdminUsers() {
 const FilterToggle = ({ label, active, onClick }) => (
   <button
     onClick={onClick}
-    className={`px-5 py-2.5 rounded-xl text-[9px] font-black uppercase border transition-all ${
+    className={`px-5 py-2.5 rounded-xl text-[9px] font-semibold uppercase border transition-all ${
       active
-        ? "bg-zinc-900 dark:bg-white text-white dark:text-black border-zinc-900 dark:border-white"
-        : "bg-white dark:bg-zinc-900 text-zinc-400 border-zinc-200 dark:border-white/5 hover:border-zinc-400"
+        ? "bg-zinc-900 text-white border-zinc-900 "
+        : "bg-white text-zinc-400 border-zinc-200 hover:border-zinc-400"
     }`}
   >
     {label}

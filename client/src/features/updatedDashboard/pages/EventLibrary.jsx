@@ -1,6 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Calendar, RefreshCw, Video, ArrowLeft, ExternalLink } from "lucide-react";
+import {
+  Calendar,
+  RefreshCw,
+  Video,
+  ArrowLeft,
+  ExternalLink,
+} from "lucide-react";
 import { getMyEvents } from "../../../api/providerPortalApi";
 import { useT } from "../../../i18n";
 import {
@@ -97,7 +103,14 @@ export default function EventLibrary() {
             const url = recordingUrl(event);
             return (
               <Card key={event.id} style={{ padding: "14px 16px" }}>
-                <div style={{ display: "flex", gap: "12px", alignItems: "flex-start", flexWrap: "wrap" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    gap: "12px",
+                    alignItems: "flex-start",
+                    flexWrap: "wrap",
+                  }}
+                >
                   <div
                     style={{
                       width: "96px",
@@ -105,7 +118,7 @@ export default function EventLibrary() {
                       borderRadius: "9px",
                       background: event.thumbnail
                         ? `url(${event.thumbnail}) center/cover`
-                        : "linear-gradient(120deg, rgba(2,76,238,0.12), rgba(73,183,223,0.18))",
+                        : "linear-gradient(120deg, rgba(10, 10, 10,0.12), rgba(160, 160, 160,0.18))",
                       flexShrink: 0,
                       display: "flex",
                       alignItems: "center",
@@ -116,14 +129,29 @@ export default function EventLibrary() {
                     {!event.thumbnail && <Video size={20} />}
                   </div>
                   <div style={{ flex: 1, minWidth: "220px" }}>
-                    <div style={{ display: "flex", gap: "7px", flexWrap: "wrap", alignItems: "center" }}>
-                      <span style={{ fontSize: "13.5px", fontWeight: 700 }}>{event.title}</span>
-                      <Badge tone={event.status === "completed" ? "blue" : "gray"}>
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: "7px",
+                        flexWrap: "wrap",
+                        alignItems: "center",
+                      }}
+                    >
+                      <span style={{ fontSize: "13.5px", fontWeight: 700 }}>
+                        {event.title}
+                      </span>
+                      <Badge
+                        tone={event.status === "completed" ? "blue" : "gray"}
+                      >
                         {event.status === "completed"
                           ? t("provider.eventLibrary.recorded")
                           : t("provider.eventLibrary.past")}
                       </Badge>
-                      {event.isRecorded && <Badge tone="green">{t("provider.events.alwaysRecorded")}</Badge>}
+                      {event.isRecorded && (
+                        <Badge tone="green">
+                          {t("provider.events.alwaysRecorded")}
+                        </Badge>
+                      )}
                     </div>
                     <div
                       style={{
@@ -135,7 +163,13 @@ export default function EventLibrary() {
                         color: C.muted,
                       }}
                     >
-                      <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                      <span
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "4px",
+                        }}
+                      >
                         <Calendar size={12} /> {formatDate(event.eventDate)}
                       </span>
                       {event.hostName && (

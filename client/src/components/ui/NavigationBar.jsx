@@ -9,9 +9,9 @@ import LanguageSwitcher from "./LanguageSwitcher";
 import NotificationBell from "./NotificationBell";
 
 const NAV_ITEMS = [
-  { to: "/", key: "nav.home" },
   { to: "/services", key: "nav.services" },
   { to: "/events", key: "nav.events" },
+  { to: "/about", key: "nav.about" },
 ];
 
 const NavigationBar = () => {
@@ -36,19 +36,17 @@ const NavigationBar = () => {
 
   const getLinkStyles = (path) => {
     const baseStyles =
-      "inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700";
+      "inline-flex min-h-11 items-center rounded-full px-3.5 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900";
     if (isActivePath(path)) {
-      return `${baseStyles} bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300`;
+      return `${baseStyles} font-medium text-ink-900`;
     }
-    return `${baseStyles} text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/70 dark:hover:text-white`;
+    return `${baseStyles} text-ink-500 hover:text-ink-900`;
   };
 
-  // Close on route change so the menu never survives navigation.
   useEffect(() => {
     setMenuOpen(false);
   }, [location.pathname, location.search]);
 
-  // Close on Escape and on interaction outside the header.
   useEffect(() => {
     if (!menuOpen) return undefined;
 
@@ -83,19 +81,19 @@ const NavigationBar = () => {
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-md transition-colors dark:border-slate-800 dark:bg-slate-950/95"
+      className="sticky top-0 z-50 w-full border-b border-paper-line bg-white/90 backdrop-blur-xl"
     >
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-sky-700 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-ink-900 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
       >
         {t("common.skipToContent")}
       </a>
 
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:h-20">
+      <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-3 px-4 sm:px-6 lg:h-[72px]">
         <Link
           to="/"
-          className="flex shrink-0 items-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-700"
+          className="flex shrink-0 items-center rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink-900"
           aria-label={t("public.nav.homeAria", "Germany Assist home")}
         >
           <BrandLogo />
@@ -103,8 +101,9 @@ const NavigationBar = () => {
 
         <nav
           aria-label={t("public.nav.primary", "Primary navigation")}
-          className="hidden items-center gap-1 lg:flex"
+          className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 lg:flex"
         >
+          {renderNavLink({ to: "/", key: "nav.home" })}
           {NAV_ITEMS.map(renderNavLink)}
           <Link
             to="/jobs"
@@ -112,28 +111,17 @@ const NavigationBar = () => {
             aria-current={isActivePath("/jobs") ? "page" : undefined}
           >
             {t("nav.jobs")}
-            <span className="ml-2 rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300">
+            <span className="ml-2 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500">
               {t("public.nav.soon", "Soon")}
             </span>
           </Link>
-          <Link
-            to="/about"
-            className={getLinkStyles("/about")}
-            aria-current={isActivePath("/about") ? "page" : undefined}
-          >
-            {t("nav.about")}
-          </Link>
         </nav>
 
-        <div className="flex items-center gap-2 sm:gap-3">
-          <LanguageSwitcher className="hidden sm:inline-flex" />
-          <div
-            className="hidden h-6 w-px bg-slate-200 sm:block"
-            aria-hidden="true"
-          />
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <LanguageSwitcher className="hidden md:inline-flex" compact />
 
           {profile ? (
-            <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <NotificationBell />
               <ProfileAvatar
                 navDir={
@@ -146,16 +134,16 @@ const NavigationBar = () => {
               />
             </div>
           ) : (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <Link
                 to="/signin"
-                className="hidden min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 sm:inline-flex dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                className="hidden min-h-11 items-center rounded-full px-3 text-sm text-ink-500 transition-colors hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 sm:inline-flex"
               >
                 {t("nav.login")}
               </Link>
               <Link
                 to="/signup"
-                className="inline-flex min-h-11 items-center rounded-xl bg-sky-700 px-3 text-sm font-semibold text-white transition-colors hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 sm:px-4"
+                className="btn-primary min-h-10 px-4 text-[13px]"
               >
                 {t("nav.signup")}
               </Link>
@@ -173,7 +161,7 @@ const NavigationBar = () => {
                 ? t("public.nav.closeMenu", "Close navigation menu")
                 : t("public.nav.openMenu", "Open navigation menu")
             }
-            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 lg:hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-paper-line text-ink-700 transition-colors hover:border-ink-300 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 lg:hidden"
           >
             {menuOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -189,50 +177,43 @@ const NavigationBar = () => {
         aria-label={t("public.nav.mobile", "Mobile navigation")}
         className={`${
           menuOpen ? "block" : "hidden"
-        } absolute inset-x-0 top-full border-b border-slate-200 bg-white shadow-lg lg:hidden dark:border-slate-800 dark:bg-slate-950`}
+        } absolute inset-x-0 top-full border-b border-paper-line bg-white lg:hidden`}
       >
-        <div className="mx-auto max-w-7xl space-y-1 px-4 py-3 sm:px-6">
-          {NAV_ITEMS.map((item) => (
+        <div className="mx-auto max-w-[1240px] px-4 py-4 sm:px-6">
+          <div className="flex flex-col">
+            {[{ to: "/", key: "nav.home" }, ...NAV_ITEMS].map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                onClick={() => closeMenu()}
+                className={`${getLinkStyles(item.to)} w-full justify-between rounded-none border-b border-paper-line/70 px-1`}
+                aria-current={isActivePath(item.to) ? "page" : undefined}
+              >
+                {t(item.key)}
+              </Link>
+            ))}
             <Link
-              key={item.to}
-              to={item.to}
+              to="/jobs"
               onClick={() => closeMenu()}
-              className={`${getLinkStyles(item.to)} w-full justify-between`}
-              aria-current={isActivePath(item.to) ? "page" : undefined}
+              className={`${getLinkStyles("/jobs")} w-full justify-between rounded-none border-b border-paper-line/70 px-1`}
             >
-              {t(item.key)}
+              {t("nav.jobs")}
+              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500">
+                {t("public.nav.soon", "Soon")}
+              </span>
             </Link>
-          ))}
-          <Link
-            to="/jobs"
-            onClick={() => closeMenu()}
-            className={`${getLinkStyles("/jobs")} w-full justify-between`}
-          >
-            {t("nav.jobs")}
-            <span className="rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300">
-              {t("public.nav.soon", "Soon")}
-            </span>
-          </Link>
-          <Link
-            to="/about"
-            onClick={() => closeMenu()}
-            className={`${getLinkStyles("/about")} w-full justify-between`}
-          >
-            {t("nav.about")}
-          </Link>
+          </div>
 
-          <div className="mt-2 flex items-center justify-between gap-3 border-t border-slate-100 px-1 pt-3 dark:border-slate-800">
-            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-              {t("common.language", "Language")}
-            </span>
-            <LanguageSwitcher />
+          <div className="mt-4 flex items-center justify-between gap-3">
+            <span className="meta">{t("common.language", "Language")}</span>
+            <LanguageSwitcher compact />
           </div>
 
           {!profile && (
             <Link
               to="/signin"
               onClick={() => closeMenu()}
-              className="mt-2 flex min-h-11 w-full items-center justify-center rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 sm:hidden dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="btn-secondary mt-3 w-full"
             >
               {t("nav.login")}
             </Link>

@@ -1,92 +1,116 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import {
+  Briefcase,
+  ClipboardCheck,
+  GraduationCap,
+  Home,
+  Plane,
+  ShieldCheck,
+} from "lucide-react";
 import { useT } from "../../../i18n";
 
 const SigninLeftPanel = () => {
   const t = useT();
   const features = [
     {
-      icon: "🎓",
+      icon: GraduationCap,
       titleKey: "auth.marketing.coursesTitle",
       descKey: "auth.marketing.coursesDesc",
-      tagKey: "auth.marketing.coursesTag",
     },
     {
-      icon: "🛂",
+      icon: Plane,
       titleKey: "auth.marketing.visaTitle",
       descKey: "auth.marketing.visaDesc",
-      tagKey: "",
     },
     {
-      icon: "💼",
+      icon: Briefcase,
       titleKey: "auth.marketing.jobsTitle",
       descKey: "auth.marketing.jobsDesc",
-      tagKey: "",
     },
     {
-      icon: "🏠",
+      icon: Home,
       titleKey: "auth.marketing.housingTitle",
       descKey: "auth.marketing.housingDesc",
-      tagKey: "",
     },
     {
-      icon: "📋",
+      icon: ClipboardCheck,
       titleKey: "auth.marketing.docsTitle",
       descKey: "auth.marketing.docsDesc",
-      tagKey: "",
     },
   ];
 
   return (
-    <div className="w-[480px] text-left flex-shrink-0 bg-gradient-to-b from-[#EBF4FF] via-[#C7E8FF] to-[#E0F3FF] px-11 py-10 flex flex-col relative overflow-hidden border-r border-[#B8DEFF] animate-slide-in-left">
-      <div className="inline-flex items-center gap-1.5  bg-white border border-[#B8DEFF] rounded-full px-3 py-1 text-xs font-semibold text-[#024CEE] tracking-wider mb-4 w-fit shadow-[0_2px_8px_rgba(2,76,238,0.08)] animate-fade-up">
-        <span className="relative flex items-center justify-center w-2 h-2">
-          <span className="absolute inline-flex h-full w-full rounded-full bg-[#024CEE] animate-ping"></span>
-          <span className="relative inline-flex rounded-full w-2 h-2 bg-[#024CEE]"></span>
-        </span>
-        {t("auth.marketing.badge")}
+    <div className="relative flex w-full flex-col overflow-hidden bg-ink-950 px-9 py-10 text-left text-white xl:px-11">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.16]"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle at 1px 1px, #ffffff 1px, transparent 0)",
+          backgroundSize: "24px 24px",
+          maskImage: "linear-gradient(to bottom, #000 0%, transparent 70%)",
+          WebkitMaskImage:
+            "linear-gradient(to bottom, #000 0%, transparent 70%)",
+        }}
+      />
+
+      <div className="relative">
+        <p className="inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-300">
+          <span
+            className="h-1.5 w-1.5 rounded-full bg-white"
+            aria-hidden="true"
+          />
+          {t("auth.marketing.badge")}
+        </p>
+
+        <h2 className="mt-8 font-display text-[42px] leading-[0.98] tracking-[-0.01em] text-white xl:text-[52px]">
+          {t("auth.marketing.titleLine1")}
+          <br />
+          <span className="italic text-ink-500">
+            {t("auth.marketing.titleLine2")}
+          </span>
+        </h2>
+        <p className="mt-5 max-w-sm text-[13.5px] leading-relaxed text-ink-500">
+          {t("auth.marketing.subtitle")}
+        </p>
       </div>
 
-      <h2
-        className="text-2xl font-extrabold text-[#0a1a3a] tracking-tight leading-tight mb-2 animate-fade-up"
-        style={{ animationDelay: "0.1s" }}
-      >
-        {t("auth.marketing.titleLine1")}
-        <br />
-        <span className="text-[#024CEE]">{t("auth.marketing.titleLine2")}</span>
-      </h2>
-      <p
-        className="text-sm text-[#4a6080] leading-relaxed mb-5 animate-fade-up"
-        style={{ animationDelay: "0.15s" }}
-      >
-        {t("auth.marketing.subtitle")}
-      </p>
-
-      <div className="flex flex-col gap-1.5 flex-1">
-        {features.map((feat, i) => (
-          <div
-            key={i}
-            className="flex items-center gap-3 p-3 bg-white border border-[#C8E8FF] rounded-xl cursor-default shadow-[0_2px_8px_rgba(2,76,238,0.05)] hover:bg-[#EBF4FF] hover:border-[#7BBFFF] hover:translate-x-1 hover:shadow-[0_4px_16px_rgba(2,76,238,0.1)] transition-all animate-feat-in"
-            style={{ animationDelay: `${0.35 + i * 0.1}s` }}
-          >
-            <div className="text-2xl w-11 h-11 bg-gradient-to-br from-[#EBF4FF] to-[#C7E8FF] border border-[#B8DEFF] rounded-xl flex items-center justify-center flex-shrink-0 transition-transform hover:scale-105">
-              {feat.icon}
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="text-sm font-bold text-[#0a1a3a] truncate">
-                {t(feat.titleKey)}
-              </div>
-              <div className="text-xs text-[#5a7a9a] leading-relaxed">
-                {t(feat.descKey)}
-              </div>
-            </div>
-            {feat.tagKey && (
-              <span className="text-xs font-bold px-2 py-0.75 rounded-full bg-[#EBF4FF] border border-[#7BBFFF] text-[#024CEE] tracking-wider whitespace-nowrap flex-shrink-0">
-                {t(feat.tagKey)}
+      <ul className="relative mt-10 flex-1 border-t border-white/10">
+        {features.map((feature, index) => {
+          const Icon = feature.icon;
+          return (
+            <li
+              key={feature.titleKey}
+              className="flex items-start gap-3.5 border-b border-white/10 py-4"
+            >
+              <span className="mt-0.5 font-mono text-[10px] tracking-[0.1em] text-ink-500">
+                {String(index + 1).padStart(2, "0")}
               </span>
-            )}
-          </div>
-        ))}
+              <Icon
+                className="mt-0.5 h-4 w-4 shrink-0 text-ink-300"
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
+              <div className="min-w-0 flex-1">
+                <div className="text-[13.5px] font-medium text-white">
+                  {t(feature.titleKey)}
+                </div>
+                <div className="mt-0.5 text-[12.5px] leading-relaxed text-ink-500">
+                  {t(feature.descKey)}
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="relative mt-8 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500">
+        <ShieldCheck
+          className="h-3.5 w-3.5"
+          strokeWidth={1.5}
+          aria-hidden="true"
+        />
+        {t("auth.marketing.verified", "Verified providers · Prices in EUR")}
       </div>
     </div>
   );

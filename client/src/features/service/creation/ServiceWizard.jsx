@@ -16,7 +16,11 @@ import StatusModal from "../../../components/ui/StatusModal";
 import { getErrorMessage } from "../../../api/errorMessages";
 import { useT } from "../../../i18n/index.jsx";
 
-const ServiceWizard = ({ initialData = null, isEditMode = false }) => {
+const ServiceWizard = ({
+  initialData = null,
+  isEditMode = false,
+  priceLocked = false,
+}) => {
   const t = useT();
   const [currentStep, setCurrentStep] = useState(1);
   const [, setIsSubmitting] = useState(false);
@@ -77,11 +81,13 @@ const ServiceWizard = ({ initialData = null, isEditMode = false }) => {
         limitToPause: initialData.limitToPause || 0,
         requestedStatus: initialData.status || "draft",
         variants: (initialData.variants || []).map((v) => ({
+          id: v.id,
           label: v.label || "",
           price: v.price || 0,
           deliveryTime: v.deliveryTime || "",
         })),
         timelines: (initialData.timelines || []).map((t) => ({
+          id: t.id,
           label: t.label || "",
           price: t.price || 0,
           maxParticipants: t.maxParticipants || t.limit || 1,
@@ -93,6 +99,11 @@ const ServiceWizard = ({ initialData = null, isEditMode = false }) => {
           .filter((asset) => !asset.thumb)
           .map((asset) => ({
             ...asset,
+            mediaType:
+              asset.mediaType ||
+              (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(asset.url || "")
+                ? "video"
+                : "image"),
             isExisting: true,
             name: asset.name,
           })),
@@ -146,13 +157,18 @@ const ServiceWizard = ({ initialData = null, isEditMode = false }) => {
     }
 
     let uploadIndex = 0;
+    const mediaOrder = [];
     formData.assets.forEach((asset) => {
       if (asset.file) {
         sendData.append("images", asset.file);
         sendData.append(`imageKeys[${uploadIndex}]`, asset.key);
+        mediaOrder.push(`new:${uploadIndex}`);
         uploadIndex++;
+      } else if (asset.name) {
+        mediaOrder.push(asset.name);
       }
     });
+    sendData.append("mediaOrder", JSON.stringify(mediaOrder));
     try {
       const response = isEditMode
         ? await updateService(initialData.id, sendData)
@@ -180,15 +196,15 @@ const ServiceWizard = ({ initialData = null, isEditMode = false }) => {
       <StatusModal {...statusModalCon} />
 
       {isEditMode && initialData?.rejectionReason && currentStep < 5 && (
-        <div className="mb-6 md:mb-10 bg-red-50 dark:bg-red-500/5 border-2 border-red-500/30 rounded-[1.5rem] md:rounded-[2.5rem] p-4 md:p-6 flex flex-col md:flex-row items-center gap-4 md:gap-6 shadow-xl shadow-red-500/10 animate-in slide-in-from-top-10 duration-700">
-          <div className="w-12 h-12 md:w-16 md:h-16 bg-red-500 rounded-xl md:rounded-[1.5rem] flex items-center justify-center text-white animate-pulse shrink-0">
+        <div className="mb-6 md:mb-10 bg-red-50 border-2 border-red-500/30 rounded-2xl md:rounded-2xl p-4 md:p-6 flex flex-col md:flex-row items-center gap-4 md:gap-6 shadow-xl shadow-red-500/10 animate-in slide-in-from-top-10 duration-700">
+          <div className="w-12 h-12 md:w-16 md:h-16 bg-red-500 rounded-xl md:rounded-2xl flex items-center justify-center text-white animate-pulse shrink-0">
             <ShieldAlert size={28} />
           </div>
           <div className="text-center md:text-left flex-1">
-            <span className="text-[10px] font-black uppercase tracking-[0.4em] text-red-600 dark:text-red-400">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.4em] text-red-600 ">
               {t("service.create.updateRequired")}
             </span>
-            <h3 className="text-lg md:text-xl font-black text-slate-900 dark:text-white mt-1">
+            <h3 className="text-lg md:text-xl font-semibold text-ink-950 mt-1">
               {t(
                 "service.create.rejectionReason",
                 "Rejection Reason: {reason}",
@@ -202,14 +218,14 @@ const ServiceWizard = ({ initialData = null, isEditMode = false }) => {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 px-2 gap-4">
         <div className="flex items-center gap-3 flex-wrap">
           <div
-            className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest ${isEditMode ? "bg-orange-500 text-white" : "bg-zinc-900 dark:bg-white text-white dark:text-black"}`}
+            className={`px-4 py-1.5 rounded-full text-[10px] font-semibold uppercase tracking-widest ${isEditMode ? "bg-orange-500 text-white" : "bg-zinc-900 text-white "}`}
           >
             {isEditMode
               ? t("service.create.modifying")
               : t("service.create.creating")}
           </div>
         </div>
-        <div className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+        <div className="text-[10px] font-semibold uppercase tracking-widest text-ink-500">
           {t("service.create.progress", "Progress: Step {current} / 4", {
             current: currentStep,
           })}
@@ -221,7 +237,7 @@ const ServiceWizard = ({ initialData = null, isEditMode = false }) => {
       </div>
 
       <main className="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-10 items-start">
-        <div className="lg:col-span-7 bg-white/60 dark:bg-white/5 border border-white/20 rounded-[1.5rem] md:rounded-[2.5rem] p-5 md:p-8 shadow-sm">
+        <div className="lg:col-span-7 bg-white/60 border border-white/20 rounded-2xl md:rounded-2xl p-5 md:p-8 shadow-sm">
           {currentStep === 1 && (
             <StepBasics
               data={formData}
@@ -240,6 +256,7 @@ const ServiceWizard = ({ initialData = null, isEditMode = false }) => {
               onNext={nextStep}
               onBack={prevStep}
               isEditMode={isEditMode}
+              priceLocked={priceLocked}
             />
           )}
           {currentStep === 3 && (
@@ -271,10 +288,10 @@ const ServiceWizard = ({ initialData = null, isEditMode = false }) => {
         </div>
 
         <div className="hidden lg:block lg:col-span-5 sticky top-4">
-          <div className="bg-zinc-900/5 dark:bg-white/5 border border-zinc-200 rounded-[1.5rem] p-2 backdrop-blur-sm">
+          <div className="bg-zinc-900/5 border border-zinc-200 rounded-2xl p-2 backdrop-blur-sm">
             <div className="flex items-center gap-1.5 px-4 py-2">
-              <div className="w-2 h-2 rounded-full bg-zinc-300 dark:bg-zinc-700" />
-              <span className="text-[10px] font-black uppercase tracking-widest text-zinc-400">
+              <div className="w-2 h-2 rounded-full bg-zinc-300 " />
+              <span className="text-[10px] font-semibold uppercase tracking-widest text-zinc-400">
                 {t("service.create.livePreview")}
               </span>
             </div>

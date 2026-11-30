@@ -18,7 +18,7 @@ const AdminProfile = () => {
   };
 
   return (
-    <div className="flex-1 flex  h-full justify-center p-6">
+    <div className="flex-1 flex h-full justify-center p-6">
       <div className="bg-white rounded-2xl shadow-2xl min-w-full p-8 flex flex-col md:flex-row gap-8">
         {/* Left: Avatar & Info */}
         <div className="md:w-1/3 flex flex-col items-center">
@@ -37,7 +37,7 @@ const AdminProfile = () => {
                 </div>
               )}
             </div>
-            <label className="absolute bottom-0 right-0 bg-blue-500 text-white p-2 rounded-full cursor-pointer shadow-md hover:bg-blue-600 transition">
+            <label className="absolute bottom-0 right-0 bg-ink-500 text-white p-2 rounded-full cursor-pointer shadow-md hover:bg-ink-900 transition">
               <input
                 type="file"
                 accept="image/*"
@@ -57,7 +57,9 @@ const AdminProfile = () => {
               profile.isVerified ? "text-green-500" : "text-red-500"
             }`}
           >
-            {profile.isVerified ? t("home.verified") : t("admin.status.notVerified")}
+            {profile.isVerified
+              ? t("home.verified")
+              : t("admin.status.notVerified")}
           </p>
         </div>
 
@@ -68,28 +70,36 @@ const AdminProfile = () => {
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-gray-700">
             <div className="flex flex-col">
-              <span className="text-gray-500 text-sm mb-1">{t("common.firstName")}</span>
+              <span className="text-gray-500 text-sm mb-1">
+                {t("common.firstName")}
+              </span>
               <span className="px-3 py-2 border border-gray-200 rounded-lg bg-gray-50">
                 {profile.firstName}
               </span>
             </div>
 
             <div className="flex flex-col">
-              <span className="text-gray-500 text-sm mb-1">{t("common.lastName")}</span>
+              <span className="text-gray-500 text-sm mb-1">
+                {t("common.lastName")}
+              </span>
               <span className="px-3 py-2 border border-gray-200 rounded-lg bg-gray-50">
                 {profile.lastName}
               </span>
             </div>
 
             <div className="flex flex-col md:col-span-2">
-              <span className="text-gray-500 text-sm mb-1">{t("common.email")}</span>
+              <span className="text-gray-500 text-sm mb-1">
+                {t("common.email")}
+              </span>
               <span className="px-3 py-2 border border-gray-200 rounded-lg bg-gray-50">
                 {profile.email}
               </span>
             </div>
 
             <div className="flex flex-col md:col-span-2">
-              <span className="text-gray-500 text-sm mb-1">{t("admin.profile.dob")}</span>
+              <span className="text-gray-500 text-sm mb-1">
+                {t("admin.profile.dob")}
+              </span>
               <span className="px-3 py-2 border border-gray-200 rounded-lg bg-gray-50">
                 {profile.dob || "N/A"}
               </span>

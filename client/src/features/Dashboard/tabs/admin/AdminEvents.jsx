@@ -109,7 +109,9 @@ export default function AdminEvents() {
     try {
       const data = await getAdminEvents({ limit: 100, status: "all" });
       setEvents(data.data || []);
-      setStats(data.stats || { active: 0, completed: 0, totalRegistrations: 0 });
+      setStats(
+        data.stats || { active: 0, completed: 0, totalRegistrations: 0 },
+      );
     } catch (err) {
       setError(errorText(err));
     } finally {
@@ -133,7 +135,8 @@ export default function AdminEvents() {
   );
 
   const filtered = useMemo(
-    () => (tab === "all" ? events : events.filter((event) => event.status === tab)),
+    () =>
+      tab === "all" ? events : events.filter((event) => event.status === tab),
     [events, tab],
   );
 
@@ -157,7 +160,11 @@ export default function AdminEvents() {
 
   const openCreate = () => {
     setEditing(null);
-    setForm({ ...emptyForm, eventDate: dateFromNow(14), registrationDeadline: dateFromNow(12) });
+    setForm({
+      ...emptyForm,
+      eventDate: dateFromNow(14),
+      registrationDeadline: dateFromNow(12),
+    });
     setFormError("");
     setFormOpen(true);
   };
@@ -193,8 +200,7 @@ export default function AdminEvents() {
       return t("admin.events.validation.deadlineAfterDate");
     if (!/^https?:\/\/.+\..+/.test(form.eventLink))
       return t("admin.events.validation.link");
-    if (Number(form.capacity) < 1)
-      return t("admin.events.validation.capacity");
+    if (Number(form.capacity) < 1) return t("admin.events.validation.capacity");
     return "";
   };
 
@@ -232,7 +238,9 @@ export default function AdminEvents() {
     setWorking(true);
     try {
       const updated = await changeAdminEventStatus(event.id, action);
-      setEvents((rows) => rows.map((row) => (row.id === event.id ? updated : row)));
+      setEvents((rows) =>
+        rows.map((row) => (row.id === event.id ? updated : row)),
+      );
       setDetail(null);
       const markedMessages = {
         cancel: t("admin.events.markedCancelled"),
@@ -278,13 +286,35 @@ export default function AdminEvents() {
           marginBottom: "16px",
         }}
       >
-        <StatCard label={t("admin.events.stats.active")} value={stats.active} hint={t("admin.events.stats.activeHint")} icon={Calendar} tone={C.green} />
-        <StatCard label={t("admin.events.stats.registrations")} value={stats.totalRegistrations} hint={t("admin.events.stats.allTime")} icon={Users} tone={C.blue} />
-        <StatCard label={t("admin.status.completed")} value={stats.completed} hint={t("admin.events.stats.recordings")} icon={Video} tone={C.sky} />
+        <StatCard
+          label={t("admin.events.stats.active")}
+          value={stats.active}
+          hint={t("admin.events.stats.activeHint")}
+          icon={Calendar}
+          tone={C.green}
+        />
+        <StatCard
+          label={t("admin.events.stats.registrations")}
+          value={stats.totalRegistrations}
+          hint={t("admin.events.stats.allTime")}
+          icon={Users}
+          tone={C.blue}
+        />
+        <StatCard
+          label={t("admin.status.completed")}
+          value={stats.completed}
+          hint={t("admin.events.stats.recordings")}
+          icon={Video}
+          tone={C.sky}
+        />
       </div>
 
       <Tabs
-        items={TABS.map((item) => ({ ...item, label: t(item.labelKey), count: counts[item.value] }))}
+        items={TABS.map((item) => ({
+          ...item,
+          label: t(item.labelKey),
+          count: counts[item.value],
+        }))}
         value={tab}
         onChange={setTab}
       />
@@ -308,7 +338,13 @@ export default function AdminEvents() {
           />
         ) : (
           <div style={{ overflowX: "auto" }} className="ga-scroll">
-            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12px" }}>
+            <table
+              style={{
+                width: "100%",
+                borderCollapse: "collapse",
+                fontSize: "12px",
+              }}
+            >
               <thead>
                 <tr style={{ color: C.muted, textAlign: "left" }}>
                   {[
@@ -338,7 +374,12 @@ export default function AdminEvents() {
               <tbody>
                 {filtered.map((event) => (
                   <tr key={event.id} className="ga-row">
-                    <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)` }}>
+                    <td
+                      style={{
+                        padding: "11px 14px",
+                        borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                      }}
+                    >
                       <div style={{ fontWeight: 600 }}>{event.title}</div>
                       <div
                         style={{
@@ -353,20 +394,48 @@ export default function AdminEvents() {
                         {event.description}
                       </div>
                     </td>
-                    <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)` }}>
+                    <td
+                      style={{
+                        padding: "11px 14px",
+                        borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                      }}
+                    >
                       <div>{formatDate(event.eventDate)}</div>
                       <div style={{ fontSize: "10.5px", color: C.muted }}>
                         {event.startTime} · {event.timezone}
                       </div>
                     </td>
-                    <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)` }}>
+                    <td
+                      style={{
+                        padding: "11px 14px",
+                        borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                      }}
+                    >
                       {event.registeredCount} / {event.capacity}
                     </td>
-                    <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)` }}>
-                      <Badge tone={statusTone[event.status] || "gray"}>{statusText(event.status)}</Badge>
+                    <td
+                      style={{
+                        padding: "11px 14px",
+                        borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                      }}
+                    >
+                      <Badge tone={statusTone[event.status] || "gray"}>
+                        {statusText(event.status)}
+                      </Badge>
                     </td>
-                    <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)` }}>
-                      <div style={{ display: "flex", gap: "5px", flexWrap: "wrap" }}>
+                    <td
+                      style={{
+                        padding: "11px 14px",
+                        borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: "flex",
+                          gap: "5px",
+                          flexWrap: "wrap",
+                        }}
+                      >
                         <Button
                           variant="secondary"
                           onClick={() => setDetail(event)}
@@ -403,49 +472,143 @@ export default function AdminEvents() {
       >
         <ErrorBox>{formError}</ErrorBox>
         <div style={{ display: "grid", gap: "11px" }}>
-          <Field label={t("admin.events.fields.title")} required hint={t("admin.events.fields.titleHint", undefined, { count: form.title.length })}>
-            <Input maxLength={80} value={form.title} onChange={(event) => update("title", event.target.value)} placeholder={t("admin.events.fields.titlePlaceholder")} />
+          <Field
+            label={t("admin.events.fields.title")}
+            required
+            hint={t("admin.events.fields.titleHint", undefined, {
+              count: form.title.length,
+            })}
+          >
+            <Input
+              maxLength={80}
+              value={form.title}
+              onChange={(event) => update("title", event.target.value)}
+              placeholder={t("admin.events.fields.titlePlaceholder")}
+            />
           </Field>
-          <Field label={t("admin.events.fields.description")} required hint={t("admin.events.fields.descriptionHint", undefined, { count: form.description.length })}>
-            <Textarea maxLength={2000} value={form.description} onChange={(event) => update("description", event.target.value)} placeholder={t("admin.events.fields.descriptionPlaceholder")} style={{ minHeight: "92px" }} />
+          <Field
+            label={t("admin.events.fields.description")}
+            required
+            hint={t("admin.events.fields.descriptionHint", undefined, {
+              count: form.description.length,
+            })}
+          >
+            <Textarea
+              maxLength={2000}
+              value={form.description}
+              onChange={(event) => update("description", event.target.value)}
+              placeholder={t("admin.events.fields.descriptionPlaceholder")}
+              style={{ minHeight: "92px" }}
+            />
           </Field>
-          <div className="ga-grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+          <div
+            className="ga-grid-2"
+            style={{
+              display: "grid",
+              gridTemplateColumns: "1fr 1fr",
+              gap: "10px",
+            }}
+          >
             <Field label={t("admin.events.fields.date")} required>
-              <Input type="date" value={form.eventDate} onChange={(event) => update("eventDate", event.target.value)} />
+              <Input
+                type="date"
+                value={form.eventDate}
+                onChange={(event) => update("eventDate", event.target.value)}
+              />
             </Field>
             <Field label={t("admin.events.fields.startTime")} required>
-              <Input type="time" value={form.startTime} onChange={(event) => update("startTime", event.target.value)} />
+              <Input
+                type="time"
+                value={form.startTime}
+                onChange={(event) => update("startTime", event.target.value)}
+              />
             </Field>
             <Field label={t("admin.events.fields.timezone")}>
-              <Select value={form.timezone} onChange={(event) => update("timezone", event.target.value)}>
+              <Select
+                value={form.timezone}
+                onChange={(event) => update("timezone", event.target.value)}
+              >
                 {TIMEZONES.map((timezone) => (
-                  <option key={timezone} value={timezone}>{timezone}</option>
+                  <option key={timezone} value={timezone}>
+                    {timezone}
+                  </option>
                 ))}
               </Select>
             </Field>
             <Field label={t("admin.events.fields.deadline")} required>
-              <Input type="date" value={form.registrationDeadline} max={form.eventDate} onChange={(event) => update("registrationDeadline", event.target.value)} />
+              <Input
+                type="date"
+                value={form.registrationDeadline}
+                max={form.eventDate}
+                onChange={(event) =>
+                  update("registrationDeadline", event.target.value)
+                }
+              />
             </Field>
             <Field label={t("admin.events.fields.capacity")} required>
-              <Input type="number" min={1} value={form.capacity} onChange={(event) => update("capacity", event.target.value)} />
+              <Input
+                type="number"
+                min={1}
+                value={form.capacity}
+                onChange={(event) => update("capacity", event.target.value)}
+              />
             </Field>
-            <Field label={t("admin.events.fields.pricing")} hint={t("admin.events.fields.pricingHint")}>
+            <Field
+              label={t("admin.events.fields.pricing")}
+              hint={t("admin.events.fields.pricingHint")}
+            >
               <Input value={t("admin.events.fields.freeValue")} disabled />
             </Field>
           </div>
-          <Field label={t("admin.events.fields.link")} required hint={t("admin.events.fields.linkHint")}>
-            <Input value={form.eventLink} onChange={(event) => update("eventLink", event.target.value)} placeholder="https://meet.google.com/…" />
+          <Field
+            label={t("admin.events.fields.link")}
+            required
+            hint={t("admin.events.fields.linkHint")}
+          >
+            <Input
+              value={form.eventLink}
+              onChange={(event) => update("eventLink", event.target.value)}
+              placeholder="https://meet.google.com/…"
+            />
           </Field>
-          <Field label={t("admin.events.fields.thumbnail")} hint={t("admin.events.fields.thumbnailHint")}>
-            <Input value={form.thumbnail} onChange={(event) => update("thumbnail", event.target.value)} placeholder="https://…" />
+          <Field
+            label={t("admin.events.fields.thumbnail")}
+            hint={t("admin.events.fields.thumbnailHint")}
+          >
+            <Input
+              value={form.thumbnail}
+              onChange={(event) => update("thumbnail", event.target.value)}
+              placeholder="https://…"
+            />
           </Field>
-          <Field label={t("admin.events.fields.notes")} hint={t("admin.events.fields.notesHint", undefined, { count: form.notes.length })}>
-            <Input maxLength={500} value={form.notes} onChange={(event) => update("notes", event.target.value)} placeholder={t("admin.events.fields.notesPlaceholder")} />
+          <Field
+            label={t("admin.events.fields.notes")}
+            hint={t("admin.events.fields.notesHint", undefined, {
+              count: form.notes.length,
+            })}
+          >
+            <Input
+              maxLength={500}
+              value={form.notes}
+              onChange={(event) => update("notes", event.target.value)}
+              placeholder={t("admin.events.fields.notesPlaceholder")}
+            />
           </Field>
         </div>
-        <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", marginTop: "16px" }}>
-          <Button variant="secondary" onClick={() => setFormOpen(false)}>{t("common.cancel")}</Button>
-          <Button loading={saving} onClick={save}>{editing ? t("common.save") : t("admin.events.publish")}</Button>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            gap: "8px",
+            marginTop: "16px",
+          }}
+        >
+          <Button variant="secondary" onClick={() => setFormOpen(false)}>
+            {t("common.cancel")}
+          </Button>
+          <Button loading={saving} onClick={save}>
+            {editing ? t("common.save") : t("admin.events.publish")}
+          </Button>
         </div>
       </Modal>
 
@@ -459,33 +622,104 @@ export default function AdminEvents() {
         {detail && (
           <div>
             <div style={{ display: "flex", gap: "6px", marginBottom: "10px" }}>
-              <Badge tone={statusTone[detail.status] || "gray"}>{statusText(detail.status)}</Badge>
+              <Badge tone={statusTone[detail.status] || "gray"}>
+                {statusText(detail.status)}
+              </Badge>
               <Badge tone="sky">{t("admin.events.freeBadge")}</Badge>
-              {detail.isRecorded && <Badge tone="blue">{t("admin.events.alwaysRecorded")}</Badge>}
+              {detail.isRecorded && (
+                <Badge tone="blue">{t("admin.events.alwaysRecorded")}</Badge>
+              )}
             </div>
-            <p style={{ fontSize: "12.5px", color: C.muted, lineHeight: 1.6, margin: "0 0 12px" }}>{detail.description}</p>
+            <p
+              style={{
+                fontSize: "12.5px",
+                color: C.muted,
+                lineHeight: 1.6,
+                margin: "0 0 12px",
+              }}
+            >
+              {detail.description}
+            </p>
             <div style={{ display: "grid", gap: "7px", fontSize: "12px" }}>
-              <SummaryRow label={t("admin.events.host")} value={detail.hostName} />
-              <SummaryRow label={t("admin.events.fields.deadline")} value={formatDate(detail.registrationDeadline)} />
-              <SummaryRow label={t("admin.events.table.capacity")} value={t("admin.events.registeredOf", undefined, { registered: detail.registeredCount, capacity: detail.capacity })} />
-              <SummaryRow label={t("admin.events.fields.link")} value={detail.eventLink} />
-              {detail.notes && <SummaryRow label={t("admin.events.notes")} value={detail.notes} />}
+              <SummaryRow
+                label={t("admin.events.host")}
+                value={detail.hostName}
+              />
+              <SummaryRow
+                label={t("admin.events.fields.deadline")}
+                value={formatDate(detail.registrationDeadline)}
+              />
+              <SummaryRow
+                label={t("admin.events.table.capacity")}
+                value={t("admin.events.registeredOf", undefined, {
+                  registered: detail.registeredCount,
+                  capacity: detail.capacity,
+                })}
+              />
+              <SummaryRow
+                label={t("admin.events.fields.link")}
+                value={detail.eventLink}
+              />
+              {detail.notes && (
+                <SummaryRow
+                  label={t("admin.events.notes")}
+                  value={detail.notes}
+                />
+              )}
             </div>
-            <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", marginTop: "16px", justifyContent: "flex-end" }}>
+            <div
+              style={{
+                display: "flex",
+                gap: "6px",
+                flexWrap: "wrap",
+                marginTop: "16px",
+                justifyContent: "flex-end",
+              }}
+            >
               <a href={detail.eventLink} target="_blank" rel="noreferrer">
-                <Button variant="secondary" icon={ExternalLink}>{t("admin.events.openLink")}</Button>
+                <Button variant="secondary" icon={ExternalLink}>
+                  {t("admin.events.openLink")}
+                </Button>
               </a>
               {detail.status === "active" && (
                 <>
-                  <Button variant="secondary" icon={CheckCircle2} loading={working} onClick={() => changeStatus(detail, "complete")}>{t("admin.events.markCompleted")}</Button>
-                  <Button variant="danger" icon={Ban} loading={working} onClick={() => changeStatus(detail, "cancel")}>{t("admin.events.cancelEvent")}</Button>
+                  <Button
+                    variant="secondary"
+                    icon={CheckCircle2}
+                    loading={working}
+                    onClick={() => changeStatus(detail, "complete")}
+                  >
+                    {t("admin.events.markCompleted")}
+                  </Button>
+                  <Button
+                    variant="danger"
+                    icon={Ban}
+                    loading={working}
+                    onClick={() => changeStatus(detail, "cancel")}
+                  >
+                    {t("admin.events.cancelEvent")}
+                  </Button>
                 </>
               )}
               {detail.status !== "archived" && (
-                <Button variant="ghost" icon={Archive} loading={working} onClick={() => changeStatus(detail, "archive")}>{t("admin.events.archive")}</Button>
+                <Button
+                  variant="ghost"
+                  icon={Archive}
+                  loading={working}
+                  onClick={() => changeStatus(detail, "archive")}
+                >
+                  {t("admin.events.archive")}
+                </Button>
               )}
               {detail.status === "cancelled" && (
-                <Button variant="success" icon={CalendarPlus} loading={working} onClick={() => changeStatus(detail, "activate")}>{t("admin.events.reactivate")}</Button>
+                <Button
+                  variant="success"
+                  icon={CalendarPlus}
+                  loading={working}
+                  onClick={() => changeStatus(detail, "activate")}
+                >
+                  {t("admin.events.reactivate")}
+                </Button>
               )}
             </div>
           </div>
@@ -497,9 +731,15 @@ export default function AdminEvents() {
 
 function SummaryRow({ label, value }) {
   return (
-    <div style={{ display: "flex", gap: "12px", justifyContent: "space-between" }}>
+    <div
+      style={{ display: "flex", gap: "12px", justifyContent: "space-between" }}
+    >
       <span style={{ color: C.muted, flexShrink: 0 }}>{label}</span>
-      <span style={{ fontWeight: 600, textAlign: "right", wordBreak: "break-word" }}>{value || "—"}</span>
+      <span
+        style={{ fontWeight: 600, textAlign: "right", wordBreak: "break-word" }}
+      >
+        {value || "—"}
+      </span>
     </div>
   );
 }

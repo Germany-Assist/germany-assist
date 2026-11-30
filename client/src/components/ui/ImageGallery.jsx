@@ -3,6 +3,13 @@ import { useState, useEffect, useCallback } from "react";
 import PLACEHOLDER from "../../assets/placeholders/placeholder.png";
 import { useT } from "../../i18n";
 
+const isVideoAsset = (asset = {}) =>
+  asset.mediaType === "video" ||
+  String(asset.key || "")
+    .toLowerCase()
+    .includes("video") ||
+  /\.(mp4|webm|mov|m4v)(\?|$)/i.test(asset.url || "");
+
 const ImageGallery = ({ assets = [], title }) => {
   const t = useT();
   const resolvedTitle = title || t("public.gallery.defaultTitle", "Service");
@@ -65,29 +72,43 @@ const ImageGallery = ({ assets = [], title }) => {
           disabled={!hasImages}
           aria-label={
             hasImages
-              ? t("public.gallery.openImage", "Open image {index} of {total} in full screen", {
-                  index: 1,
-                  total: mainImages.length,
-                })
+              ? t(
+                  "public.gallery.openImage",
+                  "Open image {index} of {total} in full screen",
+                  {
+                    index: 1,
+                    total: mainImages.length,
+                  },
+                )
               : t("public.gallery.noImagesAria", "No service images available")
           }
-          className="md:col-span-2 md:row-span-2 relative group cursor-pointer overflow-hidden min-h-[300px] bg-gray-100 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset disabled:cursor-default"
+          className="md:col-span-2 md:row-span-2 relative group cursor-pointer overflow-hidden min-h-[300px] bg-gray-100 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-inset disabled:cursor-default"
         >
-          <img
-            src={getSafeUrl(mainImages[0]?.url)}
-            onError={(e) => {
-              e.currentTarget.src = PLACEHOLDER;
-            }}
-            className="w-full h-full object-cover transition duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:transform-none"
-            alt={
-              hasImages
-                ? t("public.gallery.imageAlt", "{title} — image {index}", {
-                    title: resolvedTitle,
-                    index: 1,
-                  })
-                : t("public.gallery.noImages", "No images available")
-            }
-          />
+          {hasImages && isVideoAsset(mainImages[0]) ? (
+            <video
+              src={mainImages[0].url}
+              className="w-full h-full object-cover"
+              muted
+              playsInline
+              preload="metadata"
+            />
+          ) : (
+            <img
+              src={getSafeUrl(mainImages[0]?.url)}
+              onError={(e) => {
+                e.currentTarget.src = PLACEHOLDER;
+              }}
+              className="w-full h-full object-cover transition duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:transform-none"
+              alt={
+                hasImages
+                  ? t("public.gallery.imageAlt", "{title} — image {index}", {
+                      title: resolvedTitle,
+                      index: 1,
+                    })
+                  : t("public.gallery.noImages", "No images available")
+              }
+            />
+          )}
 
           {!hasImages && (
             <div className="absolute inset-0 flex items-center justify-center text-gray-400 text-sm font-medium">
@@ -108,19 +129,34 @@ const ImageGallery = ({ assets = [], title }) => {
                 "Open image {index} of {total} in full screen",
                 { index: idx + 2, total: mainImages.length },
               )}
-              className="hidden md:block relative group cursor-pointer overflow-hidden border-l border-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset"
+              className="hidden md:block relative group cursor-pointer overflow-hidden border-l border-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-inset"
             >
-              <img
-                src={getSafeUrl(img.url)}
-                onError={(e) => {
-                  e.currentTarget.src = PLACEHOLDER;
-                }}
-                className="w-full h-full object-cover transition duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:transform-none"
-                alt={t("public.gallery.imageAlt", "{title} — image {index}", {
-                  title: resolvedTitle,
-                  index: idx + 2,
-                })}
-              />
+              {isVideoAsset(img) ? (
+                <video
+                  src={img.url}
+                  className="w-full h-full object-cover"
+                  muted
+                  playsInline
+                  preload="metadata"
+                />
+              ) : (
+                <img
+                  src={getSafeUrl(img.url)}
+                  onError={(e) => {
+                    e.currentTarget.src = PLACEHOLDER;
+                  }}
+                  className="w-full h-full object-cover transition duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:transform-none"
+                  alt={t("public.gallery.imageAlt", "{title} — image {index}", {
+                    title: resolvedTitle,
+                    index: idx + 2,
+                  })}
+                />
+              )}
+              {isVideoAsset(img) && (
+                <span className="absolute inset-0 flex items-center justify-center bg-black/20 text-white">
+                  <Maximize2 size={18} aria-hidden="true" />
+                </span>
+              )}
               {idx === 3 && mainImages.length > 5 && (
                 <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center text-white font-bold">
                   <Maximize2 size={24} className="mb-2" aria-hidden="true" />
@@ -166,17 +202,31 @@ const ImageGallery = ({ assets = [], title }) => {
           </button>
 
           <div className="max-w-5xl max-h-[85vh] w-full h-full flex items-center justify-center">
-            <img
-              src={getSafeUrl(mainImages[activePhotoIdx]?.url)}
-              onError={(e) => {
-                e.currentTarget.src = PLACEHOLDER;
-              }}
-              className="max-w-full max-h-full object-contain rounded-lg shadow-2xl"
-              alt={t("public.gallery.fullAlt", "{title} — full size image {index}", {
-                title: resolvedTitle,
-                index: activePhotoIdx + 1,
-              })}
-            />
+            {isVideoAsset(mainImages[activePhotoIdx]) ? (
+              <video
+                src={mainImages[activePhotoIdx]?.url}
+                className="max-w-full max-h-full rounded-lg shadow-2xl"
+                controls
+                autoPlay
+                playsInline
+              />
+            ) : (
+              <img
+                src={getSafeUrl(mainImages[activePhotoIdx]?.url)}
+                onError={(e) => {
+                  e.currentTarget.src = PLACEHOLDER;
+                }}
+                className="max-w-full max-h-full object-contain rounded-lg shadow-2xl"
+                alt={t(
+                  "public.gallery.fullAlt",
+                  "{title} — full size image {index}",
+                  {
+                    title: resolvedTitle,
+                    index: activePhotoIdx + 1,
+                  },
+                )}
+              />
+            )}
           </div>
 
           <button

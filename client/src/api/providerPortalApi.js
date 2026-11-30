@@ -147,6 +147,10 @@ export const markConversationSeen = async (id) => {
   const res = await api.post(`/chat/conversations/${id}/seen`);
   return res.data;
 };
+export const startOrderConversation = async (orderId) => {
+  const res = await api.post(`/chat/conversations/order/${orderId}`);
+  return res.data;
+};
 
 /* ----------------------------- Profile ---------------------------- */
 export const getProviderProfile = async (id) => {

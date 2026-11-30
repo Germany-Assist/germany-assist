@@ -14,6 +14,19 @@ const messages = {
   "public.hero.explore": "Explore services",
   "public.hero.getStarted": "Get started free",
   "public.hero.examplePlan": "Example plan",
+  "public.hero.proofVerified": "Verified specialists",
+  "public.hero.proofCurrency": "Prices in EUR",
+  "public.hero.proofTracking": "Tracked orders",
+  "public.hero.escrowShort": "Escrow protected",
+  "public.hero.verifiedBadge": "Verified specialist",
+  "public.serviceGrid.eyebrow": "Catalogue",
+  "public.serviceGrid.label": "Verified providers",
+  "public.services.eyebrowMeta": "01 — Browse",
+  "public.about.valuesEyebrow": "Principles",
+  "public.about.teamEyebrow": "Team",
+  "public.about.startEyebrow": "Next step",
+  "public.forbidden.eyebrow": "Access denied",
+  "public.events.eyebrowMeta": "Live sessions",
   "public.hero.planTitle": "Your relocation plan",
   "public.hero.onTrack": "On track",
   "public.hero.stepFind": "Find a verified specialist",
@@ -119,7 +132,8 @@ const messages = {
   "public.events.fullNamePlaceholder": "Your full name",
   "public.events.profession": "Profession",
   "public.events.professionPlaceholder": "e.g. Student, Engineer, Teacher",
-  "public.events.emailHint": "We will send the Google Meet link to this address.",
+  "public.events.emailHint":
+    "We will send the Google Meet link to this address.",
   "public.events.emailPlaceholder": "you@example.com",
   "public.events.confirmRegistration": "Confirm registration",
   "public.events.nameRequired": "Please enter your full name.",
@@ -338,7 +352,8 @@ const messages = {
   "public.legal.terms.scope.title": "2. Scope of these Terms",
   "public.legal.terms.scope.p1a":
     "These Terms apply to your use of the Germany Assist website, dashboards, messaging, marketplace listings and any related services (together, the “Platform”). By creating an account or using the Platform you agree to these Terms and to our ",
-  "public.legal.terms.scope.p1b": ". If you do not agree, please do not use the Platform.",
+  "public.legal.terms.scope.p1b":
+    ". If you do not agree, please do not use the Platform.",
   "public.legal.terms.scope.p2":
     "Additional terms may apply to specific services (for example escrow payments or provider verification). Where those terms conflict with these Terms, the specific terms take precedence.",
   "public.legal.terms.accounts.title": "3. Accounts and eligibility",
@@ -452,10 +467,12 @@ const messages = {
   "public.legal.privacy.purposes.analyticsBody":
     "Art. 6(1)(f) GDPR, or Art. 6(1)(a) GDPR where consent is required (for example non-essential cookies).",
   "public.legal.privacy.purposes.claimsLabel": "Legal claims and compliance",
-  "public.legal.privacy.purposes.claimsBody": "Art. 6(1)(f) and Art. 6(1)(c) GDPR.",
+  "public.legal.privacy.purposes.claimsBody":
+    "Art. 6(1)(f) and Art. 6(1)(c) GDPR.",
   "public.legal.privacy.purposes.p1":
     "Where processing is based on consent, you may withdraw it at any time with effect for the future. Withdrawal does not affect the lawfulness of processing before withdrawal.",
-  "public.legal.privacy.recipients.title": "4. Recipients, hosting and processors",
+  "public.legal.privacy.recipients.title":
+    "4. Recipients, hosting and processors",
   "public.legal.privacy.recipients.intro":
     "We share personal data only where necessary. Recipients may include:",
   "public.legal.privacy.recipients.item1":
@@ -517,7 +534,8 @@ const messages = {
   "public.legal.privacy.children.title": "10. Children",
   "public.legal.privacy.children.p1":
     "The Platform is intended for adults. We do not knowingly collect personal data from children under 18. If you believe a child has created an account, contact us and we will delete the data.",
-  "public.legal.privacy.authority.title": "11. Supervisory authority and changes",
+  "public.legal.privacy.authority.title":
+    "11. Supervisory authority and changes",
   "public.legal.privacy.authority.p1":
     "Our competent supervisory authority is [Supervisory authority, address]. You may also complain to the authority in your own EU member state.",
   "public.legal.privacy.authority.p2":
@@ -539,8 +557,10 @@ const messages = {
   "public.legal.imprint.contactForm": "Contact form:",
   "public.legal.imprint.commercialRegister": "Commercial register:",
   "public.legal.imprint.registrationNumber": "Registration number:",
-  "public.legal.imprint.vat": "VAT identification number pursuant to § 27a UStG:",
-  "public.legal.imprint.responsible": "Responsible for content pursuant to § 18(2) MStV:",
+  "public.legal.imprint.vat":
+    "VAT identification number pursuant to § 27a UStG:",
+  "public.legal.imprint.responsible":
+    "Responsible for content pursuant to § 18(2) MStV:",
   "public.legal.imprint.disputeP1a":
     "The European Commission provides a platform for online dispute resolution (ODR): ",
   "public.legal.imprint.disputeP1b": ".",
@@ -554,13 +574,18 @@ const messages = {
     "Content and works created by the operator on these pages are subject to German copyright law. Reproduction, editing, distribution and any form of use outside the limits of copyright require the written consent of the respective author or creator. Downloads and copies of these pages are permitted only for private, non-commercial use.",
   "public.legal.imprint.copyright.p2":
     "Where content on this site was not created by the operator, third-party copyright is respected. If you become aware of a copyright infringement, please contact us so we can remove the content.",
-  "public.legal.imprint.notices.p1a": "Responsible supervisory authority (if applicable): ",
+  "public.legal.imprint.notices.p1a":
+    "Responsible supervisory authority (if applicable): ",
   "public.legal.imprint.notices.p1b":
     "Professional title and chamber (if applicable): ",
   "public.legal.imprint.notices.p1c":
     "Professional liability insurance (if applicable): ",
   "public.legal.imprint.notices.p2":
     "Platform content is available in English, German and Arabic. Legal texts are currently provided in English only; a professional translation is pending, as noted above.",
+  "public.share.shortSentence":
+    "Verified support for visas, housing and everyday life in Germany.",
+  "public.share.previewAlt": "Service thumbnail",
+  "public.share.previewTitle": "A service on Germany Assist",
 };
 
 export default messages;

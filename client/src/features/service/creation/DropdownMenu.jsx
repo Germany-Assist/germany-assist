@@ -58,14 +58,14 @@ const DropdownMenu = ({
         disabled={disabled}
         onClick={() => setIsOpen(!isOpen)}
         className={`flex w-full items-center justify-between p-4 rounded-2xl border text-sm font-semibold transition-all duration-300
-          ${
-            isOpen
-              ? "border-accent ring-4 ring-accent/10"
-              : "border-light-700 dark:border-white/10 shadow-sm"
-          }
-          bg-transparent text-slate-900 dark:text-white 
-          ${!disabled && "hover:border-slate-300 dark:hover:border-white/20 active:scale-[0.98]"}
-        `}
+ ${
+   isOpen
+     ? "border-ink-900 ring-4 ring-ink-900/10"
+     : "border-paper-line shadow-sm"
+ }
+ bg-transparent text-ink-950 
+ ${!disabled && "hover:border-ink-300 active:scale-[0.98]"}
+ `}
       >
         <span className="truncate pr-2">
           {selectedItem
@@ -75,13 +75,13 @@ const DropdownMenu = ({
         <ChevronDown
           size={18}
           className={`flex-shrink-0 transition-transform duration-300 ${
-            isOpen ? "rotate-180 text-accent" : "text-slate-400"
+            isOpen ? "rotate-180 text-ink-900" : "text-ink-500"
           }`}
         />
       </button>
 
       {isOpen && !disabled && (
-        <div className="absolute z-20 mt-2 w-full overflow-hidden rounded-2xl border border-light-700 dark:border-white/10 bg-white dark:bg-dark-950 shadow-xl animate-in fade-in zoom-in-95 duration-200">
+        <div className="absolute z-20 mt-2 w-full overflow-hidden rounded-2xl border border-paper-line bg-white shadow-xl animate-in fade-in zoom-in-95 duration-200">
           <div
             ref={scrollRef}
             onScroll={handleScrollDetection}
@@ -100,29 +100,29 @@ const DropdownMenu = ({
                       setIsOpen(false);
                     }}
                     className={`flex w-full items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-colors
-                      ${
-                        isSelected
-                          ? "bg-accent/10 text-accent"
-                          : "text-slate-600 dark:text-slate-400 hover:bg-light-900/50 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white"
-                      }`}
+ ${
+   isSelected
+     ? "bg-ink-100 text-ink-900"
+     : "text-ink-600 hover:bg-paper-subtle hover:text-ink-950 "
+ }`}
                   >
                     <span className="truncate">{cat.label}</span>
                     {isSelected && (
-                      <Check size={16} className="text-accent flex-shrink-0" />
+                      <Check size={16} className="text-ink-900 flex-shrink-0" />
                     )}
                   </button>
                 );
               })
             ) : (
-              <div className="px-4 py-3 text-xs text-slate-400 italic text-center">
+              <div className="px-4 py-3 text-xs text-ink-500 italic text-center">
                 {t("service.create.noOptions")}
               </div>
             )}
           </div>
 
           {showScrollIndicator && (
-            <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-white dark:from-dark-950 to-transparent flex items-end justify-center pb-1">
-              <ArrowDown size={14} className="text-accent animate-bounce" />
+            <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-white to-transparent flex items-end justify-center pb-1">
+              <ArrowDown size={14} className="text-ink-900 animate-bounce" />
             </div>
           )}
         </div>

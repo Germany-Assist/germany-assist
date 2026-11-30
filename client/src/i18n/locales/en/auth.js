@@ -34,6 +34,8 @@ const messages = {
 
   // Sign-in left marketing panel
   "auth.marketing.badge": "Everything in one place",
+  "auth.progress.eyebrow": "Sign up",
+  "auth.marketing.verified": "Verified providers · Prices in EUR",
   "auth.marketing.titleLine1": "Everything you need",
   "auth.marketing.titleLine2": "to thrive in Germany",
   "auth.marketing.subtitle":
@@ -188,8 +190,7 @@ const messages = {
 
   // Validation messages
   "auth.validation.firstNameRequired": "First name is required",
-  "auth.validation.firstNameMax":
-    "First name must be 50 characters or fewer",
+  "auth.validation.firstNameMax": "First name must be 50 characters or fewer",
   "auth.validation.firstNameInvalid":
     "First name can only contain letters, spaces, hyphens and apostrophes",
   "auth.validation.lastNameRequired": "Last name is required",
@@ -202,24 +203,20 @@ const messages = {
   "auth.validation.phoneInvalid":
     "Enter a valid phone number including your country code (e.g. +49 151 23456789)",
   "auth.validation.passwordRequired": "Password is required",
-  "auth.validation.passwordMin":
-    "Password must be at least 8 characters long",
+  "auth.validation.passwordMin": "Password must be at least 8 characters long",
   "auth.validation.passwordUpper":
     "Password must contain at least one uppercase letter",
   "auth.validation.passwordLower":
     "Password must contain at least one lowercase letter",
-  "auth.validation.passwordNumber":
-    "Password must contain at least one number",
+  "auth.validation.passwordNumber": "Password must contain at least one number",
   "auth.validation.passwordSpecial":
     "Password must contain at least one special character",
   "auth.validation.confirmRequired": "Please confirm your password",
   "auth.validation.passwordsMismatch": "Passwords do not match",
   "auth.validation.nationalityRequired": "Please select your nationality",
-  "auth.validation.countryRequired":
-    "Please select your country of residence",
+  "auth.validation.countryRequired": "Please select your country of residence",
   "auth.validation.companyRequired": "Company name is required",
-  "auth.validation.companyMax":
-    "Company name must be 100 characters or fewer",
+  "auth.validation.companyMax": "Company name must be 100 characters or fewer",
   "auth.validation.emailExists": "This email is already registered",
 
   // Additional info
@@ -271,8 +268,7 @@ const messages = {
   "auth.profile.current": "Current image",
   "auth.profile.remove": "Remove profile photo",
   "auth.profile.upload": "Click to upload your photo",
-  "auth.profile.specs":
-    "JPG or PNG — square (1:1) — min 400×400px — max 2MB",
+  "auth.profile.specs": "JPG or PNG — square (1:1) — min 400×400px — max 2MB",
 
   // File upload
   "auth.file.tooLarge": "File size must be less than 2MB.",
@@ -319,12 +315,9 @@ const messages = {
 
   // Forgot password extras
   "auth.forgot.emailInvalid": "Please enter a valid email address.",
-  "auth.forgot.sendFailed":
-    "Failed to send reset code. Please try again.",
-  "auth.forgot.invalidCode":
-    "Invalid code. Please check and try again.",
-  "auth.forgot.resendFailed":
-    "Failed to resend code. Please try again.",
+  "auth.forgot.sendFailed": "Failed to send reset code. Please try again.",
+  "auth.forgot.invalidCode": "Invalid code. Please check and try again.",
+  "auth.forgot.resendFailed": "Failed to resend code. Please try again.",
   "auth.forgot.reqLength": "At least 8 characters",
   "auth.forgot.reqUpper": "Contains uppercase letter",
   "auth.forgot.reqLower": "Contains lowercase letter",
@@ -333,8 +326,7 @@ const messages = {
   "auth.forgot.passwordRequired": "Please enter a new password.",
   "auth.forgot.passwordWeak": "Password does not meet the requirements.",
   "auth.forgot.passwordMismatch": "Passwords do not match.",
-  "auth.forgot.resetFailed":
-    "Failed to reset password. Please try again.",
+  "auth.forgot.resetFailed": "Failed to reset password. Please try again.",
   "auth.forgot.strengthVeryWeak": "Very weak",
   "auth.forgot.strengthWeak": "Weak",
   "auth.forgot.strengthFair": "Fair",
@@ -356,8 +348,7 @@ const messages = {
   "auth.terms.privacyLabel": "Privacy Policy",
   "auth.terms.suffix":
     ", including the Internal Communication Only policy and escrow transaction rules.",
-  "auth.signup.termsRequired":
-    "You must agree to the Terms and Privacy Policy",
+  "auth.signup.termsRequired": "You must agree to the Terms and Privacy Policy",
   "auth.signup.completePreviousStep":
     "Please complete the previous step first.",
   "auth.signup.completeBasicInfo": "Please complete basic info first.",

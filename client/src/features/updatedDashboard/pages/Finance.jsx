@@ -83,12 +83,13 @@ export default function Finance() {
     setLoading(true);
     setError("");
     try {
-      const [summaryData, txData, withdrawalData, settingsData] = await Promise.all([
-        getFinanceSummary(),
-        getFinanceTransactions({ limit: 50 }),
-        getWithdrawals(),
-        getProviderSettings(),
-      ]);
+      const [summaryData, txData, withdrawalData, settingsData] =
+        await Promise.all([
+          getFinanceSummary(),
+          getFinanceTransactions({ limit: 50 }),
+          getWithdrawals(),
+          getProviderSettings(),
+        ]);
       setSummary(summaryData);
       setTransactions(txData.data || []);
       setWithdrawals(withdrawalData.data || []);
@@ -110,7 +111,9 @@ export default function Finance() {
   const destination = hasPayoutMethod
     ? `${payoutMethod.holder} · ${payoutMethod.bank || t("provider.common.bank")} · ••••${String(
         payoutMethod.iban,
-      ).replace(/\s+/g, "").slice(-4)}`
+      )
+        .replace(/\s+/g, "")
+        .slice(-4)}`
     : "";
 
   const validateAmount = (value) => {
@@ -195,8 +198,12 @@ export default function Finance() {
       Number(transaction.net || 0).toFixed(2),
       transaction.status || "",
     ]);
-    const csv = [header, ...rows].map((row) => row.map(escape).join(",")).join("\r\n");
-    const blob = new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8;" });
+    const csv = [header, ...rows]
+      .map((row) => row.map(escape).join(","))
+      .join("\r\n");
+    const blob = new Blob([`\uFEFF${csv}`], {
+      type: "text/csv;charset=utf-8;",
+    });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -218,45 +225,56 @@ export default function Finance() {
     }
     const rows = [
       [t("provider.finance.receiptNumber"), transaction.id || "—"],
-      [t("provider.table.order"), transaction.orderId ? `#${transaction.orderId}` : "—"],
-      [t("provider.common.service"), transaction.service?.title || t("provider.common.service")],
-      [t("provider.table.client"), transaction.client?.name || t("home.roleClient")],
+      [
+        t("provider.table.order"),
+        transaction.orderId ? `#${transaction.orderId}` : "—",
+      ],
+      [
+        t("provider.common.service"),
+        transaction.service?.title || t("provider.common.service"),
+      ],
+      [
+        t("provider.table.client"),
+        transaction.client?.name || t("home.roleClient"),
+      ],
       [t("provider.table.date"), formatDate(transaction.date)],
       [t("provider.finance.gross"), money(transaction.gross)],
       [t("provider.finance.netToProvider"), money(transaction.net)],
       [t("provider.table.status"), t(statusKey(transaction.status)) || "—"],
     ];
-    popup.document.write(`<!doctype html><html><head><title>${t("provider.finance.receiptTitle")}</title>
-      <style>
-        body { font-family: Arial, sans-serif; color: #0a0f1e; padding: 40px; }
-        h1 { font-size: 22px; margin: 0 0 4px; }
-        .muted { color: #6b7280; font-size: 12px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 26px; }
-        td { padding: 10px 0; border-bottom: 1px solid #e5e7eb; font-size: 13px; }
-        td:last-child { text-align: right; font-weight: 600; }
-        .total { font-size: 18px; font-weight: 700; }
-        .footer { margin-top: 30px; font-size: 11px; color: #6b7280; }
-      </style></head><body>
-      <h1>Germany Assist</h1>
-      <div class="muted">${t("provider.finance.receiptSubtitle")}</div>
-      <table>${rows
-        .map(
-          ([label, value]) =>
-            `<tr><td>${label}</td><td>${String(value)
-              .replace(/&/g, "&amp;")
-              .replace(/</g, "&lt;")}</td></tr>`,
-        )
-        .join("")}</table>
-      <p class="footer">${t("provider.finance.receiptFooter", {
-        date: new Date().toLocaleString("en-GB"),
-      })}</p>
-      </body></html>`);
+    popup.document
+      .write(`<!doctype html><html><head><title>${t("provider.finance.receiptTitle")}</title>
+ <style>
+ body { font-family: Arial, sans-serif; color: #0a0a0a; padding: 40px; }
+ h1 { font-size: 22px; margin: 0 0 4px; }
+ .muted { color: #6c6c6c; font-size: 12px; }
+ table { width: 100%; border-collapse: collapse; margin-top: 26px; }
+ td { padding: 10px 0; border-bottom: 1px solid #ebecED; font-size: 13px; }
+ td:last-child { text-align: right; font-weight: 600; }
+ .total { font-size: 18px; font-weight: 700; }
+ .footer { margin-top: 30px; font-size: 11px; color: #6c6c6c; }
+ </style></head><body>
+ <h1>Germany Assist</h1>
+ <div class="muted">${t("provider.finance.receiptSubtitle")}</div>
+ <table>${rows
+   .map(
+     ([label, value]) =>
+       `<tr><td>${label}</td><td>${String(value)
+         .replace(/&/g, "&amp;")
+         .replace(/</g, "&lt;")}</td></tr>`,
+   )
+   .join("")}</table>
+ <p class="footer">${t("provider.finance.receiptFooter", {
+   date: new Date().toLocaleString("en-GB"),
+ })}</p>
+ </body></html>`);
     popup.document.close();
     popup.focus();
     popup.print();
   };
 
-  if (loading && !summary) return <Loading label={t("provider.finance.loading")} />;
+  if (loading && !summary)
+    return <Loading label={t("provider.finance.loading")} />;
 
   return (
     <div style={{ animation: "fadeUp 0.3s ease both" }}>
@@ -300,7 +318,10 @@ export default function Finance() {
           <Settings2 size={15} style={{ flexShrink: 0, marginTop: "1px" }} />
           <div style={{ flex: 1, lineHeight: 1.55 }}>
             {t("provider.finance.noPayoutPrefix")}{" "}
-            <Link to="/updated-dashboard/settings" style={{ color: C.warn, fontWeight: 700 }}>
+            <Link
+              to="/updated-dashboard/settings"
+              style={{ color: C.warn, fontWeight: 700 }}
+            >
               {t("provider.nav.settings")} → {t("provider.settings.billing")}
             </Link>{" "}
             {t("provider.finance.noPayoutSuffix")}
@@ -317,10 +338,34 @@ export default function Finance() {
           marginBottom: "16px",
         }}
       >
-        <StatCard label={t("home.availableBalance")} value={money(summary?.available)} hint={t("provider.finance.availableHint")} icon={Wallet} tone={C.green} />
-        <StatCard label={t("provider.stat.pendingEarnings")} value={money(summary?.escrow)} hint={t("provider.finance.escrowHint")} icon={Clock} tone={C.warn} />
-        <StatCard label={t("provider.finance.monthRevenue")} value={money(summary?.monthRevenue)} hint={t("provider.stat.releasedToWallet")} icon={TrendingUp} tone={C.blue} />
-        <StatCard label={t("provider.finance.activeServices")} value={summary?.activeServices ?? 0} hint={t("provider.finance.liveListings")} icon={Briefcase} tone={C.sky} />
+        <StatCard
+          label={t("home.availableBalance")}
+          value={money(summary?.available)}
+          hint={t("provider.finance.availableHint")}
+          icon={Wallet}
+          tone={C.green}
+        />
+        <StatCard
+          label={t("provider.stat.pendingEarnings")}
+          value={money(summary?.escrow)}
+          hint={t("provider.finance.escrowHint")}
+          icon={Clock}
+          tone={C.warn}
+        />
+        <StatCard
+          label={t("provider.finance.monthRevenue")}
+          value={money(summary?.monthRevenue)}
+          hint={t("provider.stat.releasedToWallet")}
+          icon={TrendingUp}
+          tone={C.blue}
+        />
+        <StatCard
+          label={t("provider.finance.activeServices")}
+          value={summary?.activeServices ?? 0}
+          hint={t("provider.finance.liveListings")}
+          icon={Briefcase}
+          tone={C.sky}
+        />
       </div>
 
       {summary?.openDisputes > 0 && (
@@ -340,7 +385,9 @@ export default function Finance() {
         >
           <AlertTriangle size={14} />
           <div style={{ flex: 1 }}>
-            {t("provider.finance.disputeWarning", { count: summary.openDisputes })}
+            {t("provider.finance.disputeWarning", {
+              count: summary.openDisputes,
+            })}
           </div>
         </div>
       )}
@@ -355,13 +402,34 @@ export default function Finance() {
         }}
       >
         <Card>
-          <CardHeader title={t("provider.finance.walletTitle")} subtitle={t("provider.finance.walletHint")} />
+          <CardHeader
+            title={t("provider.finance.walletTitle")}
+            subtitle={t("provider.finance.walletHint")}
+          />
           <div style={{ padding: "14px 16px", display: "grid", gap: "10px" }}>
             {[
-              { labelKey: "provider.finance.rowEscrow", value: summary?.escrow, tone: "warn" },
-              { labelKey: "provider.finance.rowAvailable", value: summary?.available, tone: "green" },
-              { labelKey: "provider.finance.rowProcessing", value: (summary?.withdrawals?.requested || 0) + (summary?.withdrawals?.processing || 0), tone: "blue" },
-              { labelKey: "provider.finance.rowPaid", value: summary?.withdrawals?.paid || 0, tone: "gray" },
+              {
+                labelKey: "provider.finance.rowEscrow",
+                value: summary?.escrow,
+                tone: "warn",
+              },
+              {
+                labelKey: "provider.finance.rowAvailable",
+                value: summary?.available,
+                tone: "green",
+              },
+              {
+                labelKey: "provider.finance.rowProcessing",
+                value:
+                  (summary?.withdrawals?.requested || 0) +
+                  (summary?.withdrawals?.processing || 0),
+                tone: "blue",
+              },
+              {
+                labelKey: "provider.finance.rowPaid",
+                value: summary?.withdrawals?.paid || 0,
+                tone: "gray",
+              },
             ].map((row) => (
               <div
                 key={row.labelKey}
@@ -380,13 +448,28 @@ export default function Finance() {
         </Card>
 
         <Card>
-          <CardHeader title={t("provider.finance.scheduleTitle")} subtitle={t("provider.finance.minimum")} />
-          <div style={{ padding: "14px 16px", display: "grid", gap: "10px", fontSize: "12px", color: C.muted }}>
-            <div style={{ display: "flex", gap: "7px", alignItems: "flex-start" }}>
+          <CardHeader
+            title={t("provider.finance.scheduleTitle")}
+            subtitle={t("provider.finance.minimum")}
+          />
+          <div
+            style={{
+              padding: "14px 16px",
+              display: "grid",
+              gap: "10px",
+              fontSize: "12px",
+              color: C.muted,
+            }}
+          >
+            <div
+              style={{ display: "flex", gap: "7px", alignItems: "flex-start" }}
+            >
               <Banknote size={14} color={C.blue} style={{ marginTop: "1px" }} />
               {t("provider.finance.scheduleEscrow")}
             </div>
-            <div style={{ display: "flex", gap: "7px", alignItems: "flex-start" }}>
+            <div
+              style={{ display: "flex", gap: "7px", alignItems: "flex-start" }}
+            >
               <Receipt size={14} color={C.blue} style={{ marginTop: "1px" }} />
               {t("provider.finance.scheduleCsv")}
             </div>
@@ -406,8 +489,16 @@ export default function Finance() {
 
       <Tabs
         items={[
-          { value: "transactions", label: t("provider.finance.transactions"), count: transactions.length },
-          { value: "withdrawals", label: t("provider.finance.withdrawals"), count: withdrawals.length },
+          {
+            value: "transactions",
+            label: t("provider.finance.transactions"),
+            count: transactions.length,
+          },
+          {
+            value: "withdrawals",
+            label: t("provider.finance.withdrawals"),
+            count: withdrawals.length,
+          },
         ]}
         value={tab}
         onChange={setTab}
@@ -438,7 +529,13 @@ export default function Finance() {
               />
             ) : (
               <div style={{ overflowX: "auto" }} className="ga-scroll">
-                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12px" }}>
+                <table
+                  style={{
+                    width: "100%",
+                    borderCollapse: "collapse",
+                    fontSize: "12px",
+                  }}
+                >
                   <thead>
                     <tr style={{ color: C.muted, textAlign: "left" }}>
                       {[
@@ -471,30 +568,84 @@ export default function Finance() {
                   <tbody>
                     {transactions.map((transaction) => (
                       <tr key={transaction.id} className="ga-row">
-                        <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)`, fontWeight: 600 }}>
-                          {transaction.service?.title || t("provider.common.service")}
+                        <td
+                          style={{
+                            padding: "11px 14px",
+                            borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                            fontWeight: 600,
+                          }}
+                        >
+                          {transaction.service?.title ||
+                            t("provider.common.service")}
                         </td>
-                        <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)` }}>
+                        <td
+                          style={{
+                            padding: "11px 14px",
+                            borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                          }}
+                        >
                           {transaction.client?.name || t("home.roleClient")}
                         </td>
-                        <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)`, fontFamily: "monospace", fontSize: "11px" }}>
+                        <td
+                          style={{
+                            padding: "11px 14px",
+                            borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                            fontFamily: "monospace",
+                            fontSize: "11px",
+                          }}
+                        >
                           #{transaction.orderId || "—"}
                         </td>
-                        <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)` }}>
+                        <td
+                          style={{
+                            padding: "11px 14px",
+                            borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                          }}
+                        >
                           {formatDate(transaction.date)}
                         </td>
-                        <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)` }}>
+                        <td
+                          style={{
+                            padding: "11px 14px",
+                            borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                          }}
+                        >
                           {money(transaction.gross)}
                         </td>
-                        <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)`, fontWeight: 700, color: C.green }}>
+                        <td
+                          style={{
+                            padding: "11px 14px",
+                            borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                            fontWeight: 700,
+                            color: C.green,
+                          }}
+                        >
                           {money(transaction.net)}
                         </td>
-                        <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)` }}>
-                          <Badge tone={transaction.status === "paid" ? "green" : transaction.status === "processing" ? "blue" : "warn"}>
+                        <td
+                          style={{
+                            padding: "11px 14px",
+                            borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                          }}
+                        >
+                          <Badge
+                            tone={
+                              transaction.status === "paid"
+                                ? "green"
+                                : transaction.status === "processing"
+                                  ? "blue"
+                                  : "warn"
+                            }
+                          >
                             {t(statusKey(transaction.status))}
                           </Badge>
                         </td>
-                        <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)` }}>
+                        <td
+                          style={{
+                            padding: "11px 14px",
+                            borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                          }}
+                        >
                           <Button
                             variant="secondary"
                             icon={Printer}
@@ -516,7 +667,10 @@ export default function Finance() {
           </>
         ) : (
           <>
-            <CardHeader title={t("provider.finance.withdrawalsTitle")} subtitle={t("provider.finance.withdrawalsHint")} />
+            <CardHeader
+              title={t("provider.finance.withdrawalsTitle")}
+              subtitle={t("provider.finance.withdrawalsHint")}
+            />
             {withdrawals.length === 0 ? (
               <EmptyState
                 title={t("provider.finance.noWithdrawals")}
@@ -533,7 +687,13 @@ export default function Finance() {
               />
             ) : (
               <div style={{ overflowX: "auto" }} className="ga-scroll">
-                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12px" }}>
+                <table
+                  style={{
+                    width: "100%",
+                    borderCollapse: "collapse",
+                    fontSize: "12px",
+                  }}
+                >
                   <thead>
                     <tr style={{ color: C.muted, textAlign: "left" }}>
                       {[
@@ -564,24 +724,59 @@ export default function Finance() {
                   <tbody>
                     {withdrawals.map((withdrawal) => (
                       <tr key={withdrawal.id} className="ga-row">
-                        <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)`, fontFamily: "monospace", fontSize: "11px" }}>
+                        <td
+                          style={{
+                            padding: "11px 14px",
+                            borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                            fontFamily: "monospace",
+                            fontSize: "11px",
+                          }}
+                        >
                           {withdrawal.reference || "—"}
                         </td>
-                        <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)` }}>
+                        <td
+                          style={{
+                            padding: "11px 14px",
+                            borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                          }}
+                        >
                           {withdrawal.destination}
                         </td>
-                        <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)`, fontWeight: 700 }}>
+                        <td
+                          style={{
+                            padding: "11px 14px",
+                            borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                            fontWeight: 700,
+                          }}
+                        >
                           {money(withdrawal.amount)}
                         </td>
-                        <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)` }}>
+                        <td
+                          style={{
+                            padding: "11px 14px",
+                            borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                          }}
+                        >
                           {formatDate(withdrawal.createdAt)}
                         </td>
-                        <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)` }}>
-                          <Badge tone={withdrawalTone[withdrawal.status] || "gray"}>
+                        <td
+                          style={{
+                            padding: "11px 14px",
+                            borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                          }}
+                        >
+                          <Badge
+                            tone={withdrawalTone[withdrawal.status] || "gray"}
+                          >
                             {t(statusKey(withdrawal.status))}
                           </Badge>
                         </td>
-                        <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)` }}>
+                        <td
+                          style={{
+                            padding: "11px 14px",
+                            borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                          }}
+                        >
                           {withdrawal.status === "requested" && (
                             <Button
                               variant="ghost"
@@ -632,7 +827,9 @@ export default function Finance() {
               max={summary?.available}
               value={amount}
               aria-invalid={Boolean(amountError)}
-              aria-describedby={amountError ? "withdraw-amount-error" : undefined}
+              aria-describedby={
+                amountError ? "withdraw-amount-error" : undefined
+              }
               onChange={(event) => {
                 setAmount(event.target.value);
                 setAmountError(validateAmount(event.target.value));
@@ -675,7 +872,10 @@ export default function Finance() {
                 }}
               >
                 {t("provider.finance.noPayoutInlinePrefix")}{" "}
-                <Link to="/updated-dashboard/settings" style={{ color: C.warn, fontWeight: 700 }}>
+                <Link
+                  to="/updated-dashboard/settings"
+                  style={{ color: C.warn, fontWeight: 700 }}
+                >
                   {t("provider.nav.settings")}
                 </Link>
                 {t("provider.finance.noPayoutInlineSuffix")}
@@ -700,7 +900,9 @@ export default function Finance() {
             </div>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <span>{t("provider.finance.processingFee")}</span>
-              <strong style={{ color: C.green }}>{t("provider.common.free")}</strong>
+              <strong style={{ color: C.green }}>
+                {t("provider.common.free")}
+              </strong>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <span>{t("provider.finance.youReceive")}</span>
@@ -711,7 +913,14 @@ export default function Finance() {
             {t("provider.finance.processingNote")}
           </div>
         </div>
-        <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", marginTop: "16px" }}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            gap: "8px",
+            marginTop: "16px",
+          }}
+        >
           <Button variant="secondary" onClick={() => setWithdrawOpen(false)}>
             {t("common.cancel")}
           </Button>

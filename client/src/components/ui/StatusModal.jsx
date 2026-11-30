@@ -12,13 +12,23 @@ import { useT } from "../../i18n";
 
 const STYLES = {
   success: {
-    icon: <CheckCircle2 size={48} className="animate-bounce motion-reduce:animate-none" />,
+    icon: (
+      <CheckCircle2
+        size={48}
+        className="animate-bounce motion-reduce:animate-none"
+      />
+    ),
     bgIcon: "bg-emerald-500/10 text-emerald-500",
     titleKey: "public.status.success",
     titleFallback: "Success!",
   },
   error: {
-    icon: <AlertCircle size={48} className="animate-pulse motion-reduce:animate-none" />,
+    icon: (
+      <AlertCircle
+        size={48}
+        className="animate-pulse motion-reduce:animate-none"
+      />
+    ),
     bgIcon: "bg-rose-500/10 text-rose-500",
     titleKey: "public.status.error",
     titleFallback: "System Error",
@@ -36,14 +46,16 @@ const STYLES = {
     titleFallback: "Information",
   },
   operation: {
-    icon: <Shield size={48} className="animate-pulse motion-reduce:animate-none" />,
+    icon: (
+      <Shield size={48} className="animate-pulse motion-reduce:animate-none" />
+    ),
     bgIcon: "bg-red-500/10 text-red-600",
     titleKey: "public.status.operation",
     titleFallback: "Confirm Operation",
   },
   input: {
     icon: <MessageSquare size={48} />,
-    bgIcon: "bg-blue-500/10 text-blue-500",
+    bgIcon: "bg-ink-500/10 text-ink-700",
     titleKey: "public.status.input",
     titleFallback: "Action Required",
   },
@@ -68,8 +80,7 @@ function useDialogFocus(isOpen, onClose) {
           ).filter((el) => el.offsetParent !== null)
         : [];
 
-    const initialFocus =
-      panel?.querySelector("textarea") || getFocusable()[0];
+    const initialFocus = panel?.querySelector("textarea") || getFocusable()[0];
     initialFocus?.focus();
 
     const handleKeyDown = (event) => {
@@ -140,7 +151,8 @@ function StatusModal({
   const titleId = useId();
   const descriptionId = useId();
   const panelRef = useDialogFocus(isOpen, onClose);
-  const resolvedButtonText = buttonText ?? t("public.status.continue", "Continue");
+  const resolvedButtonText =
+    buttonText ?? t("public.status.continue", "Continue");
   const resolvedSecondaryButtonText =
     secondaryButtonText ?? t("public.status.cancel", "Cancel");
   const resolvedInputPlaceholder =
@@ -178,13 +190,13 @@ function StatusModal({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={message ? descriptionId : undefined}
-        className="relative z-10 w-full max-w-md rounded-[2.5rem] bg-white dark:bg-zinc-900 shadow-2xl p-8 animate-in zoom-in-95 duration-200 border border-zinc-100 dark:border-white/5 motion-reduce:animate-none"
+        className="relative z-10 w-full max-w-md rounded-2xl bg-white shadow-2xl p-8 animate-in zoom-in-95 duration-200 border border-zinc-100 motion-reduce:animate-none"
       >
         <button
           type="button"
           onClick={onClose}
           aria-label={t("public.status.close", "Close dialog")}
-          className="absolute top-6 right-6 h-11 w-11 inline-flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-white transition rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="absolute top-6 right-6 h-11 w-11 inline-flex items-center justify-center text-ink-500 hover:text-ink-600 transition rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900"
         >
           <X size={18} aria-hidden="true" />
         </button>
@@ -199,7 +211,7 @@ function StatusModal({
 
           <h3
             id={titleId}
-            className="text-2xl font-black text-slate-900 dark:text-white mb-2 uppercase tracking-tighter"
+            className="text-2xl font-semibold text-ink-950 mb-2 uppercase tracking-tight"
           >
             {heading}
           </h3>
@@ -207,7 +219,7 @@ function StatusModal({
           {message && (
             <p
               id={descriptionId}
-              className="text-slate-500 dark:text-slate-400 mb-6 text-sm leading-relaxed"
+              className="text-ink-500 mb-6 text-sm leading-relaxed"
             >
               {message}
             </p>
@@ -223,17 +235,17 @@ function StatusModal({
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 placeholder={resolvedInputPlaceholder}
-                className="w-full min-h-[120px] p-4 rounded-2xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-white/5 text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-blue-500/20 transition-all resize-none"
+                className="w-full min-h-[120px] p-4 rounded-2xl bg-ink-50 border border-ink-200 text-sm text-ink-950 outline-none focus:ring-2 ring-blue-500/20 transition-all resize-none"
               />
             </div>
           )}
 
-          <div className="flex flex-col sm:flex-row gap-3 w-full font-black uppercase tracking-widest text-[10px]">
+          <div className="flex flex-col sm:flex-row gap-3 w-full font-semibold uppercase tracking-widest text-[10px]">
             {isConfirmation && (
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 px-6 py-4 rounded-2xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="flex-1 px-6 py-4 rounded-2xl text-ink-500 hover:bg-ink-100 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900"
               >
                 {resolvedSecondaryButtonText}
               </button>
@@ -243,12 +255,12 @@ function StatusModal({
               type="button"
               disabled={showInput && !inputValue.trim()}
               onClick={() => (onConfirm ? onConfirm(inputValue) : onClose())}
-              className={`flex-1 flex items-center justify-center gap-2 px-6 py-4 rounded-2xl transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent
-                ${
-                  type === "operation" || type === "input"
-                    ? "bg-red-600 text-white shadow-lg shadow-red-600/20"
-                    : "bg-zinc-900 text-white dark:bg-white dark:text-black shadow-lg shadow-black/10"
-                }`}
+              className={`flex-1 flex items-center justify-center gap-2 px-6 py-4 rounded-2xl transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900
+ ${
+   type === "operation" || type === "input"
+     ? "bg-red-600 text-white shadow-lg shadow-red-600/20"
+     : "bg-zinc-900 text-white shadow-lg shadow-black/10"
+ }`}
             >
               {resolvedButtonText} <ArrowRight size={16} aria-hidden="true" />
             </button>

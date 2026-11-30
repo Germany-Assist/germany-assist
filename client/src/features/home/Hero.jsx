@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, CheckCircle2, Circle, LockKeyhole } from "lucide-react";
+import { ArrowRight, Check, Circle, ShieldCheck } from "lucide-react";
 import { useT } from "../../i18n";
 
 const EXAMPLE_STEPS = [
@@ -10,8 +10,7 @@ const EXAMPLE_STEPS = [
     labelFallback: "Find a verified specialist",
     stateKey: "public.hero.stateDone",
     stateFallback: "Done",
-    tone: "text-emerald-700 bg-emerald-50 dark:bg-emerald-500/10 dark:text-emerald-400",
-    icon: "done",
+    state: "done",
   },
   {
     id: "choose",
@@ -19,8 +18,7 @@ const EXAMPLE_STEPS = [
     labelFallback: "Choose and book a service",
     stateKey: "public.hero.stateInProgress",
     stateFallback: "In progress",
-    tone: "text-sky-800 bg-sky-100 dark:bg-sky-500/20 dark:text-sky-300",
-    icon: "current",
+    state: "current",
   },
   {
     id: "track",
@@ -28,8 +26,7 @@ const EXAMPLE_STEPS = [
     labelFallback: "Track your order to completion",
     stateKey: "public.hero.stateNext",
     stateFallback: "Next",
-    tone: "text-slate-600 bg-slate-100 dark:bg-slate-800 dark:text-slate-300",
-    icon: "upcoming",
+    state: "upcoming",
   },
 ];
 
@@ -39,106 +36,216 @@ export default function Hero() {
   return (
     <section
       aria-labelledby="hero-title"
-      className="relative overflow-hidden bg-gradient-to-b from-sky-50 via-white to-white dark:from-slate-900 dark:via-slate-950 dark:to-slate-950"
+      className="relative overflow-hidden border-b border-paper-line bg-white"
     >
-      <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-2 lg:py-24">
-        <div>
-          <p className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-white px-3 py-1 text-xs font-bold uppercase tracking-widest text-sky-800 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300">
-            <span
-              className="h-1.5 w-1.5 rounded-full bg-emerald-500"
-              aria-hidden="true"
-            />
+      {/* Quiet dot grid, the only decoration in the hero. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.55]"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle at 1px 1px, #dddddd 1px, transparent 0)",
+          backgroundSize: "22px 22px",
+          maskImage:
+            "radial-gradient(ellipse 75% 65% at 50% 45%, #000 35%, transparent 100%)",
+          WebkitMaskImage:
+            "radial-gradient(ellipse 75% 65% at 50% 45%, #000 35%, transparent 100%)",
+        }}
+      />
+
+      <div className="relative mx-auto grid max-w-[1240px] items-center gap-14 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-28">
+        <div className="animate-fade-up">
+          <p className="inline-flex items-center gap-2.5 rounded-full border border-paper-line bg-white py-1.5 pl-2 pr-4 text-[11px] font-medium uppercase tracking-[0.14em] text-ink-600">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-ink-900">
+              <span
+                className="h-1.5 w-1.5 rounded-full bg-white"
+                aria-hidden="true"
+              />
+            </span>
             {t("public.hero.eyebrow", "Relocation marketplace")}
           </p>
 
           <h1
             id="hero-title"
-            className="mt-6 max-w-xl text-4xl font-extrabold leading-[1.1] tracking-tight text-slate-900 sm:text-5xl lg:text-6xl dark:text-white"
+            className="display-xl mt-7 max-w-[13ch] text-balance"
           >
             {t("public.hero.titleLead", "Find the right specialist for your")}{" "}
-            <span className="bg-gradient-to-r from-sky-700 to-sky-500 bg-clip-text text-transparent dark:from-sky-400 dark:to-sky-300">
+            <span className="italic text-ink-500">
               {t("public.hero.titleAccent", "move to Germany.")}
             </span>
           </h1>
 
-          <p className="mt-6 max-w-lg text-lg leading-relaxed text-slate-600 dark:text-slate-300">
+          <p className="mt-7 max-w-lg text-[17px] leading-[1.65] text-ink-500">
             {t(
               "public.hero.subtitle",
               "Compare verified providers for visas, housing, jobs, and the paperwork in between. Clear services, prices in euros, and support at every step.",
             )}
           </p>
 
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-9 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
             <Link
               to="/services"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-sky-700 px-6 text-sm font-semibold text-white transition-colors hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+              className="btn-primary min-h-12 px-6 text-[15px]"
             >
               {t("public.hero.explore", "Explore services")}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link
               to="/signup"
-              className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-6 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+              className="inline-flex min-h-11 items-center px-1 text-[15px] font-medium text-ink-900 underline decoration-ink-300 underline-offset-[6px] transition-colors hover:decoration-ink-900"
             >
               {t("public.hero.getStarted", "Get started free")}
             </Link>
           </div>
+
+          <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-paper-line pt-5 font-mono text-[11px] uppercase tracking-[0.1em] text-ink-500">
+            <span>
+              {t("public.hero.proofVerified", "Verified specialists")}
+            </span>
+            <span
+              className="hidden h-3 w-px bg-paper-line sm:block"
+              aria-hidden="true"
+            />
+            <span>{t("public.hero.proofCurrency", "Prices in EUR")}</span>
+            <span
+              className="hidden h-3 w-px bg-paper-line sm:block"
+              aria-hidden="true"
+            />
+            <span>{t("public.hero.proofTracking", "Tracked orders")}</span>
+          </div>
         </div>
 
-        <div className="relative mx-auto w-full max-w-md lg:max-w-lg" aria-hidden="true">
-          <div className="absolute -inset-6 rounded-[2rem] bg-sky-100/60 blur-2xl dark:bg-sky-500/10" />
-          <div className="relative glass-card p-6 sm:p-8">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
-                  {t("public.hero.examplePlan", "Example plan")}
-                </p>
-                <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white">
-                  {t("public.hero.planTitle", "Your relocation plan")}
-                </p>
+        <div className="relative mx-auto w-full max-w-md animate-fade-in lg:max-w-[460px]">
+          <div className="relative overflow-hidden rounded-2xl border border-paper-line bg-white shadow-soft">
+            <div className="flex items-center justify-between border-b border-paper-line px-5 py-3.5">
+              <div className="flex items-center gap-2">
+                <span
+                  className="h-2 w-2 rounded-full bg-ink-200"
+                  aria-hidden="true"
+                />
+                <span
+                  className="h-2 w-2 rounded-full bg-ink-200"
+                  aria-hidden="true"
+                />
+                <span
+                  className="h-2 w-2 rounded-full bg-ink-200"
+                  aria-hidden="true"
+                />
+                <span className="ml-2 font-mono text-[11px] tracking-[0.06em] text-ink-500">
+                  relocation.plan
+                </span>
               </div>
-              <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400">
+              <span className="rounded-full border border-paper-line px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-600">
                 {t("public.hero.onTrack", "On track")}
               </span>
             </div>
 
-            <ul className="mt-6 space-y-3">
-              {EXAMPLE_STEPS.map((step) => (
-                <li
-                  key={step.id}
-                  className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white/80 p-3 dark:border-slate-700 dark:bg-slate-900/80"
-                >
-                  {step.icon === "done" ? (
-                    <CheckCircle2
-                      className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400"
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <Circle
-                      className={`h-5 w-5 shrink-0 ${
-                        step.icon === "current"
-                          ? "text-sky-700 dark:text-sky-400"
-                          : "text-slate-300 dark:text-slate-600"
-                      }`}
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span className="flex-1 text-sm font-medium text-slate-800 dark:text-slate-100">
-                    {t(step.labelKey, step.labelFallback)}
-                  </span>
-                  <span
-                    className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${step.tone}`}
-                  >
-                    {t(step.stateKey, step.stateFallback)}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <div className="px-5 pb-5 pt-5">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="eyebrow">
+                    {t("public.hero.examplePlan", "Example plan")}
+                  </p>
+                  <p className="mt-2 font-display text-[28px] leading-none tracking-[-0.01em] text-ink-900">
+                    {t("public.hero.planTitle", "Your relocation plan")}
+                  </p>
+                </div>
+                <div className="flex h-10 w-10 items-center justify-center rounded-full border border-paper-line">
+                  <ShieldCheck
+                    className="h-4 w-4 text-ink-700"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
+                </div>
+              </div>
 
-            <div className="mt-6 flex items-center gap-2 border-t border-slate-200 pt-4 text-xs font-medium text-slate-600 dark:border-slate-700 dark:text-slate-400">
-              <LockKeyhole className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-              {t("public.hero.escrow", "Escrow-protected payments")}
+              <div
+                className="mt-5 h-1 w-full overflow-hidden rounded-full bg-ink-100"
+                aria-hidden="true"
+              >
+                <div className="h-full w-[62%] rounded-full bg-ink-900" />
+              </div>
+
+              <ul className="mt-5">
+                {EXAMPLE_STEPS.map((step, index) => (
+                  <li
+                    key={step.id}
+                    className={`flex items-center gap-3 py-3.5 ${
+                      index < EXAMPLE_STEPS.length - 1
+                        ? "border-b border-paper-line"
+                        : ""
+                    }`}
+                  >
+                    {step.state === "done" ? (
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink-900 text-white">
+                        <Check
+                          className="h-3.5 w-3.5"
+                          strokeWidth={2.5}
+                          aria-hidden="true"
+                        />
+                      </span>
+                    ) : (
+                      <span
+                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${
+                          step.state === "current"
+                            ? "border-ink-900"
+                            : "border-paper-line"
+                        }`}
+                      >
+                        <Circle
+                          className={`h-2 w-2 ${
+                            step.state === "current"
+                              ? "fill-ink-900 text-ink-900"
+                              : "text-ink-200"
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </span>
+                    )}
+                    <span
+                      className={`flex-1 text-sm ${
+                        step.state === "upcoming"
+                          ? "text-ink-500"
+                          : "text-ink-800"
+                      }`}
+                    >
+                      {t(step.labelKey, step.labelFallback)}
+                    </span>
+                    <span
+                      className={`font-mono text-[10px] uppercase tracking-[0.1em] ${
+                        step.state === "current"
+                          ? "text-ink-900"
+                          : "text-ink-500"
+                      }`}
+                    >
+                      {t(step.stateKey, step.stateFallback)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-4 flex items-center justify-between gap-3 rounded-lg bg-paper-subtle px-3.5 py-3">
+                <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-500">
+                  {t("public.hero.escrowShort", "Escrow protected")}
+                </span>
+                <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-500">
+                  EUR
+                </span>
+              </div>
             </div>
+          </div>
+
+          <div className="absolute -bottom-5 -left-4 hidden items-center gap-2 rounded-full border border-paper-line bg-white px-3.5 py-2 shadow-soft sm:flex">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-ink-900">
+              <Check
+                className="h-3 w-3 text-white"
+                strokeWidth={3}
+                aria-hidden="true"
+              />
+            </span>
+            <span className="text-xs font-medium text-ink-800">
+              {t("public.hero.verifiedBadge", "Verified specialist")}
+            </span>
           </div>
         </div>
       </div>

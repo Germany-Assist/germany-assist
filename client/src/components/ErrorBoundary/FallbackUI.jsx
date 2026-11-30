@@ -7,7 +7,10 @@ function FallbackUI({ error, onRetry }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop with heavy blur to isolate the error */}
-      <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-md" aria-hidden="true" />
+      <div
+        className="absolute inset-0 bg-ink-950/40 backdrop-blur-md"
+        aria-hidden="true"
+      />
 
       {/* Modal Container */}
       <div
@@ -15,14 +18,14 @@ function FallbackUI({ error, onRetry }) {
         aria-modal="true"
         aria-labelledby="error-boundary-title"
         aria-describedby="error-boundary-description"
-        className="relative z-10 w-full max-w-md rounded-3xl bg-white dark:bg-zinc-900 shadow-2xl p-6 animate-in zoom-in-95 duration-200 border border-slate-100 dark:border-zinc-800"
+        className="relative z-10 w-full max-w-md rounded-3xl bg-white shadow-2xl p-6 animate-in zoom-in-95 duration-200 border border-ink-100 "
       >
         {/* Decorative Close (Optional based on your logic) */}
         <button
           type="button"
           onClick={onRetry}
           aria-label={t("public.error.close", "Close error message")}
-          className="absolute top-2 right-2 w-11 h-11 flex items-center justify-center rounded-full text-slate-400 hover:text-rose-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
+          className="absolute top-2 right-2 w-11 h-11 flex items-center justify-center rounded-full text-ink-500 hover:text-rose-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
         >
           <X size={18} aria-hidden="true" />
         </button>
@@ -38,14 +41,14 @@ function FallbackUI({ error, onRetry }) {
 
           <h2
             id="error-boundary-title"
-            className="text-2xl font-black text-slate-900 dark:text-white mb-3"
+            className="text-2xl font-semibold text-ink-950 mb-3"
           >
             {t("public.error.title", "Something went wrong")}
           </h2>
 
           <p
             id="error-boundary-description"
-            className="text-sm text-slate-600 dark:text-slate-300 mb-4 leading-relaxed"
+            className="text-sm text-ink-600 mb-4 leading-relaxed"
           >
             {t(
               "public.error.body",
@@ -54,10 +57,13 @@ function FallbackUI({ error, onRetry }) {
           </p>
 
           {/* Error Message Box */}
-          <div className="w-full bg-slate-50 dark:bg-zinc-800/50 rounded-2xl p-4 mb-6 border border-slate-100 dark:border-zinc-800">
-            <p className="text-xs font-mono text-rose-600 dark:text-rose-400 break-words">
+          <div className="w-full bg-ink-50 rounded-2xl p-4 mb-6 border border-ink-100 ">
+            <p className="text-xs font-mono text-rose-600 break-words">
               {error?.message ||
-                t("public.error.unexpected", "An unexpected system error occurred.")}
+                t(
+                  "public.error.unexpected",
+                  "An unexpected system error occurred.",
+                )}
             </p>
           </div>
 
@@ -65,7 +71,7 @@ function FallbackUI({ error, onRetry }) {
           <button
             type="button"
             onClick={onRetry}
-            className="group flex min-h-11 items-center justify-center gap-3 bg-rose-500 text-white px-8 py-3 rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-rose-600 transition-all active:scale-95 shadow-lg shadow-rose-500/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
+            className="group flex min-h-11 items-center justify-center gap-3 bg-rose-500 text-white px-8 py-3 rounded-2xl font-semibold uppercase tracking-widest text-xs hover:bg-rose-600 transition-all active:scale-95 shadow-lg shadow-rose-500/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
           >
             <RotateCcw
               size={16}
@@ -77,7 +83,7 @@ function FallbackUI({ error, onRetry }) {
 
           <a
             href="/"
-            className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+            className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-ink-500 hover:text-ink-950 "
           >
             <Home size={15} aria-hidden="true" />
             {t("public.error.home", "Go to home page")}

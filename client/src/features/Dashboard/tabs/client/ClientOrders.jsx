@@ -12,7 +12,10 @@ import {
   Search,
   ShoppingBag,
 } from "lucide-react";
-import { fetchClientOrders, openNewDispute } from "../../../../api/clientUserApis";
+import {
+  fetchClientOrders,
+  openNewDispute,
+} from "../../../../api/clientUserApis";
 import DisputeModal from "../../../../components/ui/dashboard/DisputeModal";
 import { useT } from "../../../../i18n/index.jsx";
 import {
@@ -157,7 +160,7 @@ export default function ClientOrders() {
             </Button>
             <Link
               to="/services"
-              className="inline-flex min-h-11 items-center rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+              className="inline-flex min-h-11 items-center rounded-xl bg-ink-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
             >
               {t("home.browseServices")}
             </Link>
@@ -175,7 +178,7 @@ export default function ClientOrders() {
             </label>
             <Search
               size={17}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-500"
               aria-hidden="true"
             />
             <Input
@@ -186,13 +189,16 @@ export default function ClientOrders() {
               placeholder={t("client.orders.searchPlaceholder")}
               className="pl-10"
             />
-            <p className="mt-1.5 text-xs text-slate-500">
+            <p className="mt-1.5 text-xs text-ink-500">
               {t("client.orders.searchHint", null, { count: orders.length })}
             </p>
           </div>
 
           <div>
-            <label htmlFor="order-status" className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <label
+              htmlFor="order-status"
+              className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink-500"
+            >
               {t("client.orders.status")}
             </label>
             <Select
@@ -211,7 +217,10 @@ export default function ClientOrders() {
           </div>
 
           <div>
-            <label htmlFor="order-type" className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <label
+              htmlFor="order-type"
+              className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink-500"
+            >
               {t("client.orders.serviceType")}
             </label>
             <Select
@@ -252,7 +261,7 @@ export default function ClientOrders() {
               {t("client.orders.clearFilters")}
             </Button>
           )}
-          <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-slate-500">
+          <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-ink-500">
             <Filter size={14} aria-hidden="true" />
             {loading
               ? t("client.orders.updating")
@@ -265,7 +274,10 @@ export default function ClientOrders() {
       </Card>
 
       {error ? (
-        <ErrorState message={error} onRetry={() => setReloadKey((key) => key + 1)} />
+        <ErrorState
+          message={error}
+          onRetry={() => setReloadKey((key) => key + 1)}
+        />
       ) : loading ? (
         <LoadingState label={t("client.orders.loading")} rows={4} />
       ) : visibleOrders.length === 0 ? (
@@ -286,7 +298,7 @@ export default function ClientOrders() {
               orders.length === 0 ? (
                 <Link
                   to="/services"
-                  className="inline-flex min-h-11 items-center rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800"
+                  className="inline-flex min-h-11 items-center rounded-xl bg-ink-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-ink-950"
                 >
                   {t("home.browseServices")}
                 </Link>
@@ -317,7 +329,8 @@ export default function ClientOrders() {
               const disputed = Boolean(order.dispute);
               const canDispute =
                 !disputed &&
-                (order.status === "active" || order.status === "pending_completion");
+                (order.status === "active" ||
+                  order.status === "pending_completion");
               const conversationTarget =
                 order.conversationId ||
                 order.serviceProvider?.email ||
@@ -343,40 +356,45 @@ export default function ClientOrders() {
                               <Badge tone="red">{t("home.disputed")}</Badge>
                             )}
                           </div>
-                          <h2 className="mt-2 text-lg font-semibold leading-6 text-slate-900">
+                          <h2 className="mt-2 text-lg font-semibold leading-6 text-ink-950">
                             <Link
                               to={`/dashboard/orders/${order.orderId}`}
-                              className="hover:text-sky-700 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+                              className="hover:text-ink-900 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                             >
-                              {order.serviceTitle || t("client.orders.serviceOrder")}
+                              {order.serviceTitle ||
+                                t("client.orders.serviceOrder")}
                             </Link>
                           </h2>
-                          <p className="mt-1 text-sm text-slate-500">
+                          <p className="mt-1 text-sm text-ink-500">
                             {t("client.orders.orderNumber", null, {
                               id: order.orderId,
                             })}
                           </p>
                         </div>
-                        <p className="shrink-0 text-lg font-bold text-slate-900">
+                        <p className="shrink-0 text-lg font-bold text-ink-950">
                           {formatMoney(order.amount, order.currency)}
                         </p>
                       </div>
 
                       <dl className="grid grid-cols-2 gap-3 text-sm">
                         <div>
-                          <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                          <dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">
                             {t("client.orders.ordered")}
                           </dt>
-                          <dd className="mt-0.5 flex items-center gap-1.5 text-slate-700">
-                            <CalendarClock size={14} className="text-slate-400" aria-hidden="true" />
+                          <dd className="mt-0.5 flex items-center gap-1.5 text-ink-700">
+                            <CalendarClock
+                              size={14}
+                              className="text-ink-500"
+                              aria-hidden="true"
+                            />
                             {formatDate(order.createdAt)}
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                          <dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">
                             {t("client.orders.lastUpdate")}
                           </dt>
-                          <dd className="mt-0.5 text-slate-700">
+                          <dd className="mt-0.5 text-ink-700">
                             {formatDate(order.updatedAt || order.createdAt)}
                           </dd>
                         </div>
@@ -395,10 +413,10 @@ export default function ClientOrders() {
                       )}
                     </div>
 
-                    <div className="flex flex-wrap gap-2 border-t border-slate-100 p-4">
+                    <div className="flex flex-wrap gap-2 border-t border-ink-100 p-4">
                       <Link
                         to={`/dashboard/orders/${order.orderId}`}
-                        className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-ink-950 px-4 py-2.5 text-sm font-semibold text-white hover:bg-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-950"
                       >
                         {t("client.orders.viewDetails")}
                         <ArrowRight size={15} aria-hidden="true" />
@@ -428,10 +446,10 @@ export default function ClientOrders() {
                         <Link
                           to={
                             conversationTarget
-                              ? `/dashboard/messages?with=${encodeURIComponent(conversationTarget)}`
+                              ? `/dashboard/messages?order=${encodeURIComponent(order.orderId)}`
                               : "/dashboard/messages"
                           }
-                          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:border-sky-500 hover:text-sky-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+                          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-ink-300 px-4 py-2.5 text-sm font-semibold text-ink-700 hover:border-ink-500 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                         >
                           <MessageSquare size={15} aria-hidden="true" />
                           {t("client.orders.conversation")}
@@ -441,7 +459,7 @@ export default function ClientOrders() {
                       {order.serviceType === "timeline" && order.relatedId && (
                         <Link
                           to={`/timeline/${order.relatedId}`}
-                          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:border-sky-500 hover:text-sky-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+                          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-ink-300 px-4 py-2.5 text-sm font-semibold text-ink-700 hover:border-ink-500 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                         >
                           <Package size={15} aria-hidden="true" />
                           {t("client.orders.timelineShort")}
@@ -458,14 +476,16 @@ export default function ClientOrders() {
             <Pagination
               page={meta.page || filters.page}
               totalPages={meta.totalPages || 1}
-              onChange={(page) => setFilters((current) => ({ ...current, page }))}
+              onChange={(page) =>
+                setFilters((current) => ({ ...current, page }))
+              }
               label={t("client.orders.pagination")}
             />
           </Card>
         </>
       )}
 
-      <div className="flex items-center gap-2 text-sm text-slate-500">
+      <div className="flex items-center gap-2 text-sm text-ink-500">
         <LayoutGrid size={16} aria-hidden="true" />
         {t("client.orders.sortedNewest")}
       </div>

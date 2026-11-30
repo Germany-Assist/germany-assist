@@ -8,11 +8,11 @@ const TermsCheckbox = ({ checked, onChange, error }) => {
   const errorId = `${id}-error`;
 
   return (
-    <div className="mt-3 mb-3.5">
+    <div className="mb-4 mt-3">
       <label
         htmlFor={id}
-        className={`flex items-start gap-2.5 p-3 rounded-xl border-2 cursor-pointer transition-all hover:border-[#93b4f7] ${
-          error ? "border-red-500 bg-red-50" : "border-[#E5E7EB]"
+        className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 transition-colors hover:border-ink-300 ${
+          error ? "border-red-500 bg-red-50" : "border-paper-line"
         }`}
       >
         <input
@@ -26,20 +26,35 @@ const TermsCheckbox = ({ checked, onChange, error }) => {
         />
         <span
           aria-hidden="true"
-          className={`w-4 h-4 rounded border flex-shrink-0 mt-0.5 flex items-center justify-center text-[9px] transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-[#024CEE] peer-focus-visible:ring-offset-2 ${
+          className={`mt-0.5 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ink-900 peer-focus-visible:ring-offset-2 ${
             checked
-              ? "bg-[#024CEE] border-[#024CEE] text-white"
-              : "border-[#9CA3AF] bg-white"
+              ? "border-ink-900 bg-ink-900 text-white"
+              : "border-ink-400 bg-white"
           }`}
         >
-          {checked && "✓"}
+          {checked && (
+            <svg
+              viewBox="0 0 12 12"
+              className="h-2.5 w-2.5"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M2 6.2 4.7 9 10 3.4"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          )}
         </span>
-        <span className="text-sm text-[#6B7280] leading-relaxed">
+        <span className="text-[13px] leading-relaxed text-ink-500">
           {t("auth.terms.agreePrefix")}{" "}
           <Link
             to="/legal/terms"
             onClick={(event) => event.stopPropagation()}
-            className="text-[#024CEE] font-medium underline underline-offset-2 hover:text-[#0341cc]"
+            className="font-medium text-ink-950 underline underline-offset-2 hover:text-ink-600"
           >
             {t("auth.terms.termsLabel")}
           </Link>{" "}
@@ -47,7 +62,7 @@ const TermsCheckbox = ({ checked, onChange, error }) => {
           <Link
             to="/legal/privacy"
             onClick={(event) => event.stopPropagation()}
-            className="text-[#024CEE] font-medium underline underline-offset-2 hover:text-[#0341cc]"
+            className="font-medium text-ink-950 underline underline-offset-2 hover:text-ink-600"
           >
             {t("auth.terms.privacyLabel")}
           </Link>
@@ -55,7 +70,7 @@ const TermsCheckbox = ({ checked, onChange, error }) => {
         </span>
       </label>
       {error && (
-        <p id={errorId} role="alert" className="text-xs text-red-600 mt-1">
+        <p id={errorId} role="alert" className="mt-1 text-xs text-red-600">
           {error}
         </p>
       )}

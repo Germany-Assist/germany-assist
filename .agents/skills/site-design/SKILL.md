@@ -71,58 +71,71 @@ disagree, the live code wins and both the code and this file get corrected.
 
 ## Design language
 
-**"Calm relocation concierge."** White surfaces, slate ink, a single sky-blue
-accent, soft gradients, hairline borders, and generous whitespace. It should
-feel like a competent, friendly advisor handling paperwork — trustworthy and
-legible, never a loud SaaS template, never neon, never a wall of cards with no
-hierarchy.
+**"Editorial monochrome."** Resend (resend.com) is the north star: Inter for
+the interface, a high-contrast display serif for big statements, monospace for
+micro-labels, and a black / white / `#EBECED` palette with almost no colour.
+Whitespace, type scale, and hairline rules do the work — not gradients, glows,
+coloured shadows, or a wall of tinted cards. The product should feel like a
+precise, expensive editorial product that happens to handle relocation.
 
+- **Three typefaces, three jobs:**
+  - **Inter** (`font-sans`) for every piece of UI: body copy, labels, buttons,
+    tables, forms, dashboard content.
+  - **Instrument Serif** (`font-display`) — the open substitute for Resend's
+    Domaine Display — for hero headlines, page titles, and the occasional large
+    price or section statement. Never below 28px. Italic is used for the second
+    clause of a headline (`text-ink-500 italic`), not for body copy.
+  - **Geist Mono** (`font-mono`) — the substitute for Resend's Commit Mono —
+    for eyebrows, numbers, timestamps, status labels, prices' currency suffix,
+    file names and metadata. Uppercase with `tracking-[0.12em]`–`[0.16em]`.
 - **Identity motifs (use sparingly — they make the product ours):**
-  - The **relocation progress card** — a white card with a labelled checklist,
-    a thin progress bar, and a quiet state pill ("In progress"). It appears in
-    the hero and can be reused wherever progress is the point.
-  - **Verification signals** — a check/`ShieldCheck` badge, "Verified
-    specialist", approval-state pills. Only show a verification signal when
+  - The **relocation plan card** is a product panel, not a marketing card: a
+    mono top bar (`relocation.plan`), three dots, a hairline divider system, a
+    thin progress bar, black check circles, and a quiet mono status. It appears
+    in the hero and can be reused wherever progress is the point.
+  - **Verification signals** — a black check in a white circle or a hairline
+    pill reading "Verified specialist". Only show a verification signal when
     the backend actually says the account is verified.
-  - The **provider chip over imagery** on service cards (white/90 backdrop,
-    uppercase micro-label) and the **price-range block** in the card footer.
-  - **Status dots** — a 1.5px colored dot plus an uppercase label for order,
-    dispute, verification, and finance states.
-  - A short **sky-to-white background wash** behind hero and page headers; the
-    rest of the page stays white.
-  - **Trust strip / partner marquee** on the guest home only.
-- **Shape:** `rounded-2xl` cards and panels, `rounded-xl` buttons and inputs,
-  `rounded-full` for pills, avatars, and filter chips. Interaction is a 2px
-  hover lift (`hover:-translate-y-0.5`) and a slightly deeper border/shadow;
-  avoid hard offset shadows and claymorphism. On dark image overlays use
-  `bg-white/90 backdrop-blur`.
-- **Type:** **Plus Jakarta Sans** is the default (`font-sans` in
-  `tailwind.config.cjs`); **Outfit** is the display/heading face used by auth
-  and dashboard shells (`font-outfit` or `font-[Outfit,sans-serif]`).
-  Headings are bold, tight (`tracking-tight`), slate-900. Body is regular with
-  `leading-relaxed`, slate-600. Micro-labels are `text-[10px]`/`text-xs`,
-  uppercase, `tracking-widest`, and used once per block — not on every line.
+  - The **provider chip over imagery** on service cards: white/95 pill,
+    monospace uppercase, no colour.
+  - **Status labels** — a small dot plus an uppercase mono label. Colour is
+    always paired with text, never the only signal.
+  - A **masked dot grid** behind the hero only. The rest of the page is white
+    or `paper-subtle`.
+  - **Trust strip** on the guest home: three hairline-divided columns with
+    `01 / 02 / 03` mono numbers. No floating cards, no logos we do not have.
+- **Shape:** `rounded-2xl` cards and panels, `rounded-lg` inputs and app
+  controls, `rounded-full` for marketing buttons, pills and avatars. Borders
+  are 1px `paper-line`. Shadows are nearly absent: `shadow-soft` is allowed
+  for the floating hero product panel and for popovers; never use coloured
+  shadows, glassmorphism, or a 2px hover lift.
+- **Type behaviour:** headings are tight (`tracking-[-0.01em]`) and near-black;
+  body is `text-[15px]`/`16px` with `leading-relaxed` in `ink-500`/`ink-600`.
+  Micro-labels appear once per block, never on every line. Compose sections as
+  `eyebrow → display heading → one paragraph → action`, separated by
+  `border-paper-line`.
 - **Colour:**
-  - Primary action and links: **sky-700**, hover **sky-800**; active nav is
-    `text-sky-800 bg-sky-100`; focus rings are sky-700 everywhere.
-  - Page: white (`bg-light-950` = `#ffffff`); section wash `sky-50`; card
-    surfaces white; borders `slate-200`/`light-700` (`#e2e8f0`); body text
-    `slate-600`/`light-text` (`#1e293b`); headings `slate-900`; muted
-    `slate-500`.
-  - `accent` (#22d3ee cyan) is decoration only: a hover glow, a sparkle, a
-    chart line. Never body text, never a primary button, never a large fill.
+  - Primary action: **ink-900** (`#0a0a0a`) with white text, hover `ink-700`.
+    Secondary: white with a `paper-line` border. Links are black with an
+    underline offset, not blue.
+  - Page: white; section wash `paper-subtle` (`#fafafa`); borders `paper-line`
+    (`#EBECED`); headings `ink-950`; body `ink-600`; muted `ink-400`/`ink-500`.
+  - `accent` (#00A3FF) survives as a tiny decorative accent — a chart line or
+    focus detail — and is never a button, body text, or large fill.
   - Semantic states: emerald = verified/approved/live/success, amber =
-    pending/in-progress, blue = completed/info, red = rejected/refunded/error/
-    destructive. `light-*` and the legacy `dark-*` scale both resolve to the
-    light palette — there is no dark surface.
-  - Gradients are reserved for one hero headline span and soft background
-    washes, not for cards or buttons.
-- **Layout:** public pages use `max-w-7xl mx-auto px-6` with `py-12 md:py-16`
-  section rhythm; the guest hero is a two-column grid from `lg` with proof on
-  the left and a product card on the right. Marketing sections stack to one
-  column on phones. Auth uses a narrow left brand panel from `lg` and a form
-  column. The dashboard uses a sticky 220px sidebar (56px collapsed), a top
-  bar, and a `#f7f9ff` content canvas with `22px 24px 32px` padding.
+    pending/in-progress, red = rejected/refunded/error/destructive. Blue is no
+    longer a brand colour; if it appears at all it means "informational".
+  - Gradients are gone from brand surfaces. The only exceptions are functional
+    overlays (image scrims) and the masked dot grid. `sky-*` and `slate-*`
+    classes are migration debt: converge on `ink-*` and `paper-*` whenever you
+    touch a file.
+- **Layout:** public pages use `max-w-[1240px] mx-auto px-4 sm:px-6` with
+  `py-16 sm:py-24` section rhythm. The guest hero is a two-column grid from
+  `lg` with the headline on the left and the plan panel on the right, stacking
+  to one column on phones. Auth uses a black brand panel (serif statement +
+  numbered mono feature list) from `lg` and a 400px form column. Dashboards use
+  a white sidebar with a hairline border, a white topbar, and a `#fafafa`
+  canvas.
 - **Tone of copy:** plain, confident English for an international audience.
   Gloss German administrative terms on first use (Anmeldung, Blue Card,
   Sperrkonto) instead of assuming knowledge. Be precise about what is
@@ -130,18 +143,23 @@ hierarchy.
   approval guarantees, response times, or review counts — if the number is not
   in the data, it does not ship.
 - **One primary action per screen:** on the guest home that is "Explore
-  services"; "Get started free" is the quiet secondary. On a service profile
-  it is "Book" / "Request". On auth it is the submit button. Destructive
-  actions (cancel, refund, delete, dispute) use red and never appear as the
-  filled primary next to a neutral action.
+  services" (black pill); "Get started free" is a black underlined text link.
+  On a service profile it is "Book" / "Request". On auth it is the submit
+  button. Destructive actions (cancel, refund, delete, dispute) use red and
+  never appear as the filled primary next to a neutral action.
 
 ## Design tokens (`client/tailwind.config.cjs`, `client/src/index.css`)
 
-- `light-950` page white, `light-900` section wash, `light-800` raised surface,
-  `light-700` border, `light-text` body ink. The `dark-*` names mirror the same
-  light values for legacy components — using them does not create a dark UI.
-- `accent` (#22d3ee) and `accent-soft` (#0a8ecc).
-- Fonts: `font-sans` (Plus Jakarta Sans), `font-outfit` (Outfit).
+- **Ink scale** (`ink-50` … `ink-950`): neutrals from `#f7f7f7` to `#000`.
+  `ink-950` is headline/primary, `ink-600` body, `ink-400` muted.
+- **Paper scale:** `paper` white, `paper-subtle` `#fafafa`, `paper-muted`
+  `#f5f5f5`, `paper-line` `#EBECED`.
+- **Legacy aliases:** `light-*` and `dark-*` resolve to the light palette for
+  older components. They do not create a dark UI; the product is light-only.
+- `accent` (#00A3FF) and `accent-soft` (#007EE6) are decoration only.
+- Fonts: `font-sans` (Inter), `font-display` (Instrument Serif), `font-mono`
+  (Geist Mono). `font-outfit` is a legacy alias for Inter. Loaded in
+  `client/index.html` from Google Fonts.
 - Motion: `animate-float`, `animate-shimmer`, `animate-marquee`,
   `animate-pulse-ring`, `animate-loading-bar`, plus the page-level
   `animate-fade-up`, `animate-fade-in`, `animate-slide-in-left`,
@@ -149,14 +167,16 @@ hierarchy.
   `animate-shake`, `stagger-1…8`, and `ease-elegant`. Respect
   `prefers-reduced-motion` (the global stylesheet already disables the named
   animations; use `motion-reduce:` for anything new).
-- Component classes: `glass-card` (white/70, blur, hairline border, soft
-  shadow), `accent-glow`, `btn-ripple`, `focus-glow`, `spinner`,
-  `custom-scrollbar`, `no-scrollbar`.
-- Use Tailwind's default sky/slate/emerald/amber/blue/red scales. Do not add a
-  second accent. Do not put raw hex values in new components; the remaining
-  `#024CEE`, `#0a0f1e`, and `rounded-[2.2rem]` values are migration debt from
-  the older service-card/dashboard styling — converge on sky-700 and
-  `rounded-2xl` instead of spreading them.
+- **Component classes** (use these before re-deriving utilities):
+  - `eyebrow`, `display`, `display-xl`, `display-lg`
+  - `btn`, `btn-primary`, `btn-secondary`, `btn-ghost`, `btn-danger`,
+    `btn-square`
+  - `link-underline`, `surface`, `surface-quiet`, `field`, `meta`, `rule`
+  - `spinner`, `custom-scrollbar`, `no-scrollbar`
+- Do not add raw hex values in new components. The remaining `#024CEE`-era
+  values are migration debt; the `sky-*`/`slate-*` scales are no longer the
+  brand. Use `ink-*` and `paper-*` for new work, and migrate legacy classes in
+  the file you are already editing.
 
 ## UX rules (product-wide, non-negotiable)
 
@@ -200,7 +220,7 @@ hierarchy.
    (`h-11`/`min-h-11`); standalone text links used as actions get
    `inline-flex items-center min-h-9`. Inline links inside a sentence are
    exempt. Keep the visible `focus-visible` outline on every interactive
-   element (`outline-2 outline-offset-2 outline-sky-700`).
+   element (`outline-2 outline-offset-2 outline-ink-900`).
 10. **Feedback in place.** Every async action renders its result where the
     action was: `role="status"` for progress/success, `role="alert"` for
     failure, and a disabled, relabelled button while pending ("Saving…",
@@ -355,44 +375,53 @@ Rules for new pages:
 
 ## Page patterns
 
-- **Guest home (`/`)** — three sections: a two-column hero (eyebrow pill,
-  bold slate headline with one sky gradient span, one-sentence explanation,
-  primary + secondary CTA, three proof stats) with the relocation-progress
-  card on the right; the partner/trust marquee; the service discovery grid.
-  Keep the hero honest and scannable; no autoplay carousel, no video.
-- **Dashboard (`/dashboard`)** — role-aware: greeting + role label, a small set
-  of metric/status panels (orders, notifications, chats, finance,
-  verification), each linking to its full page. Panels use a white surface, one
-  hairline border, a small-caps header, rows with a status dot and right-aligned
-  meta. Empty panels collapse to one sentence plus a link.
-- **Services (`/services`)** — floating filter HUD (search, category,
-  price/rating, sort), 9-card grid, pagination, dimmed grid while re-fetching,
-  skeleton cards on first load, and an empty state with a clear-filters
-  action. Filters reset pagination to page 1.
-- **Service profile (`/service/:serviceId`)** — content column plus a sticky
-  booking sidebar on `lg`; on phones the booking action becomes a sticky
-  bottom bar. Gallery, provider block, inclusions, variants/timelines, and
-  reviews. The price shown must match the selected variant or timeline.
+- **Guest home (`/`)** — three sections. Hero: mono eyebrow pill, a
+  `display-xl` serif headline with an italic `ink-500` clause, one-sentence
+  explanation, black pill CTA + underlined text link, a mono proof row, and
+  the relocation plan panel on the right over a masked dot grid. Then the
+  trust strip (three hairline-divided numbered columns). Then the service
+  discovery grid. Keep the hero honest and scannable; no autoplay carousel,
+  no video, no second marketing section.
+- **Services (`/services`)** — editorial page header (`eyebrow → display
+  heading → paragraph`, bottom hairline), a hairline filter bar with a search
+  field and pill filters (black when active), 9 cards, pagination, dimmed grid
+  while re-fetching, skeleton cards on first load, and an empty state with a
+  clear-filters action. Filters reset pagination to page 1.
+- **Service card** — image with white/95 mono provider chip, 17px medium title,
+  two-line description, mono rating, hairline footer with price + black arrow
+  circle. Hover darkens the border; no lift, no coloured shadow.
+- **Service profile (`/service/:serviceId`)** — breadcrumb bar under the main
+  header, `display-lg` title, provider mono line, 2xl gallery, and a content
+  column plus a 380px sticky booking panel on `lg`; on phones the booking
+  action becomes a sticky bottom bar. The price shown must match the selected
+  variant or timeline. Booking CTA is a full-width black pill; secondary
+  actions are hairline pills.
 - **Service creation wizard** — numbered steps with `WizardProgress` (basics,
   type & pricing, media, preview, review), a live preview beside the form on
   `lg`, back/next with validation per step, and a truthful summary before
   submit. Never lose entered data on step change.
-- **Auth pages** — split layout: branded reassurance panel (`SigninLeftPanel`)
-  plus the form. One submit action per page, inline field errors, disabled
-  pending state, and a clear link back to sign-in. Role choice
-  (individual vs provider) is a page decision, not a dropdown buried in the
-  form.
-- **Dashboards** — sidebar + topbar + content. Sidebar groups are labelled
-  (Overview / Work / Finance / Account / Help), each row has an icon and an
-  optional count badge, active state is obvious, and the collapsed state keeps
-  icons with accessible names. Tables use `MultiUseTable`/`DynamicTable` with
-  a sticky header, a scroll container on phones, and status badges; filters
-  live in `FilterContainer`. Metric cards lead with the number and one label.
+- **Auth pages** — split layout: a black brand panel (`SigninLeftPanel`) with a
+  serif statement, one-sentence explanation and a numbered mono feature list;
+  alongside a 400px form column on white. One submit action per page, inline
+  field errors, disabled pending state, and a clear link back to sign-in. Role
+  choice (individual vs provider) is a page decision, not a dropdown buried in
+  the form. Use `field` for inputs and `btn-primary` (full width) for submit.
+- **Dashboards** — sidebar + topbar + `#fafafa` canvas. Sidebar groups are
+  labelled (Overview / Work / Finance / Account / Help), each row has an icon
+  and an optional count badge, active state is obvious, and the collapsed state
+  keeps icons with accessible names. Tables use `MultiUseTable`/`DynamicTable`
+  with a sticky header, a scroll container on phones, and status badges;
+  filters live in `FilterContainer`. Metric cards lead with the number and one
+  label in Inter, not the display serif.
 - **Timeline** (order journey) — vertical steps with dates, owner, state, and
   documents. Completed, current, and upcoming states are distinct without
   relying on colour alone.
-- **Maintenance / 404** — one explanation, one way back (home or services),
-  and the same header/footer as the rest of the public site.
+- **Legal pages** — `max-w-2xl`, mono "Last updated", `display-lg` title, a
+  `paper-subtle` table of contents, and body copy in `ink-600`. No cards around
+  every section.
+- **Maintenance / 404 / Forbidden** — `display-lg` serif statement, one
+  explanation, one way back (home or services), and the same header/footer as
+  the rest of the public site. No decorative illustration.
 
 ## Component conventions
 
@@ -403,15 +432,21 @@ Rules for new pages:
 - **Server state:** fetch in the page/container through `src/api/*`, pass data
   down as props. Presentational components stay pure. Global/shared state goes
   through the existing contexts; do not add a second auth or profile store.
-- **Styling:** Tailwind utility classes in JSX. Reuse `glass-card`,
-  `focus-glow`, `btn-ripple`, `animate-*`, and the `light-*` scale instead of
-  re-deriving them. New global helpers go into `@layer components` in
-  `client/src/index.css`; new theme values go into
-  `client/tailwind.config.cjs`. Scoped one-off CSS is a last resort.
-- **Icons:** `lucide-react` first, `size`/`strokeWidth` explicit, decorative
-  icons `aria-hidden="true"`. No emoji in UI chrome (the older service card's
-  `⭐` is debt). Every icon-only button needs an `aria-label` and a `title`
-  is not a substitute.
+- **Styling:** Tailwind utility classes in JSX. Reuse `eyebrow`, `display-*`,
+  `btn-primary`/`btn-secondary`, `field`, `meta`, `surface`, `animate-*`, and
+  the `ink-*`/`paper-*` scales instead of re-deriving them. New global helpers
+  go into `@layer components` in `client/src/index.css`; new theme values go
+  into `client/tailwind.config.cjs`. Scoped one-off CSS is a last resort.
+- **Type & colour:** `font-sans` (Inter) for UI and body; `font-display`
+  (Instrument Serif) only for hero/page headlines at 28px+; `font-mono`
+  (Geist Mono) for eyebrows, numbers, prices' `EUR` suffix and metadata. No
+  `font-black`, no `uppercase` body copy, no gradients, no cyan/sky primary.
+  Do not use emoji as icons — use `lucide-react` (`strokeWidth={1.5}` on
+  editorial surfaces).
+- **Icons:** `lucide-react` first, `size`/`strokeWidth` explicit (1.5 on
+  editorial surfaces, 2 in dense app chrome), decorative icons
+  `aria-hidden="true"`. No emoji in UI chrome. Every icon-only button needs an
+  `aria-label` and a `title` is not a substitute.
 - **Links and buttons:** React Router `Link` for internal navigation; anchors
   with `rel="noopener noreferrer"` for external. Do not use a clickable `div`
   for navigation — the service card currently does and should be fixed when
@@ -440,9 +475,9 @@ Rules for new pages:
    `features/service/creation/ServiceWizard.jsx` + its steps.
 2. Place it in the navigation model **before** styling it: which shell, which
    nav group, which role, which URL.
-3. Reuse tokens, `light-*` surfaces, and the component classes above. If a new
-   token is genuinely needed, add it to the Tailwind config and document it
-   here.
+3. Reuse tokens, `ink-*`/`paper-*` surfaces, and the component classes above.
+   If a new token is genuinely needed, add it to the Tailwind config and
+   document it here.
 4. Wire real data through `src/api/*` and the existing contexts; do not
    hard-code counts, prices, or statuses.
 5. Handle loading, empty, error, and permission-denied states before calling
@@ -455,24 +490,31 @@ Rules for new pages:
 There is no automated UX audit script in this repo; the review is manual.
 Run the app (`npm run dev`) and check:
 
-1. **Squint test** — the primary action is the first thing you see; the page
+1. **North-star check** — does the page read like the same product as the
+   Resend-inspired surfaces? Inter body, serif display only where it belongs,
+   mono eyebrows, black primary action, `#EBECED` hairlines, generous space.
+2. **Squint test** — the primary action is the first thing you see; the page
    has one clear entry point and one clear next step.
-2. **Say it once** — no sentence, CTA, or nav row appears twice on the screen.
-3. **320px** — no page scrolls sideways; the header keeps the account entry
+3. **Say it once** — no sentence, CTA, or nav row appears twice on the screen.
+4. **320px** — no page scrolls sideways; the header keeps the account entry
    visible; the booking/checkout action is reachable; tables scroll inside
    their container, not the page.
-4. **390px and 768px** — the grid reflows without orphaned cards, the filter
+5. **390px and 768px** — the grid reflows without orphaned cards, the filter
    HUD does not cover content, and the mobile menu is not trapped.
-5. **Tab pass** — visible focus, logical order, no trap, Escape closes menus
+6. **Type pass** — Instrument Serif never renders below 28px, no UI label is
+   set in the display face, and body copy is never mono. Check the loaded fonts
+   in DevTools; a fallback serif/grotesque means the Google Fonts request
+   failed.
+7. **Tab pass** — visible focus, logical order, no trap, Escape closes menus
    and modals and returns focus to the trigger.
-6. **Role pass** — sign in as client, provider, and admin (or use the seeded
+8. **Role pass** — sign in as client, provider, and admin (or use the seeded
    dev accounts); each sees only its routes, tabs, and actions, and every
    empty/denied state offers a way forward.
-7. **Truth pass** — prices, counts, statuses, verification badges, and time
+9. **Truth pass** — prices, counts, statuses, verification badges, and time
    claims match the data; remove anything invented.
-8. **Async pass** — slow the network in DevTools: skeletons match the final
-   layout, buttons disable and relabel, errors appear where the action was,
-   and a refresh does not repeat a one-shot message.
+10. **Async pass** — slow the network in DevTools: skeletons match the final
+    layout, buttons disable and relabel, errors appear where the action was,
+    and a refresh does not repeat a one-shot message.
 
 ## Automated checks
 

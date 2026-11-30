@@ -78,6 +78,7 @@ const messages = {
   "service.profile.breadcrumbAria": "Breadcrumb",
   "service.profile.shareAria": "Share this service",
   "service.profile.share": "Share",
+  "service.profile.eyebrow": "Service",
   "service.profile.addFavorite": "Add to favourites",
   "service.profile.removeFavorite": "Remove from favourites",
   "service.profile.favorite": "Favourite",
@@ -99,8 +100,7 @@ const messages = {
   "service.booking.packagesAria": "Available packages",
   "service.booking.optionFallback": "Option",
   "service.booking.optionAria": "{label}, {price}",
-  "service.booking.optionAriaPurchased":
-    "{label}, {price}, already purchased",
+  "service.booking.optionAriaPurchased": "{label}, {price}, already purchased",
   "service.booking.purchased": "Purchased",
   "service.booking.noOptions":
     "No booking options are available for this service yet.",
@@ -243,8 +243,7 @@ const messages = {
   "service.create.pricing.timeline": "Timeline",
   "service.create.pricing.timelineHint": "Schedules & Capacity",
   "service.create.pricing.variants": "Service Variants",
-  "service.create.pricing.variantName":
-    "Variant Name (e.g. Basic Package)",
+  "service.create.pricing.variantName": "Variant Name (e.g. Basic Package)",
   "service.create.pricing.deliveryTime":
     "Delivery Time in Days (e.g. 3) leave zero for unknown delivery times",
   "service.create.pricing.price": "Price",
@@ -259,8 +258,7 @@ const messages = {
   "service.create.pricing.addTimeline": "Add Timeline",
   "service.create.pricing.next": "Next: Media",
   "service.create.media.title": "Visuals matter",
-  "service.create.media.subtitle":
-    "Upload a cover photo and your portfolio.",
+  "service.create.media.subtitle": "Upload a cover photo and your portfolio.",
   "service.create.media.mainPhoto": "Main Photo",
   "service.create.media.profileAlt": "Profile",
   "service.create.media.galleryAlt": "Gallery",
@@ -331,8 +329,7 @@ const messages = {
   "service.paths.progress.keep": "Keep it",
   "service.paths.progress.reset": "Reset",
   "service.paths.progress.aria": "Path progress: {percent}% complete",
-  "service.paths.progress.completed":
-    "{completed} of {total} steps complete",
+  "service.paths.progress.completed": "{completed} of {total} steps complete",
   "service.paths.progress.toNext": "{xp} XP to {level}",
   "service.paths.progress.topLevel": "Top level reached",
   "service.paths.progress.badges": "Badges",
@@ -354,8 +351,7 @@ const messages = {
   "service.paths.level.settler": "Settler",
   "service.paths.level.local": "Local",
   "service.paths.badge.first-move.label": "First move",
-  "service.paths.badge.first-move.description":
-    "Complete your first step.",
+  "service.paths.badge.first-move.description": "Complete your first step.",
   "service.paths.badge.documents-ready.label": "Documents ready",
   "service.paths.badge.documents-ready.description":
     "Complete every step that needs documents.",
@@ -366,8 +362,7 @@ const messages = {
   "service.paths.badge.landed.description":
     "Prepare for arrival and complete your Anmeldung.",
   "service.paths.badge.settled.label": "Settled",
-  "service.paths.badge.settled.description":
-    "Complete every step on the path.",
+  "service.paths.badge.settled.description": "Complete every step on the path.",
 
   /* ---------- Gamified paths: engine shell ---------- */
   "service.paths.phase.prepare": "Before you apply",
@@ -433,8 +428,7 @@ const messages = {
     "Medical degree and transcripts",
   "service.paths.profession.doctor.document.1":
     "Specialist or postgraduate certificates",
-  "service.paths.profession.doctor.document.2":
-    "German language certificate",
+  "service.paths.profession.doctor.document.2": "German language certificate",
   "service.paths.profession.doctor.document.3":
     "Approbation application and state-authority correspondence",
   "service.paths.profession.engineer.label":
@@ -468,10 +462,8 @@ const messages = {
     "Teaching usually requires advanced German, often C1 or C2, set by the state authority or employer.",
   "service.paths.profession.teacher.document.0":
     "Teaching degree and transcripts",
-  "service.paths.profession.teacher.document.1":
-    "Proof of teaching practice",
-  "service.paths.profession.teacher.document.2":
-    "German language certificate",
+  "service.paths.profession.teacher.document.1": "Proof of teaching practice",
+  "service.paths.profession.teacher.document.2": "German language certificate",
   "service.paths.profession.teacher.document.3":
     "State authority recognition correspondence",
   "service.paths.profession.accountant.label":
@@ -508,8 +500,7 @@ const messages = {
     "Signed job offer or training contract",
   "service.paths.profession.chef.document.3":
     "German language certificate if required",
-  "service.paths.profession.electrician.label":
-    "Electrician / skilled trade",
+  "service.paths.profession.electrician.label": "Electrician / skilled trade",
   "service.paths.profession.electrician.shortLabel": "Electrician",
   "service.paths.profession.electrician.group": "Skilled trades",
   "service.paths.profession.electrician.summary":
@@ -623,8 +614,7 @@ const messages = {
     "Make it in Germany — First steps in Germany",
   "service.paths.source.miigJobSearch.label":
     "Make it in Germany — Job search and application",
-  "service.paths.source.miigJobBoard.label":
-    "Make it in Germany — Job board",
+  "service.paths.source.miigJobBoard.label": "Make it in Germany — Job board",
   "service.paths.source.miigStudy.label":
     "Make it in Germany — Studying in Germany",
   "service.paths.source.miigAusbildung.label":
@@ -643,12 +633,10 @@ const messages = {
     "APS India — Akademische Prüfstelle New Delhi",
   "service.paths.source.apsChina.label":
     "APS China — Akademische Prüfstelle Beijing",
-  "service.paths.source.apsVietnam.label":
-    "APS Vietnam — German Embassy Hanoi",
+  "service.paths.source.apsVietnam.label": "APS Vietnam — German Embassy Hanoi",
   "service.paths.source.arbeitsagentur.label":
     "Bundesagentur für Arbeit — Job search",
-  "service.paths.source.daad.label":
-    "DAAD — Study and research in Germany",
+  "service.paths.source.daad.label": "DAAD — Study and research in Germany",
   "service.paths.source.hochschulkompass.label":
     "Hochschulkompass — German university programmes",
   "service.paths.source.bmg.label": "Federal Ministry of Health",
@@ -656,8 +644,7 @@ const messages = {
     "Federal Central Tax Office — tax identification number",
 
   /* ---------- Gamified paths: volatile claims ---------- */
-  "service.paths.claim.blueCardSalary.label":
-    "EU Blue Card salary threshold",
+  "service.paths.claim.blueCardSalary.label": "EU Blue Card salary threshold",
   "service.paths.claim.blueCardSalary.value": "€50,700 gross per year",
   "service.paths.claim.blueCardSalary.detail":
     "The general threshold for 2026.",
@@ -700,8 +687,7 @@ const messages = {
     "Answer the Federal Government's Quick-Check for your plan: work, study, vocational training, founding a business, or research. It confirms which visa route fits your situation before you spend money on documents or courses.",
   "service.paths.step.quick-check.document.0":
     "Your answers to the Quick-Check (screenshot or PDF)",
-  "service.paths.step.aps-certificate.title":
-    "Request your APS certificate",
+  "service.paths.step.aps-certificate.title": "Request your APS certificate",
   "service.paths.step.aps-certificate.body":
     "{note} The APS checks your academic documents before a German mission or university will process them. Start early — the process includes document checks and, in some cases, an interview.",
   "service.paths.step.aps-certificate.document.0":
@@ -772,8 +758,7 @@ const messages = {
     "Your job must match your qualification. Ask your employer whether they will use the accelerated skilled worker procedure (beschleunigtes Fachkräfteverfahren), which involves the employer starting the procedure with the local foreigners authority. A job title alone is not enough — the tasks and salary must fit the visa route.",
   "service.paths.step.job-offer.document.0":
     "Employment contract or signed job offer",
-  "service.paths.step.job-offer.document.1":
-    "Job description and tasks",
+  "service.paths.step.job-offer.document.1": "Job description and tasks",
   "service.paths.step.job-offer.document.2":
     "Proof that the role matches your qualification",
   "service.paths.step.work.apply-visa.title":
@@ -784,37 +769,30 @@ const messages = {
     "Apply at the German mission responsible for your country of residence. The route depends on your qualification, salary, and occupation. Check the current salary threshold before you sign a contract, and keep your recognition or ZAB documents in the same file as your passport.",
   "service.paths.step.work.apply-visa.document.0":
     "Passport and biometric photos",
-  "service.paths.step.work.apply-visa.document.1":
-    "Completed visa application",
+  "service.paths.step.work.apply-visa.document.1": "Completed visa application",
   "service.paths.step.work.apply-visa.document.2":
     "Job offer or employment contract",
   "service.paths.step.work.apply-visa.document.3":
     "Recognised qualification or ZAB statement",
-  "service.paths.step.work.apply-visa.document.4":
-    "Proof of language ability",
+  "service.paths.step.work.apply-visa.document.4": "Proof of language ability",
   "service.paths.step.work.apply-visa.document.5":
     "Health insurance for the initial period",
   "service.paths.step.chancenkarte-check.title":
     "Check whether the Chancenkarte fits you",
   "service.paths.step.chancenkarte-check.body":
     "The Chancenkarte lets you enter Germany to look for a job. You need a recognised qualification or a points-based route, basic German or English at the required level, and proof you can cover your living costs. Use the official Quick-Check before you pay for anything.",
-  "service.paths.step.chancenkarte-check.document.0":
-    "Qualification documents",
-  "service.paths.step.chancenkarte-check.document.1":
-    "Language certificate",
+  "service.paths.step.chancenkarte-check.document.0": "Qualification documents",
+  "service.paths.step.chancenkarte-check.document.1": "Language certificate",
   "service.paths.step.chancenkarte-check.document.2": "CV",
-  "service.paths.step.chancenkarte-check.document.3":
-    "Proof of funds",
-  "service.paths.step.chancenkarte-funds.title":
-    "Arrange proof of funds",
+  "service.paths.step.chancenkarte-check.document.3": "Proof of funds",
+  "service.paths.step.chancenkarte-funds.title": "Arrange proof of funds",
   "service.paths.step.chancenkarte-funds.body":
     "You must show you can cover your living costs while you look for work. Accepted proof can include a blocked account, a declaration of commitment, or other evidence the German mission accepts. Check the current amount and accepted providers with your German mission — the figure changes over time.",
   "service.paths.step.chancenkarte-funds.document.0":
     "Blocked-account confirmation, declaration of commitment, or other accepted proof",
   "service.paths.step.chancenkarte-funds.document.1":
     "Bank statements if requested",
-  "service.paths.step.jobseeker.apply-visa.title":
-    "Apply for the Chancenkarte",
+  "service.paths.step.jobseeker.apply-visa.title": "Apply for the Chancenkarte",
   "service.paths.step.jobseeker.apply-visa.body":
     "Apply at the German mission responsible for your country of residence. The card is issued for a limited job-search period; check the current duration and the rules for part-time work and trial employment before you book flights.",
   "service.paths.step.jobseeker.apply-visa.document.0":
@@ -823,8 +801,7 @@ const messages = {
     "Completed Chancenkarte application",
   "service.paths.step.jobseeker.apply-visa.document.2":
     "Qualification documents or points evidence",
-  "service.paths.step.jobseeker.apply-visa.document.3":
-    "Proof of funds",
+  "service.paths.step.jobseeker.apply-visa.document.3": "Proof of funds",
   "service.paths.step.jobseeker.apply-visa.document.4":
     "Health insurance for the initial period",
   "service.paths.step.university-admission.title":
@@ -833,14 +810,11 @@ const messages = {
     "Apply directly or through uni-assist, depending on the programme. Check whether your school-leaving certificate or degree is recognised, and whether the programme requires German or English proficiency. Keep the admission letter and the programme's language requirement for the visa file.",
   "service.paths.step.university-admission.document.0":
     "School-leaving certificate",
-  "service.paths.step.university-admission.document.1":
-    "Degree transcripts",
-  "service.paths.step.university-admission.document.2":
-    "Language certificate",
+  "service.paths.step.university-admission.document.1": "Degree transcripts",
+  "service.paths.step.university-admission.document.2": "Language certificate",
   "service.paths.step.university-admission.document.3":
     "CV and motivation letter if required",
-  "service.paths.step.university-admission.document.4":
-    "Admission letter",
+  "service.paths.step.university-admission.document.4": "Admission letter",
   "service.paths.step.proof-of-funds.title":
     "Arrange your blocked account or scholarship",
   "service.paths.step.proof-of-funds.body":
@@ -857,12 +831,9 @@ const messages = {
   "service.paths.step.study.apply-visa.document.0":
     "Passport and biometric photos",
   "service.paths.step.study.apply-visa.document.1": "Admission letter",
-  "service.paths.step.study.apply-visa.document.2":
-    "Proof of funds",
-  "service.paths.step.study.apply-visa.document.3":
-    "Health insurance",
-  "service.paths.step.study.apply-visa.document.4":
-    "Language certificate",
+  "service.paths.step.study.apply-visa.document.2": "Proof of funds",
+  "service.paths.step.study.apply-visa.document.3": "Health insurance",
+  "service.paths.step.study.apply-visa.document.4": "Language certificate",
   "service.paths.step.study.apply-visa.document.5":
     "ZAB evaluation if required",
   "service.paths.step.training-place.title":
@@ -871,10 +842,8 @@ const messages = {
     "Search the official job board and apply early. Your school certificates and German level must meet the employer's requirements; some professions also require recognition of your previous vocational qualification. A training contract is the basis for the visa.",
   "service.paths.step.training-place.document.0":
     "Training contract or signed offer",
-  "service.paths.step.training-place.document.1":
-    "School certificates and CV",
-  "service.paths.step.training-place.document.2":
-    "German language certificate",
+  "service.paths.step.training-place.document.1": "School certificates and CV",
+  "service.paths.step.training-place.document.2": "German language certificate",
   "service.paths.step.training-place.document.3":
     "Recognition decision if the profession requires one",
   "service.paths.step.vocational.apply-visa.title":
@@ -883,12 +852,9 @@ const messages = {
     "You need a training contract and the language level your employer and the German mission require. Check whether your previous qualification needs recognition before you apply, and keep the recognition correspondence with your visa documents.",
   "service.paths.step.vocational.apply-visa.document.0":
     "Passport and biometric photos",
-  "service.paths.step.vocational.apply-visa.document.1":
-    "Training contract",
-  "service.paths.step.vocational.apply-visa.document.2":
-    "School certificates",
-  "service.paths.step.vocational.apply-visa.document.3":
-    "Language certificate",
+  "service.paths.step.vocational.apply-visa.document.1": "Training contract",
+  "service.paths.step.vocational.apply-visa.document.2": "School certificates",
+  "service.paths.step.vocational.apply-visa.document.3": "Language certificate",
   "service.paths.step.vocational.apply-visa.document.4":
     "Recognition decision if required",
   "service.paths.step.vocational.apply-visa.document.5":
@@ -899,8 +865,7 @@ const messages = {
   "service.paths.step.arrival-prep.document.0": "Passport and visa",
   "service.paths.step.arrival-prep.document.1":
     "Travel and accommodation booking",
-  "service.paths.step.arrival-prep.document.2":
-    "Health insurance confirmation",
+  "service.paths.step.arrival-prep.document.2": "Health insurance confirmation",
   "service.paths.step.arrival-prep.document.3":
     "Copies of your contract and certificates",
   "service.paths.step.anmeldung.title": "Register your address (Anmeldung)",
@@ -909,8 +874,7 @@ const messages = {
   "service.paths.step.anmeldung.document.0": "Passport",
   "service.paths.step.anmeldung.document.1":
     "Landlord confirmation (Wohnungsgeberbestätigung)",
-  "service.paths.step.anmeldung.document.2":
-    "Lease or move-in confirmation",
+  "service.paths.step.anmeldung.document.2": "Lease or move-in confirmation",
   "service.paths.step.residence-permit.title":
     "Apply for your residence permit",
   "service.paths.step.residence-permit.body":
@@ -918,14 +882,10 @@ const messages = {
   "service.paths.step.residence-permit.document.0": "Passport and visa",
   "service.paths.step.residence-permit.document.1": "Biometric photo",
   "service.paths.step.residence-permit.document.2": "Health insurance",
-  "service.paths.step.residence-permit.document.3":
-    "Proof of income or funds",
-  "service.paths.step.residence-permit.document.4":
-    "Qualification documents",
-  "service.paths.step.residence-permit.document.5":
-    "Anmeldung confirmation",
-  "service.paths.step.admin-setup.title":
-    "Set up bank, tax ID, and insurance",
+  "service.paths.step.residence-permit.document.3": "Proof of income or funds",
+  "service.paths.step.residence-permit.document.4": "Qualification documents",
+  "service.paths.step.residence-permit.document.5": "Anmeldung confirmation",
+  "service.paths.step.admin-setup.title": "Set up bank, tax ID, and insurance",
   "service.paths.step.admin-setup.body":
     "Open a German bank account, activate your tax identification number (Steuer-ID), and confirm your health insurance. Some employers need your tax ID before the first payroll. Keep your registration confirmation — several offices will ask for it.",
   "service.paths.step.admin-setup.document.0": "Anmeldung confirmation",
@@ -940,6 +900,20 @@ const messages = {
     "Join a language course, a professional network, or a local club. Your first months are easier with a small group of people who can explain local systems. Keep copies of every official letter until you know it is no longer needed.",
   "service.paths.step.start-life.document.0":
     "Your first payslip or enrolment confirmation",
+  "service.create.pricing.priceLocked":
+    "This service already has an order. You can still update the description, images and package names, but prices and the package structure are locked.",
+  "service.booking.deliveryTime": "Delivery in {days} day(s)",
+  "service.create.media.highlighted": "Highlighted media (shown first)",
+  "service.create.media.firstBadge": "First",
+  "service.create.media.uploadFirst": "Upload your first photo or video",
+  "service.create.media.imageRequired":
+    "Add at least one image — it is used as the service thumbnail in search and social shares.",
+  "service.create.media.images": "images",
+  "service.create.media.videos": "video",
+  "service.create.media.highlightHint":
+    "Use “Show first” on any photo or video to make it the first media visitors see.",
+  "service.create.media.showFirst": "Show first",
+  "service.create.media.addMedia": "Add images or video",
 };
 
 export default messages;

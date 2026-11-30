@@ -18,8 +18,7 @@ const messages = {
 
   // Sign-up sidebar
   "auth.sidebar.title": "أنشئ حسابك",
-  "auth.sidebar.subtitle":
-    "بوابتك الموثوقة والموثّقة إلى الفرص في ألمانيا.",
+  "auth.sidebar.subtitle": "بوابتك الموثوقة والموثّقة إلى الفرص في ألمانيا.",
   "auth.sidebar.quickQuestions": "أسئلة سريعة",
   "auth.sidebar.quickQuestionsSub": "سؤالان لتحديد مسارك",
   "auth.sidebar.basicInfo": "المعلومات الأساسية",
@@ -34,6 +33,8 @@ const messages = {
 
   // Sign-in left marketing panel
   "auth.marketing.badge": "كل شيء في مكان واحد",
+  "auth.progress.eyebrow": "إنشاء حساب",
+  "auth.marketing.verified": "مزوّدون موثّقون · الأسعار باليورو",
   "auth.marketing.titleLine1": "كل ما تحتاجه",
   "auth.marketing.titleLine2": "لتزدهر في ألمانيا",
   "auth.marketing.subtitle":
@@ -43,14 +44,12 @@ const messages = {
     "دورات من A1 إلى C2 مع مزوّدين معتمدين بالقرب منك",
   "auth.marketing.coursesTag": "شائع",
   "auth.marketing.visaTitle": "استشارات التأشيرة والإقامة",
-  "auth.marketing.visaDesc":
-    "إرشاد متخصص في كل خطوة من طلبك",
+  "auth.marketing.visaDesc": "إرشاد متخصص في كل خطوة من طلبك",
   "auth.marketing.jobsTitle": "دعم البحث عن عمل",
   "auth.marketing.jobsDesc":
     "مراجعة السيرة الذاتية والتحضير للمقابلات والتواصل مع أصحاب العمل",
   "auth.marketing.housingTitle": "السكن والاندماج",
-  "auth.marketing.housingDesc":
-    "ابحث عن سكن واستقر في مجتمعك الجديد",
+  "auth.marketing.housingDesc": "ابحث عن سكن واستقر في مجتمعك الجديد",
   "auth.marketing.docsTitle": "المساعدة في المستندات والتسجيل",
   "auth.marketing.docsDesc":
     "تسجيل العنوان والتأمين الصحي والحسابات المصرفية والمزيد",
@@ -60,8 +59,7 @@ const messages = {
   "auth.quick.subtitle":
     "أجب عن بضعة أسئلة سريعة وسنوجّهك إلى نموذج التسجيل المناسب — لا يستغرق أكثر من 30 ثانية.",
   "auth.quick.goalQuestion": "ما هدفك الرئيسي على Germany Assist؟",
-  "auth.quick.goalRelocateTitle":
-    "هدفي هو السفر إلى ألمانيا للعمل أو الدراسة.",
+  "auth.quick.goalRelocateTitle": "هدفي هو السفر إلى ألمانيا للعمل أو الدراسة.",
   "auth.quick.goalRelocateDesc":
     "أحتاج إلى خطة واضحة لبدء حياتي في ألمانيا. أبحث عن مساعدة في التأشيرة، والتقديم للجامعات، وترجمة مستنداتي، أو معادلة شهاداتي. أريد إيجاد الوظيفة أو التدريب المناسب وتحسين مهاراتي في اللغة الألمانية للنجاح في مسيرتي الجديدة.",
   "auth.quick.goalServiceTitle":
@@ -78,8 +76,7 @@ const messages = {
   "auth.quick.companyDesc":
     "نحن شركة رسمية أو مؤسسة مرخّصة. نعمل كفريق احترافي لديه رخصة تجارية مسجّلة لتقديم خدمات متنوعة على مستوى الشركات أو الوكالات.",
   "auth.quick.match": "تم العثور على المطابقة المثالية",
-  "auth.quick.basedOn":
-    "بناءً على إجاباتك، هذا نوع الحساب الذي سننشئه لك:",
+  "auth.quick.basedOn": "بناءً على إجاباتك، هذا نوع الحساب الذي سننشئه لك:",
   "auth.quick.individualRole": "فرد",
   "auth.quick.individualRoleDesc":
     "إرشاد خطوة بخطوة لطلبات التأشيرة ودورات اللغة ومعادلة الشهادات وكل ما تحتاجه للاستقرار في ألمانيا.",
@@ -135,8 +132,7 @@ const messages = {
   "auth.role.guide.individualTitle": "حساب فردي",
   "auth.role.guide.individualDesc":
     "للباحثين عن عمل والطلاب والمتقدمين للمنح وكل من ينتقل إلى ألمانيا. احصل على وصول كامل ومجاني إلى جميع الفرص على المنصة.",
-  "auth.role.guide.benefitFree":
-    "تسجيل مجاني — دون رسوم للانضمام",
+  "auth.role.guide.benefitFree": "تسجيل مجاني — دون رسوم للانضمام",
   "auth.role.guide.benefitBrowse":
     "تصفّح الوظائف والمنح والبرامج الجامعية الموثّقة",
   "auth.role.guide.benefitEscrow":
@@ -145,8 +141,7 @@ const messages = {
     "إرشاد خطوة بخطوة للانتقال من التقديم حتى الوصول",
   "auth.role.guide.benefitConnect":
     "تواصل مع مزوّدين معتمدين للتأشيرة واللغة ومعادلة الشهادات والمزيد",
-  "auth.role.guide.benefitProgress":
-    "تابع تقدمك في لوحة التحكم الشخصية",
+  "auth.role.guide.benefitProgress": "تابع تقدمك في لوحة التحكم الشخصية",
   "auth.role.guide.providerTitle": "دليل مزوّد الخدمة",
   "auth.role.guide.providerDesc":
     "لمدارس اللغات والمدربين والمترجمين ومستشاري التأشيرات وأخصائيي الانتقال ومسؤولي التوظيف. وصل إلى آلاف المرشحين الموثّقين.",
@@ -158,10 +153,8 @@ const messages = {
     "رسوم معاملة 20% فقط عند تحقيق الدخل — دون تكاليف مسبقة",
   "auth.role.guide.benefitVisibility":
     "ميزات ظهور مميزة للتميّز في نتائج البحث",
-  "auth.role.guide.benefitClients":
-    "تواصل مباشر عبر المنصة مع عملاء موثّقين",
-  "auth.role.guide.benefitAnalytics":
-    "تحليلات الأداء ودعم مخصص لمزوّدي الخدمة",
+  "auth.role.guide.benefitClients": "تواصل مباشر عبر المنصة مع عملاء موثّقين",
+  "auth.role.guide.benefitAnalytics": "تحليلات الأداء ودعم مخصص لمزوّدي الخدمة",
 
   // Guide modal
   "auth.guide.gotIt": "فهمت — لنبدأ!",
@@ -189,13 +182,11 @@ const messages = {
 
   // Validation messages
   "auth.validation.firstNameRequired": "الاسم الأول مطلوب",
-  "auth.validation.firstNameMax":
-    "يجب ألا يزيد الاسم الأول عن 50 حرفًا",
+  "auth.validation.firstNameMax": "يجب ألا يزيد الاسم الأول عن 50 حرفًا",
   "auth.validation.firstNameInvalid":
     "يمكن أن يحتوي الاسم الأول على الحروف والمسافات والشرطات والفواصل العليا فقط",
   "auth.validation.lastNameRequired": "اسم العائلة مطلوب",
-  "auth.validation.lastNameMax":
-    "يجب ألا يزيد اسم العائلة عن 50 حرفًا",
+  "auth.validation.lastNameMax": "يجب ألا يزيد اسم العائلة عن 50 حرفًا",
   "auth.validation.lastNameInvalid":
     "يمكن أن يحتوي اسم العائلة على الحروف والمسافات والشرطات والفواصل العليا فقط",
   "auth.validation.emailRequired": "البريد الإلكتروني مطلوب",
@@ -204,8 +195,7 @@ const messages = {
   "auth.validation.phoneInvalid":
     "أدخل رقم هاتف صالحًا مع رمز الدولة (مثل +49 151 23456789)",
   "auth.validation.passwordRequired": "كلمة المرور مطلوبة",
-  "auth.validation.passwordMin":
-    "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل",
+  "auth.validation.passwordMin": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل",
   "auth.validation.passwordUpper":
     "يجب أن تحتوي كلمة المرور على حرف كبير واحد على الأقل",
   "auth.validation.passwordLower":
@@ -219,8 +209,7 @@ const messages = {
   "auth.validation.nationalityRequired": "يرجى اختيار جنسيتك",
   "auth.validation.countryRequired": "يرجى اختيار بلد إقامتك",
   "auth.validation.companyRequired": "اسم الشركة مطلوب",
-  "auth.validation.companyMax":
-    "يجب ألا يزيد اسم الشركة عن 100 حرف",
+  "auth.validation.companyMax": "يجب ألا يزيد اسم الشركة عن 100 حرف",
   "auth.validation.emailExists": "هذا البريد الإلكتروني مسجّل بالفعل",
 
   // Additional info
@@ -298,8 +287,7 @@ const messages = {
   "auth.category.fileSpecs": "PDF أو JPG أو PNG · بحد أقصى 2 ميغابايت لكل ملف",
   "auth.category.emptyHint":
     "اختر فئة أعلاه لمعرفة المستندات التي يمكنك رفعها.",
-  "auth.category.maxFilesPerCategory":
-    "يُسمح بحد أقصى {count} ملفات لكل فئة",
+  "auth.category.maxFilesPerCategory": "يُسمح بحد أقصى {count} ملفات لكل فئة",
 
   // Password input strength chips
   "auth.password.chars": "8+ أحرف",
@@ -313,8 +301,7 @@ const messages = {
   "auth.signin.emailInvalid": "يرجى إدخال بريد إلكتروني صالح.",
   "auth.signin.passwordRequired": "يرجى إدخال كلمة المرور.",
   "auth.signin.passwordPlaceholder": "أدخل كلمة المرور",
-  "auth.2fa.invalid":
-    "لم يتم قبول هذا الرمز. يرجى المحاولة مرة أخرى.",
+  "auth.2fa.invalid": "لم يتم قبول هذا الرمز. يرجى المحاولة مرة أخرى.",
   "auth.signup.google": "إنشاء حساب عبر Google",
   "auth.google.failed": "فشل التحقق عبر Google",
 
@@ -332,8 +319,7 @@ const messages = {
   "auth.forgot.reqNumber": "يحتوي على رقم",
   "auth.forgot.reqSpecial": "يحتوي على رمز خاص",
   "auth.forgot.passwordRequired": "يرجى إدخال كلمة مرور جديدة.",
-  "auth.forgot.passwordWeak":
-    "كلمة المرور لا تستوفي المتطلبات.",
+  "auth.forgot.passwordWeak": "كلمة المرور لا تستوفي المتطلبات.",
   "auth.forgot.passwordMismatch": "كلمتا المرور غير متطابقتين.",
   "auth.forgot.resetFailed":
     "تعذّرت إعادة تعيين كلمة المرور. يرجى المحاولة مرة أخرى.",
@@ -358,12 +344,9 @@ const messages = {
   "auth.terms.privacyLabel": "سياسة الخصوصية",
   "auth.terms.suffix":
     "، بما في ذلك سياسة التواصل عبر المنصة فقط وقواعد معاملات الضمان.",
-  "auth.signup.termsRequired":
-    "يجب أن توافق على شروط الخدمة وسياسة الخصوصية",
-  "auth.signup.completePreviousStep":
-    "يرجى إكمال الخطوة السابقة أولًا.",
-  "auth.signup.completeBasicInfo":
-    "يرجى إكمال المعلومات الأساسية أولًا.",
+  "auth.signup.termsRequired": "يجب أن توافق على شروط الخدمة وسياسة الخصوصية",
+  "auth.signup.completePreviousStep": "يرجى إكمال الخطوة السابقة أولًا.",
+  "auth.signup.completeBasicInfo": "يرجى إكمال المعلومات الأساسية أولًا.",
 
   // Skip page
   "auth.skip.title": "أوشكت على الانتهاء!",

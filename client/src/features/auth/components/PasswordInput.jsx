@@ -1,5 +1,5 @@
 import React, { useId } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Check, Eye, EyeOff } from "lucide-react";
 import { useT } from "../../../i18n";
 
 const getPasswordStrength = (password) => {
@@ -39,13 +39,29 @@ const PasswordInput = ({
 
   const inputStyle =
     inputBaseStyle ||
-    "w-full py-2.5 px-3 border-2 border-[#E5E7EB] rounded-xl text-sm text-[#111827] bg-white outline-none transition-colors duration-300 focus:border-[#024CEE] focus:shadow-[0_0_0_3px_rgba(2,76,238,0.07)]";
+    "w-full min-h-11 rounded-lg border border-paper-line bg-white px-3.5 text-[14px] text-ink-900 outline-none transition-colors focus:border-ink-900 focus:ring-1 focus:ring-ink-900";
+
+  const requirements = [
+    { key: "chars", labelKey: "auth.password.chars", met: value.length >= 8 },
+    { key: "upper", labelKey: "auth.password.upper", met: /[A-Z]/.test(value) },
+    { key: "lower", labelKey: "auth.password.lower", met: /[a-z]/.test(value) },
+    {
+      key: "number",
+      labelKey: "auth.password.number",
+      met: /[0-9]/.test(value),
+    },
+    {
+      key: "special",
+      labelKey: "auth.password.special",
+      met: /[^A-Za-z0-9]/.test(value),
+    },
+  ];
 
   return (
     <div>
       <label
         htmlFor={inputId}
-        className="block text-[0.8rem] font-medium text-[#111827] mb-1.5"
+        className="mb-1.5 block text-[13px] font-medium text-ink-900"
       >
         {label} {required && <span className="text-red-600">*</span>}
       </label>
@@ -64,25 +80,27 @@ const PasswordInput = ({
           className={`${inputStyle} pr-12 ${
             error
               ? "border-red-500 focus:border-red-500"
-              : "border-[#E5E7EB] focus:border-[#024CEE]"
+              : "border-paper-line focus:border-ink-900"
           }`}
         />
         <button
           type="button"
           onClick={onTogglePassword}
-          aria-label={showPassword ? t("common.hidePassword") : t("common.showPassword")}
+          aria-label={
+            showPassword ? t("common.hidePassword") : t("common.showPassword")
+          }
           aria-pressed={Boolean(showPassword)}
-          className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-lg text-[#6B7280] hover:text-[#111827] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#024CEE] focus-visible:ring-offset-2"
+          className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-ink-500 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
         >
           {showPassword ? (
-            <EyeOff size={18} aria-hidden="true" />
+            <EyeOff size={17} aria-hidden="true" />
           ) : (
-            <Eye size={18} aria-hidden="true" />
+            <Eye size={17} aria-hidden="true" />
           )}
         </button>
       </div>
       {hint && !error && (
-        <p id={hintId} className="text-[0.73rem] text-[#6B7280] mt-1 ml-1">
+        <p id={hintId} className="ml-0.5 mt-1.5 text-[11.5px] text-ink-500">
           {hint}
         </p>
       )}
@@ -90,45 +108,44 @@ const PasswordInput = ({
         <p
           id={errorId}
           role="alert"
-          className="text-[0.73rem] text-red-600 mt-[5px] ml-1"
+          className="ml-0.5 mt-1.5 text-[11.5px] text-red-600"
         >
           {error}
         </p>
       )}
       {showStrength && value && (
         <>
-          <div className="mt-2 flex gap-1 px-1" aria-hidden="true">
+          <div className="mt-3 flex gap-1" aria-hidden="true">
             {[1, 2, 3, 4, 5].map((i) => (
               <div
                 key={i}
-                className={`flex-1 h-1 rounded-full transition-all duration-500 ${
-                  i <= getPasswordStrength(value)
-                    ? i <= 1
-                      ? "bg-[#49B7DF]"
-                      : i <= 4
-                        ? "bg-[#024CEE]"
-                        : "bg-[#0229a8]"
-                    : "bg-[#E5E7EB]"
+                className={`h-px flex-1 transition-colors duration-300 ${
+                  i <= getPasswordStrength(value) ? "bg-ink-900" : "bg-ink-200"
                 }`}
               />
             ))}
           </div>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[0.65rem] ${value.length >= 8 ? "border-green-400 bg-green-50 text-green-700" : "border-[#E5E7EB] bg-[#F9FAFB] text-[#6B7280]"}`}>
-              {value.length >= 8 ? "✓" : "○"} {t("auth.password.chars")}
-            </span>
-            <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[0.65rem] ${/[A-Z]/.test(value) ? "border-green-400 bg-green-50 text-green-700" : "border-[#E5E7EB] bg-[#F9FAFB] text-[#6B7280]"}`}>
-              {/[A-Z]/.test(value) ? "✓" : "○"} {t("auth.password.upper")}
-            </span>
-            <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[0.65rem] ${/[a-z]/.test(value) ? "border-green-400 bg-green-50 text-green-700" : "border-[#E5E7EB] bg-[#F9FAFB] text-[#6B7280]"}`}>
-              {/[a-z]/.test(value) ? "✓" : "○"} {t("auth.password.lower")}
-            </span>
-            <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[0.65rem] ${/[0-9]/.test(value) ? "border-green-400 bg-green-50 text-green-700" : "border-[#E5E7EB] bg-[#F9FAFB] text-[#6B7280]"}`}>
-              {/[0-9]/.test(value) ? "✓" : "○"} {t("auth.password.number")}
-            </span>
-            <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[0.65rem] ${/[^A-Za-z0-9]/.test(value) ? "border-green-400 bg-green-50 text-green-700" : "border-[#E5E7EB] bg-[#F9FAFB] text-[#6B7280]"}`}>
-              {/[^A-Za-z0-9]/.test(value) ? "✓" : "○"} {t("auth.password.special")}
-            </span>
+          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
+            {requirements.map((req) => (
+              <span
+                key={req.key}
+                className={`inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.06em] ${
+                  req.met ? "text-ink-900" : "text-ink-500"
+                }`}
+              >
+                <span
+                  className={`flex h-3 w-3 items-center justify-center rounded-full border ${
+                    req.met
+                      ? "border-ink-900 bg-ink-900 text-white"
+                      : "border-ink-200"
+                  }`}
+                  aria-hidden="true"
+                >
+                  {req.met && <Check className="h-2 w-2" strokeWidth={3} />}
+                </span>
+                {t(req.labelKey)}
+              </span>
+            ))}
           </div>
         </>
       )}
