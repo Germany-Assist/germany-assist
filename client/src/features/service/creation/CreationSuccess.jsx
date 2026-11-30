@@ -1,12 +1,5 @@
 import React from "react";
-import {
-  Check,
-  PartyPopper,
-  ArrowRight,
-  FileText,
-  Send,
-  Clock,
-} from "lucide-react";
+import { Check, ArrowRight, FileText, Clock, Sparkles } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useT } from "../../../i18n/index.jsx";
 
@@ -14,87 +7,68 @@ const CreationSuccess = ({ serviceId, isEditMode, status }) => {
   const t = useT();
   const navigate = useNavigate();
 
-  // Logic to determine content based on status
   const getStatusContent = () => {
     if (isEditMode) {
       return {
         title: t("service.create.success.changesSaved"),
         desc: t("service.create.success.changesSavedHint"),
-        icon: <Check size={48} />,
-        color: "bg-ink-500",
-        shadow: "shadow-blue-500/40",
+        Icon: Check,
       };
     }
     if (status === "draft") {
       return {
         title: t("service.create.success.draft"),
         desc: t("service.create.success.draftHint"),
-        icon: <FileText size={48} />,
-        color: "bg-orange-500",
-        shadow: "shadow-orange-500/40",
+        Icon: FileText,
       };
     }
     if (status === "review") {
       return {
         title: t("service.create.success.review"),
         desc: t("service.create.success.reviewHint"),
-        icon: <Clock size={48} />,
-        color: "bg-emerald-500",
-        shadow: "shadow-emerald-500/40",
+        Icon: Clock,
       };
     }
-    // Fallback for default publish
     return {
       title: t("service.create.success.allSet"),
       desc: t("service.create.success.allSetHint"),
-      icon: <PartyPopper size={48} />,
-      color: "bg-ink-950 ",
-      shadow: "shadow-ink-950/20 ",
+      Icon: Sparkles,
     };
   };
 
   const content = getStatusContent();
+  const Icon = content.Icon;
 
   return (
-    <div className="flex flex-col items-center justify-center text-center py-12 px-4 animate-in fade-in zoom-in-95 duration-700">
-      {/* Dynamic Icon State */}
-      <div className="relative mb-10">
-        <div
-          className={`absolute inset-0 ${content.color} blur-3xl opacity-20 animate-pulse`}
-        />
-        <div
-          className={`relative w-24 h-24 ${content.color} ${content.color === "bg-ink-950 " ? "text-white " : "text-white"} rounded-2xl flex items-center justify-center shadow-2xl ${content.shadow} transition-transform duration-500 hover:scale-110`}
-        >
-          {content.icon}
-        </div>
+    <div className="flex flex-col items-center justify-center px-4 py-14 text-center">
+      <div className="mb-8 flex h-16 w-16 items-center justify-center rounded-full bg-ink-900 text-white">
+        <Icon size={26} strokeWidth={1.5} aria-hidden="true" />
       </div>
 
-      {/* Dynamic Text Content */}
-      <div className="space-y-4 mb-12">
-        <h1 className="text-4xl md:text-5xl font-semibold text-ink-950 leading-tight tracking-tight">
-          {content.title}
-        </h1>
-        <p className="text-ink-500 text-lg max-w-sm mx-auto leading-relaxed font-medium">
-          {content.desc}
-        </p>
-      </div>
+      <p className="eyebrow">
+        {t("service.create.success.eyebrow", "Complete")}
+      </p>
+      <h2 className="mt-4 max-w-[18ch] font-display text-4xl leading-[1.02] tracking-[-0.01em] text-ink-950">
+        {content.title}
+      </h2>
+      <p className="mx-auto mt-4 max-w-sm text-[13.5px] leading-relaxed text-ink-500">
+        {content.desc}
+      </p>
 
-      {/* Actions */}
-      <div className="flex flex-col gap-4 w-full max-w-sm">
+      <div className="mt-9 flex w-full max-w-sm flex-col gap-2">
         <button
+          type="button"
           onClick={() => navigate(`/provider/service/${serviceId}`)}
-          className="group flex items-center justify-center gap-3 bg-ink-950 text-white font-semibold py-5 px-8 rounded-[2rem] shadow-xl transition-all hover:scale-[1.02] active:scale-95"
+          className="btn-primary"
         >
           {t("service.create.success.preview")}
-          <ArrowRight
-            size={20}
-            className="group-hover:translate-x-1 transition-transform"
-          />
+          <ArrowRight size={16} aria-hidden="true" />
         </button>
 
         <button
+          type="button"
           onClick={() => navigate("/provider/dashboard")}
-          className="font-bold text-ink-500 hover:text-ink-950 transition-colors py-2"
+          className="inline-flex min-h-11 items-center justify-center text-[13px] font-medium text-ink-500 transition-colors hover:text-ink-950"
         >
           {t("service.create.success.dashboard")}
         </button>

@@ -192,52 +192,52 @@ const ServiceWizard = ({
   };
 
   return (
-    <div className="relative w-full px-4 md:px-0 max-w-7xl mx-auto">
+    <div className="relative mx-auto w-full max-w-[1180px]">
       <StatusModal {...statusModalCon} />
 
       {isEditMode && initialData?.rejectionReason && currentStep < 5 && (
-        <div className="mb-6 md:mb-10 bg-red-50 border-2 border-red-500/30 rounded-2xl md:rounded-2xl p-4 md:p-6 flex flex-col md:flex-row items-center gap-4 md:gap-6 shadow-xl shadow-red-500/10 animate-in slide-in-from-top-10 duration-700">
-          <div className="w-12 h-12 md:w-16 md:h-16 bg-red-500 rounded-xl md:rounded-2xl flex items-center justify-center text-white animate-pulse shrink-0">
-            <ShieldAlert size={28} />
+        <div className="mb-6 flex flex-col gap-4 rounded-xl border border-red-200 bg-red-50 p-5 sm:flex-row sm:items-center sm:gap-5">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-red-200 bg-white text-red-600">
+            <ShieldAlert size={20} strokeWidth={1.5} aria-hidden="true" />
           </div>
-          <div className="text-center md:text-left flex-1">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.4em] text-red-600 ">
+          <div className="flex-1 text-left">
+            <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-red-700">
               {t("service.create.updateRequired")}
             </span>
-            <h3 className="text-lg md:text-xl font-semibold text-ink-950 mt-1">
+            <h3 className="mt-1 text-[14px] font-medium text-ink-950">
               {t(
                 "service.create.rejectionReason",
                 "Rejection Reason: {reason}",
-                { reason: initialData.rejectionReason },
+                {
+                  reason: initialData.rejectionReason,
+                },
               )}
             </h3>
           </div>
         </div>
       )}
 
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 px-2 gap-4">
-        <div className="flex items-center gap-3 flex-wrap">
-          <div
-            className={`px-4 py-1.5 rounded-full text-[10px] font-semibold uppercase tracking-widest ${isEditMode ? "bg-orange-500 text-white" : "bg-zinc-900 text-white "}`}
-          >
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-full border border-paper-line bg-white px-3 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-600">
             {isEditMode
               ? t("service.create.modifying")
               : t("service.create.creating")}
-          </div>
+          </span>
         </div>
-        <div className="text-[10px] font-semibold uppercase tracking-widest text-ink-500">
+        <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-500">
           {t("service.create.progress", "Progress: Step {current} / 4", {
             current: currentStep,
           })}
-        </div>
+        </span>
       </div>
 
-      <div className="mb-8 md:mb-12">
+      <div className="mb-8 md:mb-10">
         <WizardProgress currentStep={currentStep} />
       </div>
 
-      <main className="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-10 items-start">
-        <div className="lg:col-span-7 bg-white/60 border border-white/20 rounded-2xl md:rounded-2xl p-5 md:p-8 shadow-sm">
+      <main className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-8">
+        <div className="rounded-2xl border border-paper-line bg-white p-5 md:p-8">
           {currentStep === 1 && (
             <StepBasics
               data={formData}
@@ -287,17 +287,17 @@ const ServiceWizard = ({
           )}
         </div>
 
-        <div className="hidden lg:block lg:col-span-5 sticky top-4">
-          <div className="bg-zinc-900/5 border border-zinc-200 rounded-2xl p-2 backdrop-blur-sm">
-            <div className="flex items-center gap-1.5 px-4 py-2">
-              <div className="w-2 h-2 rounded-full bg-zinc-300 " />
-              <span className="text-[10px] font-semibold uppercase tracking-widest text-zinc-400">
-                {t("service.create.livePreview")}
+        <aside className="sticky top-24 hidden lg:block">
+          <div className="rounded-2xl border border-paper-line bg-paper-subtle p-3">
+            <div className="mb-2 flex items-center justify-between px-2 pt-1">
+              <span className="meta">{t("service.create.livePreview")}</span>
+              <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-ink-400">
+                {t("service.create.previewBadge", "Preview")}
               </span>
             </div>
             <LivePreview data={formData} categories={categories} />
           </div>
-        </div>
+        </aside>
       </main>
     </div>
   );

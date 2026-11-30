@@ -57,14 +57,10 @@ const DropdownMenu = ({
         type="button"
         disabled={disabled}
         onClick={() => setIsOpen(!isOpen)}
-        className={`flex w-full items-center justify-between p-4 rounded-2xl border text-sm font-semibold transition-all duration-300
- ${
-   isOpen
-     ? "border-ink-900 ring-4 ring-ink-900/10"
-     : "border-paper-line shadow-sm"
- }
- bg-transparent text-ink-950 
- ${!disabled && "hover:border-ink-300 active:scale-[0.98]"}
+        className={`flex min-h-11 w-full items-center justify-between rounded-lg border bg-white px-3.5 text-[14px] font-medium transition-colors
+ ${isOpen ? "border-ink-900 ring-1 ring-ink-900" : "border-paper-line"}
+ text-ink-950 
+ ${!disabled && "hover:border-ink-300"}
  `}
       >
         <span className="truncate pr-2">
@@ -81,7 +77,7 @@ const DropdownMenu = ({
       </button>
 
       {isOpen && !disabled && (
-        <div className="absolute z-20 mt-2 w-full overflow-hidden rounded-2xl border border-paper-line bg-white shadow-xl animate-in fade-in zoom-in-95 duration-200">
+        <div className="absolute z-20 mt-2 w-full overflow-hidden rounded-xl border border-paper-line bg-white shadow-lift">
           <div
             ref={scrollRef}
             onScroll={handleScrollDetection}
@@ -99,10 +95,10 @@ const DropdownMenu = ({
                       onSelect(cat);
                       setIsOpen(false);
                     }}
-                    className={`flex w-full items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-colors
+                    className={`flex min-h-10 w-full items-center justify-between rounded-lg px-3 py-2.5 text-[13.5px] transition-colors
  ${
    isSelected
-     ? "bg-ink-100 text-ink-900"
+     ? "bg-ink-100 text-ink-950"
      : "text-ink-600 hover:bg-paper-subtle hover:text-ink-950 "
  }`}
                   >
@@ -114,7 +110,7 @@ const DropdownMenu = ({
                 );
               })
             ) : (
-              <div className="px-4 py-3 text-xs text-ink-500 italic text-center">
+              <div className="px-4 py-3 text-center text-[12.5px] text-ink-500">
                 {t("service.create.noOptions")}
               </div>
             )}

@@ -1,4 +1,5 @@
 import React from "react";
+import { Check } from "lucide-react";
 import { useT } from "../../../i18n/index.jsx";
 
 const WizardProgress = ({ currentStep }) => {
@@ -9,56 +10,69 @@ const WizardProgress = ({ currentStep }) => {
     t("service.create.steps.media"),
     t("service.create.steps.status"),
   ];
+
   return (
-    <nav className="relative py-6 transition-colors duration-700">
-      <div className="flex items-center justify-center">
-        <div className="flex items-center gap-6 bg-zinc-100/50 dark:bg-white/5 p-2 px-6 rounded-full border border-zinc-200/50 dark:border-white/5 backdrop-blur-md">
-          {steps.map((label, i) => {
-            const stepNum = i + 1;
-            const isActive = currentStep >= stepNum;
-            const isCurrent = currentStep === stepNum;
+    <nav
+      className="border-y border-paper-line py-4"
+      aria-label={t(
+        "service.create.progressLabel",
+        "Service creation progress",
+      )}
+    >
+      <ol className="flex items-center gap-2 sm:gap-4">
+        {steps.map((label, i) => {
+          const stepNum = i + 1;
+          const isDone = currentStep > stepNum;
+          const isCurrent = currentStep === stepNum;
 
-            return (
-              <div key={label} className="flex items-center">
-                <div className="flex items-center gap-3 group">
-                  {/* Step Number Circle */}
-                  <div
-                    className={`h-8 w-8 rounded-full flex items-center justify-center text-xs font-black transition-all duration-500 scale-90 ${
-                      isActive
-                        ? "bg-indigo-600 text-white shadow-lg shadow-indigo-500/40 scale-100"
-                        : "bg-zinc-200 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-500"
-                    } ${isCurrent ? "ring-4 ring-indigo-500/20" : ""}`}
-                  >
-                    {stepNum}
-                  </div>
-
-                  {/* Step Label */}
-                  <span
-                    className={`text-xs font-bold tracking-widest uppercase transition-colors duration-300 ${
-                      isActive
-                        ? "text-zinc-900 dark:text-white"
-                        : "text-zinc-400 dark:text-zinc-600"
-                    }`}
-                  >
-                    {label}
-                  </span>
-                </div>
-
-                {/* Connector Line */}
-                {stepNum < steps.length && (
-                  <div className="mx-6 w-12 h-[2px] rounded-full overflow-hidden bg-zinc-200 dark:bg-zinc-800">
-                    <div
-                      className={`h-full bg-indigo-500 transition-all duration-700 ease-in-out ${
-                        currentStep > stepNum ? "w-full" : "w-0"
-                      }`}
-                    />
-                  </div>
+          return (
+            <li
+              key={label}
+              className="flex min-w-0 flex-1 items-center gap-2.5"
+            >
+              <span
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border font-mono text-[11px] transition-colors ${
+                  isDone
+                    ? "border-ink-900 bg-ink-900 text-white"
+                    : isCurrent
+                      ? "border-ink-900 bg-white text-ink-950"
+                      : "border-paper-line bg-white text-ink-400"
+                }`}
+                aria-current={isCurrent ? "step" : undefined}
+              >
+                {isDone ? (
+                  <Check
+                    className="h-3.5 w-3.5"
+                    strokeWidth={2.5}
+                    aria-hidden="true"
+                  />
+                ) : (
+                  stepNum
                 )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
+              </span>
+              <span
+                className={`hidden truncate text-[12.5px] sm:block ${
+                  isCurrent
+                    ? "font-medium text-ink-950"
+                    : isDone
+                      ? "text-ink-700"
+                      : "text-ink-400"
+                }`}
+              >
+                {label}
+              </span>
+              {stepNum < steps.length && (
+                <span
+                  className={`mx-1 h-px min-w-3 flex-1 ${
+                    currentStep > stepNum ? "bg-ink-900" : "bg-paper-line"
+                  }`}
+                  aria-hidden="true"
+                />
+              )}
+            </li>
+          );
+        })}
+      </ol>
     </nav>
   );
 };

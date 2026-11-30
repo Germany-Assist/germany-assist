@@ -12,7 +12,6 @@ const StepBasics = ({
   subcategories,
 }) => {
   const t = useT();
-  // Validation: Requirements must have at least one non-empty entry
   const hasRequirements = data.requirements?.some((r) => r.trim().length > 0);
 
   const isInvalid =
@@ -39,37 +38,42 @@ const StepBasics = ({
   };
 
   return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="space-y-8">
       <div>
-        <h1 className="text-4xl font-bold text-ink-950 leading-tight">
+        <p className="eyebrow">
+          {t("service.create.stepBasics.eyebrow", "Basics")}
+        </p>
+        <h2 className="mt-3 text-2xl font-medium leading-tight tracking-[-0.02em] text-ink-950">
           {t("service.create.stepBasics.title")}
-        </h1>
-        <p className="text-ink-500 mt-3 text-lg">
+        </h2>
+        <p className="mt-2 text-[13.5px] leading-relaxed text-ink-500">
           {t("service.create.stepBasics.subtitle")}
         </p>
       </div>
 
       <div className="space-y-6">
-        {/* Title */}
         <div>
-          <label className="block text-sm font-bold text-ink-700 mb-2">
+          <label
+            htmlFor="service-title"
+            className="mb-2 block text-[13px] font-medium text-ink-900"
+          >
             {t("service.create.stepBasics.serviceTitle")}
           </label>
           <input
+            id="service-title"
             type="text"
-            className="w-full p-4 border border-paper-line rounded-2xl outline-none focus:border-ink-900 transition-all text-lg bg-transparent text-ink-950 "
+            className="field text-[15px]"
             placeholder={t("service.create.stepBasics.titlePlaceholder")}
             value={data.title}
             onChange={(e) => onUpdate({ title: e.target.value })}
           />
         </div>
 
-        {/* Category & Subcategory */}
         <div>
-          <label className="block text-sm font-bold text-ink-700 mb-2">
+          <label className="mb-2 block text-[13px] font-medium text-ink-900">
             {t("service.common.category")}
           </label>
-          <div className="flex gap-4">
+          <div className="flex flex-col gap-3 sm:flex-row">
             <DropdownMenu
               placeholder={t("service.common.category")}
               categories={categories}
@@ -86,32 +90,34 @@ const StepBasics = ({
           </div>
         </div>
 
-        {/* Description */}
         <div>
-          <label className="block text-sm font-bold text-ink-700 mb-2">
+          <label
+            htmlFor="service-description"
+            className="mb-2 block text-[13px] font-medium text-ink-900"
+          >
             {t("service.create.stepBasics.description")}
           </label>
           <textarea
-            className="w-full h-32 p-4 border border-paper-line rounded-2xl outline-none focus:border-ink-900 transition-all text-lg resize-none bg-transparent text-ink-950 "
+            id="service-description"
+            className="field h-32 resize-none py-3 text-[15px]"
             placeholder={t("service.create.stepBasics.descriptionPlaceholder")}
             value={data.description}
             onChange={(e) => onUpdate({ description: e.target.value })}
           />
         </div>
 
-        {/* Requirements Section */}
         <div className="space-y-3">
-          <label className="block text-sm font-bold text-ink-700 ">
+          <label className="block text-[13px] font-medium text-ink-900">
             {t("service.create.stepBasics.requirements")}
           </label>
-          <p className="text-xs text-ink-500 mb-2">
+          <p className="text-[12.5px] text-ink-500">
             {t("service.create.stepBasics.requirementsHint")}
           </p>
           {(data.requirements || [""]).map((req, idx) => (
             <div key={idx} className="flex gap-2">
               <input
                 type="text"
-                className="flex-1 p-3 border border-paper-line rounded-xl bg-transparent text-ink-950 focus:border-ink-900 outline-none"
+                className="field flex-1 text-[14px]"
                 placeholder={t(
                   "service.create.stepBasics.requirementPlaceholder",
                 )}
@@ -122,32 +128,36 @@ const StepBasics = ({
                 type="button"
                 onClick={() => removeRequirement(idx)}
                 aria-label={t("service.create.stepBasics.removeRequirement")}
-                className="p-2 text-ink-500 hover:text-red-500 transition-colors"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-red-50 hover:text-red-600"
               >
-                <Trash2 size={18} />
+                <Trash2 size={16} strokeWidth={1.5} aria-hidden="true" />
               </button>
             </div>
           ))}
           <button
             type="button"
             onClick={addRequirement}
-            className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-ink-900 hover:opacity-70 transition-opacity mt-2"
+            className="mt-1 inline-flex min-h-9 items-center gap-1.5 text-[12.5px] font-medium text-ink-900 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900"
           >
-            <Plus size={14} /> {t("service.create.stepBasics.addRequirement")}
+            <Plus size={13} aria-hidden="true" />
+            {t("service.create.stepBasics.addRequirement")}
           </button>
         </div>
 
-        {/* Limit to Pause */}
         <div>
-          <label className="block text-sm font-bold text-ink-700 mb-2">
+          <label
+            htmlFor="service-pause-limit"
+            className="mb-2 block text-[13px] font-medium text-ink-900"
+          >
             {t("service.create.stepBasics.pauseLimit")}
           </label>
-          <p className="text-xs text-ink-500 mb-2">
+          <p className="mb-2 text-[12.5px] text-ink-500">
             {t("service.create.stepBasics.pauseLimitHint")}
           </p>
           <input
+            id="service-pause-limit"
             type="number"
-            className="w-full p-4 border border-paper-line rounded-2xl outline-none focus:border-ink-900 transition-all bg-transparent text-ink-950 "
+            className="field"
             value={data.limitToPause}
             min="0"
             onChange={(e) =>
@@ -157,13 +167,17 @@ const StepBasics = ({
         </div>
       </div>
 
-      <button
-        disabled={isInvalid}
-        onClick={onNext}
-        className="w-full md:w-auto flex items-center justify-center gap-2 bg-ink-950 disabled:opacity-30 text-white font-bold py-4 px-10 rounded-2xl transition-all shadow-xl hover:bg-ink-900 hover:text-white"
-      >
-        {t("service.create.stepBasics.next")} <ChevronRight size={18} />
-      </button>
+      <div className="flex justify-end border-t border-paper-line pt-6">
+        <button
+          type="button"
+          disabled={isInvalid}
+          onClick={onNext}
+          className="btn-primary disabled:opacity-30"
+        >
+          {t("service.create.stepBasics.next")}
+          <ChevronRight size={16} aria-hidden="true" />
+        </button>
+      </div>
     </div>
   );
 };

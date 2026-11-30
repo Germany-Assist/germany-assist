@@ -69,18 +69,21 @@ const StepTypeAndPricing = ({
   };
 
   return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-right-4 duration-500">
+    <div className="space-y-8">
       <div>
-        <h1 className="text-4xl font-bold text-ink-950 leading-tight">
+        <p className="eyebrow">
+          {t("service.create.pricing.eyebrow", "Pricing")}
+        </p>
+        <h2 className="mt-3 text-2xl font-medium leading-tight tracking-[-0.02em] text-ink-950">
           {t("service.create.pricing.title")}
-        </h1>
-        <p className="text-ink-500 mt-3 text-lg">
+        </h2>
+        <p className="mt-2 text-[13.5px] leading-relaxed text-ink-500">
           {t("service.create.pricing.subtitle")}
         </p>
       </div>
 
       {priceLocked && (
-        <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 ">
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-[12.5px] leading-relaxed text-amber-900 ">
           {t(
             "service.create.pricing.priceLocked",
             "This service already has an order. You can still update the description, images and package names, but prices and the package structure are locked.",
@@ -96,10 +99,10 @@ const StepTypeAndPricing = ({
           onClick={() =>
             !priceLocked && onUpdate({ type: "oneTime", timelines: [] })
           }
-          className={`flex-1 p-4 rounded-2xl border flex flex-col gap-2 transition-all text-left disabled:cursor-not-allowed disabled:opacity-60 ${
+          className={`flex flex-1 flex-col gap-2 rounded-xl border p-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
             data.type === "oneTime"
-              ? "border-ink-900 bg-ink-50 ring-2 ring-ink-900/20"
-              : "border-paper-line "
+              ? "border-ink-900 bg-paper-subtle"
+              : "border-paper-line bg-white hover:border-ink-300"
           }`}
         >
           <Banknote
@@ -108,10 +111,10 @@ const StepTypeAndPricing = ({
             }
           />
           <div>
-            <p className="font-bold text-sm text-ink-950 ">
+            <p className="text-[14px] font-medium text-ink-950 ">
               {t("service.create.pricing.oneTime")}
             </p>
-            <p className="text-xs text-ink-500">
+            <p className="text-[12.5px] leading-relaxed text-ink-500">
               {t("service.create.pricing.oneTimeHint")}
             </p>
           </div>
@@ -123,10 +126,10 @@ const StepTypeAndPricing = ({
           onClick={() =>
             !priceLocked && onUpdate({ type: "timeline", variants: [] })
           }
-          className={`flex-1 p-4 rounded-2xl border flex flex-col gap-2 transition-all text-left disabled:cursor-not-allowed disabled:opacity-60 ${
+          className={`flex flex-1 flex-col gap-2 rounded-xl border p-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
             data.type === "timeline"
-              ? "border-ink-900 bg-ink-50 ring-2 ring-ink-900/20"
-              : "border-paper-line "
+              ? "border-ink-900 bg-paper-subtle"
+              : "border-paper-line bg-white hover:border-ink-300"
           }`}
         >
           <Calendar
@@ -135,10 +138,10 @@ const StepTypeAndPricing = ({
             }
           />
           <div>
-            <p className="font-bold text-sm text-ink-950 ">
+            <p className="text-[14px] font-medium text-ink-950 ">
               {t("service.create.pricing.timeline")}
             </p>
-            <p className="text-xs text-ink-500">
+            <p className="text-[12.5px] leading-relaxed text-ink-500">
               {t("service.create.pricing.timelineHint")}
             </p>
           </div>
@@ -149,13 +152,13 @@ const StepTypeAndPricing = ({
       <div className="space-y-4">
         {data.type === "oneTime" && (
           <div className="space-y-4 animate-in slide-in-from-top-2 duration-300">
-            <label className="block text-xs font-bold uppercase tracking-widest text-ink-500 mb-2 ml-1">
+            <label className="meta mb-2 block">
               {t("service.create.pricing.variants")}
             </label>
             {(data.variants || []).map((variant, idx) => (
               <div
                 key={idx}
-                className="flex gap-3 items-start bg-paper-subtle p-3 rounded-2xl border border-paper-line "
+                className="flex items-start gap-3 rounded-xl border border-paper-line bg-paper-subtle p-3 "
               >
                 <div className="flex-1 space-y-3">
                   <input
@@ -217,18 +220,18 @@ const StepTypeAndPricing = ({
 
         {data.type === "timeline" && (
           <div className="space-y-4 animate-in slide-in-from-top-2 duration-300">
-            <label className="block text-xs font-bold uppercase tracking-widest text-ink-500 mb-2 ml-1">
+            <label className="meta mb-2 block">
               {t("service.create.pricing.timelines")}
             </label>
             {(data.timelines || []).map((timeline, idx) => (
               <div
                 key={idx}
-                className="p-5 border border-paper-line rounded-2xl space-y-4 relative group bg-paper-subtle "
+                className="relative space-y-4 rounded-xl border border-paper-line bg-paper-subtle p-5 "
               >
                 <div className="flex gap-4">
                   <input
                     placeholder={t("service.create.pricing.batchLabel")}
-                    className="flex-1 bg-transparent border-b border-paper-line text-ink-950 font-bold py-2 focus:border-ink-900 outline-none"
+                    className="flex-1 bg-transparent border-b border-paper-line text-[13px] font-medium text-ink-950 py-2 focus:border-ink-900 outline-none"
                     value={timeline.label}
                     onChange={(e) => {
                       const t = [...data.timelines];
@@ -244,7 +247,7 @@ const StepTypeAndPricing = ({
                     <input
                       type="number"
                       placeholder={t("service.create.pricing.maxPeople")}
-                      className="w-full bg-transparent border-b border-paper-line text-ink-950 font-bold py-2 pl-5 focus:border-ink-900 outline-none"
+                      className="w-full bg-transparent border-b border-paper-line text-[13px] font-medium text-ink-950 py-2 pl-5 focus:border-ink-900 outline-none"
                       value={timeline.maxParticipants}
                       onChange={(e) => {
                         const t = [...data.timelines];
@@ -257,7 +260,7 @@ const StepTypeAndPricing = ({
                     type="number"
                     placeholder={t("service.create.pricing.price")}
                     disabled={priceLocked}
-                    className="w-[20%] bg-transparent border-b border-paper-line text-ink-950 font-bold py-2 focus:border-ink-900 outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                    className="w-[20%] bg-transparent border-b border-paper-line text-[13px] font-medium text-ink-950 py-2 focus:border-ink-900 outline-none disabled:cursor-not-allowed disabled:opacity-60"
                     value={timeline.price}
                     onChange={(e) => {
                       const t = [...data.timelines];
@@ -269,7 +272,7 @@ const StepTypeAndPricing = ({
 
                 <div className="grid grid-cols-3 gap-4">
                   <div>
-                    <p className="text-[10px] uppercase font-bold text-ink-500 mb-1">
+                    <p className="mb-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-ink-500">
                       {t("service.create.pricing.start")}
                     </p>
                     <input
@@ -284,7 +287,7 @@ const StepTypeAndPricing = ({
                     />
                   </div>
                   <div>
-                    <p className="text-[10px] uppercase font-bold text-ink-500 mb-1">
+                    <p className="mb-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-ink-500">
                       {t("service.create.pricing.end")}
                     </p>
                     <input
@@ -299,7 +302,7 @@ const StepTypeAndPricing = ({
                     />
                   </div>
                   <div>
-                    <p className="text-[10px] uppercase font-bold text-ink-500 mb-1">
+                    <p className="mb-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-ink-500">
                       {t("service.create.pricing.deadline")}
                     </p>
                     <input
@@ -333,7 +336,7 @@ const StepTypeAndPricing = ({
           <button
             type="button"
             onClick={addItem}
-            className="w-full py-4 border-2 border-dashed border-paper-line rounded-2xl text-ink-500 hover:border-ink-900 hover:text-ink-900 hover:bg-ink-50 transition-all flex items-center justify-center gap-2 font-bold text-sm"
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-paper-line py-4 text-[12.5px] font-medium text-ink-500 transition-colors hover:border-ink-900 hover:bg-paper-subtle hover:text-ink-950"
           >
             <Plus size={18} />{" "}
             {data.type === "oneTime"
@@ -344,11 +347,11 @@ const StepTypeAndPricing = ({
       </div>
 
       {/* Navigation */}
-      <div className="flex gap-4 pt-4 border-t border-paper-line ">
+      <div className="flex gap-3 border-t border-paper-line pt-6 ">
         <button
           type="button"
           onClick={onBack}
-          className="p-4 rounded-2xl border border-paper-line text-ink-500 hover:bg-paper-subtle transition-all"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-paper-line text-ink-600 transition-colors hover:border-ink-300 hover:text-ink-950"
         >
           <ChevronLeft size={24} />
         </button>
@@ -356,7 +359,7 @@ const StepTypeAndPricing = ({
           type="button"
           disabled={isInvalid}
           onClick={onNext}
-          className="flex-1 flex items-center justify-center gap-2 bg-ink-950 disabled:opacity-20 text-white font-bold py-4 rounded-2xl transition-all shadow-xl hover:bg-ink-900 hover:text-white active:scale-95"
+          className="btn-primary flex-1 disabled:opacity-30"
         >
           {t("service.create.pricing.next")} <ChevronRight size={18} />
         </button>
