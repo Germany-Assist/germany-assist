@@ -92,7 +92,7 @@ function ReviewSidePanel({ isSidePanelOpen, setIsSidePanelOpen, serviceId }) {
         tabIndex={-1}
         aria-hidden="true"
         onClick={close}
-        className="absolute inset-0 h-full w-full cursor-default bg-white/60 backdrop-blur-sm"
+        className="absolute inset-0 h-full w-full cursor-default bg-black/40 backdrop-blur-sm"
       />
 
       <div
@@ -100,21 +100,18 @@ function ReviewSidePanel({ isSidePanelOpen, setIsSidePanelOpen, serviceId }) {
         role="dialog"
         aria-modal="true"
         aria-label={t("service.review.panelAria")}
-        className={`absolute top-0 right-0 h-full w-full max-w-md bg-white border-l border-paper-line shadow-2xl transition-transform duration-500 transform motion-reduce:transition-none ${
+        className={`absolute right-0 top-0 h-full w-full max-w-md border-l border-paper-line bg-white shadow-lift transition-transform duration-500 transform motion-reduce:transition-none ${
           isSidePanelOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
         <div className="flex flex-col h-full">
           {/* Panel Header */}
-          <div className="p-8 border-b border-paper-line flex items-center justify-between bg-paper-subtle ">
+          <div className="flex items-center justify-between border-b border-paper-line bg-white p-6 ">
             <div>
-              <h3 className="text-xl font-semibold text-ink-950 uppercase tracking-tight">
+              <h3 className="text-[18px] font-medium tracking-[-0.01em] text-ink-950">
                 {t("service.review.panelTitle")}
               </h3>
-              <p
-                className="text-xs text-ink-500 uppercase tracking-widest mt-1"
-                aria-live="polite"
-              >
+              <p className="meta mt-1" aria-live="polite">
                 {isLoading
                   ? t("service.review.loading")
                   : reviews.length === 1
@@ -130,14 +127,14 @@ function ReviewSidePanel({ isSidePanelOpen, setIsSidePanelOpen, serviceId }) {
               type="button"
               onClick={close}
               aria-label={t("service.review.panelCloseAria")}
-              className="p-2 hover:bg-light-700 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-paper-line text-ink-500 transition-colors hover:border-ink-300 hover:text-ink-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900"
             >
-              <X size={24} className="text-ink-500" aria-hidden="true" />
+              <X size={18} className="text-current" aria-hidden="true" />
             </button>
           </div>
 
           {/* Scrollable Content */}
-          <div className="flex-1 overflow-y-auto p-8 space-y-10 custom-scrollbar">
+          <div className="flex-1 space-y-4 overflow-y-auto p-6 custom-scrollbar">
             {isLoading && (
               <div
                 role="status"
@@ -155,7 +152,7 @@ function ReviewSidePanel({ isSidePanelOpen, setIsSidePanelOpen, serviceId }) {
             {error && !isLoading && (
               <div
                 role="alert"
-                className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-sm"
+                className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-[13px] text-rose-700"
               >
                 <p className="flex items-start gap-2">
                   <AlertCircle
@@ -183,10 +180,7 @@ function ReviewSidePanel({ isSidePanelOpen, setIsSidePanelOpen, serviceId }) {
 
             {!error &&
               reviews.map((review, idx) => (
-                <div
-                  key={review.id || idx}
-                  className="border-b border-paper-line pb-8 last:border-0"
-                >
+                <div key={review.id || idx} className="">
                   <ReviewCard review={review} />
                 </div>
               ))}

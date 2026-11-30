@@ -198,14 +198,12 @@ const ReviewsSection = ({
               className="fill-ink-900 text-ink-900"
               aria-hidden="true"
             />
-            <h3 className="text-2xl font-semibold text-ink-950 ">
+            <h2 className="font-display text-4xl leading-none text-ink-950">
               {displayRating}
-            </h3>
+            </h2>
           </div>
-          <span className="text-2xl text-light-700 " aria-hidden="true">
-            |
-          </span>
-          <h3 className="text-2xl font-semibold text-ink-950 uppercase tracking-tight">
+          <span className="h-8 w-px bg-paper-line" aria-hidden="true" />
+          <h3 className="meta">
             {totalReviews === 1
               ? t("service.review.countOne")
               : t("service.review.countMany", "{count} Reviews", {
@@ -217,7 +215,7 @@ const ReviewsSection = ({
           <span
             role="status"
             aria-live="polite"
-            className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-ink-500"
+            className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-500"
           >
             <Loader2
               size={14}
@@ -233,7 +231,7 @@ const ReviewsSection = ({
         <div
           role="status"
           aria-live="polite"
-          className="mb-8 flex items-start gap-3 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 "
+          className="mb-6 flex items-start gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-emerald-800 "
         >
           <CheckCircle2
             size={18}
@@ -245,7 +243,7 @@ const ReviewsSection = ({
             type="button"
             onClick={() => setSuccessMessage(null)}
             aria-label={t("service.review.dismissAria")}
-            className="p-1 rounded-full hover:bg-emerald-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            className="rounded-full p-1 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
           >
             <X size={16} aria-hidden="true" />
           </button>
@@ -253,14 +251,14 @@ const ReviewsSection = ({
       )}
 
       {canReview && (
-        <div className="mb-10 p-8 rounded-2xl bg-paper-subtle border border-paper-line flex flex-col sm:flex-row items-center justify-between gap-6 shadow-sm">
+        <div className="mb-8 flex flex-col items-start justify-between gap-5 rounded-xl border border-paper-line bg-paper-subtle p-6 sm:flex-row sm:items-center">
           <div className="text-center sm:text-left space-y-1">
-            <h4 className="font-semibold text-ink-950 text-xl tracking-tight">
+            <h4 className="text-[16px] font-medium text-ink-950">
               {isEditing
                 ? t("service.review.updateFeedback")
                 : t("service.review.shareThoughts")}
             </h4>
-            <p className="text-ink-600 text-[15px] font-semibold leading-relaxed">
+            <p className="text-[13px] leading-relaxed text-ink-500">
               {isEditing
                 ? t("service.review.alreadyReviewed")
                 : t("service.review.helpCommunity")}
@@ -270,7 +268,7 @@ const ReviewsSection = ({
           <button
             type="button"
             onClick={() => setIsModalOpen(true)}
-            className="flex items-center gap-3 bg-ink-900 hover:brightness-110 text-white px-8 py-4 rounded-xl font-bold text-xs uppercase tracking-[0.15em] transition-all active:scale-95 shadow-xl shadow-ink-900/20 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
+            className="btn-primary shrink-0"
           >
             <PenLine size={18} aria-hidden="true" />
             {isEditing ? t("service.review.edit") : t("service.review.leave")}
@@ -280,13 +278,13 @@ const ReviewsSection = ({
 
       {/* Main Page Grid */}
       {reviews.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {reviews.slice(0, 4).map((review, idx) => (
             <ReviewCard key={review.id || idx} review={review} />
           ))}
         </div>
       ) : (
-        <p className="text-ink-500 ">{t("service.review.none")}</p>
+        <p className="text-[13px] text-ink-500">{t("service.review.none")}</p>
       )}
 
       {/* Side Panel Trigger */}
@@ -295,7 +293,7 @@ const ReviewsSection = ({
           <button
             type="button"
             onClick={() => setIsSidePanelOpen(true)}
-            className="group flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-ink-950 hover:text-ink-900 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 rounded"
+            className="group inline-flex min-h-11 items-center gap-2 text-[13px] font-medium text-ink-900 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 rounded"
           >
             {t("service.review.showAll")}
             <ChevronRight
@@ -329,12 +327,12 @@ const ReviewsSection = ({
             aria-modal="true"
             aria-labelledby={titleId}
             aria-describedby={descriptionId}
-            className="relative z-10 bg-white w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl shadow-2xl border border-paper-line p-10"
+            className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-paper-line bg-white p-6 sm:p-8"
           >
             <div className="flex justify-between items-center mb-10">
               <h3
                 id={titleId}
-                className="text-3xl font-semibold text-ink-950 uppercase tracking-tight italic"
+                className="font-display text-[32px] leading-none tracking-[-0.01em] text-ink-950"
               >
                 {isEditing
                   ? t("service.review.edit")
@@ -355,12 +353,9 @@ const ReviewsSection = ({
               {t("service.review.dialogDescription")}
             </p>
 
-            <form onSubmit={handleSubmit} className="space-y-10">
+            <form onSubmit={handleSubmit} className="space-y-6">
               <div>
-                <span
-                  id="review-rating-label"
-                  className="text-xs font-semibold uppercase tracking-[0.2em] text-ink-500 mb-5 block"
-                >
+                <span id="review-rating-label" className="meta mb-3 block">
                   {t("service.review.ratingLabel")}
                 </span>
                 <div
@@ -396,10 +391,7 @@ const ReviewsSection = ({
               </div>
 
               <div>
-                <label
-                  htmlFor="review-body"
-                  className="text-xs font-semibold uppercase tracking-[0.2em] text-ink-500 mb-5 block"
-                >
+                <label htmlFor="review-body" className="meta mb-3 block">
                   {t("service.review.experienceLabel")}
                 </label>
                 <textarea
@@ -413,12 +405,12 @@ const ReviewsSection = ({
                   maxLength={MAX_BODY_LENGTH}
                   aria-invalid={Boolean(validationError)}
                   aria-describedby="review-body-help"
-                  className="w-full bg-ink-50 border border-ink-200 rounded-2xl p-5 text-ink-950 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-ink-900/50 focus:border-ink-900 transition-all text-lg font-light"
+                  className="field h-36 resize-none py-3 leading-relaxed"
                   placeholder={t("service.review.placeholder")}
                 />
                 <div
                   id="review-body-help"
-                  className="mt-2 flex justify-between text-[11px] text-ink-500"
+                  className="mt-2 mt-2 flex justify-between font-mono text-[10px] tracking-[0.04em] text-ink-400"
                 >
                   <span>{t("service.review.requiredHint")}</span>
                   <span aria-live="polite">
@@ -430,7 +422,7 @@ const ReviewsSection = ({
               {validationError && (
                 <p
                   role="alert"
-                  className="flex items-start gap-2 text-sm font-semibold text-rose-600 "
+                  className="flex items-start gap-2 text-[13px] text-rose-600 "
                 >
                   <AlertCircle
                     size={16}
@@ -444,7 +436,7 @@ const ReviewsSection = ({
               {submitError && (
                 <p
                   role="alert"
-                  className="flex items-start gap-2 text-sm font-semibold text-rose-600 bg-rose-500/10 p-3 rounded-xl"
+                  className="flex items-start gap-2 text-[13px] text-rose-600 bg-rose-500/10 p-3 rounded-xl"
                 >
                   <AlertCircle
                     size={16}
@@ -459,7 +451,7 @@ const ReviewsSection = ({
                 type="submit"
                 disabled={isSubmitting || !formBody.trim()}
                 aria-busy={isSubmitting}
-                className="w-full bg-ink-900 text-white py-5 rounded-2xl font-semibold uppercase tracking-[0.2em] flex items-center justify-center gap-3 shadow-xl shadow-ink-900/20 hover:brightness-110 transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
+                className="btn-primary w-full disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
               >
                 {isSubmitting ? (
                   <>
