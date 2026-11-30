@@ -28,7 +28,7 @@ serviceRouter.get("/", serviceController.getAllServices);
 // Create a new service
 serviceRouter.post(
   "/provider",
-  multerUpload.array("images", 4),
+  multerUpload.array("images", 12),
   jwt.authenticateJwt,
   createServiceValidator,
   validateExpress,
@@ -60,7 +60,7 @@ serviceRouter.put(
 // update the full service as long as its a draft
 serviceRouter.put(
   "/provider/services/update/:id",
-  multerUpload.array("images", 4),
+  multerUpload.array("images", 12),
   jwt.authenticateJwt,
   idHashedParamValidator,
   createServiceValidator,

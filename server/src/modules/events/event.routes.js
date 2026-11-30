@@ -58,11 +58,34 @@ eventRouter.patch(
   eventController.adminChangeStatus,
 );
 
-/* Providers — read-only view of published platform events */
+/* Providers — publish and manage their own events, plus read platform events */
 eventRouter.get(
   "/provider/mine",
   jwtUtils.authenticateJwt,
   eventController.listForProvider,
+);
+eventRouter.post(
+  "/provider",
+  jwtUtils.authenticateJwt,
+  createEventValidator,
+  validateExpress,
+  eventController.createForProvider,
+);
+eventRouter.put(
+  "/provider/:id",
+  jwtUtils.authenticateJwt,
+  idHashedParamValidator,
+  updateEventValidator,
+  validateExpress,
+  eventController.updateForProvider,
+);
+eventRouter.patch(
+  "/provider/:id/status",
+  jwtUtils.authenticateJwt,
+  idHashedParamValidator,
+  eventStatusValidator,
+  validateExpress,
+  eventController.changeProviderEventStatus,
 );
 eventRouter.get(
   "/provider/:id",

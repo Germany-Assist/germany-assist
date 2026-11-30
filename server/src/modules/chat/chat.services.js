@@ -2,6 +2,9 @@ import db from "../../database/index.js";
 import { AppError } from "../../utils/error.class.js";
 import { v4 as uuidv4 } from "uuid";
 import { Op } from "sequelize";
+import hashIdUtil from "../../utils/hashId.util.js";
+
+const PROVIDER_ROLES = ["service_provider_root", "service_provider_rep"];
 
 function isParticipant(chat, userId) {
   return Boolean(chat.participants && chat.participants[String(userId)]);
@@ -23,11 +26,83 @@ async function participantsWithProfiles(chat, userId) {
   }));
 }
 
-function summarize(chat, others) {
+/* ---------------------------------------------------------------------------
+ * Order context
+ *
+ * A conversation and every message can be linked to an order. Both sides of
+ * the order need the same information: the order id, the service that was
+ * bought, the option/variant, the amount and who the other party is.
+ * ------------------------------------------------------------------------- */
+function serializeOrderContext(order) {
+  if (!order) return null;
+  const plain = order.toJSON ? order.toJSON() : order;
+  const service = plain.Service || null;
+  const provider = plain.ServiceProvider || null;
+  const client = plain.User || null;
+  const option = plain.variant || plain.timeline || null;
+
+  return {
+    id: hashIdUtil.hashIdEncode(plain.id),
+    orderId: hashIdUtil.hashIdEncode(plain.id),
+    serviceId: hashIdUtil.hashIdEncode(plain.serviceId),
+    serviceTitle: service?.title || null,
+    serviceType: plain.relatedType,
+    optionLabel: option?.label || null,
+    optionPrice:
+      option && option.price !== undefined ? Number(option.price) : null,
+    amount: Number(plain.amount || 0),
+    currency: String(plain.currency || "eur").toLowerCase(),
+    status: plain.status,
+    createdAt: plain.createdAt,
+    provider: provider
+      ? {
+          id: provider.id,
+          name: provider.name,
+        }
+      : null,
+    client: client
+      ? {
+          id: hashIdUtil.hashIdEncode(client.id),
+          name: [client.firstName, client.lastName].filter(Boolean).join(" "),
+          email: client.email,
+        }
+      : null,
+  };
+}
+
+async function fetchOrderContexts(orderIds = []) {
+  const ids = [...new Set(orderIds.filter(Boolean))];
+  if (ids.length === 0) return new Map();
+  const orders = await db.Order.findAll({
+    where: { id: { [Op.in]: ids } },
+    include: [
+      { model: db.Service, attributes: ["id", "title", "type"], required: false },
+      {
+        model: db.ServiceProvider,
+        attributes: ["id", "name"],
+        required: false,
+      },
+      {
+        model: db.User,
+        attributes: ["id", "firstName", "lastName", "email"],
+        required: false,
+      },
+      { model: db.Variant, as: "variant", required: false },
+      { model: db.Timeline, as: "timeline", required: false },
+    ],
+  });
+  const map = new Map();
+  orders.forEach((order) => map.set(Number(order.id), serializeOrderContext(order)));
+  return map;
+}
+
+function summarize(chat, others, order = null) {
   const messages = Array.isArray(chat.conversation) ? chat.conversation : [];
   const last = messages[messages.length - 1] || null;
   return {
     id: chat.id,
+    orderId: chat.orderId || null,
+    order,
     participants: others,
     messageCount: messages.length,
     lastMessage: last,
@@ -44,12 +119,17 @@ export async function listConversations(userId) {
     where: { [`participants.${userId}`]: { [Op.ne]: null } },
     order: [["updatedAt", "DESC"]],
   });
+  const orderMap = await fetchOrderContexts(
+    chats.map((chat) => chat.orderId),
+  );
   const result = [];
   for (const chat of chats) {
     const plain = chat.toJSON();
     plain._currentUserId = userId;
     const others = await participantsWithProfiles(plain, userId);
-    result.push(summarize(plain, others));
+    result.push(
+      summarize(plain, others, orderMap.get(Number(plain.orderId)) || null),
+    );
   }
   return result;
 }
@@ -62,8 +142,11 @@ export async function getConversation(conversationId, userId) {
   }
   const plain = chat.toJSON();
   const others = await participantsWithProfiles(plain, userId);
+  const orderMap = await fetchOrderContexts([plain.orderId]);
   return {
     id: plain.id,
+    orderId: plain.orderId || null,
+    order: orderMap.get(Number(plain.orderId)) || null,
     participants: others,
     conversation: Array.isArray(plain.conversation) ? plain.conversation : [],
     updatedAt: plain.updatedAt,
@@ -102,6 +185,92 @@ export async function startConversation(userId, otherUserId) {
   return getConversation(chat.id, userId);
 }
 
+async function resolveProviderContact(order) {
+  const root = await db.UserRole.findOne({
+    where: {
+      relatedId: order.serviceProviderId,
+      role: { [Op.in]: PROVIDER_ROLES },
+    },
+    order: [["role", "ASC"]],
+    attributes: ["userId"],
+  });
+  return root?.userId || null;
+}
+
+async function userBelongsToProvider(userId, serviceProviderId) {
+  const role = await db.UserRole.findOne({
+    where: {
+      userId,
+      relatedId: serviceProviderId,
+      role: { [Op.in]: PROVIDER_ROLES },
+    },
+    attributes: ["id"],
+  });
+  return Boolean(role);
+}
+
+/**
+ * Find or create the conversation that belongs to an order.
+ * Accessible by the buyer and by any representative of the provider.
+ */
+export async function startOrderConversation(userId, orderId) {
+  const order = await db.Order.findByPk(orderId);
+  if (!order) throw new AppError(404, "Order not found", true, "Order not found");
+
+  const isClient = Number(order.userId) === Number(userId);
+  const isProvider = await userBelongsToProvider(userId, order.serviceProviderId);
+  if (!isClient && !isProvider) {
+    throw new AppError(403, "Forbidden", true, "Forbidden");
+  }
+
+  const otherUserId = isClient
+    ? await resolveProviderContact(order)
+    : order.userId;
+  if (!otherUserId) {
+    throw new AppError(
+      404,
+      "The other party is not available for this order",
+      true,
+      "The other party is not available for this order",
+    );
+  }
+
+  let chat = await db.Chat.findOne({
+    where: { orderId: order.id },
+    order: [["createdAt", "ASC"]],
+  });
+  if (!chat) {
+    chat = await db.Chat.create({
+      orderId: order.id,
+      conversation: [],
+      participants: {
+        [userId]: {
+          lastFetch: Date.now().toString(),
+          lastUpdated: Date.now().toString(),
+        },
+        [otherUserId]: {
+          lastFetch: Date.now().toString(),
+          lastUpdated: Date.now().toString(),
+        },
+      },
+    });
+  } else if (!isParticipant(chat, userId) || !isParticipant(chat, otherUserId)) {
+    const participants = {
+      ...(chat.participants || {}),
+      [userId]: {
+        lastFetch: Date.now().toString(),
+        lastUpdated: Date.now().toString(),
+      },
+      [otherUserId]: {
+        lastFetch: Date.now().toString(),
+        lastUpdated: Date.now().toString(),
+      },
+    };
+    await chat.update({ participants });
+  }
+  return getConversation(chat.id, userId);
+}
+
 export async function sendMessage(conversationId, userId, body) {
   const text = String(body || "").trim();
   if (!text) {
@@ -128,6 +297,7 @@ export async function sendMessage(conversationId, userId, body) {
     timestamp: Date.now().toString(),
     senderId: userId,
     conId: chat.id,
+    orderId: chat.orderId || null,
     stored: true,
     seen: false,
     delivered: true,
@@ -158,6 +328,7 @@ const chatService = {
   listConversations,
   getConversation,
   startConversation,
+  startOrderConversation,
   sendMessage,
   markSeen,
 };

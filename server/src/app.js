@@ -11,6 +11,10 @@ import { AppError } from "./utils/error.class.js";
 import { FRONTEND_URL, NODE_ENV } from "./configs/serverConfig.js";
 import setupSwagger from "./docs/swagger.js";
 import path from "node:path";
+import fs from "node:fs/promises";
+import db from "./database/index.js";
+import hashIdUtil from "./utils/hashId.util.js";
+import { generateDownloadUrl } from "./configs/s3Configs.js";
 
 const isProd = NODE_ENV === "production";
 export const app = express();
@@ -82,6 +86,108 @@ if (!isProd) {
 
 // if (isProd) {
 const clientPath = path.join(process.cwd(), "public");
+
+const escapeHtml = (value = "") =>
+  String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+const resolveShareImage = async (asset) => {
+  if (!asset?.url) return null;
+  if (/^(https?:\/\/|\/)/i.test(asset.url)) return asset.url;
+  try {
+    return await generateDownloadUrl(asset.url);
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * Social crawlers do not execute the SPA, so a service link needs its title,
+ * description and thumbnail in the initial HTML to render a rich preview.
+ * The React app takes over as usual after the page loads.
+ */
+async function serviceSharePreview(req, res, next) {
+  try {
+    const id = hashIdUtil.hashIdDecode(req.params.id);
+    if (!id) return next();
+    const service = await db.Service.findOne({
+      where: { id, status: "approved" },
+      include: [
+        {
+          model: db.Asset,
+          as: "assets",
+          attributes: ["url", "thumb", "mediaType", "name"],
+          required: false,
+        },
+        {
+          model: db.ServiceProvider,
+          attributes: ["name"],
+          required: false,
+        },
+      ],
+    });
+    if (!service) return next();
+
+    const indexPath = path.join(clientPath, "index.html");
+    let html = await fs.readFile(indexPath, "utf8");
+    const plain = service.toJSON();
+    const assets = plain.assets || [];
+    const order = Array.isArray(plain.mediaOrder) ? plain.mediaOrder : [];
+    const rank = new Map(order.map((name, index) => [String(name), index]));
+    const ordered = [...assets].sort(
+      (a, b) =>
+        (rank.get(String(a.name)) ?? Infinity) -
+        (rank.get(String(b.name)) ?? Infinity),
+    );
+    const image = await resolveShareImage(
+      ordered.find((asset) => !asset.thumb && asset.mediaType === "image") ||
+        ordered.find((asset) => !asset.thumb) ||
+        ordered[0],
+    );
+    const description = String(plain.description || "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 160);
+    const title = `${plain.title} | Germany Assist`;
+    const canonical = `${FRONTEND_URL}/service/${req.params.id}`;
+
+    const tags = [
+      `<meta property="og:type" content="product" />`,
+      `<meta property="og:site_name" content="Germany Assist" />`,
+      `<meta property="og:title" content="${escapeHtml(title)}" />`,
+      `<meta property="og:description" content="${escapeHtml(description)}" />`,
+      `<meta property="og:url" content="${escapeHtml(canonical)}" />`,
+      image
+        ? `<meta property="og:image" content="${escapeHtml(image)}" />`
+        : "",
+      `<meta name="twitter:card" content="${
+        image ? "summary_large_image" : "summary"
+      }" />`,
+      `<meta name="twitter:title" content="${escapeHtml(title)}" />`,
+      `<meta name="twitter:description" content="${escapeHtml(description)}" />`,
+      image
+        ? `<meta name="twitter:image" content="${escapeHtml(image)}" />`
+        : "",
+    ]
+      .filter(Boolean)
+      .join("\n    ");
+
+    html = html.replace(
+      /<title>[\s\S]*?<\/title>/i,
+      `<title>${escapeHtml(title)}</title>`,
+    );
+    html = html.replace("</head>", `    ${tags}\n  </head>`);
+    res.status(200).type("html").send(html);
+  } catch {
+    next();
+  }
+}
+
+app.get("/service/:id", serviceSharePreview);
 
 app.use(express.static(clientPath));
 

@@ -5,6 +5,30 @@ import hashIdUtil from "../../utils/hashId.util.js";
 
 const encodeId = (id) => hashIdUtil.hashIdEncode(id);
 
+const orderAssets = (assets = [], mediaOrder = []) => {
+  if (!Array.isArray(assets)) return [];
+  const order = Array.isArray(mediaOrder) ? mediaOrder : [];
+  const rank = new Map(order.map((name, index) => [String(name), index]));
+  return [...assets].sort((a, b) => {
+    const aRank = rank.has(String(a.name)) ? rank.get(String(a.name)) : Infinity;
+    const bRank = rank.has(String(b.name)) ? rank.get(String(b.name)) : Infinity;
+    if (aRank === bRank) return Number(a.id || 0) - Number(b.id || 0);
+    return aRank - bRank;
+  });
+};
+
+const isImageAsset = (asset) =>
+  !asset?.thumb &&
+  !String(asset?.key || "")
+    .toLowerCase()
+    .includes("video") &&
+  (asset?.mediaType === "image" ||
+    (!asset?.mediaType &&
+      /\.(png|jpe?g|webp|gif|avif)(\?|$)/i.test(asset?.url || "")));
+
+const highlightedImage = (assets = []) =>
+  assets.find((asset) => isImageAsset(asset)) || assets[0] || null;
+
 const resolveImageUrl = async (url) => {
   if (!url) return undefined;
   // Assets seeded with external URLs (or public files) are already usable.
@@ -76,26 +100,33 @@ const variantsFormatter = (variants) => {
 
 export const sanitizeServices = async (services = []) => {
   return await Promise.all(
-    services.map(async (service) => ({
-      id: encodeId(service.id),
-      title: service.title,
-      description: service.description,
-      type: service.type,
-      views: service.views,
-      rating: service.rating,
-      totalReviews: service.totalReviews,
-      type: service.type,
-      isPaused: service.isPaused,
-      rejectionReason: service.rejectionReason,
-      category: hashIdUtil.hashIdEncode(service.Subcategory.Category.id),
-      subCategory: hashIdUtil.hashIdEncode(service.Subcategory.id),
-      serviceProvider: service.ServiceProvider.name,
-      image: await resolveImageUrl(service.assets[0]?.url),
-      timelines: timelinesFormatter(service.timelines),
-      variants: variantsFormatter(service.variants),
-      status: service.status,
-      isPaused: service.isPaused,
-    })),
+    services.map(async (service) => {
+      const orderedAssets = orderAssets(service.assets, service.mediaOrder);
+      const highlighted = highlightedImage(orderedAssets);
+      return {
+        id: encodeId(service.id),
+        title: service.title,
+        description: service.description,
+        type: service.type,
+        views: service.views,
+        rating: service.rating,
+        totalReviews: service.totalReviews,
+        isPaused: service.isPaused,
+        rejectionReason: service.rejectionReason,
+        category: hashIdUtil.hashIdEncode(service.Subcategory.Category.id),
+        subCategory: hashIdUtil.hashIdEncode(service.Subcategory.id),
+        serviceProvider: service.ServiceProvider.name,
+        image: await resolveImageUrl(highlighted?.url),
+        mediaOrder: Array.isArray(service.mediaOrder) ? service.mediaOrder : [],
+        timelines: timelinesFormatter(service.timelines),
+        variants: variantsFormatter(service.variants),
+        status: service.status,
+        purchaseCount: Number(service.purchaseCount || 0),
+        priceLocked: Boolean(
+          service.priceLocked || Number(service.purchaseCount || 0) > 0,
+        ),
+      };
+    }),
   );
 };
 
@@ -103,14 +134,16 @@ export const sanitizeServices = async (services = []) => {
 
 export const sanitizeServiceProfile = async (service) => {
   if (!service) return null;
+  const orderedAssets = orderAssets(service.assets, service.mediaOrder);
   const assets = await Promise.all(
-    (service.assets ?? []).map(
-      async ({ mediaType, key, confirmed, name, thumb, url }) => ({
+    orderedAssets.map(
+      async ({ mediaType, key, confirmed, name, thumb, url }, index) => ({
         mediaType,
         key,
         confirmed,
         name,
         thumb,
+        isHighlighted: index === 0,
         url: await resolveImageUrl(url),
       }),
     ),
@@ -168,6 +201,11 @@ export const sanitizeServiceProfile = async (service) => {
     isPaused: service.isPaused,
     rejectionReason: service.rejectionReason,
     requirements: service.requirements,
+    mediaOrder: Array.isArray(service.mediaOrder) ? service.mediaOrder : [],
+    purchaseCount: Number(service.purchaseCount || 0),
+    priceLocked: Boolean(
+      service.priceLocked || Number(service.purchaseCount || 0) > 0,
+    ),
     /* -------- relations -------- */
     category: {
       id: encodeId(service.Subcategory.Category.id),

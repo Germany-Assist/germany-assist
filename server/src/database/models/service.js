@@ -124,6 +124,13 @@ Service.init(
       defaultValue: [],
       allowNull: false,
     },
+    // Ordered list of asset names. The first entry is the media highlighted
+    // first on the public service page and in social previews.
+    mediaOrder: {
+      type: DataTypes.JSONB,
+      defaultValue: [],
+      allowNull: false,
+    },
 
     owner: {
       type: DataTypes.VIRTUAL,

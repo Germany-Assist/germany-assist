@@ -1,4 +1,4 @@
-import { Op } from "sequelize";
+import { Op, fn, col } from "sequelize";
 import db from "../../database/index.js";
 import { AppError } from "../../utils/error.class.js";
 import serviceRepository from "./service.repository.js";
@@ -6,6 +6,7 @@ import hashIdUtil from "../../utils/hashId.util.js";
 import AssetService from "../../services/assts.services.js";
 import {
   NOTIFICATION_EVENTS,
+  PROVIDER_TYPES,
   SERVICE_ACTIONS,
   SERVICE_TYPES,
   SERVICES_STATUS,
@@ -35,6 +36,60 @@ const safeJsonParse = (str) => {
     return str;
   }
 };
+
+function parseMediaOrder(value) {
+  if (!value) return null;
+  const parsed = typeof value === "string" ? safeJsonParse(value) : value;
+  if (!Array.isArray(parsed)) return null;
+  return parsed.filter((token) => typeof token === "string");
+}
+
+/**
+ * Upload files one by one so the upload index matches the multipart `images`
+ * order. That lets the client reference new media as `new:0`, `new:1`, ...
+ * in `mediaOrder`.
+ */
+async function uploadServiceMedia({
+  files,
+  imageKeys,
+  ownerId,
+  userId,
+  transaction,
+}) {
+  const uploadedByIndex = [];
+  for (let index = 0; index < files.length; index += 1) {
+    const result = await AssetService.uploadAsset({
+      files: [files[index]],
+      ownerId,
+      typeKey: imageKeys[index],
+      userId,
+      transaction,
+    });
+    uploadedByIndex[index] =
+      (result.assets || []).find((asset) => !asset.thumb) ||
+      result.assets?.[0] ||
+      null;
+  }
+  return uploadedByIndex;
+}
+
+function resolveMediaOrder(
+  tokens,
+  uploadedByIndex,
+  allowedExistingNames = new Set(),
+) {
+  if (!Array.isArray(tokens)) return null;
+  const names = [];
+  for (const token of tokens) {
+    if (token.startsWith("new:")) {
+      const uploaded = uploadedByIndex[Number(token.slice(4))];
+      if (uploaded?.name) names.push(uploaded.name);
+      continue;
+    }
+    if (allowedExistingNames.has(token)) names.push(token);
+  }
+  return [...new Set(names)];
+}
 const safeJsonParseVariants = (value, serviceId = null) => {
   if (!value) return null;
   // important i move the parsing of the data to the validator and not here
@@ -54,8 +109,13 @@ const safeJsonParseVariants = (value, serviceId = null) => {
         price: Number(i.price) || 0,
         deliveryTime: parseInt(i.deliveryTime) || 0,
       };
+      // Keep the existing row id so orders that reference this variant stay valid.
+      const optionId = i.id ? hashIdUtil.hashIdDecode(i.id) || Number(i.id) : null;
+      if (optionId) variant.id = optionId;
       // Only inject serviceId if we have one (Update mode)
-      const finalId = i.serviceId || serviceId;
+      const finalId = i.serviceId
+        ? hashIdUtil.hashIdDecode(i.serviceId) || Number(i.serviceId)
+        : serviceId;
       if (finalId) {
         variant.serviceId = finalId;
       }
@@ -97,8 +157,12 @@ const safeJsonParseTimelines = (value, serviceId = null) => {
         maxParticipants: parseInt(i.maxParticipants) || 1,
       };
 
+      const optionId = i.id ? hashIdUtil.hashIdDecode(i.id) || Number(i.id) : null;
+      if (optionId) timeline.id = optionId;
       // Only inject serviceId if we have one
-      const finalId = i.serviceId || serviceId;
+      const finalId = i.serviceId
+        ? hashIdUtil.hashIdDecode(i.serviceId) || Number(i.serviceId)
+        : serviceId;
       if (finalId) {
         timeline.serviceId = finalId;
       }
@@ -116,7 +180,53 @@ const safeJsonParseTimelines = (value, serviceId = null) => {
 };
 /* ---------------- Main Services ---------------- */
 
+const LIVE_ORDER_STATUSES = [
+  "active",
+  "pending_acceptance",
+  "pending_completion",
+  "completed",
+];
+
+async function getProviderForService(providerId) {
+  const provider = await db.ServiceProvider.findByPk(providerId, {
+    attributes: ["id", "type", "isVerified"],
+  });
+  if (!provider) {
+    throw new AppError(
+      404,
+      "Service provider not found",
+      true,
+      "Service provider not found",
+    );
+  }
+  return provider;
+}
+
+async function assertCompanyCanPublish(providerId) {
+  const provider = await getProviderForService(providerId);
+  if (provider.type === PROVIDER_TYPES.company && !provider.isVerified) {
+    throw new AppError(
+      403,
+      "Complete company verification before creating services",
+      true,
+      "Complete company verification before creating services",
+    );
+  }
+  return provider;
+}
+
+async function hasServiceOrders(serviceId) {
+  const count = await db.Order.count({
+    where: {
+      serviceId,
+      status: { [Op.in]: LIVE_ORDER_STATUSES },
+    },
+  });
+  return count > 0;
+}
+
 async function createService(req, transaction) {
+  await assertCompanyCanPublish(req.auth.relatedId);
   const requestedStatus = req.body.status || false;
   let serviceData = {
     userId: req.auth.id,
@@ -157,21 +267,23 @@ async function createService(req, transaction) {
   if (files.length !== imageKeys.length)
     throw new Error("Files and imageKeys length mismatch");
 
-  const groupedFiles = {};
-  files.forEach((file, index) => {
-    const type = imageKeys[index];
-    if (!groupedFiles[type]) groupedFiles[type] = [];
-    groupedFiles[type].push(file);
+  const uploadedByIndex = await uploadServiceMedia({
+    files,
+    imageKeys,
+    ownerId: service.id,
+    userId: req.auth.id,
+    transaction,
   });
-
-  for (const [typeKey, files] of Object.entries(groupedFiles)) {
-    await AssetService.uploadAsset({
-      files,
-      ownerId: service.id,
-      typeKey,
-      userId: req.auth.id,
-      transaction,
-    });
+  const requestedOrder = parseMediaOrder(req.body.mediaOrder);
+  const mediaOrder =
+    requestedOrder !== null
+      ? resolveMediaOrder(requestedOrder, uploadedByIndex)
+      : uploadedByIndex.filter(Boolean).map((asset) => asset.name);
+  if (mediaOrder.length > 0) {
+    await serviceRepository.update(
+      { mediaOrder },
+      { where: { id: service.id }, transaction },
+    );
   }
   return service;
 }
@@ -235,7 +347,11 @@ async function getAllServices(filters, authority) {
       where: { isOffer: false, isArchived: false },
       attributes: ["id", "price", "label", "deliveryTime"],
     },
-    { model: db.Asset, as: "assets", attributes: ["url"] },
+    {
+      model: db.Asset,
+      as: "assets",
+      attributes: ["id", "url", "name", "mediaType", "thumb"],
+    },
     { model: db.ServiceProvider, attributes: ["name"] },
     {
       model: db.Subcategory,
@@ -259,6 +375,39 @@ async function getAllServices(filters, authority) {
     order,
   });
 
+  // Providers need to know whether a listing already has orders. That is what
+  // decides if prices can still be edited (and whether the edit button shows).
+  if (authority === "serviceProvider" || authority === "admin") {
+    const serviceIds = result.rows.map((row) => row.id);
+    if (serviceIds.length > 0) {
+      const orderCounts = await db.Order.findAll({
+        attributes: [
+          "serviceId",
+          [fn("COUNT", col("id")), "count"],
+        ],
+        where: {
+          serviceId: { [Op.in]: serviceIds },
+          status: { [Op.in]: LIVE_ORDER_STATUSES },
+        },
+        group: ["serviceId"],
+        raw: true,
+      });
+      const countByService = new Map(
+        orderCounts.map((row) => [Number(row.serviceId), Number(row.count)]),
+      );
+      result.rows.forEach((row) => {
+        const count = countByService.get(Number(row.id)) || 0;
+        if (row.dataValues) {
+          row.dataValues.purchaseCount = count;
+          row.dataValues.priceLocked = count > 0;
+        } else {
+          row.purchaseCount = count;
+          row.priceLocked = count > 0;
+        }
+      });
+    }
+  }
+
   return {
     page,
     limit,
@@ -276,7 +425,15 @@ async function getServiceByIdPublic(id) {
       {
         model: db.Asset,
         as: "assets",
-        attributes: ["mediaType", "key", "confirmed", "url", "name", "thumb"],
+        attributes: [
+          "id",
+          "mediaType",
+          "key",
+          "confirmed",
+          "url",
+          "name",
+          "thumb",
+        ],
       },
       {
         model: db.Timeline,
@@ -330,7 +487,15 @@ async function getServiceProfileForAdminAndSP(id, SPID) {
       {
         model: db.Asset,
         as: "assets",
-        attributes: ["mediaType", "key", "confirmed", "url", "name", "thumb"],
+        attributes: [
+          "id",
+          "mediaType",
+          "key",
+          "confirmed",
+          "url",
+          "name",
+          "thumb",
+        ],
       },
       {
         model: db.Timeline,
@@ -367,7 +532,16 @@ async function getServiceProfileForAdminAndSP(id, SPID) {
   });
 
   if (!service) throw new AppError(404, "Service not found");
-  return service.toJSON();
+  const plain = service.toJSON();
+  const purchaseCount = await db.Order.count({
+    where: {
+      serviceId: service.id,
+      status: { [Op.in]: LIVE_ORDER_STATUSES },
+    },
+  });
+  plain.purchaseCount = purchaseCount;
+  plain.priceLocked = purchaseCount > 0;
+  return plain;
 }
 
 async function getClientServices(userId) {
@@ -402,24 +576,40 @@ async function updateService(serviceId, req, transaction) {
   });
   if (!service)
     throw new AppError(400, "Service not found", false, "Service not found");
-  if (service.status !== "draft" && service.status !== "rejected")
+
+  // Providers can keep editing a live service. Only listings in review or
+  // archived listings are locked.
+  if (
+    ![SERVICES_STATUS.draft, SERVICES_STATUS.rejected, SERVICES_STATUS.approved].includes(
+      service.status,
+    )
+  ) {
     throw new AppError(
       400,
       "service is not editable",
       false,
       "service is not editable",
     );
+  }
+
   const requestedStatus = req.body.status || false;
+  let nextStatus;
+  if (requestedStatus === "review") {
+    nextStatus = SERVICES_STATUS.pending;
+  } else if (service.status === SERVICES_STATUS.approved) {
+    // Editing a live listing should not silently take it offline.
+    nextStatus = SERVICES_STATUS.approved;
+  } else {
+    nextStatus = SERVICES_STATUS.draft;
+  }
+
   let updateData = {
     title: req.body.title,
     description: req.body.description,
     type: req.body.type,
     subcategoryId: hashIdUtil.hashIdDecode(req.body.subcategoryId),
     requirements: req.body.requirements,
-    status:
-      requestedStatus === "review"
-        ? SERVICES_STATUS.pending
-        : SERVICES_STATUS.draft,
+    status: nextStatus,
   };
 
   if (updateData.type === SERVICE_TYPES.timeline) {
@@ -433,40 +623,172 @@ async function updateService(serviceId, req, transaction) {
     updateData.timelines = null;
   }
 
+  const purchased = await hasServiceOrders(service.id);
+
+  // Once an order exists the option ids are referenced by that order. We keep
+  // the records in place, block structural changes and lock the prices.
+  if (purchased) {
+    if (updateData.type !== service.type) {
+      throw new AppError(
+        409,
+        "The service type cannot be changed after a purchase",
+        true,
+        "The service type cannot be changed after a purchase",
+      );
+    }
+    if (updateData.type === SERVICE_TYPES.oneTime) {
+      const existing = await db.Variant.findAll({
+        where: { serviceId: service.id, isArchived: false },
+        order: [["id", "ASC"]],
+      });
+      const incoming = updateData.variants || [];
+      const hasIds = incoming.every((item) => item.id);
+      if (
+        existing.length !== incoming.length ||
+        (hasIds &&
+          existing.some(
+            (option, index) =>
+              Number(incoming[index].id) !== Number(option.id),
+          ))
+      ) {
+        throw new AppError(
+          409,
+          "Packages cannot be added or removed after a purchase",
+          true,
+          "Packages cannot be added or removed after a purchase",
+        );
+      }
+      existing.forEach((option, index) => {
+        const next = hasIds
+          ? incoming.find((item) => Number(item.id) === Number(option.id))
+          : incoming[index];
+        if (Number(next.price) !== Number(option.price)) {
+          throw new AppError(
+            409,
+            "Prices cannot be changed after a purchase",
+            true,
+            "Prices cannot be changed after a purchase",
+          );
+        }
+      });
+      await Promise.all(
+        existing.map((option, index) => {
+          const next = hasIds
+            ? incoming.find((item) => Number(item.id) === Number(option.id))
+            : incoming[index];
+          return option.update(
+            {
+              label: next.label,
+              deliveryTime: next.deliveryTime,
+            },
+            { transaction },
+          );
+        }),
+      );
+    } else {
+      const existing = await db.Timeline.findAll({
+        where: { serviceId: service.id, isArchived: false },
+        order: [["id", "ASC"]],
+      });
+      const incoming = updateData.timelines || [];
+      const hasIds = incoming.every((item) => item.id);
+      if (
+        existing.length !== incoming.length ||
+        (hasIds &&
+          existing.some(
+            (option, index) =>
+              Number(incoming[index].id) !== Number(option.id),
+          ))
+      ) {
+        throw new AppError(
+          409,
+          "Schedules cannot be added or removed after a purchase",
+          true,
+          "Schedules cannot be added or removed after a purchase",
+        );
+      }
+      existing.forEach((option, index) => {
+        const next = hasIds
+          ? incoming.find((item) => Number(item.id) === Number(option.id))
+          : incoming[index];
+        if (Number(next.price) !== Number(option.price)) {
+          throw new AppError(
+            409,
+            "Prices cannot be changed after a purchase",
+            true,
+            "Prices cannot be changed after a purchase",
+          );
+        }
+      });
+      await Promise.all(
+        existing.map((option, index) => {
+          const next = hasIds
+            ? incoming.find((item) => Number(item.id) === Number(option.id))
+            : incoming[index];
+          return option.update(
+            {
+              label: next.label,
+              startDate: next.startDate,
+              endDate: next.endDate,
+              deadlineDate: next.deadlineDate,
+              maxParticipants: next.maxParticipants,
+            },
+            { transaction },
+          );
+        }),
+      );
+    }
+  }
+
   // 3. Update Core Service Data
   const updatedService = await serviceRepository.update(updateData, {
     where: { id: serviceId, serviceProviderId: req.auth.relatedId },
     transaction: transaction,
     returning: true,
   });
-  // i should delete all the old options and then add the new ones but at this stage i dont know its either a timeline or a variant
-  // so im going to delete all the old options and then add the new ones
 
-  // 4.handling the options
-  // a. delete all the old options
-  await timelineRepository.deleteTimelines({
-    where: { serviceId: service.id },
-    transaction: transaction,
-  });
-  await VariantRepository.deleteVariants({
-    where: { serviceId: service.id },
-    transaction: transaction,
-  });
-  // b. add the new options
-  if (updateData.type === SERVICE_TYPES.timeline) {
-    await timelineRepository.bulkCreateTimelines(
-      updateData.timelines,
-      transaction,
-    );
-  } else if (updateData.type === SERVICE_TYPES.oneTime) {
-    await VariantRepository.bulkCreateVariants(
-      updateData.variants,
-      transaction,
-    );
+  // 4. Replace options only when there is no order pointing at them yet.
+  if (!purchased) {
+    await timelineRepository.deleteTimelines({
+      where: { serviceId: service.id },
+      transaction: transaction,
+    });
+    await VariantRepository.deleteVariants({
+      where: { serviceId: service.id },
+      transaction: transaction,
+    });
+    if (updateData.type === SERVICE_TYPES.timeline) {
+      await timelineRepository.bulkCreateTimelines(
+        updateData.timelines,
+        transaction,
+      );
+    } else if (updateData.type === SERVICE_TYPES.oneTime) {
+      await VariantRepository.bulkCreateVariants(
+        updateData.variants,
+        transaction,
+      );
+    }
   }
   // 5. Update Assets
+  const existingAssetRows = await db.Asset.findAll({
+    include: [
+      {
+        model: db.Service,
+        as: "services",
+        where: { id: service.id },
+        attributes: [],
+        through: { attributes: [] },
+      },
+    ],
+    attributes: ["name"],
+  });
+  const existingNames = new Set(existingAssetRows.map((asset) => asset.name));
+
   // step one delete the deleted assets
   const deletedAssets = safeJsonParse(req.body.deletedAssets);
+  const deletedNames = new Set(
+    Array.isArray(deletedAssets) ? deletedAssets : [],
+  );
   if (deletedAssets) {
     await AssetRepository.deleteAssets({
       where: {
@@ -482,22 +804,39 @@ async function updateService(serviceId, req, transaction) {
   if (files.length !== imageKeys.length)
     throw new Error("Files and imageKeys length mismatch");
 
-  const groupedFiles = {};
-  files.forEach((file, index) => {
-    const type = imageKeys[index];
-    if (!groupedFiles[type]) groupedFiles[type] = [];
-    groupedFiles[type].push(file);
+  const uploadedByIndex = await uploadServiceMedia({
+    files,
+    imageKeys,
+    ownerId: service.id,
+    userId: req.auth.id,
+    transaction,
   });
 
-  for (const [typeKey, files] of Object.entries(groupedFiles)) {
-    await AssetService.uploadAsset({
-      files,
-      ownerId: service.id,
-      typeKey,
-      userId: req.auth.id,
-      transaction,
-    });
-  }
+  const allowedNames = new Set(
+    [...existingNames].filter((name) => !deletedNames.has(name)),
+  );
+  uploadedByIndex
+    .filter(Boolean)
+    .forEach((asset) => allowedNames.add(asset.name));
+
+  const requestedOrder = parseMediaOrder(req.body.mediaOrder);
+  const currentOrder = Array.isArray(service.mediaOrder)
+    ? service.mediaOrder
+    : [];
+  const fallbackOrder = [
+    ...currentOrder.filter((name) => allowedNames.has(name)),
+    ...uploadedByIndex.filter(Boolean).map((asset) => asset.name),
+  ];
+  const mediaOrder =
+    requestedOrder !== null
+      ? resolveMediaOrder(requestedOrder, uploadedByIndex, allowedNames)
+      : fallbackOrder;
+
+  await serviceRepository.update(
+    { mediaOrder: [...new Set(mediaOrder)] },
+    { where: { id: service.id }, transaction },
+  );
+
   return updatedService[1][0].toJSON();
   // i will add the notification outside to make sure of the transaction success
 }
@@ -544,6 +883,7 @@ async function pauseResumeService(id, action, auth) {
 }
 
 async function requestApproval(serviceId, providerId) {
+  await assertCompanyCanPublish(providerId);
   const service = await serviceRepository.findOne({
     where: { id: serviceId, serviceProviderId: providerId },
   });

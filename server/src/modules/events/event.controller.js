@@ -82,7 +82,57 @@ export async function listForProvider(req, res, next) {
     await authUtil.checkRoleAndPermission(req.auth, PROVIDER_ROLES);
     res
       .status(200)
-      .json(await eventService.listProviderEvents(req.query));
+      .json(
+        await eventService.listProviderEvents(req.query, req.auth.relatedId),
+      );
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function createForProvider(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, PROVIDER_ROLES);
+    const event = await eventService.createEvent(
+      req.auth.id,
+      req.body,
+      req.auth.relatedId,
+    );
+    res.status(201).json(event);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function updateForProvider(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, PROVIDER_ROLES);
+    res
+      .status(200)
+      .json(
+        await eventService.updateEvent(
+          hashIdUtil.hashIdDecode(req.params.id),
+          req.body,
+          { serviceProviderId: req.auth.relatedId },
+        ),
+      );
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function changeProviderEventStatus(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, PROVIDER_ROLES);
+    res
+      .status(200)
+      .json(
+        await eventService.changeEventStatus(
+          hashIdUtil.hashIdDecode(req.params.id),
+          req.body.action,
+          { serviceProviderId: req.auth.relatedId },
+        ),
+      );
   } catch (error) {
     next(error);
   }
@@ -91,9 +141,19 @@ export async function listForProvider(req, res, next) {
 export async function getForProvider(req, res, next) {
   try {
     await authUtil.checkRoleAndPermission(req.auth, PROVIDER_ROLES);
+    const eventId = hashIdUtil.hashIdDecode(req.params.id);
+    const event = await eventService.getEvent(eventId);
+    const ownsEvent =
+      event.host?.id &&
+      String(event.host.id) ===
+        String(hashIdUtil.hashIdEncode(req.auth.relatedId));
     res
       .status(200)
-      .json(await eventService.getEvent(hashIdUtil.hashIdDecode(req.params.id)));
+      .json(
+        ownsEvent
+          ? await eventService.getEvent(eventId, { includeLink: true })
+          : event,
+      );
   } catch (error) {
     next(error);
   }
@@ -145,6 +205,9 @@ const eventController = {
   adminUpdate,
   adminChangeStatus,
   listForProvider,
+  createForProvider,
+  updateForProvider,
+  changeProviderEventStatus,
   getForProvider,
   register,
   listPublic,

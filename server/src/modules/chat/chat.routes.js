@@ -11,6 +11,11 @@ chatRouter.post(
   jwtUtils.authenticateJwt,
   chatController.startWithProvider,
 );
+chatRouter.post(
+  "/conversations/order/:orderId",
+  jwtUtils.authenticateJwt,
+  chatController.startForOrder,
+);
 chatRouter.get(
   "/conversations/:conversationId",
   jwtUtils.authenticateJwt,

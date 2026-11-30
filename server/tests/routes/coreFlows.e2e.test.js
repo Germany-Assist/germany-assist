@@ -654,20 +654,28 @@ describe("E2E: platform events (admin-managed)", () => {
     const providerCreate = await request(app)
       .post("/api/events/provider")
       .set("Authorization", `Bearer ${provider.token}`)
-      .send(payload);
-    assert.ok([403, 404].includes(providerCreate.status));
+      .send({ ...payload, title: "Provider-hosted visa clinic" });
+    assert.equal(providerCreate.status, 201);
+    assert.equal(providerCreate.body.hostName, "E2E Provider");
 
     const providerList = await request(app)
       .get("/api/events/provider/mine")
       .set("Authorization", `Bearer ${provider.token}`);
     assert.equal(providerList.status, 200);
-    assert.equal(providerList.body.data.length, 1);
-    assert.equal(providerList.body.data[0].id, createRes.body.id);
-    assert.equal(providerList.body.stats.active, 1);
+    assert.equal(providerList.body.data.length, 2);
+    assert.ok(
+      providerList.body.data.some((event) => event.id === createRes.body.id),
+    );
+    assert.ok(
+      providerList.body.data.some(
+        (event) => event.title === "Provider-hosted visa clinic",
+      ),
+    );
+    assert.equal(providerList.body.stats.active, 2);
 
     const publicList = await request(app).get("/api/events");
     assert.equal(publicList.status, 200);
-    assert.equal(publicList.body.data.length, 1);
+    assert.equal(publicList.body.data.length, 2);
 
     const publicDetail = await request(app).get(
       `/api/events/${createRes.body.id}`,
@@ -691,7 +699,13 @@ describe("E2E: platform events (admin-managed)", () => {
 
     const afterCancel = await request(app).get("/api/events");
     assert.equal(afterCancel.status, 200);
-    assert.equal(afterCancel.body.data.length, 0);
+    // The provider-hosted event is still active; only the admin event closed.
+    assert.equal(afterCancel.body.data.length, 1);
+    assert.ok(
+      afterCancel.body.data.some(
+        (event) => event.title === "Provider-hosted visa clinic",
+      ),
+    );
   });
 
   it("rejects invalid events and blocks provider management", async () => {

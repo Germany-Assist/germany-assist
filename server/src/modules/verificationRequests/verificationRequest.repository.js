@@ -50,7 +50,15 @@ async function updateAdmin(requestId, updates, t) {
     transaction: t,
   });
   if (!request) return null;
-  return request.update(updates);
+  return request.update(updates, { transaction: t });
+}
+
+async function setProviderVerified(serviceProviderId, isVerified, t) {
+  if (!serviceProviderId) return null;
+  return db.ServiceProvider.update(
+    { isVerified },
+    { where: { id: serviceProviderId }, transaction: t },
+  );
 }
 
 const verificationRequestRepository = {
@@ -59,6 +67,7 @@ const verificationRequestRepository = {
   getAllProvider,
   getAllAdmin,
   updateAdmin,
+  setProviderVerified,
 };
 
 export default verificationRequestRepository;

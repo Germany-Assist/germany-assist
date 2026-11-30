@@ -29,6 +29,10 @@ Chat.init(
         },
       },
     },
+    orderId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+    },
     participants: {
       type: DataTypes.JSONB,
       allowNull: false,
@@ -58,6 +62,7 @@ Chat.init(
   {
     sequelize,
     paranoid: true,
+    indexes: [{ fields: ["order_id"] }],
   }
 );
 

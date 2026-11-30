@@ -368,6 +368,7 @@ class AssetService {
         thumb: false,
         id,
         size: file.buffer.length,
+        contentType: file.mimetype || "video/mp4",
       };
     });
   }
@@ -384,6 +385,7 @@ class AssetService {
         thumb: false,
         id,
         size: file.buffer.length,
+        contentType: file.mimetype || "application/pdf",
       };
     });
   }

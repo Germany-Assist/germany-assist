@@ -102,11 +102,28 @@ function validateDates({ eventDate, registrationDeadline }) {
   }
 }
 
-export async function createEvent(createdByUserId, payload) {
+export async function createEvent(
+  createdByUserId,
+  payload,
+  serviceProviderId = null,
+) {
   validateDates(payload);
+  if (serviceProviderId) {
+    const provider = await db.ServiceProvider.findByPk(serviceProviderId, {
+      attributes: ["id"],
+    });
+    if (!provider) {
+      throw new AppError(
+        404,
+        "Service provider not found",
+        true,
+        "Service provider not found",
+      );
+    }
+  }
   const event = await db.ProviderEvent.create({
     createdByUserId,
-    serviceProviderId: null,
+    serviceProviderId,
     title: payload.title,
     description: payload.description,
     thumbnail: payload.thumbnail || null,
@@ -119,7 +136,7 @@ export async function createEvent(createdByUserId, payload) {
     notes: payload.notes || null,
     isRecorded: payload.isRecorded !== false,
   });
-  return serialize(event, { includeLink: true });
+  return getEvent(event.id, { includeLink: true });
 }
 
 export async function listEvents(filters = {}, options = {}) {
@@ -132,6 +149,12 @@ export async function listEvents(filters = {}, options = {}) {
   }
   if (filters.search) {
     where.title = { [Op.iLike]: `%${filters.search}%` };
+  }
+  if (filters.serviceProviderId) {
+    where[Op.or] = [
+      { serviceProviderId: filters.serviceProviderId },
+      { serviceProviderId: null },
+    ];
   }
 
   const { rows, count } = await db.ProviderEvent.findAndCountAll({
@@ -164,8 +187,12 @@ export async function listEvents(filters = {}, options = {}) {
   };
 }
 
-export async function listProviderEvents(filters = {}) {
-  return listEvents(filters);
+export async function listProviderEvents(filters = {}, serviceProviderId = null) {
+  return listEvents(
+    serviceProviderId
+      ? { ...filters, serviceProviderId }
+      : filters,
+  );
 }
 
 export async function getEvent(eventId, options = {}) {
@@ -178,10 +205,20 @@ export async function getEvent(eventId, options = {}) {
   return serialize(event, options);
 }
 
-export async function updateEvent(eventId, payload) {
+export async function updateEvent(
+  eventId,
+  payload,
+  { serviceProviderId = null } = {},
+) {
   const event = await db.ProviderEvent.findByPk(eventId);
   if (!event) {
     throw new AppError(404, "Event not found", true, "Event not found");
+  }
+  if (
+    serviceProviderId !== null &&
+    Number(event.serviceProviderId) !== Number(serviceProviderId)
+  ) {
+    throw new AppError(403, "Forbidden", true, "Forbidden");
   }
   if (["cancelled", "archived"].includes(event.status)) {
     throw new AppError(
@@ -206,7 +243,11 @@ export async function updateEvent(eventId, payload) {
   return getEvent(eventId, { includeLink: true });
 }
 
-export async function changeEventStatus(eventId, action) {
+export async function changeEventStatus(
+  eventId,
+  action,
+  { serviceProviderId = null } = {},
+) {
   const allowed = {
     cancel: "cancelled",
     archive: "archived",
@@ -220,6 +261,12 @@ export async function changeEventStatus(eventId, action) {
   const event = await db.ProviderEvent.findByPk(eventId);
   if (!event) {
     throw new AppError(404, "Event not found", true, "Event not found");
+  }
+  if (
+    serviceProviderId !== null &&
+    Number(event.serviceProviderId) !== Number(serviceProviderId)
+  ) {
+    throw new AppError(403, "Forbidden", true, "Forbidden");
   }
   await event.update({ status: nextStatus });
   return getEvent(eventId, { includeLink: true });

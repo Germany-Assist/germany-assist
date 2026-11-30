@@ -32,6 +32,20 @@ export async function start(req, res, next) {
   }
 }
 
+export async function startForOrder(req, res, next) {
+  try {
+    const orderId = hashIdUtil.hashIdDecode(req.params.orderId);
+    if (!orderId) {
+      throw new AppError(404, "Order not found", true, "Order not found");
+    }
+    res
+      .status(201)
+      .json(await chatService.startOrderConversation(req.auth.id, orderId));
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function startWithProvider(req, res, next) {
   try {
     await authUtil.checkRoleAndPermission(req.auth, ["client"]);
@@ -106,5 +120,13 @@ export async function seen(req, res, next) {
   }
 }
 
-const chatController = { list, get, start, startWithProvider, send, seen };
+const chatController = {
+  list,
+  get,
+  start,
+  startForOrder,
+  startWithProvider,
+  send,
+  seen,
+};
 export default chatController;

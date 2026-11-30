@@ -38,9 +38,27 @@ description: Deploy, operate, seed, or troubleshoot the Germany Assist staging s
   into `/var/www/germany-assist/.env` on every deploy and fails if
   `RESEND_API_KEY` is missing. New hosts therefore receive the email
   configuration automatically once the GitHub environment is set.
-- **Never** point `SERVER_DOMAIN` at `www.germany-assist.com`: that name has no
-  DNS record. The apex `germany-assist.com` points at a stale Azure IP, not this
-  server. TLS/domain wiring is still pending.
+- **Domain**: `germany-assist.com` and `www.germany-assist.com` resolve to
+  `167.233.108.26` via **Namecheap BasicDNS**
+  (`dns1/dns2.registrar-servers.com`). The registrar account username is
+  `amrgermanyassist`; the domain was registered 2026-01-15 and must be renewed
+  at Namecheap (auto-renew on). The old DigitalOcean zone is orphaned — it still
+  answers on DO's nameservers from another account, but it is no longer in the
+  resolution path and should be ignored.
+- **TLS**: the certbot certificate `germany-assist.com` covers apex + `www`,
+  expires 2027-02-28 and renews via the systemd timer (`certbot.timer`, runs
+  twice daily at ~02:30/14:30 UTC with a randomised delay; renews at 30 days
+  left). Account email `amrdruid@gmail.com`. Vhost:
+  `/etc/nginx/sites-available/germany-assist.com` (www → 301 apex; websocket map
+  in `/etc/nginx/conf.d/websocket-upgrade.conf`).
+  `/etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh` (`nginx -t` +
+  `systemctl reload nginx`) reloads nginx after every successful renewal;
+  verify with `certbot renew --dry-run --cert-name germany-assist.com`.
+- `STAGING_ORIGIN=https://germany-assist.com` is set in the server `.env` and
+  feeds `FRONTEND_URL` (CORS + socket.io origin) and `APP_DOMAIN` (email links).
+- `SERVER_DOMAIN` may stay `167.233.108.26` (recommended — deploys then don't
+  depend on DNS) or be switched to `germany-assist.com` now that it resolves.
+  Never use `www`: it 301-redirects to the apex.
 
 ## Runtime layout
 
@@ -49,7 +67,9 @@ description: Deploy, operate, seed, or troubleshoot the Germany Assist staging s
 - The app publishes **`127.0.0.1:3002`**, not 3000. Port 3000 belongs to the
   unrelated `abcgerman-app` on the same host. Do not stop or rebind it.
 - nginx: `/etc/nginx/sites-available/germany-assist-staging` is the port-80
-  `default_server` and proxies to `127.0.0.1:3002`; `abcgerman.de` keeps its own
+  `default_server` and proxies to `127.0.0.1:3002`; the domain vhost
+  `/etc/nginx/sites-available/germany-assist.com` handles
+  `germany-assist.com` / `www` (TLS + www redirect); `abcgerman.de` keeps its own
   server block. Backups live at `/root/germany-assist-staging.bak.*`.
 - Useful commands (on the server, as `deploy`):
 
@@ -75,7 +95,8 @@ docker compose -f docker-compose.staging.yml exec -T app node src/database/seeds
   role. The credentials live in that file (client, provider root/rep, employer
   root/rep, admin, super_admin) — read them there rather than duplicating them
   here.
-- App URL on the server: <http://167.233.108.26/> (nginx catch-all → port 3002).
+- App URL: <https://germany-assist.com/> (also <http://167.233.108.26/>, the
+  nginx catch-all → port 3002).
 - Login endpoint: `POST /api/auth/login` with `{ "email", "password" }`.
 - Email: the app sends through Resend when `SEND_EMAILS=true` and
   `RESEND_API_KEY` is set. `EMAIL_FROM` defaults to the Resend onboarding sender
@@ -83,10 +104,15 @@ docker compose -f docker-compose.staging.yml exec -T app node src/database/seeds
 
 ## Known issues
 
-- `f650557` has a one-line auth bug: `auth.controller.js` declares `results` but
-  destructures `result`, so login returns 500. `main` keeps that snapshot; add
-  the one-line fix only if login must work.
-- `/health` is registered after the SPA catch-all in this snapshot. It still
-  returns 200 (the SPA fallback), so the healthcheck and CI gate pass.
+- The old `f650557` auth bug (`results` vs `result`, login 500) no longer
+  reproduces on `main`: `POST /api/auth/login` returns 200 with an access token
+  and a `refreshToken` cookie (verified 2026-11-30 over HTTPS).
+- `/health` is registered after the SPA catch-all in this snapshot. It returns
+  200 but serves `index.html`, not a JSON health payload, so the healthcheck and
+  CI gate pass on the SPA fallback.
+- The DigitalOcean account still shows a phantom `do:domain:germany-assist.com`
+  resource in the "Germany Assist" project, but `/v2/domains` returns 0 zones and
+  the zone endpoint is 404. Harmless: DNS is at Namecheap. A DO support ticket
+  can clear the orphaned project resource.
 - Client and server lockfiles were refreshed for cross-platform optional deps so
   `npm ci` works in the image. Do not regenerate them with an old npm.

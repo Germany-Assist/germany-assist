@@ -8,8 +8,8 @@ const router = express.Router();
 router.post(
   "/provider",
   multerUpload.fields([
-    { name: "verificationImage", maxCount: 1 },
-    { name: "verificationDocument", maxCount: 1 },
+    { name: "verificationImage", maxCount: 10 },
+    { name: "verificationDocument", maxCount: 10 },
   ]),
   jwtUtils.authenticateJwt,
   verificationRequestController.createProvider,
@@ -17,8 +17,8 @@ router.post(
 router.put(
   "/provider",
   multerUpload.fields([
-    { name: "verificationImage", maxCount: 1 },
-    { name: "verificationDocument", maxCount: 1 },
+    { name: "verificationImage", maxCount: 10 },
+    { name: "verificationDocument", maxCount: 10 },
   ]),
   jwtUtils.authenticateJwt,
   verificationRequestController.updateProvider,

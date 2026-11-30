@@ -51,17 +51,21 @@ async function createProvider({ auth, files, providerId, t, relatedId, type }) {
     t,
   );
 
-  // Upload assets using new AssetService
-  const uploadResults = await Promise.all(
-    Object.values(files).map((i) =>
-      AssetService.uploadAsset({
-        files: [i[0]],
-        ownerId: request.id,
-        typeKey: i[0].fieldname,
-        userId: auth.id,
-        transaction: t,
-      }),
-    ),
+  // Upload every document in the request, not just the first one.
+  await Promise.all(
+    Object.values(files)
+      .flat()
+      .filter(Boolean)
+      .map((file) =>
+        AssetService.uploadAsset({
+          files: [file],
+          ownerId: request.id,
+          typeKey: file.fieldname,
+          userId: auth.id,
+          label: file.originalname?.slice(0, 120) || null,
+          transaction: t,
+        }),
+      ),
   );
 
   return { message: "Create request service " };
@@ -96,17 +100,21 @@ async function updateProvider({ auth, files, providerId, relatedId, type, t }) {
     t,
   );
 
-  // Upload assets using new AssetService
+  // Upload every replacement document supplied in this request.
   await Promise.all(
-    Object.values(files).map((i) =>
-      AssetService.uploadAsset({
-        files: [i[0]],
-        ownerId: request.id,
-        typeKey: i[0].fieldname,
-        userId: auth.id,
-        transaction: t,
-      }),
-    ),
+    Object.values(files)
+      .flat()
+      .filter(Boolean)
+      .map((file) =>
+        AssetService.uploadAsset({
+          files: [file],
+          ownerId: request.id,
+          typeKey: file.fieldname,
+          userId: auth.id,
+          label: file.originalname?.slice(0, 120) || null,
+          transaction: t,
+        }),
+      ),
   );
 
   return { message: "Create request service - not implemented" };
@@ -139,10 +147,14 @@ async function getAllAdmin(query) {
 
 async function updateAdmin(requestId, updates, t) {
   const { adminNote, status } = updates;
-  const update = await verificationRequestRepository.updateAdmin(requestId, {
-    adminNote,
-    status,
-  });
+  const update = await verificationRequestRepository.updateAdmin(
+    requestId,
+    {
+      adminNote,
+      status,
+    },
+    t,
+  );
   if (!update)
     throw new AppError(
       404,
@@ -150,6 +162,17 @@ async function updateAdmin(requestId, updates, t) {
       true,
       "failed to update request",
     );
+
+  // Approving an identity request is what makes a company a verified provider.
+  // Freelancers are allowed to publish before verification, but companies are
+  // gated in the service service until this flag flips.
+  if (status === "approved" && update.type === "identity") {
+    await verificationRequestRepository.setProviderVerified(
+      update.serviceProviderId,
+      true,
+      t,
+    );
+  }
 }
 const verificationRequestService = {
   createProvider,
