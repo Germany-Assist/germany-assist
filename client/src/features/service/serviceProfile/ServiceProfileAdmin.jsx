@@ -6,8 +6,10 @@ import ImageGallery from "../../../components/ui/ImageGallery";
 import NavigationBar from "../../../components/ui/NavigationBar";
 import StatusModal from "../../../components/ui/StatusModal";
 import { formatPrice } from "./formatPrice";
+import { useT } from "../../../i18n/index.jsx";
 
 const ServiceProfileAdmin = () => {
+  const t = useT();
   const { id } = useParams();
   const navigate = useNavigate();
   const [data, setData] = useState(null);
@@ -21,13 +23,16 @@ const ServiceProfileAdmin = () => {
         setData(res);
       } catch (err) {
         console.error("Admin Fetch Error:", err);
-        setError(err.response?.data?.message || "Internal server error.");
+        setError(
+          err.response?.data?.message ||
+            t("service.adminProfile.internalError"),
+        );
       } finally {
         setLoading(false);
       }
     };
     loadData();
-  }, [id]);
+  }, [id, t]);
 
   if (loading) {
     return (
@@ -74,18 +79,26 @@ const ServiceProfileAdmin = () => {
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center space-x-3 text-sm">
             <span className="text-slate-400 font-bold uppercase text-[10px] tracking-widest">
-              Admin Console
+              {t("service.adminProfile.console")}
             </span>
             <ChevronRight size={14} className="text-slate-600" />
             <span className="text-slate-900 dark:text-white font-bold tracking-tight">
-              Reviewing: {data.category?.label || "Service"}
+              {t(
+                "service.adminProfile.reviewing",
+                "Reviewing: {category}",
+                {
+                  category:
+                    data.category?.label ||
+                    t("service.adminProfile.serviceFallback"),
+                },
+              )}
             </span>
           </div>
 
           <div className="flex items-center gap-2 px-3 py-1 bg-amber-500/10 border border-amber-500/20 rounded-full">
             <ShieldCheck size={14} className="text-amber-500" />
             <span className="text-[10px] font-black uppercase text-amber-500 tracking-tighter">
-              Audit Mode
+              {t("service.adminProfile.auditMode")}
             </span>
           </div>
         </div>
@@ -103,7 +116,7 @@ const ServiceProfileAdmin = () => {
                 {data.ServiceProvider?.name?.charAt(0)}
               </div>
               <span className="text-slate-500 dark:text-slate-400 font-bold uppercase text-[10px] tracking-[0.2em]">
-                By{" "}
+                {t("service.profile.by")}{" "}
                 <span className="text-slate-900 dark:text-white">
                   {data.ServiceProvider?.name}
                 </span>
@@ -127,7 +140,7 @@ const ServiceProfileAdmin = () => {
           <div className="lg:col-span-2 space-y-16">
             <section>
               <h3 className="text-xs font-black uppercase tracking-[0.3em] text-accent mb-8 flex items-center gap-2">
-                Description Detail
+                {t("service.adminProfile.description")}
               </h3>
               <p className="text-slate-600 dark:text-slate-400 text-xl md:text-2xl font-light leading-relaxed whitespace-pre-line break-words">
                 {data.description}
@@ -136,13 +149,13 @@ const ServiceProfileAdmin = () => {
 
             <section className="pt-10 border-t border-light-700 dark:border-white/5">
               <h3 className="text-xs font-black uppercase tracking-[0.3em] text-zinc-500 mb-6">
-                Service Metrics
+                {t("service.adminProfile.metrics")}
               </h3>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
                 <div>
                   <p className="text-4xl font-black">{data.views || 0}</p>
                   <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                    Platform Views
+                    {t("service.adminProfile.views")}
                   </p>
                 </div>
                 <div>
@@ -150,7 +163,7 @@ const ServiceProfileAdmin = () => {
                     {data.rating || 0}★
                   </p>
                   <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                    Avg Rating
+                    {t("service.adminProfile.avgRating")}
                   </p>
                 </div>
                 <div>
@@ -158,7 +171,7 @@ const ServiceProfileAdmin = () => {
                     {data.totalReviews || 0}
                   </p>
                   <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                    Total Reviews
+                    {t("service.adminProfile.totalReviews")}
                   </p>
                 </div>
               </div>
@@ -170,12 +183,12 @@ const ServiceProfileAdmin = () => {
             <div className="sticky top-24 bg-white dark:bg-white/5 border border-light-700 dark:border-white/5 rounded-[2.5rem] p-8 shadow-xl">
               <div className="mb-8">
                 <p className="text-[10px] font-black uppercase tracking-[0.2em] text-accent mb-2">
-                  Price Configurations
+                  {t("service.sp.priceConfigs")}
                 </p>
                 <h2 className="text-2xl font-black uppercase">
                   {data.type === "oneTime"
-                    ? "Fixed Variants"
-                    : "Timeline Based"}
+                    ? t("service.sp.fixedVariants")
+                    : t("service.sp.timelineBased")}
                 </h2>
               </div>
 
@@ -190,7 +203,7 @@ const ServiceProfileAdmin = () => {
                         {option.label}
                       </span>
                       <span className="text-lg font-black text-emerald-500">
-                        {formatPrice(option.price)}
+                        {formatPrice(option.price, t("service.common.free"))}
                       </span>
                     </div>
 
@@ -203,7 +216,7 @@ const ServiceProfileAdmin = () => {
 
                     {option.isArchived && (
                       <span className="inline-block mt-2 px-2 py-0.5 bg-red-500/10 text-red-500 text-[8px] font-black uppercase rounded-md">
-                        Archived
+                        {t("service.adminProfile.archived")}
                       </span>
                     )}
                   </div>
@@ -214,7 +227,7 @@ const ServiceProfileAdmin = () => {
                 <div className="flex items-center gap-3 text-slate-400">
                   <Globe size={14} />
                   <span className="text-[10px] font-black uppercase tracking-widest">
-                    Public Service Profile
+                    {t("service.adminProfile.publicProfile")}
                   </span>
                 </div>
               </div>

@@ -1,7 +1,9 @@
 import React, { useState, useRef, useEffect } from "react";
 import { MoreVertical } from "lucide-react";
+import { useT } from "../../i18n";
 
 const ActionMenu = ({ actions }) => {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const ref = useRef();
   useEffect(() => {
@@ -17,7 +19,7 @@ const ActionMenu = ({ actions }) => {
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        aria-label="Open actions menu"
+        aria-label={t("common.openActions", "Open actions menu")}
         aria-expanded={open}
         className="flex h-11 w-11 items-center justify-center rounded-md hover:bg-gray-100"
       >

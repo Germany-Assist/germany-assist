@@ -1,40 +1,75 @@
 const LEVEL_RATIOS = [
-  { key: "newcomer", label: "Newcomer", ratio: 0 },
-  { key: "explorer", label: "Explorer", ratio: 0.2 },
-  { key: "navigator", label: "Navigator", ratio: 0.45 },
-  { key: "settler", label: "Settler", ratio: 0.7 },
-  { key: "local", label: "Local", ratio: 1 },
+  {
+    key: "newcomer",
+    label: "Newcomer",
+    labelKey: "service.paths.level.newcomer",
+    ratio: 0,
+  },
+  {
+    key: "explorer",
+    label: "Explorer",
+    labelKey: "service.paths.level.explorer",
+    ratio: 0.2,
+  },
+  {
+    key: "navigator",
+    label: "Navigator",
+    labelKey: "service.paths.level.navigator",
+    ratio: 0.45,
+  },
+  {
+    key: "settler",
+    label: "Settler",
+    labelKey: "service.paths.level.settler",
+    ratio: 0.7,
+  },
+  {
+    key: "local",
+    label: "Local",
+    labelKey: "service.paths.level.local",
+    ratio: 1,
+  },
 ];
 
 export const BADGES = [
   {
     id: "first-move",
     label: "First move",
+    labelKey: "service.paths.badge.first-move.label",
     description: "Complete your first step.",
+    descriptionKey: "service.paths.badge.first-move.description",
     iconKey: "footprints",
   },
   {
     id: "documents-ready",
     label: "Documents ready",
+    labelKey: "service.paths.badge.documents-ready.label",
     description: "Complete every step that needs documents.",
+    descriptionKey: "service.paths.badge.documents-ready.description",
     iconKey: "folder-check",
   },
   {
     id: "application-in",
     label: "Application in",
+    labelKey: "service.paths.badge.application-in.label",
     description: "Complete the visa application step.",
+    descriptionKey: "service.paths.badge.application-in.description",
     iconKey: "send",
   },
   {
     id: "landed",
     label: "Landed",
+    labelKey: "service.paths.badge.landed.label",
     description: "Prepare for arrival and complete your Anmeldung.",
+    descriptionKey: "service.paths.badge.landed.description",
     iconKey: "plane-landing",
   },
   {
     id: "settled",
     label: "Settled",
+    labelKey: "service.paths.badge.settled.label",
     description: "Complete every step on the path.",
+    descriptionKey: "service.paths.badge.settled.description",
     iconKey: "home",
   },
 ];

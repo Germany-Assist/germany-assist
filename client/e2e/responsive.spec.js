@@ -8,8 +8,9 @@ async function assertNoOverflow(page, path, role) {
   await installApiMocks(page, { role });
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto(path);
-  await page.waitForLoadState("networkidle");
+  await page.waitForLoadState("domcontentloaded");
   await page.evaluate(() => document.fonts?.ready);
+  await page.waitForTimeout(500);
   await expect(page.locator("body")).toBeVisible();
   await expectNoHorizontalScroll(page);
 }

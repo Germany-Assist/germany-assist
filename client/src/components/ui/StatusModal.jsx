@@ -8,37 +8,44 @@ import {
   Shield,
 } from "lucide-react";
 import React, { useEffect, useId, useRef, useState } from "react";
+import { useT } from "../../i18n";
 
 const STYLES = {
   success: {
     icon: <CheckCircle2 size={48} className="animate-bounce motion-reduce:animate-none" />,
     bgIcon: "bg-emerald-500/10 text-emerald-500",
-    title: "Success!",
+    titleKey: "public.status.success",
+    titleFallback: "Success!",
   },
   error: {
     icon: <AlertCircle size={48} className="animate-pulse motion-reduce:animate-none" />,
     bgIcon: "bg-rose-500/10 text-rose-500",
-    title: "System Error",
+    titleKey: "public.status.error",
+    titleFallback: "System Error",
   },
   warning: {
     icon: <AlertCircle size={48} />,
     bgIcon: "bg-amber-500/10 text-amber-500",
-    title: "Wait a moment",
+    titleKey: "public.status.warning",
+    titleFallback: "Wait a moment",
   },
   info: {
     icon: <Info size={48} />,
     bgIcon: "bg-cyan-500/10 text-cyan-500",
-    title: "Information",
+    titleKey: "public.status.info",
+    titleFallback: "Information",
   },
   operation: {
     icon: <Shield size={48} className="animate-pulse motion-reduce:animate-none" />,
     bgIcon: "bg-red-500/10 text-red-600",
-    title: "Confirm Operation",
+    titleKey: "public.status.operation",
+    titleFallback: "Confirm Operation",
   },
   input: {
     icon: <MessageSquare size={48} />,
     bgIcon: "bg-blue-500/10 text-blue-500",
-    title: "Action Required",
+    titleKey: "public.status.input",
+    titleFallback: "Action Required",
   },
 };
 
@@ -122,16 +129,22 @@ function StatusModal({
   type = "success",
   title,
   message = "",
-  buttonText = "Continue",
-  secondaryButtonText = "Cancel",
+  buttonText,
+  secondaryButtonText,
   autoCloseMs = 0,
   showInput = false,
-  inputPlaceholder = "Enter reason...",
+  inputPlaceholder,
 }) {
+  const t = useT();
   const [inputValue, setInputValue] = useState("");
   const titleId = useId();
   const descriptionId = useId();
   const panelRef = useDialogFocus(isOpen, onClose);
+  const resolvedButtonText = buttonText ?? t("public.status.continue", "Continue");
+  const resolvedSecondaryButtonText =
+    secondaryButtonText ?? t("public.status.cancel", "Cancel");
+  const resolvedInputPlaceholder =
+    inputPlaceholder ?? t("public.status.placeholder", "Enter reason...");
 
   useEffect(() => {
     if (isOpen) setInputValue("");
@@ -147,7 +160,7 @@ function StatusModal({
 
   const currentStyle = STYLES[type] || STYLES.success;
   const isConfirmation = !!onConfirm;
-  const heading = title || currentStyle.title;
+  const heading = title || t(currentStyle.titleKey, currentStyle.titleFallback);
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
@@ -170,7 +183,7 @@ function StatusModal({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close dialog"
+          aria-label={t("public.status.close", "Close dialog")}
           className="absolute top-6 right-6 h-11 w-11 inline-flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-white transition rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <X size={18} aria-hidden="true" />
@@ -203,13 +216,13 @@ function StatusModal({
           {showInput && (
             <div className="w-full mb-6">
               <label htmlFor="status-modal-input" className="sr-only">
-                {inputPlaceholder}
+                {resolvedInputPlaceholder}
               </label>
               <textarea
                 id="status-modal-input"
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
-                placeholder={inputPlaceholder}
+                placeholder={resolvedInputPlaceholder}
                 className="w-full min-h-[120px] p-4 rounded-2xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-white/5 text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-blue-500/20 transition-all resize-none"
               />
             </div>
@@ -222,7 +235,7 @@ function StatusModal({
                 onClick={onClose}
                 className="flex-1 px-6 py-4 rounded-2xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
-                {secondaryButtonText}
+                {resolvedSecondaryButtonText}
               </button>
             )}
 
@@ -237,7 +250,7 @@ function StatusModal({
                     : "bg-zinc-900 text-white dark:bg-white dark:text-black shadow-lg shadow-black/10"
                 }`}
             >
-              {buttonText} <ArrowRight size={16} aria-hidden="true" />
+              {resolvedButtonText} <ArrowRight size={16} aria-hidden="true" />
             </button>
           </div>
         </div>

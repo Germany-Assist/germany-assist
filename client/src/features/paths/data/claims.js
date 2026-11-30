@@ -115,4 +115,23 @@ export const resolveClaims = (ids = [], date = new Date()) => {
   return result;
 };
 
+/**
+ * Resolves the human-readable parts of a claim through the service namespace.
+ * The effective window and stale flag stay untouched so the UI keeps showing
+ * the fallback (never a stale figure) in every language.
+ */
+export const localizeClaim = (claim, t) => {
+  if (!claim || typeof t !== "function") return claim;
+  const base = `service.paths.claim.${claim.id}`;
+  return {
+    ...claim,
+    label: t(`${base}.label`, claim.label),
+    value: claim.stale
+      ? t(`${base}.fallback`, claim.value)
+      : t(`${base}.value`, claim.value),
+    detail: t(`${base}.detail`, claim.detail),
+    fallback: t(`${base}.fallback`, claim.fallback),
+  };
+};
+
 export const CLAIM_IDS = Object.freeze(Object.keys(CLAIMS));

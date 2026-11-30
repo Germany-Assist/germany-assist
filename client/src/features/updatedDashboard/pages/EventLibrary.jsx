@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Calendar, RefreshCw, Video, ArrowLeft, ExternalLink } from "lucide-react";
 import { getMyEvents } from "../../../api/providerPortalApi";
+import { useT } from "../../../i18n";
 import {
   PageHeader,
   Card,
@@ -27,6 +28,7 @@ function recordingUrl(event) {
 }
 
 export default function EventLibrary() {
+  const t = useT();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -38,11 +40,11 @@ export default function EventLibrary() {
       const data = await getMyEvents({ limit: 100 });
       setEvents(Array.isArray(data?.data) ? data.data : []);
     } catch (err) {
-      setError(errorText(err));
+      setError(errorText(err, t));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     load();
@@ -61,17 +63,17 @@ export default function EventLibrary() {
   return (
     <div style={{ animation: "fadeUp 0.3s ease both" }}>
       <PageHeader
-        title="Event Library"
-        subtitle="Past Germany Assist sessions. A recording link is shown only when the events API publishes one."
+        title={t("provider.nav.eventLibrary")}
+        subtitle={t("provider.eventLibrary.subtitle")}
         actions={
           <>
             <Link to="/updated-dashboard/events">
               <Button variant="secondary" icon={ArrowLeft}>
-                Upcoming events
+                {t("provider.eventLibrary.upcoming")}
               </Button>
             </Link>
             <Button variant="secondary" icon={RefreshCw} onClick={load}>
-              Refresh
+              {t("provider.common.refresh")}
             </Button>
           </>
         }
@@ -80,13 +82,13 @@ export default function EventLibrary() {
       <ErrorBox>{error}</ErrorBox>
 
       {loading ? (
-        <Loading label="Loading past events…" />
+        <Loading label={t("provider.eventLibrary.loading")} />
       ) : pastEvents.length === 0 ? (
         <Card>
           <EmptyState
             icon={Video}
-            title="No past events yet"
-            text="When a session finishes it will appear here. Recordings are listed only after the events API publishes a recording link."
+            title={t("provider.eventLibrary.emptyTitle")}
+            text={t("provider.eventLibrary.emptyText")}
           />
         </Card>
       ) : (
@@ -117,9 +119,11 @@ export default function EventLibrary() {
                     <div style={{ display: "flex", gap: "7px", flexWrap: "wrap", alignItems: "center" }}>
                       <span style={{ fontSize: "13.5px", fontWeight: 700 }}>{event.title}</span>
                       <Badge tone={event.status === "completed" ? "blue" : "gray"}>
-                        {event.status === "completed" ? "Recorded session" : "Past event"}
+                        {event.status === "completed"
+                          ? t("provider.eventLibrary.recorded")
+                          : t("provider.eventLibrary.past")}
                       </Badge>
-                      {event.isRecorded && <Badge tone="green">Always recorded</Badge>}
+                      {event.isRecorded && <Badge tone="green">{t("provider.events.alwaysRecorded")}</Badge>}
                     </div>
                     <div
                       style={{
@@ -134,7 +138,13 @@ export default function EventLibrary() {
                       <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
                         <Calendar size={12} /> {formatDate(event.eventDate)}
                       </span>
-                      {event.hostName && <span>Host: {event.hostName}</span>}
+                      {event.hostName && (
+                        <span>
+                          {t("provider.eventLibrary.host", {
+                            host: event.hostName,
+                          })}
+                        </span>
+                      )}
                     </div>
                     {event.description && (
                       <div
@@ -152,7 +162,7 @@ export default function EventLibrary() {
                       {url ? (
                         <a href={url} target="_blank" rel="noreferrer">
                           <Button variant="primary" icon={ExternalLink}>
-                            Open recording
+                            {t("provider.eventLibrary.openRecording")}
                           </Button>
                         </a>
                       ) : (
@@ -167,7 +177,7 @@ export default function EventLibrary() {
                             display: "inline-block",
                           }}
                         >
-                          Recording details will appear here once published.
+                          {t("provider.eventLibrary.recordingPending")}
                         </div>
                       )}
                     </div>

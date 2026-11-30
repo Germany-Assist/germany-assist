@@ -8,6 +8,7 @@ import {
   MessageCircle,
   Mail,
 } from "lucide-react";
+import { useT } from "../../i18n";
 
 const X_ICON_PATH = "M4 4l11.7 16H16l-11.7-16z M4 20l6.7-9.1M13.3 9l6.7-9";
 
@@ -70,6 +71,7 @@ function useDialogFocus(isOpen, onClose) {
 }
 
 const ShareSheet = ({ isOpen, onClose, url = "", title = "" }) => {
+  const t = useT();
   const [copyState, setCopyState] = useState("idle");
   const [shareError, setShareError] = useState(null);
   const titleId = useId();
@@ -86,7 +88,7 @@ const ShareSheet = ({ isOpen, onClose, url = "", title = "" }) => {
 
   const shareText = title
     ? `${title} · Germany Assist`
-    : "Discover this service on Germany Assist";
+    : t("public.share.discover", "Discover this service on Germany Assist");
   const encodedUrl = encodeURIComponent(url);
   const encodedText = encodeURIComponent(shareText);
   const canShareNatively =
@@ -143,8 +145,9 @@ const ShareSheet = ({ isOpen, onClose, url = "", title = "" }) => {
     },
     {
       name: "Email",
+      nameKey: "public.share.emailApp",
       href: `mailto:?subject=${encodeURIComponent(
-        title || "A service on Germany Assist",
+        title || t("public.share.emailSubject", "A service on Germany Assist"),
       )}&body=${encodedText}%20${encodedUrl}`,
       className: "text-amber-500 bg-amber-500/10",
       icon: <Mail size={22} aria-hidden="true" />,
@@ -157,7 +160,12 @@ const ShareSheet = ({ isOpen, onClose, url = "", title = "" }) => {
       await navigator.share({ title: shareText, text: shareText, url });
     } catch (err) {
       if (err?.name !== "AbortError") {
-        setShareError("Sharing was cancelled or is not available on this device.");
+        setShareError(
+          t(
+            "public.share.error",
+            "Sharing was cancelled or is not available on this device.",
+          ),
+        );
       }
     }
   };
@@ -174,7 +182,12 @@ const ShareSheet = ({ isOpen, onClose, url = "", title = "" }) => {
       window.setTimeout(() => setCopyState("idle"), 2500);
     } catch {
       setCopyState("failed");
-      setShareError("We could not copy the link. Please copy it manually.");
+      setShareError(
+        t(
+          "public.share.copyError",
+          "We could not copy the link. Please copy it manually.",
+        ),
+      );
     }
   };
 
@@ -201,7 +214,7 @@ const ShareSheet = ({ isOpen, onClose, url = "", title = "" }) => {
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close share dialog"
+          aria-label={t("public.share.close", "Close share dialog")}
           className="absolute right-6 top-6 h-11 w-11 inline-flex items-center justify-center rounded-full hover:bg-light-100 dark:hover:bg-dark-800 transition-colors text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <X size={20} aria-hidden="true" />
@@ -212,10 +225,15 @@ const ShareSheet = ({ isOpen, onClose, url = "", title = "" }) => {
             id={titleId}
             className="text-2xl font-bold text-slate-900 dark:text-white mb-1 pr-8"
           >
-            {title ? `Share ${title}` : "Share this service"}
+            {title
+              ? t("public.share.titleWith", "Share {title}", { title })
+              : t("public.share.title", "Share this service")}
           </h2>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Invite others to discover this service on Germany Assist.
+            {t(
+              "public.share.subtitle",
+              "Invite others to discover this service on Germany Assist.",
+            )}
           </p>
         </div>
 
@@ -227,7 +245,7 @@ const ShareSheet = ({ isOpen, onClose, url = "", title = "" }) => {
               className="w-full flex items-center justify-center gap-2 rounded-2xl bg-accent px-4 py-3 text-xs font-black uppercase tracking-widest text-white hover:brightness-110 transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
             >
               <Share2 size={16} aria-hidden="true" />
-              Share via device
+              {t("public.share.native", "Share via device")}
             </button>
           </div>
         )}
@@ -240,7 +258,9 @@ const ShareSheet = ({ isOpen, onClose, url = "", title = "" }) => {
               href={app.href}
               target={app.name === "Messenger" || app.name === "Email" ? undefined : "_blank"}
               rel={app.name === "Messenger" || app.name === "Email" ? undefined : "noopener noreferrer"}
-              aria-label={`Share via ${app.name}`}
+              aria-label={t("public.share.via", "Share via {app}", {
+                app: app.nameKey ? t(app.nameKey) : app.name,
+              })}
               className="flex flex-col items-center gap-2 group rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 dark:focus-visible:ring-offset-dark-900"
             >
               <div
@@ -249,7 +269,7 @@ const ShareSheet = ({ isOpen, onClose, url = "", title = "" }) => {
                 {app.icon}
               </div>
               <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                {app.name}
+                {app.nameKey ? t(app.nameKey) : app.name}
               </span>
             </a>
           ))}
@@ -258,7 +278,7 @@ const ShareSheet = ({ isOpen, onClose, url = "", title = "" }) => {
         {/* Copy Link Input Bar */}
         <div className="mt-4 bg-light-50 p-8 dark:bg-dark-800/40">
           <label htmlFor="share-url" className="sr-only">
-            Shareable link
+            {t("public.share.linkLabel", "Shareable link")}
           </label>
           <div className="flex items-center gap-2 rounded-2xl border border-light-200 bg-white p-1.5 transition-all focus-within:ring-2 focus-within:ring-accent/20 dark:border-white/5 dark:bg-dark-900">
             <input
@@ -281,11 +301,12 @@ const ShareSheet = ({ isOpen, onClose, url = "", title = "" }) => {
             >
               {copyState === "copied" ? (
                 <>
-                  <Check size={14} aria-hidden="true" /> Copied
+                  <Check size={14} aria-hidden="true" />{" "}
+                  {t("public.share.copied", "Copied")}
                 </>
               ) : (
                 <>
-                  <Copy size={14} aria-hidden="true" /> Copy
+                  <Copy size={14} aria-hidden="true" /> {t("public.share.copy", "Copy")}
                 </>
               )}
             </button>
@@ -300,7 +321,8 @@ const ShareSheet = ({ isOpen, onClose, url = "", title = "" }) => {
                 : "text-emerald-600 dark:text-emerald-400"
             }`}
           >
-            {copyState === "copied" && "Link copied to clipboard."}
+            {copyState === "copied" &&
+              t("public.share.copiedNotice", "Link copied to clipboard.")}
             {shareError && (
               <span className="flex items-start gap-1">
                 <AlertCircle size={12} className="mt-0.5 shrink-0" aria-hidden="true" />

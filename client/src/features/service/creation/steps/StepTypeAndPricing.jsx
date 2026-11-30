@@ -9,8 +9,10 @@ import {
   Clock,
   Users,
 } from "lucide-react";
+import { useT } from "../../../../i18n/index.jsx";
 
 const StepTypeAndPricing = ({ data, onUpdate, onNext, onBack }) => {
+  const t = useT();
   // Logic: Ensure we have at least one valid entry based on the type
   const isInvalid =
     !data.type ||
@@ -64,10 +66,10 @@ const StepTypeAndPricing = ({ data, onUpdate, onNext, onBack }) => {
     <div className="space-y-8 animate-in fade-in slide-in-from-right-4 duration-500">
       <div>
         <h1 className="text-4xl font-bold text-slate-900 dark:text-white leading-tight">
-          Pricing & Structure
+          {t("service.create.pricing.title")}
         </h1>
         <p className="text-slate-500 dark:text-slate-400 mt-3 text-lg">
-          Define how you offer this service and your capacity.
+          {t("service.create.pricing.subtitle")}
         </p>
       </div>
 
@@ -89,9 +91,11 @@ const StepTypeAndPricing = ({ data, onUpdate, onNext, onBack }) => {
           />
           <div>
             <p className="font-bold text-sm text-slate-900 dark:text-white">
-              One-Time
+              {t("service.create.pricing.oneTime")}
             </p>
-            <p className="text-xs text-slate-500">Fixed Tiers & Delivery</p>
+            <p className="text-xs text-slate-500">
+              {t("service.create.pricing.oneTimeHint")}
+            </p>
           </div>
         </button>
 
@@ -111,9 +115,11 @@ const StepTypeAndPricing = ({ data, onUpdate, onNext, onBack }) => {
           />
           <div>
             <p className="font-bold text-sm text-slate-900 dark:text-white">
-              Timeline
+              {t("service.create.pricing.timeline")}
             </p>
-            <p className="text-xs text-slate-500">Schedules & Capacity</p>
+            <p className="text-xs text-slate-500">
+              {t("service.create.pricing.timelineHint")}
+            </p>
           </div>
         </button>
       </div>
@@ -123,7 +129,7 @@ const StepTypeAndPricing = ({ data, onUpdate, onNext, onBack }) => {
         {data.type === "oneTime" && (
           <div className="space-y-4 animate-in slide-in-from-top-2 duration-300">
             <label className="block text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-2 ml-1">
-              Service Variants
+              {t("service.create.pricing.variants")}
             </label>
             {(data.variants || []).map((variant, idx) => (
               <div
@@ -132,7 +138,7 @@ const StepTypeAndPricing = ({ data, onUpdate, onNext, onBack }) => {
               >
                 <div className="flex-1 space-y-3">
                   <input
-                    placeholder="Variant Name (e.g. Basic Package)"
+                    placeholder={t("service.create.pricing.variantName")}
                     className="w-full p-2 bg-transparent border-b border-light-700 dark:border-white/10 text-slate-900 dark:text-white focus:border-accent outline-none"
                     value={variant.label}
                     onChange={(e) => {
@@ -149,7 +155,7 @@ const StepTypeAndPricing = ({ data, onUpdate, onNext, onBack }) => {
                       />
                       <input
                         type="number"
-                        placeholder="Delivery Time in Days (e.g. 3) leave zero for unknown delivery times"
+                        placeholder={t("service.create.pricing.deliveryTime")}
                         className="w-full pl-8 p-2 text-sm border border-light-700 dark:border-white/10 rounded-lg bg-transparent text-slate-900 dark:text-white focus:border-accent outline-none"
                         value={variant.deliveryTime}
                         onChange={(e) => {
@@ -161,7 +167,7 @@ const StepTypeAndPricing = ({ data, onUpdate, onNext, onBack }) => {
                     </div>
                     <input
                       type="number"
-                      placeholder="Price"
+                      placeholder={t("service.create.pricing.price")}
                       className="w-24 p-2 text-sm border border-light-700 dark:border-white/10 rounded-lg bg-transparent text-slate-900 dark:text-white focus:border-accent outline-none"
                       value={variant.price}
                       onChange={(e) => {
@@ -175,6 +181,7 @@ const StepTypeAndPricing = ({ data, onUpdate, onNext, onBack }) => {
                 <button
                   type="button"
                   onClick={() => removeItem(idx)}
+                  aria-label={t("service.create.pricing.removeItem")}
                   className="mt-2 text-slate-400 hover:text-red-500 transition-colors"
                 >
                   <Trash2 size={18} />
@@ -187,7 +194,7 @@ const StepTypeAndPricing = ({ data, onUpdate, onNext, onBack }) => {
         {data.type === "timeline" && (
           <div className="space-y-4 animate-in slide-in-from-top-2 duration-300">
             <label className="block text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-2 ml-1">
-              Service Timelines
+              {t("service.create.pricing.timelines")}
             </label>
             {(data.timelines || []).map((timeline, idx) => (
               <div
@@ -196,7 +203,7 @@ const StepTypeAndPricing = ({ data, onUpdate, onNext, onBack }) => {
               >
                 <div className="flex gap-4">
                   <input
-                    placeholder="Batch label (e.g. Winter Intake)"
+                    placeholder={t("service.create.pricing.batchLabel")}
                     className="flex-1 bg-transparent border-b border-light-700 dark:border-white/10 text-slate-900 dark:text-white font-bold py-2 focus:border-accent outline-none"
                     value={timeline.label}
                     onChange={(e) => {
@@ -212,7 +219,7 @@ const StepTypeAndPricing = ({ data, onUpdate, onNext, onBack }) => {
                     />
                     <input
                       type="number"
-                      placeholder="Max Ppl"
+                      placeholder={t("service.create.pricing.maxPeople")}
                       className="w-full bg-transparent border-b border-light-700 dark:border-white/10 text-slate-900 dark:text-white font-bold py-2 pl-5 focus:border-accent outline-none"
                       value={timeline.maxParticipants}
                       onChange={(e) => {
@@ -224,7 +231,7 @@ const StepTypeAndPricing = ({ data, onUpdate, onNext, onBack }) => {
                   </div>
                   <input
                     type="number"
-                    placeholder="Price"
+                    placeholder={t("service.create.pricing.price")}
                     className="w-[20%] bg-transparent border-b border-light-700 dark:border-white/10 text-slate-900 dark:text-white font-bold py-2 focus:border-accent outline-none"
                     value={timeline.price}
                     onChange={(e) => {
@@ -238,7 +245,7 @@ const StepTypeAndPricing = ({ data, onUpdate, onNext, onBack }) => {
                 <div className="grid grid-cols-3 gap-4">
                   <div>
                     <p className="text-[10px] uppercase font-bold text-slate-400 mb-1">
-                      Start
+                      {t("service.create.pricing.start")}
                     </p>
                     <input
                       type="date"
@@ -253,7 +260,7 @@ const StepTypeAndPricing = ({ data, onUpdate, onNext, onBack }) => {
                   </div>
                   <div>
                     <p className="text-[10px] uppercase font-bold text-slate-400 mb-1">
-                      End
+                      {t("service.create.pricing.end")}
                     </p>
                     <input
                       type="date"
@@ -268,7 +275,7 @@ const StepTypeAndPricing = ({ data, onUpdate, onNext, onBack }) => {
                   </div>
                   <div>
                     <p className="text-[10px] uppercase font-bold text-slate-400 mb-1">
-                      Deadline
+                      {t("service.create.pricing.deadline")}
                     </p>
                     <input
                       type="date"
@@ -285,6 +292,7 @@ const StepTypeAndPricing = ({ data, onUpdate, onNext, onBack }) => {
                 <button
                   type="button"
                   onClick={() => removeItem(idx)}
+                  aria-label={t("service.create.pricing.removeItem")}
                   className="absolute top-4 right-4 text-slate-400 hover:text-red-500"
                 >
                   <Trash2 size={16} />
@@ -300,8 +308,10 @@ const StepTypeAndPricing = ({ data, onUpdate, onNext, onBack }) => {
             onClick={addItem}
             className="w-full py-4 border-2 border-dashed border-light-700 dark:border-white/10 rounded-2xl text-slate-400 hover:border-accent hover:text-accent hover:bg-accent/5 transition-all flex items-center justify-center gap-2 font-bold text-sm"
           >
-            <Plus size={18} /> Add{" "}
-            {data.type === "oneTime" ? "Variant" : "Timeline"}
+            <Plus size={18} />{" "}
+            {data.type === "oneTime"
+              ? t("service.create.pricing.addVariant")
+              : t("service.create.pricing.addTimeline")}
           </button>
         )}
       </div>
@@ -321,7 +331,7 @@ const StepTypeAndPricing = ({ data, onUpdate, onNext, onBack }) => {
           onClick={onNext}
           className="flex-1 flex items-center justify-center gap-2 bg-slate-900 dark:bg-white disabled:opacity-20 text-white dark:text-black font-bold py-4 rounded-2xl transition-all shadow-xl hover:bg-accent hover:text-white active:scale-95"
         >
-          Next: Media <ChevronRight size={18} />
+          {t("service.create.pricing.next")} <ChevronRight size={18} />
         </button>
       </div>
     </div>

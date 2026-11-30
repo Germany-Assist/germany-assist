@@ -7,10 +7,12 @@ import LanguageSwitcher from "../components/ui/LanguageSwitcher";
 import { useActiveRoute, filterRoutesByRole } from "../utils/routeUtils";
 import { routesConfig } from "../config/routesConfig";
 import { Avatar, cx } from "../features/Dashboard/clientUi";
+import { useT } from "../i18n/index.jsx";
 
 export default function DashboardPage() {
+  const t = useT();
   const { profile } = useProfile();
-  const { label } = useActiveRoute();
+  const { label, labelKey } = useActiveRoute();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const role = profile?.role;
@@ -44,7 +46,7 @@ export default function DashboardPage() {
       <div className="flex min-h-screen items-center justify-center bg-slate-50">
         <div role="status" className="flex items-center gap-3 text-slate-600">
           <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
-          <span>Loading your dashboard…</span>
+          <span>{t("client.dashboard.loading")}</span>
         </div>
       </div>
     );
@@ -53,7 +55,7 @@ export default function DashboardPage() {
   const displayName =
     [profile.firstName, profile.lastName].filter(Boolean).join(" ") ||
     profile.email ||
-    "Account";
+    t("client.dashboard.accountFallback");
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -61,7 +63,7 @@ export default function DashboardPage() {
         href="#dashboard-main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-sky-700 focus:shadow-lg"
       >
-        Skip to dashboard content
+        {t("client.dashboard.skipToContent")}
       </a>
 
       <DashboardSideBar
@@ -76,7 +78,7 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              aria-label="Open navigation menu"
+              aria-label={t("client.dashboard.openMenu")}
               aria-expanded={mobileOpen}
               aria-controls="dashboard-sidebar"
               className="flex h-11 w-11 items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 lg:hidden"
@@ -86,10 +88,10 @@ export default function DashboardPage() {
 
             <div className="min-w-0 flex-1">
               <p className="hidden text-xs font-medium uppercase tracking-wide text-slate-400 sm:block">
-                Dashboard
+                {t("client.dashboard.eyebrow")}
               </p>
               <h1 className="truncate text-lg font-semibold text-slate-900 sm:text-xl">
-                {label}
+                {t(labelKey, label)}
               </h1>
             </div>
 
@@ -97,13 +99,13 @@ export default function DashboardPage() {
               <LanguageSwitcher compact className="hidden sm:inline-flex" />
               <Link
                 to="/"
-                aria-label="Back to main site"
-                title="Back to main site"
+                aria-label={t("client.dashboard.backToSite")}
+                title={t("client.dashboard.backToSite")}
                 className="flex min-h-11 items-center gap-2 rounded-xl px-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
               >
                 <Home size={19} aria-hidden="true" />
                 <span className="hidden text-sm font-semibold xl:inline">
-                  Main site
+                  {t("client.dashboard.mainSite")}
                 </span>
               </Link>
               {notificationsRoute && (
@@ -111,8 +113,10 @@ export default function DashboardPage() {
                   to={notificationsRoute}
                   aria-label={
                     profile.unReadNotifications
-                      ? `Notifications, ${profile.unReadNotifications} unread`
-                      : "Notifications"
+                      ? t("client.dashboard.notificationsUnread", null, {
+                          count: profile.unReadNotifications,
+                        })
+                      : t("client.notifications.title")
                   }
                   className="relative flex h-11 w-11 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
                 >
@@ -128,7 +132,7 @@ export default function DashboardPage() {
               )}
               <Link
                 to={profileRoute}
-                aria-label="Open your account profile"
+                aria-label={t("client.dashboard.openProfile")}
                 className={cx(
                   "flex min-h-11 items-center gap-2 rounded-xl px-1.5 py-1 text-left hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700",
                 )}

@@ -3,8 +3,10 @@ import { Outlet, useLocation } from "react-router-dom";
 import UpdatedDashboardSidebar from "./UpdatedDashboardSidebar";
 import UpdatedDashboardTopbar from "./UpdatedDashboardTopbar";
 import { useMediaQuery } from "./ui";
+import { useT } from "../../i18n";
 
 export default function UpdatedDashboardLayout() {
+  const t = useT();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const isDesktop = useMediaQuery("(min-width: 1024px)");
@@ -117,7 +119,7 @@ export default function UpdatedDashboardLayout() {
           ref={overlayRef}
           type="button"
           className="ga-portal-overlay"
-          aria-label="Close navigation menu"
+          aria-label={t("provider.portal.closeNav")}
           onClick={closeSidebar}
         />
       )}

@@ -1,0 +1,978 @@
+const messages = {
+  // Portal shell
+  "provider.portal.title": "Provider Portal",
+  "provider.portal.navAria": "Provider portal navigation",
+  "provider.portal.closeNav": "Close navigation menu",
+  "provider.portal.openNav": "Open navigation menu",
+  "provider.portal.expandSidebar": "Expand sidebar",
+  "provider.portal.collapseSidebar": "Collapse sidebar",
+  "provider.portal.mainSite": "Main site",
+  "provider.portal.verificationAction": "Verification action needed",
+
+  "provider.role.serviceProvider": "Service Provider",
+  "provider.role.admin": "Admin",
+  "provider.role.superAdmin": "Super Admin",
+  "provider.role.client": "Client",
+  "provider.role.user": "User",
+
+  "provider.nav.overview": "Overview",
+  "provider.nav.work": "Work",
+  "provider.nav.account": "Account",
+  "provider.nav.help": "Help",
+  "provider.nav.notifications": "Notifications",
+  "provider.nav.disputes": "Disputes",
+  "provider.nav.eventLibrary": "Event Library",
+  "provider.nav.clients": "Clients",
+  "provider.nav.profile": "Profile",
+  "provider.nav.verificationCentre": "Verification Centre",
+  "provider.nav.settings": "Settings",
+  "provider.nav.guide": "Guide",
+
+  "provider.topbar.orderDetails": "Order details",
+  "provider.topbar.editService": "Edit service",
+  "provider.topbar.newService": "New service",
+  "provider.topbar.backToMain": "Back to main site",
+  "provider.topbar.openNotifications": "Open notifications",
+  "provider.topbar.openMessages": "Open messages",
+  "provider.topbar.helpGuide": "Help & Guide",
+  "provider.topbar.openHelpGuide": "Open help and guide",
+  "provider.topbar.openProfile": "Open your profile",
+
+  // Shared
+  "provider.common.refresh": "Refresh",
+  "provider.common.open": "Open",
+  "provider.common.send": "Send",
+  "provider.common.view": "View",
+  "provider.common.edit": "Edit",
+  "provider.common.details": "Details",
+  "provider.common.chat": "Chat",
+  "provider.common.all": "All",
+  "provider.common.unread": "Unread",
+  "provider.common.saving": "Saving…",
+  "provider.common.copied": "Copied",
+  "provider.common.copy": "Copy",
+  "provider.common.service": "Service",
+  "provider.common.serviceOrder": "Service order",
+  "provider.common.name": "Name",
+  "provider.common.phone": "Phone",
+  "provider.common.notProvided": "Not provided",
+  "provider.common.bank": "Bank",
+  "provider.common.theClient": "the client",
+  "provider.common.free": "Free",
+  "provider.common.done": "Done",
+  "provider.common.previous": "Previous",
+  "provider.common.next": "Next",
+  "provider.common.pageOf": "Page {page} of {pages}",
+
+  "provider.table.service": "Service",
+  "provider.table.client": "Client",
+  "provider.table.order": "Order",
+  "provider.table.placed": "Placed",
+  "provider.table.amount": "Amount",
+  "provider.table.status": "Status",
+  "provider.table.action": "Action",
+  "provider.table.type": "Type",
+  "provider.table.price": "Price",
+  "provider.table.rating": "Rating",
+  "provider.table.date": "Date",
+
+  // Static status labels
+  "provider.status.active": "Active",
+  "provider.status.pending": "Pending",
+  "provider.status.pendingAcceptance": "Pending acceptance",
+  "provider.status.delivered": "Delivered",
+  "provider.status.awaitingReview": "Delivered — awaiting review",
+  "provider.status.completed": "Completed",
+  "provider.status.cancelled": "Cancelled",
+  "provider.status.refunded": "Refunded",
+  "provider.status.draft": "Draft",
+  "provider.status.online": "Online",
+  "provider.status.offline": "Offline",
+  "provider.status.underReview": "Under review",
+  "provider.status.approved": "Approved",
+  "provider.status.rejected": "Rejected",
+  "provider.status.archived": "Archived",
+  "provider.status.open": "Open",
+  "provider.status.inReview": "In review",
+  "provider.status.resolved": "Resolved",
+  "provider.status.unknown": "Unknown",
+  "provider.status.notSubmitted": "Not submitted",
+  "provider.status.requested": "Requested",
+  "provider.status.processing": "Processing",
+  "provider.status.paid": "Paid",
+  "provider.status.failed": "Failed",
+
+  "provider.type.timeline": "Course / timeline",
+  "provider.type.oneTime": "One-time service",
+  "provider.type.course": "Course",
+  "provider.type.oneTimeShort": "One-time",
+
+  "provider.time.justNow": "just now",
+  "provider.time.minutesAgo": "{count}m ago",
+  "provider.time.hoursAgo": "{count}h ago",
+  "provider.time.daysAgo": "{count}d ago",
+
+  "provider.ui.closeDialog": "Close dialog",
+  "provider.ui.genericError": "Something went wrong",
+
+  // Dashboard
+  "provider.dashboard.welcome": "Welcome back, {name} 👋",
+  "provider.dashboard.welcomeAnonymous": "Welcome back 👋",
+  "provider.dashboard.loading": "Loading your dashboard…",
+  "provider.dashboard.subtitle":
+    "Here is a live snapshot of your earnings, orders and listings.",
+  "provider.dashboard.addService": "Add service",
+  "provider.stat.pendingEarnings": "Pending earnings",
+  "provider.stat.inEscrowUntilDelivery": "In escrow until delivery",
+  "provider.stat.thisMonth": "This month",
+  "provider.stat.releasedToWallet": "Released to your wallet",
+  "provider.stat.inProgress": "{count} in progress",
+  "provider.dashboard.actionNeeded": "Action needed",
+  "provider.dashboard.actionNeededHint": "Orders that need your attention first",
+  "provider.dashboard.allOrders": "All orders →",
+  "provider.dashboard.noPendingOrders":
+    "No pending or active orders right now. New orders will appear here.",
+  "provider.dashboard.yourListings": "Your listings",
+  "provider.dashboard.yourListingsHint": "Live and pending services",
+  "provider.dashboard.ratedListings": "{count} rated listings",
+  "provider.dashboard.noListings": "No listings yet",
+  "provider.dashboard.eventsHint":
+    "Free live sessions from the Germany Assist team",
+  "provider.dashboard.browse": "Browse →",
+  "provider.stat.activeEvents": "Active events",
+  "provider.stat.totalRegistrations": "Total registrations",
+  "provider.dashboard.disputesUnderReview":
+    "{count} open dispute(s) under review",
+  "provider.dashboard.noOpenDisputes": "No open disputes",
+  "provider.dashboard.quickActions": "Quick actions",
+  "provider.dashboard.quickActionsHint":
+    "Everything you need to grow your practice",
+  "provider.quick.addServiceTitle": "Add a service",
+  "provider.quick.addServiceText":
+    "Create a new listing and request publish.",
+  "provider.quick.browseEventsTitle": "Browse events",
+  "provider.quick.browseEventsText":
+    "Free, recorded sessions from the platform team.",
+  "provider.quick.inviteClientTitle": "Invite a client",
+  "provider.quick.inviteClientText": "Share your personal signup link.",
+  "provider.quick.withdrawText": "Move your available balance to your bank.",
+
+  // Messages
+  "provider.messages.subtitle":
+    "Order-linked and direct conversations with your clients.",
+  "provider.messages.missingConversation":
+    "No conversation with {email} exists yet. A thread appears here after the client orders a service or starts a chat.",
+  "provider.messages.conversations": "Conversations",
+  "provider.messages.total": "{count} total",
+  "provider.messages.unreadSuffix": " · {count} unread",
+  "provider.messages.searchPlaceholder": "Search clients…",
+  "provider.messages.loading": "Loading conversations…",
+  "provider.messages.emptyTitle": "No conversations",
+  "provider.messages.emptyText":
+    "When a client orders a service or starts a chat, the conversation appears here.",
+  "provider.messages.noMessages": "No messages yet",
+  "provider.messages.selectTitle": "Select a conversation",
+  "provider.messages.selectText":
+    "Choose a client on the left to read the full thread and reply.",
+  "provider.messages.conversation": "Conversation",
+  "provider.messages.loadingThread": "Loading messages…",
+  "provider.messages.emptyThread":
+    "No messages yet. Say hello to set expectations early.",
+  "provider.messages.seen": " · seen",
+  "provider.messages.placeholder": "Write a message…",
+
+  // Notifications
+  "provider.notifications.subtitle":
+    "Stay on top of every order update, client message and payment event.",
+  "provider.notifications.markAll": "Mark all read",
+  "provider.notifications.allRead": "All notifications marked as read.",
+  "provider.notifications.feed": "Notification feed",
+  "provider.notifications.feedHint": "{unread} unread · {total} total",
+  "provider.notifications.loading": "Loading notifications…",
+  "provider.notifications.emptyText":
+    "Order updates, disputes and payment events will appear here.",
+  "provider.pref.title": "Notification preferences",
+  "provider.pref.subtitle": "Choose what reaches your inbox.",
+  "provider.pref.subtitleShort": "Choose what reaches your inbox",
+  "provider.pref.toggle": "Toggle {label}",
+  "provider.pref.footer":
+    "Preferences are saved automatically and apply to both in-app and email alerts.",
+  "provider.pref.disputeAlerts": "Dispute alerts",
+  "provider.pref.disputeAlertsHint":
+    "Get notified immediately when a dispute is raised.",
+  "provider.pref.orderUpdates": "Order updates",
+  "provider.pref.orderUpdatesHint":
+    "New orders, approvals and status changes.",
+  "provider.pref.payoutNotifications": "Payout notifications",
+  "provider.pref.payoutNotificationsHint":
+    "When payouts are processed or scheduled.",
+  "provider.pref.verificationReminders": "Verification reminders",
+  "provider.pref.verificationRemindersHint":
+    "Document expiry and re-upload requests.",
+  "provider.pref.clientMessages": "Client messages",
+  "provider.pref.clientMessagesHint": "New messages from your clients.",
+  "provider.pref.performanceReports": "Performance reports",
+  "provider.pref.performanceReportsHint":
+    "Weekly summary of your service performance.",
+
+  // Orders
+  "provider.orders.subtitle":
+    "Track every order from placement through delivery and payment release.",
+  "provider.orders.count": "{count} order(s)",
+  "provider.orders.escrowHint":
+    "Search is sent to the orders API. Escrow protects every payment until the order is complete.",
+  "provider.orders.searchPlaceholder": "Search client, service or order…",
+  "provider.orders.searchAria": "Search orders",
+  "provider.orders.loading": "Loading orders…",
+  "provider.orders.emptyTitle": "No orders in this view",
+  "provider.orders.emptySearch":
+    "No orders match that search. Try a different client, service or order number.",
+  "provider.orders.emptyText":
+    "When a client places an order it will appear in this list with its escrow status.",
+  "provider.orders.deliver": "Deliver",
+  "provider.orders.deliverTitle": "Submit your delivery",
+  "provider.orders.deliverSubtitle":
+    "The client gets 14 days to approve. Payment is released automatically if no dispute is raised.",
+  "provider.orders.deliverIntro":
+    "You are about to mark {service} as delivered for {client}.",
+  "provider.orders.noteLabel": "Delivery note (optional)",
+  "provider.orders.noteHint":
+    "If a conversation with this client exists, the note is sent as a chat message before the order is marked delivered.",
+  "provider.orders.notePlaceholder":
+    "What did you deliver? Add links or next steps for the client.",
+  "provider.orders.confirmDelivery": "Confirm delivery",
+  "provider.orders.submitted":
+    "Delivery submitted. The client has 14 days to approve.",
+  "provider.orders.submittedNoChat":
+    "Delivery submitted. No conversation with this client existed, so the note was not sent.",
+
+  // Order detail
+  "provider.orderDetail.notFoundTitle": "Order not found",
+  "provider.orderDetail.notFoundHeading": "We could not load this order",
+  "provider.orderDetail.notFoundText":
+    "Order #{orderId} was not found in your account, or the provider order-detail endpoint is not available on this server.",
+  "provider.orderDetail.backToOrders": "Back to orders",
+  "provider.orderDetail.title": "Order #{orderId}",
+  "provider.orderDetail.summary": "Order summary",
+  "provider.orderDetail.orderType": "Order type",
+  "provider.orderDetail.lastUpdated": "Last updated",
+  "provider.orderDetail.clientHint":
+    "Contact details returned by the orders API",
+  "provider.orderDetail.messageClient": "Message client",
+  "provider.orderDetail.deliverOrder": "Deliver order",
+  "provider.orderDetail.escrowTitle": "Escrow & delivery",
+  "provider.orderDetail.escrowText":
+    "Payment stays in escrow until the client approves delivery. If no dispute is raised, the server releases the order after the 14-day review window.",
+  "provider.orderDetail.deliveryStatus": "Delivery status: {status}",
+  "provider.orderDetail.disputeTitle": "Dispute",
+  "provider.orderDetail.reason": "Reason",
+  "provider.orderDetail.resolution": "Resolution",
+  "provider.orderDetail.noDispute": "No dispute is recorded for this order.",
+  "provider.orderDetail.loading": "Loading order details…",
+
+  // My services
+  "provider.myServices.title": "My Services",
+  "provider.myServices.subtitle":
+    "Your storefront on Germany Assist. Keep listings polished and up to date.",
+  "provider.myServices.add": "Add Service",
+  "provider.myServices.totalListings": "Total listings",
+  "provider.myServices.allStatuses": "All statuses",
+  "provider.myServices.liveVisible": "Live & visible",
+  "provider.myServices.beingChecked": "Being checked",
+  "provider.myServices.drafts": "Drafts",
+  "provider.myServices.notSubmitted": "Not submitted",
+  "provider.myServices.manage": "Manage listings",
+  "provider.myServices.shownOf": "{shown} shown of {total}",
+  "provider.myServices.searchPlaceholder": "Search your services…",
+  "provider.myServices.loading": "Loading your services…",
+  "provider.myServices.emptyTitle": "No services in this view",
+  "provider.myServices.emptyText":
+    "Create your first listing to start receiving orders.",
+  "provider.myServices.submit": "Submit",
+  "provider.myServices.resume": "Resume",
+  "provider.myServices.pause": "Pause",
+  "provider.myServices.archive": "Archive",
+  "provider.myServices.archiveAria": "Archive {title}",
+  "provider.myServices.liveAgain": "Service is live again.",
+  "provider.myServices.paused": "Service paused.",
+  "provider.myServices.submitted": "Listing submitted for review.",
+  "provider.myServices.archived":
+    "Listing archived (paused and hidden from clients). Resume it from Offline.",
+  "provider.myServices.archiveTitle": "Archive this listing?",
+  "provider.myServices.archiveSubtitle":
+    "Archiving hides the listing from clients and pauses new orders. You can restore it from the Offline tab.",
+  "provider.myServices.archiveBody":
+    "{title} will be paused. Existing orders and conversations are not affected.",
+  "provider.myServices.archiveConfirm": "Archive listing",
+
+  // Service editor
+  "provider.serviceEditor.editSubtitle":
+    "Update your listing. Draft and rejected listings can be edited and resubmitted.",
+  "provider.serviceEditor.newSubtitle":
+    "Create a listing for your storefront. You can save it as a draft or submit it for review.",
+  "provider.serviceEditor.back": "Back to services",
+  "provider.serviceEditor.loading": "Loading your service…",
+  "provider.serviceEditor.notFoundTitle": "Service not found",
+  "provider.serviceEditor.notFoundText":
+    "This listing does not exist or does not belong to your account.",
+  "provider.serviceEditor.statusTitle": "This listing is {status}",
+  "provider.serviceEditor.statusText":
+    "Only draft or rejected listings can be edited. Approved listings should be paused or archived from My Services if you need to take them offline.",
+
+  // Clients
+  "provider.clients.subtitle":
+    "Manage your client relationships and grow your practice with personal invites.",
+  "provider.clients.invite": "Invite Client",
+  "provider.clients.totalClients": "Total clients",
+  "provider.clients.allTime": "All time",
+  "provider.clients.invitesSent": "Invite links sent",
+  "provider.clients.awaitingSignup": "Awaiting signup",
+  "provider.clients.newInvites": "New invites",
+  "provider.clients.conversion": "Conversion",
+  "provider.clients.invitesAccepted": "Invites accepted",
+  "provider.clients.linkTitle": "Your personal signup link",
+  "provider.clients.linkHint":
+    "Share this link and every client who joins through it is attributed to you.",
+  "provider.clients.copyLink": "Copy link",
+  "provider.clients.qr": "QR code",
+  "provider.clients.newLink": "New link",
+  "provider.clients.count": "{count} client(s)",
+  "provider.clients.tableHint": "Invited clients and their signup progress.",
+  "provider.clients.loading": "Loading clients…",
+  "provider.clients.emptyTitle": "No client invites yet",
+  "provider.clients.emptyText":
+    "Send a personal invite by email or share your signup link.",
+  "provider.clients.inviteAction": "Invite a client",
+  "provider.clients.tabAccepted": "Sign up complete",
+  "provider.clients.tabInviteSent": "Invite sent",
+  "provider.clients.revoked": "Revoked",
+  "provider.clients.invitationDate": "Invitation date",
+  "provider.clients.signupDate": "Sign-up date",
+  "provider.clients.signedUp": "Signed up",
+  "provider.clients.newCode": "New code",
+  "provider.clients.revoke": "Revoke",
+  "provider.clients.linkCopied": "Invite link copied.",
+  "provider.clients.copyFailed":
+    "Could not copy the link. Please copy it manually.",
+  "provider.clients.linkRegenerated":
+    "A new invite link was generated. The old link no longer works.",
+  "provider.clients.emailRequired": "Add at least one email address.",
+  "provider.clients.invitesCreated":
+    "Invite(s) created for {count} recipient(s).",
+  "provider.clients.revokedToast": "Invite revoked.",
+  "provider.clients.codeRegenerated":
+    "A fresh invite code was generated for this client.",
+  "provider.clients.inviteTitle": "Invite a client",
+  "provider.clients.inviteSubtitle":
+    "Each recipient gets a personal signup link. Add up to 20 emails at once.",
+  "provider.clients.emailsLabel": "Recipient emails",
+  "provider.clients.emailsHint":
+    "Separate addresses with commas, spaces or new lines.",
+  "provider.clients.sendInvites": "Send invites",
+  "provider.clients.qrTitle": "Scan to sign up",
+  "provider.clients.qrSubtitle":
+    "Clients can point any camera at this code to open your signup page.",
+  "provider.clients.qrAlt": "Invite QR code",
+  "provider.clients.openPage": "Open page",
+
+  // Finance
+  "provider.finance.subtitle":
+    "Manage your earnings, request withdrawals and track every transaction from your GA Wallet.",
+  "provider.finance.withdraw": "Withdraw Funds",
+  "provider.finance.noPayoutPrefix":
+    "No payout account is saved. Add your account holder and IBAN in",
+  "provider.finance.noPayoutSuffix":
+    "before requesting a withdrawal.",
+  "provider.finance.availableHint": "Ready to withdraw · no fees",
+  "provider.finance.escrowHint": "In escrow until completion",
+  "provider.finance.monthRevenue": "This month's revenue",
+  "provider.finance.activeServices": "Active services",
+  "provider.finance.liveListings": "Live listings",
+  "provider.finance.disputeWarning":
+    "{count} order(s) under dispute review. Escrow funds stay protected until the resolution is final.",
+  "provider.finance.walletTitle": "Wallet at a glance",
+  "provider.finance.walletHint":
+    "How your money moves through escrow",
+  "provider.finance.rowEscrow": "Pending earnings (escrow)",
+  "provider.finance.rowAvailable": "Available to withdraw",
+  "provider.finance.rowProcessing": "Requested / processing",
+  "provider.finance.rowPaid": "Paid out to date",
+  "provider.finance.scheduleTitle": "Payout schedule",
+  "provider.finance.minimum": "Minimum withdrawal €50",
+  "provider.finance.scheduleEscrow":
+    "Funds are held in escrow until the client approves delivery (or after the 14-day review window if no dispute is raised).",
+  "provider.finance.scheduleCsv":
+    "Export a CSV for your tax records, or print a receipt for any individual transaction from the table below.",
+  "provider.finance.export": "Export transactions (CSV)",
+  "provider.finance.transactions": "Transactions",
+  "provider.finance.withdrawals": "Withdrawals",
+  "provider.finance.history": "Transaction history",
+  "provider.finance.historyHint":
+    "Net amounts released from escrow into your wallet.",
+  "provider.finance.exportShort": "Export CSV",
+  "provider.finance.noTransactions": "No transactions yet",
+  "provider.finance.noTransactionsText":
+    "Completed orders will appear here once payment is released.",
+  "provider.finance.gross": "Gross",
+  "provider.finance.net": "Net",
+  "provider.finance.grossEur": "Gross (EUR)",
+  "provider.finance.netEur": "Net (EUR)",
+  "provider.finance.receipt": "Receipt",
+  "provider.finance.printReceiptAria":
+    "Print receipt for order {orderId}",
+  "provider.finance.print": "Print",
+  "provider.finance.withdrawalsTitle": "Withdrawal requests",
+  "provider.finance.withdrawalsHint":
+    "Requested, processing and paid transfers.",
+  "provider.finance.noWithdrawals": "No withdrawals yet",
+  "provider.finance.noWithdrawalsText":
+    "Your first withdrawal will appear here with its reference number.",
+  "provider.finance.reference": "Reference",
+  "provider.finance.destination": "Destination",
+  "provider.finance.requested": "Requested",
+  "provider.finance.withdrawTitle": "Withdraw funds",
+  "provider.finance.withdrawSubtitle":
+    "Available balance: {amount} · Minimum withdrawal €50",
+  "provider.finance.amountLabel": "Amount to withdraw (€)",
+  "provider.finance.amountHint": "Minimum €50 · Available {amount}",
+  "provider.finance.amountRequired": "Enter an amount to withdraw.",
+  "provider.finance.amountInvalid": "Enter a valid amount.",
+  "provider.finance.amountMinimum": "The minimum withdrawal is €50.",
+  "provider.finance.amountMax": "You can withdraw up to {amount}.",
+  "provider.finance.amountNoPayout":
+    "Add payout details in Settings before requesting a withdrawal.",
+  "provider.finance.destinationLabel": "Destination account",
+  "provider.finance.noPayoutInlinePrefix":
+    "No payout account is saved. Add it in",
+  "provider.finance.noPayoutInlineSuffix": " first.",
+  "provider.finance.withdrawalAmount": "Withdrawal amount",
+  "provider.finance.processingFee": "Processing fee",
+  "provider.finance.youReceive": "You receive",
+  "provider.finance.processingNote":
+    "Processing takes 1–3 business days. You can cancel while the request is still pending.",
+  "provider.finance.confirm": "Confirm withdrawal",
+  "provider.finance.withdrawRequested":
+    "Withdrawal requested. Processing takes 1–3 business days.",
+  "provider.finance.withdrawalCancelled": "Withdrawal cancelled.",
+  "provider.finance.noExportData":
+    "There are no transactions to export yet.",
+  "provider.finance.exported": "Transactions exported as CSV.",
+  "provider.finance.popupBlocked": "Allow pop-ups to print a receipt.",
+  "provider.finance.loading": "Loading your wallet…",
+  "provider.finance.receiptNumber": "Receipt number",
+  "provider.finance.netToProvider": "Net to provider",
+  "provider.finance.receiptTitle": "Germany Assist receipt",
+  "provider.finance.receiptSubtitle": "Provider payout receipt · EUR",
+  "provider.finance.receiptFooter":
+    "Generated {date}. This receipt reflects the transaction data currently stored by Germany Assist.",
+
+  // Disputes
+  "provider.disputes.subtitle":
+    "Real disputes opened against your orders. The dispute API does not expose a client name, so it is shown only when the related order is available.",
+  "provider.disputes.loading": "Loading disputes…",
+  "provider.disputes.emptyTitle": "No disputes in this view",
+  "provider.disputes.emptyText":
+    "If a client opens a dispute it will appear here with the real reason, description and order reference.",
+  "provider.disputes.fallback": "Dispute",
+  "provider.disputes.opened": "Opened {date}",
+  "provider.disputes.resolvedSuffix": " · Resolved {date}",
+  "provider.disputes.noDescription": "No description was provided.",
+  "provider.disputes.orderLabel": "Order:",
+  "provider.disputes.clientLabel": "Client:",
+  "provider.disputes.clientUnavailable":
+    "not exposed by the dispute endpoint",
+  "provider.disputes.serviceLabel": "Service:",
+  "provider.disputes.resolutionLabel": "Resolution:",
+  "provider.disputes.yourResponse": "Your response:",
+  "provider.disputes.orderButton": "Order",
+  "provider.disputes.respond": "Respond",
+  "provider.disputes.updateResponse": "Update response",
+  "provider.disputes.respondTitle": "Respond to this dispute",
+  "provider.disputes.respondSubtitle": "{reason} · Order #{orderId}",
+  "provider.disputes.responseLabel": "Your response",
+  "provider.disputes.responseHint":
+    "Explain what happened and what you delivered. 2–500 characters.",
+  "provider.disputes.responsePlaceholder":
+    "Describe your side of the order and any evidence you can share.",
+  "provider.disputes.charCount": "{count}/500 characters",
+  "provider.disputes.responseMin":
+    "Write at least 2 characters for your response.",
+  "provider.disputes.responseMax":
+    "Responses are limited to 500 characters.",
+  "provider.disputes.responseSent":
+    "Your response was sent to the dispute team.",
+  "provider.disputes.sendResponse": "Send response",
+
+  // Events
+  "provider.events.subtitle":
+    "Free live sessions published by the Germany Assist team. Recordings appear in your event library when they are published.",
+  "provider.events.library": "Event library",
+  "provider.events.info":
+    "Events are created and managed by Germany Assist admins. You can browse the schedule and share event links with your clients.",
+  "provider.events.openRegistration": "Open for registration",
+  "provider.events.recordingsAvailable": "Recordings available",
+  "provider.events.loading": "Loading events…",
+  "provider.events.emptyTitle": "No events in this view",
+  "provider.events.emptyText":
+    "New platform events will appear here as soon as the Germany Assist team publishes them.",
+  "provider.events.freeBadge": "FREE",
+  "provider.events.liveSoon": "Live soon",
+  "provider.events.closed": "Closed",
+  "provider.events.register": "Register",
+  "provider.events.alwaysRecorded": "Always recorded",
+  "provider.events.host": "Host",
+  "provider.events.deadline": "Registration deadline",
+  "provider.events.capacity": "Capacity",
+  "provider.events.registeredOf":
+    "{registered} / {capacity} registered",
+  "provider.events.notes": "Notes",
+  "provider.events.registrationClosed": "Registration closed",
+  "provider.events.registerEvent": "Register for this event",
+
+  // Event library
+  "provider.eventLibrary.subtitle":
+    "Past Germany Assist sessions. A recording link is shown only when the events API publishes one.",
+  "provider.eventLibrary.upcoming": "Upcoming events",
+  "provider.eventLibrary.loading": "Loading past events…",
+  "provider.eventLibrary.emptyTitle": "No past events yet",
+  "provider.eventLibrary.emptyText":
+    "When a session finishes it will appear here. Recordings are listed only after the events API publishes a recording link.",
+  "provider.eventLibrary.recorded": "Recorded session",
+  "provider.eventLibrary.past": "Past event",
+  "provider.eventLibrary.host": "Host: {host}",
+  "provider.eventLibrary.openRecording": "Open recording",
+  "provider.eventLibrary.recordingPending":
+    "Recording details will appear here once published.",
+
+  // Profile
+  "provider.profile.title": "My Profile",
+  "provider.profile.subtitle":
+    "This is what clients see before they order. A complete profile builds trust.",
+  "provider.profile.share": "Share profile",
+  "provider.profile.edit": "Edit profile",
+  "provider.profile.loading": "Loading your profile…",
+  "provider.profile.yourBusiness": "Your business",
+  "provider.profile.registeredCompany": "Registered company",
+  "provider.profile.freelancer": "Freelancer",
+  "provider.profile.notVerifiedSuffix": " · not verified",
+  "provider.profile.reviews": "{count} reviews",
+  "provider.profile.liveServices": "Live services",
+  "provider.profile.tabGeneral": "General",
+  "provider.profile.aboutTitle": "About you",
+  "provider.profile.aboutHint":
+    "Shown publicly on your profile and listings",
+  "provider.profile.bio": "Bio",
+  "provider.profile.bioPlaceholder":
+    "Add a short bio so clients understand your expertise and what makes you different.",
+  "provider.profile.providerType": "Provider type",
+  "provider.profile.phone": "Phone",
+  "provider.profile.notVerified": "Not verified",
+  "provider.profile.completeness": "Profile completeness",
+  "provider.profile.photo": "Photo",
+  "provider.profile.bioLabel": "Bio",
+  "provider.profile.emailVerified": "Email verified",
+  "provider.profile.identityVerified": "Identity verified",
+  "provider.profile.oneLiveService": "At least one live service",
+  "provider.profile.trustTitle": "Trust & safety",
+  "provider.profile.trustEscrow":
+    "Escrow-protected payments and a 14-day client review window on every order.",
+  "provider.profile.trustContact":
+    "Keep your contact details up to date so clients reach the right person.",
+  "provider.profile.servicesTitle": "Your services",
+  "provider.profile.servicesHint": "Public listings on your profile",
+  "provider.profile.noServices": "No services yet.",
+  "provider.profile.createFirst": "Create your first listing",
+  "provider.profile.editHint":
+    "Changes are visible to clients immediately.",
+  "provider.profile.nameRequired": "Your display name is required.",
+  "provider.profile.updated": "Profile updated.",
+  "provider.profile.linkUnavailable":
+    "Your public profile link is not available yet.",
+  "provider.profile.linkCopied": "Profile link copied.",
+  "provider.profile.copyFailed": "Could not copy the link.",
+  "provider.profile.displayName": "Display name",
+  "provider.profile.bioHint":
+    "2–3 sentences about your expertise, background and why clients should choose you.",
+
+  // Verification
+  "provider.verification.subtitle":
+    "The documents and statuses below come directly from your verification requests. Nothing is simulated.",
+  "provider.verification.requested": "New document requested",
+  "provider.verification.typeIdentity": "Identity verification",
+  "provider.verification.typeCategory": "Category verification",
+  "provider.verification.typeBadge": "Badge verification",
+  "provider.verification.noneSubmitted":
+    "You have not submitted any verification documents yet.",
+  "provider.verification.identityMissing":
+    "Identity verification has not been submitted yet.",
+  "provider.verification.reviewerNotes":
+    "A reviewer needs an update: {notes}",
+  "provider.verification.reviewerGeneric":
+    "A reviewer needs an updated document for one of your verification requests.",
+  "provider.verification.uploadNow": "Upload now →",
+  "provider.verification.loading": "Loading verification requests…",
+  "provider.verification.noDocuments": "No documents on file",
+  "provider.verification.requestsOnRecord": "{count} request(s) on record",
+  "provider.verification.requestsTitle": "Your verification requests",
+  "provider.verification.requestsHint":
+    "Each entry shows the real status returned by the verification service.",
+  "provider.verification.emptyTitle": "Nothing submitted yet",
+  "provider.verification.emptyText":
+    "Once you upload an identity document it will appear here with its real review status.",
+  "provider.verification.formatsInfo":
+    "Accepted formats: PDF, JPG or PNG · maximum 5 MB. The verification API exposes the document label and status but not a separate document type, so the label shown below comes from the uploaded asset.",
+  "provider.verification.replacementTitle":
+    "Send a replacement document",
+  "provider.verification.uploadTitle":
+    "Submit a verification document",
+  "provider.verification.uploadHint":
+    "Upload identity, category or badge documents. Files are sent as multipart form data.",
+  "provider.verification.typeLabel": "Verification type",
+  "provider.verification.relatedId": "Related category / badge ID",
+  "provider.verification.relatedIdHint":
+    "Use the ID shown for the category or badge you are verifying. Category requests require an approved identity request first.",
+  "provider.verification.relatedIdPlaceholder": "Paste the related ID",
+  "provider.verification.document": "Document",
+  "provider.verification.documentHint": "PDF, JPG or PNG · maximum 5 MB.",
+  "provider.verification.documentAria": "Verification document",
+  "provider.verification.selected": "Selected: {name} ({size} KB)",
+  "provider.verification.uploadReplacement": "Upload replacement",
+  "provider.verification.submit": "Submit for review",
+  "provider.verification.clear": "Clear",
+  "provider.verification.chooseFile":
+    "Choose a PDF, JPG or PNG document to upload.",
+  "provider.verification.fileTooLarge":
+    "The file is larger than 5 MB. Please upload a smaller document.",
+  "provider.verification.relatedRequired":
+    "Category and badge requests need the related ID. You can leave it empty for identity verification.",
+  "provider.verification.replacementUploaded":
+    "Replacement document uploaded. It is back under review.",
+  "provider.verification.submitted":
+    "Verification document submitted. Our team will review it.",
+  "provider.verification.reviewerNote": "Reviewer note: {note}",
+  "provider.verification.noAttachment":
+    "No document is attached to this request.",
+  "provider.verification.documentAlt": "Verification document",
+  "provider.verification.openDocument": "Open document",
+  "provider.verification.replacementHint":
+    "Upload the requested replacement in the form below.",
+
+  // Settings
+  "provider.settings.account": "Account & Security",
+  "provider.settings.billing": "Payment & Billing",
+  "provider.settings.region": "Language & Region",
+  "provider.settings.subtitle":
+    "Configure your account preferences, notifications, payout details and security.",
+  "provider.settings.loading": "Loading settings…",
+  "provider.settings.emailHint":
+    "Used for login, notifications and invoices",
+  "provider.settings.changePassword": "Change password",
+  "provider.settings.passwordHint":
+    "Use at least 8 characters with uppercase, numbers and symbols.",
+  "provider.settings.currentPassword": "Current password",
+  "provider.settings.confirmNew": "Confirm new password",
+  "provider.settings.togglePassword": "Toggle password visibility",
+  "provider.settings.updatePassword": "Update password",
+  "provider.settings.sessionsTitle": "Active sessions",
+  "provider.settings.sessionsHint":
+    "Session management is not exposed by the provider API yet.",
+  "provider.settings.sessionsBody":
+    "Session management coming soon. We will not display invented devices or locations here. To sign out everywhere, change your password.",
+  "provider.settings.payoutTitle": "Payout details",
+  "provider.settings.payoutHint":
+    "Where your withdrawals are sent",
+  "provider.settings.holder": "Account holder",
+  "provider.settings.holderPlaceholder": "Full legal name",
+  "provider.settings.bank": "Bank name",
+  "provider.settings.bankPlaceholder": "e.g. Deutsche Bank",
+  "provider.settings.iban": "IBAN",
+  "provider.settings.ibanHint":
+    "Stored securely and only used for payouts.",
+  "provider.settings.savePayout": "Save payout details",
+  "provider.settings.payoutNote":
+    "Minimum withdrawal is €50. Processing takes 1–3 business days and withdrawals are free of charge.",
+  "provider.settings.regionTitle": "Language & region",
+  "provider.settings.regionHint":
+    "Used for dates, deadlines and scheduling",
+  "provider.settings.interfaceLanguage": "Interface language",
+  "provider.settings.languageHint":
+    "Changes the interface language immediately.",
+  "provider.settings.timezone": "Timezone",
+  "provider.settings.saveTimezone": "Save timezone",
+  "provider.settings.prefsSaved": "Notification preferences saved.",
+  "provider.settings.regionSaved": "Region preferences saved.",
+  "provider.settings.payoutSaved": "Payout details saved.",
+  "provider.settings.passwordRequired":
+    "Fill in your current and new password.",
+  "provider.settings.passwordMismatch": "New passwords do not match.",
+  "provider.settings.passwordUpdated": "Password updated.",
+  "provider.settings.twoFactorHint":
+    "Authenticator app (TOTP). Enable it to protect your earnings and client data.",
+  "provider.settings.enabled": "Enabled",
+  "provider.settings.notAvailable": "Not available",
+  "provider.settings.notEnabled": "Not enabled",
+  "provider.settings.twoFactorUnavailable":
+    "Authenticator setup is not available on this server yet. The provider security API does not expose TOTP enrolment, so no toggle is shown. Your account is not claiming to be protected by 2FA.",
+  "provider.settings.twoFactorEnabled":
+    "Two-factor authentication is enabled ({method}).",
+  "provider.settings.twoFactorEnabledNoMethod":
+    "Two-factor authentication is enabled.",
+  "provider.settings.codeLabel": "6-digit code",
+  "provider.settings.codeHintCurrent":
+    "Enter the current code from your authenticator app.",
+  "provider.settings.disable2fa": "Disable 2FA",
+  "provider.settings.disable2faLong":
+    "Disable two-factor authentication",
+  "provider.settings.twoFactorIntro":
+    "Use any TOTP authenticator app (Google Authenticator, Authy, 1Password). We will show you a setup secret and an otpauth link — no external QR service is used.",
+  "provider.settings.setupApp": "Set up authenticator app",
+  "provider.settings.setupSecret": "Setup secret",
+  "provider.settings.otpauthUrl": "otpauth URL",
+  "provider.settings.codeHintSetup":
+    "Enter the code shown in your authenticator app after adding the secret.",
+  "provider.settings.verifyEnable": "Verify and enable",
+  "provider.settings.twoFactorNowEnabled":
+    "Two-factor authentication is now enabled.",
+  "provider.settings.recoveryCodes": "Recovery codes",
+  "provider.settings.recoveryHint":
+    "Store these somewhere safe. Each code can be used once if you lose access to your authenticator app.",
+  "provider.settings.noRecoveryCodes":
+    "The server did not return recovery codes. Keep access to your authenticator app safe.",
+  "provider.settings.copyRecovery": "Copy recovery codes",
+  "provider.settings.codeInvalid":
+    "Enter the 6-digit code from your authenticator app.",
+  "provider.settings.copyClipboardFailed":
+    "Could not copy to the clipboard.",
+  "provider.settings.twoFactorDisabled":
+    "Two-factor authentication disabled.",
+
+  "provider.table.transaction": "Transaction",
+  "provider.status.paused": "Paused",
+  "provider.status.live": "Live",
+  "provider.status.pendingReview": "Pending Review",
+  "provider.type.timelineShort": "Timeline",
+
+  // Legacy provider dashboard tabs
+  "provider.legacy.loadingServiceData": "Loading Service Data",
+  "provider.legacy.operationFailed": "Operation failed",
+  "provider.legacy.retry": "Retry",
+  "provider.legacy.closeOrder": "Close Order",
+  "provider.legacy.goToDisputeCenter": "Go To Dispute Center",
+  "provider.legacy.allStatuses": "All Statuses",
+  "provider.legacy.allTypes": "All Types",
+  "provider.legacy.onlyDisputed": "Only Disputed",
+  "provider.legacy.disputesSubtitle": "Operational Ledger & Payouts",
+  "provider.legacy.ordersUnderReview": "Orders under review",
+  "provider.legacy.financeConsole": "financial console",
+  "provider.legacy.platformStatus": "Platform Status",
+  "provider.legacy.performance": "Performance",
+  "provider.legacy.requestApproval": "Request Approval",
+  "provider.legacy.viewReason": "View Reason",
+  "provider.legacy.serviceSubmitted": "Service submitted for admin review.",
+  "provider.legacy.rejectionDetails": "Rejection Details",
+  "provider.legacy.noRejectionReason": "No specific reason provided by the administrator.",
+  "provider.legacy.understood": "Understood",
+  "provider.legacy.searchByTitle": "Search by title...",
+  "provider.legacy.servicesSubtitle": "Manage your catalog and track performance",
+  "provider.legacy.tierAdded": "New tier added successfully.",
+  "provider.legacy.variantArchived": "Variant archived successfully.",
+  "provider.legacy.archiveTier": "Archive this tier? It will be removed from your catalog and customer view.",
+  "provider.legacy.activeTiers": "Active Tiers",
+  "provider.legacy.marketStatus": "Market Status",
+  "provider.legacy.views": "{count} Views",
+  "provider.legacy.deliveryDays": "{count} Day(s) Delivery",
+  "provider.legacy.noActiveTiers": "No active tiers configured",
+  "provider.legacy.addTier": "Add Tier",
+  "provider.legacy.tierManagement": "Tier Management",
+  "provider.legacy.tierSubtitle": "Control your pricing strategy and delivery times",
+  "provider.legacy.updatePosted": "Update posted successfully.",
+  "provider.legacy.timelineCreated": "Timeline branch created.",
+  "provider.legacy.timelineArchived": "Timeline archived.",
+  "provider.legacy.serviceGroup": "Service Group",
+  "provider.legacy.timelineBranches": "Timeline Branches",
+  "provider.legacy.branches": "{count} branches",
+  "provider.legacy.idLabel": "ID: {id}",
+  "provider.legacy.spots": "{count} spots",
+  "provider.legacy.registration": "Registration",
+  "provider.legacy.starts": "Starts",
+  "provider.legacy.ends": "Ends",
+  "provider.legacy.postUpdate": "Post Update",
+  "provider.legacy.viewDetails": "View details",
+  "provider.legacy.addTimeline": "Add Timeline",
+  "provider.legacy.timelineManagement": "Timeline Management",
+  "provider.legacy.timelineSubtitle": "Control scheduling, registration deadlines, and branches",
+  "provider.legacy.grossVolume": "Gross Volume",
+  "provider.legacy.grossVolumeHint": "Total revenue generated",
+  "provider.legacy.safetyEscrow": "Safety Escrow",
+  "provider.legacy.escrow7": "Held for 7-day window",
+  "provider.legacy.balance": "Balance",
+  "provider.legacy.availableCheckout": "Available to checkout",
+  "provider.legacy.netPayout": "Net Payout",
+
+  "provider.verification.hubSubtitle": "Manage your professional credentials and identity",
+  "provider.verification.core": "Core Verification",
+  "provider.verification.identityShort": "Identity",
+  "provider.verification.categoryBadges": "Category Badges",
+  "provider.verification.fullyVerified": "Your {label} is fully verified.",
+  "provider.verification.reviewing": "Reviewing",
+  "provider.verification.reviewingText": "Our team is reviewing your documents.",
+  "provider.verification.rejectedText": "This verification request has been permanently declined by our compliance team.",
+  "provider.verification.rejectionReason": "Rejection Reason",
+  "provider.verification.appeal": "Appeal to Support",
+  "provider.verification.appealSubject": "Verification Rejection - {category}",
+  "provider.verification.step": "Verification Step",
+  "provider.verification.referenceImage": "Reference Image",
+  "provider.verification.officialDocument": "Official Document",
+  "provider.verification.resubmit": "Resubmit Fixes",
+  "provider.verification.submitVerification": "Submit Verification",
+  "provider.verification.action": "Action",
+  "provider.verification.selectImage": "Select image",
+  "provider.verification.selectPdf": "Select PDF",
+  "provider.verification.removeFile": "Remove file",
+  "provider.verification.underReviewSuccess": "Your application is now under review.",
+
+  // Guide
+  "provider.guide.title": "Guide & Tutorials",
+  "provider.guide.subtitle":
+    "Everything you need to set up, manage and grow your services on Germany Assist.",
+  "provider.guide.welcome": "Welcome to the Provider Guide",
+  "provider.guide.intro":
+    "Follow the steps below to get started. Each chapter takes a few minutes and links directly to the page where you can take action.",
+  "provider.guide.chapters": "Chapters",
+  "provider.guide.steps": "Steps",
+  "provider.guide.readTime": "Read time",
+  "provider.guide.readTimeValue": "~20min",
+  "provider.guide.quickTitle": "Quick start — 4 steps to go live",
+  "provider.guide.quickHint": "Your fastest path to the first order",
+  "provider.guide.stepLabel": "STEP 0{number}",
+  "provider.guide.stepCount": "{count} steps",
+  "provider.guide.helpTitle": "Still need help?",
+  "provider.guide.helpHint": "We usually reply within one business day",
+  "provider.guide.helpText":
+    "Contact the Germany Assist team from Settings → Report a Problem or email support.",
+  "provider.guide.openSettings": "Open Settings",
+  "provider.guide.quickProfileTitle": "Complete your profile",
+  "provider.guide.quickProfileText":
+    "Add your photo, bio, contact information and expertise.",
+  "provider.guide.quickVerificationTitle": "Get verified",
+  "provider.guide.quickVerificationText":
+    "Submit your ID and professional credentials for review.",
+  "provider.guide.quickServicesTitle": "Add a service",
+  "provider.guide.quickServicesText":
+    "Create your first listing with pricing and delivery details.",
+  "provider.guide.quickPayoutTitle": "Set up payouts",
+  "provider.guide.quickPayoutText":
+    "Add your bank details to receive withdrawals.",
+  "provider.guide.gettingStarted.title": "Getting started",
+  "provider.guide.gettingStarted.subtitle": "The four steps to go live",
+  "provider.guide.gettingStarted.s1Title": "Complete your profile",
+  "provider.guide.gettingStarted.s1Text":
+    "Add a professional photo, a 100–250 word bio, your languages and the cities you serve. Profiles with photos convert significantly better.",
+  "provider.guide.gettingStarted.s2Title": "Get verified",
+  "provider.guide.gettingStarted.s2Text":
+    "Upload a government ID and the credentials for each category you operate in. Verification unlocks the Verified badge and higher visibility.",
+  "provider.guide.gettingStarted.s3Title": "Add your first service",
+  "provider.guide.gettingStarted.s3Text":
+    "Choose the most specific category, write a clear scope and set a realistic delivery deadline. You can have up to 20 active listings.",
+  "provider.guide.gettingStarted.s4Title": "Set up payouts",
+  "provider.guide.gettingStarted.s4Text":
+    "Add your bank details in Settings → Payment & Billing. Minimum withdrawal is €50 and transfers take 1–3 business days.",
+  "provider.guide.gettingStarted.link": "Go to Dashboard",
+  "provider.guide.profile.title": "Profile setup",
+  "provider.guide.profile.subtitle":
+    "Photo, bio, skills, languages & contact details",
+  "provider.guide.profile.s1Title": "Upload a professional photo",
+  "provider.guide.profile.s1Text":
+    "Use a clear, square headshot of at least 400×400px. A professional photo increases client trust.",
+  "provider.guide.profile.s2Title": "Write a compelling bio",
+  "provider.guide.profile.s2Text":
+    "Describe your experience, specialties and what makes you unique in 100–250 words. Mention specific cities and years of experience in Germany.",
+  "provider.guide.profile.s3Title": "Keep contact details current",
+  "provider.guide.profile.s3Text":
+    "Clients use your email and phone to coordinate orders. Update them in My Profile → Edit profile.",
+  "provider.guide.profile.link": "Open Profile",
+  "provider.guide.services.title": "Managing services",
+  "provider.guide.services.subtitle":
+    "Category, pricing, description & delivery",
+  "provider.guide.services.s1Title": "Choose the right category",
+  "provider.guide.services.s1Text":
+    "Select the most specific category. Correct categorization improves visibility in client searches.",
+  "provider.guide.services.s2Title": "Set fair pricing",
+  "provider.guide.services.s2Text":
+    "Use tiered variants (Basic / Standard / Premium) for one-time services, or timeline levels for courses.",
+  "provider.guide.services.s3Title": "Request publish",
+  "provider.guide.services.s3Text":
+    "Drafts and rejected listings can be submitted for review. Once approved they become visible in the marketplace.",
+  "provider.guide.services.s4Title": "Pause when busy",
+  "provider.guide.services.s4Text":
+    "Temporarily hide a listing without losing its reviews or order history. Resume at any time.",
+  "provider.guide.services.link": "Open My Services",
+  "provider.guide.orders.title": "Orders & delivery",
+  "provider.guide.orders.subtitle": "From placement to payment release",
+  "provider.guide.orders.s1Title": "Accept quickly",
+  "provider.guide.orders.s1Text":
+    "New orders should be reviewed promptly — repeated delays affect your ranking.",
+  "provider.guide.orders.s2Title": "Deliver before the deadline",
+  "provider.guide.orders.s2Text":
+    "Submit the delivery from the Orders page once all files and notes are in the order chat.",
+  "provider.guide.orders.s3Title": "14-day review window",
+  "provider.guide.orders.s3Text":
+    "The client has 14 days to approve or dispute. If there is no action, payment releases automatically.",
+  "provider.guide.orders.s4Title": "Keep communication on-platform",
+  "provider.guide.orders.s4Text":
+    "All messages are recorded, which protects you during a dispute.",
+  "provider.guide.orders.link": "Open Orders",
+  "provider.guide.finance.title": "Finance & payouts",
+  "provider.guide.finance.subtitle": "Wallet, escrow and withdrawals",
+  "provider.guide.finance.s1Title": "Understand escrow",
+  "provider.guide.finance.s1Text":
+    "Client payments are held securely until you deliver and the review window closes.",
+  "provider.guide.finance.s2Title": "Withdraw your balance",
+  "provider.guide.finance.s2Text":
+    "Request a withdrawal from Finance. Minimum €50, no processing fee.",
+  "provider.guide.finance.s3Title": "Track every transaction",
+  "provider.guide.finance.s3Text":
+    "Gross and net amounts, payout references and receipts are kept for your tax records.",
+  "provider.guide.finance.link": "Open Finance",
+  "provider.guide.verification.title": "Verification & badges",
+  "provider.guide.verification.subtitle":
+    "Identity, credentials and category access",
+  "provider.guide.verification.s1Title": "Identity verification",
+  "provider.guide.verification.s1Text":
+    "Upload a valid passport or national ID (PDF, JPG or PNG, max 5MB).",
+  "provider.guide.verification.s2Title": "Category credentials",
+  "provider.guide.verification.s2Text":
+    "German Language teachers can earn Certified Teacher or Examiner badges. Translators can apply for the Sworn Translator badge.",
+  "provider.guide.verification.s3Title": "Keep documents valid",
+  "provider.guide.verification.s3Text":
+    "Expired documents pause visibility until re-uploaded. Watch the Verification Centre alerts.",
+  "provider.guide.verification.link": "Open Verification Centre",
+  "provider.guide.messages.title": "Messages",
+  "provider.guide.messages.subtitle":
+    "Client communication and response rate",
+  "provider.guide.messages.s1Title": "Reply within 24h",
+  "provider.guide.messages.s1Text":
+    "A high response rate boosts visibility in search results.",
+  "provider.guide.messages.s2Title": "Send a welcome message",
+  "provider.guide.messages.s2Text":
+    "Set expectations as soon as you accept an order.",
+  "provider.guide.messages.s3Title": "Share files in the thread",
+  "provider.guide.messages.s3Text":
+    "Keep documents, checklists and notes in one place.",
+  "provider.guide.messages.link": "Open Messages",
+  "provider.guide.settings.title": "Account settings",
+  "provider.guide.settings.subtitle":
+    "Security, notifications and region",
+  "provider.guide.settings.s1Title": "Enable two-factor authentication",
+  "provider.guide.settings.s1Text":
+    "Protect your earnings and personal data with an authenticator app or SMS.",
+  "provider.guide.settings.s2Title": "Tune notifications",
+  "provider.guide.settings.s2Text":
+    "Choose which order, dispute and payout alerts reach your inbox.",
+  "provider.guide.settings.s3Title": "Set your timezone",
+  "provider.guide.settings.s3Text":
+    "Deadlines and session times are displayed in your local timezone.",
+  "provider.guide.settings.link": "Open Settings",
+};
+
+export default messages;

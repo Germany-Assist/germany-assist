@@ -23,10 +23,12 @@ import DashboardHeader from "../../../../components/ui/dashboard/DashboardHeader
 import adminApis from "../../../../api/adminApis";
 import { getErrorMessage } from "../../../../api/errorMessages";
 import { useMeta } from "../../../../contexts/MetadataContext";
+import { useT } from "../../../../i18n";
 
 /* ---------------- MAIN COMPONENT ---------------- */
 
 export default function AdminVerificationManager() {
+  const t = useT();
   const [requests, setRequests] = useState([]);
   const [meta, setMeta] = useState({ page: 1, totalPages: 1, total: 0 });
   const [loading, setLoading] = useState(false);
@@ -59,11 +61,12 @@ export default function AdminVerificationManager() {
         isOpen: true,
         type: "error",
         message: getErrorMessage(err),
+        buttonText: t("common.close"),
       });
     } finally {
       setLoading(false);
     }
-  }, [filters]);
+  }, [filters, t]);
 
   useEffect(() => {
     fetchRequests();
@@ -84,7 +87,10 @@ export default function AdminVerificationManager() {
       setStatusModalCon({
         isOpen: true,
         type: "success",
-        message: `Request successfully ${status}.`,
+        message: t("admin.verification.statusUpdated", undefined, {
+          status: statusText(status),
+        }),
+        buttonText: t("common.close"),
       });
       fetchRequests();
     } catch (err) {
@@ -92,40 +98,76 @@ export default function AdminVerificationManager() {
         isOpen: true,
         type: "error",
         message: getErrorMessage(err),
+        buttonText: t("common.close"),
       });
     } finally {
       setProcessingId(null);
     }
   };
 
+  const statusText = (status) => {
+    switch (status) {
+      case "pending":
+        return t("admin.status.pending");
+      case "approved":
+        return t("admin.status.approved");
+      case "rejected":
+        return t("admin.status.rejected");
+      case "adminRequest":
+        return t("admin.verification.status.adminRequested");
+      default:
+        return status;
+    }
+  };
+
+  const typeText = (type) => {
+    switch (type) {
+      case "identity":
+        return t("admin.verification.type.identity");
+      case "category":
+        return t("admin.verification.type.category");
+      default:
+        return type;
+    }
+  };
+
   const getCategory = (id) => {
     const cat = categories.find((i) => i.id === id);
-    return cat ? cat.title : "unknown";
+    return cat ? cat.title : null;
   };
   /* ---------------- TABLE COLUMNS ---------------- */
 
   const verificationColumns = [
     {
-      header: "Request ",
+      header: t("admin.verification.table.request"),
       render: (req) => (
         <TransactionCell
-          title={`Request ${req.id}`}
-          subtext={`Provider: ${req.serviceProviderId}`}
+          title={t("admin.verification.requestTitle", undefined, { id: req.id })}
+          subtext={t("admin.verification.providerLabel", undefined, { id: req.serviceProviderId })}
           icon={ShieldCheck}
           variant={req.status === "rejected" ? "danger" : "default"}
         />
       ),
     },
     {
-      header: "Verification Type",
-      render: (req) => (
-        <span className="text-[10px] font-black uppercase px-2.5 py-1 bg-blue-500/5 text-blue-400 rounded-lg border border-blue-500/10 tracking-widest">
-          {req.type} {req.relatedId && req.type !== "identity" && getCategory(req.relatedId)}
-        </span>
-      ),
+      header: t("admin.verification.table.type"),
+      render: (req) => {
+        const category =
+          req.relatedId && req.type !== "identity" ? getCategory(req.relatedId) : null;
+        return (
+          <span className="text-[10px] font-black uppercase px-2.5 py-1 bg-blue-500/5 text-blue-400 rounded-lg border border-blue-500/10 tracking-widest">
+            {category
+              ? t("admin.verification.typeWithCategory", undefined, {
+                  type: typeText(req.type),
+                  category,
+                })
+              : typeText(req.type)}
+          </span>
+        );
+      },
     },
     {
-      header: "Attachments",
+      header: t("admin.verification.table.attachments"),
       render: (req) => (
         <div className="flex flex-col gap-2">
           {req.assets?.map((asset, idx) => {
@@ -138,7 +180,7 @@ export default function AdminVerificationManager() {
                   target="_blank"
                   rel="noreferrer"
                   className="p-2 rounded-xl bg-zinc-800 border border-white/5 hover:bg-zinc-700 hover:border-blue-500/50 transition-all group"
-                  title={isPdf ? "Open Document" : "Open Image"}
+                  title={isPdf ? t("admin.verification.openDocument") : t("admin.verification.openImage")}
                 >
                   {isPdf ? (
                     <FileText size={16} className="text-purple-400" />
@@ -156,35 +198,35 @@ export default function AdminVerificationManager() {
           })}
           {(!req.assets || req.assets.length === 0) && (
             <span className="text-[10px] text-zinc-600 font-bold uppercase italic">
-              No Assets
+              {t("admin.verification.noAssets")}
             </span>
           )}
         </div>
       ),
     },
     {
-      header: "Status",
+      header: t("admin.common.status"),
       render: (req) => {
         const statusMap = {
           pending: {
             color: "text-amber-500",
             dot: "bg-amber-500",
-            label: "Review Required",
+            label: t("admin.verification.status.reviewRequired"),
           },
           adminRequest: {
             color: "text-amber-500",
             dot: "bg-amber-500",
-            label: "Admin requested changes",
+            label: t("admin.verification.status.adminRequested"),
           },
           approved: {
             color: "text-emerald-500",
             dot: "bg-emerald-500",
-            label: "Approved",
+            label: t("admin.status.approved"),
           },
           rejected: {
             color: "text-red-500",
             dot: "bg-red-500",
-            label: "Rejected",
+            label: t("admin.status.rejected"),
           },
         };
         const s = statusMap[req.status] || statusMap.pending;
@@ -201,7 +243,7 @@ export default function AdminVerificationManager() {
       },
     },
     {
-      header: "Action",
+      header: t("admin.common.action"),
       align: "right",
       render: (req) => {
         if (processingId === req.id)
@@ -213,7 +255,7 @@ export default function AdminVerificationManager() {
           <ActionGroup
             actions={[
               {
-                label: "NOTES",
+                label: t("admin.verification.notes"),
                 show: Boolean(req.adminNote),
                 onClick: () =>
                   setStatusModalCon({
@@ -221,23 +263,26 @@ export default function AdminVerificationManager() {
                     type: "info",
                     message: req.adminNote
                       ? req.adminNote
-                      : "No Notes Available",
+                      : t("admin.verification.noNotes"),
+                    buttonText: t("common.close"),
                   }),
                 variant: "default",
               },
               {
-                label: "leave a note",
+                label: t("admin.verification.leaveNote"),
                 show: req.status === "pending" || req.status === "adminRequest",
                 onClick: () =>
                   setStatusModalCon({
                     isOpen: true,
                     type: "input",
-                    message: "Leave a note",
-                    buttonText: "Submit",
+                    title: t("admin.verification.leaveNote"),
+                    message: t("admin.verification.leaveNote"),
+                    buttonText: t("admin.verification.submit"),
+                    secondaryButtonText: t("common.cancel"),
                     showInput: true,
                     inputPlaceholder: req.adminNote
                       ? req.adminNote
-                      : "Submit a note",
+                      : t("admin.verification.notePlaceholder"),
                     onConfirm: (note) =>
                       handleUpdateStatus(req.id, "adminRequest", note),
                     onClose: setStatusModalCon(null),
@@ -245,21 +290,22 @@ export default function AdminVerificationManager() {
                 variant: "alert",
               },
               {
-                label: "APPROVE",
+                label: t("admin.services.approve"),
                 show: req.status === "pending" || req.status === "adminRequest",
                 onClick: () => handleUpdateStatus(req.id, "approved"),
                 variant: "success",
               },
               {
-                label: "REJECT",
+                label: t("admin.services.reject"),
                 show: req.status === "pending" || req.status === "adminRequest",
                 onClick: () => {
                   setStatusModalCon({
                     isOpen: true,
                     type: "input",
-                    message:
-                      "Please provide a reason for rejecting this verification request.",
-                    buttonText: "Confirm Rejection",
+                    title: t("admin.verification.confirmRejection"),
+                    message: t("admin.verification.rejectPrompt"),
+                    buttonText: t("admin.verification.confirmRejection"),
+                    secondaryButtonText: t("common.cancel"),
                     showInput: true,
                     onConfirm: (note) =>
                       handleUpdateStatus(req.id, "rejected", note),
@@ -277,23 +323,23 @@ export default function AdminVerificationManager() {
   return (
     <div className="max-w-8xl mx-auto space-y-6 p-6">
       <DashboardHeader
-        title="Verification Center"
-        subtitle="Review and manage service provider compliance requests"
+        title={t("admin.verification.title")}
+        subtitle={t("admin.verification.subtitle")}
       />
 
       <FilterContainer hideSearch={true}>
         <div className="flex items-center gap-3">
           <span className="text-[10px] font-black uppercase text-zinc-500 ml-2">
-            Type:
+            {t("admin.verification.typeLabel")}
           </span>
           <select
             value={filters.type || ""}
             onChange={(e) => handleFilterChange("type", e.target.value)}
             className="bg-zinc-900 border border-white/5 px-4 py-2.5 rounded-xl text-[10px] font-black uppercase outline-none focus:ring-2 ring-blue-500/20 transition-all"
           >
-            <option value="">All Verification Types</option>
-            <option value="identity">Identity</option>
-            <option value="category">Category</option>
+            <option value="">{t("admin.verification.allTypes")}</option>
+            <option value="identity">{t("admin.verification.type.identity")}</option>
+            <option value="category">{t("admin.verification.type.category")}</option>
           </select>
         </div>
 
@@ -302,7 +348,7 @@ export default function AdminVerificationManager() {
           {["pending", "approved", "rejected"].map((stat) => (
             <FilterToggle
               key={stat}
-              label={stat}
+              label={statusText(stat)}
               active={filters.status === stat}
               variant={stat === "rejected" ? "red" : "emerald"}
               onClick={() =>

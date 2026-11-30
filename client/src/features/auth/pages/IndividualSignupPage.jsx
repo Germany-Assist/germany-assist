@@ -47,7 +47,7 @@ const IndividualSignupPage = () => {
 
   const handleSignUpSubmit = async (extraData = {}) => {
     if (!formData) {
-      setError("Please complete the previous step first.");
+      setError(t("auth.signup.completePreviousStep"));
       return;
     }
 
@@ -109,7 +109,7 @@ const IndividualSignupPage = () => {
         startResendCooldown(180);
       }
     } catch (err) {
-      setError(getErrorMessage(err));
+      setError(getErrorMessage(err, t("common.error")));
     } finally {
       setIsSubmitting(false);
     }
@@ -135,7 +135,7 @@ const IndividualSignupPage = () => {
       setError("");
       return true;
     } catch (err) {
-      setError(getErrorMessage(err));
+      setError(getErrorMessage(err, t("common.error")));
       return false;
     }
   };

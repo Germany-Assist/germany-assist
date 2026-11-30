@@ -1,0 +1,980 @@
+const messages = {
+  // Portal shell
+  "provider.portal.title": "بوابة مزوّد الخدمة",
+  "provider.portal.navAria": "تنقل بوابة مزوّد الخدمة",
+  "provider.portal.closeNav": "إغلاق قائمة التنقل",
+  "provider.portal.openNav": "فتح قائمة التنقل",
+  "provider.portal.expandSidebar": "توسيع الشريط الجانبي",
+  "provider.portal.collapseSidebar": "طي الشريط الجانبي",
+  "provider.portal.mainSite": "الموقع الرئيسي",
+  "provider.portal.verificationAction": "يلزم إجراء للتحقق",
+
+  "provider.role.serviceProvider": "مزوّد خدمة",
+  "provider.role.admin": "مسؤول",
+  "provider.role.superAdmin": "مسؤول أعلى",
+  "provider.role.client": "عميل",
+  "provider.role.user": "مستخدم",
+
+  "provider.nav.overview": "نظرة عامة",
+  "provider.nav.work": "العمل",
+  "provider.nav.account": "الحساب",
+  "provider.nav.help": "المساعدة",
+  "provider.nav.notifications": "الإشعارات",
+  "provider.nav.disputes": "النزاعات",
+  "provider.nav.eventLibrary": "مكتبة الفعاليات",
+  "provider.nav.clients": "العملاء",
+  "provider.nav.profile": "الملف الشخصي",
+  "provider.nav.verificationCentre": "مركز التحقق",
+  "provider.nav.settings": "الإعدادات",
+  "provider.nav.guide": "الدليل",
+
+  "provider.topbar.orderDetails": "تفاصيل الطلب",
+  "provider.topbar.editService": "تعديل الخدمة",
+  "provider.topbar.newService": "خدمة جديدة",
+  "provider.topbar.backToMain": "العودة إلى الموقع الرئيسي",
+  "provider.topbar.openNotifications": "فتح الإشعارات",
+  "provider.topbar.openMessages": "فتح الرسائل",
+  "provider.topbar.helpGuide": "المساعدة والدليل",
+  "provider.topbar.openHelpGuide": "فتح المساعدة والدليل",
+  "provider.topbar.openProfile": "فتح ملفك الشخصي",
+
+  // Shared
+  "provider.common.refresh": "تحديث",
+  "provider.common.open": "فتح",
+  "provider.common.send": "إرسال",
+  "provider.common.view": "عرض",
+  "provider.common.edit": "تعديل",
+  "provider.common.details": "التفاصيل",
+  "provider.common.chat": "محادثة",
+  "provider.common.all": "الكل",
+  "provider.common.unread": "غير مقروء",
+  "provider.common.saving": "جارٍ الحفظ…",
+  "provider.common.copied": "تم النسخ",
+  "provider.common.copy": "نسخ",
+  "provider.common.service": "خدمة",
+  "provider.common.serviceOrder": "طلب خدمة",
+  "provider.common.name": "الاسم",
+  "provider.common.phone": "الهاتف",
+  "provider.common.notProvided": "غير متوفر",
+  "provider.common.bank": "البنك",
+  "provider.common.theClient": "العميل",
+  "provider.common.free": "مجاني",
+  "provider.common.done": "تم",
+  "provider.common.previous": "السابق",
+  "provider.common.next": "التالي",
+  "provider.common.pageOf": "الصفحة {page} من {pages}",
+
+  "provider.table.service": "الخدمة",
+  "provider.table.client": "العميل",
+  "provider.table.order": "الطلب",
+  "provider.table.placed": "تاريخ الطلب",
+  "provider.table.amount": "المبلغ",
+  "provider.table.status": "الحالة",
+  "provider.table.action": "الإجراء",
+  "provider.table.type": "النوع",
+  "provider.table.price": "السعر",
+  "provider.table.rating": "التقييم",
+  "provider.table.date": "التاريخ",
+
+  // Static status labels
+  "provider.status.active": "نشط",
+  "provider.status.pending": "قيد الانتظار",
+  "provider.status.pendingAcceptance": "بانتظار القبول",
+  "provider.status.delivered": "تم التسليم",
+  "provider.status.awaitingReview": "تم التسليم — بانتظار المراجعة",
+  "provider.status.completed": "مكتمل",
+  "provider.status.cancelled": "ملغى",
+  "provider.status.refunded": "مسترد",
+  "provider.status.draft": "مسودة",
+  "provider.status.online": "متاح",
+  "provider.status.offline": "غير متاح",
+  "provider.status.underReview": "قيد المراجعة",
+  "provider.status.approved": "معتمد",
+  "provider.status.rejected": "مرفوض",
+  "provider.status.archived": "مؤرشف",
+  "provider.status.open": "مفتوح",
+  "provider.status.inReview": "قيد المعالجة",
+  "provider.status.resolved": "تم الحل",
+  "provider.status.unknown": "غير معروف",
+  "provider.status.notSubmitted": "لم يُقدَّم",
+  "provider.status.requested": "تم الطلب",
+  "provider.status.processing": "قيد المعالجة",
+  "provider.status.paid": "مدفوع",
+  "provider.status.failed": "فشل",
+
+  "provider.type.timeline": "دورة / جدول زمني",
+  "provider.type.oneTime": "خدمة لمرة واحدة",
+  "provider.type.course": "دورة",
+  "provider.type.oneTimeShort": "لمرة واحدة",
+
+  "provider.time.justNow": "الآن",
+  "provider.time.minutesAgo": "قبل {count} د",
+  "provider.time.hoursAgo": "قبل {count} س",
+  "provider.time.daysAgo": "قبل {count} ي",
+
+  "provider.ui.closeDialog": "إغلاق مربع الحوار",
+  "provider.ui.genericError": "حدث خطأ ما",
+
+  // Dashboard
+  "provider.dashboard.welcome": "مرحبًا بعودتك، {name} 👋",
+  "provider.dashboard.welcomeAnonymous": "مرحبًا بعودتك 👋",
+  "provider.dashboard.loading": "جارٍ تحميل لوحة التحكم…",
+  "provider.dashboard.subtitle":
+    "إليك لمحة مباشرة عن أرباحك وطلباتك وخدماتك.",
+  "provider.dashboard.addService": "إضافة خدمة",
+  "provider.stat.pendingEarnings": "الأرباح المعلّقة",
+  "provider.stat.inEscrowUntilDelivery": "في الضمان حتى التسليم",
+  "provider.stat.thisMonth": "هذا الشهر",
+  "provider.stat.releasedToWallet": "أُفرج عنها إلى محفظتك",
+  "provider.stat.inProgress": "{count} قيد التنفيذ",
+  "provider.dashboard.actionNeeded": "يلزم إجراء",
+  "provider.dashboard.actionNeededHint":
+    "الطلبات التي تحتاج إلى انتباهك أولًا",
+  "provider.dashboard.allOrders": "كل الطلبات →",
+  "provider.dashboard.noPendingOrders":
+    "لا توجد طلبات معلّقة أو نشطة الآن. ستظهر الطلبات الجديدة هنا.",
+  "provider.dashboard.yourListings": "خدماتك",
+  "provider.dashboard.yourListingsHint": "خدمات متاحة ومعلّقة",
+  "provider.dashboard.ratedListings": "خدمات مقيّمة: {count}",
+  "provider.dashboard.noListings": "لا توجد خدمات بعد",
+  "provider.dashboard.eventsHint":
+    "جلسات مباشرة مجانية من فريق Germany Assist",
+  "provider.dashboard.browse": "تصفح →",
+  "provider.stat.activeEvents": "الفعاليات النشطة",
+  "provider.stat.totalRegistrations": "إجمالي التسجيلات",
+  "provider.dashboard.disputesUnderReview":
+    "نزاعات مفتوحة قيد المراجعة: {count}",
+  "provider.dashboard.noOpenDisputes": "لا توجد نزاعات مفتوحة",
+  "provider.dashboard.quickActions": "إجراءات سريعة",
+  "provider.dashboard.quickActionsHint": "كل ما تحتاجه لتنمية أعمالك",
+  "provider.quick.addServiceTitle": "إضافة خدمة",
+  "provider.quick.addServiceText": "أنشئ خدمة جديدة واطلب نشرها.",
+  "provider.quick.browseEventsTitle": "تصفح الفعاليات",
+  "provider.quick.browseEventsText":
+    "جلسات مجانية مسجّلة من فريق المنصة.",
+  "provider.quick.inviteClientTitle": "دعوة عميل",
+  "provider.quick.inviteClientText": "شارك رابط التسجيل الخاص بك.",
+  "provider.quick.withdrawText":
+    "حوّل رصيدك المتاح إلى حسابك المصرفي.",
+
+  // Messages
+  "provider.messages.subtitle":
+    "محادثات مرتبطة بالطلبات وأخرى مباشرة مع عملائك.",
+  "provider.messages.missingConversation":
+    "لا توجد محادثة مع {email} بعد. تظهر المحادثة هنا بعد أن يطلب العميل خدمة أو يبدأ محادثة.",
+  "provider.messages.conversations": "المحادثات",
+  "provider.messages.total": "الإجمالي: {count}",
+  "provider.messages.unreadSuffix": " · غير مقروء: {count}",
+  "provider.messages.searchPlaceholder": "البحث عن عملاء…",
+  "provider.messages.loading": "جارٍ تحميل المحادثات…",
+  "provider.messages.emptyTitle": "لا توجد محادثات",
+  "provider.messages.emptyText":
+    "عندما يطلب العميل خدمة أو يبدأ محادثة، تظهر المحادثة هنا.",
+  "provider.messages.noMessages": "لا توجد رسائل بعد",
+  "provider.messages.selectTitle": "اختر محادثة",
+  "provider.messages.selectText":
+    "اختر عميلًا من القائمة لقراءة المحادثة كاملة والرد.",
+  "provider.messages.conversation": "محادثة",
+  "provider.messages.loadingThread": "جارٍ تحميل الرسائل…",
+  "provider.messages.emptyThread":
+    "لا توجد رسائل بعد. ابدأ بالتحية لتوضيح التوقعات مبكرًا.",
+  "provider.messages.seen": " · تمت المشاهدة",
+  "provider.messages.placeholder": "اكتب رسالة…",
+
+  // Notifications
+  "provider.notifications.subtitle":
+    "تابع كل تحديث للطلب ورسالة من العميل وحدث دفع.",
+  "provider.notifications.markAll": "تحديد الكل كمقروء",
+  "provider.notifications.allRead":
+    "تم تحديد جميع الإشعارات كمقروءة.",
+  "provider.notifications.feed": "موجز الإشعارات",
+  "provider.notifications.feedHint":
+    "غير مقروء: {unread} · الإجمالي: {total}",
+  "provider.notifications.loading": "جارٍ تحميل الإشعارات…",
+  "provider.notifications.emptyText":
+    "ستظهر هنا تحديثات الطلبات والنزاعات وأحداث الدفع.",
+  "provider.pref.title": "تفضيلات الإشعارات",
+  "provider.pref.subtitle": "اختر ما يصل إلى صندوق الوارد.",
+  "provider.pref.subtitleShort": "اختر ما يصل إلى صندوق الوارد",
+  "provider.pref.toggle": "تبديل {label}",
+  "provider.pref.footer":
+    "تُحفظ التفضيلات تلقائيًا وتنطبق على التنبيهات داخل التطبيق والبريد الإلكتروني.",
+  "provider.pref.disputeAlerts": "تنبيهات النزاعات",
+  "provider.pref.disputeAlertsHint":
+    "احصل على إشعار فوري عند فتح نزاع.",
+  "provider.pref.orderUpdates": "تحديثات الطلبات",
+  "provider.pref.orderUpdatesHint":
+    "طلبات جديدة وموافقات وتغييرات في الحالة.",
+  "provider.pref.payoutNotifications": "إشعارات السحب",
+  "provider.pref.payoutNotificationsHint":
+    "عند معالجة الدفعات أو جدولتها.",
+  "provider.pref.verificationReminders": "تذكيرات التحقق",
+  "provider.pref.verificationRemindersHint":
+    "انتهاء صلاحية المستندات وطلبات إعادة الرفع.",
+  "provider.pref.clientMessages": "رسائل العملاء",
+  "provider.pref.clientMessagesHint": "رسائل جديدة من عملائك.",
+  "provider.pref.performanceReports": "تقارير الأداء",
+  "provider.pref.performanceReportsHint":
+    "ملخص أسبوعي لأداء خدماتك.",
+
+  // Orders
+  "provider.orders.subtitle":
+    "تابع كل طلب من لحظة إنشائه حتى التسليم والإفراج عن الدفع.",
+  "provider.orders.count": "الطلبات: {count}",
+  "provider.orders.escrowHint":
+    "يُرسل البحث إلى واجهة الطلبات. يحمي الضمان كل دفعة حتى يكتمل الطلب.",
+  "provider.orders.searchPlaceholder": "ابحث عن عميل أو خدمة أو طلب…",
+  "provider.orders.searchAria": "البحث في الطلبات",
+  "provider.orders.loading": "جارٍ تحميل الطلبات…",
+  "provider.orders.emptyTitle": "لا توجد طلبات في هذا العرض",
+  "provider.orders.emptySearch":
+    "لا توجد طلبات تطابق هذا البحث. جرّب عميلًا أو خدمة أو رقم طلب آخر.",
+  "provider.orders.emptyText":
+    "عندما يقدّم العميل طلبًا، سيظهر في هذه القائمة مع حالة الضمان.",
+  "provider.orders.deliver": "تسليم",
+  "provider.orders.deliverTitle": "إرسال التسليم",
+  "provider.orders.deliverSubtitle":
+    "لدى العميل 14 يومًا للموافقة. يُفرج عن الدفع تلقائيًا إذا لم يُفتح نزاع.",
+  "provider.orders.deliverIntro":
+    "أنت على وشك وضع علامة تم التسليم على {service} إلى {client}.",
+  "provider.orders.noteLabel": "ملاحظة التسليم (اختياري)",
+  "provider.orders.noteHint":
+    "إذا كانت هناك محادثة مع هذا العميل، تُرسل الملاحظة كرسالة داخل المحادثة قبل وضع علامة تم التسليم على الطلب.",
+  "provider.orders.notePlaceholder":
+    "ماذا سلّمت؟ أضف روابط أو خطوات تالية للعميل.",
+  "provider.orders.confirmDelivery": "تأكيد التسليم",
+  "provider.orders.submitted":
+    "تم إرسال التسليم. لدى العميل 14 يومًا للموافقة.",
+  "provider.orders.submittedNoChat":
+    "تم إرسال التسليم. لم تكن هناك محادثة مع هذا العميل، لذلك لم تُرسل الملاحظة.",
+
+  // Order detail
+  "provider.orderDetail.notFoundTitle": "الطلب غير موجود",
+  "provider.orderDetail.notFoundHeading": "تعذّر تحميل هذا الطلب",
+  "provider.orderDetail.notFoundText":
+    "لم يُعثر على الطلب #{orderId} في حسابك، أو أن نقطة نهاية تفاصيل طلب مزوّد الخدمة غير متاحة على هذا الخادم.",
+  "provider.orderDetail.backToOrders": "العودة إلى الطلبات",
+  "provider.orderDetail.title": "الطلب #{orderId}",
+  "provider.orderDetail.summary": "ملخص الطلب",
+  "provider.orderDetail.orderType": "نوع الطلب",
+  "provider.orderDetail.lastUpdated": "آخر تحديث",
+  "provider.orderDetail.clientHint":
+    "بيانات الاتصال التي تعيدها واجهة الطلبات",
+  "provider.orderDetail.messageClient": "مراسلة العميل",
+  "provider.orderDetail.deliverOrder": "تسليم الطلب",
+  "provider.orderDetail.escrowTitle": "الضمان والتسليم",
+  "provider.orderDetail.escrowText":
+    "يبقى الدفع في الضمان حتى يوافق العميل على التسليم. إذا لم يُفتح نزاع، يُفرج الخادم عن الطلب بعد نافذة المراجعة البالغة 14 يومًا.",
+  "provider.orderDetail.deliveryStatus": "حالة التسليم: {status}",
+  "provider.orderDetail.disputeTitle": "نزاع",
+  "provider.orderDetail.reason": "السبب",
+  "provider.orderDetail.resolution": "الحل",
+  "provider.orderDetail.noDispute":
+    "لا يوجد نزاع مسجّل لهذا الطلب.",
+  "provider.orderDetail.loading": "جارٍ تحميل تفاصيل الطلب…",
+
+  // My services
+  "provider.myServices.title": "خدماتي",
+  "provider.myServices.subtitle":
+    "واجهتك على Germany Assist. حافظ على خدماتك محدّثة ومتقنة.",
+  "provider.myServices.add": "إضافة خدمة",
+  "provider.myServices.totalListings": "إجمالي الخدمات",
+  "provider.myServices.allStatuses": "كل الحالات",
+  "provider.myServices.liveVisible": "متاح ومرئي",
+  "provider.myServices.beingChecked": "قيد الفحص",
+  "provider.myServices.drafts": "المسودات",
+  "provider.myServices.notSubmitted": "لم تُقدَّم",
+  "provider.myServices.manage": "إدارة الخدمات",
+  "provider.myServices.shownOf": "يُعرض {shown} من {total}",
+  "provider.myServices.searchPlaceholder": "ابحث في خدماتك…",
+  "provider.myServices.loading": "جارٍ تحميل خدماتك…",
+  "provider.myServices.emptyTitle": "لا توجد خدمات في هذا العرض",
+  "provider.myServices.emptyText":
+    "أنشئ خدمتك الأولى لبدء استقبال الطلبات.",
+  "provider.myServices.submit": "تقديم",
+  "provider.myServices.resume": "استئناف",
+  "provider.myServices.pause": "إيقاف مؤقت",
+  "provider.myServices.archive": "أرشفة",
+  "provider.myServices.archiveAria": "أرشفة {title}",
+  "provider.myServices.liveAgain": "الخدمة متاحة مجددًا.",
+  "provider.myServices.paused": "تم إيقاف الخدمة مؤقتًا.",
+  "provider.myServices.submitted": "تم تقديم الخدمة للمراجعة.",
+  "provider.myServices.archived":
+    "تمت أرشفة الخدمة (موقوفة ومخفية عن العملاء). استأنفها من تبويب غير متاح.",
+  "provider.myServices.archiveTitle": "أرشفة هذه الخدمة؟",
+  "provider.myServices.archiveSubtitle":
+    "تخفي الأرشفة الخدمة عن العملاء وتوقف الطلبات الجديدة. يمكنك استعادتها من تبويب غير متاح.",
+  "provider.myServices.archiveBody":
+    "سيتم إيقاف {title} مؤقتًا. لا تتأثر الطلبات والمحادثات الحالية.",
+  "provider.myServices.archiveConfirm": "أرشفة الخدمة",
+
+  // Service editor
+  "provider.serviceEditor.editSubtitle":
+    "حدّث خدمتك. يمكن تعديل المسودات والخدمات المرفوضة وإعادة تقديمها.",
+  "provider.serviceEditor.newSubtitle":
+    "أنشئ خدمة لواجهتك. يمكنك حفظها كمسودة أو تقديمها للمراجعة.",
+  "provider.serviceEditor.back": "العودة إلى الخدمات",
+  "provider.serviceEditor.loading": "جارٍ تحميل خدمتك…",
+  "provider.serviceEditor.notFoundTitle": "الخدمة غير موجودة",
+  "provider.serviceEditor.notFoundText":
+    "هذه الخدمة غير موجودة أو لا تنتمي إلى حسابك.",
+  "provider.serviceEditor.statusTitle": "حالة هذه الخدمة: {status}",
+  "provider.serviceEditor.statusText":
+    "يمكن تعديل المسودات أو الخدمات المرفوضة فقط. إذا كنت بحاجة إلى إخفاء خدمة معتمدة، فأوقفها مؤقتًا أو أرشفها من خدماتي.",
+
+  // Clients
+  "provider.clients.subtitle":
+    "أدر علاقاتك مع العملاء ووسّع أعمالك عبر دعوات شخصية.",
+  "provider.clients.invite": "دعوة عميل",
+  "provider.clients.totalClients": "إجمالي العملاء",
+  "provider.clients.allTime": "الإجمالي",
+  "provider.clients.invitesSent": "روابط الدعوة المرسلة",
+  "provider.clients.awaitingSignup": "بانتظار التسجيل",
+  "provider.clients.newInvites": "دعوات جديدة",
+  "provider.clients.conversion": "معدل التحويل",
+  "provider.clients.invitesAccepted": "الدعوات المقبولة",
+  "provider.clients.linkTitle": "رابط التسجيل الشخصي",
+  "provider.clients.linkHint":
+    "شارك هذا الرابط، وسيُنسب إليك كل عميل ينضم عبره.",
+  "provider.clients.copyLink": "نسخ الرابط",
+  "provider.clients.qr": "رمز QR",
+  "provider.clients.newLink": "رابط جديد",
+  "provider.clients.count": "العملاء: {count}",
+  "provider.clients.tableHint":
+    "العملاء المدعوون وتقدّم تسجيلهم.",
+  "provider.clients.loading": "جارٍ تحميل العملاء…",
+  "provider.clients.emptyTitle": "لا توجد دعوات عملاء بعد",
+  "provider.clients.emptyText":
+    "أرسل دعوة شخصية عبر البريد الإلكتروني أو شارك رابط التسجيل.",
+  "provider.clients.inviteAction": "دعوة عميل",
+  "provider.clients.tabAccepted": "اكتمل التسجيل",
+  "provider.clients.tabInviteSent": "أُرسلت الدعوة",
+  "provider.clients.revoked": "ملغاة",
+  "provider.clients.invitationDate": "تاريخ الدعوة",
+  "provider.clients.signupDate": "تاريخ التسجيل",
+  "provider.clients.signedUp": "مسجّل",
+  "provider.clients.newCode": "رمز جديد",
+  "provider.clients.revoke": "إلغاء",
+  "provider.clients.linkCopied": "تم نسخ رابط الدعوة.",
+  "provider.clients.copyFailed":
+    "تعذّر نسخ الرابط. يرجى نسخه يدويًا.",
+  "provider.clients.linkRegenerated":
+    "تم إنشاء رابط دعوة جديد. الرابط القديم لم يعد يعمل.",
+  "provider.clients.emailRequired":
+    "أضف عنوان بريد إلكتروني واحدًا على الأقل.",
+  "provider.clients.invitesCreated":
+    "تم إنشاء دعوات لـ {count} مستلم.",
+  "provider.clients.revokedToast": "تم إلغاء الدعوة.",
+  "provider.clients.codeRegenerated":
+    "تم إنشاء رمز دعوة جديد لهذا العميل.",
+  "provider.clients.inviteTitle": "دعوة عميل",
+  "provider.clients.inviteSubtitle":
+    "يحصل كل مستلم على رابط تسجيل شخصي. يمكنك إضافة ما يصل إلى 20 بريدًا إلكترونيًا في المرة.",
+  "provider.clients.emailsLabel": "بريد المستلمين الإلكتروني",
+  "provider.clients.emailsHint":
+    "افصل العناوين بفواصل أو مسافات أو أسطر جديدة.",
+  "provider.clients.sendInvites": "إرسال الدعوات",
+  "provider.clients.qrTitle": "امسح للتسجيل",
+  "provider.clients.qrSubtitle":
+    "يمكن للعملاء توجيه أي كاميرا إلى هذا الرمز لفتح صفحة التسجيل.",
+  "provider.clients.qrAlt": "رمز QR للدعوة",
+  "provider.clients.openPage": "فتح الصفحة",
+
+  // Finance
+  "provider.finance.subtitle":
+    "أدر أرباحك واطلب السحب وتابع كل معاملة من محفظة GA.",
+  "provider.finance.withdraw": "سحب الأموال",
+  "provider.finance.noPayoutPrefix":
+    "لا يوجد حساب سحب محفوظ. أضف اسم صاحب الحساب وIBAN في",
+  "provider.finance.noPayoutSuffix": "قبل طلب السحب.",
+  "provider.finance.availableHint": "جاهز للسحب · بدون رسوم",
+  "provider.finance.escrowHint": "في الضمان حتى الإكمال",
+  "provider.finance.monthRevenue": "إيرادات هذا الشهر",
+  "provider.finance.activeServices": "الخدمات النشطة",
+  "provider.finance.liveListings": "الخدمات المتاحة",
+  "provider.finance.disputeWarning":
+    "طلبات قيد مراجعة النزاع: {count}. تبقى أموال الضمان محمية حتى يصبح الحل نهائيًا.",
+  "provider.finance.walletTitle": "المحفظة في لمحة",
+  "provider.finance.walletHint": "كيف تتحرك أموالك عبر الضمان",
+  "provider.finance.rowEscrow": "الأرباح المعلّقة (الضمان)",
+  "provider.finance.rowAvailable": "متاح للسحب",
+  "provider.finance.rowProcessing": "مطلوب / قيد المعالجة",
+  "provider.finance.rowPaid": "المدفوع حتى تاريخه",
+  "provider.finance.scheduleTitle": "جدول السحب",
+  "provider.finance.minimum": "الحد الأدنى للسحب €50",
+  "provider.finance.scheduleEscrow":
+    "تُحتجز الأموال في الضمان حتى يوافق العميل على التسليم (أو بعد نافذة المراجعة البالغة 14 يومًا إذا لم يُفتح نزاع).",
+  "provider.finance.scheduleCsv":
+    "صدّر ملف CSV لسجلاتك الضريبية، أو اطبع إيصالًا لأي معاملة من الجدول أدناه.",
+  "provider.finance.export": "تصدير المعاملات (CSV)",
+  "provider.finance.transactions": "المعاملات",
+  "provider.finance.withdrawals": "عمليات السحب",
+  "provider.finance.history": "سجل المعاملات",
+  "provider.finance.historyHint":
+    "صافي المبالغ المُفرج عنها من الضمان إلى محفظتك.",
+  "provider.finance.exportShort": "تصدير CSV",
+  "provider.finance.noTransactions": "لا توجد معاملات بعد",
+  "provider.finance.noTransactionsText":
+    "ستظهر الطلبات المكتملة هنا بمجرد الإفراج عن الدفع.",
+  "provider.finance.gross": "الإجمالي",
+  "provider.finance.net": "الصافي",
+  "provider.finance.grossEur": "الإجمالي (EUR)",
+  "provider.finance.netEur": "الصافي (EUR)",
+  "provider.finance.receipt": "الإيصال",
+  "provider.finance.printReceiptAria": "طباعة إيصال الطلب {orderId}",
+  "provider.finance.print": "طباعة",
+  "provider.finance.withdrawalsTitle": "طلبات السحب",
+  "provider.finance.withdrawalsHint":
+    "التحويلات المطلوبة وقيد المعالجة والمدفوعة.",
+  "provider.finance.noWithdrawals": "لا توجد عمليات سحب بعد",
+  "provider.finance.noWithdrawalsText":
+    "سيظهر أول سحب لك هنا مع رقم مرجعه.",
+  "provider.finance.reference": "المرجع",
+  "provider.finance.destination": "الوجهة",
+  "provider.finance.requested": "تاريخ الطلب",
+  "provider.finance.withdrawTitle": "سحب الأموال",
+  "provider.finance.withdrawSubtitle":
+    "الرصيد المتاح: {amount} · الحد الأدنى للسحب €50",
+  "provider.finance.amountLabel": "المبلغ المطلوب سحبه (€)",
+  "provider.finance.amountHint": "الحد الأدنى €50 · المتاح {amount}",
+  "provider.finance.amountRequired": "أدخل مبلغًا للسحب.",
+  "provider.finance.amountInvalid": "أدخل مبلغًا صالحًا.",
+  "provider.finance.amountMinimum": "الحد الأدنى للسحب هو €50.",
+  "provider.finance.amountMax": "يمكنك سحب ما يصل إلى {amount}.",
+  "provider.finance.amountNoPayout":
+    "أضف بيانات السحب في الإعدادات قبل طلب السحب.",
+  "provider.finance.destinationLabel": "حساب الوجهة",
+  "provider.finance.noPayoutInlinePrefix":
+    "لا يوجد حساب سحب محفوظ. أضفه أولًا في",
+  "provider.finance.noPayoutInlineSuffix": ".",
+  "provider.finance.withdrawalAmount": "مبلغ السحب",
+  "provider.finance.processingFee": "رسوم المعالجة",
+  "provider.finance.youReceive": "ستستلم",
+  "provider.finance.processingNote":
+    "تستغرق المعالجة 1–3 أيام عمل. يمكنك الإلغاء ما دام الطلب قيد الانتظار.",
+  "provider.finance.confirm": "تأكيد السحب",
+  "provider.finance.withdrawRequested":
+    "تم طلب السحب. تستغرق المعالجة 1–3 أيام عمل.",
+  "provider.finance.withdrawalCancelled": "تم إلغاء السحب.",
+  "provider.finance.noExportData": "لا توجد معاملات للتصدير بعد.",
+  "provider.finance.exported": "تم تصدير المعاملات بصيغة CSV.",
+  "provider.finance.popupBlocked":
+    "اسمح بالنوافذ المنبثقة لطباعة إيصال.",
+  "provider.finance.loading": "جارٍ تحميل محفظتك…",
+  "provider.finance.receiptNumber": "رقم الإيصال",
+  "provider.finance.netToProvider": "الصافي لمزوّد الخدمة",
+  "provider.finance.receiptTitle": "إيصال Germany Assist",
+  "provider.finance.receiptSubtitle":
+    "إيصال سحب لمزوّد الخدمة · EUR",
+  "provider.finance.receiptFooter":
+    "أُنشئ في {date}. يعكس هذا الإيصال بيانات المعاملة المخزّنة حاليًا لدى Germany Assist.",
+
+  // Disputes
+  "provider.disputes.subtitle":
+    "نزاعات حقيقية مفتوحة ضد طلباتك. لا تكشف واجهة النزاعات اسم العميل، لذا يظهر فقط عند توفر الطلب المرتبط.",
+  "provider.disputes.loading": "جارٍ تحميل النزاعات…",
+  "provider.disputes.emptyTitle": "لا توجد نزاعات في هذا العرض",
+  "provider.disputes.emptyText":
+    "إذا فتح العميل نزاعًا، سيظهر هنا مع السبب والوصف ومرجع الطلب الفعلي.",
+  "provider.disputes.fallback": "نزاع",
+  "provider.disputes.opened": "فُتح في {date}",
+  "provider.disputes.resolvedSuffix": " · حُلّ في {date}",
+  "provider.disputes.noDescription": "لم يُقدَّم أي وصف.",
+  "provider.disputes.orderLabel": "الطلب:",
+  "provider.disputes.clientLabel": "العميل:",
+  "provider.disputes.clientUnavailable":
+    "غير متاح عبر واجهة النزاعات",
+  "provider.disputes.serviceLabel": "الخدمة:",
+  "provider.disputes.resolutionLabel": "الحل:",
+  "provider.disputes.yourResponse": "ردّك:",
+  "provider.disputes.orderButton": "الطلب",
+  "provider.disputes.respond": "الرد",
+  "provider.disputes.updateResponse": "تحديث الرد",
+  "provider.disputes.respondTitle": "الرد على هذا النزاع",
+  "provider.disputes.respondSubtitle": "{reason} · الطلب #{orderId}",
+  "provider.disputes.responseLabel": "ردّك",
+  "provider.disputes.responseHint":
+    "اشرح ما حدث وما سلّمته. من 2 إلى 500 حرف.",
+  "provider.disputes.responsePlaceholder":
+    "صف موقفك من الطلب وأي أدلة يمكنك مشاركتها.",
+  "provider.disputes.charCount": "{count}/500 حرف",
+  "provider.disputes.responseMin": "اكتب حرفين على الأقل لردّك.",
+  "provider.disputes.responseMax": "الردود محدودة بـ 500 حرف.",
+  "provider.disputes.responseSent":
+    "تم إرسال ردّك إلى فريق النزاعات.",
+  "provider.disputes.sendResponse": "إرسال الرد",
+
+  // Events
+  "provider.events.subtitle":
+    "جلسات مباشرة مجانية ينشرها فريق Germany Assist. تظهر التسجيلات في مكتبة فعالياتك عند نشرها.",
+  "provider.events.library": "مكتبة الفعاليات",
+  "provider.events.info":
+    "تُنشأ الفعاليات وتُدار من قِبل مسؤولي Germany Assist. يمكنك تصفح الجدول ومشاركة روابط الفعاليات مع عملائك.",
+  "provider.events.openRegistration": "مفتوح للتسجيل",
+  "provider.events.recordingsAvailable": "التسجيلات متاحة",
+  "provider.events.loading": "جارٍ تحميل الفعاليات…",
+  "provider.events.emptyTitle": "لا توجد فعاليات في هذا العرض",
+  "provider.events.emptyText":
+    "ستظهر فعاليات المنصة الجديدة هنا بمجرد أن ينشرها فريق Germany Assist.",
+  "provider.events.freeBadge": "مجاني",
+  "provider.events.liveSoon": "مباشر قريبًا",
+  "provider.events.closed": "مغلق",
+  "provider.events.register": "تسجيل",
+  "provider.events.alwaysRecorded": "يُسجَّل دائمًا",
+  "provider.events.host": "المضيف",
+  "provider.events.deadline": "الموعد النهائي للتسجيل",
+  "provider.events.capacity": "السعة",
+  "provider.events.registeredOf":
+    "المسجّلون: {registered} / {capacity}",
+  "provider.events.notes": "ملاحظات",
+  "provider.events.registrationClosed": "التسجيل مغلق",
+  "provider.events.registerEvent": "التسجيل في هذه الفعالية",
+
+  // Event library
+  "provider.eventLibrary.subtitle":
+    "جلسات Germany Assist السابقة. يظهر رابط التسجيل فقط عندما تنشره واجهة الفعاليات.",
+  "provider.eventLibrary.upcoming": "الفعاليات القادمة",
+  "provider.eventLibrary.loading": "جارٍ تحميل الفعاليات السابقة…",
+  "provider.eventLibrary.emptyTitle": "لا توجد فعاليات سابقة بعد",
+  "provider.eventLibrary.emptyText":
+    "عندما تنتهي الجلسة، ستظهر هنا. تُدرج التسجيلات فقط بعد أن تنشر واجهة الفعاليات رابط تسجيل.",
+  "provider.eventLibrary.recorded": "جلسة مسجّلة",
+  "provider.eventLibrary.past": "فعالية سابقة",
+  "provider.eventLibrary.host": "المضيف: {host}",
+  "provider.eventLibrary.openRecording": "فتح التسجيل",
+  "provider.eventLibrary.recordingPending":
+    "ستظهر تفاصيل التسجيل هنا بمجرد نشرها.",
+
+  // Profile
+  "provider.profile.title": "ملفي الشخصي",
+  "provider.profile.subtitle":
+    "هذا ما يراه العملاء قبل الطلب. الملف الشخصي الكامل يبني الثقة.",
+  "provider.profile.share": "مشاركة الملف",
+  "provider.profile.edit": "تعديل الملف",
+  "provider.profile.loading": "جارٍ تحميل ملفك…",
+  "provider.profile.yourBusiness": "نشاطك التجاري",
+  "provider.profile.registeredCompany": "شركة مسجّلة",
+  "provider.profile.freelancer": "مستقل",
+  "provider.profile.notVerifiedSuffix": " · غير موثّق",
+  "provider.profile.reviews": "التقييمات: {count}",
+  "provider.profile.liveServices": "الخدمات المتاحة",
+  "provider.profile.tabGeneral": "عام",
+  "provider.profile.aboutTitle": "نبذة عنك",
+  "provider.profile.aboutHint": "تظهر علنًا في ملفك وخدماتك",
+  "provider.profile.bio": "نبذة",
+  "provider.profile.bioPlaceholder":
+    "أضف نبذة قصيرة ليفهم العملاء خبرتك وما يميزك.",
+  "provider.profile.providerType": "نوع المزوّد",
+  "provider.profile.phone": "الهاتف",
+  "provider.profile.notVerified": "غير موثّق",
+  "provider.profile.completeness": "اكتمال الملف",
+  "provider.profile.photo": "الصورة",
+  "provider.profile.bioLabel": "النبذة",
+  "provider.profile.emailVerified": "البريد موثّق",
+  "provider.profile.identityVerified": "الهوية موثّقة",
+  "provider.profile.oneLiveService": "خدمة متاحة واحدة على الأقل",
+  "provider.profile.trustTitle": "الثقة والأمان",
+  "provider.profile.trustEscrow":
+    "مدفوعات محمية بالضمان ونافذة مراجعة للعميل مدتها 14 يومًا على كل طلب.",
+  "provider.profile.trustContact":
+    "حافظ على تحديث بيانات الاتصال ليصل العملاء إلى الشخص المناسب.",
+  "provider.profile.servicesTitle": "خدماتك",
+  "provider.profile.servicesHint": "الخدمات العامة في ملفك",
+  "provider.profile.noServices": "لا توجد خدمات بعد.",
+  "provider.profile.createFirst": "أنشئ خدمتك الأولى",
+  "provider.profile.editHint": "التغييرات مرئية للعملاء فورًا.",
+  "provider.profile.nameRequired": "اسم العرض مطلوب.",
+  "provider.profile.updated": "تم تحديث الملف.",
+  "provider.profile.linkUnavailable":
+    "رابط ملفك العام غير متاح بعد.",
+  "provider.profile.linkCopied": "تم نسخ رابط الملف.",
+  "provider.profile.copyFailed": "تعذّر نسخ الرابط.",
+  "provider.profile.displayName": "اسم العرض",
+  "provider.profile.bioHint":
+    "جملتان إلى ثلاث عن خبرتك وخلفيتك ولماذا ينبغي للعملاء اختيارك.",
+
+  // Verification
+  "provider.verification.subtitle":
+    "المستندات والحالات أدناه تأتي مباشرة من طلبات التحقق الخاصة بك. لا شيء محاكى.",
+  "provider.verification.requested": "طُلب مستند جديد",
+  "provider.verification.typeIdentity": "التحقق من الهوية",
+  "provider.verification.typeCategory": "التحقق من الفئة",
+  "provider.verification.typeBadge": "التحقق من الشارة",
+  "provider.verification.noneSubmitted":
+    "لم تقدّم أي مستندات تحقق بعد.",
+  "provider.verification.identityMissing":
+    "لم يُقدَّم التحقق من الهوية بعد.",
+  "provider.verification.reviewerNotes":
+    "يحتاج المراجع إلى تحديث: {notes}",
+  "provider.verification.reviewerGeneric":
+    "يحتاج المراجع إلى مستند محدّث لأحد طلبات التحقق الخاصة بك.",
+  "provider.verification.uploadNow": "ارفع الآن →",
+  "provider.verification.loading": "جارٍ تحميل طلبات التحقق…",
+  "provider.verification.noDocuments": "لا توجد مستندات محفوظة",
+  "provider.verification.requestsOnRecord": "الطلبات المسجلة: {count}",
+  "provider.verification.requestsTitle": "طلبات التحقق الخاصة بك",
+  "provider.verification.requestsHint":
+    "يعرض كل إدخال الحالة الفعلية التي تعيدها خدمة التحقق.",
+  "provider.verification.emptyTitle": "لم يُقدَّم شيء بعد",
+  "provider.verification.emptyText":
+    "بمجرد رفع مستند هوية، سيظهر هنا مع حالة مراجعته الفعلية.",
+  "provider.verification.formatsInfo":
+    "الصيغ المقبولة: PDF أو JPG أو PNG · بحد أقصى 5 MB. تعرض واجهة التحقق تسمية المستند وحالته ولكن ليس نوع مستند منفصلًا، لذا تأتي التسمية المعروضة أدناه من الأصل المرفوع.",
+  "provider.verification.replacementTitle": "إرسال مستند بديل",
+  "provider.verification.uploadTitle": "تقديم مستند تحقق",
+  "provider.verification.uploadHint":
+    "ارفع مستندات الهوية أو الفئة أو الشارة. تُرسل الملفات كبيانات نموذج متعددة الأجزاء.",
+  "provider.verification.typeLabel": "نوع التحقق",
+  "provider.verification.relatedId": "معرّف الفئة / الشارة المرتبطة",
+  "provider.verification.relatedIdHint":
+    "استخدم المعرّف المعروض للفئة أو الشارة التي تتحقق منها. تتطلب طلبات الفئة طلب تحقق معتمدًا للهوية أولًا.",
+  "provider.verification.relatedIdPlaceholder": "الصق المعرّف المرتبط",
+  "provider.verification.document": "المستند",
+  "provider.verification.documentHint": "PDF أو JPG أو PNG · بحد أقصى 5 MB.",
+  "provider.verification.documentAria": "مستند التحقق",
+  "provider.verification.selected": "المحدد: {name} ({size} KB)",
+  "provider.verification.uploadReplacement": "رفع البديل",
+  "provider.verification.submit": "تقديم للمراجعة",
+  "provider.verification.clear": "مسح",
+  "provider.verification.chooseFile":
+    "اختر مستند PDF أو JPG أو PNG للرفع.",
+  "provider.verification.fileTooLarge":
+    "حجم الملف أكبر من 5 MB. يرجى رفع مستند أصغر.",
+  "provider.verification.relatedRequired":
+    "تتطلب طلبات الفئة والشارة المعرّف المرتبط. يمكنك تركه فارغًا للتحقق من الهوية.",
+  "provider.verification.replacementUploaded":
+    "تم رفع المستند البديل. عاد إلى المراجعة.",
+  "provider.verification.submitted":
+    "تم تقديم مستند التحقق. سيراجعه فريقنا.",
+  "provider.verification.reviewerNote": "ملاحظة المراجع: {note}",
+  "provider.verification.noAttachment":
+    "لا يوجد مستند مرفق بهذا الطلب.",
+  "provider.verification.documentAlt": "مستند التحقق",
+  "provider.verification.openDocument": "فتح المستند",
+  "provider.verification.replacementHint":
+    "ارفع البديل المطلوب في النموذج أدناه.",
+
+  // Settings
+  "provider.settings.account": "الحساب والأمان",
+  "provider.settings.billing": "الدفع والفوترة",
+  "provider.settings.region": "اللغة والمنطقة",
+  "provider.settings.subtitle":
+    "اضبط تفضيلات حسابك وإشعاراتك وبيانات السحب والأمان.",
+  "provider.settings.loading": "جارٍ تحميل الإعدادات…",
+  "provider.settings.emailHint":
+    "يُستخدم لتسجيل الدخول والإشعارات والفواتير",
+  "provider.settings.changePassword": "تغيير كلمة المرور",
+  "provider.settings.passwordHint":
+    "استخدم 8 أحرف على الأقل مع أحرف كبيرة وأرقام ورموز.",
+  "provider.settings.currentPassword": "كلمة المرور الحالية",
+  "provider.settings.confirmNew": "تأكيد كلمة المرور الجديدة",
+  "provider.settings.togglePassword":
+    "تبديل إظهار كلمة المرور",
+  "provider.settings.updatePassword": "تحديث كلمة المرور",
+  "provider.settings.sessionsTitle": "الجلسات النشطة",
+  "provider.settings.sessionsHint":
+    "إدارة الجلسات غير متاحة عبر واجهة مزوّد الخدمة بعد.",
+  "provider.settings.sessionsBody":
+    "إدارة الجلسات قادمة قريبًا. لن نعرض أجهزة أو مواقع مُختلقة هنا. لتسجيل الخروج من كل الأماكن، غيّر كلمة المرور.",
+  "provider.settings.payoutTitle": "بيانات السحب",
+  "provider.settings.payoutHint": "إلى أين تُرسل عمليات السحب",
+  "provider.settings.holder": "صاحب الحساب",
+  "provider.settings.holderPlaceholder": "الاسم القانوني الكامل",
+  "provider.settings.bank": "اسم البنك",
+  "provider.settings.bankPlaceholder": "مثل Deutsche Bank",
+  "provider.settings.iban": "IBAN",
+  "provider.settings.ibanHint":
+    "يُخزَّن بأمان ويُستخدم لعمليات السحب فقط.",
+  "provider.settings.savePayout": "حفظ بيانات السحب",
+  "provider.settings.payoutNote":
+    "الحد الأدنى للسحب €50. تستغرق المعالجة 1–3 أيام عمل وعمليات السحب مجانية.",
+  "provider.settings.regionTitle": "اللغة والمنطقة",
+  "provider.settings.regionHint":
+    "تُستخدم للتواريخ والمواعيد النهائية والجدولة",
+  "provider.settings.interfaceLanguage": "لغة الواجهة",
+  "provider.settings.languageHint": "تغيّر لغة الواجهة فورًا.",
+  "provider.settings.timezone": "المنطقة الزمنية",
+  "provider.settings.saveTimezone": "حفظ المنطقة الزمنية",
+  "provider.settings.prefsSaved": "تم حفظ تفضيلات الإشعارات.",
+  "provider.settings.regionSaved": "تم حفظ تفضيلات المنطقة.",
+  "provider.settings.payoutSaved": "تم حفظ بيانات السحب.",
+  "provider.settings.passwordRequired":
+    "املأ كلمة المرور الحالية والجديدة.",
+  "provider.settings.passwordMismatch":
+    "كلمتا المرور الجديدتان غير متطابقتين.",
+  "provider.settings.passwordUpdated": "تم تحديث كلمة المرور.",
+  "provider.settings.twoFactorHint":
+    "تطبيق مصادقة (TOTP). فعّله لحماية أرباحك وبيانات عملائك.",
+  "provider.settings.enabled": "مفعّل",
+  "provider.settings.notAvailable": "غير متاح",
+  "provider.settings.notEnabled": "غير مفعّل",
+  "provider.settings.twoFactorUnavailable":
+    "إعداد تطبيق المصادقة غير متاح على هذا الخادم بعد. لا تكشف واجهة أمان مزوّد الخدمة تسجيل TOTP، لذا لا يظهر أي مفتاح. حسابك لا يدّعي أنه محمي بالمصادقة الثنائية.",
+  "provider.settings.twoFactorEnabled":
+    "المصادقة الثنائية مفعّلة ({method}).",
+  "provider.settings.twoFactorEnabledNoMethod":
+    "المصادقة الثنائية مفعّلة.",
+  "provider.settings.codeLabel": "رمز مكوّن من 6 أرقام",
+  "provider.settings.codeHintCurrent":
+    "أدخل الرمز الحالي من تطبيق المصادقة.",
+  "provider.settings.disable2fa": "تعطيل المصادقة الثنائية",
+  "provider.settings.disable2faLong":
+    "تعطيل المصادقة الثنائية",
+  "provider.settings.twoFactorIntro":
+    "استخدم أي تطبيق مصادقة TOTP (Google Authenticator أو Authy أو 1Password). سنعرض لك سر الإعداد ورابط otpauth — دون استخدام خدمة QR خارجية.",
+  "provider.settings.setupApp": "إعداد تطبيق المصادقة",
+  "provider.settings.setupSecret": "سر الإعداد",
+  "provider.settings.otpauthUrl": "رابط otpauth",
+  "provider.settings.codeHintSetup":
+    "أدخل الرمز الظاهر في تطبيق المصادقة بعد إضافة السر.",
+  "provider.settings.verifyEnable": "التحقق والتفعيل",
+  "provider.settings.twoFactorNowEnabled":
+    "المصادقة الثنائية مفعّلة الآن.",
+  "provider.settings.recoveryCodes": "رموز الاسترداد",
+  "provider.settings.recoveryHint":
+    "احتفظ بها في مكان آمن. يمكن استخدام كل رمز مرة واحدة إذا فقدت الوصول إلى تطبيق المصادقة.",
+  "provider.settings.noRecoveryCodes":
+    "لم يُرجع الخادم رموز استرداد. حافظ على أمان الوصول إلى تطبيق المصادقة.",
+  "provider.settings.copyRecovery": "نسخ رموز الاسترداد",
+  "provider.settings.codeInvalid":
+    "أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة.",
+  "provider.settings.copyClipboardFailed":
+    "تعذّر النسخ إلى الحافظة.",
+  "provider.settings.twoFactorDisabled":
+    "تم تعطيل المصادقة الثنائية.",
+
+  "provider.table.transaction": "المعاملة",
+  "provider.status.paused": "متوقف مؤقتًا",
+  "provider.status.live": "متاح",
+  "provider.status.pendingReview": "بانتظار المراجعة",
+  "provider.type.timelineShort": "الجدول الزمني",
+
+  // تبويبات لوحة مزوّد الخدمة القديمة
+  "provider.legacy.loadingServiceData": "جارٍ تحميل بيانات الخدمة",
+  "provider.legacy.operationFailed": "فشلت العملية",
+  "provider.legacy.retry": "إعادة المحاولة",
+  "provider.legacy.closeOrder": "إغلاق الطلب",
+  "provider.legacy.goToDisputeCenter": "الانتقال إلى مركز النزاعات",
+  "provider.legacy.allStatuses": "كل الحالات",
+  "provider.legacy.allTypes": "كل الأنواع",
+  "provider.legacy.onlyDisputed": "النزاعات فقط",
+  "provider.legacy.disputesSubtitle": "السجل التشغيلي والدفعات",
+  "provider.legacy.ordersUnderReview": "طلبات قيد المراجعة",
+  "provider.legacy.financeConsole": "لوحة المالية",
+  "provider.legacy.platformStatus": "حالة المنصة",
+  "provider.legacy.performance": "الأداء",
+  "provider.legacy.requestApproval": "طلب الاعتماد",
+  "provider.legacy.viewReason": "عرض السبب",
+  "provider.legacy.serviceSubmitted": "تم تقديم الخدمة لمراجعة المسؤول.",
+  "provider.legacy.rejectionDetails": "تفاصيل الرفض",
+  "provider.legacy.noRejectionReason": "لم يقدّم المسؤول سببًا محددًا.",
+  "provider.legacy.understood": "فهمت",
+  "provider.legacy.searchByTitle": "البحث بالعنوان…",
+  "provider.legacy.servicesSubtitle": "أدر كتالوجك وتابع الأداء",
+  "provider.legacy.tierAdded": "تمت إضافة مستوى جديد بنجاح.",
+  "provider.legacy.variantArchived": "تمت أرشفة الخيار بنجاح.",
+  "provider.legacy.archiveTier": "أرشفة هذا المستوى؟ سيُزال من كتالوجك ومن عرض العملاء.",
+  "provider.legacy.activeTiers": "المستويات النشطة",
+  "provider.legacy.marketStatus": "حالة السوق",
+  "provider.legacy.views": "المشاهدات: {count}",
+  "provider.legacy.deliveryDays": "مدة التسليم: {count} يوم",
+  "provider.legacy.noActiveTiers": "لا توجد مستويات نشطة مُعدّة",
+  "provider.legacy.addTier": "إضافة مستوى",
+  "provider.legacy.tierManagement": "إدارة المستويات",
+  "provider.legacy.tierSubtitle": "تحكّم في استراتيجية التسعير وأوقات التسليم",
+  "provider.legacy.updatePosted": "تم نشر التحديث بنجاح.",
+  "provider.legacy.timelineCreated": "تم إنشاء فرع الجدول الزمني.",
+  "provider.legacy.timelineArchived": "تم أرشفة الجدول الزمني.",
+  "provider.legacy.serviceGroup": "مجموعة الخدمة",
+  "provider.legacy.timelineBranches": "فروع الجدول الزمني",
+  "provider.legacy.branches": "الفروع: {count}",
+  "provider.legacy.idLabel": "المعرّف: {id}",
+  "provider.legacy.spots": "الأماكن: {count}",
+  "provider.legacy.registration": "التسجيل",
+  "provider.legacy.starts": "يبدأ",
+  "provider.legacy.ends": "ينتهي",
+  "provider.legacy.postUpdate": "نشر تحديث",
+  "provider.legacy.viewDetails": "عرض التفاصيل",
+  "provider.legacy.addTimeline": "إضافة جدول زمني",
+  "provider.legacy.timelineManagement": "إدارة الجدول الزمني",
+  "provider.legacy.timelineSubtitle": "تحكّم في الجدولة ومواعيد التسجيل والفروع",
+  "provider.legacy.grossVolume": "إجمالي الحجم",
+  "provider.legacy.grossVolumeHint": "إجمالي الإيرادات المحققة",
+  "provider.legacy.safetyEscrow": "ضمان الأمان",
+  "provider.legacy.escrow7": "محتفظ به لنافذة 7 أيام",
+  "provider.legacy.balance": "الرصيد",
+  "provider.legacy.availableCheckout": "متاح للسحب",
+  "provider.legacy.netPayout": "صافي الدفعة",
+
+  "provider.verification.hubSubtitle": "أدر مؤهلاتك المهنية وهويتك",
+  "provider.verification.core": "التحقق الأساسي",
+  "provider.verification.identityShort": "الهوية",
+  "provider.verification.categoryBadges": "شارات الفئات",
+  "provider.verification.fullyVerified": "تم التحقق من {label} بالكامل.",
+  "provider.verification.reviewing": "جارٍ التحقق",
+  "provider.verification.reviewingText": "يراجع فريقنا مستنداتك.",
+  "provider.verification.rejectedText": "رفض فريق الامتثال لدينا طلب التحقق هذا نهائيًا.",
+  "provider.verification.rejectionReason": "سبب الرفض",
+  "provider.verification.appeal": "الاعتراض لدى الدعم",
+  "provider.verification.appealSubject": "رفض التحقق - {category}",
+  "provider.verification.step": "خطوة التحقق",
+  "provider.verification.referenceImage": "صورة مرجعية",
+  "provider.verification.officialDocument": "مستند رسمي",
+  "provider.verification.resubmit": "إعادة تقديم التصحيحات",
+  "provider.verification.submitVerification": "تقديم التحقق",
+  "provider.verification.action": "إجراء",
+  "provider.verification.selectImage": "اختيار صورة",
+  "provider.verification.selectPdf": "اختيار PDF",
+  "provider.verification.removeFile": "إزالة الملف",
+  "provider.verification.underReviewSuccess": "طلبك قيد المراجعة الآن.",
+
+  // Guide
+  "provider.guide.title": "الدليل والدروس",
+  "provider.guide.subtitle":
+    "كل ما تحتاجه لإعداد خدماتك وإدارتها وتنميتها على Germany Assist.",
+  "provider.guide.welcome": "مرحبًا بك في دليل مزوّد الخدمة",
+  "provider.guide.intro":
+    "اتبع الخطوات أدناه للبدء. يستغرق كل فصل بضع دقائق ويؤدي مباشرة إلى الصفحة التي يمكنك اتخاذ إجراء منها.",
+  "provider.guide.chapters": "الفصول",
+  "provider.guide.steps": "الخطوات",
+  "provider.guide.readTime": "مدة القراءة",
+  "provider.guide.readTimeValue": "~20 دقيقة",
+  "provider.guide.quickTitle": "بداية سريعة — 4 خطوات للانطلاق",
+  "provider.guide.quickHint": "أسرع طريق إلى أول طلب",
+  "provider.guide.stepLabel": "الخطوة 0{number}",
+  "provider.guide.stepCount": "الخطوات: {count}",
+  "provider.guide.helpTitle": "هل ما زلت بحاجة إلى مساعدة؟",
+  "provider.guide.helpHint": "نرد عادة خلال يوم عمل واحد",
+  "provider.guide.helpText":
+    "تواصل مع فريق Germany Assist من الإعدادات → الإبلاغ عن مشكلة أو عبر البريد الإلكتروني للدعم.",
+  "provider.guide.openSettings": "فتح الإعدادات",
+  "provider.guide.quickProfileTitle": "أكمل ملفك الشخصي",
+  "provider.guide.quickProfileText":
+    "أضف صورتك ونبذتك وبيانات الاتصال وخبرتك.",
+  "provider.guide.quickVerificationTitle": "احصل على التوثيق",
+  "provider.guide.quickVerificationText":
+    "قدّم هويتك ومؤهلاتك المهنية للمراجعة.",
+  "provider.guide.quickServicesTitle": "أضف خدمة",
+  "provider.guide.quickServicesText":
+    "أنشئ خدمتك الأولى مع السعر وتفاصيل التسليم.",
+  "provider.guide.quickPayoutTitle": "أعدّ عمليات السحب",
+  "provider.guide.quickPayoutText":
+    "أضف بياناتك المصرفية لاستلام عمليات السحب.",
+  "provider.guide.gettingStarted.title": "البدء",
+  "provider.guide.gettingStarted.subtitle":
+    "الخطوات الأربع للانطلاق",
+  "provider.guide.gettingStarted.s1Title": "أكمل ملفك الشخصي",
+  "provider.guide.gettingStarted.s1Text":
+    "أضف صورة مهنية ونبذة من 100 إلى 250 كلمة ولغاتك والمدن التي تخدمها. الملفات التي تحتوي على صور تحقق تحويلًا أفضل بكثير.",
+  "provider.guide.gettingStarted.s2Title": "احصل على التوثيق",
+  "provider.guide.gettingStarted.s2Text":
+    "ارفع هوية رسمية ومؤهلات كل فئة تعمل فيها. يفتح التحقق شارة موثّق وزيادة الظهور.",
+  "provider.guide.gettingStarted.s3Title": "أضف خدمتك الأولى",
+  "provider.guide.gettingStarted.s3Text":
+    "اختر الفئة الأكثر تحديدًا، واكتب نطاقًا واضحًا، وحدد موعد تسليم واقعيًا. يمكنك الحصول على ما يصل إلى 20 خدمة نشطة.",
+  "provider.guide.gettingStarted.s4Title": "أعدّ عمليات السحب",
+  "provider.guide.gettingStarted.s4Text":
+    "أضف بياناتك المصرفية في الإعدادات → الدفع والفوترة. الحد الأدنى للسحب €50 وتستغرق التحويلات 1–3 أيام عمل.",
+  "provider.guide.gettingStarted.link": "الانتقال إلى لوحة التحكم",
+  "provider.guide.profile.title": "إعداد الملف الشخصي",
+  "provider.guide.profile.subtitle":
+    "الصورة والنبذة والمهارات واللغات وبيانات الاتصال",
+  "provider.guide.profile.s1Title": "ارفع صورة مهنية",
+  "provider.guide.profile.s1Text":
+    "استخدم صورة رأسية مربعة وواضحة بحجم 400×400 بكسل على الأقل. الصورة المهنية تزيد ثقة العملاء.",
+  "provider.guide.profile.s2Title": "اكتب نبذة مقنعة",
+  "provider.guide.profile.s2Text":
+    "صف خبرتك وتخصصاتك وما يميزك في 100–250 كلمة. اذكر مدنًا محددة وسنوات الخبرة في ألمانيا.",
+  "provider.guide.profile.s3Title":
+    "حافظ على تحديث بيانات الاتصال",
+  "provider.guide.profile.s3Text":
+    "يستخدم العملاء بريدك الإلكتروني وهاتفك لتنسيق الطلبات. حدّثهما في ملفي الشخصي → تعديل الملف.",
+  "provider.guide.profile.link": "فتح الملف الشخصي",
+  "provider.guide.services.title": "إدارة الخدمات",
+  "provider.guide.services.subtitle":
+    "الفئة والسعر والوصف والتسليم",
+  "provider.guide.services.s1Title": "اختر الفئة الصحيحة",
+  "provider.guide.services.s1Text":
+    "اختر الفئة الأكثر تحديدًا. التصنيف الصحيح يحسّن الظهور في عمليات بحث العملاء.",
+  "provider.guide.services.s2Title": "حدد سعرًا عادلًا",
+  "provider.guide.services.s2Text":
+    "استخدم خيارات متدرجة (أساسي / قياسي / مميز) للخدمات لمرة واحدة، أو مستويات الجدول الزمني للدورات.",
+  "provider.guide.services.s3Title": "اطلب النشر",
+  "provider.guide.services.s3Text":
+    "يمكن تقديم المسودات والخدمات المرفوضة للمراجعة. بعد الاعتماد تصبح مرئية في السوق.",
+  "provider.guide.services.s4Title": "أوقف مؤقتًا عند الانشغال",
+  "provider.guide.services.s4Text":
+    "أخفِ الخدمة مؤقتًا دون فقدان تقييماتها أو سجل طلباتها. استأنفها في أي وقت.",
+  "provider.guide.services.link": "فتح خدماتي",
+  "provider.guide.orders.title": "الطلبات والتسليم",
+  "provider.guide.orders.subtitle":
+    "من إنشاء الطلب إلى الإفراج عن الدفع",
+  "provider.guide.orders.s1Title": "اقبل بسرعة",
+  "provider.guide.orders.s1Text":
+    "ينبغي مراجعة الطلبات الجديدة بسرعة — التأخير المتكرر يؤثر على ترتيبك.",
+  "provider.guide.orders.s2Title": "سلّم قبل الموعد",
+  "provider.guide.orders.s2Text":
+    "أرسل التسليم من صفحة الطلبات بمجرد وضع كل الملفات والملاحظات في محادثة الطلب.",
+  "provider.guide.orders.s3Title": "نافذة مراجعة 14 يومًا",
+  "provider.guide.orders.s3Text":
+    "لدى العميل 14 يومًا للموافقة أو فتح نزاع. إذا لم يتخذ أي إجراء، يُفرج عن الدفع تلقائيًا.",
+  "provider.guide.orders.s4Title": "أبقِ التواصل على المنصة",
+  "provider.guide.orders.s4Text":
+    "تُسجَّل جميع الرسائل، ما يحميك أثناء النزاع.",
+  "provider.guide.orders.link": "فتح الطلبات",
+  "provider.guide.finance.title": "المالية والسحب",
+  "provider.guide.finance.subtitle":
+    "المحفظة والضمان وعمليات السحب",
+  "provider.guide.finance.s1Title": "افهم الضمان",
+  "provider.guide.finance.s1Text":
+    "تُحتجز مدفوعات العملاء بأمان حتى تسلّم وتنتهي نافذة المراجعة.",
+  "provider.guide.finance.s2Title": "اسحب رصيدك",
+  "provider.guide.finance.s2Text":
+    "اطلب السحب من المالية. الحد الأدنى €50 دون رسوم معالجة.",
+  "provider.guide.finance.s3Title": "تابع كل معاملة",
+  "provider.guide.finance.s3Text":
+    "تُحفظ المبالغ الإجمالية والصافية ومراجع السحب والإيصالات لسجلاتك الضريبية.",
+  "provider.guide.finance.link": "فتح المالية",
+  "provider.guide.verification.title": "التحقق والشارات",
+  "provider.guide.verification.subtitle":
+    "الهوية والمؤهلات والوصول إلى الفئات",
+  "provider.guide.verification.s1Title": "التحقق من الهوية",
+  "provider.guide.verification.s1Text":
+    "ارفع جواز سفر ساريًا أو بطاقة هوية وطنية (PDF أو JPG أو PNG، بحد أقصى 5 MB).",
+  "provider.guide.verification.s2Title": "مؤهلات الفئة",
+  "provider.guide.verification.s2Text":
+    "يمكن لمعلّمي اللغة الألمانية الحصول على شارة معلّم معتمد أو ممتحن. يمكن للمترجمين التقدم لشارة مترجم محلف.",
+  "provider.guide.verification.s3Title":
+    "حافظ على صلاحية المستندات",
+  "provider.guide.verification.s3Text":
+    "توقف المستندات المنتهية الظهور حتى إعادة رفعها. راقب تنبيهات مركز التحقق.",
+  "provider.guide.verification.link": "فتح مركز التحقق",
+  "provider.guide.messages.title": "الرسائل",
+  "provider.guide.messages.subtitle":
+    "تواصل العملاء ومعدل الاستجابة",
+  "provider.guide.messages.s1Title": "رد خلال 24 ساعة",
+  "provider.guide.messages.s1Text":
+    "معدل الاستجابة المرتفع يعزز الظهور في نتائج البحث.",
+  "provider.guide.messages.s2Title": "أرسل رسالة ترحيب",
+  "provider.guide.messages.s2Text":
+    "وضّح التوقعات بمجرد قبولك للطلب.",
+  "provider.guide.messages.s3Title": "شارك الملفات في المحادثة",
+  "provider.guide.messages.s3Text":
+    "احتفظ بالمستندات وقوائم التحقق والملاحظات في مكان واحد.",
+  "provider.guide.messages.link": "فتح الرسائل",
+  "provider.guide.settings.title": "إعدادات الحساب",
+  "provider.guide.settings.subtitle":
+    "الأمان والإشعارات والمنطقة",
+  "provider.guide.settings.s1Title": "فعّل المصادقة الثنائية",
+  "provider.guide.settings.s1Text":
+    "احمِ أرباحك وبياناتك الشخصية عبر تطبيق مصادقة أو رسالة نصية.",
+  "provider.guide.settings.s2Title": "اضبط الإشعارات",
+  "provider.guide.settings.s2Text":
+    "اختر تنبيهات الطلبات والنزاعات والسحب التي تصل إلى صندوق الوارد.",
+  "provider.guide.settings.s3Title": "حدد منطقتك الزمنية",
+  "provider.guide.settings.s3Text":
+    "تُعرض المواعيد النهائية وأوقات الجلسات وفق منطقتك الزمنية المحلية.",
+  "provider.guide.settings.link": "فتح الإعدادات",
+};
+
+export default messages;

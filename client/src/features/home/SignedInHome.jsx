@@ -39,7 +39,16 @@ const PROVIDER_ROLES = ["service_provider_root", "service_provider_rep"];
 const ADMIN_ROLES = ["admin", "super_admin"];
 const OPEN_DISPUTE_STATUSES = new Set(["open", "in_review"]);
 
-const STATUS_LABELS = {
+const STATUS_LABEL_KEYS = {
+  active: "public.orderStatus.active",
+  pending_acceptance: "public.orderStatus.pending",
+  pending_completion: "public.orderStatus.delivered",
+  completed: "public.orderStatus.completed",
+  cancelled: "public.orderStatus.cancelled",
+  refunded: "public.orderStatus.refunded",
+};
+
+const STATUS_LABEL_FALLBACKS = {
   active: "Active",
   pending_acceptance: "Pending",
   pending_completion: "Delivered",
@@ -761,7 +770,12 @@ export default function SignedInHome() {
                       >
                         {order.dispute
                           ? t("home.disputed", "Disputed")
-                          : STATUS_LABELS[order.status] || order.status}
+                          : STATUS_LABEL_KEYS[order.status]
+                            ? t(
+                                STATUS_LABEL_KEYS[order.status],
+                                STATUS_LABEL_FALLBACKS[order.status],
+                              )
+                            : order.status}
                       </span>
                     </Link>
                   </li>

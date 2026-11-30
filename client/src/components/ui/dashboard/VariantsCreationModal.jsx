@@ -8,8 +8,10 @@ import {
   Clock,
   AlertCircle,
 } from "lucide-react";
+import { useT } from "../../../i18n/index.jsx";
 
 function VariantsCreationModal({ isOpen, onClose, onSubmit }) {
+  const t = useT();
   const [formData, setFormData] = useState({
     label: "",
     price: "",
@@ -22,18 +24,18 @@ function VariantsCreationModal({ isOpen, onClose, onSubmit }) {
     return {
       label:
         formData.label.trim().length < 3
-          ? "Label must be at least 3 characters"
+          ? t("client.variantsModal.errorLabel")
           : null,
       price:
         !formData.price || parseFloat(formData.price) < 1
-          ? "Minimum price is $1"
+          ? t("client.variantsModal.errorPrice")
           : null,
       deliveryTime:
         !formData.deliveryTime || parseInt(formData.deliveryTime) < 1
-          ? "Minimum 1 day required"
+          ? t("client.variantsModal.errorDays")
           : null,
     };
-  }, [formData]);
+  }, [formData, t]);
 
   const isFormValid = !errors.label && !errors.price && !errors.deliveryTime;
 
@@ -70,7 +72,9 @@ function VariantsCreationModal({ isOpen, onClose, onSubmit }) {
 
       <div className="relative z-10 w-full max-w-lg rounded-[32px] bg-white dark:bg-zinc-900 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
         <button
+          type="button"
           onClick={onClose}
+          aria-label={t("client.timelineModal.close")}
           className="absolute top-6 right-6 p-2 text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-full transition-colors"
         >
           <X size={20} />
@@ -83,10 +87,10 @@ function VariantsCreationModal({ isOpen, onClose, onSubmit }) {
             </div>
             <div>
               <h3 className="text-2xl font-black text-zinc-900 dark:text-white leading-none">
-                New Variant
+                {t("client.variantsModal.title")}
               </h3>
               <p className="text-zinc-500 text-sm mt-1">
-                Configure tier pricing and delivery
+                {t("client.variantsModal.subtitle")}
               </p>
             </div>
           </div>
@@ -94,14 +98,14 @@ function VariantsCreationModal({ isOpen, onClose, onSubmit }) {
           {/* Label Input */}
           <div className="space-y-2 mb-6">
             <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-zinc-400">
-              <Tag size={12} /> Tier Name
+              <Tag size={12} /> {t("client.variantsModal.tierName")}
             </label>
             <input
               autoFocus
               value={formData.label}
               onChange={(e) => handleChange("label", e.target.value)}
               onBlur={() => handleBlur("label")}
-              placeholder="e.g. Premium Package"
+              placeholder={t("client.variantsModal.placeholder")}
               className={`w-full p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border-2 outline-none transition-all font-bold ${
                 touched.label && errors.label
                   ? "border-red-500/50"
@@ -119,7 +123,7 @@ function VariantsCreationModal({ isOpen, onClose, onSubmit }) {
             {/* Price Input */}
             <div className="space-y-2">
               <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-zinc-400">
-                <DollarSign size={12} /> Price ($)
+                <DollarSign size={12} /> {t("client.variantsModal.price")}
               </label>
               <input
                 type="number"
@@ -143,14 +147,14 @@ function VariantsCreationModal({ isOpen, onClose, onSubmit }) {
             {/* Delivery Input */}
             <div className="space-y-2">
               <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-zinc-400">
-                <Clock size={12} /> Days
+                <Clock size={12} /> {t("client.variantsModal.days")}
               </label>
               <input
                 type="number"
                 value={formData.deliveryTime}
                 onChange={(e) => handleChange("deliveryTime", e.target.value)}
                 onBlur={() => handleBlur("deliveryTime")}
-                placeholder="Days"
+                placeholder={t("client.variantsModal.days")}
                 className={`w-full p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border-2 outline-none transition-all font-bold ${
                   touched.deliveryTime && errors.deliveryTime
                     ? "border-red-500/50"
@@ -175,7 +179,7 @@ function VariantsCreationModal({ isOpen, onClose, onSubmit }) {
                 : "bg-zinc-100 dark:bg-zinc-800 text-zinc-400 cursor-not-allowed opacity-50 shadow-none"
             }`}
           >
-            Deploy Variant{" "}
+            {t("client.variantsModal.deploy")}{" "}
             <Check size={18} className={isFormValid ? "animate-pulse" : ""} />
           </button>
         </form>

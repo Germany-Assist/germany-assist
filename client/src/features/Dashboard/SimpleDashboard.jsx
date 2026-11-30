@@ -26,26 +26,28 @@ import {
   OrdersTable,
   StatusBreakdown,
 } from "../../components/ui/dashboard";
+import { useT } from "../../i18n/index.jsx";
 
 const navItems = [
-  { icon: LayoutDashboard, label: "Dashboard", path: "/dashboard", active: true },
-  { icon: MessageSquare, label: "Messages", path: "/dashboard/messages", badge: 5, badgeColor: "red" },
-  { icon: Bell, label: "Notifications", path: "/dashboard/notifications", badge: 3, badgeColor: "red" },
-  { icon: ShoppingBag, label: "Orders", path: "/dashboard/orders", badge: 14, badgeColor: "blue" },
-  { icon: Briefcase, label: "My Services", path: "/dashboard/services" },
-  { icon: Briefcase, label: "My Events", path: "/dashboard/events" },
-  { icon: Users, label: "Clients", path: "/dashboard/clients" },
-  { icon: Wallet, label: "Finance", path: "/dashboard/finance" },
-  { icon: HelpCircle, label: "Guide", path: "/guide" },
+  { icon: LayoutDashboard, label: "nav.dashboard", path: "/dashboard", active: true },
+  { icon: MessageSquare, label: "home.messages", path: "/dashboard/messages", badge: 5, badgeColor: "red" },
+  { icon: Bell, label: "client.notifications.title", path: "/dashboard/notifications", badge: 3, badgeColor: "red" },
+  { icon: ShoppingBag, label: "home.orders", path: "/dashboard/orders", badge: 14, badgeColor: "blue" },
+  { icon: Briefcase, label: "home.myServices", path: "/dashboard/services" },
+  { icon: Briefcase, label: "client.simple.myEvents", path: "/dashboard/events" },
+  { icon: Users, label: "client.simple.clients", path: "/dashboard/clients" },
+  { icon: Wallet, label: "home.finance", path: "/dashboard/finance" },
+  { icon: HelpCircle, label: "client.simple.guide", path: "/guide" },
 ];
 
 const accountItems = [
-  { icon: UserCircle, label: "Profile", path: "/dashboard/profile" },
-  { icon: AlertCircle, label: "Verification Centre", path: "/dashboard/verification", badge: "!", badgeColor: "sky" },
-  { icon: Settings, label: "Settings", path: "/dashboard/settings" },
+  { icon: UserCircle, label: "client.simple.profile", path: "/dashboard/profile" },
+  { icon: AlertCircle, label: "client.simple.verificationCentre", path: "/dashboard/verification", badge: "!", badgeColor: "sky" },
+  { icon: Settings, label: "client.simple.settings", path: "/dashboard/settings" },
 ];
 
 export default function SimpleDashboard() {
+  const t = useT();
   const navigate = useNavigate();
 
   // Sample data - replace with real data from props/API
@@ -74,10 +76,10 @@ export default function SimpleDashboard() {
   ];
 
   const statusBreakdownItems = [
-    { status: "active", label: "Active", count: 18 },
-    { status: "pending", label: "Pending", count: 7 },
-    { status: "completed", label: "Completed", count: 38 },
-    { status: "disputed", label: "Disputed", count: 3 },
+    { status: "active", label: t("client.status.active"), count: 18 },
+    { status: "pending", label: t("client.status.pending"), count: 7 },
+    { status: "completed", label: t("client.status.completed"), count: 38 },
+    { status: "disputed", label: t("home.disputed"), count: 3 },
   ];
 
   const ordersData = [
@@ -101,8 +103,8 @@ export default function SimpleDashboard() {
               <div className="flex-1 bg-[#f6ce17]"></div>
             </div>
             <div>
-              <div className="text-sm font-bold text-[#0a0f1e] leading-tight">Germany Assists</div>
-              <div className="text-[10px] text-[#6b7280]">Provider Portal</div>
+              <div className="text-sm font-bold text-[#0a0f1e] leading-tight">Germany Assist</div>
+              <div className="text-[10px] text-[#6b7280]">{t("client.simple.providerPortal")}</div>
             </div>
           </div>
         </div>
@@ -121,7 +123,7 @@ export default function SimpleDashboard() {
               }`}
             >
               <item.icon size={15} />
-              <span className="flex-1">{item.label}</span>
+              <span className="flex-1">{t(item.label)}</span>
               {item.badge && (
                 <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${
                   item.badgeColor === "red" ? "bg-[#E53E3E] text-white" :
@@ -134,7 +136,7 @@ export default function SimpleDashboard() {
             </button>
           ))}
 
-          <div className="text-[9.5px] font-semibold uppercase text-[#6b7280] mt-4 mb-2 px-3">Account</div>
+          <div className="text-[9.5px] font-semibold uppercase text-[#6b7280] mt-4 mb-2 px-3">{t("client.simple.account")}</div>
           {accountItems.map((item, idx) => (
             <button
               type="button"
@@ -143,7 +145,7 @@ export default function SimpleDashboard() {
               className="flex w-full items-center gap-2.5 px-3 py-2 rounded-lg text-sm cursor-pointer text-[#6b7280] hover:bg-[rgba(2,76,238,0.07)] hover:text-[#024CEE] transition-colors mb-0.5"
             >
               <item.icon size={15} />
-              <span className="flex-1">{item.label}</span>
+              <span className="flex-1">{t(item.label)}</span>
               {item.badge && (
                 <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[#49B7DF] text-white">
                   {item.badge}
@@ -160,8 +162,8 @@ export default function SimpleDashboard() {
               GA
             </div>
             <div className="flex-1">
-              <div className="text-sm font-semibold text-[#0a0f1e]">Germany Assists</div>
-              <div className="text-[10.5px] text-[#6b7280]">Service Provider</div>
+              <div className="text-sm font-semibold text-[#0a0f1e]">Germany Assist</div>
+              <div className="text-[10.5px] text-[#6b7280]">{t("home.roleProvider")}</div>
             </div>
           </div>
         </div>
@@ -171,22 +173,22 @@ export default function SimpleDashboard() {
       <main className="flex-1 ml-56 p-6">
         {/* TOPBAR */}
         <div className="bg-white border-b border-[rgba(2,76,238,0.10)] px-6 py-3 flex items-center gap-3 rounded-lg mb-5">
-          <span className="text-sm font-semibold flex-1 text-[#0a0f1e]">Dashboard</span>
+          <span className="text-sm font-semibold flex-1 text-[#0a0f1e]">{t("nav.dashboard")}</span>
           
           {/* Period Pill */}
           <div className="flex bg-[#f7f9ff] border border-[rgba(2,76,238,0.10)] rounded-lg overflow-hidden">
-            <button className="px-3 py-1.5 text-[11.5px] bg-[#024CEE] text-white font-medium">This Month</button>
-            <button className="px-3 py-1.5 text-[11.5px] text-[#6b7280] hover:text-[#024CEE]">Last Month</button>
-            <button className="px-3 py-1.5 text-[11.5px] text-[#6b7280] hover:text-[#024CEE]">Custom</button>
+            <button className="px-3 py-1.5 text-[11.5px] bg-[#024CEE] text-white font-medium">{t("client.simple.thisMonth")}</button>
+            <button className="px-3 py-1.5 text-[11.5px] text-[#6b7280] hover:text-[#024CEE]">{t("client.simple.lastMonth")}</button>
+            <button className="px-3 py-1.5 text-[11.5px] text-[#6b7280] hover:text-[#024CEE]">{t("client.simple.custom")}</button>
           </div>
 
-          <button aria-label="Notifications" className="w-8 h-8 rounded-lg border border-[rgba(2,76,238,0.10)] flex items-center justify-center text-[#6b7280] hover:text-[#024CEE]">
+          <button aria-label={t("client.notifications.title")} className="w-8 h-8 rounded-lg border border-[rgba(2,76,238,0.10)] flex items-center justify-center text-[#6b7280] hover:text-[#024CEE]">
             <Bell size={16} aria-hidden="true" />
           </button>
-          <button aria-label="Messages" className="w-8 h-8 rounded-lg border border-[rgba(2,76,238,0.10)] flex items-center justify-center text-[#6b7280] hover:text-[#024CEE]">
+          <button aria-label={t("home.messages")} className="w-8 h-8 rounded-lg border border-[rgba(2,76,238,0.10)] flex items-center justify-center text-[#6b7280] hover:text-[#024CEE]">
             <MessageSquare size={16} aria-hidden="true" />
           </button>
-          <button aria-label="Help" className="w-8 h-8 rounded-lg border border-[rgba(2,76,238,0.10)] flex items-center justify-center text-[#6b7280] hover:text-[#024CEE]">
+          <button aria-label={t("client.simple.help")} className="w-8 h-8 rounded-lg border border-[rgba(2,76,238,0.10)] flex items-center justify-center text-[#6b7280] hover:text-[#024CEE]">
             <HelpCircle size={16} aria-hidden="true" />
           </button>
           <div className="w-8 h-8 rounded-lg bg-[#024CEE] flex items-center justify-center text-white text-xs font-bold">
@@ -198,31 +200,36 @@ export default function SimpleDashboard() {
         <div className="grid grid-cols-4 gap-3 mb-5">
           <MetricCard
             type="balance"
-            label="Available Balance"
+            label={t("home.availableBalance")}
             value={kpis.balance}
-            subValue="Ready to withdraw"
+            subValue={t("home.readyToWithdraw")}
             variant="primary"
-            action="Withdraw"
+            action={t("home.withdraw")}
           />
           <MetricCard
             type="pending"
-            label="Pending Earnings"
+            label={t("client.simple.pendingEarnings")}
             value={kpis.pending}
-            subValue={{ trend: "escrow", label: "In escrow" }}
+            subValue={{ trend: "escrow", label: t("home.inEscrow") }}
             variant="warning"
           />
           <MetricCard
             type="thisMonth"
-            label="This Month"
+            label={t("client.simple.thisMonth")}
             value={kpis.thisMonth}
-            subValue={{ trend: "up", label: `${kpis.thisMonthGrowth} vs last` }}
+            subValue={{
+              trend: "up",
+              label: t("client.simple.vsLast", null, {
+                value: kpis.thisMonthGrowth,
+              }),
+            }}
             variant="success"
           />
           <MetricCard
             type="activeOrders"
-            label="Active Orders"
+            label={t("home.activeOrders")}
             value={kpis.activeOrders}
-            subValue={{ trend: "progress", label: "In progress" }}
+            subValue={{ trend: "progress", label: t("client.simple.inProgress") }}
           />
         </div>
 
@@ -233,10 +240,12 @@ export default function SimpleDashboard() {
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full bg-red-500"></div>
-                <div className="text-[13px] font-semibold text-[#0a0f1e]">Action Needed</div>
+                <div className="text-[13px] font-semibold text-[#0a0f1e]">{t("client.simple.actionNeeded")}</div>
               </div>
               <span className="text-[9.5px] font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-700">
-                {actionFeedItems.length} items
+                {t("client.simple.items", null, {
+                  count: actionFeedItems.length,
+                })}
               </span>
             </div>
             <ActionFeed 
@@ -248,16 +257,18 @@ export default function SimpleDashboard() {
           {/* Pending Orders */}
           <div className="bg-white border border-[rgba(2,76,238,0.10)] rounded-xl p-4">
             <div className="flex items-center justify-between mb-3">
-              <div className="text-[13px] font-semibold text-[#0a0f1e]">Pending Orders</div>
+              <div className="text-[13px] font-semibold text-[#0a0f1e]">{t("client.simple.pendingOrders")}</div>
               <div className="flex items-center gap-2">
                 <span className="text-[9.5px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">
-                  {pendingOrdersItems.length} pending
+                  {t("client.simple.pendingCount", null, {
+                    count: pendingOrdersItems.length,
+                  })}
                 </span>
                 <span 
                   onClick={() => navigate("/dashboard/orders")}
                   className="text-[11px] text-[#024CEE] font-medium cursor-pointer hover:underline"
                 >
-                  All →
+                  {t("home.viewAll")} →
                 </span>
               </div>
             </div>
@@ -270,7 +281,7 @@ export default function SimpleDashboard() {
           {/* Status Breakdown */}
           <div className="bg-white border border-[rgba(2,76,238,0.10)] rounded-xl p-4">
             <div className="flex items-center justify-between mb-3">
-              <div className="text-[13px] font-semibold text-[#0a0f1e]">Status Breakdown</div>
+              <div className="text-[13px] font-semibold text-[#0a0f1e]">{t("client.simple.statusBreakdown")}</div>
             </div>
             <StatusBreakdown
               items={statusBreakdownItems}

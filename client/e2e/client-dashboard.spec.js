@@ -24,7 +24,7 @@ test("orders open a real detail page with EUR totals", async ({ page }) => {
 
   await expect(page).toHaveURL(/\/dashboard\/orders\/ord_1$/);
   await expect(page.getByText(/49,00\s*€/).first()).toBeVisible();
-  await expect(page.getByText(/one-time service/i)).toBeVisible();
+  await expect(page.getByText(/one-time service/i).first()).toBeVisible();
 });
 
 test("disputes centre renders real disputes and cancel flow", async ({ page }) => {

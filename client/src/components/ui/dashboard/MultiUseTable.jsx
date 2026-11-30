@@ -1,5 +1,6 @@
 import React from "react";
 import { Loader2, ChevronLeft, ChevronRight } from "lucide-react";
+import { useT } from "../../../i18n/index.jsx";
 
 const MultiUseTable = ({
   columns,
@@ -7,9 +8,10 @@ const MultiUseTable = ({
   loading,
   pagination,
   onPageChange,
-  emptyMessage = "No records found",
+  emptyMessage,
   rowClassName,
 }) => {
+  const t = useT();
   return (
     /* 1. THE MAIN WRAPPER: Handles the roundness and the vibrant background */
     <div className="relative rounded-[2.5rem] border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-900 shadow-xl overflow-hidden">
@@ -21,7 +23,11 @@ const MultiUseTable = ({
 
       {loading && (
         <div className="absolute inset-0 bg-white/60 dark:bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center">
-          <Loader2 className="animate-spin text-blue-500" size={32} />
+          <Loader2
+            className="animate-spin text-blue-500"
+            size={32}
+            aria-label={t("client.ui.loading")}
+          />
         </div>
       )}
 
@@ -72,7 +78,7 @@ const MultiUseTable = ({
                   colSpan={columns.length}
                   className="px-8 py-32 text-center text-zinc-400 uppercase text-[10px] font-bold tracking-widest"
                 >
-                  {emptyMessage}
+                  {emptyMessage ?? t("client.table.noRecords")}
                 </td>
               </tr>
             )}
@@ -84,18 +90,16 @@ const MultiUseTable = ({
       {pagination && (
         <div className="px-10 py-8 border-t border-zinc-100 dark:border-white/5 flex items-center justify-between bg-zinc-50/50 dark:bg-white/[0.01]">
           <p className="text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">
-            Page{" "}
-            <span className="text-blue-600 dark:text-blue-400">
-              {pagination.page}
-            </span>
-            <span className="opacity-30 mx-2">/</span>
-            {pagination.totalPages}
+            {t("client.table.page", null, {
+              page: pagination.page,
+              total: pagination.totalPages,
+            })}
           </p>
           <div className="flex gap-3">
             <button
               disabled={pagination.page <= 1}
               onClick={() => onPageChange(pagination.page - 1)}
-              aria-label="Previous page"
+              aria-label={t("client.table.previousPage")}
               className="p-3 rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-800 hover:border-blue-500/50 transition-all active:scale-90 disabled:opacity-20"
             >
               <ChevronLeft size={16} aria-hidden="true" />
@@ -103,7 +107,7 @@ const MultiUseTable = ({
             <button
               disabled={pagination.page >= pagination.totalPages}
               onClick={() => onPageChange(pagination.page + 1)}
-              aria-label="Next page"
+              aria-label={t("client.table.nextPage")}
               className="p-3 rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-800 hover:border-blue-500/50 transition-all active:scale-90 disabled:opacity-20"
             >
               <ChevronRight size={16} aria-hidden="true" />

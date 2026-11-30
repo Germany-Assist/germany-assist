@@ -16,6 +16,7 @@ import {
   markNotifications,
 } from "../../../api/notificationaApi";
 import { useProfile } from "../../../contexts/ProfileContext";
+import { useT } from "../../../i18n/index.jsx";
 import {
   Badge,
   Button,
@@ -67,6 +68,7 @@ function notificationLink(notification, role) {
 }
 
 export default function NotificationsPage({ role = "client" }) {
+  const t = useT();
   const { profile, setProfile } = useProfile();
   const navigate = useNavigate();
   const [notifications, setNotifications] = useState([]);
@@ -93,11 +95,13 @@ export default function NotificationsPage({ role = "client" }) {
       setNotifications(response?.notifications || []);
       setMeta(response?.meta || { page: 1, pages: 1, total: 0 });
     } catch (err) {
-      setError(errorText(err, "Could not load your notifications."));
+      setError(
+        errorText(err, t("client.notifications.loadError"), t),
+      );
     } finally {
       setLoading(false);
     }
-  }, [filter, page]);
+  }, [filter, page, t]);
 
   useEffect(() => {
     load();
@@ -144,7 +148,13 @@ export default function NotificationsPage({ role = "client" }) {
       adjustUnreadCount(-1);
     } catch (err) {
       setNoticeTone("error");
-      setNotice(errorText(err, "This notification could not be marked as read."));
+      setNotice(
+        errorText(
+          err,
+          t("client.notifications.markReadError"),
+          t,
+        ),
+      );
     } finally {
       setMarkingId(null);
     }
@@ -170,26 +180,28 @@ export default function NotificationsPage({ role = "client" }) {
       setProfile((current) =>
         current ? { ...current, unReadNotifications: 0 } : current,
       );
-      setNotice("All notifications are marked as read.");
+      setNotice(t("client.notifications.markAllSuccess"));
       setReloadKey((key) => key + 1);
     } catch (err) {
       setNoticeTone("error");
-      setNotice(errorText(err, "Notifications could not be marked as read."));
+      setNotice(
+        errorText(err, t("client.notifications.markAllError"), t),
+      );
     } finally {
       setMarkingAll(false);
     }
   };
 
   const filterButtons = [
-    { value: "all", label: "All" },
-    { value: "unread", label: "Unread" },
+    { value: "all", label: t("client.notifications.all") },
+    { value: "unread", label: t("client.notifications.unread") },
   ];
 
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Notifications"
-        description="Order, dispute and account updates. Open one to jump straight to the related page."
+        title={t("client.notifications.title")}
+        description={t("client.notifications.description")}
         actions={
           <>
             <Button
@@ -198,7 +210,7 @@ export default function NotificationsPage({ role = "client" }) {
               loading={loading}
               onClick={() => setReloadKey((key) => key + 1)}
             >
-              Refresh
+              {t("client.common.refresh")}
             </Button>
             <Button
               icon={MailCheck}
@@ -206,7 +218,7 @@ export default function NotificationsPage({ role = "client" }) {
               onClick={handleMarkAll}
               disabled={unreadCount === 0}
             >
-              Mark all as read
+              {t("client.notifications.markAll")}
             </Button>
           </>
         }
@@ -217,9 +229,13 @@ export default function NotificationsPage({ role = "client" }) {
       <div className="flex flex-wrap items-center gap-2">
         <span className="inline-flex items-center gap-1.5 text-sm text-slate-500">
           <Filter size={15} aria-hidden="true" />
-          Show:
+          {t("client.notifications.show")}
         </span>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter notifications">
+        <div
+          className="flex flex-wrap gap-2"
+          role="group"
+          aria-label={t("client.notifications.filterAria")}
+        >
           {filterButtons.map((option) => (
             <button
               key={option.value}
@@ -252,7 +268,9 @@ export default function NotificationsPage({ role = "client" }) {
         </div>
         {!loading && !error && (
           <span className="ml-auto text-sm text-slate-500">
-            {currentFilterUnread} unread on this page
+            {t("client.notifications.unreadOnPage", null, {
+              count: currentFilterUnread,
+            })}
           </span>
         )}
       </div>
@@ -260,21 +278,25 @@ export default function NotificationsPage({ role = "client" }) {
       {error ? (
         <ErrorState message={error} onRetry={() => setReloadKey((key) => key + 1)} />
       ) : loading ? (
-        <LoadingState label="Loading notifications" rows={4} />
+        <LoadingState label={t("client.notifications.loading")} rows={4} />
       ) : notifications.length === 0 ? (
         <Card>
           <EmptyState
             icon={filter === "unread" ? CheckCheck : Bell}
-            title={filter === "unread" ? "You are all caught up" : "No notifications yet"}
+            title={
+              filter === "unread"
+                ? t("client.general.caughtUp")
+                : t("client.notifications.emptyTitle")
+            }
             description={
               filter === "unread"
-                ? "There are no unread notifications right now."
-                : "Order, dispute and account updates will appear here."
+                ? t("client.notifications.emptyUnreadBody")
+                : t("client.notifications.emptyBody")
             }
             action={
               filter === "unread" && (
                 <Button variant="secondary" onClick={() => setFilter("all")}>
-                  View all notifications
+                  {t("client.notifications.viewAll")}
                 </Button>
               )
             }
@@ -307,8 +329,16 @@ export default function NotificationsPage({ role = "client" }) {
 
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          {!notification.isRead && <Badge tone="sky">Unread</Badge>}
-                          {notification.isRead && <Badge tone="slate">Read</Badge>}
+                          {!notification.isRead && (
+                            <Badge tone="sky">
+                              {t("client.notifications.unread")}
+                            </Badge>
+                          )}
+                          {notification.isRead && (
+                            <Badge tone="slate">
+                              {t("client.notifications.read")}
+                            </Badge>
+                          )}
                           <time
                             dateTime={
                               notification.createdAt
@@ -318,7 +348,7 @@ export default function NotificationsPage({ role = "client" }) {
                             title={formatDateTime(notification.createdAt)}
                             className="text-xs text-slate-500"
                           >
-                            {timeAgo(notification.createdAt)}
+                            {timeAgo(notification.createdAt, t)}
                           </time>
                         </div>
                         <p className="mt-2 text-sm leading-6 text-slate-800">
@@ -342,7 +372,7 @@ export default function NotificationsPage({ role = "client" }) {
                                 }}
                                 className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
                               >
-                                Open
+                                {t("client.notifications.open")}
                                 <ExternalLink size={15} aria-hidden="true" />
                               </a>
                             ) : (
@@ -356,7 +386,7 @@ export default function NotificationsPage({ role = "client" }) {
                                 }}
                                 className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
                               >
-                                Open
+                                {t("client.notifications.open")}
                                 <ExternalLink size={15} aria-hidden="true" />
                               </Link>
                             )
@@ -368,7 +398,7 @@ export default function NotificationsPage({ role = "client" }) {
                               loading={busy}
                               onClick={() => handleMarkRead(notification)}
                             >
-                              Mark as read
+                              {t("client.notifications.markRead")}
                             </Button>
                           )}
                         </div>
@@ -391,7 +421,7 @@ export default function NotificationsPage({ role = "client" }) {
               page={meta.page || page}
               totalPages={meta.pages || meta.totalPages || 1}
               onChange={setPage}
-              label="Notifications pagination"
+              label={t("client.notifications.pagination")}
             />
           </Card>
         </>

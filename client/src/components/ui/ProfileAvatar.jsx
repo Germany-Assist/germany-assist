@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useProfile } from "../../contexts/ProfileContext";
 import { useNavigate } from "react-router-dom";
 import { useNotifications } from "../../contexts/NotificationContext";
+import { useT } from "../../i18n";
 
 export default function ProfileAvatar({ navDir, className, showBadge = false }) {
   const [imageUrl, setImageUrl] = useState("");
@@ -10,6 +11,7 @@ export default function ProfileAvatar({ navDir, className, showBadge = false }) 
   const { unreadCount } = useNotifications();
   const { profile } = useProfile();
   const navigate = useNavigate();
+  const t = useT();
 
   useEffect(() => {
     setImageUrl(profile?.image);
@@ -28,8 +30,10 @@ export default function ProfileAvatar({ navDir, className, showBadge = false }) 
         onClick={() => navDir && navigate(navDir)}
         aria-label={
           profile?.firstName
-            ? `Open profile for ${profile.firstName}`
-            : "Open profile"
+            ? t("common.openProfileFor", "Open profile for {name}", {
+                name: profile.firstName,
+              })
+            : t("common.openProfile", "Open profile")
         }
         className={`group relative rounded-full bg-gradient-to-tr from-slate-200/60 to-transparent p-1 transition-all duration-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 dark:from-white/10 dark:to-transparent ${
           className || "w-16 h-16"

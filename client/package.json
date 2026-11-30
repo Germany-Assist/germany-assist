@@ -9,7 +9,9 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test:e2e:ui": "playwright test",
-    "tailwind": "tailwindcss"
+    "tailwind": "tailwindcss",
+    "i18n:check": "node scripts/check-i18n.mjs",
+    "i18n:audit": "node scripts/audit-hardcoded-copy.mjs"
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^7.0.0",

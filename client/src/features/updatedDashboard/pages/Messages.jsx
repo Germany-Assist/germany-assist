@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useSearchParams } from "react-router-dom";
 import { MessageSquare, Send, RefreshCw, Search, Inbox } from "lucide-react";
 import { useAuth } from "../../../contexts/AuthContext";
+import { useT } from "../../../i18n";
 import {
   getConversations,
   getConversation,
@@ -25,6 +26,7 @@ import {
 } from "../ui";
 
 export default function Messages() {
+  const t = useT();
   const { user } = useAuth();
   const { snack, showSnack } = useSnack();
   const [searchParams] = useSearchParams();
@@ -49,11 +51,11 @@ export default function Messages() {
       const data = await getConversations();
       setConversations(data.data || []);
     } catch (err) {
-      setError(errorText(err));
+      setError(errorText(err, t));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     loadConversations();
@@ -78,11 +80,11 @@ export default function Messages() {
         rows.map((row) => (row.id === conversation.id ? { ...row, unread: 0 } : row)),
       );
     } catch (err) {
-      setError(errorText(err));
+      setError(errorText(err, t));
     } finally {
       setThreadLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (loading) return;
@@ -121,7 +123,7 @@ export default function Messages() {
       setBody("");
       loadConversations();
     } catch (err) {
-      showSnack(errorText(err), "error");
+      showSnack(errorText(err, t), "error");
     } finally {
       setSending(false);
     }
@@ -154,11 +156,11 @@ export default function Messages() {
     <div style={{ animation: "fadeUp 0.3s ease both" }}>
       {snack}
       <PageHeader
-        title="Messages"
-        subtitle="Order-linked and direct conversations with your clients."
+        title={t("home.messages")}
+        subtitle={t("provider.messages.subtitle")}
         actions={
           <Button variant="secondary" icon={RefreshCw} onClick={loadConversations}>
-            Refresh
+            {t("provider.common.refresh")}
           </Button>
         }
       />
@@ -178,8 +180,7 @@ export default function Messages() {
             lineHeight: 1.55,
           }}
         >
-          No conversation with <strong style={{ color: C.text }}>{withEmail}</strong> exists yet.
-          A thread appears here after the client orders a service or starts a chat.
+          {t("provider.messages.missingConversation", { email: withEmail })}
         </div>
       )}
 
@@ -194,8 +195,8 @@ export default function Messages() {
       >
         <Card style={{ overflow: "hidden", display: "flex", flexDirection: "column", maxHeight: "620px" }}>
           <CardHeader
-            title="Conversations"
-            subtitle={`${conversations.length} total${unread ? ` · ${unread} unread` : ""}`}
+            title={t("provider.messages.conversations")}
+            subtitle={`${t("provider.messages.total", { count: conversations.length })}${unread ? t("provider.messages.unreadSuffix", { count: unread }) : ""}`}
           />
           <div style={{ padding: "10px 12px" }}>
             <div style={{ position: "relative" }}>
@@ -206,7 +207,7 @@ export default function Messages() {
               />
               <Input
                 style={{ paddingLeft: "29px" }}
-                placeholder="Search clients…"
+                placeholder={t("provider.messages.searchPlaceholder")}
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
               />
@@ -214,11 +215,11 @@ export default function Messages() {
           </div>
           <div style={{ flex: 1, overflowY: "auto" }} className="ga-scroll">
             {loading ? (
-              <Loading label="Loading conversations…" />
+              <Loading label={t("provider.messages.loading")} />
             ) : filtered.length === 0 ? (
               <EmptyState
-                title="No conversations"
-                text="When a client orders a service or starts a chat, the conversation appears here."
+                title={t("provider.messages.emptyTitle")}
+                text={t("provider.messages.emptyText")}
               />
             ) : (
               filtered.map((conversation) => {
@@ -269,10 +270,10 @@ export default function Messages() {
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ display: "flex", justifyContent: "space-between", gap: "6px" }}>
                         <span style={{ fontSize: "12.5px", fontWeight: 600, color: C.text }}>
-                          {participant?.name || "Client"}
+                          {participant?.name || t("home.roleClient")}
                         </span>
                         <span style={{ fontSize: "10px", color: C.muted, flexShrink: 0 }}>
-                          {timeAgo(conversation.updatedAt)}
+                          {timeAgo(conversation.updatedAt, t)}
                         </span>
                       </div>
                       <div
@@ -284,7 +285,7 @@ export default function Messages() {
                           textOverflow: "ellipsis",
                         }}
                       >
-                        {conversation.lastMessage?.body || "No messages yet"}
+                        {conversation.lastMessage?.body || t("provider.messages.noMessages")}
                       </div>
                     </div>
                     {conversation.unread > 0 && <Badge tone="red">{conversation.unread}</Badge>}
@@ -300,18 +301,18 @@ export default function Messages() {
             <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
               <EmptyState
                 icon={Inbox}
-                title="Select a conversation"
-                text="Choose a client on the left to read the full thread and reply."
+                title={t("provider.messages.selectTitle")}
+                text={t("provider.messages.selectText")}
               />
             </div>
           ) : (
             <>
               <CardHeader
-                title={active.participants?.[0]?.name || "Conversation"}
-                subtitle={active.participants?.[0]?.email || "Client"}
+                title={active.participants?.[0]?.name || t("provider.messages.conversation")}
+                subtitle={active.participants?.[0]?.email || t("home.roleClient")}
               />
               {threadLoading ? (
-                <Loading label="Loading messages…" />
+                <Loading label={t("provider.messages.loadingThread")} />
               ) : (
                 <>
                   <div
@@ -321,7 +322,7 @@ export default function Messages() {
                   >
                     {(active.conversation || []).length === 0 ? (
                       <div style={{ textAlign: "center", fontSize: "12px", color: C.muted, padding: "30px" }}>
-                        No messages yet. Say hello to set expectations early.
+                        {t("provider.messages.emptyThread")}
                       </div>
                     ) : (
                       (active.conversation || []).map((message) => {
@@ -365,7 +366,7 @@ export default function Messages() {
                                       minute: "2-digit",
                                     })
                                   : ""}
-                                {mine && message.seen ? " · seen" : ""}
+                                {mine && message.seen ? t("provider.messages.seen") : ""}
                               </div>
                             </div>
                           </div>
@@ -383,7 +384,7 @@ export default function Messages() {
                     }}
                   >
                     <Input
-                      placeholder="Write a message…"
+                      placeholder={t("provider.messages.placeholder")}
                       value={body}
                       maxLength={1000}
                       onChange={(event) => setBody(event.target.value)}
@@ -395,7 +396,7 @@ export default function Messages() {
                       }}
                     />
                     <Button icon={Send} loading={sending} onClick={send} disabled={!body.trim()}>
-                      Send
+                      {t("provider.common.send")}
                     </Button>
                   </div>
                 </>

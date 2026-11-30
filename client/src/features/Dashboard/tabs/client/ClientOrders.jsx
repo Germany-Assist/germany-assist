@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { fetchClientOrders, openNewDispute } from "../../../../api/clientUserApis";
 import DisputeModal from "../../../../components/ui/dashboard/DisputeModal";
+import { useT } from "../../../../i18n/index.jsx";
 import {
   Badge,
   Button,
@@ -27,12 +28,15 @@ import {
   Pagination,
   Select,
   StatusBadge,
+  disputeReasonLabel,
   errorText,
   formatDate,
   formatMoney,
+  statusLabel,
 } from "../../clientUi";
 
 export default function ClientOrders() {
+  const t = useT();
   const [searchParams] = useSearchParams();
   const { pathname } = useLocation();
   const isOrderDetail = /^\/dashboard\/orders\/[^/]+/.test(pathname);
@@ -68,11 +72,11 @@ export default function ClientOrders() {
       setOrders(response?.data || []);
       setMeta(response?.meta || { page: 1, totalPages: 1, total: 0 });
     } catch (err) {
-      setError(errorText(err, "Could not load your orders."));
+      setError(errorText(err, t("client.orders.loadError"), t));
     } finally {
       setLoading(false);
     }
-  }, [filters]);
+  }, [filters, t]);
 
   useEffect(() => {
     if (isOrderDetail) return;
@@ -109,12 +113,12 @@ export default function ClientOrders() {
         ...data,
         orderId: disputeOrder.orderId,
       });
-      setNotice(response?.message || "Your dispute has been opened.");
+      setNotice(response?.message || t("client.orders.disputeOpened"));
       setDisputeOrder(null);
       setReloadKey((key) => key + 1);
     } catch (err) {
       setNoticeTone("error");
-      setNotice(errorText(err, "The dispute could not be opened."));
+      setNotice(errorText(err, t("client.orders.disputeOpenError"), t));
     }
   };
 
@@ -129,13 +133,18 @@ export default function ClientOrders() {
       <DisputeModal
         isOpen={Boolean(disputeOrder)}
         onClose={() => setDisputeOrder(null)}
-        itemName={disputeOrder?.serviceTitle || `order ${disputeOrder?.orderId || ""}`}
+        itemName={
+          disputeOrder?.serviceTitle ||
+          t("client.orders.disputeItem", null, {
+            id: disputeOrder?.orderId || "",
+          })
+        }
         onSubmit={handleDispute}
       />
 
       <PageHeader
-        title="Your orders"
-        description="Open an order to see its details, contact the provider, or raise a dispute if something went wrong."
+        title={t("client.orders.title")}
+        description={t("client.orders.description")}
         actions={
           <>
             <Button
@@ -144,13 +153,13 @@ export default function ClientOrders() {
               loading={loading}
               onClick={() => setReloadKey((key) => key + 1)}
             >
-              Refresh
+              {t("client.common.refresh")}
             </Button>
             <Link
               to="/services"
               className="inline-flex min-h-11 items-center rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
             >
-              Browse services
+              {t("home.browseServices")}
             </Link>
           </>
         }
@@ -162,7 +171,7 @@ export default function ClientOrders() {
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           <div className="relative xl:col-span-2">
             <label htmlFor="order-search" className="sr-only">
-              Search loaded orders
+              {t("client.orders.searchLabel")}
             </label>
             <Search
               size={17}
@@ -174,44 +183,45 @@ export default function ClientOrders() {
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search loaded orders"
+              placeholder={t("client.orders.searchPlaceholder")}
               className="pl-10"
             />
             <p className="mt-1.5 text-xs text-slate-500">
-              Search only covers the {orders.length} order
-              {orders.length === 1 ? "" : "s"} loaded on this page.
+              {t("client.orders.searchHint", null, { count: orders.length })}
             </p>
           </div>
 
           <div>
             <label htmlFor="order-status" className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Status
+              {t("client.orders.status")}
             </label>
             <Select
               id="order-status"
               value={filters.status}
               onChange={(event) => updateFilter("status", event.target.value)}
             >
-              <option value="">All statuses</option>
-              <option value="active">Active</option>
-              <option value="pending_completion">Pending completion</option>
-              <option value="completed">Completed</option>
-              <option value="cancelled">Cancelled</option>
+              <option value="">{t("client.orders.allStatuses")}</option>
+              <option value="active">{t("client.status.active")}</option>
+              <option value="pending_completion">
+                {t("client.status.pendingCompletion")}
+              </option>
+              <option value="completed">{t("client.status.completed")}</option>
+              <option value="cancelled">{t("client.status.cancelled")}</option>
             </Select>
           </div>
 
           <div>
             <label htmlFor="order-type" className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Service type
+              {t("client.orders.serviceType")}
             </label>
             <Select
               id="order-type"
               value={filters.type}
               onChange={(event) => updateFilter("type", event.target.value)}
             >
-              <option value="">All types</option>
-              <option value="oneTime">One-time service</option>
-              <option value="timeline">Timeline service</option>
+              <option value="">{t("client.orders.allTypes")}</option>
+              <option value="oneTime">{t("client.orders.oneTime")}</option>
+              <option value="timeline">{t("client.orders.timeline")}</option>
             </Select>
           </div>
         </div>
@@ -223,7 +233,7 @@ export default function ClientOrders() {
             aria-pressed={filters.onlyDisputed}
             onClick={() => updateFilter("onlyDisputed", !filters.onlyDisputed)}
           >
-            Only disputed
+            {t("client.orders.onlyDisputed")}
           </Button>
           {hasFilters && (
             <Button
@@ -239,14 +249,17 @@ export default function ClientOrders() {
                 });
               }}
             >
-              Clear filters
+              {t("client.orders.clearFilters")}
             </Button>
           )}
           <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-slate-500">
             <Filter size={14} aria-hidden="true" />
             {loading
-              ? "Updating results…"
-              : `${shownCount} shown · ${meta.total ?? orders.length} total`}
+              ? t("client.orders.updating")
+              : t("client.orders.shownTotal", null, {
+                  shown: shownCount,
+                  total: meta.total ?? orders.length,
+                })}
           </span>
         </div>
       </Card>
@@ -254,16 +267,20 @@ export default function ClientOrders() {
       {error ? (
         <ErrorState message={error} onRetry={() => setReloadKey((key) => key + 1)} />
       ) : loading ? (
-        <LoadingState label="Loading orders" rows={4} />
+        <LoadingState label={t("client.orders.loading")} rows={4} />
       ) : visibleOrders.length === 0 ? (
         <Card>
           <EmptyState
             icon={ShoppingBag}
-            title={orders.length === 0 ? "No orders yet" : "No orders match this search"}
+            title={
+              orders.length === 0
+                ? t("client.orders.emptyTitle")
+                : t("client.orders.emptySearchTitle")
+            }
             description={
               orders.length === 0
-                ? "When you buy a service, the order and its progress will appear here."
-                : "Clear the search or choose a different filter to see your loaded orders."
+                ? t("client.orders.emptyBody")
+                : t("client.orders.emptySearchBody")
             }
             action={
               orders.length === 0 ? (
@@ -271,7 +288,7 @@ export default function ClientOrders() {
                   to="/services"
                   className="inline-flex min-h-11 items-center rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800"
                 >
-                  Browse services
+                  {t("home.browseServices")}
                 </Link>
               ) : (
                 <Button
@@ -287,7 +304,7 @@ export default function ClientOrders() {
                     });
                   }}
                 >
-                  Clear search and filters
+                  {t("client.orders.clearSearchFilters")}
                 </Button>
               )
             }
@@ -318,22 +335,26 @@ export default function ClientOrders() {
                             {order.serviceType && (
                               <Badge tone="slate">
                                 {order.serviceType === "timeline"
-                                  ? "Timeline"
-                                  : "One-time"}
+                                  ? t("client.orders.timelineShort")
+                                  : t("client.orders.oneTimeShort")}
                               </Badge>
                             )}
-                            {disputed && <Badge tone="red">Disputed</Badge>}
+                            {disputed && (
+                              <Badge tone="red">{t("home.disputed")}</Badge>
+                            )}
                           </div>
                           <h2 className="mt-2 text-lg font-semibold leading-6 text-slate-900">
                             <Link
                               to={`/dashboard/orders/${order.orderId}`}
                               className="hover:text-sky-700 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
                             >
-                              {order.serviceTitle || "Service order"}
+                              {order.serviceTitle || t("client.orders.serviceOrder")}
                             </Link>
                           </h2>
                           <p className="mt-1 text-sm text-slate-500">
-                            Order {order.orderId}
+                            {t("client.orders.orderNumber", null, {
+                              id: order.orderId,
+                            })}
                           </p>
                         </div>
                         <p className="shrink-0 text-lg font-bold text-slate-900">
@@ -344,7 +365,7 @@ export default function ClientOrders() {
                       <dl className="grid grid-cols-2 gap-3 text-sm">
                         <div>
                           <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                            Ordered
+                            {t("client.orders.ordered")}
                           </dt>
                           <dd className="mt-0.5 flex items-center gap-1.5 text-slate-700">
                             <CalendarClock size={14} className="text-slate-400" aria-hidden="true" />
@@ -353,7 +374,7 @@ export default function ClientOrders() {
                         </div>
                         <div>
                           <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                            Last update
+                            {t("client.orders.lastUpdate")}
                           </dt>
                           <dd className="mt-0.5 text-slate-700">
                             {formatDate(order.updatedAt || order.createdAt)}
@@ -363,12 +384,12 @@ export default function ClientOrders() {
 
                       {order.dispute && (
                         <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">
-                          Dispute status:{" "}
+                          {t("client.orders.disputeStatus")}{" "}
                           <strong className="font-semibold">
-                            {(order.dispute.status || "open").replaceAll("_", " ")}
+                            {statusLabel(order.dispute.status || "open", t)}
                           </strong>
                           {order.dispute.reason
-                            ? ` · ${String(order.dispute.reason).replaceAll("_", " ")}`
+                            ? ` · ${disputeReasonLabel(order.dispute.reason, t)}`
                             : ""}
                         </div>
                       )}
@@ -379,7 +400,7 @@ export default function ClientOrders() {
                         to={`/dashboard/orders/${order.orderId}`}
                         className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
                       >
-                        View details
+                        {t("client.orders.viewDetails")}
                         <ArrowRight size={15} aria-hidden="true" />
                       </Link>
 
@@ -389,7 +410,7 @@ export default function ClientOrders() {
                           icon={AlertTriangle}
                           onClick={() => setDisputeOrder(order)}
                         >
-                          Open dispute
+                          {t("home.openDispute")}
                         </Button>
                       )}
 
@@ -399,7 +420,7 @@ export default function ClientOrders() {
                           className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-rose-200 px-4 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
                         >
                           <AlertTriangle size={15} aria-hidden="true" />
-                          Dispute centre
+                          {t("client.common.disputeCentre")}
                         </Link>
                       )}
 
@@ -413,7 +434,7 @@ export default function ClientOrders() {
                           className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:border-sky-500 hover:text-sky-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
                         >
                           <MessageSquare size={15} aria-hidden="true" />
-                          Conversation
+                          {t("client.orders.conversation")}
                         </Link>
                       )}
 
@@ -423,7 +444,7 @@ export default function ClientOrders() {
                           className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:border-sky-500 hover:text-sky-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
                         >
                           <Package size={15} aria-hidden="true" />
-                          Timeline
+                          {t("client.orders.timelineShort")}
                         </Link>
                       )}
                     </div>
@@ -438,7 +459,7 @@ export default function ClientOrders() {
               page={meta.page || filters.page}
               totalPages={meta.totalPages || 1}
               onChange={(page) => setFilters((current) => ({ ...current, page }))}
-              label="Orders pagination"
+              label={t("client.orders.pagination")}
             />
           </Card>
         </>
@@ -446,7 +467,7 @@ export default function ClientOrders() {
 
       <div className="flex items-center gap-2 text-sm text-slate-500">
         <LayoutGrid size={16} aria-hidden="true" />
-        Orders are sorted newest first.
+        {t("client.orders.sortedNewest")}
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 import React from "react";
-import { Loader2, ChevronLeft, ChevronRight } from "lucide-react";
 import MultiUseTable from "../../ui/dashboard/MultiUseTable";
+import { useT } from "../../../i18n/index.jsx";
 
 export default function NotificationsTable({
   notifications,
@@ -12,6 +12,7 @@ export default function NotificationsTable({
   toggleSelectNotification,
   toggleSelectAll
 }) {
+  const t = useT();
 // update the date
 const formatDate = (dateString) => {
   const date = new Date(dateString);
@@ -27,17 +28,21 @@ const formatDate = (dateString) => {
     date.toDateString() === yesterday.toDateString();
 
   if (isToday) {
-    return `Today ${date.toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
-    })}`;
+    return t("client.table.today", null, {
+      time: date.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+    });
   }
 
   if (isYesterday) {
-    return `Yesterday ${date.toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
-    })}`;
+    return t("client.table.yesterday", null, {
+      time: date.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+    });
   }
 
   return date.toLocaleDateString([], {
@@ -56,7 +61,7 @@ const formatDate = (dateString) => {
             selectedIds.length === notifications.length
           }
           onChange={(e) => toggleSelectAll(e.target.checked)}
-          aria-label="Select all notifications"
+          aria-label={t("client.table.selectAllNotifications")}
           className="w-4 h-4"
         />
       ),
@@ -66,17 +71,19 @@ const formatDate = (dateString) => {
           type="checkbox"
           checked={selectedIds?.includes(row.id)}
           onChange={() => toggleSelectNotification(row.id)}
-          aria-label={`Select notification: ${row.message || row.id}`}
+          aria-label={t("client.table.selectNotification", null, {
+            label: row.message || row.id,
+          })}
           className="w-4 h-4"
         />
       )
     },
     {
-      header: "Message",
+      header: t("client.table.message"),
       key: "message",
     },
     {
-      header: "Date",
+      header: t("client.table.date"),
       key: "createdAt",
       render: (row) =>(
         <span className="whitespace-nowrap">
@@ -85,7 +92,7 @@ const formatDate = (dateString) => {
       ),  
     },
     {
-      header: "Action",
+      header: t("client.table.action"),
       key: "action",
       align: "right",
       render: (row) => (
@@ -103,7 +110,7 @@ const formatDate = (dateString) => {
               }
             `}
           >
-            View
+            {t("client.table.view")}
           </button>
         </div>
       ),
@@ -120,7 +127,7 @@ const formatDate = (dateString) => {
       rowClassName={(row) =>
       !row.isRead ? "bg-blue-100 dark:bg-gray-800" : ""
       }
-      emptyMessage="No notifications found"
+      emptyMessage={t("client.table.noNotifications")}
 
     />
   );

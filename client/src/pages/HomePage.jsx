@@ -8,8 +8,10 @@ import NavigationBar from "../components/ui/NavigationBar";
 import FooterSection from "../components/ui/FooterSection";
 import { useProfile } from "../contexts/ProfileContext";
 import { useAuth } from "../contexts/AuthContext";
+import { useT } from "../i18n";
 
 function MemberHomeFallback({ error, onRetry }) {
+  const t = useT();
   return (
     <section
       aria-labelledby="member-home-fallback-title"
@@ -19,11 +21,13 @@ function MemberHomeFallback({ error, onRetry }) {
         {error ? (
           <div role="alert" className="max-w-xl rounded-2xl border border-red-200 bg-red-50 p-5">
             <h1 id="member-home-fallback-title" className="text-lg font-bold text-red-900">
-              We couldn't load your account overview
+              {t("public.home.loadErrorTitle", "We couldn't load your account overview")}
             </h1>
             <p className="mt-1 text-sm text-red-800">
-              Your session is active. Retry the overview, or open your dashboard
-              directly.
+              {t(
+                "public.home.loadErrorBody",
+                "Your session is active. Retry the overview, or open your dashboard directly.",
+              )}
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               <button
@@ -31,19 +35,21 @@ function MemberHomeFallback({ error, onRetry }) {
                 onClick={onRetry}
                 className="inline-flex min-h-11 items-center rounded-xl bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-800"
               >
-                Try again
+                {t("common.retry")}
               </button>
               <Link
                 to="/dashboard"
                 className="inline-flex min-h-11 items-center rounded-xl border border-red-200 bg-white px-4 text-sm font-semibold text-red-800 hover:bg-red-100"
               >
-                Open dashboard
+                {t("home.openDashboard")}
               </Link>
             </div>
           </div>
         ) : (
           <div role="status" aria-live="polite" className="max-w-3xl">
-            <span className="sr-only">Loading your account overview…</span>
+            <span className="sr-only">
+              {t("public.home.loadingOverview", "Loading your account overview…")}
+            </span>
             <div className="h-6 w-40 animate-pulse rounded bg-slate-200" />
             <div className="mt-4 h-10 w-2/3 animate-pulse rounded bg-slate-200" />
             <div className="mt-3 h-4 w-1/2 animate-pulse rounded bg-slate-200" />

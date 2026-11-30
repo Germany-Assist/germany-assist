@@ -3,11 +3,13 @@ import { Bell } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useNotifications } from "../../contexts/NotificationContext";
 import { useProfile } from "../../contexts/ProfileContext";
+import { useT } from "../../i18n";
 
 const isProvider = (role) =>
   role === "service_provider_root" || role === "service_provider_rep";
 
 const NotificationBell = ({ className = "" }) => {
+  const t = useT();
   const navigate = useNavigate();
   const { unreadCount } = useNotifications();
   const { profile } = useProfile();
@@ -18,8 +20,10 @@ const NotificationBell = ({ className = "" }) => {
 
   const label =
     unreadCount > 0
-      ? `Notifications, ${unreadCount} unread`
-      : "Notifications";
+      ? t("public.notifications.unread", "Notifications, {count} unread", {
+          count: unreadCount,
+        })
+      : t("public.notifications.label", "Notifications");
 
   return (
     <button

@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronDown, ExternalLink, FileText, Star } from "lucide-react";
-import { SOURCES } from "../data/sources.js";
+import { SOURCES, getSourceLabel } from "../data/sources.js";
+import { useT } from "../../../i18n/index.jsx";
 
-const sourceLabel = (id) => SOURCES[id]?.label || "Official source";
+const sourceLabel = (id, t) => getSourceLabel(id, t);
 const sourceHref = (id) =>
   SOURCES[id]?.url || "https://www.make-it-in-germany.com/de/";
 
 export default function PathStep({ step, done, onToggle }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
 
   return (
@@ -19,7 +21,17 @@ export default function PathStep({ step, done, onToggle }) {
       <div className="flex items-start gap-2 p-3 sm:p-4">
         <label className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center">
           <span className="sr-only">
-            Mark {step.title} {done ? "not complete" : "complete"}
+            {done
+              ? t(
+                  "service.paths.step.markIncomplete",
+                  "Mark {title} not complete",
+                  { title: step.title },
+                )
+              : t(
+                  "service.paths.step.markComplete",
+                  "Mark {title} complete",
+                  { title: step.title },
+                )}
           </span>
           <input
             type="checkbox"
@@ -44,7 +56,7 @@ export default function PathStep({ step, done, onToggle }) {
               {step.title}
               {step.optional && (
                 <span className="ml-2 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-slate-500">
-                  Optional
+                  {t("common.optional")}
                 </span>
               )}
             </span>
@@ -56,11 +68,24 @@ export default function PathStep({ step, done, onToggle }) {
               {step.documents.length > 0 && (
                 <span className="inline-flex items-center gap-1">
                   <FileText className="h-3 w-3" aria-hidden="true" />
-                  {step.documents.length} document
-                  {step.documents.length === 1 ? "" : "s"}
+                  {step.documents.length === 1
+                    ? t(
+                        "service.paths.step.documentsOne",
+                        "{count} document",
+                        { count: 1 },
+                      )
+                    : t(
+                        "service.paths.step.documentsMany",
+                        "{count} documents",
+                        { count: step.documents.length },
+                      )}
                 </span>
               )}
-              {done && <span className="font-medium text-emerald-700">Done</span>}
+              {done && (
+                <span className="font-medium text-emerald-700">
+                  {t("service.paths.step.done")}
+                </span>
+              )}
             </span>
           </span>
           <ChevronDown
@@ -79,7 +104,7 @@ export default function PathStep({ step, done, onToggle }) {
           {step.documents.length > 0 && (
             <div className="mt-4">
               <h4 className="text-[10px] font-semibold uppercase tracking-widest text-slate-500">
-                Documents to prepare
+                {t("service.paths.step.documentsTitle")}
               </h4>
               <ul className="mt-2 space-y-1.5">
                 {step.documents.map((document) => (
@@ -107,7 +132,7 @@ export default function PathStep({ step, done, onToggle }) {
                 to={`/services?category=${step.serviceCategory}`}
                 className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-300 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
               >
-                Find help with this step
+                {t("service.paths.step.findHelp")}
               </Link>
             )}
           </div>
@@ -118,6 +143,7 @@ export default function PathStep({ step, done, onToggle }) {
 }
 
 function OfficialSourceLink({ sourceId }) {
+  const t = useT();
   return (
     <a
       href={sourceHref(sourceId)}
@@ -125,7 +151,7 @@ function OfficialSourceLink({ sourceId }) {
       rel="noopener noreferrer"
       className="inline-flex min-h-9 items-center gap-1.5 rounded-lg text-xs font-semibold text-sky-800 underline decoration-sky-300 underline-offset-2 hover:text-sky-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
     >
-      {sourceLabel(sourceId)}
+      {sourceLabel(sourceId, t) || t("service.paths.step.sourceFallback")}
       <ExternalLink className="h-3 w-3" aria-hidden="true" />
     </a>
   );

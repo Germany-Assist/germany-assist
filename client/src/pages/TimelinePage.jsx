@@ -5,8 +5,10 @@ import { fetchTimelineApi } from "../api/profile";
 import { useParams } from "react-router-dom";
 import banner from "../../src/assets/placeholders/t4.avif";
 import { Loader2 } from "lucide-react";
+import { useT } from "../i18n";
 
 const TimelinePage = () => {
+  const t = useT();
   const [data, setData] = useState({
     posts: { posts: [] },
     pinnedPosts: { posts: [] },
@@ -87,14 +89,13 @@ const TimelinePage = () => {
           <div className="max-w-7xl mx-auto relative h-64 md:h-80 overflow-hidden rounded-[2.5rem] border border-light-700 dark:border-white/10 shadow-2xl">
             <img
               src={banner}
-              alt="Berlin Architecture"
+              alt={t("timeline.berlinAlt", "Berlin architecture")}
               className="w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-light-950 dark:from-dark-950 via-transparent to-transparent opacity-80" />
             <div className="absolute bottom-10 left-10">
               <h1 className="text-4xl md:text-5xl font-light text-slate-900 dark:text-white tracking-tight">
-                Relocation{" "}
-                <span className="text-accent font-medium">Journey</span>
+                {t("timeline.relocationJourney", "Relocation Journey")}
               </h1>
             </div>
           </div>

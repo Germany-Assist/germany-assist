@@ -50,15 +50,15 @@ const SigninRightPanel = () => {
   const validateCredentials = () => {
     const trimmedEmail = email.trim();
     if (!trimmedEmail) {
-      setError("Please enter your email address.");
+      setError(t("auth.signin.emailRequired"));
       return false;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      setError("Please enter a valid email address.");
+      setError(t("auth.signin.emailInvalid"));
       return false;
     }
     if (!password) {
-      setError("Please enter your password.");
+      setError(t("auth.signin.passwordRequired"));
       return false;
     }
     return true;
@@ -84,7 +84,7 @@ const SigninRightPanel = () => {
         setResendCooldown(30);
       }
     } catch (err) {
-      setError(getErrorMessage(err));
+      setError(getErrorMessage(err, t("common.error")));
     } finally {
       setIsPending(false);
     }
@@ -156,7 +156,7 @@ const SigninRightPanel = () => {
         { returnTo: next || undefined },
       );
     } catch (err) {
-      setError(getErrorMessage(err) || "That code wasn't accepted. Please try again.");
+      setError(getErrorMessage(err, t("auth.2fa.invalid")));
       setCode(Array(CODE_LENGTH).fill(""));
       codeRefs.current[0]?.focus();
     } finally {
@@ -182,7 +182,7 @@ const SigninRightPanel = () => {
         codeRefs.current[0]?.focus();
       }
     } catch (err) {
-      setError(getErrorMessage(err));
+      setError(getErrorMessage(err, t("common.error")));
     } finally {
       setIsResending(false);
     }
@@ -387,7 +387,7 @@ const SigninRightPanel = () => {
                     setEmail(e.target.value);
                     setError("");
                   }}
-                  placeholder="you@example.com"
+                  placeholder={t("auth.emailPlaceholder")}
                   aria-invalid={error ? "true" : "false"}
                   aria-describedby={error ? "signin-error" : undefined}
                   className="w-full h-11 px-3 border border-[#E5E7EB] rounded-lg text-sm text-[#111827] bg-white outline-none transition-all focus:border-[#024CEE] focus:shadow-[0_0_0_3px_rgba(2,76,238,0.07)]"
@@ -412,7 +412,7 @@ const SigninRightPanel = () => {
                       setPassword(e.target.value);
                       setError("");
                     }}
-                    placeholder="Enter your password"
+                    placeholder={t("auth.signin.passwordPlaceholder")}
                     aria-invalid={error ? "true" : "false"}
                     aria-describedby={error ? "signin-error" : undefined}
                     className="w-full h-11 px-3 pr-12 border border-[#E5E7EB] rounded-lg text-sm text-[#111827] bg-white outline-none transition-all focus:border-[#024CEE] focus:shadow-[0_0_0_3px_rgba(2,76,238,0.07)]"

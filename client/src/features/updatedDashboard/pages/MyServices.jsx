@@ -18,6 +18,7 @@ import {
   pauseResumeService,
   requestApproval as requestServiceApproval,
 } from "../../../api/serviceProviderApis";
+import { useT } from "../../../i18n";
 import {
   PageHeader,
   Card,
@@ -38,30 +39,30 @@ import {
 } from "../ui";
 
 const TABS = [
-  { value: "all", label: "All" },
-  { value: "approved", label: "Online" },
-  { value: "paused", label: "Offline" },
-  { value: "draft", label: "Draft" },
-  { value: "pending", label: "Under review" },
-  { value: "rejected", label: "Rejected" },
-  { value: "archived", label: "Archived" },
+  { value: "all", labelKey: "provider.common.all" },
+  { value: "approved", labelKey: "provider.status.online" },
+  { value: "paused", labelKey: "provider.status.offline" },
+  { value: "draft", labelKey: "provider.status.draft" },
+  { value: "pending", labelKey: "provider.status.underReview" },
+  { value: "rejected", labelKey: "provider.status.rejected" },
+  { value: "archived", labelKey: "provider.status.archived" },
 ];
 
 function serviceStatus(service) {
-  if (service.isPaused) return { label: "Offline", tone: "warn" };
+  if (service.isPaused) return { labelKey: "provider.status.offline", tone: "warn" };
   switch (service.status) {
     case "approved":
-      return { label: "Online", tone: "green" };
+      return { labelKey: "provider.status.online", tone: "green" };
     case "pending":
-      return { label: "Under review", tone: "warn" };
+      return { labelKey: "provider.status.underReview", tone: "warn" };
     case "rejected":
-      return { label: "Rejected", tone: "red" };
+      return { labelKey: "provider.status.rejected", tone: "red" };
     case "draft":
-      return { label: "Draft", tone: "gray" };
+      return { labelKey: "provider.status.draft", tone: "gray" };
     case "archived":
-      return { label: "Archived", tone: "gray" };
+      return { labelKey: "provider.status.archived", tone: "gray" };
     default:
-      return { label: service.status, tone: "gray" };
+      return { labelKey: service.status, tone: "gray" };
   }
 }
 
@@ -81,6 +82,7 @@ function priceOf(service) {
 }
 
 export default function MyServices() {
+  const t = useT();
   const { snack, showSnack } = useSnack();
   const newMatch = useMatch("/updated-dashboard/services/new");
   const editMatch = useMatch("/updated-dashboard/services/:serviceId/edit");
@@ -101,11 +103,11 @@ export default function MyServices() {
       const data = await getAllServices({ page: 1, limit: 100 });
       setServices(data.data || []);
     } catch (err) {
-      setError(errorText(err));
+      setError(errorText(err, t));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (isChildRoute) return;
@@ -151,9 +153,13 @@ export default function MyServices() {
           row.id === service.id ? { ...row, isPaused: !row.isPaused } : row,
         ),
       );
-      showSnack(service.isPaused ? "Service is live again." : "Service paused.");
+      showSnack(
+        service.isPaused
+          ? t("provider.myServices.liveAgain")
+          : t("provider.myServices.paused"),
+      );
     } catch (err) {
-      showSnack(errorText(err), "error");
+      showSnack(errorText(err, t), "error");
     } finally {
       setBusyId(null);
     }
@@ -168,9 +174,9 @@ export default function MyServices() {
           row.id === service.id ? { ...row, status: "pending" } : row,
         ),
       );
-      showSnack("Listing submitted for review.");
+      showSnack(t("provider.myServices.submitted"));
     } catch (err) {
-      showSnack(errorText(err), "error");
+      showSnack(errorText(err, t), "error");
     } finally {
       setBusyId(null);
     }
@@ -186,10 +192,10 @@ export default function MyServices() {
           row.id === archiveTarget.id ? { ...row, isPaused: true } : row,
         ),
       );
-      showSnack("Listing archived (paused and hidden from clients). Resume it from Offline.");
+      showSnack(t("provider.myServices.archived"));
       setArchiveTarget(null);
     } catch (err) {
-      showSnack(errorText(err), "error");
+      showSnack(errorText(err, t), "error");
     } finally {
       setArchiving(false);
     }
@@ -201,15 +207,15 @@ export default function MyServices() {
     <div style={{ animation: "fadeUp 0.3s ease both" }}>
       {snack}
       <PageHeader
-        title="My Services"
-        subtitle="Your storefront on Germany Assist. Keep listings polished and up to date."
+        title={t("provider.myServices.title")}
+        subtitle={t("provider.myServices.subtitle")}
         actions={
           <>
             <Button variant="secondary" icon={RefreshCw} onClick={load}>
-              Refresh
+              {t("provider.common.refresh")}
             </Button>
             <Link to="/updated-dashboard/services/new">
-              <Button icon={Plus}>Add Service</Button>
+              <Button icon={Plus}>{t("provider.myServices.add")}</Button>
             </Link>
           </>
         }
@@ -226,22 +232,29 @@ export default function MyServices() {
           marginBottom: "16px",
         }}
       >
-        <StatCard label="Total listings" value={counts.all} hint="All statuses" icon={Briefcase} />
-        <StatCard label="Online" value={counts.approved} hint="Live & visible" tone={C.green} />
-        <StatCard label="Under review" value={counts.pending} hint="Being checked" tone={C.warn} />
-        <StatCard label="Drafts" value={counts.draft} hint="Not submitted" tone={C.muted} />
+        <StatCard label={t("provider.myServices.totalListings")} value={counts.all} hint={t("provider.myServices.allStatuses")} icon={Briefcase} />
+        <StatCard label={t("provider.status.online")} value={counts.approved} hint={t("provider.myServices.liveVisible")} tone={C.green} />
+        <StatCard label={t("provider.status.underReview")} value={counts.pending} hint={t("provider.myServices.beingChecked")} tone={C.warn} />
+        <StatCard label={t("provider.myServices.drafts")} value={counts.draft} hint={t("provider.myServices.notSubmitted")} tone={C.muted} />
       </div>
 
       <Tabs
-        items={TABS.map((item) => ({ ...item, count: counts[item.value] }))}
+        items={TABS.map((item) => ({
+          ...item,
+          label: t(item.labelKey),
+          count: counts[item.value],
+        }))}
         value={tab}
         onChange={setTab}
       />
 
       <Card>
         <CardHeader
-          title="Manage listings"
-          subtitle={`${filtered.length} shown of ${services.length}`}
+          title={t("provider.myServices.manage")}
+          subtitle={t("provider.myServices.shownOf", {
+            shown: filtered.length,
+            total: services.length,
+          })}
           actions={
             <div style={{ position: "relative", minWidth: "220px" }}>
               <Search
@@ -250,7 +263,7 @@ export default function MyServices() {
                 style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)" }}
               />
               <Input
-                placeholder="Search your services…"
+                placeholder={t("provider.myServices.searchPlaceholder")}
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 style={{ paddingLeft: "29px" }}
@@ -260,14 +273,14 @@ export default function MyServices() {
         />
 
         {loading ? (
-          <Loading label="Loading your services…" />
+          <Loading label={t("provider.myServices.loading")} />
         ) : filtered.length === 0 ? (
           <EmptyState
-            title="No services in this view"
-            text="Create your first listing to start receiving orders."
+            title={t("provider.myServices.emptyTitle")}
+            text={t("provider.myServices.emptyText")}
             action={
               <Link to="/updated-dashboard/services/new">
-                <Button icon={Plus}>Add Service</Button>
+                <Button icon={Plus}>{t("provider.myServices.add")}</Button>
               </Link>
             }
           />
@@ -276,9 +289,16 @@ export default function MyServices() {
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12px" }}>
               <thead>
                 <tr style={{ color: C.muted, textAlign: "left" }}>
-                  {["Service", "Type", "Price", "Rating", "Status", "Action"].map((header) => (
+                  {[
+                    "provider.table.service",
+                    "provider.table.type",
+                    "provider.table.price",
+                    "provider.table.rating",
+                    "provider.table.status",
+                    "provider.table.action",
+                  ].map((headerKey) => (
                     <th
-                      key={header}
+                      key={headerKey}
                       style={{
                         padding: "9px 14px",
                         fontSize: "10px",
@@ -289,7 +309,7 @@ export default function MyServices() {
                         whiteSpace: "nowrap",
                       }}
                     >
-                      {header}
+                      {t(headerKey)}
                     </th>
                   ))}
                 </tr>
@@ -340,7 +360,9 @@ export default function MyServices() {
                         </div>
                       </td>
                       <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)` }}>
-                        {service.type === "timeline" ? "Course" : "One-time"}
+                        {service.type === "timeline"
+                          ? t("provider.type.course")
+                          : t("provider.type.oneTimeShort")}
                       </td>
                       <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)`, fontWeight: 700 }}>
                         {price === null ? "—" : money(price)}
@@ -355,7 +377,7 @@ export default function MyServices() {
                         </span>
                       </td>
                       <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)` }}>
-                        <Badge tone={st.tone}>{st.label}</Badge>
+                        <Badge tone={st.tone}>{t(st.labelKey)}</Badge>
                       </td>
                       <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)` }}>
                         <div style={{ display: "flex", gap: "5px", flexWrap: "wrap" }}>
@@ -365,7 +387,7 @@ export default function MyServices() {
                               icon={ExternalLink}
                               style={{ padding: "5px 9px", fontSize: "11px" }}
                             >
-                              View
+                              {t("provider.common.view")}
                             </Button>
                           </Link>
                           {(service.status === "draft" || service.status === "rejected") && (
@@ -375,7 +397,7 @@ export default function MyServices() {
                                 icon={Pencil}
                                 style={{ padding: "5px 9px", fontSize: "11px" }}
                               >
-                                Edit
+                                {t("provider.common.edit")}
                               </Button>
                             </Link>
                           )}
@@ -387,7 +409,7 @@ export default function MyServices() {
                               onClick={() => submitForReview(service)}
                               style={{ padding: "5px 9px", fontSize: "11px" }}
                             >
-                              Submit
+                              {t("provider.myServices.submit")}
                             </Button>
                           )}
                           {service.status === "approved" && (
@@ -398,18 +420,20 @@ export default function MyServices() {
                               onClick={() => togglePause(service)}
                               style={{ padding: "5px 9px", fontSize: "11px" }}
                             >
-                              {service.isPaused ? "Resume" : "Pause"}
+                              {service.isPaused
+                                ? t("provider.myServices.resume")
+                                : t("provider.myServices.pause")}
                             </Button>
                           )}
                           {service.status === "approved" && (
                             <Button
                               variant="ghost"
                               icon={Archive}
-                              aria-label={`Archive ${service.title}`}
+                              aria-label={t("provider.myServices.archiveAria", { title: service.title })}
                               onClick={() => setArchiveTarget(service)}
                               style={{ padding: "5px 9px", fontSize: "11px" }}
                             >
-                              Archive
+                              {t("provider.myServices.archive")}
                             </Button>
                           )}
                         </div>
@@ -426,20 +450,19 @@ export default function MyServices() {
       <Modal
         open={Boolean(archiveTarget)}
         onClose={() => setArchiveTarget(null)}
-        title="Archive this listing?"
-        subtitle="Archiving hides the listing from clients and pauses new orders. You can restore it from the Offline tab."
+        title={t("provider.myServices.archiveTitle")}
+        subtitle={t("provider.myServices.archiveSubtitle")}
         width={440}
       >
         <div style={{ fontSize: "12.5px", color: C.muted, lineHeight: 1.6 }}>
-          <strong style={{ color: C.text }}>{archiveTarget?.title}</strong> will be paused.
-          Existing orders and conversations are not affected.
+          {t("provider.myServices.archiveBody", { title: archiveTarget?.title })}
         </div>
         <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", marginTop: "18px", flexWrap: "wrap" }}>
           <Button variant="secondary" onClick={() => setArchiveTarget(null)}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button variant="danger" icon={Archive} loading={archiving} onClick={archive}>
-            Archive listing
+            {t("provider.myServices.archiveConfirm")}
           </Button>
         </div>
       </Modal>

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import ReviewCard from "./ReviewCard";
 import { fetchAllReviewsApi } from "../../api/profile";
 import { X, Loader2, AlertCircle, RefreshCw } from "lucide-react";
+import { useT } from "../../i18n/index.jsx";
 
 function usePanelFocus(isOpen, onClose) {
   const panelRef = useRef(null);
@@ -36,6 +37,7 @@ function usePanelFocus(isOpen, onClose) {
 }
 
 function ReviewSidePanel({ isSidePanelOpen, setIsSidePanelOpen, serviceId }) {
+  const t = useT();
   const [reviews, setReviews] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -58,7 +60,10 @@ function ReviewSidePanel({ isSidePanelOpen, setIsSidePanelOpen, serviceId }) {
         if (!cancelled) {
           setError(
             err?.response?.data?.message ||
-              "We could not load the reviews. Please try again.",
+              t(
+                "service.review.loadError",
+                "We could not load the reviews. Please try again.",
+              ),
           );
         }
       } finally {
@@ -70,7 +75,7 @@ function ReviewSidePanel({ isSidePanelOpen, setIsSidePanelOpen, serviceId }) {
     return () => {
       cancelled = true;
     };
-  }, [serviceId, isSidePanelOpen, reloadKey]);
+  }, [serviceId, isSidePanelOpen, reloadKey, t]);
 
   return (
     <div
@@ -91,7 +96,7 @@ function ReviewSidePanel({ isSidePanelOpen, setIsSidePanelOpen, serviceId }) {
         ref={panelRef}
         role="dialog"
         aria-modal="true"
-        aria-label="All reviews"
+        aria-label={t("service.review.panelAria")}
         className={`absolute top-0 right-0 h-full w-full max-w-md bg-light-950 dark:bg-dark-950 border-l border-light-700 dark:border-white/10 shadow-2xl transition-transform duration-500 transform motion-reduce:transition-none ${
           isSidePanelOpen ? "translate-x-0" : "translate-x-full"
         }`}
@@ -101,23 +106,27 @@ function ReviewSidePanel({ isSidePanelOpen, setIsSidePanelOpen, serviceId }) {
           <div className="p-8 border-b border-light-700 dark:border-white/5 flex items-center justify-between bg-light-900/50 dark:bg-black/20">
             <div>
               <h3 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tight">
-                All reviews
+                {t("service.review.panelTitle")}
               </h3>
               <p
                 className="text-xs text-slate-500 uppercase tracking-widest mt-1"
                 aria-live="polite"
               >
                 {isLoading
-                  ? "Loading reviews…"
-                  : `${reviews.length} verified ${
-                      reviews.length === 1 ? "experience" : "experiences"
-                    }`}
+                  ? t("service.review.loading")
+                  : reviews.length === 1
+                    ? t("service.review.panelCountOne")
+                    : t(
+                        "service.review.panelCountMany",
+                        "{count} verified experiences",
+                        { count: reviews.length },
+                      )}
               </p>
             </div>
             <button
               type="button"
               onClick={close}
-              aria-label="Close reviews panel"
+              aria-label={t("service.review.panelCloseAria")}
               className="p-2 hover:bg-light-700 dark:hover:bg-white/10 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <X size={24} className="text-slate-500" aria-hidden="true" />
@@ -136,7 +145,7 @@ function ReviewSidePanel({ isSidePanelOpen, setIsSidePanelOpen, serviceId }) {
                   className="animate-spin motion-reduce:animate-none"
                   aria-hidden="true"
                 />
-                Loading reviews…
+                {t("service.review.loading")}
               </div>
             )}
 
@@ -154,13 +163,15 @@ function ReviewSidePanel({ isSidePanelOpen, setIsSidePanelOpen, serviceId }) {
                   onClick={() => setReloadKey((key) => key + 1)}
                   className="mt-3 inline-flex items-center gap-1 text-xs font-black uppercase tracking-widest underline underline-offset-4 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
                 >
-                  <RefreshCw size={12} aria-hidden="true" /> Try again
+                  <RefreshCw size={12} aria-hidden="true" /> {t("common.retry")}
                 </button>
               </div>
             )}
 
             {!isLoading && !error && reviews.length === 0 && (
-              <p className="text-sm text-slate-500">No reviews yet.</p>
+              <p className="text-sm text-slate-500">
+                {t("service.review.panelEmpty")}
+              </p>
             )}
 
             {!error &&

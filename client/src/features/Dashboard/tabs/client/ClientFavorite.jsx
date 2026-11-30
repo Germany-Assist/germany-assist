@@ -8,6 +8,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useProfile } from "../../../../contexts/ProfileContext";
+import { useT } from "../../../../i18n/index.jsx";
 import {
   Button,
   Card,
@@ -21,9 +22,11 @@ import {
 } from "../../clientUi";
 
 export default function ClientFavorite() {
+  const t = useT();
   const { profile, loading, error, toggleFavorite, fetchProfile } = useProfile();
   const [removingId, setRemovingId] = useState(null);
   const [notice, setNotice] = useState("");
+  const [noticeTone, setNoticeTone] = useState("success");
 
   const favorites = Array.isArray(profile?.favorites) ? profile.favorites : [];
 
@@ -39,12 +42,21 @@ export default function ClientFavorite() {
         description: service.description,
       });
       if (result === false) {
-        setNotice("This service could not be removed. Try again.");
+        setNoticeTone("error");
+        setNotice(t("client.favorites.removeFailed"));
       } else {
-        setNotice(`“${service.title || "Service"}” was removed from your saved services.`);
+        setNoticeTone("success");
+        setNotice(
+          t("client.favorites.removed", null, {
+            title: service.title || t("client.favorites.savedService"),
+          }),
+        );
       }
     } catch (err) {
-      setNotice(errorText(err, "This service could not be removed."));
+      setNoticeTone("error");
+      setNotice(
+        errorText(err, t("client.favorites.removeError"), t),
+      );
     } finally {
       setRemovingId(null);
     }
@@ -53,8 +65,11 @@ export default function ClientFavorite() {
   if (loading && !profile) {
     return (
       <div className="space-y-5">
-        <PageHeader title="Saved services" description="Loading your saved services…" />
-        <LoadingState label="Loading saved services" rows={3} />
+        <PageHeader
+          title={t("home.savedServices")}
+          description={t("client.favorites.loadingDescription")}
+        />
+        <LoadingState label={t("client.favorites.loading")} rows={3} />
       </div>
     );
   }
@@ -62,10 +77,14 @@ export default function ClientFavorite() {
   if (error && !profile) {
     return (
       <div className="space-y-5">
-        <PageHeader title="Saved services" />
+        <PageHeader title={t("home.savedServices")} />
         <ErrorState
-          title="Saved services unavailable"
-          message={errorText(error, "Could not load your account.")}
+          title={t("client.favorites.unavailable")}
+          message={errorText(
+            error,
+            t("client.favorites.loadError"),
+            t,
+          )}
           onRetry={fetchProfile}
         />
       </div>
@@ -75,8 +94,8 @@ export default function ClientFavorite() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Saved services"
-        description="Services you bookmarked. Removing one only affects this list."
+        title={t("home.savedServices")}
+        description={t("client.favorites.description")}
         actions={
           <Button
             variant="secondary"
@@ -84,13 +103,13 @@ export default function ClientFavorite() {
             onClick={fetchProfile}
             loading={loading}
           >
-            Refresh
+            {t("client.common.refresh")}
           </Button>
         }
       />
 
       {notice && (
-        <InlineNotice tone={notice.includes("could not") ? "error" : "success"}>
+        <InlineNotice tone={noticeTone}>
           {notice}
         </InlineNotice>
       )}
@@ -99,11 +118,11 @@ export default function ClientFavorite() {
         <Card>
           <EmptyState
             icon={Heart}
-            title="Sign in to see saved services"
-            description="Your saved services are stored with your account."
+            title={t("client.favorites.signInTitle")}
+            description={t("client.favorites.signInBody")}
             action={
               <LinkButton to="/signin" variant="primary">
-                Sign in
+                {t("client.favorites.signIn")}
               </LinkButton>
             }
           />
@@ -112,11 +131,11 @@ export default function ClientFavorite() {
         <Card>
           <EmptyState
             icon={HeartOff}
-            title="No saved services yet"
-            description="When you find a service you like, save it so you can compare it later."
+            title={t("client.favorites.emptyTitle")}
+            description={t("client.favorites.emptyBody")}
             action={
               <LinkButton to="/services" variant="primary" icon={Sparkles}>
-                Browse services
+                {t("home.browseServices")}
               </LinkButton>
             }
           />
@@ -124,7 +143,9 @@ export default function ClientFavorite() {
       ) : (
         <>
           <p className="text-sm text-slate-500">
-            {favorites.length} saved service{favorites.length === 1 ? "" : "s"}
+            {t("client.favorites.count", null, {
+              count: favorites.length,
+            })}
           </p>
           <ul className="grid gap-3 md:grid-cols-2">
             {favorites.map((favorite) => {
@@ -140,10 +161,11 @@ export default function ClientFavorite() {
                       </span>
                       <div className="min-w-0 flex-1">
                         <h2 className="text-base font-semibold text-slate-900">
-                          {service?.title || "Saved service"}
+                          {service?.title || t("client.favorites.savedService")}
                         </h2>
                         <p className="mt-1 line-clamp-3 text-sm leading-6 text-slate-500">
-                          {service?.description || "No description is available for this service."}
+                          {service?.description ||
+                            t("client.favorites.noDescription")}
                         </p>
                       </div>
                     </div>
@@ -152,7 +174,7 @@ export default function ClientFavorite() {
                         to={serviceId ? `/service/${serviceId}` : "/services"}
                         className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
                       >
-                        View service
+                        {t("client.common.viewService")}
                         <ArrowRight size={15} aria-hidden="true" />
                       </Link>
                       <Button
@@ -162,7 +184,7 @@ export default function ClientFavorite() {
                         disabled={!serviceId}
                         onClick={() => handleRemove(favorite)}
                       >
-                        Remove
+                        {t("client.favorites.remove")}
                       </Button>
                     </div>
                   </Card>
@@ -174,9 +196,9 @@ export default function ClientFavorite() {
       )}
 
       <Card className="p-4 text-sm text-slate-500">
-        Looking for something new?{" "}
+        {t("client.favorites.footerQuestion")}{" "}
         <Link to="/services" className="font-semibold text-sky-700 hover:underline">
-          Browse all services
+          {t("client.favorites.footerLink")}
         </Link>
         .
       </Card>

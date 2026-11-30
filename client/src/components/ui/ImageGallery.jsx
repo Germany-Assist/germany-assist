@@ -1,8 +1,11 @@
 import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
 import PLACEHOLDER from "../../assets/placeholders/placeholder.png";
+import { useT } from "../../i18n";
 
-const ImageGallery = ({ assets = [], title = "Service" }) => {
+const ImageGallery = ({ assets = [], title }) => {
+  const t = useT();
+  const resolvedTitle = title || t("public.gallery.defaultTitle", "Service");
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
 
@@ -62,8 +65,11 @@ const ImageGallery = ({ assets = [], title = "Service" }) => {
           disabled={!hasImages}
           aria-label={
             hasImages
-              ? `Open image 1 of ${mainImages.length} in full screen`
-              : "No service images available"
+              ? t("public.gallery.openImage", "Open image {index} of {total} in full screen", {
+                  index: 1,
+                  total: mainImages.length,
+                })
+              : t("public.gallery.noImagesAria", "No service images available")
           }
           className="md:col-span-2 md:row-span-2 relative group cursor-pointer overflow-hidden min-h-[300px] bg-gray-100 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset disabled:cursor-default"
         >
@@ -73,12 +79,19 @@ const ImageGallery = ({ assets = [], title = "Service" }) => {
               e.currentTarget.src = PLACEHOLDER;
             }}
             className="w-full h-full object-cover transition duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:transform-none"
-            alt={hasImages ? `${title} — image 1` : "No images available"}
+            alt={
+              hasImages
+                ? t("public.gallery.imageAlt", "{title} — image {index}", {
+                    title: resolvedTitle,
+                    index: 1,
+                  })
+                : t("public.gallery.noImages", "No images available")
+            }
           />
 
           {!hasImages && (
             <div className="absolute inset-0 flex items-center justify-center text-gray-400 text-sm font-medium">
-              No images available
+              {t("public.gallery.noImages", "No images available")}
             </div>
           )}
         </button>
@@ -90,7 +103,11 @@ const ImageGallery = ({ assets = [], title = "Service" }) => {
               type="button"
               key={idx}
               onClick={() => openLightbox(idx + 1)}
-              aria-label={`Open image ${idx + 2} of ${mainImages.length} in full screen`}
+              aria-label={t(
+                "public.gallery.openImage",
+                "Open image {index} of {total} in full screen",
+                { index: idx + 2, total: mainImages.length },
+              )}
               className="hidden md:block relative group cursor-pointer overflow-hidden border-l border-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset"
             >
               <img
@@ -99,12 +116,19 @@ const ImageGallery = ({ assets = [], title = "Service" }) => {
                   e.currentTarget.src = PLACEHOLDER;
                 }}
                 className="w-full h-full object-cover transition duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:transform-none"
-                alt={`${title} — image ${idx + 2}`}
+                alt={t("public.gallery.imageAlt", "{title} — image {index}", {
+                  title: resolvedTitle,
+                  index: idx + 2,
+                })}
               />
               {idx === 3 && mainImages.length > 5 && (
                 <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center text-white font-bold">
                   <Maximize2 size={24} className="mb-2" aria-hidden="true" />
-                  <span>+{mainImages.length - 5} photos</span>
+                  <span>
+                    {t("public.gallery.more", "+{count} photos", {
+                      count: mainImages.length - 5,
+                    })}
+                  </span>
                 </div>
               )}
             </button>
@@ -116,13 +140,17 @@ const ImageGallery = ({ assets = [], title = "Service" }) => {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={`Image gallery, image ${activePhotoIdx + 1} of ${mainImages.length}`}
+          aria-label={t(
+            "public.gallery.dialogLabel",
+            "Image gallery, image {index} of {total}",
+            { index: activePhotoIdx + 1, total: mainImages.length },
+          )}
           className="fixed inset-0 z-[100] bg-black/95 flex flex-col items-center justify-center p-4"
         >
           <button
             type="button"
             onClick={() => setIsLightboxOpen(false)}
-            aria-label="Close image gallery"
+            aria-label={t("public.gallery.close", "Close image gallery")}
             className="absolute top-6 right-6 text-white p-2 hover:bg-white/10 rounded-full z-[110] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <X size={32} aria-hidden="true" />
@@ -131,7 +159,7 @@ const ImageGallery = ({ assets = [], title = "Service" }) => {
           <button
             type="button"
             onClick={showPrevious}
-            aria-label="Previous image"
+            aria-label={t("public.gallery.previous", "Previous image")}
             className="absolute left-4 top-1/2 -translate-y-1/2 text-white p-2 hover:bg-white/10 rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <ChevronLeft size={48} aria-hidden="true" />
@@ -144,14 +172,17 @@ const ImageGallery = ({ assets = [], title = "Service" }) => {
                 e.currentTarget.src = PLACEHOLDER;
               }}
               className="max-w-full max-h-full object-contain rounded-lg shadow-2xl"
-              alt={`${title} — full size image ${activePhotoIdx + 1}`}
+              alt={t("public.gallery.fullAlt", "{title} — full size image {index}", {
+                title: resolvedTitle,
+                index: activePhotoIdx + 1,
+              })}
             />
           </div>
 
           <button
             type="button"
             onClick={showNext}
-            aria-label="Next image"
+            aria-label={t("public.gallery.next", "Next image")}
             className="absolute right-4 top-1/2 -translate-y-1/2 text-white p-2 hover:bg-white/10 rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <ChevronRight size={48} aria-hidden="true" />

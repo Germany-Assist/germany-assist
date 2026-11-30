@@ -7,15 +7,23 @@ import {
   Send,
 } from "lucide-react";
 import React, { useEffect, useState } from "react";
+import { useT } from "../../../i18n/index.jsx";
 // These values match the dispute reason enum accepted by the API.
 const DISPUTE_REASONS = [
-  { value: "service_not_delivered", label: "The service was not delivered" },
-  { value: "poor_quality", label: "The delivery does not match the agreed quality" },
-  { value: "late_delivery", label: "The delivery was late" },
-  { value: "other", label: "Other" },
+  {
+    value: "service_not_delivered",
+    label: "client.disputeReason.serviceNotDelivered",
+  },
+  {
+    value: "poor_quality",
+    label: "client.disputeReason.poorQuality",
+  },
+  { value: "late_delivery", label: "client.disputeReason.lateDelivery" },
+  { value: "other", label: "client.disputeReason.other" },
 ];
 
-function DisputeModal({ isOpen, onClose, onSubmit, itemName = "this order" }) {
+function DisputeModal({ isOpen, onClose, onSubmit, itemName }) {
+  const t = useT();
   const [reason, setReason] = useState("");
   const [description, setDescription] = useState("");
 
@@ -64,7 +72,7 @@ function DisputeModal({ isOpen, onClose, onSubmit, itemName = "this order" }) {
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close dispute dialog"
+            aria-label={t("client.disputeModal.close")}
             className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full text-slate-500 hover:bg-amber-100 hover:text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
           >
             <X size={20} aria-hidden="true" />
@@ -75,12 +83,12 @@ function DisputeModal({ isOpen, onClose, onSubmit, itemName = "this order" }) {
               <Scale size={32} aria-hidden="true" />
             </div>
             <h3 id="dispute-modal-title" className="text-2xl font-bold text-slate-900">
-              Open a dispute
+              {t("client.disputeModal.title")}
             </h3>
             <p id="dispute-modal-description" className="mt-3 max-w-sm text-sm leading-6 text-slate-500">
-              You are disputing{" "}
-              <span className="font-semibold text-slate-700">{itemName}</span>.
-              Our team will review your claim.
+              {t("client.disputeModal.intro", null, {
+                item: itemName || t("client.disputeModal.itemFallback"),
+              })}
             </p>
           </div>
         </div>
@@ -92,7 +100,8 @@ function DisputeModal({ isOpen, onClose, onSubmit, itemName = "this order" }) {
               htmlFor="dispute-reason"
               className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500"
             >
-              <AlertTriangle size={13} aria-hidden="true" /> Primary reason
+              <AlertTriangle size={13} aria-hidden="true" />{" "}
+              {t("client.disputeModal.reason")}
             </label>
             <div className="relative">
               <select
@@ -104,11 +113,11 @@ function DisputeModal({ isOpen, onClose, onSubmit, itemName = "this order" }) {
                 className="w-full appearance-none rounded-2xl border border-slate-300 bg-slate-50 p-4 pr-10 font-medium text-slate-900 outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
               >
                 <option value="" disabled>
-                  Select a reason…
+                  {t("client.disputeModal.selectReason")}
                 </option>
                 {DISPUTE_REASONS.map((option) => (
                   <option key={option.value} value={option.value}>
-                    {option.label}
+                    {t(option.label)}
                   </option>
                 ))}
               </select>
@@ -126,7 +135,8 @@ function DisputeModal({ isOpen, onClose, onSubmit, itemName = "this order" }) {
               htmlFor="dispute-description"
               className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500"
             >
-              <MessageSquare size={13} aria-hidden="true" /> Detailed description
+              <MessageSquare size={13} aria-hidden="true" />{" "}
+              {t("client.disputeModal.description")}
             </label>
             <textarea
               id="dispute-description"
@@ -134,7 +144,7 @@ function DisputeModal({ isOpen, onClose, onSubmit, itemName = "this order" }) {
               maxLength={500}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Please provide as much detail as possible…"
+              placeholder={t("client.disputeModal.placeholder")}
               className="min-h-32 w-full resize-none rounded-2xl border border-slate-300 bg-slate-50 p-4 text-sm leading-relaxed text-slate-900 outline-none transition focus:border-amber-500 focus:bg-white focus:ring-2 focus:ring-amber-500/20"
             />
             <p className="mt-1 text-right text-xs text-slate-400">
@@ -149,13 +159,14 @@ function DisputeModal({ isOpen, onClose, onSubmit, itemName = "this order" }) {
               onClick={onClose}
               className="min-h-11 rounded-xl px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-600"
             >
-              Cancel
+              {t("common.cancel")}
             </button>
             <button
               type="submit"
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-amber-500/20 transition hover:bg-amber-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 active:scale-[0.98]"
             >
-              Submit dispute <Send size={16} aria-hidden="true" />
+              {t("client.disputeModal.submit")}{" "}
+              <Send size={16} aria-hidden="true" />
             </button>
           </div>
         </form>

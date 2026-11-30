@@ -16,6 +16,7 @@ import {
   getConversations,
   sendChatMessage,
 } from "../../../api/providerPortalApi";
+import { useT } from "../../../i18n";
 import {
   PageHeader,
   Card,
@@ -38,35 +39,36 @@ import {
 } from "../ui";
 
 const TABS = [
-  { value: "all", label: "All" },
-  { value: "active", label: "Active" },
-  { value: "pending", label: "Pending" },
-  { value: "delivered", label: "Delivered" },
-  { value: "completed", label: "Completed" },
-  { value: "disputed", label: "Disputed" },
+  { value: "all", labelKey: "provider.common.all" },
+  { value: "active", labelKey: "provider.status.active" },
+  { value: "pending", labelKey: "provider.status.pending" },
+  { value: "delivered", labelKey: "provider.status.delivered" },
+  { value: "completed", labelKey: "provider.status.completed" },
+  { value: "disputed", labelKey: "home.disputed" },
 ];
 
 function status(order) {
-  if (order.dispute) return { label: "Disputed", tone: "red" };
+  if (order.dispute) return { labelKey: "home.disputed", tone: "red" };
   switch (order.status) {
     case "active":
-      return { label: "Active", tone: "blue" };
+      return { labelKey: "provider.status.active", tone: "blue" };
     case "pending_acceptance":
-      return { label: "Pending", tone: "warn" };
+      return { labelKey: "provider.status.pending", tone: "warn" };
     case "pending_completion":
-      return { label: "Delivered", tone: "warn" };
+      return { labelKey: "provider.status.delivered", tone: "warn" };
     case "completed":
-      return { label: "Completed", tone: "green" };
+      return { labelKey: "provider.status.completed", tone: "green" };
     case "cancelled":
-      return { label: "Cancelled", tone: "gray" };
+      return { labelKey: "provider.status.cancelled", tone: "gray" };
     case "refunded":
-      return { label: "Refunded", tone: "red" };
+      return { labelKey: "provider.status.refunded", tone: "red" };
     default:
-      return { label: order.status || "—", tone: "gray" };
+      return { labelKey: order.status || "—", tone: "gray" };
   }
 }
 
 export default function Orders() {
+  const t = useT();
   const { snack, showSnack } = useSnack();
   const detailMatch = useMatch("/updated-dashboard/orders/:orderId");
   const [tab, setTab] = useState("all");
@@ -104,12 +106,12 @@ export default function Orders() {
         setOrders(data.data || []);
         setMeta(data.meta || { page: 1, totalPages: 1, total: 0 });
       } catch (err) {
-        setError(errorText(err));
+        setError(errorText(err, t));
       } finally {
         setLoading(false);
       }
     },
-    [tab, debouncedSearch],
+    [tab, debouncedSearch, t],
   );
 
   useEffect(() => {
@@ -162,14 +164,14 @@ export default function Orders() {
       await serviceProviderCloseOrder(actionOrder.orderId);
       showSnack(
         noteSkipped
-          ? "Delivery submitted. No conversation with this client existed, so the note was not sent."
-          : "Delivery submitted. The client has 14 days to approve.",
+          ? t("provider.orders.submittedNoChat")
+          : t("provider.orders.submitted"),
       );
       setActionOrder(null);
       setDeliveryNote("");
       load(meta.page);
     } catch (err) {
-      showSnack(errorText(err), "error");
+      showSnack(errorText(err, t), "error");
     } finally {
       setWorking(false);
     }
@@ -181,23 +183,27 @@ export default function Orders() {
     <div style={{ animation: "fadeUp 0.3s ease both" }}>
       {snack}
       <PageHeader
-        title="Orders"
-        subtitle="Track every order from placement through delivery and payment release."
+        title={t("home.orders")}
+        subtitle={t("provider.orders.subtitle")}
         actions={
           <Button variant="secondary" icon={RefreshCw} onClick={() => load(meta.page)}>
-            Refresh
+            {t("provider.common.refresh")}
           </Button>
         }
       />
 
       <ErrorBox>{error}</ErrorBox>
 
-      <Tabs items={TABS} value={tab} onChange={setTab} />
+      <Tabs
+        items={TABS.map((item) => ({ ...item, label: t(item.labelKey) }))}
+        value={tab}
+        onChange={setTab}
+      />
 
       <Card>
         <CardHeader
-          title={`${meta.total || 0} order${meta.total === 1 ? "" : "s"}`}
-          subtitle="Search is sent to the orders API. Escrow protects every payment until the order is complete."
+          title={t("provider.orders.count", { count: meta.total || 0 })}
+          subtitle={t("provider.orders.escrowHint")}
           actions={
             <div style={{ position: "relative", minWidth: "220px", flex: 1, maxWidth: "320px" }}>
               <Search
@@ -212,8 +218,8 @@ export default function Orders() {
                 }}
               />
               <Input
-                placeholder="Search client, service or order…"
-                aria-label="Search orders"
+                placeholder={t("provider.orders.searchPlaceholder")}
+                aria-label={t("provider.orders.searchAria")}
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 style={{ paddingLeft: "29px" }}
@@ -223,15 +229,15 @@ export default function Orders() {
         />
 
         {loading ? (
-          <Loading label="Loading orders…" />
+          <Loading label={t("provider.orders.loading")} />
         ) : filtered.length === 0 ? (
           <EmptyState
             icon={ShoppingBag}
-            title="No orders in this view"
+            title={t("provider.orders.emptyTitle")}
             text={
               debouncedSearch
-                ? "No orders match that search. Try a different client, service or order number."
-                : "When a client places an order it will appear in this list with its escrow status."
+                ? t("provider.orders.emptySearch")
+                : t("provider.orders.emptyText")
             }
           />
         ) : (
@@ -239,10 +245,17 @@ export default function Orders() {
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12px" }}>
               <thead>
                 <tr style={{ textAlign: "left", color: C.muted }}>
-                  {["Service", "Client", "Order", "Placed", "Amount", "Status", "Action"].map(
-                    (header) => (
+                  {[
+                    "provider.table.service",
+                    "provider.table.client",
+                    "provider.table.order",
+                    "provider.table.placed",
+                    "provider.table.amount",
+                    "provider.table.status",
+                    "provider.table.action",
+                  ].map((headerKey) => (
                       <th
-                        key={header}
+                        key={headerKey}
                         style={{
                           padding: "9px 14px",
                           fontSize: "10px",
@@ -253,10 +266,9 @@ export default function Orders() {
                           whiteSpace: "nowrap",
                         }}
                       >
-                        {header}
+                        {t(headerKey)}
                       </th>
-                    ),
-                  )}
+                    ))}
                 </tr>
               </thead>
               <tbody>
@@ -285,15 +297,17 @@ export default function Orders() {
                             <PackageCheck size={14} />
                           </div>
                           <div>
-                            <div style={{ fontWeight: 600 }}>{order.serviceTitle || "Service"}</div>
+                            <div style={{ fontWeight: 600 }}>{order.serviceTitle || t("provider.common.service")}</div>
                             <div style={{ fontSize: "10.5px", color: C.muted }}>
-                              {order.serviceType === "timeline" ? "Course / timeline" : "One-time service"}
+                              {order.serviceType === "timeline"
+                                ? t("provider.type.timeline")
+                                : t("provider.type.oneTime")}
                             </div>
                           </div>
                         </div>
                       </td>
                       <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)` }}>
-                        <div style={{ fontWeight: 500 }}>{order.client?.name || "Client"}</div>
+                        <div style={{ fontWeight: 500 }}>{order.client?.name || t("home.roleClient")}</div>
                         <div style={{ fontSize: "10.5px", color: C.muted }}>
                           {order.client?.email || ""}
                         </div>
@@ -320,7 +334,7 @@ export default function Orders() {
                         {money(order.amount)}
                       </td>
                       <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)` }}>
-                        <Badge tone={st.tone}>{st.label}</Badge>
+                        <Badge tone={st.tone}>{t(st.labelKey)}</Badge>
                       </td>
                       <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)` }}>
                         <div style={{ display: "flex", gap: "5px", flexWrap: "wrap" }}>
@@ -330,7 +344,7 @@ export default function Orders() {
                               onClick={() => openDeliver(order)}
                               style={{ padding: "5px 9px", fontSize: "11px" }}
                             >
-                              Deliver
+                              {t("provider.orders.deliver")}
                             </Button>
                           )}
                           <Link to={`/updated-dashboard/orders/${order.orderId}`}>
@@ -339,7 +353,7 @@ export default function Orders() {
                               icon={ExternalLink}
                               style={{ padding: "5px 9px", fontSize: "11px" }}
                             >
-                              Details
+                              {t("provider.common.details")}
                             </Button>
                           </Link>
                           <Link to={chatHref}>
@@ -348,7 +362,7 @@ export default function Orders() {
                               icon={MessageSquare}
                               style={{ padding: "5px 9px", fontSize: "11px" }}
                             >
-                              Chat
+                              {t("provider.common.chat")}
                             </Button>
                           </Link>
                         </div>
@@ -376,18 +390,21 @@ export default function Orders() {
             }}
           >
             <span>
-              Page {meta.page} of {meta.totalPages}
+              {t("provider.common.pageOf", {
+                page: meta.page,
+                pages: meta.totalPages,
+              })}
             </span>
             <div style={{ display: "flex", gap: "6px" }}>
               <Button variant="secondary" disabled={meta.page <= 1} onClick={() => load(meta.page - 1)}>
-                Previous
+                {t("provider.common.previous")}
               </Button>
               <Button
                 variant="secondary"
                 disabled={meta.page >= meta.totalPages}
                 onClick={() => load(meta.page + 1)}
               >
-                Next
+                {t("provider.common.next")}
               </Button>
             </div>
           </div>
@@ -397,26 +414,27 @@ export default function Orders() {
       <Modal
         open={Boolean(actionOrder)}
         onClose={() => setActionOrder(null)}
-        title="Submit your delivery"
-        subtitle="The client gets 14 days to approve. Payment is released automatically if no dispute is raised."
+        title={t("provider.orders.deliverTitle")}
+        subtitle={t("provider.orders.deliverSubtitle")}
         width={480}
       >
         <div style={{ fontSize: "12.5px", color: C.muted, lineHeight: 1.6 }}>
-          You are about to mark{" "}
-          <strong style={{ color: C.text }}>{actionOrder?.serviceTitle}</strong> as delivered
-          for {actionOrder?.client?.name || "the client"}.
+          {t("provider.orders.deliverIntro", {
+            service: actionOrder?.serviceTitle || t("provider.common.service"),
+            client: actionOrder?.client?.name || t("provider.common.theClient"),
+          })}
         </div>
         <div style={{ marginTop: "12px" }}>
           <Field
-            label="Delivery note (optional)"
-            hint="If a conversation with this client exists, the note is sent as a chat message before the order is marked delivered."
+            label={t("provider.orders.noteLabel")}
+            hint={t("provider.orders.noteHint")}
           >
             <Textarea
               rows={3}
               value={deliveryNote}
               maxLength={900}
               onChange={(event) => setDeliveryNote(event.target.value)}
-              placeholder="What did you deliver? Add links or next steps for the client."
+              placeholder={t("provider.orders.notePlaceholder")}
             />
           </Field>
         </div>
@@ -427,10 +445,10 @@ export default function Orders() {
         )}
         <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", marginTop: "18px", flexWrap: "wrap" }}>
           <Button variant="secondary" onClick={() => setActionOrder(null)}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button variant="success" loading={working} onClick={closeOrder}>
-            Confirm delivery
+            {t("provider.orders.confirmDelivery")}
           </Button>
         </div>
       </Modal>

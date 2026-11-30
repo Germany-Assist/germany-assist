@@ -1,4 +1,5 @@
 import React from "react";
+import { useT } from "../../../i18n";
 
 const SkipPage = ({
   onBack,
@@ -7,6 +8,7 @@ const SkipPage = ({
   isSubmitting = false,
   error = "",
 }) => {
+  const t = useT();
   return (
     <div className="w-full max-w-[560px] text-left px-4  sm:px-0">
       {error && (
@@ -21,25 +23,23 @@ const SkipPage = ({
         className="flex p-3 items-center gap-1.5 p-3 border border-[#E5E7EB] rounded-lg py-1.5 px-2.75 text-sm text-[#6B7280] cursor-pointer transition-all hover:border-[#93b4f7] hover:text-[#111827] mb-5 disabled:opacity-50 disabled:cursor-not-allowed"
         disabled={isSubmitting}
       >
-        ← Back
+        ← {t("common.back")}
       </button>
 
       <div className="text-[1.375rem] font-bold text-[#111827] mb-1">
-        Almost there! 🎉
+        {t("auth.skip.title")} <span aria-hidden="true">🎉</span>
       </div>
       <div className="text-sm text-[#6B7280] mb-5">
-        Your basic account is ready. Would you like to add location and
-        documents now?
+        {t("auth.skip.subtitle")}
       </div>
 
       <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-xl p-5 mb-5 text-center">
         <div className="text-3xl mb-2.5">📋</div>
         <h3 className="text-base font-semibold text-[#111827] mb-1">
-          Add Profile Details
+          {t("auth.signup.addDetails")}
         </h3>
         <p className="text-sm text-[#6B7280] mb-4 leading-relaxed">
-          Adding your location and documents helps verify your account faster
-          and unlocks all features. It only takes 2 minutes.
+          {t("auth.skip.addDetailsBody")}
         </p>
         {isSubmitting && (
           <div className="flex flex-col items-center justify-center gap-2 p-4 mb-4 bg-blue-50 rounded-lg border border-blue-500">
@@ -48,7 +48,7 @@ const SkipPage = ({
 
             {/* Text */}
             <span className="font-medium text-blue-600 text-sm">
-              Processing your request...
+              {t("auth.skip.processing")}
             </span>
           </div>
         )}
@@ -59,14 +59,18 @@ const SkipPage = ({
             disabled={isSubmitting}
             className="w-full p-3 py-2.75 rounded-xl bg-[#024CEE] text-white font-semibold text-sm cursor-pointer transition-all hover:bg-[#0341cc] disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            {isSubmitting ? "Processing..." : "Yes, add details →"}
+            {isSubmitting
+              ? t("auth.skip.processingShort")
+              : `${t("auth.signup.addDetailsCta")} →`}
           </button>
           <button
             onClick={onSkip}
             disabled={isSubmitting}
             className="w-full p-3 py-2.75 bg-white rounded-xl border border-[#E5E7EB] text-[#6B7280] font-medium text-sm cursor-pointer transition-all hover:border-[#93b4f7] hover:text-[#111827] disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            {isSubmitting ? "Processing..." : "Skip for now — verify my email"}
+            {isSubmitting
+              ? t("auth.skip.processingShort")
+              : t("auth.signup.skip")}
           </button>
         </div>
       </div>

@@ -32,8 +32,10 @@ import {
   StatCard,
   formatMoney,
 } from "../../clientUi";
+import { useT } from "../../../../i18n";
 
 export default function AdminGeneral() {
+  const t = useT();
   const [services, setServices] = useState(null);
   const [finance, setFinance] = useState(null);
   const [orders, setOrders] = useState(null);
@@ -100,55 +102,62 @@ export default function AdminGeneral() {
   const overviewCards = useMemo(
     () => [
       {
-        label: "Services",
+        label: t("nav.services"),
         value: errors.services ? "—" : services?.totalServices ?? 0,
         hint: errors.services
-          ? "Could not load"
-          : `${services?.totalLiveServices ?? 0} live · ${services?.totalPendingServices ?? 0} pending`,
+          ? t("admin.common.couldNotLoad")
+          : t("admin.general.servicesHint", undefined, {
+              live: services?.totalLiveServices ?? 0,
+              pending: services?.totalPendingServices ?? 0,
+            }),
         icon: Briefcase,
         tone: "sky",
         to: "/dashboard/services",
       },
       {
-        label: "Orders",
+        label: t("home.orders"),
         value: errors.orders ? "—" : orders?.total ?? 0,
         hint: errors.finance
-          ? "Order total"
-          : `${finance?.disputes ?? 0} disputes awaiting resolution`,
+          ? t("admin.general.orderTotal")
+          : t("admin.general.disputesAwaiting", undefined, {
+              count: finance?.disputes ?? 0,
+            }),
         icon: ShoppingBag,
         tone: "indigo",
         to: "/dashboard/orders",
       },
       {
-        label: "Users",
+        label: t("home.users"),
         value: errors.users ? "—" : users?.length ?? 0,
-        hint: "Admins, clients and providers",
+        hint: t("admin.general.usersHint"),
         icon: Users,
         tone: "green",
         to: "/dashboard/users",
       },
       {
-        label: "Platform revenue",
+        label: t("home.platformRevenue"),
         value: errors.finance ? "—" : formatMoney(finance?.grossTotal ?? 0),
         hint: errors.finance
-          ? "Could not load"
-          : `${formatMoney(finance?.escrow ?? 0)} held in escrow`,
+          ? t("admin.common.couldNotLoad")
+          : t("admin.general.heldInEscrowAmount", undefined, {
+              amount: formatMoney(finance?.escrow ?? 0),
+            }),
         icon: Wallet,
         tone: "amber",
         to: "/dashboard/finance",
       },
     ],
-    [errors, services, orders, users, finance],
+    [errors, services, orders, users, finance, t],
   );
 
   if (loading) {
     return (
       <div className="space-y-5">
         <PageHeader
-          title="Admin overview"
-          description="Loading platform activity and approvals…"
+          title={t("admin.general.title")}
+          description={t("admin.general.loadingSubtitle")}
         />
-        <LoadingState label="Loading admin overview" rows={2} />
+        <LoadingState label={t("admin.general.loading")} rows={2} />
       </div>
     );
   }
@@ -156,10 +165,10 @@ export default function AdminGeneral() {
   if (allFailed) {
     return (
       <div className="space-y-5">
-        <PageHeader title="Admin overview" />
+        <PageHeader title={t("admin.general.title")} />
         <ErrorState
-          title="Overview unavailable"
-          message="The admin statistics could not be loaded. Check your connection and try again."
+          title={t("admin.general.unavailableTitle")}
+          message={t("admin.general.unavailableBody")}
           onRetry={() => setReloadKey((key) => key + 1)}
         />
       </div>
@@ -169,33 +178,33 @@ export default function AdminGeneral() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Admin overview"
-        description="A live snapshot of services, orders, finance and the approvals waiting for your team."
+        title={t("admin.general.title")}
+        description={t("admin.general.subtitle")}
         actions={
           <Button
             variant="secondary"
             icon={RefreshCw}
             onClick={() => setReloadKey((key) => key + 1)}
           >
-            Refresh
+            {t("admin.common.refresh")}
           </Button>
         }
       />
 
       {errorCount > 0 && (
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          Some statistics could not be loaded. The affected cards show “—”.{" "}
+          {t("admin.general.partialError")}{" "}
           <button
             type="button"
             onClick={() => setReloadKey((key) => key + 1)}
             className="font-semibold underline underline-offset-2 hover:text-amber-950"
           >
-            Try again
+            {t("common.retry")}
           </button>
         </div>
       )}
 
-      <section aria-label="Platform overview" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label={t("admin.general.overviewAria")} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {overviewCards.map((card) => (
           <StatCard key={card.label} {...card} />
         ))}
@@ -204,34 +213,36 @@ export default function AdminGeneral() {
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader
-            title="Pending approvals"
-            description="Work that is waiting on an admin decision."
+            title={t("home.pendingApprovals")}
+            description={t("admin.general.pendingDesc")}
             actions={
               <Badge tone={pendingApprovals > 0 ? "amber" : "green"}>
-                {pendingApprovals > 0 ? `${pendingApprovals} waiting` : "All clear"}
+                {pendingApprovals > 0
+                  ? t("admin.general.waiting", undefined, { count: pendingApprovals })
+                  : t("admin.general.allClear")}
               </Badge>
             }
           />
           {pendingApprovals === 0 ? (
             <EmptyState
               icon={BadgeCheck}
-              title="No approvals waiting"
-              description="New service submissions and verification requests will appear here."
+              title={t("admin.general.noApprovals")}
+              description={t("admin.general.noApprovalsHint")}
             />
           ) : (
             <ul className="divide-y divide-slate-100">
               <ApprovalRow
                 icon={Briefcase}
-                title="Service approvals"
-                description="New services waiting to go live."
+                title={t("admin.general.serviceApprovals")}
+                description={t("admin.general.serviceApprovalsHint")}
                 count={pendingServices}
                 to="/dashboard/services"
                 unavailable={errors.services}
               />
               <ApprovalRow
                 icon={ShieldCheck}
-                title="Verification requests"
-                description="Provider identity and category checks."
+                title={t("admin.general.verificationRequests")}
+                description={t("admin.general.verificationRequestsHint")}
                 count={pendingVerification}
                 to="/dashboard/service-providers/verification"
                 unavailable={errors.verification}
@@ -241,21 +252,21 @@ export default function AdminGeneral() {
         </Card>
 
         <Card>
-          <CardHeader title="Platform finance" />
+          <CardHeader title={t("admin.general.platformFinance")} />
           {errors.finance || !finance ? (
             <div className="p-5">
-              <p className="text-sm text-slate-500">Finance statistics are unavailable.</p>
+              <p className="text-sm text-slate-500">{t("admin.general.financeUnavailable")}</p>
             </div>
           ) : (
             <dl className="divide-y divide-slate-100 text-sm">
-              <FinanceRow label="Gross revenue" value={formatMoney(finance.grossTotal ?? 0)} />
-              <FinanceRow label="Held in escrow" value={formatMoney(finance.escrow ?? 0)} />
-              <FinanceRow label="Open disputes" value={finance.disputes ?? 0} />
+              <FinanceRow label={t("admin.general.grossRevenue")} value={formatMoney(finance.grossTotal ?? 0)} />
+              <FinanceRow label={t("admin.general.heldInEscrow")} value={formatMoney(finance.escrow ?? 0)} />
+              <FinanceRow label={t("home.openDisputes")} value={finance.disputes ?? 0} />
             </dl>
           )}
           <div className="border-t border-slate-100 px-5 py-3">
             <LinkButton to="/dashboard/finance" variant="secondary" icon={CreditCard}>
-              Open finance
+              {t("admin.general.openFinance")}
             </LinkButton>
           </div>
         </Card>
@@ -263,34 +274,33 @@ export default function AdminGeneral() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card>
-          <CardHeader title="Services" />
+          <CardHeader title={t("nav.services")} />
           {errors.services || !services ? (
-            <p className="p-5 text-sm text-slate-500">Service statistics are unavailable.</p>
+            <p className="p-5 text-sm text-slate-500">{t("admin.general.servicesUnavailable")}</p>
           ) : (
             <dl className="divide-y divide-slate-100 text-sm">
-              <FinanceRow label="Total" value={services.totalServices ?? 0} />
-              <FinanceRow label="Live" value={services.totalLiveServices ?? 0} />
-              <FinanceRow label="Pending" value={services.totalPendingServices ?? 0} />
-              <FinanceRow label="Rejected" value={services.totalRejectedServices ?? 0} />
+              <FinanceRow label={t("admin.general.total")} value={services.totalServices ?? 0} />
+              <FinanceRow label={t("admin.general.live")} value={services.totalLiveServices ?? 0} />
+              <FinanceRow label={t("admin.status.pending")} value={services.totalPendingServices ?? 0} />
+              <FinanceRow label={t("admin.status.rejected")} value={services.totalRejectedServices ?? 0} />
             </dl>
           )}
           <div className="border-t border-slate-100 px-5 py-3">
             <LinkButton to="/dashboard/services" variant="secondary" icon={Briefcase}>
-              Manage services
+              {t("admin.general.manageServices")}
             </LinkButton>
           </div>
         </Card>
 
         <Card>
-          <CardHeader title="Verification queue" />
+          <CardHeader title={t("admin.general.verificationQueue")} />
           {errors.verification ? (
-            <p className="p-5 text-sm text-slate-500">Verification statistics are unavailable.</p>
+            <p className="p-5 text-sm text-slate-500">{t("admin.general.verificationUnavailable")}</p>
           ) : (
             <div className="p-5">
               <p className="text-3xl font-bold text-slate-900">{verification?.total ?? 0}</p>
               <p className="mt-1 text-sm text-slate-500">
-                pending verification request
-                {(verification?.total ?? 0) === 1 ? "" : "s"}
+                {t("admin.general.pendingVerification")}
               </p>
             </div>
           )}
@@ -300,18 +310,18 @@ export default function AdminGeneral() {
               variant="secondary"
               icon={ShieldCheck}
             >
-              Review requests
+              {t("admin.general.reviewRequests")}
             </LinkButton>
           </div>
         </Card>
 
         <Card>
-          <CardHeader title="Quick actions" />
+          <CardHeader title={t("admin.general.quickActions")} />
           <div className="grid gap-2 p-4">
-            <QuickAction to="/dashboard/users" icon={Users} label="Manage users" />
-            <QuickAction to="/dashboard/orders" icon={ShoppingBag} label="Review orders" />
-            <QuickAction to="/dashboard/service-providers" icon={Briefcase} label="Service providers" />
-            <QuickAction to="/dashboard/events" icon={Calendar} label="Events" />
+            <QuickAction to="/dashboard/users" icon={Users} label={t("admin.general.manageUsers")} />
+            <QuickAction to="/dashboard/orders" icon={ShoppingBag} label={t("admin.general.reviewOrders")} />
+            <QuickAction to="/dashboard/service-providers" icon={Briefcase} label={t("admin.general.serviceProviders")} />
+            <QuickAction to="/dashboard/events" icon={Calendar} label={t("nav.events")} />
           </div>
         </Card>
       </div>

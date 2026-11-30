@@ -59,7 +59,7 @@ const ProviderSignupPage = () => {
 
   const submitProviderSignup = async (extraData = {}) => {
     if (!basicInfoData) {
-      setError("Please complete basic info first.");
+      setError(t("auth.signup.completeBasicInfo"));
       return;
     }
 
@@ -155,7 +155,7 @@ const ProviderSignupPage = () => {
         startResendCooldown(180);
       }
     } catch (err) {
-      setError(getErrorMessage(err));
+      setError(getErrorMessage(err, t("common.error")));
     } finally {
       setIsSubmitting(false);
     }
@@ -181,7 +181,7 @@ const ProviderSignupPage = () => {
       setError("");
       return true;
     } catch (err) {
-      setError(getErrorMessage(err));
+      setError(getErrorMessage(err, t("common.error")));
       return false;
     }
   };

@@ -8,6 +8,7 @@ import NavigationBar from "../components/ui/NavigationBar";
 import FooterSection from "../components/ui/FooterSection";
 import { useMeta } from "../contexts/MetadataContext";
 import { fetchServicesApi } from "../api/publicApis";
+import { useT } from "../i18n";
 
 const PAGE_LIMIT = 9;
 
@@ -34,6 +35,7 @@ const readFiltersFromParams = (params) => {
 };
 
 const ServicesPage = () => {
+  const t = useT();
   const { meta } = useMeta();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -160,7 +162,10 @@ const ServicesPage = () => {
         setServices([]);
         setResultMeta({ total: 0, totalPages: 1, limit: PAGE_LIMIT });
         setError(
-          "We couldn't load services right now. Please check your connection and try again.",
+          t(
+            "public.services.loadError",
+            "We couldn't load services right now. Please check your connection and try again.",
+          ),
         );
         hasLoadedRef.current = true;
       } finally {
@@ -172,7 +177,7 @@ const ServicesPage = () => {
     }, 300);
 
     return () => window.clearTimeout(timer);
-  }, [page, search, filters, reloadKey]);
+  }, [page, search, filters, reloadKey, t]);
 
   const handleUpdate = useCallback((key, value) => {
     setFilters((current) => {
@@ -207,7 +212,9 @@ const ServicesPage = () => {
     if (search.trim()) {
       chips.push({
         key: "search",
-        label: `Search: “${search.trim()}”`,
+        label: t("public.services.searchChip", "Search: “{query}”", {
+          query: search.trim(),
+        }),
         onRemove: () => {
           setSearch("");
           setPage(1);
@@ -217,14 +224,18 @@ const ServicesPage = () => {
     if (filters.category) {
       chips.push({
         key: "category",
-        label: `Category: ${categoryLabel}`,
+        label: t("public.services.categoryChip", "Category: {category}", {
+          category: categoryLabel,
+        }),
         onRemove: () => handleUpdate("category", ""),
       });
     }
     if (filters.minRating !== "") {
       chips.push({
         key: "rating",
-        label: `Rating: ${filters.minRating} stars & up`,
+        label: t("public.services.ratingChip", "Rating: {rating} stars & up", {
+          rating: filters.minRating,
+        }),
         onRemove: () => {
           setFilters((current) => ({
             ...current,
@@ -236,19 +247,35 @@ const ServicesPage = () => {
       });
     }
     return chips;
-  }, [search, filters, categoryLabel, handleUpdate]);
+  }, [search, filters, categoryLabel, handleUpdate, t]);
 
   const hasActiveFilters = activeChips.length > 0;
   const showSkeleton = loading || (isSearching && services.length === 0);
   const showError = !showSkeleton && Boolean(error);
   const showEmpty = !showSkeleton && !error && services.length === 0;
   const resultLabel = showSkeleton
-    ? "Loading services…"
+    ? t("public.services.loading", "Loading services…")
     : error
-      ? "Services are unavailable"
-      : `${resultMeta.total} ${
-          resultMeta.total === 1 ? "service" : "services"
-        }${hasActiveFilters ? " match your filters" : " available"}`;
+      ? t("public.services.unavailable", "Services are unavailable")
+      : hasActiveFilters
+        ? t(
+            resultMeta.total === 1
+              ? "public.services.resultMatchOne"
+              : "public.services.resultMatchMany",
+            resultMeta.total === 1
+              ? "{count} service matches your filters"
+              : "{count} services match your filters",
+            { count: resultMeta.total },
+          )
+        : t(
+            resultMeta.total === 1
+              ? "public.services.resultAvailableOne"
+              : "public.services.resultAvailableMany",
+            resultMeta.total === 1
+              ? "{count} service available"
+              : "{count} services available",
+            { count: resultMeta.total },
+          );
 
   return (
     <div className="min-h-screen bg-white text-left transition-colors selection:bg-sky-200/60 dark:bg-slate-950 dark:selection:bg-sky-500/30">
@@ -260,15 +287,16 @@ const ServicesPage = () => {
       >
         <header className="max-w-2xl">
           <p className="text-xs font-bold uppercase tracking-widest text-sky-800 dark:text-sky-300">
-            Service catalogue
+            {t("public.services.eyebrow", "Service catalogue")}
           </p>
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
-            Find a service for your move
+            {t("public.services.title", "Find a service for your move")}
           </h1>
           <p className="mt-3 text-base leading-relaxed text-slate-600 dark:text-slate-400">
-            Search approved services from verified providers. Filter by
-            category or rating, then open a service to see the full offer and
-            its prices in euros.
+            {t(
+              "public.services.subtitle",
+              "Search approved services from verified providers. Filter by category or rating, then open a service to see the full offer and its prices in euros.",
+            )}
           </p>
         </header>
 
@@ -296,7 +324,7 @@ const ServicesPage = () => {
                 onClick={clearFilters}
                 className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
               >
-                Clear filters
+                {t("public.services.clear", "Clear filters")}
               </button>
             )}
           </div>
@@ -304,7 +332,7 @@ const ServicesPage = () => {
           {activeChips.length > 0 && (
             <ul
               className="mt-3 flex flex-wrap gap-2"
-              aria-label="Active filters"
+              aria-label={t("public.services.activeFilters", "Active filters")}
             >
               {activeChips.map((chip) => (
                 <li key={chip.key}>
@@ -315,7 +343,9 @@ const ServicesPage = () => {
                   >
                     <span>{chip.label}</span>
                     <X className="h-4 w-4" aria-hidden="true" />
-                    <span className="sr-only">Remove filter</span>
+                    <span className="sr-only">
+                      {t("public.services.removeFilter", "Remove filter")}
+                    </span>
                   </button>
                 </li>
               ))}
@@ -348,7 +378,7 @@ const ServicesPage = () => {
                 className="rounded-2xl border border-red-200 bg-red-50 p-8 text-left dark:border-red-500/30 dark:bg-red-500/10"
               >
                 <h2 className="text-lg font-bold text-red-800 dark:text-red-300">
-                  We couldn't load the catalogue
+                  {t("public.services.loadErrorTitle", "We couldn't load the catalogue")}
                 </h2>
                 <p className="mt-2 max-w-xl text-sm leading-relaxed text-red-700 dark:text-red-300/80">
                   {error}
@@ -359,20 +389,29 @@ const ServicesPage = () => {
                   className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-red-800 shadow-sm ring-1 ring-red-200 transition-colors hover:bg-red-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 dark:bg-red-500/10 dark:text-red-200 dark:ring-red-500/30 dark:hover:bg-red-500/20"
                 >
                   <RefreshCw className="h-4 w-4" aria-hidden="true" />
-                  Try again
+                  {t("common.retry")}
                 </button>
               </div>
             ) : showEmpty ? (
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-8 text-center dark:border-slate-800 dark:bg-slate-900">
                 <h2 className="text-lg font-bold text-slate-900 dark:text-white">
                   {hasActiveFilters
-                    ? "No services match these filters"
-                    : "No services are published yet"}
+                    ? t(
+                        "public.services.emptyFilteredTitle",
+                        "No services match these filters",
+                      )
+                    : t("public.services.emptyTitle", "No services are published yet")}
                 </h2>
                 <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                   {hasActiveFilters
-                    ? "Try a different search term or remove one of the active filters to see more of the catalogue."
-                    : "Approved services will appear here as soon as providers publish them."}
+                    ? t(
+                        "public.services.emptyFilteredBody",
+                        "Try a different search term or remove one of the active filters to see more of the catalogue.",
+                      )
+                    : t(
+                        "public.services.emptyBody",
+                        "Approved services will appear here as soon as providers publish them.",
+                      )}
                 </p>
                 {hasActiveFilters && (
                   <button
@@ -380,7 +419,7 @@ const ServicesPage = () => {
                     onClick={clearFilters}
                     className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-sky-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
                   >
-                    Clear filters
+                    {t("public.services.clear", "Clear filters")}
                   </button>
                 )}
               </div>

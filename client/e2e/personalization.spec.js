@@ -2,12 +2,12 @@ import { test, expect } from "@playwright/test";
 import { installApiMocks, expectNoHorizontalScroll } from "./support/mocks.js";
 
 const visibleLanguageSelect = (page) =>
-  page.locator('select[aria-label="Language"]:visible').first();
+  page.locator('select[name="language"]:visible').first();
 
 async function selectLanguage(page, code) {
   const viewport = page.viewportSize();
   if (viewport && viewport.width < 1024) {
-    const trigger = page.getByRole("button", { name: /navigation menu/i }).first();
+    const trigger = page.locator('button[aria-controls="mobile-navigation"]');
     if ((await trigger.getAttribute("aria-expanded")) !== "true") {
       await trigger.click();
     }

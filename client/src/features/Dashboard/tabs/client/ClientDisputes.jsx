@@ -12,6 +12,7 @@ import {
   cancelClientDispute,
   fetchClientDisputes,
 } from "../../../../api/clientUserApis";
+import { useT } from "../../../../i18n/index.jsx";
 import {
   Badge,
   Button,
@@ -23,20 +24,23 @@ import {
   PageHeader,
   Pagination,
   StatusBadge,
+  disputeReasonLabel,
   errorText,
   formatDateTime,
-  humanize,
+  resolutionLabel,
+  statusLabel,
 } from "../../clientUi";
 
 const STATUS_FILTERS = [
-  { value: "", label: "All" },
-  { value: "open", label: "Open" },
-  { value: "in_review", label: "In review" },
-  { value: "resolved", label: "Resolved" },
-  { value: "cancelled", label: "Cancelled" },
+  { value: "", label: "client.disputes.all" },
+  { value: "open", label: "client.status.open" },
+  { value: "in_review", label: "client.status.inReview" },
+  { value: "resolved", label: "client.status.resolved" },
+  { value: "cancelled", label: "client.status.cancelled" },
 ];
 
 export default function ClientDisputes() {
+  const t = useT();
   const [searchParams, setSearchParams] = useSearchParams();
   const orderFilter = searchParams.get("order") || "";
   const [status, setStatus] = useState("");
@@ -62,11 +66,11 @@ export default function ClientDisputes() {
       setDisputes(response?.data || []);
       setMeta(response?.meta || { page: 1, totalPages: 1, total: 0 });
     } catch (err) {
-      setError(errorText(err, "Could not load your disputes."));
+      setError(errorText(err, t("client.disputes.loadError"), t));
     } finally {
       setLoading(false);
     }
-  }, [page, status, orderFilter]);
+  }, [page, status, orderFilter, t]);
 
   useEffect(() => {
     load();
@@ -99,11 +103,11 @@ export default function ClientDisputes() {
         ),
       );
       setConfirmId(null);
-      setNotice("The dispute was cancelled. The order can continue normally.");
+      setNotice(t("client.disputes.cancelledNotice"));
       setReloadKey((key) => key + 1);
     } catch (err) {
       setNoticeTone("error");
-      setNotice(errorText(err, "Could not cancel this dispute."));
+      setNotice(errorText(err, t("client.disputes.cancelError"), t));
     } finally {
       setCancellingId(null);
     }
@@ -112,8 +116,8 @@ export default function ClientDisputes() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Dispute centre"
-        description="Track disputes you have opened, read the provider's response, and cancel an open dispute if you no longer need it."
+        title={t("client.common.disputeCentre")}
+        description={t("client.disputes.description")}
         actions={
           <Button
             variant="secondary"
@@ -121,7 +125,7 @@ export default function ClientDisputes() {
             onClick={() => setReloadKey((key) => key + 1)}
             loading={loading}
           >
-            Refresh
+            {t("client.common.refresh")}
           </Button>
         }
       />
@@ -129,7 +133,7 @@ export default function ClientDisputes() {
       {orderFilter && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-800">
           <span>
-            Showing disputes for order <strong>{orderFilter}</strong>.
+            {t("client.disputes.showingForOrder", null, { id: orderFilter })}
           </span>
           <button
             type="button"
@@ -141,12 +145,12 @@ export default function ClientDisputes() {
             className="inline-flex min-h-11 items-center gap-1 font-semibold underline underline-offset-2"
           >
             <ArrowLeft size={15} aria-hidden="true" />
-            Show all disputes
+            {t("client.disputes.showAll")}
           </button>
         </div>
       )}
 
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter disputes by status">
+      <div className="flex flex-wrap gap-2" role="group" aria-label={t("client.disputes.filterAria")}>
         {STATUS_FILTERS.map((filter) => {
           const active = status === filter.value;
           return (
@@ -161,7 +165,7 @@ export default function ClientDisputes() {
                   : "border-slate-300 bg-white text-slate-600 hover:border-sky-500 hover:text-sky-700"
               }`}
             >
-              {filter.label}
+              {t(filter.label)}
             </button>
           );
         })}
@@ -172,23 +176,27 @@ export default function ClientDisputes() {
       {error ? (
         <ErrorState message={error} onRetry={() => setReloadKey((key) => key + 1)} />
       ) : loading ? (
-        <LoadingState label="Loading disputes" rows={3} />
+        <LoadingState label={t("client.disputes.loading")} rows={3} />
       ) : disputes.length === 0 ? (
         <Card>
           <EmptyState
             icon={ShieldCheck}
-            title={status || orderFilter ? "No disputes match this view" : "No disputes"}
+            title={
+              status || orderFilter
+                ? t("client.disputes.emptyFilteredTitle")
+                : t("client.disputes.emptyTitle")
+            }
             description={
               status || orderFilter
-                ? "Try another status filter, or show all disputes."
-                : "If something goes wrong with an order, you can open a dispute from the order details page."
+                ? t("client.disputes.emptyFilteredBody")
+                : t("client.disputes.emptyBody")
             }
             action={
               <Link
                 to="/dashboard/orders"
                 className="inline-flex min-h-11 items-center rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
               >
-                Go to your orders
+                {t("client.disputes.goOrders")}
               </Link>
             }
           />
@@ -196,9 +204,12 @@ export default function ClientDisputes() {
       ) : (
         <>
           <p className="text-sm text-slate-500">
-            {meta.total ?? disputes.length} dispute
-            {(meta.total ?? disputes.length) === 1 ? "" : "s"}
-            {openCount > 0 ? ` · ${openCount} awaiting action on this page` : ""}
+            {t("client.disputes.count", null, {
+              count: meta.total ?? disputes.length,
+            })}
+            {openCount > 0
+              ? t("client.disputes.awaiting", null, { count: openCount })
+              : ""}
           </p>
           <ul className="space-y-3">
             {disputes.map((dispute) => {
@@ -212,29 +223,33 @@ export default function ClientDisputes() {
                         <div className="flex flex-wrap items-center gap-2">
                           <Scale size={18} className="text-rose-600" aria-hidden="true" />
                           <h2 className="text-base font-semibold text-slate-900">
-                            {humanize(dispute.reason || "Dispute")}
+                            {disputeReasonLabel(dispute.reason, t)}
                           </h2>
                           <StatusBadge status={dispute.status} />
                           {dispute.resolution && (
-                            <Badge tone="indigo">{humanize(dispute.resolution)}</Badge>
+                            <Badge tone="indigo">
+                              {resolutionLabel(dispute.resolution, t)}
+                            </Badge>
                           )}
                         </div>
                         <p className="mt-2 whitespace-pre-line text-sm leading-6 text-slate-600">
-                          {dispute.description || "No description was provided."}
+                          {dispute.description || t("client.disputes.noDescription")}
                         </p>
                       </div>
                       <Link
                         to={`/dashboard/orders/${dispute.orderId}`}
                         className="inline-flex min-h-11 shrink-0 items-center rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:border-sky-500 hover:text-sky-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
                       >
-                        View order {dispute.orderId}
+                        {t("client.disputes.viewOrder", null, {
+                          id: dispute.orderId,
+                        })}
                       </Link>
                     </div>
 
                     <dl className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
                       <div>
                         <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                          Opened
+                          {t("client.disputes.opened")}
                         </dt>
                         <dd className="mt-1 text-sm text-slate-700">
                           {formatDateTime(dispute.createdAt)}
@@ -242,7 +257,7 @@ export default function ClientDisputes() {
                       </div>
                       <div>
                         <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                          Last update
+                          {t("client.disputes.lastUpdate")}
                         </dt>
                         <dd className="mt-1 text-sm text-slate-700">
                           {formatDateTime(dispute.updatedAt || dispute.resolvedAt || dispute.createdAt)}
@@ -250,16 +265,16 @@ export default function ClientDisputes() {
                       </div>
                       <div>
                         <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                          Order
+                          {t("client.disputes.order")}
                         </dt>
                         <dd className="mt-1 text-sm text-slate-700">{dispute.orderId}</dd>
                       </div>
                       <div>
                         <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                          Status
+                          {t("client.disputes.status")}
                         </dt>
                         <dd className="mt-1 text-sm text-slate-700">
-                          {humanize(dispute.status || "unknown")}
+                          {statusLabel(dispute.status || "unknown", t)}
                         </dd>
                       </div>
                     </dl>
@@ -273,10 +288,11 @@ export default function ClientDisputes() {
                         />
                         <div className="min-w-0">
                           <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                            Provider response
+                            {t("client.disputes.providerResponse")}
                           </p>
                           <p className="mt-1 whitespace-pre-line text-sm leading-6 text-slate-700">
-                            {dispute.providerResponse || "The provider has not responded yet."}
+                            {dispute.providerResponse ||
+                              t("client.disputes.noResponse")}
                           </p>
                         </div>
                       </div>
@@ -286,7 +302,7 @@ export default function ClientDisputes() {
                           {confirmId === dispute.id ? (
                             <div className="rounded-xl border border-rose-200 bg-white p-4">
                               <p className="text-sm font-medium text-slate-800">
-                                Cancel this dispute? This cannot be undone.
+                                {t("client.disputes.cancelConfirm")}
                               </p>
                               <div className="mt-3 flex flex-wrap gap-2">
                                 <Button
@@ -294,14 +310,14 @@ export default function ClientDisputes() {
                                   loading={busy}
                                   onClick={() => handleCancel(dispute)}
                                 >
-                                  Yes, cancel dispute
+                                  {t("client.disputes.cancelYes")}
                                 </Button>
                                 <Button
                                   variant="secondary"
                                   onClick={() => setConfirmId(null)}
                                   disabled={busy}
                                 >
-                                  Keep dispute
+                                  {t("client.disputes.cancelKeep")}
                                 </Button>
                               </div>
                             </div>
@@ -311,7 +327,7 @@ export default function ClientDisputes() {
                               icon={AlertTriangle}
                               onClick={() => setConfirmId(dispute.id)}
                             >
-                              Cancel dispute
+                              {t("client.disputes.cancel")}
                             </Button>
                           )}
                         </div>
@@ -327,7 +343,7 @@ export default function ClientDisputes() {
               page={meta.page || page}
               totalPages={meta.totalPages || meta.pages || 1}
               onChange={setPage}
-              label="Disputes pagination"
+              label={t("client.disputes.pagination")}
             />
           </Card>
         </>

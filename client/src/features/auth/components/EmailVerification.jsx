@@ -135,7 +135,7 @@ const EmailVerification = ({
         <div className="flex items-center justify-center mb-4 gap-2 w-fit max-w-full px-3 py-1.5 bg-blue-50 border border-blue-100 rounded-full">
           <Mail size={14} className="text-blue-500 flex-shrink-0" aria-hidden="true" />
           <span className="text-sm font-medium text-blue-700 break-all">
-            {email || "your@email.com"}
+            {email || t("auth.emailPlaceholder")}
           </span>
         </div>
         <p className="text-sm text-[#6B7280] max-w-[340px] mx-auto mb-2 leading-relaxed">
@@ -212,7 +212,7 @@ const EmailVerification = ({
           className="min-h-11 px-2 text-[#024CEE] font-semibold bg-transparent border-none cursor-pointer underline-offset-2 hover:underline disabled:text-[#6B7280] disabled:no-underline disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
         >
           {isResending
-            ? t("auth.verify.verifying")
+            ? t("auth.2fa.resending")
             : cooldown > 0
               ? `${t("auth.verify.resendIn")} ${formatCooldown(cooldown)}`
               : t("auth.verify.resend")}
@@ -221,12 +221,20 @@ const EmailVerification = ({
 
       <div className="border border-[#E5E7EB] rounded-xl overflow-hidden mt-3.5">
         {[
-          { icon: Check, done: true, text: "Account created successfully" },
-          { icon: Clock, done: false, text: "Email verification pending" },
+          {
+            icon: Check,
+            done: true,
+            text: t("auth.verify.accountCreated"),
+          },
+          {
+            icon: Clock,
+            done: false,
+            text: t("auth.verify.emailPending"),
+          },
           {
             icon: Lock,
             done: false,
-            text: "Escrow protection ready on activation",
+            text: t("auth.verify.escrowReady"),
           },
         ].map((item) => {
           const Icon = item.icon;

@@ -15,6 +15,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Check EN/DE/AR translation parity
+        run: |
+          set -e
+          npm ci --prefix client
+          npm run i18n:check --prefix client
+
       - name: Build and smoke test the staging stack
         run: |
           set -e

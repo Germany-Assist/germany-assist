@@ -89,20 +89,20 @@ const NavigationBar = () => {
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-sky-700 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
       >
-        Skip to content
+        {t("common.skipToContent")}
       </a>
 
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:h-20">
         <Link
           to="/"
           className="flex shrink-0 items-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-700"
-          aria-label="Germany Assist home"
+          aria-label={t("public.nav.homeAria", "Germany Assist home")}
         >
           <BrandLogo />
         </Link>
 
         <nav
-          aria-label="Primary navigation"
+          aria-label={t("public.nav.primary", "Primary navigation")}
           className="hidden items-center gap-1 lg:flex"
         >
           {NAV_ITEMS.map(renderNavLink)}
@@ -113,7 +113,7 @@ const NavigationBar = () => {
           >
             {t("nav.jobs")}
             <span className="ml-2 rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300">
-              Soon
+              {t("public.nav.soon", "Soon")}
             </span>
           </Link>
           <Link
@@ -168,7 +168,11 @@ const NavigationBar = () => {
             onClick={() => setMenuOpen((open) => !open)}
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"
-            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-label={
+              menuOpen
+                ? t("public.nav.closeMenu", "Close navigation menu")
+                : t("public.nav.openMenu", "Open navigation menu")
+            }
             className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 lg:hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             {menuOpen ? (
@@ -182,7 +186,7 @@ const NavigationBar = () => {
 
       <nav
         id="mobile-navigation"
-        aria-label="Mobile navigation"
+        aria-label={t("public.nav.mobile", "Mobile navigation")}
         className={`${
           menuOpen ? "block" : "hidden"
         } absolute inset-x-0 top-full border-b border-slate-200 bg-white shadow-lg lg:hidden dark:border-slate-800 dark:bg-slate-950`}
@@ -206,7 +210,7 @@ const NavigationBar = () => {
           >
             {t("nav.jobs")}
             <span className="rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300">
-              Soon
+              {t("public.nav.soon", "Soon")}
             </span>
           </Link>
           <Link

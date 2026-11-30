@@ -3,8 +3,10 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { ChevronDown, Heart, Home, LogOut, UserCircle, X } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { useProfile } from "../../contexts/ProfileContext";
-import { Avatar, cx } from "./clientUi";
+import { Avatar, cx, roleLabel } from "./clientUi";
 import LanguageSwitcher from "../../components/ui/LanguageSwitcher";
+import { useT } from "../../i18n/index.jsx";
+import { routeLabelKey } from "../../utils/routeUtils";
 
 function isRouteActive(pathname, item) {
   if (!item.path) return pathname === "/dashboard";
@@ -20,6 +22,7 @@ function childPathFor(item, child) {
 }
 
 export default function DashboardSideBar({ navElements = [], mobileOpen = false, onClose }) {
+  const t = useT();
   const { logOut } = useAuth();
   const { profile } = useProfile();
   const location = useLocation();
@@ -48,7 +51,7 @@ export default function DashboardSideBar({ navElements = [], mobileOpen = false,
   const displayName =
     [profile?.firstName, profile?.lastName].filter(Boolean).join(" ") ||
     profile?.email ||
-    "Your account";
+    t("client.profile.yourAccount");
   const favoritesRoute = navElements.find(
     (item) => item.handle?.label?.toLowerCase() === "favorite",
   );
@@ -66,7 +69,7 @@ export default function DashboardSideBar({ navElements = [], mobileOpen = false,
 
       <aside
         id="dashboard-sidebar"
-        aria-label="Dashboard navigation"
+        aria-label={t("client.sidebar.navigation")}
         className={cx(
           "fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-slate-200 bg-white transition-transform duration-200 ease-out lg:visible lg:translate-x-0",
           mobileOpen
@@ -79,7 +82,7 @@ export default function DashboardSideBar({ navElements = [], mobileOpen = false,
             to={profileRoute}
             onClick={onClose}
             className="group flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
-            aria-label="Open your account profile"
+            aria-label={t("client.dashboard.openProfile")}
           >
             <Avatar src={profile?.image} name={displayName} size="md" />
             <span className="min-w-0">
@@ -87,28 +90,29 @@ export default function DashboardSideBar({ navElements = [], mobileOpen = false,
                 {displayName}
               </span>
               <span className="block truncate text-xs text-slate-500">
-                {profile?.email || "Account"}
+                {profile?.email || t("client.dashboard.accountFallback")}
               </span>
               <span className="mt-0.5 block text-[11px] font-semibold uppercase tracking-wide text-sky-700">
-                {profile?.role ? profile.role.replaceAll("_", " ") : "Member"}
+                {profile?.role ? roleLabel(profile.role, t) : t("client.sidebar.member")}
               </span>
             </span>
           </Link>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close navigation menu"
+            aria-label={t("client.sidebar.closeMenu")}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 lg:hidden"
           >
             <X size={20} aria-hidden="true" />
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Dashboard sections">
+        <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label={t("client.sidebar.sections")}>
           <ul className="space-y-1">
             {navElements.map((item) => {
               const Icon = item.handle?.icon;
-              const label = item.handle?.label || item.path || "Dashboard";
+              const label = item.handle?.label || item.path || t("client.dashboard.eyebrow");
+              const labelText = t(routeLabelKey(label), label);
               const active = isRouteActive(location.pathname, item);
               const children = (item.children || []).filter(
                 (child) =>
@@ -144,7 +148,7 @@ export default function DashboardSideBar({ navElements = [], mobileOpen = false,
                       ) : (
                         <span className="h-[18px] w-[18px]" aria-hidden="true" />
                       )}
-                      <span className="truncate">{label}</span>
+                      <span className="truncate">{labelText}</span>
                     </NavLink>
                     {children.length > 0 && (
                       <button
@@ -155,7 +159,7 @@ export default function DashboardSideBar({ navElements = [], mobileOpen = false,
                             [label]: !expanded,
                           }))
                         }
-                        aria-label={`${expanded ? "Collapse" : "Expand"} ${label} menu`}
+                        aria-label={expanded ? t("client.sidebar.collapseMenu", null, { label: labelText }) : t("client.sidebar.expandMenu", null, { label: labelText })}
                         aria-expanded={expanded}
                         className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-50 hover:text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
                       >
@@ -191,7 +195,10 @@ export default function DashboardSideBar({ navElements = [], mobileOpen = false,
                                   : "text-slate-500 hover:bg-slate-50 hover:text-slate-900",
                               )}
                             >
-                              {child.handle.label}
+                              {t(
+                                routeLabelKey(child.handle.label),
+                                child.handle.label,
+                              )}
                             </NavLink>
                           </li>
                         );
@@ -207,7 +214,7 @@ export default function DashboardSideBar({ navElements = [], mobileOpen = false,
         <div className="border-t border-slate-100 p-3">
           <div className="mb-1 flex items-center justify-between gap-2 px-1">
             <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-              Language
+              {t("common.language")}
             </span>
             <LanguageSwitcher compact />
           </div>
@@ -217,7 +224,7 @@ export default function DashboardSideBar({ navElements = [], mobileOpen = false,
             className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
           >
             <Home size={18} aria-hidden="true" />
-            Main site
+            {t("client.dashboard.mainSite")}
           </Link>
           <Link
             to={profileRoute}
@@ -225,7 +232,7 @@ export default function DashboardSideBar({ navElements = [], mobileOpen = false,
             className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
           >
             <UserCircle size={18} aria-hidden="true" />
-            Account & profile
+            {t("client.sidebar.account")}
           </Link>
           {favoritesRoute && (
             <Link
@@ -234,7 +241,7 @@ export default function DashboardSideBar({ navElements = [], mobileOpen = false,
               className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
             >
               <Heart size={18} aria-hidden="true" />
-              Saved services
+              {t("home.savedServices")}
             </Link>
           )}
           <button
@@ -246,7 +253,7 @@ export default function DashboardSideBar({ navElements = [], mobileOpen = false,
             className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-rose-600 hover:bg-rose-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
           >
             <LogOut size={18} aria-hidden="true" />
-            Log out
+            {t("client.sidebar.logout")}
           </button>
         </div>
       </aside>

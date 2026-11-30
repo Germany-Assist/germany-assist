@@ -4,6 +4,7 @@ import { useProfile } from "../../contexts/ProfileContext";
 import { useNotifications } from "../../contexts/NotificationContext";
 import { getVerificationProfile } from "../../api/providerPortalApi";
 import LanguageSwitcher from "../../components/ui/LanguageSwitcher";
+import { useT } from "../../i18n";
 import {
   LayoutDashboard,
   MessageSquare,
@@ -27,39 +28,39 @@ import {
 
 const navItems = [
   {
-    section: "Overview",
+    sectionKey: "provider.nav.overview",
     items: [
-      { path: "/updated-dashboard", icon: LayoutDashboard, label: "Dashboard" },
-      { path: "/updated-dashboard/messages", icon: MessageSquare, label: "Messages" },
-      { path: "/updated-dashboard/notifications", icon: Bell, label: "Notifications", badge: "unread", badgeColor: "nb-red" },
+      { path: "/updated-dashboard", icon: LayoutDashboard, labelKey: "nav.dashboard" },
+      { path: "/updated-dashboard/messages", icon: MessageSquare, labelKey: "home.messages" },
+      { path: "/updated-dashboard/notifications", icon: Bell, labelKey: "provider.nav.notifications", badge: "unread", badgeColor: "nb-red" },
     ],
   },
   {
-    section: "Work",
+    sectionKey: "provider.nav.work",
     items: [
-      { path: "/updated-dashboard/orders", icon: ShoppingBag, label: "Orders" },
-      { path: "/updated-dashboard/services", icon: Briefcase, label: "My Services" },
-      { path: "/updated-dashboard/disputes", icon: AlertCircle, label: "Disputes" },
-      { path: "/updated-dashboard/events", icon: Calendar, label: "Events" },
-      { path: "/updated-dashboard/event-library", icon: Video, label: "Event Library" },
-      { path: "/updated-dashboard/clients", icon: Users, label: "Clients" },
+      { path: "/updated-dashboard/orders", icon: ShoppingBag, labelKey: "home.orders" },
+      { path: "/updated-dashboard/services", icon: Briefcase, labelKey: "home.myServices" },
+      { path: "/updated-dashboard/disputes", icon: AlertCircle, labelKey: "provider.nav.disputes" },
+      { path: "/updated-dashboard/events", icon: Calendar, labelKey: "home.events" },
+      { path: "/updated-dashboard/event-library", icon: Video, labelKey: "provider.nav.eventLibrary" },
+      { path: "/updated-dashboard/clients", icon: Users, labelKey: "provider.nav.clients" },
     ],
   },
   {
-    section: "Finance",
-    items: [{ path: "/updated-dashboard/finance", icon: Wallet, label: "Finance" }],
+    sectionKey: "home.finance",
+    items: [{ path: "/updated-dashboard/finance", icon: Wallet, labelKey: "home.finance" }],
   },
   {
-    section: "Account",
+    sectionKey: "provider.nav.account",
     items: [
-      { path: "/updated-dashboard/profile", icon: UserCircle, label: "Profile" },
-      { path: "/updated-dashboard/verification", icon: ShieldCheck, label: "Verification Centre", badge: "verification", badgeColor: "nb-sky" },
-      { path: "/updated-dashboard/settings", icon: Settings, label: "Settings" },
+      { path: "/updated-dashboard/profile", icon: UserCircle, labelKey: "provider.nav.profile" },
+      { path: "/updated-dashboard/verification", icon: ShieldCheck, labelKey: "provider.nav.verificationCentre", badge: "verification", badgeColor: "nb-sky" },
+      { path: "/updated-dashboard/settings", icon: Settings, labelKey: "provider.nav.settings" },
     ],
   },
   {
-    section: "Help",
-    items: [{ path: "/updated-dashboard/guide", icon: BookOpen, label: "Guide" }],
+    sectionKey: "provider.nav.help",
+    items: [{ path: "/updated-dashboard/guide", icon: BookOpen, labelKey: "provider.nav.guide" }],
   },
 ];
 
@@ -82,6 +83,7 @@ export default function UpdatedDashboardSidebar({
   onCloseMobile,
 }) {
   const location = useLocation();
+  const t = useT();
   const { profile } = useProfile();
   const { unreadCount } = useNotifications();
   const [verificationBadge, setVerificationBadge] = useState(false);
@@ -131,12 +133,12 @@ export default function UpdatedDashboardSidebar({
 
   const getRoleLabel = (role) => {
     const roles = {
-      service_provider_root: "Service Provider",
-      admin: "Admin",
-      super_admin: "Super Admin",
-      client: "Client",
+      service_provider_root: "provider.role.serviceProvider",
+      admin: "provider.role.admin",
+      super_admin: "provider.role.superAdmin",
+      client: "provider.role.client",
     };
-    return roles[role] || "User";
+    return t(roles[role] || "provider.role.user");
   };
 
   const isActive = (path) =>
@@ -159,7 +161,7 @@ export default function UpdatedDashboardSidebar({
     <aside
       ref={sidebarRef}
       id="ga-portal-sidebar"
-      aria-label="Provider portal navigation"
+      aria-label={t("provider.portal.navAria")}
       className={`ga-portal-sidebar ${collapsed ? "is-collapsed" : ""} ${open ? "is-open" : ""}`}
       style={{
         background: "#fff",
@@ -211,13 +213,13 @@ export default function UpdatedDashboardSidebar({
           <span style={{ fontSize: "13px", fontWeight: 700, color: "#0a0f1e", lineHeight: 1.1 }}>
             Germany Assist
           </span>
-          <span style={{ fontSize: "10px", color: "#6b7280" }}>Provider Portal</span>
+          <span style={{ fontSize: "10px", color: "#6b7280" }}>{t("provider.portal.title")}</span>
         </div>
         <button
           type="button"
           className="ga-collapse-btn"
           onClick={onToggleCollapse}
-          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-label={collapsed ? t("provider.portal.expandSidebar") : t("provider.portal.collapseSidebar")}
           style={{
             width: "32px",
             height: "32px",
@@ -239,7 +241,7 @@ export default function UpdatedDashboardSidebar({
           type="button"
           className="ga-portal-hamburger"
           onClick={onCloseMobile}
-          aria-label="Close navigation menu"
+          aria-label={t("provider.portal.closeNav")}
           style={{
             width: "44px",
             height: "44px",
@@ -264,7 +266,7 @@ export default function UpdatedDashboardSidebar({
         style={{ flex: 1, padding: "10px 8px", overflowY: "auto", overflowX: "hidden" }}
       >
         {nav.map((section) => (
-          <div key={section.section}>
+          <div key={section.sectionKey}>
             <div
               className="ga-nav-label nav-label"
               style={{
@@ -277,7 +279,7 @@ export default function UpdatedDashboardSidebar({
                 whiteSpace: "nowrap",
               }}
             >
-              {section.section}
+              {t(section.sectionKey)}
             </div>
             {section.items.map((item) => {
               const Icon = item.icon;
@@ -288,7 +290,7 @@ export default function UpdatedDashboardSidebar({
                   key={item.path}
                   to={item.path}
                   onClick={onCloseMobile}
-                  title={collapsed ? item.label : undefined}
+                  title={collapsed ? t(item.labelKey) : undefined}
                   className={`ga-portal-nav-item nav-item ${active ? "active" : ""}`}
                   style={{
                     display: "flex",
@@ -309,12 +311,12 @@ export default function UpdatedDashboardSidebar({
                 >
                   <Icon size={16} style={{ flexShrink: 0 }} aria-hidden="true" />
                   <span className="ga-nav-text nav-text" style={{ flex: 1 }}>
-                    {item.label}
+                    {t(item.labelKey)}
                   </span>
                   {badgeValue && (
                     <span
                       className={`nb ${item.badgeColor}`}
-                      aria-label={item.badge === "verification" ? "Verification action needed" : undefined}
+                      aria-label={item.badge === "verification" ? t("provider.portal.verificationAction") : undefined}
                       style={{
                         marginLeft: "auto",
                         fontSize: "10px",
@@ -364,7 +366,7 @@ export default function UpdatedDashboardSidebar({
           }}
         >
           <Home size={16} aria-hidden="true" />
-          <span className="ga-nav-text">Main site</span>
+          <span className="ga-nav-text">{t("provider.portal.mainSite")}</span>
         </Link>
         <div
           className="ga-language-row"
@@ -377,7 +379,7 @@ export default function UpdatedDashboardSidebar({
           }}
         >
           <span className="ga-nav-label" style={{ fontSize: "10px", color: "#6b7280" }}>
-            Language
+            {t("common.language")}
           </span>
           <LanguageSwitcher compact />
         </div>

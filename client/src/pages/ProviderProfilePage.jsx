@@ -13,6 +13,7 @@ import NavigationBar from "../components/ui/NavigationBar";
 import FooterSection from "../components/ui/FooterSection";
 import { useAuth } from "../contexts/AuthContext";
 import { fetchProviderProfile, startConversationWithProvider } from "../api/publicApis";
+import { useT } from "../i18n";
 import {
   Card,
   Badge,
@@ -35,6 +36,7 @@ function initialsOf(name) {
 }
 
 export default function ProviderProfilePage() {
+  const t = useT();
   const { providerId } = useParams();
   const navigate = useNavigate();
   const { isAuthenticated, user } = useAuth();
@@ -71,7 +73,10 @@ export default function ProviderProfilePage() {
     }
     if (user?.role !== "client") {
       setCtaError(
-        "Messaging a provider is available from a client account. You are currently signed in with a provider or admin account.",
+        t(
+          "public.provider.roleError",
+          "Messaging a provider is available from a client account. You are currently signed in with a provider or admin account.",
+        ),
       );
       return;
     }
@@ -95,14 +100,14 @@ export default function ProviderProfilePage() {
     const url = `${window.location.origin}/service-provider/${providerId}`;
     try {
       if (navigator.share) {
-        await navigator.share({ title: provider?.name || "Germany Assist provider", url });
+        await navigator.share({ title: provider?.name || t("public.join.providerFallback", "Germany Assist provider"), url });
         return;
       }
       await navigator.clipboard.writeText(url);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
-      setCtaError("Could not copy the profile link.");
+      setCtaError(t("public.provider.copyError", "Could not copy the profile link."));
     }
   };
 
@@ -111,7 +116,7 @@ export default function ProviderProfilePage() {
       <div style={{ minHeight: "100vh", background: C.light, fontFamily: "'Outfit', sans-serif" }}>
         <NavigationBar />
         <div style={{ maxWidth: "1040px", margin: "0 auto", padding: "40px 20px" }}>
-          <Loading label="Loading provider profile…" />
+          <Loading label={t("public.provider.loading", "Loading provider profile…")} />
         </div>
       </div>
     );
@@ -134,7 +139,7 @@ export default function ProviderProfilePage() {
               textDecoration: "none",
             }}
           >
-            <ArrowLeft size={14} /> Back to services
+            <ArrowLeft size={14} /> {t("public.provider.backToServices", "Back to services")}
           </Link>
         </div>
 
@@ -144,8 +149,11 @@ export default function ProviderProfilePage() {
           <Card>
             <EmptyState
               icon={Briefcase}
-              title="Provider not found"
-              text="This provider profile does not exist or is no longer available."
+              title={t("public.provider.notFoundTitle", "Provider not found")}
+              text={t(
+                "public.provider.notFoundText",
+                "This provider profile does not exist or is no longer available.",
+              )}
             />
           </Card>
         ) : provider ? (
@@ -185,11 +193,11 @@ export default function ProviderProfilePage() {
                   <div style={{ flex: 1, minWidth: "220px", paddingBottom: "2px" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                       <h1 style={{ margin: 0, fontSize: "25px", fontWeight: 800, color: C.text }}>
-                        {provider.name || "Provider"}
+                        {provider.name || t("public.provider.fallbackName", "Provider")}
                       </h1>
                       {provider.isVerified === true && (
                         <Badge tone="green">
-                          <BadgeCheck size={11} /> Verified
+                          <BadgeCheck size={11} /> {t("home.verified")}
                         </Badge>
                       )}
                     </div>
@@ -205,18 +213,24 @@ export default function ProviderProfilePage() {
                     >
                       <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
                         <Star size={13} color="#D97706" />
-                        {provider.rating ? Number(provider.rating).toFixed(1) : "No rating yet"}
+                        {provider.rating
+                          ? Number(provider.rating).toFixed(1)
+                          : t("public.provider.noRatingYet", "No rating yet")}
                         {" · "}
-                        {provider.totalReviews || 0} review{(provider.totalReviews || 0) === 1 ? "" : "s"}
+                        {t("public.provider.reviewCount", "{count} reviews", {
+                          count: provider.totalReviews || 0,
+                        })}
                       </span>
                     </div>
                   </div>
                   <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", paddingBottom: "2px" }}>
                     <Button variant="secondary" icon={Share2} onClick={share}>
-                      {copied ? "Link copied" : "Share profile"}
+                      {copied
+                        ? t("public.provider.linkCopied", "Link copied")
+                        : t("public.provider.share", "Share profile")}
                     </Button>
                     <Button icon={MessageSquare} loading={starting} onClick={messageProvider}>
-                      Message provider
+                      {t("public.provider.message", "Message provider")}
                     </Button>
                   </div>
                 </div>
@@ -266,24 +280,28 @@ export default function ProviderProfilePage() {
                       marginBottom: "6px",
                     }}
                   >
-                    About
+                    {t("public.provider.about", "About")}
                   </div>
                   <div style={{ fontSize: "13px", lineHeight: 1.7, color: C.text }}>
-                    {provider.about || "This provider has not added a bio yet."}
+                    {provider.about ||
+                      t("public.provider.noBio", "This provider has not added a bio yet.")}
                   </div>
                 </div>
               </Card>
 
               <Card>
                 <div style={{ padding: "16px 18px", display: "grid", gap: "10px" }}>
-                  <div style={{ fontSize: "13px", fontWeight: 700 }}>Why book here?</div>
+                  <div style={{ fontSize: "13px", fontWeight: 700 }}>
+                    {t("public.provider.whyTitle", "Why book here?")}
+                  </div>
                   <div style={{ fontSize: "12px", color: C.muted, lineHeight: 1.6 }}>
-                    Every order is paid through Germany Assist. Review the service,
-                    message the provider with questions, and keep the conversation in
-                    one place.
+                    {t(
+                      "public.provider.whyBody",
+                      "Every order is paid through Germany Assist. Review the service, message the provider with questions, and keep the conversation in one place.",
+                    )}
                   </div>
                   <div style={{ fontSize: "11px", color: C.muted }}>
-                    Prices are shown in EUR (€).
+                    {t("public.provider.pricesEur", "Prices are shown in EUR (€).")}
                   </div>
                 </div>
               </Card>
@@ -292,11 +310,12 @@ export default function ProviderProfilePage() {
             <div style={{ marginTop: "20px" }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", marginBottom: "10px", flexWrap: "wrap" }}>
                 <h2 style={{ margin: 0, fontSize: "17px", fontWeight: 700, color: C.text }}>
-                  Services
+                  {t("home.services")}
                 </h2>
                 <Badge tone="blue">
-                  {(provider.services || []).length} live listing
-                  {(provider.services || []).length === 1 ? "" : "s"}
+                  {t("public.provider.liveListings", "{count} live listings", {
+                    count: (provider.services || []).length,
+                  })}
                 </Badge>
               </div>
 
@@ -304,8 +323,11 @@ export default function ProviderProfilePage() {
                 <Card>
                   <EmptyState
                     icon={Briefcase}
-                    title="No live services yet"
-                    text="This provider has no published services at the moment."
+                    title={t("public.provider.noLiveTitle", "No live services yet")}
+                    text={t(
+                      "public.provider.noLiveText",
+                      "This provider has no published services at the moment.",
+                    )}
                   />
                 </Card>
               ) : (
@@ -347,7 +369,9 @@ export default function ProviderProfilePage() {
                           </div>
                           <div style={{ display: "flex", alignItems: "center", gap: "4px", fontSize: "11px", color: C.muted }}>
                             <Star size={11} color="#D97706" />
-                            {service.rating ? Number(service.rating).toFixed(1) : "No rating"}
+                            {service.rating
+                              ? Number(service.rating).toFixed(1)
+                              : t("public.provider.noRating", "No rating")}
                           </div>
                         </div>
                       </Card>

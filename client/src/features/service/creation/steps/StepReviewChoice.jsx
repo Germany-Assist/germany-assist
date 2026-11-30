@@ -1,4 +1,5 @@
 import { FileText, Send, ChevronLeft, CheckCircle2, Clock } from "lucide-react";
+import { useT } from "../../../../i18n/index.jsx";
 
 const StepReviewChoice = ({
   onBack,
@@ -7,6 +8,7 @@ const StepReviewChoice = ({
   onUpdate,
   isEditMode,
 }) => {
+  const t = useT();
   const handleChoiceSelection = (choice) => {
     onUpdate({ requestedStatus: choice });
   };
@@ -15,10 +17,10 @@ const StepReviewChoice = ({
     <div className="space-y-8 animate-in fade-in slide-in-from-right-4 duration-500 pb-10">
       <div>
         <h1 className="text-4xl font-bold text-slate-900 dark:text-white leading-tight">
-          Ready to go?
+          {t("service.create.review.title")}
         </h1>
         <p className="text-slate-500 dark:text-slate-400 mt-3 text-lg">
-          Choose how you want to proceed with your service listing.
+          {t("service.create.review.subtitle")}
         </p>
       </div>
 
@@ -40,11 +42,10 @@ const StepReviewChoice = ({
           </div>
           <div className="flex-1">
             <h3 className="font-bold text-slate-900 dark:text-white text-lg">
-              Save as Draft
+              {t("service.create.review.saveDraft")}
             </h3>
             <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
-              Keep your progress private. You can finish and publish it whenever
-              you're ready.
+              {t("service.create.review.saveDraftHint")}
             </p>
           </div>
           {data.requestedStatus === "draft" && (
@@ -69,11 +70,10 @@ const StepReviewChoice = ({
           </div>
           <div className="flex-1">
             <h3 className="font-bold text-slate-900 dark:text-white text-lg">
-              Request Review
+              {t("service.create.review.requestReview")}
             </h3>
             <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
-              Submit your service to our team. Once approved, it will go live
-              for customers to book.
+              {t("service.create.review.requestReviewHint")}
             </p>
           </div>
           {data.requestedStatus === "review" && (
@@ -86,8 +86,7 @@ const StepReviewChoice = ({
       <div className="bg-slate-100 dark:bg-white/5 p-4 rounded-2xl flex items-center gap-3">
         <Clock className="text-slate-400" size={20} />
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          Reviews typically take 24-48 hours. You’ll receive an email
-          notification once it's live.
+          {t("service.create.review.timingHint")}
         </p>
       </div>
 
@@ -96,6 +95,7 @@ const StepReviewChoice = ({
         <button
           type="button"
           onClick={onBack}
+          aria-label={t("common.back")}
           className="p-4 rounded-2xl border border-zinc-200 dark:border-white/10 text-slate-400 hover:bg-zinc-100 dark:hover:bg-white/5 transition-all"
         >
           <ChevronLeft size={24} />
@@ -110,7 +110,9 @@ const StepReviewChoice = ({
               : "bg-slate-900 dark:bg-white text-white dark:text-black"
           }`}
         >
-          {isEditMode ? "Update Status" : "Confirm & Finish"}
+          {isEditMode
+            ? t("service.create.review.updateStatus")
+            : t("service.create.review.confirm")}
         </button>
       </div>
     </div>

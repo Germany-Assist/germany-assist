@@ -1,14 +1,16 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import LanguageSwitcher from "../../../components/ui/LanguageSwitcher";
+import { useT } from "../../../i18n";
 
 const SigninHeader = () => {
+  const t = useT();
   return (
     <header className="flex items-center justify-between gap-2 border-b border-[#E5E7EB] bg-white px-4 py-3.5 sm:px-8">
       <Link
         to="/"
         className="flex min-w-0 items-center gap-2 no-underline"
-        aria-label="Germany Assist home"
+        aria-label={t("auth.header.homeLabel")}
       >
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#024CEE]">
           <svg
@@ -35,8 +37,10 @@ const SigninHeader = () => {
           to="/signup"
           className="shrink-0 whitespace-nowrap text-xs text-[#6B7280] no-underline sm:text-sm"
         >
-          <span className="hidden sm:inline">New here? </span>
-          <b className="font-semibold text-[#024CEE]">Create account →</b>
+          <span className="hidden sm:inline">{t("auth.signinHeader.newHere")} </span>
+          <b className="font-semibold text-[#024CEE]">
+            {t("auth.signinHeader.createAccount")} <span aria-hidden="true">→</span>
+          </b>
         </Link>
       </div>
     </header>

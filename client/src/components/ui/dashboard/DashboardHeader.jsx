@@ -9,9 +9,9 @@ const DashboardHeader = ({
   icon = <Plus size={16} />,
 }) => {
   return (
-    <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 w-full mb-10">
-      <div>
-        <h1 className="text-5xl font-black italic tracking-tighter uppercase leading-none text-slate-900 dark:text-white">
+    <div className="flex w-full flex-col justify-between gap-6 mb-10 md:flex-row md:items-end">
+      <div className="min-w-0">
+        <h1 className="break-words text-3xl font-black italic uppercase leading-none tracking-tighter text-slate-900 dark:text-white sm:text-4xl lg:text-5xl">
           {title}
         </h1>
         {subtitle && (

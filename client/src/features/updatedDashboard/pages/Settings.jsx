@@ -16,7 +16,7 @@ import {
   KeyRound,
 } from "lucide-react";
 import { useProfile } from "../../../contexts/ProfileContext";
-import { useLanguage } from "../../../i18n";
+import { useLanguage, useT } from "../../../i18n";
 import {
   getProviderSettings,
   updateProviderSettings,
@@ -43,19 +43,19 @@ import {
 } from "../ui";
 
 const SECTIONS = [
-  { value: "account", label: "Account & Security", icon: UserCog },
-  { value: "notifications", label: "Notifications", icon: Bell },
-  { value: "billing", label: "Payment & Billing", icon: CreditCard },
-  { value: "region", label: "Language & Region", icon: Globe2 },
+  { value: "account", labelKey: "provider.settings.account", icon: UserCog },
+  { value: "notifications", labelKey: "provider.nav.notifications", icon: Bell },
+  { value: "billing", labelKey: "provider.settings.billing", icon: CreditCard },
+  { value: "region", labelKey: "provider.settings.region", icon: Globe2 },
 ];
 
 const PREFERENCE_ROWS = [
-  { key: "disputeAlerts", label: "Dispute alerts" },
-  { key: "orderUpdates", label: "Order updates" },
-  { key: "payoutNotifications", label: "Payout notifications" },
-  { key: "verificationReminders", label: "Verification reminders" },
-  { key: "clientMessages", label: "Client messages" },
-  { key: "performanceReports", label: "Performance reports" },
+  { key: "disputeAlerts", labelKey: "provider.pref.disputeAlerts" },
+  { key: "orderUpdates", labelKey: "provider.pref.orderUpdates" },
+  { key: "payoutNotifications", labelKey: "provider.pref.payoutNotifications" },
+  { key: "verificationReminders", labelKey: "provider.pref.verificationReminders" },
+  { key: "clientMessages", labelKey: "provider.pref.clientMessages" },
+  { key: "performanceReports", labelKey: "provider.pref.performanceReports" },
 ];
 
 const TIMEZONES = [
@@ -68,6 +68,7 @@ const TIMEZONES = [
 ];
 
 export default function Settings() {
+  const t = useT();
   const { profile } = useProfile();
   const { language, setLanguage } = useLanguage();
   const { snack, showSnack } = useSnack();
@@ -92,11 +93,11 @@ export default function Settings() {
         holder: data.payoutMethod?.holder || "",
       });
     } catch (err) {
-      setError(errorText(err));
+      setError(errorText(err, t));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     load();
@@ -107,9 +108,9 @@ export default function Settings() {
     try {
       const data = await updateProviderSettings({ notificationPreferences: nextPrefs });
       setSettings(data);
-      showSnack("Notification preferences saved.");
+      showSnack(t("provider.settings.prefsSaved"));
     } catch (err) {
-      showSnack(errorText(err), "error");
+      showSnack(errorText(err, t), "error");
     } finally {
       setSaving(false);
     }
@@ -123,9 +124,9 @@ export default function Settings() {
         timezone: nextTimezone || "Europe/Berlin",
       });
       setSettings(data);
-      showSnack("Region preferences saved.");
+      showSnack(t("provider.settings.regionSaved"));
     } catch (err) {
-      showSnack(errorText(err), "error");
+      showSnack(errorText(err, t), "error");
     } finally {
       setSaving(false);
     }
@@ -141,9 +142,9 @@ export default function Settings() {
     try {
       const data = await updateProviderSettings({ payoutMethod: payout });
       setSettings(data);
-      showSnack("Payout details saved.");
+      showSnack(t("provider.settings.payoutSaved"));
     } catch (err) {
-      showSnack(errorText(err), "error");
+      showSnack(errorText(err, t), "error");
     } finally {
       setSaving(false);
     }
@@ -151,11 +152,11 @@ export default function Settings() {
 
   const updatePassword = async () => {
     if (!passwordForm.password || !passwordForm.newPassword) {
-      showSnack("Fill in your current and new password.", "error");
+      showSnack(t("provider.settings.passwordRequired"), "error");
       return;
     }
     if (passwordForm.newPassword !== passwordForm.confirm) {
-      showSnack("New passwords do not match.", "error");
+      showSnack(t("provider.settings.passwordMismatch"), "error");
       return;
     }
     setSaving(true);
@@ -165,25 +166,25 @@ export default function Settings() {
         newPassword: passwordForm.newPassword,
       });
       setPasswordForm({ password: "", newPassword: "", confirm: "" });
-      showSnack("Password updated.");
+      showSnack(t("provider.settings.passwordUpdated"));
     } catch (err) {
-      showSnack(errorText(err), "error");
+      showSnack(errorText(err, t), "error");
     } finally {
       setSaving(false);
     }
   };
 
-  if (loading) return <Loading label="Loading settings…" />;
+  if (loading) return <Loading label={t("provider.settings.loading")} />;
 
   return (
     <div style={{ animation: "fadeUp 0.3s ease both" }}>
       {snack}
       <PageHeader
-        title="Settings"
-        subtitle="Configure your account preferences, notifications, payout details and security."
+        title={t("provider.nav.settings")}
+        subtitle={t("provider.settings.subtitle")}
         actions={
           <Button variant="secondary" icon={RefreshCw} onClick={load}>
-            Refresh
+            {t("provider.common.refresh")}
           </Button>
         }
       />
@@ -213,7 +214,7 @@ export default function Settings() {
                 }}
               >
                 <Icon size={14} />
-                {item.label}
+                {t(item.labelKey)}
               </button>
             );
           })}
@@ -223,26 +224,28 @@ export default function Settings() {
           {section === "account" && (
             <>
               <Card>
-                <CardHeader title="Email address" subtitle="Used for login, notifications and invoices" />
+                <CardHeader title={t("common.email")} subtitle={t("provider.settings.emailHint")} />
                 <div style={{ padding: "14px 16px", display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
                   <div style={{ flex: 1, minWidth: "200px", fontSize: "13px", fontWeight: 500 }}>
                     {profile?.email}
                   </div>
                   <Badge tone={profile?.isVerified ? "green" : "warn"}>
-                    {profile?.isVerified ? "Verified" : "Not verified"}
+                    {profile?.isVerified
+                      ? t("home.verified")
+                      : t("provider.profile.notVerified")}
                   </Badge>
                 </div>
               </Card>
 
               <Card>
-                <CardHeader title="Change password" subtitle="Use at least 8 characters with uppercase, numbers and symbols." />
+                <CardHeader title={t("provider.settings.changePassword")} subtitle={t("provider.settings.passwordHint")} />
                 <div style={{ padding: "14px 16px", display: "grid", gap: "10px", maxWidth: "460px" }}>
                   {[
-                    { key: "password", label: "Current password" },
-                    { key: "newPassword", label: "New password" },
-                    { key: "confirm", label: "Confirm new password" },
+                    { key: "password", labelKey: "provider.settings.currentPassword" },
+                    { key: "newPassword", labelKey: "auth.forgot.newPasswordLabel" },
+                    { key: "confirm", labelKey: "provider.settings.confirmNew" },
                   ].map((row) => (
-                    <Field key={row.key} label={row.label} required>
+                    <Field key={row.key} label={t(row.labelKey)} required>
                       <div style={{ position: "relative" }}>
                         <Input
                           type={showPassword ? "text" : "password"}
@@ -255,7 +258,7 @@ export default function Settings() {
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
-                          aria-label="Toggle password visibility"
+                          aria-label={t("provider.settings.togglePassword")}
                           style={{
                             position: "absolute",
                             right: "8px",
@@ -275,7 +278,7 @@ export default function Settings() {
                   ))}
                   <div>
                     <Button icon={Lock} loading={saving} onClick={updatePassword}>
-                      Update password
+                      {t("provider.settings.updatePassword")}
                     </Button>
                   </div>
                 </div>
@@ -292,14 +295,13 @@ export default function Settings() {
 
               <Card>
                 <CardHeader
-                  title="Active sessions"
-                  subtitle="Session management is not exposed by the provider API yet."
+                  title={t("provider.settings.sessionsTitle")}
+                  subtitle={t("provider.settings.sessionsHint")}
                 />
                 <div style={{ padding: "13px 16px", display: "flex", gap: "9px", alignItems: "flex-start", fontSize: "12px", color: C.muted, lineHeight: 1.55 }}>
                   <ShieldCheck size={15} color={C.blue} style={{ flexShrink: 0, marginTop: "1px" }} />
                   <span>
-                    Session management coming soon. We will not display invented devices or
-                    locations here. To sign out everywhere, change your password.
+                    {t("provider.settings.sessionsBody")}
                   </span>
                 </div>
               </Card>
@@ -308,16 +310,16 @@ export default function Settings() {
 
           {section === "notifications" && (
             <Card>
-              <CardHeader title="Notification preferences" subtitle="Choose what reaches your inbox" />
+              <CardHeader title={t("provider.pref.title")} subtitle={t("provider.pref.subtitleShort")} />
               <div style={{ padding: "14px 16px", display: "grid", gap: "12px" }}>
                 {PREFERENCE_ROWS.map((row) => {
                   const enabled = Boolean(settings?.notificationPreferences?.[row.key]);
                   return (
                     <div key={row.key} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px" }}>
-                      <span style={{ fontSize: "12.5px" }}>{row.label}</span>
+                      <span style={{ fontSize: "12.5px" }}>{t(row.labelKey)}</span>
                       <button
                         type="button"
-                        aria-label={`Toggle ${row.label}`}
+                        aria-label={t("provider.pref.toggle", { label: t(row.labelKey) })}
                         disabled={saving}
                         onClick={() =>
                           savePrefs({
@@ -359,24 +361,24 @@ export default function Settings() {
 
           {section === "billing" && (
             <Card>
-              <CardHeader title="Payout details" subtitle="Where your withdrawals are sent" />
+              <CardHeader title={t("provider.settings.payoutTitle")} subtitle={t("provider.settings.payoutHint")} />
               <div style={{ padding: "14px 16px", display: "grid", gap: "11px", maxWidth: "520px" }}>
-                <Field label="Account holder">
-                  <Input value={payout.holder} onChange={(event) => setPayout({ ...payout, holder: event.target.value })} placeholder="Full legal name" />
+                <Field label={t("provider.settings.holder")}>
+                  <Input value={payout.holder} onChange={(event) => setPayout({ ...payout, holder: event.target.value })} placeholder={t("provider.settings.holderPlaceholder")} />
                 </Field>
-                <Field label="Bank name">
-                  <Input value={payout.bank} onChange={(event) => setPayout({ ...payout, bank: event.target.value })} placeholder="e.g. Deutsche Bank" />
+                <Field label={t("provider.settings.bank")}>
+                  <Input value={payout.bank} onChange={(event) => setPayout({ ...payout, bank: event.target.value })} placeholder={t("provider.settings.bankPlaceholder")} />
                 </Field>
-                <Field label="IBAN" hint="Stored securely and only used for payouts.">
+                <Field label={t("provider.settings.iban")} hint={t("provider.settings.ibanHint")}>
                   <Input value={payout.iban} onChange={(event) => setPayout({ ...payout, iban: event.target.value })} placeholder="DE89 3704 0044 0532 0130 00" />
                 </Field>
                 <div>
                   <Button icon={Save} loading={saving} onClick={savePayout}>
-                    Save payout details
+                    {t("provider.settings.savePayout")}
                   </Button>
                 </div>
                 <div style={{ fontSize: "11px", color: C.muted }}>
-                  Minimum withdrawal is €50. Processing takes 1–3 business days and withdrawals are free of charge.
+                  {t("provider.settings.payoutNote")}
                 </div>
               </div>
             </Card>
@@ -384,9 +386,9 @@ export default function Settings() {
 
           {section === "region" && (
             <Card>
-              <CardHeader title="Language & region" subtitle="Used for dates, deadlines and scheduling" />
+              <CardHeader title={t("provider.settings.regionTitle")} subtitle={t("provider.settings.regionHint")} />
               <div style={{ padding: "14px 16px", display: "grid", gap: "11px", maxWidth: "460px" }}>
-                <Field label="Interface language" hint="Changes the interface language immediately.">
+                <Field label={t("provider.settings.interfaceLanguage")} hint={t("provider.settings.languageHint")}>
                   <Select
                     value={language}
                     onChange={(event) => changeLanguage(event.target.value)}
@@ -397,7 +399,7 @@ export default function Settings() {
                     <option value="ar">العربية</option>
                   </Select>
                 </Field>
-                <Field label="Timezone">
+                <Field label={t("provider.settings.timezone")}>
                   <Select
                     value={settings?.timezone || "Europe/Berlin"}
                     onChange={(event) => setSettings({ ...settings, timezone: event.target.value })}
@@ -415,7 +417,7 @@ export default function Settings() {
                     loading={saving}
                     onClick={() => saveRegion(language, settings?.timezone)}
                   >
-                    Save timezone
+                    {t("provider.settings.saveTimezone")}
                   </Button>
                 </div>
               </div>
@@ -428,6 +430,7 @@ export default function Settings() {
 }
 
 function TwoFactorCard({ settings, onUpdated, showSnack }) {
+  const t = useT();
   const enabled = Boolean(settings?.twoFactorEnabled);
   const method = settings?.twoFactorMethod || "none";
   const [phase, setPhase] = useState("idle");
@@ -452,7 +455,7 @@ function TwoFactorCard({ settings, onUpdated, showSnack }) {
       setCopied(key);
       window.setTimeout(() => setCopied(""), 1800);
     } catch {
-      showSnack?.("Could not copy to the clipboard.", "error");
+      showSnack?.(t("provider.settings.copyClipboardFailed"), "error");
     }
   };
 
@@ -470,7 +473,7 @@ function TwoFactorCard({ settings, onUpdated, showSnack }) {
       setPhase("setup");
     } catch (err) {
       if (isUnavailableError(err)) setNotAvailable(true);
-      else setError(errorText(err));
+      else setError(errorText(err, t));
     } finally {
       setBusy(false);
     }
@@ -478,7 +481,7 @@ function TwoFactorCard({ settings, onUpdated, showSnack }) {
 
   const confirmEnable = async () => {
     if (!/^\d{6}$/.test(code.trim())) {
-      setError("Enter the 6-digit code from your authenticator app.");
+      setError(t("provider.settings.codeInvalid"));
       return;
     }
     setBusy(true);
@@ -492,7 +495,7 @@ function TwoFactorCard({ settings, onUpdated, showSnack }) {
       onUpdated?.({ ...settings, twoFactorEnabled: true, twoFactorMethod: "authenticator" });
     } catch (err) {
       if (isUnavailableError(err)) setNotAvailable(true);
-      else setError(errorText(err));
+      else setError(errorText(err, t));
     } finally {
       setBusy(false);
     }
@@ -500,7 +503,7 @@ function TwoFactorCard({ settings, onUpdated, showSnack }) {
 
   const confirmDisable = async () => {
     if (!/^\d{6}$/.test(code.trim())) {
-      setError("Enter the 6-digit code from your authenticator app.");
+      setError(t("provider.settings.codeInvalid"));
       return;
     }
     setBusy(true);
@@ -509,11 +512,11 @@ function TwoFactorCard({ settings, onUpdated, showSnack }) {
       await disableProvider2fa(code.trim());
       setCode("");
       setPhase("idle");
-      showSnack?.("Two-factor authentication disabled.");
+      showSnack?.(t("provider.settings.twoFactorDisabled"));
       onUpdated?.({ ...settings, twoFactorEnabled: false, twoFactorMethod: "none" });
     } catch (err) {
       if (isUnavailableError(err)) setNotAvailable(true);
-      else setError(errorText(err));
+      else setError(errorText(err, t));
     } finally {
       setBusy(false);
     }
@@ -522,11 +525,15 @@ function TwoFactorCard({ settings, onUpdated, showSnack }) {
   return (
     <Card>
       <CardHeader
-        title="Two-factor authentication"
-        subtitle="Authenticator app (TOTP). Enable it to protect your earnings and client data."
+        title={t("auth.2fa.title")}
+        subtitle={t("provider.settings.twoFactorHint")}
         actions={
           <Badge tone={enabled ? "green" : notAvailable ? "gray" : "warn"}>
-            {enabled ? "Enabled" : notAvailable ? "Not available" : "Not enabled"}
+            {enabled
+              ? t("provider.settings.enabled")
+              : notAvailable
+                ? t("provider.settings.notAvailable")
+                : t("provider.settings.notEnabled")}
           </Badge>
         }
       />
@@ -550,9 +557,7 @@ function TwoFactorCard({ settings, onUpdated, showSnack }) {
           >
             <KeyRound size={15} style={{ flexShrink: 0, marginTop: "1px" }} />
             <span>
-              Authenticator setup is not available on this server yet. The provider
-              security API does not expose TOTP enrolment, so no toggle is shown. Your
-              account is not claiming to be protected by 2FA.
+              {t("provider.settings.twoFactorUnavailable")}
             </span>
           </div>
         ) : enabled ? (
@@ -572,13 +577,14 @@ function TwoFactorCard({ settings, onUpdated, showSnack }) {
             >
               <ShieldCheck size={15} />
               <span>
-                Two-factor authentication is enabled
-                {method && method !== "none" ? ` (${method}).` : "."}
+                {method && method !== "none"
+                  ? t("provider.settings.twoFactorEnabled", { method })
+                  : t("provider.settings.twoFactorEnabledNoMethod")}
               </span>
             </div>
             {phase === "disable" ? (
               <div style={{ display: "grid", gap: "9px" }}>
-                <Field label="6-digit code" required hint="Enter the current code from your authenticator app.">
+                <Field label={t("provider.settings.codeLabel")} required hint={t("provider.settings.codeHintCurrent")}>
                   <Input
                     inputMode="numeric"
                     autoComplete="one-time-code"
@@ -590,28 +596,26 @@ function TwoFactorCard({ settings, onUpdated, showSnack }) {
                 </Field>
                 <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
                   <Button variant="danger" loading={busy} onClick={confirmDisable}>
-                    Disable 2FA
+                    {t("provider.settings.disable2fa")}
                   </Button>
                   <Button variant="secondary" onClick={reset}>
-                    Cancel
+                    {t("common.cancel")}
                   </Button>
                 </div>
               </div>
             ) : (
               <Button variant="secondary" onClick={() => setPhase("disable")}>
-                Disable two-factor authentication
+                {t("provider.settings.disable2faLong")}
               </Button>
             )}
           </>
         ) : phase === "idle" ? (
           <>
             <div style={{ fontSize: "12px", color: C.muted, lineHeight: 1.6 }}>
-              Use any TOTP authenticator app (Google Authenticator, Authy, 1Password).
-              We will show you a setup secret and an otpauth link — no external QR
-              service is used.
+              {t("provider.settings.twoFactorIntro")}
             </div>
             <Button icon={Smartphone} loading={busy} onClick={startSetup}>
-              Set up authenticator app
+              {t("provider.settings.setupApp")}
             </Button>
           </>
         ) : null}
@@ -629,7 +633,7 @@ function TwoFactorCard({ settings, onUpdated, showSnack }) {
               }}
             >
               <div style={{ fontSize: "10px", fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: C.muted }}>
-                Setup secret
+                {t("provider.settings.setupSecret")}
               </div>
               <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
                 <code
@@ -652,17 +656,19 @@ function TwoFactorCard({ settings, onUpdated, showSnack }) {
                   icon={copied === "secret" ? Check : Copy}
                   onClick={() => copy(setup.secret, "secret")}
                 >
-                  {copied === "secret" ? "Copied" : "Copy"}
+                  {copied === "secret"
+                    ? t("provider.common.copied")
+                    : t("provider.common.copy")}
                 </Button>
               </div>
               <div style={{ fontSize: "10px", fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: C.muted, marginTop: "2px" }}>
-                otpauth URL
+                {t("provider.settings.otpauthUrl")}
               </div>
               <code style={{ fontFamily: "monospace", fontSize: "10.5px", wordBreak: "break-all", color: C.muted }}>
                 {setup.otpauthUrl}
               </code>
             </div>
-            <Field label="6-digit code" required hint="Enter the code shown in your authenticator app after adding the secret.">
+            <Field label={t("provider.settings.codeLabel")} required hint={t("provider.settings.codeHintSetup")}>
               <Input
                 inputMode="numeric"
                 autoComplete="one-time-code"
@@ -674,10 +680,10 @@ function TwoFactorCard({ settings, onUpdated, showSnack }) {
             </Field>
             <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
               <Button loading={busy} onClick={confirmEnable}>
-                Verify and enable
+                {t("provider.settings.verifyEnable")}
               </Button>
               <Button variant="secondary" onClick={reset}>
-                Cancel
+                {t("common.cancel")}
               </Button>
             </div>
           </div>
@@ -695,20 +701,18 @@ function TwoFactorCard({ settings, onUpdated, showSnack }) {
                 color: C.green,
               }}
             >
-              Two-factor authentication is now enabled.
+              {t("provider.settings.twoFactorNowEnabled")}
             </div>
             <div style={{ display: "grid", gap: "7px" }}>
               <div style={{ fontSize: "12px", fontWeight: 600 }}>
-                Recovery codes
+                {t("provider.settings.recoveryCodes")}
               </div>
               <div style={{ fontSize: "11.5px", color: C.muted, lineHeight: 1.55 }}>
-                Store these somewhere safe. Each code can be used once if you lose
-                access to your authenticator app.
+                {t("provider.settings.recoveryHint")}
               </div>
               {recoveryCodes.length === 0 ? (
                 <div style={{ fontSize: "11.5px", color: C.warn }}>
-                  The server did not return recovery codes. Keep access to your
-                  authenticator app safe.
+                  {t("provider.settings.noRecoveryCodes")}
                 </div>
               ) : (
                 <>
@@ -733,14 +737,16 @@ function TwoFactorCard({ settings, onUpdated, showSnack }) {
                       icon={copied === "recovery" ? Check : Copy}
                       onClick={() => copy(recoveryCodes.join("\n"), "recovery")}
                     >
-                      {copied === "recovery" ? "Copied" : "Copy recovery codes"}
+                      {copied === "recovery"
+                        ? t("provider.common.copied")
+                        : t("provider.settings.copyRecovery")}
                     </Button>
                   </div>
                 </>
               )}
             </div>
             <div>
-              <Button onClick={reset}>Done</Button>
+              <Button onClick={reset}>{t("provider.common.done")}</Button>
             </div>
           </div>
         )}

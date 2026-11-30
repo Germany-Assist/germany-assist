@@ -9,11 +9,12 @@ import { SUPPORTED_LANGUAGES, useLanguage } from "../../i18n";
 export default function LanguageSwitcher({
   className = "",
   compact = false,
-  label = "Language",
+  label,
   tone = "light",
 }) {
-  const { language, setLanguage } = useLanguage();
+  const { language, setLanguage, t } = useLanguage();
   const id = useId();
+  const resolvedLabel = label ?? t("common.language", "Language");
   const isDarkSurface = tone === "dark";
 
   return (
@@ -25,7 +26,7 @@ export default function LanguageSwitcher({
       } ${className}`}
     >
       <label htmlFor={id} className="sr-only">
-        {label}
+        {resolvedLabel}
       </label>
       <Languages
         aria-hidden="true"
@@ -35,9 +36,10 @@ export default function LanguageSwitcher({
       />
       <select
         id={id}
+        name="language"
         value={language}
         onChange={(event) => setLanguage(event.target.value)}
-        aria-label={label}
+        aria-label={resolvedLabel}
         className={`h-11 cursor-pointer rounded-xl bg-transparent pr-2 text-sm font-semibold outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
           isDarkSurface
             ? "text-white focus-visible:outline-white"

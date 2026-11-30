@@ -13,6 +13,7 @@ import DashboardHeader from "../../../../components/ui/dashboard/DashboardHeader
 import VariantsCreationModal from "../../../../components/ui/dashboard/VariantsCreationModal";
 import StatusModal from "../../../../components/ui/StatusModal";
 import { useNavigate } from "react-router-dom";
+import { useT } from "../../../../i18n";
 
 /**
  * Standardized Status Helper
@@ -23,7 +24,7 @@ const getServiceStatus = (service) => {
 
   if (isPaused) {
     return {
-      label: "Paused",
+      labelKey: "provider.status.paused",
       color: "text-amber-500 bg-amber-500/10 border-amber-500/20",
       dot: "bg-amber-500",
     };
@@ -32,31 +33,31 @@ const getServiceStatus = (service) => {
   switch (status) {
     case "approved":
       return {
-        label: "Live",
+        labelKey: "provider.status.live",
         color: "text-emerald-500 bg-emerald-500/10 border-emerald-500/20",
         dot: "bg-emerald-500 animate-pulse",
       };
     case "pending":
       return {
-        label: "Pending Review",
+        labelKey: "provider.status.pendingReview",
         color: "text-amber-500 bg-amber-500/10 border-amber-500/20",
         dot: "bg-amber-500",
       };
     case "rejected":
       return {
-        label: "Rejected",
+        labelKey: "provider.status.rejected",
         color: "text-red-500 bg-red-500/10 border-red-500/20",
         dot: "bg-red-500",
       };
     case "draft":
       return {
-        label: "Draft",
+        labelKey: "provider.status.draft",
         color: "text-zinc-400 bg-zinc-400/10 border-zinc-400/20",
         dot: "bg-zinc-400",
       };
     default:
       return {
-        label: "Unknown",
+        labelKey: "provider.status.unknown",
         color: "text-zinc-300 bg-zinc-300/10 border-zinc-300/20",
         dot: "bg-zinc-300",
       };
@@ -64,6 +65,7 @@ const getServiceStatus = (service) => {
 };
 
 export default function ServiceProviderVariants() {
+  const t = useT();
   const [services, setServices] = useState([]);
   const [meta, setMeta] = useState({ page: 1, totalPages: 1, total: 0 });
   const [loading, setLoading] = useState(false);
@@ -96,18 +98,18 @@ export default function ServiceProviderVariants() {
         });
       }
     } catch (err) {
-      const message = getErrorMessage(err);
+      const message = getErrorMessage(err, t("provider.legacy.operationFailed"));
       setStatusModalCon({
         isOpen: true,
         type: "error",
         onClose: () => setStatusModalCon(null),
         message: message,
-        buttonText: "Retry",
+        buttonText: t("provider.legacy.retry"),
       });
     } finally {
       setLoading(false);
     }
-  }, [filters]);
+  }, [filters, t]);
 
   useEffect(() => {
     fetchVariantsData();
@@ -145,17 +147,17 @@ export default function ServiceProviderVariants() {
       setStatusModalCon({
         isOpen: true,
         type: "success",
-        message: "New tier added successfully.",
+        message: t("provider.legacy.tierAdded"),
       });
     } catch (e) {
       // PROPER ERROR HANDLING
-      const message = getErrorMessage(e);
+      const message = getErrorMessage(e, t("provider.legacy.operationFailed"));
       setStatusModalCon({
         isOpen: true,
         type: "error",
         onClose: () => setStatusModalCon(null),
         message: message,
-        buttonText: "Retry",
+        buttonText: t("provider.legacy.retry"),
       });
     }
   };
@@ -181,17 +183,17 @@ export default function ServiceProviderVariants() {
       setStatusModalCon({
         isOpen: true,
         type: "success",
-        message: "Variant archived successfully.",
+        message: t("provider.legacy.variantArchived"),
       });
     } catch (error) {
       // PROPER ERROR HANDLING
-      const message = getErrorMessage(error);
+      const message = getErrorMessage(error, t("provider.legacy.operationFailed"));
       setStatusModalCon({
         isOpen: true,
         type: "error",
         onClose: () => setStatusModalCon(null),
         message: message,
-        buttonText: "Retry",
+        buttonText: t("provider.legacy.retry"),
       });
     }
   };
@@ -201,7 +203,7 @@ export default function ServiceProviderVariants() {
       isOpen: true,
       type: "operation",
       message:
-        "Archive this tier? It will be removed from your catalog and customer view.",
+        t("provider.legacy.archiveTier"),
       onConfirm: () => executeArchive(variantId, serviceId),
       onClose: () => setStatusModalCon(null),
     });
@@ -210,17 +212,20 @@ export default function ServiceProviderVariants() {
   const variantColumns = useMemo(
     () => [
       {
-        header: "Service",
+        header: t("provider.table.service"),
         render: (service) => (
           <TransactionCell
             title={service.title}
-            subtext={`${service.category || "Service"} • ${service.views || 0} Views`}
+            subtext={`${service.category || t("provider.common.service")} • ${t(
+              "provider.legacy.views",
+              { count: service.views || 0 },
+            )}`}
             icon={Package}
           />
         ),
       },
       {
-        header: "Active Tiers",
+        header: t("provider.legacy.activeTiers"),
         render: (service) => {
           const activeVariants =
             service.variants?.variants?.filter((v) => !v.isArchived) || [];
@@ -237,7 +242,9 @@ export default function ServiceProviderVariants() {
                         {variant.label}
                       </span>
                       <span className="text-[9px] font-bold text-zinc-400">
-                        {variant.deliveryTime} Day(s) Delivery
+                        {t("provider.legacy.deliveryDays", {
+                          count: variant.deliveryTime,
+                        })}
                       </span>
                     </div>
 
@@ -258,7 +265,7 @@ export default function ServiceProviderVariants() {
                 ))
               ) : (
                 <span className="text-[10px] text-zinc-400 italic px-2">
-                  No active tiers configured
+                  {t("provider.legacy.noActiveTiers")}
                 </span>
               )}
             </div>
@@ -266,7 +273,7 @@ export default function ServiceProviderVariants() {
         },
       },
       {
-        header: "Market Status",
+        header: t("provider.legacy.marketStatus"),
         render: (service) => {
           const status = getServiceStatus(service);
           return (
@@ -275,26 +282,26 @@ export default function ServiceProviderVariants() {
             >
               <span className={`w-1.5 h-1.5 rounded-full ${status.dot}`} />
               <span className="text-[10px] font-black uppercase tracking-tight">
-                {status.label}
+                {t(status.labelKey)}
               </span>
             </div>
           );
         },
       },
       {
-        header: "Action",
+        header: t("provider.table.action"),
         align: "right",
         render: (service) => (
           <ActionGroup
             actions={[
               {
-                label: "Add Tier",
+                label: t("provider.legacy.addTier"),
                 show: true,
                 onClick: () => setNewVariantServiceId(service.id),
                 variant: "emerald",
               },
               {
-                label: "View",
+                label: t("provider.common.view"),
                 show: true,
                 onClick: () => navigate(`/provider/service/${service.id}`),
                 variant: "outline",
@@ -304,14 +311,14 @@ export default function ServiceProviderVariants() {
         ),
       },
     ],
-    [services, navigate],
+    [services, navigate, t],
   );
 
   return (
     <div className="max-w-7xl mx-auto space-y-6 p-6">
       <DashboardHeader
-        title="Tier Management"
-        subtitle="Control your pricing strategy and delivery times"
+        title={t("provider.legacy.tierManagement")}
+        subtitle={t("provider.legacy.tierSubtitle")}
       />
 
       <VariantsCreationModal

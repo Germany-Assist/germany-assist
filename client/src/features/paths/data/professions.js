@@ -15,6 +15,7 @@
 export const PROFESSIONS = [
   {
     id: "software-engineer",
+    keyBase: "service.paths.profession.software-engineer",
     label: "Software engineer / IT specialist",
     shortLabel: "IT specialist",
     iconKey: "code",
@@ -40,6 +41,7 @@ export const PROFESSIONS = [
   },
   {
     id: "nurse",
+    keyBase: "service.paths.profession.nurse",
     label: "Nurse / care professional",
     shortLabel: "Nurse",
     iconKey: "heart-pulse",
@@ -66,6 +68,7 @@ export const PROFESSIONS = [
   },
   {
     id: "doctor",
+    keyBase: "service.paths.profession.doctor",
     label: "Doctor / physician",
     shortLabel: "Doctor",
     iconKey: "stethoscope",
@@ -92,6 +95,7 @@ export const PROFESSIONS = [
   },
   {
     id: "engineer",
+    keyBase: "service.paths.profession.engineer",
     label: "Engineer (mechanical, civil, electrical)",
     shortLabel: "Engineer",
     iconKey: "cog",
@@ -117,6 +121,7 @@ export const PROFESSIONS = [
   },
   {
     id: "teacher",
+    keyBase: "service.paths.profession.teacher",
     label: "Teacher / lecturer",
     shortLabel: "Teacher",
     iconKey: "graduation-cap",
@@ -143,6 +148,7 @@ export const PROFESSIONS = [
   },
   {
     id: "accountant",
+    keyBase: "service.paths.profession.accountant",
     label: "Accountant / finance professional",
     shortLabel: "Accountant",
     iconKey: "calculator",
@@ -168,6 +174,7 @@ export const PROFESSIONS = [
   },
   {
     id: "chef",
+    keyBase: "service.paths.profession.chef",
     label: "Chef / hospitality professional",
     shortLabel: "Chef",
     iconKey: "chef-hat",
@@ -193,6 +200,7 @@ export const PROFESSIONS = [
   },
   {
     id: "electrician",
+    keyBase: "service.paths.profession.electrician",
     label: "Electrician / skilled trade",
     shortLabel: "Electrician",
     iconKey: "zap",
@@ -219,6 +227,7 @@ export const PROFESSIONS = [
   },
   {
     id: "general",
+    keyBase: "service.paths.profession.general",
     label: "Other profession / not listed",
     shortLabel: "Other",
     iconKey: "compass",
@@ -250,6 +259,30 @@ export const PROFESSIONS_BY_ID = Object.freeze(
     return acc;
   }, {}),
 );
+
+/**
+ * Returns a copy of the profession with every bundled string resolved through
+ * the service namespace. Call this at render time, never at module load.
+ */
+export const localizeProfession = (profession, t) => {
+  if (!profession || typeof t !== "function") return profession;
+  const base = profession.keyBase;
+  return {
+    ...profession,
+    label: t(`${base}.label`, profession.label),
+    shortLabel: t(`${base}.shortLabel`, profession.shortLabel),
+    group: t(`${base}.group`, profession.group),
+    summary: t(`${base}.summary`, profession.summary),
+    recognitionTitle: profession.recognitionTitle
+      ? t(`${base}.recognitionTitle`, profession.recognitionTitle)
+      : profession.recognitionTitle,
+    recognitionBody: t(`${base}.recognitionBody`, profession.recognitionBody),
+    languageNote: t(`${base}.languageNote`, profession.languageNote),
+    keyDocuments: (profession.keyDocuments || []).map((document, index) =>
+      t(`${base}.document.${index}`, document),
+    ),
+  };
+};
 
 export const getProfession = (id) => PROFESSIONS_BY_ID[id] || null;
 

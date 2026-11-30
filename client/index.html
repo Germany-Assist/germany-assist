@@ -10,6 +10,24 @@
     />
     <meta name="theme-color" content="#ffffff" />
     <script>
+      // Apply the saved language direction before first paint so Arabic does
+      // not flash left-to-right while React boots.
+      (function () {
+        try {
+          // eslint-disable-next-line no-undef
+          var language = window.localStorage.getItem("ga_language");
+          var supported = ["en", "de", "ar"];
+          if (supported.indexOf(language) === -1) language = "en";
+          // eslint-disable-next-line no-undef
+          document.documentElement.lang = language;
+          // eslint-disable-next-line no-undef
+          document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+        } catch (error) {
+          // Storage can be unavailable; English LTR is the safe default.
+        }
+      })();
+    </script>
+    <script>
       // The product currently ships one complete theme. Older builds stored a
       // dark preference while only part of the app supported it, which caused
       // pages to alternate between light and dark. Clear that stale preference

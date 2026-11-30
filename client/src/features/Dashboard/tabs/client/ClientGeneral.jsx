@@ -16,6 +16,7 @@ import { useProfile } from "../../../../contexts/ProfileContext";
 import { fetchClientOrders, fetchClientDisputes } from "../../../../api/clientUserApis";
 import { getNotifications } from "../../../../api/notificationaApi";
 import { getConversations, getPublicEvents } from "../../../../api/providerPortalApi";
+import { useT } from "../../../../i18n/index.jsx";
 import {
   Badge,
   Card,
@@ -26,6 +27,7 @@ import {
   LoadingState,
   PageHeader,
   StatCard,
+  disputeReasonLabel,
   formatDate,
   timeAgo,
 } from "../../clientUi";
@@ -33,6 +35,7 @@ import {
 const OPEN_DISPUTE_STATUSES = new Set(["open", "in_review"]);
 
 export default function ClientGeneral() {
+  const t = useT();
   const { profile } = useProfile();
   const [data, setData] = useState({
     orders: [],
@@ -143,12 +146,16 @@ export default function ClientGeneral() {
         id: `dispute-${dispute.id}`,
         icon: AlertTriangle,
         tone: "text-rose-600 bg-rose-50",
-        title: `Open dispute for order ${dispute.orderId}`,
+        title: t("client.general.openDisputeForOrder", null, {
+          id: dispute.orderId,
+        }),
         description: dispute.reason
-          ? `Reason: ${String(dispute.reason).replaceAll("_", " ")}`
-          : "The provider or our team may be waiting for your input.",
+          ? t("client.general.reasonPrefix", null, {
+              reason: disputeReasonLabel(dispute.reason, t),
+            })
+          : t("home.disputeWaiting"),
         to: `/dashboard/disputes?order=${encodeURIComponent(dispute.orderId)}`,
-        cta: "Open dispute",
+        cta: t("home.openDispute"),
       });
     });
 
@@ -160,10 +167,12 @@ export default function ClientGeneral() {
           id: `order-${order.orderId}`,
           icon: Package,
           tone: "text-amber-700 bg-amber-50",
-          title: `${order.serviceTitle || "Your order"} is awaiting completion`,
-          description: "Review the delivery and make sure everything matches the agreement.",
+          title: t("client.general.awaitingCompletion", null, {
+            service: order.serviceTitle || t("client.general.defaultOrder"),
+          }),
+          description: t("home.reviewDelivery"),
           to: `/dashboard/orders/${order.orderId}`,
-          cta: "Review order",
+          cta: t("home.reviewOrder"),
         });
       });
 
@@ -172,10 +181,12 @@ export default function ClientGeneral() {
         id: "messages",
         icon: MessageSquare,
         tone: "text-sky-700 bg-sky-50",
-        title: `${unreadMessages} unread ${unreadMessages === 1 ? "message" : "messages"}`,
-        description: "Continue the conversation with your service provider.",
+        title: t("client.general.unreadMessagesCount", null, {
+          count: unreadMessages,
+        }),
+        description: t("client.general.continueConversation"),
         to: "/dashboard/messages",
-        cta: "Open messages",
+        cta: t("client.general.openMessages"),
       });
     }
 
@@ -185,31 +196,48 @@ export default function ClientGeneral() {
         id: `event-${event.id}`,
         icon: Calendar,
         tone: "text-indigo-700 bg-indigo-50",
-        title: event.title || "Upcoming event",
-        description: `${formatDate(event.eventDate)}${event.startTime ? ` at ${event.startTime}` : ""}`,
+        title: event.title || t("home.upcomingEvent"),
+        description: event.startTime
+          ? t("client.general.eventWhen", null, {
+              date: formatDate(event.eventDate),
+              time: event.startTime,
+            })
+          : formatDate(event.eventDate),
         to: "/dashboard/events",
-        cta: "View events",
+        cta: t("home.viewEvents"),
       });
     }
 
     return actions.slice(0, 5);
-  }, [openDisputes, orders, unreadMessages, upcomingEvents]);
+  }, [openDisputes, orders, unreadMessages, upcomingEvents, t]);
 
   const unreadNotifications = Number(profile?.unReadNotifications) || 0;
   const favoritesCount = Array.isArray(profile?.favorites) ? profile.favorites.length : 0;
-  const displayName = profile?.firstName || "there";
+  const displayName = profile?.firstName || t("client.general.there");
   const hour = new Date().getHours();
   const greeting =
-    hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+    hour < 12
+      ? t("home.goodMorning")
+      : hour < 18
+        ? t("home.goodAfternoon")
+        : t("home.goodEvening");
   const partialError = Object.keys(errors).length > 0;
 
   const quickLinks = [
-    { to: "/dashboard/orders", label: "All orders", icon: ShoppingBag },
-    { to: "/dashboard/disputes", label: "Dispute centre", icon: AlertTriangle },
-    { to: "/dashboard/messages", label: "Messages", icon: MessageSquare },
-    { to: "/dashboard/events", label: "Events", icon: Calendar },
-    { to: "/dashboard/favorite", label: "Saved services", icon: Heart },
-    { to: "/services", label: "Browse services", icon: Sparkles },
+    { to: "/dashboard/orders", label: t("client.general.allOrders"), icon: ShoppingBag },
+    {
+      to: "/dashboard/disputes",
+      label: t("client.common.disputeCentre"),
+      icon: AlertTriangle,
+    },
+    { to: "/dashboard/messages", label: t("home.messages"), icon: MessageSquare },
+    { to: "/dashboard/events", label: t("home.events"), icon: Calendar },
+    {
+      to: "/dashboard/favorite",
+      label: t("home.savedServices"),
+      icon: Heart,
+    },
+    { to: "/services", label: t("home.browseServices"), icon: Sparkles },
   ];
 
   if (loading) {
@@ -217,9 +245,9 @@ export default function ClientGeneral() {
       <div>
         <PageHeader
           title={`${greeting}, ${displayName}`}
-          description="Here is what is happening with your relocation services."
+          description={t("client.general.description")}
         />
-        <LoadingState label="Loading your overview" rows={2} />
+        <LoadingState label={t("client.general.loadingOverview")} rows={2} />
         <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {Array.from({ length: 4 }).map((_, index) => (
             <div key={index} className="h-28 animate-pulse rounded-2xl border border-slate-200 bg-white" />
@@ -234,11 +262,11 @@ export default function ClientGeneral() {
       <div>
         <PageHeader
           title={`${greeting}, ${displayName}`}
-          description="We could not load your overview right now."
+          description={t("client.general.loadErrorDescription")}
         />
         <ErrorState
-          title="Overview unavailable"
-          message="Check your connection and try again."
+          title={t("client.general.unavailable")}
+          message={t("client.general.checkConnection")}
           onRetry={() => setReloadKey((key) => key + 1)}
         />
       </div>
@@ -249,61 +277,62 @@ export default function ClientGeneral() {
     <div className="space-y-6">
       <PageHeader
         title={`${greeting}, ${displayName}`}
-        description="Here is what is happening with your relocation services. Everything below comes from your live account."
+        description={t("client.general.descriptionLive")}
         actions={
           <LinkButton to="/services" variant="primary" icon={Sparkles}>
-            Browse services
+            {t("home.browseServices")}
           </LinkButton>
         }
       />
 
       {partialError && (
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          Some sections could not be refreshed. The values shown as “—” are
-          unavailable right now.{" "}
+          {t("client.general.partialError")}{" "}
           <button
             type="button"
             onClick={() => setReloadKey((key) => key + 1)}
             className="font-semibold underline underline-offset-2 hover:text-amber-950"
           >
-            Try again
+            {t("common.retry")}
           </button>
         </div>
       )}
 
-      <section aria-label="Order overview" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label={t("client.general.orderOverviewAria")} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          label="Active orders"
+          label={t("home.activeOrders")}
           value={errors.orders ? "—" : activeOrders.length}
-          hint="In progress or pending completion"
+          hint={t("client.general.activeHint")}
           icon={ShoppingBag}
           tone="sky"
           to="/dashboard/orders"
         />
         <StatCard
-          label="Completed orders"
+          label={t("client.general.completedOrders")}
           value={errors.orders ? "—" : completedOrders.length}
-          hint="Finished services"
+          hint={t("client.general.completedHint")}
           icon={CheckCircle2}
           tone="green"
           to="/dashboard/orders?status=completed"
         />
         <StatCard
-          label="Open disputes"
+          label={t("home.openDisputes")}
           value={errors.disputes ? "—" : openDisputes.length}
           hint={
             disputedOrders.length
-              ? `${disputedOrders.length} order${disputedOrders.length === 1 ? "" : "s"} affected`
-              : "No orders affected"
+              ? t("client.general.affected", null, {
+                  count: disputedOrders.length,
+                })
+              : t("client.general.noAffected")
           }
           icon={AlertTriangle}
           tone="red"
           to="/dashboard/disputes"
         />
         <StatCard
-          label="Unread messages"
+          label={t("client.general.unreadMessages")}
           value={errors.conversations ? "—" : unreadMessages}
-          hint="Across your provider conversations"
+          hint={t("client.general.unreadHint")}
           icon={MessageSquare}
           tone="indigo"
           to="/dashboard/messages"
@@ -313,17 +342,17 @@ export default function ClientGeneral() {
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader
-            title="Next actions"
-            description="The most useful things you can do right now."
+            title={t("client.general.nextActions")}
+            description={t("client.general.nextActionsDescription")}
           />
           {nextActions.length === 0 ? (
             <EmptyState
               icon={CheckCircle2}
-              title="You are all caught up"
-              description="There are no disputes, unread messages or orders waiting for you."
+              title={t("client.general.caughtUp")}
+              description={t("client.general.caughtUpBody")}
               action={
                 <LinkButton to="/services" variant="secondary">
-                  Browse services
+                  {t("home.browseServices")}
                 </LinkButton>
               }
             />
@@ -364,28 +393,28 @@ export default function ClientGeneral() {
 
         <div className="space-y-4">
           <Card>
-            <CardHeader title="Account at a glance" />
+            <CardHeader title={t("client.general.accountGlance")} />
             <dl className="divide-y divide-slate-100 text-sm">
               <div className="flex items-center justify-between gap-3 px-5 py-3">
-                <dt className="text-slate-500">Email status</dt>
+                <dt className="text-slate-500">{t("client.general.emailStatus")}</dt>
                 <dd>
                   {profile?.isVerified ? (
-                    <Badge tone="green">Verified</Badge>
+                    <Badge tone="green">{t("home.verified")}</Badge>
                   ) : (
-                    <Badge tone="amber">Not verified</Badge>
+                    <Badge tone="amber">{t("client.profile.notVerified")}</Badge>
                   )}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-3 px-5 py-3">
-                <dt className="text-slate-500">Saved services</dt>
+                <dt className="text-slate-500">{t("home.savedServices")}</dt>
                 <dd className="font-semibold text-slate-900">{favoritesCount}</dd>
               </div>
               <div className="flex items-center justify-between gap-3 px-5 py-3">
-                <dt className="text-slate-500">Unread notifications</dt>
+                <dt className="text-slate-500">{t("home.unreadNotifications")}</dt>
                 <dd className="font-semibold text-slate-900">{unreadNotifications}</dd>
               </div>
               <div className="flex items-center justify-between gap-3 px-5 py-3">
-                <dt className="text-slate-500">Upcoming events</dt>
+                <dt className="text-slate-500">{t("client.general.upcomingEvents")}</dt>
                 <dd className="font-semibold text-slate-900">
                   {errors.events ? "—" : upcomingEvents.length}
                 </dd>
@@ -394,12 +423,12 @@ export default function ClientGeneral() {
           </Card>
 
           <Card>
-            <CardHeader title="Recent notifications" />
+            <CardHeader title={t("client.general.recentNotifications")} />
             {notifications.length === 0 ? (
               <EmptyState
                 icon={Bell}
-                title="No notifications"
-                description="Order and dispute updates will appear here."
+                title={t("client.general.noNotifications")}
+                description={t("client.general.notificationsBody")}
               />
             ) : (
               <ul className="divide-y divide-slate-100">
@@ -412,8 +441,10 @@ export default function ClientGeneral() {
                         {notification.message}
                       </span>
                       <span className="mt-1 flex items-center gap-2 text-xs text-slate-500">
-                        {timeAgo(notification.createdAt)}
-                        {!notification.isRead && <Badge tone="sky">Unread</Badge>}
+                        {timeAgo(notification.createdAt, t)}
+                        {!notification.isRead && (
+                          <Badge tone="sky">{t("client.notifications.unread")}</Badge>
+                        )}
                       </span>
                     </>
                   );
@@ -447,7 +478,7 @@ export default function ClientGeneral() {
                 to="/dashboard/notifications"
                 className="inline-flex min-h-11 items-center text-sm font-semibold text-sky-700 hover:text-sky-800"
               >
-                View all notifications
+                {t("client.notifications.viewAll")}
               </Link>
             </div>
           </Card>
@@ -456,8 +487,8 @@ export default function ClientGeneral() {
 
       <Card>
         <CardHeader
-          title="Quick links"
-          description="Jump to the parts of your account you use most."
+          title={t("home.quickLinks")}
+          description={t("client.general.quickLinksDescription")}
         />
         <div className="grid gap-2 p-4 sm:grid-cols-2 lg:grid-cols-3">
           {quickLinks.map((link) => {
@@ -480,11 +511,11 @@ export default function ClientGeneral() {
       {upcomingEvents.length > 0 && (
         <Card>
           <CardHeader
-            title="Upcoming events"
-            description="Free live sessions from the Germany Assist team."
+            title={t("client.general.upcomingEvents")}
+            description={t("client.general.eventsDescription")}
             actions={
               <LinkButton to="/dashboard/events" variant="ghost">
-                View all
+                {t("home.viewAll")}
               </LinkButton>
             }
           />
@@ -499,14 +530,15 @@ export default function ClientGeneral() {
                     {event.title}
                   </span>
                   <span className="block text-xs text-slate-500">
-                    {formatDate(event.eventDate)}
-                    {event.startTime ? ` · ${event.startTime}` : ""}
+                    {event.startTime
+                      ? `${formatDate(event.eventDate)} · ${event.startTime}`
+                      : formatDate(event.eventDate)}
                   </span>
                 </span>
                 <Badge tone={event.registrationOpen === false ? "slate" : "green"}>
                   {event.registrationOpen === false
-                    ? "Registration closed"
-                    : "Registration open"}
+                    ? t("client.events.registrationClosed")
+                    : t("client.events.registrationOpen")}
                 </Badge>
               </li>
             ))}

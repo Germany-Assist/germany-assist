@@ -23,12 +23,13 @@ import TimelineCreationModal from "../../../../components/ui/dashboard/TimelineC
 import DashboardHeader from "../../../../components/ui/dashboard/DashboardHeader";
 import { useNavigate } from "react-router-dom";
 import { getErrorMessage } from "../../../../api/errorMessages";
+import { useT } from "../../../../i18n";
 
 const getServiceStatus = (service) => {
   const { status, isPaused } = service;
   if (isPaused)
     return {
-      label: "Paused",
+      labelKey: "provider.status.paused",
       color: "text-amber-500 bg-amber-500/10 border-amber-500/20",
       dot: "bg-amber-500",
     };
@@ -36,25 +37,25 @@ const getServiceStatus = (service) => {
   switch (status) {
     case "approved":
       return {
-        label: "Live",
+        labelKey: "provider.status.live",
         color: "text-emerald-500 bg-emerald-500/10 border-emerald-500/20",
         dot: "bg-emerald-500 animate-pulse",
       };
     case "pending":
       return {
-        label: "Pending Review",
+        labelKey: "provider.status.pendingReview",
         color: "text-amber-500 bg-amber-500/10 border-amber-500/20",
         dot: "bg-amber-500",
       };
     case "rejected":
       return {
-        label: "Rejected",
+        labelKey: "provider.status.rejected",
         color: "text-red-500 bg-red-500/10 border-red-500/20",
         dot: "bg-red-500",
       };
     default:
       return {
-        label: "Draft",
+        labelKey: "provider.status.draft",
         color: "text-zinc-400 bg-zinc-400/10 border-zinc-400/20",
         dot: "bg-zinc-400",
       };
@@ -62,6 +63,7 @@ const getServiceStatus = (service) => {
 };
 
 export default function ServiceProviderTimelines() {
+  const t = useT();
   const [services, setServices] = useState([]);
   const [meta, setMeta] = useState({ page: 1, totalPages: 1, total: 0 });
   const [loading, setLoading] = useState(false);
@@ -96,12 +98,12 @@ export default function ServiceProviderTimelines() {
       setStatusModalCon({
         isOpen: true,
         type: "error",
-        message: getErrorMessage(err),
+        message: getErrorMessage(err, t("provider.legacy.operationFailed")),
       });
     } finally {
       setLoading(false);
     }
-  }, [filters]);
+  }, [filters, t]);
 
   useEffect(() => {
     fetchGroupedData();
@@ -119,7 +121,7 @@ export default function ServiceProviderTimelines() {
       setStatusModalCon({
         isOpen: true,
         type: "success",
-        message: "Update posted successfully.",
+        message: t("provider.legacy.updatePosted"),
       });
       // Note: Posts usually don't affect the table view directly, but we refresh to be sure
       fetchGroupedData();
@@ -127,7 +129,7 @@ export default function ServiceProviderTimelines() {
       setStatusModalCon({
         isOpen: true,
         type: "error",
-        message: getErrorMessage(error),
+        message: getErrorMessage(error, t("provider.legacy.operationFailed")),
       });
     }
   };
@@ -160,13 +162,13 @@ export default function ServiceProviderTimelines() {
       setStatusModalCon({
         isOpen: true,
         type: "success",
-        message: "Timeline branch created.",
+        message: t("provider.legacy.timelineCreated"),
       });
     } catch (error) {
       setStatusModalCon({
         isOpen: true,
         type: "error",
-        message: getErrorMessage(error),
+        message: getErrorMessage(error, t("provider.legacy.operationFailed")),
       });
     }
   };
@@ -191,13 +193,13 @@ export default function ServiceProviderTimelines() {
       setStatusModalCon({
         isOpen: true,
         type: "success",
-        message: "Timeline archived.",
+        message: t("provider.legacy.timelineArchived"),
       });
     } catch (error) {
       setStatusModalCon({
         isOpen: true,
         type: "error",
-        message: getErrorMessage(error),
+        message: getErrorMessage(error, t("provider.legacy.operationFailed")),
       });
     }
   };
@@ -206,7 +208,7 @@ export default function ServiceProviderTimelines() {
       isOpen: true,
       type: "operation",
       message:
-        "Archive this tier? It will be removed from your catalog and customer view.",
+        t("provider.legacy.archiveTier"),
       onConfirm: () => executeArchive(timelineId, serviceId),
       onClose: () => setStatusModalCon(null),
     });
@@ -215,17 +217,19 @@ export default function ServiceProviderTimelines() {
   const groupedColumns = useMemo(
     () => [
       {
-        header: "Service Group",
+        header: t("provider.legacy.serviceGroup"),
         render: (service) => (
           <TransactionCell
             title={service.title}
-            subtext={`${service.category} • ${service.timelines?.timelines?.length || 0} Branches`}
+            subtext={`${service.category} • ${t("provider.legacy.branches", {
+              count: service.timelines?.timelines?.length || 0,
+            })}`}
             icon={LayoutGrid}
           />
         ),
       },
       {
-        header: "Timeline Branches",
+        header: t("provider.legacy.timelineBranches"),
         render: (service) => (
           <div className="flex flex-col gap-3 py-4 min-w-[400px]">
             {service.timelines?.timelines?.map((timeline) => (
@@ -241,13 +245,15 @@ export default function ServiceProviderTimelines() {
                     </h4>
                     <div className="flex items-center gap-2 mt-1">
                       <span className="text-[9px] font-semibold text-zinc-400 uppercase tracking-wider">
-                        ID: {timeline.id}
+                        {t("provider.legacy.idLabel", { id: timeline.id })}
                       </span>
                       <div className="h-1 w-1 rounded-full bg-zinc-300" />
                       <div className="flex items-center gap-1">
                         <Users size={10} className="text-zinc-400" />
                         <span className="text-[9px] font-bold text-zinc-500">
-                          {timeline.maxParticipants || "∞"} Spots
+                          {t("provider.legacy.spots", {
+                            count: timeline.maxParticipants || "∞",
+                          })}
                         </span>
                       </div>
                     </div>
@@ -264,7 +270,7 @@ export default function ServiceProviderTimelines() {
                     <Timer size={11} className="text-amber-500" />
                     <div className="flex flex-col leading-none">
                       <span className="text-[7px] font-bold uppercase text-amber-600 mb-0.5">
-                        Registration
+                        {t("provider.legacy.registration")}
                       </span>
                       <span className="text-[10px] font-bold text-zinc-800 dark:text-zinc-200">
                         {new Date(timeline.deadlineDate).toLocaleDateString(
@@ -280,7 +286,7 @@ export default function ServiceProviderTimelines() {
                     <Calendar size={11} className="text-emerald-500" />
                     <div className="flex flex-col leading-none">
                       <span className="text-[7px] font-bold uppercase text-emerald-600 mb-0.5">
-                        Starts
+                        {t("provider.legacy.starts")}
                       </span>
                       <span className="text-[10px] font-bold text-zinc-800 dark:text-zinc-200">
                         {new Date(timeline.startDate).toLocaleDateString(
@@ -295,7 +301,7 @@ export default function ServiceProviderTimelines() {
                   <div className="flex items-center gap-2 px-2.5 py-1.5 bg-zinc-50 dark:bg-white/5 border border-zinc-200 dark:border-white/10 rounded-xl">
                     <div className="flex flex-col leading-none">
                       <span className="text-[7px] font-bold uppercase text-zinc-500 mb-0.5">
-                        Ends
+                        {t("provider.legacy.ends")}
                       </span>
                       <span className="text-[10px] font-bold text-zinc-800 dark:text-zinc-200">
                         {new Date(timeline.endDate).toLocaleDateString(
@@ -313,7 +319,7 @@ export default function ServiceProviderTimelines() {
                     onClick={() => setSelectedTimelineId(timeline.id)}
                     className="flex-1 flex items-center justify-center gap-2 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-[10px] font-bold uppercase shadow-sm shadow-blue-200 transition-all active:scale-95"
                   >
-                    <Signpost size={12} strokeWidth={2.5} /> Post Update
+                    <Signpost size={12} strokeWidth={2.5} /> {t("provider.legacy.postUpdate")}
                   </button>
 
                   <button
@@ -321,7 +327,7 @@ export default function ServiceProviderTimelines() {
                       navigate(`/provider/timeline/${timeline.id}`)
                     }
                     className="p-2 bg-zinc-100 dark:bg-white/10 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-white dark:hover:text-zinc-900 rounded-xl transition-all"
-                    title="View Details"
+                    title={t("provider.legacy.viewDetails")}
                   >
                     <Eye size={14} />
                   </button>
@@ -331,7 +337,7 @@ export default function ServiceProviderTimelines() {
                       handleArchiveRequest(timeline.id, service.id)
                     }
                     className="p-2 text-zinc-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-xl transition-all"
-                    title="Archive"
+                    title={t("provider.myServices.archive")}
                   >
                     <Archive size={14} />
                   </button>
@@ -342,7 +348,7 @@ export default function ServiceProviderTimelines() {
         ),
       },
       {
-        header: "Status",
+        header: t("provider.table.status"),
         render: (service) => {
           const status = getServiceStatus(service);
           return (
@@ -351,26 +357,26 @@ export default function ServiceProviderTimelines() {
             >
               <span className={`w-1.5 h-1.5 rounded-full ${status.dot}`} />
               <span className="text-[10px] font-black uppercase">
-                {status.label}
+                {t(status.labelKey)}
               </span>
             </div>
           );
         },
       },
       {
-        header: "Action",
+        header: t("provider.table.action"),
         align: "right",
         render: (service) => (
           <ActionGroup
             actions={[
               {
-                label: "Add Timeline",
+                label: t("provider.legacy.addTimeline"),
                 show: true,
                 onClick: () => setAddingNewTimelineId(service.id),
                 variant: "emerald",
               },
               {
-                label: "View",
+                label: t("provider.common.view"),
                 show: true,
                 onClick: () => navigate(`/provider/service/${service.id}`),
                 variant: "outline",
@@ -380,14 +386,14 @@ export default function ServiceProviderTimelines() {
         ),
       },
     ],
-    [services, navigate],
+    [services, navigate, t],
   );
 
   return (
     <div className="max-w-7xl mx-auto space-y-6 p-6">
       <DashboardHeader
-        title="Timeline Management"
-        subtitle="Control scheduling, registration deadlines, and branches"
+        title={t("provider.legacy.timelineManagement")}
+        subtitle={t("provider.legacy.timelineSubtitle")}
       />
       <FilterContainer
         searchValue={filters.title}

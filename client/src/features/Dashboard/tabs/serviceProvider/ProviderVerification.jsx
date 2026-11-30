@@ -26,8 +26,10 @@ import { useMeta } from "../../../../contexts/MetadataContext";
 import DashboardHeader from "../../../../components/ui/dashboard/DashboardHeader";
 import StatusModal from "../../../../components/ui/StatusModal";
 import { getErrorMessage } from "../../../../api/errorMessages";
+import { useT } from "../../../../i18n";
 
 const VerificationHub = () => {
+  const t = useT();
   const { categories } = useMeta();
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -50,7 +52,7 @@ const VerificationHub = () => {
       setStatusModalCon({
         isOpen: true,
         type: "error",
-        message: getErrorMessage(err),
+        message: getErrorMessage(err, t("provider.legacy.operationFailed")),
       });
     } finally {
       setLoading(false);
@@ -112,7 +114,7 @@ const VerificationHub = () => {
       setStatusModalCon({
         isOpen: true,
         type: "success",
-        message: "Your application is now under review.",
+        message: t("provider.verification.underReviewSuccess"),
         onClose: () => {
           setStatusModalCon(null);
           setFiles({ verificationImage: null, verificationDocument: null });
@@ -123,7 +125,7 @@ const VerificationHub = () => {
       setStatusModalCon({
         isOpen: true,
         type: "error",
-        message: getErrorMessage(err),
+        message: getErrorMessage(err, t("provider.legacy.operationFailed")),
       });
     } finally {
       setSubmitting(false);
@@ -140,7 +142,8 @@ const VerificationHub = () => {
   const currentItem = getCurrentItem();
   const currentStatus = currentItem?.status || null;
   const activeCategoryLabel =
-    categories.find((c) => c.id === activeTarget)?.label || "Identity";
+    categories.find((c) => c.id === activeTarget)?.label ||
+      t("provider.verification.identityShort");
 
   return (
     <div className="max-w-7xl mx-auto p-6 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
@@ -150,8 +153,8 @@ const VerificationHub = () => {
       />
 
       <DashboardHeader
-        title="Verification Hub"
-        subtitle="Manage your professional credentials and identity"
+        title={t("provider.nav.verificationCentre")}
+        subtitle={t("provider.verification.hubSubtitle")}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -159,11 +162,11 @@ const VerificationHub = () => {
         <div className="lg:col-span-4 space-y-6">
           <section>
             <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-zinc-500 ml-4 mb-4">
-              Core Verification
+              {t("provider.verification.core")}
             </h4>
             <VerificationTab
               icon={Fingerprint}
-              label="Identity"
+              label={t("provider.verification.identityShort")}
               status={
                 verificationList.find((v) => v.type === "identity")?.status
               }
@@ -174,7 +177,7 @@ const VerificationHub = () => {
 
           <section>
             <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-zinc-500 ml-4 mb-4">
-              Category Badges
+              {t("provider.verification.categoryBadges")}
             </h4>
             <div className="space-y-2">
               {categories.map((cat) => (
@@ -201,10 +204,12 @@ const VerificationHub = () => {
                 <ShieldCheck size={56} strokeWidth={1.5} />
               </div>
               <h2 className="text-3xl font-black uppercase tracking-tighter italic">
-                Verified
+                {t("home.verified")}
               </h2>
               <p className="text-zinc-500 text-sm max-w-xs mx-auto">
-                Your {activeCategoryLabel} is fully verified.
+                {t("provider.verification.fullyVerified", {
+                  label: activeCategoryLabel,
+                })}
               </p>
             </div>
           ) : currentStatus === "pending" ? (
@@ -213,10 +218,10 @@ const VerificationHub = () => {
                 <Loader2 size={48} className="animate-spin" />
               </div>
               <h2 className="text-3xl font-black uppercase tracking-tighter italic">
-                Reviewing
+                {t("provider.verification.reviewing")}
               </h2>
               <p className="text-zinc-500 text-sm max-w-xs mx-auto">
-                Our team is reviewing your documents.
+                {t("provider.verification.reviewingText")}
               </p>
             </div>
           ) : currentStatus === "rejected" ? (
@@ -226,18 +231,17 @@ const VerificationHub = () => {
               </div>
               <div className="space-y-2">
                 <h2 className="text-3xl font-black uppercase tracking-tighter italic text-red-500">
-                  Rejected
+                  {t("provider.status.rejected")}
                 </h2>
                 <p className="text-zinc-400 text-sm max-w-md mx-auto">
-                  This verification request has been permanently declined by our
-                  compliance team.
+                  {t("provider.verification.rejectedText")}
                 </p>
               </div>
 
               {currentItem.adminNote && (
                 <div className="w-full max-w-md p-6 bg-red-500/5 border border-red-500/10 rounded-[2rem] text-left">
                   <span className="text-[10px] font-black uppercase text-red-400 tracking-widest">
-                    Rejection Reason
+                    {t("provider.verification.rejectionReason")}
                   </span>
                   <p className="text-zinc-300 text-sm italic mt-2">
                     "{currentItem.adminNote}"
@@ -246,12 +250,16 @@ const VerificationHub = () => {
               )}
 
               <a
-                href={`mailto:support@yourdomain.com?subject=Verification Rejection - ${activeCategoryLabel}`}
+                href={`mailto:support@yourdomain.com?subject=${encodeURIComponent(
+                  t("provider.verification.appealSubject", {
+                    category: activeCategoryLabel,
+                  }),
+                )}`}
                 className="flex items-center gap-3 px-8 py-4 bg-white/5 hover:bg-white/10 border border-white/5 rounded-2xl transition-all"
               >
                 <Mail size={18} className="text-zinc-400" />
                 <span className="text-xs font-black uppercase tracking-widest">
-                  Appeal to Support
+                  {t("provider.verification.appeal")}
                 </span>
               </a>
             </div>
@@ -260,7 +268,7 @@ const VerificationHub = () => {
               <header className="flex justify-between items-end">
                 <div className="space-y-1">
                   <span className="text-[10px] font-black text-blue-500 uppercase tracking-widest">
-                    Verification Step
+                    {t("provider.verification.step")}
                   </span>
                   <h2 className="text-3xl font-black uppercase tracking-tighter italic leading-none">
                     {activeCategoryLabel}
@@ -279,7 +287,7 @@ const VerificationHub = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <UploadBox
-                  label="Reference Image"
+                  label={t("provider.verification.referenceImage")}
                   file={files.verificationImage}
                   type="image"
                   onChange={(f) =>
@@ -290,7 +298,7 @@ const VerificationHub = () => {
                   }
                 />
                 <UploadBox
-                  label="Official Document"
+                  label={t("provider.verification.officialDocument")}
                   file={files.verificationDocument}
                   type="pdf"
                   onChange={(f) =>
@@ -316,8 +324,8 @@ const VerificationHub = () => {
                   <UploadCloud size={20} />
                 )}
                 {currentStatus === "adminRequest"
-                  ? "Resubmit Fixes"
-                  : "Submit Verification"}
+                  ? t("provider.verification.resubmit")
+                  : t("provider.verification.submitVerification")}
               </button>
             </div>
           )}
@@ -330,23 +338,28 @@ const VerificationHub = () => {
 /* --- TAB COMPONENT --- */
 // eslint-disable-next-line no-unused-vars
 const VerificationTab = ({ icon: IconComponent, label, status, isActive, onClick }) => {
+  const t = useT();
   const statusConfig = {
     approved: {
       color: "text-emerald-500",
       bg: "bg-emerald-500/10",
-      label: "Verified",
+      labelKey: "home.verified",
     },
     pending: {
       color: "text-amber-500",
       bg: "bg-amber-500/10",
-      label: "In Review",
+      labelKey: "provider.status.inReview",
     },
     adminRequest: {
       color: "text-blue-400",
       bg: "bg-blue-400/10",
-      label: "Action",
+      labelKey: "provider.verification.action",
     },
-    rejected: { color: "text-red-400", bg: "bg-red-400/10", label: "Rejected" },
+    rejected: {
+      color: "text-red-400",
+      bg: "bg-red-400/10",
+      labelKey: "provider.status.rejected",
+    },
   };
   const current = statusConfig[status];
 
@@ -371,7 +384,7 @@ const VerificationTab = ({ icon: IconComponent, label, status, isActive, onClick
         <div
           className={`px-3 py-1 rounded-full text-[8px] font-black uppercase ${current.bg} ${current.color}`}
         >
-          {current.label}
+          {t(current.labelKey)}
         </div>
       ) : (
         <ChevronRight
@@ -385,6 +398,7 @@ const VerificationTab = ({ icon: IconComponent, label, status, isActive, onClick
 
 /* --- UPLOAD COMPONENT --- */
 const UploadBox = ({ label, file, type, onChange, onClear }) => {
+  const t = useT();
   const isImage = type === "image";
   return (
     <div className="space-y-4">
@@ -405,7 +419,9 @@ const UploadBox = ({ label, file, type, onChange, onClear }) => {
               </div>
             )}
             <button
+              type="button"
               onClick={onClear}
+              aria-label={t("provider.verification.removeFile")}
               className="absolute top-4 right-4 p-2 bg-red-500 text-white rounded-xl shadow-lg"
             >
               <X size={14} />
@@ -415,7 +431,9 @@ const UploadBox = ({ label, file, type, onChange, onClear }) => {
           <label className="w-full h-full flex flex-col items-center justify-center cursor-pointer">
             <Plus size={24} className="text-zinc-600 mb-2" />
             <span className="text-[10px] font-black text-zinc-500 uppercase tracking-widest">
-              Select {type}
+              {isImage
+                ? t("provider.verification.selectImage")
+                : t("provider.verification.selectPdf")}
             </span>
             <input
               type="file"

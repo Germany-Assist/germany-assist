@@ -17,6 +17,7 @@ import {
 import { useProfile } from "../../../../contexts/ProfileContext";
 import { uploadProfileImage } from "../../../../api/profile";
 import { resendVerificationEmail } from "../../../../api/authService";
+import { useT } from "../../../../i18n/index.jsx";
 import {
   Avatar,
   Badge,
@@ -31,9 +32,11 @@ import {
   PageHeader,
   errorText,
   formatDate,
+  roleLabel,
 } from "../../clientUi";
 
 export default function ClientProfile() {
+  const t = useT();
   const { profile, loading, error, fetchProfile, setProfile } = useProfile();
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
@@ -51,11 +54,11 @@ export default function ClientProfile() {
     setUploadError("");
 
     if (!file.type.startsWith("image/")) {
-      setUploadError("Choose an image file (JPEG, PNG or WebP).");
+      setUploadError(t("client.profile.imageTypeError"));
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      setUploadError("The image must be 5 MB or smaller.");
+      setUploadError(t("client.profile.imageSizeError"));
       return;
     }
 
@@ -65,15 +68,17 @@ export default function ClientProfile() {
     try {
       const response = await uploadProfileImage(formData);
       const url = response?.publicUrls?.[0]?.url;
-      if (!url) throw new Error("The upload did not return an image URL.");
+      if (!url) throw new Error(t("client.profile.uploadMissingUrl"));
       setProfile((current) => (current ? { ...current, image: url } : current));
       setVerificationState({
         loading: false,
-        message: "Your profile photo was updated.",
+        message: t("client.profile.uploadSuccess"),
         tone: "success",
       });
     } catch (err) {
-      setUploadError(errorText(err, "The photo could not be uploaded. Try again."));
+      setUploadError(
+        errorText(err, t("client.profile.uploadError"), t),
+      );
     } finally {
       setUploading(false);
     }
@@ -86,13 +91,19 @@ export default function ClientProfile() {
       await resendVerificationEmail(profile.email);
       setVerificationState({
         loading: false,
-        message: `Verification email sent to ${profile.email}.`,
+        message: t("client.profile.verificationSent", null, {
+          email: profile.email,
+        }),
         tone: "success",
       });
     } catch (err) {
       setVerificationState({
         loading: false,
-        message: errorText(err, "The verification email could not be sent."),
+        message: errorText(
+          err,
+          t("client.profile.verificationError"),
+          t,
+        ),
         tone: "error",
       });
     }
@@ -101,8 +112,11 @@ export default function ClientProfile() {
   if (loading && !profile) {
     return (
       <div className="space-y-5">
-        <PageHeader title="Your profile" description="Loading your account details…" />
-        <LoadingState label="Loading profile" rows={3} />
+        <PageHeader
+          title={t("client.profile.title")}
+          description={t("client.profile.loadingDescription")}
+        />
+        <LoadingState label={t("client.profile.loading")} rows={3} />
       </div>
     );
   }
@@ -110,10 +124,14 @@ export default function ClientProfile() {
   if (error && !profile) {
     return (
       <div className="space-y-5">
-        <PageHeader title="Your profile" />
+        <PageHeader title={t("client.profile.title")} />
         <ErrorState
-          title="Profile unavailable"
-          message={errorText(error, "Could not load your profile.")}
+          title={t("client.profile.unavailable")}
+          message={errorText(
+            error,
+            t("client.profile.loadError"),
+            t,
+          )}
           onRetry={fetchProfile}
         />
       </div>
@@ -123,15 +141,15 @@ export default function ClientProfile() {
   if (!profile) {
     return (
       <div className="space-y-5">
-        <PageHeader title="Your profile" />
+        <PageHeader title={t("client.profile.title")} />
         <Card>
           <EmptyState
             icon={UserRound}
-            title="No profile data"
-            description="We could not find your account details. Refresh the page or sign in again."
+            title={t("client.profile.noDataTitle")}
+            description={t("client.profile.noDataBody")}
             action={
               <Button variant="secondary" icon={RefreshCw} onClick={fetchProfile}>
-                Try again
+                {t("common.retry")}
               </Button>
             }
           />
@@ -141,14 +159,15 @@ export default function ClientProfile() {
   }
 
   const fullName =
-    [profile.firstName, profile.lastName].filter(Boolean).join(" ") || "Your account";
+    [profile.firstName, profile.lastName].filter(Boolean).join(" ") ||
+    t("client.profile.yourAccount");
   const favorites = Array.isArray(profile.favorites) ? profile.favorites : [];
 
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Your profile"
-        description="These are the account details Germany Assist uses for your orders and messages."
+        title={t("client.profile.title")}
+        description={t("client.profile.description")}
       />
 
       {verificationState.message && (
@@ -182,10 +201,12 @@ export default function ClientProfile() {
                 ) : (
                   <Camera size={16} aria-hidden="true" />
                 )}
-                {uploading ? "Uploading…" : "Change photo"}
+                {uploading
+                  ? t("client.profile.uploading")
+                  : t("client.profile.changePhoto")}
               </label>
               <p id="profile-photo-hint" className="mt-1.5 text-center text-xs text-slate-500 sm:text-left">
-                JPEG, PNG or WebP, up to 5 MB.
+                {t("client.profile.photoHint")}
               </p>
               {uploadError && (
                 <p id="profile-photo-error" role="alert" className="mt-1.5 text-center text-xs text-rose-700 sm:text-left">
@@ -201,19 +222,23 @@ export default function ClientProfile() {
             </h1>
             <p className="mt-1 flex items-center gap-2 text-sm text-slate-500">
               <Mail size={15} aria-hidden="true" />
-              {profile.email || "No email on file"}
+              {profile.email || t("client.profile.noEmail")}
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <Badge tone="slate">{profile.role ? profile.role.replaceAll("_", " ") : "Member"}</Badge>
+              <Badge tone="slate">
+                {profile.role
+                  ? roleLabel(profile.role, t)
+                  : t("client.sidebar.member")}
+              </Badge>
               {profile.isVerified ? (
                 <Badge tone="green">
                   <BadgeCheck size={13} aria-hidden="true" />
-                  Email verified
+                  {t("client.profile.emailVerified")}
                 </Badge>
               ) : (
                 <Badge tone="amber">
                   <MailWarning size={13} aria-hidden="true" />
-                  Email not verified
+                  {t("client.profile.emailNotVerified")}
                 </Badge>
               )}
             </div>
@@ -225,7 +250,7 @@ export default function ClientProfile() {
             <div className="flex items-start gap-3 text-sm text-amber-900">
               <ShieldCheck size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
               <p>
-                Verify your email address so we can send order and dispute updates.
+                {t("client.profile.verifyPrompt")}
               </p>
             </div>
             <Button
@@ -234,7 +259,7 @@ export default function ClientProfile() {
               onClick={handleResendVerification}
               disabled={!profile.email}
             >
-              Resend verification email
+              {t("client.profile.resend")}
             </Button>
           </div>
         )}
@@ -242,47 +267,63 @@ export default function ClientProfile() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
-          <CardHeader title="Account details" />
+          <CardHeader title={t("client.profile.accountDetails")} />
           <dl className="grid gap-5 p-5 sm:grid-cols-2">
-            <Detail label="First name" value={profile.firstName} />
-            <Detail label="Last name" value={profile.lastName} />
-            <Detail label="Email" value={profile.email} />
             <Detail
-              label="Date of birth"
+              label={t("common.firstName")}
+              value={profile.firstName}
+            />
+            <Detail
+              label={t("common.lastName")}
+              value={profile.lastName}
+            />
+            <Detail label={t("common.email")} value={profile.email} />
+            <Detail
+              label={t("client.profile.dob")}
               value={profile.dob ? formatDate(profile.dob) : null}
               icon={CalendarDays}
             />
             <Detail
-              label="Account type"
-              value={profile.relatedType ? String(profile.relatedType).replaceAll("_", " ") : null}
+              label={t("client.profile.accountType")}
+              value={
+                profile.relatedType
+                  ? roleLabel(profile.relatedType, t)
+                  : null
+              }
             />
             <Detail
-              label="Email verification"
-              value={profile.isVerified ? "Verified" : "Not verified"}
+              label={t("client.profile.emailVerification")}
+              value={
+                profile.isVerified
+                  ? t("home.verified")
+                  : t("client.profile.notVerified")
+              }
             />
           </dl>
         </Card>
 
         <Card>
           <CardHeader
-            title={`Saved services (${favorites.length})`}
+            title={t("client.profile.savedServicesCount", null, {
+              count: favorites.length,
+            })}
             actions={
               <Link
                 to="/dashboard/favorite"
                 className="inline-flex min-h-11 items-center text-sm font-semibold text-sky-700 hover:text-sky-800"
               >
-                Manage
+                {t("client.profile.manage")}
               </Link>
             }
           />
           {favorites.length === 0 ? (
             <EmptyState
               icon={Heart}
-              title="Nothing saved yet"
-              description="Save a service from its page to find it here later."
+              title={t("client.profile.nothingSaved")}
+              description={t("client.profile.nothingSavedBody")}
               action={
                 <LinkButton to="/services" variant="secondary" icon={Sparkles}>
-                  Browse services
+                  {t("home.browseServices")}
                 </LinkButton>
               }
             />
@@ -295,7 +336,8 @@ export default function ClientProfile() {
                     className="block px-5 py-3 transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sky-700"
                   >
                     <span className="block truncate text-sm font-semibold text-slate-900">
-                      {favorite.service?.title || "Saved service"}
+                      {favorite.service?.title ||
+                        t("client.favorites.savedService")}
                     </span>
                     {favorite.service?.description && (
                       <span className="mt-0.5 line-clamp-1 block text-sm text-slate-500">
@@ -312,27 +354,43 @@ export default function ClientProfile() {
 
       <Card>
         <CardHeader
-          title="Useful links"
-          description="Everything else in your client account."
+          title={t("client.profile.usefulLinks")}
+          description={t("client.profile.usefulLinksDescription")}
         />
         <div className="grid gap-2 p-4 sm:grid-cols-2 lg:grid-cols-4">
-          <QuickLink to="/dashboard/orders" icon={ShoppingBag} label="Your orders" />
-          <QuickLink to="/dashboard/favorite" icon={Heart} label="Saved services" />
-          <QuickLink to="/dashboard/disputes" icon={ShieldCheck} label="Dispute centre" />
-          <QuickLink to="/services" icon={Sparkles} label="Browse services" />
+          <QuickLink
+            to="/dashboard/orders"
+            icon={ShoppingBag}
+            label={t("client.orders.title")}
+          />
+          <QuickLink
+            to="/dashboard/favorite"
+            icon={Heart}
+            label={t("home.savedServices")}
+          />
+          <QuickLink
+            to="/dashboard/disputes"
+            icon={ShieldCheck}
+            label={t("client.common.disputeCentre")}
+          />
+          <QuickLink
+            to="/services"
+            icon={Sparkles}
+            label={t("home.browseServices")}
+          />
         </div>
       </Card>
 
       <div className="flex items-center gap-2 text-sm text-slate-500">
         <CheckCircle2 size={16} aria-hidden="true" />
-        Profile details are managed by Germany Assist support. Contact support if
-        something is incorrect.
+        {t("client.profile.managedBySupport")}
       </div>
     </div>
   );
 }
 
 function Detail({ label, value, icon: Icon }) {
+  const t = useT();
   return (
     <div>
       <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
@@ -340,7 +398,7 @@ function Detail({ label, value, icon: Icon }) {
       </dt>
       <dd className="mt-1 flex items-center gap-2 text-sm font-medium text-slate-800">
         {Icon && <Icon size={15} className="text-slate-400" aria-hidden="true" />}
-        {value || "Not provided"}
+        {value || t("client.common.notProvided")}
       </dd>
     </div>
   );

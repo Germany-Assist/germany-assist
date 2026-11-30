@@ -6,7 +6,11 @@ import TermsCheckbox from "./TermsCheckbox";
 import SectionHeader from "./SectionHeader";
 import CountrySelect from "./CountrySelect";
 import { checkEmailExists } from "../../../api/authService";
+import { useT } from "../../../i18n";
 import { validateField, validateEmail } from "../utils/validation";
+
+const EMAIL_EXISTS_ERROR = "auth.validation.emailExists";
+const TERMS_REQUIRED_ERROR = "auth.signup.termsRequired";
 
 const initialFormData = {
   firstName: "",
@@ -86,6 +90,7 @@ const BasicInfoForm = ({
   setError,
   initialValues,
 }) => {
+  const t = useT();
   const [formData, setFormData] = useState(initialFormData);
   const [errors, setErrors] = useState(initialErrors);
   const [showPassword, setShowPassword] = useState(false);
@@ -130,13 +135,12 @@ const BasicInfoForm = ({
       if (exists) {
         setErrors((prev) => ({
           ...prev,
-          email: "This email is already registered",
+          email: EMAIL_EXISTS_ERROR,
         }));
       } else {
         setErrors((prev) => ({
           ...prev,
-          email:
-            prev.email === "This email is already registered" ? "" : prev.email,
+          email: prev.email === EMAIL_EXISTS_ERROR ? "" : prev.email,
         }));
       }
     } catch (err) {
@@ -158,7 +162,7 @@ const BasicInfoForm = ({
       const newErrors = { ...prev, [field]: fieldError };
       if (
         field !== "email" &&
-        prev.email === "This email is already registered"
+        prev.email === EMAIL_EXISTS_ERROR
       ) {
         newErrors.email = prev.email;
       }
@@ -223,7 +227,7 @@ const BasicInfoForm = ({
     });
 
     if (!agreedToTerms) {
-      newErrors.terms = "You must agree to the Terms and Privacy Policy";
+      newErrors.terms = TERMS_REQUIRED_ERROR;
       isValid = false;
     }
 
@@ -241,7 +245,7 @@ const BasicInfoForm = ({
       if (exists) {
         setErrors((prev) => ({
           ...prev,
-          email: "This email is already registered",
+          email: EMAIL_EXISTS_ERROR,
         }));
         return;
       }
@@ -260,19 +264,19 @@ const BasicInfoForm = ({
         onClick={onBack}
         className="flex items-center justify-center gap-1.5 border border-[#E5E7EB] rounded-lg py-1.5 px-2.75 text-sm text-[#6B7280] cursor-pointer transition-all hover:border-[#93b4f7] hover:text-[#111827] mb-5 pl-2.5 pr-2.5"
       >
-        <span className="flex items-center">←</span> Back
+        <span className="flex items-center">←</span> {t("common.back")}
       </button>
 
       <div className="text-xl font-bold text-[#111827] mb-1">
         {role === "provider"
           ? subRole === "company"
-            ? "Company / Organization Account"
-            : "Freelancer Account"
-          : "Individual Account"}
+            ? t("auth.basic.accountCompany")
+            : t("auth.basic.accountFreelancer")
+          : t("auth.role.guide.individualTitle")}
       </div>
 
       <div className="text-sm text-[#6B7280] mb-5.5">
-        Independent professional · Badge verification
+        {t("auth.basic.subtitle")}
       </div>
 
       {(error || errors.general) && (
@@ -295,80 +299,82 @@ const BasicInfoForm = ({
       <div className="relative flex items-center mb-6">
         <div className="flex-grow border-t border-gray-200"></div>
         <span className="mx-4 flex-shrink text-gray-500 text-sm">
-          or create account with email
+          {t("auth.basic.orEmail")}
         </span>
         <div className="flex-grow border-t border-gray-200"></div>
       </div>
 
       <div className="mb-5">
-        <SectionHeader title="Basic Information" required />
+        <SectionHeader title={t("auth.basic.sectionBasic")} required />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
           <FormInput
-            label="First Name"
+            label={t("common.firstName")}
             value={formData.firstName}
             onChange={(value) => updateField("firstName", value)}
-            placeholder="Ahmed"
+            placeholder={t("auth.basic.firstNamePlaceholder")}
             required
-            error={errors.firstName}
+            error={errors.firstName ? t(errors.firstName) : ""}
             inputBaseStyle={inputBaseStyle}
           />
           <FormInput
-            label="Last Name"
+            label={t("common.lastName")}
             value={formData.lastName}
             onChange={(value) => updateField("lastName", value)}
-            placeholder="Mohamed"
+            placeholder={t("auth.basic.lastNamePlaceholder")}
             required
-            error={errors.lastName}
+            error={errors.lastName ? t(errors.lastName) : ""}
             inputBaseStyle={inputBaseStyle}
           />
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
           <CountrySelect
-            label="Nationality"
+            label={t("common.nationality")}
             value={formData.nationality}
             onChange={(value) => updateField("nationality", value)}
-            placeholder="Select your nationality"
+            placeholder={t("auth.basic.nationalityPlaceholder")}
             required
-            error={errors.nationality}
+            error={errors.nationality ? t(errors.nationality) : ""}
             inputBaseStyle={inputBaseStyle}
           />
           <CountrySelect
-            label="Country of Residence"
+            label={t("common.countryOfResidence")}
             value={formData.countryOfResidence}
             onChange={(value) => updateField("countryOfResidence", value)}
-            placeholder="Select country"
+            placeholder={t("auth.basic.countryPlaceholder")}
             required
-            error={errors.countryOfResidence}
+            error={
+              errors.countryOfResidence ? t(errors.countryOfResidence) : ""
+            }
             inputBaseStyle={inputBaseStyle}
           />
         </div>
 
         <p className="text-xs text-[#6B7280] mt-[-1rem] mb-4">
-          Enter your name exactly as it appears on your passport or official ID.
+          {t("auth.basic.nameHint")}
         </p>
 
         <div className="flex flex-col gap-4 mb-6">
           <FormInput
-            label="Email"
+            label={t("common.email")}
             type="email"
             value={formData.email}
             onChange={(value) => updateField("email", value)}
             onBlur={() => handleEmailCheck(formData.email)}
-            placeholder="your@email.com"
+            placeholder={t("auth.basic.emailPlaceholder")}
             required
-            error={errors.email}
+            error={errors.email ? t(errors.email) : ""}
             inputBaseStyle={inputBaseStyle}
             autoComplete="email"
           />
           <FormInput
-            label="Phone Number"
+            label={t("common.phone")}
             type="tel"
             value={formData.phone}
             onChange={(value) => updateField("phone", value)}
-            placeholder="+20 100 000 0000"
+            placeholder={t("auth.basic.phonePlaceholder")}
             required
-            error={errors.phone}
+            error={errors.phone ? t(errors.phone) : ""}
             inputBaseStyle={inputBaseStyle}
           />
         </div>
@@ -376,12 +382,12 @@ const BasicInfoForm = ({
         {role === "provider" && subRole === "company" && (
           <div className="mb-6">
             <FormInput
-              label="Company Name"
+              label={t("common.companyName")}
               value={formData.companyName}
               onChange={(value) => updateField("companyName", value)}
-              placeholder="Official registered company name"
+              placeholder={t("auth.basic.companyPlaceholder")}
               required
-              error={errors.companyName}
+              error={errors.companyName ? t(errors.companyName) : ""}
               inputBaseStyle={inputBaseStyle}
             />
           </div>
@@ -389,24 +395,24 @@ const BasicInfoForm = ({
 
         <div className="flex flex-col gap-4 mb-6">
           <PasswordInput
-            label="Password"
+            label={t("common.password")}
             value={formData.password}
             onChange={(value) => updateField("password", value)}
-            placeholder="Create a password"
+            placeholder={t("auth.basic.passwordPlaceholder")}
             required
-            error={errors.password}
+            error={errors.password ? t(errors.password) : ""}
             showPassword={showPassword}
             onTogglePassword={() => setShowPassword(!showPassword)}
             showStrength
             inputBaseStyle={inputBaseStyle}
           />
           <PasswordInput
-            label="Confirm Password"
+            label={t("common.confirmPassword")}
             value={formData.confirmPassword}
             onChange={(value) => updateField("confirmPassword", value)}
-            placeholder="Repeat password"
+            placeholder={t("auth.basic.confirmPlaceholder")}
             required
-            error={errors.confirmPassword}
+            error={errors.confirmPassword ? t(errors.confirmPassword) : ""}
             showPassword={showConfirmPassword}
             onTogglePassword={() =>
               setShowConfirmPassword(!showConfirmPassword)
@@ -421,12 +427,10 @@ const BasicInfoForm = ({
             setAgreedToTerms(value);
             setErrors((prev) => ({
               ...prev,
-              terms: value
-                ? ""
-                : "You must agree to the Terms and Privacy Policy",
+              terms: value ? "" : TERMS_REQUIRED_ERROR,
             }));
           }}
-          error={errors.terms}
+          error={errors.terms ? t(errors.terms) : ""}
         />
       </div>
 
@@ -440,7 +444,9 @@ const BasicInfoForm = ({
             : "bg-[#024CEE] text-white cursor-pointer hover:bg-[#0341cc] hover:shadow-lg hover:-translate-y-0.5 active:scale-[0.98]"
         }`}
       >
-        {checkingEmail ? "Checking email…" : "Continue →"}
+        {checkingEmail
+          ? t("auth.basic.checkingEmail")
+          : `${t("common.continue")} →`}
       </button>
     </div>
   );

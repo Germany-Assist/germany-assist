@@ -1,7 +1,14 @@
 import React from "react";
+import { useT } from "../../../i18n/index.jsx";
 
 const WizardProgress = ({ currentStep }) => {
-  const steps = ["Basics", "Pricing", "Media", "Status"];
+  const t = useT();
+  const steps = [
+    t("service.create.steps.basics"),
+    t("service.create.steps.pricing"),
+    t("service.create.steps.media"),
+    t("service.create.steps.status"),
+  ];
   return (
     <nav className="relative py-6 transition-colors duration-700">
       <div className="flex items-center justify-center">

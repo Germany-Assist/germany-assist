@@ -1,9 +1,11 @@
 import React, { useId, useState } from "react";
 import { ImagePlus, Trash2 } from "lucide-react";
+import { useT } from "../../../i18n";
 
 const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
 
 const ProfileImageUpload = ({ file, onUpload, onRemove }) => {
+  const t = useT();
   const inputId = useId();
   const [error, setError] = useState("");
 
@@ -11,7 +13,7 @@ const ProfileImageUpload = ({ file, onUpload, onRemove }) => {
     const selectedFile = e.target.files[0];
     setError("");
     if (selectedFile && selectedFile.size > MAX_FILE_SIZE) {
-      setError("File size must be less than 2MB.");
+      setError(t("auth.file.tooLarge"));
       return;
     }
     if (selectedFile) onUpload(selectedFile);
@@ -33,10 +35,10 @@ const ProfileImageUpload = ({ file, onUpload, onRemove }) => {
         htmlFor={inputId}
         className="block text-sm font-medium text-[#111827] mb-1"
       >
-        Profile photo
+        {t("auth.profile.label")}
         <span className="text-[#6B7280] font-normal text-xs">
           {" "}
-          — optional, square 1:1
+          — {t("auth.profile.optional")}
         </span>
       </label>
       <div className="relative border-2 border-dashed border-[#E5E7EB] rounded-xl py-5 text-center bg-[#F9FAFB] transition-all focus-within:border-[#024CEE] focus-within:ring-2 focus-within:ring-[#024CEE] focus-within:ring-offset-2 hover:border-[#024CEE]">
@@ -53,11 +55,11 @@ const ProfileImageUpload = ({ file, onUpload, onRemove }) => {
           <div className="flex flex-col items-center">
             <img
               src={imgSrc}
-              alt="Profile photo preview"
+              alt={t("auth.profile.previewAlt")}
               className="w-20 h-20 rounded-xl object-cover mb-2"
               onError={(e) => {
                 e.target.src = "";
-                e.target.alt = "Image failed to load";
+                e.target.alt = t("auth.profile.imageFailed");
               }}
             />
             <div className="flex items-center gap-2">
@@ -65,12 +67,13 @@ const ProfileImageUpload = ({ file, onUpload, onRemove }) => {
                 htmlFor={inputId}
                 className="text-xs text-emerald-700 font-medium cursor-pointer underline underline-offset-2"
               >
-                {isFile ? file.name : "Current image"} — change
+                {isFile ? file.name : t("auth.profile.current")} —{" "}
+                {t("auth.profile.change")}
               </label>
               <button
                 type="button"
                 onClick={handleRemove}
-                aria-label="Remove profile photo"
+                aria-label={t("auth.profile.remove")}
                 className="w-11 h-11 flex items-center justify-center rounded-lg text-red-600 hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
               >
                 <Trash2 size={16} aria-hidden="true" />
@@ -83,10 +86,10 @@ const ProfileImageUpload = ({ file, onUpload, onRemove }) => {
               <ImagePlus size={26} aria-hidden="true" />
             </span>
             <span className="text-sm text-[#024CEE] font-medium">
-              Click to upload your photo
+              {t("auth.profile.upload")}
             </span>
             <span className="block text-xs text-[#9CA3AF] mt-0.5">
-              JPG or PNG — square (1:1) — min 400×400px — max 2MB
+              {t("auth.profile.specs")}
             </span>
           </label>
         )}

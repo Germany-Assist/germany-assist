@@ -7,8 +7,10 @@ import { useAuth } from "./contexts/AuthContext.jsx";
 import { useProfile } from "./contexts/ProfileContext.jsx";
 import { routesConfig } from "./config/routesConfig";
 import { filterRoutesByRole, isPrivatePath } from "./utils/routeUtils";
+import { useT } from "./i18n";
 
 function RouteFallback() {
+  const t = useT();
   return (
     <div
       role="status"
@@ -16,7 +18,7 @@ function RouteFallback() {
       className="min-h-screen flex flex-col items-center justify-center gap-3 text-slate-500"
     >
       <div className="w-8 h-8 border-4 border-sky-700 border-t-transparent rounded-full animate-spin" />
-      <span className="text-sm">Loading…</span>
+      <span className="text-sm">{t("common.loading", "Loading…")}</span>
     </div>
   );
 }

@@ -3,13 +3,18 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Clock, Search } from "lucide-react";
 import NavigationBar from "../components/ui/NavigationBar";
 import FooterSection from "../components/ui/FooterSection";
+import { useT } from "../i18n";
 
-function MaintenancePage({
-  nav = true,
-  eyebrow = "Coming soon",
-  title = "This area is coming soon",
-  description = "We're still building this part of Germany Assist. Check back soon for updates.",
-}) {
+function MaintenancePage({ nav = true, eyebrow, title, description }) {
+  const t = useT();
+  const resolvedEyebrow = eyebrow ?? t("public.maintenance.eyebrow", "Coming soon");
+  const resolvedTitle = title ?? t("public.maintenance.title", "This area is coming soon");
+  const resolvedDescription =
+    description ??
+    t(
+      "public.maintenance.description",
+      "We're still building this part of Germany Assist. Check back soon for updates.",
+    );
   const Shell = nav ? "main" : "section";
 
   return (
@@ -32,13 +37,13 @@ function MaintenancePage({
         </span>
 
         <p className="mt-6 text-xs font-bold uppercase tracking-[0.3em] text-sky-800 dark:text-sky-300">
-          {eyebrow}
+          {resolvedEyebrow}
         </p>
         <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl dark:text-white">
-          {title}
+          {resolvedTitle}
         </h1>
         <p className="mt-4 max-w-md text-base leading-relaxed text-slate-600 dark:text-slate-400">
-          {description}
+          {resolvedDescription}
         </p>
 
         {nav && (
@@ -48,13 +53,13 @@ function MaintenancePage({
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-sky-700 px-6 text-sm font-semibold text-white transition-colors hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
             >
               <Search className="h-4 w-4" aria-hidden="true" />
-              Browse services
+              {t("home.browseServices")}
             </Link>
             <Link
               to="/events"
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-6 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
             >
-              See free events
+              {t("public.maintenance.seeEvents", "See free events")}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>

@@ -15,6 +15,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { useProfile } from "../../../contexts/ProfileContext";
+import { useT } from "../../../i18n";
 import {
   getProviderProfile,
   updateProviderProfile,
@@ -38,7 +39,17 @@ import {
   C,
 } from "../ui";
 
+const serviceStatusKey = (status) =>
+  ({
+    approved: "provider.status.approved",
+    pending: "provider.status.underReview",
+    rejected: "provider.status.rejected",
+    draft: "provider.status.draft",
+    archived: "provider.status.archived",
+  })[status] || status;
+
 export default function Profile() {
+  const t = useT();
   const { profile, fetchProfile } = useProfile();
   const { snack, showSnack } = useSnack();
   const [provider, setProvider] = useState(null);
@@ -72,11 +83,11 @@ export default function Profile() {
         email: providerData.email || "",
       });
     } catch (err) {
-      setError(errorText(err));
+      setError(errorText(err, t));
     } finally {
       setLoading(false);
     }
-  }, [profile?.relatedId]);
+  }, [profile?.relatedId, t]);
 
   useEffect(() => {
     load();
@@ -84,7 +95,7 @@ export default function Profile() {
 
   const save = async () => {
     if (!form.name.trim()) {
-      setFormError("Your display name is required.");
+      setFormError(t("provider.profile.nameRequired"));
       return;
     }
     setSaving(true);
@@ -92,10 +103,10 @@ export default function Profile() {
     try {
       await updateProviderProfile(form);
       setEditOpen(false);
-      showSnack("Profile updated.");
+      showSnack(t("provider.profile.updated"));
       await Promise.all([load(), fetchProfile()]);
     } catch (err) {
-      setFormError(errorText(err));
+      setFormError(errorText(err, t));
     } finally {
       setSaving(false);
     }
@@ -103,19 +114,19 @@ export default function Profile() {
 
   const share = async () => {
     if (!profile?.relatedId) {
-      showSnack("Your public profile link is not available yet.", "error");
+      showSnack(t("provider.profile.linkUnavailable"), "error");
       return;
     }
     const url = `${window.location.origin}/service-provider/${profile?.relatedId}`;
     try {
       await navigator.clipboard.writeText(url);
-      showSnack("Profile link copied.");
+      showSnack(t("provider.profile.linkCopied"));
     } catch {
-      showSnack("Could not copy the link.", "error");
+      showSnack(t("provider.profile.copyFailed"), "error");
     }
   };
 
-  if (loading) return <Loading label="Loading your profile…" />;
+  if (loading) return <Loading label={t("provider.profile.loading")} />;
 
   const initials = (provider?.name || "GA")
     .split(" ")
@@ -130,18 +141,18 @@ export default function Profile() {
     <div style={{ animation: "fadeUp 0.3s ease both" }}>
       {snack}
       <PageHeader
-        title="My Profile"
-        subtitle="This is what clients see before they order. A complete profile builds trust."
+        title={t("provider.profile.title")}
+        subtitle={t("provider.profile.subtitle")}
         actions={
           <>
             <Button variant="secondary" icon={RefreshCw} onClick={load}>
-              Refresh
+              {t("provider.common.refresh")}
             </Button>
             <Button variant="secondary" icon={Share2} onClick={share}>
-              Share profile
+              {t("provider.profile.share")}
             </Button>
             <Button icon={Pencil} onClick={() => setEditOpen(true)}>
-              Edit profile
+              {t("provider.profile.edit")}
             </Button>
           </>
         }
@@ -179,21 +190,23 @@ export default function Profile() {
           <div style={{ flex: 1, minWidth: "200px", paddingBottom: "2px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "7px", flexWrap: "wrap" }}>
               <span style={{ fontSize: "18px", fontWeight: 700, color: C.text }}>
-                {provider?.name || "Your business"}
+                {provider?.name || t("provider.profile.yourBusiness")}
               </span>
               {provider?.isVerified && (
                 <Badge tone="green">
-                  <BadgeCheck size={11} /> Verified
+                  <BadgeCheck size={11} /> {t("home.verified")}
                 </Badge>
               )}
               <Badge tone="blue">
-                {provider?.type === "company" ? "Registered company" : "Freelancer"}
+                {provider?.type === "company"
+                  ? t("provider.profile.registeredCompany")
+                  : t("provider.profile.freelancer")}
               </Badge>
             </div>
             <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", marginTop: "5px", fontSize: "11.5px", color: C.muted }}>
               <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
                 <Mail size={12} /> {profile?.email || provider?.email}
-                {profile?.isVerified ? "" : " · not verified"}
+                {profile?.isVerified ? "" : t("provider.profile.notVerifiedSuffix")}
               </span>
               {provider?.phoneNumber && (
                 <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
@@ -202,14 +215,16 @@ export default function Profile() {
               )}
               <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
                 <Star size={12} color="#D97706" />
-                {provider?.rating ? Number(provider.rating).toFixed(1) : "—"} ({provider?.totalReviews || 0} reviews)
+                {provider?.rating ? Number(provider.rating).toFixed(1) : "—"} ({t("provider.profile.reviews", {
+                  count: provider?.totalReviews || 0,
+                })})
               </span>
             </div>
           </div>
           <div style={{ display: "flex", gap: "8px", paddingBottom: "2px" }}>
             <div style={{ textAlign: "center" }}>
               <div style={{ fontSize: "18px", fontWeight: 700 }}>{activeServices.length}</div>
-              <div style={{ fontSize: "10.5px", color: C.muted }}>Live services</div>
+              <div style={{ fontSize: "10.5px", color: C.muted }}>{t("provider.profile.liveServices")}</div>
             </div>
           </div>
         </div>
@@ -217,8 +232,8 @@ export default function Profile() {
 
       <Tabs
         items={[
-          { value: "general", label: "General" },
-          { value: "services", label: "Services", count: services.length },
+          { value: "general", label: t("provider.profile.tabGeneral") },
+          { value: "services", label: t("home.services"), count: services.length },
         ]}
         value={tab}
         onChange={setTab}
@@ -227,46 +242,48 @@ export default function Profile() {
       {tab === "general" ? (
         <div className="ga-grid-2" style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: "12px" }}>
           <Card>
-            <CardHeader title="About you" subtitle="Shown publicly on your profile and listings" />
+            <CardHeader title={t("provider.profile.aboutTitle")} subtitle={t("provider.profile.aboutHint")} />
             <div style={{ padding: "14px 16px", display: "grid", gap: "12px", fontSize: "12.5px" }}>
               <div>
                 <div style={{ fontSize: "10px", fontWeight: 700, color: C.muted, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "3px" }}>
-                  Bio
+                  {t("provider.profile.bio")}
                 </div>
                 <div style={{ lineHeight: 1.6, color: C.text }}>
-                  {provider?.about || "Add a short bio so clients understand your expertise and what makes you different."}
+                  {provider?.about || t("provider.profile.bioPlaceholder")}
                 </div>
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
-                <InfoRow label="Provider type" value={provider?.type === "company" ? "Registered company" : "Freelancer"} />
-                <InfoRow label="Email" value={provider?.email || profile?.email} />
-                <InfoRow label="Phone" value={provider?.phoneNumber || "Not provided"} />
-                <InfoRow label="Verification" value={provider?.isVerified ? "Verified" : "Not verified"} />
+                <InfoRow label={t("provider.profile.providerType")} value={provider?.type === "company"
+                  ? t("provider.profile.registeredCompany")
+                  : t("provider.profile.freelancer")} />
+                <InfoRow label={t("common.email")} value={provider?.email || profile?.email} />
+                <InfoRow label={t("provider.profile.phone")} value={provider?.phoneNumber || t("provider.common.notProvided")} />
+                <InfoRow label={t("home.verification")} value={provider?.isVerified ? t("home.verified") : t("provider.profile.notVerified")} />
               </div>
             </div>
           </Card>
 
           <div style={{ display: "grid", gap: "12px" }}>
             <Card>
-              <CardHeader title="Profile completeness" />
+              <CardHeader title={t("provider.profile.completeness")} />
               <div style={{ padding: "13px 16px", display: "grid", gap: "9px" }}>
-                <ProgressRow label="Photo" done={Boolean(provider?.image)} />
-                <ProgressRow label="Bio" done={Boolean(provider?.about)} />
-                <ProgressRow label="Email verified" done={Boolean(profile?.isVerified)} />
-                <ProgressRow label="Identity verified" done={Boolean(provider?.isVerified)} />
-                <ProgressRow label="At least one live service" done={activeServices.length > 0} />
+                <ProgressRow label={t("provider.profile.photo")} done={Boolean(provider?.image)} />
+                <ProgressRow label={t("provider.profile.bioLabel")} done={Boolean(provider?.about)} />
+                <ProgressRow label={t("provider.profile.emailVerified")} done={Boolean(profile?.isVerified)} />
+                <ProgressRow label={t("provider.profile.identityVerified")} done={Boolean(provider?.isVerified)} />
+                <ProgressRow label={t("provider.profile.oneLiveService")} done={activeServices.length > 0} />
               </div>
             </Card>
             <Card>
-              <CardHeader title="Trust & safety" />
+              <CardHeader title={t("provider.profile.trustTitle")} />
               <div style={{ padding: "13px 16px", display: "grid", gap: "8px", fontSize: "12px", color: C.muted }}>
                 <div style={{ display: "flex", gap: "7px", alignItems: "flex-start" }}>
                   <ShieldCheck size={14} color={C.green} style={{ marginTop: "1px" }} />
-                  Escrow-protected payments and a 14-day client review window on every order.
+                  {t("provider.profile.trustEscrow")}
                 </div>
                 <div style={{ display: "flex", gap: "7px", alignItems: "flex-start" }}>
                   <MapPin size={14} color={C.blue} style={{ marginTop: "1px" }} />
-                  Keep your contact details up to date so clients reach the right person.
+                  {t("provider.profile.trustContact")}
                 </div>
               </div>
             </Card>
@@ -274,10 +291,13 @@ export default function Profile() {
         </div>
       ) : (
         <Card>
-          <CardHeader title="Your services" subtitle="Public listings on your profile" />
+          <CardHeader title={t("provider.profile.servicesTitle")} subtitle={t("provider.profile.servicesHint")} />
           {services.length === 0 ? (
             <div style={{ padding: "28px", textAlign: "center", fontSize: "12.5px", color: C.muted }}>
-              No services yet. <Link to="/updated-dashboard/services/new" style={{ color: C.blue }}>Create your first listing →</Link>
+              {t("provider.profile.noServices")}{" "}
+              <Link to="/updated-dashboard/services/new" style={{ color: C.blue }}>
+                {t("provider.profile.createFirst")} →
+              </Link>
             </div>
           ) : (
             <div>
@@ -311,15 +331,18 @@ export default function Profile() {
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: "12.5px", fontWeight: 600 }}>{service.title}</div>
                     <div style={{ fontSize: "10.5px", color: C.muted }}>
-                      {service.type === "timeline" ? "Course" : "One-time"} · {service.status}
+                      {service.type === "timeline"
+                        ? t("provider.type.course")
+                        : t("provider.type.oneTimeShort")}{" "}
+                      · {t(serviceStatusKey(service.status))}
                     </div>
                   </div>
                   <Badge tone={service.status === "approved" ? "green" : service.status === "pending" ? "warn" : "gray"}>
-                    {service.status}
+                    {t(serviceStatusKey(service.status))}
                   </Badge>
                   <Link to={`/provider/service/${service.id}`}>
                     <Button variant="ghost" icon={ExternalLink} style={{ padding: "5px 8px", fontSize: "11px" }}>
-                      View
+                      {t("provider.common.view")}
                     </Button>
                   </Link>
                 </div>
@@ -332,16 +355,16 @@ export default function Profile() {
       <Modal
         open={editOpen}
         onClose={() => setEditOpen(false)}
-        title="Edit profile"
-        subtitle="Changes are visible to clients immediately."
+        title={t("provider.profile.edit")}
+        subtitle={t("provider.profile.editHint")}
         width={520}
       >
         <ErrorBox>{formError}</ErrorBox>
         <div style={{ display: "grid", gap: "11px" }}>
-          <Field label="Display name" required>
+          <Field label={t("provider.profile.displayName")} required>
             <Input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} maxLength={200} />
           </Field>
-          <Field label="Bio" hint="2–3 sentences about your expertise, background and why clients should choose you.">
+          <Field label={t("provider.profile.bioLabel")} hint={t("provider.profile.bioHint")}>
             <Textarea
               value={form.about}
               onChange={(event) => setForm({ ...form, about: event.target.value })}
@@ -350,20 +373,20 @@ export default function Profile() {
             />
           </Field>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
-            <Field label="Email">
+            <Field label={t("common.email")}>
               <Input type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} />
             </Field>
-            <Field label="Phone">
+            <Field label={t("provider.profile.phone")}>
               <Input value={form.phoneNumber} onChange={(event) => setForm({ ...form, phoneNumber: event.target.value })} />
             </Field>
           </div>
         </div>
         <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", marginTop: "16px" }}>
           <Button variant="secondary" onClick={() => setEditOpen(false)}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button loading={saving} onClick={save}>
-            Save changes
+            {t("common.save")}
           </Button>
         </div>
       </Modal>

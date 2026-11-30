@@ -18,6 +18,7 @@ import serviceProviderApis from "../../../../api/serviceProviderApis";
 import DashboardHeader from "../../../../components/ui/dashboard/DashboardHeader";
 import { getErrorMessage } from "../../../../api/errorMessages";
 import { useNavigate, Outlet, useLocation } from "react-router-dom";
+import { useT } from "../../../../i18n";
 
 /**
  * Standardized Status Helper
@@ -28,7 +29,7 @@ const getServiceStatus = (service) => {
 
   if (isPaused) {
     return {
-      label: "Paused",
+      labelKey: "provider.status.paused",
       color: "text-amber-500 bg-amber-500/10 border-amber-500/20",
       dot: "bg-amber-500",
       icon: PauseCircle,
@@ -38,35 +39,35 @@ const getServiceStatus = (service) => {
   switch (status) {
     case "approved":
       return {
-        label: "Live",
+        labelKey: "provider.status.live",
         color: "text-emerald-500 bg-emerald-500/10 border-emerald-500/20",
         dot: "bg-emerald-500 animate-pulse",
         icon: CheckCircle2,
       };
     case "pending":
       return {
-        label: "Pending Review",
+        labelKey: "provider.status.pendingReview",
         color: "text-amber-500 bg-amber-500/10 border-amber-500/20",
         dot: "bg-amber-500",
         icon: Clock,
       };
     case "rejected":
       return {
-        label: "Rejected",
+        labelKey: "provider.status.rejected",
         color: "text-red-500 bg-red-500/10 border-red-500/20",
         dot: "bg-red-500",
         icon: AlertCircle,
       };
     case "draft":
       return {
-        label: "Draft",
+        labelKey: "provider.status.draft",
         color: "text-zinc-400 bg-zinc-400/10 border-zinc-400/20",
         dot: "bg-zinc-400",
         icon: FileEdit,
       };
     default:
       return {
-        label: "Unknown",
+        labelKey: "provider.status.unknown",
         color: "text-zinc-300 bg-zinc-300/10 border-zinc-300/20",
         dot: "bg-zinc-300",
         icon: Clock,
@@ -75,6 +76,7 @@ const getServiceStatus = (service) => {
 };
 
 export default function ServiceProviderServices() {
+  const t = useT();
   const [services, setServices] = useState([]);
   const [meta, setMeta] = useState({ page: 1, totalPages: 1, total: 0 });
   const [loading, setLoading] = useState(false);
@@ -106,18 +108,18 @@ export default function ServiceProviderServices() {
         });
       }
     } catch (err) {
-      const message = getErrorMessage(err);
+      const message = getErrorMessage(err, t("provider.legacy.operationFailed"));
       setStatusModalCon({
         isOpen: true,
         type: "error",
         onClose: () => setStatusModalCon(null),
         message: message,
-        buttonText: "Retry",
+        buttonText: t("provider.legacy.retry"),
       });
     } finally {
       setLoading(false);
     }
-  }, [filters]);
+  }, [filters, t]);
 
   useEffect(() => {
     fetchServices();
@@ -135,13 +137,13 @@ export default function ServiceProviderServices() {
         ),
       );
     } catch (error) {
-      const message = getErrorMessage(error);
+      const message = getErrorMessage(error, t("provider.legacy.operationFailed"));
       setStatusModalCon({
         isOpen: true,
         type: "error",
         onClose: () => setStatusModalCon(null),
         message: message,
-        buttonText: "Retry",
+        buttonText: t("provider.legacy.retry"),
       });
     }
   };
@@ -158,16 +160,16 @@ export default function ServiceProviderServices() {
       setStatusModalCon({
         isOpen: true,
         type: "success",
-        message: "Service submitted for admin review.",
+        message: t("provider.legacy.serviceSubmitted"),
       });
     } catch (error) {
-      const message = getErrorMessage(error);
+      const message = getErrorMessage(error, t("provider.legacy.operationFailed"));
       setStatusModalCon({
         isOpen: true,
         type: "error",
         onClose: () => setStatusModalCon(null),
         message: message,
-        buttonText: "Retry",
+        buttonText: t("provider.legacy.retry"),
       });
     }
   };
@@ -176,9 +178,9 @@ export default function ServiceProviderServices() {
     setStatusModalCon({
       isOpen: true,
       type: "info",
-      title: "Rejection Details",
-      message: reason || "No specific reason provided by the administrator.",
-      buttonText: "Understood",
+      title: t("provider.legacy.rejectionDetails"),
+      message: reason || t("provider.legacy.noRejectionReason"),
+      buttonText: t("provider.legacy.understood"),
       onClose: () => setStatusModalCon(null),
     });
   };
@@ -186,17 +188,17 @@ export default function ServiceProviderServices() {
   const serviceColumns = useMemo(
     () => [
       {
-        header: "Service",
+        header: t("provider.table.service"),
         render: (service) => (
           <TransactionCell
             title={service.title}
-            subtext={`${service.category || "Service"} • ID: ${service.id}`}
+            subtext={`${service.category || t("provider.common.service")} • ID: ${service.id}`}
             icon={Box}
           />
         ),
       },
       {
-        header: "Platform Status",
+        header: t("provider.legacy.platformStatus"),
         render: (service) => {
           const status = getServiceStatus(service);
           return (
@@ -206,7 +208,7 @@ export default function ServiceProviderServices() {
               >
                 <span className={`w-1.5 h-1.5 rounded-full ${status.dot}`} />
                 <span className="text-[10px] font-black uppercase tracking-tight">
-                  {status.label}
+                  {t(status.labelKey)}
                 </span>
               </div>
             </div>
@@ -214,7 +216,7 @@ export default function ServiceProviderServices() {
         },
       },
       {
-        header: "Performance",
+        header: t("provider.legacy.performance"),
         render: (service) => (
           <div className="flex flex-col">
             <div className="flex items-center gap-1.5 text-sm font-black italic">
@@ -224,38 +226,44 @@ export default function ServiceProviderServices() {
             <div className="flex items-center gap-1 text-[9px] font-bold text-zinc-400 uppercase">
               <span className="text-amber-500">{service.rating || 0} ★</span>
               <span>•</span>
-              <span>{service.totalReviews || 0} Reviews</span>
+              <span>
+                {t("provider.profile.reviews", {
+                  count: service.totalReviews || 0,
+                })}
+              </span>
             </div>
           </div>
         ),
       },
       {
-        header: "Action",
+        header: t("provider.table.action"),
         align: "right",
         render: (service) => (
           <ActionGroup
             actions={[
               {
-                label: "Request Approval",
+                label: t("provider.legacy.requestApproval"),
                 show:
                   service.status === "draft" || service.status === "rejected",
                 onClick: () => handleRequestApproval(service.id),
                 variant: "emerald",
               },
               {
-                label: "View Reason",
+                label: t("provider.legacy.viewReason"),
                 show: !!service.rejectionReason,
                 onClick: () => handleViewRejection(service.rejectionReason),
                 variant: "outline",
               },
               {
-                label: service.isPaused ? "Resume" : "Pause",
+                label: service.isPaused
+                  ? t("provider.myServices.resume")
+                  : t("provider.myServices.pause"),
                 show: service.status === "approved",
                 onClick: () => handleTogglePause(service.id, service.isPaused),
                 variant: service.isPaused ? "success" : "danger",
               },
               {
-                label: "Edit",
+                label: t("provider.common.edit"),
                 show:
                   service.status === "draft" || service.status === "rejected",
                 onClick: () =>
@@ -263,7 +271,7 @@ export default function ServiceProviderServices() {
                 variant: "outline",
               },
               {
-                label: "View",
+                label: t("provider.common.view"),
                 onClick: () => navigate(`/provider/service/${service.id}`),
                 variant: "outline",
               },
@@ -272,7 +280,7 @@ export default function ServiceProviderServices() {
         ),
       },
     ],
-    [navigate, services],
+    [navigate, services, t],
   );
 
   if (
@@ -285,8 +293,8 @@ export default function ServiceProviderServices() {
   return (
     <div className="max-w-7xl mx-auto space-y-6 p-6">
       <DashboardHeader
-        title={"My Services"}
-        subtitle={"Manage your catalog and track performance"}
+        title={t("provider.myServices.title")}
+        subtitle={t("provider.legacy.servicesSubtitle")}
       />
 
       <div className="bg-white dark:bg-zinc-950 p-4 rounded-3xl border border-zinc-100 dark:border-white/5">
@@ -298,7 +306,7 @@ export default function ServiceProviderServices() {
             />
             <input
               type="text"
-              placeholder="Search by title..."
+              placeholder={t("provider.legacy.searchByTitle")}
               className="w-full pl-11 pr-4 py-2.5 bg-zinc-50 dark:bg-white/5 border-none rounded-2xl text-sm focus:ring-2 ring-blue-500/20 transition-all"
               value={filters.title}
               onChange={(e) =>
@@ -309,14 +317,14 @@ export default function ServiceProviderServices() {
 
           <div className="flex flex-wrap items-center gap-2">
             <FilterToggleChip
-              label="All"
+              label={t("provider.common.all")}
               active={filters.status === undefined}
               onClick={() =>
                 setFilters((p) => ({ ...p, status: undefined, page: 1 }))
               }
             />
             <FilterToggleChip
-              label="Live"
+              label={t("provider.status.live")}
               variant="emerald"
               active={filters.status === "approved"}
               onClick={() =>
@@ -324,7 +332,7 @@ export default function ServiceProviderServices() {
               }
             />
             <FilterToggleChip
-              label="Pending"
+              label={t("provider.status.pending")}
               variant="amber"
               active={filters.status === "pending"}
               onClick={() =>
@@ -332,7 +340,7 @@ export default function ServiceProviderServices() {
               }
             />
             <FilterToggleChip
-              label="Rejected"
+              label={t("provider.status.rejected")}
               variant="red"
               active={filters.status === "rejected"}
               onClick={() =>
@@ -340,7 +348,7 @@ export default function ServiceProviderServices() {
               }
             />
             <FilterToggleChip
-              label="Drafts"
+              label={t("provider.myServices.drafts")}
               active={filters.status === "draft"}
               onClick={() =>
                 setFilters((p) => ({ ...p, status: "draft", page: 1 }))
@@ -350,7 +358,7 @@ export default function ServiceProviderServices() {
             <div className="w-[1px] h-6 bg-zinc-200 dark:bg-white/10 mx-1 hidden md:block" />
 
             <FilterToggleChip
-              label="Paused"
+              label={t("provider.status.paused")}
               variant="amber"
               active={filters.isPaused === true}
               onClick={() =>

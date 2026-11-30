@@ -1,4 +1,6 @@
 import React from "react";
+import { useT } from "../../../i18n/index.jsx";
+import { statusLabel } from "../../../features/Dashboard/clientUi";
 
 const statusStyles = {
   pending: { bg: "bg-amber-100 text-amber-700", dot: "bg-amber-500" },
@@ -8,11 +10,12 @@ const statusStyles = {
   cancelled: { bg: "bg-zinc-100 text-zinc-500", dot: "bg-zinc-400" },
 };
 
-export function PendingOrders({ items = [], onItemClick, onViewAll, emptyMessage = "No pending orders" }) {
+export function PendingOrders({ items = [], onItemClick, onViewAll, emptyMessage }) {
+  const t = useT();
   if (!items.length) {
     return (
       <div className="py-8 text-center text-zinc-400 text-sm">
-        {emptyMessage}
+        {emptyMessage ?? t("client.table.noPendingOrders")}
       </div>
     );
   }
@@ -42,7 +45,7 @@ export function PendingOrders({ items = [], onItemClick, onViewAll, emptyMessage
               </div>
               <span className={`inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full ${style.bg}`}>
                 <span className={`w-1 h-1 rounded-full ${style.dot}`} />
-                {item.status}
+                {statusLabel(item.status, t)}
               </span>
             </div>
           </div>
@@ -54,7 +57,7 @@ export function PendingOrders({ items = [], onItemClick, onViewAll, emptyMessage
           onClick={onViewAll}
           className="mt-2 text-[11px] text-[#024CEE] font-medium hover:underline"
         >
-          All {items.length} pending →
+          {t("client.table.allPending", null, { count: items.length })}
         </button>
       )}
     </div>

@@ -40,13 +40,15 @@ export const validatePhone = (phone) => {
   return digits.length >= 7 && digits.length <= 15;
 };
 
+// Validation helpers return translation keys; the form translates them.
 export const validatePassword = (password) => {
-  if (!password) return "Password is required";
-  if (password.length < 8) return "Password must be at least 8 characters long";
-  if (!/[A-Z]/.test(password)) return "Password must contain at least one uppercase letter";
-  if (!/[a-z]/.test(password)) return "Password must contain at least one lowercase letter";
-  if (!/[0-9]/.test(password)) return "Password must contain at least one number";
-  if (!/[^a-zA-Z0-9]/.test(password)) return "Password must contain at least one special character";
+  if (!password) return "auth.validation.passwordRequired";
+  if (password.length < 8) return "auth.validation.passwordMin";
+  if (!/[A-Z]/.test(password)) return "auth.validation.passwordUpper";
+  if (!/[a-z]/.test(password)) return "auth.validation.passwordLower";
+  if (!/[0-9]/.test(password)) return "auth.validation.passwordNumber";
+  if (!/[^a-zA-Z0-9]/.test(password))
+    return "auth.validation.passwordSpecial";
   return "";
 };
 
@@ -55,49 +57,49 @@ export const validateField = (field, value, role, subRole, formData) => {
   const text = typeof value === "string" ? value : "";
   switch (field) {
     case "firstName":
-      if (!text.trim()) error = "First name is required";
+      if (!text.trim()) error = "auth.validation.firstNameRequired";
       else if (countCharacters(text.trim()) > 50)
-        error = "First name must be 50 characters or fewer";
+        error = "auth.validation.firstNameMax";
       else if (!validateName(text))
-        error = "First name can only contain letters, spaces, hyphens and apostrophes";
+        error = "auth.validation.firstNameInvalid";
       break;
     case "lastName":
-      if (!text.trim()) error = "Last name is required";
+      if (!text.trim()) error = "auth.validation.lastNameRequired";
       else if (countCharacters(text.trim()) > 50)
-        error = "Last name must be 50 characters or fewer";
+        error = "auth.validation.lastNameMax";
       else if (!validateName(text))
-        error = "Last name can only contain letters, spaces, hyphens and apostrophes";
+        error = "auth.validation.lastNameInvalid";
       break;
     case "email":
-      if (!text.trim()) error = "Email is required";
-      else if (!validateEmail(text.trim())) error = "Invalid email format";
+      if (!text.trim()) error = "auth.validation.emailRequired";
+      else if (!validateEmail(text.trim()))
+        error = "auth.validation.emailInvalid";
       break;
     case "phone":
-      if (!text.trim()) error = "Phone number is required";
-      else if (!validatePhone(text))
-        error = "Enter a valid phone number including your country code (e.g. +49 151 23456789)";
+      if (!text.trim()) error = "auth.validation.phoneRequired";
+      else if (!validatePhone(text)) error = "auth.validation.phoneInvalid";
       break;
     case "password":
       error = validatePassword(value);
       break;
     case "confirmPassword":
-      if (!value) error = "Please confirm your password";
+      if (!value) error = "auth.validation.confirmRequired";
       else if (formData.password !== value)
-        error = "Passwords do not match";
+        error = "auth.validation.passwordsMismatch";
       break;
     case "nationality":
-      if (!value) error = "Please select your nationality";
+      if (!value) error = "auth.validation.nationalityRequired";
       break;
     case "countryOfResidence":
-      if (!value) error = "Please select your country of residence";
+      if (!value) error = "auth.validation.countryRequired";
       break;
     case "companyName":
       if (!text.trim()) {
         if (role === "provider" && subRole === "company") {
-          error = "Company name is required";
+          error = "auth.validation.companyRequired";
         }
       } else if (countCharacters(text.trim()) > 100) {
-        error = "Company name must be 100 characters or fewer";
+        error = "auth.validation.companyMax";
       }
       break;
     default:

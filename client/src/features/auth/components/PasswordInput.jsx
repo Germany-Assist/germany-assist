@@ -115,19 +115,19 @@ const PasswordInput = ({
           </div>
           <div className="mt-2 flex flex-wrap gap-1.5">
             <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[0.65rem] ${value.length >= 8 ? "border-green-400 bg-green-50 text-green-700" : "border-[#E5E7EB] bg-[#F9FAFB] text-[#6B7280]"}`}>
-              {value.length >= 8 ? "✓" : "○"} 8+ chars
+              {value.length >= 8 ? "✓" : "○"} {t("auth.password.chars")}
             </span>
             <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[0.65rem] ${/[A-Z]/.test(value) ? "border-green-400 bg-green-50 text-green-700" : "border-[#E5E7EB] bg-[#F9FAFB] text-[#6B7280]"}`}>
-              {/[A-Z]/.test(value) ? "✓" : "○"} Uppercase
+              {/[A-Z]/.test(value) ? "✓" : "○"} {t("auth.password.upper")}
             </span>
             <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[0.65rem] ${/[a-z]/.test(value) ? "border-green-400 bg-green-50 text-green-700" : "border-[#E5E7EB] bg-[#F9FAFB] text-[#6B7280]"}`}>
-              {/[a-z]/.test(value) ? "✓" : "○"} Lowercase
+              {/[a-z]/.test(value) ? "✓" : "○"} {t("auth.password.lower")}
             </span>
             <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[0.65rem] ${/[0-9]/.test(value) ? "border-green-400 bg-green-50 text-green-700" : "border-[#E5E7EB] bg-[#F9FAFB] text-[#6B7280]"}`}>
-              {/[0-9]/.test(value) ? "✓" : "○"} Number
+              {/[0-9]/.test(value) ? "✓" : "○"} {t("auth.password.number")}
             </span>
             <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[0.65rem] ${/[^A-Za-z0-9]/.test(value) ? "border-green-400 bg-green-50 text-green-700" : "border-[#E5E7EB] bg-[#F9FAFB] text-[#6B7280]"}`}>
-              {/[^A-Za-z0-9]/.test(value) ? "✓" : "○"} Special
+              {/[^A-Za-z0-9]/.test(value) ? "✓" : "○"} {t("auth.password.special")}
             </span>
           </div>
         </>

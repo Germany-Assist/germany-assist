@@ -1,8 +1,10 @@
 import React, { useState } from "react";
 import { useProfile } from "../../../../contexts/ProfileContext";
 import { uploadProfileImage } from "../../../../api/profile";
+import { useT } from "../../../../i18n";
 
 const AdminProfile = () => {
+  const t = useT();
   const { profile: userProfile } = useProfile();
   const [profile, setProfile] = useState(userProfile);
   const handleImageChange = async (e) => {
@@ -25,7 +27,7 @@ const AdminProfile = () => {
               {profile.image ? (
                 <img
                   src={profile.image}
-                  alt="Profile"
+                  alt={t("admin.profile.avatarAlt")}
                   className="w-full h-full object-cover"
                 />
               ) : (
@@ -55,39 +57,39 @@ const AdminProfile = () => {
               profile.isVerified ? "text-green-500" : "text-red-500"
             }`}
           >
-            {profile.isVerified ? "Verified" : "Not Verified"}
+            {profile.isVerified ? t("home.verified") : t("admin.status.notVerified")}
           </p>
         </div>
 
         {/* Right: Read-only Info */}
         <div className="md:w-2/3 flex flex-col justify-start">
           <h3 className="text-2xl font-semibold text-gray-700 mb-6">
-            Profile Details
+            {t("admin.profile.details")}
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-gray-700">
             <div className="flex flex-col">
-              <span className="text-gray-500 text-sm mb-1">First Name</span>
+              <span className="text-gray-500 text-sm mb-1">{t("common.firstName")}</span>
               <span className="px-3 py-2 border border-gray-200 rounded-lg bg-gray-50">
                 {profile.firstName}
               </span>
             </div>
 
             <div className="flex flex-col">
-              <span className="text-gray-500 text-sm mb-1">Last Name</span>
+              <span className="text-gray-500 text-sm mb-1">{t("common.lastName")}</span>
               <span className="px-3 py-2 border border-gray-200 rounded-lg bg-gray-50">
                 {profile.lastName}
               </span>
             </div>
 
             <div className="flex flex-col md:col-span-2">
-              <span className="text-gray-500 text-sm mb-1">Email</span>
+              <span className="text-gray-500 text-sm mb-1">{t("common.email")}</span>
               <span className="px-3 py-2 border border-gray-200 rounded-lg bg-gray-50">
                 {profile.email}
               </span>
             </div>
 
             <div className="flex flex-col md:col-span-2">
-              <span className="text-gray-500 text-sm mb-1">Date of Birth</span>
+              <span className="text-gray-500 text-sm mb-1">{t("admin.profile.dob")}</span>
               <span className="px-3 py-2 border border-gray-200 rounded-lg bg-gray-50">
                 {profile.dob || "N/A"}
               </span>

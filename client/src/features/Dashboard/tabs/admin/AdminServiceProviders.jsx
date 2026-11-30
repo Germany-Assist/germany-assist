@@ -5,7 +5,9 @@ import DynamicTable from "../../DynamicTable";
 import ActionMenu from "../../ActionMenu";
 import { FcCheckmark } from "react-icons/fc";
 import { ImCross } from "react-icons/im";
+import { useT } from "../../../../i18n";
 export default function AdminServiceProvider() {
+  const t = useT();
   const location = useLocation();
   const updateRow = (id, updater) => {
     setData((prev) => {
@@ -58,17 +60,17 @@ export default function AdminServiceProvider() {
           <ActionMenu
             actions={[
               {
-                label: "View",
+                label: t("admin.common.view"),
                 onClick: () => openNewTab(row.id),
               },
               !row.isVerified
                 ? {
-                    label: "Verify",
+                    label: t("admin.users.verify"),
                     onClick: async () => await verifyUser(row.id),
                   }
                 : {},
               {
-                label: "Delete",
+                label: t("admin.common.delete"),
                 danger: true,
               },
             ]}
@@ -78,7 +80,7 @@ export default function AdminServiceProvider() {
 
       setData({ columns, data: res });
     })();
-  }, []);
+  }, [t]);
 
   const isChildRoute =
     /^\/dashboard\/(?:providers|service-providers)\/(?:create|new|verification)\/?$/.test(
@@ -88,11 +90,11 @@ export default function AdminServiceProvider() {
 
   return (
     <div>
-      <h1 className="text-3xl antialiased mb-4">Users</h1>
+      <h1 className="text-3xl antialiased mb-4">{t("home.users")}</h1>
       {data ? (
         <DynamicTable columns={data.columns} data={data.data} />
       ) : (
-        "Loading..."
+        t("common.loading")
       )}
     </div>
   );

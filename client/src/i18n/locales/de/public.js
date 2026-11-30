@@ -1,0 +1,576 @@
+const messages = {
+  // Home page
+  "public.home.loadErrorTitle": "Deine Kontoübersicht konnte nicht geladen werden",
+  "public.home.loadErrorBody":
+    "Deine Sitzung ist aktiv. Lade die Übersicht erneut oder öffne direkt dein Dashboard.",
+  "public.home.loadingOverview": "Deine Kontoübersicht wird geladen…",
+
+  // Hero
+  "public.hero.eyebrow": "Umzugs-Marktplatz",
+  "public.hero.titleLead": "Finde die richtige Fachkraft für deinen",
+  "public.hero.titleAccent": "Umzug nach Deutschland.",
+  "public.hero.subtitle":
+    "Vergleiche verifizierte Dienstleister für Visa, Wohnung, Jobs und die Formalitäten dazwischen. Klare Leistungen, Preise in Euro und Unterstützung bei jedem Schritt.",
+  "public.hero.explore": "Leistungen entdecken",
+  "public.hero.getStarted": "Kostenlos starten",
+  "public.hero.examplePlan": "Beispielplan",
+  "public.hero.planTitle": "Dein Umzugsplan",
+  "public.hero.onTrack": "Auf Kurs",
+  "public.hero.stepFind": "Verifizierte Fachkraft finden",
+  "public.hero.stepChoose": "Leistung auswählen und buchen",
+  "public.hero.stepTrack": "Bestellung bis zum Abschluss verfolgen",
+  "public.hero.stateDone": "Erledigt",
+  "public.hero.stateInProgress": "Läuft",
+  "public.hero.stateNext": "Als Nächstes",
+  "public.hero.escrow": "Treuhandgeschützte Zahlungen",
+
+  // Trust strip / partner marquee
+  "public.trust.title": "Warum Menschen Germany Assist vertrauen",
+  "public.trust.reviewedTitle": "Geprüfte Leistungen",
+  "public.trust.reviewedBody":
+    "Jede gelistete Leistung wird geprüft, bevor sie live geht.",
+  "public.trust.escrowTitle": "Treuhandgeschützte Bestellungen",
+  "public.trust.escrowBody":
+    "Deine Zahlung wird zurückgehalten, bis die vereinbarte Arbeit geliefert ist.",
+  "public.trust.eventsTitle": "Kostenlose Live-Events",
+  "public.trust.eventsBody":
+    "Nimm an kostenlosen Webinaren und Q&A-Sitzungen teil und finde vergangene Events in deiner Bibliothek.",
+
+  // Home service grid
+  "public.serviceGrid.viewAll": "Alle Leistungen ansehen",
+  "public.serviceGrid.loading": "Leistungen werden geladen…",
+  "public.serviceGrid.loadError": "Leistungen konnten gerade nicht geladen werden.",
+  "public.serviceGrid.checkConnection":
+    "Prüfe deine Verbindung und versuche es erneut.",
+  "public.serviceGrid.emptyTitle": "Noch keine Leistungen veröffentlicht.",
+  "public.serviceGrid.emptyBody":
+    "Neue Leistungen erscheinen hier, sobald Dienstleister freigegeben sind.",
+
+  // About page
+  "public.about.mission": "Unsere Mission",
+  "public.about.titleLead": "Deine Brücke nach",
+  "public.about.titleAccent": "Deutschland",
+  "public.about.intro":
+    "Germany Assist wurde von Amr, Amer und Hadi aus einer einfachen Idee gegründet: Der Umzug nach Deutschland soll sich nicht wie ein Labyrinth anfühlen. Wir bringen verifizierte Dienstleister und klare Angebote zusammen, damit du jeden Schritt mit Zuversicht planen kannst.",
+  "public.about.valuesTitle": "Worauf wir setzen",
+  "public.about.valueVerifiedTitle": "Verifizierte Fachkräfte",
+  "public.about.valueVerifiedBody":
+    "Dienstleister werden geprüft, bevor ihre Leistungen live gehen, damit du Angebote mit Vertrauen vergleichen kannst.",
+  "public.about.valuePricingTitle": "Klare Preise in EUR",
+  "public.about.valuePricingBody":
+    "Preise werden in Euro angezeigt, mit Varianten und Zeitplänen im Voraus, wenn eine Leistung sie anbietet.",
+  "public.about.valueSupportTitle": "Begleitung auf dem Weg",
+  "public.about.valueSupportBody":
+    "Von Visumunterlagen über Wohnung bis Integration deckt der Katalog die Schritte rund um deinen Umzug ab.",
+  "public.about.foundersTitle": "Die Gründer",
+  "public.about.foundersSubtitle": "Die Menschen hinter der Plattform.",
+  "public.about.founderAmrRole": "Mitgründer · Betrieb",
+  "public.about.founderAmrBio":
+    "Schlägt die Brücke zwischen Talenten aus dem Nahen Osten und deutschen Berufsstandards.",
+  "public.about.founderAmerRole": "Mitgründer · Strategie",
+  "public.about.founderAmerBio":
+    "Fokussiert auf deutsches Arbeitsrecht und die Einwanderungsrahmen drumherum.",
+  "public.about.founderHadiRole": "Mitgründer · Technologie",
+  "public.about.founderHadiBio":
+    "Baut die Plattform, die Menschen mit den richtigen Dienstleistern verbindet.",
+  "public.about.startTitle": "Beginne deine Reise",
+  "public.about.startBody":
+    "Entdecke freigegebene Leistungen verifizierter Dienstleister oder erstelle ein kostenloses Konto, um Leistungen zu speichern und dich für Live-Events anzumelden.",
+  "public.about.getStarted": "Kostenlos starten",
+
+  // Events page
+  "public.events.title": "Kostenlose Live-Sitzungen",
+  "public.events.subtitle":
+    "Webinare und Live-Q&A-Sitzungen von Germany Assist und verifizierten Dienstleistern. Die Anmeldung ist kostenlos; Aufzeichnungen werden deiner Bibliothek hinzugefügt, wenn eine Sitzung aufgezeichnet wird.",
+  "public.events.createAccount": "Kostenloses Konto erstellen",
+  "public.events.upcoming": "Kommende Veranstaltungen",
+  "public.events.loading": "Veranstaltungen werden geladen…",
+  "public.events.loadErrorTitle": "Veranstaltungen konnten nicht geladen werden",
+  "public.events.emptyTitle": "Keine kommenden Veranstaltungen",
+  "public.events.emptyBody":
+    "Regelmäßig werden neue kostenlose Sitzungen veröffentlicht. Schau bald wieder vorbei oder entdecke in der Zwischenzeit den Leistungskatalog.",
+  "public.events.free": "Kostenlos",
+  "public.events.recorded": "Aufgezeichnet",
+  "public.events.date": "Datum",
+  "public.events.time": "Uhrzeit",
+  "public.events.capacity": "Kapazität",
+  "public.events.registered": "{registered} / {capacity} angemeldet",
+  "public.events.hostedBy": "Veranstaltet von {host}",
+  "public.events.details": "Details",
+  "public.events.registrationClosed": "Anmeldung geschlossen",
+  "public.events.registerFree": "Kostenlos anmelden",
+  "public.events.host": "Veranstalter",
+  "public.events.registrationDeadline": "Anmeldeschluss",
+  "public.events.notes": "Hinweise",
+  "public.events.done": "Fertig",
+  "public.events.yourAccount": "dein Konto",
+  "public.events.alreadyRegistered": "Du warst bereits angemeldet",
+  "public.events.confirmed": "Anmeldung bestätigt",
+  "public.events.registeredTitle": "Du bist angemeldet 🎉",
+  "public.events.registerTitle": "Für diese Veranstaltung anmelden",
+  "public.events.sentLink":
+    "Wir haben den Google-Meet-Link an {email} gesendet. Prüfe vor der Sitzung deinen Posteingang (und den Spamordner).",
+  "public.events.alwaysRecorded": "Immer aufgezeichnet",
+  "public.events.closedNotice":
+    "Die Anmeldung für diese Veranstaltung ist geschlossen. Die Frist ist abgelaufen oder alle Plätze sind belegt.",
+  "public.events.registeringAs": "Anmeldung als",
+  "public.events.signedInNote":
+    "Wir senden den Google-Meet-Link an die E-Mail-Adresse deines Kontos. Die Sitzung ist kostenlos und wird immer aufgezeichnet.",
+  "public.events.fullName": "Vollständiger Name",
+  "public.events.fullNamePlaceholder": "Dein vollständiger Name",
+  "public.events.profession": "Beruf",
+  "public.events.professionPlaceholder": "z. B. Student, Ingenieur, Lehrer",
+  "public.events.emailHint": "Wir senden den Google-Meet-Link an diese Adresse.",
+  "public.events.emailPlaceholder": "du@beispiel.com",
+  "public.events.confirmRegistration": "Anmeldung bestätigen",
+  "public.events.nameRequired": "Bitte gib deinen vollständigen Namen ein.",
+  "public.events.professionRequired": "Bitte gib deinen Beruf ein.",
+  "public.events.emailInvalid": "Bitte gib eine gültige E-Mail-Adresse ein.",
+
+  // Jobs and maintenance
+  "public.jobs.title": "Jobs kommen bald",
+  "public.jobs.description":
+    "Wir bauen ein verifiziertes Jobboard für Menschen, die nach Deutschland ziehen. Bis zum Start findest du im Leistungskatalog Unterstützung bei Visum, Wohnung und Karriere oder nimmst an einer kostenlosen Live-Sitzung teil.",
+  "public.maintenance.eyebrow": "Demnächst",
+  "public.maintenance.title": "Dieser Bereich kommt bald",
+  "public.maintenance.description":
+    "Wir bauen diesen Teil von Germany Assist noch. Schau bald wieder vorbei.",
+  "public.maintenance.seeEvents": "Kostenlose Events ansehen",
+
+  // Not found and forbidden
+  "public.notFound.error": "Fehler 404",
+  "public.notFound.title": "Seite nicht gefunden",
+  "public.notFound.body":
+    "Die gesuchte Seite existiert nicht oder wurde verschoben. Du kannst zur Startseite zurückkehren oder den Leistungskatalog durchsuchen.",
+  "public.forbidden.title": "Du hast keinen Zugriff auf diese Seite",
+  "public.forbidden.body":
+    "Dein Konto ist angemeldet, aber dieser Bereich gehört zu einer anderen Rolle. Wenn du glaubst, dass das ein Fehler ist, kontaktiere den Support.",
+  "public.forbidden.dashboard": "Zu meinem Dashboard",
+
+  // Provider invite / join
+  "public.join.checking": "Deine Einladung wird geprüft…",
+  "public.join.invalid": "Dieser Einladungslink ist ungültig oder wurde widerrufen.",
+  "public.join.acceptError": "Diese Einladung konnte nicht angenommen werden.",
+  "public.join.unavailableTitle": "Einladung nicht verfügbar",
+  "public.join.createInstead": "Stattdessen ein Konto erstellen",
+  "public.join.invitedTitle": "Du bist eingeladen",
+  "public.join.invitedBy":
+    "{provider} hat dich eingeladen, Germany Assist beizutreten und deine Reise mit Expertenunterstützung zu beginnen.",
+  "public.join.invitedGeneric":
+    "Ein Dienstleister auf Germany Assist hat dich eingeladen, beizutreten und deine Reise mit Expertenunterstützung zu beginnen.",
+  "public.join.providerFallback": "Germany Assist Dienstleister",
+  "public.join.verifiedProvider": "Verifizierter Dienstleister",
+  "public.join.notVerified":
+    "Noch nicht verifiziert — prüfe das Profil vor der Buchung",
+  "public.join.company": "Unternehmen",
+  "public.join.freelancer": "Freiberufler",
+  "public.join.joining": "Beitritt…",
+  "public.join.accept": "Einladung annehmen",
+  "public.join.createAccount": "Kostenloses Konto erstellen",
+  "public.join.perks":
+    "Kostenlose Einzelregistrierung · treuhandgeschützte Bestellungen",
+
+  // Provider profile page
+  "public.provider.backToServices": "Zurück zu den Leistungen",
+  "public.provider.loading": "Dienstleisterprofil wird geladen…",
+  "public.provider.notFoundTitle": "Dienstleister nicht gefunden",
+  "public.provider.notFoundText":
+    "Dieses Dienstleisterprofil existiert nicht oder ist nicht mehr verfügbar.",
+  "public.provider.fallbackName": "Dienstleister",
+  "public.provider.noRatingYet": "Noch keine Bewertung",
+  "public.provider.reviewCount": "Bewertungen: {count}",
+  "public.provider.linkCopied": "Link kopiert",
+  "public.provider.share": "Profil teilen",
+  "public.provider.message": "Dienstleister anschreiben",
+  "public.provider.roleError":
+    "Das Anschreiben eines Dienstleisters ist über ein Kundenkonto möglich. Du bist derzeit mit einem Dienstleister- oder Admin-Konto angemeldet.",
+  "public.provider.copyError": "Der Profillink konnte nicht kopiert werden.",
+  "public.provider.about": "Über",
+  "public.provider.noBio":
+    "Dieser Dienstleister hat noch keine Beschreibung hinzugefügt.",
+  "public.provider.whyTitle": "Warum hier buchen?",
+  "public.provider.whyBody":
+    "Jede Bestellung wird über Germany Assist bezahlt. Prüfe die Leistung, schreibe dem Dienstleister bei Fragen und halte die Unterhaltung an einem Ort.",
+  "public.provider.pricesEur": "Preise werden in EUR (€) angezeigt.",
+  "public.provider.liveListings": "Inserate: {count}",
+  "public.provider.noLiveTitle": "Noch keine aktiven Leistungen",
+  "public.provider.noLiveText":
+    "Dieser Dienstleister hat derzeit keine veröffentlichten Leistungen.",
+  "public.provider.noRating": "Keine Bewertung",
+
+  // Services catalogue page
+  "public.services.eyebrow": "Leistungskatalog",
+  "public.services.title": "Finde eine Leistung für deinen Umzug",
+  "public.services.subtitle":
+    "Durchsuche freigegebene Leistungen verifizierter Dienstleister. Filtere nach Kategorie oder Bewertung und öffne dann eine Leistung, um das vollständige Angebot und die Preise in Euro zu sehen.",
+  "public.services.searchChip": "Suche: „{query}“",
+  "public.services.categoryChip": "Kategorie: {category}",
+  "public.services.ratingChip": "Bewertung: {rating} Sterne und mehr",
+  "public.services.loading": "Leistungen werden geladen…",
+  "public.services.unavailable": "Leistungen sind nicht verfügbar",
+  "public.services.resultAvailableOne": "{count} Leistung verfügbar",
+  "public.services.resultAvailableMany": "{count} Leistungen verfügbar",
+  "public.services.resultMatchOne": "{count} Leistung passt zu deinen Filtern",
+  "public.services.resultMatchMany": "{count} Leistungen passen zu deinen Filtern",
+  "public.services.clear": "Filter zurücksetzen",
+  "public.services.activeFilters": "Aktive Filter",
+  "public.services.removeFilter": "Filter entfernen",
+  "public.services.loadError":
+    "Leistungen konnten gerade nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+  "public.services.loadErrorTitle": "Der Katalog konnte nicht geladen werden",
+  "public.services.emptyFilteredTitle": "Keine Leistungen passen zu diesen Filtern",
+  "public.services.emptyTitle": "Noch keine Leistungen veröffentlicht",
+  "public.services.emptyFilteredBody":
+    "Versuche einen anderen Suchbegriff oder entferne einen der aktiven Filter, um mehr aus dem Katalog zu sehen.",
+  "public.services.emptyBody":
+    "Freigegebene Leistungen erscheinen hier, sobald Dienstleister sie veröffentlichen.",
+
+  // Navigation chrome
+  "public.nav.soon": "Bald",
+  "public.nav.homeAria": "Germany Assist Startseite",
+  "public.nav.primary": "Hauptnavigation",
+  "public.nav.mobile": "Mobile Navigation",
+  "public.nav.openMenu": "Navigationsmenü öffnen",
+  "public.nav.closeMenu": "Navigationsmenü schließen",
+
+  // Footer
+  "public.footer.aboutUs": "Über uns",
+  "public.footer.tagline":
+    "Ein Umzugs-Marktplatz, der dich mit verifizierten Fachkräften für Visa, Wohnung, Jobs und den Alltag in Deutschland verbindet.",
+  "public.footer.prices": "Alle Preise in EUR (€)",
+  "public.footer.rights": "© {year} Germany Assist. Alle Rechte vorbehalten.",
+  "public.footer.madeFor": "Für Menschen, die nach Deutschland ziehen.",
+
+  // Share sheet
+  "public.share.title": "Diese Leistung teilen",
+  "public.share.titleWith": "{title} teilen",
+  "public.share.subtitle":
+    "Lade andere ein, diese Leistung auf Germany Assist zu entdecken.",
+  "public.share.native": "Über Gerät teilen",
+  "public.share.via": "Über {app} teilen",
+  "public.share.linkLabel": "Teilbarer Link",
+  "public.share.copied": "Kopiert",
+  "public.share.copy": "Kopieren",
+  "public.share.copiedNotice": "Link in die Zwischenablage kopiert.",
+  "public.share.error":
+    "Das Teilen wurde abgebrochen oder ist auf diesem Gerät nicht verfügbar.",
+  "public.share.copyError":
+    "Der Link konnte nicht kopiert werden. Bitte kopiere ihn manuell.",
+  "public.share.close": "Teilen-Dialog schließen",
+  "public.share.discover": "Entdecke diese Leistung auf Germany Assist",
+  "public.share.emailSubject": "Eine Leistung auf Germany Assist",
+  "public.share.emailApp": "E-Mail",
+
+  // Image gallery
+  "public.gallery.defaultTitle": "Leistung",
+  "public.gallery.openImage": "Bild {index} von {total} im Vollbild öffnen",
+  "public.gallery.noImagesAria": "Keine Leistungsbilder verfügbar",
+  "public.gallery.imageAlt": "{title} — Bild {index}",
+  "public.gallery.noImages": "Keine Bilder verfügbar",
+  "public.gallery.more": "+{count} Fotos",
+  "public.gallery.dialogLabel": "Bildergalerie, Bild {index} von {total}",
+  "public.gallery.close": "Bildergalerie schließen",
+  "public.gallery.previous": "Vorheriges Bild",
+  "public.gallery.next": "Nächstes Bild",
+  "public.gallery.fullAlt": "{title} — Bild {index} in voller Größe",
+
+  // Status modal
+  "public.status.success": "Erfolgreich!",
+  "public.status.error": "Systemfehler",
+  "public.status.warning": "Einen Moment",
+  "public.status.info": "Information",
+  "public.status.operation": "Vorgang bestätigen",
+  "public.status.input": "Aktion erforderlich",
+  "public.status.continue": "Weiter",
+  "public.status.cancel": "Abbrechen",
+  "public.status.placeholder": "Grund eingeben...",
+  "public.status.close": "Dialog schließen",
+
+  // Notifications
+  "public.notifications.label": "Benachrichtigungen",
+  "public.notifications.unread": "Benachrichtigungen, {count} ungelesen",
+
+  // Payment modal
+  "public.payment.free": "Kostenlos",
+  "public.payment.cardDetails": "Kartendaten",
+  "public.payment.formLoading":
+    "Das Zahlungsformular lädt noch. Bitte versuche es erneut.",
+  "public.payment.declined": "Deine Karte wurde abgelehnt.",
+  "public.payment.confirmError":
+    "Die Zahlung konnte nicht bestätigt werden. Bitte versuche es erneut.",
+  "public.payment.genericError":
+    "Bei der Zahlungsabwicklung ist ein Fehler aufgetreten.",
+  "public.payment.processing": "Wird verarbeitet…",
+  "public.payment.pay": "{amount} bezahlen",
+  "public.payment.secure": "Sichere Zahlung · EUR",
+  "public.payment.close": "Kasse schließen",
+  "public.payment.checkout": "Kasse",
+  "public.payment.chargeIntro":
+    "Schließe deine Buchung sicher ab. Dir werden {amount} berechnet.",
+  "public.payment.confirmed": "Buchung bestätigt",
+  "public.payment.freeSuccess":
+    "Diese Leistung ist kostenlos. Deine Buchung wurde bestätigt.",
+  "public.payment.paidSuccess":
+    "Deine Zahlung ist eingegangen und deine Buchung ist bestätigt.",
+  "public.payment.charged": "Berechnet: {amount}.",
+  "public.payment.viewOrders": "Meine Bestellungen ansehen",
+  "public.payment.openTimeline": "Meinen Zeitplan öffnen",
+  "public.payment.closeButton": "Schließen",
+
+  // Error boundary
+  "public.error.title": "Etwas ist schiefgelaufen",
+  "public.error.body":
+    "Dieser Teil der Seite konnte nicht geladen werden. Deine Daten sind sicher — du kannst es erneut versuchen oder zur Startseite zurückkehren.",
+  "public.error.unexpected": "Ein unerwarteter Systemfehler ist aufgetreten.",
+  "public.error.close": "Fehlermeldung schließen",
+  "public.error.home": "Zur Startseite",
+
+  // Order status labels
+  "public.orderStatus.active": "Aktiv",
+  "public.orderStatus.pending": "Ausstehend",
+  "public.orderStatus.delivered": "Geliefert",
+  "public.orderStatus.completed": "Abgeschlossen",
+  "public.orderStatus.cancelled": "Storniert",
+  "public.orderStatus.refunded": "Erstattet",
+
+  // Legal — Terms of Service
+  "public.legal.terms.whoWeAre.title": "1. Wer wir sind",
+  "public.legal.terms.whoWeAre.p1a":
+    "Germany Assist wird betrieben von [Company name], [Address], [Country] („Germany Assist“, „wir“, „uns“). Sie erreichen uns unter [Contact email] oder [Phone]. Handelsregister- und Umsatzsteuerangaben finden Sie im ",
+  "public.legal.terms.whoWeAre.p1b": ".",
+  "public.legal.terms.scope.title": "2. Geltungsbereich dieser Bedingungen",
+  "public.legal.terms.scope.p1a":
+    "Diese Bedingungen gelten für Ihre Nutzung der Germany-Assist-Website, der Dashboards, der Nachrichtenfunktionen, der Marktplatzangebote und aller zugehörigen Dienste (zusammen die „Plattform“). Mit der Erstellung eines Kontos oder der Nutzung der Plattform stimmen Sie diesen Bedingungen und unserer ",
+  "public.legal.terms.scope.p1b":
+    " zu. Wenn Sie nicht zustimmen, nutzen Sie die Plattform bitte nicht.",
+  "public.legal.terms.scope.p2":
+    "Für bestimmte Leistungen können zusätzliche Bedingungen gelten (zum Beispiel Treuhandzahlungen oder die Verifizierung von Dienstleistern). Widersprechen diese Bedingungen diesen Bedingungen, gehen die spezifischen Bedingungen vor.",
+  "public.legal.terms.accounts.title": "3. Konten und Voraussetzungen",
+  "public.legal.terms.accounts.p1":
+    "Sie müssen mindestens 18 Jahre alt und rechtlich in der Lage sein, Verträge abzuschließen, um ein Konto zu erstellen. Sie verpflichten sich, korrekte Angaben zu machen, Ihre Zugangsdaten sicher aufzubewahren und uns unverzüglich über jede unbefugte Nutzung zu informieren. Sie sind für Aktivitäten verantwortlich, die über Ihr Konto erfolgen.",
+  "public.legal.terms.accounts.p2":
+    "Konten sind persönlich. Dienstleisterkonten dürfen nur von der genannten Fachkraft oder Organisation genutzt und ohne unsere schriftliche Zustimmung weder verkauft noch übertragen werden.",
+  "public.legal.terms.marketplace.title": "4. Unsere Rolle im Marktplatz",
+  "public.legal.terms.marketplace.p1":
+    "Germany Assist stellt eine Plattform bereit, die Menschen dabei hilft, umzugsbezogene Leistungen unabhängiger Fachkräfte und Unternehmen zu finden und zu buchen. Sofern nicht ausdrücklich anders angegeben, sind wir nicht Anbieter dieser Leistungen und handeln nicht als Arbeitsvermittlung, Rechtsanwaltskanzlei, Steuerberatung oder Einwanderungsberatung.",
+  "public.legal.terms.marketplace.p2":
+    "Verträge über Leistungen kommen direkt zwischen dem Kunden und dem Dienstleister zustande. Dienstleister sind allein verantwortlich für die von ihnen angebotenen Leistungen, ihre Qualifikationen und die Einhaltung des für sie geltenden Rechts.",
+  "public.legal.terms.providers.title": "5. Pflichten der Dienstleister",
+  "public.legal.terms.providers.p1":
+    "Dienstleister müssen alle für ihre Leistungen erforderlichen Lizenzen, Registrierungen und Versicherungen besitzen, ihre Leistungen wahrheitsgemäß beschreiben und nur Dokumente hochladen, die sie teilen dürfen. Verifizierungsabzeichen zeigen, dass wir die uns vorgelegten Dokumente geprüft haben. Sie sind keine Qualitätsgarantie und ersetzen nicht Ihre eigenen Prüfungen.",
+  "public.legal.terms.providers.p2":
+    "Dienstleister dürfen keine irreführenden Preise veröffentlichen, nicht rechtswidrig diskriminieren und keine Leistungen anbieten, die in Deutschland oder im Wohnsitzland des Kunden rechtswidrig sind. Wir können zusätzliche Nachweise anfordern und Inserate entfernen, die diese Anforderungen nicht erfüllen.",
+  "public.legal.terms.acceptableUse.title": "6. Zulässige Nutzung",
+  "public.legal.terms.acceptableUse.intro": "Sie verpflichten sich, nicht:",
+  "public.legal.terms.acceptableUse.item1":
+    "gegen das Gesetz zu verstoßen oder die Rechte anderer zu verletzen;",
+  "public.legal.terms.acceptableUse.item2":
+    "andere Nutzer zu belästigen, zu bedrohen, zu betrügen oder zu diskriminieren;",
+  "public.legal.terms.acceptableUse.item3":
+    "Schadsoftware hochzuladen, zu versuchen, auf Konten oder Daten zuzugreifen, die Ihnen nicht gehören, oder den Betrieb der Plattform zu stören;",
+  "public.legal.terms.acceptableUse.item4":
+    "Kommunikation oder Zahlung außerhalb der Plattform zu verlagern, um Gebühren, Treuhand oder Sicherheitsprüfungen zu umgehen;",
+  "public.legal.terms.acceptableUse.item5":
+    "Inhalte oder Verifizierungsabzeichen der Plattform zu scrapen, weiterzuverkaufen oder falsch darzustellen.",
+  "public.legal.terms.acceptableUse.p1":
+    "„Nur interne Kommunikation“ bedeutet, dass über die Plattform gesendete Nachrichten auf der Plattform bleiben müssen, damit beide Seiten einen Nachweis haben und Treuhandschutz greifen kann.",
+  "public.legal.terms.payments.title": "7. Zahlungen, Gebühren und Treuhand",
+  "public.legal.terms.payments.p1":
+    "Preise, Gebühren und Zahlungsmethoden werden angezeigt, bevor Sie eine Bestellung bestätigen. Wo Treuhand angeboten wird, zahlt der Kunde auf ein separates Zahlungskonto ein, und die Mittel werden nach Bestätigung des vereinbarten Meilensteins oder der Leistung an den Dienstleister freigegeben. Die Zahlungsabwicklung kann durch regulierte Drittanbieter erfolgen.",
+  "public.legal.terms.payments.p2":
+    "Stornierungen, Erstattungen und Streitfälle richten sich nach den an der Kasse angezeigten Bedingungen und nach zwingendem Verbraucherrecht. Nichts in diesen Bedingungen beschränkt gesetzliche Rechte, auf die nicht verzichtet werden kann.",
+  "public.legal.terms.content.title": "8. Inhalte und geistiges Eigentum",
+  "public.legal.terms.content.p1":
+    "Sie behalten das Eigentum an den Inhalten, die Sie hochladen. Sie erteilen uns eine nicht exklusive, weltweite Lizenz, diese Inhalte zum Betrieb der Plattform zu hosten, anzuzeigen und zu verarbeiten. Sie bestätigen, dass Sie die Rechte haben, diese Lizenz zu erteilen.",
+  "public.legal.terms.content.p2":
+    "Name, Logo, Design und Software von Germany Assist sind durch geistige Eigentumsrechte geschützt und dürfen ohne unsere vorherige schriftliche Zustimmung nicht verwendet werden.",
+  "public.legal.terms.liability.title": "9. Haftung",
+  "public.legal.terms.liability.p1":
+    "Wir stellen die Plattform mit angemessener Sorgfalt bereit, garantieren aber nicht, dass sie stets verfügbar oder fehlerfrei ist. Soweit gesetzlich zulässig, haften wir nicht für mittelbare oder Folgeschäden oder für Handlungen und Unterlassungen von Dienstleistern und Kunden.",
+  "public.legal.terms.liability.p2":
+    "Nichts in diesen Bedingungen schließt die Haftung für Tod oder Körperverletzung infolge von Fahrlässigkeit, für Betrug oder für sonstige Haftung aus, die nach geltendem Recht nicht ausgeschlossen werden kann.",
+  "public.legal.terms.termination.title": "10. Sperrung und Kündigung",
+  "public.legal.terms.termination.p1":
+    "Sie können Ihr Konto jederzeit schließen. Wir können den Zugang sperren oder beenden, wenn Sie gegen diese Bedingungen verstoßen, wenn es gesetzlich erforderlich ist oder um andere Nutzer zu schützen. Wo angemessen, informieren wir Sie vorher und geben Ihnen Gelegenheit zur Stellungnahme. Bestimmungen, die ihrer Natur nach über die Beendigung hinaus gelten sollen (zum Beispiel Zahlungspflichten und Haftungsregeln), gelten weiter.",
+  "public.legal.terms.changes.title": "11. Änderungen dieser Bedingungen",
+  "public.legal.terms.changes.p1":
+    "Wir können diese Bedingungen aktualisieren, um Änderungen der Plattform oder des Rechts abzubilden. Wir veröffentlichen die aktualisierte Fassung mit einem neuen Datum „Zuletzt aktualisiert“ und informieren Sie bei wesentlichen Änderungen im Voraus. Die weitere Nutzung nach dem Wirksamkeitsdatum bedeutet, dass Sie die aktualisierten Bedingungen akzeptieren.",
+  "public.legal.terms.law.title": "12. Anwendbares Recht und Kontakt",
+  "public.legal.terms.law.p1":
+    "Diese Bedingungen unterliegen dem Recht der Bundesrepublik Deutschland, unbeschadet zwingender Verbraucherschutzvorschriften in Ihrem Wohnsitzland. Gerichtsstand ist [Place of jurisdiction], sofern das Gesetz nichts anderes vorschreibt.",
+  "public.legal.terms.law.p2":
+    "Fragen zu diesen Bedingungen? Schreiben Sie an [Contact email].",
+  "public.legal.terms.law.p3a":
+    "Die Europäische Kommission stellt eine Plattform zur Online-Streitbeilegung für Verbraucher bereit: ",
+  "public.legal.terms.law.p3b":
+    ". Wir sind nicht verpflichtet und grundsätzlich nicht bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.",
+
+  // Legal — Privacy Policy
+  "public.legal.privacy.controller.title": "1. Verantwortlicher und Kontakt",
+  "public.legal.privacy.controller.p1":
+    "Verantwortlicher für die Verarbeitung Ihrer personenbezogenen Daten nach der EU-Datenschutz-Grundverordnung (DSGVO) ist [Company name], [Address], [Country]. Sie erreichen uns unter [Contact email] oder [Phone].",
+  "public.legal.privacy.controller.p2":
+    "Datenschutzbeauftragte/r (falls bestellt): [DPO name], [DPO email]. Postanschrift wie oben.",
+  "public.legal.privacy.controller.p3":
+    "Diese Erklärung beschreibt, wie wir personenbezogene Daten verarbeiten, wenn Sie die Plattform besuchen, ein Konto erstellen, einen Dienstleister kontaktieren, eine Leistung buchen oder als Dienstleister tätig sind.",
+  "public.legal.privacy.data.title": "2. Daten, die wir erheben",
+  "public.legal.privacy.data.accountLabel": "Kontodaten:",
+  "public.legal.privacy.data.accountBody":
+    "Name, E-Mail-Adresse, Telefonnummer, Passwort (nur als gesalzener Hash gespeichert), bevorzugte Sprache, Rolle und Anmeldezeitstempel.",
+  "public.legal.privacy.data.profileLabel": "Profildaten:",
+  "public.legal.privacy.data.profileBody":
+    "Staatsangehörigkeit, Wohnsitzland, Profilfoto, Biografie und Leistungskategorien.",
+  "public.legal.privacy.data.verificationLabel": "Verifizierungsdaten:",
+  "public.legal.privacy.data.verificationBody":
+    "Identitätsdokumente, Gewerbeanmeldeunterlagen, Wohnsitznachweis und das Prüfungsergebnis. Diese Dokumente können besondere Kategorien von Daten enthalten (zum Beispiel ein Lichtbild oder die Staatsangehörigkeit); wir verarbeiten sie ausschließlich zur Identitäts- und Vertrauensprüfung.",
+  "public.legal.privacy.data.communicationsLabel": "Kommunikation:",
+  "public.legal.privacy.data.communicationsBody":
+    "über die Plattform gesendete Nachrichten, Supportanfragen und Meldungen. Nachrichten werden gespeichert, damit beide Seiten einen Nachweis haben und Missbrauch untersucht werden kann.",
+  "public.legal.privacy.data.transactionLabel": "Transaktionsdaten:",
+  "public.legal.privacy.data.transactionBody":
+    "gebuchte Leistungen, Bestellbeträge, Zahlungsstatus und Auszahlungsdetails. Kartendaten werden vom Zahlungsdienstleister verarbeitet und nicht von uns gespeichert.",
+  "public.legal.privacy.data.technicalLabel": "Technische Daten:",
+  "public.legal.privacy.data.technicalBody":
+    "IP-Adresse, Geräte- und Browserinformationen, Protokolldateien, ungefährer Standort aus der IP-Adresse und Cookie-Kennungen.",
+  "public.legal.privacy.purposes.title": "3. Zwecke und Rechtsgrundlagen",
+  "public.legal.privacy.purposes.intro":
+    "Wir verarbeiten personenbezogene Daten zu den folgenden Zwecken und auf den folgenden Rechtsgrundlagen:",
+  "public.legal.privacy.purposes.contractLabel":
+    "Bereitstellung der Plattform und unseres Vertrags",
+  "public.legal.privacy.purposes.contractBody":
+    "Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung oder vorvertragliche Maßnahmen).",
+  "public.legal.privacy.purposes.verificationLabel":
+    "Identitäts- und Dienstleisterverifizierung, Betrugsprävention und Plattformsicherheit",
+  "public.legal.privacy.purposes.verificationBody":
+    "Art. 6 Abs. 1 lit. f DSGVO (berechtigte Interessen an einem sicheren Marktplatz) und, soweit gesetzlich erforderlich, Art. 6 Abs. 1 lit. c DSGVO.",
+  "public.legal.privacy.purposes.paymentsLabel":
+    "Zahlungen, Buchhaltung und Steuerunterlagen",
+  "public.legal.privacy.purposes.paymentsBody":
+    "Art. 6 Abs. 1 lit. b und Art. 6 Abs. 1 lit. c DSGVO (gesetzliche Pflichten).",
+  "public.legal.privacy.purposes.emailsLabel":
+    "Service-E-Mails und wesentliche Benachrichtigungen",
+  "public.legal.privacy.purposes.emailsBody":
+    "Art. 6 Abs. 1 lit. b DSGVO. Marketing-E-Mails senden wir nur mit Ihrer Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO oder soweit gesetzlich erlaubt; Sie können dem jederzeit widersprechen.",
+  "public.legal.privacy.purposes.analyticsLabel":
+    "Produktanalysen und Verbesserung",
+  "public.legal.privacy.purposes.analyticsBody":
+    "Art. 6 Abs. 1 lit. f DSGVO oder Art. 6 Abs. 1 lit. a DSGVO, wenn eine Einwilligung erforderlich ist (zum Beispiel nicht notwendige Cookies).",
+  "public.legal.privacy.purposes.claimsLabel": "Rechtliche Ansprüche und Compliance",
+  "public.legal.privacy.purposes.claimsBody":
+    "Art. 6 Abs. 1 lit. f und Art. 6 Abs. 1 lit. c DSGVO.",
+  "public.legal.privacy.purposes.p1":
+    "Beruht die Verarbeitung auf einer Einwilligung, können Sie sie jederzeit mit Wirkung für die Zukunft widerrufen. Der Widerruf berührt nicht die Rechtmäßigkeit der Verarbeitung vor dem Widerruf.",
+  "public.legal.privacy.recipients.title":
+    "4. Empfänger, Hosting und Auftragsverarbeiter",
+  "public.legal.privacy.recipients.intro":
+    "Wir geben personenbezogene Daten nur weiter, soweit erforderlich. Empfänger können sein:",
+  "public.legal.privacy.recipients.item1":
+    "der Dienstleister oder Kunde, mit dem Sie interagieren möchten (zum Beispiel Ihr Name, Buchungsdetails und Nachrichten);",
+  "public.legal.privacy.recipients.item2":
+    "Hosting- und Infrastrukturanbieter: [Hosting provider, location];",
+  "public.legal.privacy.recipients.item3":
+    "Auftragsverarbeiter für E-Mail-Versand, Analysen, Fehlerüberwachung und Kundensupport: [Processor names and purposes];",
+  "public.legal.privacy.recipients.item4":
+    "Zahlungs- und Treuhandanbieter: [Payment provider, location];",
+  "public.legal.privacy.recipients.item5":
+    "professionelle Berater, Wirtschaftsprüfer, Gerichte und Behörden, soweit gesetzlich erforderlich.",
+  "public.legal.privacy.recipients.p1":
+    "Auftragsverarbeiter handeln nach unseren dokumentierten Weisungen gemäß Art. 28 DSGVO und sind an Vertraulichkeits- und Sicherheitspflichten gebunden. Wir verkaufen keine personenbezogenen Daten.",
+  "public.legal.privacy.transfers.title": "5. Internationale Übermittlungen",
+  "public.legal.privacy.transfers.p1":
+    "Einige Auftragsverarbeiter können außerhalb des Europäischen Wirtschaftsraums ansässig sein. In diesem Fall stützen wir uns auf einen Angemessenheitsbeschluss der Europäischen Kommission oder auf geeignete Garantien wie die EU-Standardvertragsklauseln (Art. 46 DSGVO). Sie können eine Kopie der Garantien bei uns anfordern.",
+  "public.legal.privacy.retention.title": "6. Speicherdauer",
+  "public.legal.privacy.retention.intro":
+    "Wir speichern personenbezogene Daten nur so lange, wie es für die oben genannten Zwecke erforderlich oder gesetzlich vorgeschrieben ist:",
+  "public.legal.privacy.retention.item1":
+    "Konto- und Profildaten: für die Dauer des Kontos und bis zu [X months] nach der Schließung, sofern keine längere gesetzliche Frist gilt;",
+  "public.legal.privacy.retention.item2":
+    "Identitäts- und Verifizierungsdokumente: [X months] nach der Verifizierungsentscheidung oder länger, wenn dies zur Rechtsverteidigung erforderlich ist;",
+  "public.legal.privacy.retention.item3":
+    "Rechnungen, Buchhaltungs- und Steuerunterlagen: in der Regel 10 Jahre nach deutschem Handels- und Steuerrecht;",
+  "public.legal.privacy.retention.item4":
+    "Nachrichten und Supportunterlagen: [X months] nach der letzten Aktivität, sofern sie nicht für einen offenen Streitfall benötigt werden;",
+  "public.legal.privacy.retention.item5":
+    "Serverprotokolle: in der Regel [X days], sofern sie nicht zur Untersuchung eines Sicherheitsvorfalls benötigt werden.",
+  "public.legal.privacy.retention.p1":
+    "Wenn Daten nicht mehr benötigt werden, werden sie gelöscht oder unwiderruflich anonymisiert.",
+  "public.legal.privacy.rights.title": "7. Ihre Rechte",
+  "public.legal.privacy.rights.intro": "Nach der DSGVO haben Sie das Recht:",
+  "public.legal.privacy.rights.item1":
+    "auf Auskunft über Ihre personenbezogenen Daten (Art. 15 DSGVO);",
+  "public.legal.privacy.rights.item2":
+    "auf Berichtigung unrichtiger oder unvollständiger Daten (Art. 16 DSGVO);",
+  "public.legal.privacy.rights.item3":
+    "auf Löschung von Daten (Art. 17 DSGVO), vorbehaltlich gesetzlicher Aufbewahrungspflichten;",
+  "public.legal.privacy.rights.item4":
+    "auf Einschränkung der Verarbeitung (Art. 18 DSGVO);",
+  "public.legal.privacy.rights.item5": "auf Datenübertragbarkeit (Art. 20 DSGVO);",
+  "public.legal.privacy.rights.item6":
+    "auf Widerspruch gegen die Verarbeitung aufgrund berechtigter Interessen (Art. 21 DSGVO);",
+  "public.legal.privacy.rights.item7":
+    "Ihre Einwilligung jederzeit zu widerrufen (Art. 7 Abs. 3 DSGVO), ohne die Rechtmäßigkeit der bisherigen Verarbeitung zu berühren.",
+  "public.legal.privacy.rights.p1":
+    "Um ein Recht auszuüben, schreiben Sie an [Contact email]. Wir können Sie bitten, Ihre Identität zu bestätigen. Sie haben außerdem das Recht, sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren, insbesondere im EU-Mitgliedstaat Ihres Wohnsitzes oder Arbeitsplatzes oder dort, wo der behauptete Verstoß erfolgt ist.",
+  "public.legal.privacy.cookies.title": "8. Cookies und Tracking",
+  "public.legal.privacy.cookies.p1":
+    "Wir verwenden unbedingt erforderliche Cookies und lokalen Speicher, um Sie angemeldet zu halten, Ihre Sprachwahl zu speichern und Formulare vor Missbrauch zu schützen. Diese erfordern keine Einwilligung.",
+  "public.legal.privacy.cookies.p2":
+    "Nicht erforderliche Cookies (zum Beispiel für Analysen oder Marketing) werden nur mit Ihrer Einwilligung gesetzt, die Sie im Cookie-Banner erteilen oder ablehnen und später in den Cookie-Einstellungen ändern können. Wird ein Einwilligungstool verwendet, wird es von [Consent management provider] bereitgestellt.",
+  "public.legal.privacy.cookies.p3":
+    "Ihr Browser ermöglicht es Ihnen, Cookies zu blockieren oder zu löschen. Das Blockieren unbedingt erforderlicher Cookies kann dazu führen, dass die Anmeldung nicht funktioniert.",
+  "public.legal.privacy.security.title": "9. Sicherheit",
+  "public.legal.privacy.security.p1":
+    "Wir setzen geeignete technische und organisatorische Maßnahmen nach Art. 32 DSGVO ein, darunter Verschlüsselung bei der Übertragung, Zugriffskontrollen, Audit-Protokollierung, eingeschränkter Dokumentenzugriff und Vertraulichkeitspflichten für Mitarbeitende. Kein System ist vollständig sicher; wenn eine Datenpanne voraussichtlich ein hohes Risiko für Ihre Rechte mit sich bringt, informieren wir Sie und die zuständige Behörde gemäß Art. 33 und 34 DSGVO.",
+  "public.legal.privacy.children.title": "10. Kinder",
+  "public.legal.privacy.children.p1":
+    "Die Plattform richtet sich an Erwachsene. Wir erheben wissentlich keine personenbezogenen Daten von Kindern unter 18 Jahren. Wenn Sie glauben, dass ein Kind ein Konto erstellt hat, kontaktieren Sie uns und wir löschen die Daten.",
+  "public.legal.privacy.authority.title": "11. Aufsichtsbehörde und Änderungen",
+  "public.legal.privacy.authority.p1":
+    "Unsere zuständige Aufsichtsbehörde ist [Supervisory authority, address]. Sie können sich auch bei der Behörde in Ihrem eigenen EU-Mitgliedstaat beschweren.",
+  "public.legal.privacy.authority.p2":
+    "Wir können diese Datenschutzerklärung aktualisieren, um Änderungen unserer Verarbeitung oder des Rechts abzubilden. Die aktuelle Fassung und ihr Datum „Zuletzt aktualisiert“ sind hier stets verfügbar. Bei wesentlichen Änderungen informieren wir Sie im Voraus.",
+
+  // Legal — Imprint
+  "public.legal.imprint.provider.title":
+    "Anbieterkennzeichnung (Angaben gemäß § 5 DDG)",
+  "public.legal.imprint.contact.title": "Kontakt",
+  "public.legal.imprint.register.title": "Registereintrag und Umsatzsteuer",
+  "public.legal.imprint.dispute.title": "Verbraucherstreitbeilegung",
+  "public.legal.imprint.liability.title": "Haftung für Inhalte und Links",
+  "public.legal.imprint.copyright.title": "Urheberrecht",
+  "public.legal.imprint.notices.title": "Sonstige Pflichtangaben",
+  "public.legal.imprint.legalForm": "Rechtsform:",
+  "public.legal.imprint.representedBy": "Vertreten durch:",
+  "public.legal.imprint.email": "E-Mail:",
+  "public.legal.imprint.phone": "Telefon:",
+  "public.legal.imprint.contactForm": "Kontaktformular:",
+  "public.legal.imprint.commercialRegister": "Handelsregister:",
+  "public.legal.imprint.registrationNumber": "Registernummer:",
+  "public.legal.imprint.vat":
+    "Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG:",
+  "public.legal.imprint.responsible":
+    "Verantwortlich für den Inhalt gemäß § 18 Abs. 2 MStV:",
+  "public.legal.imprint.disputeP1a":
+    "Die Europäische Kommission stellt eine Plattform zur Online-Streitbeilegung (OS) bereit: ",
+  "public.legal.imprint.disputeP1b": ".",
+  "public.legal.imprint.disputeP2":
+    "Wir sind nicht verpflichtet und grundsätzlich nicht bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle nach dem Verbraucherstreitbeilegungsgesetz (VSBG) teilzunehmen.",
+  "public.legal.imprint.liability.p1":
+    "Als Diensteanbieter sind wir für eigene Inhalte auf diesen Seiten nach den allgemeinen Gesetzen verantwortlich. Wir sind nicht verpflichtet, übermittelte oder gespeicherte fremde Informationen zu überwachen oder Umstände zu untersuchen, die auf eine rechtswidrige Tätigkeit hinweisen. Verpflichtungen zur Entfernung oder Sperrung der Nutzung von Informationen nach den allgemeinen Gesetzen bleiben unberührt.",
+  "public.legal.imprint.liability.p2":
+    "Unsere Website enthält Links zu externen Websites Dritter. Auf deren Inhalte haben wir keinen Einfluss und übernehmen dafür keine Haftung. Für die Inhalte der verlinkten Seiten ist der jeweilige Anbieter oder Betreiber verantwortlich. Werden uns Rechtsverstöße bekannt, entfernen wir den betreffenden Link unverzüglich.",
+  "public.legal.imprint.copyright.p1":
+    "Die durch den Betreiber erstellten Inhalte und Werke auf diesen Seiten unterliegen dem deutschen Urheberrecht. Die Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung außerhalb der Grenzen des Urheberrechts bedürfen der schriftlichen Zustimmung des jeweiligen Autors oder Erstellers. Downloads und Kopien dieser Seiten sind nur für den privaten, nicht kommerziellen Gebrauch gestattet.",
+  "public.legal.imprint.copyright.p2":
+    "Soweit die Inhalte auf dieser Seite nicht vom Betreiber erstellt wurden, werden die Urheberrechte Dritter beachtet. Wenn Sie auf eine Urheberrechtsverletzung aufmerksam werden, kontaktieren Sie uns bitte, damit wir die Inhalte entfernen können.",
+  "public.legal.imprint.notices.p1a":
+    "Zuständige Aufsichtsbehörde (falls zutreffend): ",
+  "public.legal.imprint.notices.p1b":
+    "Berufsbezeichnung und Kammer (falls zutreffend): ",
+  "public.legal.imprint.notices.p1c":
+    "Berufshaftpflichtversicherung (falls zutreffend): ",
+  "public.legal.imprint.notices.p2":
+    "Die Plattforminhalte sind in Englisch, Deutsch und Arabisch verfügbar. Rechtstexte werden derzeit nur auf Englisch bereitgestellt; eine professionelle Übersetzung steht wie oben angegeben noch aus.",
+};
+
+export default messages;

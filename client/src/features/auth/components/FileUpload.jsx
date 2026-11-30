@@ -1,5 +1,6 @@
 import React, { useId, useState } from "react";
 import { Paperclip, Upload, X } from "lucide-react";
+import { useT } from "../../../i18n";
 
 const MAX_FILES = 3;
 const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
@@ -18,6 +19,7 @@ const FileUpload = ({
   multiple = false,
   error = "",
 }) => {
+  const t = useT();
   const generatedId = useId();
   const inputId = `${generatedId}-file`;
   const errorId = `${inputId}-error`;
@@ -33,14 +35,18 @@ const FileUpload = ({
 
     const oversizedFiles = newFiles.filter((file) => file.size > MAX_FILE_SIZE);
     if (oversizedFiles.length > 0) {
-      setLocalError("File size must be less than 2MB.");
+      setLocalError(t("auth.file.tooLarge"));
       return;
     }
 
     if (multiple) {
       const currentCount = fileList.length;
       if (currentCount + newFiles.length > MAX_FILES) {
-        setLocalError(`Maximum ${MAX_FILES} files allowed.`);
+        setLocalError(
+          t("auth.file.maxFiles", "Maximum {count} files allowed.", {
+            count: MAX_FILES,
+          }),
+        );
         return;
       }
       const combinedFiles = [...fileList, ...newFiles].slice(0, MAX_FILES);
@@ -97,7 +103,7 @@ const FileUpload = ({
         {multiple ? (
           <label htmlFor={inputId} className={uploadLabelClass}>
             <Upload size={13} aria-hidden="true" />
-            Upload
+            {t("auth.file.upload")}
             <input
               id={inputId}
               type="file"
@@ -115,7 +121,7 @@ const FileUpload = ({
           !hasFiles && (
             <label htmlFor={inputId} className={uploadLabelClass}>
               <Upload size={13} aria-hidden="true" />
-              Upload
+              {t("auth.file.upload")}
               <input
                 id={inputId}
                 type="file"
@@ -158,7 +164,9 @@ const FileUpload = ({
               <button
                 type="button"
                 onClick={() => handleRemoveFile(index)}
-                aria-label={`Remove ${file.name || "file"}`}
+                aria-label={t("auth.file.removeNamed", "Remove {name}", {
+                  name: file.name || t("auth.file.unnamed"),
+                })}
                 className="w-11 h-11 flex items-center justify-center rounded-lg text-[#9CA3AF] hover:text-red-500 hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024CEE]"
               >
                 <X size={16} aria-hidden="true" />
@@ -172,7 +180,7 @@ const FileUpload = ({
               className="border-2 border-dashed border-[#E5E7EB] rounded-lg p-3 text-center cursor-pointer hover:border-[#024CEE] hover:bg-[#EBF1FD] transition-all block focus-within:ring-2 focus-within:ring-[#024CEE] focus-within:ring-offset-2"
             >
               <span className="text-sm font-medium text-[#024CEE]">
-                + Add more files
+                + {t("auth.file.addMore")}
               </span>
             </label>
           )}
@@ -183,7 +191,7 @@ const FileUpload = ({
               onClick={() => handleRemoveFile(0)}
               className="text-xs text-red-500 hover:text-red-700 underline underline-offset-2 min-h-11 px-2"
             >
-              Remove file
+              {t("auth.file.removeFile")}
             </button>
           )}
         </div>

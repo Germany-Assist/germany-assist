@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Briefcase, RefreshCw } from "lucide-react";
 import ServiceWizard from "../../service/creation/ServiceWizard";
 import { providerPrivateView } from "../../../api/serviceProviderApis";
+import { useT } from "../../../i18n";
 import {
   PageHeader,
   Card,
@@ -16,6 +17,7 @@ import {
 } from "../ui";
 
 export default function ServiceEditor() {
+  const t = useT();
   const { serviceId } = useParams();
   const isEditMode = Boolean(serviceId);
   const [service, setService] = useState(null);
@@ -33,11 +35,11 @@ export default function ServiceEditor() {
       setService(data);
     } catch (err) {
       if (isNotFoundError(err)) setNotFound(true);
-      else setError(errorText(err));
+      else setError(errorText(err, t));
     } finally {
       setLoading(false);
     }
-  }, [serviceId]);
+  }, [serviceId, t]);
 
   useEffect(() => {
     load();
@@ -46,22 +48,24 @@ export default function ServiceEditor() {
   return (
     <div style={{ animation: "fadeUp 0.3s ease both" }}>
       <PageHeader
-        title={isEditMode ? "Edit service" : "New service"}
+        title={isEditMode
+          ? t("provider.topbar.editService")
+          : t("provider.topbar.newService")}
         subtitle={
           isEditMode
-            ? "Update your listing. Draft and rejected listings can be edited and resubmitted."
-            : "Create a listing for your storefront. You can save it as a draft or submit it for review."
+            ? t("provider.serviceEditor.editSubtitle")
+            : t("provider.serviceEditor.newSubtitle")
         }
         actions={
           <>
             <Link to="/updated-dashboard/services">
               <Button variant="secondary" icon={ArrowLeft}>
-                Back to services
+                {t("provider.serviceEditor.back")}
               </Button>
             </Link>
             {isEditMode && (
               <Button variant="secondary" icon={RefreshCw} onClick={load}>
-                Refresh
+                {t("provider.common.refresh")}
               </Button>
             )}
           </>
@@ -71,17 +75,17 @@ export default function ServiceEditor() {
       <ErrorBox>{error}</ErrorBox>
 
       {loading ? (
-        <Loading label="Loading your service…" />
+        <Loading label={t("provider.serviceEditor.loading")} />
       ) : notFound ? (
         <Card>
           <EmptyState
             icon={Briefcase}
-            title="Service not found"
-            text="This listing does not exist or does not belong to your account."
+            title={t("provider.serviceEditor.notFoundTitle")}
+            text={t("provider.serviceEditor.notFoundText")}
             action={
               <Link to="/updated-dashboard/services">
                 <Button variant="secondary" icon={ArrowLeft}>
-                  Back to services
+                  {t("provider.serviceEditor.back")}
                 </Button>
               </Link>
             }
@@ -91,12 +95,22 @@ export default function ServiceEditor() {
         <Card>
           <EmptyState
             icon={Briefcase}
-            title={`This listing is ${service.status}`}
-            text="Only draft or rejected listings can be edited. Approved listings should be paused or archived from My Services if you need to take them offline."
+            title={t("provider.serviceEditor.statusTitle", {
+              status: t(
+                {
+                  approved: "provider.status.approved",
+                  pending: "provider.status.underReview",
+                  rejected: "provider.status.rejected",
+                  archived: "provider.status.archived",
+                  draft: "provider.status.draft",
+                }[service.status] || service.status,
+              ),
+            })}
+            text={t("provider.serviceEditor.statusText")}
             action={
               <Link to="/updated-dashboard/services">
                 <Button variant="secondary" icon={ArrowLeft}>
-                  Back to services
+                  {t("provider.serviceEditor.back")}
                 </Button>
               </Link>
             }

@@ -14,8 +14,10 @@ import CreationSuccess from "./CreationSuccess";
 import { useMeta } from "../../../contexts/MetadataContext";
 import StatusModal from "../../../components/ui/StatusModal";
 import { getErrorMessage } from "../../../api/errorMessages";
+import { useT } from "../../../i18n/index.jsx";
 
 const ServiceWizard = ({ initialData = null, isEditMode = false }) => {
+  const t = useT();
   const [currentStep, setCurrentStep] = useState(1);
   const [, setIsSubmitting] = useState(false);
   const [successServiceId, setSuccessServiceId] = useState(null);
@@ -167,7 +169,7 @@ const ServiceWizard = ({ initialData = null, isEditMode = false }) => {
         type: "error",
         onClose: () => setStatusModalCon(null),
         message: message,
-        buttonText: "Retry",
+        buttonText: t("common.retry"),
       });
       setIsSubmitting(false);
     }
@@ -184,10 +186,14 @@ const ServiceWizard = ({ initialData = null, isEditMode = false }) => {
           </div>
           <div className="text-center md:text-left flex-1">
             <span className="text-[10px] font-black uppercase tracking-[0.4em] text-red-600 dark:text-red-400">
-              Update Required
+              {t("service.create.updateRequired")}
             </span>
             <h3 className="text-lg md:text-xl font-black text-slate-900 dark:text-white mt-1">
-              Rejection Reason: {initialData.rejectionReason}
+              {t(
+                "service.create.rejectionReason",
+                "Rejection Reason: {reason}",
+                { reason: initialData.rejectionReason },
+              )}
             </h3>
           </div>
         </div>
@@ -198,11 +204,15 @@ const ServiceWizard = ({ initialData = null, isEditMode = false }) => {
           <div
             className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest ${isEditMode ? "bg-orange-500 text-white" : "bg-zinc-900 dark:bg-white text-white dark:text-black"}`}
           >
-            {isEditMode ? "Modifying Existing Service" : "Creating New Service"}
+            {isEditMode
+              ? t("service.create.modifying")
+              : t("service.create.creating")}
           </div>
         </div>
         <div className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-          Progress: Step {currentStep} / 4
+          {t("service.create.progress", "Progress: Step {current} / 4", {
+            current: currentStep,
+          })}
         </div>
       </div>
 
@@ -265,7 +275,7 @@ const ServiceWizard = ({ initialData = null, isEditMode = false }) => {
             <div className="flex items-center gap-1.5 px-4 py-2">
               <div className="w-2 h-2 rounded-full bg-zinc-300 dark:bg-zinc-700" />
               <span className="text-[10px] font-black uppercase tracking-widest text-zinc-400">
-                Live Preview
+                {t("service.create.livePreview")}
               </span>
             </div>
             <LivePreview data={formData} categories={categories} />

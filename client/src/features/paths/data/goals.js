@@ -7,6 +7,7 @@
 export const GOALS = [
   {
     id: "work",
+    keyBase: "service.paths.goal.work",
     label: "I have (or want) a qualified job offer",
     shortLabel: "Work",
     description:
@@ -15,6 +16,7 @@ export const GOALS = [
   },
   {
     id: "jobseeker",
+    keyBase: "service.paths.goal.jobseeker",
     label: "I want to arrive first and look for work",
     shortLabel: "Job search",
     description:
@@ -23,6 +25,7 @@ export const GOALS = [
   },
   {
     id: "study",
+    keyBase: "service.paths.goal.study",
     label: "I want to study at a German university",
     shortLabel: "Study",
     description:
@@ -31,6 +34,7 @@ export const GOALS = [
   },
   {
     id: "vocational",
+    keyBase: "service.paths.goal.vocational",
     label: "I want to start vocational training (Ausbildung)",
     shortLabel: "Ausbildung",
     description:
@@ -45,6 +49,18 @@ export const GOALS_BY_ID = Object.freeze(
     return acc;
   }, {}),
 );
+
+/** Returns a copy of the goal with bundled copy resolved at render time. */
+export const localizeGoal = (goal, t) => {
+  if (!goal || typeof t !== "function") return goal;
+  const base = goal.keyBase;
+  return {
+    ...goal,
+    label: t(`${base}.label`, goal.label),
+    shortLabel: t(`${base}.shortLabel`, goal.shortLabel),
+    description: t(`${base}.description`, goal.description),
+  };
+};
 
 export const getGoal = (id) => GOALS_BY_ID[id] || null;
 

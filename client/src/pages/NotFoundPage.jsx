@@ -3,8 +3,10 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, Compass, Search } from "lucide-react";
 import NavigationBar from "../components/ui/NavigationBar";
 import FooterSection from "../components/ui/FooterSection";
+import { useT } from "../i18n";
 
 function NotFoundPage() {
+  const t = useT();
   return (
     <div className="min-h-screen bg-white text-left transition-colors dark:bg-slate-950">
       <NavigationBar />
@@ -21,14 +23,16 @@ function NotFoundPage() {
         </span>
 
         <p className="mt-6 text-xs font-bold uppercase tracking-[0.3em] text-sky-800 dark:text-sky-300">
-          Error 404
+          {t("public.notFound.error", "Error 404")}
         </p>
         <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl dark:text-white">
-          Page not found
+          {t("public.notFound.title", "Page not found")}
         </h1>
         <p className="mt-4 max-w-md text-base leading-relaxed text-slate-600 dark:text-slate-400">
-          The page you were looking for doesn't exist or has moved. You can head
-          back home or browse the service catalogue.
+          {t(
+            "public.notFound.body",
+            "The page you were looking for doesn't exist or has moved. You can head back home or browse the service catalogue.",
+          )}
         </p>
 
         <div className="mt-8 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
@@ -37,14 +41,14 @@ function NotFoundPage() {
             className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-sky-700 px-6 text-sm font-semibold text-white transition-colors hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            Back to home
+            {t("legal.backHome")}
           </Link>
           <Link
             to="/services"
             className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-6 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
           >
             <Search className="h-4 w-4" aria-hidden="true" />
-            Browse services
+            {t("home.browseServices")}
           </Link>
         </div>
       </main>

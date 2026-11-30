@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowUpRight, Heart, Star } from "lucide-react";
 import LOCAL_FALLBACK from "../../assets/placeholders/placeholder.png";
+import { useT } from "../../i18n/index.jsx";
 
 const formatEuro = (value) => {
   const amount = Number(value);
@@ -20,6 +21,7 @@ const ServiceCard = ({
   favorite = false,
   onFavoriteClick,
 }) => {
+  const t = useT();
   const navigate = useNavigate();
   const [isFavorite, setIsFavorite] = useState(Boolean(favorite));
   const [favoritePending, setFavoritePending] = useState(false);
@@ -32,13 +34,17 @@ const ServiceCard = ({
     id,
     serviceProvider,
     image,
-    title = "Untitled service",
-    description = "No description available yet.",
+    title,
+    description,
     rating = 0,
     totalReviews = 0,
     variants = null,
     timelines = null,
   } = data;
+
+  const displayTitle = title || t("service.catalogue.untitled");
+  const displayDescription =
+    description || t("service.catalogue.noDescription");
 
   const priceSource = variants || timelines;
   const minPrice = Number(priceSource?.minPrice);
@@ -87,7 +93,7 @@ const ServiceCard = ({
       <div className="relative h-44 w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
         <img
           src={dummyProfileImage || image || LOCAL_FALLBACK}
-          alt={title}
+          alt={displayTitle}
           loading="lazy"
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           onError={(event) => {
@@ -105,10 +111,10 @@ const ServiceCard = ({
       <div className="flex flex-1 flex-col p-5">
         <div className="flex-1">
           <h3 className="text-lg font-bold leading-snug text-slate-900 transition-colors group-hover:text-sky-800 dark:text-white dark:group-hover:text-sky-300">
-            {title}
+            {displayTitle}
           </h3>
           <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-            {description}
+            {displayDescription}
           </p>
 
           <div className="mt-3 flex items-center gap-2 text-sm">
@@ -128,7 +134,7 @@ const ServiceCard = ({
               </>
             ) : (
               <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                New
+                {t("service.common.new")}
               </span>
             )}
           </div>
@@ -139,7 +145,7 @@ const ServiceCard = ({
             {hasPrice ? (
               <>
                 <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
-                  From
+                  {t("service.catalogue.from")}
                 </p>
                 <p className="text-xl font-extrabold text-slate-900 dark:text-white">
                   {minPriceLabel}
@@ -149,17 +155,19 @@ const ServiceCard = ({
                 </p>
                 {maxPriceLabel && (
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    up to {maxPriceLabel}
+                    {t("service.catalogue.upTo", "up to {price}", {
+                      price: maxPriceLabel,
+                    })}
                   </p>
                 )}
               </>
             ) : isFree ? (
               <p className="text-xl font-extrabold text-emerald-700 dark:text-emerald-400">
-                Free
+                {t("service.common.free")}
               </p>
             ) : (
               <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-                Price on request
+                {t("service.catalogue.priceOnRequest")}
               </p>
             )}
           </div>
@@ -186,9 +194,17 @@ const ServiceCard = ({
         <Link
           to={`/service/${id}`}
           className={cardClassName}
-          aria-label={`View ${title}${
-            serviceProvider ? ` from ${serviceProvider}` : ""
-          }`}
+          aria-label={
+            serviceProvider
+              ? t(
+                  "service.catalogue.viewProviderAria",
+                  "View {title} from {provider}",
+                  { title: displayTitle, provider: serviceProvider },
+                )
+              : t("service.catalogue.viewAria", "View {title}", {
+                  title: displayTitle,
+                })
+          }
         >
           {cardContent}
         </Link>
@@ -202,13 +218,21 @@ const ServiceCard = ({
           aria-pressed={isFavorite}
           aria-label={
             isFavorite
-              ? `Remove ${title} from favourites`
-              : `Save ${title} to favourites`
+              ? t(
+                  "service.catalogue.removeAria",
+                  "Remove {title} from favourites",
+                  { title: displayTitle },
+                )
+              : t(
+                  "service.catalogue.saveAria",
+                  "Save {title} to favourites",
+                  { title: displayTitle },
+                )
           }
           title={
             isFavorite
-              ? "Remove from favourites"
-              : "Save to favourites"
+              ? t("service.catalogue.remove")
+              : t("service.catalogue.save")
           }
           className={`absolute right-3 top-3 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full border shadow-sm backdrop-blur transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 disabled:cursor-wait disabled:opacity-70 ${
             isFavorite

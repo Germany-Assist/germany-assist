@@ -3,11 +3,13 @@ import { Navigate, useLocation } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { useProfile } from "../../contexts/ProfileContext";
+import { useT } from "../../i18n";
 
 export default function RequireAuth({ roles, children }) {
   const { isAuthenticated, user } = useAuth();
   const { profile, loading, error } = useProfile();
   const location = useLocation();
+  const t = useT();
 
   if (!isAuthenticated) {
     const next = encodeURIComponent(`${location.pathname}${location.search}`);
@@ -30,7 +32,7 @@ export default function RequireAuth({ roles, children }) {
         className="min-h-[60vh] flex flex-col items-center justify-center gap-3 text-slate-500"
       >
         <Loader2 className="animate-spin text-accent" size={28} aria-hidden="true" />
-        <span className="text-sm">Checking your account…</span>
+        <span className="text-sm">{t("common.checkingAccount", "Checking your account…")}</span>
       </div>
     );
   }

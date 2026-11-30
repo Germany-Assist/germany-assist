@@ -17,6 +17,7 @@ import {
   openNewDispute,
 } from "../../../../api/clientUserApis";
 import DisputeModal from "../../../../components/ui/dashboard/DisputeModal";
+import { useT } from "../../../../i18n/index.jsx";
 import {
   Badge,
   Button,
@@ -27,10 +28,12 @@ import {
   LoadingState,
   PageHeader,
   StatusBadge,
+  disputeReasonLabel,
   errorText,
   formatDateTime,
   formatMoney,
-  humanize,
+  resolutionLabel,
+  statusLabel,
 } from "../../clientUi";
 
 function normalizeOrder(response) {
@@ -45,6 +48,7 @@ function normalizeOrder(response) {
 }
 
 export default function ClientOrderDetail() {
+  const t = useT();
   const { orderId } = useParams();
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -64,7 +68,7 @@ export default function ClientOrderDetail() {
       const normalized = normalizeOrder(response);
       if (!normalized) {
         setStatus(404);
-        setError("We could not find this order.");
+        setError(t("client.orderDetail.notFoundError"));
       } else {
         setOrder(normalized);
       }
@@ -72,16 +76,16 @@ export default function ClientOrderDetail() {
       const code = err?.response?.status;
       setStatus(code || 500);
       if (code === 404) {
-        setError("This order does not exist, or it is no longer available.");
+        setError(t("client.orderDetail.notFoundDescription"));
       } else if (code === 403) {
-        setError("This order belongs to another account. You do not have permission to view it.");
+        setError(t("client.orderDetail.forbiddenDescription"));
       } else {
-        setError(errorText(err, "Could not load this order."));
+        setError(errorText(err, t("client.orderDetail.loadError"), t));
       }
     } finally {
       setLoading(false);
     }
-  }, [orderId]);
+  }, [orderId, t]);
 
   useEffect(() => {
     load();
@@ -92,20 +96,23 @@ export default function ClientOrderDetail() {
     setNoticeTone("success");
     try {
       const response = await openNewDispute({ ...data, orderId });
-      setNotice(response?.message || "Your dispute has been opened.");
+      setNotice(response?.message || t("client.orders.disputeOpened"));
       setDisputeOpen(false);
       setReloadKey((key) => key + 1);
     } catch (err) {
       setNoticeTone("error");
-      setNotice(errorText(err, "The dispute could not be opened."));
+      setNotice(errorText(err, t("client.orders.disputeOpenError"), t));
     }
   };
 
   if (loading) {
     return (
       <div className="space-y-5">
-        <PageHeader title="Order details" description="Loading this order…" />
-        <LoadingState label="Loading order" rows={3} />
+        <PageHeader
+          title={t("client.orderDetail.loadingTitle")}
+          description={t("client.orderDetail.loadingDescription")}
+        />
+        <LoadingState label={t("client.orderDetail.loading")} rows={3} />
       </div>
     );
   }
@@ -118,18 +125,26 @@ export default function ClientOrderDetail() {
           className="inline-flex min-h-11 items-center gap-2 rounded-xl text-sm font-semibold text-sky-700 hover:text-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
         >
           <ArrowLeft size={16} aria-hidden="true" />
-          Back to orders
+          {t("client.orderDetail.back")}
         </Link>
         <PageHeader
-          title={status === 403 ? "Order access denied" : "Order not found"}
+          title={
+            status === 403
+              ? t("client.orderDetail.deniedTitle")
+              : t("client.orderDetail.notFoundTitle")
+          }
           description={
             status === 403
-              ? "You do not have permission to open this order."
-              : "The order may have been removed or the link is incorrect."
+              ? t("client.orderDetail.deniedDescription")
+              : t("client.orderDetail.notFoundPageDescription")
           }
         />
         <ErrorState
-          title={status === 403 ? "Access denied" : "Order unavailable"}
+          title={
+            status === 403
+              ? t("client.orderDetail.accessDenied")
+              : t("client.orderDetail.unavailable")
+          }
           message={error}
           onRetry={status === 403 || status === 404 ? undefined : () => setReloadKey((key) => key + 1)}
         />
@@ -152,7 +167,10 @@ export default function ClientOrderDetail() {
       <DisputeModal
         isOpen={disputeOpen}
         onClose={() => setDisputeOpen(false)}
-        itemName={order.serviceTitle || `order ${order.orderId}`}
+        itemName={
+          order.serviceTitle ||
+          t("client.orders.disputeItem", null, { id: order.orderId })
+        }
         onSubmit={handleDispute}
       />
 
@@ -161,19 +179,21 @@ export default function ClientOrderDetail() {
         className="inline-flex min-h-11 items-center gap-2 rounded-xl text-sm font-semibold text-sky-700 hover:text-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
       >
         <ArrowLeft size={16} aria-hidden="true" />
-        Back to orders
+        {t("client.orderDetail.back")}
       </Link>
 
       <PageHeader
-        title={order.serviceTitle || "Order details"}
-        description={`Order ${order.orderId}`}
+        title={order.serviceTitle || t("client.orderDetail.loadingTitle")}
+        description={t("client.orders.orderNumber", null, {
+          id: order.orderId,
+        })}
         actions={
           <Button
             variant="secondary"
             icon={RefreshCw}
             onClick={() => setReloadKey((key) => key + 1)}
           >
-            Refresh
+            {t("client.common.refresh")}
           </Button>
         }
       />
@@ -186,20 +206,26 @@ export default function ClientOrderDetail() {
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge status={order.status} />
               <Badge tone="slate">
-                {order.serviceType === "timeline" ? "Timeline service" : "One-time service"}
+                {order.serviceType === "timeline"
+                  ? t("client.orders.timeline")
+                  : t("client.orders.oneTime")}
               </Badge>
-              {hasDispute && <Badge tone="red">Disputed</Badge>}
+              {hasDispute && (
+                <Badge tone="red">{t("home.disputed")}</Badge>
+              )}
             </div>
             <h2 className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
-              {order.serviceTitle || "Service order"}
+              {order.serviceTitle || t("client.orders.serviceOrder")}
             </h2>
             <p className="mt-1 text-sm text-slate-500">
-              Purchased on {formatDateTime(order.createdAt)}
+              {t("client.orderDetail.purchasedOn", null, {
+                date: formatDateTime(order.createdAt),
+              })}
             </p>
           </div>
           <div className="shrink-0 rounded-2xl bg-slate-50 px-5 py-4 text-left sm:text-right">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-              Amount
+              {t("client.table.amount")}
             </p>
             <p className="mt-1 text-2xl font-bold text-slate-900">
               {formatMoney(order.amount, order.currency)}
@@ -213,7 +239,7 @@ export default function ClientOrderDetail() {
               className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
             >
               <ExternalLink size={16} aria-hidden="true" />
-              Open timeline
+              {t("client.orderDetail.openTimeline")}
             </Link>
           )}
           <Link
@@ -225,49 +251,80 @@ export default function ClientOrderDetail() {
             className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:border-sky-500 hover:text-sky-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
           >
             <MessageSquare size={16} aria-hidden="true" />
-            Go to conversation
+            {t("client.orderDetail.goConversation")}
           </Link>
           <Link
             to={order.serviceId ? `/service/${order.serviceId}` : "/services"}
             className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:border-sky-500 hover:text-sky-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
           >
             <ShoppingBag size={16} aria-hidden="true" />
-            View service
+            {t("client.common.viewService")}
           </Link>
         </div>
       </Card>
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
-          <CardHeader title="Order information" />
+          <CardHeader title={t("client.orderDetail.info")} />
           <dl className="grid gap-5 p-5 sm:grid-cols-2">
-            <Detail label="Order ID" value={order.orderId} />
-            <Detail label="Status" value={humanize(order.status || "unknown")} />
-            <Detail label="Service type" value={humanize(order.serviceType || "one time")} />
-            <Detail label="Currency" value={order.currency || "EUR"} />
+            <Detail label={t("client.orderDetail.orderId")} value={order.orderId} />
             <Detail
-              label="Created"
+              label={t("client.orders.status")}
+              value={statusLabel(order.status || "unknown", t)}
+            />
+            <Detail
+              label={t("client.orders.serviceType")}
+              value={
+                order.serviceType === "timeline"
+                  ? t("client.orders.timeline")
+                  : t("client.orders.oneTime")
+              }
+            />
+            <Detail
+              label={t("client.orderDetail.currency")}
+              value={order.currency || "EUR"}
+            />
+            <Detail
+              label={t("client.orderDetail.created")}
               value={formatDateTime(order.createdAt)}
               icon={CalendarClock}
             />
-            <Detail label="Last updated" value={formatDateTime(order.updatedAt || order.createdAt)} />
-            {order.relatedId && <Detail label="Timeline reference" value={order.relatedId} />}
+            <Detail
+              label={t("client.orderDetail.lastUpdated")}
+              value={formatDateTime(order.updatedAt || order.createdAt)}
+            />
+            {order.relatedId && (
+              <Detail
+                label={t("client.orderDetail.timelineRef")}
+                value={order.relatedId}
+              />
+            )}
           </dl>
         </Card>
 
         <Card>
-          <CardHeader title="People" />
+          <CardHeader title={t("client.orderDetail.people")} />
           <div className="space-y-4 p-5">
             {client ? (
-              <PersonCard title="Client" person={client} icon={UserRound} />
-            ) : (
-              <p className="text-sm text-slate-500">Client details are not attached to this order.</p>
-            )}
-            {provider ? (
-              <PersonCard title="Service provider" person={provider} icon={UserRound} />
+              <PersonCard
+                title={t("client.orderDetail.client")}
+                person={client}
+                icon={UserRound}
+              />
             ) : (
               <p className="text-sm text-slate-500">
-                Provider contact details are not included in this order view. Use the conversation to reach them.
+                {t("client.orderDetail.clientMissing")}
+              </p>
+            )}
+            {provider ? (
+              <PersonCard
+                title={t("client.orderDetail.provider")}
+                person={provider}
+                icon={UserRound}
+              />
+            ) : (
+              <p className="text-sm text-slate-500">
+                {t("client.orderDetail.providerMissing")}
               </p>
             )}
           </div>
@@ -276,8 +333,8 @@ export default function ClientOrderDetail() {
 
       <Card>
         <CardHeader
-          title="Dispute"
-          description="Raise a dispute only when the service did not match the agreement."
+          title={t("client.orderDetail.dispute")}
+          description={t("client.orderDetail.disputeDescription")}
           actions={
             hasDispute ? (
               <Link
@@ -285,7 +342,7 @@ export default function ClientOrderDetail() {
                 className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-rose-200 px-4 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
               >
                 <Scale size={16} aria-hidden="true" />
-                Dispute centre
+                {t("client.common.disputeCentre")}
               </Link>
             ) : (
               canDispute && (
@@ -294,7 +351,7 @@ export default function ClientOrderDetail() {
                   icon={AlertTriangle}
                   onClick={() => setDisputeOpen(true)}
                 >
-                  Open dispute
+                  {t("home.openDispute")}
                 </Button>
               )
             )
@@ -306,41 +363,51 @@ export default function ClientOrderDetail() {
               <div className="flex flex-wrap items-center gap-2">
                 <StatusBadge status={order.dispute.status} />
                 {order.dispute.resolution && (
-                  <Badge tone="indigo">{humanize(order.dispute.resolution)}</Badge>
+                  <Badge tone="indigo">
+                    {resolutionLabel(order.dispute.resolution, t)}
+                  </Badge>
                 )}
               </div>
               <p className="mt-2 text-sm font-medium text-rose-900">
-                {humanize(order.dispute.reason || "Dispute")}
+                {disputeReasonLabel(order.dispute.reason, t)}
               </p>
               <p className="mt-1 text-sm text-rose-800">
-                Opened {formatDateTime(order.dispute.createdAt)}
+                {t("client.orderDetail.opened", null, {
+                  date: formatDateTime(order.dispute.createdAt),
+                })}
                 {order.dispute.updatedAt
-                  ? ` · Last update ${formatDateTime(order.dispute.updatedAt)}`
+                  ? t("client.orderDetail.lastUpdateInline", null, {
+                      date: formatDateTime(order.dispute.updatedAt),
+                    })
                   : ""}
               </p>
               <Link
                 to={`/dashboard/disputes?order=${encodeURIComponent(order.orderId)}`}
                 className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-rose-800 underline underline-offset-2"
               >
-                Read the full dispute and provider response
+                {t("client.orderDetail.readDispute")}
               </Link>
             </div>
           ) : canDispute ? (
             <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-slate-600">
-                No dispute is open for this order. If the delivery does not match the agreement, you can raise one here.
+                {t("client.orderDetail.noDispute")}
               </p>
               <Button
                 variant="secondary"
                 icon={AlertTriangle}
                 onClick={() => setDisputeOpen(true)}
               >
-                Open dispute
+                {t("home.openDispute")}
               </Button>
             </div>
           ) : (
             <p className="text-sm text-slate-500">
-              Disputes can be opened while an order is active or pending completion. This order is {humanize(order.status || "not active")}.
+              {t("client.orderDetail.disputeWindow", null, {
+                status: order.status
+                  ? statusLabel(order.status, t)
+                  : t("client.orderDetail.notActive"),
+              })}
             </p>
           )}
         </div>
@@ -364,12 +431,13 @@ function Detail({ label, value, icon: Icon }) {
 }
 
 function PersonCard({ title, person, icon }) {
+  const t = useT();
   const Icon = icon;
   const name =
     person.name ||
     [person.firstName, person.lastName].filter(Boolean).join(" ") ||
     person.email ||
-    "Unknown";
+    t("client.orderDetail.unknown");
   return (
     <div className="rounded-xl border border-slate-200 p-3">
       <div className="flex items-start gap-3">

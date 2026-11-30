@@ -1,7 +1,8 @@
 import { useMemo } from "react";
 import countryList from "react-select-country-list";
-import { PROFESSIONS } from "../data/professions.js";
-import { GOALS } from "../data/goals.js";
+import { PROFESSIONS, localizeProfession } from "../data/professions.js";
+import { GOALS, localizeGoal } from "../data/goals.js";
+import { useLanguage, useT } from "../../../i18n/index.jsx";
 
 const selectClass =
   "w-full min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700";
@@ -18,14 +19,23 @@ export default function PathPicker({
   showGoal = true,
   className = "",
 }) {
-  const countries = useMemo(
-    () =>
-      countryList()
-        .getData()
-        .slice()
-        .sort((a, b) => a.label.localeCompare(b.label)),
-    [],
-  );
+  const t = useT();
+  const { language } = useLanguage();
+  const countries = useMemo(() => {
+    let displayNames = null;
+    try {
+      displayNames = new Intl.DisplayNames([language], { type: "region" });
+    } catch {
+      displayNames = null;
+    }
+    return countryList()
+      .getData()
+      .map((country) => ({
+        ...country,
+        label: displayNames?.of(country.value) || country.label,
+      }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }, [language]);
 
   return (
     <div
@@ -35,7 +45,7 @@ export default function PathPicker({
     >
       <div>
         <label htmlFor={`${idPrefix}-profession`} className={labelClass}>
-          Your profession
+          {t("service.paths.picker.profession")}
         </label>
         <select
           id={`${idPrefix}-profession`}
@@ -45,7 +55,7 @@ export default function PathPicker({
         >
           {PROFESSIONS.map((item) => (
             <option key={item.id} value={item.id}>
-              {item.label}
+              {localizeProfession(item, t).label}
             </option>
           ))}
         </select>
@@ -53,7 +63,7 @@ export default function PathPicker({
 
       <div>
         <label htmlFor={`${idPrefix}-country`} className={labelClass}>
-          Your nationality
+          {t("service.paths.picker.country")}
         </label>
         <select
           id={`${idPrefix}-country`}
@@ -72,7 +82,7 @@ export default function PathPicker({
       {showGoal && (
         <div>
           <label htmlFor={`${idPrefix}-goal`} className={labelClass}>
-            Your goal
+            {t("service.paths.picker.goal")}
           </label>
           <select
             id={`${idPrefix}-goal`}
@@ -80,11 +90,21 @@ export default function PathPicker({
             value={goal}
             onChange={(event) => onChange("goal", event.target.value)}
           >
-            {GOALS.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.shortLabel} — {item.description}
-              </option>
-            ))}
+            {GOALS.map((item) => {
+              const localized = localizeGoal(item, t);
+              return (
+                <option key={item.id} value={item.id}>
+                  {t(
+                    "service.paths.picker.goalOption",
+                    "{goal} — {description}",
+                    {
+                      goal: localized.shortLabel,
+                      description: localized.description,
+                    },
+                  )}
+                </option>
+              );
+            })}
           </select>
         </div>
       )}

@@ -1,4 +1,5 @@
 import React from "react";
+import { useT } from "../../../i18n/index.jsx";
 import { 
   MessageSquare, 
   ShoppingBag, 
@@ -17,11 +18,12 @@ const iconMap = {
   default: { icon: Users, color: "text-zinc-600", bg: "bg-zinc-100 dark:bg-zinc-800" },
 };
 
-export function ActionFeed({ items = [], onItemClick, emptyMessage = "No recent activity" }) {
+export function ActionFeed({ items = [], onItemClick, emptyMessage }) {
+  const t = useT();
   if (!items.length) {
     return (
       <div className="py-8 text-center text-zinc-400 text-sm">
-        {emptyMessage}
+        {emptyMessage ?? t("client.table.noActivity")}
       </div>
     );
   }

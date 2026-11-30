@@ -20,8 +20,10 @@ import OrderStatusBadge from "../../../../components/ui/dashboard/OrderStatusBad
 import MetricCard from "../../../../components/ui/dashboard/MetricCard";
 import TransactionCell from "../../../../components/ui/dashboard/TransactionCell";
 import ActionGroup from "../../../../components/ui/dashboard/ActionGroup";
+import { useT } from "../../../../i18n";
 
 const SPDisputes = () => {
+  const t = useT();
   const [orders, setOrders] = useState([]);
   const [metrics, setMetrics] = useState({
     grossTotal: 0,
@@ -69,7 +71,7 @@ const SPDisputes = () => {
 
   const columns = [
     {
-      header: "Transaction",
+      header: t("provider.table.transaction"),
       render: (order) => {
         const isDisputed = order.dispute !== null;
         return (
@@ -83,11 +85,11 @@ const SPDisputes = () => {
       },
     },
     {
-      header: "Status",
+      header: t("provider.table.status"),
       render: (row) => <OrderStatusBadge status={row.status} />,
     },
     {
-      header: "Net Payout",
+      header: t("provider.legacy.netPayout"),
       render: (row) => (
         <CurrencyCell
           amount={row.amountToPay || row.amount}
@@ -96,13 +98,13 @@ const SPDisputes = () => {
       ),
     },
     {
-      header: "Action",
+      header: t("provider.table.action"),
       align: "right",
       render: (row) => (
         <ActionGroup
           actions={[
             {
-              label: "Close Order",
+              label: t("provider.legacy.closeOrder"),
               show: row.status === "active" && row.serviceType === "oneTime",
               loading: processingId === row.orderId,
               onClick: () => handleCloseOrder(row.orderId),
@@ -167,10 +169,10 @@ const SPDisputes = () => {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <h1 className="text-5xl font-black tracking-tighter uppercase italic dark:text-white">
-              FINANCE
+              {t("home.finance")}
             </h1>
             <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-[0.3em]">
-              Operational Ledger & Payouts
+              {t("provider.legacy.disputesSubtitle")}
             </p>
           </div>
         </div>
@@ -178,31 +180,31 @@ const SPDisputes = () => {
         {/* METRICS GRID */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           <MetricCard
-            title="Gross Volume"
+            title={t("provider.legacy.grossVolume")}
             amount={metrics.grossTotal}
             icon={TrendingUp}
-            sub="Total revenue generated"
+            sub={t("provider.legacy.grossVolumeHint")}
           />
           <MetricCard
-            title="Safety Escrow"
+            title={t("provider.legacy.safetyEscrow")}
             amount={metrics.escrow}
             icon={Timer}
-            sub="Held for 7-day window"
+            sub={t("provider.legacy.escrow7")}
             variant="blue"
           />
           <MetricCard
-            title="Disputed"
+            title={t("home.disputed")}
             amount={metrics.disputes}
             icon={ShieldAlert}
-            sub="Orders under review"
+            sub={t("provider.legacy.ordersUnderReview")}
             variant="red"
             isCount
           />
           <MetricCard
-            title="Balance"
+            title={t("provider.legacy.balance")}
             amount={metrics.balance}
             icon={ShieldAlert}
-            sub="Available to checkout"
+            sub={t("provider.legacy.availableCheckout")}
             variant="green"
           />
         </div>
@@ -219,10 +221,14 @@ const SPDisputes = () => {
               onChange={(e) => handleFilterChange("status", e.target.value)}
               className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/5 pl-10 pr-4 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest appearance-none focus:ring-2 ring-blue-500/20 transition-all outline-none"
             >
-              <option value="">All Statuses</option>
-              <option value="active">Active</option>
-              <option value="pending_completion">Pending</option>
-              <option value="completed">Completed</option>
+              <option value="">{t("provider.legacy.allStatuses")}</option>
+              <option value="active">{t("provider.status.active")}</option>
+              <option value="pending_completion">
+                {t("provider.status.pending")}
+              </option>
+              <option value="completed">
+                {t("provider.status.completed")}
+              </option>
             </select>
           </div>
 
@@ -236,9 +242,9 @@ const SPDisputes = () => {
               onChange={(e) => handleFilterChange("type", e.target.value)}
               className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/5 pl-10 pr-4 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest appearance-none outline-none"
             >
-              <option value="">All Types</option>
-              <option value="oneTime">One-Time</option>
-              <option value="timeline">Timeline</option>
+              <option value="">{t("provider.legacy.allTypes")}</option>
+              <option value="oneTime">{t("provider.type.oneTimeShort")}</option>
+              <option value="timeline">{t("provider.type.timelineShort")}</option>
             </select>
           </div>
 
@@ -252,7 +258,7 @@ const SPDisputes = () => {
                 : "bg-white dark:bg-zinc-900 border-zinc-200 dark:border-white/5 text-zinc-500 hover:border-red-500/50"
             }`}
           >
-            <AlertTriangle size={14} /> Only Disputed
+            <AlertTriangle size={14} /> {t("provider.legacy.onlyDisputed")}
           </button>
         </div>
 

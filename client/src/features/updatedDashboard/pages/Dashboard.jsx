@@ -15,6 +15,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import { useProfile } from "../../../contexts/ProfileContext";
+import { useT } from "../../../i18n";
 import {
   getFinanceSummary,
   getMyEvents,
@@ -56,20 +57,20 @@ const statusTone = (status) => {
 };
 
 const statusLabel = (order) => {
-  if (order.dispute) return "Disputed";
+  if (order.dispute) return "home.disputed";
   switch (order.status) {
     case "active":
-      return "Active";
+      return "provider.status.active";
     case "pending_acceptance":
-      return "Pending";
+      return "provider.status.pending";
     case "pending_completion":
-      return "Delivered";
+      return "provider.status.delivered";
     case "completed":
-      return "Completed";
+      return "provider.status.completed";
     case "cancelled":
-      return "Cancelled";
+      return "provider.status.cancelled";
     case "refunded":
-      return "Refunded";
+      return "provider.status.refunded";
     default:
       return order.status;
   }
@@ -79,30 +80,31 @@ const quickActions = [
   {
     to: "/updated-dashboard/services/new",
     icon: PlusCircle,
-    title: "Add a service",
-    text: "Create a new listing and request publish.",
+    titleKey: "provider.quick.addServiceTitle",
+    textKey: "provider.quick.addServiceText",
   },
   {
     to: "/updated-dashboard/events",
     icon: CalendarPlus,
-    title: "Browse events",
-    text: "Free, recorded sessions from the platform team.",
+    titleKey: "provider.quick.browseEventsTitle",
+    textKey: "provider.quick.browseEventsText",
   },
   {
     to: "/updated-dashboard/clients",
     icon: UserPlus,
-    title: "Invite a client",
-    text: "Share your personal signup link.",
+    titleKey: "provider.quick.inviteClientTitle",
+    textKey: "provider.quick.inviteClientText",
   },
   {
     to: "/updated-dashboard/finance",
     icon: Wallet,
-    title: "Withdraw funds",
-    text: "Move your available balance to your bank.",
+    titleKey: "home.withdraw",
+    textKey: "provider.quick.withdrawText",
   },
 ];
 
 export default function Dashboard() {
+  const t = useT();
   const { profile } = useProfile();
   const [state, setState] = useState({ loading: true, error: "" });
   const [finance, setFinance] = useState(null);
@@ -129,15 +131,15 @@ export default function Dashboard() {
     setEvents(results[3].status === "fulfilled" ? results[3].value : null);
     setState({
       loading: false,
-      error: errors.length ? errorText(errors[0].reason) : "",
+      error: errors.length ? errorText(errors[0].reason, t) : "",
     });
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     load();
   }, [load]);
 
-  if (state.loading) return <Loading label="Loading your dashboard…" />;
+  if (state.loading) return <Loading label={t("provider.dashboard.loading")} />;
 
   const activeOrders = orders.filter((o) => o.status === "active").length;
   const pendingOrders = orders.filter(
@@ -148,16 +150,20 @@ export default function Dashboard() {
   ).length;
   const underReview = services.filter((s) => s.status === "pending").length;
   const drafts = services.filter((s) => s.status === "draft").length;
-  const firstName = profile?.firstName || "there";
+  const firstName = profile?.firstName || "";
 
   return (
     <div style={{ animation: "fadeUp 0.3s ease both" }}>
       <PageHeader
-        title={`Welcome back, ${firstName} 👋`}
-        subtitle="Here is a live snapshot of your earnings, orders and listings."
+        title={
+          firstName
+            ? t("provider.dashboard.welcome", { name: firstName })
+            : t("provider.dashboard.welcomeAnonymous")
+        }
+        subtitle={t("provider.dashboard.subtitle")}
         actions={
           <Link to="/updated-dashboard/services/new">
-            <Button icon={PlusCircle}>Add service</Button>
+            <Button icon={PlusCircle}>{t("provider.dashboard.addService")}</Button>
           </Link>
         }
       />
@@ -174,30 +180,30 @@ export default function Dashboard() {
         }}
       >
         <StatCard
-          label="Available balance"
+          label={t("home.availableBalance")}
           value={money(finance?.available ?? 0)}
-          hint="Ready to withdraw"
+          hint={t("home.readyToWithdraw")}
           icon={Wallet}
           tone={C.green}
         />
         <StatCard
-          label="Pending earnings"
+          label={t("provider.stat.pendingEarnings")}
           value={money(finance?.escrow ?? 0)}
-          hint="In escrow until delivery"
+          hint={t("provider.stat.inEscrowUntilDelivery")}
           icon={Clock}
           tone={C.warn}
         />
         <StatCard
-          label="This month"
+          label={t("provider.stat.thisMonth")}
           value={money(finance?.monthRevenue ?? 0)}
-          hint="Released to your wallet"
+          hint={t("provider.stat.releasedToWallet")}
           icon={TrendingUp}
           tone={C.blue}
         />
         <StatCard
-          label="Active orders"
+          label={t("home.activeOrders")}
           value={finance?.totalOrders ?? activeOrders}
-          hint={`${activeOrders} in progress`}
+          hint={t("provider.stat.inProgress", { count: activeOrders })}
           icon={ShoppingBag}
           tone={C.sky}
         />
@@ -214,8 +220,8 @@ export default function Dashboard() {
       >
         <Card>
           <CardHeader
-            title="Action needed"
-            subtitle="Orders that need your attention first"
+            title={t("provider.dashboard.actionNeeded")}
+            subtitle={t("provider.dashboard.actionNeededHint")}
             actions={
               <Link
                 to="/updated-dashboard/orders"
@@ -226,14 +232,14 @@ export default function Dashboard() {
                   textDecoration: "none",
                 }}
               >
-                All orders →
+                {t("provider.dashboard.allOrders")}
               </Link>
             }
           />
           {pendingOrders.length === 0 ? (
             <EmptyState
-              title="You're all caught up"
-              text="No pending or active orders right now. New orders will appear here."
+              title={t("home.allCaughtUp")}
+              text={t("provider.dashboard.noPendingOrders")}
             />
           ) : (
             <div>
@@ -275,14 +281,14 @@ export default function Dashboard() {
                         textOverflow: "ellipsis",
                       }}
                     >
-                      {order.serviceTitle || "Service order"}
+                      {order.serviceTitle || t("provider.common.serviceOrder")}
                     </div>
                     <div style={{ fontSize: "11px", color: C.muted }}>
-                      {order.client?.name || "Client"} · {formatDate(order.createdAt)}
+                      {order.client?.name || t("home.roleClient")} · {formatDate(order.createdAt)}
                     </div>
                   </div>
                   <Badge tone={statusTone(order.status)}>
-                    {statusLabel(order)}
+                    {t(statusLabel(order))}
                   </Badge>
                   <div
                     style={{
@@ -302,15 +308,15 @@ export default function Dashboard() {
 
         <div style={{ display: "grid", gap: "12px" }}>
           <Card>
-            <CardHeader title="Your listings" subtitle="Live and pending services" />
+            <CardHeader title={t("provider.dashboard.yourListings")} subtitle={t("provider.dashboard.yourListingsHint")} />
             <div style={{ padding: "14px 16px", display: "grid", gap: "9px" }}>
               {[
-                { label: "Online", value: online, tone: "green" },
-                { label: "Under review", value: underReview, tone: "warn" },
-                { label: "Draft", value: drafts, tone: "gray" },
+                { labelKey: "provider.status.online", value: online, tone: "green" },
+                { labelKey: "provider.status.underReview", value: underReview, tone: "warn" },
+                { labelKey: "provider.status.draft", value: drafts, tone: "gray" },
               ].map((row) => (
                 <div
-                  key={row.label}
+                  key={row.labelKey}
                   style={{
                     display: "flex",
                     alignItems: "center",
@@ -318,7 +324,7 @@ export default function Dashboard() {
                     fontSize: "12.5px",
                   }}
                 >
-                  <span style={{ color: C.muted }}>{row.label}</span>
+                  <span style={{ color: C.muted }}>{t(row.labelKey)}</span>
                   <Badge tone={row.tone}>{row.value}</Badge>
                 </div>
               ))}
@@ -336,16 +342,18 @@ export default function Dashboard() {
               >
                 <Star size={13} color="#D97706" />
                 {services.length
-                  ? `${services.filter((s) => s.rating).length} rated listings`
-                  : "No listings yet"}
+                  ? t("provider.dashboard.ratedListings", {
+                      count: services.filter((s) => s.rating).length,
+                    })
+                  : t("provider.dashboard.noListings")}
               </div>
             </div>
           </Card>
 
           <Card>
             <CardHeader
-              title="Events"
-              subtitle="Free live sessions from the Germany Assist team"
+              title={t("home.events")}
+              subtitle={t("provider.dashboard.eventsHint")}
               actions={
                 <Link
                   to="/updated-dashboard/events"
@@ -356,14 +364,14 @@ export default function Dashboard() {
                     textDecoration: "none",
                   }}
                 >
-                  Browse →
+                  {t("provider.dashboard.browse")}
                 </Link>
               }
             />
             <div style={{ padding: "14px 16px", display: "grid", gap: "8px" }}>
-              <MetricLine label="Active events" value={events?.stats?.active ?? 0} />
+              <MetricLine label={t("provider.stat.activeEvents")} value={events?.stats?.active ?? 0} />
               <MetricLine
-                label="Total registrations"
+                label={t("provider.stat.totalRegistrations")}
                 value={events?.stats?.totalRegistrations ?? 0}
               />
               {finance?.openDisputes > 0 ? (
@@ -378,8 +386,9 @@ export default function Dashboard() {
                   }}
                 >
                   <AlertTriangle size={13} />
-                  {finance.openDisputes} open dispute
-                  {finance.openDisputes === 1 ? "" : "s"} under review
+                  {t("provider.dashboard.disputesUnderReview", {
+                    count: finance.openDisputes,
+                  })}
                 </div>
               ) : (
                 <div
@@ -392,7 +401,7 @@ export default function Dashboard() {
                   }}
                 >
                   <ShieldCheck size={13} />
-                  No open disputes
+                  {t("provider.dashboard.noOpenDisputes")}
                 </div>
               )}
             </div>
@@ -402,8 +411,8 @@ export default function Dashboard() {
 
       <Card>
         <CardHeader
-          title="Quick actions"
-          subtitle="Everything you need to grow your practice"
+          title={t("provider.dashboard.quickActions")}
+          subtitle={t("provider.dashboard.quickActionsHint")}
         />
         <div
           className="ga-grid-4"
@@ -418,7 +427,7 @@ export default function Dashboard() {
             const Icon = action.icon;
             return (
               <Link
-                key={action.title}
+                key={action.titleKey}
                 to={action.to}
                 style={{
                   textDecoration: "none",
@@ -446,7 +455,7 @@ export default function Dashboard() {
                   <Icon size={15} />
                 </div>
                 <div style={{ fontSize: "12.5px", fontWeight: 600 }}>
-                  {action.title}
+                  {t(action.titleKey)}
                 </div>
                 <div
                   style={{
@@ -456,7 +465,7 @@ export default function Dashboard() {
                     lineHeight: 1.45,
                   }}
                 >
-                  {action.text}
+                  {t(action.textKey)}
                 </div>
                 <div
                   style={{
@@ -469,7 +478,7 @@ export default function Dashboard() {
                     marginTop: "8px",
                   }}
                 >
-                  Open <ArrowRight size={11} />
+                  {t("provider.common.open")} <ArrowRight size={11} />
                 </div>
               </Link>
             );

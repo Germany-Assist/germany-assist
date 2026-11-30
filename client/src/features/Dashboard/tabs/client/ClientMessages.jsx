@@ -17,6 +17,7 @@ import {
   markConversationSeen,
   sendChatMessage,
 } from "../../../../api/providerPortalApi";
+import { useT } from "../../../../i18n/index.jsx";
 import {
   Avatar,
   Badge,
@@ -38,6 +39,7 @@ function otherParticipant(conversation) {
   return conversation?.participants?.[0] || null;
 }
 export default function ClientMessages() {
+  const t = useT();
   const { accessToken } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedConversation = searchParams.get("conversation") || "";
@@ -77,11 +79,11 @@ export default function ClientMessages() {
       const response = await getConversations();
       setConversations(response?.data || []);
     } catch (err) {
-      setListError(errorText(err, "Could not load your conversations."));
+      setListError(errorText(err, t("client.messages.loadError"), t));
     } finally {
       setListLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     loadConversations();
@@ -111,7 +113,7 @@ export default function ClientMessages() {
       });
       if (!match) {
         setWithNotice(
-          `No conversation was found for “${requestedWith}”. Choose a conversation from the list, or start one from an order.`,
+          t("client.messages.notFound", null, { value: requestedWith }),
         );
       }
     }
@@ -119,7 +121,7 @@ export default function ClientMessages() {
       setWithNotice("");
       setSelectedId(match.id);
     }
-  }, [conversations, selectedId, requestedConversation, requestedWith]);
+  }, [conversations, selectedId, requestedConversation, requestedWith, t]);
 
   const loadThread = useCallback(async (conversationId) => {
     setThreadLoading(true);
@@ -140,11 +142,11 @@ export default function ClientMessages() {
       }
     } catch (err) {
       setThread(null);
-      setThreadError(errorText(err, "Could not open this conversation."));
+      setThreadError(errorText(err, t("client.messages.threadError"), t));
     } finally {
       setThreadLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (!selectedId) {
@@ -226,7 +228,7 @@ export default function ClientMessages() {
       setBody("");
       textareaRef.current?.focus();
     } catch (err) {
-      setSendError(errorText(err, "Your message could not be sent."));
+      setSendError(errorText(err, t("client.messages.sendError"), t));
     } finally {
       setSending(false);
     }
@@ -254,14 +256,14 @@ export default function ClientMessages() {
 
   const activeParticipant = otherParticipant(thread);
   const activeTitle = thread
-    ? activeParticipant?.name || activeParticipant?.email || "Conversation"
+    ? activeParticipant?.name || activeParticipant?.email || t("client.messages.conversation")
     : "";
 
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Messages"
-        description="Talk directly with your service provider. Unread messages stay marked until you open the conversation."
+        title={t("home.messages")}
+        description={t("client.messages.description")}
         actions={
           <Button
             variant="secondary"
@@ -272,7 +274,7 @@ export default function ClientMessages() {
               if (selectedId) loadThread(selectedId);
             }}
           >
-            Refresh
+            {t("client.common.refresh")}
           </Button>
         }
       />
@@ -282,12 +284,12 @@ export default function ClientMessages() {
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="grid min-h-[32rem] lg:grid-cols-[20rem_minmax(0,1fr)]">
           <section
-            aria-label="Conversations"
+            aria-label={t("client.messages.listAria")}
             className={`${selectedId ? "hidden lg:flex" : "flex"} min-h-0 flex-col border-b border-slate-200 lg:border-b-0 lg:border-r`}
           >
             <div className="border-b border-slate-100 p-3">
               <label htmlFor="conversation-search" className="sr-only">
-                Search conversations
+                {t("client.messages.searchLabel")}
               </label>
               <div className="relative">
                 <Search
@@ -300,7 +302,7 @@ export default function ClientMessages() {
                   type="search"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search conversations"
+                  placeholder={t("client.messages.searchPlaceholder")}
                   className="pl-10"
                 />
               </div>
@@ -309,23 +311,27 @@ export default function ClientMessages() {
             {listError ? (
               <div className="p-4">
                 <ErrorState
-                  title="Conversations unavailable"
+                  title={t("client.messages.listUnavailable")}
                   message={listError}
                   onRetry={() => setListReloadKey((key) => key + 1)}
                 />
               </div>
             ) : listLoading ? (
               <div className="p-4">
-                <LoadingState label="Loading conversations" rows={3} />
+                <LoadingState label={t("client.messages.listLoading")} rows={3} />
               </div>
             ) : filteredConversations.length === 0 ? (
               <EmptyState
                 icon={MessageSquare}
-                title={search ? "No matching conversations" : "No conversations yet"}
+                title={
+                  search
+                    ? t("client.messages.noMatchTitle")
+                    : t("client.messages.noConversationsTitle")
+                }
                 description={
                   search
-                    ? "Try a different name or email address."
-                    : "When you contact a provider from an order, the conversation will appear here."
+                    ? t("client.messages.noMatchBody")
+                    : t("client.messages.noConversationsBody")
                 }
                 action={
                   !search && (
@@ -333,7 +339,7 @@ export default function ClientMessages() {
                       to="/dashboard/orders"
                       className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:border-sky-500 hover:text-sky-700"
                     >
-                      Go to your orders
+                      {t("client.messages.goOrders")}
                     </Link>
                   )
                 }
@@ -343,9 +349,12 @@ export default function ClientMessages() {
                 {filteredConversations.map((conversation) => {
                   const participant = otherParticipant(conversation);
                   const title =
-                    participant?.name || participant?.email || "Conversation";
+                    participant?.name ||
+                    participant?.email ||
+                    t("client.messages.conversation");
                   const preview =
-                    conversation.lastMessage?.body || "No messages yet";
+                    conversation.lastMessage?.body ||
+                    t("client.messages.noMessagesPreview");
                   const selected = String(selectedId) === String(conversation.id);
                   return (
                     <li key={conversation.id}>
@@ -364,7 +373,11 @@ export default function ClientMessages() {
                               {title}
                             </span>
                             <span className="shrink-0 text-xs text-slate-400">
-                              {timeAgo(conversation.updatedAt || conversation.lastMessage?.timestamp)}
+                              {timeAgo(
+                                conversation.updatedAt ||
+                                  conversation.lastMessage?.timestamp,
+                                t,
+                              )}
                             </span>
                           </span>
                           <span className="mt-0.5 flex items-center gap-2">
@@ -387,15 +400,15 @@ export default function ClientMessages() {
           </section>
 
           <section
-            aria-label="Conversation thread"
+            aria-label={t("client.messages.conversation")}
             className={`${selectedId ? "flex" : "hidden lg:flex"} min-h-0 flex-col`}
           >
             {!selectedId ? (
               <div className="flex flex-1 items-center justify-center">
                 <EmptyState
                   icon={MessageSquare}
-                  title="Select a conversation"
-                  description="Choose a conversation from the list to read and reply."
+                  title={t("client.messages.selectTitle")}
+                  description={t("client.messages.selectBody")}
                 />
               </div>
             ) : (
@@ -404,7 +417,7 @@ export default function ClientMessages() {
                   <button
                     type="button"
                     onClick={closeThread}
-                    aria-label="Back to conversations"
+                    aria-label={t("client.messages.back")}
                     className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 lg:hidden"
                   >
                     <ArrowLeft size={20} aria-hidden="true" />
@@ -419,19 +432,20 @@ export default function ClientMessages() {
                       {activeTitle}
                     </p>
                     <p className="truncate text-xs text-slate-500">
-                      {activeParticipant?.email || "Service provider"}
+                      {activeParticipant?.email ||
+                        t("client.messages.serviceProvider")}
                     </p>
                   </div>
                   {hasOrder && (
                     <Badge tone="green">
                       <ShieldCheck size={12} aria-hidden="true" />
-                      Order conversation
+                      {t("client.messages.orderConversation")}
                     </Badge>
                   )}
                   <button
                     type="button"
                     onClick={() => loadThread(selectedId)}
-                    aria-label="Refresh conversation"
+                    aria-label={t("client.messages.refreshThread")}
                     className="flex h-11 w-11 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
                   >
                     <RefreshCw size={18} aria-hidden="true" />
@@ -444,17 +458,20 @@ export default function ClientMessages() {
                 >
                   {threadError ? (
                     <ErrorState
-                      title="Conversation unavailable"
+                      title={t("client.messages.threadUnavailable")}
                       message={threadError}
                       onRetry={() => loadThread(selectedId)}
                     />
                   ) : threadLoading ? (
-                    <LoadingState label="Loading messages" rows={3} />
+                    <LoadingState
+                      label={t("client.messages.threadLoading")}
+                      rows={3}
+                    />
                   ) : messages.length === 0 ? (
                     <EmptyState
                       icon={MessageSquare}
-                      title="No messages yet"
-                      description="Send the first message to start the conversation."
+                      title={t("client.messages.noMessagesTitle")}
+                      description={t("client.messages.noMessagesBody")}
                     />
                   ) : (
                     <ul className="space-y-3">
@@ -493,7 +510,9 @@ export default function ClientMessages() {
                                 {own && (
                                   <span className="inline-flex items-center gap-0.5">
                                     <CheckCheck size={13} aria-hidden="true" />
-                                    {message.seen ? "Seen" : "Sent"}
+                                    {message.seen
+                                      ? t("client.messages.seen")
+                                      : t("client.messages.sent")}
                                   </span>
                                 )}
                               </p>
@@ -516,7 +535,7 @@ export default function ClientMessages() {
                     </div>
                   )}
                   <label htmlFor="message-body" className="sr-only">
-                    Message
+                    {t("client.messages.messageLabel")}
                   </label>
                   <textarea
                     id="message-body"
@@ -533,12 +552,14 @@ export default function ClientMessages() {
                     }}
                     maxLength={1000}
                     rows={2}
-                    placeholder="Write a message…"
+                    placeholder={t("client.messages.placeholder")}
                     className="block w-full resize-none rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600/20"
                   />
                   <div className="mt-2 flex items-center justify-between gap-3">
                     <span className="text-xs text-slate-400">
-                      {body.length}/1000 · Enter to send, Shift + Enter for a new line
+                      {t("client.messages.hint", null, {
+                        count: body.length,
+                      })}
                     </span>
                     <Button
                       type="submit"
@@ -546,7 +567,7 @@ export default function ClientMessages() {
                       loading={sending}
                       disabled={!body.trim()}
                     >
-                      Send
+                      {t("client.messages.send")}
                     </Button>
                   </div>
                 </form>
@@ -557,9 +578,7 @@ export default function ClientMessages() {
       </div>
 
       <Card className="p-4 text-sm text-slate-500">
-        Messages are delivered to the other participant in this conversation.
-        Keep payments and order changes inside the order dispute process so
-        there is a record.
+        {t("client.messages.disclaimer")}
       </Card>
     </div>
   );

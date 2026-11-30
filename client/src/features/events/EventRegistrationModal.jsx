@@ -3,6 +3,7 @@ import { CalendarCheck, Mail, User, Briefcase, CheckCircle2 } from "lucide-react
 import { useAuth } from "../../contexts/AuthContext";
 import { useProfile } from "../../contexts/ProfileContext";
 import { registerForEvent } from "../../api/providerPortalApi";
+import { useT } from "../../i18n";
 import {
   Modal,
   Button,
@@ -15,12 +16,23 @@ import {
   C,
 } from "../updatedDashboard/ui";
 
+function withHighlightedEmail(text, email) {
+  const parts = String(text).split("{email}");
+  return parts.map((part, index) => (
+    <React.Fragment key={index}>
+      {index > 0 && <strong style={{ color: C.text }}>{email}</strong>}
+      {part}
+    </React.Fragment>
+  ));
+}
+
 export default function EventRegistrationModal({
   event,
   open,
   onClose,
   onRegistered,
 }) {
+  const t = useT();
   const { isAuthenticated } = useAuth();
   const { profile } = useProfile();
   const [form, setForm] = useState({ name: "", profession: "", email: "" });
@@ -43,15 +55,15 @@ export default function EventRegistrationModal({
     if (!event) return;
     if (!isAuthenticated) {
       if (form.name.trim().length < 2) {
-        setError("Please enter your full name.");
+        setError(t("public.events.nameRequired", "Please enter your full name."));
         return;
       }
       if (form.profession.trim().length < 2) {
-        setError("Please enter your profession.");
+        setError(t("public.events.professionRequired", "Please enter your profession."));
         return;
       }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-        setError("Please enter a valid email address.");
+        setError(t("public.events.emailInvalid", "Please enter a valid email address."));
         return;
       }
     }
@@ -80,14 +92,18 @@ export default function EventRegistrationModal({
   const signedInName =
     [profile?.firstName, profile?.lastName].filter(Boolean).join(" ") ||
     profile?.email ||
-    "your account";
+    t("public.events.yourAccount", "your account");
   const signedInEmail = profile?.email;
 
   return (
     <Modal
       open={open}
       onClose={onClose}
-      title={result ? "You're registered 🎉" : "Register for this event"}
+      title={
+        result
+          ? t("public.events.registeredTitle", "You're registered 🎉")
+          : t("public.events.registerTitle", "Register for this event")
+      }
       subtitle={event?.title}
       width={480}
     >
@@ -119,8 +135,8 @@ export default function EventRegistrationModal({
             </div>
             <div style={{ fontSize: "15px", fontWeight: 700 }}>
               {result.alreadyRegistered
-                ? "You were already registered"
-                : "Registration confirmed"}
+                ? t("public.events.alreadyRegistered", "You were already registered")
+                : t("public.events.confirmed", "Registration confirmed")}
             </div>
             <div
               style={{
@@ -130,9 +146,13 @@ export default function EventRegistrationModal({
                 maxWidth: "360px",
               }}
             >
-              We sent the Google Meet link to{" "}
-              <strong style={{ color: C.text }}>{result.email}</strong>. Check
-              your inbox (and spam folder) before the session.
+              {withHighlightedEmail(
+                t(
+                  "public.events.sentLink",
+                  "We sent the Google Meet link to {email}. Check your inbox (and spam folder) before the session.",
+                ),
+                result.email,
+              )}
             </div>
             <div
               style={{
@@ -160,7 +180,7 @@ export default function EventRegistrationModal({
               marginTop: "18px",
             }}
           >
-            <Button onClick={onClose}>Done</Button>
+            <Button onClick={onClose}>{t("public.events.done", "Done")}</Button>
           </div>
         </div>
       ) : (
@@ -176,12 +196,16 @@ export default function EventRegistrationModal({
               flexWrap: "wrap",
             }}
           >
-            <Badge tone="sky">FREE</Badge>
+            <Badge tone="sky">{t("public.events.free", "Free")}</Badge>
             <Badge tone="blue">
               <CalendarCheck size={10} />{" "}
               {formatDate(event?.eventDate)} · {event?.startTime}
             </Badge>
-            {event?.isRecorded && <Badge tone="green">Always recorded</Badge>}
+            {event?.isRecorded && (
+              <Badge tone="green">
+                {t("public.events.alwaysRecorded", "Always recorded")}
+              </Badge>
+            )}
           </div>
 
           {event?.registrationOpen === false ? (
@@ -195,8 +219,10 @@ export default function EventRegistrationModal({
                 color: C.warn,
               }}
             >
-              Registration is closed for this event. The deadline has passed or
-              all seats are taken.
+              {t(
+                "public.events.closedNotice",
+                "Registration is closed for this event. The deadline has passed or all seats are taken.",
+              )}
             </div>
           ) : isAuthenticated ? (
             <div style={{ display: "grid", gap: "10px" }}>
@@ -210,7 +236,7 @@ export default function EventRegistrationModal({
                 }}
               >
                 <div style={{ color: C.muted, fontSize: "11px", marginBottom: "2px" }}>
-                  Registering as
+                  {t("public.events.registeringAs", "Registering as")}
                 </div>
                 <div style={{ fontWeight: 600 }}>{signedInName}</div>
                 {signedInEmail && (
@@ -220,38 +246,46 @@ export default function EventRegistrationModal({
                 )}
               </div>
               <div style={{ fontSize: "12px", color: C.muted, lineHeight: 1.6 }}>
-                We will email the Google Meet link to your account email. The
-                session is free and always recorded.
+                {t(
+                  "public.events.signedInNote",
+                  "We will email the Google Meet link to your account email. The session is free and always recorded.",
+                )}
               </div>
             </div>
           ) : (
             <div style={{ display: "grid", gap: "10px" }}>
-              <Field label="Full name" required>
+              <Field label={t("public.events.fullName", "Full name")} required>
                 <Input
                   value={form.name}
                   onChange={(event) => update("name", event.target.value)}
-                  placeholder="Your full name"
+                  placeholder={t("public.events.fullNamePlaceholder", "Your full name")}
                   autoComplete="name"
                 />
               </Field>
-              <Field label="Profession" required>
+              <Field label={t("public.events.profession", "Profession")} required>
                 <Input
                   value={form.profession}
                   onChange={(event) => update("profession", event.target.value)}
-                  placeholder="e.g. Student, Engineer, Teacher"
+                  placeholder={t(
+                    "public.events.professionPlaceholder",
+                    "e.g. Student, Engineer, Teacher",
+                  )}
                   autoComplete="organization-title"
                 />
               </Field>
               <Field
-                label="Email address"
+                label={t("common.email")}
                 required
-                hint="We will send the Google Meet link to this address."
+                hint={t(
+                  "public.events.emailHint",
+                  "We will send the Google Meet link to this address.",
+                )}
               >
                 <Input
                   type="email"
                   value={form.email}
                   onChange={(event) => update("email", event.target.value)}
-                  placeholder="you@example.com"
+                  placeholder={t("public.events.emailPlaceholder", "you@example.com")}
                   autoComplete="email"
                 />
               </Field>
@@ -267,7 +301,7 @@ export default function EventRegistrationModal({
             }}
           >
             <Button variant="secondary" onClick={onClose}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button
               icon={isAuthenticated ? User : Briefcase}
@@ -275,7 +309,9 @@ export default function EventRegistrationModal({
               disabled={event?.registrationOpen === false}
               onClick={submit}
             >
-              {isAuthenticated ? "Confirm registration" : "Register free"}
+              {isAuthenticated
+                ? t("public.events.confirmRegistration", "Confirm registration")
+                : t("public.events.registerFree", "Register free")}
             </Button>
           </div>
         </div>

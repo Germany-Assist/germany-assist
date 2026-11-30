@@ -9,8 +9,10 @@ import { MetaContextProvider } from "./contexts/MetadataContext.jsx";
 import { SocketProvider } from "./contexts/SocketContext.jsx";
 import { NotificationProvider } from "./contexts/NotificationContext.jsx";
 import { LanguageProvider } from "./i18n/index.jsx";
+import { useT } from "./i18n/index.jsx";
 export const BootstrapGate = ({ children }) => {
   const { refreshAccessToken } = useAuth();
+  const t = useT();
   const [bootstrapped, setBootstrapped] = useState(false);
 
   useEffect(() => {
@@ -34,7 +36,7 @@ export const BootstrapGate = ({ children }) => {
         aria-live="polite"
         className="min-h-screen flex items-center justify-center text-sm text-slate-500"
       >
-        Loading application…
+        {t("common.loadingApplication", "Loading application…")}
       </div>
     );
   return children;

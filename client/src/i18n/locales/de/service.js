@@ -1,0 +1,961 @@
+const messages = {
+  /* ---------- Leistungskatalog ---------- */
+  "service.catalogue.untitled": "Leistung ohne Titel",
+  "service.catalogue.noDescription": "Noch keine Beschreibung verfügbar.",
+  "service.catalogue.from": "Ab",
+  "service.catalogue.upTo": "bis zu {price}",
+  "service.catalogue.priceOnRequest": "Preis auf Anfrage",
+  "service.catalogue.viewAria": "{title} ansehen",
+  "service.catalogue.viewProviderAria": "{title} von {provider} ansehen",
+  "service.catalogue.saveAria":
+    "{title} zu Gespeicherten Leistungen hinzufügen",
+  "service.catalogue.removeAria":
+    "{title} aus Gespeicherten Leistungen entfernen",
+  "service.catalogue.save": "Zu Gespeicherten hinzufügen",
+  "service.catalogue.remove": "Aus Gespeicherten entfernen",
+
+  /* ---------- Gemeinsame Begriffe im Katalog ---------- */
+  "service.common.new": "Neu",
+  "service.common.free": "Kostenlos",
+  "service.common.general": "Allgemein",
+  "service.common.session": "Sitzung",
+  "service.common.category": "Kategorie",
+  "service.common.openingChat": "Chat wird geöffnet…",
+
+  /* ---------- Filter, Suche und Sortierung ---------- */
+  "service.filters.aria": "{label}-Filter",
+  "service.filters.ariaWithValue": "{label}-Filter: {value}",
+  "service.filters.reset": "{label} zurücksetzen",
+  "service.filters.category": "Kategorie",
+  "service.filters.rating": "Bewertung",
+  "service.filters.price": "Preis",
+  "service.filters.priceAria": "Preis-Filter",
+  "service.filters.priceAriaActive": "Preis-Filter (aktiv)",
+  "service.filters.rangeTitle": "{label}bereich festlegen (EUR)",
+  "service.filters.minAria": "Mindestpreis in Euro",
+  "service.filters.maxAria": "Höchstpreis in Euro",
+  "service.filters.minPlaceholder": "Min. €",
+  "service.filters.maxPlaceholder": "Max. €",
+  "service.filters.done": "Fertig",
+  "service.filters.rating4": "4 Sterne & mehr",
+  "service.filters.rating45": "4,5 Sterne & mehr",
+  "service.filters.rating3": "3 Sterne & mehr",
+  "service.filters.sortAria": "Leistungen sortieren",
+  "service.filters.sortAriaWithValue": "Leistungen sortieren: {value}",
+  "service.filters.sort": "Sortieren",
+  "service.sort.newest": "Neueste",
+  "service.sort.topRated": "Bestbewertet",
+  "service.sort.mostViewed": "Meistgesehen",
+  "service.sort.titleAZ": "Titel A–Z",
+  "service.hud.regionAria": "Leistungen suchen und filtern",
+  "service.hud.searchLabel": "Leistungen suchen",
+  "service.hud.searchPlaceholder": "Umzugsleistungen suchen…",
+  "service.hud.searchAria": "Leistungen nach Titel suchen",
+  "service.pagination.aria": "Seitennavigation der Leistungen",
+  "service.pagination.previous": "Zurück",
+  "service.pagination.next": "Weiter",
+  "service.pagination.previousAria": "Vorherige Seite",
+  "service.pagination.nextAria": "Nächste Seite",
+  "service.pagination.page": "Seite {current} von {total}",
+
+  /* ---------- Öffentliches Leistungsprofil ---------- */
+  "service.profile.loadError":
+    "Diese Leistung konnte nicht geladen werden. Bitte versuche es erneut.",
+  "service.profile.loading": "Leistung wird geladen…",
+  "service.profile.unavailable": "Leistung nicht verfügbar",
+  "service.profile.notFound": "Leistung nicht gefunden",
+  "service.profile.notFoundBody": "Diese Leistung ist nicht mehr verfügbar.",
+  "service.profile.accountLoading":
+    "Dein Konto wird noch geladen. Bitte versuche es gleich noch einmal.",
+  "service.profile.favoriteError":
+    "Deine Gespeicherten Leistungen konnten nicht aktualisiert werden. Bitte versuche es erneut.",
+  "service.profile.checkoutOptionError":
+    "Die Zahlung für diese Option konnte nicht gestartet werden. Bitte versuche es erneut.",
+  "service.profile.checkoutError":
+    "Die Zahlung konnte nicht gestartet werden. Prüfe deine Verbindung und versuche es erneut.",
+  "service.profile.providerContactUnavailable":
+    "Die Kontaktdaten des Dienstleisters sind gerade nicht verfügbar.",
+  "service.profile.chatError":
+    "Der Chat mit diesem Dienstleister konnte nicht geöffnet werden. Bitte versuche es erneut.",
+  "service.profile.breadcrumbAria": "Brotkrümelnavigation",
+  "service.profile.shareAria": "Diese Leistung teilen",
+  "service.profile.share": "Teilen",
+  "service.profile.addFavorite": "Zu Favoriten hinzufügen",
+  "service.profile.removeFavorite": "Aus Favoriten entfernen",
+  "service.profile.favorite": "Favorit",
+  "service.profile.saved": "Gespeichert",
+  "service.profile.viewProviderAria": "Profil von {provider} ansehen",
+  "service.profile.by": "Von",
+  "service.profile.defaultProvider": "Germany Assist Dienstleister",
+  "service.profile.messageProvider": "Dienstleister anschreiben",
+  "service.profile.experience": "Das Erlebnis",
+
+  /* ---------- Buchungsleiste ---------- */
+  "service.booking.perSchedule": "Pro Zeitplan",
+  "service.booking.selectedVariant": "Gewählte Variante",
+  "service.booking.ratingAria": "Bewertung: {rating} von 5",
+  "service.booking.ratingNone": "Bewertung: noch keine Bewertungen",
+  "service.booking.chooseSchedule": "Zeitplan wählen",
+  "service.booking.choosePackage": "Paket wählen",
+  "service.booking.schedulesAria": "Verfügbare Zeitpläne",
+  "service.booking.packagesAria": "Verfügbare Pakete",
+  "service.booking.optionFallback": "Option",
+  "service.booking.optionAria": "{label}, {price}",
+  "service.booking.optionAriaPurchased":
+    "{label}, {price}, bereits gekauft",
+  "service.booking.purchased": "Gekauft",
+  "service.booking.noOptions":
+    "Für diese Leistung gibt es noch keine Buchungsoptionen.",
+  "service.booking.viewTimeline": "Zeitplan ansehen",
+  "service.booking.viewOrders": "Meine Bestellungen ansehen",
+  "service.booking.preparing": "Zahlung wird vorbereitet…",
+  "service.booking.bookNow": "Jetzt buchen",
+  "service.booking.signIn":
+    "Melde dich an, um diese Leistung zu buchen.",
+  "service.booking.contactProvider": "Dienstleister kontaktieren",
+  "service.booking.viewProviderProfile": "Dienstleisterprofil ansehen",
+  "service.booking.ownOption": "Du besitzt diese Option bereits",
+  "service.booking.ownAnother":
+    "Du besitzt eine andere Option dieser Leistung",
+  "service.booking.providedBy": "Angeboten von",
+
+  /* ---------- Bewertungen ---------- */
+  "service.review.countOne": "1 Bewertung",
+  "service.review.countMany": "{count} Bewertungen",
+  "service.review.ratingAria": "Durchschnittsbewertung: {rating} von 5",
+  "service.review.ratingNone":
+    "Durchschnittsbewertung: noch keine Bewertungen",
+  "service.review.updating": "Bewertungen werden aktualisiert…",
+  "service.review.updated": "Deine Bewertung wurde aktualisiert.",
+  "service.review.published": "Danke! Deine Bewertung wurde veröffentlicht.",
+  "service.review.saveError":
+    "Deine Bewertung konnte nicht gespeichert werden. Bitte versuche es erneut.",
+  "service.review.validationEmpty":
+    "Schreib bitte ein paar Worte zu deiner Erfahrung.",
+  "service.review.validationLong":
+    "Deine Bewertung ist zu lang. Bitte bleib unter {max} Zeichen.",
+  "service.review.dismissAria": "Bestätigung der Bewertung schließen",
+  "service.review.updateFeedback": "Aktualisiere dein Feedback",
+  "service.review.shareThoughts": "Teile deine Erfahrung",
+  "service.review.alreadyReviewed":
+    "Du hast diese Leistung bereits bewertet. Möchtest du etwas ändern?",
+  "service.review.helpCommunity":
+    "Hilf der Community mit deiner Erfahrung.",
+  "service.review.edit": "Bewertung bearbeiten",
+  "service.review.leave": "Bewertung schreiben",
+  "service.review.none":
+    "Noch keine Bewertungen. Sei die erste Person, die ihre Erfahrung teilt.",
+  "service.review.showAll": "Alle Bewertungen anzeigen",
+  "service.review.dialogDescription":
+    "Bewerte diese Leistung mit einem bis fünf Sternen und schreibe eine kurze Bewertung.",
+  "service.review.ratingLabel": "Bewertung",
+  "service.review.rateAria": "{star} von 5 Sternen vergeben",
+  "service.review.experienceLabel": "Deine Erfahrung",
+  "service.review.placeholder": "Wie fandest du die Leistung?",
+  "service.review.requiredHint":
+    "Pflichtfeld. Sag, was dir aufgefallen ist.",
+  "service.review.saving": "Wird gespeichert…",
+  "service.review.update": "Bewertung aktualisieren",
+  "service.review.submit": "Bewertung abschicken",
+  "service.review.closeAria": "Bewertungsdialog schließen",
+  "service.review.verifiedCustomer": "Verifizierter Kunde",
+  "service.review.noComment": "Kein schriftlicher Kommentar.",
+  "service.review.ratedAria": "Mit {rating} von 5 bewertet",
+  "service.review.panelAria": "Alle Bewertungen",
+  "service.review.panelTitle": "Alle Bewertungen",
+  "service.review.loading": "Bewertungen werden geladen…",
+  "service.review.panelCountOne": "1 verifizierte Erfahrung",
+  "service.review.panelCountMany": "{count} verifizierte Erfahrungen",
+  "service.review.panelCloseAria": "Bewertungsbereich schließen",
+  "service.review.panelEmpty": "Noch keine Bewertungen.",
+  "service.review.loadError":
+    "Die Bewertungen konnten nicht geladen werden. Bitte versuche es erneut.",
+
+  /* ---------- Leistungsseite (Dienstleister-/Admin-Ansicht) ---------- */
+  "service.sp.loading": "Details werden geladen…",
+  "service.sp.notFound": "Leistung nicht gefunden.",
+  "service.sp.verified": "Identität verifiziert",
+  "service.sp.reviewsCount": "({count} Bewertungen)",
+  "service.sp.views": "{count} Aufrufe in letzter Zeit",
+  "service.sp.by": "Leistung von",
+  "service.sp.authorizedProvider": "Autorisierter Dienstleister",
+  "service.sp.typeLine": "{type} · {category}",
+  "service.sp.typeOneTime": "Einmalige Leistung",
+  "service.sp.typeTimeline": "Laufende Leistung",
+  "service.sp.secureTitle": "Sicherer Ablauf",
+  "service.sp.secureBody":
+    "Verschlüsselte Verarbeitung deiner Dokumente.",
+  "service.sp.onlineTitle": "100 % online",
+  "service.sp.onlineBody":
+    "Digital verwaltet für weltweiten Zugriff.",
+  "service.sp.about": "Über diese Leistung",
+  "service.sp.noDescription": "Keine Beschreibung angegeben.",
+  "service.sp.priceConfigs": "Preisgestaltung",
+  "service.sp.fixedVariants": "Feste Varianten",
+  "service.sp.timelineBased": "Zeitplanbasiert",
+  "service.sp.noOptions": "Noch keine Buchungsoptionen eingerichtet.",
+
+  /* ---------- Admin-/Dienstleister-Lesansicht des Profils ---------- */
+  "service.adminProfile.internalError": "Interner Serverfehler.",
+  "service.adminProfile.console": "Admin-Konsole",
+  "service.adminProfile.serviceFallback": "Leistung",
+  "service.adminProfile.reviewing": "In Prüfung: {category}",
+  "service.adminProfile.auditMode": "Audit-Modus",
+  "service.adminProfile.description": "Beschreibungsdetails",
+  "service.adminProfile.metrics": "Leistungskennzahlen",
+  "service.adminProfile.views": "Plattform-Aufrufe",
+  "service.adminProfile.avgRating": "Ø-Bewertung",
+  "service.adminProfile.totalReviews": "Bewertungen gesamt",
+  "service.adminProfile.archived": "Archiviert",
+  "service.adminProfile.publicProfile": "Öffentliches Leistungsprofil",
+
+  /* ---------- Assistent zum Erstellen einer Leistung ---------- */
+  "service.create.updateRequired": "Aktualisierung erforderlich",
+  "service.create.rejectionReason": "Ablehnungsgrund: {reason}",
+  "service.create.modifying": "Bestehende Leistung bearbeiten",
+  "service.create.creating": "Neue Leistung erstellen",
+  "service.create.progress": "Fortschritt: Schritt {current} / 4",
+  "service.create.livePreview": "Live-Vorschau",
+  "service.create.steps.basics": "Basis",
+  "service.create.steps.pricing": "Preise",
+  "service.create.steps.media": "Medien",
+  "service.create.steps.status": "Status",
+  "service.create.selectOption": "Option wählen",
+  "service.create.noOptions": "Keine Optionen verfügbar",
+  "service.create.stepBasics.title": "Basisinformationen",
+  "service.create.stepBasics.subtitle":
+    "Lege die Kernidentität und die Anforderungen deiner Leistung fest.",
+  "service.create.stepBasics.serviceTitle": "Titel der Leistung",
+  "service.create.stepBasics.titlePlaceholder":
+    "z. B. Professionelle Visaberatung",
+  "service.create.stepBasics.subcategory": "Unterkategorie",
+  "service.create.stepBasics.description": "Beschreibung der Leistung",
+  "service.create.stepBasics.descriptionPlaceholder":
+    "Beschreibe dein Angebot ausführlich…",
+  "service.create.stepBasics.requirements": "Anforderungen an den Kunden",
+  "service.create.stepBasics.requirementsHint":
+    "Was muss die Person bereitstellen, um deine Leistung zu erhalten?",
+  "service.create.stepBasics.requirementPlaceholder":
+    "z. B. Gescannte Passkopie",
+  "service.create.stepBasics.addRequirement": "Anforderung hinzufügen",
+  "service.create.stepBasics.removeRequirement": "Anforderung entfernen",
+  "service.create.stepBasics.pauseLimit": "Globales Pausenlimit",
+  "service.create.stepBasics.pauseLimitHint":
+    "Die Leistung pausiert automatisch nach so vielen aktiven Bestellungen (auf null setzen, um sie zu deaktivieren).",
+  "service.create.stepBasics.next": "Weiter: Preise",
+  "service.create.pricing.title": "Preise & Struktur",
+  "service.create.pricing.subtitle":
+    "Lege fest, wie du diese Leistung anbietest, und deine Kapazität.",
+  "service.create.pricing.oneTime": "Einmalig",
+  "service.create.pricing.oneTimeHint": "Feste Stufen & Lieferung",
+  "service.create.pricing.timeline": "Zeitplan",
+  "service.create.pricing.timelineHint": "Termine & Kapazität",
+  "service.create.pricing.variants": "Varianten der Leistung",
+  "service.create.pricing.variantName":
+    "Name der Variante (z. B. Basispaket)",
+  "service.create.pricing.deliveryTime":
+    "Lieferzeit in Tagen (z. B. 3) — null lassen, wenn die Lieferzeit unbekannt ist",
+  "service.create.pricing.price": "Preis",
+  "service.create.pricing.removeItem": "Eintrag entfernen",
+  "service.create.pricing.timelines": "Zeitpläne der Leistung",
+  "service.create.pricing.batchLabel":
+    "Bezeichnung des Durchgangs (z. B. Winteraufnahme)",
+  "service.create.pricing.maxPeople": "Max. Pers.",
+  "service.create.pricing.start": "Start",
+  "service.create.pricing.end": "Ende",
+  "service.create.pricing.deadline": "Frist",
+  "service.create.pricing.addVariant": "Variante hinzufügen",
+  "service.create.pricing.addTimeline": "Zeitplan hinzufügen",
+  "service.create.pricing.next": "Weiter: Medien",
+  "service.create.media.title": "Bilder überzeugen",
+  "service.create.media.subtitle":
+    "Lade ein Titelbild und dein Portfolio hoch.",
+  "service.create.media.mainPhoto": "Hauptfoto",
+  "service.create.media.profileAlt": "Profilbild",
+  "service.create.media.galleryAlt": "Galeriebild",
+  "service.create.media.uploadCover": "Titelbild hochladen",
+  "service.create.media.removeImage": "Bild entfernen",
+  "service.create.media.galleryOptional": "Galerie (optional)",
+  "service.create.media.next": "Weiter: Status und Prüfung",
+  "service.create.review.title": "Bereit?",
+  "service.create.review.subtitle":
+    "Wähle, wie du mit deinem Leistungsangebot weitermachen möchtest.",
+  "service.create.review.saveDraft": "Als Entwurf speichern",
+  "service.create.review.saveDraftHint":
+    "Behalte deinen Fortschritt privat. Du kannst die Leistung fertigstellen und veröffentlichen, wann du bereit bist.",
+  "service.create.review.requestReview": "Prüfung anfragen",
+  "service.create.review.requestReviewHint":
+    "Reiche deine Leistung bei unserem Team ein. Nach der Freigabe wird sie für Kunden buchbar.",
+  "service.create.review.timingHint":
+    "Die Prüfung dauert in der Regel 24–48 Stunden. Du erhältst eine E-Mail, sobald die Leistung online ist.",
+  "service.create.review.updateStatus": "Status aktualisieren",
+  "service.create.review.confirm": "Bestätigen & abschließen",
+  "service.create.success.changesSaved": "Änderungen gespeichert",
+  "service.create.success.changesSavedHint":
+    "Deine Leistung wurde erfolgreich aktualisiert.",
+  "service.create.success.draft": "Als Entwurf gespeichert",
+  "service.create.success.draftHint":
+    "Dein Fortschritt ist gesichert. Du findest die Leistung in deinen Entwürfen, wenn du sie fertigstellen möchtest.",
+  "service.create.success.review": "In Prüfung",
+  "service.create.success.reviewHint":
+    "Wir haben deine Anfrage erhalten! Unser Team prüft deine Leistung. Du wirst benachrichtigt, sobald sie freigegeben ist.",
+  "service.create.success.allSet": "Alles bereit!",
+  "service.create.success.allSetHint":
+    "Deine Leistung ist jetzt online und buchbar.",
+  "service.create.success.preview": "Leistung ansehen",
+  "service.create.success.dashboard": "Zum Dashboard",
+
+  /* ---------- Zeitplan ---------- */
+  "service.timeline.attachment": "Anhang",
+  "service.timeline.important": "Wichtig",
+  "service.timeline.update": "Update {number}",
+  "service.timeline.commentOne": "{count} Kommentar",
+  "service.timeline.commentMany": "{count} Kommentare",
+  "service.timeline.discussion": "Diskussion",
+  "service.timeline.empty": "Noch keine Nachrichten",
+  "service.timeline.placeholder": "Nachricht schreiben…",
+  "service.timeline.you": "Du",
+  "service.timeline.send": "Nachricht senden",
+
+  /* ---------- Spielerische Wege: Oberfläche ---------- */
+  "service.paths.picker.profession": "Dein Beruf",
+  "service.paths.picker.country": "Deine Staatsangehörigkeit",
+  "service.paths.picker.goal": "Dein Ziel",
+  "service.paths.picker.goalOption": "{goal} — {description}",
+  "service.paths.spotlight.badge": "Neu: Spielerische Wege",
+  "service.paths.spotlight.title":
+    "Dein Umzug ist nicht generisch. Dein Plan sollte es auch nicht sein.",
+  "service.paths.spotlight.body":
+    "Wähle Beruf und Staatsangehörigkeit. Du erhältst einen Schritt-für-Schritt-Weg für deinen Deutschlandumzug mit XP, Badges, Dokumenten-Checklisten und einem Link zur offiziellen Quelle hinter jedem Schritt.",
+  "service.paths.spotlight.meta":
+    "{count} Schritte · {xp} XP · auf diesem Gerät gespeichert",
+  "service.paths.spotlight.cta": "Meinen Weg ansehen",
+  "service.paths.spotlight.sample": "Beispielweg",
+  "service.paths.spotlight.more": "+{count} weitere",
+  "service.paths.progress.eyebrow": "Dein Fortschritt",
+  "service.paths.progress.xp": "{xp} / {total} XP",
+  "service.paths.progress.streak": "{count} Tage in Folge",
+  "service.paths.progress.startStreak": "Starte eine Serie",
+  "service.paths.progress.resetConfirm": "Fortschritt zurücksetzen",
+  "service.paths.progress.keep": "Behalten",
+  "service.paths.progress.reset": "Zurücksetzen",
+  "service.paths.progress.aria":
+    "Fortschritt des Wegs: {percent} % abgeschlossen",
+  "service.paths.progress.completed":
+    "{completed} von {total} Schritten abgeschlossen",
+  "service.paths.progress.toNext": "{xp} XP bis {level}",
+  "service.paths.progress.topLevel": "Höchste Stufe erreicht",
+  "service.paths.progress.badges": "Badges",
+  "service.paths.progress.earned": "Erreicht",
+  "service.paths.progress.notEarned": "Noch nicht erreicht",
+  "service.paths.step.sourceFallback": "Offizielle Quelle",
+  "service.paths.step.markComplete":
+    "{title} als abgeschlossen markieren",
+  "service.paths.step.markIncomplete":
+    "{title} als nicht abgeschlossen markieren",
+  "service.paths.step.documentsOne": "{count} Dokument",
+  "service.paths.step.documentsMany": "{count} Dokumente",
+  "service.paths.step.done": "Erledigt",
+  "service.paths.step.documentsTitle": "Dokumente vorbereiten",
+  "service.paths.step.findHelp": "Hilfe zu diesem Schritt finden",
+
+  /* ---------- Spielerische Wege: Stufen und Badges ---------- */
+  "service.paths.level.newcomer": "Neuling",
+  "service.paths.level.explorer": "Entdecker",
+  "service.paths.level.navigator": "Navigator",
+  "service.paths.level.settler": "Angekommen",
+  "service.paths.level.local": "Einheimisch",
+  "service.paths.badge.first-move.label": "Erster Schritt",
+  "service.paths.badge.first-move.description":
+    "Schließe deinen ersten Schritt ab.",
+  "service.paths.badge.documents-ready.label": "Dokumente bereit",
+  "service.paths.badge.documents-ready.description":
+    "Schließe alle Schritte ab, die Dokumente brauchen.",
+  "service.paths.badge.application-in.label": "Antrag eingereicht",
+  "service.paths.badge.application-in.description":
+    "Schließe den Schritt zur Visumbeantragung ab.",
+  "service.paths.badge.landed.label": "Gelandet",
+  "service.paths.badge.landed.description":
+    "Bereite die Ankunft vor und schließe deine Anmeldung ab.",
+  "service.paths.badge.settled.label": "Angekommen",
+  "service.paths.badge.settled.description":
+    "Schließe jeden Schritt auf dem Weg ab.",
+
+  /* ---------- Spielerische Wege: Grundgerüst ---------- */
+  "service.paths.phase.prepare": "Vor der Antragstellung",
+  "service.paths.phase.apply": "Beantragen",
+  "service.paths.phase.arrive": "Ankommen",
+  "service.paths.phase.settle": "Einleben",
+  "service.paths.disclaimer":
+    "Dieser Weg ist eine Planungshilfe, keine Rechtsberatung. Die zuständige Behörde, Hochschule, der Arbeitgeber oder die deutsche Auslandsvertretung entscheidet abschließend. Prüfe vor jeder Zahlung die offizielle Quelle zu jedem Schritt.",
+  "service.paths.title": "{profession} aus {country}",
+  "service.paths.summary":
+    "{summary} Dieser Weg ist für jemanden gedacht, der aus {country} startet mit dem Ziel: {goal}.",
+
+  /* ---------- Spielerische Wege: Berufe ---------- */
+  "service.paths.profession.software-engineer.label":
+    "Softwareentwickler / IT-Spezialist",
+  "service.paths.profession.software-engineer.shortLabel":
+    "IT-Spezialist",
+  "service.paths.profession.software-engineer.group": "IT & Technik",
+  "service.paths.profession.software-engineer.summary":
+    "Entwickle Software, Daten oder Infrastruktur für einen deutschen Arbeitgeber. Viele Teams arbeiten auf Englisch, aber kundennahe und öffentliche Stellen verlangen oft Deutsch.",
+  "service.paths.profession.software-engineer.recognitionBody":
+    "Ein Hochschulabschluss braucht für die Visumakte in der Regel eine ZAB-Zeugnisbewertung. IT-Spezialisten ohne formellen Abschluss können sich über vergleichbare Berufserfahrung nach den Regeln der Blauen Karte EU qualifizieren — bestätige den aktuellen Weg vor der Antragstellung bei der deutschen Auslandsvertretung.",
+  "service.paths.profession.software-engineer.languageNote":
+    "Viele IT-Teams arbeiten auf Englisch; Deutsch hilft bei kundennahen Rollen und im Alltag.",
+  "service.paths.profession.software-engineer.document.0":
+    "Abschlusszeugnis und Notenspiegel oder Nachweis vergleichbarer IT-Erfahrung",
+  "service.paths.profession.software-engineer.document.1":
+    "Lebenslauf auf Deutsch oder Englisch",
+  "service.paths.profession.software-engineer.document.2":
+    "Unterzeichnetes Stellenangebot oder Arbeitsvertrag",
+  "service.paths.profession.software-engineer.document.3":
+    "Sprachnachweis",
+  "service.paths.profession.nurse.label": "Pflegefachkraft / Pflegeprofi",
+  "service.paths.profession.nurse.shortLabel": "Pflege",
+  "service.paths.profession.nurse.group": "Gesundheit & Pflege",
+  "service.paths.profession.nurse.summary":
+    "Arbeite als anerkannte Pflegefachkraft in Krankenhäusern, Pflegeheimen oder in der ambulanten Pflege. Pflege ist reglementiert, deshalb kommt die Anerkennung vor dem nützlichen Stellenangebot.",
+  "service.paths.profession.nurse.recognitionTitle":
+    "Lass deine Pflegequalifikation anerkennen",
+  "service.paths.profession.nurse.recognitionBody":
+    "Pflege ist in Deutschland reglementiert. Beantworte die Anerkennung als Pflegefachfrau/Pflegefachmann bei der zuständigen Landesbehörde. Die Behörde kann einen Anpassungslehrgang oder eine Kenntnisprüfung verlangen und legt das erforderliche Deutschniveau fest — oft B1 oder B2. Buche keinen Sprachkurs, bevor die Behörde die Anforderung bestätigt.",
+  "service.paths.profession.nurse.languageNote":
+    "Die Anerkennungsbehörde legt das Deutschniveau fest, oft B1 oder B2. Verlange die Entscheidung schriftlich, bevor du für einen Kurs zahlst.",
+  "service.paths.profession.nurse.document.0":
+    "Pflegequalifikation und Notenspiegel",
+  "service.paths.profession.nurse.document.1":
+    "Curriculum und Nachweis der praktischen Ausbildungsstunden",
+  "service.paths.profession.nurse.document.2":
+    "Deutschzertifikat auf dem geforderten Niveau",
+  "service.paths.profession.nurse.document.3":
+    "Anerkennungsbescheid oder Antragsbestätigung",
+  "service.paths.profession.doctor.label": "Arzt / Ärztin",
+  "service.paths.profession.doctor.shortLabel": "Arzt",
+  "service.paths.profession.doctor.group": "Gesundheit & Pflege",
+  "service.paths.profession.doctor.summary":
+    "Praktiziere Medizin in Deutschland. Ärztinnen und Ärzte brauchen eine Approbation von der zuständigen Landesbehörde, nicht nur ein übersetztes Diplom.",
+  "service.paths.profession.doctor.recognitionTitle":
+    "Beantrage deine Approbation",
+  "service.paths.profession.doctor.recognitionBody":
+    "Ärztinnen und Ärzte brauchen eine Approbation von der zuständigen Landesbehörde. Rechne mit Dokumentenprüfungen, einem Deutschtest (meist fortgeschritten, oft C1) und möglicherweise einer Kenntnisprüfung. Der genaue Weg hängt von deiner Qualifikation und dem Bundesland ab; beginne mit dem Anerkennungsportal und der Landesbehörde, bevor du einen Arbeitsvertrag unterschreibst.",
+  "service.paths.profession.doctor.languageNote":
+    "Medizinisches Deutsch ist anspruchsvoll. Die Approbation verlangt meist fortgeschrittene Deutschkenntnisse, oft C1; die Landesbehörde bestätigt das genaue Niveau.",
+  "service.paths.profession.doctor.document.0":
+    "Medizinisches Diplom und Notenspiegel",
+  "service.paths.profession.doctor.document.1":
+    "Facharzt- oder Weiterbildungszeugnisse",
+  "service.paths.profession.doctor.document.2": "Deutschzertifikat",
+  "service.paths.profession.doctor.document.3":
+    "Approbationsantrag und Schriftverkehr mit der Landesbehörde",
+  "service.paths.profession.engineer.label":
+    "Ingenieur (Maschinenbau, Bau, Elektrotechnik)",
+  "service.paths.profession.engineer.shortLabel": "Ingenieur",
+  "service.paths.profession.engineer.group": "IT & Technik",
+  "service.paths.profession.engineer.summary":
+    "Arbeite als Ingenieur in Fertigung, Bau, Energie oder Infrastruktur. Einige ingenieurtechnische Tätigkeiten sind reglementiert; meist brauchst du einen anerkannten Abschluss und einen starken technischen Lebenslauf.",
+  "service.paths.profession.engineer.recognitionBody":
+    "Für die meisten Ingenieurstellen unterstützt eine ZAB-Zeugnisbewertung die Visumakte. Einige Tätigkeiten — besonders mit Sicherheitsverantwortung — sind reglementiert und brauchen eine Anerkennung durch die zuständige Kammer oder Behörde. Prüfe im Anerkennungsportal deine genaue Berufsbezeichnung.",
+  "service.paths.profession.engineer.languageNote":
+    "Ingenieurteams arbeiten oft auf Englisch, aber auf Baustellen, in der öffentlichen Infrastruktur und in kundennahen Rollen ist Deutsch üblich.",
+  "service.paths.profession.engineer.document.0":
+    "Ingenieurstudium und Notenspiegel",
+  "service.paths.profession.engineer.document.1":
+    "ZAB-Bewertung oder Anerkennungsbescheid, falls vorhanden",
+  "service.paths.profession.engineer.document.2":
+    "Technischer Lebenslauf und Projektliste",
+  "service.paths.profession.engineer.document.3":
+    "Unterzeichnetes Stellenangebot oder Vertrag",
+  "service.paths.profession.teacher.label": "Lehrer / Dozent",
+  "service.paths.profession.teacher.shortLabel": "Lehrer",
+  "service.paths.profession.teacher.group": "Bildung",
+  "service.paths.profession.teacher.summary":
+    "Unterrichte an einer Schule, Berufsschule oder einem Sprachinstitut. Schulunterricht wird von den Bundesländern geregelt, und die Anerkennungsregeln unterscheiden sich in Deutschland.",
+  "service.paths.profession.teacher.recognitionTitle":
+    "Lass deine Lehrqualifikation anerkennen",
+  "service.paths.profession.teacher.recognitionBody":
+    "Schulunterricht wird von den Bundesländern geregelt. Beantrage die Lehramtsanerkennung bei der zuständigen Schulbehörde des Landes. Rechne mit einer Dokumentenprüfung, einer Sprachanforderung und möglicherweise Zusatzausbildung oder Referendariat. Für eine Sprachschule oder Erwachsenenbildung kann der Weg anders sein — kläre die genaue Berufsbezeichnung mit dem Arbeitgeber.",
+  "service.paths.profession.teacher.languageNote":
+    "Für den Unterricht sind meist fortgeschrittene Deutschkenntnisse nötig, oft C1 oder C2, festgelegt von der Schulbehörde oder dem Arbeitgeber.",
+  "service.paths.profession.teacher.document.0":
+    "Lehramtsstudium und Notenspiegel",
+  "service.paths.profession.teacher.document.1":
+    "Nachweis der Unterrichtspraxis",
+  "service.paths.profession.teacher.document.2": "Deutschzertifikat",
+  "service.paths.profession.teacher.document.3":
+    "Schriftverkehr zur Anerkennung mit der Landesbehörde",
+  "service.paths.profession.accountant.label":
+    "Buchhalter / Finanzfachkraft",
+  "service.paths.profession.accountant.shortLabel": "Buchhaltung",
+  "service.paths.profession.accountant.group": "Wirtschaft & Finanzen",
+  "service.paths.profession.accountant.summary":
+    "Arbeite in Buchhaltung, Controlling, Lohn oder Finanzanalyse. Deutsches Steuer- und Lohnrecht ist lokal, deshalb zählen Sprache und lokales Wissen mehr als eine reglementierte Lizenz.",
+  "service.paths.profession.accountant.recognitionBody":
+    "Die meisten Buchhaltungs- und Finanzstellen sind nicht reglementiert. Eine ZAB-Zeugnisbewertung kann trotzdem der Visumakte und Arbeitgebern helfen, deinen Abschluss einzuordnen. Deutsches Steuerrecht und Lohnpraxis lernst du meist im Job oder über eine lokale Qualifikation.",
+  "service.paths.profession.accountant.languageNote":
+    "Kundennahe Finanzrollen brauchen meist Deutsch auf B2 oder höher; internationale Controlling-Teams arbeiten manchmal auf Englisch.",
+  "service.paths.profession.accountant.document.0":
+    "Abschlusszeugnis und Notenspiegel",
+  "service.paths.profession.accountant.document.1":
+    "Lebenslauf mit System- und Reporting-Erfahrung",
+  "service.paths.profession.accountant.document.2":
+    "Unterzeichnetes Stellenangebot oder Vertrag",
+  "service.paths.profession.accountant.document.3":
+    "Deutschzertifikat, falls die Stelle es verlangt",
+  "service.paths.profession.chef.label": "Koch / Gastronomiefachkraft",
+  "service.paths.profession.chef.shortLabel": "Koch",
+  "service.paths.profession.chef.group": "Gastronomie",
+  "service.paths.profession.chef.summary":
+    "Arbeite in Restaurants, Hotels oder im Catering. Gastronomie ist für die meisten Stellen kein reglementierter Beruf, aber ein anerkannter Berufsabschluss und Deutschgrundkenntnisse erleichtern die Einstellung.",
+  "service.paths.profession.chef.recognitionBody":
+    "Die meisten Kochstellen sind nicht reglementiert. Wenn du eine formale Berufsausbildung hast, kann die Anerkennung deiner Qualifikation durch die zuständige Kammer (IHK/HWK) der Visumakte helfen. Für Arbeitgeber zählen praktische Erfahrung und ein Probetag oft mehr.",
+  "service.paths.profession.chef.languageNote":
+    "Küchendeutsch ist praktisch; A2–B1 hilft bei Hygieneanweisungen, Dienstplänen und Teamarbeit. Einige internationale Hotels arbeiten auf Englisch.",
+  "service.paths.profession.chef.document.0":
+    "Berufsabschluss oder Nachweis der Berufserfahrung",
+  "service.paths.profession.chef.document.1": "Lebenslauf und Referenzen",
+  "service.paths.profession.chef.document.2":
+    "Unterzeichnetes Stellenangebot oder Ausbildungsvertrag",
+  "service.paths.profession.chef.document.3":
+    "Deutschzertifikat, falls erforderlich",
+  "service.paths.profession.electrician.label":
+    "Elektriker / Handwerksberuf",
+  "service.paths.profession.electrician.shortLabel": "Elektriker",
+  "service.paths.profession.electrician.group": "Handwerk",
+  "service.paths.profession.electrician.summary":
+    "Arbeite als Elektriker oder in einem verwandten Handwerksberuf. Elektroarbeiten sind in Deutschland reglementiert und brauchen meist eine Anerkennung durch die Handwerkskammer.",
+  "service.paths.profession.electrician.recognitionTitle":
+    "Lass deinen Handwerksberuf bei der Handwerkskammer anerkennen",
+  "service.paths.profession.electrician.recognitionBody":
+    "Elektroarbeiten sind reglementiert. Beantrage die Anerkennung deiner Qualifikation bei der zuständigen Handwerkskammer (HWK). Die Kammer kann eine Ausgleichsmaßnahme, eine Anpassungszeit oder eine Arbeitsprobe verlangen und legt das Deutschniveau fest — oft B1. Beginne keine selbstständige Arbeit vor dem Anerkennungsbescheid.",
+  "service.paths.profession.electrician.languageNote":
+    "Kammer und Arbeitgeber erwarten meist mindestens B1 Deutsch für Sicherheitsanweisungen und Kundenkontakt.",
+  "service.paths.profession.electrician.document.0":
+    "Berufsabschluss und Ausbildungsnachweis",
+  "service.paths.profession.electrician.document.1":
+    "Nachweis praktischer Berufserfahrung",
+  "service.paths.profession.electrician.document.2":
+    "Deutschzertifikat",
+  "service.paths.profession.electrician.document.3":
+    "Schriftverkehr zur Anerkennung mit der Handwerkskammer",
+  "service.paths.profession.general.label":
+    "Anderer Beruf / nicht aufgeführt",
+  "service.paths.profession.general.shortLabel": "Andere",
+  "service.paths.profession.general.group": "Andere",
+  "service.paths.profession.general.summary":
+    "Ein Startpfad für einen Beruf, den wir noch nicht abdecken. Er nutzt den offiziellen Quick-Check, das Anerkennungsportal und die Visumübersicht, damit du deinen eigenen Weg bestätigen kannst.",
+  "service.paths.profession.general.recognitionBody":
+    "Für deine Rolle haben wir noch keine berufsspezifische Regel. Prüfe im offiziellen Anerkennungsportal, ob deine Qualifikation reglementiert ist, und bestätige den Visumweg mit dem Quick-Check. Eine ZAB-Zeugnisbewertung kann trotzdem helfen.",
+  "service.paths.profession.general.languageNote":
+    "Das Sprachniveau hängt von Beruf, Arbeitgeber und Anerkennungsbehörde ab. Kläre es, bevor du eine Prüfung buchst.",
+  "service.paths.profession.general.document.0":
+    "Qualifikationszeugnisse und Notenspiegel",
+  "service.paths.profession.general.document.1": "Lebenslauf",
+  "service.paths.profession.general.document.2": "Reisepass",
+  "service.paths.profession.general.document.3":
+    "Stellenangebot, Zulassungsbescheid oder Ausbildungsvertrag",
+
+  /* ---------- Spielerische Wege: Länder ---------- */
+  "service.paths.country.IN.label": "Indien",
+  "service.paths.country.IN.labelDative": "Indien",
+  "service.paths.country.IN.note":
+    "Bewerber aus Indien brauchen für ein Studium und viele Visumwege normalerweise ein APS-Zertifikat. Die APS prüft deine akademischen Unterlagen und muss beantragt werden, bevor die deutsche Auslandsvertretung den Antrag bearbeitet.",
+  "service.paths.country.CN.label": "China",
+  "service.paths.country.CN.labelDative": "China",
+  "service.paths.country.CN.note":
+    "Bewerber aus China brauchen normalerweise ein APS-Zertifikat. Die APS prüft deine akademischen Unterlagen und stellt das Zertifikat aus, das deutsche Hochschulen und Auslandsvertretungen nutzen.",
+  "service.paths.country.VN.label": "Vietnam",
+  "service.paths.country.VN.labelDative": "Vietnam",
+  "service.paths.country.VN.note":
+    "Bewerber aus Vietnam brauchen normalerweise ein APS-Zertifikat der deutschen Botschaft in Hanoi. Buche die Dokumentenprüfung früh; Interviewtermine sind begrenzt.",
+  "service.paths.country.PH.label": "Philippinen",
+  "service.paths.country.PH.labelDative": "den Philippinen",
+  "service.paths.country.PH.note":
+    "Öffentliche Dokumente können in der Regel vom Department of Foreign Affairs mit einer Apostille versehen werden. Bestätige die genaue Dokumentenliste mit Arbeitgeber, Hochschule oder Anerkennungsbehörde.",
+  "service.paths.country.TR.label": "Türkei",
+  "service.paths.country.TR.labelDative": "der Türkei",
+  "service.paths.country.TR.note":
+    "Türkische öffentliche Dokumente können in der Regel mit einer Apostille versehen werden. Einige private Dokumente müssen vor der Apostille noch notariell beglaubigt werden.",
+  "service.paths.country.BR.label": "Brasilien",
+  "service.paths.country.BR.labelDative": "Brasilien",
+  "service.paths.country.BR.note":
+    "Brasilianische öffentliche Dokumente können in der Regel über das zuständige Cartório mit einer Apostille versehen werden. Prüfe, ob dein Dokument zusätzlich eine beglaubigte deutsche Übersetzung braucht.",
+  "service.paths.country.NG.label": "Nigeria",
+  "service.paths.country.NG.labelDative": "Nigeria",
+  "service.paths.country.NG.note":
+    "Kläre mit der deutschen Auslandsvertretung, ob deine Dokumente eine konsularische Legalisation statt einer Apostille brauchen. Nigerianische Dokumente brauchen oft zusätzlich beglaubigte deutsche Übersetzungen.",
+  "service.paths.country.PK.label": "Pakistan",
+  "service.paths.country.PK.labelDative": "Pakistan",
+  "service.paths.country.PK.note":
+    "Prüfe die Dokumentenliste der deutschen Auslandsvertretung. Pakistanische Dokumente brauchen möglicherweise eine Beglaubigung und konsularische Legalisation, gefolgt von beglaubigten deutschen Übersetzungen.",
+  "service.paths.country.EG.label": "Ägypten",
+  "service.paths.country.EG.labelDative": "Ägypten",
+  "service.paths.country.unknownLabel": "dein Land",
+  "service.paths.country.unknownDative": "deinem Land",
+  "service.paths.country.EG.note":
+    "Prüfe die HCCH-Statustabelle und die Dokumentenliste der deutschen Auslandsvertretung, bevor du für eine Legalisation zahlst. Anforderungen können sich ändern.",
+  "service.paths.country.default.note":
+    "Prüfe in der HCCH-Statustabelle, ob dein Land Apostillen ausstellt oder ob die deutsche Auslandsvertretung eine konsularische Legalisation verlangt. Die Anforderungen hängen vom Dokument und von der anfragenden Behörde ab.",
+
+  /* ---------- Spielerische Wege: Ziele ---------- */
+  "service.paths.goal.work.label":
+    "Ich habe (oder möchte) ein qualifiziertes Stellenangebot",
+  "service.paths.goal.work.shortLabel": "Arbeit",
+  "service.paths.goal.work.description":
+    "Du möchtest mit einem Arbeitsvertrag ankommen und ein Fachkräftevisum oder die Blaue Karte EU beantragen.",
+  "service.paths.goal.jobseeker.label":
+    "Ich möchte zuerst ankommen und dann Arbeit suchen",
+  "service.paths.goal.jobseeker.shortLabel": "Jobsuche",
+  "service.paths.goal.jobseeker.description":
+    "Du möchtest mit der Chancenkarte oder einem anderen Jobsuche-Weg eine qualifizierte Stelle in Deutschland suchen.",
+  "service.paths.goal.study.label":
+    "Ich möchte an einer deutschen Hochschule studieren",
+  "service.paths.goal.study.shortLabel": "Studium",
+  "service.paths.goal.study.description":
+    "Du möchtest eine Zulassung an einer deutschen Hochschule und ein Studentenvisum.",
+  "service.paths.goal.vocational.label":
+    "Ich möchte eine Ausbildung beginnen",
+  "service.paths.goal.vocational.shortLabel": "Ausbildung",
+  "service.paths.goal.vocational.description":
+    "Du möchtest einen dualen oder schulischen Ausbildungsplatz und das passende Visum.",
+
+  /* ---------- Spielerische Wege: offizielle Quellen ---------- */
+  "service.paths.source.miigHome.label":
+    "Make it in Germany — Portal der Bundesregierung",
+  "service.paths.source.miigQuickCheck.label":
+    "Make it in Germany — Quick-Check",
+  "service.paths.source.miigVisaTypes.label":
+    "Make it in Germany — Überblick über die Visaarten",
+  "service.paths.source.miigVisaApply.label":
+    "Make it in Germany — So beantragst du ein Visum",
+  "service.paths.source.miigChancenkarte.label":
+    "Make it in Germany — Chancenkarte (Opportunity Card)",
+  "service.paths.source.miigRecognition.label":
+    "Make it in Germany — Anerkennung von Qualifikationen",
+  "service.paths.source.miigFirstSteps.label":
+    "Make it in Germany — Erste Schritte in Deutschland",
+  "service.paths.source.miigJobSearch.label":
+    "Make it in Germany — Jobsuche und Bewerbung",
+  "service.paths.source.miigJobBoard.label":
+    "Make it in Germany — Jobbörse",
+  "service.paths.source.miigStudy.label":
+    "Make it in Germany — Studieren in Deutschland",
+  "service.paths.source.miigAusbildung.label":
+    "Make it in Germany — Ausbildung in Deutschland",
+  "service.paths.source.anerkennungPortal.label":
+    "Anerkennung in Deutschland — offizielles Anerkennungsportal",
+  "service.paths.source.zab.label":
+    "ZAB — Zeugnisbewertung für ausländische Qualifikationen",
+  "service.paths.source.bamf.label":
+    "BAMF — Bundesamt für Migration und Flüchtlinge",
+  "service.paths.source.auswaertigesAmt.label":
+    "Auswärtiges Amt — deutsche Auslandsvertretungen",
+  "service.paths.source.hcchApostille.label":
+    "HCCH — Statustabelle des Apostille-Übereinkommens",
+  "service.paths.source.apsIndia.label":
+    "APS India — Akademische Prüfstelle New Delhi",
+  "service.paths.source.apsChina.label":
+    "APS China — Akademische Prüfstelle Peking",
+  "service.paths.source.apsVietnam.label":
+    "APS Vietnam — Deutsche Botschaft Hanoi",
+  "service.paths.source.arbeitsagentur.label":
+    "Bundesagentur für Arbeit — Jobsuche",
+  "service.paths.source.daad.label":
+    "DAAD — Studium und Forschung in Deutschland",
+  "service.paths.source.hochschulkompass.label":
+    "Hochschulkompass — Studiengänge deutscher Hochschulen",
+  "service.paths.source.bmg.label": "Bundesministerium für Gesundheit",
+  "service.paths.source.bzst.label":
+    "Bundeszentralamt für Steuern — Steueridentifikationsnummer",
+
+  /* ---------- Spielerische Wege: veränderliche Fakten ---------- */
+  "service.paths.claim.blueCardSalary.label":
+    "Gehaltsschwelle der Blauen Karte EU",
+  "service.paths.claim.blueCardSalary.value":
+    "50.700 € brutto pro Jahr",
+  "service.paths.claim.blueCardSalary.detail":
+    "Die allgemeine Schwelle für 2026.",
+  "service.paths.claim.blueCardSalary.fallback":
+    "die aktuelle allgemeine Gehaltsschwelle der Blauen Karte EU",
+  "service.paths.claim.blueCardShortageSalary.label":
+    "Reduzierte Schwelle der Blauen Karte EU",
+  "service.paths.claim.blueCardShortageSalary.value":
+    "45.934,20 € brutto pro Jahr",
+  "service.paths.claim.blueCardShortageSalary.detail":
+    "Für Engpassberufe, Berufseinsteiger mit Abschluss und IT-Spezialisten im Jahr 2026.",
+  "service.paths.claim.blueCardShortageSalary.fallback":
+    "die aktuelle reduzierte Gehaltsschwelle der Blauen Karte EU",
+  "service.paths.claim.chancenkartePoints.label":
+    "Erforderliche Punkte für die Chancenkarte",
+  "service.paths.claim.chancenkartePoints.value": "6 Punkte",
+  "service.paths.claim.chancenkartePoints.detail":
+    "Das Minimum auf dem Punkteweg.",
+  "service.paths.claim.chancenkartePoints.fallback":
+    "die aktuelle Mindestpunktzahl",
+  "service.paths.claim.chancenkarteDuration.label":
+    "Jobsuche-Zeitraum der Chancenkarte",
+  "service.paths.claim.chancenkarteDuration.value": "bis zu 12 Monate",
+  "service.paths.claim.chancenkarteDuration.detail":
+    "Prüfe die Dauer auf deiner Karte und deinem Visum.",
+  "service.paths.claim.chancenkarteDuration.fallback":
+    "der von der deutschen Auslandsvertretung festgelegte Jobsuche-Zeitraum",
+  "service.paths.claim.chancenkarteWork.label":
+    "Erlaubte Arbeit mit der Chancenkarte",
+  "service.paths.claim.chancenkarteWork.value":
+    "Teilzeitarbeit und Probearbeit innerhalb der Grenzen der Karte",
+  "service.paths.claim.chancenkarteWork.detail":
+    "Frage die deutsche Auslandsvertretung nach den aktuellen Stunden- und Probearbeitsgrenzen, bevor du auf dieses Einkommen setzt.",
+  "service.paths.claim.chancenkarteWork.fallback":
+    "die auf deiner Chancenkarte vermerkten Arbeitsregeln",
+
+  /* ---------- Spielerische Wege: Schritte ---------- */
+  "service.paths.step.quick-check.title": "Mach den offiziellen Quick-Check",
+  "service.paths.step.quick-check.body":
+    "Beantworte den Quick-Check der Bundesregierung für dein Vorhaben: Arbeit, Studium, Ausbildung, Unternehmensgründung oder Forschung. Er bestätigt, welcher Visumweg zu deiner Situation passt, bevor du Geld für Dokumente oder Kurse ausgibst.",
+  "service.paths.step.quick-check.document.0":
+    "Deine Antworten im Quick-Check (Screenshot oder PDF)",
+  "service.paths.step.aps-certificate.title":
+    "Beantrage dein APS-Zertifikat",
+  "service.paths.step.aps-certificate.body":
+    "{note} Die APS prüft deine akademischen Unterlagen, bevor eine deutsche Auslandsvertretung oder Hochschule sie bearbeitet. Starte früh — der Prozess umfasst Dokumentenprüfungen und in einigen Fällen ein Interview.",
+  "service.paths.step.aps-certificate.document.0":
+    "Akademische Notenspiegel und Zeugnisse",
+  "service.paths.step.aps-certificate.document.1":
+    "Kopie des Reisepasses",
+  "service.paths.step.aps-certificate.document.2":
+    "APS-Antragsformular und Gebührenbeleg",
+  "service.paths.step.apostille-documents.title":
+    "Lass deine amtlichen Dokumente apostillieren",
+  "service.paths.step.apostille-documents.body":
+    "Dokumente aus {country} können in der Regel apostilliert werden. {note} Frage bei jeder Empfängerbehörde nach, welche Dokumente sie braucht und ob zusätzlich eine beglaubigte deutsche Übersetzung nötig ist. Eine Apostille bestätigt die Unterschrift, nicht den Inhalt des Dokuments.",
+  "service.paths.step.apostille-documents.document.0":
+    "Geburtsurkunde (falls erforderlich)",
+  "service.paths.step.apostille-documents.document.1":
+    "Abschlusszeugnisse und Notenspiegel",
+  "service.paths.step.apostille-documents.document.2":
+    "Polizeiliches Führungszeugnis oder andere von der Behörde verlangte Bescheinigungen",
+  "service.paths.step.apostille-documents.document.3":
+    "Beglaubigte deutsche Übersetzungen, falls erforderlich",
+  "service.paths.step.legalise-documents.title":
+    "Lass deine Dokumente bei der deutschen Auslandsvertretung legalisieren",
+  "service.paths.step.legalise-documents.body":
+    "{note} Die konsularische Legalisation unterscheidet sich von einer Apostille: Die deutsche Auslandsvertretung bestätigt die Dokumentenkette. Buche den Termin und frage nach der genauen Dokumentenliste, bevor du für Übersetzungen zahlst.",
+  "service.paths.step.legalise-documents.document.0":
+    "Originaldokumente und Kopien",
+  "service.paths.step.legalise-documents.document.1":
+    "Beglaubigte deutsche Übersetzungen",
+  "service.paths.step.legalise-documents.document.2":
+    "Terminbestätigung der deutschen Auslandsvertretung",
+  "service.paths.step.check-document-authentication.title":
+    "Prüfe, wie du deine Dokumente beglaubigen lässt",
+  "service.paths.step.check-document-authentication.body":
+    "{note} Beginne mit der HCCH-Statustabelle und der deutschen Auslandsvertretung, die für dein Wohnsitzland zuständig ist. Zahle nicht für eine Legalisation, bis die Empfängerbehörde bestätigt, was sie braucht.",
+  "service.paths.step.check-document-authentication.document.0":
+    "Liste der von der Behörde verlangten Dokumente",
+  "service.paths.step.check-document-authentication.document.1":
+    "Kopie des Reisepasses",
+  "service.paths.step.check-document-authentication.document.2":
+    "Checkliste der deutschen Auslandsvertretung",
+  "service.paths.step.recognitionStudy.title":
+    "Prüfe deine Zeugnisse für die Hochschulzulassung",
+  "service.paths.step.recognitionStudy.body":
+    "Deutsche Hochschulen und uni-assist prüfen dein Schulabschlusszeugnis und deinen bisherigen Abschluss. Für einen ausländischen Abschluss kann eine ZAB-Bewertung nötig sein, und einige Studiengänge verlangen eine fachliche Bewertung. Bestätige die Dokumentenliste vor der Bewerbung mit jeder Hochschule.",
+  "service.paths.step.recognitionStudy.document.0":
+    "Schulabschlusszeugnis",
+  "service.paths.step.recognitionStudy.document.1":
+    "Abschlusszeugnis und Notenspiegel",
+  "service.paths.step.recognitionStudy.document.2":
+    "ZAB-Bewertung, falls verlangt",
+  "service.paths.step.recognitionStudy.document.3":
+    "Beglaubigte Übersetzungen, falls erforderlich",
+  "service.paths.step.recognition.title.required":
+    "Lass deine Qualifikation anerkennen",
+  "service.paths.step.recognition.title.recommended":
+    "Hol dir eine Zeugnisbewertung (empfohlen)",
+  "service.paths.step.recognition.title.check":
+    "Prüfe, ob deine Qualifikation anerkannt werden muss",
+  "service.paths.step.language-exam.title":
+    "Buche die Sprachprüfung, die dein Weg verlangt",
+  "service.paths.step.language-exam.body":
+    "{note} Die Anforderungen hängen von Beruf, Arbeitgeber, Anerkennungsbehörde und Visumweg ab. Bestätige das genaue Niveau schriftlich, bevor du einen Kurs oder eine Prüfung buchst. Anerkannte Zertifikate sind unter anderem Goethe, telc, TestDaF und ÖSD — je nachdem, wer sie verlangt.",
+  "service.paths.step.language-exam.document.0":
+    "Anmeldebestätigung oder Prüfungsergebnis",
+  "service.paths.step.language-exam.document.1":
+    "Die schriftliche Sprachanforderung der Behörde",
+  "service.paths.step.job-offer.title":
+    "Sichere dir ein qualifiziertes Stellenangebot",
+  "service.paths.step.job-offer.body":
+    "Deine Stelle muss zu deiner Qualifikation passen. Frage deinen Arbeitgeber, ob er das beschleunigte Fachkräfteverfahren nutzt; dabei startet der Arbeitgeber das Verfahren bei der örtlichen Ausländerbehörde. Ein Jobtitel allein reicht nicht — Aufgaben und Gehalt müssen zum Visumweg passen.",
+  "service.paths.step.job-offer.document.0":
+    "Arbeitsvertrag oder unterzeichnetes Stellenangebot",
+  "service.paths.step.job-offer.document.1":
+    "Stellenbeschreibung und Aufgaben",
+  "service.paths.step.job-offer.document.2":
+    "Nachweis, dass die Stelle zu deiner Qualifikation passt",
+  "service.paths.step.work.apply-visa.title":
+    "Beantrage eine Blaue Karte EU oder ein Fachkräftevisum",
+  "service.paths.step.work.apply-visa.titleNoBlueCard":
+    "Beantrage ein Fachkräftevisum",
+  "service.paths.step.work.apply-visa.body":
+    "Beantrage das Visum bei der deutschen Auslandsvertretung, die für dein Wohnsitzland zuständig ist. Der Weg hängt von Qualifikation, Gehalt und Beruf ab. Prüfe die aktuelle Gehaltsschwelle, bevor du einen Vertrag unterschreibst, und bewahre Anerkennungs- oder ZAB-Dokumente zusammen mit deinem Reisepass auf.",
+  "service.paths.step.work.apply-visa.document.0":
+    "Reisepass und biometrische Fotos",
+  "service.paths.step.work.apply-visa.document.1":
+    "Ausgefüllter Visumantrag",
+  "service.paths.step.work.apply-visa.document.2":
+    "Stellenangebot oder Arbeitsvertrag",
+  "service.paths.step.work.apply-visa.document.3":
+    "Anerkannte Qualifikation oder ZAB-Bewertung",
+  "service.paths.step.work.apply-visa.document.4": "Sprachnachweis",
+  "service.paths.step.work.apply-visa.document.5":
+    "Krankenversicherung für die erste Zeit",
+  "service.paths.step.chancenkarte-check.title":
+    "Prüfe, ob die Chancenkarte zu dir passt",
+  "service.paths.step.chancenkarte-check.body":
+    "Mit der Chancenkarte kannst du nach Deutschland einreisen, um Arbeit zu suchen. Du brauchst eine anerkannte Qualifikation oder den Punkteweg, Deutsch oder Englisch auf dem geforderten Grundniveau und einen Nachweis, dass du deinen Lebensunterhalt decken kannst. Nutze den offiziellen Quick-Check, bevor du für etwas zahlst.",
+  "service.paths.step.chancenkarte-check.document.0":
+    "Qualifikationsunterlagen",
+  "service.paths.step.chancenkarte-check.document.1":
+    "Sprachzertifikat",
+  "service.paths.step.chancenkarte-check.document.2": "Lebenslauf",
+  "service.paths.step.chancenkarte-check.document.3":
+    "Finanzierungsnachweis",
+  "service.paths.step.chancenkarte-funds.title":
+    "Sorge für einen Finanzierungsnachweis",
+  "service.paths.step.chancenkarte-funds.body":
+    "Du musst nachweisen, dass du deinen Lebensunterhalt während der Jobsuche decken kannst. Anerkannt sind zum Beispiel ein Sperrkonto, eine Verpflichtungserklärung oder andere Nachweise, die die deutsche Auslandsvertretung akzeptiert. Kläre den aktuellen Betrag und anerkannte Anbieter mit deiner Auslandsvertretung — die Summe ändert sich mit der Zeit.",
+  "service.paths.step.chancenkarte-funds.document.0":
+    "Sperrkonto-Bestätigung, Verpflichtungserklärung oder anderer anerkannter Nachweis",
+  "service.paths.step.chancenkarte-funds.document.1":
+    "Kontoauszüge, falls verlangt",
+  "service.paths.step.jobseeker.apply-visa.title":
+    "Beantrage die Chancenkarte",
+  "service.paths.step.jobseeker.apply-visa.body":
+    "Beantrage sie bei der deutschen Auslandsvertretung, die für dein Wohnsitzland zuständig ist. Die Karte wird für einen begrenzten Jobsuche-Zeitraum ausgestellt; prüfe die aktuelle Dauer und die Regeln für Teilzeitarbeit und Probearbeit, bevor du Flüge buchst.",
+  "service.paths.step.jobseeker.apply-visa.document.0":
+    "Reisepass und biometrische Fotos",
+  "service.paths.step.jobseeker.apply-visa.document.1":
+    "Ausgefüllter Chancenkarte-Antrag",
+  "service.paths.step.jobseeker.apply-visa.document.2":
+    "Qualifikationsunterlagen oder Punktenachweis",
+  "service.paths.step.jobseeker.apply-visa.document.3":
+    "Finanzierungsnachweis",
+  "service.paths.step.jobseeker.apply-visa.document.4":
+    "Krankenversicherung für die erste Zeit",
+  "service.paths.step.university-admission.title":
+    "Erhalte die Zulassung an einer deutschen Hochschule",
+  "service.paths.step.university-admission.body":
+    "Bewirb dich je nach Studiengang direkt oder über uni-assist. Prüfe, ob dein Schulabschluss oder dein Abschluss anerkannt wird und ob der Studiengang Deutsch oder Englisch verlangt. Bewahre den Zulassungsbescheid und die Sprachanforderung des Studiengangs für die Visumakte auf.",
+  "service.paths.step.university-admission.document.0":
+    "Schulabschlusszeugnis",
+  "service.paths.step.university-admission.document.1":
+    "Notenspiegel des Studiums",
+  "service.paths.step.university-admission.document.2":
+    "Sprachzertifikat",
+  "service.paths.step.university-admission.document.3":
+    "Lebenslauf und Motivationsschreiben, falls verlangt",
+  "service.paths.step.university-admission.document.4":
+    "Zulassungsbescheid",
+  "service.paths.step.proof-of-funds.title":
+    "Richte dein Sperrkonto ein oder sichere dein Stipendium",
+  "service.paths.step.proof-of-funds.body":
+    "Wer ein Studentenvisum beantragt, braucht meist einen Finanzierungsnachweis für das erste Jahr. Üblich ist ein Sperrkonto; auch Stipendien oder eine Verpflichtungserklärung können zählen. Kläre den aktuellen Betrag und anerkannte Anbieter mit der deutschen Auslandsvertretung — er ändert sich mit der Zeit.",
+  "service.paths.step.proof-of-funds.document.0":
+    "Sperrkonto-Bestätigung oder Stipendienbescheid",
+  "service.paths.step.proof-of-funds.document.1":
+    "Verpflichtungserklärung, falls zutreffend",
+  "service.paths.step.proof-of-funds.document.2":
+    "Bankdaten für die Überweisung",
+  "service.paths.step.study.apply-visa.title":
+    "Beantrage ein Studentenvisum",
+  "service.paths.step.study.apply-visa.body":
+    "Beantrage das Visum bei der deutschen Auslandsvertretung, die für dein Wohnsitzland zuständig ist — mit Zulassungsbescheid, Finanzierungsnachweis, Krankenversicherung und Sprachzertifikat. Prüfe vor dem Termin, ob dein Abschluss eine ZAB-Bewertung braucht.",
+  "service.paths.step.study.apply-visa.document.0":
+    "Reisepass und biometrische Fotos",
+  "service.paths.step.study.apply-visa.document.1":
+    "Zulassungsbescheid",
+  "service.paths.step.study.apply-visa.document.2":
+    "Finanzierungsnachweis",
+  "service.paths.step.study.apply-visa.document.3":
+    "Krankenversicherung",
+  "service.paths.step.study.apply-visa.document.4": "Sprachzertifikat",
+  "service.paths.step.study.apply-visa.document.5":
+    "ZAB-Bewertung, falls erforderlich",
+  "service.paths.step.training-place.title":
+    "Finde einen Ausbildungsplatz",
+  "service.paths.step.training-place.body":
+    "Suche in der offiziellen Jobbörse und bewirb dich früh. Deine Schulzeugnisse und dein Deutschniveau müssen die Anforderungen des Arbeitgebers erfüllen; manche Berufe verlangen zusätzlich die Anerkennung deines bisherigen Berufsabschlusses. Ein Ausbildungsvertrag ist die Grundlage für das Visum.",
+  "service.paths.step.training-place.document.0":
+    "Ausbildungsvertrag oder unterzeichnetes Angebot",
+  "service.paths.step.training-place.document.1":
+    "Schulzeugnisse und Lebenslauf",
+  "service.paths.step.training-place.document.2": "Deutschzertifikat",
+  "service.paths.step.training-place.document.3":
+    "Anerkennungsbescheid, falls der Beruf ihn verlangt",
+  "service.paths.step.vocational.apply-visa.title":
+    "Beantrage ein Ausbildungsvisum",
+  "service.paths.step.vocational.apply-visa.body":
+    "Du brauchst einen Ausbildungsvertrag und das Sprachniveau, das dein Arbeitgeber und die deutsche Auslandsvertretung verlangen. Prüfe vor der Antragstellung, ob dein bisheriger Abschluss anerkannt werden muss, und bewahre den Schriftverkehr zur Anerkennung bei deinen Visumunterlagen auf.",
+  "service.paths.step.vocational.apply-visa.document.0":
+    "Reisepass und biometrische Fotos",
+  "service.paths.step.vocational.apply-visa.document.1":
+    "Ausbildungsvertrag",
+  "service.paths.step.vocational.apply-visa.document.2": "Schulzeugnisse",
+  "service.paths.step.vocational.apply-visa.document.3":
+    "Sprachzertifikat",
+  "service.paths.step.vocational.apply-visa.document.4":
+    "Anerkennungsbescheid, falls erforderlich",
+  "service.paths.step.vocational.apply-visa.document.5":
+    "Krankenversicherung für die erste Zeit",
+  "service.paths.step.arrival-prep.title": "Bereite deine erste Woche vor",
+  "service.paths.step.arrival-prep.body":
+    "Kläre kurzfristige Unterkunft, Reise und Krankenversicherung, bevor du fliegst. Bewahre digitale und ausgedruckte Kopien von Reisepass, Visum, Vertrag und Versicherung auf. Speichere Adresse und Öffnungszeiten deines örtlichen Bürgeramts.",
+  "service.paths.step.arrival-prep.document.0": "Reisepass und Visum",
+  "service.paths.step.arrival-prep.document.1":
+    "Reise- und Unterkunftsbuchung",
+  "service.paths.step.arrival-prep.document.2":
+    "Krankenversicherungsnachweis",
+  "service.paths.step.arrival-prep.document.3":
+    "Kopien deines Vertrags und deiner Zeugnisse",
+  "service.paths.step.anmeldung.title": "Melde deinen Wohnsitz an (Anmeldung)",
+  "service.paths.step.anmeldung.body":
+    "Melde dich nach dem Einzug beim örtlichen Bürgeramt an. Du brauchst deinen Reisepass, dein Visum oder deinen Aufenthaltstitel und eine Wohnungsgeberbestätigung. Buche den Termin früh — die Wartezeiten unterscheiden sich je nach Stadt.",
+  "service.paths.step.anmeldung.document.0": "Reisepass",
+  "service.paths.step.anmeldung.document.1":
+    "Wohnungsgeberbestätigung",
+  "service.paths.step.anmeldung.document.2":
+    "Mietvertrag oder Einzugsbestätigung",
+  "service.paths.step.residence-permit.title":
+    "Beantrage deinen Aufenthaltstitel",
+  "service.paths.step.residence-permit.body":
+    "Buche einen Termin bei der örtlichen Ausländerbehörde, bevor dein Visum abläuft. Bring deinen Reisepass, ein biometrisches Foto, deine Versicherung, Einkommens- oder Finanzierungsnachweise und deine Qualifikationsunterlagen mit. Der Termin kommt nicht automatisch — buche ihn, sobald du deine Anmeldung hast.",
+  "service.paths.step.residence-permit.document.0": "Reisepass und Visum",
+  "service.paths.step.residence-permit.document.1":
+    "Biometrisches Foto",
+  "service.paths.step.residence-permit.document.2": "Krankenversicherung",
+  "service.paths.step.residence-permit.document.3":
+    "Einkommens- oder Finanzierungsnachweis",
+  "service.paths.step.residence-permit.document.4":
+    "Qualifikationsunterlagen",
+  "service.paths.step.residence-permit.document.5":
+    "Anmeldebestätigung",
+  "service.paths.step.admin-setup.title":
+    "Richte Bank, Steuer-ID und Versicherung ein",
+  "service.paths.step.admin-setup.body":
+    "Eröffne ein deutsches Bankkonto, aktiviere deine Steueridentifikationsnummer (Steuer-ID) und bestätige deine Krankenversicherung. Manche Arbeitgeber brauchen deine Steuer-ID vor der ersten Lohnabrechnung. Bewahre deine Anmeldebestätigung auf — mehrere Stellen fragen danach.",
+  "service.paths.step.admin-setup.document.0": "Anmeldebestätigung",
+  "service.paths.step.admin-setup.document.1": "Reisepass",
+  "service.paths.step.admin-setup.document.2":
+    "Arbeitsvertrag oder Zulassungsbescheid",
+  "service.paths.step.admin-setup.document.3":
+    "Mitgliedsbescheinigung der Krankenversicherung",
+  "service.paths.step.start-life.title":
+    "Starte in Arbeit oder Studium und baue dein Netzwerk auf",
+  "service.paths.step.start-life.body":
+    "Mach einen Sprachkurs, tritt einem beruflichen Netzwerk oder einem lokalen Verein bei. Die ersten Monate sind leichter mit ein paar Menschen, die dir lokale Systeme erklären können. Bewahre Kopien jedes amtlichen Schreibens auf, bis du weißt, dass du sie nicht mehr brauchst.",
+  "service.paths.step.start-life.document.0":
+    "Deine erste Gehaltsabrechnung oder Immatrikulationsbescheinigung",
+};
+
+export default messages;

@@ -1,7 +1,9 @@
 import React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useT } from "../../i18n/index.jsx";
 
 const ServicesPagePagination = ({ page, setPage, totalPages = 1 }) => {
+  const t = useT();
   const safeTotalPages = Math.max(1, Number(totalPages) || 1);
   const currentPage = Math.min(Math.max(1, page), safeTotalPages);
 
@@ -10,36 +12,42 @@ const ServicesPagePagination = ({ page, setPage, totalPages = 1 }) => {
 
   return (
     <nav
-      aria-label="Services pagination"
+      aria-label={t("service.pagination.aria")}
       className="mt-12 flex flex-wrap items-center justify-center gap-3 pb-4"
     >
       <button
         type="button"
         disabled={currentPage <= 1}
         onClick={() => setPage((current) => Math.max(1, current - 1))}
-        aria-label="Previous page"
+        aria-label={t("service.pagination.previousAria")}
         className={navButtonClass}
       >
         <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-        Previous
+        {t("service.pagination.previous")}
       </button>
 
       <span
         className="inline-flex min-h-11 min-w-[7rem] items-center justify-center rounded-xl bg-sky-700 px-3 text-sm font-semibold text-white"
         aria-current="page"
-        aria-label={`Page ${currentPage} of ${safeTotalPages}`}
+        aria-label={t("service.pagination.page", "Page {current} of {total}", {
+          current: currentPage,
+          total: safeTotalPages,
+        })}
       >
-        Page {currentPage} of {safeTotalPages}
+        {t("service.pagination.page", "Page {current} of {total}", {
+          current: currentPage,
+          total: safeTotalPages,
+        })}
       </span>
 
       <button
         type="button"
         disabled={currentPage >= safeTotalPages}
         onClick={() => setPage((current) => Math.min(safeTotalPages, current + 1))}
-        aria-label="Next page"
+        aria-label={t("service.pagination.nextAria")}
         className={navButtonClass}
       >
-        Next
+        {t("service.pagination.next")}
         <ChevronRight className="h-4 w-4" aria-hidden="true" />
       </button>
     </nav>

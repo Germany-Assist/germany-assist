@@ -1,7 +1,9 @@
 import React, { useId } from "react";
 import { Link } from "react-router-dom";
+import { useT } from "../../../i18n";
 
 const TermsCheckbox = ({ checked, onChange, error }) => {
+  const t = useT();
   const id = useId();
   const errorId = `${id}-error`;
 
@@ -33,24 +35,23 @@ const TermsCheckbox = ({ checked, onChange, error }) => {
           {checked && "✓"}
         </span>
         <span className="text-sm text-[#6B7280] leading-relaxed">
-          I agree to the{" "}
+          {t("auth.terms.agreePrefix")}{" "}
           <Link
             to="/legal/terms"
             onClick={(event) => event.stopPropagation()}
             className="text-[#024CEE] font-medium underline underline-offset-2 hover:text-[#0341cc]"
           >
-            Terms of Service
+            {t("auth.terms.termsLabel")}
           </Link>{" "}
-          and the{" "}
+          {t("auth.terms.andConnector")}{" "}
           <Link
             to="/legal/privacy"
             onClick={(event) => event.stopPropagation()}
             className="text-[#024CEE] font-medium underline underline-offset-2 hover:text-[#0341cc]"
           >
-            Privacy Policy
+            {t("auth.terms.privacyLabel")}
           </Link>
-          , including the Internal Communication Only policy and escrow
-          transaction rules.
+          {t("auth.terms.suffix")}
         </span>
       </label>
       {error && (

@@ -85,18 +85,80 @@ export const getCountry = (code) => {
   return { code: normalized, ...DEFAULT_COUNTRY };
 };
 
-export const getCountryLabel = (code) => {
+export const getCountryLabel = (code, options = {}) => {
   const normalized = normalizeCountryCode(code);
+  const { t, language = "en" } =
+    typeof options === "function" ? { t: options } : options;
+  if (normalized === "ZZ") {
+    return typeof t === "function"
+      ? t("service.paths.country.unknownLabel", "your country")
+      : normalized;
+  }
   const known = COUNTRIES[normalized]?.label;
-  if (known) return known;
+  if (typeof t === "function" && COUNTRIES[normalized]) {
+    return t(`service.paths.country.${normalized}.label`, known);
+  }
+  if (known && language === "en") return known;
   try {
     return (
-      new Intl.DisplayNames(["en"], { type: "region" }).of(normalized) ||
+      new Intl.DisplayNames([language], { type: "region" }).of(normalized) ||
+      known ||
       normalized
     );
   } catch {
-    return normalized;
+    return known || normalized;
   }
+};
+
+/**
+ * Dative form for phrases such as "from {country}" (German needs "aus der
+ * Türkei" / "aus den Philippinen"). Falls back to the plain label elsewhere.
+ */
+export const getCountryDativeLabel = (code, options = {}) => {
+  const normalized = normalizeCountryCode(code);
+  const { t, language = "en" } =
+    typeof options === "function" ? { t: options } : options;
+  if (normalized === "ZZ") {
+    return typeof t === "function"
+      ? t("service.paths.country.unknownDative", "your country")
+      : normalized;
+  }
+  const base = countryKeyBase(normalized);
+  if (typeof t === "function" && COUNTRIES[normalized]) {
+    return t(
+      `${base}.labelDative`,
+      getCountryLabel(normalized, { t, language }),
+    );
+  }
+  return getCountryLabel(normalized, { t, language });
+};
+
+/**
+ * The translation key base for a country. Known countries use their ISO code;
+ * everything else shares the generic default note.
+ */
+export const countryKeyBase = (code) => {
+  const normalized = normalizeCountryCode(code);
+  return COUNTRIES[normalized]
+    ? `service.paths.country.${normalized}`
+    : "service.paths.country.default";
+};
+
+/**
+ * Returns a copy of the country rule with the authentication note translated.
+ * Country labels are resolved through getCountryLabel at render time.
+ */
+export const localizeCountry = (country, t) => {
+  if (!country || typeof t !== "function") return country;
+  const base = countryKeyBase(country.code);
+  return {
+    ...country,
+    ...(country.label ? { label: t(`${base}.label`, country.label) } : {}),
+    ...(country.note ? { note: t(`${base}.note`, country.note) } : {}),
+    ...(country.aps
+      ? { aps: { ...country.aps, note: t(`${base}.note`, country.aps.note) } }
+      : {}),
+  };
 };
 
 export const COUNTRY_CODES = Object.freeze(Object.keys(COUNTRIES));

@@ -3,8 +3,10 @@ import { useNavigate, useParams } from "react-router-dom";
 import { BadgeCheck, UserPlus, ArrowRight, ShieldCheck } from "lucide-react";
 import { resolveInvite, acceptInvite } from "../api/providerPortalApi";
 import { useAuth } from "../contexts/AuthContext";
+import { useT } from "../i18n";
 
 export default function JoinPage() {
+  const t = useT();
   const { code } = useParams();
   const navigate = useNavigate();
   const { accessToken, user } = useAuth();
@@ -23,7 +25,7 @@ export default function JoinPage() {
             loading: false,
             error:
               err?.response?.data?.message ||
-              "This invite link is invalid or has been revoked.",
+              t("public.join.invalid", "This invite link is invalid or has been revoked."),
             joinError: "",
             invite: null,
           });
@@ -31,7 +33,7 @@ export default function JoinPage() {
     return () => {
       mounted = false;
     };
-  }, [code]);
+  }, [code, t]);
 
   useEffect(() => {
     if (code) {
@@ -53,7 +55,7 @@ export default function JoinPage() {
     } catch (err) {
       setState((current) => ({
         ...current,
-        joinError: err?.response?.data?.message || "Could not accept this invite.",
+        joinError: err?.response?.data?.message || t("public.join.acceptError", "Could not accept this invite."),
       }));
     } finally {
       setJoining(false);
@@ -92,11 +94,13 @@ export default function JoinPage() {
         </div>
         {state.loading ? (
           <p role="status" aria-live="polite" style={{ color: "#6b7280", fontSize: "13px" }}>
-            Checking your invite…
+            {t("public.join.checking", "Checking your invite…")}
           </p>
         ) : state.error ? (
           <>
-            <h1 style={{ fontSize: "22px", margin: "8px 0 6px" }}>Invite unavailable</h1>
+            <h1 style={{ fontSize: "22px", margin: "8px 0 6px" }}>
+              {t("public.join.unavailableTitle", "Invite unavailable")}
+            </h1>
             <p role="alert" style={{ fontSize: "13px", color: "#6b7280", lineHeight: 1.6 }}>{state.error}</p>
             <button
               type="button"
@@ -104,16 +108,25 @@ export default function JoinPage() {
               style={{ marginTop: "12px" }}
               onClick={() => navigate("/signup")}
             >
-              Create an account instead
+              {t("public.join.createInstead", "Create an account instead")}
             </button>
           </>
         ) : (
           <>
-            <h1 style={{ fontSize: "22px", margin: "8px 0 4px" }}>You're invited</h1>
+            <h1 style={{ fontSize: "22px", margin: "8px 0 4px" }}>
+              {t("public.join.invitedTitle", "You're invited")}
+            </h1>
             <p style={{ fontSize: "13px", color: "#6b7280", lineHeight: 1.6 }}>
               {providerName
-                ? `${providerName} invited you to join Germany Assist and start your journey with expert support.`
-                : "A provider on Germany Assist invited you to join and start your journey with expert support."}
+                ? t(
+                    "public.join.invitedBy",
+                    "{provider} invited you to join Germany Assist and start your journey with expert support.",
+                    { provider: providerName },
+                  )
+                : t(
+                    "public.join.invitedGeneric",
+                    "A provider on Germany Assist invited you to join and start your journey with expert support.",
+                  )}
             </p>
             <div
               style={{
@@ -149,20 +162,27 @@ export default function JoinPage() {
               </div>
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: "13px", fontWeight: 600 }}>
-                  {providerName || "Germany Assist provider"}
+                  {providerName || t("public.join.providerFallback", "Germany Assist provider")}
                 </div>
                 {isVerified ? (
                   <div style={{ display: "flex", alignItems: "center", gap: "4px", fontSize: "11px", color: "#059669" }}>
-                    <BadgeCheck size={12} aria-hidden="true" /> Verified provider
+                    <BadgeCheck size={12} aria-hidden="true" />{" "}
+                    {t("public.join.verifiedProvider", "Verified provider")}
                   </div>
                 ) : (
                   <div style={{ display: "flex", alignItems: "center", gap: "4px", fontSize: "11px", color: "#6b7280" }}>
-                    <ShieldCheck size={12} aria-hidden="true" /> Not yet verified — check their profile before booking
+                    <ShieldCheck size={12} aria-hidden="true" />{" "}
+                    {t(
+                      "public.join.notVerified",
+                      "Not yet verified — check their profile before booking",
+                    )}
                   </div>
                 )}
               </div>
               <span style={{ fontSize: "11px", color: "#6b7280" }}>
-                {state.invite?.provider?.type === "company" ? "Company" : "Freelancer"}
+                {state.invite?.provider?.type === "company"
+                  ? t("public.join.company", "Company")
+                  : t("public.join.freelancer", "Freelancer")}
               </span>
             </div>
             {state.joinError && (
@@ -179,12 +199,12 @@ export default function JoinPage() {
               aria-busy={joining}
             >
               <UserPlus size={15} aria-hidden="true" />
-              {joining ? "Joining…" : accessToken ? "Accept invite" : "Create my free account"}
+              {joining ? t("public.join.joining", "Joining…") : accessToken ? t("public.join.accept", "Accept invite") : t("public.join.createAccount", "Create my free account")}
               <ArrowRight size={14} aria-hidden="true" />
             </button>
             <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "11px", color: "#6b7280", marginTop: "12px" }}>
               <ShieldCheck size={13} color="#059669" aria-hidden="true" />
-              Free individual registration · escrow-protected orders
+              {t("public.join.perks", "Free individual registration · escrow-protected orders")}
             </div>
           </>
         )}

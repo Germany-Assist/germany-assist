@@ -1,13 +1,15 @@
 import React, { useState, useRef, useEffect } from "react";
 import { ChevronDown, Check, ArrowDown } from "lucide-react";
+import { useT } from "../../../i18n/index.jsx";
 
 const DropdownMenu = ({
   categories = [],
   selectedValue,
   onSelect,
-  placeholder = "Select Option",
+  placeholder,
   disabled = false,
 }) => {
+  const t = useT();
   const [isOpen, setIsOpen] = useState(false);
   const [showScrollIndicator, setShowScrollIndicator] = useState(false);
   const dropdownRef = useRef(null);
@@ -66,7 +68,9 @@ const DropdownMenu = ({
         `}
       >
         <span className="truncate pr-2">
-          {selectedItem ? selectedItem.label : placeholder}
+          {selectedItem
+            ? selectedItem.label
+            : placeholder || t("service.create.selectOption")}
         </span>
         <ChevronDown
           size={18}
@@ -111,7 +115,7 @@ const DropdownMenu = ({
               })
             ) : (
               <div className="px-4 py-3 text-xs text-slate-400 italic text-center">
-                No options available
+                {t("service.create.noOptions")}
               </div>
             )}
           </div>

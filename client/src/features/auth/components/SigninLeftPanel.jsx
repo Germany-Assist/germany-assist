@@ -1,37 +1,39 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { useT } from "../../../i18n";
 
 const SigninLeftPanel = () => {
+  const t = useT();
   const features = [
     {
       icon: "🎓",
-      title: "German Language Courses",
-      desc: "A1 to C2 classes with certified providers near you",
-      tag: "Popular",
+      titleKey: "auth.marketing.coursesTitle",
+      descKey: "auth.marketing.coursesDesc",
+      tagKey: "auth.marketing.coursesTag",
     },
     {
       icon: "🛂",
-      title: "Visa & Residency Consulting",
-      desc: "Expert guidance through every step of your application",
-      tag: "",
+      titleKey: "auth.marketing.visaTitle",
+      descKey: "auth.marketing.visaDesc",
+      tagKey: "",
     },
     {
       icon: "💼",
-      title: "Job Search Support",
-      desc: "CV reviews, interview prep, and employer connections",
-      tag: "",
+      titleKey: "auth.marketing.jobsTitle",
+      descKey: "auth.marketing.jobsDesc",
+      tagKey: "",
     },
     {
       icon: "🏠",
-      title: "Housing & Integration",
-      desc: "Find accommodation and settle into your new community",
-      tag: "",
+      titleKey: "auth.marketing.housingTitle",
+      descKey: "auth.marketing.housingDesc",
+      tagKey: "",
     },
     {
       icon: "📋",
-      title: "Document & Registration Help",
-      desc: "Anmeldung, health insurance, bank accounts and more",
-      tag: "",
+      titleKey: "auth.marketing.docsTitle",
+      descKey: "auth.marketing.docsDesc",
+      tagKey: "",
     },
   ];
 
@@ -42,23 +44,22 @@ const SigninLeftPanel = () => {
           <span className="absolute inline-flex h-full w-full rounded-full bg-[#024CEE] animate-ping"></span>
           <span className="relative inline-flex rounded-full w-2 h-2 bg-[#024CEE]"></span>
         </span>
-        Everything in one place
+        {t("auth.marketing.badge")}
       </div>
 
       <h2
         className="text-2xl font-extrabold text-[#0a1a3a] tracking-tight leading-tight mb-2 animate-fade-up"
         style={{ animationDelay: "0.1s" }}
       >
-        Everything you need
+        {t("auth.marketing.titleLine1")}
         <br />
-        <span className="text-[#024CEE]">to thrive in Germany</span>
+        <span className="text-[#024CEE]">{t("auth.marketing.titleLine2")}</span>
       </h2>
       <p
         className="text-sm text-[#4a6080] leading-relaxed mb-5 animate-fade-up"
         style={{ animationDelay: "0.15s" }}
       >
-        From visa consulting to language courses — Germany Assist connects you
-        with the right services at the right time.
+        {t("auth.marketing.subtitle")}
       </p>
 
       <div className="flex flex-col gap-1.5 flex-1">
@@ -73,15 +74,15 @@ const SigninLeftPanel = () => {
             </div>
             <div className="flex-1 min-w-0">
               <div className="text-sm font-bold text-[#0a1a3a] truncate">
-                {feat.title}
+                {t(feat.titleKey)}
               </div>
               <div className="text-xs text-[#5a7a9a] leading-relaxed">
-                {feat.desc}
+                {t(feat.descKey)}
               </div>
             </div>
-            {feat.tag && (
+            {feat.tagKey && (
               <span className="text-xs font-bold px-2 py-0.75 rounded-full bg-[#EBF4FF] border border-[#7BBFFF] text-[#024CEE] tracking-wider whitespace-nowrap flex-shrink-0">
-                {feat.tag}
+                {t(feat.tagKey)}
               </span>
             )}
           </div>

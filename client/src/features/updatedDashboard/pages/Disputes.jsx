@@ -10,6 +10,7 @@ import {
 import { getProviderDisputes } from "../../../api/providerPortalApi";
 import { serviceProviderGetAllOrders } from "../../../api/serviceProviderApis";
 import { api } from "../../../api/client";
+import { useT } from "../../../i18n";
 import {
   PageHeader,
   Card,
@@ -30,24 +31,25 @@ import {
 } from "../ui";
 
 const STATUS = {
-  open: { label: "Open", tone: "warn" },
-  in_review: { label: "In review", tone: "blue" },
-  resolved: { label: "Resolved", tone: "green" },
-  cancelled: { label: "Cancelled", tone: "gray" },
+  open: { labelKey: "provider.status.open", tone: "warn" },
+  in_review: { labelKey: "provider.status.inReview", tone: "blue" },
+  resolved: { labelKey: "provider.status.resolved", tone: "green" },
+  cancelled: { labelKey: "provider.status.cancelled", tone: "gray" },
 };
 
 const TABS = [
-  { value: "all", label: "All" },
-  { value: "open", label: "Open" },
-  { value: "in_review", label: "In review" },
-  { value: "resolved", label: "Resolved" },
+  { value: "all", labelKey: "provider.common.all" },
+  { value: "open", labelKey: "provider.status.open" },
+  { value: "in_review", labelKey: "provider.status.inReview" },
+  { value: "resolved", labelKey: "provider.status.resolved" },
 ];
 
-function statusMeta(status) {
-  return STATUS[status] || { label: status || "Unknown", tone: "gray" };
+function statusKey(status) {
+  return STATUS[status]?.labelKey || status || "provider.status.unknown";
 }
 
 export default function Disputes() {
+  const t = useT();
   const { snack, showSnack } = useSnack();
   const [disputes, setDisputes] = useState([]);
   const [ordersById, setOrdersById] = useState({});
@@ -74,11 +76,11 @@ export default function Disputes() {
       });
       setOrdersById(map);
     } catch (err) {
-      setError(errorText(err));
+      setError(errorText(err, t));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     load();
@@ -109,23 +111,23 @@ export default function Disputes() {
     if (!target) return;
     const trimmed = response.trim();
     if (trimmed.length < 2) {
-      setResponseError("Write at least 2 characters for your response.");
+      setResponseError(t("provider.disputes.responseMin"));
       return;
     }
     if (trimmed.length > 500) {
-      setResponseError("Responses are limited to 500 characters.");
+      setResponseError(t("provider.disputes.responseMax"));
       return;
     }
     setSubmitting(true);
     setResponseError("");
     try {
       await api.post(`/dispute/provider/response/${target.id}`, { response: trimmed });
-      showSnack("Your response was sent to the dispute team.");
+      showSnack(t("provider.disputes.responseSent"));
       setTarget(null);
       setResponse("");
       await load();
     } catch (err) {
-      setResponseError(errorText(err));
+      setResponseError(errorText(err, t));
     } finally {
       setSubmitting(false);
     }
@@ -135,11 +137,11 @@ export default function Disputes() {
     <div style={{ animation: "fadeUp 0.3s ease both" }}>
       {snack}
       <PageHeader
-        title="Disputes"
-        subtitle="Real disputes opened against your orders. The dispute API does not expose a client name, so it is shown only when the related order is available."
+        title={t("provider.nav.disputes")}
+        subtitle={t("provider.disputes.subtitle")}
         actions={
           <Button variant="secondary" icon={RefreshCw} onClick={load}>
-            Refresh
+            {t("provider.common.refresh")}
           </Button>
         }
       />
@@ -147,25 +149,28 @@ export default function Disputes() {
       <ErrorBox>{error}</ErrorBox>
 
       <Tabs
-        items={TABS.map((item) => ({ ...item, count: counts[item.value] }))}
+        items={TABS.map((item) => ({
+          ...item,
+          label: t(item.labelKey),
+          count: counts[item.value],
+        }))}
         value={tab}
         onChange={setTab}
       />
 
       {loading ? (
-        <Loading label="Loading disputes…" />
+        <Loading label={t("provider.disputes.loading")} />
       ) : filtered.length === 0 ? (
         <Card>
           <EmptyState
             icon={CheckCircle2}
-            title="No disputes in this view"
-            text="If a client opens a dispute it will appear here with the real reason, description and order reference."
+            title={t("provider.disputes.emptyTitle")}
+            text={t("provider.disputes.emptyText")}
           />
         </Card>
       ) : (
         <div style={{ display: "grid", gap: "10px" }}>
           {filtered.map((dispute) => {
-            const meta = statusMeta(dispute.status);
             const order = ordersById[String(dispute.orderId)];
             return (
               <Card key={dispute.id} style={{ padding: "14px 16px" }}>
@@ -188,16 +193,24 @@ export default function Disputes() {
                   <div style={{ flex: 1, minWidth: "220px" }}>
                     <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
                       <span style={{ fontSize: "13px", fontWeight: 700 }}>
-                        {dispute.reason || "Dispute"}
+                        {dispute.reason || t("provider.disputes.fallback")}
                       </span>
-                      <Badge tone={meta.tone}>{meta.label}</Badge>
+                      <Badge tone={STATUS[dispute.status]?.tone || "gray"}>
+                        {t(statusKey(dispute.status))}
+                      </Badge>
                     </div>
                     <div style={{ fontSize: "11px", color: C.muted, marginTop: "2px" }}>
-                      Opened {formatDateTime(dispute.createdAt)}
-                      {dispute.resolvedAt ? ` · Resolved ${formatDateTime(dispute.resolvedAt)}` : ""}
+                      {t("provider.disputes.opened", {
+                        date: formatDateTime(dispute.createdAt),
+                      })}
+                      {dispute.resolvedAt
+                        ? t("provider.disputes.resolvedSuffix", {
+                            date: formatDateTime(dispute.resolvedAt),
+                          })
+                        : ""}
                     </div>
                     <div style={{ fontSize: "12.5px", color: C.text, lineHeight: 1.6, marginTop: "8px", whiteSpace: "pre-wrap" }}>
-                      {dispute.description || "No description was provided."}
+                      {dispute.description || t("provider.disputes.noDescription")}
                     </div>
 
                     <div
@@ -210,7 +223,7 @@ export default function Disputes() {
                       }}
                     >
                       <div>
-                        Order:{" "}
+                        {t("provider.disputes.orderLabel")}{" "}
                         <Link
                           to={`/updated-dashboard/orders/${dispute.orderId}`}
                           style={{ color: C.blue, fontWeight: 600 }}
@@ -219,20 +232,25 @@ export default function Disputes() {
                         </Link>
                       </div>
                       <div>
-                        Client:{" "}
+                        {t("provider.disputes.clientLabel")}{" "}
                         {order?.client?.name ? (
                           <span style={{ color: C.text }}>
                             {order.client.name}
                             {order.client.email ? ` · ${order.client.email}` : ""}
                           </span>
                         ) : (
-                          "not exposed by the dispute endpoint"
+                          t("provider.disputes.clientUnavailable")
                         )}
                       </div>
-                      {order?.serviceTitle && <div>Service: {order.serviceTitle}</div>}
+                      {order?.serviceTitle && (
+                        <div>
+                          {t("provider.disputes.serviceLabel")} {order.serviceTitle}
+                        </div>
+                      )}
                       {dispute.resolution && (
                         <div>
-                          Resolution: <span style={{ color: C.text }}>{dispute.resolution}</span>
+                          {t("provider.disputes.resolutionLabel")}{" "}
+                          <span style={{ color: C.text }}>{dispute.resolution}</span>
                         </div>
                       )}
                     </div>
@@ -250,7 +268,7 @@ export default function Disputes() {
                           lineHeight: 1.55,
                         }}
                       >
-                        <strong>Your response:</strong> {dispute.providerResponse}
+                        <strong>{t("provider.disputes.yourResponse")}</strong> {dispute.providerResponse}
                       </div>
                     )}
                   </div>
@@ -261,7 +279,7 @@ export default function Disputes() {
                         icon={ExternalLink}
                         style={{ padding: "6px 10px", fontSize: "11px" }}
                       >
-                        Order
+                        {t("provider.disputes.orderButton")}
                       </Button>
                     </Link>
                     <Button
@@ -270,7 +288,9 @@ export default function Disputes() {
                       onClick={() => openResponse(dispute)}
                       style={{ padding: "6px 10px", fontSize: "11px" }}
                     >
-                      {dispute.providerResponse ? "Update response" : "Respond"}
+                      {dispute.providerResponse
+                        ? t("provider.disputes.updateResponse")
+                        : t("provider.disputes.respond")}
                     </Button>
                   </div>
                 </div>
@@ -283,33 +303,40 @@ export default function Disputes() {
       <Modal
         open={Boolean(target)}
         onClose={() => setTarget(null)}
-        title="Respond to this dispute"
-        subtitle={target ? `${target.reason || "Dispute"} · Order #${target.orderId}` : undefined}
+        title={t("provider.disputes.respondTitle")}
+        subtitle={
+          target
+            ? t("provider.disputes.respondSubtitle", {
+                reason: target.reason || t("provider.disputes.fallback"),
+                orderId: target.orderId,
+              })
+            : undefined
+        }
         width={520}
       >
         <ErrorBox>{responseError}</ErrorBox>
         <Field
-          label="Your response"
+          label={t("provider.disputes.responseLabel")}
           required
-          hint="Explain what happened and what you delivered. 2–500 characters."
+          hint={t("provider.disputes.responseHint")}
         >
           <Textarea
             rows={5}
             maxLength={500}
             value={response}
             onChange={(event) => setResponse(event.target.value)}
-            placeholder="Describe your side of the order and any evidence you can share."
+            placeholder={t("provider.disputes.responsePlaceholder")}
           />
         </Field>
         <div style={{ fontSize: "11px", color: C.muted }}>
-          {response.length}/500 characters
+          {t("provider.disputes.charCount", { count: response.length })}
         </div>
         <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", marginTop: "16px", flexWrap: "wrap" }}>
           <Button variant="secondary" onClick={() => setTarget(null)}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button loading={submitting} onClick={submitResponse}>
-            Send response
+            {t("provider.disputes.sendResponse")}
           </Button>
         </div>
       </Modal>

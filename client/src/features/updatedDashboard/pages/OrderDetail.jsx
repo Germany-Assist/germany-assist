@@ -20,6 +20,7 @@ import {
   serviceProviderCloseOrder,
   serviceProviderGetAllOrders,
 } from "../../../api/serviceProviderApis";
+import { useT } from "../../../i18n";
 import {
   PageHeader,
   Card,
@@ -41,22 +42,22 @@ import {
 } from "../ui";
 
 function statusMeta(order) {
-  if (order?.dispute) return { label: "Disputed", tone: "red" };
+  if (order?.dispute) return { labelKey: "home.disputed", tone: "red" };
   switch (order?.status) {
     case "active":
-      return { label: "Active", tone: "blue" };
+      return { labelKey: "provider.status.active", tone: "blue" };
     case "pending_acceptance":
-      return { label: "Pending acceptance", tone: "warn" };
+      return { labelKey: "provider.status.pendingAcceptance", tone: "warn" };
     case "pending_completion":
-      return { label: "Delivered — awaiting review", tone: "warn" };
+      return { labelKey: "provider.status.awaitingReview", tone: "warn" };
     case "completed":
-      return { label: "Completed", tone: "green" };
+      return { labelKey: "provider.status.completed", tone: "green" };
     case "cancelled":
-      return { label: "Cancelled", tone: "gray" };
+      return { labelKey: "provider.status.cancelled", tone: "gray" };
     case "refunded":
-      return { label: "Refunded", tone: "red" };
+      return { labelKey: "provider.status.refunded", tone: "red" };
     default:
-      return { label: order?.status || "—", tone: "gray" };
+      return { labelKey: order?.status || "—", tone: "gray" };
   }
 }
 
@@ -66,6 +67,7 @@ function normalizeOrder(payload) {
 }
 
 export default function OrderDetail() {
+  const t = useT();
   const { orderId } = useParams();
   const { snack, showSnack } = useSnack();
   const [order, setOrder] = useState(null);
@@ -104,15 +106,15 @@ export default function OrderDetail() {
             setNotFound(true);
           }
         } catch (fallbackError) {
-          setError(errorText(fallbackError));
+          setError(errorText(fallbackError, t));
         }
       } else {
-        setError(errorText(err));
+        setError(errorText(err, t));
       }
     } finally {
       setLoading(false);
     }
-  }, [orderId]);
+  }, [orderId, t]);
 
   useEffect(() => {
     load();
@@ -145,34 +147,34 @@ export default function OrderDetail() {
       await serviceProviderCloseOrder(order.orderId);
       showSnack(
         noteSkipped
-          ? "Delivery submitted. No conversation with this client existed, so the note was not sent."
-          : "Delivery submitted. The client has 14 days to approve.",
+          ? t("provider.orders.submittedNoChat")
+          : t("provider.orders.submitted"),
       );
       setDeliverOpen(false);
       setDeliveryNote("");
       load();
     } catch (err) {
-      showSnack(errorText(err), "error");
+      showSnack(errorText(err, t), "error");
     } finally {
       setWorking(false);
     }
   };
 
-  if (loading) return <Loading label="Loading order details…" />;
+  if (loading) return <Loading label={t("provider.orderDetail.loading")} />;
 
   if (notFound) {
     return (
       <div style={{ animation: "fadeUp 0.3s ease both" }}>
-        <PageHeader title="Order not found" />
+        <PageHeader title={t("provider.orderDetail.notFoundTitle")} />
         <Card>
           <EmptyState
             icon={ShoppingBag}
-            title="We could not load this order"
-            text={`Order #${orderId} was not found in your account, or the provider order-detail endpoint is not available on this server.`}
+            title={t("provider.orderDetail.notFoundHeading")}
+            text={t("provider.orderDetail.notFoundText", { orderId })}
             action={
               <Link to="/updated-dashboard/orders">
                 <Button variant="secondary" icon={ArrowLeft}>
-                  Back to orders
+                  {t("provider.orderDetail.backToOrders")}
                 </Button>
               </Link>
             }
@@ -192,17 +194,17 @@ export default function OrderDetail() {
     <div style={{ animation: "fadeUp 0.3s ease both" }}>
       {snack}
       <PageHeader
-        title={`Order #${order.orderId}`}
-        subtitle={order.serviceTitle || "Order details"}
+        title={t("provider.orderDetail.title", { orderId: order.orderId })}
+        subtitle={order.serviceTitle || t("provider.topbar.orderDetails")}
         actions={
           <>
             <Link to="/updated-dashboard/orders">
               <Button variant="secondary" icon={ArrowLeft}>
-                Back
+                {t("common.back")}
               </Button>
             </Link>
             <Button variant="secondary" icon={RefreshCw} onClick={load}>
-              Refresh
+              {t("provider.common.refresh")}
             </Button>
           </>
         }
@@ -222,40 +224,42 @@ export default function OrderDetail() {
         <div style={{ display: "grid", gap: "12px" }}>
           <Card>
             <CardHeader
-              title="Order summary"
-              actions={<Badge tone={meta.tone}>{meta.label}</Badge>}
+              title={t("provider.orderDetail.summary")}
+              actions={<Badge tone={meta.tone}>{t(meta.labelKey)}</Badge>}
             />
             <div style={{ padding: "14px 16px", display: "grid", gap: "12px" }}>
-              <DetailRow icon={PackageCheck} label="Service" value={order.serviceTitle || "Service"} />
+              <DetailRow icon={PackageCheck} label={t("provider.table.service")} value={order.serviceTitle || t("provider.common.service")} />
               <DetailRow
                 icon={ShoppingBag}
-                label="Order type"
-                value={order.serviceType === "timeline" ? "Course / timeline" : "One-time service"}
+                label={t("provider.orderDetail.orderType")}
+                value={order.serviceType === "timeline"
+                  ? t("provider.type.timeline")
+                  : t("provider.type.oneTime")}
               />
               <DetailRow
                 icon={Wallet}
-                label="Amount"
+                label={t("provider.table.amount")}
                 value={money(order.amount)}
               />
-              <DetailRow icon={Calendar} label="Placed" value={formatDateTime(order.createdAt)} />
-              <DetailRow icon={Calendar} label="Last updated" value={formatDateTime(order.updatedAt)} />
+              <DetailRow icon={Calendar} label={t("provider.table.placed")} value={formatDateTime(order.createdAt)} />
+              <DetailRow icon={Calendar} label={t("provider.orderDetail.lastUpdated")} value={formatDateTime(order.updatedAt)} />
             </div>
           </Card>
 
           <Card>
-            <CardHeader title="Client" subtitle="Contact details returned by the orders API" />
+            <CardHeader title={t("provider.table.client")} subtitle={t("provider.orderDetail.clientHint")} />
             <div style={{ padding: "14px 16px", display: "grid", gap: "12px" }}>
-              <DetailRow icon={User} label="Name" value={order.client?.name || "Not provided"} />
-              <DetailRow icon={MessageSquare} label="Email" value={order.client?.email || "Not provided"} />
+              <DetailRow icon={User} label={t("provider.common.name")} value={order.client?.name || t("provider.common.notProvided")} />
+              <DetailRow icon={MessageSquare} label={t("common.email")} value={order.client?.email || t("provider.common.notProvided")} />
               <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
                 <Link to={chatHref}>
                   <Button variant="secondary" icon={MessageSquare}>
-                    Message client
+                    {t("provider.orderDetail.messageClient")}
                   </Button>
                 </Link>
                 {canDeliver && (
                   <Button variant="success" onClick={() => setDeliverOpen(true)}>
-                    Deliver order
+                    {t("provider.orderDetail.deliverOrder")}
                   </Button>
                 )}
               </div>
@@ -265,36 +269,43 @@ export default function OrderDetail() {
 
         <div style={{ display: "grid", gap: "12px" }}>
           <Card>
-            <CardHeader title="Escrow & delivery" />
+            <CardHeader title={t("provider.orderDetail.escrowTitle")} />
             <div style={{ padding: "14px 16px", display: "grid", gap: "9px", fontSize: "12px", color: C.muted, lineHeight: 1.55 }}>
               <div>
-                Payment stays in escrow until the client approves delivery. If no
-                dispute is raised, the server releases the order after the 14-day
-                review window.
+                {t("provider.orderDetail.escrowText")}
               </div>
               <div>
-                Delivery status: <strong style={{ color: C.text }}>{meta.label}</strong>
+                {t("provider.orderDetail.deliveryStatus", {
+                  status: t(meta.labelKey),
+                })}
               </div>
             </div>
           </Card>
 
           <Card>
-            <CardHeader title="Dispute" />
+            <CardHeader title={t("provider.orderDetail.disputeTitle")} />
             <div style={{ padding: "14px 16px", display: "grid", gap: "10px", fontSize: "12px" }}>
               {order.dispute ? (
                 <>
-                  <DetailRow icon={AlertTriangle} label="Status" value={order.dispute.status || "Open"} />
-                  <DetailRow icon={AlertTriangle} label="Reason" value={order.dispute.reason || "Not provided"} />
+                  <DetailRow icon={AlertTriangle} label={t("provider.table.status")} value={t(
+                    {
+                      open: "provider.status.open",
+                      in_review: "provider.status.inReview",
+                      resolved: "provider.status.resolved",
+                      cancelled: "provider.status.cancelled",
+                    }[order.dispute.status] || order.dispute.status || "provider.status.open",
+                  )} />
+                  <DetailRow icon={AlertTriangle} label={t("provider.orderDetail.reason")} value={order.dispute.reason || t("provider.common.notProvided")} />
                   {order.dispute.resolution && (
-                    <DetailRow icon={AlertTriangle} label="Resolution" value={order.dispute.resolution} />
+                    <DetailRow icon={AlertTriangle} label={t("provider.orderDetail.resolution")} value={order.dispute.resolution} />
                   )}
                   <Link to="/updated-dashboard/disputes">
-                    <Button variant="secondary">Open disputes</Button>
+                    <Button variant="secondary">{t("home.openDisputes")}</Button>
                   </Link>
                 </>
               ) : (
                 <div style={{ color: C.muted }}>
-                  No dispute is recorded for this order.
+                  {t("provider.orderDetail.noDispute")}
                 </div>
               )}
             </div>
@@ -305,25 +316,27 @@ export default function OrderDetail() {
       <Modal
         open={deliverOpen}
         onClose={() => setDeliverOpen(false)}
-        title="Submit your delivery"
-        subtitle="The client gets 14 days to approve. Payment is released automatically if no dispute is raised."
+        title={t("provider.orders.deliverTitle")}
+        subtitle={t("provider.orders.deliverSubtitle")}
         width={480}
       >
         <div style={{ fontSize: "12.5px", color: C.muted, lineHeight: 1.6 }}>
-          Mark <strong style={{ color: C.text }}>{order.serviceTitle}</strong> as delivered for{" "}
-          {order.client?.name || "the client"}.
+          {t("provider.orders.deliverIntro", {
+            service: order.serviceTitle || t("provider.common.service"),
+            client: order.client?.name || t("provider.common.theClient"),
+          })}
         </div>
         <div style={{ marginTop: "12px" }}>
           <Field
-            label="Delivery note (optional)"
-            hint="If a conversation with this client exists, the note is sent as a chat message before the order is marked delivered."
+            label={t("provider.orders.noteLabel")}
+            hint={t("provider.orders.noteHint")}
           >
             <Textarea
               rows={3}
               value={deliveryNote}
               maxLength={900}
               onChange={(event) => setDeliveryNote(event.target.value)}
-              placeholder="What did you deliver? Add links or next steps for the client."
+              placeholder={t("provider.orders.notePlaceholder")}
             />
           </Field>
         </div>
@@ -334,10 +347,10 @@ export default function OrderDetail() {
         )}
         <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", marginTop: "18px", flexWrap: "wrap" }}>
           <Button variant="secondary" onClick={() => setDeliverOpen(false)}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button variant="success" loading={working} onClick={submitDelivery}>
-            Confirm delivery
+            {t("provider.orders.confirmDelivery")}
           </Button>
         </div>
       </Modal>

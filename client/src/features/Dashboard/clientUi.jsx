@@ -2,6 +2,7 @@
 import React, { useId, useState } from "react";
 import { Link } from "react-router-dom";
 import { AlertCircle, Inbox, Loader2, RefreshCw } from "lucide-react";
+import { useT } from "../../i18n/index.jsx";
 
 export const cx = (...parts) => parts.filter(Boolean).join(" ");
 
@@ -133,18 +134,58 @@ export function Badge({ tone = "slate", children, className = "" }) {
   );
 }
 
-const ORDER_STATUS = {
-  active: { tone: "sky", label: "Active" },
-  pending_completion: { tone: "amber", label: "Pending completion" },
-  completed: { tone: "green", label: "Completed" },
-  cancelled: { tone: "slate", label: "Cancelled" },
-  paid: { tone: "indigo", label: "Paid" },
-  pending: { tone: "amber", label: "Pending" },
-  in_review: { tone: "indigo", label: "In review" },
-  open: { tone: "red", label: "Open" },
-  resolved: { tone: "green", label: "Resolved" },
-  rejected: { tone: "red", label: "Rejected" },
-  approved: { tone: "green", label: "Approved" },
+export const STATUS_KEYS = {
+  active: "client.status.active",
+  pending_completion: "client.status.pendingCompletion",
+  completed: "client.status.completed",
+  cancelled: "client.status.cancelled",
+  paid: "client.status.paid",
+  pending: "client.status.pending",
+  in_review: "client.status.inReview",
+  open: "client.status.open",
+  resolved: "client.status.resolved",
+  rejected: "client.status.rejected",
+  approved: "client.status.approved",
+  disputed: "home.disputed",
+  unknown: "client.status.unknown",
+};
+
+const STATUS_TONES = {
+  active: "sky",
+  pending_completion: "amber",
+  completed: "green",
+  cancelled: "slate",
+  paid: "indigo",
+  pending: "amber",
+  in_review: "indigo",
+  open: "red",
+  resolved: "green",
+  rejected: "red",
+  approved: "green",
+  disputed: "red",
+};
+
+const DISPUTE_REASON_KEYS = {
+  service_not_delivered: "client.disputeReason.serviceNotDelivered",
+  not_delivered: "client.disputeReason.serviceNotDelivered",
+  poor_quality: "client.disputeReason.poorQuality",
+  late_delivery: "client.disputeReason.lateDelivery",
+  other: "client.disputeReason.other",
+};
+
+const RESOLUTION_KEYS = {
+  buyer_won: "client.resolution.buyerWon",
+  provider_won: "client.resolution.providerWon",
+  cancelled: "client.status.cancelled",
+};
+
+const ROLE_KEYS = {
+  client: "client.role.client",
+  service_provider: "client.role.provider",
+  service_provider_root: "client.role.provider",
+  service_provider_rep: "client.role.provider",
+  admin: "client.role.admin",
+  super_admin: "client.role.superAdmin",
 };
 
 export function humanize(value = "") {
@@ -153,12 +194,38 @@ export function humanize(value = "") {
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
+export function statusLabel(status, t) {
+  if (!status) return t ? t("client.status.unknown") : "Unknown";
+  const key = STATUS_KEYS[status];
+  if (key && t) return t(key);
+  return humanize(status);
+}
+
+export function disputeReasonLabel(reason, t) {
+  const key = DISPUTE_REASON_KEYS[reason];
+  if (key && t) return t(key);
+  return t ? t("client.disputeReason.generic") : humanize(reason || "dispute");
+}
+
+export function resolutionLabel(resolution, t) {
+  const key = RESOLUTION_KEYS[resolution];
+  if (key && t) return t(key);
+  return humanize(resolution || "");
+}
+
+export function roleLabel(role, t) {
+  const key = ROLE_KEYS[role];
+  if (key && t) return t(key);
+  return humanize(role || "member");
+}
+
 export function StatusBadge({ status }) {
-  const config = ORDER_STATUS[status] || {
-    tone: "slate",
-    label: humanize(status || "Unknown"),
-  };
-  return <Badge tone={config.tone}>{config.label}</Badge>;
+  const t = useT();
+  return (
+    <Badge tone={STATUS_TONES[status] || "slate"}>
+      {statusLabel(status, t)}
+    </Badge>
+  );
 }
 
 export function StatCard({
@@ -226,17 +293,19 @@ export function StatCard({
 
 export function EmptyState({
   icon = Inbox,
-  title = "Nothing here yet",
+  title,
   description,
   action,
 }) {
+  const t = useT();
   const Icon = icon;
+  const heading = title ?? t("client.ui.emptyTitle");
   return (
     <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
       <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
         <Icon size={26} aria-hidden="true" />
       </span>
-      <h2 className="mt-4 text-base font-semibold text-slate-900">{title}</h2>
+      <h2 className="mt-4 text-base font-semibold text-slate-900">{heading}</h2>
       {description && (
         <p className="mt-1 max-w-md text-sm leading-6 text-slate-500">
           {description}
@@ -256,10 +325,12 @@ export function Skeleton({ className = "" }) {
   );
 }
 
-export function LoadingState({ label = "Loading…", rows = 3 }) {
+export function LoadingState({ label, rows = 3 }) {
+  const t = useT();
+  const text = label ?? t("common.loading");
   return (
     <div role="status" aria-live="polite" className="space-y-3">
-      <span className="sr-only">{label}</span>
+      <span className="sr-only">{text}</span>
       {Array.from({ length: rows }).map((_, index) => (
         <div
           key={index}
@@ -274,7 +345,9 @@ export function LoadingState({ label = "Loading…", rows = 3 }) {
   );
 }
 
-export function ErrorState({ message, onRetry, title = "Something went wrong" }) {
+export function ErrorState({ message, onRetry, title }) {
+  const t = useT();
+  const heading = title ?? t("common.errorTitle");
   return (
     <div
       role="alert"
@@ -283,7 +356,7 @@ export function ErrorState({ message, onRetry, title = "Something went wrong" })
       <div className="flex items-start gap-3">
         <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
         <div className="min-w-0">
-          <p className="font-semibold">{title}</p>
+          <p className="font-semibold">{heading}</p>
           {message && <p className="mt-1 leading-6">{message}</p>}
           {onRetry && (
             <Button
@@ -292,7 +365,7 @@ export function ErrorState({ message, onRetry, title = "Something went wrong" })
               onClick={onRetry}
               className="mt-4"
             >
-              Try again
+              {t("common.retry")}
             </Button>
           )}
         </div>
@@ -381,6 +454,7 @@ export function Textarea({ className = "", rows = 4, ...props }) {
 }
 
 export function Avatar({ src, name = "", size = "md", className = "" }) {
+  const t = useT();
   const [failed, setFailed] = useState(false);
   const sizes = {
     sm: "h-9 w-9 text-xs",
@@ -407,7 +481,11 @@ export function Avatar({ src, name = "", size = "md", className = "" }) {
       {src && !failed ? (
         <img
           src={src}
-          alt={name ? `${name}'s avatar` : "Profile photo"}
+          alt={
+            name
+              ? t("client.ui.avatarAlt", null, { name })
+              : t("client.ui.profilePhoto")
+          }
           className="h-full w-full object-cover"
           onError={() => setFailed(true)}
         />
@@ -418,16 +496,16 @@ export function Avatar({ src, name = "", size = "md", className = "" }) {
   );
 }
 
-export function Pagination({ page = 1, totalPages = 1, onChange, label = "Pagination" }) {
+export function Pagination({ page = 1, totalPages = 1, onChange, label }) {
+  const t = useT();
   if (!totalPages || totalPages <= 1) return null;
   return (
     <nav
-      aria-label={label}
+      aria-label={label ?? t("client.ui.pagination")}
       className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-5 py-4"
     >
       <p className="text-sm text-slate-500">
-        Page <span className="font-semibold text-slate-900">{page}</span> of{" "}
-        <span className="font-semibold text-slate-900">{totalPages}</span>
+        {t("client.ui.pageOf", null, { page, total: totalPages })}
       </p>
       <div className="flex gap-2">
         <Button
@@ -435,14 +513,14 @@ export function Pagination({ page = 1, totalPages = 1, onChange, label = "Pagina
           onClick={() => onChange?.(page - 1)}
           disabled={page <= 1}
         >
-          Previous
+          {t("client.ui.previous")}
         </Button>
         <Button
           variant="secondary"
           onClick={() => onChange?.(page + 1)}
           disabled={page >= totalPages}
         >
-          Next
+          {t("client.ui.next")}
         </Button>
       </div>
     </nav>
@@ -464,11 +542,17 @@ export function formatMoney(value, currency = "EUR") {
   }
 }
 
+const activeLocale = () => {
+  if (typeof document === "undefined") return "en-GB";
+  const language = document.documentElement.lang;
+  return language === "ar" ? "ar-DE" : language === "de" ? "de-DE" : "en-GB";
+};
+
 export function formatDate(value, fallback = "—") {
   if (!value) return fallback;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return fallback;
-  return date.toLocaleDateString("en-GB", {
+  return date.toLocaleDateString(activeLocale(), {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -479,7 +563,7 @@ export function formatDateTime(value, fallback = "—") {
   if (!value) return fallback;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return fallback;
-  return date.toLocaleString("en-GB", {
+  return date.toLocaleString(activeLocale(), {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -494,31 +578,44 @@ export function formatTime(value, fallback = "") {
     ? new Date(numeric)
     : new Date(value);
   if (Number.isNaN(date.getTime())) return fallback;
-  return date.toLocaleTimeString("en-GB", {
+  return date.toLocaleTimeString(activeLocale(), {
     hour: "2-digit",
     minute: "2-digit",
   });
 }
 
-export function timeAgo(value) {
+export function timeAgo(value, t) {
   if (!value) return "";
   const date = new Date(Number.isFinite(Number(value)) ? Number(value) : value);
   if (Number.isNaN(date.getTime())) return "";
   const diff = Date.now() - date.getTime();
   const minutes = Math.round(diff / 60000);
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes}m ago`;
+  if (minutes < 1) return t ? t("client.ui.justNow") : "just now";
+  if (minutes < 60)
+    return t
+      ? t("client.ui.minutesAgo", null, { count: minutes })
+      : `${minutes}m ago`;
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24)
+    return t
+      ? t("client.ui.hoursAgo", null, { count: hours })
+      : `${hours}h ago`;
   const days = Math.round(hours / 24);
-  if (days < 30) return `${days}d ago`;
+  if (days < 30)
+    return t ? t("client.ui.daysAgo", null, { count: days }) : `${days}d ago`;
   return formatDate(date);
 }
 
-export function errorText(error, fallback = "Something went wrong. Please try again.") {
+export function errorText(error, fallback, t) {
   const status = error?.response?.status;
-  if (status === 403) return "You do not have permission to view this.";
-  if (status === 404) return "We could not find what you were looking for.";
+  if (status === 403)
+    return t
+      ? t("client.ui.permissionError")
+      : "You do not have permission to view this.";
+  if (status === 404)
+    return t
+      ? t("client.ui.notFound")
+      : "We could not find what you were looking for.";
   const raw = error?.response?.data?.message || error?.message;
   if (!raw) return fallback;
   if (typeof raw === "string") return raw;
@@ -531,11 +628,12 @@ export function errorText(error, fallback = "Something went wrong. Please try ag
   return String(raw);
 }
 
-export function Spinner({ label = "Loading" }) {
+export function Spinner({ label }) {
+  const t = useT();
   return (
     <span role="status" className="inline-flex items-center gap-2 text-sm text-slate-500">
       <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-      <span className="sr-only">{label}</span>
+      <span className="sr-only">{label ?? t("client.ui.loading")}</span>
     </span>
   );
 }

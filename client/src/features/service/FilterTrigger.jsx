@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
+import { useT } from "../../i18n/index.jsx";
 
 function FilterTrigger({
   label,
@@ -8,6 +9,7 @@ function FilterTrigger({
   activeValue,
   align = "left",
 }) {
+  const t = useT();
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef(null);
   const triggerRef = useRef(null);
@@ -46,7 +48,14 @@ function FilterTrigger({
         onClick={() => setIsOpen((open) => !open)}
         aria-expanded={isOpen}
         aria-controls={panelId}
-        aria-label={`${label} filter${activeLabel ? `: ${activeLabel}` : ""}`}
+        aria-label={
+          activeLabel
+            ? t("service.filters.ariaWithValue", "{label} filter: {value}", {
+                label,
+                value: activeLabel,
+              })
+            : t("service.filters.aria", "{label} filter", { label })
+        }
         className={`inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 sm:w-auto sm:justify-start ${
           isOpen || activeValue
             ? "border-sky-300 bg-sky-50 text-sky-800 dark:border-sky-500/40 dark:bg-sky-500/10 dark:text-sky-300"
@@ -79,7 +88,7 @@ function FilterTrigger({
               }}
               className="flex min-h-11 w-full items-center rounded-lg px-3 text-left text-xs font-bold uppercase tracking-widest text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
             >
-              Reset {label}
+              {t("service.filters.reset", "Reset {label}", { label })}
             </button>
 
             <div className="my-1 h-px bg-slate-100 dark:bg-slate-800" />

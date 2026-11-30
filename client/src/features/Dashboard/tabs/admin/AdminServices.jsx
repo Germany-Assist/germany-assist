@@ -21,13 +21,14 @@ import adminApis, {
 } from "../../../../api/adminApis";
 import MetricCard from "../../../../components/ui/dashboard/MetricCard";
 import DashboardHeader from "../../../../components/ui/dashboard/DashboardHeader";
+import { useT } from "../../../../i18n";
 
-const getServiceStatus = (service) => {
+const getServiceStatus = (service, t) => {
   const { status, isPaused } = service;
 
   if (isPaused) {
     return {
-      label: "Paused",
+      label: t("admin.status.paused"),
       color: "text-amber-500 bg-amber-500/10 border-amber-500/20",
       dot: "bg-amber-500",
       icon: PauseCircle,
@@ -37,35 +38,35 @@ const getServiceStatus = (service) => {
   switch (status) {
     case "approved":
       return {
-        label: "Approved",
+        label: t("admin.status.approved"),
         color: "text-emerald-500 bg-emerald-500/10 border-emerald-500/20",
         dot: "bg-emerald-500",
         icon: ShieldCheck,
       };
     case "rejected":
       return {
-        label: "Rejected",
+        label: t("admin.status.rejected"),
         color: "text-red-500 bg-red-500/10 border-red-500/20",
         dot: "bg-red-500",
         icon: ShieldAlert,
       };
     case "pending":
       return {
-        label: "Pending Review",
+        label: t("admin.status.pendingReview"),
         color: "text-amber-500 bg-amber-500/10 border-amber-500/20",
         dot: "bg-amber-500 animate-pulse",
         icon: Clock,
       };
     case "draft":
       return {
-        label: "Draft",
+        label: t("admin.status.draft"),
         color: "text-zinc-400 bg-zinc-400/10 border-zinc-400/20",
         dot: "bg-zinc-400",
         icon: FileEdit,
       };
     default:
       return {
-        label: status || "Unknown",
+        label: status || t("admin.status.unknown"),
         color: "text-zinc-300 bg-zinc-300/10 border-zinc-300/20",
         dot: "bg-zinc-300",
         icon: Clock,
@@ -74,6 +75,7 @@ const getServiceStatus = (service) => {
 };
 
 export default function AdminServices() {
+  const t = useT();
   const [services, setServices] = useState([]);
   const [meta, setMeta] = useState({ page: 1, totalPages: 1, total: 0 });
   const [loading, setLoading] = useState(false);
@@ -157,15 +159,19 @@ export default function AdminServices() {
       setStatusModalCon({
         isOpen: true,
         type: "success",
-        message: `Service status updated to: ${status}.`,
+        message: t("admin.services.statusUpdated", undefined, {
+          status: getServiceStatus({ status }, t).label,
+        }),
+        buttonText: t("common.close"),
         onClose: () => setStatusModalCon(null),
       });
     } catch (err) {
       setStatusModalCon({
         isOpen: true,
         type: "error",
-        title: "Update Failed",
-        message: err?.response?.data?.message || "Internal server error.",
+        title: t("admin.services.updateFailed"),
+        message: err?.response?.data?.message || t("admin.common.serverError"),
+        buttonText: t("common.close"),
         onClose: () => setStatusModalCon(null),
       });
     }
@@ -175,9 +181,9 @@ export default function AdminServices() {
     setStatusModalCon({
       isOpen: true,
       type: "info",
-      title: "Rejection History",
-      message: reason || "No rejection reason provided.",
-      buttonText: "Close",
+      title: t("admin.services.rejectionHistory"),
+      message: reason || t("admin.services.noRejectionReason"),
+      buttonText: t("common.close"),
       onClose: () => setStatusModalCon(null),
     });
   };
@@ -186,9 +192,11 @@ export default function AdminServices() {
     setStatusModalCon({
       isOpen: true,
       type: "operation",
-      message: `Please enter a reason for rejecting this service?`,
+      message: t("admin.services.rejectPrompt"),
       showInput: true,
-      inputPlaceholder: "Enter reason...",
+      inputPlaceholder: t("admin.common.enterReason"),
+      buttonText: t("admin.services.rejectService"),
+      secondaryButtonText: t("common.cancel"),
       onConfirm: (reason) => executeStatusUpdate(id, "rejected", reason),
       onClose: () => setStatusModalCon(null),
     });
@@ -198,8 +206,14 @@ export default function AdminServices() {
     setStatusModalCon({
       isOpen: true,
       type: "operation",
-      message: `Are you sure you want to set this service to ${status}?`,
-      buttonText: status === "approved" ? "Confirm Approval" : "Reject Service",
+      message: t("admin.services.confirmStatus", undefined, {
+        status: getServiceStatus({ status }, t).label,
+      }),
+      buttonText:
+        status === "approved"
+          ? t("admin.services.confirmApproval")
+          : t("admin.services.rejectService"),
+      secondaryButtonText: t("common.cancel"),
       onConfirm: () => executeStatusUpdate(id, status),
       onClose: () => setStatusModalCon(null),
     });
@@ -208,18 +222,18 @@ export default function AdminServices() {
   const adminColumns = useMemo(
     () => [
       {
-        header: "Service & Provider",
+        header: t("admin.services.table.serviceProvider"),
         render: (service) => (
           <TransactionCell
-            id={service.title || "Untitled Service"}
-            title={service.title || "Untitled Service"}
-            subtext={service.serviceProvider || "Unknown Provider"}
+            id={service.title || t("admin.services.untitled")}
+            title={service.title || t("admin.services.untitled")}
+            subtext={service.serviceProvider || t("admin.services.unknownProvider")}
             icon={LayoutGrid}
           />
         ),
       },
       {
-        header: "Inventory Details",
+        header: t("admin.services.table.inventory"),
         render: (service) => (
           <div className="flex flex-col gap-2 py-2 min-w-[300px]">
             {service.type === "oneTime" &&
@@ -244,7 +258,7 @@ export default function AdminServices() {
                     <div className="flex-1 mx-3 border-b border-dotted border-zinc-200 dark:border-zinc-800 mb-1" />
                   )}
                   <span className="text-[11px] font-black px-2 py-0.5 rounded-md border text-emerald-600 bg-emerald-50 border-emerald-100">
-                    ${v.price}
+                    €{v.price}
                   </span>
                 </div>
               ))}
@@ -270,9 +284,9 @@ export default function AdminServices() {
         ),
       },
       {
-        header: "Status",
+        header: t("admin.common.status"),
         render: (service) => {
-          const status = getServiceStatus(service);
+          const status = getServiceStatus(service, t);
           return (
             <div className="flex flex-col gap-1.5">
               <div
@@ -285,7 +299,9 @@ export default function AdminServices() {
               </div>
               {service.status === "rejected" && service.rejectionReason && (
                 <span className="text-[10px] text-red-400 italic font-medium leading-tight max-w-[180px]">
-                  Reason: {service.rejectionReason}
+                  {t("admin.services.reason", undefined, {
+                    reason: service.rejectionReason,
+                  })}
                 </span>
               )}
             </div>
@@ -293,31 +309,31 @@ export default function AdminServices() {
         },
       },
       {
-        header: "Action",
+        header: t("admin.common.action"),
         align: "right",
         render: (service) => (
           <ActionGroup
             actions={[
               {
-                label: "Approve",
+                label: t("admin.services.approve"),
                 show: service.status === "pending",
                 onClick: () => handleUpdateClick(service.id, "approved"),
                 variant: "emerald",
               },
               {
-                label: "Reject",
+                label: t("admin.services.reject"),
                 show: service.status !== "draft",
                 onClick: () => handleServiceRejection(service.id),
                 variant: "outline",
               },
               {
-                label: "History",
+                label: t("admin.services.history"),
                 show: !!service.rejectionReason,
                 onClick: () => handleViewRejection(service.rejectionReason),
                 variant: "outline",
               },
               {
-                label: "View",
+                label: t("admin.common.view"),
                 show: true,
                 onClick: () =>
                   window.open(`/admin/service/${service.id}`, "_blank"),
@@ -328,38 +344,38 @@ export default function AdminServices() {
         ),
       },
     ],
-    [services],
+    [services, t],
   );
 
   return (
     <div className="max-w-7xl mx-auto space-y-6 p-6">
       <DashboardHeader
-        title={"Admin Services Console"}
-        subtitle={"Audit Service"}
+        title={t("admin.services.title")}
+        subtitle={t("admin.services.auditSubtitle")}
       />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <MetricCard
-          title="Total Services"
+          title={t("admin.services.metrics.total")}
           amount={metrics.totalServices}
           icon={Layers}
           variant="default"
         />
         <MetricCard
-          title="Live Services"
+          title={t("admin.services.metrics.live")}
           amount={metrics.totalLiveServices}
           icon={CheckCircle}
           variant="green"
         />
         <MetricCard
-          title="Pending Review"
+          title={t("admin.status.pendingReview")}
           amount={metrics.totalPendingServices}
           icon={Clock}
           variant="yellow"
           isCount
         />
         <MetricCard
-          title="Rejected"
+          title={t("admin.status.rejected")}
           amount={metrics.totalRejectedServices}
           icon={XCircle}
           variant="red"
@@ -375,7 +391,7 @@ export default function AdminServices() {
             />
             <input
               type="text"
-              placeholder="Search services by title..."
+              placeholder={t("admin.services.searchPlaceholder")}
               className="w-full pl-11 pr-4 py-2.5 bg-zinc-50 dark:bg-white/5 border-none rounded-2xl text-sm focus:ring-2 ring-emerald-500/20 transition-all"
               value={filters.title}
               onChange={(e) =>
@@ -386,14 +402,14 @@ export default function AdminServices() {
 
           <div className="flex flex-wrap items-center gap-2">
             <FilterToggle
-              label="All"
+              label={t("admin.status.all")}
               active={filters.status === undefined}
               onClick={() =>
                 setFilters((p) => ({ ...p, status: undefined, page: 1 }))
               }
             />
             <FilterToggle
-              label="Pending"
+              label={t("admin.status.pending")}
               variant="amber"
               active={filters.status === "pending"}
               onClick={() =>
@@ -401,7 +417,7 @@ export default function AdminServices() {
               }
             />
             <FilterToggle
-              label="Approved"
+              label={t("admin.status.approved")}
               variant="emerald"
               active={filters.status === "approved"}
               onClick={() =>
@@ -409,7 +425,7 @@ export default function AdminServices() {
               }
             />
             <FilterToggle
-              label="Rejected"
+              label={t("admin.status.rejected")}
               variant="red"
               active={filters.status === "rejected"}
               onClick={() =>
@@ -417,7 +433,7 @@ export default function AdminServices() {
               }
             />
             <FilterToggle
-              label="Drafts"
+              label={t("admin.services.filters.drafts")}
               active={filters.status === "draft"}
               onClick={() =>
                 setFilters((p) => ({ ...p, status: "draft", page: 1 }))
@@ -427,7 +443,7 @@ export default function AdminServices() {
             <div className="w-[1px] h-6 bg-zinc-200 dark:bg-white/10 mx-1 hidden md:block" />
 
             <FilterToggle
-              label="Paused"
+              label={t("admin.status.paused")}
               variant="amber"
               active={filters.isPaused === true}
               onClick={() =>

@@ -182,6 +182,22 @@ export const SOURCES = {
 
 export const getSource = (id) => SOURCES[id] || null;
 
+/** Resolves a source label through the service namespace at render time. */
+export const getSourceLabel = (id, t) => {
+  const source = SOURCES[id];
+  if (!source) return id;
+  if (typeof t !== "function") return source.label;
+  return t(`service.paths.source.${id}.label`, source.label);
+};
+
+export const localizeSource = (source, t) => {
+  if (!source || typeof t !== "function") return source;
+  return {
+    ...source,
+    label: t(`service.paths.source.${source.id}.label`, source.label),
+  };
+};
+
 export const resolveSources = (ids = []) => {
   const seen = new Set();
   const result = [];

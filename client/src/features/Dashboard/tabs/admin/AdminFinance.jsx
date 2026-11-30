@@ -18,8 +18,10 @@ import {
   getAllFinanceStatistical,
   getAllOrders,
 } from "../../../../api/adminApis";
+import { useT } from "../../../../i18n";
 
 const AdminFinance = () => {
+  const t = useT();
   const [orders, setOrders] = useState([]);
   const [metrics, setMetrics] = useState({
     grossTotal: 0,
@@ -59,7 +61,7 @@ const AdminFinance = () => {
 
   const columns = [
     {
-      header: "Transaction",
+      header: t("admin.finance.table.transaction"),
       render: (order) => {
         const isDisputed = order.dispute !== null;
         return (
@@ -73,11 +75,11 @@ const AdminFinance = () => {
       },
     },
     {
-      header: "Status",
+      header: t("admin.common.status"),
       render: (row) => <OrderStatusBadge status={row.status} />,
     },
     {
-      header: "Net Payout",
+      header: t("admin.finance.table.netPayout"),
       render: (row) => (
         <CurrencyCell
           amount={row.amountToPay || row.amount}
@@ -91,7 +93,7 @@ const AdminFinance = () => {
     <p
       className={`text-xl font-black italic tracking-tighter ${isDisputed ? "text-red-500" : "text-blue-600 dark:text-blue-400"}`}
     >
-      ${Number(amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+      €{Number(amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
     </p>
   );
 
@@ -140,10 +142,10 @@ const AdminFinance = () => {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <h1 className="text-5xl font-black tracking-tighter uppercase italic dark:text-white">
-              FINANCE
+              {t("admin.finance.title")}
             </h1>
             <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-[0.3em]">
-              Operational Ledger & Payouts
+              {t("admin.finance.subtitle")}
             </p>
           </div>
         </div>
@@ -151,23 +153,23 @@ const AdminFinance = () => {
         {/* METRICS GRID */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           <MetricCard
-            title="Gross Volume"
+            title={t("admin.finance.grossVolume")}
             amount={metrics.grossTotal}
             icon={TrendingUp}
-            sub="Total revenue generated"
+            sub={t("admin.finance.grossVolumeHint")}
           />
           <MetricCard
-            title="Safety Escrow"
+            title={t("admin.finance.safetyEscrow")}
             amount={metrics.escrow}
             icon={Timer}
-            sub="Held for 7-day window"
+            sub={t("admin.finance.escrowHint")}
             variant="blue"
           />
           <MetricCard
-            title="Disputed"
+            title={t("admin.finance.disputed")}
             amount={metrics.disputes}
             icon={ShieldAlert}
-            sub="Orders under review"
+            sub={t("admin.finance.disputedHint")}
             variant="red"
             isCount
           />
@@ -184,10 +186,10 @@ const AdminFinance = () => {
               onChange={(e) => handleFilterChange("status", e.target.value)}
               className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/5 pl-10 pr-4 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest appearance-none focus:ring-2 ring-blue-500/20 transition-all outline-none"
             >
-              <option value="">All Statuses</option>
-              <option value="active">Active</option>
-              <option value="pending_completion">Pending</option>
-              <option value="completed">Completed</option>
+              <option value="">{t("admin.finance.allStatuses")}</option>
+              <option value="active">{t("admin.status.active")}</option>
+              <option value="pending_completion">{t("admin.status.pending")}</option>
+              <option value="completed">{t("admin.status.completed")}</option>
             </select>
           </div>
 
@@ -201,9 +203,9 @@ const AdminFinance = () => {
               onChange={(e) => handleFilterChange("type", e.target.value)}
               className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/5 pl-10 pr-4 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest appearance-none outline-none"
             >
-              <option value="">All Types</option>
-              <option value="oneTime">One-Time</option>
-              <option value="timeline">Timeline</option>
+              <option value="">{t("admin.finance.allTypes")}</option>
+              <option value="oneTime">{t("admin.finance.oneTime")}</option>
+              <option value="timeline">{t("admin.finance.timeline")}</option>
             </select>
           </div>
 
@@ -217,7 +219,7 @@ const AdminFinance = () => {
                 : "bg-white dark:bg-zinc-900 border-zinc-200 dark:border-white/5 text-zinc-500 hover:border-red-500/50"
             }`}
           >
-            <AlertTriangle size={14} /> Only Disputed
+            <AlertTriangle size={14} /> {t("admin.finance.onlyDisputed")}
           </button>
         </div>
 

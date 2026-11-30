@@ -1,7 +1,9 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useT } from "../../../i18n";
 
 const QuickQuestions = () => {
+  const t = useT();
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [selection, setSelection] = useState({ goal: null, type: null });
@@ -11,15 +13,15 @@ const QuickQuestions = () => {
       value: "relocate",
       icon: "✈️",
       bg: "#EAF7FC",
-      title: "My goal is to travel to Germany for work, or study.",
-      desc: "I need a clear roadmap to start my life in Germany. I am looking for help with my Visa, University applications, translating my documents, or getting my certificates recognized. I want to find the right job or training and improve my German language skills to succeed in my new career.",
+      titleKey: "auth.quick.goalRelocateTitle",
+      descKey: "auth.quick.goalRelocateDesc",
     },
     {
       value: "service",
       icon: "⚡",
       bg: "#F0FFF4",
-      title: "I offer services for people seeking to travel to Germany.",
-      desc: "I am an expert or a company providing expertise in areas like Language teaching, Certified translation, Career coaching, Visa consulting, or Relocation support, and I want to showcase my services on this platform.",
+      titleKey: "auth.quick.goalServiceTitle",
+      descKey: "auth.quick.goalServiceDesc",
     },
   ];
 
@@ -28,15 +30,15 @@ const QuickQuestions = () => {
       value: "freelancer",
       icon: "🧑‍💻",
       bg: "#EBF1FD",
-      title: "Independent Freelancer",
-      desc: "I am a self-employed professional providing services directly to clients. Whether I am a tutor, translator, or consultant, I rely on my personal expertise and certifications to deliver high-quality support.",
+      titleKey: "auth.quick.freelancerTitle",
+      descKey: "auth.quick.freelancerDesc",
     },
     {
       value: "company",
       icon: "🏛️",
       bg: "#F0FFF4",
-      title: "Registered Company",
-      desc: "We are an official business or a licensed organization. We operate as a professional team with a registered trade license to provide various services at a corporate or agency level.",
+      titleKey: "auth.quick.companyTitle",
+      descKey: "auth.quick.companyDesc",
     },
   ];
 
@@ -44,27 +46,38 @@ const QuickQuestions = () => {
     if (selection.goal === "relocate") {
       return {
         icon: "✈️",
-        role: "Individual",
-        title: "Individual Account",
-        roleDesc:
-          "Step-by-step guidance for visa applications, language courses, certificate recognition, and everything you need to settle in Germany.",
-        tags: ["Visa Help", "Language Course", "Recognition", "Relocation"],
+        roleKey: "auth.quick.individualRole",
+        roleDescKey: "auth.quick.individualRoleDesc",
+        tagKeys: [
+          "auth.quick.tagVisa",
+          "auth.quick.tagLanguage",
+          "auth.quick.tagRecognition",
+          "auth.quick.tagRelocation",
+        ],
       };
     } else if (selection.type === "freelancer") {
       return {
         icon: "🧑‍💻",
-        role: "Service Provider - Freelancer",
-        roleDesc:
-          "Earn verified professional badges, reach thousands of motivated candidates, and grow your solo practice on the platform.",
-        tags: ["Career Coach", "Translator", "Consultant", "Teacher"],
+        roleKey: "auth.quick.freelancerRole",
+        roleDescKey: "auth.quick.freelancerRoleDesc",
+        tagKeys: [
+          "auth.quick.tagCareerCoach",
+          "auth.quick.tagTranslator",
+          "auth.quick.tagConsultant",
+          "auth.quick.tagTeacher",
+        ],
       };
     } else if (selection.type === "company") {
       return {
         icon: "🏛️",
-        role: "Service Provider - Company",
-        roleDesc:
-          "Register your organisation, upload your credentials, and connect with clients looking for certified agencies and language schools.",
-        tags: ["Language School", "Agency", "Recruitment", "Organisation"],
+        roleKey: "auth.quick.companyRole",
+        roleDescKey: "auth.quick.companyRoleDesc",
+        tagKeys: [
+          "auth.quick.tagLanguageSchool",
+          "auth.quick.tagAgency",
+          "auth.quick.tagRecruitment",
+          "auth.quick.tagOrganisation",
+        ],
       };
     }
     return null;
@@ -116,14 +129,13 @@ const QuickQuestions = () => {
       {step === 1 && (
         <div className="animate-fade-up">
           <div className="text-[1.35rem] font-bold text-[#111827] mb-1">
-            Let's get you set up 👋
+            {t("auth.quick.title")} <span aria-hidden="true">👋</span>
           </div>
           <div className="text-[0.83rem] text-[#6B7280] mb-5 leading-relaxed">
-            Answer a few quick questions and we'll take you to the right signup
-            — takes under 30 seconds.
+            {t("auth.quick.subtitle")}
           </div>
           <div className="text-[0.72rem] font-semibold text-[#6B7280] uppercase tracking-wider mb-3">
-            What's your main goal on Germany Assist?
+            {t("auth.quick.goalQuestion")}
           </div>
           <div className="flex flex-col gap-[10px]">
             {goalOptions.map((option) => (
@@ -143,10 +155,10 @@ const QuickQuestions = () => {
                 </div>
                 <div className="flex-1">
                   <span className="block text-[0.93rem] font-bold text-[#111827] mb-1">
-                    {option.title}
+                    {t(option.titleKey)}
                   </span>
                   <span className="block text-[0.78rem] text-[#6B7280] leading-relaxed">
-                    {option.desc}
+                    {t(option.descKey)}
                   </span>
                 </div>
                 <div aria-hidden="true" className="w-5 h-5 rounded-full border-2 border-[#E5E7EB] flex-shrink-0 mt-0.5" />
@@ -162,16 +174,16 @@ const QuickQuestions = () => {
             onClick={handleBack}
             className="flex p-3 items-center gap-1.5 bg-none border border-[#E5E7EB] text-[#6B7280] text-[0.79rem] py-1.5 px-2.75 rounded-lg cursor-pointer transition-all hover:border-[#93b4f7] hover:text-[#111827] mb-4"
           >
-            ← Back
+            ← {t("common.back")}
           </button>
           <div className="text-[1.35rem] font-bold text-[#111827] mb-1">
-            Almost there! 🎯
+            {t("auth.quick.almost")} <span aria-hidden="true">🎯</span>
           </div>
           <div className="text-[0.83rem] text-[#6B7280] mb-5 leading-relaxed">
-            One more question to personalise your account.
+            {t("auth.quick.oneMore")}
           </div>
           <div className="text-[0.72rem] font-semibold text-[#6B7280] uppercase tracking-wider mb-3">
-            How do you offer your services?
+            {t("auth.quick.typeQuestion")}
           </div>
           <div className="flex flex-col gap-[10px]">
             {typeOptions.map((option) => (
@@ -191,10 +203,10 @@ const QuickQuestions = () => {
                 </div>
                 <div className="flex-1">
                   <span className="block text-[0.93rem] font-bold text-[#111827] mb-1">
-                    {option.title}
+                    {t(option.titleKey)}
                   </span>
                   <span className="block text-[0.78rem] text-[#6B7280] leading-relaxed">
-                    {option.desc}
+                    {t(option.descKey)}
                   </span>
                 </div>
                 <div aria-hidden="true" className="w-5 h-5 rounded-full border-2 border-[#E5E7EB] flex-shrink-0 mt-0.5" />
@@ -210,13 +222,13 @@ const QuickQuestions = () => {
             onClick={handleBack}
             className="flex p-3 items-center gap-1.5 bg-none border border-[#E5E7EB] text-[#6B7280] text-[0.79rem] py-1.5 px-2.75 rounded-lg cursor-pointer transition-all hover:border-[#93b4f7] hover:text-[#111827] mb-4"
           >
-            ← Back
+            ← {t("common.back")}
           </button>
           <div className="text-[1.35rem] font-bold text-[#111827] mb-1">
-            Perfect match found ✅
+            {t("auth.quick.match")} <span aria-hidden="true">✅</span>
           </div>
           <div className="text-[0.83rem] text-[#6B7280] mb-5 leading-relaxed">
-            Based on your answers, here's the account type we'll create for you:
+            {t("auth.quick.basedOn")}
           </div>
           <div
             className="bg-[#EBF1FD] border-2 border-[#024CEE] rounded-[16px] p-[22px] mb-5 flex items-start gap-3.5"
@@ -228,18 +240,18 @@ const QuickQuestions = () => {
             <div className="text-[32px] flex-shrink-0">{resultData.icon}</div>
             <div>
               <div className="text-[0.95rem] font-bold text-[#111827] mb-1">
-                {resultData.role}
+                {t(resultData.roleKey)}
               </div>
               <div className="text-[0.8rem] text-[#6B7280] leading-relaxed">
-                {resultData.roleDesc}
+                {t(resultData.roleDescKey)}
               </div>
               <div className="flex flex-wrap gap-1.5 mt-2.5">
-                {resultData.tags.map((tag) => (
+                {resultData.tagKeys.map((tagKey) => (
                   <span
-                    key={tag}
+                    key={tagKey}
                     className="text-[0.67rem] px-2 py-0.5 rounded-full bg-white border border-[#a7bae4] text-[#024CEE]"
                   >
-                    {tag}
+                    {t(tagKey)}
                   </span>
                 ))}
               </div>
@@ -250,13 +262,13 @@ const QuickQuestions = () => {
             className="w-full py-3 rounded-[10px] bg-[#024CEE] text-white font-semibold text-[0.9rem] cursor-pointer transition-all hover:bg-[#0341cc] hover:-translate-y-0.5"
             style={{ boxShadow: "0 2px 10px rgba(2,76,238,0.18)" }}
           >
-            Yes, create my account →
+            {t("auth.quick.confirm")} <span aria-hidden="true">→</span>
           </button>
           <button
             onClick={handleBack}
             className="w-full py-[11px] border border-[#E5E7EB] rounded-[10px] bg-white text-[#6B7280] text-[0.9rem] font-medium cursor-pointer transition-all mt-2 hover:border-[#93b4f7] hover:text-[#111827]"
           >
-            ← That's not me, start over
+            ← {t("auth.quick.restart")}
           </button>
         </div>
       )}

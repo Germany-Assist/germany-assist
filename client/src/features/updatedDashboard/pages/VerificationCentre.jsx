@@ -17,6 +17,7 @@ import {
   submitVerification,
   updateVerification,
 } from "../../../api/providerPortalApi";
+import { useT } from "../../../i18n";
 import {
   PageHeader,
   Card,
@@ -34,16 +35,16 @@ import {
 } from "../ui";
 
 const STATUS = {
-  approved: { label: "Approved", tone: "green", icon: CheckCircle2 },
-  pending: { label: "Under review", tone: "blue", icon: Clock },
-  rejected: { label: "Rejected", tone: "red", icon: AlertCircle },
-  adminRequest: { label: "New document requested", tone: "warn", icon: AlertCircle },
+  approved: { labelKey: "provider.status.approved", tone: "green", icon: CheckCircle2 },
+  pending: { labelKey: "provider.status.underReview", tone: "blue", icon: Clock },
+  rejected: { labelKey: "provider.status.rejected", tone: "red", icon: AlertCircle },
+  adminRequest: { labelKey: "provider.verification.requested", tone: "warn", icon: AlertCircle },
 };
 
-const TYPE_LABEL = {
-  identity: "Identity verification",
-  category: "Category verification",
-  badge: "Badge verification",
+const TYPE_KEY = {
+  identity: "provider.verification.typeIdentity",
+  category: "provider.verification.typeCategory",
+  badge: "provider.verification.typeBadge",
 };
 
 const TYPE_ICON = {
@@ -55,7 +56,13 @@ const TYPE_ICON = {
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 function statusMeta(status) {
-  return STATUS[status] || { label: status || "Unknown", tone: "gray", icon: Clock };
+  return (
+    STATUS[status] || {
+      labelKey: status || "provider.status.unknown",
+      tone: "gray",
+      icon: Clock,
+    }
+  );
 }
 
 function isImageUrl(url = "") {
@@ -71,6 +78,7 @@ function latestByType(requests) {
 }
 
 export default function VerificationCentre() {
+  const t = useT();
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -87,11 +95,11 @@ export default function VerificationCentre() {
       const data = await getVerificationProfile();
       setRequests(Array.isArray(data?.data) ? data.data : []);
     } catch (err) {
-      setError(errorText(err));
+      setError(errorText(err, t));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     load();
@@ -101,10 +109,10 @@ export default function VerificationCentre() {
 
   const actionNeeded = useMemo(() => {
     if (requests.length === 0) {
-      return "You have not submitted any verification documents yet.";
+      return t("provider.verification.noneSubmitted");
     }
     if (!latest.identity) {
-      return "Identity verification has not been submitted yet.";
+      return t("provider.verification.identityMissing");
     }
     const flagged = Object.values(latest).filter((request) =>
       ["rejected", "adminRequest"].includes(request.status),
@@ -115,11 +123,11 @@ export default function VerificationCentre() {
         .filter(Boolean)
         .join(" · ");
       return notes
-        ? `A reviewer needs an update: ${notes}`
-        : "A reviewer needs an updated document for one of your verification requests.";
+        ? t("provider.verification.reviewerNotes", { notes })
+        : t("provider.verification.reviewerGeneric");
     }
     return "";
-  }, [requests, latest]);
+  }, [requests, latest, t]);
 
   const identityStatus = latest.identity ? statusMeta(latest.identity.status) : null;
   const categoryRequests = requests.filter((request) => request.type === "category");
@@ -133,17 +141,15 @@ export default function VerificationCentre() {
     setSuccessMessage("");
 
     if (!form.file) {
-      setFormError("Choose a PDF, JPG or PNG document to upload.");
+      setFormError(t("provider.verification.chooseFile"));
       return;
     }
     if (form.file.size > MAX_FILE_BYTES) {
-      setFormError("The file is larger than 5 MB. Please upload a smaller document.");
+      setFormError(t("provider.verification.fileTooLarge"));
       return;
     }
     if (form.type !== "identity" && !form.relatedId.trim()) {
-      setFormError(
-        "Category and badge requests need the related ID. You can leave it empty for identity verification.",
-      );
+      setFormError(t("provider.verification.relatedRequired"));
       return;
     }
 
@@ -159,17 +165,17 @@ export default function VerificationCentre() {
     try {
       if (existingForType && existingForType.status === "adminRequest") {
         await updateVerification(body);
-        setSuccessMessage("Replacement document uploaded. It is back under review.");
+        setSuccessMessage(t("provider.verification.replacementUploaded"));
       } else {
         await submitVerification(body);
-        setSuccessMessage("Verification document submitted. Our team will review it.");
+        setSuccessMessage(t("provider.verification.submitted"));
       }
       setForm({ type: form.type, relatedId: "", file: null });
       setFileKey((value) => value + 1);
       await load();
       window.dispatchEvent(new Event("ga:verification-updated"));
     } catch (err) {
-      setFormError(errorText(err));
+      setFormError(errorText(err, t));
     } finally {
       setSubmitting(false);
     }
@@ -178,8 +184,8 @@ export default function VerificationCentre() {
   return (
     <div style={{ animation: "fadeUp 0.3s ease both" }}>
       <PageHeader
-        title="Verification Centre"
-        subtitle="The documents and statuses below come directly from your verification requests. Nothing is simulated."
+        title={t("provider.nav.verificationCentre")}
+        subtitle={t("provider.verification.subtitle")}
       />
 
       <ErrorBox>{error}</ErrorBox>
@@ -207,14 +213,14 @@ export default function VerificationCentre() {
               href="#verification-upload"
               style={{ color: C.warn, fontWeight: 600, whiteSpace: "nowrap" }}
             >
-              Upload now →
+              {t("provider.verification.uploadNow")}
             </a>
           )}
         </div>
       )}
 
       {loading ? (
-        <Loading label="Loading verification requests…" />
+        <Loading label={t("provider.verification.loading")} />
       ) : (
         <>
           {!error && (
@@ -230,64 +236,70 @@ export default function VerificationCentre() {
           >
             <SummaryCard
               icon={ShieldCheck}
-              title="Identity verification"
+              title={t("provider.verification.typeIdentity")}
               value={
                 identityStatus ? (
-                  <Badge tone={identityStatus.tone}>{identityStatus.label}</Badge>
+                  <Badge tone={identityStatus.tone}>{t(identityStatus.labelKey)}</Badge>
                 ) : (
-                  <Badge tone="gray">Not submitted</Badge>
+                  <Badge tone="gray">{t("provider.status.notSubmitted")}</Badge>
                 )
               }
               hint={
                 requests.length === 0
-                  ? "No documents on file"
-                  : `${requests.filter((request) => request.type === "identity").length} request(s) on record`
+                  ? t("provider.verification.noDocuments")
+                  : t("provider.verification.requestsOnRecord", {
+                      count: requests.filter((request) => request.type === "identity").length,
+                    })
               }
             />
             <SummaryCard
               icon={Building2}
-              title="Category verification"
+              title={t("provider.verification.typeCategory")}
               value={
                 categoryRequests.length > 0 ? (
                   <Badge tone={statusMeta(categoryRequests[0].status).tone}>
-                    {statusMeta(categoryRequests[0].status).label}
+                    {t(statusMeta(categoryRequests[0].status).labelKey)}
                   </Badge>
                 ) : (
-                  <Badge tone="gray">Not submitted</Badge>
+                  <Badge tone="gray">{t("provider.status.notSubmitted")}</Badge>
                 )
               }
-              hint={`${categoryRequests.length} request(s) on record`}
+              hint={t("provider.verification.requestsOnRecord", {
+                count: categoryRequests.length,
+              })}
             />
             <SummaryCard
               icon={Award}
-              title="Badge verification"
+              title={t("provider.verification.typeBadge")}
               value={
                 badgeRequests.length > 0 ? (
                   <Badge tone={statusMeta(badgeRequests[0].status).tone}>
-                    {statusMeta(badgeRequests[0].status).label}
+                    {t(statusMeta(badgeRequests[0].status).labelKey)}
                   </Badge>
                 ) : (
-                  <Badge tone="gray">Not submitted</Badge>
+                  <Badge tone="gray">{t("provider.status.notSubmitted")}</Badge>
                 )
               }
-              hint={`${badgeRequests.length} request(s) on record`}
+              hint={t("provider.verification.requestsOnRecord", {
+                count: badgeRequests.length,
+              })}
             />
           </div>
 
           <Card style={{ marginBottom: "14px" }}>
             <CardHeader
-              title="Your verification requests"
-              subtitle="Each entry shows the real status returned by the verification service."
+              title={t("provider.verification.requestsTitle")}
+              subtitle={t("provider.verification.requestsHint")}
               actions={
                 <Button variant="secondary" onClick={load}>
-                  Refresh
+                  {t("provider.common.refresh")}
                 </Button>
               }
             />
             {requests.length === 0 ? (
               <EmptyState
-                title="Nothing submitted yet"
-                text="Once you upload an identity document it will appear here with its real review status."
+                title={t("provider.verification.emptyTitle")}
+                text={t("provider.verification.emptyText")}
               />
             ) : (
               <div>
@@ -317,16 +329,18 @@ export default function VerificationCentre() {
           >
             <HelpCircle size={14} color={C.blue} style={{ flexShrink: 0, marginTop: "1px" }} />
             <span>
-              Accepted formats: PDF, JPG or PNG · maximum 5 MB. The verification API
-              exposes the document label and status but not a separate document type,
-              so the label shown below comes from the uploaded asset.
+              {t("provider.verification.formatsInfo")}
             </span>
           </div>
 
           <Card id="verification-upload" style={{ scrollMarginTop: "76px" }}>
             <CardHeader
-              title={existingForType?.status === "adminRequest" ? "Send a replacement document" : "Submit a verification document"}
-              subtitle="Upload identity, category or badge documents. Files are sent as multipart form data."
+              title={
+                existingForType?.status === "adminRequest"
+                  ? t("provider.verification.replacementTitle")
+                  : t("provider.verification.uploadTitle")
+              }
+              subtitle={t("provider.verification.uploadHint")}
             />
             <form onSubmit={submit} style={{ padding: "14px 16px", display: "grid", gap: "11px", maxWidth: "560px" }}>
               <ErrorBox>{formError}</ErrorBox>
@@ -344,41 +358,41 @@ export default function VerificationCentre() {
                   {successMessage}
                 </div>
               )}
-              <Field label="Verification type" required>
+              <Field label={t("provider.verification.typeLabel")} required>
                 <Select
                   value={form.type}
                   onChange={(event) =>
                     setForm({ ...form, type: event.target.value, relatedId: "" })
                   }
                 >
-                  <option value="identity">Identity verification</option>
-                  <option value="category">Category verification</option>
-                  <option value="badge">Badge verification</option>
+                  <option value="identity">{t("provider.verification.typeIdentity")}</option>
+                  <option value="category">{t("provider.verification.typeCategory")}</option>
+                  <option value="badge">{t("provider.verification.typeBadge")}</option>
                 </Select>
               </Field>
               {form.type !== "identity" && (
                 <Field
-                  label="Related category / badge ID"
+                  label={t("provider.verification.relatedId")}
                   required
-                  hint="Use the ID shown for the category or badge you are verifying. Category requests require an approved identity request first."
+                  hint={t("provider.verification.relatedIdHint")}
                 >
                   <Input
                     value={form.relatedId}
                     onChange={(event) => setForm({ ...form, relatedId: event.target.value })}
-                    placeholder="Paste the related ID"
+                    placeholder={t("provider.verification.relatedIdPlaceholder")}
                   />
                 </Field>
               )}
               <Field
-                label="Document"
+                label={t("provider.verification.document")}
                 required
-                hint="PDF, JPG or PNG · maximum 5 MB."
+                hint={t("provider.verification.documentHint")}
               >
                 <input
                   key={fileKey}
                   className="ga-input"
                   type="file"
-                  aria-label="Verification document"
+                  aria-label={t("provider.verification.documentAria")}
                   accept=".pdf,.jpg,.jpeg,.png,image/jpeg,image/png,application/pdf"
                   onChange={(event) =>
                     setForm({ ...form, file: event.target.files?.[0] || null })
@@ -387,15 +401,17 @@ export default function VerificationCentre() {
               </Field>
               {form.file && (
                 <div style={{ fontSize: "11.5px", color: C.muted }}>
-                  Selected: <strong style={{ color: C.text }}>{form.file.name}</strong>{" "}
-                  ({Math.round(form.file.size / 1024)} KB)
+                  {t("provider.verification.selected", {
+                    name: form.file.name,
+                    size: Math.round(form.file.size / 1024),
+                  })}
                 </div>
               )}
               <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
                 <Button type="submit" icon={Upload} loading={submitting}>
                   {existingForType?.status === "adminRequest"
-                    ? "Upload replacement"
-                    : "Submit for review"}
+                    ? t("provider.verification.uploadReplacement")
+                    : t("provider.verification.submit")}
                 </Button>
                 <Button
                   variant="secondary"
@@ -407,7 +423,7 @@ export default function VerificationCentre() {
                     setFileKey((value) => value + 1);
                   }}
                 >
-                  Clear
+                  {t("provider.verification.clear")}
                 </Button>
               </div>
             </form>
@@ -446,6 +462,7 @@ function SummaryCard({ icon, title, value, hint }) {
 }
 
 function RequestCard({ request }) {
+  const t = useT();
   const meta = statusMeta(request.status);
   const StatusIcon = meta.icon;
   const TypeIcon = TYPE_ICON[request.type] || FileText;
@@ -479,10 +496,10 @@ function RequestCard({ request }) {
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
           <span style={{ fontSize: "12.5px", fontWeight: 600 }}>
-            {TYPE_LABEL[request.type] || request.type}
+            {TYPE_KEY[request.type] ? t(TYPE_KEY[request.type]) : request.type}
           </span>
           <Badge tone={meta.tone}>
-            <StatusIcon size={10} /> {meta.label}
+            <StatusIcon size={10} /> {t(meta.labelKey)}
           </Badge>
         </div>
 
@@ -501,14 +518,16 @@ function RequestCard({ request }) {
               lineHeight: 1.5,
             }}
           >
-            Reviewer note: {request.adminNote}
+            {t("provider.verification.reviewerNote", {
+              note: request.adminNote,
+            })}
           </div>
         )}
 
         <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", marginTop: "8px" }}>
           {assets.length === 0 ? (
             <span style={{ fontSize: "11px", color: C.muted }}>
-              No document is attached to this request.
+              {t("provider.verification.noAttachment")}
             </span>
           ) : (
             assets.map((asset, index) => (
@@ -534,7 +553,7 @@ function RequestCard({ request }) {
                 {isImageUrl(asset.url) ? (
                   <img
                     src={asset.url}
-                    alt={asset.label || "Verification document"}
+                    alt={asset.label || t("provider.verification.documentAlt")}
                     style={{ width: "24px", height: "24px", objectFit: "cover", borderRadius: "4px" }}
                   />
                 ) : (
@@ -547,7 +566,9 @@ function RequestCard({ request }) {
                     whiteSpace: "nowrap",
                   }}
                 >
-                  {asset.label || asset.url?.split("/").pop() || "Open document"}
+                  {asset.label ||
+                    asset.url?.split("/").pop() ||
+                    t("provider.verification.openDocument")}
                 </span>
                 <ExternalLink size={11} />
               </a>
@@ -557,7 +578,7 @@ function RequestCard({ request }) {
 
         {request.status === "adminRequest" && (
           <div style={{ fontSize: "11px", color: C.muted, marginTop: "7px" }}>
-            Upload the requested replacement in the form below.
+            {t("provider.verification.replacementHint")}
           </div>
         )}
       </div>

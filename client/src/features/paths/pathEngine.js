@@ -1,14 +1,24 @@
-import { getCountry, getCountryLabel } from "./data/countries.js";
-import { getGoal } from "./data/goals.js";
-import { getProfession, PROFESSIONS } from "./data/professions.js";
-import { resolveClaims } from "./data/claims.js";
-import { resolveSources, SOURCES } from "./data/sources.js";
+import {
+  getCountry,
+  getCountryLabel,
+  getCountryDativeLabel,
+  countryKeyBase,
+  localizeCountry,
+} from "./data/countries.js";
+import { getGoal, localizeGoal } from "./data/goals.js";
+import {
+  getProfession,
+  PROFESSIONS,
+  localizeProfession,
+} from "./data/professions.js";
+import { resolveClaims, localizeClaim } from "./data/claims.js";
+import { resolveSources, SOURCES, localizeSource } from "./data/sources.js";
 
 export const PHASES = [
-  { id: "prepare", label: "Before you apply" },
-  { id: "apply", label: "Apply" },
-  { id: "arrive", label: "Arrive" },
-  { id: "settle", label: "Settle in" },
+  { id: "prepare", label: "Before you apply", labelKey: "service.paths.phase.prepare" },
+  { id: "apply", label: "Apply", labelKey: "service.paths.phase.apply" },
+  { id: "arrive", label: "Arrive", labelKey: "service.paths.phase.arrive" },
+  { id: "settle", label: "Settle in", labelKey: "service.paths.phase.settle" },
 ];
 
 export const PHASE_IDS = PHASES.map((phase) => phase.id);
@@ -43,16 +53,27 @@ const normalizeStep = (step) => {
     optional: Boolean(step.optional),
     tags: step.tags || [],
     serviceCategory: step.serviceCategory || "",
+    keyBase: step.keyBase || "",
+    titleKey: step.titleKey || "",
+    bodyKey: step.bodyKey || "",
+    bodyParams: step.bodyParams || null,
+    documentKeys: step.documentKeys || null,
   };
 };
 
-const originDocumentsStep = (country, countryLabel) => {
+const originDocumentsStep = (country, countryLabel, countryDativeLabel) => {
+  const base = countryKeyBase(country.code);
+
   if (country.aps) {
     return {
       id: "aps-certificate",
       phase: "prepare",
       title: "Request your APS certificate",
       body: `${country.aps.note} The APS checks your academic documents before a German mission or university will process them. Start early — the process includes document checks and, in some cases, an interview.`,
+      keyBase: "service.paths.step.aps-certificate",
+      bodyParams: {
+        note: { key: `${base}.note`, fallback: country.aps.note },
+      },
       documents: [
         "Academic transcripts and certificates",
         "Passport copy",
@@ -71,6 +92,11 @@ const originDocumentsStep = (country, countryLabel) => {
       phase: "prepare",
       title: "Apostille your official documents",
       body: `Documents issued in ${countryLabel} can usually be apostilled. ${country.note} Ask every receiving authority which documents it needs, and whether it also needs a certified German translation. An apostille confirms the signature, not the content of the document.`,
+      keyBase: "service.paths.step.apostille-documents",
+      bodyParams: {
+        country: { key: `${base}.labelDative`, fallback: countryDativeLabel },
+        note: { key: `${base}.note`, fallback: country.note },
+      },
       documents: [
         "Birth certificate (if required)",
         "Degree certificates and transcripts",
@@ -90,6 +116,10 @@ const originDocumentsStep = (country, countryLabel) => {
       phase: "prepare",
       title: "Legalise your documents at the German mission",
       body: `${country.note} Consular legalisation is different from an apostille: the German mission confirms the document chain. Book the appointment and ask for the exact document list before you pay for translations.`,
+      keyBase: "service.paths.step.legalise-documents",
+      bodyParams: {
+        note: { key: `${base}.note`, fallback: country.note },
+      },
       documents: [
         "Original documents and copies",
         "Certified German translations",
@@ -107,6 +137,10 @@ const originDocumentsStep = (country, countryLabel) => {
     phase: "prepare",
     title: "Check how to authenticate your documents",
     body: `${country.note} Start with the HCCH status table and the German mission responsible for your country of residence. Do not pay for legalisation until the receiving authority confirms what it needs.`,
+    keyBase: "service.paths.step.check-document-authentication",
+    bodyParams: {
+      note: { key: `${base}.note`, fallback: country.note },
+    },
     documents: [
       "List of documents requested by the authority",
       "Passport copy",
@@ -126,6 +160,7 @@ const recognitionStep = (profession, goalId) => {
       phase: "prepare",
       title: "Check your certificates for university admission",
       body: "German universities and uni-assist check your school-leaving certificate and previous degree. A ZAB evaluation may be required for a foreign degree, and some programmes ask for a subject-specific assessment. Confirm the document list with each university before you apply.",
+      keyBase: "service.paths.step.recognitionStudy",
       documents: [
         "School-leaving certificate",
         "Degree certificate and transcripts",
@@ -142,6 +177,11 @@ const recognitionStep = (profession, goalId) => {
 
   const required = profession.recognition === "required";
   const recommended = profession.recognition === "recommended";
+  const titleVariant = required
+    ? "required"
+    : recommended
+      ? "recommended"
+      : "check";
 
   return {
     id: "recognition",
@@ -153,6 +193,13 @@ const recognitionStep = (profession, goalId) => {
         : recommended
           ? "Get a Statement of Comparability (recommended)"
           : "Check whether your qualification needs recognition"),
+    titleKey: profession.recognitionTitle
+      ? `${profession.keyBase}.recognitionTitle`
+      : `service.paths.step.recognition.title.${titleVariant}`,
+    bodyKey: `${profession.keyBase}.recognitionBody`,
+    documentKeys: (profession.keyDocuments || []).map(
+      (_, index) => `${profession.keyBase}.document.${index}`,
+    ),
     body: profession.recognitionBody,
     documents: profession.keyDocuments || [],
     sourceIds: ["anerkennungPortal", "miigRecognition", "zab"],
@@ -168,6 +215,13 @@ const languageStep = (profession) => ({
   phase: "prepare",
   title: "Book the language exam your route requires",
   body: `${profession.languageNote} Requirements depend on your profession, employer, recognition authority, and visa route. Confirm the exact level in writing before you book a course or exam. Accepted certificates include Goethe, telc, TestDaF, and ÖSD, depending on who is asking.`,
+  keyBase: "service.paths.step.language-exam",
+  bodyParams: {
+    note: {
+      key: `${profession.keyBase}.languageNote`,
+      fallback: profession.languageNote,
+    },
+  },
   documents: [
     "Registration confirmation or exam result",
     "The authority's written language requirement",
@@ -184,6 +238,7 @@ const workSteps = (profession) => [
     phase: "apply",
     title: "Secure a qualified job offer",
     body: "Your job must match your qualification. Ask your employer whether they will use the accelerated skilled worker procedure (beschleunigtes Fachkräfteverfahren), which involves the employer starting the procedure with the local foreigners authority. A job title alone is not enough — the tasks and salary must fit the visa route.",
+    keyBase: "service.paths.step.job-offer",
     documents: [
       "Employment contract or signed job offer",
       "Job description and tasks",
@@ -200,6 +255,10 @@ const workSteps = (profession) => [
     title: profession.blueCardEligible
       ? "Apply for an EU Blue Card or skilled worker visa"
       : "Apply for a skilled worker visa",
+    keyBase: "service.paths.step.work.apply-visa",
+    titleKey: profession.blueCardEligible
+      ? "service.paths.step.work.apply-visa.title"
+      : "service.paths.step.work.apply-visa.titleNoBlueCard",
     body: "Apply at the German mission responsible for your country of residence. The route depends on your qualification, salary, and occupation. Check the current salary threshold before you sign a contract, and keep your recognition or ZAB documents in the same file as your passport.",
     documents: [
       "Passport and biometric photos",
@@ -225,6 +284,7 @@ const jobseekerSteps = () => [
     phase: "apply",
     title: "Check whether the Chancenkarte fits you",
     body: "The Chancenkarte lets you enter Germany to look for a job. You need a recognised qualification or a points-based route, basic German or English at the required level, and proof you can cover your living costs. Use the official Quick-Check before you pay for anything.",
+    keyBase: "service.paths.step.chancenkarte-check",
     documents: [
       "Qualification documents",
       "Language certificate",
@@ -242,6 +302,7 @@ const jobseekerSteps = () => [
     phase: "apply",
     title: "Arrange proof of funds",
     body: "You must show you can cover your living costs while you look for work. Accepted proof can include a blocked account, a declaration of commitment, or other evidence the German mission accepts. Check the current amount and accepted providers with your German mission — the figure changes over time.",
+    keyBase: "service.paths.step.chancenkarte-funds",
     documents: [
       "Blocked-account confirmation, declaration of commitment, or other accepted proof",
       "Bank statements if requested",
@@ -256,6 +317,7 @@ const jobseekerSteps = () => [
     phase: "apply",
     title: "Apply for the Chancenkarte",
     body: "Apply at the German mission responsible for your country of residence. The card is issued for a limited job-search period; check the current duration and the rules for part-time work and trial employment before you book flights.",
+    keyBase: "service.paths.step.jobseeker.apply-visa",
     documents: [
       "Passport and biometric photos",
       "Completed Chancenkarte application",
@@ -277,6 +339,7 @@ const studySteps = () => [
     phase: "apply",
     title: "Get admission to a German university",
     body: "Apply directly or through uni-assist, depending on the programme. Check whether your school-leaving certificate or degree is recognised, and whether the programme requires German or English proficiency. Keep the admission letter and the programme's language requirement for the visa file.",
+    keyBase: "service.paths.step.university-admission",
     documents: [
       "School-leaving certificate",
       "Degree transcripts",
@@ -294,6 +357,7 @@ const studySteps = () => [
     phase: "apply",
     title: "Arrange your blocked account or scholarship",
     body: "Student visa applicants usually need proof of funds for the first year. A blocked account (Sperrkonto) is common; scholarships or a declaration of commitment may also count. Check the current amount and accepted providers with the German mission — it changes over time.",
+    keyBase: "service.paths.step.proof-of-funds",
     documents: [
       "Blocked-account confirmation or scholarship award",
       "Declaration of commitment if applicable",
@@ -309,6 +373,7 @@ const studySteps = () => [
     phase: "apply",
     title: "Apply for a student visa",
     body: "Apply at the German mission responsible for your country of residence with your admission letter, proof of funds, health insurance, and language certificate. Check whether your degree needs a ZAB evaluation before the appointment.",
+    keyBase: "service.paths.step.study.apply-visa",
     documents: [
       "Passport and biometric photos",
       "Admission letter",
@@ -330,6 +395,7 @@ const vocationalSteps = () => [
     phase: "apply",
     title: "Find a vocational training place (Ausbildung)",
     body: "Search the official job board and apply early. Your school certificates and German level must meet the employer's requirements; some professions also require recognition of your previous vocational qualification. A training contract is the basis for the visa.",
+    keyBase: "service.paths.step.training-place",
     documents: [
       "Training contract or signed offer",
       "School certificates and CV",
@@ -346,6 +412,7 @@ const vocationalSteps = () => [
     phase: "apply",
     title: "Apply for a vocational training visa",
     body: "You need a training contract and the language level your employer and the German mission require. Check whether your previous qualification needs recognition before you apply, and keep the recognition correspondence with your visa documents.",
+    keyBase: "service.paths.step.vocational.apply-visa",
     documents: [
       "Passport and biometric photos",
       "Training contract",
@@ -365,6 +432,7 @@ const universalTailSteps = () => [
   {
     id: "arrival-prep",
     phase: "arrive",
+    keyBase: "service.paths.step.arrival-prep",
     title: "Prepare for your first week",
     body: "Sort out short-term accommodation, travel, and health insurance before you fly. Keep digital and paper copies of your passport, visa, contract, and insurance. Save the address and opening hours of your local registration office.",
     documents: [
@@ -381,6 +449,7 @@ const universalTailSteps = () => [
   {
     id: "anmeldung",
     phase: "arrive",
+    keyBase: "service.paths.step.anmeldung",
     title: "Register your address (Anmeldung)",
     body: "Register with the local residents' registration office (Bürgeramt) after you move in. You will need your passport, visa or residence document, and a landlord confirmation (Wohnungsgeberbestätigung). Book the appointment early — waiting times vary by city.",
     documents: [
@@ -396,6 +465,7 @@ const universalTailSteps = () => [
   {
     id: "residence-permit",
     phase: "settle",
+    keyBase: "service.paths.step.residence-permit",
     title: "Apply for your residence permit",
     body: "Book an appointment at the local foreigners authority (Ausländerbehörde) before your visa expires. Bring your passport, biometric photo, insurance, proof of income or funds, and your qualification documents. The appointment is not automatic — book it as soon as you have your address registration.",
     documents: [
@@ -414,6 +484,7 @@ const universalTailSteps = () => [
   {
     id: "admin-setup",
     phase: "settle",
+    keyBase: "service.paths.step.admin-setup",
     title: "Set up bank, tax ID, and insurance",
     body: "Open a German bank account, activate your tax identification number (Steuer-ID), and confirm your health insurance. Some employers need your tax ID before the first payroll. Keep your registration confirmation — several offices will ask for it.",
     documents: [
@@ -430,6 +501,7 @@ const universalTailSteps = () => [
   {
     id: "start-life",
     phase: "settle",
+    keyBase: "service.paths.step.start-life",
     title: "Start work or study and build your network",
     body: "Join a language course, a professional network, or a local club. Your first months are easier with a small group of people who can explain local systems. Keep copies of every official letter until you know it is no longer needed.",
     documents: ["Your first payslip or enrolment confirmation"],
@@ -454,11 +526,91 @@ export class PathBuildError extends Error {
   }
 }
 
+const resolveParams = (params, t) => {
+  if (!params) return undefined;
+  return Object.fromEntries(
+    Object.entries(params).map(([name, value]) => [
+      name,
+      value && typeof value === "object"
+        ? t(value.key, value.fallback)
+        : value,
+    ]),
+  );
+};
+
+const localizeStep = (step, t) => {
+  const baseKey = step.keyBase;
+  const title = step.titleKey
+    ? t(step.titleKey, step.title)
+    : baseKey
+      ? t(`${baseKey}.title`, step.title)
+      : step.title;
+  const bodyKey = step.bodyKey || (baseKey ? `${baseKey}.body` : null);
+  const body = bodyKey
+    ? t(bodyKey, step.body, resolveParams(step.bodyParams, t))
+    : step.body;
+  const documents = step.documents.map((document, index) => {
+    const key =
+      step.documentKeys?.[index] ||
+      (baseKey ? `${baseKey}.document.${index}` : null);
+    return key ? t(key, document) : document;
+  });
+  return { ...step, title, body, documents };
+};
+
+/**
+ * Resolves every bundled string in a path through the service namespace.
+ * Dynamic data (ids, XP, dates, URLs) is left untouched.
+ */
+export function localizePath(path, t, language = "en") {
+  if (!path || typeof t !== "function") return path;
+
+  const profession = localizeProfession(path.profession, t);
+  const goal = localizeGoal(path.goal, t);
+  const country = {
+    ...localizeCountry(path.country, t),
+    label: getCountryLabel(path.country.code, { t, language }),
+  };
+  const countryDativeLabel = getCountryDativeLabel(path.country.code, {
+    t,
+    language,
+  });
+
+  return {
+    ...path,
+    profession,
+    goal,
+    country,
+    title: t("service.paths.title", path.title, {
+      profession: profession.label,
+      country: countryDativeLabel,
+    }),
+    subtitle: goal.label,
+    summary: t("service.paths.summary", path.summary, {
+      summary: profession.summary,
+      country: countryDativeLabel,
+      goal:
+        language === "en" ? goal.shortLabel.toLowerCase() : goal.shortLabel,
+    }),
+    steps: path.steps.map((step) => localizeStep(step, t)),
+    phases: path.phases.map((phase) => ({
+      ...phase,
+      label: t(phase.labelKey, phase.label),
+      steps: phase.steps.map((step) => localizeStep(step, t)),
+    })),
+    claims: (path.claims || []).map((claim) => localizeClaim(claim, t)),
+    sources: (path.sources || []).map((source) => localizeSource(source, t)),
+    disclaimer: t("service.paths.disclaimer", path.disclaimer),
+  };
+}
+
 export function buildPath({
   professionId,
   countryCode,
   goal: goalId = "work",
   now = new Date(),
+  t,
+  language = "en",
 } = {}) {
   const profession = getProfession(professionId);
   if (!profession) {
@@ -467,6 +619,7 @@ export function buildPath({
 
   const country = getCountry(countryCode);
   const countryLabel = getCountryLabel(country.code);
+  const countryDativeLabel = getCountryDativeLabel(country.code);
   const goal = getGoal(goalId) || getGoal("work");
 
   let order = 0;
@@ -480,6 +633,7 @@ export function buildPath({
     phase: "prepare",
     title: "Run the official Quick-Check",
     body: "Answer the Federal Government's Quick-Check for your plan: work, study, vocational training, founding a business, or research. It confirms which visa route fits your situation before you spend money on documents or courses.",
+    keyBase: "service.paths.step.quick-check",
     documents: ["Your answers to the Quick-Check (screenshot or PDF)"],
     sourceIds: ["miigQuickCheck", "miigHome"],
     xp: 30,
@@ -487,7 +641,7 @@ export function buildPath({
     serviceCategory: "visa-paperwork",
   });
 
-  add(originDocumentsStep(country, countryLabel));
+  add(originDocumentsStep(country, countryLabel, countryDativeLabel));
   add(recognitionStep(profession, goal.id));
   add(languageStep(profession));
   goalSteps(goal.id, profession).forEach(add);
@@ -504,7 +658,7 @@ export function buildPath({
     ...claims.map((claim) => claim.sourceId),
   ]);
 
-  return {
+  const path = {
     id: `${profession.id}-${country.code}-${goal.id}`,
     profession,
     country: { ...country, label: countryLabel },
@@ -524,6 +678,8 @@ export function buildPath({
     reviewCadenceDays: 90,
     disclaimer: PATH_DISCLAIMER,
   };
+
+  return typeof t === "function" ? localizePath(path, t, language) : path;
 }
 
 export function tryBuildPath(input) {

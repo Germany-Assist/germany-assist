@@ -41,7 +41,9 @@ disagree, the live code wins and both the code and this file get corrected.
   `components/ui/LanguageSwitcher.jsx`; it appears in the public header (and
   mobile menu), auth headers, both dashboard topbars and both dashboard
   sidebars. Add new copy through keys, not hard-coded strings, on
-  public/auth/legal/home surfaces.
+  public/auth/legal/home surfaces. **Every new string needs EN, DE and AR in
+  the same change — follow `.agents/skills/translations/SKILL.md` and run
+  `npm run i18n:check --prefix client` before committing.**
 - **Auth guard:** `components/auth/RequireAuth.jsx` wraps every route with
   `roles`. A missing session redirects to `/signin?next=<path>`; the sign-in
   page passes that `next` back to `AuthContext.login` / `complete2faLogin`.

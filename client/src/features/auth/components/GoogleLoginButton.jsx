@@ -3,6 +3,7 @@ import { useAuth } from "../../../contexts/AuthContext";
 import { GOOGLE_CLIENT_ID } from "../../../config/api";
 import { googleRetrieveInfo } from "../../../api/authService";
 import { getErrorMessage } from "../../../api/errorMessages";
+import { useT } from "../../../i18n";
 
 export default function GoogleLoginButton({
   authStyle,
@@ -12,6 +13,7 @@ export default function GoogleLoginButton({
   rememberMe = true,
   returnTo,
 }) {
+  const t = useT();
   const { googleLogin } = useAuth();
   const callbackRef = useRef(handleGoogleResponse);
 
@@ -49,11 +51,11 @@ export default function GoogleLoginButton({
           }
         }
       } catch (err) {
-        setError(getErrorMessage(err));
+        setError(getErrorMessage(err, t("common.error")));
         if (callbackRef.current) {
           callbackRef.current({
             success: false,
-            message: err.message || "Google authentication failed",
+            message: err.message || t("auth.google.failed"),
           });
         }
       }
@@ -70,7 +72,7 @@ export default function GoogleLoginButton({
     }
 
     // Adding rememberMe here ensures the effect re-runs and captures the new state
-  }, [signin, googleLogin, rememberMe, returnTo, setError]);
+  }, [signin, googleLogin, rememberMe, returnTo, setError, t]);
 
   /**
    * This function triggers the actual Google Account Picker.
@@ -131,7 +133,9 @@ export default function GoogleLoginButton({
           d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"
         />
       </svg>
-      <span>{signin ? "Sign in with Google" : "Sign up with Google"}</span>
+      <span>
+        {signin ? t("auth.signin.google") : t("auth.signup.google")}
+      </span>
     </button>
   );
 }

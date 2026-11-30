@@ -24,6 +24,7 @@ import { useAuth } from "../../../contexts/AuthContext";
 import { fetchUserReviewForServiceApi } from "../../../api/profile";
 import StatusModal from "../../../components/ui/StatusModal";
 import { checkIfBoughtClientApi } from "../../../api/clientUserApis";
+import { useT } from "../../../i18n/index.jsx";
 
 const EMPTY_PAYMENT = {
   isOpen: false,
@@ -35,6 +36,7 @@ const EMPTY_PAYMENT = {
 };
 
 const ServiceProfile = ({ previewData = null }) => {
+  const t = useT();
   const { serviceId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -79,7 +81,10 @@ const ServiceProfile = ({ previewData = null }) => {
         if (!cancelled) {
           setError(
             err?.response?.data?.message ||
-              "We could not load this service. Please try again.",
+              t(
+                "service.profile.loadError",
+                "We could not load this service. Please try again.",
+              ),
           );
         }
       } finally {
@@ -91,7 +96,7 @@ const ServiceProfile = ({ previewData = null }) => {
     return () => {
       cancelled = true;
     };
-  }, [serviceId, previewData]);
+  }, [serviceId, previewData, t]);
 
   /* -------------------- Purchased / review state -------------------- */
   const refreshPurchasedState = useCallback(async () => {
@@ -160,7 +165,12 @@ const ServiceProfile = ({ previewData = null }) => {
       return;
     }
     if (!profile) {
-      setFavoriteError("Your account is still loading. Please try again in a moment.");
+      setFavoriteError(
+        t(
+          "service.profile.accountLoading",
+          "Your account is still loading. Please try again in a moment.",
+        ),
+      );
       return;
     }
     try {
@@ -170,14 +180,22 @@ const ServiceProfile = ({ previewData = null }) => {
         return;
       }
       if (result === false) {
-        setFavoriteError("We could not update your favorites. Please try again.");
+        setFavoriteError(
+          t(
+            "service.profile.favoriteError",
+            "We could not update your favourites. Please try again.",
+          ),
+        );
         return;
       }
       setIsFavorite((prev) => !prev);
     } catch (err) {
       setFavoriteError(
         err?.response?.data?.message ||
-          "We could not update your favorites. Please try again.",
+          t(
+            "service.profile.favoriteError",
+            "We could not update your favourites. Please try again.",
+          ),
       );
     }
   };
@@ -226,13 +244,19 @@ const ServiceProfile = ({ previewData = null }) => {
         await refreshPurchasedState();
       } else {
         setBookingError(
-          "We could not start checkout for this option. Please try again.",
+          t(
+            "service.profile.checkoutOptionError",
+            "We could not start checkout for this option. Please try again.",
+          ),
         );
       }
     } catch (err) {
       setBookingError(
         err?.response?.data?.message ||
-          "We could not start checkout. Check your connection and try again.",
+          t(
+            "service.profile.checkoutError",
+            "We could not start checkout. Check your connection and try again.",
+          ),
       );
     } finally {
       setIsPreparingPayment(false);
@@ -253,7 +277,12 @@ const ServiceProfile = ({ previewData = null }) => {
     }
     const providerId = data?.serviceProvider?.id;
     if (!providerId) {
-      setContactError("Provider contact details are unavailable right now.");
+      setContactError(
+        t(
+          "service.profile.providerContactUnavailable",
+          "Provider contact details are unavailable right now.",
+        ),
+      );
       return;
     }
 
@@ -276,7 +305,10 @@ const ServiceProfile = ({ previewData = null }) => {
     } catch (err) {
       setContactError(
         err?.response?.data?.message ||
-          "We could not open a chat with this provider. Please try again.",
+          t(
+            "service.profile.chatError",
+            "We could not open a chat with this provider. Please try again.",
+          ),
       );
     } finally {
       setIsContactingProvider(false);
@@ -295,7 +327,7 @@ const ServiceProfile = ({ previewData = null }) => {
           size={32}
           aria-hidden="true"
         />
-        <span className="sr-only">Loading service…</span>
+        <span className="sr-only">{t("service.profile.loading")}</span>
       </div>
     );
   }
@@ -305,7 +337,7 @@ const ServiceProfile = ({ previewData = null }) => {
         isOpen={true}
         onClose={() => navigate("/")}
         type={"error"}
-        title="Service unavailable"
+        title={t("service.profile.unavailable")}
         message={error}
       />
     );
@@ -317,8 +349,8 @@ const ServiceProfile = ({ previewData = null }) => {
         isOpen={true}
         onClose={() => navigate("/services")}
         type={"warning"}
-        title="Service not found"
-        message="This service is no longer available."
+        title={t("service.profile.notFound")}
+        message={t("service.profile.notFoundBody")}
       />
     );
   }
@@ -366,7 +398,7 @@ const ServiceProfile = ({ previewData = null }) => {
 
       {/* Breadcrumb Header */}
       <nav
-        aria-label="Breadcrumb"
+        aria-label={t("service.profile.breadcrumbAria")}
         className="border-b border-light-700 dark:border-white/5 bg-light-900/50 dark:bg-black/20 backdrop-blur-md sticky top-0"
       >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6">
@@ -375,14 +407,14 @@ const ServiceProfile = ({ previewData = null }) => {
               to="/services"
               className="shrink-0 text-slate-400 transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded"
             >
-              Services
+              {t("nav.services")}
             </Link>
             <ChevronRight size={14} className="shrink-0 text-slate-600" aria-hidden="true" />
             <span
               aria-current="page"
               className="min-w-0 truncate font-bold tracking-tight text-slate-900 dark:text-white"
             >
-              {data.category?.label || "General"}
+              {data.category?.label || t("service.common.general")}
             </span>
           </div>
 
@@ -390,18 +422,20 @@ const ServiceProfile = ({ previewData = null }) => {
             <button
               type="button"
               onClick={() => setIsShareOpen(true)}
-              aria-label="Share this service"
+              aria-label={t("service.profile.shareAria")}
               className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-[10px] font-black uppercase tracking-widest transition-all hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:h-auto sm:w-auto"
             >
               <Share2 size={16} className="sm:mr-2" aria-hidden="true" />
-              <span className="hidden sm:inline">Share</span>
+              <span className="hidden sm:inline">{t("service.profile.share")}</span>
             </button>
             <button
               type="button"
               onClick={handleFavorite}
               aria-pressed={isFavorite}
               aria-label={
-                isFavorite ? "Remove from favorites" : "Add to favorites"
+                isFavorite
+                  ? t("service.profile.removeFavorite")
+                  : t("service.profile.addFavorite")
               }
               className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-[10px] font-black uppercase tracking-widest transition-all hover:text-red-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 sm:h-auto sm:w-auto"
             >
@@ -411,7 +445,9 @@ const ServiceProfile = ({ previewData = null }) => {
                 aria-hidden="true"
               />
               <span className="hidden sm:inline">
-                {isFavorite ? "Saved" : "Favorite"}
+                {isFavorite
+                  ? t("service.profile.saved")
+                  : t("service.profile.favorite")}
               </span>
             </button>
           </div>
@@ -441,13 +477,17 @@ const ServiceProfile = ({ previewData = null }) => {
               <Link
                 to={`/service-provider/${providerId}`}
                 className="flex items-center gap-3 group rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
-                aria-label={`View ${providerName || "provider"} profile`}
+                aria-label={t(
+                  "service.profile.viewProviderAria",
+                  "View {provider} profile",
+                  { provider: providerName || t("service.profile.defaultProvider") },
+                )}
               >
                 <div className="h-8 w-8 rounded-full bg-accent/20 flex items-center justify-center text-accent font-bold text-xs group-hover:bg-accent group-hover:text-white transition-colors">
                   {providerInitial}
                 </div>
                 <span className="text-slate-500 dark:text-slate-400 font-bold uppercase text-[10px] tracking-[0.2em]">
-                  By{" "}
+                  {t("service.profile.by")}{" "}
                   <span className="text-slate-900 dark:text-white group-hover:text-accent transition-colors underline-offset-4 group-hover:underline">
                     {providerName}
                   </span>
@@ -459,9 +499,9 @@ const ServiceProfile = ({ previewData = null }) => {
                   {providerInitial}
                 </div>
                 <span className="text-slate-500 dark:text-slate-400 font-bold uppercase text-[10px] tracking-[0.2em]">
-                  By{" "}
+                  {t("service.profile.by")}{" "}
                   <span className="text-slate-900 dark:text-white">
-                    {providerName || "Germany Assist provider"}
+                    {providerName || t("service.profile.defaultProvider")}
                   </span>
                 </span>
               </div>
@@ -484,7 +524,9 @@ const ServiceProfile = ({ previewData = null }) => {
                 ) : (
                   <MessageCircle size={14} aria-hidden="true" />
                 )}
-                {isContactingProvider ? "Opening chat…" : "Message provider"}
+                {isContactingProvider
+                  ? t("service.common.openingChat")
+                  : t("service.profile.messageProvider")}
               </button>
             )}
           </div>
@@ -510,7 +552,7 @@ const ServiceProfile = ({ previewData = null }) => {
           <div className="lg:col-span-2 space-y-16">
             <section>
               <h3 className="text-xs font-black uppercase tracking-[0.3em] text-accent mb-8">
-                The Experience
+                {t("service.profile.experience")}
               </h3>
               <p className="text-slate-600 dark:text-slate-400 text-xl md:text-2xl font-light leading-relaxed whitespace-pre-line break-words">
                 {data.description}

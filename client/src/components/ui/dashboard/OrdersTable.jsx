@@ -1,5 +1,7 @@
 import React from "react";
-import { Search, Filter, Download, ChevronUp, ChevronDown } from "lucide-react";
+import { Search, Filter, Download } from "lucide-react";
+import { useT } from "../../../i18n/index.jsx";
+import { statusLabel } from "../../../features/Dashboard/clientUi";
 
 const statusStyles = {
   pending: { bg: "bg-amber-100 text-amber-700", dot: "bg-amber-500" },
@@ -9,11 +11,12 @@ const statusStyles = {
 };
 
 function StatusBadge({ status }) {
+  const t = useT();
   const style = statusStyles[status] || statusStyles.pending;
   return (
     <span className={`inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full ${style.bg}`}>
       <span className={`w-1 h-1 rounded-full ${style.dot}`} />
-      {status}
+      {statusLabel(status, t)}
     </span>
   );
 }
@@ -21,11 +24,12 @@ function StatusBadge({ status }) {
 export function OrdersTable({
   data = [],
   loading = false,
-  emptyMessage = "No orders found",
+  emptyMessage,
   onRowClick,
   filterConfig = {},
   showFilters = true,
 }) {
+  const t = useT();
   const { status = "all", search = "" } = filterConfig;
 
   const handleSearch = () => {
@@ -33,7 +37,15 @@ export function OrdersTable({
   };
 
   const handleExport = () => {
-    const headers = ["Service", "Client", "Order ID", "Date", "Due", "Amount", "Status"];
+    const headers = [
+      t("client.table.service"),
+      t("client.table.client"),
+      t("client.table.orderId"),
+      t("client.table.date"),
+      t("client.table.due"),
+      t("client.table.amount"),
+      t("client.orders.status"),
+    ];
     const rows = data.map(row => [
       row.service, row.client, row.orderId, row.date, row.due, row.amount, row.status
     ]);
@@ -47,11 +59,11 @@ export function OrdersTable({
   };
 
   const filterTabs = [
-    { value: "all", label: "All" },
-    { value: "active", label: "Active" },
-    { value: "pending", label: "Pending" },
-    { value: "completed", label: "Completed" },
-    { value: "disputed", label: "Disputed" },
+    { value: "all", label: t("client.table.all") },
+    { value: "active", label: t("client.status.active") },
+    { value: "pending", label: t("client.status.pending") },
+    { value: "completed", label: t("client.status.completed") },
+    { value: "disputed", label: t("home.disputed") },
   ];
 
   if (loading) {
@@ -94,7 +106,7 @@ export function OrdersTable({
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
               <input
                 type="text"
-                placeholder="Search orders…"
+                placeholder={t("client.table.searchOrders")}
                 value={search}
                 onChange={handleSearch}
                 className="pl-8 pr-3 py-1.5 w-48 text-sm border border-zinc-200 dark:border-zinc-700 rounded-lg bg-white dark:bg-zinc-900 focus:outline-none focus:border-[#024CEE]"
@@ -104,7 +116,7 @@ export function OrdersTable({
             {/* Filter Button */}
             <button className="flex items-center gap-1.5 px-3 py-1.5 text-sm border border-zinc-200 dark:border-zinc-700 rounded-lg text-zinc-500 hover:border-[#024CEE] hover:text-[#024CEE] transition-colors">
               <Filter className="w-4 h-4" />
-              Filter
+              {t("client.table.filter")}
             </button>
 
             {/* Export Button */}
@@ -113,7 +125,7 @@ export function OrdersTable({
               className="flex items-center gap-1.5 px-3 py-1.5 text-sm border border-zinc-200 dark:border-zinc-700 rounded-lg text-zinc-500 hover:border-[#024CEE] hover:text-[#024CEE] transition-colors"
             >
               <Download className="w-4 h-4" />
-              Export
+              {t("client.table.export")}
             </button>
           </div>
         </div>
@@ -124,21 +136,21 @@ export function OrdersTable({
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-zinc-100 dark:border-zinc-800">
-              <th className="text-left px-4 py-3 text-[10.5px] font-semibold uppercase text-zinc-500 dark:text-zinc-400">Service</th>
-              <th className="text-left px-4 py-3 text-[10.5px] font-semibold uppercase text-zinc-500 dark:text-zinc-400">Client</th>
-              <th className="text-left px-4 py-3 text-[10.5px] font-semibold uppercase text-zinc-500 dark:text-zinc-400">Order ID</th>
-              <th className="text-left px-4 py-3 text-[10.5px] font-semibold uppercase text-zinc-500 dark:text-zinc-400">Date</th>
-              <th className="text-left px-4 py-3 text-[10.5px] font-semibold uppercase text-zinc-500 dark:text-zinc-400">Due</th>
-              <th className="text-left px-4 py-3 text-[10.5px] font-semibold uppercase text-zinc-500 dark:text-zinc-400">Amount</th>
-              <th className="text-left px-4 py-3 text-[10.5px] font-semibold uppercase text-zinc-500 dark:text-zinc-400">Status</th>
-              <th className="text-left px-4 py-3 text-[10.5px] font-semibold uppercase text-zinc-500 dark:text-zinc-400">Action</th>
+              <th className="text-left px-4 py-3 text-[10.5px] font-semibold uppercase text-zinc-500 dark:text-zinc-400">{t("client.table.service")}</th>
+              <th className="text-left px-4 py-3 text-[10.5px] font-semibold uppercase text-zinc-500 dark:text-zinc-400">{t("client.table.client")}</th>
+              <th className="text-left px-4 py-3 text-[10.5px] font-semibold uppercase text-zinc-500 dark:text-zinc-400">{t("client.table.orderId")}</th>
+              <th className="text-left px-4 py-3 text-[10.5px] font-semibold uppercase text-zinc-500 dark:text-zinc-400">{t("client.table.date")}</th>
+              <th className="text-left px-4 py-3 text-[10.5px] font-semibold uppercase text-zinc-500 dark:text-zinc-400">{t("client.table.due")}</th>
+              <th className="text-left px-4 py-3 text-[10.5px] font-semibold uppercase text-zinc-500 dark:text-zinc-400">{t("client.table.amount")}</th>
+              <th className="text-left px-4 py-3 text-[10.5px] font-semibold uppercase text-zinc-500 dark:text-zinc-400">{t("client.orders.status")}</th>
+              <th className="text-left px-4 py-3 text-[10.5px] font-semibold uppercase text-zinc-500 dark:text-zinc-400">{t("client.table.action")}</th>
             </tr>
           </thead>
           <tbody>
             {!data.length ? (
               <tr>
                 <td colSpan={8} className="px-4 py-8 text-center text-zinc-400">
-                  {emptyMessage}
+                  {emptyMessage ?? t("client.table.noOrders")}
                 </td>
               </tr>
             ) : (
@@ -154,7 +166,7 @@ export function OrdersTable({
                     <div className="text-[12.5px] font-medium text-zinc-900 dark:text-zinc-100">
                       {row.service}
                       {row.isNew && (
-                        <span className="ml-2 text-[9px] font-bold text-amber-600 bg-amber-100 px-1.5 py-0.5 rounded">NEW</span>
+                        <span className="ml-2 text-[9px] font-bold text-amber-600 bg-amber-100 px-1.5 py-0.5 rounded">{t("client.table.new")}</span>
                       )}
                     </div>
                     <div className="text-[11px] text-zinc-500 dark:text-zinc-400">{row.sub}</div>
@@ -172,7 +184,7 @@ export function OrdersTable({
                   </td>
                   <td className="px-4 py-3">
                     <span className="text-[11.5px] font-medium text-[#024CEE] cursor-pointer hover:underline">
-                      Review
+                      {t("client.table.review")}
                     </span>
                   </td>
                 </tr>

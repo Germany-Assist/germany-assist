@@ -2,6 +2,12 @@ import { useLocation, matchRoutes } from "react-router-dom";
 import { useMemo } from "react";
 import { routesConfig } from "../config/routesConfig";
 
+export const routeLabelKey = (label = "") =>
+  `route.${String(label)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")}`;
+
 /**
  * Custom hook to get the metadata of the currently active route.
  * It uses matchRoutes and useLocation to find the deepest match that has metadata.
@@ -14,7 +20,7 @@ export function useActiveRoute() {
   const matches = useMemo(() => matchRoutes(routesConfig, location), [location]);
   
   const activeRoute = useMemo(() => {
-    if (!matches) return { label: "General" };
+    if (!matches) return { label: "General", labelKey: routeLabelKey("General") };
 
     // Reverse matches to find the deepest match first (the actual page)
     const match = [...matches].reverse().find((m) => m.route?.handle?.label);
@@ -22,11 +28,12 @@ export function useActiveRoute() {
     if (match) {
       return {
         label: match.route.handle.label,
+        labelKey: routeLabelKey(match.route.handle.label),
         icon: match.route.handle.icon,
         ...match
       };
     }
-    return { label: "General" };
+    return { label: "General", labelKey: routeLabelKey("General") };
   }, [matches]);
 
   return activeRoute;

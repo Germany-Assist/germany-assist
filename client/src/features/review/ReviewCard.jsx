@@ -1,6 +1,8 @@
 import { Star } from "lucide-react";
+import { useT } from "../../i18n/index.jsx";
 
 const ReviewCard = ({ review }) => {
+  const t = useT();
   const rating = Number(review?.rating) || 0;
   const initial = review?.user?.name?.charAt(0) || "U";
 
@@ -18,14 +20,18 @@ const ReviewCard = ({ review }) => {
         <div className="min-w-0 flex-1">
           {/* User Name with truncation if too long */}
           <h4 className="font-bold text-slate-900 dark:text-white leading-tight capitalize text-sm truncate">
-            {review?.user?.name || "Verified customer"}
+            {review?.user?.name || t("service.review.verifiedCustomer")}
           </h4>
 
           {/* Star Rating */}
           <div
             className="flex gap-0.5 mt-1"
             role="img"
-            aria-label={`Rated ${rating} out of 5`}
+            aria-label={t(
+              "service.review.ratedAria",
+              "Rated {rating} out of 5",
+              { rating },
+            )}
           >
             {[...Array(5)].map((_, i) => (
               <Star
@@ -49,7 +55,9 @@ const ReviewCard = ({ review }) => {
           "{review.body}"
         </p>
       ) : (
-        <p className="text-slate-400 text-sm italic">No written comment.</p>
+        <p className="text-slate-400 text-sm italic">
+          {t("service.review.noComment")}
+        </p>
       )}
     </div>
   );

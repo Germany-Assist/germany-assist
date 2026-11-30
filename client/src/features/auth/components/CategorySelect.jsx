@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { fetchCategoriesForRegister } from "../../../api/meta.api";
+import { useT } from "../../../i18n";
 
 const MAX_FILES_PER_CATEGORY = 10;
 const MAX_CATEGORIES = 1;
@@ -10,6 +11,7 @@ const CategorySelect = ({
   onChange,
   onValidationChange,
 }) => {
+  const t = useT();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [categoryFiles, setCategoryFiles] = useState({});
   const [categories, setCategories] = useState([]);
@@ -76,13 +78,19 @@ const CategorySelect = ({
     const currentFiles = categoryFiles[categoryId] || [];
 
     if (currentFiles.length + files.length > MAX_FILES_PER_CATEGORY) {
-      alert(`Maximum ${MAX_FILES_PER_CATEGORY} files allowed per category`);
+      alert(
+        t(
+          "auth.category.maxFilesPerCategory",
+          "Maximum {count} files allowed per category",
+          { count: MAX_FILES_PER_CATEGORY },
+        ),
+      );
       return;
     }
 
     const oversizedFiles = files.filter((file) => file.size > MAX_FILE_SIZE);
     if (oversizedFiles.length > 0) {
-      alert(`File size must be less than 2MB`);
+      alert(t("auth.file.tooLarge"));
       return;
     }
 
@@ -118,9 +126,9 @@ const CategorySelect = ({
           id="category-trigger-label"
           className="block text-sm font-medium text-[#111827] mb-2"
         >
-          Main category{" "}
+          {t("auth.category.mainLabel")}{" "}
           <span className="text-[#6B7280] font-normal text-xs">
-            (choose one)
+            {t("auth.category.chooseOne")}
           </span>
         </span>
 
@@ -134,7 +142,9 @@ const CategorySelect = ({
         >
           <div className="flex-1 flex flex-wrap gap-1.5">
             {selectedCategories.length === 0 ? (
-              <span className="text-[#C4C9D4] text-sm">Select category…</span>
+              <span className="text-[#C4C9D4] text-sm">
+                {t("auth.category.placeholder")}
+              </span>
             ) : (
               selectedCategories.map((id) => {
                 const cat = getCategoryById(id);
@@ -205,16 +215,15 @@ const CategorySelect = ({
       {selectedCategories.length > 0 && (
         <div className="mt-5">
           <div className="text-xs font-semibold text-[#6B7280] uppercase tracking-wider mb-3 pb-2 border-b border-[#E5E7EB]">
-            🏅 Credentials to Upload{" "}
+            🏅 {t("auth.category.credentialsTitle")}{" "}
             <span className="font-normal text-[#9CA3AF] text-[10px]">
-              — earn verified badges · PDF, JPG, PNG · max 2MB
+              — {t("auth.category.credentialsMeta")}
             </span>
           </div>
 
           <div className="bg-[#EBF1FD] border border-blue-100 rounded-lg p-3 mb-4">
             <p className="text-sm text-[#6B7280] leading-relaxed">
-              🏅 Upload your credentials to earn badges on your public profile.
-              The more you verify, the higher you rank in search results.
+              🏅 {t("auth.category.uploadInfo")}
             </p>
           </div>
 
@@ -237,14 +246,19 @@ const CategorySelect = ({
                     </div>
                     {hasFiles && (
                       <span className="text-xs text-green-600 font-medium">
-                        ✓ {files.length} file(s) uploaded
+                        ✓{" "}
+                        {t(
+                          "auth.category.filesUploaded",
+                          "Uploaded files: {count}",
+                          { count: files.length },
+                        )}
                       </span>
                     )}
                   </div>
 
                   <div className="p-4">
                     <div className="text-xs font-semibold text-[#6B7280] uppercase tracking-wider mb-3">
-                      Accepted credentials & files
+                      {t("auth.category.accepted")}
                     </div>
 
                     <ul className="space-y-3 mb-4">
@@ -284,10 +298,10 @@ const CategorySelect = ({
                         >
                           <div className="text-xl mb-1">📎</div>
                           <div className="text-sm font-medium text-[#024CEE]">
-                            Click to upload files
+                            {t("auth.category.clickUpload")}
                           </div>
                           <div className="text-xs text-[#9CA3AF] mt-1">
-                            PDF, JPG, PNG · max 2MB each
+                            {t("auth.category.fileSpecs")}
                           </div>
                         </label>
                       ) : (
@@ -325,7 +339,7 @@ const CategorySelect = ({
                               className="border-2 border-dashed border-[#E5E7EB] rounded-lg p-3 text-center cursor-pointer hover:border-[#024CEE] hover:bg-[#EBF1FD] transition-all block"
                             >
                               <div className="text-sm font-medium text-[#024CEE]">
-                                + Add more files
+                                + {t("auth.file.addMore")}
                               </div>
                             </label>
                           )}
@@ -342,7 +356,7 @@ const CategorySelect = ({
 
       {selectedCategories.length === 0 && (
         <div className="text-center py-8 text-[#6B7280] text-sm">
-          Select a category above to see which credentials you can upload.
+          {t("auth.category.emptyHint")}
         </div>
       )}
     </div>

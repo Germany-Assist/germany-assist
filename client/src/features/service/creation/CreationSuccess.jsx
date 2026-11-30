@@ -8,16 +8,18 @@ import {
   Clock,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useT } from "../../../i18n/index.jsx";
 
 const CreationSuccess = ({ serviceId, isEditMode, status }) => {
+  const t = useT();
   const navigate = useNavigate();
 
   // Logic to determine content based on status
   const getStatusContent = () => {
     if (isEditMode) {
       return {
-        title: "Changes Saved",
-        desc: "Your service has been updated successfully.",
+        title: t("service.create.success.changesSaved"),
+        desc: t("service.create.success.changesSavedHint"),
         icon: <Check size={48} />,
         color: "bg-blue-500",
         shadow: "shadow-blue-500/40",
@@ -25,8 +27,8 @@ const CreationSuccess = ({ serviceId, isEditMode, status }) => {
     }
     if (status === "draft") {
       return {
-        title: "Saved to Drafts",
-        desc: "Your progress is safe. You can find this service in your drafts whenever you're ready to finish.",
+        title: t("service.create.success.draft"),
+        desc: t("service.create.success.draftHint"),
         icon: <FileText size={48} />,
         color: "bg-orange-500",
         shadow: "shadow-orange-500/40",
@@ -34,8 +36,8 @@ const CreationSuccess = ({ serviceId, isEditMode, status }) => {
     }
     if (status === "review") {
       return {
-        title: "Under Review",
-        desc: "We've received your request! Our team will review your service. You'll be notified once it's approved.",
+        title: t("service.create.success.review"),
+        desc: t("service.create.success.reviewHint"),
         icon: <Clock size={48} />,
         color: "bg-emerald-500",
         shadow: "shadow-emerald-500/40",
@@ -43,8 +45,8 @@ const CreationSuccess = ({ serviceId, isEditMode, status }) => {
     }
     // Fallback for default publish
     return {
-      title: "All Set!",
-      desc: "Your service is now live and ready for bookings.",
+      title: t("service.create.success.allSet"),
+      desc: t("service.create.success.allSetHint"),
       icon: <PartyPopper size={48} />,
       color: "bg-slate-900 dark:bg-white",
       shadow: "shadow-slate-900/20 dark:shadow-white/10",
@@ -83,7 +85,7 @@ const CreationSuccess = ({ serviceId, isEditMode, status }) => {
           onClick={() => navigate(`/provider/service/${serviceId}`)}
           className="group flex items-center justify-center gap-3 bg-slate-900 dark:bg-white text-white dark:text-black font-black py-5 px-8 rounded-[2rem] shadow-xl transition-all hover:scale-[1.02] active:scale-95"
         >
-          Preview Service
+          {t("service.create.success.preview")}
           <ArrowRight
             size={20}
             className="group-hover:translate-x-1 transition-transform"
@@ -94,7 +96,7 @@ const CreationSuccess = ({ serviceId, isEditMode, status }) => {
           onClick={() => navigate("/provider/dashboard")}
           className="font-bold text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors py-2"
         >
-          Go to Dashboard
+          {t("service.create.success.dashboard")}
         </button>
       </div>
     </div>

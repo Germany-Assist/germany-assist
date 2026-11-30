@@ -13,8 +13,10 @@ import ActionGroup from "../../../../components/ui/dashboard/ActionGroup";
 import FilterContainer from "../../../../components/ui/dashboard/FilterContainer";
 import adminApis from "../../../../api/adminApis";
 import { Outlet, useLocation } from "react-router-dom";
+import { useT } from "../../../../i18n";
 
 export default function AdminUsers() {
+  const t = useT();
   const location = useLocation();
   const [users, setUsers] = useState([]);
   const [meta, setMeta] = useState({ page: 1, totalPages: 1, total: 0 });
@@ -68,7 +70,7 @@ export default function AdminUsers() {
 
   const userColumns = [
     {
-      header: "Identity",
+      header: t("admin.users.table.identity"),
       render: (user) => (
         <TransactionCell
           id={
@@ -76,7 +78,7 @@ export default function AdminUsers() {
               user.lastName &&
               `${user.firstName} ${user.lastName}`) ||
             user.username ||
-            "Anonymous User"
+            t("admin.users.anonymous")
           }
           subtext={`UID: ${user.id?.substring(0, 8)}...`}
           icon={User}
@@ -84,7 +86,7 @@ export default function AdminUsers() {
       ),
     },
     {
-      header: "Contact",
+      header: t("admin.users.table.contact"),
       render: (user) => (
         <div className="flex flex-col">
           <div className="flex items-center gap-1 text-sm font-black italic">
@@ -92,24 +94,24 @@ export default function AdminUsers() {
             {user.email}
           </div>
           <span className="text-[9px] font-bold text-zinc-400 uppercase tracking-tighter">
-            {user.phoneNumber || "No Phone"}
+            {user.phoneNumber || t("admin.users.noPhone")}
           </span>
         </div>
       ),
     },
     {
-      header: "Status",
+      header: t("admin.common.status"),
       render: (user) => (
         <div className="flex items-center gap-2">
           {user.isVerified ? (
             <div className="flex items-center gap-1.5 text-blue-500 bg-blue-500/10 px-3 py-1 rounded-full border border-blue-500/20">
               <ShieldCheck size={12} />
-              <span className="text-[9px] font-black uppercase">Verified</span>
+              <span className="text-[9px] font-black uppercase">{t("home.verified")}</span>
             </div>
           ) : (
             <div className="flex items-center gap-1.5 text-zinc-500 bg-zinc-500/10 px-3 py-1 rounded-full border border-zinc-500/20">
               <span className="text-[9px] font-black uppercase">
-                Unverified
+                {t("admin.status.unverified")}
               </span>
             </div>
           )}
@@ -117,7 +119,7 @@ export default function AdminUsers() {
       ),
     },
     {
-      header: "Joined",
+      header: t("admin.users.table.joined"),
       render: (user) => (
         <div className="flex items-center gap-2 text-zinc-400">
           <Calendar size={12} />
@@ -130,19 +132,19 @@ export default function AdminUsers() {
       ),
     },
     {
-      header: "Action",
+      header: t("admin.common.action"),
       align: "right",
       render: (user) => (
         <ActionGroup
           actions={[
             {
-              label: "Verify",
+              label: t("admin.users.verify"),
               show: !user.isVerified,
               onClick: () => handleVerify(user.id),
               variant: "emerald",
             },
             {
-              label: "View",
+              label: t("admin.common.view"),
               show: true,
               onClick: () => window.open(`/user/${user.id}`, "_blank"),
               variant: "outline",
@@ -163,10 +165,10 @@ export default function AdminUsers() {
       <div className="flex justify-between items-end">
         <div>
           <h1 className="text-4xl font-black italic tracking-tighter uppercase">
-            User Registry
+            {t("admin.users.title")}
           </h1>
           <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
-            Manage Credentials & Verification Status
+            {t("admin.users.subtitle")}
           </p>
         </div>
       </div>
@@ -175,20 +177,21 @@ export default function AdminUsers() {
       <FilterContainer
         searchValue={filters.search}
         onSearchChange={(val) => handleFilterChange("search", val)}
+        placeholder={t("admin.users.searchPlaceholder")}
       >
         <div className="flex gap-2 pt-2">
           <FilterToggle
-            label="All Users"
+            label={t("admin.users.allUsers")}
             active={filters.isVerified === undefined}
             onClick={() => handleFilterChange("isVerified", undefined)}
           />
           <FilterToggle
-            label="Unverified"
+            label={t("admin.status.unverified")}
             active={filters.isVerified === false}
             onClick={() => handleFilterChange("isVerified", false)}
           />
           <FilterToggle
-            label="Verified"
+            label={t("home.verified")}
             active={filters.isVerified === true}
             onClick={() => handleFilterChange("isVerified", true)}
           />

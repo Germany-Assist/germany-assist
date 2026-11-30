@@ -11,8 +11,10 @@ import {
 import { createServiceProvider } from "../../../../../api/adminApis";
 import StatusModal from "../../../../../components/ui/StatusModal";
 import { getErrorMessage } from "../../../../../api/errorMessages";
+import { useT } from "../../../../../i18n";
 
 const CreateNewSP = () => {
+  const t = useT();
   const [statusCon, setStatusCon] = useState(null);
   const [formData, setFormData] = useState({
     name: "King Technology",
@@ -35,7 +37,8 @@ const CreateNewSP = () => {
       if (res)
         setStatusCon({
           isOpen: true,
-          message: "Successfully created Service Provider",
+          message: t("admin.provider.created"),
+          buttonText: t("common.close"),
           onClose() {
             setStatusCon(null);
           },
@@ -45,6 +48,7 @@ const CreateNewSP = () => {
         isOpen: true,
         type: "error",
         message: getErrorMessage(error),
+        buttonText: t("common.close"),
         onClose() {
           setStatusCon(null);
         },
@@ -62,25 +66,24 @@ const CreateNewSP = () => {
             <ArrowLeft size={20} />
           </button>
           <h2 className="text-sm font-black uppercase tracking-widest">
-            New Provider
+            {t("admin.provider.newTitle")}
           </h2>
         </div>
         <button
           onClick={handleSubmit}
           className="bg-slate-900 dark:bg-white text-white dark:text-black px-8 py-2.5 rounded-full text-xs font-black uppercase tracking-widest hover:bg-accent hover:text-white dark:hover:bg-accent dark:hover:text-white transition-all active:scale-95 shadow-lg shadow-slate-200 dark:shadow-none"
         >
-          Save Profile
+          {t("admin.provider.save")}
         </button>
       </nav>
 
       <main className="max-w-5xl mx-auto px-8 py-12">
         <header className="mb-12">
           <h1 className="text-5xl font-black tracking-tight uppercase mb-4">
-            Company Profile
+            {t("admin.provider.companyProfile")}
           </h1>
           <p className="text-slate-500 dark:text-slate-400 text-lg font-light max-w-2xl">
-            This information will be displayed publicly to users. Ensure the
-            details reflect the professional identity of the organization.
+            {t("admin.provider.intro")}
           </p>
         </header>
 
@@ -93,38 +96,38 @@ const CreateNewSP = () => {
             {/* Identity Group */}
             <section className="space-y-6">
               <h3 className="text-xs font-black uppercase tracking-tighter text-accent border-b border-accent/20 pb-2 w-fit">
-                General Identity
+                {t("admin.provider.generalIdentity")}
               </h3>
 
               <div className="space-y-2">
                 <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                  Organization Name
+                  {t("admin.provider.organizationName")}
                 </label>
                 <input
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
                   className="w-full text-3xl font-bold bg-transparent border-none outline-none focus:ring-0 placeholder:text-slate-200 dark:placeholder:text-white/10 p-0"
-                  placeholder="Enter Name..."
+                  placeholder={t("admin.provider.namePlaceholder")}
                 />
               </div>
 
               <div className="space-y-2">
                 <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                  Short Tagline
+                  {t("admin.provider.tagline")}
                 </label>
                 <input
                   name="about"
                   value={formData.about}
                   onChange={handleChange}
                   className="w-full text-xl font-light bg-transparent border-none outline-none focus:ring-0 text-slate-600 dark:text-slate-300 p-0"
-                  placeholder="Briefly describe the mission..."
+                  placeholder={t("admin.provider.taglinePlaceholder")}
                 />
               </div>
 
               <div className="space-y-2 pt-4">
                 <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                  Full Description
+                  {t("admin.provider.description")}
                 </label>
                 <textarea
                   name="description"
@@ -132,7 +135,7 @@ const CreateNewSP = () => {
                   value={formData.description}
                   onChange={handleChange}
                   className="w-full text-lg font-light bg-light-900/30 dark:bg-white/5 rounded-3xl p-6 border border-light-700 dark:border-white/10 focus:border-accent outline-none transition-all resize-none leading-relaxed"
-                  placeholder="Tell the story of the company..."
+                  placeholder={t("admin.provider.descriptionPlaceholder")}
                 />
               </div>
             </section>
@@ -142,13 +145,13 @@ const CreateNewSP = () => {
           <div className="lg:col-span-1 space-y-10">
             <section className="space-y-8 bg-light-900/20 dark:bg-white/5 p-8 rounded-[2.5rem] border border-light-700 dark:border-white/10">
               <h3 className="text-xs font-black uppercase tracking-tighter text-accent">
-                Contact Details
+                {t("admin.provider.contactDetails")}
               </h3>
 
               <div className="space-y-4">
                 <div className="space-y-1">
                   <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
-                    <Mail size={12} /> Email
+                    <Mail size={12} /> {t("common.email")}
                   </label>
                   <input
                     type="email"
@@ -161,7 +164,7 @@ const CreateNewSP = () => {
 
                 <div className="space-y-1">
                   <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
-                    <Phone size={12} /> Phone
+                    <Phone size={12} /> {t("common.phone")}
                   </label>
                   <input
                     type="text"
@@ -175,11 +178,11 @@ const CreateNewSP = () => {
 
               <div className="pt-6">
                 <h3 className="text-xs font-black uppercase tracking-tighter text-red-500 mb-6">
-                  Security
+                  {t("admin.provider.security")}
                 </h3>
                 <div className="space-y-1">
                   <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
-                    <Lock size={12} /> Password
+                    <Lock size={12} /> {t("common.password")}
                   </label>
                   <input
                     type="password"
@@ -194,8 +197,7 @@ const CreateNewSP = () => {
 
             <div className="px-4">
               <p className="text-[10px] text-slate-400 leading-relaxed italic">
-                By saving this profile, you grant the organization access to the
-                service provider dashboard. Ensure all credentials are secure.
+                {t("admin.provider.disclaimer")}
               </p>
             </div>
           </div>

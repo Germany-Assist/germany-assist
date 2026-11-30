@@ -1,5 +1,6 @@
 import { Loader2 } from "lucide-react";
 import React from "react";
+import { useT } from "../../../i18n/index.jsx";
 
 const VARIANTS = {
   // Bold but clean
@@ -29,6 +30,7 @@ const BASE_STYLES =
   "px-2 py-2 text-[10px] font-black uppercase rounded-md transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 tracking-widest";
 
 const ActionGroup = ({ actions }) => {
+  const t = useT();
   return (
     <div className="flex flex-wrap justify-end gap-3">
       {actions.map((action, index) => {
@@ -47,7 +49,7 @@ const ActionGroup = ({ actions }) => {
             {action.loading ? (
               <>
                 <Loader2 size={12} className="animate-spin" />
-                <span>Processing...</span>
+                <span>{t("client.table.processing")}</span>
               </>
             ) : (
               <>

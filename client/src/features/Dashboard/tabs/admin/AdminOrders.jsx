@@ -4,7 +4,9 @@ import DynamicTable from "../../DynamicTable";
 import ActionMenu from "../../ActionMenu";
 import { FcCheckmark } from "react-icons/fc";
 import { ImCross } from "react-icons/im";
+import { useT } from "../../../../i18n";
 export default function AdminOrders() {
+  const t = useT();
   const openNewTab = (url) => {
     window.open(url, "_blank");
   };
@@ -56,11 +58,11 @@ export default function AdminOrders() {
           <ActionMenu
             actions={[
               {
-                label: "View Service",
+                label: t("admin.orders.viewService"),
                 onClick: () => openNewTab(`/service/${row.serviceId}`),
               },
               {
-                label: "View Timeline",
+                label: t("admin.orders.viewTimeline"),
                 onClick: () => openNewTab(`/timeline/${row.relatedId}`),
               },
             ]}
@@ -69,15 +71,15 @@ export default function AdminOrders() {
       });
       setData({ columns, data: rows });
     })();
-  }, []);
+  }, [t]);
 
   return (
     <div>
-      <h1 className="text-3xl antialiased mb-4">Orders</h1>
+      <h1 className="text-3xl antialiased mb-4">{t("home.orders")}</h1>
       {data ? (
         <DynamicTable columns={data.columns} data={data.data} />
       ) : (
-        "Loading..."
+        t("common.loading")
       )}
     </div>
   );

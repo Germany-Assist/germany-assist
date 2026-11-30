@@ -11,6 +11,7 @@ import React, {
 /* eslint-disable react-refresh/only-export-components */
 import { AlertCircle, CheckCircle2, Info, Loader2, X } from "lucide-react";
 import { useDialogA11y } from "../../components/ui/useDialogA11y";
+import { useT } from "../../i18n";
 
 export const C = {
   blue: "#024CEE",
@@ -41,11 +42,17 @@ export function money(value, currency = "EUR") {
   }
 }
 
+const activeLocale = () => {
+  if (typeof document === "undefined") return "en-GB";
+  const language = document.documentElement.lang;
+  return language === "ar" ? "ar-DE" : language === "de" ? "de-DE" : "en-GB";
+};
+
 export function formatDate(value, fallback = "—") {
   if (!value) return fallback;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return fallback;
-  return date.toLocaleDateString("en-GB", {
+  return date.toLocaleDateString(activeLocale(), {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -56,7 +63,7 @@ export function formatDateTime(value, fallback = "—") {
   if (!value) return fallback;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return fallback;
-  return date.toLocaleString("en-GB", {
+  return date.toLocaleString(activeLocale(), {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -65,16 +72,17 @@ export function formatDateTime(value, fallback = "—") {
   });
 }
 
-export function timeAgo(value) {
+export function timeAgo(value, t) {
   if (!value) return "";
+  const tr = t || ((key, fallback) => fallback);
   const diff = Date.now() - new Date(value).getTime();
   const mins = Math.round(diff / 60000);
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 1) return tr("provider.time.justNow", "just now");
+  if (mins < 60) return tr("provider.time.minutesAgo", "{count}m ago", { count: mins });
   const hours = Math.round(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return tr("provider.time.hoursAgo", "{count}h ago", { count: hours });
   const days = Math.round(hours / 24);
-  if (days < 30) return `${days}d ago`;
+  if (days < 30) return tr("provider.time.daysAgo", "{count}d ago", { count: days });
   return formatDate(value);
 }
 
@@ -376,6 +384,7 @@ export function Select({ children, ...props }) {
 }
 
 export function Modal({ open, title, subtitle, onClose, children, width = 560 }) {
+  const t = useT();
   const dialogRef = useRef(null);
   const titleId = useId();
   useDialogA11y(open, onClose, dialogRef);
@@ -435,7 +444,7 @@ export function Modal({ open, title, subtitle, onClose, children, width = 560 })
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close dialog"
+            aria-label={t("provider.ui.closeDialog")}
             style={{
               border: "none",
               background: C.soft,
@@ -496,7 +505,8 @@ export function EmptyState({ title, text, action }) {
   );
 }
 
-export function Loading({ label = "Loading…" }) {
+export function Loading({ label }) {
+  const t = useT();
   return (
     <div
       style={{
@@ -510,7 +520,7 @@ export function Loading({ label = "Loading…" }) {
       }}
     >
       <Loader2 size={16} style={{ animation: "spin 1s linear infinite" }} />
-      {label}
+      {label || t("common.loading")}
     </div>
   );
 }
@@ -585,7 +595,7 @@ export function useSnack() {
   return { snack: node, showSnack };
 }
 
-export function errorText(error) {
+export function errorText(error, t) {
   const message = error?.response?.data?.message;
   if (Array.isArray(message?.errors)) {
     return message.errors.map((item) => item.msg).join(", ");
@@ -593,7 +603,7 @@ export function errorText(error) {
   if (typeof message === "string") return message;
   if (message?.publicMessage) return message.publicMessage;
   if (typeof error?.message === "string") return error.message;
-  return "Something went wrong";
+  return t ? t("provider.ui.genericError") : "Something went wrong";
 }
 
 export function useMediaQuery(query) {

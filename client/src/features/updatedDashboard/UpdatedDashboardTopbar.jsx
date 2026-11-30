@@ -3,36 +3,38 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Bell, Home, MessageSquare, HelpCircle, Menu } from "lucide-react";
 import { useProfile } from "../../contexts/ProfileContext";
 import LanguageSwitcher from "../../components/ui/LanguageSwitcher";
+import { useT } from "../../i18n";
 
 const pageTitles = {
-  "/updated-dashboard": "Dashboard",
-  "/updated-dashboard/messages": "Messages",
-  "/updated-dashboard/notifications": "Notifications",
-  "/updated-dashboard/orders": "Orders",
-  "/updated-dashboard/services": "My Services",
-  "/updated-dashboard/events": "Events",
-  "/updated-dashboard/event-library": "Event Library",
-  "/updated-dashboard/clients": "Clients",
-  "/updated-dashboard/finance": "Finance",
-  "/updated-dashboard/disputes": "Disputes",
-  "/updated-dashboard/profile": "Profile",
-  "/updated-dashboard/verification": "Verification Centre",
-  "/updated-dashboard/settings": "Settings",
-  "/updated-dashboard/guide": "Guide",
+  "/updated-dashboard": "nav.dashboard",
+  "/updated-dashboard/messages": "home.messages",
+  "/updated-dashboard/notifications": "provider.nav.notifications",
+  "/updated-dashboard/orders": "home.orders",
+  "/updated-dashboard/services": "provider.myServices.title",
+  "/updated-dashboard/events": "home.events",
+  "/updated-dashboard/event-library": "provider.nav.eventLibrary",
+  "/updated-dashboard/clients": "provider.nav.clients",
+  "/updated-dashboard/finance": "home.finance",
+  "/updated-dashboard/disputes": "provider.nav.disputes",
+  "/updated-dashboard/profile": "provider.nav.profile",
+  "/updated-dashboard/verification": "provider.nav.verificationCentre",
+  "/updated-dashboard/settings": "provider.nav.settings",
+  "/updated-dashboard/guide": "provider.nav.guide",
 };
 
 function pageTitle(pathname) {
   if (pageTitles[pathname]) return pageTitles[pathname];
-  if (pathname.startsWith("/updated-dashboard/orders/")) return "Order details";
-  if (pathname.endsWith("/edit")) return "Edit service";
-  if (pathname.endsWith("/services/new")) return "New service";
-  return "Dashboard";
+  if (pathname.startsWith("/updated-dashboard/orders/")) return "provider.topbar.orderDetails";
+  if (pathname.endsWith("/edit")) return "provider.topbar.editService";
+  if (pathname.endsWith("/services/new")) return "provider.topbar.newService";
+  return "nav.dashboard";
 }
 
 export default function UpdatedDashboardTopbar({ onToggleSidebar, sidebarOpen }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { profile } = useProfile();
+  const t = useT();
 
   const getInitials = (name) => {
     if (!name) return "GA";
@@ -79,7 +81,7 @@ export default function UpdatedDashboardTopbar({ onToggleSidebar, sidebarOpen })
         type="button"
         className="ga-portal-hamburger"
         onClick={onToggleSidebar}
-        aria-label={sidebarOpen ? "Close navigation menu" : "Open navigation menu"}
+        aria-label={sidebarOpen ? t("provider.portal.closeNav") : t("provider.portal.openNav")}
         aria-expanded={sidebarOpen}
         aria-controls="ga-portal-sidebar"
         style={{ ...iconButton, marginRight: "2px" }}
@@ -91,7 +93,7 @@ export default function UpdatedDashboardTopbar({ onToggleSidebar, sidebarOpen })
         className="tb-title"
         style={{ fontSize: "14px", fontWeight: 600, color: "#0a0f1e" }}
       >
-        {pageTitle(location.pathname)}
+        {t(pageTitle(location.pathname))}
       </div>
 
       <div
@@ -101,8 +103,8 @@ export default function UpdatedDashboardTopbar({ onToggleSidebar, sidebarOpen })
         <LanguageSwitcher compact className="hidden sm:inline-flex" />
         <Link
           to="/"
-          aria-label="Back to main site"
-          title="Back to main site"
+          aria-label={t("provider.topbar.backToMain")}
+          title={t("provider.topbar.backToMain")}
           className="ga-topbar-secondary"
           style={{ ...iconButton, color: "#024CEE", background: "rgba(2,76,238,0.07)" }}
         >
@@ -111,7 +113,7 @@ export default function UpdatedDashboardTopbar({ onToggleSidebar, sidebarOpen })
         <button
           type="button"
           className="tb-icon-btn"
-          aria-label="Open notifications"
+          aria-label={t("provider.topbar.openNotifications")}
           onClick={() => navigate("/updated-dashboard/notifications")}
           style={{ ...iconButton, position: "relative" }}
         >
@@ -134,7 +136,7 @@ export default function UpdatedDashboardTopbar({ onToggleSidebar, sidebarOpen })
         <button
           type="button"
           className="tb-icon-btn ga-hide-sm"
-          aria-label="Open messages"
+          aria-label={t("provider.topbar.openMessages")}
           onClick={() => navigate("/updated-dashboard/messages")}
           style={iconButton}
         >
@@ -144,8 +146,8 @@ export default function UpdatedDashboardTopbar({ onToggleSidebar, sidebarOpen })
         <button
           type="button"
           className="tb-icon-btn ga-hide-sm"
-          title="Help & Guide"
-          aria-label="Open help and guide"
+          title={t("provider.topbar.helpGuide")}
+          aria-label={t("provider.topbar.openHelpGuide")}
           onClick={() => navigate("/updated-dashboard/guide")}
           style={{ ...iconButton, borderColor: "rgba(2,76,238,0.20)", background: "rgba(2,76,238,0.07)", color: "#024CEE" }}
         >
@@ -154,7 +156,7 @@ export default function UpdatedDashboardTopbar({ onToggleSidebar, sidebarOpen })
 
         <button
           type="button"
-          aria-label="Open your profile"
+          aria-label={t("provider.topbar.openProfile")}
           onClick={() => navigate("/updated-dashboard/profile")}
           style={{
             ...iconButton,

@@ -15,8 +15,10 @@ import ReviewsSection from "./ReviewComponent";
 import { serviceProfilePageSP } from "../../../api/serviceProviderApis";
 import { useAuth } from "../../../contexts/AuthContext";
 import { formatPrice } from "./formatPrice";
+import { useT } from "../../../i18n/index.jsx";
 
 const SPServicePage = () => {
+  const t = useT();
   const { serviceId } = useParams();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -37,7 +39,10 @@ const SPServicePage = () => {
         if (!cancelled) {
           setError(
             err?.response?.data?.message ||
-              "We could not load this service. Please try again.",
+              t(
+                "service.profile.loadError",
+                "We could not load this service. Please try again.",
+              ),
           );
         }
       } finally {
@@ -48,7 +53,7 @@ const SPServicePage = () => {
     return () => {
       cancelled = true;
     };
-  }, [serviceId, isAuthenticated]);
+  }, [serviceId, isAuthenticated, t]);
 
   if (loading)
     return (
@@ -62,7 +67,7 @@ const SPServicePage = () => {
           aria-hidden="true"
         />
         <span className="text-slate-500 font-medium tracking-wide">
-          Fetching details…
+          {t("service.sp.loading")}
         </span>
       </div>
     );
@@ -76,7 +81,9 @@ const SPServicePage = () => {
 
   if (!data)
     return (
-      <div className="text-center py-20 text-slate-500">Service not found.</div>
+      <div className="text-center py-20 text-slate-500">
+        {t("service.sp.notFound")}
+      </div>
     );
 
   const options =
@@ -86,18 +93,21 @@ const SPServicePage = () => {
   const provider = data.ServiceProvider || data.serviceProvider;
   const rawCategory =
     typeof data.category === "string" ? data.category : data.category?.label;
-  const categoryLabel = (rawCategory || "General").replace("-", " ");
+  const categoryLabel = (rawCategory || t("service.common.general")).replace(
+    "-",
+    " ",
+  );
 
   return (
     <div className="min-h-screen bg-light-950 dark:bg-dark-950 text-slate-900 dark:text-slate-100 pb-20">
       <nav
-        aria-label="Breadcrumb"
+        aria-label={t("service.profile.breadcrumbAria")}
         className="border-b border-light-700 dark:border-white/5"
       >
         <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center space-x-2 text-sm text-slate-500">
             <Link to="/services" className="hover:text-accent transition-colors">
-              Services
+              {t("nav.services")}
             </Link>{" "}
             <ChevronRight size={14} aria-hidden="true" />
             <span className="text-accent font-medium capitalize">
@@ -115,18 +125,28 @@ const SPServicePage = () => {
           <div className="flex flex-wrap items-center gap-4 text-sm text-slate-600 dark:text-slate-400">
             <div
               className="flex items-center font-bold text-slate-900 dark:text-white"
-              aria-label={`Rating: ${
-                data.rating > 0 ? `${data.rating} out of 5` : "no ratings yet"
-              }`}
+              aria-label={
+                data.rating > 0
+                  ? t(
+                      "service.booking.ratingAria",
+                      "Rating: {rating} out of 5",
+                      { rating: data.rating },
+                    )
+                  : t("service.booking.ratingNone")
+              }
             >
               <Star
                 size={16}
                 className="text-accent fill-current mr-1"
                 aria-hidden="true"
               />
-              <span>{data.rating > 0 ? data.rating : "New"}</span>
+              <span>
+                {data.rating > 0 ? data.rating : t("service.common.new")}
+              </span>
               <span className="mx-1 font-normal text-slate-500">
-                ({data.totalReviews || 0} reviews)
+                {t("service.sp.reviewsCount", "({count} reviews)", {
+                  count: data.totalReviews || 0,
+                })}
               </span>
             </div>
             {provider?.isVerified && (
@@ -136,12 +156,14 @@ const SPServicePage = () => {
                   className="text-emerald-600 mr-1"
                   aria-hidden="true"
                 />
-                Identity verified
+                {t("service.sp.verified")}
               </div>
             )}
             <div className="flex items-center italic">
               <Eye size={16} className="mr-1" aria-hidden="true" />
-              {data.views || 0} recent views
+              {t("service.sp.views", "{count} recent views", {
+                count: data.views || 0,
+              })}
             </div>
           </div>
         </div>
@@ -153,20 +175,26 @@ const SPServicePage = () => {
             <div className="flex items-center justify-between pb-8 border-b border-light-700 dark:border-white/5 mb-8">
               <div>
                 <h2 className="text-2xl font-semibold mb-1">
-                  Service by{" "}
+                  {t("service.sp.by")}{" "}
                   {provider?.id ? (
                     <Link
                       to={`/service-provider/${provider.id}`}
                       className="underline underline-offset-4 hover:text-accent"
                     >
-                      {provider.name || "Authorized provider"}
+                      {provider.name || t("service.sp.authorizedProvider")}
                     </Link>
                   ) : (
-                    provider?.name || "Authorized provider"
+                    provider?.name || t("service.sp.authorizedProvider")
                   )}
                 </h2>
                 <p className="text-slate-500 capitalize">
-                  {data.type} session · {categoryLabel}
+                  {t("service.sp.typeLine", "{type} · {category}", {
+                    type:
+                      data.type === "oneTime"
+                        ? t("service.sp.typeOneTime")
+                        : t("service.sp.typeTimeline"),
+                    category: categoryLabel,
+                  })}
                 </p>
               </div>
               <div
@@ -185,27 +213,33 @@ const SPServicePage = () => {
                   aria-hidden="true"
                 />
                 <div>
-                  <h4 className="font-semibold text-lg">Secure process</h4>
+                  <h4 className="font-semibold text-lg">
+                    {t("service.sp.secureTitle")}
+                  </h4>
                   <p className="text-slate-500 text-sm">
-                    Encrypted handling of your documents.
+                    {t("service.sp.secureBody")}
                   </p>
                 </div>
               </div>
               <div className="flex items-start space-x-4">
                 <Globe size={24} className="mt-1 text-accent" aria-hidden="true" />
                 <div>
-                  <h4 className="font-semibold text-lg">100% online</h4>
+                  <h4 className="font-semibold text-lg">
+                    {t("service.sp.onlineTitle")}
+                  </h4>
                   <p className="text-slate-500 text-sm">
-                    Managed digitally for global access.
+                    {t("service.sp.onlineBody")}
                   </p>
                 </div>
               </div>
             </div>
 
             <div className="border-t border-light-700 dark:border-white/5 pt-8">
-              <h3 className="text-2xl font-semibold mb-4">About this service</h3>
+              <h3 className="text-2xl font-semibold mb-4">
+                {t("service.sp.about")}
+              </h3>
               <p className="text-slate-600 dark:text-slate-400 leading-loose text-lg whitespace-pre-line">
-                {data.description || "No description provided."}
+                {data.description || t("service.sp.noDescription")}
               </p>
             </div>
           </div>
@@ -214,16 +248,18 @@ const SPServicePage = () => {
             <div className="sticky top-24 bg-white dark:bg-dark-900 border border-light-700 dark:border-white/5 rounded-[2.5rem] p-8 shadow-xl">
               <div className="mb-6">
                 <p className="text-[10px] font-black uppercase tracking-[0.2em] text-accent mb-2">
-                  Price configurations
+                  {t("service.sp.priceConfigs")}
                 </p>
                 <h2 className="text-2xl font-black uppercase">
-                  {data.type === "oneTime" ? "Fixed variants" : "Timeline based"}
+                  {data.type === "oneTime"
+                    ? t("service.sp.fixedVariants")
+                    : t("service.sp.timelineBased")}
                 </h2>
               </div>
 
               {options.length === 0 ? (
                 <p className="text-sm text-slate-500" role="status">
-                  No booking options configured yet.
+                  {t("service.sp.noOptions")}
                 </p>
               ) : (
                 <ul className="space-y-3 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
@@ -234,10 +270,10 @@ const SPServicePage = () => {
                     >
                       <div className="flex justify-between items-start gap-3">
                         <span className="text-sm font-bold leading-tight">
-                          {option.label || "Session"}
+                          {option.label || t("service.common.session")}
                         </span>
                         <span className="text-base font-black text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
-                          {formatPrice(option.price)}
+                          {formatPrice(option.price, t("service.common.free"))}
                         </span>
                       </div>
                       {data.type === "timeline" && option.startDate && (

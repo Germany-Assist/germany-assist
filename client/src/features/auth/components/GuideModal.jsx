@@ -1,6 +1,8 @@
 import React, { useEffect } from "react";
+import { useT } from "../../../i18n";
 
 const GuideModal = ({ isOpen, onClose, data }) => {
+  const t = useT();
   // Prevent scrolling when modal is open
   useEffect(() => {
     if (isOpen) {
@@ -57,15 +59,15 @@ const GuideModal = ({ isOpen, onClose, data }) => {
               onClick={onClose}
               className="w-full rounded-xl bg-blue-600 py-4 font-bold text-white shadow-lg shadow-blue-200 transition-all hover:bg-blue-700 active:scale-[0.98]"
             >
-              Got it — Let's go!
+              {t("auth.guide.gotIt")}
             </button>
 
             <button
-              onClick={() => alert("Full guide coming soon!")}
+              onClick={() => alert(t("auth.guide.comingSoon"))}
               className="group flex w-full items-center justify-center gap-2 py-2 text-sm font-medium text-slate-400 hover:text-blue-600 transition-colors"
             >
               <span>📄</span>
-              <span className="group-hover:underline">View Full Guide</span>
+              <span className="group-hover:underline">{t("auth.guide.viewFull")}</span>
             </button>
           </div>
         </div>

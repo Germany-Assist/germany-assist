@@ -22,7 +22,7 @@ export default function ImprintPage() {
 
       <main
         id="legal-main"
-        className="mx-auto max-w-3xl px-5 py-12 sm:px-8 sm:py-16"
+        className="mx-auto max-w-3xl break-words px-5 py-12 [overflow-wrap:anywhere] sm:px-8 sm:py-16"
       >
         <div className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm leading-relaxed text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
           <p className="mb-1 font-bold uppercase tracking-wide">
@@ -50,7 +50,10 @@ export default function ImprintPage() {
         <article className="space-y-8 text-[0.95rem] leading-relaxed text-slate-700 dark:text-slate-300">
           <section aria-labelledby="provider-h">
             <h2 id="provider-h" className="mb-2 text-xl font-bold text-slate-900 dark:text-white">
-              Provider identification (Angaben gemäß § 5 DDG)
+              {t(
+                "public.legal.imprint.provider.title",
+                "Provider identification (Angaben gemäß § 5 DDG)",
+              )}
             </h2>
             <address className="not-italic">
               <strong>[Company name]</strong>
@@ -62,49 +65,66 @@ export default function ImprintPage() {
               [Country]
             </address>
             <p className="mt-3">
-              Legal form: <strong>[e.g. GmbH / UG / sole trader]</strong>
+              {t("public.legal.imprint.legalForm", "Legal form:")}{" "}
+              <strong>[e.g. GmbH / UG / sole trader]</strong>
               <br />
-              Represented by: <strong>[Managing director(s)]</strong>
+              {t("public.legal.imprint.representedBy", "Represented by:")}{" "}
+              <strong>[Managing director(s)]</strong>
             </p>
           </section>
 
           <section aria-labelledby="contact-h">
             <h2 id="contact-h" className="mb-2 text-xl font-bold text-slate-900 dark:text-white">
-              Contact
+              {t("public.legal.imprint.contact.title", "Contact")}
             </h2>
             <p>
-              Email: <strong>[Contact email]</strong>
+              {t("public.legal.imprint.email", "Email:")}{" "}
+              <strong>[Contact email]</strong>
               <br />
-              Phone: <strong>[Phone]</strong>
+              {t("public.legal.imprint.phone", "Phone:")} <strong>[Phone]</strong>
               <br />
-              Contact form: <strong>[URL]</strong>
+              {t("public.legal.imprint.contactForm", "Contact form:")}{" "}
+              <strong>[URL]</strong>
             </p>
           </section>
 
           <section aria-labelledby="register-h">
             <h2 id="register-h" className="mb-2 text-xl font-bold text-slate-900 dark:text-white">
-              Register entry and VAT
+              {t("public.legal.imprint.register.title", "Register entry and VAT")}
             </h2>
             <p>
-              Commercial register: <strong>[Register court]</strong>
+              {t("public.legal.imprint.commercialRegister", "Commercial register:")}{" "}
+              <strong>[Register court]</strong>
               <br />
-              Registration number: <strong>[HRB / HRA number]</strong>
+              {t("public.legal.imprint.registrationNumber", "Registration number:")}{" "}
+              <strong>[HRB / HRA number]</strong>
               <br />
-              VAT identification number pursuant to § 27a UStG:{" "}
+              {t(
+                "public.legal.imprint.vat",
+                "VAT identification number pursuant to § 27a UStG:",
+              )}{" "}
               <strong>[VAT ID]</strong>
               <br />
-              Responsible for content pursuant to § 18(2) MStV:{" "}
+              {t(
+                "public.legal.imprint.responsible",
+                "Responsible for content pursuant to § 18(2) MStV:",
+              )}{" "}
               <strong>[Name, address]</strong>
             </p>
           </section>
 
           <section aria-labelledby="dispute-h">
             <h2 id="dispute-h" className="mb-2 text-xl font-bold text-slate-900 dark:text-white">
-              Consumer dispute resolution
+              {t(
+                "public.legal.imprint.dispute.title",
+                "Consumer dispute resolution",
+              )}
             </h2>
             <p>
-              The European Commission provides a platform for online dispute
-              resolution (ODR):{" "}
+              {t(
+                "public.legal.imprint.disputeP1a",
+                "The European Commission provides a platform for online dispute resolution (ODR): ",
+              )}
               <a
                 href="https://ec.europa.eu/consumers/odr"
                 target="_blank"
@@ -113,75 +133,83 @@ export default function ImprintPage() {
               >
                 ec.europa.eu/consumers/odr
               </a>
-              .
+              {t("public.legal.imprint.disputeP1b", ".")}
             </p>
             <p className="mt-3">
-              We are not obliged and generally not willing to participate in
-              dispute resolution proceedings before a consumer arbitration board
-              (Verbraucherschlichtungsstelle) pursuant to the
-              Verbraucherstreitbeilegungsgesetz (VSBG).
+              {t(
+                "public.legal.imprint.disputeP2",
+                "We are not obliged and generally not willing to participate in dispute resolution proceedings before a consumer arbitration board (Verbraucherschlichtungsstelle) pursuant to the Verbraucherstreitbeilegungsgesetz (VSBG).",
+              )}
             </p>
           </section>
 
           <section aria-labelledby="liability-h">
             <h2 id="liability-h" className="mb-2 text-xl font-bold text-slate-900 dark:text-white">
-              Liability for content and links
+              {t(
+                "public.legal.imprint.liability.title",
+                "Liability for content and links",
+              )}
             </h2>
             <p>
-              As a service provider we are responsible for our own content on
-              these pages under general law. We are not obliged to monitor
-              transmitted or stored third-party information or to investigate
-              circumstances that indicate illegal activity. Obligations to
-              remove or block the use of information under general law remain
-              unaffected.
+              {t(
+                "public.legal.imprint.liability.p1",
+                "As a service provider we are responsible for our own content on these pages under general law. We are not obliged to monitor transmitted or stored third-party information or to investigate circumstances that indicate illegal activity. Obligations to remove or block the use of information under general law remain unaffected.",
+              )}
             </p>
             <p className="mt-3">
-              Our website contains links to external third-party websites. We
-              have no influence over their content and accept no liability for
-              it. The respective provider or operator is responsible for the
-              content of linked pages. If we become aware of unlawful content,
-              we will remove the relevant link without delay.
+              {t(
+                "public.legal.imprint.liability.p2",
+                "Our website contains links to external third-party websites. We have no influence over their content and accept no liability for it. The respective provider or operator is responsible for the content of linked pages. If we become aware of unlawful content, we will remove the relevant link without delay.",
+              )}
             </p>
           </section>
 
           <section aria-labelledby="copyright-h">
             <h2 id="copyright-h" className="mb-2 text-xl font-bold text-slate-900 dark:text-white">
-              Copyright
+              {t("public.legal.imprint.copyright.title", "Copyright")}
             </h2>
             <p>
-              Content and works created by the operator on these pages are
-              subject to German copyright law. Reproduction, editing,
-              distribution and any form of use outside the limits of copyright
-              require the written consent of the respective author or creator.
-              Downloads and copies of these pages are permitted only for private,
-              non-commercial use.
+              {t(
+                "public.legal.imprint.copyright.p1",
+                "Content and works created by the operator on these pages are subject to German copyright law. Reproduction, editing, distribution and any form of use outside the limits of copyright require the written consent of the respective author or creator. Downloads and copies of these pages are permitted only for private, non-commercial use.",
+              )}
             </p>
             <p className="mt-3">
-              Where content on this site was not created by the operator,
-              third-party copyright is respected. If you become aware of a
-              copyright infringement, please contact us so we can remove the
-              content.
+              {t(
+                "public.legal.imprint.copyright.p2",
+                "Where content on this site was not created by the operator, third-party copyright is respected. If you become aware of a copyright infringement, please contact us so we can remove the content.",
+              )}
             </p>
           </section>
 
           <section aria-labelledby="notices-h">
             <h2 id="notices-h" className="mb-2 text-xl font-bold text-slate-900 dark:text-white">
-              Other required notices
+              {t("public.legal.imprint.notices.title", "Other required notices")}
             </h2>
             <p>
-              Responsible supervisory authority (if applicable):{" "}
+              {t(
+                "public.legal.imprint.notices.p1a",
+                "Responsible supervisory authority (if applicable): ",
+              )}
               <strong>[Supervisory authority]</strong>
               <br />
-              Professional title and chamber (if applicable):{" "}
+              {t(
+                "public.legal.imprint.notices.p1b",
+                "Professional title and chamber (if applicable): ",
+              )}
               <strong>[Professional title, chamber, state]</strong>
               <br />
-              Professional liability insurance (if applicable):{" "}
+              {t(
+                "public.legal.imprint.notices.p1c",
+                "Professional liability insurance (if applicable): ",
+              )}
               <strong>[Insurer, coverage area]</strong>
             </p>
             <p className="mt-3">
-              Platform content is available in English, German and Arabic. Legal
-              texts are currently provided in English only; a professional
-              translation is pending, as noted above.
+              {t(
+                "public.legal.imprint.notices.p2",
+                "Platform content is available in English, German and Arabic. Legal texts are currently provided in English only; a professional translation is pending, as noted above.",
+              )}
             </p>
           </section>
         </article>

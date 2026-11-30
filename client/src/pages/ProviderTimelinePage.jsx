@@ -8,8 +8,10 @@ import { Loader2, Sparkles } from "lucide-react";
 import StatusModal from "../components/ui/StatusModal";
 import { getErrorMessage } from "../api/errorMessages";
 import serviceProviderApis from "../api/serviceProviderApis";
+import { useT } from "../i18n";
 
 const ProviderTimeline = () => {
+  const t = useT();
   const [data, setData] = useState({
     posts: { posts: [] },
     pinnedPosts: { posts: [] },
@@ -38,7 +40,7 @@ const ProviderTimeline = () => {
       } catch (error) {
         setStatusModalProps({
           isOpen: true,
-          title: "Timeline Load Error",
+          title: t("timeline.loadErrorTitle", "Could not load the timeline"),
           message: getErrorMessage(error),
           type: "error",
           onClose: () => {
@@ -100,7 +102,7 @@ const ProviderTimeline = () => {
           <div className="max-w-7xl mx-auto relative h-72 md:h-[400px] overflow-hidden rounded-[40px] border border-zinc-100 dark:border-white/5 shadow-2xl shadow-blue-500/5">
             <img
               src={banner}
-              alt="Timeline Cover"
+              alt={t("timeline.coverAlt", "Timeline cover")}
               className="w-full h-full object-cover scale-105 hover:scale-100 transition-transform duration-1000"
             />
             {/* Overlay Glassmorphism */}
@@ -111,11 +113,11 @@ const ProviderTimeline = () => {
                 <div className="flex items-center gap-2 px-3 py-1 bg-blue-500/10 backdrop-blur-md border border-blue-500/20 rounded-full w-fit">
                   <Sparkles size={12} className="text-blue-500" />
                   <span className="text-[10px] font-black text-blue-600 uppercase tracking-widest">
-                    Active Branch
+                    {t("timeline.activeBranch", "Active branch")}
                   </span>
                 </div>
                 <h1 className="text-4xl md:text-6xl font-black text-zinc-900 dark:text-white tracking-tighter">
-                  Relocation <span className="text-blue-600">Journey</span>
+                  {t("timeline.relocationJourney", "Relocation Journey")}
                 </h1>
               </div>
             </div>

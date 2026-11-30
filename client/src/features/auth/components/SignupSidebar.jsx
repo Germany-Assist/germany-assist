@@ -1,28 +1,38 @@
 import React from "react";
+import { useT } from "../../../i18n";
 
 const SignupSidebar = ({ currentStep }) => {
+  const t = useT();
   const steps = [
     {
       num: 1,
-      label: "Quick Questions",
-      subLabel: "2 questions to find your path",
+      labelKey: "auth.sidebar.quickQuestions",
+      subLabelKey: "auth.sidebar.quickQuestionsSub",
     },
-    { num: 2, label: "Basic Info", subLabel: "Name, email & password" },
+    {
+      num: 2,
+      labelKey: "auth.sidebar.basicInfo",
+      subLabelKey: "auth.sidebar.basicInfoSub",
+    },
     {
       num: 3,
-      label: "Additional Info",
-      subLabel: "Location & documents (optional)",
+      labelKey: "auth.sidebar.additionalInfo",
+      subLabelKey: "auth.sidebar.additionalInfoSub",
     },
-    { num: 4, label: "Verification", subLabel: "Confirm your email" },
+    {
+      num: 4,
+      labelKey: "auth.sidebar.verification",
+      subLabelKey: "auth.sidebar.verificationSub",
+    },
   ];
 
   return (
     <div className="flex flex-col text-left h-full w-full  ">
       <div className="text-base font-bold text-[#111827] mb-1.5 ">
-        Create your account
+        {t("auth.sidebar.title")}
       </div>
       <div className="text-sm text-[#6B7280] leading-relaxed mb-6 pb-6">
-        Your trusted, verified gateway to opportunities in Germany.
+        {t("auth.sidebar.subtitle")}
       </div>
 
       <div className="flex flex-col flex-1">
@@ -57,10 +67,10 @@ const SignupSidebar = ({ currentStep }) => {
                   step.num === currentStep ? "text-[#111827]" : "text-[#6B7280]"
                 }`}
               >
-                {step.label}
+                {t(step.labelKey)}
               </div>
               <div className="text-xs text-[#9CA3AF] mt-0.5">
-                {step.subLabel}
+                {t(step.subLabelKey)}
               </div>
             </div>
           </div>
@@ -73,19 +83,19 @@ const SignupSidebar = ({ currentStep }) => {
           <span className="w-6 h-6 rounded-md bg-[#EBF1FD] flex items-center justify-center text-xs">
             🔒
           </span>
-          <span className="leading-tight">Escrow-protected transactions</span>
+          <span className="leading-tight">{t("auth.sidebar.escrow")}</span>
         </div>
         <div className="flex items-center gap-3 text-sm text-[#6B7280]">
           <span className="w-6 h-6 rounded-md bg-[#EBF1FD] flex items-center justify-center text-xs">
             ✅
           </span>
-          <span className="leading-tight">Verified providers only</span>
+          <span className="leading-tight">{t("auth.sidebar.verifiedProviders")}</span>
         </div>
         <div className="flex items-center gap-3 text-sm text-[#6B7280]">
           <span className="w-6 h-6 rounded-md bg-[#EBF1FD] flex items-center justify-center text-xs">
             🆓
           </span>
-          <span className="leading-tight">Free individual registration</span>
+          <span className="leading-tight">{t("auth.sidebar.freeRegistration")}</span>
         </div>
       </div>
     </div>

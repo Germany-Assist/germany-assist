@@ -1,8 +1,8 @@
-export const getErrorMessage = (error) => {
+export const getErrorMessage = (error, fallback = "Operation Failed") => {
   const data = error.response?.data;
-  if (!data) return "Operation Failed";
+  if (!data) return fallback;
   const backendMessage = data?.message;
-  if (!backendMessage) return error.response?.data || "Operation Failed";
+  if (!backendMessage) return error.response?.data || fallback;
 
   let arrayOfMessages;
   if (Array.isArray(backendMessage.errors)) {
@@ -11,6 +11,6 @@ export const getErrorMessage = (error) => {
   if (arrayOfMessages) {
     return arrayOfMessages;
   } else {
-    return error.response?.data?.message || "Something went wrong";
+    return error.response?.data?.message || fallback;
   }
 };

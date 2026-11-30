@@ -2,8 +2,10 @@ import React, { useEffect, useState } from "react";
 import ServiceWizard from "../../../service/creation/ServiceWizard";
 import { useLocation } from "react-router-dom";
 import serviceProviderApis from "../../../../api/serviceProviderApis";
+import { useT } from "../../../../i18n";
 
 export default function SPCreateService() {
+  const t = useT();
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
   const id = searchParams.get("id");
@@ -32,7 +34,7 @@ export default function SPCreateService() {
       <div className="w-full min-h-[60vh] flex flex-col items-center justify-center space-y-4">
         <div className="w-10 h-10 border-4 border-slate-200 border-t-slate-900 rounded-full animate-spin" />
         <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">
-          Loading Service Data
+          {t("provider.legacy.loadingServiceData")}
         </p>
       </div>
     );

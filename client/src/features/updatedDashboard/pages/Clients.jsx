@@ -19,6 +19,7 @@ import {
   revokeClientInvite,
   regenerateClientInvite,
 } from "../../../api/providerPortalApi";
+import { useT } from "../../../i18n";
 import {
   PageHeader,
   Card,
@@ -41,13 +42,14 @@ import {
 } from "../ui";
 
 const TABS = [
-  { value: "all", label: "All" },
-  { value: "accepted", label: "Sign up complete" },
-  { value: "pending", label: "Invite sent" },
-  { value: "revoked", label: "Revoked" },
+  { value: "all", labelKey: "provider.common.all" },
+  { value: "accepted", labelKey: "provider.clients.tabAccepted" },
+  { value: "pending", labelKey: "provider.clients.tabInviteSent" },
+  { value: "revoked", labelKey: "provider.clients.revoked" },
 ];
 
 export default function Clients() {
+  const t = useT();
   const { snack, showSnack } = useSnack();
   const [link, setLink] = useState(null);
   const [invites, setInvites] = useState([]);
@@ -74,11 +76,11 @@ export default function Clients() {
       setInvites(inviteData.data || []);
       setStats(inviteData.stats || { total: 0, accepted: 0, pending: 0, thisMonth: 0 });
     } catch (err) {
-      setError(errorText(err));
+      setError(errorText(err, t));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     load();
@@ -104,9 +106,9 @@ export default function Clients() {
       await navigator.clipboard.writeText(value);
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
-      showSnack("Invite link copied.");
+      showSnack(t("provider.clients.linkCopied"));
     } catch {
-      showSnack("Could not copy the link. Please copy it manually.", "error");
+      showSnack(t("provider.clients.copyFailed"), "error");
     }
   };
 
@@ -114,9 +116,9 @@ export default function Clients() {
     try {
       const data = await regenerateInviteLink();
       setLink(data);
-      showSnack("A new invite link was generated. The old link no longer works.");
+      showSnack(t("provider.clients.linkRegenerated"));
     } catch (err) {
-      showSnack(errorText(err), "error");
+      showSnack(errorText(err, t), "error");
     }
   };
 
@@ -126,7 +128,7 @@ export default function Clients() {
       .map((email) => email.trim())
       .filter(Boolean);
     if (parsed.length === 0) {
-      showSnack("Add at least one email address.", "error");
+      showSnack(t("provider.clients.emailRequired"), "error");
       return;
     }
     setSending(true);
@@ -134,10 +136,10 @@ export default function Clients() {
       await sendClientInvites(parsed);
       setInviteOpen(false);
       setEmails("");
-      showSnack(`Invite${parsed.length === 1 ? "" : "s"} created for ${parsed.length} recipient${parsed.length === 1 ? "" : "s"}.`);
+      showSnack(t("provider.clients.invitesCreated", { count: parsed.length }));
       load();
     } catch (err) {
-      showSnack(errorText(err), "error");
+      showSnack(errorText(err, t), "error");
     } finally {
       setSending(false);
     }
@@ -147,10 +149,10 @@ export default function Clients() {
     setBusyId(invite.id);
     try {
       await revokeClientInvite(invite.id);
-      showSnack("Invite revoked.");
+      showSnack(t("provider.clients.revokedToast"));
       load();
     } catch (err) {
-      showSnack(errorText(err), "error");
+      showSnack(errorText(err, t), "error");
     } finally {
       setBusyId(null);
     }
@@ -160,10 +162,10 @@ export default function Clients() {
     setBusyId(invite.id);
     try {
       await regenerateClientInvite(invite.id);
-      showSnack("A fresh invite code was generated for this client.");
+      showSnack(t("provider.clients.codeRegenerated"));
       load();
     } catch (err) {
-      showSnack(errorText(err), "error");
+      showSnack(errorText(err, t), "error");
     } finally {
       setBusyId(null);
     }
@@ -173,15 +175,15 @@ export default function Clients() {
     <div style={{ animation: "fadeUp 0.3s ease both" }}>
       {snack}
       <PageHeader
-        title="Clients"
-        subtitle="Manage your client relationships and grow your practice with personal invites."
+        title={t("provider.nav.clients")}
+        subtitle={t("provider.clients.subtitle")}
         actions={
           <>
             <Button variant="secondary" icon={RefreshCw} onClick={load}>
-              Refresh
+              {t("provider.common.refresh")}
             </Button>
             <Button icon={UserPlus} onClick={() => setInviteOpen(true)}>
-              Invite Client
+              {t("provider.clients.invite")}
             </Button>
           </>
         }
@@ -198,16 +200,16 @@ export default function Clients() {
           marginBottom: "16px",
         }}
       >
-        <StatCard label="Total clients" value={stats.accepted} hint="All time" icon={Users} tone={C.green} />
-        <StatCard label="Invite links sent" value={stats.pending} hint="Awaiting signup" icon={Mail} tone={C.warn} />
-        <StatCard label="This month" value={stats.thisMonth} hint="New invites" icon={Send} tone={C.blue} />
-        <StatCard label="Conversion" value={`${stats.accepted + stats.pending > 0 ? Math.round((stats.accepted / (stats.accepted + stats.pending)) * 100) : 0}%`} hint="Invites accepted" icon={Check} tone={C.sky} />
+        <StatCard label={t("provider.clients.totalClients")} value={stats.accepted} hint={t("provider.clients.allTime")} icon={Users} tone={C.green} />
+        <StatCard label={t("provider.clients.invitesSent")} value={stats.pending} hint={t("provider.clients.awaitingSignup")} icon={Mail} tone={C.warn} />
+        <StatCard label={t("provider.stat.thisMonth")} value={stats.thisMonth} hint={t("provider.clients.newInvites")} icon={Send} tone={C.blue} />
+        <StatCard label={t("provider.clients.conversion")} value={`${stats.accepted + stats.pending > 0 ? Math.round((stats.accepted / (stats.accepted + stats.pending)) * 100) : 0}%`} hint={t("provider.clients.invitesAccepted")} icon={Check} tone={C.sky} />
       </div>
 
       <Card style={{ marginBottom: "14px" }}>
         <CardHeader
-          title="Your personal signup link"
-          subtitle="Share this link and every client who joins through it is attributed to you."
+          title={t("provider.clients.linkTitle")}
+          subtitle={t("provider.clients.linkHint")}
         />
         <div style={{ padding: "13px 16px 16px" }}>
           <div
@@ -239,13 +241,15 @@ export default function Clients() {
             </div>
             <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
               <Button icon={copied ? Check : Copy} onClick={() => copy(link?.link || "")} disabled={!link?.link}>
-                {copied ? "Copied" : "Copy link"}
+                {copied
+                  ? t("provider.common.copied")
+                  : t("provider.clients.copyLink")}
               </Button>
               <Button variant="secondary" icon={QrCode} onClick={() => setQrOpen(true)}>
-                QR code
+                {t("provider.clients.qr")}
               </Button>
               <Button variant="secondary" icon={RefreshCw} onClick={regenerate}>
-                New link
+                {t("provider.clients.newLink")}
               </Button>
             </div>
           </div>
@@ -253,25 +257,29 @@ export default function Clients() {
       </Card>
 
       <Tabs
-        items={TABS.map((item) => ({ ...item, count: counts[item.value] }))}
+        items={TABS.map((item) => ({
+          ...item,
+          label: t(item.labelKey),
+          count: counts[item.value],
+        }))}
         value={tab}
         onChange={setTab}
       />
 
       <Card>
         <CardHeader
-          title={`${filtered.length} client${filtered.length === 1 ? "" : "s"}`}
-          subtitle="Invited clients and their signup progress."
+          title={t("provider.clients.count", { count: filtered.length })}
+          subtitle={t("provider.clients.tableHint")}
         />
         {loading ? (
-          <Loading label="Loading clients…" />
+          <Loading label={t("provider.clients.loading")} />
         ) : filtered.length === 0 ? (
           <EmptyState
-            title="No client invites yet"
-            text="Send a personal invite by email or share your signup link."
+            title={t("provider.clients.emptyTitle")}
+            text={t("provider.clients.emptyText")}
             action={
               <Button icon={UserPlus} onClick={() => setInviteOpen(true)}>
-                Invite a client
+                {t("provider.clients.inviteAction")}
               </Button>
             }
           />
@@ -280,9 +288,15 @@ export default function Clients() {
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12px" }}>
               <thead>
                 <tr style={{ color: C.muted, textAlign: "left" }}>
-                  {["Client", "Invitation date", "Sign-up date", "Status", "Action"].map((header) => (
+                  {[
+                    "provider.table.client",
+                    "provider.clients.invitationDate",
+                    "provider.clients.signupDate",
+                    "provider.table.status",
+                    "provider.table.action",
+                  ].map((headerKey) => (
                     <th
-                      key={header}
+                      key={headerKey}
                       style={{
                         padding: "9px 14px",
                         fontSize: "10px",
@@ -293,7 +307,7 @@ export default function Clients() {
                         whiteSpace: "nowrap",
                       }}
                     >
-                      {header}
+                      {t(headerKey)}
                     </th>
                   ))}
                 </tr>
@@ -326,10 +340,10 @@ export default function Clients() {
                         }
                       >
                         {invite.status === "accepted"
-                          ? "Signed up"
+                          ? t("provider.clients.signedUp")
                           : invite.status === "revoked"
-                            ? "Revoked"
-                            : "Invite sent"}
+                            ? t("provider.clients.revoked")
+                            : t("provider.clients.tabInviteSent")}
                       </Badge>
                     </td>
                     <td style={{ padding: "11px 14px", borderBottom: `1px solid rgba(2,76,238,0.06)` }}>
@@ -341,7 +355,7 @@ export default function Clients() {
                             onClick={() => copy(invite.link)}
                             style={{ padding: "5px 9px", fontSize: "11px" }}
                           >
-                            Copy
+                            {t("provider.common.copy")}
                           </Button>
                         )}
                         {invite.status === "pending" && (
@@ -353,7 +367,7 @@ export default function Clients() {
                               onClick={() => resend(invite)}
                               style={{ padding: "5px 9px", fontSize: "11px" }}
                             >
-                              New code
+                              {t("provider.clients.newCode")}
                             </Button>
                             <Button
                               variant="ghost"
@@ -362,7 +376,7 @@ export default function Clients() {
                               onClick={() => revoke(invite)}
                               style={{ padding: "5px 9px", fontSize: "11px" }}
                             >
-                              Revoke
+                              {t("provider.clients.revoke")}
                             </Button>
                           </>
                         )}
@@ -379,11 +393,11 @@ export default function Clients() {
       <Modal
         open={inviteOpen}
         onClose={() => setInviteOpen(false)}
-        title="Invite a client"
-        subtitle="Each recipient gets a personal signup link. Add up to 20 emails at once."
+        title={t("provider.clients.inviteTitle")}
+        subtitle={t("provider.clients.inviteSubtitle")}
         width={480}
       >
-        <Field label="Recipient emails" required hint="Separate addresses with commas, spaces or new lines.">
+        <Field label={t("provider.clients.emailsLabel")} required hint={t("provider.clients.emailsHint")}>
           <Textarea
             rows={5}
             value={emails}
@@ -393,10 +407,10 @@ export default function Clients() {
         </Field>
         <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", marginTop: "16px" }}>
           <Button variant="secondary" onClick={() => setInviteOpen(false)}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button icon={Send} loading={sending} onClick={sendInvites}>
-            Send invites
+            {t("provider.clients.sendInvites")}
           </Button>
         </div>
       </Modal>
@@ -404,24 +418,24 @@ export default function Clients() {
       <Modal
         open={qrOpen}
         onClose={() => setQrOpen(false)}
-        title="Scan to sign up"
-        subtitle="Clients can point any camera at this code to open your signup page."
+        title={t("provider.clients.qrTitle")}
+        subtitle={t("provider.clients.qrSubtitle")}
         width={360}
       >
         <div style={{ textAlign: "center" }}>
           {link?.link && (
             <img
-              alt="Invite QR code"
+              alt={t("provider.clients.qrAlt")}
               src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(link.link)}`}
               style={{ width: "200px", height: "200px", borderRadius: "10px", border: `1px solid ${C.border}` }}
             />
           )}
           <div style={{ marginTop: "12px", display: "flex", gap: "6px", justifyContent: "center" }}>
             <Button icon={Copy} onClick={() => copy(link?.link || "")}>
-              Copy link
+              {t("provider.clients.copyLink")}
             </Button>
             <a href={link?.link} target="_blank" rel="noreferrer">
-              <Button variant="secondary">Open page</Button>
+              <Button variant="secondary">{t("provider.clients.openPage")}</Button>
             </a>
           </div>
         </div>

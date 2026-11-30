@@ -1,4 +1,8 @@
+import { useT } from "../../../i18n/index.jsx";
+import { statusLabel } from "../../../features/Dashboard/clientUi";
+
 const OrderStatusBadge = ({ status }) => {
+  const t = useT();
   const styles = {
     active: "bg-blue-500/10 text-blue-500 border-blue-500/20",
     pending_completion: "bg-amber-500/10 text-amber-600 border-amber-500/20",
@@ -14,7 +18,7 @@ const OrderStatusBadge = ({ status }) => {
       <span
         className={`w-1 h-1 rounded-full bg-current ${status === "active" ? "animate-pulse" : ""}`}
       />
-      {status.replace("_", " ")}
+      {statusLabel(status, t)}
     </div>
   );
 };

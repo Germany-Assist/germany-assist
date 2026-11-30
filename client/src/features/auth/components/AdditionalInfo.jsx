@@ -155,9 +155,9 @@ const AdditionalInfo = ({
             </React.Fragment>
           ))}
           <span className="text-sm text-gray-500 ml-2" role="status">
-            {currentSubStep === 1 && "Profile"}
-            {currentSubStep === 2 && "Categories"}
-            {currentSubStep === 3 && "Verification"}
+            {currentSubStep === 1 && t("auth.additional.stepProfile")}
+            {currentSubStep === 2 && t("auth.additional.stepCategories")}
+            {currentSubStep === 3 && t("auth.sidebar.verification")}
           </span>
         </div>
       )}
@@ -187,11 +187,13 @@ const AdditionalInfo = ({
       <div className="fade-in">
         {currentSubStep === 1 && (
           <>
-            <h2 className="text-xl font-bold mb-1">Profile setup</h2>
+            <h2 className="text-xl font-bold mb-1">
+              {t("auth.additional.profileTitle")}
+            </h2>
             <p className="text-sm text-gray-500 mb-6">
               {role === "provider"
-                ? "Add a photo and description so clients can learn more about you. These details are optional at sign-up."
-                : "Upload a profile photo and, if you like, your ID to activate your account."}
+                ? t("auth.additional.profileProviderDesc")
+                : t("auth.additional.profileIndividualDesc")}
             </p>
 
             <div className="mb-6">
@@ -208,16 +210,16 @@ const AdditionalInfo = ({
                   htmlFor="provider-about"
                   className="block text-sm font-medium mb-2"
                 >
-                  About{" "}
+                  {t("auth.additional.aboutLabel")}{" "}
                   <span className="text-gray-400 font-normal">
-                    (optional, 80–600 characters recommended)
+                    {t("auth.additional.aboutHint")}
                   </span>
                 </label>
                 <textarea
                   id="provider-about"
                   value={formData.about}
                   onChange={(e) => updateField("about", e.target.value)}
-                  placeholder="Share your experience and qualifications…"
+                  placeholder={t("auth.additional.aboutPlaceholder")}
                   rows={4}
                   className={`${inputBaseStyle} resize-none`}
                   maxLength={600}
@@ -225,7 +227,7 @@ const AdditionalInfo = ({
                 <div className="flex justify-between mt-1">
                   <span className="text-[11px] text-gray-400">
                     {formData.about.length > 0 && formData.about.length < 80
-                      ? "Minimum 80 characters recommended"
+                      ? t("auth.additional.aboutMin")
                       : ""}
                   </span>
                   <span className="text-xs text-gray-400">
@@ -238,8 +240,8 @@ const AdditionalInfo = ({
             {role === "individual" && (
               <div className="mb-6">
                 <FileUpload
-                  title="Passport or national ID"
-                  subtitle="Optional — upload a clear scan or photo (PDF, JPG or PNG). It speeds up verification and is never shared publicly."
+                  title={t("auth.additional.idTitle")}
+                  subtitle={t("auth.additional.idOptionalDesc")}
                   badge
                   badgeText={t("common.optional")}
                   files={formData.idDocument ? [formData.idDocument] : []}
@@ -258,10 +260,11 @@ const AdditionalInfo = ({
 
         {currentSubStep === 2 && (
           <>
-            <h2 className="text-xl font-bold mb-1">Your category</h2>
+            <h2 className="text-xl font-bold mb-1">
+              {t("auth.additional.categoryTitle")}
+            </h2>
             <p className="text-sm text-gray-500 mb-6">
-              Select the service(s) you offer. We'll show you which credentials
-              to upload to earn verified badges.
+              {t("auth.additional.categoryDesc")}
             </p>
             <div className="mb-6">
               <CategorySelect
@@ -274,16 +277,16 @@ const AdditionalInfo = ({
 
         {currentSubStep === 3 && (
           <>
-            <h2 className="text-xl font-bold mb-1">Identity verification</h2>
+            <h2 className="text-xl font-bold mb-1">
+              {t("auth.additional.identityTitle")}
+            </h2>
             <p className="text-sm text-gray-500 mb-6">
-              An ID document is required before a provider profile can be
-              published. Documents are reviewed securely by our team and never
-              shared publicly.
+              {t("auth.additional.identityDesc")}
             </p>
             <div className="flex flex-col gap-4 mb-6">
               <FileUpload
-                title="Passport or national ID"
-                subtitle="Required before your provider profile can be published. Upload a clear photo or scan — PDF, JPG or PNG."
+                title={t("auth.additional.idTitle")}
+                subtitle={t("auth.additional.idRequiredDesc")}
                 badge
                 badgeText={t("common.required")}
                 error={errors.idDocument}
@@ -297,8 +300,8 @@ const AdditionalInfo = ({
                 onRemove={() => updateField("idDocument", null)}
               />
               <FileUpload
-                title="Proof of residence"
-                subtitle="Optional — a utility bill or official document from the last 3 months (PDF, JPG or PNG)."
+                title={t("auth.additional.proofTitle")}
+                subtitle={t("auth.additional.proofDesc")}
                 badge
                 badgeText={t("common.optional")}
                 files={
@@ -313,11 +316,11 @@ const AdditionalInfo = ({
                 onRemove={() => updateField("proofOfResidence", null)}
               />
               <FileUpload
-                title="Business registration"
+                title={t("auth.additional.businessTitle")}
                 subtitle={
                   subRole === "company"
-                    ? "Required for company accounts — upload your Gewerbeanmeldung or equivalent registration document."
-                    : "Optional — upload a registration document if you have one."
+                    ? t("auth.additional.businessDescCompany")
+                    : t("auth.additional.businessDescOptional")
                 }
                 badge
                 badgeText={
@@ -365,8 +368,8 @@ const AdditionalInfo = ({
             {isSubmitting
               ? t("common.loading")
               : currentSubStep === (role === "provider" ? 3 : 1)
-                ? "Submit & continue →"
-                : "Next step →"}
+                ? `${t("auth.additional.submit")} →`
+                : `${t("auth.additional.next")} →`}
           </button>
           <button
             type="button"

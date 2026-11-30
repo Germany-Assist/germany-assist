@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { getMyEvents } from "../../../api/providerPortalApi";
 import EventRegistrationModal from "../../events/EventRegistrationModal";
+import { useT } from "../../../i18n";
 import {
   PageHeader,
   Card,
@@ -29,12 +30,20 @@ import {
 } from "../ui";
 
 const TABS = [
-  { value: "all", label: "All" },
-  { value: "active", label: "Active" },
-  { value: "completed", label: "Completed" },
-  { value: "cancelled", label: "Cancelled" },
-  { value: "archived", label: "Archived" },
+  { value: "all", labelKey: "provider.common.all" },
+  { value: "active", labelKey: "provider.status.active" },
+  { value: "completed", labelKey: "provider.status.completed" },
+  { value: "cancelled", labelKey: "provider.status.cancelled" },
+  { value: "archived", labelKey: "provider.status.archived" },
 ];
+
+const statusKey = (status) =>
+  ({
+    active: "provider.status.active",
+    completed: "provider.status.completed",
+    cancelled: "provider.status.cancelled",
+    archived: "provider.status.archived",
+  })[status] || status;
 
 const statusTone = {
   active: "green",
@@ -44,6 +53,7 @@ const statusTone = {
 };
 
 export default function MyEvents() {
+  const t = useT();
   const [events, setEvents] = useState([]);
   const [stats, setStats] = useState({
     active: 0,
@@ -66,11 +76,11 @@ export default function MyEvents() {
         data.stats || { active: 0, completed: 0, totalRegistrations: 0 },
       );
     } catch (err) {
-      setError(errorText(err));
+      setError(errorText(err, t));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     load();
@@ -96,17 +106,17 @@ export default function MyEvents() {
   return (
     <div style={{ animation: "fadeUp 0.3s ease both" }}>
       <PageHeader
-        title="Events"
-        subtitle="Free live sessions published by the Germany Assist team. Recordings appear in your event library when they are published."
+        title={t("home.events")}
+        subtitle={t("provider.events.subtitle")}
         actions={
           <>
             <Link to="/updated-dashboard/event-library">
               <Button variant="secondary" icon={Video}>
-                Event library
+                {t("provider.events.library")}
               </Button>
             </Link>
             <Button variant="secondary" icon={RefreshCw} onClick={load}>
-              Refresh
+              {t("provider.common.refresh")}
             </Button>
           </>
         }
@@ -129,8 +139,7 @@ export default function MyEvents() {
         }}
       >
         <Info size={14} color={C.blue} style={{ flexShrink: 0, marginTop: "1px" }} />
-        Events are created and managed by Germany Assist admins. You can browse the
-        schedule and share event links with your clients.
+        {t("provider.events.info")}
       </div>
 
       <div
@@ -143,41 +152,45 @@ export default function MyEvents() {
         }}
       >
         <StatCard
-          label="Active events"
+          label={t("provider.stat.activeEvents")}
           value={stats.active}
-          hint="Open for registration"
+          hint={t("provider.events.openRegistration")}
           icon={Calendar}
           tone={C.green}
         />
         <StatCard
-          label="Total registrations"
+          label={t("provider.stat.totalRegistrations")}
           value={stats.totalRegistrations}
-          hint="All time"
+          hint={t("provider.clients.allTime")}
           icon={Users}
           tone={C.blue}
         />
         <StatCard
-          label="Completed"
+          label={t("provider.status.completed")}
           value={stats.completed}
-          hint="Recordings available"
+          hint={t("provider.events.recordingsAvailable")}
           icon={Video}
           tone={C.sky}
         />
       </div>
 
       <Tabs
-        items={TABS.map((item) => ({ ...item, count: counts[item.value] }))}
+        items={TABS.map((item) => ({
+          ...item,
+          label: t(item.labelKey),
+          count: counts[item.value],
+        }))}
         value={tab}
         onChange={setTab}
       />
 
       {loading ? (
-        <Loading label="Loading events…" />
+        <Loading label={t("provider.events.loading")} />
       ) : filtered.length === 0 ? (
         <Card>
           <EmptyState
-            title="No events in this view"
-            text="New platform events will appear here as soon as the Germany Assist team publishes them."
+            title={t("provider.events.emptyTitle")}
+            text={t("provider.events.emptyText")}
           />
         </Card>
       ) : (
@@ -210,14 +223,14 @@ export default function MyEvents() {
                   }}
                 >
                   <Badge tone={statusTone[event.status] || "gray"}>
-                    {event.status}
+                    {t(statusKey(event.status))}
                   </Badge>
-                  <Badge tone="sky">FREE</Badge>
+                  <Badge tone="sky">{t("provider.events.freeBadge")}</Badge>
                 </div>
                 {event.status === "active" && (
                   <div style={{ position: "absolute", top: "9px", right: "9px" }}>
                     <Badge tone="red">
-                      <Radio size={9} /> Live soon
+                      <Radio size={9} /> {t("provider.events.liveSoon")}
                     </Badge>
                   </div>
                 )}
@@ -284,7 +297,7 @@ export default function MyEvents() {
                     onClick={() => setDetail(event)}
                     style={{ padding: "5px 10px", fontSize: "11px" }}
                   >
-                    Details
+                    {t("provider.common.details")}
                   </Button>
                   <Button
                     variant="ghost"
@@ -293,7 +306,9 @@ export default function MyEvents() {
                     disabled={event.registrationOpen === false}
                     style={{ padding: "5px 10px", fontSize: "11px" }}
                   >
-                    {event.registrationOpen === false ? "Closed" : "Register"}
+                    {event.registrationOpen === false
+                      ? t("provider.events.closed")
+                      : t("provider.events.register")}
                   </Button>
                 </div>
               </div>
@@ -313,10 +328,10 @@ export default function MyEvents() {
           <div>
             <div style={{ display: "flex", gap: "6px", marginBottom: "10px" }}>
               <Badge tone={statusTone[detail.status] || "gray"}>
-                {detail.status}
+                {t(statusKey(detail.status))}
               </Badge>
-              <Badge tone="sky">FREE</Badge>
-              {detail.isRecorded && <Badge tone="blue">Always recorded</Badge>}
+              <Badge tone="sky">{t("provider.events.freeBadge")}</Badge>
+              {detail.isRecorded && <Badge tone="blue">{t("provider.events.alwaysRecorded")}</Badge>}
             </div>
             <p
               style={{
@@ -329,17 +344,20 @@ export default function MyEvents() {
               {detail.description}
             </p>
             <div style={{ display: "grid", gap: "7px", fontSize: "12px" }}>
-              <SummaryRow label="Host" value={detail.hostName} />
+              <SummaryRow label={t("provider.events.host")} value={detail.hostName} />
               <SummaryRow
-                label="Registration deadline"
+                label={t("provider.events.deadline")}
                 value={formatDate(detail.registrationDeadline)}
               />
               <SummaryRow
-                label="Capacity"
-                value={`${detail.registeredCount} / ${detail.capacity} registered`}
+                label={t("provider.events.capacity")}
+                value={t("provider.events.registeredOf", {
+                  registered: detail.registeredCount,
+                  capacity: detail.capacity,
+                })}
               />
               {detail.notes && (
-                <SummaryRow label="Notes" value={detail.notes} />
+                <SummaryRow label={t("provider.events.notes")} value={detail.notes} />
               )}
             </div>
             <div
@@ -361,8 +379,8 @@ export default function MyEvents() {
                 disabled={detail.registrationOpen === false}
               >
                 {detail.registrationOpen === false
-                  ? "Registration closed"
-                  : "Register for this event"}
+                  ? t("provider.events.registrationClosed")
+                  : t("provider.events.registerEvent")}
               </Button>
             </div>
           </div>

@@ -15,6 +15,7 @@ import {
   createNewReviewApi,
   updateExistingReviewApi,
 } from "../../../api/profile";
+import { useT } from "../../../i18n/index.jsx";
 
 const MAX_BODY_LENGTH = 500;
 
@@ -86,6 +87,7 @@ const ReviewsSection = ({
   onReviewSubmitted,
   isRefreshing = false,
 }) => {
+  const t = useT();
   const [isSidePanelOpen, setIsSidePanelOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [formRating, setFormRating] = useState(5);
@@ -123,12 +125,16 @@ const ReviewsSection = ({
     const trimmedBody = formBody.trim();
 
     if (!trimmedBody) {
-      setValidationError("Please write a few words about your experience.");
+      setValidationError(t("service.review.validationEmpty"));
       return;
     }
     if (trimmedBody.length > MAX_BODY_LENGTH) {
       setValidationError(
-        `Your review is too long. Please keep it under ${MAX_BODY_LENGTH} characters.`,
+        t(
+          "service.review.validationLong",
+          "Your review is too long. Please keep it under {max} characters.",
+          { max: MAX_BODY_LENGTH },
+        ),
       );
       return;
     }
@@ -151,22 +157,26 @@ const ReviewsSection = ({
 
       setSuccessMessage(
         isEditing
-          ? "Your review was updated."
-          : "Thank you! Your review has been published.",
+          ? t("service.review.updated")
+          : t("service.review.published"),
       );
       setIsModalOpen(false);
       await onReviewSubmitted?.();
     } catch (err) {
       setSubmitError(
         err?.response?.data?.message ||
-          "We could not save your review. Please try again.",
+          t(
+            "service.review.saveError",
+            "We could not save your review. Please try again.",
+          ),
       );
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const displayRating = rating > 0 ? Number(rating).toFixed(1) : "New";
+  const displayRating =
+    rating > 0 ? Number(rating).toFixed(1) : t("service.common.new");
 
   return (
     <div className="border-t border-light-700 dark:border-white/5 pt-12 mt-12">
@@ -175,7 +185,15 @@ const ReviewsSection = ({
         <div className="flex items-center gap-6">
           <div
             className="flex items-center gap-2"
-            aria-label={`Average rating: ${rating > 0 ? `${displayRating} out of 5` : "no ratings yet"}`}
+            aria-label={
+              rating > 0
+                ? t(
+                    "service.review.ratingAria",
+                    "Average rating: {rating} out of 5",
+                    { rating: displayRating },
+                  )
+                : t("service.review.ratingNone")
+            }
           >
             <Star size={24} className="fill-accent text-accent" aria-hidden="true" />
             <h3 className="text-2xl font-black text-slate-900 dark:text-white">
@@ -189,7 +207,11 @@ const ReviewsSection = ({
             |
           </span>
           <h3 className="text-2xl font-black text-slate-900 dark:text-white uppercase tracking-tight">
-            {totalReviews} {totalReviews === 1 ? "Review" : "Reviews"}
+            {totalReviews === 1
+              ? t("service.review.countOne")
+              : t("service.review.countMany", "{count} Reviews", {
+                  count: totalReviews,
+                })}
           </h3>
         </div>
         {isRefreshing && (
@@ -203,7 +225,7 @@ const ReviewsSection = ({
               className="animate-spin motion-reduce:animate-none"
               aria-hidden="true"
             />
-            Updating reviews…
+            {t("service.review.updating")}
           </span>
         )}
       </div>
@@ -219,7 +241,7 @@ const ReviewsSection = ({
           <button
             type="button"
             onClick={() => setSuccessMessage(null)}
-            aria-label="Dismiss review confirmation"
+            aria-label={t("service.review.dismissAria")}
             className="p-1 rounded-full hover:bg-emerald-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
           >
             <X size={16} aria-hidden="true" />
@@ -231,12 +253,14 @@ const ReviewsSection = ({
         <div className="mb-10 p-8 rounded-[2.5rem] bg-light-900 dark:bg-zinc-900/80 border border-light-700 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-sm">
           <div className="text-center sm:text-left space-y-1">
             <h4 className="font-black text-slate-900 dark:text-white text-xl tracking-tight">
-              {isEditing ? "Update your feedback" : "Share your thoughts"}
+              {isEditing
+                ? t("service.review.updateFeedback")
+                : t("service.review.shareThoughts")}
             </h4>
             <p className="text-slate-600 dark:text-slate-200 text-[15px] font-semibold leading-relaxed">
               {isEditing
-                ? "You've already reviewed this service. Want to change something?"
-                : "Help the community by sharing your experience."}
+                ? t("service.review.alreadyReviewed")
+                : t("service.review.helpCommunity")}
             </p>
           </div>
 
@@ -246,7 +270,9 @@ const ReviewsSection = ({
             className="flex items-center gap-3 bg-accent hover:brightness-110 text-white px-8 py-4 rounded-[1.25rem] font-bold text-xs uppercase tracking-[0.15em] transition-all active:scale-95 shadow-xl shadow-accent/30 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
           >
             <PenLine size={18} aria-hidden="true" />
-            {isEditing ? "Edit review" : "Leave a review"}
+            {isEditing
+              ? t("service.review.edit")
+              : t("service.review.leave")}
           </button>
         </div>
       )}
@@ -260,7 +286,7 @@ const ReviewsSection = ({
         </div>
       ) : (
         <p className="text-slate-500 dark:text-slate-400">
-          No reviews yet. Be the first to share your experience.
+          {t("service.review.none")}
         </p>
       )}
 
@@ -272,7 +298,7 @@ const ReviewsSection = ({
             onClick={() => setIsSidePanelOpen(true)}
             className="group flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-slate-900 dark:text-white hover:text-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded"
           >
-            Show all reviews
+            {t("service.review.showAll")}
             <ChevronRight
               size={18}
               aria-hidden="true"
@@ -311,13 +337,15 @@ const ReviewsSection = ({
                 id={titleId}
                 className="text-3xl font-black text-slate-900 dark:text-white uppercase tracking-tight italic"
               >
-                {isEditing ? "Edit review" : "Leave a review"}
+                {isEditing
+                  ? t("service.review.edit")
+                  : t("service.review.leave")}
               </h3>
               <button
                 type="button"
                 onClick={closeModal}
                 disabled={isSubmitting}
-                aria-label="Close review dialog"
+                aria-label={t("service.review.closeAria")}
                 className="text-slate-400 dark:text-slate-200 hover:text-accent transition-colors p-2 rounded-full disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 <X size={28} aria-hidden="true" />
@@ -325,7 +353,7 @@ const ReviewsSection = ({
             </div>
 
             <p id={descriptionId} className="sr-only">
-              Rate this service from one to five stars and write a short review.
+              {t("service.review.dialogDescription")}
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-10">
@@ -334,7 +362,7 @@ const ReviewsSection = ({
                   id="review-rating-label"
                   className="text-xs font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-300 mb-5 block"
                 >
-                  Rating
+                  {t("service.review.ratingLabel")}
                 </span>
                 <div
                   className="flex gap-4"
@@ -346,7 +374,11 @@ const ReviewsSection = ({
                       key={star}
                       type="button"
                       onClick={() => setFormRating(star)}
-                      aria-label={`Rate ${star} out of 5`}
+                      aria-label={t(
+                        "service.review.rateAria",
+                        "Rate {star} out of 5",
+                        { star },
+                      )}
                       aria-pressed={formRating === star}
                       className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg"
                     >
@@ -369,7 +401,7 @@ const ReviewsSection = ({
                   htmlFor="review-body"
                   className="text-xs font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-300 mb-5 block"
                 >
-                  Your experience
+                  {t("service.review.experienceLabel")}
                 </label>
                 <textarea
                   id="review-body"
@@ -383,13 +415,13 @@ const ReviewsSection = ({
                   aria-invalid={Boolean(validationError)}
                   aria-describedby="review-body-help"
                   className="w-full bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-[1.5rem] p-5 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent transition-all text-lg font-light"
-                  placeholder="What did you think of the service?"
+                  placeholder={t("service.review.placeholder")}
                 />
                 <div
                   id="review-body-help"
                   className="mt-2 flex justify-between text-[11px] text-slate-400"
                 >
-                  <span>Required. Share what stood out.</span>
+                  <span>{t("service.review.requiredHint")}</span>
                   <span aria-live="polite">
                     {formBody.length}/{MAX_BODY_LENGTH}
                   </span>
@@ -429,12 +461,14 @@ const ReviewsSection = ({
                       className="animate-spin motion-reduce:animate-none"
                       aria-hidden="true"
                     />
-                    Saving…
+                    {t("service.review.saving")}
                   </>
                 ) : (
                   <>
                     <Send size={20} aria-hidden="true" />
-                    {isEditing ? "Update review" : "Submit review"}
+                    {isEditing
+                      ? t("service.review.update")
+                      : t("service.review.submit")}
                   </>
                 )}
               </button>

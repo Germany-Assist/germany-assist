@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { getPublicEvents } from "../../../../api/providerPortalApi";
 import EventRegistrationModal from "../../../events/EventRegistrationModal";
+import { useT } from "../../../../i18n/index.jsx";
 import {
   PageHeader,
   Card,
@@ -24,6 +25,7 @@ import {
 } from "../../../updatedDashboard/ui";
 
 export default function ClientEvents() {
+  const t = useT();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -37,11 +39,11 @@ export default function ClientEvents() {
       const data = await getPublicEvents();
       setEvents(data.data || []);
     } catch (err) {
-      setError(errorText(err));
+      setError(errorText(err, t("common.error"), t));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     load();
@@ -50,11 +52,11 @@ export default function ClientEvents() {
   return (
     <div>
       <PageHeader
-        title="Events"
-        subtitle="Free live sessions from the Germany Assist team. Find past sessions in your event library."
+        title={t("home.events")}
+        subtitle={t("client.events.subtitle")}
         actions={
           <Button variant="secondary" icon={RefreshCw} onClick={load}>
-            Refresh
+            {t("client.common.refresh")}
           </Button>
         }
       />
@@ -62,12 +64,12 @@ export default function ClientEvents() {
       <ErrorBox>{error}</ErrorBox>
 
       {loading ? (
-        <Loading label="Loading events…" />
+        <Loading label={t("client.events.loading")} />
       ) : events.length === 0 ? (
         <Card>
           <EmptyState
-            title="No upcoming events"
-            text="New free sessions will appear here as soon as the Germany Assist team publishes them."
+            title={t("client.events.emptyTitle")}
+            text={t("client.events.emptyBody")}
           />
         </Card>
       ) : (
@@ -90,8 +92,8 @@ export default function ClientEvents() {
                 }}
               >
                 <div style={{ position: "absolute", top: "9px", left: "9px", display: "flex", gap: "5px" }}>
-                  <Badge tone="green">Upcoming</Badge>
-                  <Badge tone="sky">FREE</Badge>
+                  <Badge tone="green">{t("client.events.upcoming")}</Badge>
+                  <Badge tone="sky">{t("client.events.free")}</Badge>
                 </div>
               </div>
               <div style={{ padding: "13px 15px" }}>
@@ -123,7 +125,7 @@ export default function ClientEvents() {
                 </div>
                 <div style={{ display: "flex", gap: "6px", marginTop: "12px" }}>
                   <Button variant="secondary" onClick={() => setDetail(event)} style={{ padding: "5px 10px", fontSize: "11px" }}>
-                    Details
+                    {t("client.events.details")}
                   </Button>
                   <Button
                     variant="ghost"
@@ -132,7 +134,9 @@ export default function ClientEvents() {
                     disabled={event.registrationOpen === false}
                     style={{ padding: "5px 10px", fontSize: "11px" }}
                   >
-                    {event.registrationOpen === false ? "Closed" : "Register"}
+                    {event.registrationOpen === false
+                      ? t("client.events.closed")
+                      : t("client.events.register")}
                   </Button>
                 </div>
               </div>
@@ -151,18 +155,28 @@ export default function ClientEvents() {
         {detail && (
           <div>
             <div style={{ display: "flex", gap: "6px", marginBottom: "10px" }}>
-              <Badge tone="green">Upcoming</Badge>
-              <Badge tone="sky">FREE</Badge>
-              {detail.isRecorded && <Badge tone="blue">Always recorded</Badge>}
+              <Badge tone="green">{t("client.events.upcoming")}</Badge>
+              <Badge tone="sky">{t("client.events.free")}</Badge>
+              {detail.isRecorded && (
+                <Badge tone="blue">{t("client.events.alwaysRecorded")}</Badge>
+              )}
             </div>
             <p style={{ fontSize: "12.5px", color: C.muted, lineHeight: 1.6, margin: "0 0 12px" }}>
               {detail.description}
             </p>
             <div style={{ display: "grid", gap: "7px", fontSize: "12px" }}>
-              <Row label="Host" value={detail.hostName} />
-              <Row label="Registration deadline" value={formatDate(detail.registrationDeadline)} />
-              <Row label="Capacity" value={`${detail.registeredCount} / ${detail.capacity}`} />
-              {detail.notes && <Row label="Notes" value={detail.notes} />}
+              <Row label={t("client.events.host")} value={detail.hostName} />
+              <Row
+                label={t("client.events.registrationDeadline")}
+                value={formatDate(detail.registrationDeadline)}
+              />
+              <Row
+                label={t("client.events.capacity")}
+                value={`${detail.registeredCount} / ${detail.capacity}`}
+              />
+              {detail.notes && (
+                <Row label={t("client.events.notes")} value={detail.notes} />
+              )}
             </div>
             <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "16px" }}>
               <Button
@@ -173,7 +187,9 @@ export default function ClientEvents() {
                 }}
                 disabled={detail.registrationOpen === false}
               >
-                {detail.registrationOpen === false ? "Registration closed" : "Register now"}
+                {detail.registrationOpen === false
+                  ? t("client.events.registrationClosed")
+                  : t("client.events.registerNow")}
               </Button>
             </div>
           </div>

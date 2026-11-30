@@ -59,7 +59,7 @@ const ForgotPasswordPage = () => {
   const handleSendCode = async () => {
     setError("");
     if (!validateEmail(email.trim())) {
-      setError("Please enter a valid email address.");
+      setError(t("auth.forgot.emailInvalid"));
       return;
     }
     setIsLoading(true);
@@ -72,7 +72,7 @@ const ForgotPasswordPage = () => {
       if (!mountedRef.current) return;
       setError(
         err.response?.data?.message ||
-          "Failed to send reset code. Please try again.",
+          t("auth.forgot.sendFailed"),
       );
     } finally {
       if (mountedRef.current) setIsLoading(false);
@@ -147,7 +147,7 @@ const ForgotPasswordPage = () => {
       if (!mountedRef.current) return;
       setError(
         err.response?.data?.message ||
-          "Invalid code. Please check and try again.",
+          t("auth.forgot.invalidCode"),
       );
     } finally {
       if (mountedRef.current) setIsLoading(false);
@@ -164,7 +164,7 @@ const ForgotPasswordPage = () => {
       startTimer();
     } catch {
       if (!mountedRef.current) return;
-      setError("Failed to resend code. Please try again.");
+      setError(t("auth.forgot.resendFailed"));
     }
   };
 
@@ -181,11 +181,31 @@ const ForgotPasswordPage = () => {
   };
 
   const passwordRequirements = [
-    { id: "len", label: "At least 8 characters", met: password.length >= 8 },
-    { id: "upper", label: "Contains uppercase letter", met: /[A-Z]/.test(password) },
-    { id: "lower", label: "Contains lowercase letter", met: /[a-z]/.test(password) },
-    { id: "num", label: "Contains a number", met: /\d/.test(password) },
-    { id: "sym", label: "Contains a special character", met: /[^a-zA-Z0-9]/.test(password) },
+    {
+      id: "len",
+      labelKey: "auth.forgot.reqLength",
+      met: password.length >= 8,
+    },
+    {
+      id: "upper",
+      labelKey: "auth.forgot.reqUpper",
+      met: /[A-Z]/.test(password),
+    },
+    {
+      id: "lower",
+      labelKey: "auth.forgot.reqLower",
+      met: /[a-z]/.test(password),
+    },
+    {
+      id: "num",
+      labelKey: "auth.forgot.reqNumber",
+      met: /\d/.test(password),
+    },
+    {
+      id: "sym",
+      labelKey: "auth.forgot.reqSpecial",
+      met: /[^a-zA-Z0-9]/.test(password),
+    },
   ];
 
   const handleResetPassword = async () => {
@@ -193,15 +213,15 @@ const ForgotPasswordPage = () => {
     const allMet = passwordRequirements.every((r) => r.met);
 
     if (!password) {
-      setError("Please enter a new password.");
+      setError(t("auth.forgot.passwordRequired"));
       return;
     }
     if (!allMet) {
-      setError("Password does not meet the requirements.");
+      setError(t("auth.forgot.passwordWeak"));
       return;
     }
     if (password !== confirmPassword) {
-      setError("Passwords do not match.");
+      setError(t("auth.forgot.passwordMismatch"));
       return;
     }
 
@@ -214,7 +234,7 @@ const ForgotPasswordPage = () => {
       if (!mountedRef.current) return;
       setError(
         err.response?.data?.message ||
-          "Failed to reset password. Please try again.",
+          t("auth.forgot.resetFailed"),
       );
     } finally {
       if (mountedRef.current) setIsLoading(false);
@@ -222,11 +242,15 @@ const ForgotPasswordPage = () => {
   };
 
   const strengthLevel = [
-    { label: "Very weak", color: "#DC2626", width: "20%" },
-    { label: "Weak", color: "#F97316", width: "40%" },
-    { label: "Fair", color: "#EAB308", width: "60%" },
-    { label: "Strong", color: "#22C55E", width: "85%" },
-    { label: "Very strong", color: "#16A34A", width: "100%" },
+    { labelKey: "auth.forgot.strengthVeryWeak", color: "#DC2626", width: "20%" },
+    { labelKey: "auth.forgot.strengthWeak", color: "#F97316", width: "40%" },
+    { labelKey: "auth.forgot.strengthFair", color: "#EAB308", width: "60%" },
+    { labelKey: "auth.forgot.strengthStrong", color: "#22C55E", width: "85%" },
+    {
+      labelKey: "auth.forgot.strengthVeryStrong",
+      color: "#16A34A",
+      width: "100%",
+    },
   ];
   const strength = getPasswordStrength();
   const strengthInfo = strengthLevel[Math.max(0, strength - 1)] || strengthLevel[0];
@@ -286,9 +310,13 @@ const ForgotPasswordPage = () => {
                   ))}
                 </div>
                 <div className="flex justify-between mb-5" aria-hidden="true">
-                  {["Email", "Verify", "New password"].map((label, i) => (
+                  {[
+                    "auth.forgot.stepEmail",
+                    "auth.forgot.stepVerify",
+                    "auth.forgot.stepNewPassword",
+                  ].map((labelKey, i) => (
                     <span
-                      key={label}
+                      key={labelKey}
                       className={`text-[11px] font-medium text-center flex-1 ${
                         i + 1 === step
                           ? "text-[#024CEE] font-bold"
@@ -297,12 +325,15 @@ const ForgotPasswordPage = () => {
                             : "text-[#6B7280]"
                       }`}
                     >
-                      {label}
+                      {t(labelKey)}
                     </span>
                   ))}
                 </div>
                 <p className="sr-only" role="status">
-                  Step {step} of 3
+                  {t("auth.forgot.stepOf", "Step {step} of {total}", {
+                    step,
+                    total: 3,
+                  })}
                 </p>
               </>
             )}
@@ -310,7 +341,10 @@ const ForgotPasswordPage = () => {
             {step === 1 && (
               <div className="animate-fade-up">
                 <div className="text-xs font-semibold text-[#024CEE] uppercase tracking-wider mb-2">
-                  Step 1 of 3
+                  {t("auth.forgot.stepOf", "Step {step} of {total}", {
+                    step: 1,
+                    total: 3,
+                  })}
                 </div>
                 <h1 className="text-2xl font-extrabold mb-1.5">
                   {t("auth.forgot.title")}
@@ -352,7 +386,7 @@ const ForgotPasswordPage = () => {
                         setError("");
                       }}
                       onKeyDown={(e) => e.key === "Enter" && handleSendCode()}
-                      placeholder="you@example.com"
+                      placeholder={t("auth.emailPlaceholder")}
                       aria-invalid={error ? "true" : "false"}
                       className="w-full min-h-11 py-2.5 pl-9 pr-3 border border-[#E5E7EB] rounded-xl text-sm text-[#111827] bg-white outline-none focus:border-[#024CEE] focus:shadow-[0_0_0_3px_rgba(2,76,238,0.07)]"
                     />
@@ -380,7 +414,10 @@ const ForgotPasswordPage = () => {
             {step === 2 && (
               <div className="animate-fade-up">
                 <div className="text-xs font-semibold text-[#024CEE] uppercase tracking-wider mb-2">
-                  Step 2 of 3
+                  {t("auth.forgot.stepOf", "Step {step} of {total}", {
+                    step: 2,
+                    total: 3,
+                  })}
                 </div>
                 <h1 className="text-2xl font-extrabold mb-1.5">
                   {t("auth.forgot.checkEmail")}
@@ -490,7 +527,10 @@ const ForgotPasswordPage = () => {
             {step === 3 && (
               <div className="animate-fade-up">
                 <div className="text-xs font-semibold text-[#024CEE] uppercase tracking-wider mb-2">
-                  Step 3 of 3
+                  {t("auth.forgot.stepOf", "Step {step} of {total}", {
+                    step: 3,
+                    total: 3,
+                  })}
                 </div>
                 <h1 className="text-2xl font-extrabold mb-1.5">
                   {t("auth.forgot.newPassword")}
@@ -527,7 +567,7 @@ const ForgotPasswordPage = () => {
                         setError("");
                       }}
                       onKeyDown={(e) => e.key === "Enter" && handleResetPassword()}
-                      placeholder="At least 8 characters"
+                      placeholder={t("auth.forgot.passwordPlaceholder")}
                       aria-invalid={error ? "true" : "false"}
                       className="w-full min-h-11 py-2.5 pl-3 pr-12 border border-[#E5E7EB] rounded-xl text-sm text-[#111827] bg-white outline-none focus:border-[#024CEE] focus:shadow-[0_0_0_3px_rgba(2,76,238,0.07)]"
                     />
@@ -550,7 +590,7 @@ const ForgotPasswordPage = () => {
                         />
                       </div>
                       <div className="text-[11px] mt-1" style={{ color: strengthInfo.color }}>
-                        {strengthInfo.label}
+                        {t(strengthInfo.labelKey)}
                       </div>
                     </div>
                   )}
@@ -568,7 +608,7 @@ const ForgotPasswordPage = () => {
                         >
                           ✓
                         </span>
-                        {req.label}
+                        {t(req.labelKey)}
                       </div>
                     ))}
                   </div>
@@ -592,7 +632,7 @@ const ForgotPasswordPage = () => {
                         setError("");
                       }}
                       onKeyDown={(e) => e.key === "Enter" && handleResetPassword()}
-                      placeholder="Repeat your password"
+                      placeholder={t("auth.forgot.confirmPlaceholder")}
                       aria-invalid={confirmPassword && password !== confirmPassword ? "true" : "false"}
                       className="w-full min-h-11 py-2.5 pl-3 pr-12 border border-[#E5E7EB] rounded-xl text-sm text-[#111827] bg-white outline-none focus:border-[#024CEE] focus:shadow-[0_0_0_3px_rgba(2,76,238,0.07)]"
                     />
@@ -608,7 +648,9 @@ const ForgotPasswordPage = () => {
                   </div>
                   {confirmPassword && (
                     <div className={`text-xs mt-1.5 ml-1 ${password === confirmPassword ? "text-green-600" : "text-red-600"}`}>
-                      {password === confirmPassword ? "✓ Passwords match" : "✗ Passwords do not match"}
+                      {password === confirmPassword
+                        ? `✓ ${t("auth.forgot.matchOk")}`
+                        : `✗ ${t("auth.forgot.matchFail")}`}
                     </div>
                   )}
                 </div>
