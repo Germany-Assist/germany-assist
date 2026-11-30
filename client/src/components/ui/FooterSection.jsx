@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { useT } from "../../i18n";
-import logo from "../../assets/brand/logo.png";
+import BrandLogo from "./BrandLogo";
 
 const FOOTER_LINKS = [
   {
@@ -37,11 +37,7 @@ function FooterSection() {
               className="inline-flex items-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-700"
               aria-label="Germany Assist home"
             >
-              <img
-                src={logo}
-                alt="Germany Assist"
-                className="h-9 w-auto max-w-[140px] object-contain dark:brightness-0 dark:invert"
-              />
+              <BrandLogo size="lg" />
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-600 dark:text-slate-400">
               A relocation marketplace connecting you with verified specialists

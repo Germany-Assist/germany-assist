@@ -4,7 +4,7 @@ import { Menu, X } from "lucide-react";
 import { useProfile } from "../../contexts/ProfileContext";
 import { useT } from "../../i18n";
 import ProfileAvatar from "./ProfileAvatar";
-import logo from "../../assets/brand/logo.png";
+import BrandLogo from "./BrandLogo";
 import LanguageSwitcher from "./LanguageSwitcher";
 import NotificationBell from "./NotificationBell";
 
@@ -98,11 +98,7 @@ const NavigationBar = () => {
           className="flex shrink-0 items-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-700"
           aria-label="Germany Assist home"
         >
-          <img
-            src={logo}
-            alt="Germany Assist"
-            className="h-8 w-auto max-w-[88px] object-contain sm:h-10 sm:max-w-[120px] dark:brightness-0 dark:invert"
-          />
+          <BrandLogo />
         </Link>
 
         <nav
