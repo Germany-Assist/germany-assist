@@ -361,42 +361,32 @@ export default async function seedDevAccounts() {
     },
   });
 
-  // Payouts for the provider on the completed/active orders
-  await db.Payout.findOrCreate({
-    where: { orderId: createdOrders[0].id },
-    defaults: {
-      orderId: createdOrders[0].id,
-      serviceProviderId: provider.id,
-      amount: 249.0,
-      amountToPay: 224.1,
-      currency: "usd",
-      status: "paid",
-    },
-  });
-  await db.Payout.findOrCreate({
-    where: { orderId: createdOrders[1].id },
-    defaults: {
-      orderId: createdOrders[1].id,
-      serviceProviderId: provider.id,
-      amount: 159.0,
-      amountToPay: 143.1,
-      currency: "usd",
-      status: "processing",
-    },
-  });
-  // A pending payout gives the provider an available wallet balance so the
-  // finance page and withdrawal flow have realistic data.
-  await db.Payout.findOrCreate({
-    where: { orderId: createdOrders[2].id },
-    defaults: {
-      orderId: createdOrders[2].id,
-      serviceProviderId: provider.id,
-      amount: 89.0,
-      amountToPay: 80.1,
-      currency: "usd",
-      status: "pending",
-    },
-  });
+  // Payouts for the provider on the completed/active orders. Payout amounts
+  // are stored in cents, so the dashboard converts them to euros (e.g. 22410
+  // becomes €224.10). The pending payout gives the wallet an available balance
+  // that the seeded €50 withdrawal request draws from.
+  const payoutDefs = [
+    { orderId: createdOrders[0].id, amount: 24900, amountToPay: 22410, status: "paid" },
+    { orderId: createdOrders[1].id, amount: 15900, amountToPay: 14310, status: "processing" },
+    { orderId: createdOrders[2].id, amount: 8900, amountToPay: 8010, status: "pending" },
+  ];
+  for (const def of payoutDefs) {
+    const [payout] = await db.Payout.findOrCreate({
+      where: { orderId: def.orderId },
+      defaults: {
+        orderId: def.orderId,
+        serviceProviderId: provider.id,
+        currency: "EUR",
+        ...def,
+      },
+    });
+    await payout.update({
+      amount: def.amount,
+      amountToPay: def.amountToPay,
+      currency: "EUR",
+      status: def.status,
+    });
+  }
 
   // -------------------- Provider portal seeds --------------------
   // Free, always-recorded events (active, completed and cancelled states).
