@@ -3,11 +3,11 @@ import { useT } from "../../../i18n/index.jsx";
 import { statusLabel } from "../../../features/Dashboard/clientUi";
 
 const statusStyles = {
-  pending: { bg: "bg-amber-100 text-amber-700", dot: "bg-amber-500" },
-  active: { bg: "bg-blue-100 text-blue-700", dot: "bg-ink-500" },
-  completed: { bg: "bg-emerald-100 text-emerald-700", dot: "bg-emerald-500" },
-  disputed: { bg: "bg-red-100 text-red-700", dot: "bg-red-500" },
-  cancelled: { bg: "bg-zinc-100 text-zinc-500", dot: "bg-zinc-400" },
+  pending: "border-amber-200 bg-amber-50 text-amber-800",
+  active: "border-paper-line bg-white text-ink-700",
+  completed: "border-emerald-200 bg-emerald-50 text-emerald-800",
+  disputed: "border-red-200 bg-red-50 text-red-700",
+  cancelled: "border-paper-line bg-paper-subtle text-ink-500",
 };
 
 export function PendingOrders({
@@ -19,50 +19,48 @@ export function PendingOrders({
   const t = useT();
   if (!items.length) {
     return (
-      <div className="py-8 text-center text-zinc-400 text-sm">
+      <div className="py-10 text-center text-[13px] text-ink-500">
         {emptyMessage ?? t("client.table.noPendingOrders")}
       </div>
     );
   }
 
   return (
-    <div className="space-y-0">
-      {items.slice(0, 5).map((item, idx) => {
-        const style = statusStyles[item.status] || statusStyles.pending;
-
-        return (
-          <div
-            key={item.id || idx}
-            onClick={() => onItemClick?.(item)}
-            className="flex items-center gap-3 py-2.5 border-b border-zinc-100 last:border-0 hover:bg-zinc-50 cursor-pointer rounded-lg transition-colors"
-          >
-            <div className="flex-1 min-w-0">
-              <div className="text-[12.5px] font-medium text-zinc-900 truncate">
-                {item.service}
-              </div>
-              <div className="text-[11px] text-zinc-500 ">
-                {item.client} · #{item.orderId}
-              </div>
+    <div>
+      {items.slice(0, 5).map((item, idx) => (
+        <div
+          key={item.id || idx}
+          onClick={() => onItemClick?.(item)}
+          className="flex cursor-pointer items-center gap-3 border-b border-paper-line/70 py-3 last:border-0 hover:bg-paper-subtle"
+        >
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-[13px] font-medium text-ink-950">
+              {item.service}
             </div>
-            <div className="text-right">
-              <div className="text-[12px] font-semibold text-zinc-900 ">
-                {item.amount}
-              </div>
-              <span
-                className={`inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full ${style.bg}`}
-              >
-                <span className={`w-1 h-1 rounded-full ${style.dot}`} />
-                {statusLabel(item.status, t)}
-              </span>
+            <div className="mt-0.5 truncate font-mono text-[10px] uppercase tracking-[0.06em] text-ink-400">
+              {item.client} · #{item.orderId}
             </div>
           </div>
-        );
-      })}
+          <div className="text-right">
+            <div className="text-[12.5px] font-medium text-ink-950">
+              {item.amount}
+            </div>
+            <span
+              className={`mt-1 inline-flex items-center rounded-full border px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.06em] ${
+                statusStyles[item.status] || statusStyles.pending
+              }`}
+            >
+              {statusLabel(item.status, t)}
+            </span>
+          </div>
+        </div>
+      ))}
 
       {items.length > 5 && (
         <button
+          type="button"
           onClick={onViewAll}
-          className="mt-2 text-[11px] text-[#0a0a0a] font-medium hover:underline"
+          className="mt-3 inline-flex min-h-9 items-center text-[12px] font-medium text-ink-900 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900"
         >
           {t("client.table.allPending", null, { count: items.length })}
         </button>

@@ -97,11 +97,11 @@ export default function NotificationsTable({
             onClick={() => onView(row)}
             disabled={row.isRead}
             className={`
- px-4 py-2 text-xs rounded-lg border transition
+ inline-flex min-h-8 items-center rounded-full border px-3 text-[11.5px] font-medium transition-colors
  ${
    !row.isRead
-     ? "bg-ink-900 text-white hover:bg-ink-800 border-ink-900"
-     : "bg-zinc-100 text-zinc-400 border-zinc-200 cursor-not-allowed"
+     ? "border-ink-900 bg-ink-900 text-white hover:bg-ink-700"
+     : "cursor-not-allowed border-paper-line bg-paper-subtle text-ink-400"
  }
  `}
           >
@@ -119,7 +119,7 @@ export default function NotificationsTable({
       loading={loading}
       pagination={pagination}
       onPageChange={onPageChange}
-      rowClassName={(row) => (!row.isRead ? "bg-blue-100 " : "")}
+      rowClassName={(row) => (!row.isRead ? "bg-paper-subtle" : "")}
       emptyMessage={t("client.table.noNotifications")}
     />
   );

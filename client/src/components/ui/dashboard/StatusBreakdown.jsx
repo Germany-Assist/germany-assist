@@ -1,12 +1,12 @@
 import React from "react";
 
 const colors = {
-  active: "bg-ink-500",
+  active: "bg-ink-900",
   pending: "bg-amber-500",
   completed: "bg-emerald-500",
   disputed: "bg-red-500",
   late: "bg-rose-500",
-  cancelled: "bg-zinc-400",
+  cancelled: "bg-ink-300",
 };
 
 export function StatusBreakdown({ items = [], onItemClick }) {
@@ -15,7 +15,7 @@ export function StatusBreakdown({ items = [], onItemClick }) {
   if (!items.length) return null;
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-0.5">
       {items.map((item, idx) => {
         const percent = total > 0 ? Math.round((item.count / total) * 100) : 0;
         const color = colors[item.status] || colors.active;
@@ -24,19 +24,25 @@ export function StatusBreakdown({ items = [], onItemClick }) {
           <div
             key={item.status || idx}
             onClick={() => onItemClick?.(item)}
-            className="flex items-center gap-3 py-1 cursor-pointer hover:opacity-80 transition-opacity"
+            className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-paper-subtle"
           >
-            <div className={`w-1.5 h-1.5 rounded-full ${color}`} />
-            <span className="flex-1 text-[12px] text-zinc-900 ">
+            <div
+              className={`h-1.5 w-1.5 rounded-full ${color}`}
+              aria-hidden="true"
+            />
+            <span className="flex-1 text-[12.5px] text-ink-700">
               {item.label}
             </span>
-            <div className="w-16 h-1.5 bg-zinc-100 rounded-full overflow-hidden">
+            <div
+              className="h-1 w-16 overflow-hidden rounded-full bg-ink-100"
+              aria-hidden="true"
+            >
               <div
-                className={`h-full ${color} rounded-full transition-all duration-500`}
+                className={`h-full rounded-full ${color} transition-all duration-500`}
                 style={{ width: `${percent}%` }}
               />
             </div>
-            <span className="text-[11.5px] font-semibold text-zinc-900 min-w-[24px] text-right">
+            <span className="min-w-[24px] text-right font-mono text-[11px] text-ink-700">
               {item.count}
             </span>
           </div>

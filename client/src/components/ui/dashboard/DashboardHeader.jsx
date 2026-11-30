@@ -1,21 +1,24 @@
 import React from "react";
 import { Plus } from "lucide-react";
+import { useT } from "../../../i18n/index.jsx";
 
 const DashboardHeader = ({
   title,
   subtitle,
   buttonText,
   onAction,
-  icon = <Plus size={16} />,
+  icon = <Plus size={16} strokeWidth={1.5} />,
 }) => {
+  const t = useT();
   return (
-    <div className="flex w-full flex-col justify-between gap-6 mb-10 md:flex-row md:items-end">
+    <div className="mb-8 flex w-full flex-col justify-between gap-5 sm:flex-row sm:items-end">
       <div className="min-w-0">
-        <h1 className="break-words text-3xl font-semibold italic uppercase leading-none tracking-tight text-ink-950 sm:text-4xl lg:text-5xl">
+        <p className="eyebrow">{t("client.dashboard.eyebrow")}</p>
+        <h1 className="mt-2 break-words text-2xl font-medium leading-tight tracking-[-0.02em] text-ink-950 sm:text-3xl">
           {title}
         </h1>
         {subtitle && (
-          <p className="text-[11px] font-bold text-zinc-400 uppercase tracking-[0.2em] mt-2">
+          <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-ink-500">
             {subtitle}
           </p>
         )}
@@ -23,8 +26,9 @@ const DashboardHeader = ({
 
       {buttonText && (
         <button
+          type="button"
           onClick={onAction}
-          className="flex items-center gap-2 bg-zinc-900 text-white px-8 py-4 rounded-2xl text-[10px] font-semibold uppercase tracking-widest hover:scale-[1.02] active:scale-95 transition-all shadow-lg shadow-zinc-200 "
+          className="btn-primary shrink-0"
         >
           {icon} {buttonText}
         </button>

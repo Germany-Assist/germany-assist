@@ -13,33 +13,25 @@ const MultiUseTable = ({
 }) => {
   const t = useT();
   return (
-    /* 1. THE MAIN WRAPPER: Handles the roundness and the vibrant background */
-    <div className="relative rounded-2xl border border-zinc-200 bg-white shadow-xl overflow-hidden">
-      {/* 2. THE COOL COLOR LAYER: Subtle but bright glows */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute -top-24 -right-24 w-96 h-96 bg-ink-500/10 blur-[100px]" />
-        <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-indigo-500/10 blur-[100px]" />
-      </div>
-
+    <div className="relative overflow-hidden rounded-2xl border border-paper-line bg-white">
       {loading && (
-        <div className="absolute inset-0 bg-white/60 backdrop-blur-sm z-50 flex items-center justify-center">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/70">
           <Loader2
-            className="animate-spin text-ink-700"
-            size={32}
+            className="animate-spin text-ink-900"
+            size={24}
             aria-label={t("client.ui.loading")}
           />
         </div>
       )}
 
-      {/* 3. THE SCROLL AREA: No padding here to avoid "chopping" */}
       <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse">
+        <table className="w-full border-collapse text-left">
           <thead>
-            <tr className="border-b border-zinc-100 bg-zinc-50/50 ">
+            <tr className="border-b border-paper-line bg-paper-subtle">
               {columns.map((col, idx) => (
                 <th
                   key={idx}
-                  className={`px-10 py-7 text-[9px] font-semibold uppercase tracking-[0.2em] text-zinc-400 ${
+                  className={`px-5 py-3 font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-ink-500 ${
                     col.align === "right" ? "text-right" : ""
                   }`}
                 >
@@ -49,21 +41,19 @@ const MultiUseTable = ({
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-zinc-50 ">
+          <tbody>
             {data.length > 0 ? (
               data.map((row, rowIndex) => (
                 <tr
                   key={row.id || rowIndex}
-                  className={`
- group transition-colors duration-200 
- hover:bg-ink-500/[0.02] 
- ${rowClassName ? rowClassName(row) : ""}
- `}
+                  className={`group border-b border-paper-line/70 transition-colors last:border-0 hover:bg-paper-subtle ${
+                    rowClassName ? rowClassName(row) : ""
+                  }`}
                 >
                   {columns.map((col, colIndex) => (
                     <td
                       key={colIndex}
-                      className={`px-10 py-7 text-sm font-medium text-zinc-600 transition-colors group-hover:text-ink-900 ${
+                      className={`px-5 py-4 text-[13px] text-ink-600 ${
                         col.align === "right" ? "text-right" : ""
                       }`}
                     >
@@ -76,7 +66,7 @@ const MultiUseTable = ({
               <tr>
                 <td
                   colSpan={columns.length}
-                  className="px-8 py-32 text-center text-zinc-400 uppercase text-[10px] font-bold tracking-widest"
+                  className="px-5 py-16 text-center text-[13px] text-ink-500"
                 >
                   {emptyMessage ?? t("client.table.noRecords")}
                 </td>
@@ -86,31 +76,32 @@ const MultiUseTable = ({
         </table>
       </div>
 
-      {/* 4. PAGINATION: Grounded at the bottom */}
       {pagination && (
-        <div className="px-10 py-8 border-t border-zinc-100 flex items-center justify-between bg-zinc-50/50 ">
-          <p className="text-[10px] font-semibold text-zinc-400 uppercase tracking-[0.2em]">
+        <div className="flex items-center justify-between gap-3 border-t border-paper-line px-5 py-4">
+          <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-500">
             {t("client.table.page", null, {
               page: pagination.page,
               total: pagination.totalPages,
             })}
           </p>
-          <div className="flex gap-3">
+          <div className="flex gap-2">
             <button
+              type="button"
               disabled={pagination.page <= 1}
               onClick={() => onPageChange(pagination.page - 1)}
               aria-label={t("client.table.previousPage")}
-              className="p-3 rounded-2xl border border-zinc-200 bg-white hover:border-blue-500/50 transition-all active:scale-90 disabled:opacity-20"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-paper-line text-ink-600 transition-colors hover:border-ink-300 hover:text-ink-950 disabled:cursor-not-allowed disabled:opacity-30"
             >
-              <ChevronLeft size={16} aria-hidden="true" />
+              <ChevronLeft size={15} aria-hidden="true" />
             </button>
             <button
+              type="button"
               disabled={pagination.page >= pagination.totalPages}
               onClick={() => onPageChange(pagination.page + 1)}
               aria-label={t("client.table.nextPage")}
-              className="p-3 rounded-2xl border border-zinc-200 bg-white hover:border-blue-500/50 transition-all active:scale-90 disabled:opacity-20"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-paper-line text-ink-600 transition-colors hover:border-ink-300 hover:text-ink-950 disabled:cursor-not-allowed disabled:opacity-30"
             >
-              <ChevronRight size={16} aria-hidden="true" />
+              <ChevronRight size={15} aria-hidden="true" />
             </button>
           </div>
         </div>

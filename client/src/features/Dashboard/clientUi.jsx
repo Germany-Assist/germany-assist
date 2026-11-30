@@ -10,7 +10,7 @@ const BUTTON_VARIANTS = {
   primary:
     "bg-ink-900 text-white border border-ink-900 hover:bg-ink-950 hover:border-ink-950",
   secondary:
-    "bg-white text-ink-700 border border-ink-300 hover:border-ink-700 hover:text-ink-900",
+    "border border-paper-line bg-white text-ink-700 hover:border-ink-300 hover:text-ink-950",
   ghost:
     "bg-transparent text-ink-600 border border-transparent hover:bg-ink-100 hover:text-ink-950",
   danger:
@@ -19,7 +19,7 @@ const BUTTON_VARIANTS = {
 
 export function buttonClasses(variant = "primary", extra = "") {
   return cx(
-    "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:cursor-not-allowed disabled:opacity-50",
+    "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 py-2.5 text-[13px] font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:cursor-not-allowed disabled:opacity-50",
     BUTTON_VARIANTS[variant] || BUTTON_VARIANTS.primary,
     extra,
   );
@@ -71,7 +71,7 @@ export function PageHeader({ title, description, actions }) {
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0">
-        <h1 className="text-2xl font-bold tracking-tight text-ink-950 sm:text-3xl">
+        <h1 className="text-2xl font-medium tracking-[-0.02em] text-ink-950 sm:text-3xl">
           {title}
         </h1>
         {description && (
@@ -89,10 +89,7 @@ export function Card({ children, className = "", as = "section" }) {
   const Element = as;
   return (
     <Element
-      className={cx(
-        "rounded-2xl border border-ink-200 bg-white shadow-sm",
-        className,
-      )}
+      className={cx("rounded-2xl border border-paper-line bg-white", className)}
     >
       {children}
     </Element>
@@ -103,14 +100,14 @@ export function CardHeader({ title, description, actions, className = "" }) {
   return (
     <div
       className={cx(
-        "flex flex-col gap-3 border-b border-ink-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between",
+        "flex flex-col gap-3 border-b border-paper-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between",
         className,
       )}
     >
       <div className="min-w-0">
-        <h2 className="text-base font-semibold text-ink-950">{title}</h2>
+        <h2 className="text-[14px] font-medium text-ink-950">{title}</h2>
         {description && (
-          <p className="mt-0.5 text-sm text-ink-500">{description}</p>
+          <p className="mt-0.5 text-[12.5px] text-ink-500">{description}</p>
         )}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -119,19 +116,19 @@ export function CardHeader({ title, description, actions, className = "" }) {
 }
 
 const TONES = {
-  sky: "bg-ink-50 text-ink-900 ring-ink-700/20",
-  green: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-  amber: "bg-amber-50 text-amber-700 ring-amber-600/20",
-  red: "bg-rose-50 text-rose-700 ring-rose-600/20",
-  slate: "bg-ink-100 text-ink-600 ring-ink-500/20",
-  indigo: "bg-indigo-50 text-indigo-700 ring-indigo-600/20",
+  sky: "border-paper-line bg-white text-ink-700",
+  green: "border-emerald-200 bg-emerald-50 text-emerald-800",
+  amber: "border-amber-200 bg-amber-50 text-amber-800",
+  red: "border-rose-200 bg-rose-50 text-rose-700",
+  slate: "border-paper-line bg-paper-subtle text-ink-600",
+  indigo: "border-indigo-200 bg-indigo-50 text-indigo-700",
 };
 
 export function Badge({ tone = "slate", children, className = "" }) {
   return (
     <span
       className={cx(
-        "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset",
+        "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.06em]",
         TONES[tone] || TONES.slate,
         className,
       )}
@@ -255,13 +252,11 @@ export function StatCard({
   const content = (
     <>
       <div className="flex items-start justify-between gap-3">
-        <p className="text-xs font-semibold uppercase tracking-wide text-ink-500">
-          {label}
-        </p>
+        <p className="meta">{label}</p>
         {Icon && (
           <span
             className={cx(
-              "flex h-9 w-9 items-center justify-center rounded-xl",
+              "flex h-8 w-8 items-center justify-center rounded-full border border-paper-line",
               toneClasses[tone] || toneClasses.sky,
             )}
           >
@@ -272,23 +267,23 @@ export function StatCard({
       {loading ? (
         <div className="mt-3 h-8 w-20 animate-pulse rounded-lg bg-ink-100" />
       ) : (
-        <p className="mt-2 text-3xl font-bold tracking-tight text-ink-950">
+        <p className="mt-2 text-[30px] font-medium leading-none tracking-[-0.03em] text-ink-950">
           {value}
         </p>
       )}
-      {hint && <p className="mt-1 text-xs text-ink-500">{hint}</p>}
+      {hint && <p className="mt-2 text-[12px] text-ink-500">{hint}</p>}
     </>
   );
 
   const className =
-    "block rounded-2xl border border-ink-200 bg-white p-5 shadow-sm transition";
+    "block rounded-2xl border border-paper-line bg-white p-5 transition-colors";
   if (to) {
     return (
       <Link
         to={to}
         className={cx(
           className,
-          "hover:border-ink-300 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900",
+          "hover:border-ink-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900",
         )}
       >
         {content}
@@ -304,12 +299,12 @@ export function EmptyState({ icon = Inbox, title, description, action }) {
   const heading = title ?? t("client.ui.emptyTitle");
   return (
     <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
-      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-ink-100 text-ink-500">
+      <span className="flex h-12 w-12 items-center justify-center rounded-full border border-paper-line bg-white text-ink-500">
         <Icon size={26} aria-hidden="true" />
       </span>
-      <h2 className="mt-4 text-base font-semibold text-ink-950">{heading}</h2>
+      <h2 className="mt-4 text-[15px] font-medium text-ink-950">{heading}</h2>
       {description && (
-        <p className="mt-1 max-w-md text-sm leading-6 text-ink-500">
+        <p className="mt-1.5 max-w-md text-[13px] leading-relaxed text-ink-500">
           {description}
         </p>
       )}
@@ -321,7 +316,7 @@ export function EmptyState({ icon = Inbox, title, description, action }) {
 export function Skeleton({ className = "" }) {
   return (
     <div
-      className={cx("animate-pulse rounded-xl bg-ink-100", className)}
+      className={cx("animate-pulse rounded-lg bg-ink-100", className)}
       aria-hidden="true"
     />
   );
@@ -336,7 +331,7 @@ export function LoadingState({ label, rows = 3 }) {
       {Array.from({ length: rows }).map((_, index) => (
         <div
           key={index}
-          className="rounded-2xl border border-ink-200 bg-white p-5"
+          className="rounded-2xl border border-paper-line bg-white p-5"
         >
           <Skeleton className="h-4 w-1/3" />
           <Skeleton className="mt-3 h-3 w-2/3" />
@@ -384,7 +379,7 @@ export function InlineNotice({ tone = "success", children }) {
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
-      className={cx("rounded-xl border px-4 py-3 text-sm", classes)}
+      className={cx("rounded-lg border px-4 py-3 text-[13px]", classes)}
     >
       {children}
     </div>
@@ -412,7 +407,10 @@ export function Field({
   return (
     <div className={cx("space-y-1.5", className)}>
       {label && (
-        <label htmlFor={id} className="block text-sm font-medium text-ink-700">
+        <label
+          htmlFor={id}
+          className="block text-[13px] font-medium text-ink-900"
+        >
           {label}
           {required && (
             <span className="ml-1 text-rose-600" aria-hidden="true">
@@ -438,7 +436,7 @@ export function Field({
 }
 
 export const inputClasses =
-  "block min-h-11 w-full rounded-xl border border-ink-300 bg-white px-3.5 py-2.5 text-sm text-ink-950 placeholder:text-ink-400 focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-ink-700/20 disabled:bg-ink-50 disabled:text-ink-500";
+  "block min-h-11 w-full rounded-lg border border-paper-line bg-white px-3.5 py-2.5 text-[14px] text-ink-950 placeholder:text-ink-400 focus:border-ink-900 focus:outline-none focus:ring-1 focus:ring-ink-900 disabled:bg-ink-50 disabled:text-ink-500";
 
 export function Input({ className = "", ...props }) {
   return <input className={cx(inputClasses, className)} {...props} />;
@@ -482,7 +480,7 @@ export function Avatar({ src, name = "", size = "md", className = "" }) {
   return (
     <span
       className={cx(
-        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-ink-900 font-bold text-white",
+        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-ink-900 font-medium text-white",
         sizes[size] || sizes.md,
         className,
       )}

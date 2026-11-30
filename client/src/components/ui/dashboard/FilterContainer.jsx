@@ -10,43 +10,42 @@ export const FilterContainer = ({
 }) => {
   const t = useT();
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-6">
-      {/* Common Search Input */}
+    <div className="mb-5 grid grid-cols-1 gap-3 md:grid-cols-3 lg:grid-cols-4">
       <div className="relative col-span-1 md:col-span-2">
         <Search
-          className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400"
-          size={14}
+          className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400"
+          size={15}
+          aria-hidden="true"
         />
         <input
           placeholder={placeholder || t("client.table.search")}
           value={searchValue}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="w-full bg-white border border-zinc-200 pl-10 pr-4 py-3 rounded-2xl text-[10px] font-semibold uppercase outline-none focus:ring-2 ring-blue-500/20 transition-all"
+          className="field pl-10"
         />
       </div>
-      {/* Slots for Dropdowns and Toggles */}
       {children}
     </div>
   );
 };
 
 export const FilterToggle = ({ label, active, onClick, variant = "blue" }) => {
-  const themes = {
-    emerald: active
-      ? "bg-emerald-500/10 border-emerald-500 text-emerald-500"
-      : "border-zinc-200 text-zinc-400",
-    blue: active
-      ? "bg-ink-500/10 border-blue-500 text-ink-700"
-      : "border-zinc-200 text-zinc-400",
-    red: active
-      ? "bg-red-500/10 border-red-500 text-red-500"
-      : "border-zinc-200 text-zinc-400",
+  const activeTone = {
+    emerald: "border-emerald-700 bg-emerald-700 text-white",
+    blue: "border-ink-900 bg-ink-900 text-white",
+    red: "border-red-600 bg-red-600 text-white",
   };
 
   return (
     <button
+      type="button"
       onClick={onClick}
-      className={`px-4 py-2 rounded-xl text-[9px] font-semibold uppercase border transition-all ${themes[variant]}`}
+      aria-pressed={Boolean(active)}
+      className={`inline-flex min-h-11 items-center justify-center rounded-full border px-4 text-[12.5px] font-medium transition-colors ${
+        active
+          ? activeTone[variant] || activeTone.blue
+          : "border-paper-line bg-white text-ink-600 hover:border-ink-300 hover:text-ink-950"
+      }`}
     >
       {label}
     </button>
