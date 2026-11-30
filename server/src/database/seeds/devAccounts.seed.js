@@ -480,9 +480,15 @@ export default async function seedDevAccounts() {
     },
   ];
   for (const def of inviteDefs) {
-    await db.ClientInvite.findOrCreate({
+    const [invite] = await db.ClientInvite.findOrCreate({
       where: { serviceProviderId: provider.id, email: def.email },
       defaults: { serviceProviderId: provider.id, ...def },
+    });
+    await invite.update({
+      code: def.code,
+      status: def.status,
+      invitedUserId: def.invitedUserId,
+      acceptedAt: def.acceptedAt,
     });
   }
 
@@ -511,29 +517,32 @@ export default async function seedDevAccounts() {
   }
 
   // Provider portal settings, notification preferences and payout details.
-  await db.ProviderSetting.findOrCreate({
-    where: { serviceProviderId: provider.id },
-    defaults: {
-      serviceProviderId: provider.id,
-      language: "en",
-      timezone: "Europe/Berlin",
-      notificationPreferences: {
-        disputeAlerts: true,
-        orderUpdates: true,
-        payoutNotifications: true,
-        verificationReminders: true,
-        clientMessages: true,
-        performanceReports: true,
-      },
-      twoFactorEnabled: false,
-      twoFactorMethod: "none",
-      payoutMethod: {
-        holder: "Berlin Relocation Experts",
-        bank: "Deutsche Bank",
-        iban: "DE89 3704 0044 0532 0130 00",
-      },
+  // Update in place so a settings row created by an earlier request (with the
+  // model defaults) still receives the seeded values.
+  const portalSettings = {
+    language: "en",
+    timezone: "Europe/Berlin",
+    notificationPreferences: {
+      disputeAlerts: true,
+      orderUpdates: true,
+      payoutNotifications: true,
+      verificationReminders: true,
+      clientMessages: true,
+      performanceReports: true,
     },
+    twoFactorEnabled: false,
+    twoFactorMethod: "none",
+    payoutMethod: {
+      holder: "Berlin Relocation Experts",
+      bank: "Deutsche Bank",
+      iban: "DE89 3704 0044 0532 0130 00",
+    },
+  };
+  const [setting] = await db.ProviderSetting.findOrCreate({
+    where: { serviceProviderId: provider.id },
+    defaults: { serviceProviderId: provider.id, ...portalSettings },
   });
+  await setting.update(portalSettings);
 
   // Verification requests (identity / category / badge) for the admin dashboard
   const verificationDefs = [
