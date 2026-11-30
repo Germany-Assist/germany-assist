@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { useProfile } from "../../contexts/ProfileContext";
 import { useNotifications } from "../../contexts/NotificationContext";
 import { getVerificationProfile } from "../../api/providerPortalApi";
+import LanguageSwitcher from "../../components/ui/LanguageSwitcher";
 import {
   LayoutDashboard,
   MessageSquare,
@@ -16,6 +17,7 @@ import {
   ShieldCheck,
   Settings,
   BookOpen,
+  Home,
   ChevronLeft,
   ChevronRight,
   AlertCircle,
@@ -345,6 +347,40 @@ export default function UpdatedDashboardSidebar({
         className="sidebar-footer"
         style={{ padding: "10px 8px 14px", borderTop: "1px solid rgba(2,76,238,0.10)" }}
       >
+        <Link
+          to="/"
+          onClick={onCloseMobile}
+          className="ga-nav-item"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "9px",
+            padding: "9px",
+            borderRadius: "8px",
+            fontSize: "13px",
+            color: "#6b7280",
+            textDecoration: "none",
+            marginBottom: "4px",
+          }}
+        >
+          <Home size={16} aria-hidden="true" />
+          <span className="ga-nav-text">Main site</span>
+        </Link>
+        <div
+          className="ga-language-row"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "8px",
+            padding: "6px 9px 8px",
+          }}
+        >
+          <span className="ga-nav-label" style={{ fontSize: "10px", color: "#6b7280" }}>
+            Language
+          </span>
+          <LanguageSwitcher compact />
+        </div>
         <NavLink
           to="/updated-dashboard/profile"
           onClick={onCloseMobile}

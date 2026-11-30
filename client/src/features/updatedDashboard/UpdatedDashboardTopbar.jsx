@@ -1,7 +1,8 @@
 import React from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import { Bell, MessageSquare, HelpCircle, Menu } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Bell, Home, MessageSquare, HelpCircle, Menu } from "lucide-react";
 import { useProfile } from "../../contexts/ProfileContext";
+import LanguageSwitcher from "../../components/ui/LanguageSwitcher";
 
 const pageTitles = {
   "/updated-dashboard": "Dashboard",
@@ -97,6 +98,16 @@ export default function UpdatedDashboardTopbar({ onToggleSidebar, sidebarOpen })
         className="tb-right"
         style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "6px" }}
       >
+        <LanguageSwitcher compact className="hidden sm:inline-flex" />
+        <Link
+          to="/"
+          aria-label="Back to main site"
+          title="Back to main site"
+          className="ga-topbar-secondary"
+          style={{ ...iconButton, color: "#024CEE", background: "rgba(2,76,238,0.07)" }}
+        >
+          <Home size={16} aria-hidden="true" />
+        </Link>
         <button
           type="button"
           className="tb-icon-btn"
@@ -122,7 +133,7 @@ export default function UpdatedDashboardTopbar({ onToggleSidebar, sidebarOpen })
 
         <button
           type="button"
-          className="tb-icon-btn"
+          className="tb-icon-btn ga-hide-sm"
           aria-label="Open messages"
           onClick={() => navigate("/updated-dashboard/messages")}
           style={iconButton}
@@ -132,7 +143,7 @@ export default function UpdatedDashboardTopbar({ onToggleSidebar, sidebarOpen })
 
         <button
           type="button"
-          className="tb-icon-btn"
+          className="tb-icon-btn ga-hide-sm"
           title="Help & Guide"
           aria-label="Open help and guide"
           onClick={() => navigate("/updated-dashboard/guide")}

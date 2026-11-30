@@ -5,7 +5,7 @@ import { useProfile } from "../../contexts/ProfileContext";
 import { useT } from "../../i18n";
 import ProfileAvatar from "./ProfileAvatar";
 import logo from "../../assets/brand/logo.png";
-import ThemeSwitch from "./ThemeSwitch";
+import LanguageSwitcher from "./LanguageSwitcher";
 import NotificationBell from "./NotificationBell";
 
 const NAV_ITEMS = [
@@ -130,9 +130,9 @@ const NavigationBar = () => {
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <ThemeSwitch />
+          <LanguageSwitcher className="hidden sm:inline-flex" />
           <div
-            className="hidden h-6 w-px bg-slate-200 sm:block dark:bg-slate-700"
+            className="hidden h-6 w-px bg-slate-200 sm:block"
             aria-hidden="true"
           />
 
@@ -220,6 +220,13 @@ const NavigationBar = () => {
           >
             {t("nav.about")}
           </Link>
+
+          <div className="mt-2 flex items-center justify-between gap-3 border-t border-slate-100 px-1 pt-3 dark:border-slate-800">
+            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              {t("common.language", "Language")}
+            </span>
+            <LanguageSwitcher />
+          </div>
 
           {!profile && (
             <Link

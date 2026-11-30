@@ -4,6 +4,7 @@ import { ArrowRight, RefreshCw } from "lucide-react";
 import ServiceCard from "../service/ServiceCard";
 import { useProfile } from "../../contexts/ProfileContext";
 import { fetchServicesApi } from "../../api/publicApis";
+import { useT } from "../../i18n";
 
 const HOME_SERVICE_LIMIT = 6;
 
@@ -21,8 +22,9 @@ function ServiceSkeleton() {
   );
 }
 
-export default function ServiceGrid() {
+export default function ServiceGrid({ signedIn = false }) {
   const { isInFavorite, toggleFavorite } = useProfile();
+  const t = useT();
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -68,11 +70,20 @@ export default function ServiceGrid() {
             id="home-services-title"
             className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white"
           >
-            Services for your move
+            {signedIn
+              ? t("home.recommendedServices", "Recommended services")
+              : t("home.servicesForMove", "Services for your move")}
           </h2>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-            A sample of approved services from verified providers. Browse the
-            full catalogue to compare categories, prices, and ratings.
+            {signedIn
+              ? t(
+                  "home.recommendedSubtitle",
+                  "Approved services from verified providers, ready to book when you need them.",
+                )
+              : t(
+                  "home.servicesSubtitle",
+                  "A sample of approved services from verified providers. Browse the full catalogue to compare categories, prices, and ratings.",
+                )}
           </p>
         </div>
         <Link

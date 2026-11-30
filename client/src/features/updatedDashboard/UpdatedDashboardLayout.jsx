@@ -61,10 +61,14 @@ export default function UpdatedDashboardLayout() {
         .ga-portal-sidebar.is-collapsed .ga-logo-text,
         .ga-portal-sidebar.is-collapsed .ga-profile-meta,
         .ga-portal-sidebar.is-collapsed .ga-profile-arrow { display: none !important; }
+        .ga-portal-sidebar.is-collapsed .ga-language-row { display: none !important; }
         .ga-portal-hamburger { display: none; }
         .ga-portal-overlay { display: none; }
         .ga-portal-nav-item { min-height: 40px; }
         .ga-portal-shell .ga-btn { min-height: 38px; }
+        @media (max-width: 639px) {
+          .ga-hide-sm { display: none !important; }
+        }
         @media (max-width: 1023px) {
           .ga-portal-sidebar {
             position: fixed !important;

@@ -1,0 +1,147 @@
+import { test, expect } from "@playwright/test";
+import { installApiMocks, expectNoHorizontalScroll } from "./support/mocks.js";
+
+const visibleLanguageSelect = (page) =>
+  page.locator('select[aria-label="Language"]:visible').first();
+
+async function selectLanguage(page, code) {
+  const viewport = page.viewportSize();
+  if (viewport && viewport.width < 1024) {
+    const trigger = page.getByRole("button", { name: /navigation menu/i }).first();
+    if ((await trigger.getAttribute("aria-expanded")) !== "true") {
+      await trigger.click();
+    }
+  }
+  const select = visibleLanguageSelect(page);
+  await select.waitFor({ state: "visible" });
+  await select.selectOption(code);
+}
+
+test.describe("signed-in experience", () => {
+  test.beforeEach(async ({ page }) => {
+    await installApiMocks(page, { role: "client" });
+  });
+
+  test("home is personalised for a signed-in client", async ({ page }) => {
+    await page.goto("/");
+
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: /good (morning|afternoon|evening), carla/i,
+      }),
+    ).toBeVisible();
+    await expect(page.getByText(/your account · client/i)).toBeVisible();
+    await expect(page.getByRole("link", { name: /open dashboard/i })).toHaveAttribute(
+      "href",
+      "/dashboard",
+    );
+    await expect(page.getByText(/^at a glance$/i)).toBeVisible();
+    await expect(page.getByText(/^active orders$/i).first()).toBeVisible();
+    await expect(page.getByText(/^recent orders$/i)).toBeVisible();
+    await expect(page.getByRole("link", { name: /get started free/i })).toHaveCount(
+      0,
+    );
+  });
+
+  test("signed-in home fits a 320px screen", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.goto("/");
+
+    await expect(
+      page.getByRole("heading", { level: 1, name: /carla/i }),
+    ).toBeVisible();
+    await expectNoHorizontalScroll(page);
+  });
+
+  test("dashboard has a link back to the main site", async ({ page }) => {
+    await page.goto("/dashboard");
+
+    await expect(
+      page.getByRole("link", { name: /back to main site/i }).first(),
+    ).toBeVisible();
+    await page.getByRole("link", { name: /back to main site/i }).first().click();
+
+    await expect(page).toHaveURL(/\/$/);
+    await expect(
+      page.getByRole("heading", { level: 1, name: /carla/i }),
+    ).toBeVisible();
+  });
+});
+
+test.describe("provider dashboard", () => {
+  test.beforeEach(async ({ page }) => {
+    await installApiMocks(page, { role: "provider" });
+  });
+
+  test("provider portal has a link back to the main site", async ({ page }) => {
+    await page.goto("/updated-dashboard");
+
+    const homeLink = page
+      .getByRole("link", { name: /back to main site/i })
+      .first();
+    await expect(homeLink).toBeVisible();
+    await homeLink.click();
+
+    await expect(page).toHaveURL(/\/$/);
+    await expect(
+      page.getByRole("heading", { level: 1, name: /pia/i }),
+    ).toBeVisible();
+  });
+});
+
+test.describe("language and theme consistency", () => {
+  test.beforeEach(async ({ page }) => {
+    await installApiMocks(page, { role: "guest" });
+  });
+
+  test("language can be switched to German and Arabic anywhere", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    await selectLanguage(page, "de");
+    await expect(page.locator("html")).toHaveAttribute("lang", "de");
+    await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+    await expect(visibleLanguageSelect(page)).toHaveValue("de");
+
+    await selectLanguage(page, "ar");
+    await expect(page.locator("html")).toHaveAttribute("lang", "ar");
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    await expect(visibleLanguageSelect(page)).toHaveValue("ar");
+
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("lang", "ar");
+    await selectLanguage(page, "ar");
+    await expect(visibleLanguageSelect(page)).toHaveValue("ar");
+    await expectNoHorizontalScroll(page);
+
+    await selectLanguage(page, "en");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  });
+
+  test("a stale dark preference cannot break page styling", async ({ page }) => {
+    await installApiMocks(page, { role: "client" });
+    await page.addInitScript(() => {
+      window.localStorage.setItem("theme", "dark");
+    });
+
+    await page.goto("/services");
+    await expect(page.locator("html")).not.toHaveClass(/(^|\s)dark(\s|$)/);
+    await expect(page.getByRole("button", { name: /switch to dark theme/i })).toHaveCount(
+      0,
+    );
+    const servicesBackground = await page.evaluate(
+      () => getComputedStyle(document.body).backgroundColor,
+    );
+    expect(servicesBackground).toBe("rgb(255, 255, 255)");
+
+    await page.goto("/dashboard");
+    await expect(page.locator("html")).not.toHaveClass(/(^|\s)dark(\s|$)/);
+    const dashboardBackground = await page.evaluate(
+      () => getComputedStyle(document.body).backgroundColor,
+    );
+    expect(dashboardBackground).toBe("rgb(255, 255, 255)");
+  });
+});

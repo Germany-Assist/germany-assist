@@ -23,9 +23,13 @@ disagree, the live code wins and both the code and this file get corrected.
   `client/src/utils/routeUtils.js`; `App.jsx` renders the filtered tree.
 - **Styling:** Tailwind CSS v3. Tokens live in `client/tailwind.config.cjs`;
   global animations and the `@layer components` helpers live in
-  `client/src/index.css`. There is no CSS-in-JS. Light is the default theme, but
-  dark mode exists: `ThemeSwitch` toggles it and components pair `light-*`
-  tokens with `dark:` variants — keep both themes in sync when editing.
+  `client/src/index.css`. There is no CSS-in-JS. **The product ships one
+  complete light theme.** Older builds had a `ThemeSwitch` and partial `dark:`
+  variants, but both dashboards and many legacy screens were light-only, so
+  navigating between pages alternated between half-dark and light and broke
+  contrast. `index.html` now forces light, clears any stale `theme` key and the
+  switcher is gone. Do not reintroduce a theme toggle until every shell,
+  dashboard, modal and form has a complete dark treatment and an E2E test.
 - **Data:** all HTTP calls go through `client/src/api/*` (axios), never from a
   presentational component. Cross-page state lives in `client/src/contexts/`
   (`AuthContext`, `ProfileContext`, `MetadataContext`, `NotificationContext`,
@@ -33,8 +37,11 @@ disagree, the live code wins and both the code and this file get corrected.
 - **Language:** `client/src/i18n/index.jsx` exports `LanguageProvider`,
   `useLanguage()` and `useT()`. EN/DE/AR dictionaries live in that file; the
   selected language is persisted in `localStorage` (`ga_language`) and applied
-  to `<html lang/dir>`. Add new copy through keys, not hard-coded strings, on
-  public/auth/legal surfaces.
+  to `<html lang/dir>`. The global control is
+  `components/ui/LanguageSwitcher.jsx`; it appears in the public header (and
+  mobile menu), auth headers, both dashboard topbars and both dashboard
+  sidebars. Add new copy through keys, not hard-coded strings, on
+  public/auth/legal/home surfaces.
 - **Auth guard:** `components/auth/RequireAuth.jsx` wraps every route with
   `roles`. A missing session redirects to `/signin?next=<path>`; the sign-in
   page passes that `next` back to `AuthContext.login` / `complete2faLogin`.
@@ -248,6 +255,18 @@ true in new work.
 - **Booking requires a session.** `Book Now` and the favourite control route
   guests to `/signin?next=<current path>`; authenticated actions show inline
   `role="alert"` errors and refresh purchased state after success.
+- **One theme, no flicker.** The whole app renders light. `index.html` clears
+  stale `theme` storage before first paint; do not add per-route theme classes
+  or a toggle until dark support is complete and tested.
+- **Language is always reachable.** The `LanguageSwitcher` must be present in
+  the public header, auth headers, and both dashboard shells. Switching updates
+  `<html lang>` and `dir`, persists in `ga_language`, and must not introduce
+  horizontal scroll in RTL at 320px.
+- **Signed-in home is personal.** Query the role's real APIs and show that
+  user's orders, balances, approvals or next actions. The guest hero and signup
+  CTA must not appear to a logged-in visitor.
+- **Every shell has an exit.** `/dashboard` and `/updated-dashboard` both expose
+  a visible "Back to main site" / home link in the topbar and sidebar footer.
 - **Mobile is a first-class layout.** Every page must pass 320px with no
   horizontal scroll; both dashboards use an accessible off-canvas drawer with
   Escape/outside close; auth headers and OTP rows must fit 320px.
@@ -266,8 +285,12 @@ top-level tab.
 
 **Public site**
 
-- **Home** (`/`) — hero, trust strip, service discovery. The same public home
-  is shown to signed-in users; the role-aware overview lives in `/dashboard`.
+- **Home** (`/`) — guests get the marketing hero, trust strip and fresh
+  services. Signed-in users get `features/home/SignedInHome.jsx` instead: a
+  personalised greeting, role label, live stats from their APIs, next actions,
+  quick links and recent orders, followed by "Recommended services". Never show
+  the guest signup CTA to a signed-in user. Below the role overview both groups
+  see the real service grid.
 - **Services** (`/services`) — the catalog: search, category and rating
   filters, sort, result count, active-filter chips, three-column card grid,
   API-meta pagination, empty/error/skeleton states. Deep links use `?category=`.
@@ -302,13 +325,16 @@ top-level tab.
   Disputes, Messages, Favourites, Notifications, Events, Profile. Admin has a
   live General overview plus users, services, orders, finance, providers,
   verification, notifications, profile. Provider legacy tabs remain for
-  compatibility; do not add new provider features here.
+  compatibility; do not add new provider features here. The topbar always
+  exposes a "Back to main site" link and the sidebar footer repeats it.
 - `/updated-dashboard` — the service-provider shell (mobile drawer + desktop
   sidebar, topbar, grouped nav: Overview, Work, Finance, Account, Help). Real
   features: Dashboard, Messages, Notifications, Orders (+ `/orders/:orderId`),
   My Services (+ `/services/new`, `/services/:id/edit`), Disputes, Events,
   Event Library, Clients, Finance, Profile, Verification Centre, Settings,
   Guide. `service_provider_root` and `service_provider_rep` both have access.
+  The topbar and sidebar footer both link back to `/`; keep a visible escape
+  hatch from every dashboard shell.
 - `/timeline/:timelineId` and `/provider/timeline/:id` — the order journey
   view for clients and providers.
 - `/admin/service/:id` and `/provider/service/:id` — role-specific service

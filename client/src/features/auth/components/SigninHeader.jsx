@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import LanguageSwitcher from "../../../components/ui/LanguageSwitcher";
 
 const SigninHeader = () => {
   return (
@@ -28,13 +29,16 @@ const SigninHeader = () => {
           Germany<span className="text-[#024CEE]"> Assist</span>
         </span>
       </Link>
-      <Link
-        to="/signup"
-        className="shrink-0 whitespace-nowrap text-xs text-[#6B7280] no-underline sm:text-sm"
-      >
-        <span className="hidden sm:inline">New here? </span>
-        <b className="font-semibold text-[#024CEE]">Create account →</b>
-      </Link>
+      <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <LanguageSwitcher compact />
+        <Link
+          to="/signup"
+          className="shrink-0 whitespace-nowrap text-xs text-[#6B7280] no-underline sm:text-sm"
+        >
+          <span className="hidden sm:inline">New here? </span>
+          <b className="font-semibold text-[#024CEE]">Create account →</b>
+        </Link>
+      </div>
     </header>
   );
 };

@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { Bell, Loader2, Menu } from "lucide-react";
+import { Bell, Home, Loader2, Menu } from "lucide-react";
 import { useProfile } from "../contexts/ProfileContext";
 import DashboardSideBar from "../features/Dashboard/DashboardSideBar";
+import LanguageSwitcher from "../components/ui/LanguageSwitcher";
 import { useActiveRoute, filterRoutesByRole } from "../utils/routeUtils";
 import { routesConfig } from "../config/routesConfig";
 import { Avatar, cx } from "../features/Dashboard/clientUi";
@@ -93,6 +94,18 @@ export default function DashboardPage() {
             </div>
 
             <div className="flex items-center gap-1.5">
+              <LanguageSwitcher compact className="hidden sm:inline-flex" />
+              <Link
+                to="/"
+                aria-label="Back to main site"
+                title="Back to main site"
+                className="flex min-h-11 items-center gap-2 rounded-xl px-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+              >
+                <Home size={19} aria-hidden="true" />
+                <span className="hidden text-sm font-semibold xl:inline">
+                  Main site
+                </span>
+              </Link>
               {notificationsRoute && (
                 <Link
                   to={notificationsRoute}

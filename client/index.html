@@ -8,20 +8,22 @@
       name="description"
       content="Germany Assist connects you with verified specialists for visas, housing, jobs, and everyday life in Germany."
     />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#020617" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" />
     <script>
-      // Apply the saved theme before first paint. Light is the default; dark is
-      // only used when the visitor explicitly chose it with the theme switch.
+      // The product currently ships one complete theme. Older builds stored a
+      // dark preference while only part of the app supported it, which caused
+      // pages to alternate between light and dark. Clear that stale preference
+      // before first paint so every route renders the same way.
       (function () {
+        // eslint-disable-next-line no-undef
+        document.documentElement.classList.remove("dark");
+        // eslint-disable-next-line no-undef
+        document.documentElement.style.colorScheme = "light";
         try {
-          var saved = localStorage.getItem("theme");
-          var dark = saved === "dark";
-          document.documentElement.classList.toggle("dark", dark);
-          document.documentElement.style.colorScheme = dark ? "dark" : "light";
+          // eslint-disable-next-line no-undef
+          window.localStorage.removeItem("theme");
         } catch (error) {
-          document.documentElement.classList.remove("dark");
-          document.documentElement.style.colorScheme = "light";
+          // Storage can be unavailable; the light theme still applies.
         }
       })();
     </script>
@@ -29,10 +31,6 @@
       html {
         background-color: #ffffff;
         color-scheme: light;
-      }
-      html.dark {
-        background-color: #020617;
-        color-scheme: dark;
       }
     </style>
     <link rel="preconnect" href="https://fonts.googleapis.com" />

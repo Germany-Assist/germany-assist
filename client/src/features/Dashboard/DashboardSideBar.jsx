@@ -4,6 +4,7 @@ import { ChevronDown, Heart, Home, LogOut, UserCircle, X } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { useProfile } from "../../contexts/ProfileContext";
 import { Avatar, cx } from "./clientUi";
+import LanguageSwitcher from "../../components/ui/LanguageSwitcher";
 
 function isRouteActive(pathname, item) {
   if (!item.path) return pathname === "/dashboard";
@@ -204,6 +205,12 @@ export default function DashboardSideBar({ navElements = [], mobileOpen = false,
         </nav>
 
         <div className="border-t border-slate-100 p-3">
+          <div className="mb-1 flex items-center justify-between gap-2 px-1">
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+              Language
+            </span>
+            <LanguageSwitcher compact />
+          </div>
           <Link
             to="/"
             onClick={onClose}
