@@ -395,7 +395,7 @@ async function getAllServices(filters, authority) {
       const activeStudentCounts = await db.Order.findAll({
         attributes: [
           "serviceId",
-          [fn("COUNT", fn("DISTINCT", col("userId"))), "count"],
+          [fn("COUNT", fn("DISTINCT", col("user_id"))), "count"],
         ],
         where: {
           serviceId: { [Op.in]: serviceIds },
