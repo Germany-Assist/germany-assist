@@ -7,7 +7,6 @@ import {
   EMAIL_FROM,
   SEND_EMAILS,
 } from "../../configs/email.config.js";
-import { NODE_ENV } from "../../configs/serverConfig.js";
 import { Resend } from "resend";
 
 let resend = null;
@@ -40,7 +39,6 @@ class EmailService {
             error.statusCode || error.name || "error"
           } - ${error.message || JSON.stringify(error)}`,
         );
-        if (NODE_ENV !== "production") throw error;
         return { sent: false, error };
       }
 
@@ -52,7 +50,6 @@ class EmailService {
           err?.message || err
         }`,
       );
-      if (NODE_ENV !== "production") throw err;
       return { sent: false, error: err };
     }
   }
