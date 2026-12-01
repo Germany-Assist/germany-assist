@@ -408,13 +408,16 @@ Rules for new pages:
   field errors, disabled pending state, and a clear link back to sign-in. Role
   choice (individual vs provider) is a page decision, not a dropdown buried in
   the form. Use `field` for inputs and `btn-primary` (full width) for submit.
-- **Dashboards** — sidebar + topbar + `#fafafa` canvas. Sidebar groups are
-  labelled (Overview / Work / Finance / Account / Help), each row has an icon
-  and an optional count badge, active state is obvious, and the collapsed state
-  keeps icons with accessible names. Tables use `MultiUseTable`/`DynamicTable`
-  with a sticky header, a scroll container on phones, and status badges;
-  filters live in `FilterContainer`. Metric cards lead with the number and one
-  label in Inter, not the display serif.
+- **Dashboards** — sidebar + topbar + `#fafafa` canvas. All three roles share
+  one rail (`features/dashboard-shell/DashboardSidebar.jsx`, rows from
+  `navConfig.js`): the signed-in account switcher at the top, icon + label rows
+  in unlabelled groups divided by hairlines, the active row a rounded `ink-100`
+  pill, and a quiet icon footer (main site, help, sign out, language). There is
+  no collapse control; the mobile drawer keeps labels, closes on link click,
+  Escape and overlay, and the language switcher stays reachable. Tables use
+  `MultiUseTable`/`DynamicTable` with a sticky header, a scroll container on
+  phones, and status badges; filters live in `FilterContainer`. Metric cards
+  lead with the number and one label in Inter, not the display serif.
 - **Timeline** (order journey) — vertical steps with dates, owner, state, and
   documents. Completed, current, and upcoming states are distinct without
   relying on colour alone.

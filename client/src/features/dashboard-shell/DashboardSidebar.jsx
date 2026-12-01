@@ -1,0 +1,383 @@
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { NavLink, useLocation } from "react-router-dom";
+import {
+  ChevronDown,
+  ChevronRight,
+  HelpCircle,
+  Home,
+  LogOut,
+  X,
+} from "lucide-react";
+import { useProfile } from "../../contexts/ProfileContext";
+import { useNotifications } from "../../contexts/NotificationContext";
+import { getVerificationProfile } from "../../api/providerPortalApi";
+import LanguageSwitcher from "../../components/ui/LanguageSwitcher";
+import { useT } from "../../i18n";
+import { Avatar } from "../updatedDashboard/ui";
+import { findNavItem, navItemLabel } from "./navConfig";
+
+const ROLE_KEYS = {
+  service_provider_root: "provider.role.serviceProvider",
+  service_provider_rep: "provider.role.serviceProvider",
+  admin: "provider.role.admin",
+  super_admin: "provider.role.superAdmin",
+  client: "provider.role.client",
+};
+
+const verifiableRequests = (requests) => {
+  if (!Array.isArray(requests) || requests.length === 0) return true;
+  const latestByType = {};
+  requests.forEach((request) => {
+    if (!latestByType[request.type]) latestByType[request.type] = request;
+  });
+  if (!latestByType.identity) return true;
+  return Object.values(latestByType).some((request) =>
+    ["rejected", "adminRequest"].includes(request.status),
+  );
+};
+
+function itemIsActive(pathname, item) {
+  if (item.end) return pathname === item.to;
+  return pathname === item.to || pathname.startsWith(`${item.to}/`);
+}
+
+/**
+ * The one dashboard rail used by providers, admins and clients.
+ *
+ * Header: the signed-in account. Body: unlabelled groups of rows separated by
+ * hairlines, one rounded active pill. Footer: the quiet exits (main site,
+ * help, language, sign out).
+ */
+export default function DashboardSidebar({
+  groups = [],
+  id = "dashboard-sidebar",
+  navLabel,
+  sectionsLabel,
+  mobileOpen = false,
+  onClose,
+  onLogOut,
+  profileTo,
+  helpTo,
+}) {
+  const t = useT();
+  const location = useLocation();
+  const { profile } = useProfile();
+  const { unreadCount } = useNotifications();
+  const [expanded, setExpanded] = useState({});
+  const [verificationBadge, setVerificationBadge] = useState(false);
+  const [verificationTick, setVerificationTick] = useState(0);
+  const sidebarRef = useRef(null);
+
+  const resolvedProfileTo =
+    profileTo || findNavItem(groups, (item) => item.label === "Profile")?.to;
+
+  const resolvedHelpTo =
+    helpTo ||
+    findNavItem(
+      groups,
+      (item) => item.labelKey === "provider.nav.guide" || item.label === "Guide",
+    )?.to;
+
+  const needsVerificationBadge = useMemo(
+    () => groups.some((group) => group.some((item) => item.badge === "verification")),
+    [groups],
+  );
+
+  useEffect(() => {
+    const handler = () => setVerificationTick((value) => value + 1);
+    window.addEventListener("ga:verification-updated", handler);
+    return () => window.removeEventListener("ga:verification-updated", handler);
+  }, []);
+
+  useEffect(() => {
+    if (!needsVerificationBadge) return undefined;
+    let cancelled = false;
+    getVerificationProfile()
+      .then((data) => {
+        if (!cancelled) {
+          setVerificationBadge(verifiableRequests(data?.data || []));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setVerificationBadge(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [location.pathname, needsVerificationBadge, verificationTick]);
+
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    const onKey = (event) => {
+      if (event.key === "Escape") onClose?.();
+    };
+    document.addEventListener("keydown", onKey);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const timer = window.setTimeout(() => {
+      sidebarRef.current?.querySelector("a, button")?.focus?.({
+        preventScroll: true,
+      });
+    }, 60);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previousOverflow;
+      window.clearTimeout(timer);
+    };
+  }, [mobileOpen, onClose]);
+
+  const displayName =
+    profile?.name ||
+    [profile?.firstName, profile?.lastName].filter(Boolean).join(" ") ||
+    profile?.email ||
+    t("client.dashboard.accountFallback");
+
+  const roleLabel = profile?.role
+    ? t(ROLE_KEYS[profile.role] || "provider.role.user")
+    : t("client.sidebar.member");
+
+  const badgeFor = (item) => {
+    if (item.badge === "unread") {
+      return unreadCount > 0 ? String(unreadCount) : null;
+    }
+    if (item.badge === "verification") {
+      return verificationBadge ? "!" : null;
+    }
+    return item.badge || null;
+  };
+
+  const closeOverlay = () => onClose?.();
+
+  return (
+    <>
+      <div
+        className={`fixed inset-0 z-40 bg-ink-950/35 transition-opacity duration-200 lg:hidden ${
+          mobileOpen ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+        onClick={closeOverlay}
+        aria-hidden="true"
+      />
+
+      <aside
+        ref={sidebarRef}
+        id={id}
+        aria-label={navLabel}
+        className={`fixed inset-y-0 left-0 z-50 flex w-[276px] max-w-[86vw] flex-col border-r border-paper-line bg-white transition-transform duration-200 ease-out lg:sticky lg:top-0 lg:z-30 lg:h-screen lg:w-[272px] lg:max-w-none lg:shrink-0 lg:translate-x-0 lg:shadow-none ${
+          mobileOpen
+            ? "translate-x-0 shadow-2xl"
+            : "-translate-x-full lg:shadow-none"
+        }`}
+      >
+        <div className="flex items-center gap-1 px-3 pb-4 pt-5">
+          <NavLink
+            to={resolvedProfileTo || "/dashboard"}
+            onClick={onClose}
+            aria-label={t("client.dashboard.openProfile")}
+            className="flex min-h-11 flex-1 items-center gap-3 rounded-xl px-2 py-1.5 transition-colors hover:bg-paper-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+          >
+            <Avatar
+              src={profile?.image}
+              name={displayName}
+              size={36}
+              style={{ borderRadius: "10px", background: "#0a0a0a", color: "#fff" }}
+            />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-semibold tracking-[-0.01em] text-ink-950">
+                {displayName}
+              </span>
+              <span className="block truncate text-[11.5px] text-ink-500">
+                {roleLabel}
+              </span>
+            </span>
+            <ChevronDown
+              size={15}
+              strokeWidth={1.75}
+              aria-hidden="true"
+              className="hidden shrink-0 text-ink-400 lg:block"
+            />
+          </NavLink>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t("client.sidebar.closeMenu")}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-ink-500 transition-colors hover:bg-paper-muted hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 lg:hidden"
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
+
+        <nav
+          aria-label={sectionsLabel}
+          className="no-scrollbar flex-1 overflow-y-auto px-3 pb-4"
+        >
+          {groups.map((group, groupIndex) => (
+            <div
+              key={groupIndex}
+              className={
+                groupIndex === 0
+                  ? ""
+                  : "mt-3 border-t border-paper-line pt-3"
+              }
+            >
+              <ul className="space-y-0.5">
+                {group.map((item) => {
+                  const Icon = item.icon;
+                  const active = itemIsActive(location.pathname, item);
+                  const children = item.children || [];
+                  const childActive = children.some((child) =>
+                    location.pathname.startsWith(child.to),
+                  );
+                  const open = expanded[item.to] ?? (active || childActive);
+                  const badgeValue = badgeFor(item);
+
+                  return (
+                    <li key={item.to}>
+                      <div className="flex items-center gap-0.5">
+                        <NavLink
+                          to={item.to}
+                          end={item.end}
+                          onClick={onClose}
+                          aria-current={active ? "page" : undefined}
+                          className={`flex min-h-12 flex-1 items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink-900 ${
+                            active
+                              ? "bg-ink-100 font-medium text-ink-950"
+                              : "text-ink-600 hover:bg-paper-muted hover:text-ink-950"
+                          }`}
+                        >
+                          {Icon ? (
+                            <Icon
+                              size={19}
+                              strokeWidth={1.75}
+                              aria-hidden="true"
+                              className={`shrink-0 ${
+                                active ? "text-ink-900" : "text-ink-500"
+                              }`}
+                            />
+                          ) : (
+                            <span className="h-[19px] w-[19px] shrink-0" aria-hidden="true" />
+                          )}
+                          <span className="truncate">{navItemLabel(item, t)}</span>
+                          {badgeValue && (
+                            <span
+                              aria-label={
+                                item.badge === "verification"
+                                  ? t("provider.portal.verificationAction")
+                                  : undefined
+                              }
+                              className={`ms-auto inline-flex min-w-[18px] items-center justify-center rounded-full px-1.5 font-mono text-[10px] font-semibold leading-4 ${
+                                item.badge === "verification"
+                                  ? "bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200"
+                                  : "bg-ink-900 text-white"
+                              }`}
+                            >
+                              {badgeValue}
+                            </span>
+                          )}
+                        </NavLink>
+
+                        {children.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setExpanded((current) => ({
+                                ...current,
+                                [item.to]: !open,
+                              }))
+                            }
+                            aria-expanded={open}
+                            aria-label={t(
+                              open
+                                ? "client.sidebar.collapseMenu"
+                                : "client.sidebar.expandMenu",
+                              null,
+                              { label: navItemLabel(item, t) },
+                            )}
+                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-400 transition-colors hover:bg-paper-muted hover:text-ink-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                          >
+                            <ChevronRight
+                              size={14}
+                              aria-hidden="true"
+                              className={`transition-transform ${open ? "rotate-90" : ""}`}
+                            />
+                          </button>
+                        )}
+                      </div>
+
+                      {children.length > 0 && open && (
+                        <ul className="mb-1 mt-0.5 space-y-0.5 pl-11">
+                          {children.map((child) => {
+                            const activeChild =
+                              location.pathname === child.to ||
+                              location.pathname.startsWith(`${child.to}/`);
+                            return (
+                              <li key={child.to}>
+                                <NavLink
+                                  to={child.to}
+                                  onClick={onClose}
+                                  aria-current={activeChild ? "page" : undefined}
+                                  className={`flex min-h-9 items-center rounded-lg px-3 py-1.5 text-[13px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 ${
+                                    activeChild
+                                      ? "bg-paper-muted font-medium text-ink-950"
+                                      : "text-ink-500 hover:bg-paper-muted hover:text-ink-950"
+                                  }`}
+                                >
+                                  <span className="truncate">
+                                    {navItemLabel(child, t)}
+                                  </span>
+                                </NavLink>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-0.5 border-t border-paper-line px-3 py-2.5">
+          <NavLink
+            to="/"
+            onClick={onClose}
+            aria-label={t("provider.portal.mainSite")}
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-paper-muted hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+          >
+            <Home size={17} strokeWidth={1.75} aria-hidden="true" />
+          </NavLink>
+
+          {resolvedHelpTo && (
+            <NavLink
+              to={resolvedHelpTo}
+              onClick={onClose}
+              aria-label={t("provider.topbar.helpGuide")}
+              className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-paper-muted hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+            >
+              <HelpCircle size={17} strokeWidth={1.75} aria-hidden="true" />
+            </NavLink>
+          )}
+
+          {onLogOut && (
+            <button
+              type="button"
+              onClick={() => {
+                onClose?.();
+                onLogOut();
+              }}
+              aria-label={t("client.sidebar.logout")}
+              className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-paper-muted hover:text-rose-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+            >
+              <LogOut size={17} strokeWidth={1.75} aria-hidden="true" />
+            </button>
+          )}
+
+          <div className="ms-auto">
+            <LanguageSwitcher compact />
+          </div>
+        </div>
+      </aside>
+    </>
+  );
+}

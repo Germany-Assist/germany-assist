@@ -1,8 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { Bell, Home, Loader2, Menu } from "lucide-react";
+import { useAuth } from "../contexts/AuthContext";
 import { useProfile } from "../contexts/ProfileContext";
-import DashboardSideBar from "../features/Dashboard/DashboardSideBar";
+import DashboardSidebar from "../features/dashboard-shell/DashboardSidebar";
+import { getNavGroups, findNavItem } from "../features/dashboard-shell/navConfig";
 import LanguageSwitcher from "../components/ui/LanguageSwitcher";
 import { useActiveRoute, filterRoutesByRole } from "../utils/routeUtils";
 import { routesConfig } from "../config/routesConfig";
@@ -11,6 +13,7 @@ import { useT } from "../i18n/index.jsx";
 
 export default function DashboardPage() {
   const t = useT();
+  const { logOut } = useAuth();
   const { profile } = useProfile();
   const { label, labelKey } = useActiveRoute();
   const location = useLocation();
@@ -47,6 +50,16 @@ export default function DashboardPage() {
     return item ? (item.path ? `/dashboard/${item.path}` : "/dashboard") : null;
   }, [dashboardRoutes]);
 
+  const navGroups = useMemo(
+    () => getNavGroups({ role, routes: dashboardRoutes }),
+    [role, dashboardRoutes],
+  );
+
+  const helpRoute = useMemo(
+    () => findNavItem(navGroups, (item) => item.label === "Report a Problem")?.to,
+    [navGroups],
+  );
+
   if (!profile?.role) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-ink-50">
@@ -64,7 +77,7 @@ export default function DashboardPage() {
     t("client.dashboard.accountFallback");
 
   return (
-    <div className="min-h-screen bg-ink-50 text-ink-950">
+    <div className="flex min-h-screen bg-paper-subtle text-ink-950">
       <a
         href="#dashboard-main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-ink-900 focus:shadow-lg"
@@ -72,13 +85,19 @@ export default function DashboardPage() {
         {t("client.dashboard.skipToContent")}
       </a>
 
-      <DashboardSideBar
-        navElements={dashboardRoutes}
+      <DashboardSidebar
+        groups={navGroups}
+        id="dashboard-sidebar"
+        navLabel={t("client.sidebar.navigation")}
+        sectionsLabel={t("client.sidebar.sections")}
         mobileOpen={mobileOpen}
         onClose={() => setMobileOpen(false)}
+        onLogOut={() => logOut(true)}
+        profileTo={profileRoute}
+        helpTo={helpRoute}
       />
 
-      <div className="flex min-h-screen flex-col lg:pl-72">
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 border-b border-ink-200 bg-white/95 backdrop-blur">
           <div className="flex min-h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
             <button

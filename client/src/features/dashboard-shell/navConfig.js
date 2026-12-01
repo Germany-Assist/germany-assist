@@ -1,0 +1,173 @@
+import {
+  AlertCircle,
+  Bell,
+  BookOpen,
+  Briefcase,
+  Calendar,
+  Flag,
+  Heart,
+  LayoutDashboard,
+  MessageSquare,
+  Settings,
+  ShieldCheck,
+  ShoppingBag,
+  UserCircle,
+  Users,
+  Video,
+  Wallet,
+} from "lucide-react";
+import { routeLabelKey } from "../../utils/routeUtils";
+
+/**
+ * Sidebar navigation model shared by every dashboard shell.
+ *
+ * Each group renders as a plain list of rows; groups are separated by a
+ * hairline rule instead of an uppercase section label so the rail stays quiet.
+ * Providers use the curated list below; admins and clients are built from the
+ * role-filtered route tree so a new route shows up without editing this file.
+ */
+
+export const providerNavGroups = [
+  [
+    { to: "/dashboard", end: true, icon: LayoutDashboard, labelKey: "nav.dashboard" },
+    { to: "/dashboard/messages", icon: MessageSquare, labelKey: "home.messages" },
+    {
+      to: "/dashboard/notifications",
+      icon: Bell,
+      labelKey: "provider.nav.notifications",
+      badge: "unread",
+    },
+  ],
+  [
+    { to: "/dashboard/orders", icon: ShoppingBag, labelKey: "home.orders" },
+    { to: "/dashboard/services", icon: Briefcase, labelKey: "home.myServices" },
+    { to: "/dashboard/clients", icon: Users, labelKey: "provider.nav.clients" },
+    {
+      to: "/dashboard/disputes",
+      icon: AlertCircle,
+      labelKey: "provider.nav.disputes",
+    },
+    { to: "/dashboard/events", icon: Calendar, labelKey: "home.events" },
+    {
+      to: "/dashboard/event-library",
+      icon: Video,
+      labelKey: "provider.nav.eventLibrary",
+    },
+    { to: "/dashboard/finance", icon: Wallet, labelKey: "home.finance" },
+  ],
+  [
+    { to: "/dashboard/profile", icon: UserCircle, labelKey: "provider.nav.profile" },
+    {
+      to: "/dashboard/verification",
+      icon: ShieldCheck,
+      labelKey: "provider.nav.verificationCentre",
+      badge: "verification",
+    },
+    { to: "/dashboard/settings", icon: Settings, labelKey: "provider.nav.settings" },
+    { to: "/dashboard/guide", icon: BookOpen, labelKey: "provider.nav.guide" },
+    { to: "/dashboard/report", icon: Flag, labelKey: "provider.nav.reportProblem" },
+  ],
+];
+
+const ADMIN_GROUPS = [
+  ["General", "Notifications"],
+  ["Users", "Service Providers", "Service", "Orders", "Events"],
+  ["Finance"],
+  ["Profile"],
+];
+
+const CLIENT_GROUPS = [
+  ["General", "Messages", "Notifications"],
+  ["Orders", "Disputes", "Events", "Favorite"],
+  ["Profile", "Report a Problem"],
+];
+
+const ADMIN_ROLES = ["admin", "super_admin"];
+const PROVIDER_ROLES = ["service_provider_root", "service_provider_rep"];
+
+export function isProviderRole(role) {
+  return PROVIDER_ROLES.includes(role);
+}
+
+function childItems(route, label) {
+  return (route.children || [])
+    .filter(
+      (child) =>
+        child.path &&
+        !String(child.path).includes(":") &&
+        child.handle?.label &&
+        child.handle.label !== label,
+    )
+    .map((child) => ({
+      to: route.path
+        ? `/dashboard/${route.path}/${child.path}`
+        : `/dashboard/${child.path}`,
+      label: child.handle.label,
+      labelKey: routeLabelKey(child.handle.label),
+    }));
+}
+
+function routeItems(routes) {
+  return routes.map((route) => {
+    const label = route.handle?.label || route.path || "Dashboard";
+    return {
+      to: route.path ? `/dashboard/${route.path}` : "/dashboard",
+      end: !route.path,
+      label,
+      labelKey: routeLabelKey(label),
+      icon: route.handle?.icon,
+      children: childItems(route, label),
+    };
+  });
+}
+
+function groupOrderFor(role) {
+  return ADMIN_ROLES.includes(role) ? ADMIN_GROUPS : CLIENT_GROUPS;
+}
+
+export function buildRouteNavGroups(routes = [], role) {
+  const items = routeItems(routes);
+  const byLabel = new Map(items.map((item) => [item.label, item]));
+  const used = new Set();
+
+  const groups = groupOrderFor(role)
+    .map((labels) =>
+      labels
+        .map((label) => byLabel.get(label))
+        .filter((item) => item && !used.has(item.label)),
+    )
+    .map((group) => {
+      group.forEach((item) => used.add(item.label));
+      return group;
+    })
+    .filter((group) => group.length > 0);
+
+  // A new route without a group placement still gets a home instead of
+  // disappearing from the sidebar.
+  const leftovers = items.filter((item) => !used.has(item.label));
+  if (leftovers.length > 0) {
+    groups.push(leftovers);
+  }
+
+  return groups;
+}
+
+export function getNavGroups({ role, routes = [] }) {
+  return isProviderRole(role)
+    ? providerNavGroups
+    : buildRouteNavGroups(routes, role);
+}
+
+export function findNavItem(groups, predicate) {
+  for (const group of groups) {
+    const item = group.find(predicate);
+    if (item) return item;
+  }
+  return null;
+}
+
+export function navItemLabel(item, t) {
+  if (!item) return "";
+  if (item.labelKey) return t(item.labelKey, item.label);
+  return item.label || "";
+}
