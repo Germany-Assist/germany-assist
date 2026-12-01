@@ -32,8 +32,8 @@ description: Deploy, operate, seed, or troubleshoot the Germany Assist staging s
   - secret `DEPLOY_KEY` (the private deploy key above)
   - secret `RESEND_API_KEY` (send-only key)
   - variable `SEND_EMAILS=true`
-  - variable `EMAIL_FROM=Germany Assist <onboarding@resend.dev>` until a sending
-    domain is verified
+  - variable `EMAIL_FROM=Germany Assist <no-reply@germany-assist.com>`
+    (`germany-assist.com` is verified in Resend)
 - The deploy workflow writes `RESEND_API_KEY`, `SEND_EMAILS` and `EMAIL_FROM`
   into `/var/www/germany-assist/.env` on every deploy and fails if
   `RESEND_API_KEY` is missing. New hosts therefore receive the email
@@ -99,8 +99,10 @@ docker compose -f docker-compose.staging.yml exec -T app node src/database/seeds
   nginx catch-all → port 3002).
 - Login endpoint: `POST /api/auth/login` with `{ "email", "password" }`.
 - Email: the app sends through Resend when `SEND_EMAILS=true` and
-  `RESEND_API_KEY` is set. `EMAIL_FROM` defaults to the Resend onboarding sender
-  until `germany-assist.com` (or another domain) is verified in Resend.
+  `RESEND_API_KEY` is set. `EMAIL_FROM` is
+  `Germany Assist <no-reply@germany-assist.com>`; `germany-assist.com` is
+  verified in Resend, so all recipients receive mail. `germany-assist.de` is
+  **not** verified — do not use it as the from domain.
 
 ## Known issues
 

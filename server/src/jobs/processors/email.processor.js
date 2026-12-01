@@ -4,7 +4,10 @@ import emailService from "../../services/email/email.service.js";
 async function emailProcessor(job) {
   const { data, name, id } = job;
   try {
-    await emailService.sendEmail(data);
+    const result = await emailService.sendEmail(data);
+    if (result?.sent === false && !result.skipped) {
+      throw new Error(result.error?.message || "Email delivery failed");
+    }
   } catch (error) {
     errorLogger(error, {
       jobId: id,

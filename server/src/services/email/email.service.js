@@ -18,11 +18,13 @@ function getResend() {
 class EmailService {
   constructor() {}
   async sendEmail({ to, subject, html, text, replyTo }) {
-    if (!SEND_EMAILS) return;
+    if (!SEND_EMAILS) return { sent: false, skipped: true };
     const recipients = (Array.isArray(to) ? to : [to])
       .map((email) => String(email || "").trim())
       .filter(Boolean);
-    if (recipients.length === 0) return;
+    if (recipients.length === 0) {
+      return { sent: false, skipped: true, error: { message: "No recipients" } };
+    }
     try {
       const { data, error } = await getResend().emails.send({
         from: EMAIL_FROM,
@@ -31,17 +33,27 @@ class EmailService {
         html: html,
         ...(replyTo ? { replyTo } : {}),
       });
-      infoLogger(`📧 Email sent to ${recipients.join(", ")} for ${subject}`);
+
       if (error) {
-        infoLogger(
-          `📧 Error sending email to ${recipients.join(", ")} for ${subject}`,
+        errorLogger(
+          `📧 Resend rejected email to ${recipients.join(", ")} for ${subject}: ${
+            error.statusCode || error.name || "error"
+          } - ${error.message || JSON.stringify(error)}`,
         );
-        errorLogger(error);
+        if (NODE_ENV !== "production") throw error;
+        return { sent: false, error };
       }
+
+      infoLogger(`📧 Email sent to ${recipients.join(", ")} for ${subject}`);
+      return { sent: true, id: data?.id };
     } catch (err) {
-      errorLogger(err);
+      errorLogger(
+        `📧 Failed to send email to ${recipients.join(", ")} for ${subject}: ${
+          err?.message || err
+        }`,
+      );
       if (NODE_ENV !== "production") throw err;
-      return;
+      return { sent: false, error: err };
     }
   }
 }

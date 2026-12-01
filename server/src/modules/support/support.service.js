@@ -1,5 +1,5 @@
 import db from "../../database/index.js";
-import emailQueue from "../../jobs/queues/email.queue.js";
+import emailService from "../../services/email/email.service.js";
 import {
   SUPPORT_REPORT_CATEGORIES,
   SUPPORT_REPORT_RECIPIENTS,
@@ -70,12 +70,23 @@ export async function submitReport(auth, payload) {
     submittedAt: new Date().toISOString(),
   });
 
-  await emailQueue.add("sendEmail", {
+  const result = await emailService.sendEmail({
     to: SUPPORT_REPORT_RECIPIENTS,
     replyTo: reporter.email,
     subject: `[Report] ${categoryLabel} - ${subject}`,
     html,
   });
+
+  if (result?.sent === false && !result.skipped) {
+    throw new AppError(
+      502,
+      "Support report email delivery failed",
+      true,
+      `We could not deliver your report by email. Please contact the team directly at ${SUPPORT_REPORT_RECIPIENTS.join(
+        " or ",
+      )}.`,
+    );
+  }
 
   return { success: true };
 }

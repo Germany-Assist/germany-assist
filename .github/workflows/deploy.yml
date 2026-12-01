@@ -47,7 +47,7 @@ jobs:
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           SEND_EMAILS: ${{ vars.SEND_EMAILS || 'true' }}
-          EMAIL_FROM: ${{ vars.EMAIL_FROM || 'Germany Assist <onboarding@resend.dev>' }}
+          EMAIL_FROM: ${{ vars.EMAIL_FROM || 'Germany Assist <no-reply@germany-assist.com>' }}
         with:
           host: ${{ vars.SERVER_DOMAIN }}
           username: deploy
