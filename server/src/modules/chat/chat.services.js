@@ -1,13 +1,46 @@
+import path from "node:path";
 import db from "../../database/index.js";
 import { AppError } from "../../utils/error.class.js";
 import { v4 as uuidv4 } from "uuid";
 import { Op } from "sequelize";
 import hashIdUtil from "../../utils/hashId.util.js";
+import s3Utils, { generateDownloadUrl } from "../../configs/s3Configs.js";
 
 const PROVIDER_ROLES = ["service_provider_root", "service_provider_rep"];
 
+const MAX_ATTACHMENTS = 5;
+const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
+const BLOCKED_EXTENSIONS = new Set([
+  ".app",
+  ".bat",
+  ".cmd",
+  ".com",
+  ".dll",
+  ".exe",
+  ".jar",
+  ".js",
+  ".msi",
+  ".ps1",
+  ".scr",
+  ".sh",
+  ".vbs",
+]);
+
 function isParticipant(chat, userId) {
   return Boolean(chat.participants && chat.participants[String(userId)]);
+}
+
+async function publicAssetUrl(asset) {
+  if (!asset) return null;
+  const plain = asset.toJSON ? asset.toJSON() : asset;
+  if (!plain.url) return null;
+  if (!plain.isLocal) return plain.url;
+  try {
+    return await generateDownloadUrl(plain.url);
+  } catch {
+    // A missing S3 configuration should not make the whole thread unreadable.
+    return null;
+  }
 }
 
 async function participantsWithProfiles(chat, userId) {
@@ -18,12 +51,34 @@ async function participantsWithProfiles(chat, userId) {
   const users = await db.User.findAll({
     where: { id: { [Op.in]: ids } },
     attributes: ["id", "firstName", "lastName", "email"],
+    include: [
+      {
+        model: db.Asset,
+        as: "profilePicture",
+        required: false,
+        attributes: ["id", "url", "name", "isLocal", "thumb"],
+      },
+      {
+        model: db.UserRole,
+        required: false,
+        attributes: ["role"],
+      },
+    ],
   });
-  return users.map((user) => ({
-    id: user.id,
-    name: [user.firstName, user.lastName].filter(Boolean).join(" "),
-    email: user.email,
-  }));
+  return Promise.all(
+    users.map(async (user) => {
+      const pictures = user.profilePicture || [];
+      const picture = pictures.find((item) => !item.thumb) || pictures[0] || null;
+      return {
+        id: user.id,
+        name: [user.firstName, user.lastName].filter(Boolean).join(" "),
+        email: user.email,
+        role: user.UserRole?.role || null,
+        isProvider: PROVIDER_ROLES.includes(user.UserRole?.role),
+        image: await publicAssetUrl(picture),
+      };
+    }),
+  );
 }
 
 /* ---------------------------------------------------------------------------
@@ -96,12 +151,137 @@ async function fetchOrderContexts(orderIds = []) {
   return map;
 }
 
-function summarize(chat, others, order = null) {
+/* ---------------------------------------------------------------------------
+ * Attachments
+ *
+ * Files are uploaded to S3 under the conversation prefix. Only the object key
+ * and safe metadata are stored on the message; a short-lived signed URL is
+ * generated whenever the thread is read.
+ * ------------------------------------------------------------------------- */
+function mediaTypeFor(mimeType, fileName) {
+  const mime = String(mimeType || "").toLowerCase();
+  if (mime.startsWith("image/")) return "image";
+  if (mime.startsWith("video/")) return "video";
+  if (mime.startsWith("audio/")) return "audio";
+  const ext = path.extname(String(fileName || "")).toLowerCase();
+  if ([".png", ".jpg", ".jpeg", ".gif", ".webp", ".heic"].includes(ext)) {
+    return "image";
+  }
+  if ([".mp4", ".mov", ".webm", ".m4v"].includes(ext)) return "video";
+  if ([".mp3", ".wav", ".ogg", ".m4a"].includes(ext)) return "audio";
+  return "document";
+}
+
+function cleanFileName(value) {
+  const name = String(value || "attachment")
+    .replace(/[\\/\u0000-\u001f]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return (name || "attachment").slice(0, 180);
+}
+
+function validateAttachments(files = []) {
+  if (files.length > MAX_ATTACHMENTS) {
+    throw new AppError(
+      422,
+      `A message can include at most ${MAX_ATTACHMENTS} files`,
+      true,
+      `A message can include at most ${MAX_ATTACHMENTS} files`,
+    );
+  }
+  for (const file of files) {
+    const size = Number(file?.size || file?.buffer?.length || 0);
+    if (!size) {
+      throw new AppError(
+        422,
+        "One of the attached files is empty",
+        true,
+        "One of the attached files is empty",
+      );
+    }
+    if (size > MAX_ATTACHMENT_BYTES) {
+      throw new AppError(
+        413,
+        "Each attachment must be 10 MB or smaller",
+        true,
+        "Each attachment must be 10 MB or smaller",
+      );
+    }
+    const ext = path.extname(String(file.originalname || "")).toLowerCase();
+    if (BLOCKED_EXTENSIONS.has(ext)) {
+      throw new AppError(
+        422,
+        "This file type is not allowed",
+        true,
+        "This file type is not allowed",
+      );
+    }
+  }
+}
+
+async function uploadAttachments(chatId, files) {
+  const prepared = files.map((file) => {
+    const id = uuidv4();
+    const ext = path.extname(String(file.originalname || "")).toLowerCase();
+    const safeExt = /^\.[a-z0-9]{1,10}$/.test(ext) ? ext : "";
+    return {
+      id,
+      key: `chat/${chatId}/${id}${safeExt}`,
+      buffer: file.buffer,
+      mimetype: file.mimetype,
+      originalname: cleanFileName(file.originalname),
+      size: Number(file.size || file.buffer?.length || 0),
+    };
+  });
+
+  await s3Utils.uploadFilesToS3(
+    prepared.map((file) => ({
+      key: file.key,
+      buffer: file.buffer,
+      mimetype: file.mimetype,
+      size: file.size,
+    })),
+  );
+
+  return prepared.map((file) => ({
+    id: file.id,
+    name: file.originalname,
+    size: file.size,
+    mimeType: file.mimetype || "application/octet-stream",
+    mediaType: mediaTypeFor(file.mimetype, file.originalname),
+    key: file.key,
+  }));
+}
+
+async function serializeAttachment(attachment) {
+  if (!attachment) return attachment;
+  if (attachment.url) return attachment;
+  if (!attachment.key) return { ...attachment, url: null };
+  try {
+    return { ...attachment, url: await generateDownloadUrl(attachment.key) };
+  } catch {
+    return { ...attachment, url: null };
+  }
+}
+
+async function serializeMessage(message) {
+  if (!message) return null;
+  const attachments = Array.isArray(message.attachments)
+    ? message.attachments
+    : [];
+  if (attachments.length === 0) return message;
+  return {
+    ...message,
+    attachments: await Promise.all(attachments.map(serializeAttachment)),
+  };
+}
+
+async function summarize(chat, others, order = null) {
   const messages = Array.isArray(chat.conversation) ? chat.conversation : [];
-  const last = messages[messages.length - 1] || null;
+  const last = await serializeMessage(messages[messages.length - 1] || null);
   return {
     id: chat.id,
-    orderId: chat.orderId || null,
+    orderId: order?.orderId || null,
     order,
     participants: others,
     messageCount: messages.length,
@@ -128,7 +308,7 @@ export async function listConversations(userId) {
     plain._currentUserId = userId;
     const others = await participantsWithProfiles(plain, userId);
     result.push(
-      summarize(plain, others, orderMap.get(Number(plain.orderId)) || null),
+      await summarize(plain, others, orderMap.get(Number(plain.orderId)) || null),
     );
   }
   return result;
@@ -136,19 +316,26 @@ export async function listConversations(userId) {
 
 export async function getConversation(conversationId, userId) {
   const chat = await db.Chat.findOne({ where: { id: conversationId } });
-  if (!chat) throw new AppError(404, "Conversation not found", true, "Conversation not found");
+  if (!chat) {
+    throw new AppError(404, "Conversation not found", true, "Conversation not found");
+  }
   if (!isParticipant(chat, userId)) {
     throw new AppError(403, "Forbidden", true, "Forbidden");
   }
   const plain = chat.toJSON();
   const others = await participantsWithProfiles(plain, userId);
   const orderMap = await fetchOrderContexts([plain.orderId]);
+  const order = orderMap.get(Number(plain.orderId)) || null;
   return {
     id: plain.id,
-    orderId: plain.orderId || null,
-    order: orderMap.get(Number(plain.orderId)) || null,
+    orderId: order?.orderId || null,
+    order,
     participants: others,
-    conversation: Array.isArray(plain.conversation) ? plain.conversation : [],
+    conversation: await Promise.all(
+      (Array.isArray(plain.conversation) ? plain.conversation : []).map(
+        serializeMessage,
+      ),
+    ),
     updatedAt: plain.updatedAt,
   };
 }
@@ -240,6 +427,23 @@ export async function startOrderConversation(userId, orderId) {
     order: [["createdAt", "ASC"]],
   });
   if (!chat) {
+    // If the two parties already had a direct/pre-sale thread, promote it to the
+    // order conversation instead of creating a duplicate orderless chat.
+    chat = await db.Chat.findOne({
+      where: {
+        orderId: null,
+        [Op.and]: [
+          { [`participants.${userId}`]: { [Op.ne]: null } },
+          { [`participants.${otherUserId}`]: { [Op.ne]: null } },
+        ],
+      },
+      order: [["createdAt", "ASC"]],
+    });
+    if (chat) {
+      await chat.update({ orderId: order.id });
+    }
+  }
+  if (!chat) {
     chat = await db.Chat.create({
       orderId: order.id,
       conversation: [],
@@ -271,10 +475,16 @@ export async function startOrderConversation(userId, orderId) {
   return getConversation(chat.id, userId);
 }
 
-export async function sendMessage(conversationId, userId, body) {
+export async function sendMessage(conversationId, userId, body, files = []) {
   const text = String(body || "").trim();
-  if (!text) {
-    throw new AppError(422, "Message body is required", true, "Message body is required");
+  const uploads = Array.isArray(files) ? files : [];
+  if (!text && uploads.length === 0) {
+    throw new AppError(
+      422,
+      "Message body or a file is required",
+      true,
+      "Message body or a file is required",
+    );
   }
   if (text.length > 1000) {
     throw new AppError(
@@ -284,16 +494,27 @@ export async function sendMessage(conversationId, userId, body) {
       "Messages are limited to 1000 characters",
     );
   }
+  validateAttachments(uploads);
+
   const chat = await db.Chat.findOne({ where: { id: conversationId } });
-  if (!chat) throw new AppError(404, "Conversation not found", true, "Conversation not found");
+  if (!chat) {
+    throw new AppError(404, "Conversation not found", true, "Conversation not found");
+  }
   if (!isParticipant(chat, userId)) {
     throw new AppError(403, "Forbidden", true, "Forbidden");
   }
 
+  const attachments = uploads.length
+    ? await uploadAttachments(chat.id, uploads)
+    : [];
   const message = {
     id: uuidv4(),
     body: text,
-    type: "text",
+    type: attachments.length
+      ? attachments.every((item) => item.mediaType === "image")
+        ? "image"
+        : "file"
+      : "text",
     timestamp: Date.now().toString(),
     senderId: userId,
     conId: chat.id,
@@ -301,15 +522,18 @@ export async function sendMessage(conversationId, userId, body) {
     stored: true,
     seen: false,
     delivered: true,
+    ...(attachments.length ? { attachments } : {}),
   };
   const conversation = Array.isArray(chat.conversation) ? chat.conversation : [];
   await chat.update({ conversation: [...conversation, message] });
-  return message;
+  return serializeMessage(message);
 }
 
 export async function markSeen(conversationId, userId) {
   const chat = await db.Chat.findOne({ where: { id: conversationId } });
-  if (!chat) throw new AppError(404, "Conversation not found", true, "Conversation not found");
+  if (!chat) {
+    throw new AppError(404, "Conversation not found", true, "Conversation not found");
+  }
   if (!isParticipant(chat, userId)) {
     throw new AppError(403, "Forbidden", true, "Forbidden");
   }

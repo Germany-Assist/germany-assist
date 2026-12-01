@@ -206,6 +206,9 @@ const messages = {
   "client.messages.goOrders": "Go to your orders",
   "client.messages.conversation": "Conversation thread",
   "client.messages.noMessagesPreview": "No messages yet",
+  "client.messages.attachment": "Attachment",
+  "client.messages.attachmentPreviewOne": "Attachment",
+  "client.messages.attachmentPreviewMany": "{count} attachments",
   "client.messages.selectTitle": "Select a conversation",
   "client.messages.selectBody":
     "Choose a conversation from the list to read and reply.",

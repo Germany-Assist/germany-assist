@@ -48,22 +48,22 @@ const CLIENT_ROUTES = [
 ];
 
 const PROVIDER_ROUTES = [
-  "/updated-dashboard",
-  "/updated-dashboard/orders",
-  "/updated-dashboard/orders/ord_1",
-  "/updated-dashboard/services",
-  "/updated-dashboard/services/new",
-  "/updated-dashboard/finance",
-  "/updated-dashboard/settings",
-  "/updated-dashboard/verification",
-  "/updated-dashboard/disputes",
-  "/updated-dashboard/messages",
-  "/updated-dashboard/profile",
-  "/updated-dashboard/guide",
-  "/updated-dashboard/events",
-  "/updated-dashboard/event-library",
-  "/updated-dashboard/clients",
-  "/updated-dashboard/notifications",
+  "/dashboard",
+  "/dashboard/orders",
+  "/dashboard/orders/ord_1",
+  "/dashboard/services",
+  "/dashboard/services/new",
+  "/dashboard/finance",
+  "/dashboard/settings",
+  "/dashboard/verification",
+  "/dashboard/disputes",
+  "/dashboard/messages",
+  "/dashboard/profile",
+  "/dashboard/guide",
+  "/dashboard/events",
+  "/dashboard/event-library",
+  "/dashboard/clients",
+  "/dashboard/notifications",
 ];
 
 const ADMIN_ROUTES = [
@@ -154,7 +154,7 @@ for (const language of ["de", "ar"]) {
         await page.goto(route);
         await page.waitForLoadState("networkidle");
         await expectTranslatedShell(page, language);
-        if (route === "/updated-dashboard") {
+        if (route === "/dashboard") {
           await expect(
             page.locator("main").getByRole("heading", { level: 1 }).first(),
           ).toContainText(EXPECTED_HEADINGS[language].providerHome);

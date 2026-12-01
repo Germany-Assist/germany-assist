@@ -73,7 +73,7 @@ export default function EventLibrary() {
         subtitle={t("provider.eventLibrary.subtitle")}
         actions={
           <>
-            <Link to="/updated-dashboard/events">
+            <Link to="/dashboard/events">
               <Button variant="secondary" icon={ArrowLeft}>
                 {t("provider.eventLibrary.upcoming")}
               </Button>

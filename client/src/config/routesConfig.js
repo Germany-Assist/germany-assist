@@ -300,13 +300,7 @@ export const routesConfig = [
     path: "/dashboard",
     element: DashboardPage,
     handle: { label: "Dashboard" },
-    roles: [
-      "admin",
-      "super_admin",
-      "client",
-      "service_provider_root",
-      "service_provider_rep",
-    ],
+    roles: ["admin", "super_admin", "client"],
     children: [
       // Admin Routes
       {
@@ -506,9 +500,10 @@ export const routesConfig = [
     element: NotFoundPage,
     handle: { label: "Not Found" },
   },
-  // Updated Dashboard (Alternative Layout for Service Providers)
+  // Provider portal. Shares the /dashboard URL with the client/admin portal;
+  // role-based route filtering keeps the two trees separate.
   {
-    path: "/updated-dashboard",
+    path: "/dashboard",
     element: UpdatedDashboardLayout,
     handle: { label: "Dashboard", icon: LayoutDashboard },
     roles: ["service_provider_root", "service_provider_rep"],

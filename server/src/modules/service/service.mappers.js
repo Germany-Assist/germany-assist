@@ -122,6 +122,7 @@ export const sanitizeServices = async (services = []) => {
         variants: variantsFormatter(service.variants),
         status: service.status,
         purchaseCount: Number(service.purchaseCount || 0),
+        activeStudents: Number(service.activeStudents || 0),
         priceLocked: Boolean(
           service.priceLocked || Number(service.purchaseCount || 0) > 0,
         ),
@@ -203,6 +204,7 @@ export const sanitizeServiceProfile = async (service) => {
     requirements: service.requirements,
     mediaOrder: Array.isArray(service.mediaOrder) ? service.mediaOrder : [],
     purchaseCount: Number(service.purchaseCount || 0),
+    activeStudents: Number(service.activeStudents || 0),
     priceLocked: Boolean(
       service.priceLocked || Number(service.purchaseCount || 0) > 0,
     ),

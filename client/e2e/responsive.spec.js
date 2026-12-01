@@ -31,6 +31,6 @@ test("client dashboard does not scroll sideways at 320px", async ({ page }) => {
 });
 
 test("provider portal does not scroll sideways at 320px", async ({ page }) => {
-  await assertNoOverflow(page, "/updated-dashboard", "provider");
-  await assertNoOverflow(page, "/updated-dashboard/finance", "provider");
+  await assertNoOverflow(page, "/dashboard", "provider");
+  await assertNoOverflow(page, "/dashboard/finance", "provider");
 });

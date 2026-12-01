@@ -131,7 +131,25 @@ const messages = {
   "provider.dashboard.actionNeeded": "Handlungsbedarf",
   "provider.dashboard.actionNeededHint":
     "Bestellungen, die zuerst deine Aufmerksamkeit brauchen",
+  "provider.dashboard.actionNeededCount":
+    "{count} Bestellung(en) brauchen Aufmerksamkeit",
+  "provider.dashboard.actionNeededTip":
+    "Zeigt Bestellungen, die auf deine Annahme warten, aktive Bestellungen, die du noch liefern musst, und Bestellungen mit einem offenen Streitfall.",
+  "provider.dashboard.actionNeededTipAria":
+    "Was unter Handlungsbedarf erscheint",
   "provider.dashboard.allOrders": "Alle Bestellungen →",
+  "provider.dashboard.servicesPanelTitle": "Deine Leistungen",
+  "provider.dashboard.servicesPanelHint":
+    "Aktive Angebote, Bewertungen und die Studierenden, die gerade bei dir lernen",
+  "provider.dashboard.activeStudents": "{count} aktive Studierende",
+  "provider.dashboard.activeCount": "{count} aktiv",
+  "provider.dashboard.allServices": "Alle Leistungen →",
+  "provider.dashboard.viewAllServices": "Alle {count} Leistungen ansehen →",
+  "provider.dashboard.noServices": "Noch keine Leistungen",
+  "provider.dashboard.noServicesText":
+    "Erstelle dein erstes Angebot, um Studierende zu gewinnen.",
+  "provider.dashboard.ratingAria":
+    "Bewertung {rating} aus {count} Rezensionen",
   "provider.dashboard.noPendingOrders":
     "Derzeit keine ausstehenden oder aktiven Bestellungen. Neue Bestellungen erscheinen hier.",
   "provider.dashboard.yourListings": "Deine Leistungen",
@@ -163,7 +181,7 @@ const messages = {
 
   // Messages
   "provider.messages.subtitle":
-    "Bestellbezogene und direkte Unterhaltungen mit deinen Kunden.",
+    "Bestellbezogene Unterhaltungen mit deinen Kunden – die Leistungsdetails bleiben immer sichtbar.",
   "provider.messages.missingConversation":
     "Es gibt noch keine Unterhaltung mit {email}. Ein Thread erscheint hier, sobald der Kunde eine Leistung bestellt oder einen Chat startet.",
   "provider.messages.conversations": "Unterhaltungen",
@@ -184,6 +202,22 @@ const messages = {
     "Noch keine Nachrichten. Sag Hallo, um Erwartungen früh zu klären.",
   "provider.messages.seen": " · gesehen",
   "provider.messages.placeholder": "Nachricht schreiben…",
+  "provider.messages.orderLinked": "Bestellung verknüpft",
+  "provider.messages.generalEnquiry": "Allgemeine Anfrage",
+  "provider.messages.orderMissingTitle": "Keine Bestellung verknüpft",
+  "provider.messages.orderMissing":
+    "Dieser Thread wurde vor einer Bestellung begonnen. Öffne eine Bestellung und starte die Unterhaltung dort, damit die Leistungsdetails verknüpft bleiben.",
+  "provider.messages.viewOrder": "Bestellung ansehen",
+  "provider.messages.attachment": "Anhang",
+  "provider.messages.attachmentPreviewOne": "Anhang",
+  "provider.messages.attachmentPreviewMany": "{count} Anhänge",
+  "provider.messages.attach": "Datei anhängen",
+  "provider.messages.attachHint":
+    "Bis zu {count} Dateien, je 10 MB. Bilder, PDFs und Dokumente werden unterstützt.",
+  "provider.messages.removeAttachment": "{name} entfernen",
+  "provider.messages.tooManyFiles":
+    "Du kannst bis zu {count} Dateien anhängen.",
+  "provider.messages.fileTooLarge": "{name} ist größer als 10 MB.",
 
   // Notifications
   "provider.notifications.subtitle":

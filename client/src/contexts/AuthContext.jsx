@@ -116,7 +116,7 @@ export const AuthProvider = ({ children }) => {
       user?.role === "service_provider_root" ||
       user?.role === "service_provider_rep"
     ) {
-      return "/updated-dashboard";
+      return "/dashboard";
     }
     if (
       user?.role === "client" ||

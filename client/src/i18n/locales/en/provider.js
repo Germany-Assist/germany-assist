@@ -130,7 +130,23 @@ const messages = {
   "provider.stat.inProgress": "{count} in progress",
   "provider.dashboard.actionNeeded": "Action needed",
   "provider.dashboard.actionNeededHint": "Orders that need your attention first",
+  "provider.dashboard.actionNeededCount": "{count} order(s) need attention",
+  "provider.dashboard.actionNeededTip":
+    "Shows orders waiting for your acceptance, active orders you still need to deliver, and orders with an open dispute.",
+  "provider.dashboard.actionNeededTipAria":
+    "What appears in Action needed",
   "provider.dashboard.allOrders": "All orders →",
+  "provider.dashboard.servicesPanelTitle": "Your services",
+  "provider.dashboard.servicesPanelHint":
+    "Live listings, ratings and the students currently learning with you",
+  "provider.dashboard.activeStudents": "{count} active students",
+  "provider.dashboard.activeCount": "{count} active",
+  "provider.dashboard.allServices": "All services →",
+  "provider.dashboard.viewAllServices": "View all {count} services →",
+  "provider.dashboard.noServices": "No services yet",
+  "provider.dashboard.noServicesText":
+    "Create your first listing to start receiving students.",
+  "provider.dashboard.ratingAria": "Rating {rating} from {count} reviews",
   "provider.dashboard.noPendingOrders":
     "No pending or active orders right now. New orders will appear here.",
   "provider.dashboard.yourListings": "Your listings",
@@ -160,7 +176,7 @@ const messages = {
 
   // Messages
   "provider.messages.subtitle":
-    "Order-linked and direct conversations with your clients.",
+    "Order-linked conversations with your clients, with the service details always in view.",
   "provider.messages.missingConversation":
     "No conversation with {email} exists yet. A thread appears here after the client orders a service or starts a chat.",
   "provider.messages.conversations": "Conversations",
@@ -181,6 +197,21 @@ const messages = {
     "No messages yet. Say hello to set expectations early.",
   "provider.messages.seen": " · seen",
   "provider.messages.placeholder": "Write a message…",
+  "provider.messages.orderLinked": "Order linked",
+  "provider.messages.generalEnquiry": "General enquiry",
+  "provider.messages.orderMissingTitle": "No order linked",
+  "provider.messages.orderMissing":
+    "This thread started before an order was placed. Open an order and start the conversation from there so the service details stay attached.",
+  "provider.messages.viewOrder": "View order",
+  "provider.messages.attachment": "Attachment",
+  "provider.messages.attachmentPreviewOne": "Attachment",
+  "provider.messages.attachmentPreviewMany": "{count} attachments",
+  "provider.messages.attach": "Attach file",
+  "provider.messages.attachHint":
+    "Attach up to {count} files, 10 MB each. Images, PDFs and documents are supported.",
+  "provider.messages.removeAttachment": "Remove {name}",
+  "provider.messages.tooManyFiles": "You can attach up to {count} files.",
+  "provider.messages.fileTooLarge": "{name} is larger than 10 MB.",
 
   // Notifications
   "provider.notifications.subtitle":

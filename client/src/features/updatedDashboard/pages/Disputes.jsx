@@ -225,7 +225,7 @@ export default function Disputes() {
                       <div>
                         {t("provider.disputes.orderLabel")}{" "}
                         <Link
-                          to={`/updated-dashboard/orders/${dispute.orderId}`}
+                          to={`/dashboard/orders/${dispute.orderId}`}
                           style={{ color: C.blue, fontWeight: 600 }}
                         >
                           #{dispute.orderId}
@@ -273,7 +273,7 @@ export default function Disputes() {
                     )}
                   </div>
                   <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-                    <Link to={`/updated-dashboard/orders/${dispute.orderId}`}>
+                    <Link to={`/dashboard/orders/${dispute.orderId}`}>
                       <Button
                         variant="secondary"
                         icon={ExternalLink}

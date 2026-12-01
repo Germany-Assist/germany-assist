@@ -292,11 +292,7 @@ const ServiceProfile = ({ previewData = null }) => {
       const conversation = await startConversationWithProvider(providerId);
       const conversationId =
         conversation?.id ?? conversation?.data?.id ?? conversation?.chat?.id;
-      const messagesPath =
-        profile?.role === "service_provider_root" ||
-        profile?.role === "service_provider_rep"
-          ? "/updated-dashboard/messages"
-          : "/dashboard/messages";
+      const messagesPath = "/dashboard/messages";
       navigate(
         conversationId
           ? `${messagesPath}?conversation=${encodeURIComponent(conversationId)}`

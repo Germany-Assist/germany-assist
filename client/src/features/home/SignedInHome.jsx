@@ -155,10 +155,8 @@ export default function SignedInHome() {
   const role = profile?.role || "client";
   const isProvider = PROVIDER_ROLES.includes(role);
   const isAdmin = ADMIN_ROLES.includes(role);
-  const dashboardHref = isProvider ? "/updated-dashboard" : "/dashboard";
-  const ordersHref = isProvider
-    ? "/updated-dashboard/orders"
-    : "/dashboard/orders";
+  const dashboardHref = "/dashboard";
+  const ordersHref = "/dashboard/orders";
 
   const [data, setData] = useState({
     orders: [],
@@ -331,14 +329,14 @@ export default function SignedInHome() {
           label: t("home.availableBalance", "Available balance"),
           value: data.finance ? money(data.finance.available ?? 0) : "—",
           hint: t("home.readyToWithdraw", "Ready to withdraw"),
-          to: "/updated-dashboard/finance",
+          to: "/dashboard/finance",
         },
         {
           icon: ClockIcon,
           label: t("home.inEscrow", "In escrow"),
           value: data.finance ? money(data.finance.escrow ?? 0) : "—",
           hint: t("home.heldUntilDelivery", "Held until delivery"),
-          to: "/updated-dashboard/finance",
+          to: "/dashboard/finance",
         },
         {
           icon: ShoppingBag,
@@ -350,7 +348,7 @@ export default function SignedInHome() {
           icon: Briefcase,
           label: t("home.listedServices", "Listed services"),
           value: listedServices,
-          to: "/updated-dashboard/services",
+          to: "/dashboard/services",
         },
       ];
     }
@@ -439,7 +437,7 @@ export default function SignedInHome() {
               "home.orderNeedsAcceptance",
               "A client is waiting for you to accept this order.",
             ),
-            to: `/updated-dashboard/orders/${order.orderId}`,
+            to: `/dashboard/orders/${order.orderId}`,
             cta: t("home.reviewOrder", "Review order"),
           });
         });
@@ -454,7 +452,7 @@ export default function SignedInHome() {
             "home.finishOrFix",
             "Finish drafts, resubmit rejected listings or check review status.",
           ),
-          to: "/updated-dashboard/services",
+          to: "/dashboard/services",
           cta: t("home.reviewServices", "Review services"),
         });
       }
@@ -466,7 +464,7 @@ export default function SignedInHome() {
             "home.fundsReady",
             "Released earnings can be paid out to your bank account.",
           ),
-          to: "/updated-dashboard/finance",
+          to: "/dashboard/finance",
           cta: t("home.withdraw", "Withdraw funds"),
         });
       }
@@ -570,27 +568,27 @@ export default function SignedInHome() {
           {
             icon: ShoppingBag,
             label: t("home.orders", "Orders"),
-            to: "/updated-dashboard/orders",
+            to: "/dashboard/orders",
           },
           {
             icon: Briefcase,
             label: t("home.myServices", "My services"),
-            to: "/updated-dashboard/services",
+            to: "/dashboard/services",
           },
           {
             icon: Wallet,
             label: t("home.finance", "Finance"),
-            to: "/updated-dashboard/finance",
+            to: "/dashboard/finance",
           },
           {
             icon: MessageSquare,
             label: t("home.messages", "Messages"),
-            to: "/updated-dashboard/messages",
+            to: "/dashboard/messages",
           },
           {
             icon: ShieldCheck,
             label: t("home.verification", "Verification"),
-            to: "/updated-dashboard/verification",
+            to: "/dashboard/verification",
           },
           {
             icon: Sparkles,

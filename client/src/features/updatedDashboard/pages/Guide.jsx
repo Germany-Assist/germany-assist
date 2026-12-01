@@ -24,25 +24,25 @@ const QUICK_START = [
   {
     titleKey: "provider.guide.quickProfileTitle",
     textKey: "provider.guide.quickProfileText",
-    to: "/updated-dashboard/profile",
+    to: "/dashboard/profile",
     key: "profile",
   },
   {
     titleKey: "provider.guide.quickVerificationTitle",
     textKey: "provider.guide.quickVerificationText",
-    to: "/updated-dashboard/verification",
+    to: "/dashboard/verification",
     key: "verification",
   },
   {
     titleKey: "provider.guide.quickServicesTitle",
     textKey: "provider.guide.quickServicesText",
-    to: "/updated-dashboard/services/new",
+    to: "/dashboard/services/new",
     key: "services",
   },
   {
     titleKey: "provider.guide.quickPayoutTitle",
     textKey: "provider.guide.quickPayoutText",
-    to: "/updated-dashboard/settings",
+    to: "/dashboard/settings",
     key: "payout",
   },
 ];
@@ -73,7 +73,7 @@ const CHAPTERS = [
     ],
     link: {
       labelKey: "provider.guide.gettingStarted.link",
-      to: "/updated-dashboard",
+      to: "/dashboard",
     },
   },
   {
@@ -88,7 +88,7 @@ const CHAPTERS = [
     ],
     link: {
       labelKey: "provider.guide.profile.link",
-      to: "/updated-dashboard/profile",
+      to: "/dashboard/profile",
     },
   },
   {
@@ -104,7 +104,7 @@ const CHAPTERS = [
     ],
     link: {
       labelKey: "provider.guide.services.link",
-      to: "/updated-dashboard/services",
+      to: "/dashboard/services",
     },
   },
   {
@@ -120,7 +120,7 @@ const CHAPTERS = [
     ],
     link: {
       labelKey: "provider.guide.orders.link",
-      to: "/updated-dashboard/orders",
+      to: "/dashboard/orders",
     },
   },
   {
@@ -135,7 +135,7 @@ const CHAPTERS = [
     ],
     link: {
       labelKey: "provider.guide.finance.link",
-      to: "/updated-dashboard/finance",
+      to: "/dashboard/finance",
     },
   },
   {
@@ -159,7 +159,7 @@ const CHAPTERS = [
     ],
     link: {
       labelKey: "provider.guide.verification.link",
-      to: "/updated-dashboard/verification",
+      to: "/dashboard/verification",
     },
   },
   {
@@ -174,7 +174,7 @@ const CHAPTERS = [
     ],
     link: {
       labelKey: "provider.guide.messages.link",
-      to: "/updated-dashboard/messages",
+      to: "/dashboard/messages",
     },
   },
   {
@@ -189,7 +189,7 @@ const CHAPTERS = [
     ],
     link: {
       labelKey: "provider.guide.settings.link",
-      to: "/updated-dashboard/settings",
+      to: "/dashboard/settings",
     },
   },
 ];
@@ -475,7 +475,7 @@ export default function Guide() {
           <span style={{ flex: 1, minWidth: "220px" }}>
             {t("provider.guide.helpText")}
           </span>
-          <Link to="/updated-dashboard/settings">
+          <Link to="/dashboard/settings">
             <Button variant="secondary">
               {t("provider.guide.openSettings")}
             </Button>

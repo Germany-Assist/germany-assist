@@ -15,25 +15,25 @@
 
 ---
 
-## 🧭 Provider Portal (`/updated-dashboard`)
+## 🧭 Provider Portal (`/dashboard`)
 
 Service providers land in a dedicated portal after sign-in (the role-aware
 router sends `service_provider_root` accounts there automatically).
 
 | Page | Route | What it does |
 | --- | --- | --- |
-| Dashboard | `/updated-dashboard` | Wallet KPIs, orders needing action, listing and event summaries |
-| Orders | `/updated-dashboard/orders` | Filter orders, review clients, submit deliveries |
-| My Services | `/updated-dashboard/services` | Filter listings, pause/resume, submit drafts for review |
-| Events | `/updated-dashboard/events` | Browse free, always-recorded events published by admins |
-| Clients | `/updated-dashboard/clients` | Personal signup link, QR code, email invitations and status |
-| Finance | `/updated-dashboard/finance` | Wallet summary, transactions, withdrawal requests and history |
-| Notifications | `/updated-dashboard/notifications` | Read/unread feed and persisted notification preferences |
-| Messages | `/updated-dashboard/messages` | Client conversations with persisted message history |
-| Profile | `/updated-dashboard/profile` | Public profile details, completeness checks and services |
-| Verification | `/updated-dashboard/verification` | Identity, business and category verification |
-| Settings | `/updated-dashboard/settings` | Password, 2FA, notification, payout and region settings |
-| Guide | `/updated-dashboard/guide` | Step-by-step provider playbook |
+| Dashboard | `/dashboard` | Wallet KPIs, orders needing action, listing and event summaries |
+| Orders | `/dashboard/orders` | Filter orders, review clients, submit deliveries |
+| My Services | `/dashboard/services` | Filter listings, pause/resume, submit drafts for review |
+| Events | `/dashboard/events` | Browse free, always-recorded events published by admins |
+| Clients | `/dashboard/clients` | Personal signup link, QR code, email invitations and status |
+| Finance | `/dashboard/finance` | Wallet summary, transactions, withdrawal requests and history |
+| Notifications | `/dashboard/notifications` | Read/unread feed and persisted notification preferences |
+| Messages | `/dashboard/messages` | Client conversations with persisted message history |
+| Profile | `/dashboard/profile` | Public profile details, completeness checks and services |
+| Verification | `/dashboard/verification` | Identity, business and category verification |
+| Settings | `/dashboard/settings` | Password, 2FA, notification, payout and region settings |
+| Guide | `/dashboard/guide` | Step-by-step provider playbook |
 
 Invitees open `/join/:code` — a public landing page that attributes the signup
 to the inviting provider and can accept the invite for signed-in clients.
@@ -172,7 +172,7 @@ Demo accounts (password in the seed output): `provider@germanyassist.dev`,
 ### 7. Provider dashboard smoke check
 
 After building (`npm run build`), sign in as the provider demo account and walk
-`/updated-dashboard` → Orders → Services → Events → Clients → Finance →
+`/dashboard` → Orders → Services → Events → Clients → Finance →
 Notifications → Messages → Profile → Settings → Guide. The pages render from
 live API data; no placeholder screens remain.
 

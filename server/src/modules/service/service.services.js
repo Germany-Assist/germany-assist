@@ -392,17 +392,38 @@ async function getAllServices(filters, authority) {
         group: ["serviceId"],
         raw: true,
       });
+      const activeStudentCounts = await db.Order.findAll({
+        attributes: [
+          "serviceId",
+          [fn("COUNT", fn("DISTINCT", col("userId"))), "count"],
+        ],
+        where: {
+          serviceId: { [Op.in]: serviceIds },
+          status: { [Op.in]: ["active", "pending_completion"] },
+        },
+        group: ["serviceId"],
+        raw: true,
+      });
       const countByService = new Map(
         orderCounts.map((row) => [Number(row.serviceId), Number(row.count)]),
       );
+      const studentsByService = new Map(
+        activeStudentCounts.map((row) => [
+          Number(row.serviceId),
+          Number(row.count),
+        ]),
+      );
       result.rows.forEach((row) => {
         const count = countByService.get(Number(row.id)) || 0;
+        const activeStudents = studentsByService.get(Number(row.id)) || 0;
         if (row.dataValues) {
           row.dataValues.purchaseCount = count;
           row.dataValues.priceLocked = count > 0;
+          row.dataValues.activeStudents = activeStudents;
         } else {
           row.purchaseCount = count;
           row.priceLocked = count > 0;
+          row.activeStudents = activeStudents;
         }
       });
     }
@@ -539,7 +560,16 @@ async function getServiceProfileForAdminAndSP(id, SPID) {
       status: { [Op.in]: LIVE_ORDER_STATUSES },
     },
   });
+  const activeStudents = await db.Order.count({
+    distinct: true,
+    col: "userId",
+    where: {
+      serviceId: service.id,
+      status: { [Op.in]: ["active", "pending_completion"] },
+    },
+  });
   plain.purchaseCount = purchaseCount;
+  plain.activeStudents = activeStudents;
   plain.priceLocked = purchaseCount > 0;
   return plain;
 }

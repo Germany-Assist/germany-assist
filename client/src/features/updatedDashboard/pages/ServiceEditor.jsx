@@ -58,7 +58,7 @@ export default function ServiceEditor() {
         }
         actions={
           <>
-            <Link to="/updated-dashboard/services">
+            <Link to="/dashboard/services">
               <Button variant="secondary" icon={ArrowLeft}>
                 {t("provider.serviceEditor.back")}
               </Button>
@@ -83,7 +83,7 @@ export default function ServiceEditor() {
             title={t("provider.serviceEditor.notFoundTitle")}
             text={t("provider.serviceEditor.notFoundText")}
             action={
-              <Link to="/updated-dashboard/services">
+              <Link to="/dashboard/services">
                 <Button variant="secondary" icon={ArrowLeft}>
                   {t("provider.serviceEditor.back")}
                 </Button>
@@ -108,7 +108,7 @@ export default function ServiceEditor() {
             })}
             text={t("provider.serviceEditor.statusText")}
             action={
-              <Link to="/updated-dashboard/services">
+              <Link to="/dashboard/services">
                 <Button variant="secondary" icon={ArrowLeft}>
                   {t("provider.serviceEditor.back")}
                 </Button>

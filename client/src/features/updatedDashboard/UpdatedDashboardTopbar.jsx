@@ -3,28 +3,29 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Bell, Home, MessageSquare, HelpCircle, Menu } from "lucide-react";
 import { useProfile } from "../../contexts/ProfileContext";
 import LanguageSwitcher from "../../components/ui/LanguageSwitcher";
+import { Avatar } from "./ui";
 import { useT } from "../../i18n";
 
 const pageTitles = {
-  "/updated-dashboard": "nav.dashboard",
-  "/updated-dashboard/messages": "home.messages",
-  "/updated-dashboard/notifications": "provider.nav.notifications",
-  "/updated-dashboard/orders": "home.orders",
-  "/updated-dashboard/services": "provider.myServices.title",
-  "/updated-dashboard/events": "home.events",
-  "/updated-dashboard/event-library": "provider.nav.eventLibrary",
-  "/updated-dashboard/clients": "provider.nav.clients",
-  "/updated-dashboard/finance": "home.finance",
-  "/updated-dashboard/disputes": "provider.nav.disputes",
-  "/updated-dashboard/profile": "provider.nav.profile",
-  "/updated-dashboard/verification": "provider.nav.verificationCentre",
-  "/updated-dashboard/settings": "provider.nav.settings",
-  "/updated-dashboard/guide": "provider.nav.guide",
+  "/dashboard": "nav.dashboard",
+  "/dashboard/messages": "home.messages",
+  "/dashboard/notifications": "provider.nav.notifications",
+  "/dashboard/orders": "home.orders",
+  "/dashboard/services": "provider.myServices.title",
+  "/dashboard/events": "home.events",
+  "/dashboard/event-library": "provider.nav.eventLibrary",
+  "/dashboard/clients": "provider.nav.clients",
+  "/dashboard/finance": "home.finance",
+  "/dashboard/disputes": "provider.nav.disputes",
+  "/dashboard/profile": "provider.nav.profile",
+  "/dashboard/verification": "provider.nav.verificationCentre",
+  "/dashboard/settings": "provider.nav.settings",
+  "/dashboard/guide": "provider.nav.guide",
 };
 
 function pageTitle(pathname) {
   if (pageTitles[pathname]) return pageTitles[pathname];
-  if (pathname.startsWith("/updated-dashboard/orders/"))
+  if (pathname.startsWith("/dashboard/orders/"))
     return "provider.topbar.orderDetails";
   if (pathname.endsWith("/edit")) return "provider.topbar.editService";
   if (pathname.endsWith("/services/new")) return "provider.topbar.newService";
@@ -131,7 +132,7 @@ export default function UpdatedDashboardTopbar({
           type="button"
           className="tb-icon-btn"
           aria-label={t("provider.topbar.openNotifications")}
-          onClick={() => navigate("/updated-dashboard/notifications")}
+          onClick={() => navigate("/dashboard/notifications")}
           style={{ ...iconButton, position: "relative" }}
         >
           <Bell size={16} />
@@ -154,7 +155,7 @@ export default function UpdatedDashboardTopbar({
           type="button"
           className="tb-icon-btn ga-hide-sm"
           aria-label={t("provider.topbar.openMessages")}
-          onClick={() => navigate("/updated-dashboard/messages")}
+          onClick={() => navigate("/dashboard/messages")}
           style={iconButton}
         >
           <MessageSquare size={16} />
@@ -165,7 +166,7 @@ export default function UpdatedDashboardTopbar({
           className="tb-icon-btn ga-hide-sm"
           title={t("provider.topbar.helpGuide")}
           aria-label={t("provider.topbar.openHelpGuide")}
-          onClick={() => navigate("/updated-dashboard/guide")}
+          onClick={() => navigate("/dashboard/guide")}
           style={{
             ...iconButton,
             borderColor: "rgba(10, 10, 10,0.20)",
@@ -179,7 +180,8 @@ export default function UpdatedDashboardTopbar({
         <button
           type="button"
           aria-label={t("provider.topbar.openProfile")}
-          onClick={() => navigate("/updated-dashboard/profile")}
+          title={profile?.name || t("provider.topbar.openProfile")}
+          onClick={() => navigate("/dashboard/profile")}
           style={{
             ...iconButton,
             background: "#0a0a0a",
@@ -187,9 +189,26 @@ export default function UpdatedDashboardTopbar({
             color: "#fff",
             fontSize: "11px",
             fontWeight: 700,
+            padding: 0,
+            overflow: "hidden",
           }}
         >
-          {getInitials(profile?.name)}
+          {profile?.image || profile?.name ? (
+            <Avatar
+              src={profile?.image}
+              name={profile?.name}
+              size={44}
+              style={{
+                width: "100%",
+                height: "100%",
+                borderRadius: "10px",
+                background: "#0a0a0a",
+                color: "#fff",
+              }}
+            />
+          ) : (
+            getInitials(profile?.name)
+          )}
         </button>
       </div>
     </header>

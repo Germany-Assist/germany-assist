@@ -287,8 +287,9 @@ true in new work.
 - **Signed-in home is personal.** Query the role's real APIs and show that
   user's orders, balances, approvals or next actions. The guest hero and signup
   CTA must not appear to a logged-in visitor.
-- **Every shell has an exit.** `/dashboard` and `/updated-dashboard` both expose
-  a visible "Back to main site" / home link in the topbar and sidebar footer.
+- **Every shell has an exit.** Both dashboard shells live under `/dashboard`
+  (role-aware routing) and expose a visible "Back to main site" / home link in
+  the topbar and sidebar footer.
 - **Mobile is a first-class layout.** Every page must pass 320px with no
   horizontal scroll; both dashboards use an accessible off-canvas drawer with
   Escape/outside close; auth headers and OTP rows must fit 320px.
@@ -349,14 +350,15 @@ top-level tab.
   verification, notifications, profile. Provider legacy tabs remain for
   compatibility; do not add new provider features here. The topbar always
   exposes a "Back to main site" link and the sidebar footer repeats it.
-- `/updated-dashboard` — the service-provider shell (mobile drawer + desktop
-  sidebar, topbar, grouped nav: Overview, Work, Finance, Account, Help). Real
-  features: Dashboard, Messages, Notifications, Orders (+ `/orders/:orderId`),
-  My Services (+ `/services/new`, `/services/:id/edit`), Disputes, Events,
-  Event Library, Clients, Finance, Profile, Verification Centre, Settings,
-  Guide. `service_provider_root` and `service_provider_rep` both have access.
-  The topbar and sidebar footer both link back to `/`; keep a visible escape
-  hatch from every dashboard shell.
+- `/dashboard` — shared by the client/admin shell and the service-provider
+  shell; role-based route filtering picks the correct tree. Providers get the
+  mobile drawer + desktop sidebar, topbar, and grouped nav: Overview, Work,
+  Finance, Account, Help. Real features: Dashboard, Messages, Notifications,
+  Orders (+ `/orders/:orderId`), My Services (+ `/services/new`,
+  `/services/:id/edit`), Disputes, Events, Event Library, Clients, Finance,
+  Profile, Verification Centre, Settings, Guide. `service_provider_root` and
+  `service_provider_rep` both have access. The topbar and sidebar footer both
+  link back to `/`; keep a visible escape hatch from every dashboard shell.
 - `/timeline/:timelineId` and `/provider/timeline/:id` — the order journey
   view for clients and providers.
 - `/admin/service/:id` and `/provider/service/:id` — role-specific service
@@ -368,7 +370,7 @@ Rules for new pages:
    and `roles` when it is not public. Wire lazy loading and `Suspense` the same
    way as its neighbours.
 2. Add the nav entry in the right shell (public header/footer, dashboard tab
-   group, or updated-dashboard section) before styling the page.
+   group, or provider portal section) before styling the page.
 3. Match the closest existing page pattern; do not invent a new shell for one
    screen.
 4. Keep query-param deep links (`?category=`) working and shareable.
@@ -527,8 +529,8 @@ Run the app (`npm run dev`) and check:
   dashboard, mobile navigation, legal pages, and 404. Run both desktop and
   mobile projects.
 - **Role pass is automated:** at minimum assert that a guest is redirected to
-  `/signin?next=…` from `/dashboard` and `/updated-dashboard`, and that the
-  mobile menu opens and exposes Services/About.
+  `/signin?next=…` from `/dashboard`, and that the mobile menu opens and exposes
+  Services/About.
 - **No fake data in tests:** fixtures must be clearly named as fixtures, but
   production screens must only render API data or honest empty states.
 

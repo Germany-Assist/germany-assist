@@ -3,8 +3,8 @@ import { Navigate } from "react-router-dom";
 
 /**
  * The legacy provider dashboard landing page is intentionally retired.
- * Providers use the newer /updated-dashboard shell.
+ * Providers use the newer /dashboard shell.
  */
 export default function ServiceProviderGeneral() {
-  return <Navigate to="/updated-dashboard" replace />;
+  return <Navigate to="/dashboard" replace />;
 }

@@ -469,7 +469,7 @@ export default function Profile() {
             >
               {t("provider.profile.noServices")}{" "}
               <Link
-                to="/updated-dashboard/services/new"
+                to="/dashboard/services/new"
                 style={{ color: C.blue }}
               >
                 {t("provider.profile.createFirst")} →

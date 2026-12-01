@@ -75,7 +75,7 @@ test.describe("provider dashboard", () => {
   });
 
   test("provider portal has a link back to the main site", async ({ page }) => {
-    await page.goto("/updated-dashboard");
+    await page.goto("/dashboard");
 
     const homeLink = page
       .getByRole("link", { name: /back to main site/i })

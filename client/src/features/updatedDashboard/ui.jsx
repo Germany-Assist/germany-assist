@@ -170,6 +170,60 @@ export function CardHeader({ title, subtitle, actions }) {
   );
 }
 
+export function Avatar({ src, name = "", size = 36, style }) {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  const initials =
+    String(name || "")
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0])
+      .join("")
+      .toUpperCase() || "?";
+
+  return (
+    <span
+      style={{
+        width: size,
+        height: size,
+        flexShrink: 0,
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        overflow: "hidden",
+        borderRadius: "999px",
+        background: C.soft,
+        color: C.muted,
+        fontSize: Math.max(10, Math.round(size * 0.34)),
+        fontWeight: 700,
+        ...style,
+      }}
+      aria-hidden={!name ? true : undefined}
+    >
+      {src && !failed ? (
+        <img
+          src={src}
+          alt={name}
+          onError={() => setFailed(true)}
+          style={{
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            display: "block",
+          }}
+        />
+      ) : (
+        <span aria-hidden="true">{initials}</span>
+      )}
+    </span>
+  );
+}
+
 export function Button({
   variant = "primary",
   children,

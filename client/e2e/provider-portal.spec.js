@@ -3,7 +3,7 @@ import { installApiMocks } from "./support/mocks.js";
 
 test("provider dashboard is live and honest", async ({ page }) => {
   await installApiMocks(page, { role: "provider" });
-  await page.goto("/updated-dashboard");
+  await page.goto("/dashboard");
 
   await expect(
     page.getByRole("heading", { name: /welcome back, pia/i }),
@@ -14,7 +14,7 @@ test("provider dashboard is live and honest", async ({ page }) => {
 
 test("verification centre uses real data instead of mock documents", async ({ page }) => {
   await installApiMocks(page, { role: "provider" });
-  await page.goto("/updated-dashboard/verification");
+  await page.goto("/dashboard/verification");
 
   await expect(
     page.getByRole("heading", { name: /verification centre/i }),
@@ -26,7 +26,7 @@ test("verification centre uses real data instead of mock documents", async ({ pa
 
 test("finance does not show a fabricated bank account", async ({ page }) => {
   await installApiMocks(page, { role: "provider" });
-  await page.goto("/updated-dashboard/finance");
+  await page.goto("/dashboard/finance");
 
   await expect(page.getByRole("heading", { name: /^finance$/i })).toBeVisible();
   await expect(page.getByText(/1\.200,00\s*€/).first()).toBeVisible();
@@ -36,12 +36,12 @@ test("finance does not show a fabricated bank account", async ({ page }) => {
 
 test("provider order detail shows client and EUR amount", async ({ page }) => {
   await installApiMocks(page, { role: "provider" });
-  await page.goto("/updated-dashboard/orders");
+  await page.goto("/dashboard/orders");
 
   await expect(page.getByRole("heading", { name: /^orders$/i }).first()).toBeVisible();
   await page.getByRole("link", { name: /#ord_1/i }).first().click();
 
-  await expect(page).toHaveURL(/\/updated-dashboard\/orders\/ord_1$/);
+  await expect(page).toHaveURL(/\/dashboard\/orders\/ord_1$/);
   await expect(
     page.getByRole("heading", { name: /order #ord_1/i }),
   ).toBeVisible();
@@ -51,7 +51,7 @@ test("provider order detail shows client and EUR amount", async ({ page }) => {
 
 test("provider can enrol a real TOTP authenticator", async ({ page }) => {
   await installApiMocks(page, { role: "provider" });
-  await page.goto("/updated-dashboard/settings");
+  await page.goto("/dashboard/settings");
 
   await expect(
     page.getByRole("heading", { name: /^settings$/i }).first(),
@@ -74,7 +74,7 @@ test("provider can enrol a real TOTP authenticator", async ({ page }) => {
 test("provider portal has an accessible mobile drawer", async ({ page }) => {
   await installApiMocks(page, { role: "provider" });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/updated-dashboard");
+  await page.goto("/dashboard");
 
   const trigger = page.getByRole("button", { name: /open navigation menu/i });
   await expect(trigger).toBeVisible();

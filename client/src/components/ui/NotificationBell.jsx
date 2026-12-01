@@ -2,21 +2,14 @@ import React from "react";
 import { Bell } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useNotifications } from "../../contexts/NotificationContext";
-import { useProfile } from "../../contexts/ProfileContext";
 import { useT } from "../../i18n";
-
-const isProvider = (role) =>
-  role === "service_provider_root" || role === "service_provider_rep";
 
 const NotificationBell = ({ className = "" }) => {
   const t = useT();
   const navigate = useNavigate();
   const { unreadCount } = useNotifications();
-  const { profile } = useProfile();
 
-  const notificationsPath = isProvider(profile?.role)
-    ? "/updated-dashboard/notifications"
-    : "/dashboard/notifications";
+  const notificationsPath = "/dashboard/notifications";
 
   const label =
     unreadCount > 0

@@ -131,7 +131,23 @@ const messages = {
   "provider.dashboard.actionNeeded": "يلزم إجراء",
   "provider.dashboard.actionNeededHint":
     "الطلبات التي تحتاج إلى انتباهك أولًا",
+  "provider.dashboard.actionNeededCount":
+    "{count} طلب/طلبات تحتاج إلى انتباهك",
+  "provider.dashboard.actionNeededTip":
+    "يعرض الطلبات التي تنتظر موافقتك، والطلبات النشطة التي ما زلت بحاجة إلى تسليمها، والطلبات التي لديها نزاع مفتوح.",
+  "provider.dashboard.actionNeededTipAria": "ما يظهر في «يلزم إجراء»",
   "provider.dashboard.allOrders": "كل الطلبات →",
+  "provider.dashboard.servicesPanelTitle": "خدماتك",
+  "provider.dashboard.servicesPanelHint":
+    "الخدمات المتاحة والتقييمات والطلاب الذين يتعلمون معك حاليًا",
+  "provider.dashboard.activeStudents": "{count} طالب نشط",
+  "provider.dashboard.activeCount": "{count} نشط",
+  "provider.dashboard.allServices": "كل الخدمات →",
+  "provider.dashboard.viewAllServices": "عرض كل الخدمات ({count}) →",
+  "provider.dashboard.noServices": "لا توجد خدمات بعد",
+  "provider.dashboard.noServicesText":
+    "أنشئ أول خدمة لك لتبدأ في استقبال الطلاب.",
+  "provider.dashboard.ratingAria": "التقييم {rating} من {count} مراجعة",
   "provider.dashboard.noPendingOrders":
     "لا توجد طلبات معلّقة أو نشطة الآن. ستظهر الطلبات الجديدة هنا.",
   "provider.dashboard.yourListings": "خدماتك",
@@ -160,7 +176,7 @@ const messages = {
 
   // Messages
   "provider.messages.subtitle":
-    "محادثات مرتبطة بالطلبات وأخرى مباشرة مع عملائك.",
+    "محادثات مرتبطة بالطلبات مع عملائك، مع بقاء تفاصيل الخدمة ظاهرة دائمًا.",
   "provider.messages.missingConversation":
     "لا توجد محادثة مع {email} بعد. تظهر المحادثة هنا بعد أن يطلب العميل خدمة أو يبدأ محادثة.",
   "provider.messages.conversations": "المحادثات",
@@ -181,6 +197,21 @@ const messages = {
     "لا توجد رسائل بعد. ابدأ بالتحية لتوضيح التوقعات مبكرًا.",
   "provider.messages.seen": " · تمت المشاهدة",
   "provider.messages.placeholder": "اكتب رسالة…",
+  "provider.messages.orderLinked": "مرتبطة بطلب",
+  "provider.messages.generalEnquiry": "استفسار عام",
+  "provider.messages.orderMissingTitle": "لا يوجد طلب مرتبط",
+  "provider.messages.orderMissing":
+    "بدأت هذه المحادثة قبل إنشاء طلب. افتح طلبًا وابدأ المحادثة من هناك لتبقى تفاصيل الخدمة مرتبطة.",
+  "provider.messages.viewOrder": "عرض الطلب",
+  "provider.messages.attachment": "مرفق",
+  "provider.messages.attachmentPreviewOne": "مرفق",
+  "provider.messages.attachmentPreviewMany": "{count} مرفقات",
+  "provider.messages.attach": "إرفاق ملف",
+  "provider.messages.attachHint":
+    "أرفق حتى {count} ملفات، بحجم 10 ميغابايت لكل ملف. الصور وملفات PDF والمستندات مدعومة.",
+  "provider.messages.removeAttachment": "إزالة {name}",
+  "provider.messages.tooManyFiles": "يمكنك إرفاق حتى {count} ملفات.",
+  "provider.messages.fileTooLarge": "حجم {name} أكبر من 10 ميغابايت.",
 
   // Notifications
   "provider.notifications.subtitle":

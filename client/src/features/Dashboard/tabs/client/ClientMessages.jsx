@@ -10,6 +10,8 @@ import { jwtDecode } from "jwt-decode";
 import {
   ArrowLeft,
   CheckCheck,
+  Download,
+  FileText,
   MessageSquare,
   RefreshCw,
   Search,
@@ -47,6 +49,66 @@ import {
 
 function otherParticipant(conversation) {
   return conversation?.participants?.[0] || null;
+}
+
+function formatBytes(value) {
+  const bytes = Number(value) || 0;
+  if (bytes <= 0) return "";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function MessageAttachments({ attachments, own, t }) {
+  if (!Array.isArray(attachments) || attachments.length === 0) return null;
+  return (
+    <div className="mt-2 space-y-2">
+      {attachments.map((attachment) => {
+        const isImage =
+          attachment.mediaType === "image" && Boolean(attachment.url);
+        if (isImage) {
+          return (
+            <a
+              key={attachment.id || attachment.key || attachment.name}
+              href={attachment.url}
+              target="_blank"
+              rel="noreferrer"
+              className="block"
+              title={attachment.name}
+            >
+              <img
+                src={attachment.url}
+                alt={attachment.name || t("client.messages.attachment")}
+                className="max-h-56 max-w-full rounded-xl border border-black/10 object-cover"
+              />
+            </a>
+          );
+        }
+        return (
+          <a
+            key={attachment.id || attachment.key || attachment.name}
+            href={attachment.url || undefined}
+            target="_blank"
+            rel="noreferrer"
+            className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs ${
+              own
+                ? "border-white/20 bg-white/10 text-white"
+                : "border-ink-200 bg-ink-50 text-ink-900"
+            }`}
+          >
+            <FileText size={15} className="shrink-0" aria-hidden="true" />
+            <span className="min-w-0 flex-1 truncate">
+              {attachment.name || t("client.messages.attachment")}
+            </span>
+            <span className="shrink-0 text-[10px] opacity-70">
+              {formatBytes(attachment.size)}
+            </span>
+            <Download size={13} className="shrink-0" aria-hidden="true" />
+          </a>
+        );
+      })}
+    </div>
+  );
 }
 
 function OrderContext({ order }) {
@@ -437,7 +499,14 @@ export default function ClientMessages() {
                     t("client.messages.conversation");
                   const preview =
                     conversation.lastMessage?.body ||
-                    t("client.messages.noMessagesPreview");
+                    (conversation.lastMessage?.attachments?.length === 1
+                      ? conversation.lastMessage.attachments[0]?.name ||
+                        t("client.messages.attachmentPreviewOne")
+                      : conversation.lastMessage?.attachments?.length > 1
+                        ? t("client.messages.attachmentPreviewMany", {
+                            count: conversation.lastMessage.attachments.length,
+                          })
+                        : t("client.messages.noMessagesPreview"));
                   const selected =
                     String(selectedId) === String(conversation.id);
                   return (
@@ -594,9 +663,16 @@ export default function ClientMessages() {
                                   : "rounded-bl-md border border-ink-200 bg-white text-ink-900"
                               }`}
                             >
-                              <p className="whitespace-pre-line break-words leading-6">
-                                {message.body}
-                              </p>
+                              {message.body && (
+                                <p className="whitespace-pre-line break-words leading-6">
+                                  {message.body}
+                                </p>
+                              )}
+                              <MessageAttachments
+                                attachments={message.attachments}
+                                own={own}
+                                t={t}
+                              />
                               <p
                                 className={`mt-1 flex items-center justify-end gap-1 text-[11px] ${
                                   own ? "text-ink-100" : "text-ink-500"

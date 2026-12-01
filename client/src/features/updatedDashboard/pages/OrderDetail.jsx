@@ -172,7 +172,7 @@ export default function OrderDetail() {
             title={t("provider.orderDetail.notFoundHeading")}
             text={t("provider.orderDetail.notFoundText", { orderId })}
             action={
-              <Link to="/updated-dashboard/orders">
+              <Link to="/dashboard/orders">
                 <Button variant="secondary" icon={ArrowLeft}>
                   {t("provider.orderDetail.backToOrders")}
                 </Button>
@@ -185,9 +185,11 @@ export default function OrderDetail() {
   }
 
   const meta = statusMeta(order);
-  const chatHref = order.client?.email
-    ? `/updated-dashboard/messages?with=${encodeURIComponent(order.client.email)}`
-    : "/updated-dashboard/messages";
+  const chatHref = order.orderId
+    ? `/dashboard/messages?order=${encodeURIComponent(order.orderId)}`
+    : order.client?.email
+      ? `/dashboard/messages?with=${encodeURIComponent(order.client.email)}`
+      : "/dashboard/messages";
   const canDeliver = order.status === "active" && order.serviceType === "oneTime";
 
   return (
@@ -198,7 +200,7 @@ export default function OrderDetail() {
         subtitle={order.serviceTitle || t("provider.topbar.orderDetails")}
         actions={
           <>
-            <Link to="/updated-dashboard/orders">
+            <Link to="/dashboard/orders">
               <Button variant="secondary" icon={ArrowLeft}>
                 {t("common.back")}
               </Button>
@@ -299,7 +301,7 @@ export default function OrderDetail() {
                   {order.dispute.resolution && (
                     <DetailRow icon={AlertTriangle} label={t("provider.orderDetail.resolution")} value={order.dispute.resolution} />
                   )}
-                  <Link to="/updated-dashboard/disputes">
+                  <Link to="/dashboard/disputes">
                     <Button variant="secondary">{t("home.openDisputes")}</Button>
                   </Link>
                 </>

@@ -42,6 +42,7 @@ export async function getSummary(serviceProviderId) {
     openDisputes,
     activeServices,
     totalOrders,
+    activeStudents,
     pendingWithdrawals,
     processingWithdrawals,
     paidWithdrawals,
@@ -71,6 +72,14 @@ export async function getSummary(serviceProviderId) {
         status: { [Op.in]: ["active", "pending_completion", "completed"] },
       },
     }),
+    db.Order.count({
+      distinct: true,
+      col: "userId",
+      where: {
+        serviceProviderId,
+        status: { [Op.in]: ["active", "pending_completion"] },
+      },
+    }),
     sumWithdrawals(serviceProviderId, ["requested"]),
     sumWithdrawals(serviceProviderId, ["processing"]),
     sumWithdrawals(serviceProviderId, ["paid"]),
@@ -88,6 +97,7 @@ export async function getSummary(serviceProviderId) {
     openDisputes,
     activeServices,
     totalOrders,
+    activeStudents,
     withdrawals: {
       requested: pendingWithdrawals,
       processing: processingWithdrawals,

@@ -6,8 +6,8 @@ import React, {
   useState,
 } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { jwtDecode } from "jwt-decode";
 import {
-  MessageSquare,
   Send,
   RefreshCw,
   Search,
@@ -16,6 +16,11 @@ import {
   Wallet,
   Users,
   ExternalLink,
+  Paperclip,
+  X,
+  FileText,
+  Download,
+  ShieldCheck,
 } from "lucide-react";
 import { useAuth } from "../../../contexts/AuthContext";
 import { useT } from "../../../i18n";
@@ -36,12 +41,24 @@ import {
   EmptyState,
   Loading,
   ErrorBox,
+  Avatar,
   timeAgo,
   useSnack,
   errorText,
   money,
   C,
 } from "../ui";
+
+const MAX_FILES = 5;
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
+
+function formatBytes(value) {
+  const bytes = Number(value) || 0;
+  if (bytes <= 0) return "";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
 
 function OrderContextCard({ order, compact = false }) {
   if (!order) return null;
@@ -51,8 +68,8 @@ function OrderContextCard({ order, compact = false }) {
         margin: compact ? "6px 0 0" : "0 0 12px",
         padding: compact ? "7px 9px" : "10px 13px",
         borderRadius: "9px",
-        border: "1px solid rgba(10, 10, 10,0.14)",
-        background: "rgba(10, 10, 10,0.05)",
+        border: `1px solid ${C.border}`,
+        background: C.light,
         display: "grid",
         gap: compact ? "3px" : "5px",
         fontSize: compact ? "10.5px" : "11.5px",
@@ -103,9 +120,134 @@ function OrderContextCard({ order, compact = false }) {
   );
 }
 
+function NoOrderNotice({ t }) {
+  return (
+    <div
+      style={{
+        margin: "0 0 12px",
+        padding: "10px 13px",
+        borderRadius: "9px",
+        border: "1px solid rgba(217,119,6,0.28)",
+        background: "rgba(217,119,6,0.08)",
+        color: C.warn,
+        fontSize: "11.5px",
+        lineHeight: 1.55,
+      }}
+    >
+      <strong style={{ display: "block", marginBottom: "2px" }}>
+        {t("provider.messages.orderMissingTitle")}
+      </strong>
+      {t("provider.messages.orderMissing")}
+    </div>
+  );
+}
+
+function AttachmentList({ attachments, mine, t }) {
+  if (!Array.isArray(attachments) || attachments.length === 0) return null;
+  return (
+    <div style={{ display: "grid", gap: "6px", marginTop: "2px" }}>
+      {attachments.map((attachment) => {
+        const isImage =
+          attachment.mediaType === "image" && Boolean(attachment.url);
+        if (isImage) {
+          return (
+            <a
+              key={attachment.id || attachment.key || attachment.name}
+              href={attachment.url}
+              target="_blank"
+              rel="noreferrer"
+              title={attachment.name}
+              style={{ display: "block", lineHeight: 0 }}
+            >
+              <img
+                src={attachment.url}
+                alt={attachment.name || t("provider.messages.attachment")}
+                style={{
+                  maxWidth: "240px",
+                  maxHeight: "190px",
+                  width: "auto",
+                  borderRadius: "8px",
+                  objectFit: "cover",
+                  border: mine ? "1px solid rgba(255,255,255,0.2)" : `1px solid ${C.border}`,
+                }}
+              />
+            </a>
+          );
+        }
+        return (
+          <a
+            key={attachment.id || attachment.key || attachment.name}
+            href={attachment.url || undefined}
+            target="_blank"
+            rel="noreferrer"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              minWidth: 0,
+              padding: "7px 9px",
+              borderRadius: "8px",
+              background: mine ? "rgba(255,255,255,0.12)" : "rgba(10,10,10,0.05)",
+              color: mine ? "#fff" : C.text,
+              textDecoration: "none",
+            }}
+          >
+            <FileText size={16} style={{ flexShrink: 0 }} />
+            <span
+              style={{
+                flex: 1,
+                minWidth: 0,
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+                fontSize: "11.5px",
+                fontWeight: 500,
+              }}
+            >
+              {attachment.name || t("provider.messages.attachment")}
+            </span>
+            <span
+              style={{
+                flexShrink: 0,
+                fontSize: "9.5px",
+                opacity: 0.7,
+              }}
+            >
+              {formatBytes(attachment.size)}
+            </span>
+            <Download size={13} style={{ flexShrink: 0 }} />
+          </a>
+        );
+      })}
+    </div>
+  );
+}
+
+function messagePreview(conversation, t) {
+  const last = conversation.lastMessage;
+  if (!last) return t("provider.messages.noMessages");
+  if (last.body) return last.body;
+  const count = Array.isArray(last.attachments) ? last.attachments.length : 0;
+  if (count === 1)
+    return (
+      last.attachments[0]?.name || t("provider.messages.attachmentPreviewOne")
+    );
+  if (count > 1) return t("provider.messages.attachmentPreviewMany", { count });
+  return t("provider.messages.noMessages");
+}
+
+function otherParticipant(conversation) {
+  const participants = conversation?.participants || [];
+  return (
+    participants.find((participant) => participant.role === "client") ||
+    participants[0] ||
+    null
+  );
+}
+
 export default function Messages() {
   const t = useT();
-  const { user } = useAuth();
+  const { accessToken } = useAuth();
   const { snack, showSnack } = useSnack();
   const [searchParams] = useSearchParams();
   const withEmail = searchParams.get("with");
@@ -116,12 +258,24 @@ export default function Messages() {
   const [activeId, setActiveId] = useState(null);
   const [search, setSearch] = useState("");
   const [body, setBody] = useState("");
+  const [files, setFiles] = useState([]);
+  const [fileError, setFileError] = useState("");
   const [loading, setLoading] = useState(true);
   const [threadLoading, setThreadLoading] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const threadRef = useRef(null);
+  const fileInputRef = useRef(null);
   const autoOpenedRef = useRef("");
+
+  const currentUserId = useMemo(() => {
+    if (!accessToken) return null;
+    try {
+      return jwtDecode(accessToken)?.id ?? null;
+    } catch {
+      return null;
+    }
+  }, [accessToken]);
 
   const loadConversations = useCallback(async () => {
     setLoading(true);
@@ -144,7 +298,7 @@ export default function Messages() {
     if (threadRef.current) {
       threadRef.current.scrollTop = threadRef.current.scrollHeight;
     }
-  }, [active]);
+  }, [active?.conversation?.length, activeId]);
 
   const open = useCallback(
     async (conversation) => {
@@ -152,6 +306,9 @@ export default function Messages() {
       setActiveId(conversation.id);
       setThreadLoading(true);
       setError("");
+      setBody("");
+      setFiles([]);
+      setFileError("");
       try {
         const data = await getConversation(conversation.id);
         setActive(data);
@@ -223,17 +380,69 @@ export default function Messages() {
     t,
   ]);
 
+  const pickFiles = (event) => {
+    const picked = Array.from(event.target.files || []);
+    event.target.value = "";
+    if (picked.length === 0) return;
+
+    setFileError("");
+    setFiles((current) => {
+      const next = [...current];
+      for (const file of picked) {
+        if (next.length >= MAX_FILES) {
+          setFileError(t("provider.messages.tooManyFiles", { count: MAX_FILES }));
+          break;
+        }
+        if (file.size > MAX_FILE_BYTES) {
+          setFileError(
+            t("provider.messages.fileTooLarge", { name: file.name }),
+          );
+          continue;
+        }
+        const duplicate = next.some(
+          (item) =>
+            item.name === file.name &&
+            item.size === file.size &&
+            item.lastModified === file.lastModified,
+        );
+        if (!duplicate) next.push(file);
+      }
+      return next;
+    });
+  };
+
+  const removeFile = (index) => {
+    setFiles((current) => current.filter((_, itemIndex) => itemIndex !== index));
+    setFileError("");
+  };
+
   const send = async () => {
-    if (!active || !body.trim()) return;
+    if (!active || sending) return;
+    const text = body.trim();
+    if (!text && files.length === 0) return;
     setSending(true);
+    setFileError("");
     try {
-      const message = await sendChatMessage(active.id, body.trim());
+      const message = await sendChatMessage(active.id, text, files);
       setActive((current) => ({
         ...current,
         conversation: [...(current.conversation || []), message],
       }));
+      setConversations((rows) =>
+        rows.map((row) =>
+          row.id === active.id
+            ? {
+                ...row,
+                lastMessage: message,
+                messageCount: (row.messageCount || 0) + 1,
+                updatedAt: new Date().toISOString(),
+              }
+            : row,
+        ),
+      );
       setBody("");
-      loadConversations();
+      setFiles([]);
+      if (fileInputRef.current) fileInputRef.current.value = "";
     } catch (err) {
       showSnack(errorText(err, t), "error");
     } finally {
@@ -252,9 +461,10 @@ export default function Messages() {
             participant.email?.toLowerCase().includes(needle),
         ) ||
         conversation.order?.serviceTitle?.toLowerCase().includes(needle) ||
-        conversation.orderId?.toLowerCase?.().includes(needle),
+        conversation.orderId?.toLowerCase?.().includes(needle) ||
+        messagePreview(conversation, t).toLowerCase().includes(needle),
     );
-  }, [conversations, search]);
+  }, [conversations, search, t]);
 
   const withMissing =
     Boolean(withEmail) &&
@@ -270,6 +480,13 @@ export default function Messages() {
     (sum, conversation) => sum + (conversation.unread || 0),
     0,
   );
+
+  const activeParticipant = otherParticipant(active);
+  const activeName =
+    activeParticipant?.name ||
+    activeParticipant?.email ||
+    t("provider.messages.conversation");
+  const messages = active?.conversation || [];
 
   return (
     <div style={{ animation: "fadeUp 0.3s ease both" }}>
@@ -358,8 +575,10 @@ export default function Messages() {
               />
             ) : (
               filtered.map((conversation) => {
-                const participant = conversation.participants[0];
+                const participant = otherParticipant(conversation);
                 const selected = activeId === conversation.id;
+                const name =
+                  participant?.name || t("home.roleClient");
                 return (
                   <button
                     key={conversation.id}
@@ -370,7 +589,7 @@ export default function Messages() {
                       width: "100%",
                       display: "flex",
                       gap: "9px",
-                      alignItems: "center",
+                      alignItems: "flex-start",
                       padding: "10px 13px",
                       border: "none",
                       borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
@@ -380,28 +599,12 @@ export default function Messages() {
                       fontFamily: "Inter, sans-serif",
                     }}
                   >
-                    <div
-                      style={{
-                        width: "32px",
-                        height: "32px",
-                        borderRadius: "50%",
-                        background: "rgba(10, 10, 10,0.10)",
-                        color: C.blue,
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        fontSize: "11px",
-                        fontWeight: 700,
-                        flexShrink: 0,
-                      }}
-                    >
-                      {(participant?.name || "C")
-                        .split(" ")
-                        .map((part) => part[0])
-                        .join("")
-                        .slice(0, 2)
-                        .toUpperCase()}
-                    </div>
+                    <Avatar
+                      src={participant?.image}
+                      name={name}
+                      size={34}
+                      style={{ marginTop: "1px" }}
+                    />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div
                         style={{
@@ -417,7 +620,7 @@ export default function Messages() {
                             color: C.text,
                           }}
                         >
-                          {participant?.name || t("home.roleClient")}
+                          {name}
                         </span>
                         <span
                           style={{
@@ -438,13 +641,15 @@ export default function Messages() {
                           textOverflow: "ellipsis",
                         }}
                       >
-                        {conversation.lastMessage?.body ||
-                          t("provider.messages.noMessages")}
+                        {messagePreview(conversation, t)}
                       </div>
-                      {conversation.order && (
+                      {conversation.order ? (
                         <div
                           style={{
                             marginTop: "3px",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "4px",
                             fontSize: "10px",
                             color: C.blue,
                             fontWeight: 600,
@@ -453,8 +658,27 @@ export default function Messages() {
                             textOverflow: "ellipsis",
                           }}
                         >
-                          #{conversation.order.orderId} ·{" "}
-                          {conversation.order.serviceTitle}
+                          <ShoppingBag size={10} style={{ flexShrink: 0 }} />
+                          <span
+                            style={{
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                            }}
+                          >
+                            #{conversation.order.orderId} ·{" "}
+                            {conversation.order.serviceTitle}
+                          </span>
+                        </div>
+                      ) : (
+                        <div
+                          style={{
+                            marginTop: "3px",
+                            fontSize: "10px",
+                            color: C.warn,
+                            fontWeight: 600,
+                          }}
+                        >
+                          {t("provider.messages.generalEnquiry")}
                         </div>
                       )}
                     </div>
@@ -493,37 +717,93 @@ export default function Messages() {
             </div>
           ) : (
             <>
-              <CardHeader
-                title={
-                  active.participants?.[0]?.name ||
-                  t("provider.messages.conversation")
-                }
-                subtitle={
-                  active.participants?.[0]?.email || t("home.roleClient")
-                }
-              />
-              {active.order && (
-                <div style={{ padding: "10px 14px 0" }}>
-                  <OrderContextCard order={active.order} />
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                  padding: "12px 15px",
+                  borderBottom: `1px solid ${C.border}`,
+                }}
+              >
+                <Avatar
+                  src={activeParticipant?.image}
+                  name={activeName}
+                  size={38}
+                />
+                <div style={{ flex: 1, minWidth: 0 }}>
                   <div
                     style={{
                       display: "flex",
-                      gap: "8px",
+                      alignItems: "center",
+                      gap: "7px",
                       flexWrap: "wrap",
-                      marginBottom: "10px",
                     }}
                   >
-                    <Link
-                      to={`/updated-dashboard/orders/${active.order.orderId}`}
+                    <span
+                      style={{
+                        fontSize: "13.5px",
+                        fontWeight: 600,
+                        color: C.text,
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap",
+                      }}
                     >
+                      {activeName}
+                    </span>
+                    {active.order ? (
+                      <Badge tone="green">
+                        <ShieldCheck size={11} />
+                        {t("provider.messages.orderLinked")}
+                      </Badge>
+                    ) : (
+                      <Badge tone="warn">
+                        {t("provider.messages.generalEnquiry")}
+                      </Badge>
+                    )}
+                  </div>
+                  <div
+                    style={{
+                      fontSize: "11.5px",
+                      color: C.muted,
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {activeParticipant?.email || t("home.roleClient")}
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ padding: "10px 15px 0" }}>
+                {active.order ? (
+                  <OrderContextCard order={active.order} />
+                ) : (
+                  <NoOrderNotice t={t} />
+                )}
+                <div
+                  style={{
+                    display: "flex",
+                    gap: "8px",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    marginBottom: "10px",
+                  }}
+                >
+                  {active.order && (
+                    <Link to={`/dashboard/orders/${active.order.orderId}`}>
                       <Button
                         variant="secondary"
                         icon={ExternalLink}
                         style={{ padding: "5px 9px", fontSize: "11px" }}
                       >
-                        View order
+                        {t("provider.messages.viewOrder")}
                       </Button>
                     </Link>
+                  )}
+                  {active.order && (
                     <span
                       style={{
                         display: "inline-flex",
@@ -537,9 +817,10 @@ export default function Messages() {
                       {active.order.client?.name || "Client"} ↔{" "}
                       {active.order.provider?.name || "Provider"}
                     </span>
-                  </div>
+                  )}
                 </div>
-              )}
+              </div>
+
               {threadLoading ? (
                 <Loading label={t("provider.messages.loadingThread")} />
               ) : (
@@ -554,7 +835,7 @@ export default function Messages() {
                     }}
                     className="ga-scroll"
                   >
-                    {(active.conversation || []).length === 0 ? (
+                    {messages.length === 0 ? (
                       <div
                         style={{
                           textAlign: "center",
@@ -566,21 +847,37 @@ export default function Messages() {
                         {t("provider.messages.emptyThread")}
                       </div>
                     ) : (
-                      (active.conversation || []).map((message) => {
+                      messages.map((message) => {
                         const mine =
-                          Number(message.senderId) === Number(user?.id);
+                          currentUserId !== null
+                            ? Number(message.senderId) ===
+                              Number(currentUserId)
+                            : !(active.participants || []).some(
+                                (participant) =>
+                                  Number(participant.id) ===
+                                  Number(message.senderId),
+                              );
                         return (
                           <div
                             key={message.id}
                             style={{
                               display: "flex",
+                              gap: "7px",
                               justifyContent: mine ? "flex-end" : "flex-start",
-                              marginBottom: "8px",
+                              alignItems: "flex-end",
+                              marginBottom: "10px",
                             }}
                           >
+                            {!mine && (
+                              <Avatar
+                                src={activeParticipant?.image}
+                                name={activeName}
+                                size={26}
+                              />
+                            )}
                             <div
                               style={{
-                                maxWidth: "75%",
+                                maxWidth: "78%",
                                 background: mine ? C.blue : "#fff",
                                 color: mine ? "#fff" : C.text,
                                 border: mine ? "none" : `1px solid ${C.border}`,
@@ -593,19 +890,26 @@ export default function Messages() {
                                 boxShadow: "0 1px 2px rgba(10,15,30,0.04)",
                               }}
                             >
-                              <div
-                                style={{
-                                  whiteSpace: "pre-wrap",
-                                  wordBreak: "break-word",
-                                }}
-                              >
-                                {message.body}
-                              </div>
+                              {message.body && (
+                                <div
+                                  style={{
+                                    whiteSpace: "pre-wrap",
+                                    wordBreak: "break-word",
+                                  }}
+                                >
+                                  {message.body}
+                                </div>
+                              )}
+                              <AttachmentList
+                                attachments={message.attachments}
+                                mine={mine}
+                                t={t}
+                              />
                               <div
                                 style={{
                                   fontSize: "9.5px",
                                   opacity: 0.7,
-                                  marginTop: "3px",
+                                  marginTop: "4px",
                                   textAlign: "right",
                                 }}
                               >
@@ -629,33 +933,130 @@ export default function Messages() {
                   </div>
                   <div
                     style={{
-                      display: "flex",
+                      display: "grid",
                       gap: "7px",
                       padding: "10px 12px",
                       borderTop: `1px solid ${C.border}`,
                       background: "#fff",
                     }}
                   >
-                    <Input
-                      placeholder={t("provider.messages.placeholder")}
-                      value={body}
-                      maxLength={1000}
-                      onChange={(event) => setBody(event.target.value)}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter" && !event.shiftKey) {
-                          event.preventDefault();
-                          send();
-                        }
-                      }}
-                    />
-                    <Button
-                      icon={Send}
-                      loading={sending}
-                      onClick={send}
-                      disabled={!body.trim()}
-                    >
-                      {t("provider.common.send")}
-                    </Button>
+                    {fileError && (
+                      <div
+                        role="alert"
+                        style={{
+                          fontSize: "11px",
+                          color: C.red,
+                          lineHeight: 1.45,
+                        }}
+                      >
+                        {fileError}
+                      </div>
+                    )}
+                    {files.length > 0 && (
+                      <div
+                        style={{
+                          display: "flex",
+                          flexWrap: "wrap",
+                          gap: "6px",
+                        }}
+                      >
+                        {files.map((file, index) => (
+                          <span
+                            key={`${file.name}-${file.size}-${file.lastModified}`}
+                            style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: "5px",
+                              maxWidth: "100%",
+                              padding: "4px 5px 4px 8px",
+                              borderRadius: "7px",
+                              background: C.light,
+                              border: `1px solid ${C.border}`,
+                              fontSize: "10.5px",
+                              color: C.muted,
+                            }}
+                          >
+                            <FileText size={12} style={{ flexShrink: 0 }} />
+                            <span
+                              style={{
+                                maxWidth: "180px",
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                                whiteSpace: "nowrap",
+                              }}
+                            >
+                              {file.name}
+                            </span>
+                            <span style={{ flexShrink: 0 }}>
+                              {formatBytes(file.size)}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => removeFile(index)}
+                              aria-label={t("provider.messages.removeAttachment", {
+                                name: file.name,
+                              })}
+                              style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                width: "18px",
+                                height: "18px",
+                                border: "none",
+                                borderRadius: "5px",
+                                background: "transparent",
+                                color: C.muted,
+                                cursor: "pointer",
+                                padding: 0,
+                              }}
+                            >
+                              <X size={12} />
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    <div style={{ display: "flex", gap: "7px", alignItems: "center" }}>
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        multiple
+                        hidden
+                        onChange={pickFiles}
+                      />
+                      <Button
+                        variant="secondary"
+                        icon={Paperclip}
+                        onClick={() => fileInputRef.current?.click()}
+                        disabled={sending}
+                        aria-label={t("provider.messages.attach")}
+                        title={t("provider.messages.attach")}
+                        style={{ padding: "0 10px", flexShrink: 0 }}
+                      />
+                      <Input
+                        placeholder={t("provider.messages.placeholder")}
+                        value={body}
+                        maxLength={1000}
+                        onChange={(event) => setBody(event.target.value)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" && !event.shiftKey) {
+                            event.preventDefault();
+                            send();
+                          }
+                        }}
+                      />
+                      <Button
+                        icon={Send}
+                        loading={sending}
+                        onClick={send}
+                        disabled={!body.trim() && files.length === 0}
+                      >
+                        {t("provider.common.send")}
+                      </Button>
+                    </div>
+                    <div style={{ fontSize: "10.5px", color: C.muted }}>
+                      {t("provider.messages.attachHint", { count: MAX_FILES })}
+                    </div>
                   </div>
                 </>
               )}

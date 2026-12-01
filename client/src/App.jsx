@@ -24,7 +24,7 @@ function RouteFallback() {
 }
 
 function App() {
-  const { profile, loading: profileLoading } = useProfile();
+  const { profile } = useProfile();
   const { isAuthenticated } = useAuth();
   const location = useLocation();
   const role = profile?.role;
@@ -62,16 +62,6 @@ function App() {
 
   if (!isAuthenticated && isPrivatePath(location.pathname)) {
     return <Navigate to={`/signin?next=${next}`} replace />;
-  }
-
-  if (
-    isAuthenticated &&
-    !profileLoading &&
-    profile &&
-    location.pathname.startsWith("/updated-dashboard") &&
-    !["service_provider_root", "service_provider_rep"].includes(profile.role)
-  ) {
-    return <Navigate to="/forbidden" replace />;
   }
 
   return <ErrorBoundary>{element}</ErrorBoundary>;

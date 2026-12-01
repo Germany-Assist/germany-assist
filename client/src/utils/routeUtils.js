@@ -60,7 +60,6 @@ export const filterRoutesByRole = (routes, role) => {
 
 const PRIVATE_PREFIXES = [
   "/dashboard",
-  "/updated-dashboard",
   "/admin/service",
   "/provider/service",
   "/provider/timeline",
@@ -71,7 +70,4 @@ export const isPrivatePath = (pathname = "") =>
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );
 
-export const dashboardPathForRole = (role) =>
-  role === "service_provider_root" || role === "service_provider_rep"
-    ? "/updated-dashboard"
-    : "/dashboard";
+export const dashboardPathForRole = () => "/dashboard";

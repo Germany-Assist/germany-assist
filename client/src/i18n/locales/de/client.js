@@ -220,6 +220,9 @@ const messages = {
   "client.messages.goOrders": "Zu deinen Bestellungen",
   "client.messages.conversation": "Konversationsverlauf",
   "client.messages.noMessagesPreview": "Noch keine Nachrichten",
+  "client.messages.attachment": "Anhang",
+  "client.messages.attachmentPreviewOne": "Anhang",
+  "client.messages.attachmentPreviewMany": "{count} Anhänge",
   "client.messages.selectTitle": "Wähle eine Unterhaltung",
   "client.messages.selectBody":
     "Wähle eine Unterhaltung aus der Liste, um sie zu lesen und zu antworten.",

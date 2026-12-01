@@ -52,16 +52,14 @@ function notificationLink(notification, role) {
   const serviceId = notification?.metadata?.serviceId;
   const normalizedRole = String(role || "").toLowerCase();
 
+  if (orderId) return `/dashboard/orders/${orderId}`;
   if (normalizedRole === "client") {
-    if (orderId) return `/dashboard/orders/${orderId}`;
     if (serviceId) return `/service/${serviceId}`;
   }
   if (normalizedRole === "admin" || normalizedRole === "super_admin") {
-    if (orderId) return `/dashboard/orders/${orderId}`;
     if (serviceId) return `/admin/service/${serviceId}`;
   }
   if (normalizedRole.startsWith("service_provider")) {
-    if (orderId) return `/updated-dashboard/orders/${orderId}`;
     if (serviceId) return `/provider/service/${serviceId}`;
   }
   return null;

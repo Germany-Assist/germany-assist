@@ -13,6 +13,9 @@ import {
   AlertTriangle,
   Star,
   ShoppingBag,
+  Users,
+  ChevronRight,
+  Info,
 } from "lucide-react";
 import { useProfile } from "../../../contexts/ProfileContext";
 import { useT } from "../../../i18n";
@@ -53,8 +56,16 @@ const statusTone = (status) => {
   }
 };
 
+const hasOpenDispute = (order) =>
+  Boolean(
+    order.dispute &&
+      ["open", "in_review"].includes(
+        String(order.dispute.status || "").toLowerCase(),
+      ),
+  );
+
 const statusLabel = (order) => {
-  if (order.dispute) return "home.disputed";
+  if (hasOpenDispute(order)) return "home.disputed";
   switch (order.status) {
     case "active":
       return "provider.status.active";
@@ -73,27 +84,46 @@ const statusLabel = (order) => {
   }
 };
 
+const listingStatus = (service) => {
+  if (service.isPaused)
+    return { labelKey: "provider.status.offline", tone: "warn" };
+  switch (service.status) {
+    case "approved":
+      return { labelKey: "provider.status.online", tone: "green" };
+    case "pending":
+      return { labelKey: "provider.status.underReview", tone: "warn" };
+    case "rejected":
+      return { labelKey: "provider.status.rejected", tone: "red" };
+    case "draft":
+      return { labelKey: "provider.status.draft", tone: "gray" };
+    case "archived":
+      return { labelKey: "provider.status.archived", tone: "gray" };
+    default:
+      return { labelKey: service.status, tone: "gray" };
+  }
+};
+
 const quickActions = [
   {
-    to: "/updated-dashboard/services/new",
+    to: "/dashboard/services/new",
     icon: PlusCircle,
     titleKey: "provider.quick.addServiceTitle",
     textKey: "provider.quick.addServiceText",
   },
   {
-    to: "/updated-dashboard/events",
+    to: "/dashboard/events",
     icon: CalendarPlus,
     titleKey: "provider.quick.browseEventsTitle",
     textKey: "provider.quick.browseEventsText",
   },
   {
-    to: "/updated-dashboard/clients",
+    to: "/dashboard/clients",
     icon: UserPlus,
     titleKey: "provider.quick.inviteClientTitle",
     textKey: "provider.quick.inviteClientText",
   },
   {
-    to: "/updated-dashboard/finance",
+    to: "/dashboard/finance",
     icon: Wallet,
     titleKey: "home.withdraw",
     textKey: "provider.quick.withdrawText",
@@ -113,19 +143,35 @@ export default function Dashboard() {
     setState({ loading: true, error: "" });
     const results = await Promise.allSettled([
       getFinanceSummary(),
-      serviceProviderGetAllOrders({ limit: 6, page: 1 }),
+      serviceProviderGetAllOrders({ limit: 12, page: 1 }),
+      serviceProviderGetAllOrders({
+        status: "pending_acceptance",
+        limit: 12,
+        page: 1,
+      }),
       getAllServices({ limit: 100, page: 1 }),
       getMyEvents({ limit: 5 }),
     ]);
     const errors = results.filter((r) => r.status === "rejected");
     setFinance(results[0].status === "fulfilled" ? results[0].value : null);
-    setOrders(
-      results[1].status === "fulfilled" ? results[1].value.data || [] : [],
-    );
+
+    // The default provider order feed excludes pending acceptance requests, so
+    // fetch those separately and merge them into the action queue.
+    const primaryOrders =
+      results[1].status === "fulfilled" ? results[1].value.data || [] : [];
+    const pendingAcceptance =
+      results[2].status === "fulfilled" ? results[2].value.data || [] : [];
+    const orderMap = new Map();
+    [...pendingAcceptance, ...primaryOrders].forEach((order) => {
+      if (order?.orderId && !orderMap.has(order.orderId)) {
+        orderMap.set(order.orderId, order);
+      }
+    });
+    setOrders([...orderMap.values()]);
     setServices(
-      results[2].status === "fulfilled" ? results[2].value.data || [] : [],
+      results[3].status === "fulfilled" ? results[3].value.data || [] : [],
     );
-    setEvents(results[3].status === "fulfilled" ? results[3].value : null);
+    setEvents(results[4].status === "fulfilled" ? results[4].value : null);
     setState({
       loading: false,
       error: errors.length ? errorText(errors[0].reason, t) : "",
@@ -140,13 +186,21 @@ export default function Dashboard() {
 
   const activeOrders = orders.filter((o) => o.status === "active").length;
   const pendingOrders = orders.filter(
-    (o) => o.status === "pending_acceptance" || o.status === "active",
+    (o) =>
+      hasOpenDispute(o) ||
+      ["pending_acceptance", "active"].includes(o.status),
   );
   const online = services.filter(
     (s) => s.status === "approved" && !s.isPaused,
   ).length;
   const underReview = services.filter((s) => s.status === "pending").length;
   const drafts = services.filter((s) => s.status === "draft").length;
+  const totalActiveStudents =
+    finance?.activeStudents ??
+    services.reduce(
+      (sum, service) => sum + (Number(service.activeStudents) || 0),
+      0,
+    );
   const firstName = profile?.firstName || "";
 
   return (
@@ -159,7 +213,7 @@ export default function Dashboard() {
         }
         subtitle={t("provider.dashboard.subtitle")}
         actions={
-          <Link to="/updated-dashboard/services/new">
+          <Link to="/dashboard/services/new">
             <Button icon={PlusCircle}>
               {t("provider.dashboard.addService")}
             </Button>
@@ -208,6 +262,178 @@ export default function Dashboard() {
         />
       </div>
 
+      <Card style={{ marginBottom: "16px" }}>
+        <CardHeader
+          title={t("provider.dashboard.servicesPanelTitle")}
+          subtitle={t("provider.dashboard.servicesPanelHint")}
+          actions={
+            <>
+              <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "5px",
+                  padding: "4px 9px",
+                  borderRadius: "999px",
+                  background: C.soft,
+                  color: C.text,
+                  fontSize: "11px",
+                  fontWeight: 600,
+                  whiteSpace: "nowrap",
+                }}
+              >
+                <Users size={12} />
+                {t("provider.dashboard.activeStudents", {
+                  count: totalActiveStudents,
+                })}
+              </span>
+              <Link
+                to="/dashboard/services"
+                style={{
+                  fontSize: "11.5px",
+                  color: C.blue,
+                  fontWeight: 600,
+                  textDecoration: "none",
+                  alignSelf: "center",
+                }}
+              >
+                {t("provider.dashboard.allServices")}
+              </Link>
+            </>
+          }
+        />
+        {services.length === 0 ? (
+          <EmptyState
+            title={t("provider.dashboard.noServices")}
+            text={t("provider.dashboard.noServicesText")}
+            action={
+              <Link to="/dashboard/services/new">
+                <Button icon={PlusCircle}>
+                  {t("provider.dashboard.addService")}
+                </Button>
+              </Link>
+            }
+          />
+        ) : (
+          <div>
+            {services.slice(0, 6).map((service) => {
+              const st = listingStatus(service);
+              const rating = service.rating ? Number(service.rating) : null;
+              return (
+                <Link
+                  key={service.id}
+                  to={`/dashboard/services/${service.id}/edit`}
+                  className="ga-row ga-service-row"
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "10px",
+                    padding: "11px 16px",
+                    borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                    textDecoration: "none",
+                    color: "inherit",
+                  }}
+                >
+                  <div
+                    style={{
+                      width: "38px",
+                      height: "32px",
+                      borderRadius: "8px",
+                      background: service.image
+                        ? `url(${service.image}) center/cover`
+                        : C.soft,
+                      color: C.blue,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      flexShrink: 0,
+                    }}
+                  >
+                    {!service.image && <Briefcase size={14} />}
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div
+                      style={{
+                        fontSize: "12.5px",
+                        fontWeight: 600,
+                        color: C.text,
+                        whiteSpace: "nowrap",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                      }}
+                    >
+                      {service.title}
+                    </div>
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "8px",
+                        marginTop: "2px",
+                        fontSize: "11px",
+                        color: C.muted,
+                      }}
+                    >
+                      <span
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "3px",
+                        }}
+                        aria-label={t("provider.dashboard.ratingAria", {
+                          rating: rating ? rating.toFixed(1) : "—",
+                          count: service.totalReviews || 0,
+                        })}
+                      >
+                        <Star
+                          size={12}
+                          color="#D97706"
+                          fill={rating ? "#D97706" : "none"}
+                        />
+                        {rating ? rating.toFixed(1) : "—"}
+                        <span>({service.totalReviews || 0})</span>
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "3px",
+                        }}
+                      >
+                        <Users size={11} />
+                        {t("provider.dashboard.activeCount", {
+                          count: Number(service.activeStudents) || 0,
+                        })}
+                      </span>
+                    </div>
+                  </div>
+                  <Badge tone={st.tone}>{t(st.labelKey)}</Badge>
+                  <ChevronRight size={15} color={C.muted} aria-hidden="true" />
+                </Link>
+              );
+            })}
+            {services.length > 6 && (
+              <div style={{ padding: "10px 16px", textAlign: "center" }}>
+                <Link
+                  to="/dashboard/services"
+                  style={{
+                    fontSize: "11.5px",
+                    color: C.blue,
+                    fontWeight: 600,
+                    textDecoration: "none",
+                  }}
+                >
+                  {t("provider.dashboard.viewAllServices", {
+                    count: services.length,
+                  })}
+                </Link>
+              </div>
+            )}
+          </div>
+        )}
+      </Card>
+
       <div
         className="ga-grid-2"
         style={{
@@ -219,11 +445,46 @@ export default function Dashboard() {
       >
         <Card>
           <CardHeader
-            title={t("provider.dashboard.actionNeeded")}
-            subtitle={t("provider.dashboard.actionNeededHint")}
+            title={
+              <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                }}
+              >
+                {t("provider.dashboard.actionNeeded")}
+                <span className="ga-action-tip">
+                  <button
+                    type="button"
+                    className="ga-action-tip__trigger"
+                    aria-label={t(
+                      "provider.dashboard.actionNeededTipAria",
+                    )}
+                    aria-describedby="ga-action-needed-tip"
+                  >
+                    <Info size={13} aria-hidden="true" />
+                  </button>
+                  <span
+                    role="tooltip"
+                    id="ga-action-needed-tip"
+                    className="ga-action-tip__bubble"
+                  >
+                    {t("provider.dashboard.actionNeededTip")}
+                  </span>
+                </span>
+              </span>
+            }
+            subtitle={
+              pendingOrders.length
+                ? t("provider.dashboard.actionNeededCount", {
+                    count: pendingOrders.length,
+                  })
+                : t("provider.dashboard.actionNeededHint")
+            }
             actions={
               <Link
-                to="/updated-dashboard/orders"
+                to="/dashboard/orders"
                 style={{
                   fontSize: "11.5px",
                   color: C.blue,
@@ -243,8 +504,9 @@ export default function Dashboard() {
           ) : (
             <div>
               {pendingOrders.slice(0, 5).map((order) => (
-                <div
+                <Link
                   key={order.orderId}
+                  to={`/dashboard/orders/${order.orderId}`}
                   className="ga-row"
                   style={{
                     display: "flex",
@@ -252,6 +514,8 @@ export default function Dashboard() {
                     gap: "10px",
                     padding: "11px 16px",
                     borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                    textDecoration: "none",
+                    color: "inherit",
                   }}
                 >
                   <div
@@ -300,7 +564,12 @@ export default function Dashboard() {
                   >
                     {money(order.amount)}
                   </div>
-                </div>
+                  <ChevronRight
+                    size={14}
+                    color={C.muted}
+                    aria-hidden="true"
+                  />
+                </Link>
               ))}
             </div>
           )}
@@ -371,7 +640,7 @@ export default function Dashboard() {
               subtitle={t("provider.dashboard.eventsHint")}
               actions={
                 <Link
-                  to="/updated-dashboard/events"
+                  to="/dashboard/events"
                   style={{
                     fontSize: "11.5px",
                     color: C.blue,

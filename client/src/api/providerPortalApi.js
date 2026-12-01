@@ -139,7 +139,17 @@ export const getConversation = async (id) => {
   const res = await api.get(`/chat/conversations/${id}`);
   return res.data;
 };
-export const sendChatMessage = async (id, body) => {
+export const sendChatMessage = async (id, body, files = []) => {
+  if (Array.isArray(files) && files.length > 0) {
+    const formData = new FormData();
+    formData.append("body", body || "");
+    files.forEach((file) => formData.append("files", file));
+    const res = await api.post(
+      `/chat/conversations/${id}/messages`,
+      formData,
+    );
+    return res.data;
+  }
   const res = await api.post(`/chat/conversations/${id}/messages`, { body });
   return res.data;
 };

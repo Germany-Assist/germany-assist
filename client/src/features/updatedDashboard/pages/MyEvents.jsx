@@ -158,7 +158,7 @@ export default function MyEvents() {
         subtitle={t("provider.events.subtitle")}
         actions={
           <>
-            <Link to="/updated-dashboard/event-library">
+            <Link to="/dashboard/event-library">
               <Button variant="secondary" icon={Video}>
                 {t("provider.events.library")}
               </Button>

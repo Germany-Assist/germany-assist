@@ -5,6 +5,7 @@ import { useNotifications } from "../../contexts/NotificationContext";
 import { getVerificationProfile } from "../../api/providerPortalApi";
 import LanguageSwitcher from "../../components/ui/LanguageSwitcher";
 import { useT } from "../../i18n";
+import { Avatar } from "./ui";
 import {
   LayoutDashboard,
   MessageSquare,
@@ -31,17 +32,17 @@ const navItems = [
     sectionKey: "provider.nav.overview",
     items: [
       {
-        path: "/updated-dashboard",
+        path: "/dashboard",
         icon: LayoutDashboard,
         labelKey: "nav.dashboard",
       },
       {
-        path: "/updated-dashboard/messages",
+        path: "/dashboard/messages",
         icon: MessageSquare,
         labelKey: "home.messages",
       },
       {
-        path: "/updated-dashboard/notifications",
+        path: "/dashboard/notifications",
         icon: Bell,
         labelKey: "provider.nav.notifications",
         badge: "unread",
@@ -53,32 +54,32 @@ const navItems = [
     sectionKey: "provider.nav.work",
     items: [
       {
-        path: "/updated-dashboard/orders",
+        path: "/dashboard/orders",
         icon: ShoppingBag,
         labelKey: "home.orders",
       },
       {
-        path: "/updated-dashboard/services",
+        path: "/dashboard/services",
         icon: Briefcase,
         labelKey: "home.myServices",
       },
       {
-        path: "/updated-dashboard/disputes",
+        path: "/dashboard/disputes",
         icon: AlertCircle,
         labelKey: "provider.nav.disputes",
       },
       {
-        path: "/updated-dashboard/events",
+        path: "/dashboard/events",
         icon: Calendar,
         labelKey: "home.events",
       },
       {
-        path: "/updated-dashboard/event-library",
+        path: "/dashboard/event-library",
         icon: Video,
         labelKey: "provider.nav.eventLibrary",
       },
       {
-        path: "/updated-dashboard/clients",
+        path: "/dashboard/clients",
         icon: Users,
         labelKey: "provider.nav.clients",
       },
@@ -88,7 +89,7 @@ const navItems = [
     sectionKey: "home.finance",
     items: [
       {
-        path: "/updated-dashboard/finance",
+        path: "/dashboard/finance",
         icon: Wallet,
         labelKey: "home.finance",
       },
@@ -98,19 +99,19 @@ const navItems = [
     sectionKey: "provider.nav.account",
     items: [
       {
-        path: "/updated-dashboard/profile",
+        path: "/dashboard/profile",
         icon: UserCircle,
         labelKey: "provider.nav.profile",
       },
       {
-        path: "/updated-dashboard/verification",
+        path: "/dashboard/verification",
         icon: ShieldCheck,
         labelKey: "provider.nav.verificationCentre",
         badge: "verification",
         badgeColor: "nb-sky",
       },
       {
-        path: "/updated-dashboard/settings",
+        path: "/dashboard/settings",
         icon: Settings,
         labelKey: "provider.nav.settings",
       },
@@ -120,7 +121,7 @@ const navItems = [
     sectionKey: "provider.nav.help",
     items: [
       {
-        path: "/updated-dashboard/guide",
+        path: "/dashboard/guide",
         icon: BookOpen,
         labelKey: "provider.nav.guide",
       },
@@ -185,16 +186,6 @@ export default function UpdatedDashboardSidebar({
     };
   }, [location.pathname, verificationTick]);
 
-  const getInitials = (name) => {
-    if (!name) return "GA";
-    return name
-      .split(" ")
-      .map((n) => n[0])
-      .join("")
-      .toUpperCase()
-      .slice(0, 2);
-  };
-
   const getRoleLabel = (role) => {
     const roles = {
       service_provider_root: "provider.role.serviceProvider",
@@ -207,7 +198,7 @@ export default function UpdatedDashboardSidebar({
 
   const isActive = (path) =>
     location.pathname === path ||
-    (path !== "/updated-dashboard" && location.pathname.startsWith(path));
+    (path !== "/dashboard" && location.pathname.startsWith(path));
 
   const badgeFor = (item) => {
     if (item.badge === "unread") {
@@ -496,7 +487,7 @@ export default function UpdatedDashboardSidebar({
           <LanguageSwitcher compact />
         </div>
         <NavLink
-          to="/updated-dashboard/profile"
+          to="/dashboard/profile"
           onClick={onCloseMobile}
           className="sp-profile"
           style={{
@@ -510,24 +501,16 @@ export default function UpdatedDashboardSidebar({
             minHeight: "48px",
           }}
         >
-          <div
-            className="s-av"
+          <Avatar
+            src={profile?.image}
+            name={profile?.name}
+            size={32}
             style={{
-              width: "32px",
-              height: "32px",
               borderRadius: "8px",
               background: "#0a0a0a",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
               color: "#fff",
-              fontSize: "11px",
-              fontWeight: 700,
-              flexShrink: 0,
             }}
-          >
-            {getInitials(profile?.name)}
-          </div>
+          />
           <div className="ga-profile-meta" style={{ flex: 1, minWidth: 0 }}>
             <div
               className="sp-nm"

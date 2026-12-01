@@ -124,12 +124,7 @@ const NavigationBar = () => {
             <div className="flex items-center gap-1.5 sm:gap-2">
               <NotificationBell />
               <ProfileAvatar
-                navDir={
-                  profile?.role === "service_provider_root" ||
-                  profile?.role === "service_provider_rep"
-                    ? "/updated-dashboard/profile"
-                    : "/dashboard/profile"
-                }
+                navDir="/dashboard/profile"
                 className="relative h-11 w-11 max-w-11"
               />
             </div>

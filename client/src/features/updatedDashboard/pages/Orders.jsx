@@ -70,7 +70,7 @@ function status(order) {
 export default function Orders() {
   const t = useT();
   const { snack, showSnack } = useSnack();
-  const detailMatch = useMatch("/updated-dashboard/orders/:orderId");
+  const detailMatch = useMatch("/dashboard/orders/:orderId");
   const [tab, setTab] = useState("all");
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -289,10 +289,10 @@ export default function Orders() {
                 {filtered.map((order) => {
                   const st = status(order);
                   const chatHref = order.orderId
-                    ? `/updated-dashboard/messages?order=${encodeURIComponent(order.orderId)}`
+                    ? `/dashboard/messages?order=${encodeURIComponent(order.orderId)}`
                     : order.client?.email
-                      ? `/updated-dashboard/messages?with=${encodeURIComponent(order.client.email)}`
-                      : "/updated-dashboard/messages";
+                      ? `/dashboard/messages?with=${encodeURIComponent(order.client.email)}`
+                      : "/dashboard/messages";
                   return (
                     <tr key={order.orderId} className="ga-row">
                       <td
@@ -358,7 +358,7 @@ export default function Orders() {
                         }}
                       >
                         <Link
-                          to={`/updated-dashboard/orders/${order.orderId}`}
+                          to={`/dashboard/orders/${order.orderId}`}
                           style={{ color: C.blue, fontWeight: 600 }}
                         >
                           #{order.orderId}
@@ -413,7 +413,7 @@ export default function Orders() {
                               </Button>
                             )}
                           <Link
-                            to={`/updated-dashboard/orders/${order.orderId}`}
+                            to={`/dashboard/orders/${order.orderId}`}
                           >
                             <Button
                               variant="secondary"

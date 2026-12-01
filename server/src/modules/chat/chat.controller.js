@@ -103,6 +103,7 @@ export async function send(req, res, next) {
       req.params.conversationId,
       req.auth.id,
       req.body.body,
+      Array.isArray(req.files) ? req.files : [],
     );
     res.status(201).json(message);
   } catch (error) {

@@ -91,8 +91,8 @@ export default function MyServices() {
   const t = useT();
   const { profile } = useProfile();
   const { snack, showSnack } = useSnack();
-  const newMatch = useMatch("/updated-dashboard/services/new");
-  const editMatch = useMatch("/updated-dashboard/services/:serviceId/edit");
+  const newMatch = useMatch("/dashboard/services/new");
+  const editMatch = useMatch("/dashboard/services/:serviceId/edit");
   const isChildRoute = Boolean(newMatch || editMatch);
   const [services, setServices] = useState([]);
   const [provider, setProvider] = useState(null);
@@ -235,7 +235,7 @@ export default function MyServices() {
               {t("provider.common.refresh")}
             </Button>
             {needsVerification ? (
-              <Link to="/updated-dashboard/verification">
+              <Link to="/dashboard/verification">
                 <Button variant="secondary" icon={ShieldAlert}>
                   {t(
                     "provider.myServices.verifyToAdd",
@@ -244,7 +244,7 @@ export default function MyServices() {
                 </Button>
               </Link>
             ) : (
-              <Link to="/updated-dashboard/services/new">
+              <Link to="/dashboard/services/new">
                 <Button icon={Plus}>{t("provider.myServices.add")}</Button>
               </Link>
             )}
@@ -374,7 +374,7 @@ export default function MyServices() {
             title={t("provider.myServices.emptyTitle")}
             text={t("provider.myServices.emptyText")}
             action={
-              <Link to="/updated-dashboard/services/new">
+              <Link to="/dashboard/services/new">
                 <Button icon={Plus}>{t("provider.myServices.add")}</Button>
               </Link>
             }
@@ -572,7 +572,7 @@ export default function MyServices() {
                             service.status,
                           ) && (
                             <Link
-                              to={`/updated-dashboard/services/${service.id}/edit`}
+                              to={`/dashboard/services/${service.id}/edit`}
                             >
                               <Button
                                 variant="secondary"
