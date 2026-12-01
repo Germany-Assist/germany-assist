@@ -21,6 +21,7 @@ const pageTitles = {
   "/dashboard/verification": "provider.nav.verificationCentre",
   "/dashboard/settings": "provider.nav.settings",
   "/dashboard/guide": "provider.nav.guide",
+  "/dashboard/report": "provider.nav.reportProblem",
 };
 
 function pageTitle(pathname) {

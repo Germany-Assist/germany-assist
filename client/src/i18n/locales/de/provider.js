@@ -27,6 +27,7 @@ const messages = {
   "provider.nav.verificationCentre": "Verifizierungszentrum",
   "provider.nav.settings": "Einstellungen",
   "provider.nav.guide": "Leitfaden",
+  "provider.nav.reportProblem": "Problem melden",
 
   "provider.topbar.orderDetails": "Bestelldetails",
   "provider.topbar.editService": "Leistung bearbeiten",
@@ -918,8 +919,9 @@ const messages = {
   "provider.guide.helpHint":
     "Wir antworten in der Regel innerhalb eines Werktags",
   "provider.guide.helpText":
-    "Kontaktiere das Germany-Assist-Team über Einstellungen → Problem melden oder per E-Mail an den Support.",
+    "Nutze „Problem melden“ in deinem Dashboard oder schreibe dem Support-Team direkt.",
   "provider.guide.openSettings": "Einstellungen öffnen",
+  "provider.guide.reportProblem": "Problem melden",
   "provider.guide.quickProfileTitle": "Profil vervollständigen",
   "provider.guide.quickProfileText":
     "Füge Foto, Bio, Kontaktdaten und Expertise hinzu.",

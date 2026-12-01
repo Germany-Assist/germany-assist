@@ -264,6 +264,7 @@ const messages = {
   "route.provider-profile": "ملف مزوّد الخدمة",
   "route.provider-sign-up": "تسجيل مزوّد خدمة",
   "route.provider-timeline": "الجدول الزمني لمزوّد الخدمة",
+  "route.report-a-problem": "الإبلاغ عن مشكلة",
   "route.service": "خدمة",
   "route.service-admin-view": "عرض الخدمة للمشرف",
   "route.service-profile": "ملف الخدمة",

@@ -45,6 +45,7 @@ const CLIENT_ROUTES = [
   "/dashboard/events",
   "/dashboard/profile",
   "/dashboard/notifications",
+  "/dashboard/report",
 ];
 
 const PROVIDER_ROUTES = [
@@ -64,6 +65,7 @@ const PROVIDER_ROUTES = [
   "/dashboard/event-library",
   "/dashboard/clients",
   "/dashboard/notifications",
+  "/dashboard/report",
 ];
 
 const ADMIN_ROUTES = [

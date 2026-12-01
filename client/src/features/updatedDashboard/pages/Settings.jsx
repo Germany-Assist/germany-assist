@@ -14,6 +14,7 @@ import {
   Copy,
   Check,
   KeyRound,
+  Flag,
 } from "lucide-react";
 import { useProfile } from "../../../contexts/ProfileContext";
 import { useLanguage, useT } from "../../../i18n";
@@ -25,6 +26,7 @@ import {
   disableProvider2fa,
   changePassword,
 } from "../../../api/providerPortalApi";
+import { ReportProblemForm } from "../../support/ReportProblem";
 import {
   PageHeader,
   Card,
@@ -51,6 +53,7 @@ const SECTIONS = [
   },
   { value: "billing", labelKey: "provider.settings.billing", icon: CreditCard },
   { value: "region", labelKey: "provider.settings.region", icon: Globe2 },
+  { value: "report", labelKey: "support.report.title", icon: Flag },
 ];
 
 const PREFERENCE_ROWS = [
@@ -571,6 +574,18 @@ export default function Settings() {
                     {t("provider.settings.saveTimezone")}
                   </Button>
                 </div>
+              </div>
+            </Card>
+          )}
+
+          {section === "report" && (
+            <Card>
+              <CardHeader
+                title={t("support.report.title")}
+                subtitle={t("support.report.subtitle")}
+              />
+              <div style={{ padding: "14px 16px" }}>
+                <ReportProblemForm />
               </div>
             </Card>
           )}

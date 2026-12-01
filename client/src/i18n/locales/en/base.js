@@ -273,6 +273,7 @@ const messages = {
   "route.provider-profile": "Provider Profile",
   "route.provider-sign-up": "Provider Sign Up",
   "route.provider-timeline": "Provider Timeline",
+  "route.report-a-problem": "Report a Problem",
   "route.service": "Service",
   "route.service-admin-view": "Service Admin View",
   "route.service-profile": "Service Profile",

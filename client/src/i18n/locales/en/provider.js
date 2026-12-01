@@ -27,6 +27,7 @@ const messages = {
   "provider.nav.verificationCentre": "Verification Centre",
   "provider.nav.settings": "Settings",
   "provider.nav.guide": "Guide",
+  "provider.nav.reportProblem": "Report a Problem",
 
   "provider.topbar.orderDetails": "Order details",
   "provider.topbar.editService": "Edit service",
@@ -903,8 +904,9 @@ const messages = {
   "provider.guide.helpTitle": "Still need help?",
   "provider.guide.helpHint": "We usually reply within one business day",
   "provider.guide.helpText":
-    "Contact the Germany Assist team from Settings → Report a Problem or email support.",
+    "Use Report a Problem in your dashboard or email the support team directly.",
   "provider.guide.openSettings": "Open Settings",
+  "provider.guide.reportProblem": "Report a Problem",
   "provider.guide.quickProfileTitle": "Complete your profile",
   "provider.guide.quickProfileText":
     "Add your photo, bio, contact information and expertise.",

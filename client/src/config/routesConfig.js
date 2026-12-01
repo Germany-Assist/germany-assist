@@ -20,6 +20,7 @@ import {
   Calendar,
   Settings,
   BookOpen,
+  Flag,
 } from "lucide-react";
 
 // Updated Dashboard
@@ -48,6 +49,7 @@ const UpdatedServiceEditor = lazy(
 const UpdatedDisputes = lazy(
   () => import("../features/updatedDashboard/pages/Disputes"),
 );
+const ReportProblem = lazy(() => import("../features/support/ReportProblem"));
 
 // Public Pages
 const Homepage = lazy(() => import("../pages/HomePage"));
@@ -433,6 +435,12 @@ export const routesConfig = [
         handle: { label: "Messages", icon: MessageSquare },
         roles: ["client"],
       },
+      {
+        path: "report",
+        element: ReportProblem,
+        handle: { label: "Report a Problem", icon: Flag },
+        roles: ["client"],
+      },
 
       // Service Provider Routes
       {
@@ -596,6 +604,11 @@ export const routesConfig = [
         path: "guide",
         element: UpdatedGuide,
         handle: { label: "Guide", icon: BookOpen },
+      },
+      {
+        path: "report",
+        element: ReportProblem,
+        handle: { label: "Report a Problem", icon: Flag },
       },
     ]
   },

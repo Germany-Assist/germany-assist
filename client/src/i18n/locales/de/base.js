@@ -279,6 +279,7 @@ const messages = {
   "route.provider-profile": "Dienstleisterprofil",
   "route.provider-sign-up": "Registrierung als Dienstleister",
   "route.provider-timeline": "Dienstleister-Zeitplan",
+  "route.report-a-problem": "Problem melden",
   "route.service": "Leistung",
   "route.service-admin-view": "Leistung (Admin-Ansicht)",
   "route.service-profile": "Leistungsprofil",

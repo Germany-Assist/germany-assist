@@ -25,6 +25,7 @@ import {
   AlertCircle,
   Video,
   X,
+  Flag,
 } from "lucide-react";
 
 const navItems = [
@@ -124,6 +125,11 @@ const navItems = [
         path: "/dashboard/guide",
         icon: BookOpen,
         labelKey: "provider.nav.guide",
+      },
+      {
+        path: "/dashboard/report",
+        icon: Flag,
+        labelKey: "provider.nav.reportProblem",
       },
     ],
   },

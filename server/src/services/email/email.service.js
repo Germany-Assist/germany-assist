@@ -17,18 +17,25 @@ function getResend() {
 }
 class EmailService {
   constructor() {}
-  async sendEmail({ to, subject, html, text }) {
+  async sendEmail({ to, subject, html, text, replyTo }) {
     if (!SEND_EMAILS) return;
+    const recipients = (Array.isArray(to) ? to : [to])
+      .map((email) => String(email || "").trim())
+      .filter(Boolean);
+    if (recipients.length === 0) return;
     try {
       const { data, error } = await getResend().emails.send({
         from: EMAIL_FROM,
-        to: [to],
+        to: recipients,
         subject: subject,
         html: html,
+        ...(replyTo ? { replyTo } : {}),
       });
-      infoLogger(`📧 Email sent to ${to} for ${subject}`);
+      infoLogger(`📧 Email sent to ${recipients.join(", ")} for ${subject}`);
       if (error) {
-        infoLogger(`📧 Error sending email to ${to} for ${subject}`);
+        infoLogger(
+          `📧 Error sending email to ${recipients.join(", ")} for ${subject}`,
+        );
         errorLogger(error);
       }
     } catch (err) {

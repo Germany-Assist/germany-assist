@@ -27,6 +27,7 @@ const messages = {
   "provider.nav.verificationCentre": "مركز التحقق",
   "provider.nav.settings": "الإعدادات",
   "provider.nav.guide": "الدليل",
+  "provider.nav.reportProblem": "الإبلاغ عن مشكلة",
 
   "provider.topbar.orderDetails": "تفاصيل الطلب",
   "provider.topbar.editService": "تعديل الخدمة",
@@ -900,8 +901,9 @@ const messages = {
   "provider.guide.helpTitle": "هل ما زلت بحاجة إلى مساعدة؟",
   "provider.guide.helpHint": "نرد عادة خلال يوم عمل واحد",
   "provider.guide.helpText":
-    "تواصل مع فريق Germany Assist من الإعدادات → الإبلاغ عن مشكلة أو عبر البريد الإلكتروني للدعم.",
+    "استخدم «الإبلاغ عن مشكلة» في لوحة التحكم أو راسل فريق الدعم مباشرة.",
   "provider.guide.openSettings": "فتح الإعدادات",
+  "provider.guide.reportProblem": "الإبلاغ عن مشكلة",
   "provider.guide.quickProfileTitle": "أكمل ملفك الشخصي",
   "provider.guide.quickProfileText":
     "أضف صورتك ونبذتك وبيانات الاتصال وخبرتك.",

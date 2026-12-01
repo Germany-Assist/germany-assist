@@ -16,6 +16,7 @@ import {
   Settings,
   Mail,
   ArrowRight,
+  Flag,
 } from "lucide-react";
 import { PageHeader, Card, CardHeader, Badge, Button, C } from "../ui";
 import { useT } from "../../../i18n";
@@ -475,9 +476,9 @@ export default function Guide() {
           <span style={{ flex: 1, minWidth: "220px" }}>
             {t("provider.guide.helpText")}
           </span>
-          <Link to="/dashboard/settings">
-            <Button variant="secondary">
-              {t("provider.guide.openSettings")}
+          <Link to="/dashboard/report">
+            <Button variant="secondary" icon={Flag}>
+              {t("provider.guide.reportProblem")}
             </Button>
           </Link>
         </div>

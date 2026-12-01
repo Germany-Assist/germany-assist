@@ -5,6 +5,7 @@ import clientMessages from "./client.js";
 import providerMessages from "./provider.js";
 import adminMessages from "./admin.js";
 import serviceMessages from "./service.js";
+import supportMessages from "./support.js";
 
 const messages = {
   ...publicMessages,
@@ -13,6 +14,7 @@ const messages = {
   ...providerMessages,
   ...adminMessages,
   ...serviceMessages,
+  ...supportMessages,
 };
 
 export default { ...base, ...messages };
