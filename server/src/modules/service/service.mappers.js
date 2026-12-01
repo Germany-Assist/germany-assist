@@ -98,6 +98,11 @@ const variantsFormatter = (variants) => {
 };
 /* ------------------------ services list ------------------------ */
 
+const attributeValue = (record, key) =>
+  record && typeof record.get === "function"
+    ? record.get(key)
+    : record?.[key];
+
 export const sanitizeServices = async (services = []) => {
   return await Promise.all(
     services.map(async (service) => {
@@ -122,7 +127,9 @@ export const sanitizeServices = async (services = []) => {
         variants: variantsFormatter(service.variants),
         status: service.status,
         purchaseCount: Number(service.purchaseCount || 0),
-        activeStudents: Number(service.activeStudents || 0),
+        activeStudents: Number(
+          attributeValue(service, "activeStudents") || 0,
+        ),
         priceLocked: Boolean(
           service.priceLocked || Number(service.purchaseCount || 0) > 0,
         ),
@@ -204,7 +211,7 @@ export const sanitizeServiceProfile = async (service) => {
     requirements: service.requirements,
     mediaOrder: Array.isArray(service.mediaOrder) ? service.mediaOrder : [],
     purchaseCount: Number(service.purchaseCount || 0),
-    activeStudents: Number(service.activeStudents || 0),
+    activeStudents: Number(attributeValue(service, "activeStudents") || 0),
     priceLocked: Boolean(
       service.priceLocked || Number(service.purchaseCount || 0) > 0,
     ),
