@@ -57,15 +57,36 @@ const SECTIONS = [
 ];
 
 const PREFERENCE_ROWS = [
-  { key: "disputeAlerts", labelKey: "provider.pref.disputeAlerts" },
-  { key: "orderUpdates", labelKey: "provider.pref.orderUpdates" },
-  { key: "payoutNotifications", labelKey: "provider.pref.payoutNotifications" },
+  {
+    key: "disputeAlerts",
+    labelKey: "provider.pref.disputeAlerts",
+    hintKey: "provider.pref.disputeAlertsHint",
+  },
+  {
+    key: "orderUpdates",
+    labelKey: "provider.pref.orderUpdates",
+    hintKey: "provider.pref.orderUpdatesHint",
+  },
+  {
+    key: "payoutNotifications",
+    labelKey: "provider.pref.payoutNotifications",
+    hintKey: "provider.pref.payoutNotificationsHint",
+  },
   {
     key: "verificationReminders",
     labelKey: "provider.pref.verificationReminders",
+    hintKey: "provider.pref.verificationRemindersHint",
   },
-  { key: "clientMessages", labelKey: "provider.pref.clientMessages" },
-  { key: "performanceReports", labelKey: "provider.pref.performanceReports" },
+  {
+    key: "clientMessages",
+    labelKey: "provider.pref.clientMessages",
+    hintKey: "provider.pref.clientMessagesHint",
+  },
+  {
+    key: "performanceReports",
+    labelKey: "provider.pref.performanceReports",
+    hintKey: "provider.pref.performanceReportsHint",
+  },
 ];
 
 const TIMEZONES = [
@@ -192,6 +213,10 @@ export default function Settings() {
       setSaving(false);
     }
   };
+
+  const enabledPrefCount = PREFERENCE_ROWS.filter((row) =>
+    Boolean(settings?.notificationPreferences?.[row.key]),
+  ).length;
 
   if (loading) return <Loading label={t("provider.settings.loading")} />;
 
@@ -400,10 +425,39 @@ export default function Settings() {
               <CardHeader
                 title={t("provider.pref.title")}
                 subtitle={t("provider.pref.subtitleShort")}
+                actions={
+                  <Badge tone="gray">
+                    {t("provider.pref.enabledSummary", {
+                      enabled: enabledPrefCount,
+                      total: PREFERENCE_ROWS.length,
+                    })}
+                  </Badge>
+                }
               />
               <div
                 style={{ padding: "14px 16px", display: "grid", gap: "12px" }}
               >
+                <div
+                  style={{
+                    display: "flex",
+                    gap: "9px",
+                    alignItems: "flex-start",
+                    background: C.light,
+                    border: `1px solid ${C.border}`,
+                    borderRadius: "8px",
+                    padding: "10px 12px",
+                    fontSize: "11.5px",
+                    color: C.muted,
+                    lineHeight: 1.55,
+                  }}
+                >
+                  <Bell
+                    size={14}
+                    color={C.blue}
+                    style={{ flexShrink: 0, marginTop: "1px" }}
+                  />
+                  <span>{t("provider.pref.behaviour")}</span>
+                </div>
                 {PREFERENCE_ROWS.map((row) => {
                   const enabled = Boolean(
                     settings?.notificationPreferences?.[row.key],
@@ -413,56 +467,94 @@ export default function Settings() {
                       key={row.key}
                       style={{
                         display: "flex",
-                        alignItems: "center",
+                        alignItems: "flex-start",
                         justifyContent: "space-between",
-                        gap: "10px",
+                        gap: "12px",
                       }}
                     >
-                      <span style={{ fontSize: "12.5px" }}>
-                        {t(row.labelKey)}
-                      </span>
-                      <button
-                        type="button"
-                        aria-label={t("provider.pref.toggle", {
-                          label: t(row.labelKey),
-                        })}
-                        disabled={saving}
-                        onClick={() =>
-                          savePrefs({
-                            ...(settings?.notificationPreferences || {}),
-                            [row.key]: !enabled,
-                          })
-                        }
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontSize: "12.5px", fontWeight: 600 }}>
+                          {t(row.labelKey)}
+                        </div>
+                        <div
+                          style={{
+                            fontSize: "11px",
+                            color: C.muted,
+                            lineHeight: 1.45,
+                            marginTop: "2px",
+                          }}
+                        >
+                          {t(row.hintKey)}
+                        </div>
+                      </div>
+                      <div
                         style={{
-                          width: "34px",
-                          height: "19px",
-                          borderRadius: "99px",
-                          border: "none",
-                          background: enabled
-                            ? C.blue
-                            : "rgba(107,114,128,0.28)",
-                          cursor: "pointer",
-                          position: "relative",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "8px",
                           flexShrink: 0,
-                          transition: "background 0.15s",
+                          paddingTop: "1px",
                         }}
                       >
-                        <span
+                        <Badge tone={enabled ? "green" : "gray"}>
+                          {t(
+                            enabled ? "provider.pref.on" : "provider.pref.off",
+                          )}
+                        </Badge>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={enabled}
+                          aria-label={t("provider.pref.toggle", {
+                            label: t(row.labelKey),
+                          })}
+                          disabled={saving}
+                          onClick={() =>
+                            savePrefs({
+                              ...(settings?.notificationPreferences || {}),
+                              [row.key]: !enabled,
+                            })
+                          }
                           style={{
-                            position: "absolute",
-                            top: "2px",
-                            left: enabled ? "17px" : "2px",
-                            width: "15px",
-                            height: "15px",
-                            borderRadius: "50%",
-                            background: "#fff",
-                            transition: "left 0.15s",
+                            width: "34px",
+                            height: "19px",
+                            borderRadius: "99px",
+                            border: "none",
+                            background: enabled
+                              ? C.green
+                              : "rgba(107,114,128,0.28)",
+                            cursor: saving ? "not-allowed" : "pointer",
+                            position: "relative",
+                            flexShrink: 0,
+                            transition: "background 0.15s",
                           }}
-                        />
-                      </button>
+                        >
+                          <span
+                            style={{
+                              position: "absolute",
+                              top: "2px",
+                              left: enabled ? "17px" : "2px",
+                              width: "15px",
+                              height: "15px",
+                              borderRadius: "50%",
+                              background: "#fff",
+                              transition: "left 0.15s",
+                            }}
+                          />
+                        </button>
+                      </div>
                     </div>
                   );
                 })}
+                <div
+                  style={{
+                    fontSize: "11px",
+                    color: C.muted,
+                    lineHeight: 1.5,
+                  }}
+                >
+                  {t("provider.pref.footer")}
+                </div>
               </div>
             </Card>
           )}

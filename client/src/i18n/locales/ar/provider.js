@@ -226,12 +226,27 @@ const messages = {
   "provider.notifications.loading": "جارٍ تحميل الإشعارات…",
   "provider.notifications.emptyText":
     "ستظهر هنا تحديثات الطلبات والنزاعات وأحداث الدفع.",
+  "provider.notifications.open": "فتح",
+  "provider.notifications.openOrder": "فتح الطلب",
+  "provider.notifications.openService": "فتح الخدمة",
+  "provider.notifications.openDispute": "فتح النزاع",
+  "provider.notifications.openMessage": "فتح الرسالة",
+  "provider.notifications.openFinance": "فتح المالية",
+  "provider.notifications.openVerification": "فتح التحقق",
+  "provider.notifications.markRead": "تحديد كمقروء",
+  "provider.notifications.markUnread": "تحديد كغير مقروء",
   "provider.pref.title": "تفضيلات الإشعارات",
-  "provider.pref.subtitle": "اختر ما يصل إلى صندوق الوارد.",
-  "provider.pref.subtitleShort": "اختر ما يصل إلى صندوق الوارد",
+  "provider.pref.subtitle": "اختر أنواع التنبيهات التي تكون مفعّلة أو متوقفة.",
+  "provider.pref.subtitleShort":
+    "اختر أنواع التنبيهات التي تكون مفعّلة أو متوقفة",
   "provider.pref.toggle": "تبديل {label}",
+  "provider.pref.on": "مفعّل",
+  "provider.pref.off": "متوقف",
+  "provider.pref.behaviour":
+    "يعرض كل مفتاح حالته المحفوظة: مفعّل يعني أن نوع التنبيه مُشغّل، ومتوقف يعني أنه مُعطّل. إيقاف نوع لا يحذف الإشعارات التي استلمتها بالفعل.",
+  "provider.pref.enabledSummary": "{enabled} من {total} أنواع تنبيهات مفعّلة",
   "provider.pref.footer":
-    "تُحفظ التفضيلات تلقائيًا وتنطبق على التنبيهات داخل التطبيق والبريد الإلكتروني.",
+    "تُحفظ التغييرات تلقائيًا. يمكنك مراجعة كل إشعار استلمته في الموجز.",
   "provider.pref.disputeAlerts": "تنبيهات النزاعات",
   "provider.pref.disputeAlertsHint":
     "احصل على إشعار فوري عند فتح نزاع.",

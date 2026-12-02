@@ -231,12 +231,28 @@ const messages = {
   "provider.notifications.loading": "Benachrichtigungen werden geladen…",
   "provider.notifications.emptyText":
     "Bestellaktualisierungen, Streitfälle und Zahlungen erscheinen hier.",
+  "provider.notifications.open": "Öffnen",
+  "provider.notifications.openOrder": "Bestellung öffnen",
+  "provider.notifications.openService": "Leistung öffnen",
+  "provider.notifications.openDispute": "Streitfall öffnen",
+  "provider.notifications.openMessage": "Nachricht öffnen",
+  "provider.notifications.openFinance": "Finanzen öffnen",
+  "provider.notifications.openVerification": "Verifizierung öffnen",
+  "provider.notifications.markRead": "Als gelesen markieren",
+  "provider.notifications.markUnread": "Als ungelesen markieren",
   "provider.pref.title": "Benachrichtigungseinstellungen",
-  "provider.pref.subtitle": "Wähle, was in deinem Posteingang landet.",
-  "provider.pref.subtitleShort": "Wähle, was in deinem Posteingang landet",
+  "provider.pref.subtitle": "Wähle, welche Benachrichtigungsarten an oder aus sind.",
+  "provider.pref.subtitleShort":
+    "Wähle, welche Benachrichtigungsarten an oder aus sind",
   "provider.pref.toggle": "{label} umschalten",
+  "provider.pref.on": "An",
+  "provider.pref.off": "Aus",
+  "provider.pref.behaviour":
+    "Jeder Schalter zeigt den gespeicherten Zustand: An bedeutet, die Benachrichtigungsart ist aktiviert, Aus bedeutet, sie ist deaktiviert. Das Ausschalten entfernt keine bereits erhaltenen Benachrichtigungen.",
+  "provider.pref.enabledSummary":
+    "{enabled} von {total} Benachrichtigungsarten an",
   "provider.pref.footer":
-    "Einstellungen werden automatisch gespeichert und gelten für In-App- und E-Mail-Benachrichtigungen.",
+    "Änderungen werden automatisch gespeichert. Alle bereits erhaltenen Benachrichtigungen kannst du im Feed ansehen.",
   "provider.pref.disputeAlerts": "Streitfall-Warnungen",
   "provider.pref.disputeAlertsHint":
     "Sofort benachrichtigt werden, wenn ein Streitfall eröffnet wird.",

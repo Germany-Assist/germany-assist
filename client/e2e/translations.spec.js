@@ -105,6 +105,8 @@ for (const language of ["de", "ar"]) {
     test(`guest routes have no raw keys and fit 320px (${language})`, async ({
       page,
     }) => {
+      // Each test walks a long route list under two browser projects.
+      test.slow();
       await page.setViewportSize({ width: 320, height: 800 });
       for (const route of GUEST_ROUTES) {
         await page.goto(route);
@@ -128,6 +130,8 @@ for (const language of ["de", "ar"]) {
     test(`client routes have no raw keys and fit 320px (${language})`, async ({
       page,
     }) => {
+      // Each test walks a long route list under two browser projects.
+      test.slow();
       await page.setViewportSize({ width: 320, height: 800 });
       for (const route of CLIENT_ROUTES) {
         await page.goto(route);
@@ -151,6 +155,8 @@ for (const language of ["de", "ar"]) {
     test(`provider routes have no raw keys and fit 320px (${language})`, async ({
       page,
     }) => {
+      // Each test walks a long route list under two browser projects.
+      test.slow();
       await page.setViewportSize({ width: 320, height: 800 });
       for (const route of PROVIDER_ROUTES) {
         await page.goto(route);
@@ -174,6 +180,8 @@ for (const language of ["de", "ar"]) {
     test(`admin routes have no raw keys and fit 320px (${language})`, async ({
       page,
     }) => {
+      // Each test walks a long route list under two browser projects.
+      test.slow();
       await page.setViewportSize({ width: 320, height: 800 });
       for (const route of ADMIN_ROUTES) {
         await page.goto(route);

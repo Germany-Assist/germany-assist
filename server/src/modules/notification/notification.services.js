@@ -2,6 +2,74 @@ import { AppError } from "../../utils/error.class.js";
 import hashIdUtil from "../../utils/hashId.util.js";
 import notificationRepository from "./notification.repository.js";
 
+const isProviderRole = (userType) =>
+  userType === "service_provider_root" || userType === "service_provider_rep";
+
+const isAdminRole = (userType) =>
+  userType === "admin" || userType === "super_admin";
+
+const safeLink = (value) => {
+  if (typeof value !== "string") return null;
+  const link = value.trim();
+  if (!link) return null;
+  if (link.startsWith("/") && !link.startsWith("//")) return link;
+  if (/^https?:\/\//i.test(link)) return link;
+  return null;
+};
+
+// Notifications store a mix of raw ids and already-hashed ids depending on the
+// handler that created them. Normalising here lets old and new rows behave the
+// same when the provider or client clicks them.
+const publicId = (value) => {
+  if (value === undefined || value === null || value === "") return null;
+  const stringValue = String(value);
+  if (/^\d+$/.test(stringValue)) {
+    return hashIdUtil.hashIdEncode(Number(stringValue));
+  }
+  return stringValue;
+};
+
+const linkTypeFor = (link) => {
+  if (!link) return null;
+  if (link.includes("/orders")) return "order";
+  if (link.includes("/disputes")) return "dispute";
+  if (link.includes("/messages")) return "message";
+  if (link.includes("/finance")) return "finance";
+  if (link.includes("/verification")) return "verification";
+  if (link.includes("/service")) return "service";
+  return null;
+};
+
+const buildNotificationTarget = (notification, userType) => {
+  const direct = safeLink(notification.url);
+  if (direct) return { link: direct, linkType: linkTypeFor(direct) };
+
+  const metadata = notification.metadata || {};
+
+  const orderId = publicId(metadata.orderId);
+  if (orderId) {
+    if (isAdminRole(userType)) return { link: "/dashboard/orders", linkType: "order" };
+    return { link: `/dashboard/orders/${orderId}`, linkType: "order" };
+  }
+
+  const serviceId = publicId(metadata.serviceId);
+  if (serviceId) {
+    if (isProviderRole(userType)) {
+      return { link: `/dashboard/services/${serviceId}/edit`, linkType: "service" };
+    }
+    if (isAdminRole(userType)) {
+      return { link: `/admin/service/${serviceId}`, linkType: "service" };
+    }
+    return { link: `/service/${serviceId}`, linkType: "service" };
+  }
+
+  if (metadata.disputeId) {
+    return { link: "/dashboard/disputes", linkType: "dispute" };
+  }
+
+  return { link: null, linkType: null };
+};
+
 export const getAll = async (id, userType, query) => {
   const page = Math.max(Number(query.page) || 1, 1);
   const limit = Math.min(Number(query.limit) || 10, 100);
@@ -37,6 +105,7 @@ export const getAll = async (id, userType, query) => {
     pages: Math.ceil(count / limit),
   };
   const sanitizedNotifications = rows.map((notification) => {
+    const target = buildNotificationTarget(notification, userType);
     return {
       id: hashIdUtil.hashIdEncode(notification.id),
       message: notification.message,
@@ -44,6 +113,8 @@ export const getAll = async (id, userType, query) => {
       type: notification.type,
       url: notification.url,
       metadata: notification.metadata,
+      link: target.link,
+      linkType: target.linkType,
       createdAt: notification.createdAt,
     };
   });

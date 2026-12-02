@@ -45,7 +45,8 @@ function isSafeUrl(value) {
 }
 
 function notificationLink(notification, role) {
-  const direct = isSafeUrl(notification?.url);
+  const direct =
+    isSafeUrl(notification?.link) || isSafeUrl(notification?.url);
   if (direct) return direct;
 
   const orderId = notification?.metadata?.orderId;

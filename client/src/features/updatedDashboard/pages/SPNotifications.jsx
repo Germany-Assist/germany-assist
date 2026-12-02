@@ -1,13 +1,14 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
-  Bell,
+  ArrowUpRight,
   CheckCheck,
   RefreshCw,
   AlertTriangle,
-  Wallet,
   ShieldCheck,
-  MessageSquare,
   Info,
+  Mail,
+  MailOpen,
   Settings2,
 } from "lucide-react";
 import {
@@ -69,6 +70,39 @@ const PREFERENCE_ROWS = [
   },
 ];
 
+const TARGET_LABEL_KEYS = {
+  order: "provider.notifications.openOrder",
+  service: "provider.notifications.openService",
+  dispute: "provider.notifications.openDispute",
+  message: "provider.notifications.openMessage",
+  finance: "provider.notifications.openFinance",
+  verification: "provider.notifications.openVerification",
+};
+
+function safeLink(value) {
+  if (typeof value !== "string" || !value.trim()) return null;
+  const link = value.trim();
+  if (link.startsWith("/") && !link.startsWith("//")) return link;
+  if (/^https?:\/\//i.test(link)) return link;
+  return null;
+}
+
+function notificationTarget(notification) {
+  return safeLink(notification.link) || safeLink(notification.url) || null;
+}
+
+function notificationTargetType(notification, link) {
+  if (notification.linkType) return notification.linkType;
+  if (!link) return null;
+  if (link.includes("/orders")) return "order";
+  if (link.includes("/disputes")) return "dispute";
+  if (link.includes("/messages")) return "message";
+  if (link.includes("/finance")) return "finance";
+  if (link.includes("/verification")) return "verification";
+  if (link.includes("/service")) return "service";
+  return null;
+}
+
 function iconFor(type) {
   switch (type) {
     case "alert":
@@ -84,6 +118,7 @@ function iconFor(type) {
 
 export default function SPNotifications() {
   const t = useT();
+  const navigate = useNavigate();
   const { snack, showSnack } = useSnack();
   const [notifications, setNotifications] = useState([]);
   const [meta, setMeta] = useState({ total: 0, pages: 1 });
@@ -119,6 +154,9 @@ export default function SPNotifications() {
   }, [load]);
 
   const unread = notifications.filter((item) => !item.isRead).length;
+  const enabledPrefCount = preferences
+    ? PREFERENCE_ROWS.filter((row) => preferences[row.key]).length
+    : 0;
 
   const markAll = async () => {
     try {
@@ -130,20 +168,39 @@ export default function SPNotifications() {
     }
   };
 
-  const markOne = async (notification) => {
+  const setReadState = async (notification, isRead) => {
     try {
-      await markNotifications(
-        [notification.id],
-        notification.isRead ? "unread" : "read",
-      );
+      await markNotifications([notification.id], isRead ? "read" : "unread");
       setNotifications((rows) =>
         rows.map((row) =>
-          row.id === notification.id ? { ...row, isRead: !row.isRead } : row,
+          row.id === notification.id ? { ...row, isRead } : row,
         ),
       );
+      return true;
     } catch (err) {
       showSnack(errorText(err, t), "error");
+      return false;
     }
+  };
+
+  const markOne = (notification) =>
+    setReadState(notification, !notification.isRead);
+
+  const openNotification = async (notification) => {
+    const link = notificationTarget(notification);
+    if (!link) {
+      await markOne(notification);
+      return;
+    }
+    if (!notification.isRead) {
+      // Navigation should not be blocked by a failed read update.
+      await setReadState(notification, true);
+    }
+    if (/^https?:\/\//i.test(link)) {
+      window.open(link, "_blank", "noopener,noreferrer");
+      return;
+    }
+    navigate(link);
   };
 
   const togglePreference = async (key) => {
@@ -228,73 +285,129 @@ export default function SPNotifications() {
             >
               {notifications.map((notification) => {
                 const { Icon, tone, bg } = iconFor(notification.type);
+                const link = notificationTarget(notification);
+                const linkType = notificationTargetType(notification, link);
+                const targetLabelKey =
+                  TARGET_LABEL_KEYS[linkType] ||
+                  "provider.notifications.open";
+                const markLabelKey = notification.isRead
+                  ? "provider.notifications.markUnread"
+                  : "provider.notifications.markRead";
                 return (
-                  <button
+                  <div
                     key={notification.id}
-                    type="button"
-                    onClick={() => markOne(notification)}
-                    className="ga-row"
-                    style={{
-                      display: "flex",
-                      gap: "10px",
-                      width: "100%",
-                      textAlign: "left",
-                      padding: "11px 14px",
-                      background: notification.isRead
-                        ? "#fff"
-                        : "rgba(10, 10, 10,0.025)",
-                      border: "none",
-                      borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
-                      cursor: "pointer",
-                      fontFamily: "Inter, sans-serif",
-                    }}
+                    className="ga-notification-row"
+                    data-unread={!notification.isRead}
                   >
-                    <div
+                    <button
+                      type="button"
+                      onClick={() => openNotification(notification)}
                       style={{
-                        width: "30px",
-                        height: "30px",
-                        borderRadius: "8px",
-                        background: bg,
-                        color: tone,
+                        flex: 1,
+                        display: "flex",
+                        gap: "10px",
+                        minWidth: 0,
+                        textAlign: "left",
+                        padding: "11px 8px 11px 14px",
+                        background: "transparent",
+                        border: "none",
+                        cursor: link ? "pointer" : "default",
+                        fontFamily: "Inter, sans-serif",
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: "30px",
+                          height: "30px",
+                          borderRadius: "8px",
+                          background: bg,
+                          color: tone,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          flexShrink: 0,
+                        }}
+                      >
+                        <Icon size={14} />
+                      </div>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div
+                          style={{
+                            fontSize: "12.5px",
+                            color: C.text,
+                            fontWeight: notification.isRead ? 400 : 600,
+                            lineHeight: 1.45,
+                          }}
+                        >
+                          {notification.message}
+                        </div>
+                        <div
+                          style={{
+                            display: "flex",
+                            gap: "8px",
+                            marginTop: "4px",
+                            alignItems: "center",
+                            flexWrap: "wrap",
+                          }}
+                        >
+                          <span style={{ fontSize: "10.5px", color: C.muted }}>
+                            {timeAgo(notification.createdAt, t)}
+                          </span>
+                          <Badge tone="gray">
+                            {notification.type || "info"}
+                          </Badge>
+                          {!notification.isRead && (
+                            <Badge tone="blue">
+                              {t("provider.common.unread")}
+                            </Badge>
+                          )}
+                        </div>
+                        {link && (
+                          <span
+                            style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: "3px",
+                              marginTop: "6px",
+                              fontSize: "11px",
+                              fontWeight: 600,
+                              color: C.blue,
+                            }}
+                          >
+                            {t(targetLabelKey)}
+                            <ArrowUpRight size={12} aria-hidden="true" />
+                          </span>
+                        )}
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => markOne(notification)}
+                      aria-label={t(markLabelKey)}
+                      title={t(markLabelKey)}
+                      style={{
+                        alignSelf: "center",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
+                        width: "30px",
+                        height: "30px",
+                        margin: "0 8px",
+                        borderRadius: "8px",
+                        border: `1px solid ${C.border}`,
+                        background: "#fff",
+                        color: C.muted,
+                        cursor: "pointer",
                         flexShrink: 0,
                       }}
                     >
-                      <Icon size={14} />
-                    </div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div
-                        style={{
-                          fontSize: "12.5px",
-                          color: C.text,
-                          fontWeight: notification.isRead ? 400 : 600,
-                          lineHeight: 1.45,
-                        }}
-                      >
-                        {notification.message}
-                      </div>
-                      <div
-                        style={{
-                          display: "flex",
-                          gap: "8px",
-                          marginTop: "4px",
-                          alignItems: "center",
-                        }}
-                      >
-                        <span style={{ fontSize: "10.5px", color: C.muted }}>
-                          {timeAgo(notification.createdAt, t)}
-                        </span>
-                        <Badge tone="gray">{notification.type || "info"}</Badge>
-                        {!notification.isRead && (
-                          <Badge tone="blue">
-                            {t("provider.common.unread")}
-                          </Badge>
-                        )}
-                      </div>
-                    </div>
-                  </button>
+                      {notification.isRead ? (
+                        <Mail size={13} />
+                      ) : (
+                        <MailOpen size={13} />
+                      )}
+                    </button>
+                  </div>
                 );
               })}
             </div>
@@ -314,66 +427,107 @@ export default function SPNotifications() {
           <div
             style={{ padding: "10px 16px 16px", display: "grid", gap: "12px" }}
           >
-            {PREFERENCE_ROWS.map((row) => (
-              <div
-                key={row.key}
-                style={{
-                  display: "flex",
-                  gap: "10px",
-                  alignItems: "flex-start",
-                }}
-              >
-                <button
-                  type="button"
-                  aria-label={t("provider.pref.toggle", {
-                    label: t(row.labelKey),
-                  })}
-                  onClick={() => togglePreference(row.key)}
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: "6px 10px",
+                alignItems: "center",
+                justifyContent: "space-between",
+                background: C.light,
+                border: `1px solid ${C.border}`,
+                borderRadius: "8px",
+                padding: "9px 11px",
+              }}
+            >
+              <span style={{ fontSize: "11px", color: C.muted, lineHeight: 1.5 }}>
+                {t("provider.pref.behaviour")}
+              </span>
+              <Badge tone="gray">
+                {t("provider.pref.enabledSummary", {
+                  enabled: enabledPrefCount,
+                  total: PREFERENCE_ROWS.length,
+                })}
+              </Badge>
+            </div>
+            {PREFERENCE_ROWS.map((row) => {
+              const enabled = Boolean(preferences?.[row.key]);
+              return (
+                <div
+                  key={row.key}
                   style={{
-                    width: "32px",
-                    height: "18px",
-                    borderRadius: "99px",
-                    border: "none",
-                    background: preferences?.[row.key]
-                      ? C.blue
-                      : "rgba(107,114,128,0.28)",
-                    cursor: "pointer",
-                    position: "relative",
-                    flexShrink: 0,
-                    marginTop: "2px",
-                    transition: "background 0.15s",
+                    display: "flex",
+                    gap: "10px",
+                    alignItems: "flex-start",
                   }}
                 >
-                  <span
-                    style={{
-                      position: "absolute",
-                      top: "2px",
-                      left: preferences?.[row.key] ? "16px" : "2px",
-                      width: "14px",
-                      height: "14px",
-                      borderRadius: "50%",
-                      background: "#fff",
-                      transition: "left 0.15s",
-                      boxShadow: "0 1px 3px rgba(0,0,0,0.2)",
-                    }}
-                  />
-                </button>
-                <div>
-                  <div style={{ fontSize: "12.5px", fontWeight: 600 }}>
-                    {t(row.labelKey)}
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: "12.5px", fontWeight: 600 }}>
+                      {t(row.labelKey)}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: "11px",
+                        color: C.muted,
+                        lineHeight: 1.45,
+                      }}
+                    >
+                      {t(row.hintKey)}
+                    </div>
                   </div>
                   <div
                     style={{
-                      fontSize: "11px",
-                      color: C.muted,
-                      lineHeight: 1.45,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "7px",
+                      flexShrink: 0,
+                      paddingTop: "1px",
                     }}
                   >
-                    {t(row.hintKey)}
+                    <Badge tone={enabled ? "green" : "gray"}>
+                      {t(enabled ? "provider.pref.on" : "provider.pref.off")}
+                    </Badge>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={enabled}
+                      aria-label={t("provider.pref.toggle", {
+                        label: t(row.labelKey),
+                      })}
+                      onClick={() => togglePreference(row.key)}
+                      disabled={savingPrefs}
+                      style={{
+                        width: "32px",
+                        height: "18px",
+                        borderRadius: "99px",
+                        border: "none",
+                        background: enabled
+                          ? C.green
+                          : "rgba(107,114,128,0.28)",
+                        cursor: savingPrefs ? "not-allowed" : "pointer",
+                        position: "relative",
+                        flexShrink: 0,
+                        transition: "background 0.15s",
+                      }}
+                    >
+                      <span
+                        style={{
+                          position: "absolute",
+                          top: "2px",
+                          left: enabled ? "16px" : "2px",
+                          width: "14px",
+                          height: "14px",
+                          borderRadius: "50%",
+                          background: "#fff",
+                          transition: "left 0.15s",
+                          boxShadow: "0 1px 3px rgba(0,0,0,0.2)",
+                        }}
+                      />
+                    </button>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
             <div
               style={{
                 display: "flex",

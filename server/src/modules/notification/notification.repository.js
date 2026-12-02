@@ -3,7 +3,15 @@ import db from "../../database/index.js";
 export const getAll = async (limit = 10, offset = 0, filters) => {
   const { rows, count } = await db.Notification.findAndCountAll({
     where: { ...filters },
-    attributes: ["id", "message", "isRead", "createdAt"],
+    attributes: [
+      "id",
+      "message",
+      "isRead",
+      "type",
+      "url",
+      "metadata",
+      "createdAt",
+    ],
     limit,
     offset,
     order: [["createdAt", "DESC"]],

@@ -49,6 +49,20 @@ test("provider order detail shows client and EUR amount", async ({ page }) => {
   await expect(page.getByText(/49,00\s*€/).first()).toBeVisible();
 });
 
+test("provider notifications open the related item", async ({ page }) => {
+  await installApiMocks(page, { role: "provider" });
+  await page.goto("/dashboard/notifications");
+
+  await expect(
+    page.getByRole("heading", { name: /^notifications$/i }).first(),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: /your order was updated/i })
+    .click();
+
+  await expect(page).toHaveURL(/\/dashboard\/orders\/ord_1$/);
+});
+
 test("provider can enrol a real TOTP authenticator", async ({ page }) => {
   await installApiMocks(page, { role: "provider" });
   await page.goto("/dashboard/settings");
