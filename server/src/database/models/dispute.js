@@ -21,7 +21,6 @@ Dispute.init(
     orderId: {
       type: DataTypes.INTEGER,
       allowNull: false,
-      unique: true,
     },
     reason: {
       type: DataTypes.STRING,

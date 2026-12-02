@@ -1,7 +1,6 @@
 import { Op } from "sequelize";
 import db from "../database/index.js";
 import { sequelize } from "../configs/database.js";
-import { PLATFORM_FEE_RATE } from "../configs/serverConfig.js";
 import {
   AUDIT_LOGS_CONSTANTS,
   NOTIFICATION_EVENTS,
@@ -10,29 +9,12 @@ import { AppError } from "../utils/error.class.js";
 import auditLogsRepository from "../modules/auditLogs/auditLogs.repository.js";
 import notificationQueue from "../jobs/queues/notification.queue.js";
 import { errorLogger, infoLogger } from "../utils/loggers.js";
+import {
+  orderAmountCents,
+  splitPayout,
+} from "../utils/money.util.js";
 
-/**
- * Older dev/test fixtures stored order amounts in euros. Real Stripe orders
- * store integer cents. Keep this conversion local so releasing an old fixture
- * does not create a 100x too-small payout.
- */
-export function orderAmountCents(order) {
-  const amount = Number(order?.amount) || 0;
-  const paymentIntentId = String(order?.stripePaymentIntentId || "");
-  if (/^pi_(dev|test)_/.test(paymentIntentId)) {
-    return Math.round(amount * 100);
-  }
-  return Math.round(amount);
-}
-
-export function splitPayout(grossCents) {
-  const gross = Math.max(Math.round(Number(grossCents) || 0), 0);
-  const rate = Number.isFinite(PLATFORM_FEE_RATE)
-    ? Math.min(Math.max(PLATFORM_FEE_RATE, 0), 1)
-    : 0.2;
-  const net = Math.round(gross * (1 - rate));
-  return { gross, fee: gross - net, net };
-}
+export { orderAmountCents, splitPayout };
 
 /**
  * Marks an order as completed and creates (or returns) the provider payout.
@@ -94,18 +76,22 @@ export async function releaseOrderToPayout({
     const { gross, net } = splitPayout(orderAmountCents(order));
     await order.update({ status: "completed" }, { transaction });
 
-    const [payout, created] = await db.Payout.findOrCreate({
-      where: { orderId: order.id },
-      defaults: {
-        orderId: order.id,
-        amount: gross,
-        amountToPay: net,
-        currency: order.currency || "eur",
-        status: "pending",
-        serviceProviderId: order.serviceProviderId,
-      },
-      transaction,
-    });
+    let payout = null;
+    let created = false;
+    if (gross > 0) {
+      [payout, created] = await db.Payout.findOrCreate({
+        where: { orderId: order.id },
+        defaults: {
+          orderId: order.id,
+          amount: gross,
+          amountToPay: net,
+          currency: order.currency || "eur",
+          status: "pending",
+          serviceProviderId: order.serviceProviderId,
+        },
+        transaction,
+      });
+    }
 
     await auditLogsRepository.createNewLogRecord(
       {
@@ -130,7 +116,9 @@ export async function releaseOrderToPayout({
         );
     }
     infoLogger(
-      `Order ${order.id} released to payout ${payout.id} (${net} cents net)`,
+      payout
+        ? `Order ${order.id} released to payout ${payout.id} (${net} cents net)`
+        : `Order ${order.id} completed with no payout (zero-value order)`,
     );
     return { order, payout, alreadyReleased: !created };
   } catch (error) {

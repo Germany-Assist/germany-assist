@@ -1,4 +1,5 @@
 import {
+  STRIPE_MODE,
   STRIPE_PUBLISHABLE_KEY,
   STRIPE_SK,
   STRIPE_WEBHOOK_SECRET,
@@ -9,9 +10,15 @@ import { errorLogger, infoLogger } from "./loggers.js";
 let stripe;
 
 if (STRIPE_SK) {
+  const keyMode = STRIPE_SK.startsWith("sk_live_") ? "live" : "test";
+  if (keyMode !== STRIPE_MODE) {
+    errorLogger(
+      `Stripe key mode (${keyMode}) does not match STRIPE_MODE (${STRIPE_MODE}).`,
+    );
+  }
   try {
     stripe = new Stripe(STRIPE_SK);
-    if (STRIPE_SK.startsWith("sk_live_")) {
+    if (keyMode === "live") {
       errorLogger("Stripe is configured with a LIVE secret key.");
     } else {
       infoLogger("Stripe is configured in test mode.");

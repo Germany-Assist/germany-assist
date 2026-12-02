@@ -37,7 +37,7 @@ const STATUS_TONE = {
   cancelled: "slate",
 };
 
-const FILTERS = ["all", "requested", "processing", "paid", "failed"];
+const FILTERS = ["all", "requested", "processing", "paid", "failed", "cancelled"];
 
 export default function AdminWithdrawals() {
   const t = useT();
@@ -55,17 +55,14 @@ export default function AdminWithdrawals() {
     setLoading(true);
     setError("");
     try {
-      const data = await getAdminWithdrawals({
-        status: status === "all" ? undefined : status,
-        limit: 100,
-      });
+      const data = await getAdminWithdrawals({ limit: 100 });
       setRows(data?.data || []);
     } catch (err) {
       setError(err?.response?.data?.message || t("admin.common.couldNotLoad"));
     } finally {
       setLoading(false);
     }
-  }, [status, t]);
+  }, [t]);
 
   useEffect(() => {
     load();
@@ -78,6 +75,11 @@ export default function AdminWithdrawals() {
     });
     return next;
   }, [rows]);
+
+  const filtered = useMemo(
+    () => (status === "all" ? rows : rows.filter((row) => row.status === status)),
+    [rows, status],
+  );
 
   const openAction = (row, type) => {
     setAction({ row, type });
@@ -159,7 +161,7 @@ export default function AdminWithdrawals() {
         <ErrorState message={error} onRetry={load} />
       ) : loading ? (
         <LoadingState label={t("admin.withdrawals.loading")} rows={3} />
-      ) : rows.length === 0 ? (
+      ) : filtered.length === 0 ? (
         <Card>
           <EmptyState
             icon={Wallet}
@@ -193,10 +195,15 @@ export default function AdminWithdrawals() {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((row) => (
+                {filtered.map((row) => (
                   <tr key={row.id} className="align-top">
                     <td className="border-b border-ink-100 px-4 py-3 font-mono text-xs">
-                      {row.reference || "—"}
+                      <div>{row.reference || "—"}</div>
+                      {row.payoutReference && (
+                        <div className="mt-1 text-[10px] text-ink-500">
+                          {row.payoutReference}
+                        </div>
+                      )}
                     </td>
                     <td className="border-b border-ink-100 px-4 py-3">
                       <div className="font-semibold text-ink-950">

@@ -20,6 +20,13 @@ export async function findAll({ page = 1, limit = 20, filters }) {
     where.serviceProviderId = filters.serviceProviderId;
   const { rows, count } = await db.Dispute.findAndCountAll({
     where,
+    include: [
+      {
+        model: db.Order,
+        attributes: ["id", "status"],
+        required: false,
+      },
+    ],
     limit: Number(limit),
     offset,
     order: [["createdAt", "DESC"]],

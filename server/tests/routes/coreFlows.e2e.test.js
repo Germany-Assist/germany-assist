@@ -926,6 +926,14 @@ async function seedProviderPayout(provider) {
     status: "pending",
     serviceProviderId: provider.provider.id,
   });
+  await db.ProviderSetting.create({
+    serviceProviderId: provider.provider.id,
+    payoutMethod: {
+      holder: "E2E Provider",
+      bank: "Deutsche Bank",
+      iban: "DE89370400440532013000",
+    },
+  });
   return { service, order, client };
 }
 
@@ -989,6 +997,41 @@ describe("E2E: provider finance and withdrawals", () => {
       .set("Authorization", `Bearer ${provider.token}`)
       .send({ amount: 10, destination: "Commerzbank ···3309" });
     assert.equal(res.status, 422);
+  });
+
+  it("lets an admin approve and pay a requested withdrawal", async () => {
+    const provider = await createProvider({ email: "finance-admin@e2e.test" });
+    await seedProviderPayout(provider);
+    const admin = await createAdmin({ email: "finance-admin-user@e2e.test" });
+
+    const created = await request(app)
+      .post("/api/payouts/provider/withdrawals")
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({ amount: 50 });
+    assert.equal(created.status, 201);
+
+    const approved = await request(app)
+      .patch(`/api/payouts/admin/withdrawals/${created.body.id}/approve`)
+      .set("Authorization", `Bearer ${admin.token}`)
+      .send({ adminNote: "approved by test" });
+    assert.equal(approved.status, 200);
+    assert.equal(approved.body.status, "processing");
+
+    const paid = await request(app)
+      .patch(`/api/payouts/admin/withdrawals/${created.body.id}/pay`)
+      .set("Authorization", `Bearer ${admin.token}`)
+      .send({ reference: "po_test_e2e" });
+    assert.equal(paid.status, 200);
+    assert.equal(paid.body.status, "paid");
+    assert.equal(paid.body.payoutReference, "po_test_e2e");
+    assert.equal(paid.body.reference.startsWith("WD-"), true);
+
+    const summary = await request(app)
+      .get("/api/payouts/provider/summary")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(summary.status, 200);
+    assert.equal(summary.body.available, 40);
+    assert.equal(summary.body.withdrawals.paid, 50);
   });
 });
 

@@ -300,6 +300,7 @@ const messages = {
   "admin.withdrawals.filter.processing": "In Bearbeitung",
   "admin.withdrawals.filter.paid": "Bezahlt",
   "admin.withdrawals.filter.failed": "Fehlgeschlagen",
+  "admin.withdrawals.filter.cancelled": "Storniert",
 
   "admin.disputes.title": "Streitfälle",
   "admin.disputes.subtitle":
@@ -320,7 +321,9 @@ const messages = {
   "admin.disputes.resolution": "Entscheidung",
   "admin.disputes.buyerWon": "Käufer gewinnt — Käufer erstatten",
   "admin.disputes.providerWon": "Anbieter gewinnt — Treuhand freigeben",
-  "admin.disputes.cancelled": "Abgebrochen — Bestellung wieder aktivieren",
+  "admin.disputes.providerWonNeedsDelivery":
+    "Die Bestellung wartet nicht auf Abschluss. Der Anbieter muss zuerst liefern, bevor die Treuhand freigegeben werden kann.",
+  "admin.disputes.cancelled": "Abgebrochen — Bestellung unverändert lassen",
   "admin.disputes.confirmResolve": "Entscheidung bestätigen",
   "admin.disputes.reviewing": "Streitfall in Prüfung gesetzt.",
   "admin.disputes.actionError": "Der Streitfall konnte nicht aktualisiert werden.",

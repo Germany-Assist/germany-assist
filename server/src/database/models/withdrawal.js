@@ -44,6 +44,10 @@ Withdrawal.init(
       allowNull: true,
       unique: true,
     },
+    payoutReference: {
+      type: DataTypes.STRING(64),
+      allowNull: true,
+    },
     adminNote: {
       type: DataTypes.TEXT,
       allowNull: true,

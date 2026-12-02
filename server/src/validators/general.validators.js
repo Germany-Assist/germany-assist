@@ -43,6 +43,16 @@ export const idHashedParamValidator = [
       return true;
     }),
 ];
+
+export const idHashedOrderIdParamValidator = [
+  param("orderId")
+    .notEmpty()
+    .withMessage("Order ID must be valid")
+    .custom((value) => {
+      if (!hashIdUtil.hashIdDecode(value)) throw new Error("invalid order id");
+      return true;
+    }),
+];
 export const idHashedBodyValidator = [
   body("id")
     .notEmpty()

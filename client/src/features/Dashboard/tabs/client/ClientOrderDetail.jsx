@@ -178,10 +178,14 @@ export default function ClientOrderDetail() {
   }
 
   const hasDispute = Boolean(order.dispute);
+  const openDispute =
+    Boolean(order.dispute) &&
+    ["open", "in_review"].includes(String(order.dispute.status || ""));
   const canDispute =
-    !hasDispute &&
+    !openDispute &&
     (order.status === "active" || order.status === "pending_completion");
-  const canConfirmDelivery = !hasDispute && order.status === "pending_completion";
+  const canConfirmDelivery =
+    !openDispute && order.status === "pending_completion";
   const provider =
     order.serviceProvider || order.provider || order.ServiceProvider || null;
   const client = order.client || order.user || null;
@@ -289,7 +293,7 @@ export default function ClientOrderDetail() {
                   ? t("client.orders.timeline")
                   : t("client.orders.oneTime")}
               </Badge>
-              {hasDispute && <Badge tone="red">{t("home.disputed")}</Badge>}
+              {openDispute && <Badge tone="red">{t("home.disputed")}</Badge>}
             </div>
             <h2 className="mt-3 text-2xl font-bold tracking-tight text-ink-950">
               {order.serviceTitle || t("client.orders.serviceOrder")}

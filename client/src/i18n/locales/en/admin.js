@@ -287,6 +287,7 @@ const messages = {
   "admin.withdrawals.filter.processing": "Processing",
   "admin.withdrawals.filter.paid": "Paid",
   "admin.withdrawals.filter.failed": "Failed",
+  "admin.withdrawals.filter.cancelled": "Cancelled",
 
   "admin.disputes.title": "Disputes",
   "admin.disputes.subtitle":
@@ -307,7 +308,9 @@ const messages = {
   "admin.disputes.resolution": "Resolution",
   "admin.disputes.buyerWon": "Buyer wins — refund the buyer",
   "admin.disputes.providerWon": "Provider wins — release escrow",
-  "admin.disputes.cancelled": "Cancelled — return the order to active",
+  "admin.disputes.providerWonNeedsDelivery":
+    "The order is not awaiting completion. The provider must deliver first before escrow can be released.",
+  "admin.disputes.cancelled": "Cancelled — keep the order as is",
   "admin.disputes.confirmResolve": "Confirm resolution",
   "admin.disputes.reviewing": "Dispute marked as in review.",
   "admin.disputes.actionError": "The dispute could not be updated.",

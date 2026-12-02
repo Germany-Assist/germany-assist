@@ -18,6 +18,7 @@ function serializeWithdrawal(withdrawal) {
     destination: plain.destination,
     status: plain.status,
     reference: plain.reference,
+    payoutReference: plain.payoutReference || null,
     adminNote: plain.adminNote,
     createdAt: plain.createdAt,
     updatedAt: plain.updatedAt,
@@ -195,15 +196,6 @@ export async function requestWithdrawal(serviceProviderId, payload) {
       "Minimum withdrawal is €50",
     );
   }
-  if (!payload.destination || !String(payload.destination).trim()) {
-    throw new AppError(
-      422,
-      "A destination account is required",
-      true,
-      "A destination account is required",
-    );
-  }
-
   const transaction = await sequelize.transaction();
   try {
     // Serialise withdrawal requests per provider so two concurrent requests
@@ -221,6 +213,26 @@ export async function requestWithdrawal(serviceProviderId, payload) {
       );
     }
 
+    const setting = await db.ProviderSetting.findOne({
+      where: { serviceProviderId },
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+    const payoutMethod = setting?.payoutMethod || {};
+    const holder = String(payoutMethod.holder || "").trim();
+    const iban = String(payoutMethod.iban || "").replace(/\s+/g, "");
+    if (!holder || !iban) {
+      throw new AppError(
+        422,
+        "Save a payout method before requesting a withdrawal",
+        true,
+        "Save a payout method before requesting a withdrawal",
+      );
+    }
+    const destination = `${holder} · ${
+      String(payoutMethod.bank || "Bank").trim() || "Bank"
+    } · ••••${iban.slice(-4)}`;
+
     const summary = await getSummary(serviceProviderId);
     if (amount > summary.available) {
       throw new AppError(
@@ -235,7 +247,7 @@ export async function requestWithdrawal(serviceProviderId, payload) {
       {
         serviceProviderId,
         amount: Number(amount.toFixed(2)),
-        destination: String(payload.destination).trim().slice(0, 255),
+        destination,
         reference: `WD-${uuidv4().slice(0, 8).toUpperCase()}`,
         status: "requested",
       },
@@ -322,6 +334,42 @@ export async function adminListWithdrawals(filters = {}) {
   };
 }
 
+async function assertWithdrawalFunded(serviceProviderId, withdrawal, transaction) {
+  const [balanceCents, paidCents, otherReservedCents] = await Promise.all([
+    db.Payout.sum("amountToPay", {
+      where: { serviceProviderId, status: "pending" },
+      transaction,
+    }),
+    db.Withdrawal.sum("amount", {
+      where: { serviceProviderId, status: "paid" },
+      transaction,
+    }),
+    db.Withdrawal.sum("amount", {
+      where: {
+        serviceProviderId,
+        status: { [Op.in]: ["requested", "processing"] },
+        id: { [Op.ne]: withdrawal.id },
+      },
+      transaction,
+    }),
+  ]);
+  const available =
+    eurosFromCents(balanceCents) -
+    (Number(paidCents) || 0) -
+    (Number(otherReservedCents) || 0);
+  if (available + 0.001 < Number(withdrawal.amount)) {
+    throw new AppError(
+      409,
+      `Insufficient available balance to settle this withdrawal. Available: €${Math.max(
+        available,
+        0,
+      ).toFixed(2)}`,
+      true,
+      "Insufficient available balance",
+    );
+  }
+}
+
 async function transitionWithdrawal({
   withdrawalId,
   allowedStatuses,
@@ -346,9 +394,17 @@ async function transitionWithdrawal({
     if (!allowedStatuses.includes(withdrawal.status)) {
       throw new AppError(409, errorMessage, true, errorMessage);
     }
+    if (nextStatus === "processing" || nextStatus === "paid") {
+      await assertWithdrawalFunded(
+        withdrawal.serviceProviderId,
+        withdrawal,
+        transaction,
+      );
+    }
     const updates = { status: nextStatus };
     if (adminNote !== undefined) updates.adminNote = adminNote;
-    if (reference) updates.reference = String(reference).trim().slice(0, 64);
+    if (reference)
+      updates.payoutReference = String(reference).trim().slice(0, 64);
     await withdrawal.update(updates, { transaction });
     await transaction.commit();
     return serializeAdminWithdrawal(withdrawal);

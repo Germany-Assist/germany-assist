@@ -295,6 +295,7 @@ const messages = {
   "admin.withdrawals.filter.processing": "قيد المعالجة",
   "admin.withdrawals.filter.paid": "مدفوع",
   "admin.withdrawals.filter.failed": "فشل",
+  "admin.withdrawals.filter.cancelled": "ملغى",
 
   "admin.disputes.title": "النزاعات",
   "admin.disputes.subtitle":
@@ -315,7 +316,9 @@ const messages = {
   "admin.disputes.resolution": "القرار",
   "admin.disputes.buyerWon": "فوز المشتري — استرداد للمشتري",
   "admin.disputes.providerWon": "فوز المزوّد — الإفراج عن الضمان",
-  "admin.disputes.cancelled": "ملغى — إعادة الطلب إلى النشط",
+  "admin.disputes.providerWonNeedsDelivery":
+    "الطلب ليس في انتظار الإنجاز. يجب أن يسلّم المزوّد أولاً قبل الإفراج عن الضمان.",
+  "admin.disputes.cancelled": "ملغى — إبقاء الطلب كما هو",
   "admin.disputes.confirmResolve": "تأكيد القرار",
   "admin.disputes.reviewing": "تم وضع النزاع قيد المراجعة.",
   "admin.disputes.actionError": "تعذّر تحديث النزاع.",

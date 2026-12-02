@@ -45,7 +45,9 @@ Some services belong to the Munich provider (`relatedId 145`); use
 ## Withdrawals
 
 1. Provider → **Settings → Billing** saves a payout method (bank / IBAN).
-2. Provider → **Finance → Withdraw** requests an amount (minimum €50).
+2. Provider → **Finance → Withdraw** requests an amount (minimum €50). The
+   server derives the destination from the saved payout method; the client
+   cannot point a withdrawal at an arbitrary IBAN.
 3. Admin → **Withdrawals**:
    - **Approve** moves `requested → processing`.
    - **Mark paid** moves it to `paid`; record the Stripe test payout reference.
@@ -65,12 +67,15 @@ Some services belong to the Munich provider (`relatedId 145`); use
    - **Mark in review**
    - **Resolve**
      - **Buyer wins** → Stripe refund (real test refund) and order `refunded`.
-       Any pending payout is marked failed.
-     - **Provider wins** → escrow release and provider payout.
-     - **Cancelled** → order returns to `active`; no payout.
-4. If a Stripe refund fails for a real test PaymentIntent, the dispute stays
-   unresolved so an admin can retry. Seeded fixtures without a real Stripe
-   payment resolve locally with a “manual refund required” note.
+       Any pending payout is marked failed. This requires a real Stripe test
+       PaymentIntent; seeded fixture orders cannot be refunded automatically.
+     - **Provider wins** → escrow release and provider payout. Only available
+       once the order is `pending_completion`.
+     - **Cancelled** → the dispute closes and the order keeps its current
+       status, so the client can still confirm or the cron can release it.
+4. If a Stripe refund or escrow release fails, the dispute stays actionable
+   (`in_review`) so an admin can retry. A refund is never issued without a
+   recorded Stripe refund id.
 
 ## Verification commands
 

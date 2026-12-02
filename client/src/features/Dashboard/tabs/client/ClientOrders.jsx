@@ -326,7 +326,11 @@ export default function ClientOrders() {
         <>
           <ul className="grid gap-3 lg:grid-cols-2">
             {visibleOrders.map((order) => {
-              const disputed = Boolean(order.dispute);
+              const disputed =
+                Boolean(order.dispute) &&
+                ["open", "in_review"].includes(
+                  String(order.dispute?.status || ""),
+                );
               const canDispute =
                 !disputed &&
                 (order.status === "active" ||

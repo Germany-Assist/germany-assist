@@ -42,7 +42,12 @@ import {
 } from "../ui";
 
 function statusMeta(order) {
-  if (order?.dispute) return { labelKey: "home.disputed", tone: "red" };
+  if (
+    order?.dispute &&
+    ["open", "in_review"].includes(String(order.dispute.status || ""))
+  ) {
+    return { labelKey: "home.disputed", tone: "red" };
+  }
   switch (order?.status) {
     case "active":
       return { labelKey: "provider.status.active", tone: "blue" };

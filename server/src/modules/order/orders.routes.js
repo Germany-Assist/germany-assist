@@ -2,7 +2,7 @@ import { Router } from "express";
 import jwtMiddleware from "../../middlewares/jwt.middleware.js";
 import orderController from "./order.controller.js";
 import { validateExpress } from "../../middlewares/expressValidator.js";
-import { idHashedParamValidator } from "../../validators/general.validators.js";
+import { idHashedOrderIdParamValidator } from "../../validators/general.validators.js";
 
 const ordersRouter = Router();
 
@@ -46,6 +46,8 @@ ordersRouter.get(
 ordersRouter.post(
   "/client/:orderId/confirm",
   jwtMiddleware.authenticateJwt,
+  idHashedOrderIdParamValidator,
+  validateExpress,
   orderController.confirmClientOrder,
 );
 ordersRouter.get(

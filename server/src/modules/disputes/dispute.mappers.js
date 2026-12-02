@@ -6,6 +6,7 @@ export function toResponse(dispute) {
     userId: hashIdUtil.hashIdEncode(dispute.userId),
     serviceProviderId: dispute.serviceProviderId,
     orderId: hashIdUtil.hashIdEncode(dispute.orderId),
+    orderStatus: dispute.Order?.status || null,
     providerResponse: dispute.providerResponse,
     status: dispute.status,
     createdAt: dispute.createdAt,

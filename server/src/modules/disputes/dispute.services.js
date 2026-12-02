@@ -176,63 +176,14 @@ export async function resolveDispute(
     throw new AppError(422, "Invalid resolution", true, "Invalid resolution");
   }
 
-  // Load first so a real Stripe refund can fail before any local state changes.
-  const preDispute = await db.Dispute.findByPk(disputeId);
-  if (!preDispute) {
-    throw new AppError(404, "Dispute not found", true, "Dispute not found");
-  }
-  if (preDispute.status === "resolved") {
-    throw new AppError(
-      409,
-      "Dispute is already resolved",
-      true,
-      "Dispute is already resolved",
-    );
-  }
-  const preOrder = await db.Order.findByPk(preDispute.orderId);
-  if (!preOrder) {
-    throw new AppError(404, "Order not found", true, "Order not found");
-  }
-
-  let refund = null;
-  let refundError = null;
-  if (resolution === "buyer_won") {
-    const paymentIntentId = String(preOrder.stripePaymentIntentId || "");
-    const canRefund =
-      stripeUtils.isStripeConfigured() &&
-      paymentIntentId.startsWith("pi_") &&
-      !/^pi_(dev|test)_/.test(paymentIntentId);
-    if (canRefund) {
-      try {
-        refund = await stripeUtils.createRefund({
-          paymentIntentId,
-          amount: escrowService.orderAmountCents(preOrder),
-          metadata: {
-            orderId: preOrder.id,
-            disputeId: preDispute.id,
-          },
-          idempotencyKey: `refund:dispute:${preDispute.id}`,
-        });
-        infoLogger(`Refund ${refund.id} created for dispute ${preDispute.id}`);
-      } catch (error) {
-        errorLogger(`Refund failed for dispute ${preDispute.id}:`, error);
-        throw new AppError(
-          502,
-          `Stripe refund failed: ${error?.message || "unknown error"}`,
-          true,
-          "Stripe refund failed; the dispute was not resolved",
-        );
-      }
-    } else {
-      refundError =
-        "Manual refund required: no Stripe test payment is attached to this order";
-    }
-  }
-
   const transaction = await sequelize.transaction();
   let dispute;
   let order;
+  let refund = null;
   try {
+    // Lock both rows before any external side effect. Two admins resolving the
+    // same dispute are serialised here, so a buyer refund and a provider payout
+    // can never both be issued.
     dispute = await db.Dispute.findByPk(disputeId, {
       transaction,
       lock: transaction.LOCK.UPDATE,
@@ -255,8 +206,44 @@ export async function resolveDispute(
     if (!order) {
       throw new AppError(404, "Order not found", true, "Order not found");
     }
-    const oldOrder = order.toJSON();
 
+    if (resolution === "buyer_won") {
+      const paymentIntentId = String(order.stripePaymentIntentId || "");
+      const canRefund =
+        stripeUtils.isStripeConfigured() &&
+        paymentIntentId.startsWith("pi_") &&
+        !/^pi_(dev|test)_/.test(paymentIntentId);
+      if (!canRefund) {
+        throw new AppError(
+          422,
+          "This order has no real Stripe test payment attached; refund it manually before resolving",
+          true,
+          "No Stripe test payment is attached to this order",
+        );
+      }
+      try {
+        refund = await stripeUtils.createRefund({
+          paymentIntentId,
+          amount: escrowService.orderAmountCents(order),
+          metadata: {
+            orderId: order.id,
+            disputeId: dispute.id,
+          },
+          idempotencyKey: `refund:dispute:${dispute.id}`,
+        });
+        infoLogger(`Refund ${refund.id} created for dispute ${dispute.id}`);
+      } catch (error) {
+        errorLogger(`Refund failed for dispute ${dispute.id}:`, error);
+        throw new AppError(
+          502,
+          `Stripe refund failed: ${error?.message || "unknown error"}`,
+          true,
+          "Stripe refund failed; the dispute was not resolved",
+        );
+      }
+    }
+
+    const oldOrder = order.toJSON();
     await dispute.update(
       {
         status: "resolved",
@@ -280,12 +267,9 @@ export async function resolveDispute(
           transaction,
         },
       );
-    } else if (
-      resolution === "cancelled" &&
-      order.status === "pending_completion"
-    ) {
-      await order.update({ status: "active" }, { transaction });
     }
+    // "cancelled" deliberately leaves the order status unchanged. A
+    // pending_completion order can still be confirmed or released by cron.
 
     await auditLogsRepository.createNewLogRecord(
       {
@@ -319,23 +303,24 @@ export async function resolveDispute(
     } catch (error) {
       releaseError = error?.message || "Escrow release failed";
       errorLogger(`Escrow release failed for dispute ${dispute.id}:`, error);
-      // Keep the dispute actionable so an admin can retry after fixing the
-      // order state instead of leaving it resolved but unpaid.
+      const revertNote = [note, `Escrow release failed: ${releaseError}`]
+        .filter(Boolean)
+        .join("\n");
       await dispute.update({
         status: "in_review",
         resolution: null,
         resolvedAt: null,
-        resolutionNote: [note, `Escrow release failed: ${releaseError}`]
-          .filter(Boolean)
-          .join("\n"),
+        resolutionNote: revertNote,
+      });
+      await auditLogsRepository.createNewLogRecord({
+        orderId: order.id,
+        action: AUDIT_LOGS_CONSTANTS.ORDER_UPDATE,
+        reason: `Dispute #${dispute.id} resolution reverted because escrow release failed`,
+        newValue: { resolution, releaseError },
+        actorType: AUDIT_LOGS_CONSTANTS.ACTOR_ADMIN,
+        actorId: adminId,
       });
     }
-  }
-
-  if (refundError) {
-    await dispute.update({
-      resolutionNote: [note, refundError].filter(Boolean).join("\n"),
-    });
   }
 
   await notificationQueue.add(NOTIFICATION_EVENTS.DISPUTE.UPDATED, {
@@ -343,30 +328,43 @@ export async function resolveDispute(
     status: releaseError ? "in_review" : "resolved",
     resolution,
   });
-  return { dispute, refund, refundError, release, releaseError };
+  return { dispute, refund, refundError: null, release, releaseError };
 }
 
 export async function cancelDispute(disputeId, clientId) {
-  const dispute = await db.Dispute.findOne({
-    where: { id: disputeId, userId: clientId },
-  });
-  if (!dispute) {
-    throw new AppError(404, "Dispute not found", true, "Dispute not found");
-  }
-  if (dispute.status === "resolved") {
-    throw new AppError(
-      409,
-      "Resolved disputes cannot be cancelled",
-      true,
-      "Resolved disputes cannot be cancelled",
+  const transaction = await sequelize.transaction();
+  let dispute;
+  try {
+    dispute = await db.Dispute.findOne({
+      where: { id: disputeId, userId: clientId },
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+    if (!dispute) {
+      throw new AppError(404, "Dispute not found", true, "Dispute not found");
+    }
+    if (dispute.status !== "open") {
+      throw new AppError(
+        409,
+        "Only open disputes can be cancelled",
+        true,
+        "Only open disputes can be cancelled",
+      );
+    }
+    await dispute.update(
+      {
+        status: "resolved",
+        resolution: "cancelled",
+        resolvedAt: new Date(),
+        resolutionNote: "Cancelled by the client",
+      },
+      { transaction },
     );
+    await transaction.commit();
+  } catch (error) {
+    if (!transaction.finished) await transaction.rollback();
+    throw error;
   }
-  await dispute.update({
-    status: "resolved",
-    resolution: "cancelled",
-    resolvedAt: new Date(),
-    resolutionNote: "Cancelled by the client",
-  });
   await notificationQueue.add(NOTIFICATION_EVENTS.DISPUTE.UPDATED, {
     disputeId: dispute.id,
     status: "resolved",

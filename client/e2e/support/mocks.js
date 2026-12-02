@@ -206,6 +206,7 @@ export const providerOrderDetail = {
 export const dispute = {
   id: "dsp_1",
   orderId: "ord_1",
+  orderStatus: "pending_completion",
   reason: "not_delivered",
   description: "The service has not been delivered yet.",
   status: "open",
