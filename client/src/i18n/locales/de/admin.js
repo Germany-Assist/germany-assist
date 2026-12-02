@@ -323,6 +323,8 @@ const messages = {
   "admin.disputes.providerWon": "Anbieter gewinnt — Treuhand freigeben",
   "admin.disputes.providerWonNeedsDelivery":
     "Die Bestellung wartet nicht auf Abschluss. Der Anbieter muss zuerst liefern, bevor die Treuhand freigegeben werden kann.",
+  "admin.disputes.refundedOrderHint":
+    "Diese Bestellung wurde bereits erstattet. Schließe den Streitfall als abgebrochen oder erfasse eine manuelle Korrektur.",
   "admin.disputes.cancelled": "Abgebrochen — Bestellung unverändert lassen",
   "admin.disputes.confirmResolve": "Entscheidung bestätigen",
   "admin.disputes.reviewing": "Streitfall in Prüfung gesetzt.",

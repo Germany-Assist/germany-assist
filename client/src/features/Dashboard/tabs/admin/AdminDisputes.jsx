@@ -235,7 +235,12 @@ export default function AdminDisputes() {
               value={resolution}
               onChange={(event) => setResolution(event.target.value)}
             >
-              <option value="buyer_won">{t("admin.disputes.buyerWon")}</option>
+              <option
+                value="buyer_won"
+                disabled={target?.orderStatus === "refunded"}
+              >
+                {t("admin.disputes.buyerWon")}
+              </option>
               <option
                 value="provider_won"
                 disabled={target?.orderStatus !== "pending_completion"}
@@ -248,6 +253,11 @@ export default function AdminDisputes() {
           {target?.orderStatus && target.orderStatus !== "pending_completion" && (
             <p className="text-xs text-amber-800">
               {t("admin.disputes.providerWonNeedsDelivery")}
+            </p>
+          )}
+          {target?.orderStatus === "refunded" && (
+            <p className="text-xs text-amber-800">
+              {t("admin.disputes.refundedOrderHint")}
             </p>
           )}
           <Field label={t("admin.disputes.note")}>

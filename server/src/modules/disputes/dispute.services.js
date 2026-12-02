@@ -208,6 +208,14 @@ export async function resolveDispute(
     }
 
     if (resolution === "buyer_won") {
+      if (order.status === "refunded") {
+        throw new AppError(
+          409,
+          "Order is already refunded",
+          true,
+          "Order is already refunded",
+        );
+      }
       const paymentIntentId = String(order.stripePaymentIntentId || "");
       const canRefund =
         stripeUtils.isStripeConfigured() &&
