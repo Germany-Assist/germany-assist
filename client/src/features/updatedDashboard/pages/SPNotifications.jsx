@@ -122,7 +122,7 @@ export default function SPNotifications() {
   const { snack, showSnack } = useSnack();
   const [notifications, setNotifications] = useState([]);
   const [meta, setMeta] = useState({ total: 0, pages: 1 });
-  const [tab, setTab] = useState("all");
+  const [tab, setTab] = useState("unread");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [preferences, setPreferences] = useState(null);
@@ -161,7 +161,11 @@ export default function SPNotifications() {
   const markAll = async () => {
     try {
       await markAllNotificationsAsRead();
-      setNotifications((rows) => rows.map((row) => ({ ...row, isRead: true })));
+      setNotifications((rows) =>
+        tab === "unread"
+          ? []
+          : rows.map((row) => ({ ...row, isRead: true })),
+      );
       showSnack(t("provider.notifications.allRead"));
     } catch (err) {
       showSnack(errorText(err, t), "error");
@@ -171,11 +175,14 @@ export default function SPNotifications() {
   const setReadState = async (notification, isRead) => {
     try {
       await markNotifications([notification.id], isRead ? "read" : "unread");
-      setNotifications((rows) =>
-        rows.map((row) =>
+      setNotifications((rows) => {
+        if (tab === "unread" && isRead) {
+          return rows.filter((row) => row.id !== notification.id);
+        }
+        return rows.map((row) =>
           row.id === notification.id ? { ...row, isRead } : row,
-        ),
-      );
+        );
+      });
       return true;
     } catch (err) {
       showSnack(errorText(err, t), "error");
@@ -260,12 +267,12 @@ export default function SPNotifications() {
           <div style={{ padding: "10px 14px 0" }}>
             <Tabs
               items={[
-                { value: "all", label: t("provider.common.all") },
                 {
                   value: "unread",
                   label: t("provider.common.unread"),
                   count: unread,
                 },
+                { value: "all", label: t("provider.common.all") },
               ]}
               value={tab}
               onChange={setTab}

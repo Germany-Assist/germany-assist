@@ -56,6 +56,7 @@ test("provider notifications open the related item", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: /^notifications$/i }).first(),
   ).toBeVisible();
+  await expect(page.locator(".ga-tab.active")).toContainText(/unread/i);
   await page
     .getByRole("button", { name: /your order was updated/i })
     .click();
