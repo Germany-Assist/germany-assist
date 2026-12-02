@@ -862,9 +862,13 @@ export default function ServiceWorkspace() {
           <Card>
             <CardHeader
               title={t("provider.workspace.reviews")}
-              subtitle={t("provider.workspace.reviewsHint", {
-                count: reviewCount,
-              })}
+              subtitle={
+                (service.reviews || []).length
+                  ? t("provider.workspace.reviewsHint", {
+                      count: reviewCount,
+                    })
+                  : undefined
+              }
             />
             {(service.reviews || []).length === 0 ? (
               <EmptyState
