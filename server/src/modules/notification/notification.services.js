@@ -29,6 +29,41 @@ const publicId = (value) => {
   return stringValue;
 };
 
+// Seeded and legacy notifications often link to the old flat app paths
+// (`/orders`, `/verification`). The portal now lives under `/dashboard`.
+const LEGACY_DASHBOARD_TABS = new Set([
+  "orders",
+  "messages",
+  "notifications",
+  "disputes",
+  "finance",
+  "profile",
+  "settings",
+  "verification",
+  "services",
+  "events",
+  "clients",
+  "favorite",
+  "guide",
+]);
+
+const normalizeLink = (link, userType) => {
+  if (!link || !link.startsWith("/")) return link;
+  if (link.startsWith("/dashboard/") || link === "/dashboard") return link;
+  const match = link.match(/^\/([^/?#]+)([^?#]*)(.*)$/);
+  if (!match) return link;
+  const [, first, rest, suffix] = match;
+  if (!LEGACY_DASHBOARD_TABS.has(first)) return link;
+
+  if (first === "verification" && userType === "client") {
+    return `/dashboard/profile${suffix}`;
+  }
+  if (first === "verification" && isAdminRole(userType)) {
+    return `/dashboard/service-providers/verification${suffix}`;
+  }
+  return `/dashboard/${first}${rest}${suffix}`;
+};
+
 const linkTypeFor = (link) => {
   if (!link) return null;
   if (link.includes("/orders")) return "order";
@@ -41,7 +76,7 @@ const linkTypeFor = (link) => {
 };
 
 const buildNotificationTarget = (notification, userType) => {
-  const direct = safeLink(notification.url);
+  const direct = normalizeLink(safeLink(notification.url), userType);
   if (direct) return { link: direct, linkType: linkTypeFor(direct) };
 
   const metadata = notification.metadata || {};
