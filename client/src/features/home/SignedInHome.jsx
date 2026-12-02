@@ -25,6 +25,7 @@ import {
 import {
   getFinanceSummary,
   getPublicEvents,
+  getConversations,
 } from "../../api/providerPortalApi";
 import {
   getAllServices,
@@ -95,6 +96,11 @@ function initials(profile) {
     .toUpperCase();
 }
 
+function conversationName(conversation, fallback) {
+  const participant = (conversation?.participants || [])[0];
+  return participant?.name || participant?.email || fallback;
+}
+
 // eslint-disable-next-line no-unused-vars
 function StatRow({ icon: Icon, label, value, hint, to }) {
   const content = (
@@ -163,6 +169,7 @@ export default function SignedInHome() {
     disputes: [],
     events: [],
     services: [],
+    conversations: [],
     finance: null,
     admin: null,
   });
@@ -185,11 +192,13 @@ export default function SignedInHome() {
             serviceProviderGetAllOrders({ page: 1, limit: 5 }),
             getFinanceSummary(),
             getAllServices({ page: 1, limit: 100 }),
+            getConversations(),
           ])
         : await Promise.allSettled([
             fetchClientOrders({ page: 1, limit: 5 }),
             fetchClientDisputes({ page: 1, limit: 5 }),
             getPublicEvents(),
+            getConversations(),
           ]);
 
     const fulfilled = results.filter((result) => result.status === "fulfilled");
@@ -210,6 +219,7 @@ export default function SignedInHome() {
         disputes: [],
         events: [],
         services: [],
+        conversations: [],
         finance: null,
         admin: {
           services: serviceStats,
@@ -226,26 +236,34 @@ export default function SignedInHome() {
     }
 
     if (isProvider) {
-      const [orders, finance, services] = results;
+      const [orders, finance, services, conversations] = results;
       setData({
         orders: orders.status === "fulfilled" ? orders.value?.data || [] : [],
         disputes: [],
         events: [],
         services:
           services.status === "fulfilled" ? services.value?.data || [] : [],
+        conversations:
+          conversations.status === "fulfilled"
+            ? conversations.value?.data || []
+            : [],
         finance: finance.status === "fulfilled" ? finance.value || null : null,
         admin: null,
       });
       return;
     }
 
-    const [orders, disputes, events] = results;
+    const [orders, disputes, events, conversations] = results;
     setData({
       orders: orders.status === "fulfilled" ? orders.value?.data || [] : [],
       disputes:
         disputes.status === "fulfilled" ? disputes.value?.data || [] : [],
       events: events.status === "fulfilled" ? events.value?.data || [] : [],
       services: [],
+      conversations:
+        conversations.status === "fulfilled"
+          ? conversations.value?.data || []
+          : [],
       finance: null,
       admin: null,
     });
@@ -286,6 +304,29 @@ export default function SignedInHome() {
   const unreadNotifications = Number(profile?.unReadNotifications) || 0;
   const listedServices = data.services.length;
 
+  const pendingAcceptance = useMemo(
+    () =>
+      data.orders.filter((order) => order.status === "pending_acceptance"),
+    [data.orders],
+  );
+
+  const unreadConversations = useMemo(
+    () =>
+      data.conversations.filter(
+        (conversation) => Number(conversation.unread) > 0,
+      ),
+    [data.conversations],
+  );
+
+  const unreadMessages = useMemo(
+    () =>
+      data.conversations.reduce(
+        (sum, conversation) => sum + (Number(conversation.unread) || 0),
+        0,
+      ),
+    [data.conversations],
+  );
+
   const stats = useMemo(() => {
     if (isAdmin) {
       const services = data.admin?.services;
@@ -325,24 +366,30 @@ export default function SignedInHome() {
     if (isProvider) {
       return [
         {
+          icon: MessageSquare,
+          label: t("home.unreadMessages", "Unread messages"),
+          value: unreadMessages,
+          hint: t("home.waitingForReply", "Waiting for your reply"),
+          to: "/dashboard/messages",
+        },
+        {
+          icon: ShoppingBag,
+          label: t("home.ordersToAccept", "Orders to accept"),
+          value: pendingAcceptance.length,
+          to: ordersHref,
+        },
+        {
+          icon: ClockIcon,
+          label: t("home.activeOrders", "Active orders"),
+          value: activeOrders.length,
+          to: ordersHref,
+        },
+        {
           icon: Wallet,
           label: t("home.availableBalance", "Available balance"),
           value: data.finance ? money(data.finance.available ?? 0) : "—",
           hint: t("home.readyToWithdraw", "Ready to withdraw"),
           to: "/dashboard/finance",
-        },
-        {
-          icon: ClockIcon,
-          label: t("home.inEscrow", "In escrow"),
-          value: data.finance ? money(data.finance.escrow ?? 0) : "—",
-          hint: t("home.heldUntilDelivery", "Held until delivery"),
-          to: "/dashboard/finance",
-        },
-        {
-          icon: ShoppingBag,
-          label: t("home.activeOrders", "Active orders"),
-          value: activeOrders.length,
-          to: ordersHref,
         },
         {
           icon: Briefcase,
@@ -354,6 +401,13 @@ export default function SignedInHome() {
     }
 
     return [
+      {
+        icon: MessageSquare,
+        label: t("home.unreadMessages", "Unread messages"),
+        value: unreadMessages,
+        hint: t("home.waitingForReply", "Waiting for your reply"),
+        to: "/dashboard/messages",
+      },
       {
         icon: ShoppingBag,
         label: t("home.activeOrders", "Active orders"),
@@ -389,7 +443,9 @@ export default function SignedInHome() {
     listedServices,
     openDisputes.length,
     ordersHref,
+    pendingAcceptance.length,
     t,
+    unreadMessages,
     unreadNotifications,
   ]);
 
@@ -426,6 +482,23 @@ export default function SignedInHome() {
         });
       }
     } else if (isProvider) {
+      unreadConversations.slice(0, 2).forEach((conversation) => {
+        list.push({
+          icon: MessageSquare,
+          title: t("home.newMessageFrom", {
+            name: conversationName(
+              conversation,
+              t("home.messages", "Messages"),
+            ),
+          }),
+          description: t(
+            "home.messageNeedsReply",
+            "A client is waiting for your reply.",
+          ),
+          to: `/dashboard/messages?conversation=${encodeURIComponent(conversation.id)}`,
+          cta: t("home.openMessages", "Open messages"),
+        });
+      });
       data.orders
         .filter((order) => order.status === "pending_acceptance")
         .slice(0, 2)
@@ -469,6 +542,23 @@ export default function SignedInHome() {
         });
       }
     } else {
+      unreadConversations.slice(0, 2).forEach((conversation) => {
+        list.push({
+          icon: MessageSquare,
+          title: t("home.newMessageFrom", {
+            name: conversationName(
+              conversation,
+              t("home.messages", "Messages"),
+            ),
+          }),
+          description: t(
+            "home.messageNeedsReplyClient",
+            "Someone is waiting for your reply.",
+          ),
+          to: `/dashboard/messages?conversation=${encodeURIComponent(conversation.id)}`,
+          cta: t("home.openMessages", "Open messages"),
+        });
+      });
       data.orders
         .filter((order) => order.status === "pending_completion")
         .slice(0, 2)
@@ -533,7 +623,15 @@ export default function SignedInHome() {
     }
 
     return list.slice(0, 4);
-  }, [data, isAdmin, isProvider, openDisputes, t, unreadNotifications]);
+  }, [
+    data,
+    isAdmin,
+    isProvider,
+    openDisputes,
+    t,
+    unreadConversations,
+    unreadNotifications,
+  ]);
 
   const quickLinks = isAdmin
     ? [
@@ -589,11 +687,6 @@ export default function SignedInHome() {
             icon: ShieldCheck,
             label: t("home.verification", "Verification"),
             to: "/dashboard/verification",
-          },
-          {
-            icon: Sparkles,
-            label: t("nav.services", "Services"),
-            to: "/services",
           },
         ]
       : [
@@ -666,10 +759,25 @@ export default function SignedInHome() {
                 <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
                 {t("home.openDashboard", "Open dashboard")}
               </Link>
-              <Link to="/services" className="btn-secondary min-h-12 px-6">
-                {t("home.browseServices", "Browse services")}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
+              {isProvider ? (
+                <Link
+                  to="/dashboard/messages"
+                  className="btn-secondary min-h-12 px-6"
+                >
+                  <MessageSquare className="h-4 w-4" aria-hidden="true" />
+                  {t("home.openMessages", "Open messages")}
+                  {unreadMessages > 0 && (
+                    <span className="inline-flex min-w-[20px] items-center justify-center rounded-full bg-ink-900 px-1.5 font-mono text-[11px] font-semibold leading-5 text-white">
+                      {unreadMessages}
+                    </span>
+                  )}
+                </Link>
+              ) : (
+                <Link to="/services" className="btn-secondary min-h-12 px-6">
+                  {t("home.browseServices", "Browse services")}
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              )}
             </div>
           </div>
 
@@ -769,8 +877,13 @@ export default function SignedInHome() {
                     "New orders, messages and approvals will appear here.",
                   )}
                 </p>
-                <Link to="/services" className="mt-4 btn-primary mt-4">
-                  {t("home.browseServices", "Browse services")}
+                <Link
+                  to={isProvider ? dashboardHref : "/services"}
+                  className="btn-primary mt-4"
+                >
+                  {isProvider
+                    ? t("home.openDashboard", "Open dashboard")
+                    : t("home.browseServices", "Browse services")}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </div>

@@ -8,10 +8,19 @@ import BrandLogo from "./BrandLogo";
 import LanguageSwitcher from "./LanguageSwitcher";
 import NotificationBell from "./NotificationBell";
 
-const NAV_ITEMS = [
+// Guests get the full marketing nav. Signed-in members get their working
+// destinations instead: Jobs is a placeholder and About is guest copy, while
+// the dashboard is where their day starts.
+const GUEST_NAV_ITEMS = [
   { to: "/services", key: "nav.services" },
   { to: "/events", key: "nav.events" },
   { to: "/about", key: "nav.about" },
+];
+
+const MEMBER_NAV_ITEMS = [
+  { to: "/services", key: "nav.services" },
+  { to: "/events", key: "nav.events" },
+  { to: "/dashboard", key: "nav.dashboard" },
 ];
 
 const NavigationBar = () => {
@@ -21,6 +30,7 @@ const NavigationBar = () => {
   const headerRef = useRef(null);
   const menuButtonRef = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const navItems = profile ? MEMBER_NAV_ITEMS : GUEST_NAV_ITEMS;
 
   const closeMenu = useCallback((restoreFocus = false) => {
     setMenuOpen(false);
@@ -104,17 +114,19 @@ const NavigationBar = () => {
           className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 lg:flex"
         >
           {renderNavLink({ to: "/", key: "nav.home" })}
-          {NAV_ITEMS.map(renderNavLink)}
-          <Link
-            to="/jobs"
-            className={getLinkStyles("/jobs")}
-            aria-current={isActivePath("/jobs") ? "page" : undefined}
-          >
-            {t("nav.jobs")}
-            <span className="ml-2 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500">
-              {t("public.nav.soon", "Soon")}
-            </span>
-          </Link>
+          {navItems.map(renderNavLink)}
+          {!profile && (
+            <Link
+              to="/jobs"
+              className={getLinkStyles("/jobs")}
+              aria-current={isActivePath("/jobs") ? "page" : undefined}
+            >
+              {t("nav.jobs")}
+              <span className="ml-2 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500">
+                {t("public.nav.soon", "Soon")}
+              </span>
+            </Link>
+          )}
         </nav>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
@@ -176,7 +188,7 @@ const NavigationBar = () => {
       >
         <div className="mx-auto max-w-[1240px] px-4 py-4 sm:px-6">
           <div className="flex flex-col">
-            {[{ to: "/", key: "nav.home" }, ...NAV_ITEMS].map((item) => (
+            {[{ to: "/", key: "nav.home" }, ...navItems].map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
@@ -187,16 +199,18 @@ const NavigationBar = () => {
                 {t(item.key)}
               </Link>
             ))}
-            <Link
-              to="/jobs"
-              onClick={() => closeMenu()}
-              className={`${getLinkStyles("/jobs")} w-full justify-between rounded-none border-b border-paper-line/70 px-1`}
-            >
-              {t("nav.jobs")}
-              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500">
-                {t("public.nav.soon", "Soon")}
-              </span>
-            </Link>
+            {!profile && (
+              <Link
+                to="/jobs"
+                onClick={() => closeMenu()}
+                className={`${getLinkStyles("/jobs")} w-full justify-between rounded-none border-b border-paper-line/70 px-1`}
+              >
+                {t("nav.jobs")}
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500">
+                  {t("public.nav.soon", "Soon")}
+                </span>
+              </Link>
+            )}
           </div>
 
           <div className="mt-4 flex items-center justify-between gap-3">

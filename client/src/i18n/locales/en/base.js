@@ -49,9 +49,9 @@ const messages = {
   "home.roleProvider": "Service provider",
   "home.roleAdmin": "Admin",
   "home.clientIntro":
-    "Here is what is happening with your orders, saved services and events.",
+    "Here is what is happening with your orders, messages and saved services.",
   "home.providerIntro":
-    "Here is a snapshot of your orders, earnings and listings.",
+    "Your messages, orders, payouts and listings — with a link into your dashboard for the full detail.",
   "home.adminIntro":
     "Here is the latest platform activity and what needs your approval.",
   "home.openDashboard": "Open dashboard",
@@ -121,6 +121,13 @@ const messages = {
   "home.recentOrders": "Recent orders",
   "home.noOrders": "No orders yet. New orders will appear here.",
   "home.disputed": "Disputed",
+  "home.unreadMessages": "Unread messages",
+  "home.waitingForReply": "Waiting for your reply",
+  "home.ordersToAccept": "Orders to accept",
+  "home.newMessageFrom": "New message from {name}",
+  "home.messageNeedsReply": "A client is waiting for your reply.",
+  "home.messageNeedsReplyClient": "Someone is waiting for your reply.",
+  "home.openMessages": "Open messages",
   "home.recommendedServices": "Recommended services",
   "home.servicesForMove": "Services for your move",
   "home.recommendedSubtitle":

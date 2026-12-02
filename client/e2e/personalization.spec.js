@@ -88,6 +88,34 @@ test.describe("provider dashboard", () => {
       page.getByRole("heading", { level: 1, name: /pia/i }),
     ).toBeVisible();
   });
+
+  test("provider home shows only provider work and marks pending chats", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    await expect(
+      page.getByRole("heading", { level: 1, name: /pia/i }),
+    ).toBeVisible();
+    await expect(page.getByText(/^unread messages$/i).first()).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /new message from carla client/i }).first(),
+    ).toBeVisible();
+
+    // The public catalogue and guest marketing nav are not for a provider.
+    await expect(
+      page.getByRole("heading", { name: /recommended services/i }),
+    ).toHaveCount(0);
+    const header = page.locator("header").first();
+    await expect(header.locator('a[href="/about"]')).toHaveCount(0);
+    await expect(header.locator('a[href="/jobs"]')).toHaveCount(0);
+    expect(
+      await header.locator('a[href="/dashboard"]').count(),
+    ).toBeGreaterThan(0);
+
+    await page.getByRole("link", { name: /open messages/i }).first().click();
+    await expect(page).toHaveURL(/\/dashboard\/messages/);
+  });
 });
 
 test.describe("language and theme consistency", () => {

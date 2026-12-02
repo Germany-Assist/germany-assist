@@ -285,8 +285,10 @@ true in new work.
   `<html lang>` and `dir`, persists in `ga_language`, and must not introduce
   horizontal scroll in RTL at 320px.
 - **Signed-in home is personal.** Query the role's real APIs and show that
-  user's orders, balances, approvals or next actions. The guest hero and signup
-  CTA must not appear to a logged-in visitor.
+  user's orders, balances, approvals, unread chats or next actions. The guest
+  hero and signup CTA must not appear to a logged-in visitor, and the public
+  service grid only appears for guests and clients — providers and admins work
+  from their own listings.
 - **Every shell has an exit.** Both dashboard shells live under `/dashboard`
   (role-aware routing) and expose a visible "Back to main site" / home link in
   the topbar and sidebar footer.
@@ -311,9 +313,16 @@ top-level tab.
 - **Home** (`/`) — guests get the marketing hero, trust strip and fresh
   services. Signed-in users get `features/home/SignedInHome.jsx` instead: a
   personalised greeting, role label, live stats from their APIs, next actions,
-  quick links and recent orders, followed by "Recommended services". Never show
-  the guest signup CTA to a signed-in user. Below the role overview both groups
-  see the real service grid.
+  quick links and recent orders. Unread conversations come first for clients
+  and providers, so a pending chat is the first thing they can act on. Clients
+  also see "Recommended services"; providers and admins do not — the public
+  catalogue is for choosing a service, not for selling one. Never show the guest
+  signup CTA to a signed-in user. Signed-in header nav drops About and the Jobs
+  placeholder and adds Dashboard.
+- **Signed-in header** — Home, Services, Events and Dashboard only. Guests keep
+  Home, Services, Events, About and the "Soon" Jobs link. Both signed-in
+  dashboard shells keep a visible "Main site" exit in the topbar and a labelled
+  Main site row in the sidebar footer.
 - **Services** (`/services`) — the catalog: search, category and rating
   filters, sort, result count, active-filter chips, three-column card grid,
   API-meta pagination, empty/error/skeleton states. Deep links use `?category=`.

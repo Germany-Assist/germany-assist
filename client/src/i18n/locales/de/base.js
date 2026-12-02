@@ -49,9 +49,9 @@ const messages = {
   "home.roleProvider": "Dienstleister",
   "home.roleAdmin": "Admin",
   "home.clientIntro":
-    "Hier siehst du, was bei deinen Bestellungen, gespeicherten Leistungen und Veranstaltungen passiert.",
+    "Hier siehst du, was bei deinen Bestellungen, Nachrichten und gespeicherten Leistungen passiert.",
   "home.providerIntro":
-    "Hier ist ein Überblick über deine Bestellungen, Einnahmen und Inserate.",
+    "Deine Nachrichten, Bestellungen, Auszahlungen und Inserate — mit Links in dein Dashboard für alle Details.",
   "home.adminIntro":
     "Hier ist die neueste Plattformaktivität und was deine Freigabe braucht.",
   "home.openDashboard": "Dashboard öffnen",
@@ -124,6 +124,13 @@ const messages = {
   "home.noOrders":
     "Noch keine Bestellungen. Neue Bestellungen erscheinen hier.",
   "home.disputed": "Strittig",
+  "home.unreadMessages": "Ungelesene Nachrichten",
+  "home.waitingForReply": "Warten auf deine Antwort",
+  "home.ordersToAccept": "Aufträge zur Annahme",
+  "home.newMessageFrom": "Neue Nachricht von {name}",
+  "home.messageNeedsReply": "Ein Kunde wartet auf deine Antwort.",
+  "home.messageNeedsReplyClient": "Jemand wartet auf deine Antwort.",
+  "home.openMessages": "Nachrichten öffnen",
   "home.recommendedServices": "Empfohlene Leistungen",
   "home.servicesForMove": "Leistungen für deinen Umzug",
   "home.recommendedSubtitle":

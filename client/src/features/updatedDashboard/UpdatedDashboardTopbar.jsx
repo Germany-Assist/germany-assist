@@ -2,6 +2,7 @@ import React from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Bell, Home, MessageSquare, HelpCircle, Menu } from "lucide-react";
 import { useProfile } from "../../contexts/ProfileContext";
+import { useNotifications } from "../../contexts/NotificationContext";
 import LanguageSwitcher from "../../components/ui/LanguageSwitcher";
 import { Avatar } from "./ui";
 import { useT } from "../../i18n";
@@ -40,6 +41,7 @@ export default function UpdatedDashboardTopbar({
   const location = useLocation();
   const navigate = useNavigate();
   const { profile } = useProfile();
+  const { unreadCount } = useNotifications();
   const t = useT();
 
   const getInitials = (name) => {
@@ -123,11 +125,24 @@ export default function UpdatedDashboardTopbar({
           className="ga-topbar-secondary"
           style={{
             ...iconButton,
+            width: "auto",
+            padding: "0 10px",
+            gap: "7px",
             color: "#0a0a0a",
             background: "rgba(10, 10, 10,0.07)",
           }}
         >
           <Home size={16} aria-hidden="true" />
+          <span
+            className="hidden lg:inline"
+            style={{
+              fontSize: "12.5px",
+              fontWeight: 600,
+              whiteSpace: "nowrap",
+            }}
+          >
+            {t("provider.portal.mainSite")}
+          </span>
         </Link>
         <button
           type="button"
@@ -137,19 +152,29 @@ export default function UpdatedDashboardTopbar({
           style={{ ...iconButton, position: "relative" }}
         >
           <Bell size={16} />
-          <span
-            aria-hidden="true"
-            style={{
-              position: "absolute",
-              top: "9px",
-              right: "9px",
-              width: "7px",
-              height: "7px",
-              borderRadius: "50%",
-              background: "#E53E3E",
-              border: "1.5px solid #fff",
-            }}
-          ></span>
+          {Number(unreadCount) > 0 && (
+            <span
+              aria-hidden="true"
+              style={{
+                position: "absolute",
+                top: "5px",
+                right: "5px",
+                minWidth: "15px",
+                height: "15px",
+                padding: "0 4px",
+                borderRadius: "999px",
+                background: "#E53E3E",
+                border: "1.5px solid #fff",
+                color: "#fff",
+                fontSize: "9px",
+                fontWeight: 700,
+                lineHeight: "12px",
+                textAlign: "center",
+              }}
+            >
+              {Number(unreadCount) > 9 ? "9+" : unreadCount}
+            </span>
+          )}
         </button>
 
         <button

@@ -48,8 +48,10 @@ const messages = {
   "home.roleClient": "عميل",
   "home.roleProvider": "مزوّد خدمة",
   "home.roleAdmin": "مشرف",
-  "home.clientIntro": "إليك ما يحدث في طلباتك وخدماتك المحفوظة وفعالياتك.",
-  "home.providerIntro": "إليك لمحة عن طلباتك وأرباحك وخدماتك.",
+  "home.clientIntro":
+    "إليك ما يحدث في طلباتك ورسائلك وخدماتك المحفوظة.",
+  "home.providerIntro":
+    "رسائلك وطلباتك ومدفوعاتك وخدماتك — مع روابط إلى لوحة التحكم للتفاصيل الكاملة.",
   "home.adminIntro": "إليك أحدث نشاط على المنصة وما يحتاج إلى موافقتك.",
   "home.openDashboard": "فتح لوحة التحكم",
   "home.browseServices": "تصفح الخدمات",
@@ -114,6 +116,13 @@ const messages = {
   "home.recentOrders": "أحدث الطلبات",
   "home.noOrders": "لا توجد طلبات بعد. ستظهر الطلبات الجديدة هنا.",
   "home.disputed": "متنازع عليه",
+  "home.unreadMessages": "رسائل غير مقروءة",
+  "home.waitingForReply": "بانتظار ردّك",
+  "home.ordersToAccept": "طلبات بانتظار القبول",
+  "home.newMessageFrom": "رسالة جديدة من {name}",
+  "home.messageNeedsReply": "عميل بانتظار ردّك.",
+  "home.messageNeedsReplyClient": "هناك من ينتظر ردّك.",
+  "home.openMessages": "فتح الرسائل",
   "home.recommendedServices": "خدمات مقترحة",
   "home.servicesForMove": "خدمات لانتقالك",
   "home.recommendedSubtitle":

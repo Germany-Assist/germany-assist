@@ -80,10 +80,19 @@ function MemberHomeFallback({ error, onRetry }) {
   );
 }
 
+const PROVIDER_ROLES = ["service_provider_root", "service_provider_rep"];
+const ADMIN_ROLES = ["admin", "super_admin"];
+
 const HomePage = () => {
   const { profile, error, fetchProfile } = useProfile();
   const { isAuthenticated } = useAuth();
   const memberView = Boolean(profile) || isAuthenticated;
+  // Providers and admins work from their own listings; the public catalogue
+  // is for guests and clients who are still choosing a service.
+  const hideCatalogue =
+    PROVIDER_ROLES.includes(profile?.role) ||
+    ADMIN_ROLES.includes(profile?.role);
+  const showCatalogue = memberView ? Boolean(profile) && !hideCatalogue : true;
 
   return (
     <div className="min-h-screen bg-white text-left selection:bg-ink-200/60">
@@ -101,7 +110,7 @@ const HomePage = () => {
             <PartnerMarquee />
           </>
         )}
-        <ServiceGrid signedIn={memberView} />
+        {showCatalogue && <ServiceGrid signedIn={memberView} />}
       </main>
       <FooterSection />
     </div>

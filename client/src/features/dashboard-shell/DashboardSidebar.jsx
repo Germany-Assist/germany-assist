@@ -338,43 +338,46 @@ export default function DashboardSidebar({
           ))}
         </nav>
 
-        <div className="flex items-center gap-0.5 border-t border-paper-line px-3 py-2.5">
+        <div className="border-t border-paper-line px-3 py-2.5">
           <NavLink
             to="/"
             onClick={onClose}
             aria-label={t("provider.portal.mainSite")}
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-paper-muted hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+            className="flex min-h-10 items-center gap-2.5 rounded-lg px-2 text-[12.5px] font-medium text-ink-600 transition-colors hover:bg-paper-muted hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
           >
             <Home size={17} strokeWidth={1.75} aria-hidden="true" />
+            <span className="truncate">{t("provider.portal.mainSite")}</span>
           </NavLink>
 
-          {resolvedHelpTo && (
-            <NavLink
-              to={resolvedHelpTo}
-              onClick={onClose}
-              aria-label={t("provider.topbar.helpGuide")}
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-paper-muted hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
-            >
-              <HelpCircle size={17} strokeWidth={1.75} aria-hidden="true" />
-            </NavLink>
-          )}
+          <div className="mt-1 flex items-center gap-0.5">
+            {resolvedHelpTo && (
+              <NavLink
+                to={resolvedHelpTo}
+                onClick={onClose}
+                aria-label={t("provider.topbar.helpGuide")}
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-paper-muted hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+              >
+                <HelpCircle size={17} strokeWidth={1.75} aria-hidden="true" />
+              </NavLink>
+            )}
 
-          {onLogOut && (
-            <button
-              type="button"
-              onClick={() => {
-                onClose?.();
-                onLogOut();
-              }}
-              aria-label={t("client.sidebar.logout")}
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-paper-muted hover:text-rose-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
-            >
-              <LogOut size={17} strokeWidth={1.75} aria-hidden="true" />
-            </button>
-          )}
+            {onLogOut && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose?.();
+                  onLogOut();
+                }}
+                aria-label={t("client.sidebar.logout")}
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-paper-muted hover:text-rose-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+              >
+                <LogOut size={17} strokeWidth={1.75} aria-hidden="true" />
+              </button>
+            )}
 
-          <div className="ms-auto">
-            <LanguageSwitcher compact />
+            <div className="ms-auto">
+              <LanguageSwitcher compact />
+            </div>
           </div>
         </div>
       </aside>
