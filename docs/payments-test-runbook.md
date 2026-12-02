@@ -1,0 +1,106 @@
+# Stripe test-mode payments runbook
+
+This is the current staging flow for money, escrow, withdrawals and disputes.
+All payments run in **Stripe test mode**. Never put live keys in the staging
+environment.
+
+## Environment
+
+- Webhook endpoint: `https://germany-assist.com/payments/webhook`
+- Server secrets: `STRIPE_SK`, `STRIPE_WEBHOOK_SECRET` (GitHub `production`
+  environment, written to `/var/www/germany-assist/.env` on deploy)
+- Browser key: `STRIPE_PUBLISHABLE_KEY` (`pk_test_…`, baked into the client as
+  `VITE_STRIPE_PUBLISHABLE_KEY`)
+- Platform fee: `PLATFORM_FEE_RATE` (default `0.20`)
+- Escrow fallback window: `ESCROW_HOLD_DAYS` (default `14`)
+
+## Test accounts
+
+| Role | Email | Password |
+|---|---|---|
+| Client | `client@germanyassist.dev` | `Client@2026` |
+| Provider (Berlin) | `provider@germanyassist.dev` | `Provider@2026` |
+| Provider (Munich) | `provider2@germanyassist.dev` | `Provider2@2026` |
+| Admin | `admin@germanyassist.dev` | `Admin@2026` |
+| Super admin | `druid@germanyassist.dev` | `Druid@2026` |
+
+Some services belong to the Munich provider (`relatedId 145`); use
+`provider2@germanyassist.dev` for the CV / career services.
+
+## Payment and escrow
+
+1. Sign in as a client, open an approved service and complete checkout with
+   `4242 4242 4242 4242`.
+2. The signed `payment_intent.succeeded` webhook creates an `active` order.
+3. Sign in as the provider that owns the service and open **Orders**.
+4. Click **Deliver** on an active order. It moves to `pending_completion`.
+5. Sign in as the client, open the order and click **Confirm delivery**. This
+   marks the order `completed` and creates the provider payout:
+   - gross = order amount
+   - platform fee = 20%
+   - net = 80% available to the provider
+6. If the client never confirms, the cron releases the order after
+   `ESCROW_HOLD_DAYS` unless a dispute is open.
+
+## Withdrawals
+
+1. Provider → **Settings → Billing** saves a payout method (bank / IBAN).
+2. Provider → **Finance → Withdraw** requests an amount (minimum €50).
+3. Admin → **Withdrawals**:
+   - **Approve** moves `requested → processing`.
+   - **Mark paid** moves it to `paid`; record the Stripe test payout reference.
+   - **Reject** moves it to `failed` and returns the balance.
+4. Paid withdrawals stay deducted from the provider's available balance, so
+   the same money cannot be withdrawn twice.
+
+> Current limitation: this is a test-mode finance workflow. The admin records
+> the Stripe payout reference; it is not yet an automatic Stripe Connect
+> transfer + payout. That is the next phase.
+
+## Disputes and refunds
+
+1. Client opens a dispute from an active or `pending_completion` order.
+2. Provider can respond from **Disputes**.
+3. Admin → **Disputes**:
+   - **Mark in review**
+   - **Resolve**
+     - **Buyer wins** → Stripe refund (real test refund) and order `refunded`.
+       Any pending payout is marked failed.
+     - **Provider wins** → escrow release and provider payout.
+     - **Cancelled** → order returns to `active`; no payout.
+4. If a Stripe refund fails for a real test PaymentIntent, the dispute stays
+   unresolved so an admin can retry. Seeded fixtures without a real Stripe
+   payment resolve locally with a “manual refund required” note.
+
+## Verification commands
+
+```bash
+curl -fsS https://germany-assist.com/health
+stripe listen --forward-to https://germany-assist.com/payments/webhook
+```
+
+Check recent events:
+
+```sql
+select id, type, status, created_at
+from stripe_events
+order by created_at desc
+limit 10;
+```
+
+Check a released payout:
+
+```sql
+select id, order_id, amount, amount_to_pay, status
+from payouts
+order by created_at desc
+limit 10;
+```
+
+## Remaining implementation work
+
+- Stripe Connect onboarding for providers.
+- Automatic `transfer` + `payout` when an admin pays a withdrawal.
+- Stripe chargeback (`charge.dispute.*`) intake and evidence handling.
+- A ledger/reconciliation view that matches Stripe balance transactions.
+- Partial refunds and refund reversal after a payout has been paid.

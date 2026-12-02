@@ -204,44 +204,77 @@ export async function requestWithdrawal(serviceProviderId, payload) {
     );
   }
 
-  const summary = await getSummary(serviceProviderId);
-  if (amount > summary.available) {
-    throw new AppError(
-      422,
-      `Insufficient available balance. Available: €${summary.available.toFixed(2)}`,
-      true,
-      "Insufficient available balance",
+  const transaction = await sequelize.transaction();
+  try {
+    // Serialise withdrawal requests per provider so two concurrent requests
+    // cannot both spend the same available balance.
+    const provider = await db.ServiceProvider.findByPk(serviceProviderId, {
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+    if (!provider) {
+      throw new AppError(
+        404,
+        "Service provider not found",
+        true,
+        "Service provider not found",
+      );
+    }
+
+    const summary = await getSummary(serviceProviderId);
+    if (amount > summary.available) {
+      throw new AppError(
+        422,
+        `Insufficient available balance. Available: €${summary.available.toFixed(2)}`,
+        true,
+        "Insufficient available balance",
+      );
+    }
+
+    const withdrawal = await db.Withdrawal.create(
+      {
+        serviceProviderId,
+        amount: Number(amount.toFixed(2)),
+        destination: String(payload.destination).trim().slice(0, 255),
+        reference: `WD-${uuidv4().slice(0, 8).toUpperCase()}`,
+        status: "requested",
+      },
+      { transaction },
     );
+    await transaction.commit();
+    return serializeWithdrawal(withdrawal);
+  } catch (error) {
+    if (!transaction.finished) await transaction.rollback();
+    throw error;
   }
-
-  const withdrawal = await db.Withdrawal.create({
-    serviceProviderId,
-    amount: Number(amount.toFixed(2)),
-    destination: String(payload.destination).trim().slice(0, 255),
-    reference: `WD-${uuidv4().slice(0, 8).toUpperCase()}`,
-    status: "requested",
-  });
-
-  return serializeWithdrawal(withdrawal);
 }
 
 export async function cancelWithdrawal(serviceProviderId, withdrawalId) {
-  const withdrawal = await db.Withdrawal.findOne({
-    where: { id: withdrawalId, serviceProviderId },
-  });
-  if (!withdrawal) {
-    throw new AppError(404, "Withdrawal not found", true, "Withdrawal not found");
+  const transaction = await sequelize.transaction();
+  try {
+    const withdrawal = await db.Withdrawal.findOne({
+      where: { id: withdrawalId, serviceProviderId },
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+    if (!withdrawal) {
+      throw new AppError(404, "Withdrawal not found", true, "Withdrawal not found");
+    }
+    if (withdrawal.status !== "requested") {
+      throw new AppError(
+        409,
+        "Only pending withdrawals can be cancelled",
+        true,
+        "Only pending withdrawals can be cancelled",
+      );
+    }
+    await withdrawal.update({ status: "cancelled" }, { transaction });
+    await transaction.commit();
+    return serializeWithdrawal(withdrawal);
+  } catch (error) {
+    if (!transaction.finished) await transaction.rollback();
+    throw error;
   }
-  if (withdrawal.status !== "requested") {
-    throw new AppError(
-      409,
-      "Only pending withdrawals can be cancelled",
-      true,
-      "Only pending withdrawals can be cancelled",
-    );
-  }
-  await withdrawal.update({ status: "cancelled" });
-  return serializeWithdrawal(withdrawal);
 }
 
 function decimalToCents(value) {

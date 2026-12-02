@@ -92,9 +92,10 @@ export default function AdminDisputes() {
         resolution,
         note: note.trim() || undefined,
       });
-      if (result?.refundError) {
+      const warning = result?.refundError || result?.releaseError;
+      if (warning) {
         showSnack(
-          t("admin.disputes.resolvedWithWarning", { warning: result.refundError }),
+          t("admin.disputes.resolvedWithWarning", { warning }),
           "error",
         );
       } else if (result?.refundId) {
