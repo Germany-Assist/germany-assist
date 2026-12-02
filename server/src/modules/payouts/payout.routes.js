@@ -34,4 +34,31 @@ payoutRouter.post(
   payoutController.cancelWithdrawal,
 );
 
+payoutRouter.get(
+  "/admin/withdrawals",
+  jwtUtils.authenticateJwt,
+  payoutController.adminWithdrawals,
+);
+payoutRouter.patch(
+  "/admin/withdrawals/:id/approve",
+  jwtUtils.authenticateJwt,
+  idHashedParamValidator,
+  validateExpress,
+  payoutController.approveWithdrawal,
+);
+payoutRouter.patch(
+  "/admin/withdrawals/:id/pay",
+  jwtUtils.authenticateJwt,
+  idHashedParamValidator,
+  validateExpress,
+  payoutController.markWithdrawalPaid,
+);
+payoutRouter.patch(
+  "/admin/withdrawals/:id/reject",
+  jwtUtils.authenticateJwt,
+  idHashedParamValidator,
+  validateExpress,
+  payoutController.rejectWithdrawal,
+);
+
 export default payoutRouter;

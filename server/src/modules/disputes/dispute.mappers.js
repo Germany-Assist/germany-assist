@@ -1,5 +1,4 @@
 import hashIdUtil from "../../utils/hashId.util.js";
-import { providerResponse } from "./dispute.services.js";
 
 export function toResponse(dispute) {
   return {
@@ -13,6 +12,7 @@ export function toResponse(dispute) {
     reason: dispute.reason,
     description: dispute.description,
     resolution: dispute.resolution,
+    resolutionNote: dispute.resolutionNote,
     resolvedAt: dispute.resolvedAt,
   };
 }

@@ -132,7 +132,6 @@ export async function serviceProviderFindOrder({ orderId, SPID, transaction }) {
     where: {
       id: orderId,
       status: "active",
-      relatedType: "oneTime",
       serviceProviderId: SPID,
     },
     transaction,

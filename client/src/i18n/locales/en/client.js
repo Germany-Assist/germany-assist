@@ -154,6 +154,15 @@ const messages = {
     "Disputes can be opened while an order is active or pending completion. This order is {status}.",
   "client.orderDetail.unknown": "Unknown",
   "client.orderDetail.notActive": "not active",
+  "client.orderDetail.confirmDelivery": "Confirm delivery",
+  "client.orderDetail.confirmDeliveryTitle": "Confirm delivery and release funds",
+  "client.orderDetail.confirmDeliveryBody":
+    "This releases {amount} from escrow to the provider. Only confirm after the work has been delivered.",
+  "client.orderDetail.confirmDeliveryAction": "Release funds",
+  "client.orderDetail.deliveryConfirmed":
+    "Delivery confirmed and funds released to the provider.",
+  "client.orderDetail.confirmDeliveryError":
+    "We could not confirm delivery. Please try again.",
 
   "client.disputes.description":
     "Track disputes you have opened, read the provider's response, and cancel an open dispute if you no longer need it.",

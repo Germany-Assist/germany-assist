@@ -150,6 +150,15 @@ const messages = {
     "يمكن رفع النزاعات أثناء كون الطلب نشطًا أو بانتظار الإكمال. حالة هذا الطلب: {status}.",
   "client.orderDetail.unknown": "غير معروف",
   "client.orderDetail.notActive": "غير نشط",
+  "client.orderDetail.confirmDelivery": "تأكيد التسليم",
+  "client.orderDetail.confirmDeliveryTitle": "تأكيد التسليم والإفراج عن المبلغ",
+  "client.orderDetail.confirmDeliveryBody":
+    "سيؤدي هذا إلى الإفراج عن {amount} من الضمان إلى المزوّد. أكّد فقط بعد تسليم العمل.",
+  "client.orderDetail.confirmDeliveryAction": "الإفراج عن المبلغ",
+  "client.orderDetail.deliveryConfirmed":
+    "تم تأكيد التسليم والإفراج عن المبلغ للمزوّد.",
+  "client.orderDetail.confirmDeliveryError":
+    "تعذّر تأكيد التسليم. يرجى المحاولة مرة أخرى.",
 
   "client.disputes.description":
     "تابع النزاعات التي رفعتها، واقرأ رد مزوّد الخدمة، وألغِ نزاعًا مفتوحًا إذا لم تعد بحاجة إليه.",

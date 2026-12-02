@@ -264,6 +264,69 @@ const messages = {
   "admin.profile.avatarAlt": "صورة الملف الشخصي",
   "admin.profile.details": "تفاصيل الملف الشخصي",
   "admin.profile.dob": "تاريخ الميلاد",
+
+  "admin.withdrawals.title": "عمليات السحب",
+  "admin.withdrawals.subtitle":
+    "راجع طلبات سحب المزوّدين وسجّل المدفوعات في وضع الاختبار",
+  "admin.withdrawals.loading": "جارٍ تحميل عمليات السحب…",
+  "admin.withdrawals.empty": "لا توجد عمليات سحب في هذا العرض",
+  "admin.withdrawals.emptyHint":
+    "ستظهر طلبات المزوّدين هنا عندما يسحبون الأرصدة المتاحة.",
+  "admin.withdrawals.tableHint":
+    "وافق على الطلب قبل دفعه. سجّل مرجع الدفع التجريبي من Stripe عند وضع علامة مدفوع.",
+  "admin.withdrawals.provider": "المزوّد",
+  "admin.withdrawals.approve": "موافقة",
+  "admin.withdrawals.markPaid": "وضع علامة مدفوع",
+  "admin.withdrawals.reject": "رفض",
+  "admin.withdrawals.approveTitle": "الموافقة على السحب",
+  "admin.withdrawals.payTitle": "وضع علامة مدفوع على السحب",
+  "admin.withdrawals.rejectTitle": "رفض السحب",
+  "admin.withdrawals.referenceLabel": "مرجع الدفع التجريبي من Stripe",
+  "admin.withdrawals.referencePlaceholder": "مثال: po_test_…",
+  "admin.withdrawals.note": "ملاحظة الإدارة",
+  "admin.withdrawals.notePlaceholder":
+    "أضف سياقًا للمزوّد أو فريق المالية…",
+  "admin.withdrawals.approved": "تمت الموافقة على السحب.",
+  "admin.withdrawals.paid": "تم وضع علامة مدفوع على السحب.",
+  "admin.withdrawals.rejected": "تم رفض السحب.",
+  "admin.withdrawals.actionError": "تعذّر تحديث طلب السحب.",
+  "admin.withdrawals.filter.all": "الكل",
+  "admin.withdrawals.filter.requested": "مطلوب",
+  "admin.withdrawals.filter.processing": "قيد المعالجة",
+  "admin.withdrawals.filter.paid": "مدفوع",
+  "admin.withdrawals.filter.failed": "فشل",
+
+  "admin.disputes.title": "النزاعات",
+  "admin.disputes.subtitle":
+    "راجع مطالبات المشترين وجمّد الضمان وقرّر بالاسترداد أو الإفراج",
+  "admin.disputes.empty": "لا توجد نزاعات في هذا العرض",
+  "admin.disputes.emptyHint":
+    "ستظهر هنا النزاعات التي يفتحها العملاء للمراجعة.",
+  "admin.disputes.orderLine": "الطلب #{order} · فُتح {date}",
+  "admin.disputes.providerResponse": "رد المزوّد",
+  "admin.disputes.note": "ملاحظة داخلية",
+  "admin.disputes.notePlaceholder":
+    "اشرح القرار لسجل التدقيق وللمزوّد…",
+  "admin.disputes.markInReview": "وضع قيد المراجعة",
+  "admin.disputes.resolve": "حل النزاع",
+  "admin.disputes.resolveTitle": "حل النزاع",
+  "admin.disputes.resolveWarning":
+    "فوز المشتري يُصدر استردادًا عبر Stripe ويلغي دفع المزوّد. فوز المزوّد يُفرج عن الضمان.",
+  "admin.disputes.resolution": "القرار",
+  "admin.disputes.buyerWon": "فوز المشتري — استرداد للمشتري",
+  "admin.disputes.providerWon": "فوز المزوّد — الإفراج عن الضمان",
+  "admin.disputes.cancelled": "ملغى — إعادة الطلب إلى النشط",
+  "admin.disputes.confirmResolve": "تأكيد القرار",
+  "admin.disputes.reviewing": "تم وضع النزاع قيد المراجعة.",
+  "admin.disputes.actionError": "تعذّر تحديث النزاع.",
+  "admin.disputes.resolved": "تم حل النزاع.",
+  "admin.disputes.refundCreated": "تم حل النزاع وإنشاء الاسترداد {id}.",
+  "admin.disputes.resolvedWithWarning":
+    "تم حل النزاع، لكن استرداد Stripe يحتاج إلى مراجعة: {warning}",
+  "admin.disputes.tab.all": "الكل",
+  "admin.disputes.tab.open": "مفتوح",
+  "admin.disputes.tab.in_review": "قيد المراجعة",
+  "admin.disputes.tab.resolved": "محلول",
 };
 
 export default messages;

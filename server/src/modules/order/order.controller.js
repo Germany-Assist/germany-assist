@@ -110,6 +110,23 @@ export async function getClientOrderDetail(req, res, next) {
   }
 }
 
+export async function confirmClientOrder(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, ["client"]);
+    const result = await orderService.confirmClientOrder({
+      userId: req.auth.id,
+      orderId: hashIdUtil.hashIdDecode(req.params.orderId),
+    });
+    res.send({
+      success: true,
+      message: "Delivery confirmed and escrow released",
+      payoutId: result.payout?.id || null,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function getProviderOrderDetail(req, res, next) {
   try {
     await authUtil.checkRoleAndPermission(req.auth, [
@@ -145,6 +162,7 @@ const orderController = {
   getOrdersAdmin,
   getOrderAdmin,
   getClientOrderDetail,
+  confirmClientOrder,
   getProviderOrderDetail,
   payOrder,
   getOrdersSP,

@@ -110,6 +110,43 @@ export const getOrderById = async (orderId) => {
   const res = await api.get(`/order/admin/${orderId}`);
   return res.data;
 };
+
+/* ---------------------- Withdrawals ---------------------- */
+export const getAdminWithdrawals = async (params = {}) => {
+  const res = await api.get("/payouts/admin/withdrawals", { params });
+  return res.data;
+};
+
+export const approveAdminWithdrawal = async (id, payload = {}) => {
+  const res = await api.patch(`/payouts/admin/withdrawals/${id}/approve`, payload);
+  return res.data;
+};
+
+export const markAdminWithdrawalPaid = async (id, payload = {}) => {
+  const res = await api.patch(`/payouts/admin/withdrawals/${id}/pay`, payload);
+  return res.data;
+};
+
+export const rejectAdminWithdrawal = async (id, payload = {}) => {
+  const res = await api.patch(`/payouts/admin/withdrawals/${id}/reject`, payload);
+  return res.data;
+};
+
+/* ---------------------- Disputes ---------------------- */
+export const getAdminDisputes = async (params = {}) => {
+  const res = await api.get("/dispute", { params });
+  return res.data;
+};
+
+export const markAdminDisputeInReview = async (id) => {
+  const res = await api.patch(`/dispute/${id}/in-review`);
+  return res.data;
+};
+
+export const resolveAdminDispute = async (id, payload = {}) => {
+  const res = await api.patch(`/dispute/${id}/resolve`, payload);
+  return res.data;
+};
 /* ---------------------- service provider ---------------------- */
 export const createServiceProvider = async (payload = {}) => {
   const res = await api.post("/serviceProvider", payload);
@@ -134,6 +171,13 @@ export const getServiceProfile = async (id) => {
 const adminApis = {
   getServiceProfile,
   getOrderById,
+  getAdminWithdrawals,
+  approveAdminWithdrawal,
+  markAdminWithdrawalPaid,
+  rejectAdminWithdrawal,
+  getAdminDisputes,
+  markAdminDisputeInReview,
+  resolveAdminDispute,
   updateRequest,
   getAllOrders,
   getAllRequests,

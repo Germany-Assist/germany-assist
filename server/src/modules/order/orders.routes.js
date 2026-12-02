@@ -43,6 +43,11 @@ ordersRouter.get(
   jwtMiddleware.authenticateJwt,
   orderController.getClientOrderDetail,
 );
+ordersRouter.post(
+  "/client/:orderId/confirm",
+  jwtMiddleware.authenticateJwt,
+  orderController.confirmClientOrder,
+);
 ordersRouter.get(
   "/provider/:orderId",
   jwtMiddleware.authenticateJwt,

@@ -1,80 +1,55 @@
 import cron from "node-cron";
 import db from "../database/index.js";
-import { Op, Sequelize } from "sequelize";
+import { Op } from "sequelize";
 import { sequelize } from "../configs/database.js";
 import { errorLogger, infoLogger } from "../utils/loggers.js";
-import {
-  AUDIT_LOGS_CONSTANTS,
-  NOTIFICATION_EVENTS,
-} from "../configs/constants.js";
-import auditLogsRepository from "../modules/auditLogs/auditLogs.repository.js";
-import notificationQueue from "../jobs/queues/notification.queue.js";
-const testDuration = "0 * * * * *";
-const actualDuration = "0 0 0 * * *";
+import { ESCROW_HOLD_DAYS } from "../configs/serverConfig.js";
+import escrowService from "../services/escrow.service.js";
 
-const payoutCron = cron.schedule("0 * * * * * *", async () => {
-  const transaction = await sequelize.transaction();
+/**
+ * Fallback release for orders the client never confirms. Provider delivery
+ * moves an order to pending_completion; after the escrow window it is released
+ * automatically unless a dispute is open.
+ */
+const payoutCron = cron.schedule("0 * * * * *", async () => {
+  const cutoff = new Date(
+    Date.now() - Math.max(ESCROW_HOLD_DAYS, 0) * 24 * 60 * 60 * 1000,
+  );
   try {
     const orders = await db.Order.findAll({
       where: {
         status: "pending_completion",
-        updatedAt: {
-          [Op.lte]: Sequelize.literal("NOW() - INTERVAL '14 days'"),
-        },
+        updatedAt: { [Op.lte]: cutoff },
         id: {
-          [Op.notIn]: Sequelize.literal(`(
+          [Op.notIn]: sequelize.literal(`(
             SELECT "order_id"
             FROM "disputes"
             WHERE status != 'resolved'
           )`),
         },
       },
-      transaction,
-      lock: transaction.LOCK.UPDATE,
+      attributes: ["id"],
     });
 
     if (orders.length === 0) {
       infoLogger("No closed Order ready to move");
-      await transaction.commit();
       return;
     }
 
-    await db.Order.update(
-      { status: "completed" },
-      {
-        where: { id: orders.map((o) => o.id) },
-        transaction,
-      },
-    );
-
-    const payouts = orders.map((order) => ({
-      orderId: order.id,
-      amount: Number(order.amount),
-      serviceProviderId: order.serviceProviderId,
-      amountToPay: Number(order.amount) * 0.8,
-      currency: order.currency,
-      status: "pending",
-    }));
-
-    const logsData = orders.map((order) => ({
-      orderId: order.id,
-      action: AUDIT_LOGS_CONSTANTS.ORDER_UPDATE,
-      reason: "Order was completed since 14 days passed with no active dispute",
-      oldValue: order.toJSON(),
-      newValue: { ...order.toJSON(), status: "completed" },
-      actorType: AUDIT_LOGS_CONSTANTS.ACTOR_SYSTEM,
-    }));
-    for (let i = 0; i < orders.length; i++) {
-      await notificationQueue.add(NOTIFICATION_EVENTS.ORDER.COMPLETED, {
-        orderId: orders[i].id,
-      });
+    let released = 0;
+    for (const order of orders) {
+      try {
+        const result = await escrowService.releaseOrderToPayout({
+          orderId: order.id,
+          reason: `Order was completed after the ${ESCROW_HOLD_DAYS}-day escrow window`,
+        });
+        if (!result.alreadyReleased) released += 1;
+      } catch (error) {
+        errorLogger(`Failed to release order ${order.id}:`, error);
+      }
     }
-    await db.Payout.bulkCreate(payouts, { transaction });
-    await auditLogsRepository.createBulkNewLogRecords(logsData, transaction);
-    await transaction.commit();
-    infoLogger(`Successfully moved ${orders.length} orders to payouts`);
+    infoLogger(`Released ${released} order(s) from escrow`);
   } catch (err) {
-    await transaction.rollback();
     errorLogger(err);
   }
 });

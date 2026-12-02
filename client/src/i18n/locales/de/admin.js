@@ -269,6 +269,69 @@ const messages = {
   "admin.profile.avatarAlt": "Profilbild",
   "admin.profile.details": "Profildetails",
   "admin.profile.dob": "Geburtsdatum",
+
+  "admin.withdrawals.title": "Auszahlungen",
+  "admin.withdrawals.subtitle":
+    "Auszahlungsanträge von Anbietern prüfen und Testauszahlungen erfassen",
+  "admin.withdrawals.loading": "Auszahlungen werden geladen…",
+  "admin.withdrawals.empty": "Keine Auszahlungen in dieser Ansicht",
+  "admin.withdrawals.emptyHint":
+    "Anträge von Anbietern erscheinen hier, sobald sie verfügbare Guthaben auszahlen lassen.",
+  "admin.withdrawals.tableHint":
+    "Antrag zuerst genehmigen, dann auszahlen. Beim Bezahlen die Stripe-Test-Referenz erfassen.",
+  "admin.withdrawals.provider": "Anbieter",
+  "admin.withdrawals.approve": "Genehmigen",
+  "admin.withdrawals.markPaid": "Als bezahlt markieren",
+  "admin.withdrawals.reject": "Ablehnen",
+  "admin.withdrawals.approveTitle": "Auszahlung genehmigen",
+  "admin.withdrawals.payTitle": "Auszahlung als bezahlt markieren",
+  "admin.withdrawals.rejectTitle": "Auszahlung ablehnen",
+  "admin.withdrawals.referenceLabel": "Stripe-Test-Auszahlungsreferenz",
+  "admin.withdrawals.referencePlaceholder": "z. B. po_test_…",
+  "admin.withdrawals.note": "Admin-Notiz",
+  "admin.withdrawals.notePlaceholder":
+    "Kontext für Anbieter oder Finanzteam hinzufügen…",
+  "admin.withdrawals.approved": "Auszahlung genehmigt.",
+  "admin.withdrawals.paid": "Auszahlung als bezahlt markiert.",
+  "admin.withdrawals.rejected": "Auszahlung abgelehnt.",
+  "admin.withdrawals.actionError": "Die Auszahlung konnte nicht aktualisiert werden.",
+  "admin.withdrawals.filter.all": "Alle",
+  "admin.withdrawals.filter.requested": "Angefragt",
+  "admin.withdrawals.filter.processing": "In Bearbeitung",
+  "admin.withdrawals.filter.paid": "Bezahlt",
+  "admin.withdrawals.filter.failed": "Fehlgeschlagen",
+
+  "admin.disputes.title": "Streitfälle",
+  "admin.disputes.subtitle":
+    "Käuferansprüche prüfen, Treuhand einfrieren und per Rückerstattung oder Freigabe entscheiden",
+  "admin.disputes.empty": "Keine Streitfälle in dieser Ansicht",
+  "admin.disputes.emptyHint":
+    "Von Kunden eröffnete Streitfälle erscheinen hier zur Prüfung.",
+  "admin.disputes.orderLine": "Bestellung #{order} · eröffnet {date}",
+  "admin.disputes.providerResponse": "Antwort des Anbieters",
+  "admin.disputes.note": "Interne Notiz",
+  "admin.disputes.notePlaceholder":
+    "Entscheidung für Prüfprotokoll und Anbieter begründen…",
+  "admin.disputes.markInReview": "In Prüfung setzen",
+  "admin.disputes.resolve": "Entscheiden",
+  "admin.disputes.resolveTitle": "Streitfall entscheiden",
+  "admin.disputes.resolveWarning":
+    "Käufer gewinnt erstattet über Stripe und storniert die Anbieterauszahlung. Anbieter gewinnt gibt die Treuhand frei.",
+  "admin.disputes.resolution": "Entscheidung",
+  "admin.disputes.buyerWon": "Käufer gewinnt — Käufer erstatten",
+  "admin.disputes.providerWon": "Anbieter gewinnt — Treuhand freigeben",
+  "admin.disputes.cancelled": "Abgebrochen — Bestellung wieder aktivieren",
+  "admin.disputes.confirmResolve": "Entscheidung bestätigen",
+  "admin.disputes.reviewing": "Streitfall in Prüfung gesetzt.",
+  "admin.disputes.actionError": "Der Streitfall konnte nicht aktualisiert werden.",
+  "admin.disputes.resolved": "Streitfall entschieden.",
+  "admin.disputes.refundCreated": "Streitfall entschieden und Rückerstattung {id} erstellt.",
+  "admin.disputes.resolvedWithWarning":
+    "Streitfall entschieden, aber die Stripe-Rückerstattung benötigt Aufmerksamkeit: {warning}",
+  "admin.disputes.tab.all": "Alle",
+  "admin.disputes.tab.open": "Offen",
+  "admin.disputes.tab.in_review": "In Prüfung",
+  "admin.disputes.tab.resolved": "Entschieden",
 };
 
 export default messages;

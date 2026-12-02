@@ -3,6 +3,7 @@ import { AppError } from "../../utils/error.class.js";
 import hashIdUtil from "../../utils/hashId.util.js";
 import { Op } from "sequelize";
 import { v4 as uuidv4 } from "uuid";
+import { sequelize } from "../../configs/database.js";
 
 function eurosFromCents(value) {
   return Number(((Number(value) || 0) / 100).toFixed(2));
@@ -86,7 +87,10 @@ export async function getSummary(serviceProviderId) {
   ]);
 
   const balance = eurosFromCents(balanceCents);
-  const reserved = pendingWithdrawals + processingWithdrawals;
+  // Paid withdrawals have already left the wallet, so they must stay deducted
+  // from the cumulative payout balance or the provider could withdraw twice.
+  const reserved =
+    pendingWithdrawals + processingWithdrawals + paidWithdrawals;
   const available = Math.max(Number((balance - reserved).toFixed(2)), 0);
 
   return {
@@ -240,12 +244,131 @@ export async function cancelWithdrawal(serviceProviderId, withdrawalId) {
   return serializeWithdrawal(withdrawal);
 }
 
+function decimalToCents(value) {
+  return Math.round((Number(value) || 0) * 100);
+}
+
+function serializeAdminWithdrawal(withdrawal) {
+  const plain = withdrawal.toJSON ? withdrawal.toJSON() : withdrawal;
+  const provider = plain.ServiceProvider || plain.serviceProvider || null;
+  return {
+    ...serializeWithdrawal(plain),
+    amountCents: decimalToCents(plain.amount),
+    provider: provider
+      ? {
+          id: provider.id,
+          name: provider.name,
+          email: provider.email,
+        }
+      : null,
+  };
+}
+
+export async function adminListWithdrawals(filters = {}) {
+  const page = Math.max(Number(filters.page) || 1, 1);
+  const limit = Math.min(Number(filters.limit) || 50, 100);
+  const where = {};
+  if (filters.status && filters.status !== "all") {
+    where.status = filters.status;
+  }
+  const { rows, count } = await db.Withdrawal.findAndCountAll({
+    where,
+    include: [{ model: db.ServiceProvider, attributes: ["id", "name", "email"] }],
+    order: [["createdAt", "DESC"]],
+    limit,
+    offset: (page - 1) * limit,
+  });
+  return {
+    data: rows.map(serializeAdminWithdrawal),
+    meta: {
+      page,
+      limit,
+      total: count,
+      totalPages: Math.ceil(count / limit) || 1,
+    },
+  };
+}
+
+async function transitionWithdrawal({
+  withdrawalId,
+  allowedStatuses,
+  nextStatus,
+  adminNote,
+  reference,
+  errorMessage,
+}) {
+  const transaction = await sequelize.transaction();
+  try {
+    const withdrawal = await db.Withdrawal.findByPk(withdrawalId, {
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+    if (!withdrawal) {
+      throw new AppError(404, "Withdrawal not found", true, "Withdrawal not found");
+    }
+    if (withdrawal.status === nextStatus) {
+      await transaction.commit();
+      return serializeAdminWithdrawal(withdrawal);
+    }
+    if (!allowedStatuses.includes(withdrawal.status)) {
+      throw new AppError(409, errorMessage, true, errorMessage);
+    }
+    const updates = { status: nextStatus };
+    if (adminNote !== undefined) updates.adminNote = adminNote;
+    if (reference) updates.reference = String(reference).trim().slice(0, 64);
+    await withdrawal.update(updates, { transaction });
+    await transaction.commit();
+    return serializeAdminWithdrawal(withdrawal);
+  } catch (error) {
+    if (!transaction.finished) await transaction.rollback();
+    throw error;
+  }
+}
+
+export async function approveWithdrawal(withdrawalId, { adminNote } = {}) {
+  return transitionWithdrawal({
+    withdrawalId,
+    allowedStatuses: ["requested"],
+    nextStatus: "processing",
+    adminNote,
+    errorMessage: "Only requested withdrawals can be approved",
+  });
+}
+
+export async function markWithdrawalPaid(
+  withdrawalId,
+  { adminNote, reference } = {},
+) {
+  return transitionWithdrawal({
+    withdrawalId,
+    allowedStatuses: ["requested", "processing"],
+    nextStatus: "paid",
+    adminNote,
+    reference,
+    errorMessage: "Only requested or processing withdrawals can be paid",
+  });
+}
+
+export async function rejectWithdrawal(withdrawalId, { adminNote } = {}) {
+  return transitionWithdrawal({
+    withdrawalId,
+    allowedStatuses: ["requested", "processing"],
+    nextStatus: "failed",
+    adminNote,
+    errorMessage: "Only requested or processing withdrawals can be rejected",
+  });
+}
+
 const payoutService = {
   getSummary,
   getTransactions,
   listWithdrawals,
   requestWithdrawal,
   cancelWithdrawal,
+  adminListWithdrawals,
+  approveWithdrawal,
+  markWithdrawalPaid,
+  rejectWithdrawal,
   serializeWithdrawal,
 };
 

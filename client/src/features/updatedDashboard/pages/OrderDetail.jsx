@@ -190,7 +190,7 @@ export default function OrderDetail() {
     : order.client?.email
       ? `/dashboard/messages?with=${encodeURIComponent(order.client.email)}`
       : "/dashboard/messages";
-  const canDeliver = order.status === "active" && order.serviceType === "oneTime";
+  const canDeliver = order.status === "active";
 
   return (
     <div style={{ animation: "fadeUp 0.3s ease both" }}>

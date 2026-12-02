@@ -27,6 +27,10 @@ export async function cancelClientDispute(disputeId) {
   const res = await api.patch(`/dispute/${disputeId}/cancel`);
   return res.data;
 }
+export async function confirmClientOrder(orderId) {
+  const res = await api.post(`/order/client/${orderId}/confirm`);
+  return res.data;
+}
 export async function startProviderConversation(providerId) {
   const res = await api.post(`/chat/conversations/provider/${providerId}`);
   return res.data;

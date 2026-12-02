@@ -9,6 +9,7 @@ import { Sequelize } from "sequelize";
 import { sequelize } from "../../configs/database.js";
 import auditLogsRepository from "../auditLogs/auditLogs.repository.js";
 import { AUDIT_LOGS_CONSTANTS } from "../../configs/constants.js";
+import escrowService from "../../services/escrow.service.js";
 
 export async function getOrdersForSP(SPId, filters) {
   const orders = await orderRepository.getOrdersForSP(SPId, filters);
@@ -121,6 +122,29 @@ export async function getOrdersForClient(userId, filters) {
   return { ...orders, data: ordersMapper.sanitizeOrders(orders.data) };
 }
 
+export async function confirmClientOrder({ userId, orderId }) {
+  const order = await db.Order.findOne({
+    where: { id: orderId, userId },
+  });
+  if (!order) {
+    throw new AppError(404, "Order not found", true, "Order not found");
+  }
+  if (order.status !== "pending_completion") {
+    throw new AppError(
+      409,
+      "Only orders awaiting completion can be confirmed",
+      true,
+      "Order is not awaiting completion",
+    );
+  }
+  return escrowService.releaseOrderToPayout({
+    orderId: order.id,
+    actorType: AUDIT_LOGS_CONSTANTS.ACTOR_CLIENT,
+    actorId: userId,
+    reason: "Client confirmed delivery and released escrow",
+  });
+}
+
 export async function getOrdersForAdmin(filters) {
   const orders = await orderRepository.getOrdersAdmin(filters);
   return { ...orders, data: ordersMapper.sanitizeOrders(orders.data) };
@@ -165,6 +189,7 @@ export const orderService = {
   serviceProviderCloseOrder,
   getOrdersForClient,
   payOrder,
+  confirmClientOrder,
   checkIfUserBoughtService,
 };
 export default orderService;

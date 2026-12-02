@@ -256,6 +256,69 @@ const messages = {
   "admin.profile.avatarAlt": "Profile",
   "admin.profile.details": "Profile Details",
   "admin.profile.dob": "Date of Birth",
+
+  "admin.withdrawals.title": "Withdrawals",
+  "admin.withdrawals.subtitle":
+    "Review provider withdrawal requests and record test-mode payouts",
+  "admin.withdrawals.loading": "Loading withdrawals…",
+  "admin.withdrawals.empty": "No withdrawals in this view",
+  "admin.withdrawals.emptyHint":
+    "Provider requests will appear here once they withdraw available funds.",
+  "admin.withdrawals.tableHint":
+    "Approve a request before paying it. Record the Stripe test payout reference when you mark it paid.",
+  "admin.withdrawals.provider": "Provider",
+  "admin.withdrawals.approve": "Approve",
+  "admin.withdrawals.markPaid": "Mark paid",
+  "admin.withdrawals.reject": "Reject",
+  "admin.withdrawals.approveTitle": "Approve withdrawal",
+  "admin.withdrawals.payTitle": "Mark withdrawal paid",
+  "admin.withdrawals.rejectTitle": "Reject withdrawal",
+  "admin.withdrawals.referenceLabel": "Stripe test payout reference",
+  "admin.withdrawals.referencePlaceholder": "e.g. po_test_…",
+  "admin.withdrawals.note": "Admin note",
+  "admin.withdrawals.notePlaceholder":
+    "Add context for the provider or the finance team…",
+  "admin.withdrawals.approved": "Withdrawal approved.",
+  "admin.withdrawals.paid": "Withdrawal marked as paid.",
+  "admin.withdrawals.rejected": "Withdrawal rejected.",
+  "admin.withdrawals.actionError": "The withdrawal could not be updated.",
+  "admin.withdrawals.filter.all": "All",
+  "admin.withdrawals.filter.requested": "Requested",
+  "admin.withdrawals.filter.processing": "Processing",
+  "admin.withdrawals.filter.paid": "Paid",
+  "admin.withdrawals.filter.failed": "Failed",
+
+  "admin.disputes.title": "Disputes",
+  "admin.disputes.subtitle":
+    "Review buyer claims, freeze escrow and resolve with a refund or release",
+  "admin.disputes.empty": "No disputes in this view",
+  "admin.disputes.emptyHint":
+    "Open disputes raised by clients will appear here for review.",
+  "admin.disputes.orderLine": "Order #{order} · opened {date}",
+  "admin.disputes.providerResponse": "Provider response",
+  "admin.disputes.note": "Internal note",
+  "admin.disputes.notePlaceholder":
+    "Explain the decision for the audit trail and the provider…",
+  "admin.disputes.markInReview": "Mark in review",
+  "admin.disputes.resolve": "Resolve",
+  "admin.disputes.resolveTitle": "Resolve dispute",
+  "admin.disputes.resolveWarning":
+    "Buyer wins issues a Stripe refund and cancels the provider payout. Provider wins releases escrow.",
+  "admin.disputes.resolution": "Resolution",
+  "admin.disputes.buyerWon": "Buyer wins — refund the buyer",
+  "admin.disputes.providerWon": "Provider wins — release escrow",
+  "admin.disputes.cancelled": "Cancelled — return the order to active",
+  "admin.disputes.confirmResolve": "Confirm resolution",
+  "admin.disputes.reviewing": "Dispute marked as in review.",
+  "admin.disputes.actionError": "The dispute could not be updated.",
+  "admin.disputes.resolved": "Dispute resolved.",
+  "admin.disputes.refundCreated": "Dispute resolved and refund {id} created.",
+  "admin.disputes.resolvedWithWarning":
+    "Dispute resolved, but the Stripe refund needs attention: {warning}",
+  "admin.disputes.tab.all": "All",
+  "admin.disputes.tab.open": "Open",
+  "admin.disputes.tab.in_review": "In review",
+  "admin.disputes.tab.resolved": "Resolved",
 };
 
 export default messages;

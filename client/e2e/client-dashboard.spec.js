@@ -55,6 +55,22 @@ test("client messages open a thread and send a reply", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("client confirms delivery and releases escrow", async ({ page }) => {
+  await page.goto("/dashboard/orders/ord_pending");
+
+  await expect(
+    page.getByRole("heading", { name: /visa consultation/i }).first(),
+  ).toBeVisible();
+  await page.getByRole("button", { name: /confirm delivery/i }).click();
+  await expect(
+    page.getByRole("dialog", { name: /confirm delivery and release funds/i }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: /release funds/i }).click();
+  await expect(
+    page.getByText(/delivery confirmed and funds released to the provider/i),
+  ).toBeVisible();
+});
+
 test("client dashboard has an accessible mobile drawer", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/dashboard");

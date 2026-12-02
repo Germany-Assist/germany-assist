@@ -110,6 +110,12 @@ const AdminProfile = lazy(
 const AdminFinance = lazy(
   () => import("../features/Dashboard/tabs/admin/AdminFinance"),
 );
+const AdminWithdrawals = lazy(
+  () => import("../features/Dashboard/tabs/admin/AdminWithdrawals"),
+);
+const AdminDisputes = lazy(
+  () => import("../features/Dashboard/tabs/admin/AdminDisputes"),
+);
 const AdminVerificationRequests = lazy(
   () => import("../features/Dashboard/tabs/admin/AdminVerificationRequests"),
 );
@@ -346,6 +352,18 @@ export const routesConfig = [
         path: "finance",
         element: AdminFinance,
         handle: { label: "Finance", icon: Wallet },
+        roles: ["admin", "super_admin"],
+      },
+      {
+        path: "withdrawals",
+        element: AdminWithdrawals,
+        handle: { label: "Withdrawals", icon: Wallet },
+        roles: ["admin", "super_admin"],
+      },
+      {
+        path: "disputes",
+        element: AdminDisputes,
+        handle: { label: "Disputes", icon: AlertCircle },
         roles: ["admin", "super_admin"],
       },
       {

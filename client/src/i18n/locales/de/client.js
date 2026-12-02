@@ -161,6 +161,16 @@ const messages = {
     "Streitfälle können eröffnet werden, solange eine Bestellung aktiv ist oder auf den Abschluss wartet. Diese Bestellung ist {status}.",
   "client.orderDetail.unknown": "Unbekannt",
   "client.orderDetail.notActive": "nicht aktiv",
+  "client.orderDetail.confirmDelivery": "Lieferung bestätigen",
+  "client.orderDetail.confirmDeliveryTitle":
+    "Lieferung bestätigen und Guthaben freigeben",
+  "client.orderDetail.confirmDeliveryBody":
+    "Dadurch werden {amount} aus der Treuhand an den Anbieter freigegeben. Bestätige erst, wenn die Leistung erbracht wurde.",
+  "client.orderDetail.confirmDeliveryAction": "Guthaben freigeben",
+  "client.orderDetail.deliveryConfirmed":
+    "Lieferung bestätigt und Guthaben an den Anbieter freigegeben.",
+  "client.orderDetail.confirmDeliveryError":
+    "Die Lieferung konnte nicht bestätigt werden. Bitte erneut versuchen.",
 
   "client.disputes.description":
     "Verfolge deine eröffneten Streitfälle, lies die Antwort des Dienstleisters und storniere einen offenen Streitfall, wenn du ihn nicht mehr brauchst.",

@@ -402,8 +402,7 @@ export default function Orders() {
                             flexWrap: "wrap",
                           }}
                         >
-                          {order.status === "active" &&
-                            order.serviceType === "oneTime" && (
+                          {order.status === "active" && (
                               <Button
                                 variant="success"
                                 onClick={() => openDeliver(order)}

@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   CalendarClock,
+  CheckCircle2,
   ExternalLink,
   Mail,
   MessageSquare,
@@ -13,6 +14,7 @@ import {
   UserRound,
 } from "lucide-react";
 import {
+  confirmClientOrder,
   fetchClientOrderDetail,
   openNewDispute,
 } from "../../../../api/clientUserApis";
@@ -55,6 +57,8 @@ export default function ClientOrderDetail() {
   const [error, setError] = useState("");
   const [status, setStatus] = useState(null);
   const [disputeOpen, setDisputeOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const [notice, setNotice] = useState("");
   const [noticeTone, setNoticeTone] = useState("success");
   const [reloadKey, setReloadKey] = useState(0);
@@ -102,6 +106,23 @@ export default function ClientOrderDetail() {
     } catch (err) {
       setNoticeTone("error");
       setNotice(errorText(err, t("client.orders.disputeOpenError"), t));
+    }
+  };
+
+  const handleConfirmDelivery = async () => {
+    setConfirming(true);
+    setNotice("");
+    setNoticeTone("success");
+    try {
+      await confirmClientOrder(order.orderId);
+      setConfirmOpen(false);
+      setNotice(t("client.orderDetail.deliveryConfirmed"));
+      setReloadKey((key) => key + 1);
+    } catch (err) {
+      setNoticeTone("error");
+      setNotice(errorText(err, t("client.orderDetail.confirmDeliveryError"), t));
+    } finally {
+      setConfirming(false);
     }
   };
 
@@ -160,6 +181,7 @@ export default function ClientOrderDetail() {
   const canDispute =
     !hasDispute &&
     (order.status === "active" || order.status === "pending_completion");
+  const canConfirmDelivery = !hasDispute && order.status === "pending_completion";
   const provider =
     order.serviceProvider || order.provider || order.ServiceProvider || null;
   const client = order.client || order.user || null;
@@ -178,6 +200,49 @@ export default function ClientOrderDetail() {
         onSubmit={handleDispute}
       />
 
+      {confirmOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="absolute inset-0 bg-ink-950/60 backdrop-blur-sm"
+            onClick={() => !confirming && setConfirmOpen(false)}
+            aria-hidden="true"
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="confirm-delivery-title"
+            className="relative z-10 w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+          >
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+              <CheckCircle2 size={24} aria-hidden="true" />
+            </div>
+            <h2
+              id="confirm-delivery-title"
+              className="mt-4 text-xl font-bold text-ink-950"
+            >
+              {t("client.orderDetail.confirmDeliveryTitle")}
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-ink-600">
+              {t("client.orderDetail.confirmDeliveryBody", null, {
+                amount: formatMoney(order.amount, order.currency),
+              })}
+            </p>
+            <div className="mt-6 flex justify-end gap-2">
+              <Button
+                variant="secondary"
+                disabled={confirming}
+                onClick={() => setConfirmOpen(false)}
+              >
+                {t("common.cancel")}
+              </Button>
+              <Button loading={confirming} onClick={handleConfirmDelivery}>
+                {t("client.orderDetail.confirmDeliveryAction")}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <Link
         to="/dashboard/orders"
         className="inline-flex min-h-11 items-center gap-2 rounded-xl text-sm font-semibold text-ink-900 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
@@ -192,13 +257,23 @@ export default function ClientOrderDetail() {
           id: order.orderId,
         })}
         actions={
-          <Button
-            variant="secondary"
-            icon={RefreshCw}
-            onClick={() => setReloadKey((key) => key + 1)}
-          >
-            {t("client.common.refresh")}
-          </Button>
+          <>
+            {canConfirmDelivery && (
+              <Button
+                icon={CheckCircle2}
+                onClick={() => setConfirmOpen(true)}
+              >
+                {t("client.orderDetail.confirmDelivery")}
+              </Button>
+            )}
+            <Button
+              variant="secondary"
+              icon={RefreshCw}
+              onClick={() => setReloadKey((key) => key + 1)}
+            >
+              {t("client.common.refresh")}
+            </Button>
+          </>
         }
       />
 

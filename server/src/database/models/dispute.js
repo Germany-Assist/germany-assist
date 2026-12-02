@@ -48,6 +48,14 @@ Dispute.init(
       type: DataTypes.DATE,
       allowNull: true,
     },
+    resolutionNote: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
+    resolvedBy: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+    },
   },
   {
     tableName: "disputes",

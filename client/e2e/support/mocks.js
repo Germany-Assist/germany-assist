@@ -181,6 +181,23 @@ export const orderDetail = {
   dispute: null,
 };
 
+export const pendingCompletionOrder = {
+  ...clientOrder,
+  orderId: "ord_pending",
+  serviceTitle: "Visa consultation",
+  amount: 89,
+  status: "pending_completion",
+};
+
+export const pendingCompletionOrderDetail = {
+  ...orderDetail,
+  id: "ord_pending",
+  orderId: "ord_pending",
+  serviceTitle: "Visa consultation",
+  amount: 89,
+  status: "pending_completion",
+};
+
 export const providerOrderDetail = {
   ...orderDetail,
   client: { id: "usr_2", name: "Carla Client", email: "client@example.com" },
@@ -292,6 +309,20 @@ export const financeSummary = {
   activeServices: 2,
   openDisputes: 0,
   withdrawals: { requested: 0, processing: 0, paid: 0 },
+};
+
+export const adminWithdrawal = {
+  id: "wd_1",
+  amount: 50,
+  amountCents: 5000,
+  currency: "eur",
+  destination: "Carla Provider · Deutsche Bank · ••••4821",
+  status: "requested",
+  reference: "WD-TEST1234",
+  adminNote: null,
+  provider: { id: 7, name: "Pia Provider", email: "provider@example.com" },
+  createdAt: now,
+  updatedAt: now,
 };
 
 export const settings = {
@@ -410,9 +441,17 @@ export async function installApiMocks(page, options = {}) {
     }
 
     // Client orders and disputes
-    if (path === "/order/client/getAll") return routeList(route, [clientOrder]);
+    if (path === "/order/client/getAll") {
+      return routeList(route, [clientOrder, pendingCompletionOrder]);
+    }
     if (path === "/order/client/checkIfBought/srv_1") return json(route, []);
     if (/^\/order\/client\/checkIfBought\//.test(path)) return json(route, []);
+    if (path === "/order/client/ord_pending") {
+      return json(route, pendingCompletionOrderDetail);
+    }
+    if (path === "/order/client/ord_pending/confirm" && method === "POST") {
+      return json(route, { success: true, message: "Delivery confirmed" });
+    }
     if (path === "/order/client/ord_1") return json(route, orderDetail);
     if (path === "/dispute" && method === "GET") {
       return json(route, { data: [dispute], meta: { page: 1, totalPages: 1, total: 1 } });
@@ -420,6 +459,16 @@ export async function installApiMocks(page, options = {}) {
     if (path === "/dispute" && method === "POST") return json(route, { success: true });
     if (path.startsWith("/dispute/") && path.endsWith("/cancel")) {
       return json(route, { success: true });
+    }
+    if (path.startsWith("/dispute/") && path.endsWith("/in-review")) {
+      return json(route, { success: true });
+    }
+    if (path.startsWith("/dispute/") && path.endsWith("/resolve")) {
+      return json(route, {
+        success: true,
+        refundId: "re_test_123",
+        payoutId: null,
+      });
     }
 
     // Provider orders, services, finance, settings, verification
@@ -525,6 +574,22 @@ export async function installApiMocks(page, options = {}) {
       return json(route, { totalRevenue: 1200, escrow: 340, payouts: 800 });
     }
     if (path === "/order/admin") return routeList(route, [providerOrder]);
+    if (path === "/payouts/admin/withdrawals" && method === "GET") {
+      return json(route, {
+        data: [adminWithdrawal],
+        meta: { page: 1, totalPages: 1, total: 1 },
+      });
+    }
+    if (path.startsWith("/payouts/admin/withdrawals/")) {
+      return json(route, {
+        ...adminWithdrawal,
+        status: path.endsWith("/pay")
+          ? "paid"
+          : path.endsWith("/reject")
+            ? "failed"
+            : "processing",
+      });
+    }
     if (path === "/user/admin/all") return routeList(route, [clientProfile]);
     if (path === "/verification-requests/admin") return routeList(route, []);
 

@@ -45,7 +45,7 @@ export async function markInReview(req, res, next) {
   try {
     await authUtil.checkRoleAndPermission(req.auth, ["admin", "super_admin"]);
     const disputeId = hashIdUtil.hashIdDecode(req.params.id);
-    await disputeService.markInReview(disputeId);
+    await disputeService.markInReview(disputeId, req.auth);
     res.status(200).json({ success: true });
   } catch (err) {
     next(err);
@@ -58,14 +58,20 @@ export async function resolveDispute(req, res, next) {
     await authUtil.checkRoleAndPermission(req.auth, ["admin", "super_admin"]);
 
     const disputeId = hashIdUtil.hashIdDecode(req.params.id);
-    const { resolution } = req.body;
+    const { resolution, note } = req.body;
 
-    const updatedDispute = await disputeService.resolveDispute(
-      disputeId,
-      resolution,
-    );
+    const result = await disputeService.resolveDispute(disputeId, resolution, {
+      adminId: req.auth.id,
+      note,
+    });
 
-    res.status(200).json({ success: true });
+    res.status(200).json({
+      success: true,
+      refundId: result.refund?.id || null,
+      refundError: result.refundError,
+      payoutId: result.release?.id || null,
+      releaseError: result.releaseError,
+    });
   } catch (err) {
     next(err);
   }

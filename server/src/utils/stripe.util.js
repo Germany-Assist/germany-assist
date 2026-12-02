@@ -53,6 +53,25 @@ export async function createPaymentIntent({ amount, metadata, idempotencyKey }) 
   return await getStripe().paymentIntents.create(params, options);
 }
 
+export async function createRefund({
+  paymentIntentId,
+  amount,
+  reason = "requested_by_customer",
+  metadata,
+  idempotencyKey,
+}) {
+  const params = {
+    payment_intent: paymentIntentId,
+    reason,
+    metadata: stringifyMetadata(metadata),
+  };
+  if (amount !== undefined && amount !== null) {
+    params.amount = Math.round(Number(amount));
+  }
+  const options = idempotencyKey ? { idempotencyKey } : undefined;
+  return await getStripe().refunds.create(params, options);
+}
+
 // verify Stripe webhook signature
 export function verifyStripeWebhook(body, sig) {
   if (!stripe || !STRIPE_WEBHOOK_SECRET) return false;
@@ -68,6 +87,7 @@ const stripeUtils = {
   getStripe,
   isStripeConfigured,
   createPaymentIntent,
+  createRefund,
   verifyStripeWebhook,
   publishableKey: STRIPE_PUBLISHABLE_KEY,
 };
