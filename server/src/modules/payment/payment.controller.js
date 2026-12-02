@@ -11,6 +11,7 @@ export async function processPaymentWebhook(req, res, next) {
       { event },
       {
         delay: 0,
+        jobId: event.id,
       }
     );
     res.json({ received: true });

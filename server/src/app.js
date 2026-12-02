@@ -24,6 +24,10 @@ app.use((req, res, next) => {
   next();
 });
 
+// Stripe signs the raw request body. This route must be mounted before
+// express.json(), otherwise the signature check always fails.
+app.use("/payments", paymentsRouter);
+
 app.use(express.json());
 app.use(cookieParser());
 
@@ -78,7 +82,6 @@ app.set("trust proxy", 1);
 app.use(morganMiddleware);
 
 app.use("/api", apiRouter);
-app.use("/payments", paymentsRouter);
 
 if (!isProd) {
   await setupSwagger(app);

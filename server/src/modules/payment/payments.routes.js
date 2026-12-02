@@ -6,7 +6,7 @@ const paymentsRouter = Router();
 
 paymentsRouter.post(
   "/webhook",
-  bodyParser.raw({ type: "application/json" }),
+  bodyParser.raw({ type: "application/json", limit: "1mb" }),
   paymentController.processPaymentWebhook
 );
 

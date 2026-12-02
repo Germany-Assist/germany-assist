@@ -31,13 +31,24 @@ description: Deploy, operate, seed, or troubleshoot the Germany Assist staging s
   - variable `SERVER_DOMAIN=167.233.108.26`
   - secret `DEPLOY_KEY` (the private deploy key above)
   - secret `RESEND_API_KEY` (send-only key)
+  - secret `STRIPE_SK` (Stripe **test-mode** secret key)
+  - secret `STRIPE_WEBHOOK_SECRET` (signing secret for
+    `https://germany-assist.com/payments/webhook`)
+  - variable `STRIPE_PUBLISHABLE_KEY` (`pk_test_…`; baked into the client bundle)
   - variable `SEND_EMAILS=true`
   - variable `EMAIL_FROM=Germany Assist <no-reply@germany-assist.com>`
     (`germany-assist.com` is verified in Resend)
-- The deploy workflow writes `RESEND_API_KEY`, `SEND_EMAILS` and `EMAIL_FROM`
-  into `/var/www/germany-assist/.env` on every deploy and fails if
-  `RESEND_API_KEY` is missing. New hosts therefore receive the email
-  configuration automatically once the GitHub environment is set.
+- The deploy workflow writes `RESEND_API_KEY`, `SEND_EMAILS`, `EMAIL_FROM`,
+  `STRIPE_SK`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PUBLISHABLE_KEY` and
+  `STRIPE_MODE` into `/var/www/germany-assist/.env` on every deploy and fails if
+  any required Stripe or Resend value is missing. New hosts therefore receive
+  the email and Stripe configuration automatically once the GitHub environment
+  is set. `STRIPE_PUBLISHABLE_KEY` is also passed to the Docker build as
+  `VITE_STRIPE_PUBLISHABLE_KEY`.
+- Stripe webhook endpoint: `https://germany-assist.com/payments/webhook`
+  (test mode, 15 events including payment intents, refunds, disputes, transfers,
+  payouts and Connect account updates). Use the Stripe test dashboard, never
+  live keys, and never expose `STRIPE_SK` through a `VITE_*` variable.
 - **Domain**: `germany-assist.com` and `www.germany-assist.com` resolve to
   `167.233.108.26` via **Namecheap BasicDNS**
   (`dns1/dns2.registrar-servers.com`). The registrar account username is

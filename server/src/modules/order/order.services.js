@@ -28,6 +28,8 @@ export async function payOrder(req) {
   const serviceId = hashIdUtil.hashIdDecode(req.query.serviceId);
   const optionId = hashIdUtil.hashIdDecode(req.query.optionId);
   const type = req.query.type;
+  const idempotencyKey =
+    req.get?.("idempotency-key") || req.headers?.["idempotency-key"];
   const service = await orderRepository.getServiceForPayment({
     serviceId,
     optionId,
@@ -76,7 +78,11 @@ export async function payOrder(req) {
     return { success: true };
   } else {
     //paid service
-    const pi = await stripeUtils.createPaymentIntent({ amount, metadata });
+    const pi = await stripeUtils.createPaymentIntent({
+      amount,
+      metadata,
+      idempotencyKey,
+    });
     return {
       clientSecret: pi.client_secret,
     };

@@ -33,6 +33,9 @@ x-app-env: &app-env
   SIGN_URL_EXPIRATION: "600"
   STRIPE_SK: "${STRIPE_SK:-}"
   STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET:-}"
+  STRIPE_PUBLISHABLE_KEY: "${STRIPE_PUBLISHABLE_KEY:-}"
+  STRIPE_MODE: "${STRIPE_MODE:-test}"
+  STRIPE_CONNECT_ENABLED: "${STRIPE_CONNECT_ENABLED:-false}"
   GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-}"
   GOOGLE_CLIENT_SECRET: "${GOOGLE_CLIENT_SECRET:-}"
   EMAIL_HOST: "mailhog"
@@ -49,6 +52,10 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        VITE_NODE_ENV: "staging"
+        VITE_GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-}"
+        VITE_STRIPE_PUBLISHABLE_KEY: "${STRIPE_PUBLISHABLE_KEY:-}"
     container_name: germany-assist-staging-app
     environment:
       <<: *app-env

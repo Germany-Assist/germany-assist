@@ -15,5 +15,11 @@ export const REFRESH_COOKIE_AGE = Number(process.env.REFRESH_COOKIE_AGE);
 export const HASH_ID_SALT = process.env.HASH_ID_SALT;
 export const STRIPE_SK = process.env.STRIPE_SK;
 export const STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET;
+export const STRIPE_PUBLISHABLE_KEY = process.env.STRIPE_PUBLISHABLE_KEY;
+export const STRIPE_CONNECT_ENABLED =
+  process.env.STRIPE_CONNECT_ENABLED === "true";
+export const STRIPE_MODE =
+  process.env.STRIPE_MODE ||
+  (String(process.env.STRIPE_SK || "").startsWith("sk_live_") ? "live" : "test");
 export const APP_DOMAIN = process.env.APP_DOMAIN;
 export const SUB_DOMAIN = process.env.SUB_DOMAIN || "www";

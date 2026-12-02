@@ -1,32 +1,63 @@
-import { STRIPE_SK, STRIPE_WEBHOOK_SECRET } from "../configs/serverConfig.js";
+import {
+  STRIPE_PUBLISHABLE_KEY,
+  STRIPE_SK,
+  STRIPE_WEBHOOK_SECRET,
+} from "../configs/serverConfig.js";
 import Stripe from "stripe";
-import { errorLogger } from "./loggers.js";
+import { errorLogger, infoLogger } from "./loggers.js";
 
 let stripe;
 
-try {
-  stripe = new Stripe(STRIPE_SK);
-} catch (error) {
-  errorLogger(error);
+if (STRIPE_SK) {
+  try {
+    stripe = new Stripe(STRIPE_SK);
+    if (STRIPE_SK.startsWith("sk_live_")) {
+      errorLogger("Stripe is configured with a LIVE secret key.");
+    } else {
+      infoLogger("Stripe is configured in test mode.");
+    }
+  } catch (error) {
+    errorLogger("Failed to initialise Stripe:", error);
+  }
+} else {
+  errorLogger("STRIPE_SK is not configured; payment endpoints will fail.");
 }
 
-export async function createPaymentIntent({ amount, metadata }) {
-  return await stripe.paymentIntents.create({
-    amount: Math.round(amount * 100),
-    currency: "eur",
-    metadata,
-    automatic_payment_methods: { enabled: true, allow_redirects: "never" },
-  });
+export function isStripeConfigured() {
+  return Boolean(stripe);
 }
+
+export function getStripe() {
+  if (!stripe) {
+    throw new Error("Stripe is not configured. Set STRIPE_SK.");
+  }
+  return stripe;
+}
+
+function stringifyMetadata(metadata = {}) {
+  return Object.fromEntries(
+    Object.entries(metadata)
+      .filter(([, value]) => value !== undefined && value !== null)
+      .map(([key, value]) => [key, String(value)]),
+  );
+}
+
+export async function createPaymentIntent({ amount, metadata, idempotencyKey }) {
+  const params = {
+    amount: Math.round(Number(amount) * 100),
+    currency: "eur",
+    metadata: stringifyMetadata(metadata),
+    automatic_payment_methods: { enabled: true, allow_redirects: "never" },
+  };
+  const options = idempotencyKey ? { idempotencyKey } : undefined;
+  return await getStripe().paymentIntents.create(params, options);
+}
+
 // verify Stripe webhook signature
 export function verifyStripeWebhook(body, sig) {
+  if (!stripe || !STRIPE_WEBHOOK_SECRET) return false;
   try {
-    const event = stripe.webhooks.constructEvent(
-      body,
-      sig,
-      STRIPE_WEBHOOK_SECRET
-    );
-    return event;
+    return stripe.webhooks.constructEvent(body, sig, STRIPE_WEBHOOK_SECRET);
   } catch (err) {
     return false;
   }
@@ -34,7 +65,10 @@ export function verifyStripeWebhook(body, sig) {
 
 const stripeUtils = {
   stripe,
+  getStripe,
+  isStripeConfigured,
   createPaymentIntent,
   verifyStripeWebhook,
+  publishableKey: STRIPE_PUBLISHABLE_KEY,
 };
 export default stripeUtils;
