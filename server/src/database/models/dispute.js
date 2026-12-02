@@ -21,6 +21,7 @@ Dispute.init(
     orderId: {
       type: DataTypes.INTEGER,
       allowNull: false,
+      unique: true,
     },
     reason: {
       type: DataTypes.STRING,
@@ -53,6 +54,14 @@ Dispute.init(
     },
     resolvedBy: {
       type: DataTypes.INTEGER,
+      allowNull: true,
+    },
+    refundId: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    refundStatus: {
+      type: DataTypes.STRING(32),
       allowNull: true,
     },
   },

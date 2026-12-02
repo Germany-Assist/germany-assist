@@ -68,7 +68,6 @@ export async function resolveDispute(req, res, next) {
     res.status(200).json({
       success: true,
       refundId: result.refund?.id || null,
-      refundError: result.refundError,
       payoutId: result.release?.id || null,
       releaseError: result.releaseError,
     });

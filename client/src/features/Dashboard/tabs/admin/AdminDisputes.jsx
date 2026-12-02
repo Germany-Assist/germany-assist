@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle2, RefreshCw, Scale, ShieldCheck } from "lucide-react";
 import {
   getAdminDisputes,
@@ -16,6 +16,7 @@ import {
   Field,
   LoadingState,
   PageHeader,
+  Pagination,
   Select,
   StatusBadge,
   Textarea,
@@ -32,6 +33,8 @@ export default function AdminDisputes() {
   const { snack, showSnack } = useSnack();
   const [rows, setRows] = useState([]);
   const [tab, setTab] = useState("all");
+  const [page, setPage] = useState(1);
+  const [meta, setMeta] = useState({ page: 1, totalPages: 1, total: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [target, setTarget] = useState(null);
@@ -43,33 +46,23 @@ export default function AdminDisputes() {
     setLoading(true);
     setError("");
     try {
-      const data = await getAdminDisputes({ limit: 100 });
+      const data = await getAdminDisputes({
+        page,
+        limit: 20,
+        ...(tab !== "all" ? { status: tab } : {}),
+      });
       setRows(data?.data || []);
+      setMeta(data?.meta || { page: 1, totalPages: 1, total: 0 });
     } catch (err) {
       setError(err?.response?.data?.message || t("admin.common.couldNotLoad"));
     } finally {
       setLoading(false);
     }
-  }, [t]);
+  }, [page, tab, t]);
 
   useEffect(() => {
     load();
   }, [load]);
-
-  const counts = useMemo(
-    () => ({
-      all: rows.length,
-      open: rows.filter((row) => row.status === "open").length,
-      in_review: rows.filter((row) => row.status === "in_review").length,
-      resolved: rows.filter((row) => row.status === "resolved").length,
-    }),
-    [rows],
-  );
-
-  const filtered = useMemo(
-    () => (tab === "all" ? rows : rows.filter((row) => row.status === tab)),
-    [rows, tab],
-  );
 
   const markInReview = async (row) => {
     setWorking(true);
@@ -92,7 +85,7 @@ export default function AdminDisputes() {
         resolution,
         note: note.trim() || undefined,
       });
-      const warning = result?.refundError || result?.releaseError;
+      const warning = result?.releaseError;
       if (warning) {
         showSnack(
           t("admin.disputes.resolvedWithWarning", { warning }),
@@ -131,9 +124,12 @@ export default function AdminDisputes() {
           <Button
             key={value}
             variant={tab === value ? "primary" : "secondary"}
-            onClick={() => setTab(value)}
+            onClick={() => {
+              setTab(value);
+              setPage(1);
+            }}
           >
-            {t(`admin.disputes.tab.${value}`)} ({counts[value] || 0})
+            {t(`admin.disputes.tab.${value}`)}
           </Button>
         ))}
       </div>
@@ -142,7 +138,7 @@ export default function AdminDisputes() {
         <ErrorState message={error} onRetry={load} />
       ) : loading ? (
         <LoadingState label={t("provider.disputes.loading")} rows={3} />
-      ) : filtered.length === 0 ? (
+      ) : rows.length === 0 ? (
         <Card>
           <EmptyState
             icon={ShieldCheck}
@@ -152,7 +148,7 @@ export default function AdminDisputes() {
         </Card>
       ) : (
         <div className="space-y-3">
-          {filtered.map((row) => (
+          {rows.map((row) => (
             <Card key={row.id}>
               <CardHeader
                 title={disputeReasonLabel(row.reason, t)}
@@ -214,6 +210,12 @@ export default function AdminDisputes() {
         </div>
       )}
 
+      <Pagination
+        page={meta.page}
+        totalPages={meta.totalPages}
+        onChange={setPage}
+      />
+
       <Modal
         open={Boolean(target)}
         onClose={() => setTarget(null)}
@@ -237,7 +239,7 @@ export default function AdminDisputes() {
             >
               <option
                 value="buyer_won"
-                disabled={target?.orderStatus === "refunded"}
+                disabled={target?.refundable === false}
               >
                 {t("admin.disputes.buyerWon")}
               </option>
@@ -258,6 +260,11 @@ export default function AdminDisputes() {
           {target?.orderStatus === "refunded" && (
             <p className="text-xs text-amber-800">
               {t("admin.disputes.refundedOrderHint")}
+            </p>
+          )}
+          {target?.refundable === false && target?.orderStatus !== "refunded" && (
+            <p className="text-xs text-amber-800">
+              {t("admin.disputes.notRefundableHint")}
             </p>
           )}
           <Field label={t("admin.disputes.note")}>

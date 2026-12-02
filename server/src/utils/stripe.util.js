@@ -12,12 +12,17 @@ let stripe;
 if (STRIPE_SK) {
   const keyMode = STRIPE_SK.startsWith("sk_live_") ? "live" : "test";
   if (keyMode !== STRIPE_MODE) {
-    errorLogger(
-      `Stripe key mode (${keyMode}) does not match STRIPE_MODE (${STRIPE_MODE}).`,
-    );
+    const message = `Stripe key mode (${keyMode}) does not match STRIPE_MODE (${STRIPE_MODE}).`;
+    errorLogger(message);
+    if (process.env.ALLOW_LIVE_STRIPE !== "true") {
+      throw new Error(message);
+    }
   }
   try {
-    stripe = new Stripe(STRIPE_SK);
+    stripe = new Stripe(STRIPE_SK, {
+      timeout: 20_000,
+      maxNetworkRetries: 1,
+    });
     if (keyMode === "live") {
       errorLogger("Stripe is configured with a LIVE secret key.");
     } else {

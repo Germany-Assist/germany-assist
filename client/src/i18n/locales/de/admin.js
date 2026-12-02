@@ -325,6 +325,8 @@ const messages = {
     "Die Bestellung wartet nicht auf Abschluss. Der Anbieter muss zuerst liefern, bevor die Treuhand freigegeben werden kann.",
   "admin.disputes.refundedOrderHint":
     "Diese Bestellung wurde bereits erstattet. Schließe den Streitfall als abgebrochen oder erfasse eine manuelle Korrektur.",
+  "admin.disputes.notRefundableHint":
+    "Für diese Bestellung liegt keine echte Stripe-Testzahlung vor. Erstatte sie manuell, bevor du den Streitfall schließt.",
   "admin.disputes.cancelled": "Abgebrochen — Bestellung unverändert lassen",
   "admin.disputes.confirmResolve": "Entscheidung bestätigen",
   "admin.disputes.reviewing": "Streitfall in Prüfung gesetzt.",

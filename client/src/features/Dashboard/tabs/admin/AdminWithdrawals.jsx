@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   ArrowDownToLine,
   Ban,
@@ -23,6 +23,7 @@ import {
   Field,
   LoadingState,
   PageHeader,
+  Pagination,
   Textarea,
   formatDateTime,
   formatMoney,
@@ -44,6 +45,8 @@ export default function AdminWithdrawals() {
   const { snack, showSnack } = useSnack();
   const [rows, setRows] = useState([]);
   const [status, setStatus] = useState("all");
+  const [page, setPage] = useState(1);
+  const [meta, setMeta] = useState({ page: 1, totalPages: 1, total: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [action, setAction] = useState(null);
@@ -55,31 +58,23 @@ export default function AdminWithdrawals() {
     setLoading(true);
     setError("");
     try {
-      const data = await getAdminWithdrawals({ limit: 100 });
+      const data = await getAdminWithdrawals({
+        page,
+        limit: 20,
+        ...(status !== "all" ? { status } : {}),
+      });
       setRows(data?.data || []);
+      setMeta(data?.meta || { page: 1, totalPages: 1, total: 0 });
     } catch (err) {
       setError(err?.response?.data?.message || t("admin.common.couldNotLoad"));
     } finally {
       setLoading(false);
     }
-  }, [t]);
+  }, [page, status, t]);
 
   useEffect(() => {
     load();
   }, [load]);
-
-  const counts = useMemo(() => {
-    const next = { all: rows.length };
-    rows.forEach((row) => {
-      next[row.status] = (next[row.status] || 0) + 1;
-    });
-    return next;
-  }, [rows]);
-
-  const filtered = useMemo(
-    () => (status === "all" ? rows : rows.filter((row) => row.status === status)),
-    [rows, status],
-  );
 
   const openAction = (row, type) => {
     setAction({ row, type });
@@ -150,9 +145,12 @@ export default function AdminWithdrawals() {
           <Button
             key={value}
             variant={status === value ? "primary" : "secondary"}
-            onClick={() => setStatus(value)}
+            onClick={() => {
+              setStatus(value);
+              setPage(1);
+            }}
           >
-            {t(`admin.withdrawals.filter.${value}`)} ({counts[value] || 0})
+            {t(`admin.withdrawals.filter.${value}`)}
           </Button>
         ))}
       </div>
@@ -161,7 +159,7 @@ export default function AdminWithdrawals() {
         <ErrorState message={error} onRetry={load} />
       ) : loading ? (
         <LoadingState label={t("admin.withdrawals.loading")} rows={3} />
-      ) : filtered.length === 0 ? (
+      ) : rows.length === 0 ? (
         <Card>
           <EmptyState
             icon={Wallet}
@@ -195,7 +193,7 @@ export default function AdminWithdrawals() {
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((row) => (
+                {rows.map((row) => (
                   <tr key={row.id} className="align-top">
                     <td className="border-b border-ink-100 px-4 py-3 font-mono text-xs">
                       <div>{row.reference || "—"}</div>
@@ -262,6 +260,11 @@ export default function AdminWithdrawals() {
               </tbody>
             </table>
           </div>
+          <Pagination
+            page={meta.page}
+            totalPages={meta.totalPages}
+            onChange={setPage}
+          />
         </Card>
       )}
 

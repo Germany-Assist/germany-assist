@@ -312,6 +312,8 @@ const messages = {
     "The order is not awaiting completion. The provider must deliver first before escrow can be released.",
   "admin.disputes.refundedOrderHint":
     "This order has already been refunded. Close the dispute as cancelled or record a manual adjustment.",
+  "admin.disputes.notRefundableHint":
+    "No real Stripe test payment is attached to this order. Refund it manually before closing the dispute.",
   "admin.disputes.cancelled": "Cancelled — keep the order as is",
   "admin.disputes.confirmResolve": "Confirm resolution",
   "admin.disputes.reviewing": "Dispute marked as in review.",

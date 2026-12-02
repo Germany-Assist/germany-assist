@@ -16,6 +16,14 @@ export async function applyPaymentFinanceMigrations() {
        ADD COLUMN IF NOT EXISTS resolved_by INTEGER`,
   );
   await sequelize.query(
+    `ALTER TABLE IF EXISTS disputes
+       ADD COLUMN IF NOT EXISTS refund_id VARCHAR(255)`,
+  );
+  await sequelize.query(
+    `ALTER TABLE IF EXISTS disputes
+       ADD COLUMN IF NOT EXISTS refund_status VARCHAR(32)`,
+  );
+  await sequelize.query(
     `ALTER TABLE IF EXISTS withdrawals
        ADD COLUMN IF NOT EXISTS payout_reference VARCHAR(64)`,
   );
@@ -24,7 +32,7 @@ export async function applyPaymentFinanceMigrations() {
        DROP CONSTRAINT IF EXISTS disputes_order_id_key`,
   );
   await sequelize.query(
-    `CREATE INDEX IF NOT EXISTS disputes_order_id_idx ON disputes (order_id)`,
+    `CREATE UNIQUE INDEX IF NOT EXISTS disputes_order_id_key ON disputes (order_id)`,
   );
 }
 

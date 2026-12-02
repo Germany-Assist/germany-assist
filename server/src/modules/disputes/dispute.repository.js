@@ -23,7 +23,7 @@ export async function findAll({ page = 1, limit = 20, filters }) {
     include: [
       {
         model: db.Order,
-        attributes: ["id", "status"],
+        attributes: ["id", "status", "stripePaymentIntentId"],
         required: false,
       },
     ],

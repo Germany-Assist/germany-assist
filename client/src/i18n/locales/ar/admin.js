@@ -320,6 +320,8 @@ const messages = {
     "الطلب ليس في انتظار الإنجاز. يجب أن يسلّم المزوّد أولاً قبل الإفراج عن الضمان.",
   "admin.disputes.refundedOrderHint":
     "تم استرداد هذا الطلب بالفعل. أغلق النزاع كملغى أو سجّل تسوية يدوية.",
+  "admin.disputes.notRefundableHint":
+    "لا توجد دفعة اختبار حقيقية من Stripe مرتبطة بهذا الطلب. استرد المبلغ يدويًا قبل إغلاق النزاع.",
   "admin.disputes.cancelled": "ملغى — إبقاء الطلب كما هو",
   "admin.disputes.confirmResolve": "تأكيد القرار",
   "admin.disputes.reviewing": "تم وضع النزاع قيد المراجعة.",

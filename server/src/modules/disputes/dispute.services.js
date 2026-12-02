@@ -44,14 +44,11 @@ export async function openDispute(data, auth) {
     }
 
     const existing = await db.Dispute.findOne({
-      where: {
-        orderId,
-        status: { [Op.in]: ["open", "in_review"] },
-      },
+      where: { orderId },
       transaction,
       lock: transaction.LOCK.UPDATE,
     });
-    if (existing) {
+    if (existing && ["open", "in_review"].includes(existing.status)) {
       throw new AppError(
         409,
         "This order already has an open dispute",
@@ -60,16 +57,39 @@ export async function openDispute(data, auth) {
       );
     }
 
-    dispute = await db.Dispute.create(
-      {
-        userId: auth.id,
-        serviceProviderId: order.serviceProviderId,
-        orderId,
-        reason,
-        description,
-      },
-      { transaction },
-    );
+    if (existing) {
+      // One dispute row per order: reopening a resolved/cancelled dispute
+      // resets the existing row instead of creating a second one.
+      await existing.update(
+        {
+          userId: auth.id,
+          serviceProviderId: order.serviceProviderId,
+          reason,
+          description,
+          status: "open",
+          providerResponse: null,
+          resolution: null,
+          resolvedAt: null,
+          resolutionNote: null,
+          resolvedBy: null,
+          refundId: null,
+          refundStatus: null,
+        },
+        { transaction },
+      );
+      dispute = existing;
+    } else {
+      dispute = await db.Dispute.create(
+        {
+          userId: auth.id,
+          serviceProviderId: order.serviceProviderId,
+          orderId,
+          reason,
+          description,
+        },
+        { transaction },
+      );
+    }
     await transaction.commit();
   } catch (error) {
     if (!transaction.finished) await transaction.rollback();
@@ -145,20 +165,30 @@ export async function listDisputes(query, auth) {
 }
 
 export async function markInReview(id, user) {
-  const dispute = await disputeRepository.findById(id);
-  if (!dispute)
-    throw new AppError(404, "Dispute not found", true, "Dispute not found");
-  if (dispute.status !== "open") {
-    throw new AppError(
-      403,
-      "Only open disputes can be reviewed",
-      false,
-      "Only open disputes can be reviewed",
-    );
+  const transaction = await sequelize.transaction();
+  let dispute;
+  try {
+    dispute = await db.Dispute.findByPk(id, {
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+    if (!dispute) {
+      throw new AppError(404, "Dispute not found", true, "Dispute not found");
+    }
+    if (dispute.status !== "open") {
+      throw new AppError(
+        409,
+        "Only open disputes can be reviewed",
+        true,
+        "Only open disputes can be reviewed",
+      );
+    }
+    await dispute.update({ status: "in_review" }, { transaction });
+    await transaction.commit();
+  } catch (error) {
+    if (!transaction.finished) await transaction.rollback();
+    throw error;
   }
-  dispute.status = "in_review";
-  dispute.resolvedBy = user?.id || null;
-  await dispute.save();
   await notificationQueue.add(NOTIFICATION_EVENTS.DISPUTE.UPDATED, {
     disputeId: dispute.id,
     status: "in_review",
@@ -176,35 +206,45 @@ export async function resolveDispute(
     throw new AppError(422, "Invalid resolution", true, "Invalid resolution");
   }
 
+  const preDispute = await db.Dispute.findByPk(disputeId, {
+    attributes: ["id", "orderId"],
+  });
+  if (!preDispute) {
+    throw new AppError(404, "Dispute not found", true, "Dispute not found");
+  }
+
   const transaction = await sequelize.transaction();
   let dispute;
   let order;
   let refund = null;
   try {
-    // Lock both rows before any external side effect. Two admins resolving the
-    // same dispute are serialised here, so a buyer refund and a provider payout
-    // can never both be issued.
+    // Lock the order first, matching openDispute/releaseOrderToPayout, then the
+    // dispute. This avoids deadlocks and serialises concurrent resolutions.
+    order = await db.Order.findByPk(preDispute.orderId, {
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+    if (!order) {
+      throw new AppError(404, "Order not found", true, "Order not found");
+    }
     dispute = await db.Dispute.findByPk(disputeId, {
       transaction,
       lock: transaction.LOCK.UPDATE,
     });
-    if (!dispute) {
+    if (!dispute || dispute.orderId !== order.id) {
       throw new AppError(404, "Dispute not found", true, "Dispute not found");
     }
-    if (dispute.status === "resolved") {
+    if (
+      dispute.status === "resolved" ||
+      dispute.resolvedAt ||
+      dispute.resolution
+    ) {
       throw new AppError(
         409,
         "Dispute is already resolved",
         true,
         "Dispute is already resolved",
       );
-    }
-    order = await db.Order.findByPk(dispute.orderId, {
-      transaction,
-      lock: transaction.LOCK.UPDATE,
-    });
-    if (!order) {
-      throw new AppError(404, "Order not found", true, "Order not found");
     }
 
     if (resolution === "buyer_won") {
@@ -259,6 +299,8 @@ export async function resolveDispute(
         resolvedAt: new Date(),
         resolutionNote: note || null,
         resolvedBy: adminId,
+        refundId: refund?.id || null,
+        refundStatus: refund?.status || null,
       },
       { transaction },
     );
@@ -336,7 +378,7 @@ export async function resolveDispute(
     status: releaseError ? "in_review" : "resolved",
     resolution,
   });
-  return { dispute, refund, refundError: null, release, releaseError };
+  return { dispute, refund, release, releaseError };
 }
 
 export async function cancelDispute(disputeId, clientId) {
