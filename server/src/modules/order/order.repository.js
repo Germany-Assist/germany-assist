@@ -123,6 +123,10 @@ export async function createOrder(data, t) {
   });
 }
 
+export async function findOrderByPaymentIntentId(stripePaymentIntentId) {
+  return await db.Order.findOne({ where: { stripePaymentIntentId } });
+}
+
 export async function serviceProviderFindOrder({ orderId, SPID, transaction }) {
   return await db.Order.findOne({
     where: {
@@ -309,6 +313,7 @@ const orderRepository = {
   getOrdersForClient,
   getServiceForPayment,
   createOrder,
+  findOrderByPaymentIntentId,
   checkIfUserBoughtService,
 };
 export default orderRepository;

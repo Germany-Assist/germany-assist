@@ -21,17 +21,34 @@ export async function stripeProcessor(job) {
     }
     const metadata = event.data.object?.metadata;
     const t = await sequelize.transaction();
+    let notifyOrderData = null;
     try {
+      // Record the event before handling it. Without this, events that only
+      // update existing rows (for example payment_intent.succeeded) are never
+      // stored and a replay can attempt to create the same order twice.
+      if (stripeEvent) {
+        await stripeServices.updateStripeEvent(event.id, "processing", t);
+      } else {
+        await stripeServices.createStripeEvent(event, "processing", t);
+      }
+
       switch (event.type) {
         case STRIPE_EVENTS.PAYMENT_CREATED: {
-          await stripeServices.createStripeEvent(event, "pending");
-          infoLogger(`Created stripe event ${event.id}`);
+          infoLogger(`Recorded stripe event ${event.id}`);
           break;
         }
         case STRIPE_EVENTS.PAYMENT_SUCCESS: {
           const pi = event.data.object;
           if (!metadata) {
             throw new Error(`Missing metadata for Stripe event: ${event.id}`);
+          }
+          const existingOrder =
+            await orderRepository.findOrderByPaymentIntentId(pi.id);
+          if (existingOrder) {
+            infoLogger(
+              `Order for PaymentIntent ${pi.id} already exists, skipping`,
+            );
+            break;
           }
           const orderData = {
             amount: pi.amount,
@@ -53,10 +70,7 @@ export async function stripeProcessor(job) {
             actorType: "system",
           };
           await auditLogsRepository.createNewLogRecord(logData, t);
-          await notificationQueue.add(
-            NOTIFICATION_EVENTS.ORDER.ACTIVE,
-            orderData,
-          );
+          notifyOrderData = orderData;
           break;
         }
         case STRIPE_EVENTS.PAYMENT_FAILED: {
@@ -68,6 +82,12 @@ export async function stripeProcessor(job) {
       }
       await stripeServices.updateStripeEvent(event.id, "processed", t);
       await t.commit();
+      if (notifyOrderData) {
+        await notificationQueue.add(
+          NOTIFICATION_EVENTS.ORDER.ACTIVE,
+          notifyOrderData,
+        );
+      }
       const processingTime = Date.now() - startTime;
       infoLogger(`Job ${job.id} completed in ${processingTime}ms`);
     } catch (err) {
