@@ -484,6 +484,8 @@ describe("E2E: buying a service", () => {
       .get(`/api/service/provider/services/${encodedServiceId}`)
       .set("Authorization", `Bearer ${provider.token}`);
     assert.equal(profile.status, 200);
+    assert.equal(profile.body.status, "approved");
+    assert.equal(profile.body.isPaused, false);
     assert.equal(profile.body.purchaseCount, 2);
     assert.equal(profile.body.activeStudents, 1);
     assert.equal(profile.body.completedCount, 0);

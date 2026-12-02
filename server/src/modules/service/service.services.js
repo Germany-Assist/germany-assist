@@ -503,7 +503,7 @@ async function getServiceProfileForAdminAndSP(id, SPID) {
   if (SPID) where.serviceProviderId = SPID;
   const service = await serviceRepository.findOne({
     where,
-    attributes: publicAttributes,
+    attributes: [...publicAttributes, "isPaused", "rejectionReason"],
     include: [
       {
         model: db.Asset,

@@ -209,6 +209,7 @@ export const sanitizeServiceProfile = async (service) => {
     title: service.title,
     description: service.description,
     type: service.type,
+    status: service.status,
     views: service.views,
     rating: service.rating,
     totalReviews: service.totalReviews,
