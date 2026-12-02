@@ -17,14 +17,28 @@ export async function getOrdersForSP(SPId, filters = {}) {
   if (filters.status) {
     where.status = filters.status;
   } else {
-    where.status = ["active", "pending_completion", "completed"];
+    where.status = [
+      "active",
+      "pending_acceptance",
+      "pending_completion",
+      "completed",
+    ];
   }
   // optional order filters
   if (filters.type) {
     where.relatedType = filters.type;
   }
   if (filters.serviceId) {
-    where.serviceId = filters.serviceId;
+    const decodedServiceId = hashIdUtil.hashIdDecode(filters.serviceId);
+    const numericServiceId = Number(filters.serviceId);
+    if (decodedServiceId) {
+      where.serviceId = decodedServiceId;
+    } else if (Number.isInteger(numericServiceId) && numericServiceId > 0) {
+      where.serviceId = numericServiceId;
+    } else {
+      // An unusable filter must match nothing rather than widen the query.
+      where.serviceId = null;
+    }
   }
   // free-text search across service title, client identity and hashed order id
   const search = typeof filters.search === "string" ? filters.search.trim() : "";

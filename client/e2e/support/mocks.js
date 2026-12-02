@@ -149,6 +149,24 @@ export const providerOrder = {
   client: { id: "usr_2", name: "Carla Client", email: "client@example.com" },
 };
 
+export const providerOrders = [
+  providerOrder,
+  {
+    ...providerOrder,
+    orderId: "ord_2",
+    status: "completed",
+    amount: 49,
+    createdAt: "2026-11-12T10:00:00.000Z",
+  },
+  {
+    ...providerOrder,
+    orderId: "ord_3",
+    status: "pending_completion",
+    amount: 49,
+    createdAt: "2026-11-20T10:00:00.000Z",
+  },
+];
+
 export const orderDetail = {
   id: "ord_1",
   orderId: "ord_1",
@@ -298,7 +316,29 @@ export const providerService = {
   isPaused: false,
   rating: 4.8,
   totalReviews: 12,
-  variants: [{ id: "var_1", label: "Basic", price: 49, deliveryTime: 7 }],
+  views: 210,
+  purchaseCount: 3,
+  activeStudents: 2,
+  completedCount: 1,
+  revenue: 147,
+  category: { id: 1, title: "relocation", label: "Relocation" },
+  serviceProvider: { id: 7, name: "Pia Provider", isVerified: true },
+  reviews: [
+    {
+      body: "Clear guidance from start to finish.",
+      rating: 5,
+      user: { id: "usr_2", name: "Carla Client" },
+    },
+  ],
+  variants: [
+    {
+      id: "var_1",
+      label: "Basic",
+      price: 49,
+      deliveryTime: 7,
+      participantCount: 3,
+    },
+  ],
   timelines: [],
 };
 
@@ -366,8 +406,15 @@ export async function installApiMocks(page, options = {}) {
   const profile = profileForRole(role);
   const isProvider = role === "provider";
 
-  const routeList = async (route, list) =>
-    json(route, { data: list, total: list.length, totalPages: 1, limit: 20 });
+  const routeList = async (route, list, limit = 20) =>
+    json(route, {
+      data: list,
+      total: list.length,
+      totalPages: 1,
+      limit,
+      page: 1,
+      meta: { page: 1, limit, total: list.length, totalPages: 1 },
+    });
 
   await page.route("**/api/**", async (route) => {
     const request = route.request();
@@ -474,7 +521,11 @@ export async function installApiMocks(page, options = {}) {
 
     // Provider orders, services, finance, settings, verification
     if (path === "/order/serviceProvider/getAll") {
-      return routeList(route, [providerOrder]);
+      const statusFilter = url.searchParams.get("status");
+      const list = statusFilter
+        ? providerOrders.filter((order) => order.status === statusFilter)
+        : providerOrders;
+      return routeList(route, list, 8);
     }
     if (path === "/order/provider/ord_1") return json(route, providerOrderDetail);
     if (path.startsWith("/order/serviceProvider/close/")) {

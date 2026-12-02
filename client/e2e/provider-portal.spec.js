@@ -34,8 +34,85 @@ test("finance does not show a fabricated bank account", async ({ page }) => {
   await expect(page.getByText(/no payout account is saved/i)).toBeVisible();
 });
 
-test("provider order detail shows client and EUR amount", async ({ page }) => {
+test("provider service console shows enrollees and a way to reach them", async ({
+  page,
+}) => {
   await installApiMocks(page, { role: "provider" });
+  const ordersRequest = page.waitForRequest(
+    (request) =>
+      request.url().includes("/order/serviceProvider/getAll") &&
+      request.url().includes("serviceId=srv_1") &&
+      request.url().includes("limit=8"),
+  );
+  await page.goto("/dashboard/services/srv_1");
+  await ordersRequest;
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: /relocation package/i }),
+  ).toBeVisible();
+  await expect(page.getByText(/^enrollments$/i)).toBeVisible();
+  await expect(page.getByText(/^3$/).first()).toBeVisible();
+  await expect(page.getByText(/3 enrolled/i).first()).toBeVisible();
+  await expect(page.locator("table tbody tr")).toHaveCount(3);
+
+  await page.getByRole("button", { name: /^completed$/i }).click();
+  await expect(page.locator("table tbody tr")).toHaveCount(1);
+  await page.getByRole("button", { name: /^all$/i }).click();
+  await expect(page.locator("table tbody tr")).toHaveCount(3);
+
+  const thumbnail = await page.locator('img[alt=""]').first().boundingBox();
+  expect(thumbnail?.height || 0).toBeLessThan(200);
+
+  await expect(
+    page.getByText(/carla client/i).filter({ visible: true }).first(),
+  ).toBeVisible();
+  const messageLink = page
+    .getByRole("link", { name: /message carla client/i })
+    .filter({ visible: true })
+    .first();
+  await expect(messageLink).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /view public page/i }),
+  ).toBeVisible();
+
+  await messageLink.click();
+  await expect(page).toHaveURL(/\/dashboard\/messages\?order=ord_1$/);
+});
+
+test("provider can pause a listing from the service console", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "provider" });
+  await page.goto("/dashboard/services/srv_1");
+
+  const pauseRequest = page.waitForRequest(
+    (request) =>
+      request.url().endsWith("/service/provider/services/srv_1/status") &&
+      request.method() === "PUT",
+  );
+  await page.getByRole("button", { name: /pause listing/i }).click();
+  await pauseRequest;
+
+  await expect(page.getByText(/listing paused/i).first()).toBeVisible();
+  await expect(page.getByText(/^offline$/i).first()).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /view public page/i }),
+  ).toHaveCount(0);
+});
+
+test("legacy provider service URL redirects into the console", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "provider" });
+  await page.goto("/provider/service/srv_1");
+
+  await expect(page).toHaveURL(/\/dashboard\/services\/srv_1$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: /relocation package/i }),
+  ).toBeVisible();
+});
+
+test("provider order detail shows client and EUR amount", async ({ page }) => {  await installApiMocks(page, { role: "provider" });
   await page.goto("/dashboard/orders");
 
   await expect(page.getByRole("heading", { name: /^orders$/i }).first()).toBeVisible();

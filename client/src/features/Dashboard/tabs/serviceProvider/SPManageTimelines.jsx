@@ -378,7 +378,7 @@ export default function ServiceProviderTimelines() {
               {
                 label: t("provider.common.view"),
                 show: true,
-                onClick: () => navigate(`/provider/service/${service.id}`),
+                onClick: () => navigate(`/dashboard/services/${service.id}`),
                 variant: "outline",
               },
             ]}

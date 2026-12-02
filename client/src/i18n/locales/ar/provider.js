@@ -356,6 +356,82 @@ const messages = {
     "سيتم إيقاف {title} مؤقتًا. لا تتأثر الطلبات والمحادثات الحالية.",
   "provider.myServices.archiveConfirm": "أرشفة الخدمة",
 
+  // Service console (single listing view)
+  "provider.workspace.back": "العودة إلى الخدمات",
+  "provider.workspace.backToServices": "العودة إلى خدماتي",
+  "provider.workspace.loading": "جارٍ تحميل هذه الخدمة…",
+  "provider.workspace.loadError": "تعذّر تحميل هذه الخدمة.",
+  "provider.workspace.notFoundTitle": "الخدمة غير متاحة",
+  "provider.workspace.notFoundText":
+    "ربما تمت أرشفتها أو حذفها أو أنها تابعة لمزوّد آخر.",
+  "provider.workspace.edit": "تعديل الخدمة",
+  "provider.workspace.submit": "إرسال للمراجعة",
+  "provider.workspace.share": "مشاركة",
+  "provider.workspace.viewPublic": "عرض الصفحة العامة",
+  "provider.workspace.pause": "إيقاف الخدمة مؤقتًا",
+  "provider.workspace.resume": "استئناف الخدمة",
+  "provider.workspace.pausedToast": "تم إيقاف الخدمة مؤقتًا وأصبحت مخفية عن العملاء.",
+  "provider.workspace.resumedToast": "أصبحت الخدمة متاحة مرة أخرى.",
+  "provider.workspace.submittedToast": "تم إرسال الخدمة للمراجعة.",
+  "provider.workspace.pausedNotice":
+    "هذه الخدمة متوقفة مؤقتًا ومخفية من الكتالوج. تبقى طلبات المشاركين الحاليين كما هي.",
+  "provider.workspace.pendingNotice":
+    "هذه الخدمة قيد المراجعة. التعديل مقفل حتى انتهاء المراجعة.",
+  "provider.workspace.rejectedNotice": "تم رفض هذه الخدمة: {reason}",
+  "provider.workspace.rejectedFallback": "لم يُذكر سبب",
+  "provider.workspace.draftNotice":
+    "هذه الخدمة مسودة. أكملها ثم أرسلها للمراجعة عندما تكون جاهزة.",
+  "provider.workspace.descriptionEmpty": "لا يوجد وصف بعد.",
+  "provider.workspace.viewsCount": "{count} مشاهدة",
+  "provider.workspace.metricEnrollments": "التسجيلات",
+  "provider.workspace.metricEnrollmentsHint":
+    "{active} نشط · {completed} مكتمل",
+  "provider.workspace.metricActive": "نشط الآن",
+  "provider.workspace.metricActiveHint": "مدفوع وقيد التنفيذ",
+  "provider.workspace.metricRevenue": "الإيرادات",
+  "provider.workspace.metricRevenueHint": "القيمة الإجمالية للتسجيلات",
+  "provider.workspace.metricRating": "التقييم",
+  "provider.workspace.metricRatingHint": "{count} تقييم",
+  "provider.workspace.participantsCount": "{count} مسجّل",
+  "provider.workspace.participantsHint":
+    "كل من انضم إلى هذه الخدمة. راسلهم أو افتح طلبهم.",
+  "provider.workspace.searchPlaceholder": "ابحث بالاسم أو البريد أو رقم الطلب…",
+  "provider.workspace.searchAria": "البحث بين المسجّلين",
+  "provider.workspace.emptyTitle": "لم يسجّل أحد بعد",
+  "provider.workspace.emptyText":
+    "شارك الخدمة لجذب أول المشاركين.",
+  "provider.workspace.emptySearch": "لا يوجد مسجّلون يطابقون هذا البحث.",
+  "provider.workspace.clearSearch": "مسح البحث",
+  "provider.workspace.emptyFilteredTitle": "لا يوجد مسجّلون في هذا العرض",
+  "provider.workspace.emptyFilteredText": "لا أحد يطابق الحالة المحددة حاليًا.",
+  "provider.workspace.showAll": "عرض الكل",
+  "provider.workspace.person": "الشخص",
+  "provider.workspace.option": "الخيار",
+  "provider.workspace.enrolledOn": "تاريخ التسجيل",
+  "provider.workspace.amount": "المبلغ",
+  "provider.workspace.status": "الحالة",
+  "provider.workspace.actions": "الإجراءات",
+  "provider.workspace.message": "رسالة",
+  "provider.workspace.messageAria": "راسل {name}",
+  "provider.workspace.openOrder": "الطلب",
+  "provider.workspace.openOrderAria": "فتح الطلب {order}",
+  "provider.workspace.offering": "الخيارات",
+  "provider.workspace.offeringHint": "التسجيلات لكل خيار",
+  "provider.workspace.noOptionsTitle": "لا توجد خيارات سعرية",
+  "provider.workspace.noOptionsText":
+    "أضف خيارًا أو جدولًا زمنيًا ليتمكن العملاء من التسجيل.",
+  "provider.workspace.noOption": "عام",
+  "provider.workspace.timelineDates": "{start} — {end}",
+  "provider.workspace.enrolled": "{count} مسجّل",
+  "provider.workspace.enrolledOf": "{count} / {capacity} مسجّل",
+  "provider.workspace.capacityAria": "{enrolled} من {capacity} مقعد مشغول",
+  "provider.workspace.openTimeline": "فتح الجدول الزمني",
+  "provider.workspace.reviews": "التقييمات",
+  "provider.workspace.reviewsHint": "{count} إجمالًا",
+  "provider.workspace.noReviewsTitle": "لا توجد تقييمات بعد",
+  "provider.workspace.noReviewsText":
+    "تظهر التقييمات هنا بعد أن يؤكد العملاء التسليم.",
+
   // Service editor
   "provider.serviceEditor.editSubtitle":
     "حدّث خدمتك. يمكن تعديل المسودات والخدمات المرفوضة وإعادة تقديمها.",
@@ -368,7 +444,7 @@ const messages = {
     "هذه الخدمة غير موجودة أو لا تنتمي إلى حسابك.",
   "provider.serviceEditor.statusTitle": "حالة هذه الخدمة: {status}",
   "provider.serviceEditor.statusText":
-    "يمكن تعديل المسودات أو الخدمات المرفوضة فقط. إذا كنت بحاجة إلى إخفاء خدمة معتمدة، فأوقفها مؤقتًا أو أرشفها من خدماتي.",
+    "لا يمكن تعديل الخدمات قيد المراجعة أو المؤرشفة. يقرر فريق المراجعة الاعتماد؛ استعد الخدمة المؤرشفة قبل تعديلها.",
 
   // Clients
   "provider.clients.subtitle":

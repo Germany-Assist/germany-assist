@@ -93,7 +93,8 @@ export default function MyServices() {
   const { snack, showSnack } = useSnack();
   const newMatch = useMatch("/dashboard/services/new");
   const editMatch = useMatch("/dashboard/services/:serviceId/edit");
-  const isChildRoute = Boolean(newMatch || editMatch);
+  const detailMatch = useMatch("/dashboard/services/:serviceId");
+  const isChildRoute = Boolean(newMatch || editMatch || detailMatch);
   const [services, setServices] = useState([]);
   const [provider, setProvider] = useState(null);
   const [shareService, setShareService] = useState(null);
@@ -559,7 +560,7 @@ export default function MyServices() {
                             flexWrap: "wrap",
                           }}
                         >
-                          <Link to={`/provider/service/${service.id}`}>
+                          <Link to={`/dashboard/services/${service.id}`}>
                             <Button
                               variant="secondary"
                               icon={ExternalLink}

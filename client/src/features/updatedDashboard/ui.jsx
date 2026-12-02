@@ -343,6 +343,7 @@ export function StatCard({
             color: C.text,
             marginTop: "3px",
             lineHeight: 1.1,
+            overflowWrap: "anywhere",
           }}
         >
           {value}
@@ -637,6 +638,8 @@ export function useSnack() {
 
   const node = snack ? (
     <div
+      role="status"
+      aria-live="polite"
       style={{
         position: "fixed",
         bottom: "22px",

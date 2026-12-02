@@ -1,4 +1,4 @@
-import { Op, fn, col } from "sequelize";
+import { Op, fn, col, literal } from "sequelize";
 import db from "../../database/index.js";
 import { AppError } from "../../utils/error.class.js";
 import serviceRepository from "./service.repository.js";
@@ -560,16 +560,60 @@ async function getServiceProfileForAdminAndSP(id, SPID) {
       status: { [Op.in]: LIVE_ORDER_STATUSES },
     },
   });
-  const activeStudents = await db.Order.count({
-    distinct: true,
-    col: "userId",
-    where: {
-      serviceId: service.id,
-      status: { [Op.in]: ["active", "pending_completion"] },
-    },
-  });
+  const [activeStudents, completedCount, revenueRow, enrollmentRows] =
+    await Promise.all([
+      db.Order.count({
+        distinct: true,
+        col: "userId",
+        where: {
+          serviceId: service.id,
+          status: { [Op.in]: ["active", "pending_completion"] },
+        },
+      }),
+      db.Order.count({
+        where: { serviceId: service.id, status: "completed" },
+      }),
+      // Production orders store Stripe cents; older fixtures store euros with a
+      // pi_dev_/pi_test_ intent. Normalise both to cents before summing. Keep
+      // this in sync with orderAmountCents() in utils/money.util.js.
+      db.Order.findAll({
+        attributes: [
+          [
+            fn(
+              "SUM",
+              literal(
+                "CASE WHEN LEFT(stripe_payment_intent_id, 7) = 'pi_dev_' OR LEFT(stripe_payment_intent_id, 8) = 'pi_test_' THEN amount * 100 ELSE amount END",
+              ),
+            ),
+            "cents",
+          ],
+        ],
+        where: {
+          serviceId: service.id,
+          status: { [Op.in]: LIVE_ORDER_STATUSES },
+        },
+        raw: true,
+      }),
+      db.Order.findAll({
+        attributes: [
+          "relatedId",
+          [fn("COUNT", col("id")), "count"],
+        ],
+        where: {
+          serviceId: service.id,
+          status: { [Op.in]: LIVE_ORDER_STATUSES },
+        },
+        group: ["relatedId"],
+        raw: true,
+      }),
+    ]);
   plain.purchaseCount = purchaseCount;
   plain.activeStudents = activeStudents;
+  plain.completedCount = completedCount;
+  plain.revenue = Math.round(Number(revenueRow?.[0]?.cents || 0)) / 100;
+  plain.enrollmentCounts = Object.fromEntries(
+    enrollmentRows.map((row) => [Number(row.relatedId), Number(row.count)]),
+  );
   plain.priceLocked = purchaseCount > 0;
   return plain;
 }

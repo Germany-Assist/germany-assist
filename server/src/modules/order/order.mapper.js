@@ -1,4 +1,5 @@
 import hashIdUtil from "../../utils/hashId.util.js";
+import { orderAmountCents } from "../../utils/money.util.js";
 
 export function sanitizeOrders(orders) {
   return orders.map((order) => {
@@ -38,7 +39,7 @@ export function sanitizeOrders(orders) {
         serviceType: order.relatedType,
         relatedId: hashIdUtil.hashIdEncode(order.relatedId),
         buyerId: hashIdUtil.hashIdEncode(order.userId),
-        amount: parseFloat(order.amount) / 100,
+        amount: Math.round(orderAmountCents(order)) / 100,
         serviceTitle: order.Service.title,
         status: order.status,
         currency: String(order.currency || "eur").toLowerCase(),
@@ -113,7 +114,7 @@ export function sanitizeOrderDetail(order, { perspective = "client", related = n
     related: serializeRelated(plain, related),
     timeline: plain.relatedType === "timeline" ? serializeRelated(plain, related) : null,
     variant: plain.relatedType === "oneTime" ? serializeRelated(plain, related) : null,
-    amount: Number((Number(plain.amount || 0) / 100).toFixed(2)),
+    amount: Number((orderAmountCents(plain) / 100).toFixed(2)),
     currency: String(plain.currency || "eur").toLowerCase(),
     status: plain.status,
     createdAt: plain.createdAt,

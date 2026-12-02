@@ -441,6 +441,105 @@ describe("E2E: buying a service", () => {
     assert.equal(finance.status, 200);
   });
 
+  it("exposes enrollment metrics and filters provider orders by service", async () => {
+    const provider = await createProvider({ email: "metrics@e2e.test" });
+    const otherProvider = await createProvider({
+      email: "other-metrics@e2e.test",
+    });
+    const client = await createClient();
+    const subcategory = await firstSubcategory();
+    const { serviceId, variant } = await approvedService(
+      provider,
+      subcategory,
+      25,
+    );
+    await variant.update({ price: 0 });
+
+    await request(app)
+      .get("/api/order/pay")
+      .query({
+        serviceId: hashIdUtil.hashIdEncode(serviceId),
+        optionId: hashIdUtil.hashIdEncode(variant.id),
+        type: "oneTime",
+      })
+      .set("Authorization", `Bearer ${client.token}`)
+      .expect(200);
+
+    // Older dev/test fixtures store euros behind a pi_dev_/pi_test_ intent;
+    // the provider feed must normalise them to EUR like real Stripe cents.
+    await db.Order.create({
+      userId: client.user.id,
+      serviceId,
+      serviceProviderId: provider.provider.id,
+      relatedId: variant.id,
+      relatedType: "oneTime",
+      amount: 129,
+      currency: "eur",
+      status: "active",
+      stripePaymentIntentId: "pi_dev_metrics_e2e",
+    });
+
+    const encodedServiceId = hashIdUtil.hashIdEncode(serviceId);
+    const profile = await request(app)
+      .get(`/api/service/provider/services/${encodedServiceId}`)
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(profile.status, 200);
+    assert.equal(profile.body.purchaseCount, 2);
+    assert.equal(profile.body.activeStudents, 1);
+    assert.equal(profile.body.completedCount, 0);
+    assert.equal(profile.body.revenue, 129);
+    assert.equal(profile.body.variants[0].participantCount, 2);
+
+    const filtered = await request(app)
+      .get("/api/order/serviceProvider/getAll")
+      .query({ serviceId: encodedServiceId })
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(filtered.status, 200);
+    assert.equal(filtered.body.data.length, 2);
+    const legacy = filtered.body.data.find(
+      (order) => Number(order.amount) === 129,
+    );
+    assert.ok(legacy, "the legacy euro amount must be returned as 129 EUR");
+
+    const other = await request(app)
+      .get("/api/order/serviceProvider/getAll")
+      .query({ serviceId: encodedServiceId })
+      .set("Authorization", `Bearer ${otherProvider.token}`);
+    assert.equal(other.status, 200);
+    assert.equal(other.body.data.length, 0);
+
+    const foreignProfile = await request(app)
+      .get(`/api/service/provider/services/${encodedServiceId}`)
+      .set("Authorization", `Bearer ${otherProvider.token}`);
+    assert.equal(foreignProfile.status, 404);
+
+    const publicProfile = await request(app).get(
+      `/api/service/${encodedServiceId}`,
+    );
+    assert.equal(publicProfile.status, 200);
+    assert.equal(publicProfile.body.revenue, undefined);
+    assert.equal(publicProfile.body.completedCount, undefined);
+    assert.equal(publicProfile.body.variants[0].participantCount, undefined);
+
+    await db.Order.create({
+      userId: client.user.id,
+      serviceId,
+      serviceProviderId: provider.provider.id,
+      relatedId: variant.id,
+      relatedType: "oneTime",
+      amount: 999,
+      currency: "eur",
+      status: "refunded",
+      stripePaymentIntentId: "pi_refunded_metrics_e2e",
+    });
+    const afterRefund = await request(app)
+      .get(`/api/service/provider/services/${encodedServiceId}`)
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(afterRefund.status, 200);
+    assert.equal(afterRefund.body.purchaseCount, 2);
+    assert.equal(afterRefund.body.revenue, 129);
+  });
+
   it("creates a Stripe payment intent for a paid service", async () => {
     const provider = await createProvider();
     const client = await createClient();

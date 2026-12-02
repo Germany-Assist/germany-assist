@@ -526,7 +526,7 @@ export default function Profile() {
                   >
                     {t(serviceStatusKey(service.status))}
                   </Badge>
-                  <Link to={`/provider/service/${service.id}`}>
+                  <Link to={`/dashboard/services/${service.id}`}>
                     <Button
                       variant="ghost"
                       icon={ExternalLink}

@@ -46,6 +46,9 @@ const UpdatedOrderDetail = lazy(
 const UpdatedServiceEditor = lazy(
   () => import("../features/updatedDashboard/pages/ServiceEditor"),
 );
+const UpdatedServiceWorkspace = lazy(
+  () => import("../features/updatedDashboard/pages/ServiceWorkspace"),
+);
 const UpdatedDisputes = lazy(
   () => import("../features/updatedDashboard/pages/Disputes"),
 );
@@ -575,6 +578,11 @@ export const routesConfig = [
             path: "new",
             element: UpdatedServiceEditor,
             handle: { label: "New Service" },
+          },
+          {
+            path: ":serviceId",
+            element: UpdatedServiceWorkspace,
+            handle: { label: "Service" },
           },
           {
             path: ":serviceId/edit",

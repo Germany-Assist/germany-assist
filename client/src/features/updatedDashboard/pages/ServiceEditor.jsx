@@ -91,7 +91,9 @@ export default function ServiceEditor() {
             }
           />
         </Card>
-      ) : isEditMode && service && !["draft", "rejected"].includes(service.status) ? (
+      ) : isEditMode &&
+        service &&
+        ["pending", "archived"].includes(service.status) ? (
         <Card>
           <EmptyState
             icon={Briefcase}

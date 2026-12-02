@@ -352,6 +352,82 @@ const messages = {
     "{title} will be paused. Existing orders and conversations are not affected.",
   "provider.myServices.archiveConfirm": "Archive listing",
 
+  // Service console (single listing view)
+  "provider.workspace.back": "Back to services",
+  "provider.workspace.backToServices": "Back to My Services",
+  "provider.workspace.loading": "Loading this service…",
+  "provider.workspace.loadError": "This service could not be loaded.",
+  "provider.workspace.notFoundTitle": "Service not available",
+  "provider.workspace.notFoundText":
+    "It may have been archived, removed, or belong to another provider.",
+  "provider.workspace.edit": "Edit service",
+  "provider.workspace.submit": "Submit for review",
+  "provider.workspace.share": "Share",
+  "provider.workspace.viewPublic": "View public page",
+  "provider.workspace.pause": "Pause listing",
+  "provider.workspace.resume": "Resume listing",
+  "provider.workspace.pausedToast": "Listing paused. It is hidden from clients.",
+  "provider.workspace.resumedToast": "Listing is live again.",
+  "provider.workspace.submittedToast": "Listing submitted for review.",
+  "provider.workspace.pausedNotice":
+    "This listing is paused and hidden from the catalogue. Existing participants keep their orders.",
+  "provider.workspace.pendingNotice":
+    "This listing is under review. Editing is locked until the review finishes.",
+  "provider.workspace.rejectedNotice": "This listing was rejected: {reason}",
+  "provider.workspace.rejectedFallback": "no reason was provided",
+  "provider.workspace.draftNotice":
+    "This listing is a draft. Finish it and submit it for review when it is ready.",
+  "provider.workspace.descriptionEmpty": "No description yet.",
+  "provider.workspace.viewsCount": "{count} views",
+  "provider.workspace.metricEnrollments": "Enrollments",
+  "provider.workspace.metricEnrollmentsHint": "{active} active · {completed} completed",
+  "provider.workspace.metricActive": "Active now",
+  "provider.workspace.metricActiveHint": "Paid and in progress",
+  "provider.workspace.metricRevenue": "Revenue",
+  "provider.workspace.metricRevenueHint": "Gross enrollment value",
+  "provider.workspace.metricRating": "Rating",
+  "provider.workspace.metricRatingHint": "{count} reviews",
+  "provider.workspace.participantsCount": "{count} enrolled",
+  "provider.workspace.participantsHint":
+    "Everyone who joined this service. Message them or open their order.",
+  "provider.workspace.searchPlaceholder": "Search name, email or order…",
+  "provider.workspace.searchAria": "Search enrolled people",
+  "provider.workspace.emptyTitle": "No one has enrolled yet",
+  "provider.workspace.emptyText":
+    "Share the service to bring the first participants in.",
+  "provider.workspace.emptySearch": "No participants match this search.",
+  "provider.workspace.clearSearch": "Clear search",
+  "provider.workspace.emptyFilteredTitle": "No participants in this view",
+  "provider.workspace.emptyFilteredText":
+    "No one matches the selected status right now.",
+  "provider.workspace.showAll": "Show all",
+  "provider.workspace.person": "Person",
+  "provider.workspace.option": "Option",
+  "provider.workspace.enrolledOn": "Enrolled",
+  "provider.workspace.amount": "Amount",
+  "provider.workspace.status": "Status",
+  "provider.workspace.actions": "Actions",
+  "provider.workspace.message": "Message",
+  "provider.workspace.messageAria": "Message {name}",
+  "provider.workspace.openOrder": "Order",
+  "provider.workspace.openOrderAria": "Open order {order}",
+  "provider.workspace.offering": "Offerings",
+  "provider.workspace.offeringHint": "Enrollment per option",
+  "provider.workspace.noOptionsTitle": "No pricing options",
+  "provider.workspace.noOptionsText":
+    "Add a variant or timeline so clients can enroll.",
+  "provider.workspace.noOption": "General",
+  "provider.workspace.timelineDates": "{start} — {end}",
+  "provider.workspace.enrolled": "{count} enrolled",
+  "provider.workspace.enrolledOf": "{count} / {capacity} enrolled",
+  "provider.workspace.capacityAria": "{enrolled} of {capacity} seats filled",
+  "provider.workspace.openTimeline": "Open timeline",
+  "provider.workspace.reviews": "Reviews",
+  "provider.workspace.reviewsHint": "{count} total",
+  "provider.workspace.noReviewsTitle": "No reviews yet",
+  "provider.workspace.noReviewsText":
+    "Reviews appear here after clients confirm delivery.",
+
   // Service editor
   "provider.serviceEditor.editSubtitle":
     "Update your listing. Draft and rejected listings can be edited and resubmitted.",
@@ -364,7 +440,7 @@ const messages = {
     "This listing does not exist or does not belong to your account.",
   "provider.serviceEditor.statusTitle": "This listing is {status}",
   "provider.serviceEditor.statusText":
-    "Only draft or rejected listings can be edited. Approved listings should be paused or archived from My Services if you need to take them offline.",
+    "Listings under review or archived cannot be edited. Approval is decided by the review team; restore an archived listing before editing it.",
 
   // Clients
   "provider.clients.subtitle":

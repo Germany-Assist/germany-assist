@@ -363,6 +363,87 @@ const messages = {
     "{title} wird pausiert. Bestehende Bestellungen und Unterhaltungen sind nicht betroffen.",
   "provider.myServices.archiveConfirm": "Leistung archivieren",
 
+  // Service console (single listing view)
+  "provider.workspace.back": "Zurück zu den Leistungen",
+  "provider.workspace.backToServices": "Zurück zu Meine Leistungen",
+  "provider.workspace.loading": "Leistung wird geladen…",
+  "provider.workspace.loadError": "Diese Leistung konnte nicht geladen werden.",
+  "provider.workspace.notFoundTitle": "Leistung nicht verfügbar",
+  "provider.workspace.notFoundText":
+    "Sie wurde eventuell archiviert, entfernt oder gehört zu einem anderen Anbieter.",
+  "provider.workspace.edit": "Leistung bearbeiten",
+  "provider.workspace.submit": "Zur Prüfung einreichen",
+  "provider.workspace.share": "Teilen",
+  "provider.workspace.viewPublic": "Öffentliche Seite ansehen",
+  "provider.workspace.pause": "Leistung pausieren",
+  "provider.workspace.resume": "Leistung fortsetzen",
+  "provider.workspace.pausedToast":
+    "Leistung pausiert. Sie ist für Kundinnen und Kunden ausgeblendet.",
+  "provider.workspace.resumedToast": "Die Leistung ist wieder online.",
+  "provider.workspace.submittedToast": "Leistung zur Prüfung eingereicht.",
+  "provider.workspace.pausedNotice":
+    "Diese Leistung ist pausiert und im Katalog ausgeblendet. Bestehende Buchungen bleiben erhalten.",
+  "provider.workspace.pendingNotice":
+    "Diese Leistung wird geprüft. Bearbeiten ist bis zum Abschluss der Prüfung gesperrt.",
+  "provider.workspace.rejectedNotice":
+    "Diese Leistung wurde abgelehnt: {reason}",
+  "provider.workspace.rejectedFallback": "kein Grund angegeben",
+  "provider.workspace.draftNotice":
+    "Diese Leistung ist ein Entwurf. Vervollständige sie und reiche sie dann zur Prüfung ein.",
+  "provider.workspace.descriptionEmpty": "Noch keine Beschreibung.",
+  "provider.workspace.viewsCount": "{count} Aufrufe",
+  "provider.workspace.metricEnrollments": "Anmeldungen",
+  "provider.workspace.metricEnrollmentsHint":
+    "{active} aktiv · {completed} abgeschlossen",
+  "provider.workspace.metricActive": "Jetzt aktiv",
+  "provider.workspace.metricActiveHint": "Bezahlt und in Bearbeitung",
+  "provider.workspace.metricRevenue": "Umsatz",
+  "provider.workspace.metricRevenueHint": "Bruttowert der Anmeldungen",
+  "provider.workspace.metricRating": "Bewertung",
+  "provider.workspace.metricRatingHint": "{count} Bewertungen",
+  "provider.workspace.participantsCount": "{count} angemeldet",
+  "provider.workspace.participantsHint":
+    "Alle, die dieser Leistung beigetreten sind. Schreibe ihnen oder öffne ihre Bestellung.",
+  "provider.workspace.searchPlaceholder": "Name, E-Mail oder Bestellung suchen…",
+  "provider.workspace.searchAria": "Angemeldete Personen durchsuchen",
+  "provider.workspace.emptyTitle": "Noch niemand angemeldet",
+  "provider.workspace.emptyText":
+    "Teile die Leistung, um die ersten Teilnehmenden zu gewinnen.",
+  "provider.workspace.emptySearch":
+    "Keine Teilnehmenden passen zu dieser Suche.",
+  "provider.workspace.clearSearch": "Suche löschen",
+  "provider.workspace.emptyFilteredTitle":
+    "Keine Teilnehmenden in dieser Ansicht",
+  "provider.workspace.emptyFilteredText":
+    "Derzeit passt niemand zum gewählten Status.",
+  "provider.workspace.showAll": "Alle anzeigen",
+  "provider.workspace.person": "Person",
+  "provider.workspace.option": "Option",
+  "provider.workspace.enrolledOn": "Angemeldet",
+  "provider.workspace.amount": "Betrag",
+  "provider.workspace.status": "Status",
+  "provider.workspace.actions": "Aktionen",
+  "provider.workspace.message": "Nachricht",
+  "provider.workspace.messageAria": "Nachricht an {name}",
+  "provider.workspace.openOrder": "Bestellung",
+  "provider.workspace.openOrderAria": "Bestellung {order} öffnen",
+  "provider.workspace.offering": "Optionen",
+  "provider.workspace.offeringHint": "Anmeldungen pro Option",
+  "provider.workspace.noOptionsTitle": "Keine Preisoptionen",
+  "provider.workspace.noOptionsText":
+    "Füge eine Variante oder einen Zeitplan hinzu, damit sich Kunden anmelden können.",
+  "provider.workspace.noOption": "Allgemein",
+  "provider.workspace.timelineDates": "{start} — {end}",
+  "provider.workspace.enrolled": "{count} angemeldet",
+  "provider.workspace.enrolledOf": "{count} / {capacity} angemeldet",
+  "provider.workspace.capacityAria": "{enrolled} von {capacity} Plätzen belegt",
+  "provider.workspace.openTimeline": "Zeitplan öffnen",
+  "provider.workspace.reviews": "Bewertungen",
+  "provider.workspace.reviewsHint": "{count} insgesamt",
+  "provider.workspace.noReviewsTitle": "Noch keine Bewertungen",
+  "provider.workspace.noReviewsText":
+    "Bewertungen erscheinen hier, sobald Kunden die Lieferung bestätigen.",
+
   // Service editor
   "provider.serviceEditor.editSubtitle":
     "Aktualisiere deine Leistung. Entwürfe und abgelehnte Leistungen können bearbeitet und erneut eingereicht werden.",
@@ -375,7 +456,7 @@ const messages = {
     "Diese Leistung existiert nicht oder gehört nicht zu deinem Konto.",
   "provider.serviceEditor.statusTitle": "Status dieser Leistung: {status}",
   "provider.serviceEditor.statusText":
-    "Nur Entwürfe oder abgelehnte Leistungen können bearbeitet werden. Genehmigte Leistungen solltest du unter Meine Leistungen pausieren oder archivieren, wenn du sie offline nehmen möchtest.",
+    "Leistungen in Prüfung oder im Archiv können nicht bearbeitet werden. Über die Freigabe entscheidet das Prüfteam; stelle eine archivierte Leistung zuerst wieder her.",
 
   // Clients
   "provider.clients.subtitle":

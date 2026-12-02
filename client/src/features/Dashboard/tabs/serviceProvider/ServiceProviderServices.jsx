@@ -272,7 +272,7 @@ export default function ServiceProviderServices() {
               },
               {
                 label: t("provider.common.view"),
-                onClick: () => navigate(`/provider/service/${service.id}`),
+                onClick: () => navigate(`/dashboard/services/${service.id}`),
                 variant: "outline",
               },
             ]}

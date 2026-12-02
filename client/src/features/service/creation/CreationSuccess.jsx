@@ -58,7 +58,7 @@ const CreationSuccess = ({ serviceId, isEditMode, status }) => {
       <div className="mt-9 flex w-full max-w-sm flex-col gap-2">
         <button
           type="button"
-          onClick={() => navigate(`/provider/service/${serviceId}`)}
+          onClick={() => navigate(`/dashboard/services/${serviceId}`)}
           className="btn-primary"
         >
           {t("service.create.success.preview")}

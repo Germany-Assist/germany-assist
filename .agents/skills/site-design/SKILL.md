@@ -331,8 +331,9 @@ top-level tab.
 - **Service profile** (`/service/:serviceId`) — provider, gallery, description,
   variants or timelines, reviews, and the booking sidebar. Guest booking and
   favourites redirect to `/signin?next=…`; prices are EUR; payment is an
-  accessible dialog. Role variants exist at `/admin/service/:id` and
-  `/provider/service/:id`.
+  accessible dialog. Role variants exist at `/admin/service/:id` (admin) and
+  `/dashboard/services/:serviceId` (provider service console). The legacy
+  `/provider/service/:id` URL is a permanent redirect into the console.
 - **Provider profile** (`/service-provider/:providerId`) — public bio,
   conditional verified badge, rating/reviews, services, share, and
   client-only "Message provider". Do not expose private contact fields unless
@@ -370,8 +371,12 @@ top-level tab.
   link back to `/`; keep a visible escape hatch from every dashboard shell.
 - `/timeline/:timelineId` and `/provider/timeline/:id` — the order journey
   view for clients and providers.
-- `/admin/service/:id` and `/provider/service/:id` — role-specific service
-  management.
+- `/admin/service/:id` — admin service review.
+- `/dashboard/services/:serviceId` — provider service console: compact
+  thumbnail, enrollments/active/revenue/rating metrics, enrolled-people table
+  with message and order links, per-option seats and timeline feed links, and
+  listing actions (edit, pause, submit for review, share, public page).
+  `/provider/service/:id` redirects here.
 
 Rules for new pages:
 

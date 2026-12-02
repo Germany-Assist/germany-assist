@@ -61,7 +61,7 @@ function notificationLink(notification, role) {
     if (serviceId) return `/admin/service/${serviceId}`;
   }
   if (normalizedRole.startsWith("service_provider")) {
-    if (serviceId) return `/provider/service/${serviceId}`;
+    if (serviceId) return `/dashboard/services/${serviceId}`;
   }
   return null;
 }

@@ -180,6 +180,9 @@ export const sanitizeServiceProfile = async (service) => {
             isArchived,
             deadlineDate,
             maxParticipants,
+            ...(service.enrollmentCounts && {
+              participantCount: Number(service.enrollmentCounts?.[id] || 0),
+            }),
           }),
         ) ?? [])
       : undefined;
@@ -193,6 +196,9 @@ export const sanitizeServiceProfile = async (service) => {
             label,
             deliveryTime,
             price: parseFloat(price),
+            ...(service.enrollmentCounts && {
+              participantCount: Number(service.enrollmentCounts?.[id] || 0),
+            }),
           }),
         ) ?? [])
       : undefined;
@@ -212,6 +218,12 @@ export const sanitizeServiceProfile = async (service) => {
     mediaOrder: Array.isArray(service.mediaOrder) ? service.mediaOrder : [],
     purchaseCount: Number(service.purchaseCount || 0),
     activeStudents: Number(attributeValue(service, "activeStudents") || 0),
+    ...(attributeValue(service, "completedCount") !== undefined && {
+      completedCount: Number(attributeValue(service, "completedCount") || 0),
+    }),
+    ...(attributeValue(service, "revenue") !== undefined && {
+      revenue: Number(attributeValue(service, "revenue") || 0),
+    }),
     priceLocked: Boolean(
       service.priceLocked || Number(service.purchaseCount || 0) > 0,
     ),
