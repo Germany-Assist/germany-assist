@@ -517,6 +517,18 @@ export default function SignedInHome() {
       const pendingServices = data.services.filter((service) =>
         ["pending", "draft", "rejected"].includes(service.status),
       ).length;
+      if (unreadNotifications > 0) {
+        list.push({
+          icon: Bell,
+          title: `${unreadNotifications} ${t("home.unreadNotificationsLower", "unread notification(s)")}`,
+          description: t(
+            "home.catchUp",
+            "See what changed since your last visit.",
+          ),
+          to: "/dashboard/notifications",
+          cta: t("home.viewNotifications", "View notifications"),
+        });
+      }
       if (pendingServices > 0) {
         list.push({
           icon: Briefcase,
