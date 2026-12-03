@@ -369,19 +369,24 @@ top-level tab.
   Profile, Verification Centre, Settings, Guide. `service_provider_root` and
   `service_provider_rep` both have access. The topbar and sidebar footer both
   link back to `/`; keep a visible escape hatch from every dashboard shell.
-- `/timeline/:timelineId` — the order journey view for clients.
-  `/provider/timeline/:id` resolves the owning service and redirects into the
-  provider timeline workspace below.
+- `/timeline/:timelineId` — the client timeline feed: provider updates are
+  highlighted with a provider badge, sorted newest first, with inline comment
+  threads and replies. `/provider/timeline/:id` resolves the owning service and
+  redirects into the provider timeline workspace below.
 - `/admin/service/:id` — admin service review.
 - `/dashboard/services/:serviceId` — provider service console: compact
   thumbnail, enrollments/active/revenue/rating metrics, enrolled-people table
   with message and order links, tier cards with seats and an Open timeline
-  action, and listing actions (edit, pause, submit for review, share, public
-  page). `/provider/service/:id` redirects here.
+  action, plus `Current timelines` / `Previous timelines` buttons, and listing
+  actions (edit, pause, submit for review, share, public page).
+  `/provider/service/:id` redirects here.
+- `/dashboard/services/:serviceId/timelines` — timeline index with Current and
+  Previous tabs; ended and archived timelines land in Previous.
 - `/dashboard/services/:serviceId/timelines/:timelineId` — Patreon-style
   timeline workspace: tier header and capacity, Updates and Members tabs, a
-  post composer with pinning, the update feed with inline comment threads the
-  provider can reply to, and a member table with message/order actions.
+  post composer with pinning, the update feed (newest first, provider posts
+  highlighted) with inline comment threads the provider can reply to, and a
+  member table with message/order actions.
 
 Rules for new pages:
 

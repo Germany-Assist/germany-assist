@@ -19,10 +19,40 @@ test("guest home shows real services and honest copy", async ({ page }) => {
   await expect(page.getByText(/match rate/i)).toHaveCount(0);
 });
 
-test("service profile keeps the gallery compact and booking reachable", async ({
+test("client timeline highlights provider updates, newest first, with replies", async ({
   page,
 }) => {
-  await page.goto("/service/srv_1");
+  await installApiMocks(page, { role: "client" });
+  await page.goto("/timeline/tl_1");
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: /april sprint/i }),
+  ).toBeVisible();
+  await expect(page.getByText(/pia provider/i).first()).toBeVisible();
+
+  const newest = page.locator("article").first();
+  await expect(newest).toContainText(/welcome to the april sprint/i);
+  await expect(newest.getByText(/^provider$/i)).toBeVisible();
+
+  await newest.getByRole("button", { name: /1 comment/i }).click();
+  await expect(
+    page.getByText(/how do i prepare for the first session/i),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: /^reply$/i }).first().click();
+  await expect(page.getByText(/replying to carla client/i)).toBeVisible();
+  await page
+    .getByLabel(/write a comment/i)
+    .fill("Bring your passport and transcript to the first session.");
+  await page.getByRole("button", { name: /send message/i }).click();
+  await expect(
+    page.getByText(/bring your passport and transcript/i),
+  ).toBeVisible();
+});
+
+test("service profile keeps the gallery compact and booking reachable", async ({
+  page,
+}) => {  await page.goto("/service/srv_1");
 
   await expect(
     page.getByRole("heading", { level: 1, name: /relocation package/i }),

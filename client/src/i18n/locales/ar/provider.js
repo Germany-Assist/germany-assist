@@ -1134,6 +1134,25 @@ const messages = {
   "provider.workspace.newUpdate": "تحديث جديد",
 
   "provider.timeline.title": "الجدول الزمني",
+  "provider.timeline.allTitle": "الجداول الزمنية",
+  "provider.timeline.allSubtitle": "كل الدفعات الخاصة بـ {service}",
+  "provider.timeline.currentTimelines": "الجداول الحالية",
+  "provider.timeline.previousTimelines": "الجداول السابقة",
+  "provider.timeline.tabCurrent": "الحالية",
+  "provider.timeline.tabPrevious": "السابقة",
+  "provider.timeline.noCurrentTitle": "لا توجد جداول حالية",
+  "provider.timeline.noCurrentText":
+    "كل الجداول لهذه الخدمة انتهت أو تمت أرشفتها.",
+  "provider.timeline.noPreviousTitle": "لا توجد جداول سابقة",
+  "provider.timeline.noPreviousText":
+    "تنتقل الجداول إلى هنا بعد تاريخ انتهائها أو عند أرشفتها.",
+  "provider.timeline.createFirst": "إنشاء جدول زمني",
+  "provider.timeline.upcoming": "قادم",
+  "provider.timeline.ongoing": "جارٍ",
+  "provider.timeline.ended": "منتهٍ",
+  "provider.timeline.archived": "مؤرشف",
+  "provider.timeline.membersAndCapacity":
+    "{count} مسجل · {capacity} مقعدًا",
   "provider.timeline.redirectFailed":
     "تعذر فتح هذا الجدول الزمني. ربما تمت أرشفته.",
   "provider.timeline.backToServices": "العودة إلى خدماتي",

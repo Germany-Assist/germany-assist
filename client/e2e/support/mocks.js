@@ -379,7 +379,7 @@ export const providerTimelineService = {
   title: "Scholarship Application Sprint",
   description: "A four-week sprint that gets your application ready to submit.",
   type: "timeline",
-  purchaseCount: 2,
+  purchaseCount: 7,
   activeStudents: 1,
   completedCount: 1,
   revenue: 298,
@@ -411,6 +411,18 @@ export const providerTimelineService = {
       participantCount: 0,
       isArchived: false,
     },
+    {
+      id: "tl_old",
+      serviceId: "srv_timeline",
+      label: "October Sprint",
+      price: 129,
+      startDate: "2026-10-01T10:00:00.000Z",
+      endDate: "2026-10-28T10:00:00.000Z",
+      deadlineDate: "2026-09-18T10:00:00.000Z",
+      maxParticipants: 10,
+      participantCount: 5,
+      isArchived: true,
+    },
   ],
 };
 
@@ -421,6 +433,15 @@ export const providerTimelinePosts = [
       "Welcome to the April Sprint. Read the checklist before our first session.",
     commentsCount: 1,
     createdAt: "2026-11-22T10:00:00.000Z",
+    isPinned: false,
+    assets: [],
+  },
+  {
+    id: "post_0",
+    description:
+      "Earlier update: the syllabus and session calendar are now published.",
+    commentsCount: 0,
+    createdAt: "2026-11-10T10:00:00.000Z",
     isPinned: false,
     assets: [],
   },
@@ -659,6 +680,22 @@ export async function installApiMocks(page, options = {}) {
         isArchived: false,
         posts: {
           id: "tl_1",
+          posts: [...addedTimelinePosts, ...providerTimelinePosts],
+        },
+        pinnedPosts: { id: "tl_1", posts: [] },
+      });
+    }
+    if (path === "/service/timeline/client/readTimeline/tl_1") {
+      return json(route, {
+        success: true,
+        posts: {
+          id: "tl_1",
+          serviceId: "srv_timeline",
+          label: "April Sprint",
+          serviceTitle: "Scholarship Application Sprint",
+          startDate: "2027-01-04T10:00:00.000Z",
+          endDate: "2027-01-31T10:00:00.000Z",
+          provider: { id: "sp_1", name: "Pia Provider", image: null },
           posts: [...addedTimelinePosts, ...providerTimelinePosts],
         },
         pinnedPosts: { id: "tl_1", posts: [] },

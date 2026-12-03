@@ -1159,6 +1159,25 @@ const messages = {
   "provider.workspace.newUpdate": "Neues Update",
 
   "provider.timeline.title": "Timeline",
+  "provider.timeline.allTitle": "Timelines",
+  "provider.timeline.allSubtitle": "Alle Kohorten für {service}",
+  "provider.timeline.currentTimelines": "Aktuelle Timelines",
+  "provider.timeline.previousTimelines": "Vergangene Timelines",
+  "provider.timeline.tabCurrent": "Aktuell",
+  "provider.timeline.tabPrevious": "Vergangen",
+  "provider.timeline.noCurrentTitle": "Keine aktuellen Timelines",
+  "provider.timeline.noCurrentText":
+    "Alle Timelines dieses Services sind beendet oder archiviert.",
+  "provider.timeline.noPreviousTitle": "Keine vergangenen Timelines",
+  "provider.timeline.noPreviousText":
+    "Timelines erscheinen hier nach ihrem Enddatum oder wenn du sie archivierst.",
+  "provider.timeline.createFirst": "Timeline erstellen",
+  "provider.timeline.upcoming": "Bevorstehend",
+  "provider.timeline.ongoing": "Laufend",
+  "provider.timeline.ended": "Beendet",
+  "provider.timeline.archived": "Archiviert",
+  "provider.timeline.membersAndCapacity":
+    "{count} angemeldet · {capacity} Plätze",
   "provider.timeline.redirectFailed":
     "Diese Timeline konnte nicht geöffnet werden. Sie wurde möglicherweise archiviert.",
   "provider.timeline.backToServices": "Zurück zu meinen Services",

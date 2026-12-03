@@ -214,6 +214,19 @@ test("provider timeline console exposes the tier and opens its workspace", async
     page.getByText(/april sprint/i).filter({ visible: true }).first(),
   ).toBeVisible();
 
+  await expect(
+    page.getByRole("link", { name: /current timelines/i }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: /previous timelines/i }).click();
+  await expect(page).toHaveURL(/\?view=previous$/);
+  await expect(
+    page.getByText(/october sprint/i).filter({ visible: true }).first(),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/^archived$/i).filter({ visible: true }).first(),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: /^current/i }).click();
   await page.getByRole("link", { name: /open timeline/i }).first().click();
   await expect(page).toHaveURL(
     /\/dashboard\/services\/srv_timeline\/timelines\/tl_1$/,
@@ -236,13 +249,19 @@ test("provider can post updates, reply to comments and see timeline members", as
   await expect(
     page.getByRole("button", { name: /^post update$/i }).filter({ visible: true }).first(),
   ).toBeVisible();
+  await expect(page.locator("article").first()).toContainText(
+    /welcome to the april sprint/i,
+  );
+  await expect(
+    page.locator("article").first().getByText(/^provider$/i),
+  ).toBeVisible();
 
   await page.getByRole("button", { name: /1 comment/i }).click();
   await expect(page.getByText(/how do i prepare for the first session/i)).toBeVisible();
   await page
     .getByLabel(/write a comment/i)
     .fill("Bring your passport and transcript.");
-  await page.getByRole("button", { name: /^send$/i }).click();
+  await page.getByRole("button", { name: /send message/i }).click();
   await expect(
     page.getByText(/bring your passport and transcript/i),
   ).toBeVisible();

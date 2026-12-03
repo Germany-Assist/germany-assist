@@ -358,6 +358,54 @@ describe("E2E: create and publish a service", () => {
     assert.equal(otherThread.status, 403);
   });
 
+  it("shows archived timelines only in the provider service console", async () => {
+    const provider = await createProvider();
+    const subcategory = await firstSubcategory();
+    const now = Date.now();
+    const day = 24 * 60 * 60 * 1000;
+
+    const created = await request(app)
+      .post("/api/service/provider")
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({
+        title: "E2E Archived Timeline",
+        description: "A timeline service used to test previous cohorts.",
+        type: "timeline",
+        subcategoryId: hashIdUtil.hashIdEncode(subcategory.id),
+        timelines: [
+          {
+            label: "Old intake",
+            price: 99,
+            maxParticipants: 12,
+            deadlineDate: new Date(now + day).toISOString(),
+            startDate: new Date(now + 2 * day).toISOString(),
+            endDate: new Date(now + 30 * day).toISOString(),
+          },
+        ],
+      });
+
+    assert.equal(created.status, 201);
+    const serviceId = hashIdUtil.hashIdDecode(created.body.data.id);
+    await db.Service.update({ status: "approved" }, { where: { id: serviceId } });
+    const timeline = await db.Timeline.findOne({ where: { serviceId } });
+    await timeline.update({ isArchived: true });
+
+    const providerView = await request(app)
+      .get(`/api/service/provider/services/${created.body.data.id}`)
+      .set("Authorization", `Bearer ${provider.token}`);
+
+    assert.equal(providerView.status, 200);
+    assert.equal(providerView.body.timelines.length, 1);
+    assert.equal(providerView.body.timelines[0].isArchived, true);
+
+    const publicView = await request(app).get(
+      `/api/service/${created.body.data.id}`,
+    );
+
+    assert.equal(publicView.status, 200);
+    assert.equal(publicView.body.timelines.length, 0);
+  });
+
   it("returns provider services instead of treating 'provider' as a service id", async () => {
     const provider = await createProvider();
     const subcategory = await firstSubcategory();

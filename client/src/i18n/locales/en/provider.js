@@ -1131,6 +1131,24 @@ const messages = {
   "provider.workspace.newUpdate": "New update",
 
   "provider.timeline.title": "Timeline",
+  "provider.timeline.allTitle": "Timelines",
+  "provider.timeline.allSubtitle": "Every cohort for {service}",
+  "provider.timeline.currentTimelines": "Current timelines",
+  "provider.timeline.previousTimelines": "Previous timelines",
+  "provider.timeline.tabCurrent": "Current",
+  "provider.timeline.tabPrevious": "Previous",
+  "provider.timeline.noCurrentTitle": "No current timelines",
+  "provider.timeline.noCurrentText":
+    "Every timeline for this service has ended or been archived.",
+  "provider.timeline.noPreviousTitle": "No previous timelines",
+  "provider.timeline.noPreviousText":
+    "Timelines move here after their end date or when you archive them.",
+  "provider.timeline.createFirst": "Create a timeline",
+  "provider.timeline.upcoming": "Upcoming",
+  "provider.timeline.ongoing": "Ongoing",
+  "provider.timeline.ended": "Ended",
+  "provider.timeline.archived": "Archived",
+  "provider.timeline.membersAndCapacity": "{count} enrolled · {capacity} seats",
   "provider.timeline.redirectFailed":
     "This timeline could not be opened. It may have been archived.",
   "provider.timeline.backToServices": "Back to My Services",

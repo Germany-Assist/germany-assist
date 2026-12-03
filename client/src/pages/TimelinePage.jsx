@@ -3,116 +3,156 @@ import NavigationBar from "../components/ui/NavigationBar";
 import TimelineView from "../features/timeline/timelineView";
 import { fetchTimelineApi } from "../api/profile";
 import { useParams } from "react-router-dom";
-import banner from "../../src/assets/placeholders/t4.avif";
-import { Loader2 } from "lucide-react";
+import { CalendarDays, Loader2, RefreshCw, Sparkles } from "lucide-react";
 import { useT } from "../i18n";
+
+const formatDate = (value) => {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleDateString(undefined, {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+};
 
 const TimelinePage = () => {
   const t = useT();
+  const { timelineId } = useParams();
   const [data, setData] = useState({
     posts: { posts: [] },
     pinnedPosts: { posts: [] },
   });
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [fetchingMore, setFetchingMore] = useState(false);
-  const [page, setPage] = useState(0);
-  const [hasMore, setHasMore] = useState(true);
-  const { timelineId } = useParams();
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
 
-  // Initial Fetch (Page 0 handles Pinned + First 5-10 Posts)
   useEffect(() => {
+    let active = true;
     const loadInitial = async () => {
       setLoading(true);
+      setError("");
       try {
         const response = await fetchTimelineApi(timelineId, 0);
+        if (!active) return;
         setData(response);
-
-        // If the initial posts count is 0 or low, we might not have more
         const initialPostsCount = response?.posts?.posts?.length || 0;
         setHasMore(initialPostsCount > 0);
-        setPage(1); // Set to 1 for the first 'Load More' trigger
-      } catch (error) {
-        console.error("Initial load failed:", error);
+        setPage(1);
+      } catch (err) {
+        if (active) {
+          setError(err?.response?.data?.message || err?.message || "");
+        }
+      } finally {
+        if (active) setLoading(false);
       }
-      setLoading(false);
     };
     loadInitial();
+    return () => {
+      active = false;
+    };
   }, [timelineId]);
 
-  // Infinite Scroll Triggered by TimelineView
   const loadMorePosts = async () => {
     if (fetchingMore || !hasMore) return;
     setFetchingMore(true);
     try {
       const response = await fetchTimelineApi(timelineId, page);
-
       const newPosts = response?.posts?.posts || [];
       if (newPosts.length > 0) {
         setData((prev) => ({
           ...prev,
           posts: {
             ...prev.posts,
-            posts: [...prev.posts.posts, ...newPosts],
+            posts: [...(prev.posts?.posts || []), ...newPosts],
           },
         }));
-        setPage((prevPage) => prevPage + 1);
+        setPage((current) => current + 1);
       } else {
         setHasMore(false);
       }
-    } catch (error) {
-      console.error("Failed to load more:", error);
+    } catch {
       setHasMore(false);
     } finally {
       setFetchingMore(false);
     }
   };
 
-  if (loading)
-    return (
-      <div className="h-screen flex items-center justify-center bg-white ">
-        <div className="flex flex-col items-center gap-4">
-          <Loader2 className="w-10 h-10 text-ink-900 animate-spin" />
-          <span className="text-[10px] uppercase font-semibold tracking-[0.3em] text-ink-900">
-            Syncing Timeline
-          </span>
-        </div>
-      </div>
-    );
+  const timeline = data?.posts || {};
+  const provider = timeline.provider || null;
+  const title =
+    timeline.label || timeline.serviceTitle || t("timeline.relocationJourney");
+  const start = formatDate(timeline.startDate);
+  const end = formatDate(timeline.endDate);
 
   return (
-    <div className="min-h-screen bg-white transition-colors duration-700 ease-in-out">
+    <div className="min-h-screen bg-white text-start text-ink-900">
       <NavigationBar />
 
-      <main className="pt-24 pb-20">
-        {/* Banner Section */}
-        <div className="px-6 mb-12">
-          <div className="max-w-7xl mx-auto relative h-64 md:h-80 overflow-hidden rounded-2xl border border-paper-line shadow-2xl">
-            <img
-              src={banner}
-              alt={t("timeline.berlinAlt", "Berlin architecture")}
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-light-950 via-transparent to-transparent opacity-80" />
-            <div className="absolute bottom-10 left-10">
-              <h1 className="text-4xl md:text-5xl font-light text-ink-950 tracking-tight">
-                {t("timeline.relocationJourney", "Relocation Journey")}
-              </h1>
-            </div>
+      <main className="mx-auto max-w-[900px] px-4 pb-20 pt-28 sm:px-6">
+        <header className="mb-8 border-b border-paper-line pb-7">
+          <div className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-paper-subtle px-3 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-ink-500">
+            <Sparkles size={11} aria-hidden="true" />
+            {t("service.timeline.providerBadge")}
           </div>
-        </div>
+          <h1 className="m-0 font-display text-[34px] leading-[1.08] tracking-[-0.02em] text-ink-950 sm:text-[44px]">
+            {title}
+          </h1>
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12.5px] text-ink-500">
+            {provider?.name && (
+              <span className="font-semibold text-ink-800">
+                {provider.name}
+              </span>
+            )}
+            {timeline.serviceTitle && <span>{timeline.serviceTitle}</span>}
+            {start && end && (
+              <span className="inline-flex items-center gap-1">
+                <CalendarDays size={13} aria-hidden="true" />
+                {start} — {end}
+              </span>
+            )}
+          </div>
+        </header>
 
-        <section className="max-w-7xl mx-auto px-6">
+        {loading ? (
+          <div className="flex flex-col items-center justify-center gap-3 py-24 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-500">
+            <Loader2
+              size={22}
+              className="animate-spin motion-reduce:animate-none"
+              aria-hidden="true"
+            />
+            {t("service.timeline.loading")}
+          </div>
+        ) : error ? (
+          <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-[13px] text-rose-700">
+            <p className="m-0 font-semibold">{t("timeline.loadErrorTitle")}</p>
+            <p className="mt-1 text-[12px]">{error}</p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl border border-rose-300 px-3.5 text-[12px] font-semibold text-rose-800 hover:bg-white"
+            >
+              <RefreshCw size={13} aria-hidden="true" />
+              {t("provider.common.refresh")}
+            </button>
+          </div>
+        ) : (
           <TimelineView
-            data={data}
-            loadMore={loadMorePosts}
+            posts={data?.posts?.posts || []}
+            pinnedPosts={data?.pinnedPosts?.posts || []}
+            provider={provider}
             hasMore={hasMore}
             isFetching={fetchingMore}
+            loadMore={loadMorePosts}
           />
-        </section>
+        )}
       </main>
 
-      <footer className="py-12 border-t border-paper-line text-center">
-        <p className="text-sm text-ink-500 font-light tracking-widest uppercase">
+      <footer className="border-t border-paper-line py-10 text-center">
+        <p className="m-0 text-[10px] font-semibold uppercase tracking-[0.24em] text-ink-400">
           © 2026 Germany Assist
         </p>
       </footer>

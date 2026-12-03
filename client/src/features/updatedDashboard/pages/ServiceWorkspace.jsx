@@ -6,6 +6,7 @@ import {
   CalendarDays,
   ExternalLink,
   Eye,
+  History,
   MessageSquare,
   PackageCheck,
   PauseCircle,
@@ -188,6 +189,26 @@ export default function ServiceWorkspace() {
     },
     [options, t],
   );
+
+  const timelineBuckets = useMemo(() => {
+    if (service?.type !== "timeline") {
+      return { current: [], previous: [] };
+    }
+    const now = Date.now();
+    const current = [];
+    const previous = [];
+    options.forEach((timeline) => {
+      const end = timeline.endDate
+        ? new Date(timeline.endDate).getTime()
+        : 0;
+      if (timeline.isArchived || (end && end < now)) previous.push(timeline);
+      else current.push(timeline);
+    });
+    return { current, previous };
+  }, [options, service]);
+
+  const currentOptions =
+    service?.type === "timeline" ? timelineBuckets.current : options;
 
   const publicUrl = useMemo(() => {
     if (typeof window === "undefined") return "";
@@ -477,6 +498,29 @@ export default function ServiceWorkspace() {
           tone={C.sky}
         />
       </div>
+
+      {service.type === "timeline" && (
+        <div className="flex flex-wrap gap-2">
+          <Link
+            to={`/dashboard/services/${service.id}/timelines?view=current`}
+            className="ga-btn ga-btn-primary"
+            style={{ minHeight: "40px" }}
+          >
+            <CalendarDays size={14} aria-hidden="true" />
+            {t("provider.timeline.currentTimelines")}
+            <Badge tone="gray">{timelineBuckets.current.length}</Badge>
+          </Link>
+          <Link
+            to={`/dashboard/services/${service.id}/timelines?view=previous`}
+            className="ga-btn ga-btn-secondary"
+            style={{ minHeight: "40px" }}
+          >
+            <History size={14} aria-hidden="true" />
+            {t("provider.timeline.previousTimelines")}
+            <Badge tone="gray">{timelineBuckets.previous.length}</Badge>
+          </Link>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_340px]">
         {/* Enrolled people — count, list, and a way to reach each client. */}
@@ -793,31 +837,45 @@ export default function ServiceWorkspace() {
                 ) : undefined
               }
             />
-            {options.length === 0 ? (
+            {currentOptions.length === 0 ? (
               <EmptyState
                 title={
                   service.type === "timeline"
-                    ? t("provider.workspace.noTimelinesTitle")
+                    ? options.length > 0
+                      ? t("provider.timeline.noCurrentTitle")
+                      : t("provider.workspace.noTimelinesTitle")
                     : t("provider.workspace.noOptionsTitle")
                 }
                 text={
                   service.type === "timeline"
-                    ? t("provider.workspace.noTimelinesText")
+                    ? options.length > 0
+                      ? t("provider.timeline.noCurrentText")
+                      : t("provider.workspace.noTimelinesText")
                     : t("provider.workspace.noOptionsText")
                 }
                 action={
                   service.type === "timeline" ? (
-                    <Link to="/dashboard/services/timelines">
-                      <Button variant="secondary" icon={CalendarDays}>
-                        {t("provider.workspace.createTimeline")}
-                      </Button>
-                    </Link>
+                    options.length > 0 ? (
+                      <Link
+                        to={`/dashboard/services/${service.id}/timelines?view=previous`}
+                      >
+                        <Button variant="secondary" icon={History}>
+                          {t("provider.timeline.previousTimelines")}
+                        </Button>
+                      </Link>
+                    ) : (
+                      <Link to="/dashboard/services/timelines">
+                        <Button variant="secondary" icon={CalendarDays}>
+                          {t("provider.workspace.createTimeline")}
+                        </Button>
+                      </Link>
+                    )
                   ) : undefined
                 }
               />
             ) : (
               <div>
-                {options.map((option) => {
+                {currentOptions.map((option) => {
                   const enrolled = Number(option.participantCount) || 0;
                   const capacity = Number(option.maxParticipants) || 0;
                   const fill = capacity

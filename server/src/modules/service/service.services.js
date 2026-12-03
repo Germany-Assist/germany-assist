@@ -498,7 +498,11 @@ async function getServiceByIdPublic(id) {
   return service.toJSON();
 }
 
-async function getServiceProfileForAdminAndSP(id, SPID) {
+async function getServiceProfileForAdminAndSP(
+  id,
+  SPID,
+  { includeArchivedTimelines = false } = {},
+) {
   const where = { id };
   if (SPID) where.serviceProviderId = SPID;
   const service = await serviceRepository.findOne({
@@ -520,7 +524,9 @@ async function getServiceProfileForAdminAndSP(id, SPID) {
       },
       {
         model: db.Timeline,
-        where: { isArchived: false },
+        ...(includeArchivedTimelines
+          ? {}
+          : { where: { isArchived: false } }),
         as: "timelines",
         required: false,
       },

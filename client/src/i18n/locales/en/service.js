@@ -312,6 +312,19 @@ const messages = {
   "service.timeline.placeholder": "Type a message...",
   "service.timeline.you": "You",
   "service.timeline.send": "Send message",
+  "service.timeline.providerBadge": "Provider",
+  "service.timeline.loading": "Loading timeline…",
+  "service.timeline.loadingComments": "Loading comments…",
+  "service.timeline.noComments": "No comments yet. Start the conversation.",
+  "service.timeline.reply": "Reply",
+  "service.timeline.replyingTo": "Replying to {name}",
+  "service.timeline.cancelReply": "Cancel reply",
+  "service.timeline.replyPlaceholder": "Write a reply…",
+  "service.timeline.commentPlaceholder": "Write a comment…",
+  "service.timeline.pinned": "Pinned",
+  "service.timeline.emptyFeed": "No updates yet",
+  "service.timeline.emptyFeedHint":
+    "Updates from your provider will appear here.",
 
   /* ---------- Gamified paths: UI ---------- */
   "service.paths.picker.profession": "Your profession",

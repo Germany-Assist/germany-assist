@@ -10,26 +10,22 @@ import {
   ArrowLeft,
   CalendarDays,
   CheckCircle2,
-  CornerDownRight,
   ExternalLink,
-  Loader2,
   MessageSquare,
   PencilLine,
   Pin,
   RefreshCw,
   Send,
   Users,
-  X,
 } from "lucide-react";
 import PLACEHOLDER from "../../../assets/placeholders/placeholder.png";
 import {
-  createTimelineComment,
   createTimelinePost,
-  getTimelinePostComments,
   providerPrivateView,
   serviceProviderGetAllOrders,
   viewTimeline,
 } from "../../../api/serviceProviderApis";
+import TimelineView from "../../timeline/timelineView";
 import { useT } from "../../../i18n";
 import {
   PageHeader,
@@ -110,208 +106,6 @@ const listingLabelKey = (service) => {
   }
 };
 
-function CommentThread({
-  post,
-  thread,
-  replyTo,
-  draft,
-  sending,
-  onDraftChange,
-  onReply,
-  onCancelReply,
-  onSend,
-  t,
-}) {
-  const comments = useMemo(() => thread?.items || [], [thread?.items]);
-  const ordered = useMemo(
-    () =>
-      [...comments].sort(
-        (a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0),
-      ),
-    [comments],
-  );
-  const repliesByParent = useMemo(() => {
-    const map = new Map();
-    ordered.forEach((comment) => {
-      if (!comment.parentId) return;
-      if (!map.has(comment.parentId)) map.set(comment.parentId, []);
-      map.get(comment.parentId).push(comment);
-    });
-    return map;
-  }, [ordered]);
-  const replyIds = useMemo(
-    () => new Set(ordered.map((comment) => comment.id)),
-    [ordered],
-  );
-  const roots = ordered.filter(
-    (comment) => !comment.parentId || !replyIds.has(comment.parentId),
-  );
-
-  const nameFor = (comment) =>
-    [comment.user?.firstName, comment.user?.lastName]
-      .filter(Boolean)
-      .join(" ") || t("home.roleClient");
-
-  const renderComment = (comment, depth = 0) => (
-    <div key={comment.id} style={{ marginLeft: depth ? "26px" : 0 }}>
-      <div
-        style={{
-          display: "flex",
-          gap: "8px",
-          alignItems: "flex-start",
-          padding: "9px 0",
-          borderTop: `1px solid ${C.soft}`,
-        }}
-      >
-        <Avatar name={nameFor(comment)} size={depth ? 24 : 28} />
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "7px",
-              flexWrap: "wrap",
-            }}
-          >
-            <span style={{ fontSize: "12px", fontWeight: 600 }}>
-              {nameFor(comment)}
-            </span>
-            <span style={{ fontSize: "10.5px", color: C.muted }}>
-              {formatDate(comment.createdAt)}
-            </span>
-          </div>
-          <p
-            style={{
-              margin: "3px 0 0",
-              fontSize: "12.5px",
-              lineHeight: 1.55,
-              color: C.text,
-              whiteSpace: "pre-wrap",
-              overflowWrap: "anywhere",
-            }}
-          >
-            {comment.commentBody}
-          </p>
-          {depth === 0 && (
-            <button
-              type="button"
-              onClick={() => onReply(post.id, comment)}
-              style={{
-                marginTop: "4px",
-                border: 0,
-                background: "transparent",
-                padding: 0,
-                color: C.muted,
-                fontSize: "10.5px",
-                fontWeight: 600,
-                cursor: "pointer",
-              }}
-            >
-              {t("provider.timeline.reply")}
-            </button>
-          )}
-        </div>
-      </div>
-      {(repliesByParent.get(comment.id) || []).map((reply) =>
-        renderComment(reply, depth + 1),
-      )}
-    </div>
-  );
-
-  if (thread?.loading) {
-    return <Loading label={t("provider.timeline.loadingComments")} />;
-  }
-
-  if (thread?.error) {
-    return <ErrorBox>{thread.error}</ErrorBox>;
-  }
-
-  return (
-    <div style={{ padding: "10px 4px 2px" }}>
-      {ordered.length === 0 ? (
-        <p style={{ margin: 0, fontSize: "12px", color: C.muted }}>
-          {t("provider.timeline.noComments")}
-        </p>
-      ) : (
-        <div>{roots.map((comment) => renderComment(comment))}</div>
-      )}
-
-      {replyTo?.postId === post.id && (
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "6px",
-            marginTop: "8px",
-            fontSize: "11px",
-            color: C.muted,
-          }}
-        >
-          <CornerDownRight size={12} />
-          {t("provider.timeline.replyingTo", {
-            name:
-              [replyTo.comment?.user?.firstName, replyTo.comment?.user?.lastName]
-                .filter(Boolean)
-                .join(" ") || t("home.roleClient"),
-          })}
-          <button
-            type="button"
-            onClick={onCancelReply}
-            aria-label={t("provider.timeline.cancelReply")}
-            style={{
-              border: 0,
-              background: "transparent",
-              color: C.muted,
-              cursor: "pointer",
-              padding: "0 2px",
-            }}
-          >
-            <X size={12} />
-          </button>
-        </div>
-      )}
-
-      <div
-        style={{
-          display: "flex",
-          gap: "6px",
-          alignItems: "flex-end",
-          marginTop: "8px",
-        }}
-      >
-        <Textarea
-          rows={1}
-          value={draft}
-          maxLength={500}
-          placeholder={
-            replyTo?.postId === post.id
-              ? t("provider.timeline.replyPlaceholder")
-              : t("provider.timeline.commentPlaceholder")
-          }
-          aria-label={t("provider.timeline.commentPlaceholder")}
-          onChange={(event) => onDraftChange(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.shiftKey) {
-              event.preventDefault();
-              onSend(post.id);
-            }
-          }}
-          style={{ minHeight: "38px", resize: "none", flex: 1 }}
-        />
-        <Button
-          icon={Send}
-          loading={sending}
-          disabled={!draft.trim()}
-          onClick={() => onSend(post.id)}
-          style={{ padding: "0 12px", flexShrink: 0 }}
-        >
-          {t("provider.timeline.send")}
-        </Button>
-      </div>
-    </div>
-  );
-}
-
 export default function TimelineWorkspace() {
   const t = useT();
   const { serviceId, timelineId } = useParams();
@@ -340,11 +134,6 @@ export default function TimelineWorkspace() {
   const [pinPost, setPinPost] = useState(false);
   const [posting, setPosting] = useState(false);
 
-  const [openPostId, setOpenPostId] = useState(null);
-  const [threads, setThreads] = useState({});
-  const [commentDrafts, setCommentDrafts] = useState({});
-  const [replyTo, setReplyTo] = useState(null);
-  const [sendingCommentFor, setSendingCommentFor] = useState(null);
 
   const timeline = useMemo(() => {
     if (!service) return null;
@@ -458,37 +247,7 @@ export default function TimelineWorkspace() {
     }
   };
 
-  const toggleThread = async (post) => {
-    if (openPostId === post.id) {
-      setOpenPostId(null);
-      return;
-    }
-    setOpenPostId(post.id);
-    setReplyTo(null);
-    if (threads[post.id]?.items) return;
-    setThreads((current) => ({
-      ...current,
-      [post.id]: { loading: true, items: [], error: "" },
-    }));
-    try {
-      const data = await getTimelinePostComments(post.id);
-      setThreads((current) => ({
-        ...current,
-        [post.id]: { loading: false, items: Array.isArray(data) ? data : [] },
-      }));
-    } catch (err) {
-      setThreads((current) => ({
-        ...current,
-        [post.id]: {
-          loading: false,
-          items: [],
-          error: errorText(err, t),
-        },
-      }));
-    }
-  };
-
-  const bumpCommentCount = (postId, delta) => {
+  const handleCommentAdded = useCallback((postId, delta) => {
     const update = (list) =>
       list.map((item) =>
         item.id === postId
@@ -503,35 +262,7 @@ export default function TimelineWorkspace() {
       );
     setPosts(update);
     setPinnedPosts(update);
-  };
-
-  const sendComment = async (postId) => {
-    const text = (commentDrafts[postId] || "").trim();
-    if (!text || sendingCommentFor) return;
-    setSendingCommentFor(postId);
-    try {
-      const payload = { postId, commentBody: text };
-      if (replyTo?.postId === postId && replyTo.comment?.id) {
-        payload.commentId = replyTo.comment.id;
-      }
-      const created = await createTimelineComment(payload);
-      setThreads((current) => ({
-        ...current,
-        [postId]: {
-          loading: false,
-          items: [...(current[postId]?.items || []), created],
-          error: "",
-        },
-      }));
-      bumpCommentCount(postId, 1);
-      setCommentDrafts((current) => ({ ...current, [postId]: "" }));
-      setReplyTo(null);
-    } catch (err) {
-      showSnack(errorText(err, t), "error");
-    } finally {
-      setSendingCommentFor(null);
-    }
-  };
+  }, []);
 
   if (loading) {
     return <Loading label={t("provider.timeline.loading")} />;
@@ -861,118 +592,21 @@ export default function TimelineWorkspace() {
                 />
               </Card>
             ) : (
-              <div className="flex flex-col gap-3">
-                {allPosts.map((post) => {
-                  const thread = threads[post.id] || {};
-                  const isOpen = openPostId === post.id;
-                  return (
-                    <Card key={post.id}>
-                      <div style={{ padding: "13px 15px" }}>
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
-                            {post.isPinned && (
-                              <Badge tone="warn">
-                                <Pin size={10} aria-hidden="true" />
-                                {t("provider.timeline.pinned")}
-                              </Badge>
-                            )}
-                            <span className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-ink-500">
-                              {post.createdAt
-                                ? formatDate(post.createdAt)
-                                : t("provider.timeline.update")}
-                            </span>
-                          </div>
-                          <span className="text-[10.5px] text-ink-500">
-                            {t("provider.timeline.you")}
-                          </span>
-                        </div>
-
-                        <p
-                          className="mt-2 mb-0 text-[13px] leading-relaxed text-ink-800"
-                          style={{
-                            whiteSpace: "pre-wrap",
-                            overflowWrap: "anywhere",
-                          }}
-                        >
-                          {post.description}
-                        </p>
-
-                        {(post.assets || []).length > 0 && (
-                          <div className="mt-3 flex flex-wrap gap-2">
-                            {post.assets.map((asset, index) => (
-                              <a
-                                key={asset.key || asset.url || index}
-                                href={asset.url || "#"}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="ga-btn ga-btn-secondary"
-                                style={{ padding: "5px 9px", fontSize: "11px" }}
-                              >
-                                <ExternalLink size={12} aria-hidden="true" />
-                                {asset.name || t("service.timeline.attachment")}
-                              </a>
-                            ))}
-                          </div>
-                        )}
-
-                        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-paper-line pt-2.5">
-                          <button
-                            type="button"
-                            onClick={() => toggleThread(post)}
-                            aria-expanded={isOpen}
-                            className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-2.5 text-[11.5px] font-semibold text-ink-600 hover:bg-ink-100 hover:text-ink-950"
-                          >
-                            <MessageSquare size={13} aria-hidden="true" />
-                            {Number(post.commentsCount) === 1
-                              ? t("provider.timeline.commentOne", { count: 1 })
-                              : t("provider.timeline.comments", {
-                                  count: Number(post.commentsCount) || 0,
-                                })}
-                            {isOpen
-                              ? t("provider.timeline.hideThread")
-                              : t("provider.timeline.openThread")}
-                          </button>
-                        </div>
-
-                        {isOpen && (
-                          <CommentThread
-                            post={post}
-                            thread={thread}
-                            replyTo={replyTo}
-                            draft={commentDrafts[post.id] || ""}
-                            sending={sendingCommentFor === post.id}
-                            onDraftChange={(value) =>
-                              setCommentDrafts((current) => ({
-                                ...current,
-                                [post.id]: value,
-                              }))
-                            }
-                            onReply={(postId, comment) =>
-                              setReplyTo({ postId, comment })
-                            }
-                            onCancelReply={() => setReplyTo(null)}
-                            onSend={sendComment}
-                            t={t}
-                          />
-                        )}
-                      </div>
-                    </Card>
-                  );
-                })}
-
-                {hasMore && (
-                  <div className="flex justify-center">
-                    <Button
-                      variant="secondary"
-                      icon={Loader2}
-                      loading={feedLoading}
-                      onClick={() => loadFeed(page + 1, true)}
-                    >
-                      {t("provider.timeline.loadMore")}
-                    </Button>
-                  </div>
-                )}
-              </div>
+              <TimelineView
+                posts={posts}
+                pinnedPosts={pinnedPosts}
+                provider={{
+                  name:
+                    service.serviceProvider?.name ||
+                    t("service.timeline.providerBadge"),
+                  image: service.serviceProvider?.image,
+                }}
+                isProviderView
+                onCommentAdded={handleCommentAdded}
+                hasMore={hasMore}
+                isFetching={feedLoading}
+                loadMore={() => loadFeed(page + 1, true)}
+              />
             )}
           </div>
 

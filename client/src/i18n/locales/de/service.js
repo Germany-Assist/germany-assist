@@ -315,6 +315,20 @@ const messages = {
   "service.timeline.placeholder": "Nachricht schreiben…",
   "service.timeline.you": "Du",
   "service.timeline.send": "Nachricht senden",
+  "service.timeline.providerBadge": "Anbieter",
+  "service.timeline.loading": "Timeline wird geladen…",
+  "service.timeline.loadingComments": "Kommentare werden geladen…",
+  "service.timeline.noComments":
+    "Noch keine Kommentare. Starte das Gespräch.",
+  "service.timeline.reply": "Antworten",
+  "service.timeline.replyingTo": "Antwort an {name}",
+  "service.timeline.cancelReply": "Antwort abbrechen",
+  "service.timeline.replyPlaceholder": "Antwort schreiben…",
+  "service.timeline.commentPlaceholder": "Kommentar schreiben…",
+  "service.timeline.pinned": "Angeheftet",
+  "service.timeline.emptyFeed": "Noch keine Updates",
+  "service.timeline.emptyFeedHint":
+    "Updates deines Anbieters erscheinen hier.",
 
   /* ---------- Spielerische Wege: Oberfläche ---------- */
   "service.paths.picker.profession": "Dein Beruf",

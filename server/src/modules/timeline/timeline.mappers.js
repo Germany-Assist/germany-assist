@@ -36,6 +36,13 @@ async function sanitizeTimeline(timeline) {
       isArchived: Boolean(timeline.isArchived),
     }),
     ...(timeline.Service?.title && { serviceTitle: timeline.Service.title }),
+    ...(timeline.Service?.ServiceProvider && {
+      provider: {
+        id: hashIdUtil.hashIdEncode(timeline.Service.ServiceProvider.id),
+        name: timeline.Service.ServiceProvider.name,
+        image: timeline.Service.ServiceProvider.image || null,
+      },
+    }),
     posts: await Promise.all(timeline.Posts?.map(formatPost)),
   };
 }

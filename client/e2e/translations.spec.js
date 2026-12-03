@@ -46,6 +46,7 @@ const CLIENT_ROUTES = [
   "/dashboard/profile",
   "/dashboard/notifications",
   "/dashboard/report",
+  "/timeline/tl_1",
 ];
 
 const PROVIDER_ROUTES = [
@@ -56,6 +57,7 @@ const PROVIDER_ROUTES = [
   "/dashboard/services/srv_1",
   "/dashboard/services/new",
   "/dashboard/services/srv_timeline/timelines/tl_1",
+  "/dashboard/services/srv_timeline/timelines",
   "/dashboard/finance",
   "/dashboard/settings",
   "/dashboard/verification",

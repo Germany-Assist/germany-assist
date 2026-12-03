@@ -76,12 +76,22 @@ async function getTimelineForClient({
   if (pinned) where.isPinned = true;
 
   const timeline = await db.Timeline.findOne({
-    attributes: ["id"],
+    attributes: [
+      "id",
+      "serviceId",
+      "label",
+      "price",
+      "startDate",
+      "endDate",
+      "deadlineDate",
+      "maxParticipants",
+      "isArchived",
+    ],
     where: { id: timelineId },
     include: [
       {
         model: db.Post,
-        attributes: ["id", "description"],
+        attributes: ["id", "description", "isPinned", "createdAt"],
         where,
         limit: pinned ? 3 : 10,
         offset: pinned ? 0 : page * 10,
@@ -92,6 +102,16 @@ async function getTimelineForClient({
           },
         ],
         order: [["createdAt", "DESC"]],
+      },
+      {
+        model: db.Service,
+        attributes: ["id", "title"],
+        include: [
+          {
+            model: db.ServiceProvider,
+            attributes: ["id", "name", "image"],
+          },
+        ],
       },
       {
         model: db.Order,

@@ -301,6 +301,19 @@ const messages = {
   "service.timeline.placeholder": "اكتب رسالة…",
   "service.timeline.you": "أنت",
   "service.timeline.send": "إرسال رسالة",
+  "service.timeline.providerBadge": "مزوّد الخدمة",
+  "service.timeline.loading": "جارٍ تحميل الجدول الزمني…",
+  "service.timeline.loadingComments": "جارٍ تحميل التعليقات…",
+  "service.timeline.noComments": "لا توجد تعليقات بعد. ابدأ المحادثة.",
+  "service.timeline.reply": "رد",
+  "service.timeline.replyingTo": "الرد على {name}",
+  "service.timeline.cancelReply": "إلغاء الرد",
+  "service.timeline.replyPlaceholder": "اكتب ردًا…",
+  "service.timeline.commentPlaceholder": "اكتب تعليقًا…",
+  "service.timeline.pinned": "مثبّت",
+  "service.timeline.emptyFeed": "لا توجد تحديثات بعد",
+  "service.timeline.emptyFeedHint":
+    "ستظهر تحديثات مزوّد الخدمة هنا.",
 
   /* ---------- المسارات التفاعلية: الواجهة ---------- */
   "service.paths.picker.profession": "مهنتك",
