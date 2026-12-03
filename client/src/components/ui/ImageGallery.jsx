@@ -104,7 +104,7 @@ const ImageGallery = ({ assets = [], title, showEmpty = false }) => {
         className={
           extras.length > 0
             ? "grid gap-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
-            : "grid"
+            : "grid grid-cols-1"
         }
       >
         {/* Main image */}
