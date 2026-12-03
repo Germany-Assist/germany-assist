@@ -246,6 +246,118 @@ describe("E2E: create and publish a service", () => {
     assert.equal(Number.isInteger(timelines[0].serviceId), true);
   });
 
+  it("lets the owning provider read and answer timeline comments", async () => {
+    const provider = await createProvider();
+    const client = await createClient();
+    const subcategory = await firstSubcategory();
+    const now = Date.now();
+    const day = 24 * 60 * 60 * 1000;
+
+    const created = await request(app)
+      .post("/api/service/provider")
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({
+        title: "E2E Timeline Conversation",
+        description: "A timeline service used to test provider replies.",
+        type: "timeline",
+        subcategoryId: hashIdUtil.hashIdEncode(subcategory.id),
+        timelines: [
+          {
+            label: "Spring intake",
+            price: 99,
+            maxParticipants: 12,
+            deadlineDate: new Date(now + day).toISOString(),
+            startDate: new Date(now + 2 * day).toISOString(),
+            endDate: new Date(now + 30 * day).toISOString(),
+          },
+        ],
+      });
+
+    assert.equal(created.status, 201);
+    const serviceId = hashIdUtil.hashIdDecode(created.body.data.id);
+    await db.Service.update({ status: "approved" }, { where: { id: serviceId } });
+    const timeline = await db.Timeline.findOne({ where: { serviceId } });
+    assert.ok(timeline);
+
+    const post = await db.Post.create({
+      timelineId: timeline.id,
+      description: "Welcome to the sprint. Read the checklist.",
+      isPinned: true,
+    });
+
+    const order = await db.Order.create({
+      status: "active",
+      userId: client.user.id,
+      relatedId: timeline.id,
+      relatedType: "timeline",
+      serviceId,
+      serviceProviderId: provider.provider.id,
+      stripePaymentIntentId: `pi_test_${Date.now()}`,
+      amount: 9900,
+      currency: "eur",
+    });
+
+    const timelineHash = hashIdUtil.hashIdEncode(timeline.id);
+    const postHash = hashIdUtil.hashIdEncode(post.id);
+
+    const providerView = await request(app)
+      .get(`/api/service/timeline/provider/view/${timelineHash}`)
+      .set("Authorization", `Bearer ${provider.token}`);
+
+    assert.equal(providerView.status, 200);
+    assert.equal(providerView.body.serviceId, created.body.data.id);
+    assert.equal(providerView.body.label, "Spring intake");
+    assert.equal(providerView.body.posts.posts.length, 1);
+    assert.ok(providerView.body.posts.posts[0].createdAt);
+    assert.equal(providerView.body.posts.posts[0].isPinned, true);
+
+    const providerReply = await request(app)
+      .post("/api/post/comment")
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({ postId: postHash, commentBody: "Bring your transcript." });
+
+    assert.equal(providerReply.status, 201);
+    assert.equal(providerReply.body.commentBody, "Bring your transcript.");
+    assert.equal(providerReply.body.user.email, provider.user.email);
+
+    const providerThread = await request(app)
+      .get(`/api/post/comment/getPostComments/${postHash}`)
+      .set("Authorization", `Bearer ${provider.token}`);
+
+    assert.equal(providerThread.status, 200);
+    assert.equal(providerThread.body.length, 1);
+    assert.equal(providerThread.body[0].commentBody, "Bring your transcript.");
+
+    const clientReply = await request(app)
+      .post("/api/post/comment")
+      .set("Authorization", `Bearer ${client.token}`)
+      .send({
+        postId: postHash,
+        commentBody: "Thanks, I will.",
+        commentId: providerReply.body.id,
+      });
+
+    assert.equal(clientReply.status, 201);
+    assert.equal(clientReply.body.parentId, providerReply.body.id);
+
+    const members = await request(app)
+      .get(
+        `/api/order/serviceProvider/getAll?serviceId=${created.body.data.id}&relatedId=${timelineHash}&limit=100`,
+      )
+      .set("Authorization", `Bearer ${provider.token}`);
+
+    assert.equal(members.status, 200);
+    assert.equal(members.body.meta.total, 1);
+    assert.equal(members.body.data[0].orderId, hashIdUtil.hashIdEncode(order.id));
+
+    const otherProvider = await createProvider({ email: "other@e2e.test" });
+    const otherThread = await request(app)
+      .get(`/api/post/comment/getPostComments/${postHash}`)
+      .set("Authorization", `Bearer ${otherProvider.token}`);
+
+    assert.equal(otherThread.status, 403);
+  });
+
   it("returns provider services instead of treating 'provider' as a service id", async () => {
     const provider = await createProvider();
     const subcategory = await firstSubcategory();

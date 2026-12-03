@@ -199,3 +199,83 @@ test("guest booking redirects to sign-in and prices are EUR", async ({ page }) =
   await page.getByRole("button", { name: /^book now$/i }).filter({ visible: true }).first().click();
   await expect(page).toHaveURL(/\/signin\?next=%2Fservice%2Fsrv_1/);
 });
+
+test("provider timeline console exposes the tier and opens its workspace", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "provider" });
+  await page.goto("/dashboard/services/srv_timeline");
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: /scholarship application sprint/i }),
+  ).toBeVisible();
+  await expect(page.getByText(/^timelines$/i).first()).toBeVisible();
+  await expect(
+    page.getByText(/april sprint/i).filter({ visible: true }).first(),
+  ).toBeVisible();
+
+  await page.getByRole("link", { name: /open timeline/i }).first().click();
+  await expect(page).toHaveURL(
+    /\/dashboard\/services\/srv_timeline\/timelines\/tl_1$/,
+  );
+  await expect(
+    page.getByRole("heading", { level: 1, name: /april sprint/i }),
+  ).toBeVisible();
+});
+
+test("provider can post updates, reply to comments and see timeline members", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "provider" });
+  await page.goto("/dashboard/services/srv_timeline/timelines/tl_1");
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: /april sprint/i }),
+  ).toBeVisible();
+  await expect(page.getByText(/2 members/i).first()).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /^post update$/i }).filter({ visible: true }).first(),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: /1 comment/i }).click();
+  await expect(page.getByText(/how do i prepare for the first session/i)).toBeVisible();
+  await page
+    .getByLabel(/write a comment/i)
+    .fill("Bring your passport and transcript.");
+  await page.getByRole("button", { name: /^send$/i }).click();
+  await expect(
+    page.getByText(/bring your passport and transcript/i),
+  ).toBeVisible();
+
+  await page
+    .getByLabel(/what should your members know/i)
+    .fill("Session moved to 18:00.");
+  await page.getByRole("button", { name: /^post update$/i }).click();
+  await expect(page.getByText(/update posted to this timeline/i)).toBeVisible();
+  await expect(page.getByText(/session moved to 18:00/i)).toBeVisible();
+
+  await page.getByRole("button", { name: /^members/i }).first().click();
+  await expect(
+    page.getByText(/carla client/i).filter({ visible: true }).first(),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole("link", { name: /message carla client/i })
+      .filter({ visible: true })
+      .first(),
+  ).toBeVisible();
+});
+
+test("legacy provider timeline URL redirects into the workspace", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "provider" });
+  await page.goto("/provider/timeline/tl_1");
+
+  await expect(page).toHaveURL(
+    /\/dashboard\/services\/srv_timeline\/timelines\/tl_1$/,
+  );
+  await expect(
+    page.getByRole("heading", { level: 1, name: /april sprint/i }),
+  ).toBeVisible();
+});

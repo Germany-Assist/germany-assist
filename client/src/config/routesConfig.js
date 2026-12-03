@@ -49,6 +49,9 @@ const UpdatedServiceEditor = lazy(
 const UpdatedServiceWorkspace = lazy(
   () => import("../features/updatedDashboard/pages/ServiceWorkspace"),
 );
+const UpdatedTimelineWorkspace = lazy(
+  () => import("../features/updatedDashboard/pages/TimelineWorkspace"),
+);
 const UpdatedDisputes = lazy(
   () => import("../features/updatedDashboard/pages/Disputes"),
 );
@@ -588,6 +591,11 @@ export const routesConfig = [
             path: ":serviceId/edit",
             element: UpdatedServiceEditor,
             handle: { label: "Edit Service" },
+          },
+          {
+            path: ":serviceId/timelines/:timelineId",
+            element: UpdatedTimelineWorkspace,
+            handle: { label: "Timeline" },
           },
         ],
       },

@@ -324,7 +324,9 @@ export default function ServiceProviderTimelines() {
 
                   <button
                     onClick={() =>
-                      navigate(`/provider/timeline/${timeline.id}`)
+                      navigate(
+                        `/dashboard/services/${service.id}/timelines/${timeline.id}`,
+                      )
                     }
                     className="p-2 bg-zinc-100 text-zinc-600 hover:bg-zinc-200 rounded-xl transition-all"
                     title={t("provider.legacy.viewDetails")}

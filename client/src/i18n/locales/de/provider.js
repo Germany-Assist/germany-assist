@@ -1147,6 +1147,87 @@ const messages = {
   "provider.guide.settings.s3Text":
     "Fristen und Sitzungszeiten werden in deiner lokalen Zeitzone angezeigt.",
   "provider.guide.settings.link": "Einstellungen öffnen",
+
+  // Timelines
+  "provider.workspace.timelines": "Timelines",
+  "provider.workspace.timelinesHint":
+    "Mitglieder, Updates und Gespräche pro Stufe",
+  "provider.workspace.noTimelinesTitle": "Noch keine Timelines",
+  "provider.workspace.noTimelinesText":
+    "Füge eine Timeline hinzu, damit Kunden sich für einen terminierten Kurs anmelden können.",
+  "provider.workspace.createTimeline": "Timeline erstellen",
+  "provider.workspace.newUpdate": "Neues Update",
+
+  "provider.timeline.title": "Timeline",
+  "provider.timeline.redirectFailed":
+    "Diese Timeline konnte nicht geöffnet werden. Sie wurde möglicherweise archiviert.",
+  "provider.timeline.backToServices": "Zurück zu meinen Services",
+  "provider.timeline.loading": "Timeline wird geöffnet…",
+  "provider.timeline.loadingComments": "Kommentare werden geladen…",
+  "provider.timeline.noComments":
+    "Noch keine Kommentare. Starte das Gespräch.",
+  "provider.timeline.reply": "Antworten",
+  "provider.timeline.replyingTo": "Antwort an {name}",
+  "provider.timeline.cancelReply": "Antwort abbrechen",
+  "provider.timeline.replyPlaceholder": "Antwort schreiben…",
+  "provider.timeline.commentPlaceholder": "Kommentar schreiben…",
+  "provider.timeline.send": "Senden",
+  "provider.timeline.postedToast": "Update in dieser Timeline veröffentlicht.",
+  "provider.timeline.notFoundTitle": "Timeline nicht verfügbar",
+  "provider.timeline.notFoundText":
+    "Diese Timeline gehört nicht zum ausgewählten Service.",
+  "provider.timeline.backToService": "Zurück zum Service",
+  "provider.timeline.loadError": "Diese Timeline konnte nicht geladen werden.",
+  "provider.timeline.missingTier":
+    "Diese Timeline wurde möglicherweise archiviert oder entfernt.",
+  "provider.timeline.tier": "Timeline-Stufe",
+  "provider.timeline.heroHint": "{count} von {capacity} Plätzen belegt",
+  "provider.timeline.memberCount": "{count} Mitglieder",
+  "provider.timeline.commentCount": "{count} Kommentare",
+  "provider.timeline.members": "Mitglieder",
+  "provider.timeline.membersHint": "Personen in dieser Timeline",
+  "provider.timeline.seatsLeft": "Freie Plätze",
+  "provider.timeline.capacityHint": "{capacity} Plätze",
+  "provider.timeline.unlimited": "unbegrenzt",
+  "provider.timeline.price": "Preis",
+  "provider.timeline.priceHint": "Einmaliger Preis der Stufe",
+  "provider.timeline.ends": "Endet",
+  "provider.timeline.deadlineHint": "Anmeldung endet am {date}",
+  "provider.timeline.updates": "Updates",
+  "provider.timeline.membersTab": "Mitglieder",
+  "provider.timeline.composerTitle": "Update teilen",
+  "provider.timeline.composerHint": "Sichtbar für Mitglieder von {label}",
+  "provider.timeline.composerPlaceholder":
+    "Was sollen deine Mitglieder wissen?",
+  "provider.timeline.pinThis": "Update anheften",
+  "provider.timeline.characterCount": "{count}/1000",
+  "provider.timeline.postUpdate": "Update posten",
+  "provider.timeline.loadingFeed": "Updates werden geladen…",
+  "provider.timeline.emptyFeedTitle": "Noch keine Updates",
+  "provider.timeline.emptyFeedText":
+    "Veröffentliche das erste Update für {label}.",
+  "provider.timeline.writeFirst": "Erstes Update schreiben",
+  "provider.timeline.pinned": "Angeheftet",
+  "provider.timeline.update": "Update",
+  "provider.timeline.you": "Du",
+  "provider.timeline.commentOne": "{count} Kommentar",
+  "provider.timeline.comments": "{count} Kommentare",
+  "provider.timeline.hideThread": " · ausblenden",
+  "provider.timeline.openThread": " · öffnen",
+  "provider.timeline.loadMore": "Mehr Updates laden",
+  "provider.timeline.viewAll": "Alle ansehen",
+  "provider.timeline.loadingMembers": "Mitglieder werden geladen…",
+  "provider.timeline.noMembersTitle": "Noch keine Mitglieder",
+  "provider.timeline.noMembersText":
+    "Sobald sich jemand für {label} anmeldet, erscheint die Person hier.",
+  "provider.timeline.messageMember": "Nachricht an {name}",
+  "provider.timeline.moreMembers": "+{count} weitere Mitglieder",
+  "provider.timeline.aboutTier": "Über diese Stufe",
+  "provider.timeline.aboutHint": "Termine und Kapazität",
+  "provider.timeline.starts": "Beginnt",
+  "provider.timeline.registrationCloses": "Anmeldung endet",
+  "provider.timeline.membersTableHint":
+    "Angemeldete Kunden und ihr Bestellstatus",
 };
 
 export default messages;

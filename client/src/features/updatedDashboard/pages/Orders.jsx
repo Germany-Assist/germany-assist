@@ -7,6 +7,7 @@ import {
   MessageSquare,
   RefreshCw,
   ExternalLink,
+  Calendar,
 } from "lucide-react";
 import {
   serviceProviderGetAllOrders,
@@ -416,6 +417,19 @@ export default function Orders() {
                                 {t("provider.orders.deliver")}
                               </Button>
                             )}
+                          {order.serviceType === "timeline" && (
+                            <Link
+                              to={`/dashboard/services/${order.serviceId}/timelines/${order.relatedId}`}
+                            >
+                              <Button
+                                variant="ghost"
+                                icon={Calendar}
+                                style={{ padding: "5px 9px", fontSize: "11px" }}
+                              >
+                                {t("provider.timeline.title")}
+                              </Button>
+                            </Link>
+                          )}
                           <Link
                             to={`/dashboard/orders/${order.orderId}`}
                           >

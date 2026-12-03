@@ -55,6 +55,7 @@ const PROVIDER_ROUTES = [
   "/dashboard/services",
   "/dashboard/services/srv_1",
   "/dashboard/services/new",
+  "/dashboard/services/srv_timeline/timelines/tl_1",
   "/dashboard/finance",
   "/dashboard/settings",
   "/dashboard/verification",

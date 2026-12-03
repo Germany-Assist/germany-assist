@@ -6,11 +6,13 @@ import hashIdUtil from "../../utils/hashId.util.js";
 async function createNewComment(req, res, next) {
   const t = await sequelize.transaction();
   try {
-    await commentServices.createNewComment(req.body, req.auth, t);
-    res
-      .status(201)
-      .send({ success: true, message: "Successfully Created Comment" });
+    const comment = await commentServices.createNewComment(
+      req.body,
+      req.auth,
+      t,
+    );
     await t.commit();
+    res.status(201).send(comment);
   } catch (error) {
     await t.rollback();
     next(error);

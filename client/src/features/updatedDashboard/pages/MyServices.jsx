@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, Outlet, useMatch } from "react-router-dom";
+import { Link, Outlet, useLocation, useMatch } from "react-router-dom";
 import {
   Briefcase,
   Plus,
@@ -94,7 +94,14 @@ export default function MyServices() {
   const newMatch = useMatch("/dashboard/services/new");
   const editMatch = useMatch("/dashboard/services/:serviceId/edit");
   const detailMatch = useMatch("/dashboard/services/:serviceId");
-  const isChildRoute = Boolean(newMatch || editMatch || detailMatch);
+  const timelineMatch = useMatch(
+    "/dashboard/services/:serviceId/timelines/:timelineId",
+  );
+  const { pathname } = useLocation();
+  const isChildRoute =
+    Boolean(newMatch || editMatch || detailMatch || timelineMatch) ||
+    (pathname.startsWith("/dashboard/services/") &&
+      pathname !== "/dashboard/services");
   const [services, setServices] = useState([]);
   const [provider, setProvider] = useState(null);
   const [shareService, setShareService] = useState(null);

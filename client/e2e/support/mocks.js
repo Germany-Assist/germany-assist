@@ -349,6 +349,97 @@ export const providerService = {
   timelines: [],
 };
 
+const timelineOrder = {
+  ...providerOrder,
+  orderId: "ord_tl_1",
+  serviceId: "srv_timeline",
+  serviceType: "timeline",
+  relatedId: "tl_1",
+  serviceTitle: "Scholarship Application Sprint",
+  amount: 149,
+  status: "active",
+  createdAt: "2026-11-18T10:00:00.000Z",
+  client: { id: "usr_2", name: "Carla Client", email: "client@example.com" },
+};
+
+export const providerTimelineOrders = [
+  timelineOrder,
+  {
+    ...timelineOrder,
+    orderId: "ord_tl_2",
+    status: "completed",
+    createdAt: "2026-11-21T10:00:00.000Z",
+    client: { id: "usr_9", name: "Omar Haddad", email: "omar@example.com" },
+  },
+];
+
+export const providerTimelineService = {
+  ...providerService,
+  id: "srv_timeline",
+  title: "Scholarship Application Sprint",
+  description: "A four-week sprint that gets your application ready to submit.",
+  type: "timeline",
+  purchaseCount: 2,
+  activeStudents: 1,
+  completedCount: 1,
+  revenue: 298,
+  views: 96,
+  assets: [],
+  variants: [],
+  timelines: [
+    {
+      id: "tl_1",
+      serviceId: "srv_timeline",
+      label: "April Sprint",
+      price: 149,
+      startDate: "2027-01-04T10:00:00.000Z",
+      endDate: "2027-01-31T10:00:00.000Z",
+      deadlineDate: "2026-12-20T10:00:00.000Z",
+      maxParticipants: 10,
+      participantCount: 2,
+      isArchived: false,
+    },
+    {
+      id: "tl_2",
+      serviceId: "srv_timeline",
+      label: "May Sprint",
+      price: 149,
+      startDate: "2027-02-01T10:00:00.000Z",
+      endDate: "2027-02-28T10:00:00.000Z",
+      deadlineDate: "2027-01-18T10:00:00.000Z",
+      maxParticipants: 10,
+      participantCount: 0,
+      isArchived: false,
+    },
+  ],
+};
+
+export const providerTimelinePosts = [
+  {
+    id: "post_1",
+    description:
+      "Welcome to the April Sprint. Read the checklist before our first session.",
+    commentsCount: 1,
+    createdAt: "2026-11-22T10:00:00.000Z",
+    isPinned: false,
+    assets: [],
+  },
+];
+
+export const providerTimelineComments = [
+  {
+    id: "cmt_1",
+    commentBody: "How do I prepare for the first session?",
+    createdAt: "2026-11-23T09:00:00.000Z",
+    user: {
+      id: "usr_2",
+      firstName: "Carla",
+      lastName: "Client",
+      email: "client@example.com",
+    },
+  },
+];
+
 export const financeSummary = {
   available: 1200,
   escrow: 340,
@@ -422,6 +513,9 @@ export async function installApiMocks(page, options = {}) {
       page: 1,
       meta: { page: 1, limit, total: list.length, totalPages: 1 },
     });
+
+  const addedTimelinePosts = [];
+  const addedTimelineComments = [];
 
   await page.route("**/api/**", async (route) => {
     const request = route.request();
@@ -529,9 +623,15 @@ export async function installApiMocks(page, options = {}) {
     // Provider orders, services, finance, settings, verification
     if (path === "/order/serviceProvider/getAll") {
       const statusFilter = url.searchParams.get("status");
+      const serviceFilter = url.searchParams.get("serviceId");
+      const relatedFilter = url.searchParams.get("relatedId");
+      const base =
+        serviceFilter === "srv_timeline" || relatedFilter === "tl_1"
+          ? providerTimelineOrders
+          : providerOrders;
       const list = statusFilter
-        ? providerOrders.filter((order) => order.status === statusFilter)
-        : providerOrders;
+        ? base.filter((order) => order.status === statusFilter)
+        : base;
       return routeList(route, list, 8);
     }
     if (path === "/order/provider/ord_1") return json(route, providerOrderDetail);
@@ -542,6 +642,60 @@ export async function installApiMocks(page, options = {}) {
       return routeList(route, [providerService]);
     }
     if (path === "/service/provider/services/srv_1") return json(route, providerService);
+    if (path === "/service/provider/services/srv_timeline") {
+      return json(route, providerTimelineService);
+    }
+    if (path === "/service/timeline/provider/view/tl_1") {
+      return json(route, {
+        success: true,
+        id: "tl_1",
+        serviceId: "srv_timeline",
+        label: "April Sprint",
+        price: 149,
+        startDate: "2027-01-04T10:00:00.000Z",
+        endDate: "2027-01-31T10:00:00.000Z",
+        deadlineDate: "2026-12-20T10:00:00.000Z",
+        maxParticipants: 10,
+        isArchived: false,
+        posts: {
+          id: "tl_1",
+          posts: [...addedTimelinePosts, ...providerTimelinePosts],
+        },
+        pinnedPosts: { id: "tl_1", posts: [] },
+      });
+    }
+    if (path === "/post/createNewPost" && method === "POST") {
+      const payload = request.postDataJSON() || {};
+      addedTimelinePosts.unshift({
+        id: `post_new_${addedTimelinePosts.length + 1}`,
+        description: payload.description || "",
+        commentsCount: 0,
+        createdAt: now,
+        isPinned: Boolean(payload.isPinned),
+        assets: [],
+      });
+      return json(route, { success: true }, 201);
+    }
+    if (path === "/post/comment/getPostComments/post_1") {
+      return json(route, [...providerTimelineComments, ...addedTimelineComments]);
+    }
+    if (path === "/post/comment" && method === "POST") {
+      const payload = request.postDataJSON() || {};
+      const created = {
+        id: `cmt_new_${addedTimelineComments.length + 1}`,
+        commentBody: payload.commentBody || "",
+        parentId: payload.commentId || undefined,
+        createdAt: now,
+        user: {
+          id: profile.id,
+          firstName: profile.firstName,
+          lastName: profile.lastName,
+          email: profile.email,
+        },
+      };
+      addedTimelineComments.push(created);
+      return json(route, created, 201);
+    }
     if (path === "/payouts/provider/summary") return json(route, financeSummary);
     if (path === "/payouts/provider/transactions") {
       return routeList(route, [

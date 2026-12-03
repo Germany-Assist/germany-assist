@@ -40,6 +40,17 @@ export async function getOrdersForSP(SPId, filters = {}) {
       where.serviceId = null;
     }
   }
+  if (filters.relatedId) {
+    const decodedRelatedId = hashIdUtil.hashIdDecode(filters.relatedId);
+    const numericRelatedId = Number(filters.relatedId);
+    if (decodedRelatedId) {
+      where.relatedId = decodedRelatedId;
+    } else if (Number.isInteger(numericRelatedId) && numericRelatedId > 0) {
+      where.relatedId = numericRelatedId;
+    } else {
+      where.relatedId = null;
+    }
+  }
   // free-text search across service title, client identity and hashed order id
   const search = typeof filters.search === "string" ? filters.search.trim() : "";
   if (search) {

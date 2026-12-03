@@ -58,8 +58,22 @@ export const createNewTimeline = async (payload) => {
   );
   return res.data;
 };
-export const viewTimeline = async (timelineId) => {
-  const res = await api.get(`/service/timeline/provider/view/${timelineId}`);
+export const viewTimeline = async (timelineId, page = 0) => {
+  const res = await api.get(
+    `/service/timeline/provider/view/${timelineId}?page=${page || 0}`,
+  );
+  return res.data;
+};
+export const createTimelinePost = async (payload) => {
+  const res = await api.post(`/post/createNewPost`, payload);
+  return res.data;
+};
+export const getTimelinePostComments = async (postId) => {
+  const res = await api.get(`/post/comment/getPostComments/${postId}`);
+  return res.data;
+};
+export const createTimelineComment = async (payload) => {
+  const res = await api.post(`/post/comment`, payload);
   return res.data;
 };
 export const archiveVariant = async (variantId) => {

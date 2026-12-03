@@ -1,4 +1,5 @@
 import hashIdUtil from "../../utils/hashId.util.js";
+import { generateDownloadUrl } from "../../configs/s3Configs.js";
 
 async function formatPost(post) {
   let assets = [];
@@ -14,12 +15,27 @@ async function formatPost(post) {
     description: post.description,
     assets,
     commentsCount: post.commentsCount,
+    createdAt: post.createdAt,
+    isPinned: Boolean(post.isPinned),
   };
 }
 
 async function sanitizeTimeline(timeline) {
   return {
     id: hashIdUtil.hashIdEncode(timeline.id),
+    ...(timeline.serviceId && {
+      serviceId: hashIdUtil.hashIdEncode(timeline.serviceId),
+    }),
+    ...(timeline.label && {
+      label: timeline.label,
+      price: Number(timeline.price),
+      startDate: timeline.startDate,
+      endDate: timeline.endDate,
+      deadlineDate: timeline.deadlineDate,
+      maxParticipants: timeline.maxParticipants,
+      isArchived: Boolean(timeline.isArchived),
+    }),
+    ...(timeline.Service?.title && { serviceTitle: timeline.Service.title }),
     posts: await Promise.all(timeline.Posts?.map(formatPost)),
   };
 }

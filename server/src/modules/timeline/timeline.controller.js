@@ -30,7 +30,10 @@ async function getTimelineByIdForClient(req, res, next) {
 
 async function viewTimelineProvider(req, res, next) {
   try {
-    await authUtil.checkRoleAndPermission(req.auth, ["service_provider_root"]);
+    await authUtil.checkRoleAndPermission(req.auth, [
+      "service_provider_root",
+      "service_provider_rep",
+    ]);
     const id = hashIdUtil.hashIdDecode(req.params.id);
     const page = req.query.page || 0;
     const { sanitizedPosts, sanitizedPinnedPosts } =

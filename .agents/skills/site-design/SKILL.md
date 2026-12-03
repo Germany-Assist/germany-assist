@@ -369,14 +369,19 @@ top-level tab.
   Profile, Verification Centre, Settings, Guide. `service_provider_root` and
   `service_provider_rep` both have access. The topbar and sidebar footer both
   link back to `/`; keep a visible escape hatch from every dashboard shell.
-- `/timeline/:timelineId` and `/provider/timeline/:id` — the order journey
-  view for clients and providers.
+- `/timeline/:timelineId` — the order journey view for clients.
+  `/provider/timeline/:id` resolves the owning service and redirects into the
+  provider timeline workspace below.
 - `/admin/service/:id` — admin service review.
 - `/dashboard/services/:serviceId` — provider service console: compact
   thumbnail, enrollments/active/revenue/rating metrics, enrolled-people table
-  with message and order links, per-option seats and timeline feed links, and
-  listing actions (edit, pause, submit for review, share, public page).
-  `/provider/service/:id` redirects here.
+  with message and order links, tier cards with seats and an Open timeline
+  action, and listing actions (edit, pause, submit for review, share, public
+  page). `/provider/service/:id` redirects here.
+- `/dashboard/services/:serviceId/timelines/:timelineId` — Patreon-style
+  timeline workspace: tier header and capacity, Updates and Members tabs, a
+  post composer with pinning, the update feed with inline comment threads the
+  provider can reply to, and a member table with message/order actions.
 
 Rules for new pages:
 

@@ -771,13 +771,49 @@ export default function ServiceWorkspace() {
         <aside className="flex min-w-0 flex-col gap-3">
           <Card>
             <CardHeader
-              title={t("provider.workspace.offering")}
-              subtitle={t("provider.workspace.offeringHint")}
+              title={
+                service.type === "timeline"
+                  ? t("provider.workspace.timelines")
+                  : t("provider.workspace.offering")
+              }
+              subtitle={
+                service.type === "timeline"
+                  ? t("provider.workspace.timelinesHint")
+                  : t("provider.workspace.offeringHint")
+              }
+              actions={
+                service.type === "timeline" ? (
+                  <Link
+                    to="/dashboard/services/timelines"
+                    className="ga-btn ga-btn-ghost"
+                    style={{ padding: "4px 8px", fontSize: "11px" }}
+                  >
+                    {t("provider.workspace.createTimeline")}
+                  </Link>
+                ) : undefined
+              }
             />
             {options.length === 0 ? (
               <EmptyState
-                title={t("provider.workspace.noOptionsTitle")}
-                text={t("provider.workspace.noOptionsText")}
+                title={
+                  service.type === "timeline"
+                    ? t("provider.workspace.noTimelinesTitle")
+                    : t("provider.workspace.noOptionsTitle")
+                }
+                text={
+                  service.type === "timeline"
+                    ? t("provider.workspace.noTimelinesText")
+                    : t("provider.workspace.noOptionsText")
+                }
+                action={
+                  service.type === "timeline" ? (
+                    <Link to="/dashboard/services/timelines">
+                      <Button variant="secondary" icon={CalendarDays}>
+                        {t("provider.workspace.createTimeline")}
+                      </Button>
+                    </Link>
+                  ) : undefined
+                }
               />
             ) : (
               <div>
@@ -831,7 +867,7 @@ export default function ServiceWorkspace() {
                         </>
                       )}
 
-                      <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
                         <span className="text-[11px] font-medium text-ink-500">
                           {capacity
                             ? t("provider.workspace.enrolledOf", {
@@ -843,13 +879,24 @@ export default function ServiceWorkspace() {
                               })}
                         </span>
                         {service.type === "timeline" && (
-                          <Link
-                            to={`/provider/timeline/${option.id}`}
-                            className="inline-flex min-h-9 items-center gap-1 text-[11px] font-semibold text-ink-900 no-underline hover:underline"
-                          >
-                            {t("provider.workspace.openTimeline")}
-                            <ExternalLink size={11} aria-hidden="true" />
-                          </Link>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <Link
+                              to={`/dashboard/services/${service.id}/timelines/${option.id}`}
+                              className="ga-btn ga-btn-secondary"
+                              style={{ padding: "5px 9px", fontSize: "11px" }}
+                            >
+                              {t("provider.workspace.openTimeline")}
+                              <ExternalLink size={12} aria-hidden="true" />
+                            </Link>
+                            <Link
+                              to={`/dashboard/services/${service.id}/timelines/${option.id}?compose=1`}
+                              className="ga-btn ga-btn-ghost"
+                              style={{ padding: "5px 9px", fontSize: "11px" }}
+                            >
+                              <Send size={12} aria-hidden="true" />
+                              {t("provider.workspace.newUpdate")}
+                            </Link>
+                          </div>
                         )}
                       </div>
                     </div>
