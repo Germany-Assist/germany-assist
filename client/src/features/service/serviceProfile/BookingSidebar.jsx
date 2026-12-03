@@ -7,8 +7,6 @@ import {
   Clock,
   Check,
   CheckCircle2,
-  MessageCircle,
-  ExternalLink,
   AlertCircle,
 } from "lucide-react";
 import React, { useState, useEffect } from "react";
@@ -22,15 +20,12 @@ const BookingSidebar = ({
   purchasedItems = [],
   category,
   rating = 0,
-  providerId,
   providerName,
   onBuy,
   isProcessing = false,
   onNavigate,
   isAuthenticated = false,
-  onContactProvider,
-  isContacting = false,
-  contactError,
+  showMobileBar = false,
   bookingError,
   onRetryBooking,
 }) => {
@@ -62,7 +57,8 @@ const BookingSidebar = ({
     rating > 0 ? Number(rating).toFixed(1) : t("service.common.new");
 
   return (
-    <div className="sticky top-32 rounded-2xl border border-paper-line bg-white p-6">
+    <>
+      <div className="sticky top-32 rounded-2xl border border-paper-line bg-white p-6">
       {/* Price and Rating Header */}
       <div className="flex justify-between items-start mb-8">
         <div>
@@ -313,48 +309,6 @@ const BookingSidebar = ({
         </p>
       )}
 
-      {/* Provider actions */}
-      <div className="space-y-2 mb-6">
-        {onContactProvider && (
-          <button
-            type="button"
-            onClick={onContactProvider}
-            disabled={isContacting}
-            aria-busy={isContacting}
-            className="flex w-full items-center justify-center gap-2 rounded-full border border-paper-line px-4 py-3 text-[12.5px] font-medium text-ink-700 transition-colors hover:border-ink-300 hover:text-ink-950 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
-          >
-            {isContacting ? (
-              <Loader2
-                size={14}
-                className="animate-spin motion-reduce:animate-none"
-                aria-hidden="true"
-              />
-            ) : (
-              <MessageCircle size={14} aria-hidden="true" />
-            )}
-            {isContacting
-              ? t("service.common.openingChat")
-              : t("service.booking.contactProvider")}
-          </button>
-        )}
-
-        {providerId && (
-          <Link
-            to={`/service-provider/${providerId}`}
-            className="flex w-full items-center justify-center gap-2 rounded-full px-4 py-3 text-[12.5px] text-ink-500 transition-colors hover:text-ink-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900"
-          >
-            <ExternalLink size={14} aria-hidden="true" />
-            {t("service.booking.viewProviderProfile")}
-          </Link>
-        )}
-
-        {contactError && (
-          <p role="alert" className="text-xs text-rose-600 text-center">
-            {contactError}
-          </p>
-        )}
-      </div>
-
       {/* Footer Details */}
       <div className="space-y-4 border-t border-paper-line pt-5">
         <div className="flex items-center justify-between text-xs">
@@ -383,7 +337,70 @@ const BookingSidebar = ({
           </p>
         )}
       </div>
-    </div>
+      </div>
+
+      {showMobileBar && hasOptions && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-paper-line bg-white/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur lg:hidden">
+          <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="m-0 font-display text-[24px] leading-none text-ink-950">
+                {formatPrice(selectedOption?.price, freeLabel)}
+              </p>
+              <p className="meta m-0 mt-1 truncate">
+                {serviceType === "timeline"
+                  ? t("service.booking.perSchedule")
+                  : t("service.booking.selectedVariant")}
+              </p>
+            </div>
+
+            {isAlreadyPurchased ? (
+              serviceType === "timeline" ? (
+                <button
+                  type="button"
+                  onClick={() => onNavigate?.(selectedId)}
+                  className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-ink-900 px-5 text-[13px] font-medium text-white hover:bg-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
+                >
+                  {t("service.booking.viewTimeline")}
+                  <ArrowRight size={16} aria-hidden="true" />
+                </button>
+              ) : (
+                <Link
+                  to="/dashboard/orders"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-ink-900 px-5 text-[13px] font-medium text-white no-underline hover:bg-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
+                >
+                  {t("service.booking.viewOrders")}
+                  <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              )
+            ) : (
+              <button
+                type="button"
+                onClick={() => onBuy?.(selectedOption)}
+                disabled={isProcessing}
+                aria-busy={isProcessing}
+                className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-ink-900 px-5 text-[13px] font-medium text-white hover:bg-ink-700 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
+              >
+                {isProcessing ? (
+                  <>
+                    <Loader2
+                      className="animate-spin motion-reduce:animate-none"
+                      size={16}
+                      aria-hidden="true"
+                    />
+                    {t("service.booking.preparing")}
+                  </>
+                ) : (
+                  <>
+                    <CreditCard size={16} aria-hidden="true" />
+                    {t("service.booking.bookNow")}
+                  </>
+                )}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </>
   );
 };
 

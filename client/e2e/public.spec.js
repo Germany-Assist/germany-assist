@@ -19,6 +19,26 @@ test("guest home shows real services and honest copy", async ({ page }) => {
   await expect(page.getByText(/match rate/i)).toHaveCount(0);
 });
 
+test("service profile keeps the gallery compact and booking reachable", async ({
+  page,
+}) => {
+  await page.goto("/service/srv_1");
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: /relocation package/i }),
+  ).toBeVisible();
+
+  const mainImage = page.locator('img[alt*="image 1"]').first();
+  await expect(mainImage).toBeVisible();
+  const box = await mainImage.boundingBox();
+  expect(box?.height || 0).toBeLessThanOrEqual(380);
+
+  await expect(page.getByText(/no media/i)).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: /^book now$/i }).filter({ visible: true }).first(),
+  ).toBeVisible();
+});
+
 test("services catalogue shows counts, filters, and EUR cards", async ({ page }) => {
   await page.goto("/services");
 

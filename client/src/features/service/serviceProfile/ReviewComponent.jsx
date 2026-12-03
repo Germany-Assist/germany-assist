@@ -177,7 +177,7 @@ const ReviewsSection = ({
     rating > 0 ? Number(rating).toFixed(1) : t("service.common.new");
 
   return (
-    <div className="border-t border-paper-line pt-12 mt-12">
+    <div className="border-t border-paper-line pt-10">
       {/* Header Info */}
       <div className="flex items-center justify-between mb-10">
         <div className="flex items-center gap-6">
@@ -202,14 +202,18 @@ const ReviewsSection = ({
               {displayRating}
             </h2>
           </div>
-          <span className="h-8 w-px bg-paper-line" aria-hidden="true" />
-          <h3 className="meta">
-            {totalReviews === 1
-              ? t("service.review.countOne")
-              : t("service.review.countMany", "{count} Reviews", {
-                  count: totalReviews,
-                })}
-          </h3>
+          {reviews.length > 0 && (
+            <>
+              <span className="h-8 w-px bg-paper-line" aria-hidden="true" />
+              <h3 className="meta">
+                {totalReviews === 1
+                  ? t("service.review.countOne")
+                  : t("service.review.countMany", "{count} Reviews", {
+                      count: totalReviews,
+                    })}
+              </h3>
+            </>
+          )}
         </div>
         {isRefreshing && (
           <span
@@ -252,7 +256,7 @@ const ReviewsSection = ({
 
       {canReview && (
         <div className="mb-8 flex flex-col items-start justify-between gap-5 rounded-xl border border-paper-line bg-paper-subtle p-6 sm:flex-row sm:items-center">
-          <div className="text-center sm:text-left space-y-1">
+          <div className="text-left space-y-1">
             <h4 className="text-[16px] font-medium text-ink-950">
               {isEditing
                 ? t("service.review.updateFeedback")

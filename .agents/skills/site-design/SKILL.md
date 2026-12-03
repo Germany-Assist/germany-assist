@@ -407,11 +407,14 @@ Rules for new pages:
   two-line description, mono rating, hairline footer with price + black arrow
   circle. Hover darkens the border; no lift, no coloured shadow.
 - **Service profile (`/service/:serviceId`)** — breadcrumb bar under the main
-  header, `display-lg` title, provider mono line, 2xl gallery, and a content
-  column plus a 380px sticky booking panel on `lg`; on phones the booking
-  action becomes a sticky bottom bar. The price shown must match the selected
-  variant or timeline. Booking CTA is a full-width black pill; secondary
-  actions are hairline pills.
+  header, a left-aligned `display-lg` title and provider mono line, then a
+  two-column layout: a content column with the media, description and reviews,
+  plus a 380px sticky booking panel on `lg`. The gallery is adaptive (one
+  image fills the slot; extra images sit in two side tiles; no empty tiles),
+  is capped around 380px tall, and disappears entirely when the service has no
+  media. On phones the primary booking action is a sticky bottom bar. The
+  price shown must match the selected variant or timeline. Booking CTA is a
+  full-width black pill; secondary actions are hairline pills.
 - **Service creation wizard** — numbered steps with `WizardProgress` (basics,
   type & pricing, media, preview, review), a live preview beside the form on
   `lg`, back/next with validation per step, and a truthful summary before

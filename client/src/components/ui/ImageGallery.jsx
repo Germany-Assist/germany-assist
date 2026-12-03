@@ -10,7 +10,7 @@ const isVideoAsset = (asset = {}) =>
     .includes("video") ||
   /\.(mp4|webm|mov|m4v)(\?|$)/i.test(asset.url || "");
 
-const ImageGallery = ({ assets = [], title }) => {
+const ImageGallery = ({ assets = [], title, showEmpty = false }) => {
   const t = useT();
   const resolvedTitle = title || t("public.gallery.defaultTitle", "Service");
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
@@ -21,6 +21,8 @@ const ImageGallery = ({ assets = [], title }) => {
     : [];
 
   const hasImages = mainImages.length > 0;
+  const extras = mainImages.slice(1, 3);
+  const remaining = Math.max(mainImages.length - 3, 0);
 
   const openLightbox = (idx) => {
     if (!hasImages) return;
@@ -61,118 +63,136 @@ const ImageGallery = ({ assets = [], title }) => {
 
   const getSafeUrl = (url) => url || PLACEHOLDER;
 
+  const renderAsset = (asset, { alt, eager = false, controls = false }) => {
+    if (isVideoAsset(asset)) {
+      return (
+        <video
+          src={asset.url}
+          className="h-full w-full object-cover"
+          muted
+          playsInline
+          controls={controls}
+          preload="metadata"
+        />
+      );
+    }
+    return (
+      <img
+        src={getSafeUrl(asset.url)}
+        onError={(event) => {
+          event.currentTarget.src = PLACEHOLDER;
+        }}
+        loading={eager ? "eager" : "lazy"}
+        className="h-full w-full object-cover"
+        alt={alt}
+      />
+    );
+  };
+
+  if (!hasImages) {
+    if (!showEmpty) return null;
+    return (
+      <div className="flex h-[220px] items-center justify-center rounded-2xl border border-dashed border-paper-line bg-paper-subtle text-[13px] text-ink-500">
+        {t("public.gallery.noImages", "No images available")}
+      </div>
+    );
+  }
+
   return (
     <>
-      {/* Gallery Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-4 grid-rows-2 gap-3 h-[300px] md:h-[500px] rounded-2xl overflow-hidden mb-4">
-        {/* Main Image or Placeholder */}
+      <div
+        className={
+          extras.length > 0
+            ? "grid gap-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
+            : "grid"
+        }
+      >
+        {/* Main image */}
         <button
           type="button"
           onClick={() => openLightbox(0)}
-          disabled={!hasImages}
-          aria-label={
-            hasImages
-              ? t(
-                  "public.gallery.openImage",
-                  "Open image {index} of {total} in full screen",
-                  {
-                    index: 1,
-                    total: mainImages.length,
-                  },
-                )
-              : t("public.gallery.noImagesAria", "No service images available")
-          }
-          className="md:col-span-2 md:row-span-2 relative group cursor-pointer overflow-hidden min-h-[300px] bg-gray-100 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-inset disabled:cursor-default"
+          aria-label={t(
+            "public.gallery.openImage",
+            "Open image {index} of {total} in full screen",
+            { index: 1, total: mainImages.length },
+          )}
+          className="group relative h-[240px] w-full cursor-pointer overflow-hidden rounded-xl bg-paper-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-inset sm:h-[340px] lg:h-[380px]"
         >
-          {hasImages && isVideoAsset(mainImages[0]) ? (
-            <video
-              src={mainImages[0].url}
-              className="w-full h-full object-cover"
-              muted
-              playsInline
-              preload="metadata"
-            />
-          ) : (
-            <img
-              src={getSafeUrl(mainImages[0]?.url)}
-              onError={(e) => {
-                e.currentTarget.src = PLACEHOLDER;
-              }}
-              className="w-full h-full object-cover transition duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:transform-none"
-              alt={
-                hasImages
-                  ? t("public.gallery.imageAlt", "{title} — image {index}", {
-                      title: resolvedTitle,
-                      index: 1,
-                    })
-                  : t("public.gallery.noImages", "No images available")
-              }
-            />
+          {renderAsset(mainImages[0], {
+            alt: t("public.gallery.imageAlt", "{title} — image {index}", {
+              title: resolvedTitle,
+              index: 1,
+            }),
+            eager: true,
+          })}
+
+          {isVideoAsset(mainImages[0]) && (
+            <span className="absolute inset-0 flex items-center justify-center bg-black/20 text-white">
+              <Maximize2 size={20} aria-hidden="true" />
+            </span>
           )}
 
-          {!hasImages && (
-            <div className="absolute inset-0 flex items-center justify-center text-gray-400 text-sm font-medium">
-              {t("public.gallery.noImages", "No images available")}
-            </div>
+          {mainImages.length > 1 && (
+            <span className="absolute bottom-3 right-3 rounded-full bg-white/95 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-900 sm:hidden">
+              {t("public.gallery.more", "+{count} photos", {
+                count: mainImages.length - 1,
+              })}
+            </span>
           )}
         </button>
 
-        {/* Secondary Tiles (only if images exist) */}
-        {hasImages &&
-          mainImages.slice(1, 5).map((img, idx) => (
-            <button
-              type="button"
-              key={idx}
-              onClick={() => openLightbox(idx + 1)}
-              aria-label={t(
-                "public.gallery.openImage",
-                "Open image {index} of {total} in full screen",
-                { index: idx + 2, total: mainImages.length },
-              )}
-              className="hidden md:block relative group cursor-pointer overflow-hidden border-l border-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-inset"
-            >
-              {isVideoAsset(img) ? (
-                <video
-                  src={img.url}
-                  className="w-full h-full object-cover"
-                  muted
-                  playsInline
-                  preload="metadata"
-                />
-              ) : (
-                <img
-                  src={getSafeUrl(img.url)}
-                  onError={(e) => {
-                    e.currentTarget.src = PLACEHOLDER;
-                  }}
-                  className="w-full h-full object-cover transition duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:transform-none"
-                  alt={t("public.gallery.imageAlt", "{title} — image {index}", {
-                    title: resolvedTitle,
-                    index: idx + 2,
+        {/* Side thumbnails: two at most, never an empty grid cell. */}
+        {extras.length > 0 && (
+          <div
+            className={`hidden gap-2 sm:grid sm:h-[340px] lg:h-[380px] ${
+              extras.length > 1 ? "sm:grid-rows-2" : "sm:grid-rows-1"
+            }`}
+          >
+            {extras.map((asset, index) => {
+              const isLast = index === extras.length - 1;
+              return (
+                <button
+                  type="button"
+                  key={`${asset.url}-${index}`}
+                  onClick={() => openLightbox(index + 1)}
+                  aria-label={t(
+                    "public.gallery.openImage",
+                    "Open image {index} of {total} in full screen",
+                    { index: index + 2, total: mainImages.length },
+                  )}
+                  className="group relative cursor-pointer overflow-hidden rounded-xl bg-paper-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-inset"
+                >
+                  {renderAsset(asset, {
+                    alt: t(
+                      "public.gallery.imageAlt",
+                      "{title} — image {index}",
+                      { title: resolvedTitle, index: index + 2 },
+                    ),
                   })}
-                />
-              )}
-              {isVideoAsset(img) && (
-                <span className="absolute inset-0 flex items-center justify-center bg-black/20 text-white">
-                  <Maximize2 size={18} aria-hidden="true" />
-                </span>
-              )}
-              {idx === 3 && mainImages.length > 5 && (
-                <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center text-white font-bold">
-                  <Maximize2 size={24} className="mb-2" aria-hidden="true" />
-                  <span>
-                    {t("public.gallery.more", "+{count} photos", {
-                      count: mainImages.length - 5,
-                    })}
-                  </span>
-                </div>
-              )}
-            </button>
-          ))}
+
+                  {isVideoAsset(asset) && (
+                    <span className="absolute inset-0 flex items-center justify-center bg-black/20 text-white">
+                      <Maximize2 size={18} aria-hidden="true" />
+                    </span>
+                  )}
+
+                  {isLast && remaining > 0 && (
+                    <span className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 text-[12px] font-medium text-white">
+                      <Maximize2 size={20} className="mb-1" aria-hidden="true" />
+                      {t("public.gallery.more", "+{count} photos", {
+                        count: remaining,
+                      })}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Lightbox */}
-      {isLightboxOpen && hasImages && (
+      {isLightboxOpen && (
         <div
           role="dialog"
           aria-modal="true"
@@ -181,13 +201,13 @@ const ImageGallery = ({ assets = [], title }) => {
             "Image gallery, image {index} of {total}",
             { index: activePhotoIdx + 1, total: mainImages.length },
           )}
-          className="fixed inset-0 z-[100] bg-black/95 flex flex-col items-center justify-center p-4"
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black/95 p-4"
         >
           <button
             type="button"
             onClick={() => setIsLightboxOpen(false)}
             aria-label={t("public.gallery.close", "Close image gallery")}
-            className="absolute top-6 right-6 text-white p-2 hover:bg-white/10 rounded-full z-[110] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="absolute right-6 top-6 z-[110] rounded-full p-2 text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <X size={32} aria-hidden="true" />
           </button>
@@ -196,16 +216,16 @@ const ImageGallery = ({ assets = [], title }) => {
             type="button"
             onClick={showPrevious}
             aria-label={t("public.gallery.previous", "Previous image")}
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-white p-2 hover:bg-white/10 rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full p-2 text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <ChevronLeft size={48} aria-hidden="true" />
           </button>
 
-          <div className="max-w-5xl max-h-[85vh] w-full h-full flex items-center justify-center">
+          <div className="flex h-full max-h-[85vh] w-full max-w-5xl items-center justify-center">
             {isVideoAsset(mainImages[activePhotoIdx]) ? (
               <video
                 src={mainImages[activePhotoIdx]?.url}
-                className="max-w-full max-h-full rounded-lg shadow-2xl"
+                className="max-h-full max-w-full rounded-lg shadow-2xl"
                 controls
                 autoPlay
                 playsInline
@@ -213,17 +233,14 @@ const ImageGallery = ({ assets = [], title }) => {
             ) : (
               <img
                 src={getSafeUrl(mainImages[activePhotoIdx]?.url)}
-                onError={(e) => {
-                  e.currentTarget.src = PLACEHOLDER;
+                onError={(event) => {
+                  event.currentTarget.src = PLACEHOLDER;
                 }}
-                className="max-w-full max-h-full object-contain rounded-lg shadow-2xl"
+                className="max-h-full max-w-full rounded-lg object-contain shadow-2xl"
                 alt={t(
                   "public.gallery.fullAlt",
                   "{title} — full size image {index}",
-                  {
-                    title: resolvedTitle,
-                    index: activePhotoIdx + 1,
-                  },
+                  { title: resolvedTitle, index: activePhotoIdx + 1 },
                 )}
               />
             )}
@@ -233,7 +250,7 @@ const ImageGallery = ({ assets = [], title }) => {
             type="button"
             onClick={showNext}
             aria-label={t("public.gallery.next", "Next image")}
-            className="absolute right-4 top-1/2 -translate-y-1/2 text-white p-2 hover:bg-white/10 rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full p-2 text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <ChevronRight size={48} aria-hidden="true" />
           </button>

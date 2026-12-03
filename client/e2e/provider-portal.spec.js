@@ -196,6 +196,6 @@ test("guest booking redirects to sign-in and prices are EUR", async ({ page }) =
 
   await expect(page.getByText(/49,00\s*€/).first()).toBeVisible();
   await expect(page.getByText(/\$/)).toHaveCount(0);
-  await page.getByRole("button", { name: /^book now$/i }).click();
+  await page.getByRole("button", { name: /^book now$/i }).filter({ visible: true }).first().click();
   await expect(page).toHaveURL(/\/signin\?next=%2Fservice%2Fsrv_1/);
 });

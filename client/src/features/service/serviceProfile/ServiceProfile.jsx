@@ -352,15 +352,7 @@ const ServiceProfile = ({ previewData = null }) => {
   }
 
   /* -------------------- Asset & Option Normalization -------------------- */
-  const galleryAssets =
-    data.assets?.length > 0
-      ? data.assets
-      : [
-          {
-            url: "https://via.placeholder.com/1200x600?text=No+Media",
-            mediaType: "image",
-          },
-        ];
+  const galleryAssets = data.assets || [];
 
   // Pick the correct options array based on the service type
   const options =
@@ -371,7 +363,7 @@ const ServiceProfile = ({ previewData = null }) => {
   const providerInitial = providerName?.charAt(0)?.toUpperCase() || "P";
 
   return (
-    <div className="relative min-h-screen bg-white pb-20 text-ink-950">
+    <div className="relative min-h-screen bg-white pb-28 text-start text-ink-950 lg:pb-20">
       {!previewData && <NavigationBar />}
       <ShareSheet
         isOpen={isShareOpen}
@@ -480,11 +472,11 @@ const ServiceProfile = ({ previewData = null }) => {
         </div>
       )}
 
-      <main className="mx-auto max-w-[1240px] px-4 py-10 sm:px-6 sm:py-14">
+      <main className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6 sm:py-10">
         {/* Title & Provider */}
-        <div className="mb-10 border-b border-paper-line pb-10">
+        <div className="mb-8 border-b border-paper-line pb-8">
           <p className="eyebrow">{t("service.profile.eyebrow", "Service")}</p>
-          <h1 className="display-lg mt-4 max-w-[22ch]">{data.title}</h1>
+          <h1 className="display-lg mt-3 max-w-[24ch]">{data.title}</h1>
           <div className="mt-6 flex flex-wrap items-center gap-4">
             {providerId ? (
               <Link
@@ -558,24 +550,23 @@ const ServiceProfile = ({ previewData = null }) => {
           )}
         </div>
 
-        {/* Media Section */}
-        <div className="mb-14 overflow-hidden rounded-2xl border border-paper-line">
-          <ImageGallery assets={galleryAssets} title={data.title} />
-        </div>
+        {/* Content grid: media and story on the left, booking on the right. */}
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-12">
+          <div className="min-w-0 space-y-10">
+            {galleryAssets.length > 0 && (
+              <ImageGallery assets={galleryAssets} title={data.title} />
+            )}
 
-        {/* Content Grid */}
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-16">
-          <div className="space-y-14">
             <section>
-              <h2 className="eyebrow mb-5">
+              <h2 className="eyebrow mb-4">
                 {t("service.profile.experience")}
               </h2>
-              <p className="whitespace-pre-line break-words text-[16.5px] leading-[1.75] text-ink-600">
+              <p className="max-w-[68ch] whitespace-pre-line break-words text-[16.5px] leading-[1.75] text-ink-600">
                 {data.description}
               </p>
             </section>
 
-            <section className="border-t border-paper-line pt-10">
+            <section>
               <ReviewsSection
                 reviews={data.reviews || []}
                 totalReviews={data.totalReviews || 0}
@@ -597,19 +588,12 @@ const ServiceProfile = ({ previewData = null }) => {
               purchasedItems={purchasedItems}
               category={data.category}
               rating={data.rating}
-              providerId={providerId}
               providerName={providerName}
               onBuy={handleInitiatePayment}
               isProcessing={isPreparingPayment}
               onNavigate={handleNavigateToTimeline}
               isAuthenticated={isAuthenticated}
-              onContactProvider={
-                previewData || (profile && profile.role !== "client")
-                  ? undefined
-                  : handleContactProvider
-              }
-              isContacting={isContactingProvider}
-              contactError={contactError}
+              showMobileBar={!previewData}
               bookingError={bookingError}
               onRetryBooking={handleInitiatePayment}
             />

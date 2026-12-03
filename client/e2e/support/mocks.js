@@ -1,5 +1,8 @@
 const now = new Date("2026-11-30T10:00:00.000Z").toISOString();
 
+const mockImage = (fill) =>
+  `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Crect width='1200' height='800' fill='%23${fill}'/%3E%3C/svg%3E`;
+
 // jwt-decode only reads the payload; the signature is irrelevant for tests.
 const mockToken = (() => {
   const header = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" }))
@@ -95,7 +98,11 @@ export const serviceDetail = {
   type: "oneTime",
   rating: 4.8,
   totalReviews: 12,
-  assets: [],
+  assets: [
+    { url: mockImage("e7e7e7"), mediaType: "image" },
+    { url: mockImage("d4d4d4"), mediaType: "image" },
+    { url: mockImage("c2c2c2"), mediaType: "image" },
+  ],
   category: { id: 1, title: "relocation", label: "Relocation" },
   serviceProvider: {
     id: 7,
