@@ -196,15 +196,13 @@ function CommentThread({
           >
             {comment.commentBody}
           </p>
-          {depth === 0 && (
-            <button
-              type="button"
-              onClick={() => onReply(post.id, comment)}
-              className="mt-1 border-0 bg-transparent p-0 text-[10.5px] font-semibold text-ink-500 hover:text-ink-900"
-            >
-              {t("service.timeline.reply")}
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => onReply(post.id, comment)}
+            className="mt-1 border-0 bg-transparent p-0 text-[10.5px] font-semibold text-ink-500 hover:text-ink-900"
+          >
+            {t("service.timeline.reply")}
+          </button>
         </div>
       </div>
       {(repliesByParent.get(comment.id) || []).map((reply) =>
