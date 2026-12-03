@@ -6,13 +6,10 @@ import { param } from "express-validator";
 async function createNewPost(req, res, next) {
   const t = await sequelize.transaction();
   try {
-    await authUtil.checkRoleAndPermission(
-      req.auth,
-      ["service_provider_rep", "service_provider_root"],
-      true,
-      "post",
-      "create",
-    );
+    await authUtil.checkRoleAndPermission(req.auth, [
+      "service_provider_rep",
+      "service_provider_root",
+    ]);
     const post = await postServices.createNewPost({
       body: req.body,
       auth: req.auth,
