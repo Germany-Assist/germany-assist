@@ -1154,6 +1154,7 @@ const messages = {
   "provider.timeline.tier": "Timeline tier",
   "provider.timeline.heroHint": "{count} of {capacity} seats filled",
   "provider.timeline.memberCount": "{count} members",
+  "provider.timeline.memberOne": "{count} member",
   "provider.timeline.commentCount": "{count} comments",
   "provider.timeline.members": "Members",
   "provider.timeline.membersHint": "People enrolled in this timeline",

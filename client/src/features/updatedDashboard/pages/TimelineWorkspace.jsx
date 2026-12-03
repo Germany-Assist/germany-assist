@@ -687,11 +687,17 @@ export default function TimelineWorkspace() {
             <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] text-ink-500">
               <span className="inline-flex items-center gap-1">
                 <Users size={12} aria-hidden="true" />
-                {t("provider.timeline.memberCount", { count: enrolled })}
+                {enrolled === 1
+                  ? t("provider.timeline.memberOne", { count: 1 })
+                  : t("provider.timeline.memberCount", { count: enrolled })}
               </span>
               <span className="inline-flex items-center gap-1">
                 <MessageSquare size={12} aria-hidden="true" />
-                {t("provider.timeline.commentCount", { count: commentCount })}
+                {commentCount === 1
+                  ? t("provider.timeline.commentOne", { count: 1 })
+                  : t("provider.timeline.commentCount", {
+                      count: commentCount,
+                    })}
               </span>
               <span className="font-semibold text-ink-900">
                 {money(tier.price)}

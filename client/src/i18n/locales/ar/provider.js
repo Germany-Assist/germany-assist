@@ -1157,6 +1157,7 @@ const messages = {
   "provider.timeline.tier": "فئة الجدول الزمني",
   "provider.timeline.heroHint": "تم شغل {count} من {capacity} مقعدًا",
   "provider.timeline.memberCount": "{count} عضوًا",
+  "provider.timeline.memberOne": "{count} عضو",
   "provider.timeline.commentCount": "{count} تعليقًا",
   "provider.timeline.members": "الأعضاء",
   "provider.timeline.membersHint": "الأشخاص المسجلون في هذا الجدول الزمني",

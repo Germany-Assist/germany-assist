@@ -1183,6 +1183,7 @@ const messages = {
   "provider.timeline.tier": "Timeline-Stufe",
   "provider.timeline.heroHint": "{count} von {capacity} Plätzen belegt",
   "provider.timeline.memberCount": "{count} Mitglieder",
+  "provider.timeline.memberOne": "{count} Mitglied",
   "provider.timeline.commentCount": "{count} Kommentare",
   "provider.timeline.members": "Mitglieder",
   "provider.timeline.membersHint": "Personen in dieser Timeline",
