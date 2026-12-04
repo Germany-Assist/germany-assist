@@ -648,15 +648,24 @@ const messages = {
   "provider.disputes.respondSubtitle": "{reason} · الطلب #{orderId}",
   "provider.disputes.responseLabel": "ردّك",
   "provider.disputes.responseHint":
-    "اشرح ما حدث وما سلّمته. من 2 إلى 500 حرف.",
+    "اشرح ما حدث وما سلّمته، أو أرفق أدلتك. من 2 إلى 500 حرف.",
   "provider.disputes.responsePlaceholder":
     "صف موقفك من الطلب وأي أدلة يمكنك مشاركتها.",
   "provider.disputes.charCount": "{count}/500 حرف",
-  "provider.disputes.responseMin": "اكتب حرفين على الأقل لردّك.",
+  "provider.disputes.responseMin":
+    "اكتب شرحًا قصيرًا أو أرفق ملفًا واحدًا على الأقل.",
   "provider.disputes.responseMax": "الردود محدودة بـ 500 حرف.",
   "provider.disputes.responseSent":
     "تم إرسال ردّك إلى فريق النزاعات.",
   "provider.disputes.sendResponse": "إرسال الرد",
+  "provider.disputes.attachmentsLabel": "الأدلة (اختياري)",
+  "provider.disputes.attachmentsHint":
+    "أرفق حتى {count} صور أو مقاطع فيديو أو مستندات (10 ميغابايت لكل ملف كحد أقصى).",
+  "provider.disputes.attach": "إرفاق وسائط",
+  "provider.disputes.removeAttachment": "إزالة {name}",
+  "provider.disputes.fileTooLarge": "{name} أكبر من 10 ميغابايت.",
+  "provider.disputes.tooManyFiles": "يمكنك إرفاق {count} ملفات كحد أقصى.",
+  "provider.disputes.attachmentFallback": "مرفق",
 
   // Events
   "provider.events.subtitle":

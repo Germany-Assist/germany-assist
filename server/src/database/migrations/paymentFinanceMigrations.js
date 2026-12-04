@@ -24,6 +24,10 @@ export async function applyPaymentFinanceMigrations() {
        ADD COLUMN IF NOT EXISTS refund_status VARCHAR(32)`,
   );
   await sequelize.query(
+    `ALTER TABLE IF EXISTS disputes
+       ADD COLUMN IF NOT EXISTS provider_response_attachments JSONB`,
+  );
+  await sequelize.query(
     `ALTER TABLE IF EXISTS withdrawals
        ADD COLUMN IF NOT EXISTS payout_reference VARCHAR(64)`,
   );

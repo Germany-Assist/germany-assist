@@ -29,13 +29,17 @@ export const openDisputeValidator = [
 
 export const providerResponseValidator = [
   body("response")
-    .trim()
-    .notEmpty()
-    .withMessage("Response is required")
-    .isString()
-    .withMessage("Response must be a string")
-    .isLength({ min: 2, max: 500 })
-    .withMessage("Response must be between 2 and 500 characters"),
+    .custom((value, { req }) => {
+      const text = String(value ?? "").trim();
+      const hasFiles = Array.isArray(req.files) && req.files.length > 0;
+      if (!hasFiles && text.length < 2) {
+        throw new Error("Response is required");
+      }
+      if (text.length > 500) {
+        throw new Error("Response must be 500 characters or fewer");
+      }
+      return true;
+    }),
   param("id")
     .trim()
     .notEmpty()

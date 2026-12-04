@@ -22,6 +22,7 @@ export async function providerResponse(req, res, next) {
       body: req.body,
       disputeId,
       auth: req.auth,
+      files: req.files,
     });
     res.status(201).json({ success: true });
   } catch (err) {
@@ -34,7 +35,7 @@ export async function listDisputes(req, res, next) {
     const result = await disputeService.listDisputes(req.query, req.auth);
     res.json({
       meta: result.meta,
-      data: result.rows.map(toResponse),
+      data: await Promise.all(result.rows.map(toResponse)),
     });
   } catch (err) {
     next(err);

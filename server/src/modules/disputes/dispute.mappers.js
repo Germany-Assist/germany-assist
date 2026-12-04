@@ -1,6 +1,7 @@
 import hashIdUtil from "../../utils/hashId.util.js";
+import { serializeAttachments } from "../../utils/attachment.util.js";
 
-export function toResponse(dispute) {
+export async function toResponse(dispute) {
   const order = dispute.Order || null;
   const paymentIntentId = String(order?.stripePaymentIntentId || "");
   return {
@@ -15,6 +16,9 @@ export function toResponse(dispute) {
       paymentIntentId.startsWith("pi_") &&
       !/^pi_(dev|test)_/.test(paymentIntentId),
     providerResponse: dispute.providerResponse,
+    providerResponseAttachments: await serializeAttachments(
+      dispute.providerResponseAttachments,
+    ),
     status: dispute.status,
     createdAt: dispute.createdAt,
     reason: dispute.reason,

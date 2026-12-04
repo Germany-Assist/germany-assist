@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   AlertTriangle,
@@ -6,10 +6,15 @@ import {
   MessageSquare,
   ExternalLink,
   CheckCircle2,
+  Paperclip,
+  X,
+  FileText,
 } from "lucide-react";
-import { getProviderDisputes } from "../../../api/providerPortalApi";
+import {
+  getProviderDisputes,
+  respondToDispute,
+} from "../../../api/providerPortalApi";
 import { serviceProviderGetAllOrders } from "../../../api/serviceProviderApis";
-import { api } from "../../../api/client";
 import { useT } from "../../../i18n";
 import {
   PageHeader,
@@ -48,6 +53,102 @@ function statusKey(status) {
   return STATUS[status]?.labelKey || status || "provider.status.unknown";
 }
 
+const MAX_RESPONSE_FILES = 5;
+const MAX_RESPONSE_FILE_BYTES = 10 * 1024 * 1024;
+
+function formatBytes(value) {
+  const bytes = Number(value) || 0;
+  if (bytes <= 0) return "";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function ResponseAttachments({ attachments, t }) {
+  const list = Array.isArray(attachments) ? attachments : [];
+  if (list.length === 0) return null;
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        gap: "6px",
+        marginTop: "8px",
+      }}
+    >
+      {list.map((attachment) => {
+        const key = attachment.id || attachment.key || attachment.name;
+        const label =
+          attachment.name || t("provider.disputes.attachmentFallback");
+        const isImage =
+          attachment.mediaType === "image" && Boolean(attachment.url);
+        if (isImage) {
+          return (
+            <a
+              key={key}
+              href={attachment.url}
+              target="_blank"
+              rel="noreferrer noopener"
+              title={label}
+              style={{ display: "block" }}
+            >
+              <img
+                src={attachment.url}
+                alt={label}
+                style={{
+                  width: "76px",
+                  height: "76px",
+                  objectFit: "cover",
+                  borderRadius: "7px",
+                  border: `1px solid ${C.border}`,
+                }}
+              />
+            </a>
+          );
+        }
+        return (
+          <a
+            key={key}
+            href={attachment.url || undefined}
+            target="_blank"
+            rel="noreferrer noopener"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "5px",
+              maxWidth: "100%",
+              padding: "5px 8px",
+              borderRadius: "7px",
+              background: C.light,
+              border: `1px solid ${C.border}`,
+              fontSize: "10.5px",
+              color: C.muted,
+              textDecoration: "none",
+            }}
+          >
+            <FileText size={12} style={{ flexShrink: 0 }} />
+            <span
+              style={{
+                maxWidth: "180px",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {label}
+            </span>
+            {attachment.size ? (
+              <span style={{ flexShrink: 0 }}>
+                {formatBytes(attachment.size)}
+              </span>
+            ) : null}
+          </a>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function Disputes() {
   const t = useT();
   const { snack, showSnack } = useSnack();
@@ -58,8 +159,10 @@ export default function Disputes() {
   const [error, setError] = useState("");
   const [target, setTarget] = useState(null);
   const [response, setResponse] = useState("");
+  const [responseFiles, setResponseFiles] = useState([]);
   const [responseError, setResponseError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const responseFileInputRef = useRef(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -104,13 +207,52 @@ export default function Disputes() {
   const openResponse = (dispute) => {
     setTarget(dispute);
     setResponse(dispute.providerResponse || "");
+    setResponseFiles([]);
+    setResponseError("");
+  };
+
+  const pickResponseFiles = (event) => {
+    const picked = Array.from(event.target.files || []);
+    event.target.value = "";
+    if (picked.length === 0) return;
+
+    setResponseError("");
+    setResponseFiles((current) => {
+      const next = [...current];
+      for (const file of picked) {
+        if (next.length >= MAX_RESPONSE_FILES) {
+          setResponseError(
+            t("provider.disputes.tooManyFiles", { count: MAX_RESPONSE_FILES }),
+          );
+          break;
+        }
+        if (file.size > MAX_RESPONSE_FILE_BYTES) {
+          setResponseError(
+            t("provider.disputes.fileTooLarge", { name: file.name }),
+          );
+          continue;
+        }
+        const duplicate = next.some(
+          (item) =>
+            item.name === file.name &&
+            item.size === file.size &&
+            item.lastModified === file.lastModified,
+        );
+        if (!duplicate) next.push(file);
+      }
+      return next;
+    });
+  };
+
+  const removeResponseFile = (index) => {
+    setResponseFiles((current) => current.filter((_, i) => i !== index));
     setResponseError("");
   };
 
   const submitResponse = async () => {
     if (!target) return;
     const trimmed = response.trim();
-    if (trimmed.length < 2) {
+    if (trimmed.length < 2 && responseFiles.length === 0) {
       setResponseError(t("provider.disputes.responseMin"));
       return;
     }
@@ -121,10 +263,11 @@ export default function Disputes() {
     setSubmitting(true);
     setResponseError("");
     try {
-      await api.post(`/dispute/provider/response/${target.id}`, { response: trimmed });
+      await respondToDispute(target.id, trimmed, responseFiles);
       showSnack(t("provider.disputes.responseSent"));
       setTarget(null);
       setResponse("");
+      setResponseFiles([]);
       await load();
     } catch (err) {
       setResponseError(errorText(err, t));
@@ -180,7 +323,7 @@ export default function Disputes() {
                       width: "34px",
                       height: "34px",
                       borderRadius: "9px",
-                      background: "rgba(220,38,38,0.08)",
+                      background: "rgb(var(--c-red-600) / 0.08)",
                       color: C.red,
                       display: "flex",
                       alignItems: "center",
@@ -255,7 +398,8 @@ export default function Disputes() {
                       )}
                     </div>
 
-                    {dispute.providerResponse && (
+                    {dispute.providerResponse ||
+                    (dispute.providerResponseAttachments || []).length > 0 ? (
                       <div
                         style={{
                           marginTop: "10px",
@@ -268,9 +412,14 @@ export default function Disputes() {
                           lineHeight: 1.55,
                         }}
                       >
-                        <strong>{t("provider.disputes.yourResponse")}</strong> {dispute.providerResponse}
+                        <strong>{t("provider.disputes.yourResponse")}</strong>{" "}
+                        {dispute.providerResponse}
+                        <ResponseAttachments
+                          attachments={dispute.providerResponseAttachments}
+                          t={t}
+                        />
                       </div>
-                    )}
+                    ) : null}
                   </div>
                   <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
                     <Link to={`/dashboard/orders/${dispute.orderId}`}>
@@ -288,7 +437,8 @@ export default function Disputes() {
                       onClick={() => openResponse(dispute)}
                       style={{ padding: "6px 10px", fontSize: "11px" }}
                     >
-                      {dispute.providerResponse
+                      {dispute.providerResponse ||
+                      (dispute.providerResponseAttachments || []).length > 0
                         ? t("provider.disputes.updateResponse")
                         : t("provider.disputes.respond")}
                     </Button>
@@ -331,6 +481,99 @@ export default function Disputes() {
         <div style={{ fontSize: "11px", color: C.muted }}>
           {t("provider.disputes.charCount", { count: response.length })}
         </div>
+
+        <div style={{ marginTop: "14px" }}>
+          <div style={{ fontSize: "11.5px", fontWeight: 600, color: C.text }}>
+            {t("provider.disputes.attachmentsLabel")}
+          </div>
+          <div style={{ fontSize: "11px", color: C.muted, marginTop: "2px" }}>
+            {t("provider.disputes.attachmentsHint", {
+              count: MAX_RESPONSE_FILES,
+            })}
+          </div>
+          <input
+            ref={responseFileInputRef}
+            type="file"
+            multiple
+            hidden
+            onChange={pickResponseFiles}
+            data-testid="dispute-response-files"
+          />
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "6px",
+              marginTop: "8px",
+              alignItems: "center",
+            }}
+          >
+            <Button
+              variant="secondary"
+              icon={Paperclip}
+              onClick={() => responseFileInputRef.current?.click()}
+              disabled={submitting}
+              style={{ padding: "6px 10px", fontSize: "11px" }}
+            >
+              {t("provider.disputes.attach")}
+            </Button>
+            {responseFiles.map((file, index) => (
+              <span
+                key={`${file.name}-${file.size}-${file.lastModified}`}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "5px",
+                  maxWidth: "100%",
+                  padding: "4px 5px 4px 8px",
+                  borderRadius: "7px",
+                  background: C.light,
+                  border: `1px solid ${C.border}`,
+                  fontSize: "10.5px",
+                  color: C.muted,
+                }}
+              >
+                <FileText size={12} style={{ flexShrink: 0 }} />
+                <span
+                  style={{
+                    maxWidth: "150px",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {file.name}
+                </span>
+                <span style={{ flexShrink: 0 }}>
+                  {formatBytes(file.size)}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => removeResponseFile(index)}
+                  aria-label={t("provider.disputes.removeAttachment", {
+                    name: file.name,
+                  })}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "18px",
+                    height: "18px",
+                    border: "none",
+                    borderRadius: "5px",
+                    background: "transparent",
+                    color: C.muted,
+                    cursor: "pointer",
+                    padding: 0,
+                  }}
+                >
+                  <X size={12} />
+                </button>
+              </span>
+            ))}
+          </div>
+        </div>
+
         <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", marginTop: "16px", flexWrap: "wrap" }}>
           <Button variant="secondary" onClick={() => setTarget(null)}>
             {t("common.cancel")}

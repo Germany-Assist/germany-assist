@@ -12,6 +12,10 @@ import notificationQueue from "../../jobs/queues/notification.queue.js";
 import auditLogsRepository from "../auditLogs/auditLogs.repository.js";
 import stripeUtils from "../../utils/stripe.util.js";
 import escrowService from "../../services/escrow.service.js";
+import {
+  uploadAttachments,
+  validateAttachments,
+} from "../../utils/attachment.util.js";
 import { errorLogger, infoLogger } from "../../utils/loggers.js";
 
 /**
@@ -68,6 +72,7 @@ export async function openDispute(data, auth) {
           description,
           status: "open",
           providerResponse: null,
+          providerResponseAttachments: null,
           resolution: null,
           resolvedAt: null,
           resolutionNote: null,
@@ -102,13 +107,17 @@ export async function openDispute(data, auth) {
   return dispute;
 }
 
-export async function providerResponse({ body, disputeId, auth }) {
+export async function providerResponse({ body, disputeId, auth, files = [] }) {
   const filters = {};
-  const { response } = body;
+  const response = String(body?.response ?? "").trim();
+  const uploads = Array.isArray(files) ? files : [];
   filters.serviceProviderId = auth.relatedId;
   filters.id = disputeId;
   const existing = await disputeRepository.findById(disputeId);
   if (!existing) {
+    throw new AppError(404, "Dispute not found", true, "Dispute not found");
+  }
+  if (Number(existing.serviceProviderId) !== Number(auth.relatedId)) {
     throw new AppError(404, "Dispute not found", true, "Dispute not found");
   }
   if (existing.status === "resolved") {
@@ -119,8 +128,18 @@ export async function providerResponse({ body, disputeId, auth }) {
       "Resolved disputes cannot be updated",
     );
   }
+  validateAttachments(uploads);
+  const uploaded = uploads.length
+    ? await uploadAttachments(`disputes/${disputeId}`, uploads)
+    : [];
+  const previous = Array.isArray(existing.providerResponseAttachments)
+    ? existing.providerResponseAttachments
+    : [];
   const dispute = await disputeRepository.updateDispute(filters, {
     providerResponse: response,
+    ...(uploaded.length
+      ? { providerResponseAttachments: [...previous, ...uploaded] }
+      : {}),
   });
   await notificationQueue.add(NOTIFICATION_EVENTS.DISPUTE.UPDATED, {
     disputeId: dispute.id,

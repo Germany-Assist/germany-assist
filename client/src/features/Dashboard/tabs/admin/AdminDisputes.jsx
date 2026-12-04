@@ -11,6 +11,7 @@ import {
   Button,
   Card,
   CardHeader,
+  DisputeResponseAttachments,
   EmptyState,
   ErrorState,
   Field,
@@ -169,10 +170,14 @@ export default function AdminDisputes() {
                 <p className="whitespace-pre-line text-sm leading-6 text-ink-700">
                   {row.description || t("provider.disputes.noDescription")}
                 </p>
-                {row.providerResponse && (
+                {(row.providerResponse ||
+                  (row.providerResponseAttachments || []).length > 0) && (
                   <div className="rounded-xl border border-ink-200 bg-ink-50 p-3 text-sm text-ink-700">
                     <strong>{t("admin.disputes.providerResponse")}:</strong>{" "}
                     {row.providerResponse}
+                    <DisputeResponseAttachments
+                      attachments={row.providerResponseAttachments}
+                    />
                   </div>
                 )}
                 {row.resolutionNote && (

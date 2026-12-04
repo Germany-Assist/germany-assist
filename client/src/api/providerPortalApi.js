@@ -219,6 +219,22 @@ export const getProviderDisputes = async (params = {}) => {
   const res = await api.get("/dispute", { params });
   return res.data;
 };
+export const respondToDispute = async (disputeId, response, files = []) => {
+  if (Array.isArray(files) && files.length > 0) {
+    const formData = new FormData();
+    formData.append("response", response || "");
+    files.forEach((file) => formData.append("files", file));
+    const res = await api.post(
+      `/dispute/provider/response/${disputeId}`,
+      formData,
+    );
+    return res.data;
+  }
+  const res = await api.post(`/dispute/provider/response/${disputeId}`, {
+    response,
+  });
+  return res.data;
+};
 export const getVerificationProfile = async () => {
   const res = await api.get("/verification-requests/provider/profile");
   return res.data;

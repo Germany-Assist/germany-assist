@@ -666,17 +666,26 @@ const messages = {
   "provider.disputes.respondSubtitle": "{reason} · Bestellung #{orderId}",
   "provider.disputes.responseLabel": "Deine Antwort",
   "provider.disputes.responseHint":
-    "Erkläre, was passiert ist und was du geliefert hast. 2–500 Zeichen.",
+    "Erkläre, was passiert ist und was du geliefert hast, oder hänge Belege an. 2–500 Zeichen.",
   "provider.disputes.responsePlaceholder":
     "Beschreibe deine Sicht der Bestellung und alle Belege, die du teilen kannst.",
   "provider.disputes.charCount": "{count}/500 Zeichen",
   "provider.disputes.responseMin":
-    "Schreibe mindestens 2 Zeichen für deine Antwort.",
+    "Schreibe eine kurze Erklärung oder hänge mindestens eine Datei an.",
   "provider.disputes.responseMax":
     "Antworten sind auf 500 Zeichen begrenzt.",
   "provider.disputes.responseSent":
     "Deine Antwort wurde an das Streitfall-Team gesendet.",
   "provider.disputes.sendResponse": "Antwort senden",
+  "provider.disputes.attachmentsLabel": "Belege (optional)",
+  "provider.disputes.attachmentsHint":
+    "Hänge bis zu {count} Bilder, Videos oder Dokumente an (max. 10 MB pro Datei).",
+  "provider.disputes.attach": "Medium anhängen",
+  "provider.disputes.removeAttachment": "{name} entfernen",
+  "provider.disputes.fileTooLarge": "{name} ist größer als 10 MB.",
+  "provider.disputes.tooManyFiles":
+    "Du kannst höchstens {count} Dateien anhängen.",
+  "provider.disputes.attachmentFallback": "Anhang",
 
   // Events
   "provider.events.subtitle":

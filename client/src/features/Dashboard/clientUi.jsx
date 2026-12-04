@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import React, { useId, useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertCircle, Inbox, Loader2, RefreshCw } from "lucide-react";
+import { AlertCircle, FileText, Inbox, Loader2, RefreshCw } from "lucide-react";
 import { useT } from "../../i18n/index.jsx";
 
 export const cx = (...parts) => parts.filter(Boolean).join(" ");
@@ -221,6 +221,52 @@ export function roleLabel(role, t) {
   const key = ROLE_KEYS[role];
   if (key && t) return t(key);
   return humanize(role || "member");
+}
+
+export function DisputeResponseAttachments({ attachments }) {
+  const t = useT();
+  const list = Array.isArray(attachments) ? attachments : [];
+  if (list.length === 0) return null;
+  return (
+    <div className="mt-2 flex flex-wrap gap-2">
+      {list.map((attachment) => {
+        const key = attachment.id || attachment.key || attachment.name;
+        const label =
+          attachment.name || t("provider.disputes.attachmentFallback");
+        const isImage =
+          attachment.mediaType === "image" && Boolean(attachment.url);
+        if (isImage) {
+          return (
+            <a
+              key={key}
+              href={attachment.url}
+              target="_blank"
+              rel="noreferrer noopener"
+              title={label}
+            >
+              <img
+                src={attachment.url}
+                alt={label}
+                className="h-20 w-20 rounded-lg border border-ink-200 object-cover"
+              />
+            </a>
+          );
+        }
+        return (
+          <a
+            key={key}
+            href={attachment.url || undefined}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-ink-200 bg-ink-50 px-2.5 py-1.5 text-xs text-ink-600 hover:text-ink-900"
+          >
+            <FileText size={13} className="shrink-0" aria-hidden="true" />
+            <span className="max-w-[200px] truncate">{label}</span>
+          </a>
+        );
+      })}
+    </div>
+  );
 }
 
 export function StatusBadge({ status }) {

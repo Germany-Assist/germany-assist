@@ -17,6 +17,7 @@ import {
   Badge,
   Button,
   Card,
+  DisputeResponseAttachments,
   EmptyState,
   ErrorState,
   InlineNotice,
@@ -315,8 +316,14 @@ export default function ClientDisputes() {
                           </p>
                           <p className="mt-1 whitespace-pre-line text-sm leading-6 text-ink-700">
                             {dispute.providerResponse ||
-                              t("client.disputes.noResponse")}
+                            (dispute.providerResponseAttachments || []).length >
+                              0
+                              ? dispute.providerResponse || ""
+                              : t("client.disputes.noResponse")}
                           </p>
+                          <DisputeResponseAttachments
+                            attachments={dispute.providerResponseAttachments}
+                          />
                         </div>
                       </div>
 

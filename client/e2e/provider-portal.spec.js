@@ -332,3 +332,41 @@ test("legacy provider timeline URL redirects into the workspace", async ({
     page.getByRole("heading", { level: 1, name: /april sprint/i }),
   ).toBeVisible();
 });
+
+test("provider can attach evidence media to a dispute response", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "provider" });
+  await page.goto("/dashboard/disputes");
+
+  await expect(
+    page.getByRole("heading", { name: /^disputes$/i }).first(),
+  ).toBeVisible();
+  await page.getByRole("button", { name: /^respond$/i }).first().click();
+
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await dialog.getByLabel(/your response/i).fill("Here is my evidence.");
+
+  await dialog
+    .getByTestId("dispute-response-files")
+    .setInputFiles({
+      name: "proof.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("evidence"),
+    });
+  await expect(dialog.getByText("proof.txt")).toBeVisible();
+
+  const responseRequest = page.waitForRequest(
+    (request) =>
+      request.url().includes("/dispute/provider/response/") &&
+      request.method() === "POST",
+  );
+  await dialog.getByRole("button", { name: /send response/i }).click();
+  const request = await responseRequest;
+
+  expect(request.headers()["content-type"]).toContain("multipart/form-data");
+  const body = request.postData() || "";
+  expect(body).toContain("Here is my evidence.");
+  expect(body).toContain("proof.txt");
+});

@@ -205,7 +205,10 @@
     summary: Respond to a dispute
     description: >
       Only accessible by service providers.
-      Sends a response to the specified dispute.
+      Sends a response to the specified dispute. Send JSON for text-only
+      responses, or multipart/form-data to attach up to 5 images, videos or
+      documents (10 MB each). Text is optional when at least one file is
+      attached.
     security:
       - bearerAuth: []
     parameters:
@@ -226,6 +229,20 @@
                 type: string
                 description: The response to the dispute
                 example: "I dont agree with your claim."
+        multipart/form-data:
+          schema:
+            type: object
+            properties:
+              response:
+                type: string
+                description: The response to the dispute
+                example: "Here is the delivery proof."
+              files:
+                type: array
+                maxItems: 5
+                items:
+                  type: string
+                  format: binary
     responses:
       200:
         description: Dispute response successfully sent

@@ -645,17 +645,25 @@ const messages = {
   "provider.disputes.respondSubtitle": "{reason} · Order #{orderId}",
   "provider.disputes.responseLabel": "Your response",
   "provider.disputes.responseHint":
-    "Explain what happened and what you delivered. 2–500 characters.",
+    "Explain what happened and what you delivered, or attach your evidence. 2–500 characters.",
   "provider.disputes.responsePlaceholder":
     "Describe your side of the order and any evidence you can share.",
   "provider.disputes.charCount": "{count}/500 characters",
   "provider.disputes.responseMin":
-    "Write at least 2 characters for your response.",
+    "Write a short explanation or attach at least one file.",
   "provider.disputes.responseMax":
     "Responses are limited to 500 characters.",
   "provider.disputes.responseSent":
     "Your response was sent to the dispute team.",
   "provider.disputes.sendResponse": "Send response",
+  "provider.disputes.attachmentsLabel": "Evidence (optional)",
+  "provider.disputes.attachmentsHint":
+    "Attach up to {count} images, videos or documents (max 10 MB each).",
+  "provider.disputes.attach": "Attach media",
+  "provider.disputes.removeAttachment": "Remove {name}",
+  "provider.disputes.fileTooLarge": "{name} is larger than 10 MB.",
+  "provider.disputes.tooManyFiles": "You can attach at most {count} files.",
+  "provider.disputes.attachmentFallback": "Attachment",
 
   // Events
   "provider.events.subtitle":

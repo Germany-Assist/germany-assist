@@ -40,6 +40,10 @@ Dispute.init(
       type: DataTypes.TEXT,
       allowNull: true,
     },
+    providerResponseAttachments: {
+      type: DataTypes.JSONB,
+      allowNull: true,
+    },
     resolution: {
       type: DataTypes.ENUM("buyer_won", "provider_won", "cancelled"),
       allowNull: true,
