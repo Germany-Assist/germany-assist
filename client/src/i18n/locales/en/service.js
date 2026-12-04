@@ -206,7 +206,7 @@ const messages = {
   "service.create.rejectionReason": "Rejection Reason: {reason}",
   "service.create.modifying": "Modifying Existing Service",
   "service.create.creating": "Creating New Service",
-  "service.create.progress": "Progress: Step {current} / 4",
+  "service.create.progress": "Progress: Step {current} / 3",
   "service.create.livePreview": "Live Preview",
   "service.create.previewBadge": "Preview",
   "service.create.progressLabel": "Service creation progress",
@@ -219,6 +219,9 @@ const messages = {
   "service.create.steps.pricing": "Pricing",
   "service.create.steps.media": "Media",
   "service.create.steps.status": "Status",
+  "service.create.steps.type": "Listing Type",
+  "service.create.steps.details": "Details",
+  "service.create.steps.review": "Review",
   "service.create.selectOption": "Select Option",
   "service.create.noOptions": "No options available",
   "service.create.stepBasics.title": "Basic Information",
@@ -310,6 +313,122 @@ const messages = {
     "Your service is now live and ready for bookings.",
   "service.create.success.preview": "Preview Service",
   "service.create.success.dashboard": "Go to Dashboard",
+
+  /* ---------- Add listing flow ---------- */
+  "service.create.type.eyebrow": "Listing type",
+  "service.create.type.title": "What are you listing?",
+  "service.create.type.subtitle":
+    "Choose the shape of your offering. Services sell packages with a delivery deadline; courses sell scheduled cohorts with limited seats.",
+  "service.create.type.service": "Service",
+  "service.create.type.serviceHint":
+    "One-time or recurring, delivered to one client at a time.",
+  "service.create.type.course": "Course",
+  "service.create.type.courseHint":
+    "Multi-session program with dates, a registration deadline and a participant cap.",
+  "service.create.type.locked":
+    "The listing type cannot change once the service has an order.",
+  "service.create.type.next": "Continue",
+
+  "service.create.delivery.online": "Online",
+  "service.create.delivery.inPerson": "In-Person",
+  "service.create.delivery.hybrid": "Hybrid",
+
+  "service.create.details.eyebrow": "Details",
+  "service.create.details.serviceTitle": "Service information",
+  "service.create.details.courseTitle": "Course information",
+  "service.create.details.subtitle":
+    "Everything clients need to judge the listing before they book.",
+  "service.create.details.fixErrors":
+    "Please fix the highlighted fields before continuing.",
+  "service.create.details.coverSection": "Cover image",
+  "service.create.details.cover": "Thumbnail",
+  "service.create.details.coverAlt": "Listing cover image",
+  "service.create.details.coverBadge": "Cover",
+  "service.create.details.coverHint": "JPG or PNG · 4:3 recommended",
+  "service.create.details.coverRequired": "A cover image is required.",
+  "service.create.details.uploadCover": "Upload cover image",
+  "service.create.details.gallery": "Gallery (optional)",
+  "service.create.details.galleryHint":
+    "Use “Show first” on any photo or video to make it the first media clients see.",
+  "service.create.details.galleryAlt": "Gallery image",
+  "service.create.details.images": "images",
+  "service.create.details.videos": "video",
+  "service.create.details.addMedia": "Add images or video",
+  "service.create.details.removeImage": "Remove image",
+  "service.create.details.showFirst": "Show first",
+  "service.create.details.identitySection": "Title, category and delivery",
+  "service.create.details.titleLabel": "Title",
+  "service.create.details.titlePlaceholder":
+    "e.g. German A1 course for beginners",
+  "service.create.details.titleRequired": "Title is required.",
+  "service.create.details.titleTooLong":
+    "Keep the title under {max} characters.",
+  "service.create.details.categoryRequired": "Please select a category.",
+  "service.create.details.subcategoryRequired":
+    "Please select a sub-category.",
+  "service.create.details.deliveryMode": "Delivery mode",
+  "service.create.details.deliveryRequired":
+    "Please choose how you deliver this listing.",
+  "service.create.details.packagesSection": "Packages and pricing",
+  "service.create.details.packagesHint":
+    "Add at least one package. The price is what clients pay; the deadline is how many days you need after booking.",
+  "service.create.details.cohortsSection": "Cohort and schedule",
+  "service.create.details.cohortsHint":
+    "Add the first cohort. You can add more cohorts after the listing is approved.",
+  "service.create.details.variantName": "Variant name",
+  "service.create.details.cohortName": "Timeline name",
+  "service.create.details.price": "Price (€)",
+  "service.create.details.deadline": "Delivery deadline (days)",
+  "service.create.details.deadlinePlaceholder": "e.g. 3",
+  "service.create.details.maxParticipants": "Max participants",
+  "service.create.details.registrationDeadline": "Registration deadline",
+  "service.create.details.packageRequired": "Add at least one package.",
+  "service.create.details.packageInvalid":
+    "Every package needs a name, a price above zero and a delivery deadline.",
+  "service.create.details.cohortRequired": "Add at least one cohort.",
+  "service.create.details.cohortInvalid":
+    "Every cohort needs a name, a price, a seat cap and valid dates (end after start).",
+  "service.create.details.descriptionSection":
+    "Description and requirements",
+  "service.create.details.descriptionTooShort":
+    "Description must be at least {min} characters.",
+  "service.create.details.descriptionTooLong":
+    "Description must be at most {max} characters.",
+  "service.create.details.minChars": "min {min}",
+  "service.create.details.requirementsLabel":
+    "Required client files / documents",
+  "service.create.details.optional": "optional",
+  "service.create.details.tags": "Tags",
+  "service.create.details.tagsSelected": "{count} / {max} selected",
+  "service.create.details.tagsHint":
+    "Tags help clients find your listing in search. Pick up to {max} that describe it best.",
+  "service.create.details.tagsEmpty":
+    "Select a category above to see relevant tags.",
+  "service.create.details.tagsLimit":
+    "Maximum {max} tags allowed. Remove one to select another.",
+  "service.create.details.advanced": "Advanced",
+  "service.create.details.next": "Continue to review",
+
+  "service.create.review.summaryTitle": "Review your listing",
+  "service.create.review.summarySubtitle":
+    "Check the details below. You can go back to edit anything before publishing.",
+  "service.create.review.typeRow": "Type",
+  "service.create.review.titleRow": "Title",
+  "service.create.review.categoryRow": "Category",
+  "service.create.review.priceRow": "Price",
+  "service.create.review.perService": "/ service",
+  "service.create.review.perCourse": "/ course",
+  "service.create.review.modeRow": "Delivery mode",
+  "service.create.review.deadlineRow": "Delivery deadline",
+  "service.create.review.deadlineValue": "{days} days after booking",
+  "service.create.review.scheduleRow": "First cohort",
+  "service.create.review.seats": "{count} seats",
+  "service.create.review.tagsRow": "Tags",
+  "service.create.review.thumbnailRow": "Thumbnail",
+  "service.create.review.none": "Not set",
+  "service.create.review.saveChanges": "Save changes",
+  "service.create.review.submitting": "Sending…",
+  "service.create.review.publish": "Request publish",
 
   /* ---------- Timeline ---------- */
   "service.timeline.attachment": "Attachment",

@@ -5,10 +5,9 @@ import { useT } from "../../../i18n/index.jsx";
 const WizardProgress = ({ currentStep }) => {
   const t = useT();
   const steps = [
-    t("service.create.steps.basics"),
-    t("service.create.steps.pricing"),
-    t("service.create.steps.media"),
-    t("service.create.steps.status"),
+    t("service.create.steps.type"),
+    t("service.create.steps.details"),
+    t("service.create.steps.review"),
   ];
 
   return (

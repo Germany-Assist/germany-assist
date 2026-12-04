@@ -4,13 +4,27 @@ import { SERVICE_TYPES } from "../../configs/constants.js";
 import { timelinesValidator } from "../timeline/timeline.validator.js";
 import { variantsValidator } from "../variant/variant.validator.js";
 
+/* Multipart requests deliver JSON fields as strings. */
+const parseJsonField = (value) => {
+  if (Array.isArray(value)) return value;
+  if (typeof value === "string") {
+    if (!value.trim()) return [];
+    try {
+      return JSON.parse(value);
+    } catch {
+      return null;
+    }
+  }
+  return value ?? [];
+};
+
 // Validation for creating a new service
 export const createServiceValidator = [
   body("title")
     .isString()
     .withMessage("Title must be a string")
-    .isLength({ min: 3, max: 50 })
-    .withMessage("Title must be between 3 and 50 characters"),
+    .isLength({ min: 3, max: 80 })
+    .withMessage("Title must be between 3 and 80 characters"),
   body("description")
     .isString()
     .withMessage("Description must be a string")
@@ -25,6 +39,21 @@ export const createServiceValidator = [
     .custom((i) => {
       const unHashed = hashIdUtil.hashIdDecode(i);
       if (!unHashed) throw new Error("invalid id");
+      return true;
+    }),
+  body("deliveryMode")
+    .optional()
+    .isIn(["online", "inPerson", "hybrid"])
+    .withMessage("Delivery mode must be online, inPerson or hybrid"),
+  body("tags")
+    .optional()
+    .custom((value) => {
+      const parsed = parseJsonField(value);
+      if (!Array.isArray(parsed)) throw new Error("Tags must be an array");
+      if (parsed.length > 3) throw new Error("Maximum 3 tags allowed");
+      if (parsed.some((tag) => typeof tag !== "string" || !tag.trim())) {
+        throw new Error("Tags must be non-empty strings");
+      }
       return true;
     }),
   ...timelinesValidator,
@@ -46,14 +75,29 @@ export const updateServiceValidator = [
     .optional()
     .isString()
     .withMessage("Title must be a string")
-    .isLength({ min: 3, max: 50 })
-    .withMessage("Title must be between 3 and 50 characters"),
+    .isLength({ min: 3, max: 80 })
+    .withMessage("Title must be between 3 and 80 characters"),
   body("description")
     .optional()
     .isString()
     .withMessage("Description must be a string")
     .isLength({ min: 10, max: 5000 })
     .withMessage("Description must be between 10 and 5000 characters"),
+  body("deliveryMode")
+    .optional()
+    .isIn(["online", "inPerson", "hybrid"])
+    .withMessage("Delivery mode must be online, inPerson or hybrid"),
+  body("tags")
+    .optional()
+    .custom((value) => {
+      const parsed = parseJsonField(value);
+      if (!Array.isArray(parsed)) throw new Error("Tags must be an array");
+      if (parsed.length > 3) throw new Error("Maximum 3 tags allowed");
+      if (parsed.some((tag) => typeof tag !== "string" || !tag.trim())) {
+        throw new Error("Tags must be non-empty strings");
+      }
+      return true;
+    }),
   body("image").optional().isURL().withMessage("Image must be a valid URL"),
 ];
 

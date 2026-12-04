@@ -200,7 +200,7 @@ const messages = {
   "service.create.rejectionReason": "سبب الرفض: {reason}",
   "service.create.modifying": "تعديل خدمة قائمة",
   "service.create.creating": "إنشاء خدمة جديدة",
-  "service.create.progress": "التقدم: الخطوة {current} / 4",
+  "service.create.progress": "التقدم: الخطوة {current} / 3",
   "service.create.livePreview": "معاينة مباشرة",
   "service.create.previewBadge": "معاينة",
   "service.create.progressLabel": "تقدم إنشاء الخدمة",
@@ -213,6 +213,9 @@ const messages = {
   "service.create.steps.pricing": "التسعير",
   "service.create.steps.media": "الوسائط",
   "service.create.steps.status": "الحالة",
+  "service.create.steps.type": "نوع الإدراج",
+  "service.create.steps.details": "التفاصيل",
+  "service.create.steps.review": "المراجعة",
   "service.create.selectOption": "اختر خيارًا",
   "service.create.noOptions": "لا توجد خيارات متاحة",
   "service.create.stepBasics.title": "المعلومات الأساسية",
@@ -298,6 +301,120 @@ const messages = {
   "service.create.success.allSetHint": "خدمتك متاحة الآن ويمكن حجزها.",
   "service.create.success.preview": "معاينة الخدمة",
   "service.create.success.dashboard": "الذهاب إلى لوحة التحكم",
+
+  /* ---------- Add listing flow ---------- */
+  "service.create.type.eyebrow": "نوع الإدراج",
+  "service.create.type.title": "ما الذي تريد إدراجه؟",
+  "service.create.type.subtitle":
+    "اختر شكل عرضك. الخدمات تبيع باقات بمدة تسليم، والدورات تبيع دفعات مجدولة بمقاعد محدودة.",
+  "service.create.type.service": "خدمة",
+  "service.create.type.serviceHint":
+    "لمرة واحدة أو متكررة، تُقدَّم لعميل واحد في كل مرة.",
+  "service.create.type.course": "دورة",
+  "service.create.type.courseHint":
+    "برنامج متعدد الجلسات بمواعيد وموعد تسجيل نهائي وحد أقصى للمشاركين.",
+  "service.create.type.locked":
+    "لا يمكن تغيير نوع الإدراج بعد وجود طلب على الخدمة.",
+  "service.create.type.next": "متابعة",
+
+  "service.create.delivery.online": "عبر الإنترنت",
+  "service.create.delivery.inPerson": "حضوريًا",
+  "service.create.delivery.hybrid": "مختلط",
+
+  "service.create.details.eyebrow": "التفاصيل",
+  "service.create.details.serviceTitle": "معلومات الخدمة",
+  "service.create.details.courseTitle": "معلومات الدورة",
+  "service.create.details.subtitle":
+    "كل ما يحتاجه العملاء لتقييم العرض قبل الحجز.",
+  "service.create.details.fixErrors":
+    "يرجى تصحيح الحقول المميّزة قبل المتابعة.",
+  "service.create.details.coverSection": "صورة الغلاف",
+  "service.create.details.cover": "الصورة المصغّرة",
+  "service.create.details.coverAlt": "صورة غلاف الإدراج",
+  "service.create.details.coverBadge": "الغلاف",
+  "service.create.details.coverHint": "JPG أو PNG · يُفضّل 4:3",
+  "service.create.details.coverRequired": "صورة الغلاف مطلوبة.",
+  "service.create.details.uploadCover": "رفع صورة الغلاف",
+  "service.create.details.gallery": "المعرض (اختياري)",
+  "service.create.details.galleryHint":
+    "استخدم «اعرض أولًا» على أي صورة أو فيديو ليكون أول ما يراه العملاء.",
+  "service.create.details.galleryAlt": "صورة المعرض",
+  "service.create.details.images": "صور",
+  "service.create.details.videos": "فيديو",
+  "service.create.details.addMedia": "إضافة صور أو فيديو",
+  "service.create.details.removeImage": "إزالة الصورة",
+  "service.create.details.showFirst": "اعرض أولًا",
+  "service.create.details.identitySection":
+    "العنوان والفئة وطريقة التقديم",
+  "service.create.details.titleLabel": "العنوان",
+  "service.create.details.titlePlaceholder": "مثال: دورة ألمانية A1 للمبتدئين",
+  "service.create.details.titleRequired": "العنوان مطلوب.",
+  "service.create.details.titleTooLong":
+    "يجب ألا يتجاوز العنوان {max} حرفًا.",
+  "service.create.details.categoryRequired": "يرجى اختيار فئة.",
+  "service.create.details.subcategoryRequired": "يرجى اختيار فئة فرعية.",
+  "service.create.details.deliveryMode": "طريقة التقديم",
+  "service.create.details.deliveryRequired":
+    "يرجى اختيار طريقة تقديم هذا العرض.",
+  "service.create.details.packagesSection": "الباقات والأسعار",
+  "service.create.details.packagesHint":
+    "أضف باقة واحدة على الأقل. السعر هو ما يدفعه العميل؛ والمدة هي عدد الأيام التي تحتاجها بعد الحجز.",
+  "service.create.details.cohortsSection": "الدفعة والجدول",
+  "service.create.details.cohortsHint":
+    "أضف الدفعة الأولى. يمكنك إضافة دفعات أخرى بعد اعتماد العرض.",
+  "service.create.details.variantName": "اسم الخيار",
+  "service.create.details.cohortName": "اسم الجدول الزمني",
+  "service.create.details.price": "السعر (€)",
+  "service.create.details.deadline": "مدة التسليم (أيام)",
+  "service.create.details.deadlinePlaceholder": "مثال: 3",
+  "service.create.details.maxParticipants": "الحد الأقصى للمشاركين",
+  "service.create.details.registrationDeadline": "آخر موعد للتسجيل",
+  "service.create.details.packageRequired": "أضف باقة واحدة على الأقل.",
+  "service.create.details.packageInvalid":
+    "كل باقة تحتاج إلى اسم وسعر أكبر من صفر ومدة تسليم.",
+  "service.create.details.cohortRequired": "أضف دفعة واحدة على الأقل.",
+  "service.create.details.cohortInvalid":
+    "كل دفعة تحتاج إلى اسم وسعر وحد للمقاعد وتواريخ صحيحة (النهاية بعد البداية).",
+  "service.create.details.descriptionSection": "الوصف والمتطلبات",
+  "service.create.details.descriptionTooShort":
+    "يجب ألا يقل الوصف عن {min} حرفًا.",
+  "service.create.details.descriptionTooLong":
+    "يجب ألا يزيد الوصف عن {max} حرفًا.",
+  "service.create.details.minChars": "الحد الأدنى {min}",
+  "service.create.details.requirementsLabel":
+    "ملفات / مستندات مطلوبة من العميل",
+  "service.create.details.optional": "اختياري",
+  "service.create.details.tags": "الوسوم",
+  "service.create.details.tagsSelected": "{count} / {max} محددة",
+  "service.create.details.tagsHint":
+    "تساعد الوسوم العملاء على إيجاد عرضك في البحث. اختر حتى {max} وسوم تصفه بشكل أفضل.",
+  "service.create.details.tagsEmpty":
+    "اختر فئة أعلاه لعرض الوسوم المناسبة.",
+  "service.create.details.tagsLimit":
+    "يُسمح بحد أقصى {max} وسوم. أزل واحدًا لاختيار آخر.",
+  "service.create.details.advanced": "متقدم",
+  "service.create.details.next": "المتابعة إلى المراجعة",
+
+  "service.create.review.summaryTitle": "راجع عرضك",
+  "service.create.review.summarySubtitle":
+    "تحقق من التفاصيل أدناه. يمكنك الرجوع لتعديل أي شيء قبل النشر.",
+  "service.create.review.typeRow": "النوع",
+  "service.create.review.titleRow": "العنوان",
+  "service.create.review.categoryRow": "الفئة",
+  "service.create.review.priceRow": "السعر",
+  "service.create.review.perService": "/ خدمة",
+  "service.create.review.perCourse": "/ دورة",
+  "service.create.review.modeRow": "طريقة التقديم",
+  "service.create.review.deadlineRow": "مدة التسليم",
+  "service.create.review.deadlineValue": "{days} أيام بعد الحجز",
+  "service.create.review.scheduleRow": "الدفعة الأولى",
+  "service.create.review.seats": "{count} مقعدًا",
+  "service.create.review.tagsRow": "الوسوم",
+  "service.create.review.thumbnailRow": "الصورة المصغّرة",
+  "service.create.review.none": "غير محدد",
+  "service.create.review.saveChanges": "حفظ التغييرات",
+  "service.create.review.submitting": "جارٍ الإرسال…",
+  "service.create.review.publish": "طلب النشر",
 
   /* ---------- الجدول الزمني ---------- */
   "service.timeline.attachment": "مرفق",

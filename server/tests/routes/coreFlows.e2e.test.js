@@ -108,10 +108,31 @@ async function firstSubcategory() {
   return subcategory;
 }
 
-async function createServiceViaApi({ token, subcategory, overrides = {} }) {
+/* Providers can only list in categories approved by the verification centre.
+ * Tests grant that approval explicitly before creating a service. */
+async function approveCategory(provider, subcategory) {
+  const where = {
+    serviceProviderId: provider.provider.id,
+    type: "category",
+    relatedId: subcategory.categoryId,
+  };
+  const existing = await db.VerificationRequest.findOne({ where });
+  if (existing) {
+    await existing.update({ status: "approved" });
+    return existing;
+  }
+  return db.VerificationRequest.create({
+    ...where,
+    userId: provider.user.id,
+    status: "approved",
+  });
+}
+
+async function createServiceViaApi({ provider, subcategory, overrides = {} }) {
+  await approveCategory(provider, subcategory);
   return await request(app)
     .post("/api/service/provider")
-    .set("Authorization", `Bearer ${token}`)
+    .set("Authorization", `Bearer ${provider.token}`)
     .send({
       title: "E2E Relocation Package",
       description: "A complete end to end relocation support package.",
@@ -190,7 +211,7 @@ describe("E2E: create and publish a service", () => {
     const subcategory = await firstSubcategory();
 
     const res = await createServiceViaApi({
-      token: provider.token,
+      provider,
       subcategory,
     });
 
@@ -216,6 +237,8 @@ describe("E2E: create and publish a service", () => {
     const subcategory = await firstSubcategory();
     const now = Date.now();
     const day = 24 * 60 * 60 * 1000;
+
+    await approveCategory(provider, subcategory);
 
     const res = await request(app)
       .post("/api/service/provider")
@@ -252,6 +275,8 @@ describe("E2E: create and publish a service", () => {
     const subcategory = await firstSubcategory();
     const now = Date.now();
     const day = 24 * 60 * 60 * 1000;
+
+    await approveCategory(provider, subcategory);
 
     const created = await request(app)
       .post("/api/service/provider")
@@ -305,8 +330,9 @@ describe("E2E: create and publish a service", () => {
       .set("Authorization", `Bearer ${provider.token}`);
 
     assert.equal(providerView.status, 200);
-    assert.equal(providerView.body.serviceId, created.body.data.id);
-    assert.equal(providerView.body.label, "Spring intake");
+    assert.equal(providerView.body.success, true);
+    assert.equal(providerView.body.posts.serviceId, created.body.data.id);
+    assert.equal(providerView.body.posts.label, "Spring intake");
     assert.equal(providerView.body.posts.posts.length, 1);
     assert.ok(providerView.body.posts.posts[0].createdAt);
     assert.equal(providerView.body.posts.posts[0].isPinned, true);
@@ -364,6 +390,8 @@ describe("E2E: create and publish a service", () => {
     const now = Date.now();
     const day = 24 * 60 * 60 * 1000;
 
+    await approveCategory(provider, subcategory);
+
     const created = await request(app)
       .post("/api/service/provider")
       .set("Authorization", `Bearer ${provider.token}`)
@@ -409,7 +437,7 @@ describe("E2E: create and publish a service", () => {
   it("returns provider services instead of treating 'provider' as a service id", async () => {
     const provider = await createProvider();
     const subcategory = await firstSubcategory();
-    await createServiceViaApi({ token: provider.token, subcategory });
+    await createServiceViaApi({ provider, subcategory });
 
     const res = await request(app)
       .get("/api/service/provider/services")
@@ -425,7 +453,7 @@ describe("E2E: create and publish a service", () => {
     const provider = await createProvider();
     const subcategory = await firstSubcategory();
     const created = await createServiceViaApi({
-      token: provider.token,
+      provider,
       subcategory,
     });
     const serviceId = hashIdUtil.hashIdDecode(created.body.data.id);
@@ -453,7 +481,7 @@ describe("E2E: create and publish a service", () => {
     const subcategory = await firstSubcategory();
 
     const created = await createServiceViaApi({
-      token: provider.token,
+      provider,
       subcategory,
     });
     const serviceId = created.body.data.id;
@@ -487,7 +515,7 @@ describe("E2E: create and publish a service", () => {
 describe("E2E: buying a service", () => {
   async function approvedService(provider, subcategory, price = 25) {
     const created = await createServiceViaApi({
-      token: provider.token,
+      provider,
       subcategory,
       overrides: {
         variants: [{ label: "Basic", price, deliveryTime: 3 }],
@@ -844,7 +872,7 @@ describe("E2E: admin order routes", () => {
     const subcategory = await firstSubcategory();
 
     const created = await createServiceViaApi({
-      token: provider.token,
+      provider,
       subcategory,
       overrides: {
         variants: [{ label: "Basic", price: 1, deliveryTime: 3 }],

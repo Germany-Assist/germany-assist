@@ -1,11 +1,10 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { ShieldAlert } from "lucide-react";
 import WizardProgress from "./WizardProgress";
-import StepBasics from "./steps/StepBasics";
+import StepListingType from "./steps/StepListingType";
+import StepDetails from "./steps/StepDetails";
+import StepReview from "./steps/StepReview";
 import LivePreview from "./steps/LivePreview";
-import StepMedia from "./steps/StepMedia";
-import StepTypeAndPricing from "./steps/StepTypeAndPricing";
-import StepReviewChoice from "./steps/StepReviewChoice"; // Import the new step
 import {
   createNewService,
   updateService,
@@ -17,15 +16,19 @@ import StatusModal from "../../../components/ui/StatusModal";
 import { getErrorMessage } from "../../../api/errorMessages";
 import { useT } from "../../../i18n/index.jsx";
 
+const TOTAL_STEPS = 3;
+const SUCCESS_STEP = 4;
+
 const ServiceWizard = ({
   initialData = null,
   isEditMode = false,
   priceLocked = false,
 }) => {
   const t = useT();
-  const [currentStep, setCurrentStep] = useState(1);
-  const [, setIsSubmitting] = useState(false);
+  const [currentStep, setCurrentStep] = useState(isEditMode ? 2 : 1);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [successServiceId, setSuccessServiceId] = useState(null);
+  const [submittedStatus, setSubmittedStatus] = useState("draft");
   const [statusModalCon, setStatusModalCon] = useState(null);
   const [subcategories, setSubcategories] = useState([]);
   const [deletedAssets, setDeletedAssets] = useState([]);
@@ -65,6 +68,8 @@ const ServiceWizard = ({
 
   const currentCategoryId = isEditMode ? initialData?.category?.id : null;
 
+  /* Only categories approved in the Verification Centre can be listed. The
+   * category a service is already filed under stays selectable while editing. */
   const selectableCategories = useMemo(() => {
     if (!Array.isArray(categories)) return [];
     if (verifiedCategoryIds === null) return [];
@@ -76,11 +81,7 @@ const ServiceWizard = ({
     );
   }, [categories, verifiedCategoryIds, isEditMode, currentCategoryId]);
 
-  const hasVerifiedCategory = useMemo(() => {
-    if (verifiedCategoryIds === null) return false;
-    const approved = new Set(verifiedCategoryIds);
-    return selectableCategories.some((category) => approved.has(category.id));
-  }, [selectableCategories, verifiedCategoryIds]);
+  const hasVerifiedCategory = selectableCategories.length > 0;
 
   const [formData, setFormData] = useState({
     title: "",
@@ -93,7 +94,9 @@ const ServiceWizard = ({
     assets: [],
     variants: [],
     timelines: [],
-    type: "oneTime",
+    tags: [],
+    deliveryMode: "",
+    type: "",
   });
 
   useEffect(() => {
@@ -132,6 +135,8 @@ const ServiceWizard = ({
         requirements: requirementsArray.length > 0 ? requirementsArray : [""],
         limitToPause: initialData.limitToPause || 0,
         requestedStatus: initialData.status || "draft",
+        deliveryMode: initialData.deliveryMode || "online",
+        tags: Array.isArray(initialData.tags) ? initialData.tags : [],
         variants: (initialData.variants || []).map((v) => ({
           id: v.id,
           label: v.label || "",
@@ -170,6 +175,7 @@ const ServiceWizard = ({
       ...prev,
       category: categoryData.category,
       subcategory: "",
+      tags: [],
     }));
   };
 
@@ -181,21 +187,24 @@ const ServiceWizard = ({
     if (name) setDeletedAssets((prev) => [...prev, name]);
   };
 
-  const nextStep = () => setCurrentStep((prev) => prev + 1);
-  const prevStep = () => setCurrentStep((prev) => prev - 1);
+  const nextStep = () =>
+    setCurrentStep((prev) => Math.min(prev + 1, TOTAL_STEPS));
+  const prevStep = () => setCurrentStep((prev) => Math.max(prev - 1, 1));
 
-  // Updated handleSubmit to accept the final status (draft/review)
-  const handleSubmit = async () => {
+  const handleSubmit = async (status) => {
     setIsSubmitting(true);
-    const sendData = new FormData();
+    setSubmittedStatus(status);
+    updateFormData({ requestedStatus: status });
 
+    const sendData = new FormData();
     sendData.append("title", formData.title);
     sendData.append("subcategoryId", formData.subcategory);
     sendData.append("description", formData.description);
     sendData.append("type", formData.type);
+    sendData.append("deliveryMode", formData.deliveryMode);
+    sendData.append("tags", JSON.stringify(formData.tags || []));
     sendData.append("limitToPause", formData.limitToPause);
-    // Append the status chosen in StepReviewChoice
-    sendData.append("status", formData.requestedStatus);
+    sendData.append("status", status);
 
     sendData.append(
       "requirements",
@@ -221,6 +230,7 @@ const ServiceWizard = ({
       }
     });
     sendData.append("mediaOrder", JSON.stringify(mediaOrder));
+
     try {
       const response = isEditMode
         ? await updateService(initialData.id, sendData)
@@ -228,15 +238,14 @@ const ServiceWizard = ({
       if (response.status === 201 || response.status === 200) {
         setIsSubmitting(false);
         setSuccessServiceId(initialData?.id || response.data.data.id);
-        nextStep();
+        setCurrentStep(SUCCESS_STEP);
       }
     } catch (error) {
-      const message = getErrorMessage(error);
       setStatusModalCon({
         isOpen: true,
         type: "error",
         onClose: () => setStatusModalCon(null),
-        message: message,
+        message: getErrorMessage(error),
         buttonText: t("common.retry"),
       });
       setIsSubmitting(false);
@@ -247,7 +256,7 @@ const ServiceWizard = ({
     <div className="relative mx-auto w-full max-w-[1180px]">
       <StatusModal {...statusModalCon} />
 
-      {isEditMode && initialData?.rejectionReason && currentStep < 5 && (
+      {isEditMode && initialData?.rejectionReason && currentStep < SUCCESS_STEP && (
         <div className="mb-6 flex flex-col gap-4 rounded-xl border border-red-200 bg-red-50 p-5 sm:flex-row sm:items-center sm:gap-5">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-red-200 bg-white text-red-600">
             <ShieldAlert size={20} strokeWidth={1.5} aria-hidden="true" />
@@ -277,82 +286,80 @@ const ServiceWizard = ({
               : t("service.create.creating")}
           </span>
         </div>
-        <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-500">
-          {t("service.create.progress", "Progress: Step {current} / 4", {
-            current: currentStep,
-          })}
-        </span>
+        {currentStep <= TOTAL_STEPS && (
+          <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-500">
+            {t("service.create.progress", "Progress: Step {current} / 3", {
+              current: currentStep,
+            })}
+          </span>
+        )}
       </div>
 
-      <div className="mb-8 md:mb-10">
-        <WizardProgress currentStep={currentStep} />
-      </div>
+      {currentStep <= TOTAL_STEPS && (
+        <div className="mb-8 md:mb-10">
+          <WizardProgress currentStep={currentStep} />
+        </div>
+      )}
 
       <main className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-8">
         <div className="rounded-2xl border border-paper-line bg-white p-5 md:p-8">
           {currentStep === 1 && (
-            <StepBasics
+            <StepListingType
               data={formData}
               onUpdate={updateFormData}
               onNext={nextStep}
-              categories={selectableCategories}
-              updateCategory={updateCategory}
-              subcategories={subcategories}
-              isEditMode={isEditMode}
-              verificationLoading={verifiedCategoryIds === null}
-              verificationError={verificationError}
-              hasVerifiedCategory={hasVerifiedCategory}
+              locked={priceLocked}
             />
           )}
           {currentStep === 2 && (
-            <StepTypeAndPricing
+            <StepDetails
               data={formData}
               onUpdate={updateFormData}
               onNext={nextStep}
               onBack={prevStep}
-              isEditMode={isEditMode}
+              onAssetDeleted={trackDeletedAsset}
+              categories={selectableCategories}
+              updateCategory={updateCategory}
+              subcategories={subcategories}
+              verificationLoading={verifiedCategoryIds === null}
+              verificationError={verificationError}
+              hasVerifiedCategory={hasVerifiedCategory}
               priceLocked={priceLocked}
             />
           )}
           {currentStep === 3 && (
-            <StepMedia
+            <StepReview
               data={formData}
-              onUpdate={updateFormData}
-              onAssetDeleted={trackDeletedAsset}
+              categories={categories}
+              subcategories={subcategories}
               onBack={prevStep}
-              onNext={nextStep}
+              onSubmit={handleSubmit}
               isEditMode={isEditMode}
+              submitting={isSubmitting}
             />
           )}
-          {currentStep === 4 && (
-            <StepReviewChoice
-              data={formData}
-              onBack={prevStep}
-              onUpdate={updateFormData}
-              onComplete={handleSubmit}
-              isEditMode={isEditMode}
-            />
-          )}
-          {currentStep === 5 && (
+          {currentStep === SUCCESS_STEP && (
             <CreationSuccess
               serviceId={successServiceId}
               isEditMode={isEditMode}
-              status={formData.requestedStatus}
+              status={submittedStatus}
             />
           )}
         </div>
 
-        <aside className="sticky top-24 hidden lg:block">
-          <div className="rounded-2xl border border-paper-line bg-paper-subtle p-3">
-            <div className="mb-2 flex items-center justify-between px-2 pt-1">
-              <span className="meta">{t("service.create.livePreview")}</span>
-              <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-ink-400">
-                {t("service.create.previewBadge", "Preview")}
-              </span>
+        {currentStep <= 2 && (
+          <aside className="sticky top-24 hidden lg:block">
+            <div className="rounded-2xl border border-paper-line bg-paper-subtle p-3">
+              <div className="mb-2 flex items-center justify-between px-2 pt-1">
+                <span className="meta">{t("service.create.livePreview")}</span>
+                <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-ink-400">
+                  {t("service.create.previewBadge", "Preview")}
+                </span>
+              </div>
+              <LivePreview data={formData} categories={categories} />
             </div>
-            <LivePreview data={formData} categories={categories} />
-          </div>
-        </aside>
+          </aside>
+        )}
       </main>
     </div>
   );

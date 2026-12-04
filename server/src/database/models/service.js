@@ -16,8 +16,8 @@ Service.init(
       validate: {
         notEmpty: { msg: "Title cannot be empty" },
         len: {
-          args: [3, 50],
-          msg: "Title must be between 3 and 50 characters",
+          args: [3, 80],
+          msg: "Title must be between 3 and 80 characters",
         },
       },
     },
@@ -120,6 +120,13 @@ Service.init(
       defaultValue: "online",
     },
     requirements: {
+      type: DataTypes.JSONB,
+      defaultValue: [],
+      allowNull: false,
+    },
+    // Free-text discovery tags, limited to three per listing. Chosen from the
+    // category-specific pool in the provider listing wizard.
+    tags: {
       type: DataTypes.JSONB,
       defaultValue: [],
       allowNull: false,

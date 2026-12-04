@@ -1694,14 +1694,6 @@ export default async function seedDevAccounts() {
       adminNote: null,
     },
     {
-      userId: providerUser.id,
-      serviceProviderId: provider.id,
-      type: "category",
-      status: "approved",
-      relatedId: subcategories[0]?.categoryId ?? null,
-      adminNote: "Coaching credentials verified.",
-    },
-    {
       userId: accounts.providerTwo.id,
       serviceProviderId: providerTwo.id,
       type: "identity",
@@ -1722,10 +1714,61 @@ export default async function seedDevAccounts() {
       status: "adminRequest",
       adminNote: "Please verify this account manually (dev seed).",
     },
+    // One pending category so the Verification Centre shows a request the
+    // admin can approve while testing the listing gate.
+    {
+      userId: providerTwo.id,
+      serviceProviderId: providerTwo.id,
+      type: "category",
+      status: "pending",
+      relatedId: 5,
+      adminNote: null,
+    },
   ];
   for (const def of verificationDefs) {
     const existing = await db.VerificationRequest.findOne({ where: def });
     if (!existing) await db.VerificationRequest.create(def);
+  }
+
+  /* Approved service categories for the demo providers. The listing wizard
+   * only offers categories approved in the Verification Centre, so these make
+   * provider and provider2 able to create listings out of the box. */
+  const approvedCategories = [
+    {
+      user: providerUser,
+      provider,
+      categories: [1, 3, 7, 8], // Career Coaching, German Language, Relocation, University
+      note: "Categories approved for the Berlin relocation demo account.",
+    },
+    {
+      user: accounts.providerTwo,
+      provider: providerTwo,
+      categories: [1, 4, 6], // Career Coaching, Translation, Recruitment
+      note: "Categories approved for the Munich career demo account.",
+    },
+  ];
+  for (const entry of approvedCategories) {
+    for (const categoryId of entry.categories) {
+      const existing = await db.VerificationRequest.findOne({
+        where: {
+          serviceProviderId: entry.provider.id,
+          type: "category",
+          relatedId: categoryId,
+        },
+      });
+      if (existing) {
+        await existing.update({ status: "approved", adminNote: entry.note });
+        continue;
+      }
+      await db.VerificationRequest.create({
+        userId: entry.user.id,
+        serviceProviderId: entry.provider.id,
+        type: "category",
+        status: "approved",
+        relatedId: categoryId,
+        adminNote: entry.note,
+      });
+    }
   }
 
   // Clients subscribe to the provider timelines
