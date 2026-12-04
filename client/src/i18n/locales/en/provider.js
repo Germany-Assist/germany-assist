@@ -777,6 +777,9 @@ const messages = {
   "provider.verification.relatedIdHint":
     "Use the ID shown for the category or badge you are verifying. Category requests require an approved identity request first.",
   "provider.verification.relatedIdPlaceholder": "Paste the related ID",
+  "provider.verification.categoryLabel": "Category",
+  "provider.verification.selectCategory": "Select a category",
+  "provider.verification.forCategory": "For {category}",
   "provider.verification.document": "Document",
   "provider.verification.documentHint": "PDF, JPG or PNG · maximum 5 MB.",
   "provider.verification.documentAria": "Verification document",

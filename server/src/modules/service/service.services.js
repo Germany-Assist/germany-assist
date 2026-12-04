@@ -16,6 +16,7 @@ import AssetRepository from "../assets/assets.repository.js";
 import { app } from "../../app.js";
 import timelineRepository from "../timeline/timeline.repository.js";
 import VariantRepository from "../variant/variant.repository.js";
+import verificationRequestRepository from "../verificationRequests/verificationRequest.repository.js";
 
 const publicAttributes = [
   "id",
@@ -225,8 +226,40 @@ async function hasServiceOrders(serviceId) {
   return count > 0;
 }
 
+async function assertCategoryVerified(providerId, subcategoryId, transaction) {
+  if (!subcategoryId) {
+    throw new AppError(422, "Subcategory ID is required", false, "Subcategory ID is required");
+  }
+  const subcategory = await db.Subcategory.findByPk(subcategoryId, {
+    attributes: ["id", "categoryId"],
+    transaction,
+  });
+  if (!subcategory) {
+    throw new AppError(404, "Subcategory not found", false, "Subcategory not found");
+  }
+  const approvedCategoryIds =
+    await verificationRequestRepository.getApprovedCategoryIds(
+      providerId,
+      transaction,
+    );
+  const approved = approvedCategoryIds.some(
+    (categoryId) => Number(categoryId) === Number(subcategory.categoryId),
+  );
+  if (!approved) {
+    throw new AppError(
+      403,
+      "Verify this service category before creating services",
+      true,
+      "Verify this service category before creating services",
+    );
+  }
+  return subcategory;
+}
+
 async function createService(req, transaction) {
   await assertCompanyCanPublish(req.auth.relatedId);
+  const subcategoryId = hashIdUtil.hashIdDecode(req.body.subcategoryId);
+  await assertCategoryVerified(req.auth.relatedId, subcategoryId, transaction);
   const requestedStatus = req.body.status || false;
   let serviceData = {
     userId: req.auth.id,
@@ -234,7 +267,7 @@ async function createService(req, transaction) {
     title: req.body.title,
     description: req.body.description,
     type: req.body.type,
-    subcategoryId: hashIdUtil.hashIdDecode(req.body.subcategoryId),
+    subcategoryId,
     requirements: req.body.requirements,
     status:
       requestedStatus === "review"
@@ -683,11 +716,23 @@ async function updateService(serviceId, req, transaction) {
     nextStatus = SERVICES_STATUS.draft;
   }
 
+  const nextSubcategoryId = hashIdUtil.hashIdDecode(req.body.subcategoryId);
+  if (
+    nextSubcategoryId != null &&
+    Number(nextSubcategoryId) !== Number(service.subcategoryId)
+  ) {
+    await assertCategoryVerified(
+      req.auth.relatedId,
+      nextSubcategoryId,
+      transaction,
+    );
+  }
+
   let updateData = {
     title: req.body.title,
     description: req.body.description,
     type: req.body.type,
-    subcategoryId: hashIdUtil.hashIdDecode(req.body.subcategoryId),
+    subcategoryId: nextSubcategoryId,
     requirements: req.body.requirements,
     status: nextStatus,
   };
@@ -973,6 +1018,8 @@ async function requestApproval(serviceId, providerId) {
     service.status !== SERVICES_STATUS.rejected
   )
     throw new AppError(400, "service is not eligible for approval");
+
+  await assertCategoryVerified(providerId, service.subcategoryId);
 
   service.status = SERVICES_STATUS.pending;
   await service.save();

@@ -229,6 +229,16 @@ const messages = {
   "service.create.stepBasics.titlePlaceholder":
     "z. B. Professionelle Visaberatung",
   "service.create.stepBasics.subcategory": "Unterkategorie",
+  "service.create.stepBasics.categoryVerificationHint":
+    "Nur Kategorien, die im Verifizierungszentrum freigegeben wurden, stehen zur Verfügung. Verifiziere eine weitere Kategorie, um Leistungen dafür anzubieten.",
+  "service.create.stepBasics.categoryVerificationLoading":
+    "Deine verifizierten Kategorien werden geprüft…",
+  "service.create.stepBasics.categoryVerificationError":
+    "Deine verifizierten Kategorien konnten nicht geladen werden. Aktualisiere die Seite und versuche es erneut.",
+  "service.create.stepBasics.categoryVerificationEmpty":
+    "Du hast noch keine freigegebene Kategorie. Reiche im Verifizierungszentrum eine Kategorieverifizierung ein, bevor du eine Leistung erstellst.",
+  "service.create.stepBasics.categoryVerificationAction":
+    "Verifizierungszentrum öffnen",
   "service.create.stepBasics.description": "Beschreibung der Leistung",
   "service.create.stepBasics.descriptionPlaceholder":
     "Beschreibe dein Angebot ausführlich…",

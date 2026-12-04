@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { ShieldAlert } from "lucide-react";
 import WizardProgress from "./WizardProgress";
 import StepBasics from "./steps/StepBasics";
@@ -9,6 +9,7 @@ import StepReviewChoice from "./steps/StepReviewChoice"; // Import the new step
 import {
   createNewService,
   updateService,
+  serviceProviderGetVerificationStatus,
 } from "../../../api/serviceProviderApis";
 import CreationSuccess from "./CreationSuccess";
 import { useMeta } from "../../../contexts/MetadataContext";
@@ -28,7 +29,58 @@ const ServiceWizard = ({
   const [statusModalCon, setStatusModalCon] = useState(null);
   const [subcategories, setSubcategories] = useState([]);
   const [deletedAssets, setDeletedAssets] = useState([]);
+  const [verifiedCategoryIds, setVerifiedCategoryIds] = useState(null);
+  const [verificationError, setVerificationError] = useState("");
   const { categories } = useMeta();
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const response = await serviceProviderGetVerificationStatus();
+        const requests = Array.isArray(response?.data) ? response.data : [];
+        const approved = requests
+          .filter(
+            (request) =>
+              request.type === "category" &&
+              request.status === "approved" &&
+              request.relatedId,
+          )
+          .map((request) => request.relatedId);
+        if (active) {
+          setVerifiedCategoryIds(approved);
+          setVerificationError("");
+        }
+      } catch (error) {
+        if (active) {
+          setVerifiedCategoryIds([]);
+          setVerificationError(getErrorMessage(error));
+        }
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const currentCategoryId = isEditMode ? initialData?.category?.id : null;
+
+  const selectableCategories = useMemo(() => {
+    if (!Array.isArray(categories)) return [];
+    if (verifiedCategoryIds === null) return [];
+    const approved = new Set(verifiedCategoryIds);
+    return categories.filter(
+      (category) =>
+        approved.has(category.id) ||
+        (isEditMode && category.id === currentCategoryId),
+    );
+  }, [categories, verifiedCategoryIds, isEditMode, currentCategoryId]);
+
+  const hasVerifiedCategory = useMemo(() => {
+    if (verifiedCategoryIds === null) return false;
+    const approved = new Set(verifiedCategoryIds);
+    return selectableCategories.some((category) => approved.has(category.id));
+  }, [selectableCategories, verifiedCategoryIds]);
 
   const [formData, setFormData] = useState({
     title: "",
@@ -243,10 +295,13 @@ const ServiceWizard = ({
               data={formData}
               onUpdate={updateFormData}
               onNext={nextStep}
-              categories={categories}
+              categories={selectableCategories}
               updateCategory={updateCategory}
               subcategories={subcategories}
               isEditMode={isEditMode}
+              verificationLoading={verifiedCategoryIds === null}
+              verificationError={verificationError}
+              hasVerifiedCategory={hasVerifiedCategory}
             />
           )}
           {currentStep === 2 && (

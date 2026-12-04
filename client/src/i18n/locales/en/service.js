@@ -228,6 +228,16 @@ const messages = {
   "service.create.stepBasics.titlePlaceholder":
     "e.g. Professional Visa Consulting",
   "service.create.stepBasics.subcategory": "Subcategory",
+  "service.create.stepBasics.categoryVerificationHint":
+    "Only categories approved in the Verification Centre are available. Verify another category to offer services in it.",
+  "service.create.stepBasics.categoryVerificationLoading":
+    "Checking your verified categories…",
+  "service.create.stepBasics.categoryVerificationError":
+    "We couldn't load your verified categories. Refresh the page and try again.",
+  "service.create.stepBasics.categoryVerificationEmpty":
+    "You have no approved categories yet. Submit a category verification in the Verification Centre before creating a service.",
+  "service.create.stepBasics.categoryVerificationAction":
+    "Open Verification Centre",
   "service.create.stepBasics.description": "Service Description",
   "service.create.stepBasics.descriptionPlaceholder":
     "Describe what you offer in detail...",

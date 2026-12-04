@@ -17,6 +17,7 @@ import {
   submitVerification,
   updateVerification,
 } from "../../../api/providerPortalApi";
+import { useMeta } from "../../../contexts/MetadataContext";
 import { useT } from "../../../i18n";
 import {
   PageHeader,
@@ -95,6 +96,7 @@ function latestByType(requests) {
 
 export default function VerificationCentre() {
   const t = useT();
+  const { categories } = useMeta();
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -436,7 +438,30 @@ export default function VerificationCentre() {
                   </option>
                 </Select>
               </Field>
-              {form.type !== "identity" && (
+              {form.type === "category" && (
+                <Field
+                  label={t("provider.verification.categoryLabel")}
+                  required
+                  hint={t("provider.verification.relatedIdHint")}
+                >
+                  <Select
+                    value={form.relatedId}
+                    onChange={(event) =>
+                      setForm({ ...form, relatedId: event.target.value })
+                    }
+                  >
+                    <option value="">
+                      {t("provider.verification.selectCategory")}
+                    </option>
+                    {(categories || []).map((category) => (
+                      <option key={category.id} value={category.id}>
+                        {category.label || category.title}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+              )}
+              {form.type === "badge" && (
                 <Field
                   label={t("provider.verification.relatedId")}
                   required
@@ -557,10 +582,16 @@ function SummaryCard({ icon, title, value, hint }) {
 
 function RequestCard({ request }) {
   const t = useT();
+  const { categories } = useMeta();
   const meta = statusMeta(request.status);
   const StatusIcon = meta.icon;
   const TypeIcon = TYPE_ICON[request.type] || FileText;
   const assets = Array.isArray(request.assets) ? request.assets : [];
+  const categoryLabel =
+    request.type === "category"
+      ? (categories || []).find((category) => category.id === request.relatedId)
+          ?.label
+      : null;
 
   return (
     <div
@@ -599,6 +630,13 @@ function RequestCard({ request }) {
           <span style={{ fontSize: "12.5px", fontWeight: 600 }}>
             {TYPE_KEY[request.type] ? t(TYPE_KEY[request.type]) : request.type}
           </span>
+          {categoryLabel && (
+            <span style={{ fontSize: "11px", color: C.muted }}>
+              {t("provider.verification.forCategory", {
+                category: categoryLabel,
+              })}
+            </span>
+          )}
           <Badge tone={meta.tone}>
             <StatusIcon size={10} /> {t(meta.labelKey)}
           </Badge>

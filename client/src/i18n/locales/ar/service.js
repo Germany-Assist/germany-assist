@@ -222,6 +222,15 @@ const messages = {
   "service.create.stepBasics.titlePlaceholder":
     "مثال: استشارات تأشيرة احترافية",
   "service.create.stepBasics.subcategory": "الفئة الفرعية",
+  "service.create.stepBasics.categoryVerificationHint":
+    "تتاح فقط الفئات المعتمدة في مركز التحقق. تحقّق من فئة أخرى لتقديم خدمات فيها.",
+  "service.create.stepBasics.categoryVerificationLoading":
+    "جارٍ التحقق من فئاتك المعتمدة…",
+  "service.create.stepBasics.categoryVerificationError":
+    "تعذّر تحميل فئاتك المعتمدة. حدّث الصفحة ثم حاول مرة أخرى.",
+  "service.create.stepBasics.categoryVerificationEmpty":
+    "ليس لديك فئات معتمدة بعد. قدّم طلب تحقق لفئة في مركز التحقق قبل إنشاء خدمة.",
+  "service.create.stepBasics.categoryVerificationAction": "فتح مركز التحقق",
   "service.create.stepBasics.description": "وصف الخدمة",
   "service.create.stepBasics.descriptionPlaceholder": "صف ما تقدمه بالتفصيل…",
   "service.create.stepBasics.requirements": "متطلبات العميل",

@@ -1698,6 +1698,7 @@ export default async function seedDevAccounts() {
       serviceProviderId: provider.id,
       type: "category",
       status: "approved",
+      relatedId: subcategories[0]?.categoryId ?? null,
       adminNote: "Coaching credentials verified.",
     },
     {

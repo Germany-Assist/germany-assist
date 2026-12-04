@@ -9,6 +9,10 @@ const singleRequestMapper = async (request) => {
     type: request.type,
     status: request.status,
     adminNote: request.adminNote,
+    relatedId:
+      request.relatedId != null
+        ? hashIdUtil.hashIdEncode(request.relatedId)
+        : null,
     assets: await Promise.all(
       assets.filter(Boolean).map(async (i) => ({
         url: await generateDownloadUrl(i.url),
@@ -26,6 +30,8 @@ const multiRequestMapper = async (requests) => {
         type: i.type,
         status: i.status,
         adminNote: i.adminNote,
+        relatedId:
+          i.relatedId != null ? hashIdUtil.hashIdEncode(i.relatedId) : null,
         assets: await Promise.all(
           (i.assets || []).filter(Boolean).map(async (x) => ({
             url: await generateDownloadUrl(x.url),

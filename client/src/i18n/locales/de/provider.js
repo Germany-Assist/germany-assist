@@ -797,6 +797,9 @@ const messages = {
   "provider.verification.relatedIdHint":
     "Verwende die ID, die für die Kategorie oder das Badge angezeigt wird, das du verifizierst. Kategorieanfragen erfordern zuerst eine genehmigte Identitätsanfrage.",
   "provider.verification.relatedIdPlaceholder": "Zugehörige ID einfügen",
+  "provider.verification.categoryLabel": "Kategorie",
+  "provider.verification.selectCategory": "Kategorie wählen",
+  "provider.verification.forCategory": "Für {category}",
   "provider.verification.document": "Dokument",
   "provider.verification.documentHint": "PDF, JPG oder PNG · maximal 5 MB.",
   "provider.verification.documentAria": "Verifizierungsdokument",

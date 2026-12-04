@@ -1,5 +1,13 @@
 import React from "react";
-import { ChevronRight, Plus, Trash2 } from "lucide-react";
+import { Link } from "react-router-dom";
+import {
+  ChevronRight,
+  Plus,
+  Trash2,
+  ShieldAlert,
+  ShieldCheck,
+  Loader2,
+} from "lucide-react";
 import DropdownMenu from "../DropdownMenu";
 import { useT } from "../../../../i18n/index.jsx";
 
@@ -10,6 +18,9 @@ const StepBasics = ({
   categories,
   updateCategory,
   subcategories,
+  verificationLoading = false,
+  verificationError = "",
+  hasVerifiedCategory = false,
 }) => {
   const t = useT();
   const hasRequirements = data.requirements?.some((r) => r.trim().length > 0);
@@ -88,6 +99,54 @@ const StepBasics = ({
               onSelect={(sub) => onUpdate({ subcategory: sub.id })}
             />
           </div>
+          {verificationLoading ? (
+            <p className="mt-2 flex items-center gap-1.5 text-[12px] text-ink-500">
+              <Loader2
+                size={13}
+                className="animate-spin"
+                aria-hidden="true"
+              />
+              {t("service.create.stepBasics.categoryVerificationLoading")}
+            </p>
+          ) : verificationError ? (
+            <p
+              role="alert"
+              className="mt-2 flex items-start gap-1.5 text-[12px] text-red-600"
+            >
+              <ShieldAlert
+                size={13}
+                className="mt-0.5 shrink-0"
+                aria-hidden="true"
+              />
+              {t("service.create.stepBasics.categoryVerificationError")}
+            </p>
+          ) : hasVerifiedCategory ? (
+            <p className="mt-2 flex items-start gap-1.5 text-[12px] text-ink-500">
+              <ShieldCheck
+                size={13}
+                className="mt-0.5 shrink-0"
+                aria-hidden="true"
+              />
+              {t("service.create.stepBasics.categoryVerificationHint")}
+            </p>
+          ) : (
+            <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3.5 text-[12.5px] leading-relaxed text-amber-900">
+              <p className="flex items-start gap-2">
+                <ShieldAlert
+                  size={15}
+                  className="mt-0.5 shrink-0"
+                  aria-hidden="true"
+                />
+                <span>{t("service.create.stepBasics.categoryVerificationEmpty")}</span>
+              </p>
+              <Link
+                to="/dashboard/verification"
+                className="mt-2 inline-flex font-medium underline decoration-amber-400 underline-offset-4 hover:decoration-amber-900"
+              >
+                {t("service.create.stepBasics.categoryVerificationAction")}
+              </Link>
+            </div>
+          )}
         </div>
 
         <div>

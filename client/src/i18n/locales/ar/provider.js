@@ -775,6 +775,9 @@ const messages = {
   "provider.verification.relatedIdHint":
     "استخدم المعرّف المعروض للفئة أو الشارة التي تتحقق منها. تتطلب طلبات الفئة طلب تحقق معتمدًا للهوية أولًا.",
   "provider.verification.relatedIdPlaceholder": "الصق المعرّف المرتبط",
+  "provider.verification.categoryLabel": "الفئة",
+  "provider.verification.selectCategory": "اختر فئة",
+  "provider.verification.forCategory": "لـ {category}",
   "provider.verification.document": "المستند",
   "provider.verification.documentHint": "PDF أو JPG أو PNG · بحد أقصى 5 MB.",
   "provider.verification.documentAria": "مستند التحقق",

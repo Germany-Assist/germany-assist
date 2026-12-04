@@ -61,6 +61,20 @@ async function setProviderVerified(serviceProviderId, isVerified, t) {
   );
 }
 
+async function getApprovedCategoryIds(serviceProviderId, t) {
+  if (!serviceProviderId) return [];
+  const rows = await db.VerificationRequest.findAll({
+    where: {
+      serviceProviderId,
+      type: "category",
+      status: "approved",
+    },
+    attributes: ["relatedId"],
+    transaction: t,
+  });
+  return rows.map((row) => row.relatedId).filter((id) => id != null);
+}
+
 const verificationRequestRepository = {
   countRequests,
   createRequest,
@@ -68,6 +82,7 @@ const verificationRequestRepository = {
   getAllAdmin,
   updateAdmin,
   setProviderVerified,
+  getApprovedCategoryIds,
 };
 
 export default verificationRequestRepository;
