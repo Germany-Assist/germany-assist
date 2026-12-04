@@ -132,6 +132,9 @@ async function notifyDigest(kind, data) {
   await db.Notification.create({
     isAdmin: true,
     type: "info",
+    category: "system",
+    tag: "analytics_digest",
+    title: kind === "daily" ? "Daily pulse" : "Weekly review",
     message: summary,
     url: DIGEST_URL,
     metadata: { analyticsDigest: kind, date },

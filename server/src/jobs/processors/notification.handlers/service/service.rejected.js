@@ -44,7 +44,9 @@ async function handleServiceRejection({ serviceId, reason }) {
         {
           message: providerMessage,
           url: "",
-          type: "info",
+          type: "warning",
+          category: "orders",
+          title: "Service needs changes",
           serviceProviderId: service.ServiceProvider.id,
           metadata: {
             serviceProviderId: service.ServiceProvider.id,
@@ -57,7 +59,9 @@ async function handleServiceRejection({ serviceId, reason }) {
         {
           message: providerMessage,
           url: "",
-          type: "info",
+          type: "warning",
+          category: "orders",
+          title: "Service needs changes",
           isAdmin: true,
           metadata: {
             serviceProviderId: service.ServiceProvider.id,

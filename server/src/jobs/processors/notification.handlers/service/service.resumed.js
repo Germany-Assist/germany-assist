@@ -44,6 +44,8 @@ async function handleServiceResumed({ serviceId }) {
         message: providerMessage,
         url: "",
         type: "info",
+        category: "orders",
+        title: "Service resumed",
         serviceProviderId: service.ServiceProvider.id,
         metadata: {
           serviceProviderId: service.ServiceProvider.id,

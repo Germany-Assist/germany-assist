@@ -66,9 +66,45 @@ export default async function handleDisputeRaised({ disputeId }) {
 
     const baseNotification = {
       message,
-      url: "", // consider adding frontend link
-      type: "info",
-      metadata: { disputeId: dispute.id },
+      url: "/dashboard/disputes",
+      type: "alert",
+      category: "orders",
+      title: "Dispute opened",
+      isUrgent: true,
+      metadata: {
+        disputeId: dispute.id,
+        orderId: dispute.Order.id,
+        chips: [
+          { label: `Dispute #${hashedDisputeId}` },
+          { label: `Order #${hashedOrderId}` },
+        ],
+        channels: ["platform", "email", "whatsapp"],
+        actions: [
+          {
+            id: "viewDispute",
+            label: "Resolution Center",
+            url: "/dashboard/disputes",
+            tone: "danger",
+          },
+          {
+            id: "viewOrder",
+            label: "View order",
+            url: `/dashboard/orders/${hashedOrderId}`,
+            tone: "secondary",
+          },
+        ],
+        details: [
+          {
+            label: "Trigger",
+            value: "A client filed a formal dispute about this order.",
+          },
+          {
+            label: "Deadline to respond",
+            value:
+              "Reply within the timeframe shown in the Resolution Center.",
+          },
+        ],
+      },
     };
 
     const [providerNotification, adminNotification, userNotification] =

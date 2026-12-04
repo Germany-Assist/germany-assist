@@ -46,6 +46,8 @@ async function handleOrderActive(data) {
         message: userMessage,
         url: "",
         type: "info",
+        category: "orders",
+        title: "Payment confirmed",
         userId: userId,
         metadata: {
           serviceProviderId,
@@ -61,6 +63,8 @@ async function handleOrderActive(data) {
         message: providerMessage,
         url: "",
         type: "info",
+        category: "orders",
+        title: "Payment confirmed",
         serviceProviderId: serviceProviderId,
         metadata: {
           serviceProviderId,

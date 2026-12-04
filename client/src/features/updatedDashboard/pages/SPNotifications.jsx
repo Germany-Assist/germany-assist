@@ -1,15 +1,26 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  ArrowUpRight,
-  CheckCheck,
-  RefreshCw,
   AlertTriangle,
-  ShieldCheck,
-  Info,
+  BadgeCheck,
+  Bell,
+  CheckCheck,
+  ChevronDown,
+  Clock,
+  CreditCard,
+  FileCheck2,
+  Filter,
   Mail,
   MailOpen,
+  MessageSquare,
+  Package,
+  RefreshCw,
   Settings2,
+  ShieldAlert,
+  ShieldCheck,
+  Star,
+  Wallet,
+  XCircle,
 } from "lucide-react";
 import {
   getNotifications,
@@ -35,6 +46,7 @@ import {
   useSnack,
   errorText,
   C,
+  Modal,
 } from "../ui";
 
 const PREFERENCE_ROWS = [
@@ -70,6 +82,73 @@ const PREFERENCE_ROWS = [
   },
 ];
 
+const CATEGORY_ORDER = ["orders", "finance", "verification", "system"];
+
+const TONE = {
+  ink: { color: C.blue, bg: "rgba(10, 10, 10, 0.07)" },
+  red: { color: C.red, bg: "rgba(220, 38, 38, 0.10)" },
+  warn: { color: C.warn, bg: "rgba(217, 119, 6, 0.12)" },
+  green: { color: C.green, bg: "rgba(5, 150, 105, 0.10)" },
+  sky: { color: "#0284C7", bg: "rgba(2, 132, 199, 0.10)" },
+  purple: { color: "#7C3AED", bg: "rgba(124, 58, 237, 0.10)" },
+};
+
+const CATEGORY_META = {
+  orders: { icon: Package, tone: "ink" },
+  finance: { icon: Wallet, tone: "green" },
+  verification: { icon: ShieldCheck, tone: "purple" },
+  system: { icon: Bell, tone: "sky" },
+};
+
+const TAG_ICONS = {
+  dispute: AlertTriangle,
+  dispute_deadline: Clock,
+  dispute_updated: AlertTriangle,
+  security: ShieldAlert,
+  new_order: Package,
+  order_accepted: CheckCheck,
+  order_cancelled: XCircle,
+  order_closed: CheckCheck,
+  order_completed: CheckCheck,
+  order_refunded: CreditCard,
+  payment: CreditCard,
+  payout: Wallet,
+  refund: CreditCard,
+  delivered: CheckCheck,
+  deadline: Clock,
+  reminder: Clock,
+  message: MessageSquare,
+  review: Star,
+  service_approved: BadgeCheck,
+  service_rejected: AlertTriangle,
+  service_created: FileCheck2,
+  service_review: FileCheck2,
+  service_paused: Package,
+  service_resumed: Package,
+  verification: ShieldCheck,
+  action_required: AlertTriangle,
+  quality_badge: BadgeCheck,
+};
+
+const TAG_TONES = {
+  dispute: "red",
+  dispute_deadline: "red",
+  dispute_updated: "red",
+  security: "red",
+  deadline: "warn",
+  service_rejected: "warn",
+  payout: "green",
+  refund: "green",
+  payment: "green",
+  delivered: "green",
+  order_completed: "green",
+  service_approved: "green",
+  verification: "purple",
+  quality_badge: "green",
+  message: "sky",
+  review: "sky",
+};
+
 const TARGET_LABEL_KEYS = {
   order: "provider.notifications.openOrder",
   service: "provider.notifications.openService",
@@ -79,41 +158,297 @@ const TARGET_LABEL_KEYS = {
   verification: "provider.notifications.openVerification",
 };
 
-function safeLink(value) {
+const TARGET_ACTION_IDS = {
+  order: "viewOrder",
+  service: "viewService",
+  dispute: "viewDispute",
+  message: "viewMessage",
+  finance: "viewFinance",
+  verification: "viewVerification",
+};
+
+const humanize = (value) =>
+  String(value || "")
+    .replace(/[_-]+/g, " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+const categoryLabel = (t, category) =>
+  t(`common.notif.category.${category}`, humanize(category));
+
+const tagLabel = (t, tag) => t(`common.notif.tag.${tag}`, humanize(tag));
+
+const channelLabel = (t, channel) =>
+  t(`common.notif.channel.${channel}`, humanize(channel));
+
+const safeLink = (value) => {
   if (typeof value !== "string" || !value.trim()) return null;
   const link = value.trim();
   if (link.startsWith("/") && !link.startsWith("//")) return link;
   if (/^https?:\/\//i.test(link)) return link;
   return null;
+};
+
+const notificationTarget = (notification) =>
+  safeLink(notification.link) || safeLink(notification.url) || null;
+
+const categoryFromLink = (linkType) => {
+  if (linkType === "finance") return "finance";
+  if (linkType === "verification") return "verification";
+  if (linkType === "order" || linkType === "service") return "orders";
+  return "system";
+};
+
+function visualFor(notification) {
+  const fallbackCategory = categoryFromLink(notification.linkType);
+  const category = CATEGORY_META[notification.category]
+    ? notification.category
+    : CATEGORY_META[fallbackCategory]
+      ? fallbackCategory
+      : "system";
+  const meta = CATEGORY_META[category];
+  const tag = notification.tag || category;
+  let toneKey = TAG_TONES[tag] || meta.tone;
+  if (notification.type === "alert") toneKey = "red";
+  else if (notification.type === "warning") toneKey = "warn";
+  return {
+    category,
+    tag,
+    Icon: TAG_ICONS[tag] || meta.icon,
+    tone: TONE[toneKey] || TONE.ink,
+  };
 }
 
-function notificationTarget(notification) {
-  return safeLink(notification.link) || safeLink(notification.url) || null;
-}
+const startOfLocalDay = (value = new Date()) => {
+  const date = new Date(value);
+  date.setHours(0, 0, 0, 0);
+  return date;
+};
 
-function notificationTargetType(notification, link) {
-  if (notification.linkType) return notification.linkType;
-  if (!link) return null;
-  if (link.includes("/orders")) return "order";
-  if (link.includes("/disputes")) return "dispute";
-  if (link.includes("/messages")) return "message";
-  if (link.includes("/finance")) return "finance";
-  if (link.includes("/verification")) return "verification";
-  if (link.includes("/service")) return "service";
-  return null;
-}
-
-function iconFor(type) {
-  switch (type) {
-    case "alert":
-      return { Icon: AlertTriangle, tone: C.red, bg: "rgba(220,38,38,0.08)" };
-    case "warning":
-      return { Icon: AlertTriangle, tone: C.warn, bg: "rgba(217,119,6,0.10)" };
-    case "system":
-      return { Icon: ShieldCheck, tone: C.blue, bg: "rgba(10, 10, 10,0.08)" };
-    default:
-      return { Icon: Info, tone: C.blue, bg: "rgba(10, 10, 10,0.08)" };
+const periodRange = (period) => {
+  const today = startOfLocalDay();
+  if (period === "today") return { from: today.toISOString() };
+  if (period === "yesterday") {
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+    return { from: yesterday.toISOString(), to: today.toISOString() };
   }
+  if (period === "earlier") {
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+    return { to: yesterday.toISOString() };
+  }
+  return {};
+};
+
+const bucketFor = (value) => {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "earlier";
+  const diff = Math.round(
+    (startOfLocalDay().getTime() - startOfLocalDay(date).getTime()) /
+      (24 * 60 * 60 * 1000),
+  );
+  if (diff <= 0) return "today";
+  if (diff === 1) return "yesterday";
+  return "earlier";
+};
+
+const resolveActions = (t, notification, link) => {
+  if (Array.isArray(notification.actions) && notification.actions.length) {
+    return notification.actions.map((action) => ({
+      ...action,
+      label: action.id
+        ? t(`common.notif.action.${action.id}`, action.label || humanize(action.id))
+        : action.label || t("provider.notifications.open"),
+    }));
+  }
+  if (!link) return [];
+  const linkType = notification.linkType;
+  return [
+    {
+      id: TARGET_ACTION_IDS[linkType] || "open",
+      label: t(TARGET_LABEL_KEYS[linkType] || "provider.notifications.open"),
+      link,
+      tone: "primary",
+      external: /^https?:\/\//i.test(link),
+    },
+  ];
+};
+
+function NotificationCard({
+  notification,
+  t,
+  expanded,
+  marking,
+  onOpen,
+  onToggleRead,
+  onToggleDetails,
+  onAction,
+}) {
+  const visual = visualFor(notification);
+  const link = notificationTarget(notification);
+  const actions = resolveActions(t, notification, link);
+  const chips = Array.isArray(notification.chips) ? notification.chips : [];
+  const details = Array.isArray(notification.details)
+    ? notification.details
+    : [];
+  const channels = Array.isArray(notification.channels)
+    ? notification.channels
+    : [];
+  const hasDistinctTitle = Boolean(
+    notification.title && notification.title !== notification.message,
+  );
+  const heading = notification.title || notification.message || "";
+  const description = hasDistinctTitle ? notification.message : null;
+  const markLabelKey = notification.isRead
+    ? "provider.notifications.markUnread"
+    : "provider.notifications.markRead";
+  const Icon = visual.Icon;
+
+  return (
+    <article
+      className={`ga-notif-card ${notification.isRead ? "" : "is-unread"}`}
+      style={{
+        borderLeftColor: notification.isRead ? "transparent" : visual.tone.color,
+      }}
+    >
+      <div className="ga-notif-card__inner">
+        <span
+          className="ga-notif-card__icon"
+          style={{ background: visual.tone.bg, color: visual.tone.color }}
+          aria-hidden="true"
+        >
+          <Icon size={16} />
+        </span>
+
+        <div className="ga-notif-card__body">
+          <div className="ga-notif-card__top">
+            <span
+              className="ga-notif-tag"
+              style={{ background: visual.tone.bg, color: visual.tone.color }}
+            >
+              {tagLabel(t, visual.tag)}
+            </span>
+            {!notification.isRead && (
+              <span
+                className="ga-notif-dot"
+                style={{ background: visual.tone.color }}
+                aria-hidden="true"
+              />
+            )}
+            <time
+              className="ga-notif-time"
+              dateTime={notification.createdAt || undefined}
+            >
+              {timeAgo(notification.createdAt, t)}
+            </time>
+          </div>
+
+          <button
+            type="button"
+            className="ga-notif-main"
+            onClick={() => onOpen(notification)}
+            aria-expanded={details.length ? expanded : undefined}
+          >
+            <span className="ga-notif-title">{heading}</span>
+            {description && (
+              <span className="ga-notif-desc">{description}</span>
+            )}
+          </button>
+
+          {(chips.length > 0 || channels.length > 0) && (
+            <div className="ga-notif-meta">
+              {chips.map((chip, index) => (
+                <span
+                  key={`${chip.label}-${index}`}
+                  className="ga-notif-chip"
+                  style={chip.tone ? { color: TONE[chip.tone]?.color } : undefined}
+                >
+                  {chip.label}
+                </span>
+              ))}
+              {channels.length > 0 && (
+                <span
+                  className="ga-notif-chip"
+                  style={{ color: visual.tone.color, background: visual.tone.bg }}
+                >
+                  {channels.map((channel) => channelLabel(t, channel)).join(" · ")}
+                </span>
+              )}
+            </div>
+          )}
+
+          {(actions.length > 0 || details.length > 0) && (
+            <div className="ga-notif-actions">
+              {actions.map((action, index) => (
+                <button
+                  key={`${action.id || action.label}-${index}`}
+                  type="button"
+                  className={`ga-notif-btn ${
+                    action.tone && action.tone !== "secondary"
+                      ? `ga-notif-btn--${action.tone}`
+                      : ""
+                  }`}
+                  onClick={(event) => onAction(event, notification, action)}
+                >
+                  {action.label}
+                </button>
+              ))}
+              {details.length > 0 && (
+                <button
+                  type="button"
+                  className="ga-notif-btn"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onToggleDetails(notification.id);
+                  }}
+                  aria-expanded={expanded}
+                >
+                  {t(
+                    expanded
+                      ? "provider.notifications.hideDetails"
+                      : "provider.notifications.details",
+                  )}
+                  <ChevronDown
+                    size={12}
+                    style={{
+                      transform: expanded ? "rotate(180deg)" : "none",
+                      transition: "transform 0.15s",
+                    }}
+                    aria-hidden="true"
+                  />
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
+        <button
+          type="button"
+          className="ga-notif-read"
+          onClick={() => onToggleRead(notification)}
+          aria-label={t(markLabelKey)}
+          title={t(markLabelKey)}
+          disabled={marking}
+        >
+          {notification.isRead ? <Mail size={13} /> : <MailOpen size={13} />}
+        </button>
+      </div>
+
+      {expanded && details.length > 0 && (
+        <div className="ga-notif-details">
+          {details.map((detail, index) => (
+            <div
+              key={`${detail.id || detail.label || "detail"}-${index}`}
+              className="ga-notif-detail-row"
+            >
+              {detail.label && <strong>{detail.label}:</strong>}
+              {detail.value && <span>{detail.value}</span>}
+            </div>
+          ))}
+        </div>
+      )}
+    </article>
+  );
 }
 
 export default function SPNotifications() {
@@ -122,50 +457,134 @@ export default function SPNotifications() {
   const { snack, showSnack } = useSnack();
   const [notifications, setNotifications] = useState([]);
   const [meta, setMeta] = useState({ total: 0, pages: 1 });
-  const [tab, setTab] = useState("unread");
+  const [readFilter, setReadFilter] = useState("unread");
+  const [categories, setCategories] = useState([]);
+  const [period, setPeriod] = useState("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [markingId, setMarkingId] = useState(null);
   const [preferences, setPreferences] = useState(null);
   const [savingPrefs, setSavingPrefs] = useState(false);
+  const [prefsOpen, setPrefsOpen] = useState(false);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [expandedIds, setExpandedIds] = useState(() => new Set());
+  const [draft, setDraft] = useState({
+    read: "unread",
+    categories: [],
+    period: "all",
+  });
+
+  const categoryParam = categories.join(",");
 
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      const [notificationData, settings] = await Promise.all([
-        getNotifications({
-          isRead: tab === "unread" ? "false" : "all",
-          limit: 50,
-        }),
-        getProviderSettings(),
-      ]);
-      setNotifications(notificationData.notifications || []);
-      setMeta(notificationData.meta || { total: 0, pages: 1 });
-      setPreferences(settings.notificationPreferences);
+      const range = periodRange(period);
+      const data = await getNotifications({
+        isRead:
+          readFilter === "all"
+            ? "all"
+            : readFilter === "read"
+              ? "true"
+              : "false",
+        category: categoryParam || undefined,
+        from: range.from,
+        to: range.to,
+        limit: 100,
+      });
+      setNotifications(data.notifications || []);
+      setMeta(data.meta || { total: 0, pages: 1 });
+      try {
+        const settings = await getProviderSettings();
+        setPreferences(settings.notificationPreferences);
+      } catch {
+        // Preferences are secondary; the feed still works without them.
+      }
     } catch (err) {
       setError(errorText(err, t));
     } finally {
       setLoading(false);
     }
-  }, [tab, t]);
+  }, [readFilter, categoryParam, period, t]);
 
   useEffect(() => {
     load();
   }, [load]);
 
-  const unread = notifications.filter((item) => !item.isRead).length;
+  const counts = useMemo(() => {
+    if (meta?.categories) return meta.categories;
+    const next = {
+      all: notifications.length,
+      urgent: 0,
+      orders: 0,
+      finance: 0,
+      verification: 0,
+      system: 0,
+    };
+    notifications.forEach((item) => {
+      const visual = visualFor(item);
+      next[visual.category] += 1;
+      if (item.isUrgent) next.urgent += 1;
+    });
+    return next;
+  }, [meta, notifications]);
+
+  const unread = useMemo(() => {
+    if (typeof meta?.unread === "number") return meta.unread;
+    return notifications.filter((item) => !item.isRead).length;
+  }, [meta, notifications]);
+
   const enabledPrefCount = preferences
     ? PREFERENCE_ROWS.filter((row) => preferences[row.key]).length
     : 0;
 
+  const groups = useMemo(() => {
+    const buckets = { today: [], yesterday: [], earlier: [] };
+    notifications.forEach((item) => {
+      buckets[bucketFor(item.createdAt)].push(item);
+    });
+    return ["today", "yesterday", "earlier"]
+      .map((key) => ({ key, items: buckets[key] }))
+      .filter((group) => group.items.length > 0);
+  }, [notifications]);
+
+  const activeFilters = useMemo(() => {
+    const items = [];
+    if (readFilter === "read") {
+      items.push({
+        key: "read",
+        label: t("provider.notifications.readOnly"),
+        clear: () => setReadFilter("all"),
+      });
+    }
+    categories.forEach((category) => {
+      items.push({
+        key: `category-${category}`,
+        label:
+          category === "urgent"
+            ? t("common.notif.urgent")
+            : categoryLabel(t, category),
+        clear: () =>
+          setCategories((current) =>
+            current.filter((item) => item !== category),
+          ),
+      });
+    });
+    if (period !== "all") {
+      items.push({
+        key: "period",
+        label: t(`provider.notifications.${period}`),
+        clear: () => setPeriod("all"),
+      });
+    }
+    return items;
+  }, [readFilter, categories, period, t]);
+
   const markAll = async () => {
     try {
       await markAllNotificationsAsRead();
-      setNotifications((rows) =>
-        tab === "unread"
-          ? []
-          : rows.map((row) => ({ ...row, isRead: true })),
-      );
+      await load();
       showSnack(t("provider.notifications.allRead"));
     } catch (err) {
       showSnack(errorText(err, t), "error");
@@ -173,41 +592,75 @@ export default function SPNotifications() {
   };
 
   const setReadState = async (notification, isRead) => {
+    setMarkingId(notification.id);
     try {
       await markNotifications([notification.id], isRead ? "read" : "unread");
       setNotifications((rows) => {
-        if (tab === "unread" && isRead) {
+        if (readFilter === "unread" && isRead) {
           return rows.filter((row) => row.id !== notification.id);
         }
         return rows.map((row) =>
           row.id === notification.id ? { ...row, isRead } : row,
         );
       });
+      setMeta((current) => {
+        if (typeof current?.unread !== "number") return current;
+        return {
+          ...current,
+          unread: Math.max(0, current.unread + (isRead ? -1 : 1)),
+        };
+      });
       return true;
     } catch (err) {
       showSnack(errorText(err, t), "error");
       return false;
+    } finally {
+      setMarkingId(null);
     }
   };
 
-  const markOne = (notification) =>
+  const toggleRead = (notification) => {
     setReadState(notification, !notification.isRead);
+  };
+
+  const toggleDetails = (id) => {
+    setExpandedIds((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   const openNotification = async (notification) => {
     const link = notificationTarget(notification);
-    if (!link) {
-      await markOne(notification);
+    if (link) {
+      if (!notification.isRead) await setReadState(notification, true);
+      if (/^https?:\/\//i.test(link)) {
+        window.open(link, "_blank", "noopener,noreferrer");
+      } else {
+        navigate(link);
+      }
       return;
     }
-    if (!notification.isRead) {
-      // Navigation should not be blocked by a failed read update.
-      await setReadState(notification, true);
+    if (Array.isArray(notification.details) && notification.details.length) {
+      toggleDetails(notification.id);
+      return;
     }
-    if (/^https?:\/\//i.test(link)) {
+    if (!notification.isRead) await setReadState(notification, true);
+  };
+
+  const runAction = async (event, notification, action) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!notification.isRead) await setReadState(notification, true);
+    const link = safeLink(action.link);
+    if (!link) return;
+    if (action.external || /^https?:\/\//i.test(link)) {
       window.open(link, "_blank", "noopener,noreferrer");
-      return;
+    } else {
+      navigate(link);
     }
-    navigate(link);
   };
 
   const togglePreference = async (key) => {
@@ -228,17 +681,109 @@ export default function SPNotifications() {
     }
   };
 
+  const openFilters = () => {
+    setDraft({ read: readFilter, categories: [...categories], period });
+    setFilterOpen(true);
+  };
+
+  const applyFilters = () => {
+    setReadFilter(draft.read);
+    setCategories(draft.categories);
+    setPeriod(draft.period);
+    setFilterOpen(false);
+  };
+
+  const resetFilters = () => {
+    setDraft({ read: "all", categories: [], period: "all" });
+  };
+
+  const resetAllFilters = () => {
+    setReadFilter("all");
+    setCategories([]);
+    setPeriod("all");
+  };
+
+  const selectQuick = (value) => {
+    setCategories(value === "all" ? [] : [value]);
+  };
+
+  const toggleDraftCategory = (value) => {
+    setDraft((current) => ({
+      ...current,
+      categories: current.categories.includes(value)
+        ? current.categories.filter((item) => item !== value)
+        : [...current.categories, value],
+    }));
+  };
+
+  const readOptions = [
+    { value: "all", label: t("provider.common.all") },
+    { value: "unread", label: t("provider.common.unread") },
+    { value: "read", label: t("provider.notifications.readOnly") },
+  ];
+
+  const periodOptions = [
+    { value: "all", label: t("provider.notifications.allTime") },
+    { value: "today", label: t("provider.notifications.today") },
+    { value: "yesterday", label: t("provider.notifications.yesterday") },
+    { value: "earlier", label: t("provider.notifications.earlier") },
+  ];
+
+  const quickFilters = [
+    {
+      value: "all",
+      label: t("provider.common.all"),
+      count: counts.all,
+    },
+    {
+      value: "urgent",
+      label: t("common.notif.urgent"),
+      count: counts.urgent,
+      urgent: true,
+    },
+    ...CATEGORY_ORDER.map((category) => ({
+      value: category,
+      label: categoryLabel(t, category),
+      count: counts[category],
+    })),
+  ];
+
   return (
-    <div style={{ animation: "fadeUp 0.3s ease both" }}>
+    <div style={{ animation: "fadeUp 0.3s ease both", textAlign: "left" }}>
       {snack}
       <PageHeader
         title={t("provider.nav.notifications")}
         subtitle={t("provider.notifications.subtitle")}
         actions={
           <>
-            <Button variant="secondary" icon={RefreshCw} onClick={load}>
-              {t("provider.common.refresh")}
+            <Badge tone={unread > 0 ? "red" : "gray"}>
+              {t("provider.notifications.unreadCount", { count: unread })}
+            </Badge>
+            <Button
+              variant="secondary"
+              icon={Filter}
+              onClick={openFilters}
+            >
+              {t("provider.notifications.filter")}
             </Button>
+            <Button
+              variant="secondary"
+              icon={Settings2}
+              onClick={() => setPrefsOpen((value) => !value)}
+            >
+              {t(
+                prefsOpen
+                  ? "provider.notifications.hidePreferences"
+                  : "provider.notifications.preferences",
+              )}
+            </Button>
+            <Button
+              variant="secondary"
+              icon={RefreshCw}
+              onClick={load}
+              aria-label={t("provider.common.refresh")}
+              title={t("provider.common.refresh")}
+            />
             <Button icon={CheckCheck} onClick={markAll} disabled={unread === 0}>
               {t("provider.notifications.markAll")}
             </Button>
@@ -248,215 +793,31 @@ export default function SPNotifications() {
 
       <ErrorBox>{error}</ErrorBox>
 
-      <div
-        className="ga-grid-2"
-        style={{
-          display: "grid",
-          gridTemplateColumns: "1.5fr 1fr",
-          gap: "12px",
-        }}
-      >
-        <Card>
-          <CardHeader
-            title={t("provider.notifications.feed")}
-            subtitle={t("provider.notifications.feedHint", {
-              unread,
-              total: meta.total || notifications.length,
-            })}
-          />
-          <div style={{ padding: "10px 14px 0" }}>
-            <Tabs
-              items={[
-                {
-                  value: "unread",
-                  label: t("provider.common.unread"),
-                  count: unread,
-                },
-                { value: "all", label: t("provider.common.all") },
-              ]}
-              value={tab}
-              onChange={setTab}
-            />
-          </div>
-          {loading ? (
-            <Loading label={t("provider.notifications.loading")} />
-          ) : notifications.length === 0 ? (
-            <EmptyState
-              title={t("home.allCaughtUp")}
-              text={t("provider.notifications.emptyText")}
-            />
-          ) : (
-            <div
-              style={{ maxHeight: "540px", overflowY: "auto" }}
-              className="ga-scroll"
-            >
-              {notifications.map((notification) => {
-                const { Icon, tone, bg } = iconFor(notification.type);
-                const link = notificationTarget(notification);
-                const linkType = notificationTargetType(notification, link);
-                const targetLabelKey =
-                  TARGET_LABEL_KEYS[linkType] ||
-                  "provider.notifications.open";
-                const markLabelKey = notification.isRead
-                  ? "provider.notifications.markUnread"
-                  : "provider.notifications.markRead";
-                return (
-                  <div
-                    key={notification.id}
-                    className="ga-notification-row"
-                    data-unread={!notification.isRead}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => openNotification(notification)}
-                      style={{
-                        flex: 1,
-                        display: "flex",
-                        gap: "10px",
-                        minWidth: 0,
-                        textAlign: "left",
-                        padding: "11px 8px 11px 14px",
-                        background: "transparent",
-                        border: "none",
-                        cursor: link ? "pointer" : "default",
-                        fontFamily: "Inter, sans-serif",
-                      }}
-                    >
-                      <div
-                        style={{
-                          width: "30px",
-                          height: "30px",
-                          borderRadius: "8px",
-                          background: bg,
-                          color: tone,
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          flexShrink: 0,
-                        }}
-                      >
-                        <Icon size={14} />
-                      </div>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div
-                          style={{
-                            fontSize: "12.5px",
-                            color: C.text,
-                            fontWeight: notification.isRead ? 400 : 600,
-                            lineHeight: 1.45,
-                          }}
-                        >
-                          {notification.message}
-                        </div>
-                        <div
-                          style={{
-                            display: "flex",
-                            gap: "8px",
-                            marginTop: "4px",
-                            alignItems: "center",
-                            flexWrap: "wrap",
-                          }}
-                        >
-                          <span style={{ fontSize: "10.5px", color: C.muted }}>
-                            {timeAgo(notification.createdAt, t)}
-                          </span>
-                          <Badge tone="gray">
-                            {notification.type || "info"}
-                          </Badge>
-                          {!notification.isRead && (
-                            <Badge tone="blue">
-                              {t("provider.common.unread")}
-                            </Badge>
-                          )}
-                        </div>
-                        {link && (
-                          <span
-                            style={{
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: "3px",
-                              marginTop: "6px",
-                              fontSize: "11px",
-                              fontWeight: 600,
-                              color: C.blue,
-                            }}
-                          >
-                            {t(targetLabelKey)}
-                            <ArrowUpRight size={12} aria-hidden="true" />
-                          </span>
-                        )}
-                      </div>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => markOne(notification)}
-                      aria-label={t(markLabelKey)}
-                      title={t(markLabelKey)}
-                      style={{
-                        alignSelf: "center",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        width: "30px",
-                        height: "30px",
-                        margin: "0 8px",
-                        borderRadius: "8px",
-                        border: `1px solid ${C.border}`,
-                        background: "#fff",
-                        color: C.muted,
-                        cursor: "pointer",
-                        flexShrink: 0,
-                      }}
-                    >
-                      {notification.isRead ? (
-                        <Mail size={13} />
-                      ) : (
-                        <MailOpen size={13} />
-                      )}
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </Card>
-
-        <Card>
+      {prefsOpen && (
+        <Card style={{ marginBottom: "14px" }}>
           <CardHeader
             title={t("provider.pref.title")}
-            subtitle={t("provider.pref.subtitle")}
+            subtitle={t("provider.notifications.preferencesHint")}
             actions={
               savingPrefs ? (
                 <Badge tone="blue">{t("provider.common.saving")}</Badge>
-              ) : null
+              ) : (
+                <Badge tone="gray">
+                  {t("provider.pref.enabledSummary", {
+                    enabled: enabledPrefCount,
+                    total: PREFERENCE_ROWS.length,
+                  })}
+                </Badge>
+              )
             }
           />
           <div
-            style={{ padding: "10px 16px 16px", display: "grid", gap: "12px" }}
+            style={{
+              padding: "8px 16px 14px",
+              display: "grid",
+              gap: "10px",
+            }}
           >
-            <div
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                gap: "6px 10px",
-                alignItems: "center",
-                justifyContent: "space-between",
-                background: C.light,
-                border: `1px solid ${C.border}`,
-                borderRadius: "8px",
-                padding: "9px 11px",
-              }}
-            >
-              <span style={{ fontSize: "11px", color: C.muted, lineHeight: 1.5 }}>
-                {t("provider.pref.behaviour")}
-              </span>
-              <Badge tone="gray">
-                {t("provider.pref.enabledSummary", {
-                  enabled: enabledPrefCount,
-                  total: PREFERENCE_ROWS.length,
-                })}
-              </Badge>
-            </div>
             {PREFERENCE_ROWS.map((row) => {
               const enabled = Boolean(preferences?.[row.key]);
               return (
@@ -464,8 +825,11 @@ export default function SPNotifications() {
                   key={row.key}
                   style={{
                     display: "flex",
-                    gap: "10px",
+                    gap: "12px",
                     alignItems: "flex-start",
+                    justifyContent: "space-between",
+                    paddingBottom: "9px",
+                    borderBottom: `1px solid ${C.border}`,
                   }}
                 >
                   <div style={{ flex: 1, minWidth: 0 }}>
@@ -482,82 +846,264 @@ export default function SPNotifications() {
                       {t(row.hintKey)}
                     </div>
                   </div>
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "7px",
-                      flexShrink: 0,
-                      paddingTop: "1px",
-                    }}
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={enabled}
+                    aria-label={t("provider.pref.toggle", {
+                      label: t(row.labelKey),
+                    })}
+                    onClick={() => togglePreference(row.key)}
+                    disabled={savingPrefs || !preferences}
+                    className={`ga-toggle ${enabled ? "is-on" : ""}`}
                   >
-                    <Badge tone={enabled ? "green" : "gray"}>
-                      {t(enabled ? "provider.pref.on" : "provider.pref.off")}
-                    </Badge>
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={enabled}
-                      aria-label={t("provider.pref.toggle", {
-                        label: t(row.labelKey),
-                      })}
-                      onClick={() => togglePreference(row.key)}
-                      disabled={savingPrefs}
-                      style={{
-                        width: "32px",
-                        height: "18px",
-                        borderRadius: "99px",
-                        border: "none",
-                        background: enabled
-                          ? C.green
-                          : "rgba(107,114,128,0.28)",
-                        cursor: savingPrefs ? "not-allowed" : "pointer",
-                        position: "relative",
-                        flexShrink: 0,
-                        transition: "background 0.15s",
-                      }}
-                    >
-                      <span
-                        style={{
-                          position: "absolute",
-                          top: "2px",
-                          left: enabled ? "16px" : "2px",
-                          width: "14px",
-                          height: "14px",
-                          borderRadius: "50%",
-                          background: "#fff",
-                          transition: "left 0.15s",
-                          boxShadow: "0 1px 3px rgba(0,0,0,0.2)",
-                        }}
-                      />
-                    </button>
-                  </div>
+                    <span className="ga-toggle__thumb" />
+                  </button>
                 </div>
               );
             })}
-            <div
-              style={{
-                display: "flex",
-                gap: "7px",
-                alignItems: "flex-start",
-                background: C.light,
-                border: `1px solid ${C.border}`,
-                borderRadius: "8px",
-                padding: "9px 11px",
-                fontSize: "11px",
-                color: C.muted,
-              }}
-            >
-              <Settings2
-                size={13}
-                color={C.blue}
-                style={{ flexShrink: 0, marginTop: "1px" }}
-              />
-              {t("provider.pref.footer")}
-            </div>
           </div>
         </Card>
+      )}
+
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "10px",
+          flexWrap: "wrap",
+          marginBottom: "12px",
+        }}
+      >
+        <Tabs
+          items={[
+            {
+              value: "unread",
+              label: t("provider.common.unread"),
+              count: unread,
+            },
+            { value: "all", label: t("provider.common.all") },
+          ]}
+          value={readFilter}
+          onChange={setReadFilter}
+        />
+        <span style={{ fontSize: "11.5px", color: C.muted }}>
+          {t("provider.notifications.filteredCount", {
+            count: meta.total ?? notifications.length,
+          })}
+        </span>
       </div>
+
+      <div className="ga-notif-quick">
+        {quickFilters.map((item) => {
+          const active =
+            item.value === "all"
+              ? categories.length === 0
+              : categories.length === 1 && categories[0] === item.value;
+          return (
+            <button
+              key={item.value}
+              type="button"
+              className={`ga-notif-chipbtn ${active ? "is-active" : ""} ${
+                item.urgent ? "is-urgent" : ""
+              }`}
+              aria-pressed={active}
+              onClick={() => selectQuick(item.value)}
+            >
+              {item.label}
+              <span className="ga-notif-chip-count">{item.count ?? 0}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {activeFilters.length > 0 && (
+        <div className="ga-notif-active">
+          <span className="ga-notif-active__label">
+            {t("provider.notifications.activeFilters")}:
+          </span>
+          {activeFilters.map((item) => (
+            <span key={item.key} className="ga-notif-active__pill">
+              {item.label}
+              <button
+                type="button"
+                onClick={item.clear}
+                aria-label={t("provider.notifications.clearFilters")}
+              >
+                ×
+              </button>
+            </span>
+          ))}
+          <button
+            type="button"
+            className="ga-notif-active__clear"
+            onClick={resetAllFilters}
+          >
+            {t("provider.notifications.clearFilters")}
+          </button>
+        </div>
+      )}
+
+      {loading ? (
+        <Card>
+          <Loading label={t("provider.notifications.loading")} />
+        </Card>
+      ) : notifications.length === 0 ? (
+        <Card>
+          <EmptyState
+            title={
+              activeFilters.length > 0
+                ? t("provider.notifications.emptyFiltered")
+                : t("provider.notifications.emptyTitle")
+            }
+            text={
+              activeFilters.length > 0
+                ? t("provider.notifications.emptyFilteredText")
+                : t("provider.notifications.emptyText")
+            }
+            action={
+              activeFilters.length > 0 ? (
+                <Button variant="secondary" onClick={resetAllFilters}>
+                  {t("provider.notifications.clearFilters")}
+                </Button>
+              ) : null
+            }
+          />
+        </Card>
+      ) : (
+        groups.map((group) => (
+          <section key={group.key}>
+            <div className="ga-notif-section">
+              {t(`provider.notifications.${group.key}`)}
+            </div>
+            <div style={{ display: "grid", gap: "6px" }}>
+              {group.items.map((notification) => (
+                <NotificationCard
+                  key={notification.id}
+                  notification={notification}
+                  t={t}
+                  expanded={expandedIds.has(notification.id)}
+                  marking={markingId === notification.id}
+                  onOpen={openNotification}
+                  onToggleRead={toggleRead}
+                  onToggleDetails={toggleDetails}
+                  onAction={runAction}
+                />
+              ))}
+            </div>
+          </section>
+        ))
+      )}
+
+      <Modal
+        open={filterOpen}
+        title={t("provider.notifications.filtersTitle")}
+        subtitle={t("provider.notifications.filtersHint")}
+        onClose={() => setFilterOpen(false)}
+        width={440}
+      >
+        <div style={{ display: "grid", gap: "18px" }}>
+          <div>
+            <div className="ga-notif-filter-label">
+              {t("provider.notifications.readStatus")}
+            </div>
+            <div className="ga-notif-filter-grid">
+              {readOptions.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  className={`ga-notif-filter-pill ${
+                    draft.read === option.value ? "is-active" : ""
+                  }`}
+                  aria-pressed={draft.read === option.value}
+                  onClick={() =>
+                    setDraft((current) => ({
+                      ...current,
+                      read: option.value,
+                    }))
+                  }
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <div className="ga-notif-filter-label">
+              {t("provider.notifications.categoryLabel")}
+            </div>
+            <div className="ga-notif-filter-grid">
+              {[
+                {
+                  value: "urgent",
+                  label: t("common.notif.urgent"),
+                  urgent: true,
+                },
+                ...CATEGORY_ORDER.map((category) => ({
+                  value: category,
+                  label: categoryLabel(t, category),
+                })),
+              ].map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  className={`ga-notif-filter-pill ${
+                    draft.categories.includes(option.value) ? "is-active" : ""
+                  } ${option.urgent ? "is-urgent" : ""}`}
+                  aria-pressed={draft.categories.includes(option.value)}
+                  onClick={() => toggleDraftCategory(option.value)}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <div className="ga-notif-filter-label">
+              {t("provider.notifications.periodLabel")}
+            </div>
+            <div className="ga-notif-filter-grid">
+              {periodOptions.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  className={`ga-notif-filter-pill ${
+                    draft.period === option.value ? "is-active" : ""
+                  }`}
+                  aria-pressed={draft.period === option.value}
+                  onClick={() =>
+                    setDraft((current) => ({
+                      ...current,
+                      period: option.value,
+                    }))
+                  }
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div
+            style={{
+              display: "flex",
+              gap: "8px",
+              justifyContent: "flex-end",
+              paddingTop: "4px",
+            }}
+          >
+            <Button variant="secondary" onClick={resetFilters}>
+              {t("provider.notifications.resetFilters")}
+            </Button>
+            <Button onClick={applyFilters}>
+              {t("provider.notifications.applyFilters")}
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

@@ -54,7 +54,9 @@ async function handleOrderRefunded({ orderId }) {
       {
         message: userMessage,
         url: "",
-        type: "info",
+        type: "warning",
+        category: "finance",
+        title: "Order refunded",
         userId: order.User.id,
         metadata: {
           serviceProviderId: order.ServiceProvider.id,
@@ -69,7 +71,9 @@ async function handleOrderRefunded({ orderId }) {
       {
         message: providerMessage,
         url: "",
-        type: "info",
+        type: "warning",
+        category: "finance",
+        title: "Order refunded",
         serviceProviderId: order.ServiceProvider.id,
         metadata: {
           serviceProviderId: order.ServiceProvider.id,

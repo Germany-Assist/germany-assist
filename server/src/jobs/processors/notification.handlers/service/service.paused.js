@@ -38,6 +38,8 @@ async function handleServicePaused({ serviceId }) {
         message: providerMessage,
         url: "",
         type: "info",
+        category: "orders",
+        title: "Service paused",
         serviceProviderId: service.ServiceProvider.id,
         metadata: {
           serviceProviderId: service.ServiceProvider.id,

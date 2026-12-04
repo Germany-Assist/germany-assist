@@ -1,5 +1,10 @@
+import { Op } from "sequelize";
 import { AppError } from "../../utils/error.class.js";
 import hashIdUtil from "../../utils/hashId.util.js";
+import {
+  NOTIFICATION_CATEGORIES,
+  inferNotificationFields,
+} from "../../utils/notification.util.js";
 import notificationRepository from "./notification.repository.js";
 
 const isProviderRole = (userType) =>
@@ -17,9 +22,6 @@ const safeLink = (value) => {
   return null;
 };
 
-// Notifications store a mix of raw ids and already-hashed ids depending on the
-// handler that created them. Normalising here lets old and new rows behave the
-// same when the provider or client clicks them.
 const publicId = (value) => {
   if (value === undefined || value === null || value === "") return null;
   const stringValue = String(value);
@@ -105,51 +107,184 @@ const buildNotificationTarget = (notification, userType) => {
   return { link: null, linkType: null };
 };
 
+const ACTION_TONES = new Set(["primary", "secondary", "danger", "warn"]);
+
+const normalizeChips = (metadata) => {
+  const raw = Array.isArray(metadata.chips) ? metadata.chips : [];
+  const chips = raw
+    .map((chip) => {
+      if (typeof chip === "string" && chip.trim()) return { label: chip.trim() };
+      if (chip && typeof chip === "object" && chip.label) {
+        return {
+          label: String(chip.label),
+          tone: typeof chip.tone === "string" ? chip.tone : null,
+        };
+      }
+      return null;
+    })
+    .filter(Boolean)
+    .slice(0, 6);
+
+  if (!chips.length && metadata.serviceTitle) {
+    chips.push({ label: String(metadata.serviceTitle) });
+  }
+  return chips;
+};
+
+const normalizeChannels = (metadata) => {
+  if (!Array.isArray(metadata.channels)) return [];
+  return metadata.channels
+    .filter((channel) => typeof channel === "string" && channel.trim())
+    .map((channel) => channel.trim().toLowerCase())
+    .slice(0, 4);
+};
+
+const normalizeActions = (metadata) => {
+  if (!Array.isArray(metadata.actions)) return [];
+  return metadata.actions
+    .map((action) => {
+      if (!action || typeof action !== "object") return null;
+      const link = safeLink(action.url) || safeLink(action.link);
+      if (!link) return null;
+      return {
+        id: typeof action.id === "string" ? action.id : null,
+        label: action.label ? String(action.label) : null,
+        link,
+        tone: ACTION_TONES.has(action.tone) ? action.tone : "secondary",
+        external: /^https?:\/\//i.test(link),
+      };
+    })
+    .filter(Boolean)
+    .slice(0, 3);
+};
+
+const normalizeDetails = (metadata) => {
+  const raw = metadata.details;
+  if (Array.isArray(raw)) {
+    return raw
+      .map((detail) => {
+        if (!detail || typeof detail !== "object") return null;
+        if (!detail.label && !detail.value) return null;
+        return {
+          id: typeof detail.id === "string" ? detail.id : null,
+          label: detail.label ? String(detail.label) : null,
+          value: detail.value === undefined || detail.value === null
+            ? null
+            : String(detail.value),
+        };
+      })
+      .filter(Boolean)
+      .slice(0, 8);
+  }
+  if (raw && typeof raw === "object") {
+    return Object.entries(raw)
+      .filter(([, value]) => value !== undefined && value !== null)
+      .slice(0, 8)
+      .map(([label, value]) => ({
+        id: label,
+        label,
+        value: String(value),
+      }));
+  }
+  return [];
+};
+
+const parseDate = (value) => {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+};
+
+const parseCategories = (value) => {
+  if (typeof value !== "string" || !value.trim()) return null;
+  const categories = value
+    .split(",")
+    .map((item) => item.trim().toLowerCase())
+    .filter((item) => item === "urgent" || NOTIFICATION_CATEGORIES.includes(item));
+  return categories.length ? [...new Set(categories)] : null;
+};
+
 export const getAll = async (id, userType, query) => {
   const page = Math.max(Number(query.page) || 1, 1);
   const limit = Math.min(Number(query.limit) || 10, 100);
   const offset = (page - 1) * limit;
-  const filters = {};
-  if (
-    (userType === "admin" || userType === "super_admin") &&
-    query.isAdmin !== undefined
-  )
-    filters.isAdmin = query.isAdmin === "true";
 
-  if (userType === "client") filters.userId = id;
-  if (
-    userType === "service_provider_root" ||
-    userType === "service_provider_rep"
-  )
-    filters.serviceProviderId = id;
+  const recipientFilters = {};
+  if (userType === "client") recipientFilters.userId = id;
+  if (isProviderRole(userType)) recipientFilters.serviceProviderId = id;
+  if (isAdminRole(userType) && query.isAdmin !== undefined) {
+    recipientFilters.isAdmin = query.isAdmin === "true";
+  }
+
+  const filters = { ...recipientFilters };
 
   if (query.isRead !== "all") {
-    filters.isRead = query.isRead === "true";
-    if (query.isRead === "false" || query.isRead === undefined)
+    if (query.isRead === "read" || query.isRead === "true") {
+      filters.isRead = true;
+    } else {
       filters.isRead = false;
+    }
   }
-  const [rows, count] = await notificationRepository.getAll(
-    limit,
-    offset,
-    filters,
-  );
+
+  const categories = parseCategories(query.category);
+  if (categories) {
+    const wantsUrgent = categories.includes("urgent");
+    const normal = categories.filter((item) => item !== "urgent");
+    if (wantsUrgent && normal.length) {
+      filters[Op.or] = [{ isUrgent: true }, { category: { [Op.in]: normal } }];
+    } else if (wantsUrgent) {
+      filters.isUrgent = true;
+    } else {
+      filters.category = { [Op.in]: normal };
+    }
+  }
+
+  const from = parseDate(query.from);
+  const to = parseDate(query.to);
+  if (from || to) {
+    filters.createdAt = {};
+    if (from) filters.createdAt[Op.gte] = from;
+    if (to) filters.createdAt[Op.lt] = to;
+  }
+
+  const [[rows, count], counts] = await Promise.all([
+    notificationRepository.getAll(limit, offset, filters),
+    notificationRepository.getCounts(recipientFilters),
+  ]);
+
   const meta = {
     total: count,
     page,
     limit,
     pages: Math.ceil(count / limit),
+    unread: counts.unread,
+    categories: counts.categories,
   };
+
   const sanitizedNotifications = rows.map((notification) => {
     const target = buildNotificationTarget(notification, userType);
+    const metadata =
+      notification.metadata && typeof notification.metadata === "object"
+        ? notification.metadata
+        : {};
+    const inferred = inferNotificationFields(notification);
     return {
       id: hashIdUtil.hashIdEncode(notification.id),
+      title: notification.title || null,
       message: notification.message,
       isRead: notification.isRead,
       type: notification.type,
+      category: inferred.category,
+      tag: inferred.tag,
+      isUrgent: Boolean(inferred.isUrgent),
       url: notification.url,
-      metadata: notification.metadata,
+      metadata,
       link: target.link,
       linkType: target.linkType,
+      chips: normalizeChips(metadata),
+      actions: normalizeActions(metadata),
+      details: normalizeDetails(metadata),
+      channels: normalizeChannels(metadata),
       createdAt: notification.createdAt,
     };
   });
@@ -163,10 +298,7 @@ const buildRecipientFilters = (recipientId, userType) => {
     filters.userId = recipientId;
   }
 
-  if (
-    userType === "service_provider_root" ||
-    userType === "service_provider_rep"
-  ) {
+  if (isProviderRole(userType)) {
     filters.serviceProviderId = recipientId;
   }
 
@@ -194,7 +326,6 @@ export const updateRead = async ({
   );
 
   filters.id = decodedNotificationIds;
-  console.log(isRead);
   const result = await notificationRepository.updateRead(filters, isRead);
 
   if (!result[0]) {

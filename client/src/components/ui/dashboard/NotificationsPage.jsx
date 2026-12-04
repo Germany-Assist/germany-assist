@@ -66,6 +66,12 @@ function notificationLink(notification, role) {
   return null;
 }
 
+function humanizeTag(value) {
+  return String(value || "")
+    .replace(/[_-]+/g, " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
 export default function NotificationsPage({ role = "client" }) {
   const t = useT();
   const { profile, setProfile } = useProfile();
@@ -304,6 +310,13 @@ export default function NotificationsPage({ role = "client" }) {
               );
               const externalLink = Boolean(link && /^https?:\/\//i.test(link));
               const busy = markingId === notification.id;
+              const tag = notification.tag || notification.category;
+              const hasDistinctTitle = Boolean(
+                notification.title &&
+                  notification.title !== notification.message,
+              );
+              const heading =
+                notification.title || notification.message || "";
               return (
                 <li key={notification.id}>
                   <Card
@@ -334,6 +347,14 @@ export default function NotificationsPage({ role = "client" }) {
                               {t("client.notifications.read")}
                             </Badge>
                           )}
+                          {tag && (
+                            <Badge tone="slate">
+                              {t(
+                                `common.notif.tag.${tag}`,
+                                humanizeTag(tag),
+                              )}
+                            </Badge>
+                          )}
                           <time
                             dateTime={
                               notification.createdAt
@@ -347,8 +368,13 @@ export default function NotificationsPage({ role = "client" }) {
                           </time>
                         </div>
                         <p className="mt-2 text-sm leading-6 text-ink-900">
-                          {notification.message}
+                          {heading}
                         </p>
+                        {hasDistinctTitle && (
+                          <p className="mt-1 text-sm leading-6 text-ink-600">
+                            {notification.message}
+                          </p>
+                        )}
                         <p className="mt-1 text-xs text-ink-500">
                           {formatDateTime(notification.createdAt)}
                         </p>

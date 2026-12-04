@@ -73,9 +73,28 @@ export default async function handleDisputeUpdated({
 
     const baseNotification = {
       message,
-      url: "",
+      url: "/dashboard/disputes",
       type: "info",
-      metadata: { disputeId: dispute.id },
+      category: "orders",
+      title: "Dispute updated",
+      isUrgent: false,
+      metadata: {
+        disputeId: dispute.id,
+        orderId: dispute.Order.id,
+        chips: [
+          { label: `Dispute #${hashedDisputeId}` },
+          { label: `Order #${hashedOrderId}` },
+        ],
+        channels: ["platform", "email"],
+        actions: [
+          {
+            id: "viewDispute",
+            label: "Resolution Center",
+            url: "/dashboard/disputes",
+            tone: "secondary",
+          },
+        ],
+      },
     };
 
     const [providerNotification, adminNotification, userNotification] =

@@ -56,6 +56,8 @@ async function handleOrderCompleted({ orderId }) {
         message: userMessage,
         url: "",
         type: "info",
+        category: "orders",
+        title: "Order completed",
         userId: order.User.id,
         metadata: {
           serviceProviderId: order.ServiceProvider.id,
@@ -71,6 +73,8 @@ async function handleOrderCompleted({ orderId }) {
         message: providerMessage,
         url: "",
         type: "info",
+        category: "orders",
+        title: "Order completed",
         serviceProviderId: order.ServiceProvider.id,
         metadata: {
           serviceProviderId: order.ServiceProvider.id,

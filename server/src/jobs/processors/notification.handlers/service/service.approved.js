@@ -42,6 +42,8 @@ async function handleServiceApproved({ serviceId }) {
           message: providerMessage,
           url: "",
           type: "info",
+          category: "orders",
+          title: "Service approved",
           serviceProviderId: service.ServiceProvider.id,
           metadata: {
             serviceProviderId: service.ServiceProvider.id,
@@ -55,6 +57,8 @@ async function handleServiceApproved({ serviceId }) {
           message: providerMessage,
           url: "",
           type: "info",
+          category: "orders",
+          title: "Service approved",
           isAdmin: true,
           metadata: {
             serviceProviderId: service.ServiceProvider.id,

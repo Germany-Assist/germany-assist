@@ -314,6 +314,10 @@ async function persistAlerts(alerts, day) {
       db.Notification.create({
         isAdmin: true,
         type: alert.severity === "critical" ? "alert" : "warning",
+        category: "system",
+        tag: "analytics_alert",
+        title: alert.title,
+        isUrgent: alert.severity === "critical",
         message: `${alert.title}: ${alert.detail}`,
         url: ALERT_URL,
         metadata: {

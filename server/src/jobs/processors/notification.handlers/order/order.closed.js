@@ -57,6 +57,8 @@ async function handleOrderClosed({ orderId }) {
         message: userMessage,
         url: "",
         type: "info",
+        category: "orders",
+        title: "Order closed",
         userId: order.User.id,
         metadata: {
           serviceProviderId: order.ServiceProvider.id,
@@ -72,6 +74,8 @@ async function handleOrderClosed({ orderId }) {
         message: providerMessage,
         url: "",
         type: "info",
+        category: "orders",
+        title: "Order closed",
         serviceProviderId: order.ServiceProvider.id,
         metadata: {
           serviceProviderId: order.ServiceProvider.id,

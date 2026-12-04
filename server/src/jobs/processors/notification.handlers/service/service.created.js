@@ -52,6 +52,8 @@ async function handleServiceCreated({ serviceId }) {
           message: providerMessage,
           url: "",
           type: "info",
+          category: "orders",
+          title: "Service submitted for review",
           serviceProviderId: service.ServiceProvider.id,
           metadata: {
             serviceProviderId: service.ServiceProvider.id,
@@ -65,6 +67,8 @@ async function handleServiceCreated({ serviceId }) {
           message: adminMessage,
           url: "",
           type: "info",
+          category: "orders",
+          title: "Service submitted for review",
           isAdmin: true,
           metadata: {
             serviceProviderId: service.ServiceProvider.id,

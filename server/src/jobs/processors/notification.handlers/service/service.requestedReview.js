@@ -45,6 +45,8 @@ async function handleRequestedReview({ serviceId }) {
           message: providerMessage,
           url: "",
           type: "info",
+          category: "orders",
+          title: "Service review requested",
           serviceProviderId: service.ServiceProvider.id,
           metadata: {
             serviceProviderId: service.ServiceProvider.id,
@@ -58,6 +60,8 @@ async function handleRequestedReview({ serviceId }) {
           message: adminMessage,
           url: "",
           type: "info",
+          category: "orders",
+          title: "Service review requested",
           isAdmin: true,
           metadata: {
             serviceProviderId: service.ServiceProvider.id,

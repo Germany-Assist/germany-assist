@@ -24,6 +24,7 @@ import Token from "../models/tokens.js";
 import StripeEvent from "../models/stripe_event.js";
 import bcryptUtil from "../../utils/bcrypt.util.js";
 import { v4 as uuidv4 } from "uuid";
+import { inferNotificationFields } from "../../utils/notification.util.js";
 
 // Helper function to get random element from array
 const randomElement = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -647,10 +648,16 @@ export default async function seedTestData() {
 
     for (let i = 0; i < notificationCount; i++) {
       const user = randomElement(createdUsers);
+      const message = randomElement(notificationMessages);
+      const type = randomElement(notificationTypes);
+      const notificationType = inferNotificationFields({ message, type });
       notifications.push({
         userId: user.id,
-        message: randomElement(notificationMessages),
-        type: randomElement(notificationTypes),
+        message,
+        type,
+        category: notificationType.category,
+        tag: notificationType.tag,
+        isUrgent: notificationType.isUrgent,
         isRead: Math.random() > 0.5, // 50% read
         url: Math.random() > 0.5 ? `/services/${randomInt(1, serviceCount)}` : null,
         metadata: { source: "test_seed" },

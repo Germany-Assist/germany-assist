@@ -6,6 +6,7 @@ import { applyProviderEventMigrations } from "../database/migrations/providerEve
 import { applyProviderSettingMigrations } from "../database/migrations/providerSettingMigrations.js";
 import { applyPaymentFinanceMigrations } from "../database/migrations/paymentFinanceMigrations.js";
 import { applyTimelineMediaMigrations } from "../database/migrations/timelineMediaMigrations.js";
+import { applyNotificationTypeMigrations } from "../database/migrations/notificationTypeMigrations.js";
 
 export async function startup() {
   infoLogger("🚀 Starting application...");
@@ -18,6 +19,7 @@ export async function startup() {
   await applyProviderSettingMigrations();
   await applyPaymentFinanceMigrations();
   await applyTimelineMediaMigrations();
+  await applyNotificationTypeMigrations();
   infoLogger(`✅ Database connected (${DB_NAME})`);
 
   // Redis

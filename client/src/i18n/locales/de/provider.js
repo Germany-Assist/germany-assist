@@ -240,6 +240,38 @@ const messages = {
   "provider.notifications.openVerification": "Verifizierung öffnen",
   "provider.notifications.markRead": "Als gelesen markieren",
   "provider.notifications.markUnread": "Als ungelesen markieren",
+  "provider.notifications.unreadCount": "{count} ungelesen",
+  "provider.notifications.filter": "Filter",
+  "provider.notifications.filtersTitle": "Benachrichtigungen filtern",
+  "provider.notifications.filtersHint":
+    "Grenze den Feed nach Lesestatus, Kategorie und Zeitraum ein.",
+  "provider.notifications.readStatus": "Lesestatus",
+  "provider.notifications.categoryLabel": "Kategorie",
+  "provider.notifications.periodLabel": "Zeitraum",
+  "provider.notifications.allTime": "Gesamter Zeitraum",
+  "provider.notifications.today": "Heute",
+  "provider.notifications.yesterday": "Gestern",
+  "provider.notifications.earlier": "Früher",
+  "provider.notifications.readOnly": "Nur gelesen",
+  "provider.notifications.applyFilters": "Filter anwenden",
+  "provider.notifications.resetFilters": "Alles zurücksetzen",
+  "provider.notifications.clearFilters": "Filter löschen",
+  "provider.notifications.activeFilters": "Aktive Filter",
+  "provider.notifications.preferences": "Einstellungen",
+  "provider.notifications.hidePreferences": "Einstellungen ausblenden",
+  "provider.notifications.details": "Details",
+  "provider.notifications.hideDetails": "Details ausblenden",
+  "provider.notifications.emptyFiltered":
+    "Keine Benachrichtigungen entsprechen diesen Filtern",
+  "provider.notifications.emptyFilteredText":
+    "Erweitere die Kategorie- oder Zeitraumfilter.",
+  "provider.notifications.emptyTitle": "Alles erledigt",
+  "provider.notifications.filteredCount": "{count} angezeigt",
+  "provider.notifications.markReadError":
+    "Diese Benachrichtigung konnte nicht aktualisiert werden.",
+  "provider.notifications.preferencesHint":
+    "Wähle, welche Benachrichtigungsarten in deinem Feed erscheinen.",
+  "provider.notifications.channelsLabel": "Kanäle",
   "provider.pref.title": "Benachrichtigungseinstellungen",
   "provider.pref.subtitle": "Wähle, welche Benachrichtigungsarten an oder aus sind.",
   "provider.pref.subtitleShort":

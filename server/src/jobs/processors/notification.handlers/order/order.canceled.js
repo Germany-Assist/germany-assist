@@ -55,7 +55,9 @@ async function handleOrderCanceled({ orderId }) {
       {
         message: userMessage,
         url: "",
-        type: "info",
+        type: "warning",
+        category: "orders",
+        title: "Order cancelled",
         userId: order.User.id,
         metadata: {
           serviceProviderId: order.ServiceProvider.id,
@@ -70,7 +72,9 @@ async function handleOrderCanceled({ orderId }) {
       {
         message: providerMessage,
         url: "",
-        type: "info",
+        type: "warning",
+        category: "orders",
+        title: "Order cancelled",
         serviceProviderId: order.ServiceProvider.id,
         metadata: {
           serviceProviderId: order.ServiceProvider.id,

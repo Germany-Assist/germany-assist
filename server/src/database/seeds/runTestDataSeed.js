@@ -5,6 +5,7 @@ import seedDevAccounts from "./devAccounts.seed.js";
 import { backfillServiceImages } from "./backfillServiceImages.js";
 import { applyProviderEventMigrations } from "../migrations/providerEventMigrations.js";
 import { applyProviderSettingMigrations } from "../migrations/providerSettingMigrations.js";
+import { applyNotificationTypeMigrations } from "../migrations/notificationTypeMigrations.js";
 
 async function runSeed() {
   try {
@@ -17,6 +18,7 @@ async function runSeed() {
 
     await applyProviderEventMigrations();
     await applyProviderSettingMigrations();
+    await applyNotificationTypeMigrations();
     await seedTestData();
     await seedDevAccounts();
     await backfillServiceImages();
