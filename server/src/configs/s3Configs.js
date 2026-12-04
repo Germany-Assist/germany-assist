@@ -54,7 +54,8 @@ async function uploadFilesToS3(files) {
         Bucket: S3_BUCKET_NAME,
         Key: file.key,
         Body: file.buffer,
-        ContentType: file.mimetype || "application/octet-stream",
+        ContentType:
+          file.contentType || file.mimetype || "application/octet-stream",
       }),
     );
   });

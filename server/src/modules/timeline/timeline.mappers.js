@@ -1,15 +1,21 @@
 import hashIdUtil from "../../utils/hashId.util.js";
 import { generateDownloadUrl } from "../../configs/s3Configs.js";
+import { mediaUrlForAsset } from "../../utils/mediaUrl.util.js";
+
+async function formatAsset(asset) {
+  const plain = asset?.get ? asset.get({ plain: true }) : asset;
+  return {
+    ...plain,
+    url:
+      mediaUrlForAsset(plain) ||
+      (await generateDownloadUrl(plain.url)),
+  };
+}
 
 async function formatPost(post) {
   let assets = [];
   if (post.Assets && post.Assets.length > 0) {
-    assets = await Promise.all(
-      post.Assets.map(async (asset) => {
-        const plain = asset?.get ? asset.get({ plain: true }) : asset;
-        return { ...plain, url: await generateDownloadUrl(plain.url) };
-      }),
-    );
+    assets = await Promise.all(post.Assets.map(formatAsset));
   }
   return {
     id: hashIdUtil.hashIdEncode(post.id),

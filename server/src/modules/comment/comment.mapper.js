@@ -1,5 +1,6 @@
 import hashIdUtil from "../../utils/hashId.util.js";
 import { generateDownloadUrl } from "../../configs/s3Configs.js";
+import { mediaUrlForAsset } from "../../utils/mediaUrl.util.js";
 
 const sanitizeAssets = async (assets = []) => {
   return Promise.all(
@@ -10,7 +11,8 @@ const sanitizeAssets = async (assets = []) => {
         name: plain.name,
         mediaType: plain.mediaType,
         thumb: Boolean(plain.thumb),
-        url: await generateDownloadUrl(plain.url),
+        url:
+          mediaUrlForAsset(plain) || (await generateDownloadUrl(plain.url)),
       };
     }),
   );

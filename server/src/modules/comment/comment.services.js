@@ -20,7 +20,7 @@ const authorInclude = {
 const assetInclude = {
   model: db.Asset,
   as: "assets",
-  attributes: ["url", "thumb", "key", "mediaType", "name"],
+  attributes: ["id", "url", "thumb", "key", "mediaType", "name"],
 };
 
 /**

@@ -33,7 +33,7 @@ async function getTimelineForProvider({
         include: [
           {
             model: db.Asset,
-            attributes: ["url", "thumb", "key", "mediaType", "name"],
+            attributes: ["id", "url", "thumb", "key", "mediaType", "name"],
           },
         ],
         order: [["createdAt", "DESC"]],
@@ -98,7 +98,7 @@ async function getTimelineForClient({
         include: [
           {
             model: db.Asset,
-            attributes: ["url", "thumb", "key", "mediaType", "name"],
+            attributes: ["id", "url", "thumb", "key", "mediaType", "name"],
           },
         ],
         order: [["createdAt", "DESC"]],
