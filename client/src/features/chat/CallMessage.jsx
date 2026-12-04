@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Loader2,
   Phone,
@@ -7,10 +7,7 @@ import {
   PhoneOutgoing,
   Play,
 } from "lucide-react";
-import {
-  getCallRecordings,
-  getRecordingUrl,
-} from "../../api/providerPortalApi";
+import { getCallRecordings, getRecordingAudio } from "../../api/providerPortalApi";
 
 function formatDuration(totalSeconds) {
   const seconds = Math.max(0, Math.floor(Number(totalSeconds) || 0));
@@ -32,7 +29,15 @@ export default function CallMessage({ message, t, currentUserId, onCallBack }) {
   const [state, setState] = useState("idle");
   const [audioUrl, setAudioUrl] = useState("");
   const [error, setError] = useState("");
+  const audioUrlRef = useRef("");
   const callId = message.callId;
+
+  useEffect(
+    () => () => {
+      if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
+    },
+    [],
+  );
 
   const outgoing = Number(message.initiatedBy) === Number(currentUserId);
   const status = message.callStatus;
@@ -54,8 +59,11 @@ export default function CallMessage({ message, t, currentUserId, onCallBack }) {
         return;
       }
       const first = recordings[0];
-      const data = await getRecordingUrl(first.id);
-      setAudioUrl(data.url);
+      const blob = await getRecordingAudio(first.id);
+      const url = URL.createObjectURL(blob);
+      if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
+      audioUrlRef.current = url;
+      setAudioUrl(url);
       setState("ready");
     } catch {
       setState("error");

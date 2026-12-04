@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Clock,
   Download,
@@ -13,7 +13,7 @@ import {
 import { Link } from "react-router-dom";
 import {
   getAdminCalls,
-  getRecordingUrl,
+  getRecordingAudio,
 } from "../../../../api/providerPortalApi";
 import {
   PageHeader,
@@ -77,6 +77,20 @@ export default function AdminCalls() {
   const [error, setError] = useState("");
   const [playing, setPlaying] = useState(null);
   const [openingId, setOpeningId] = useState("");
+  const audioUrlRef = useRef("");
+
+  const closePlayer = useCallback(() => {
+    if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
+    audioUrlRef.current = "";
+    setPlaying(null);
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
+    },
+    [],
+  );
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -113,11 +127,14 @@ export default function AdminCalls() {
     async (recording) => {
       setOpeningId(recording.id);
       try {
-        const data = await getRecordingUrl(recording.id);
+        const blob = await getRecordingAudio(recording.id);
+        const url = URL.createObjectURL(blob);
+        if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
+        audioUrlRef.current = url;
         setPlaying({
           id: recording.id,
-          url: data.url,
-          mimeType: data.mimeType,
+          url,
+          mimeType: blob.type || recording.mimeType,
           author: recording.author,
         });
       } catch (err) {
@@ -416,7 +433,7 @@ export default function AdminCalls() {
             ? t("calls.adminPlayerBy", { name: playing.author.name })
             : t("calls.adminPlayerHint")
         }
-        onClose={() => setPlaying(null)}
+        onClose={closePlayer}
       >
         {playing && (
           <div style={{ display: "grid", gap: "12px" }}>
@@ -431,8 +448,7 @@ export default function AdminCalls() {
             </div>
             <a
               href={playing.url}
-              target="_blank"
-              rel="noreferrer"
+              download={`call-recording.${(playing.mimeType || "audio/webm").includes("mp4") ? "m4a" : "webm"}`}
               style={{
                 display: "inline-flex",
                 alignItems: "center",

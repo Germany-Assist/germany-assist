@@ -929,6 +929,13 @@ export async function installApiMocks(page, options = {}) {
         },
       });
     }
+    if (/^\/chat\/recordings\/[^/]+\/audio$/.test(path) && method === "GET") {
+      return route.fulfill({
+        status: 200,
+        contentType: "audio/webm",
+        body: Buffer.from("mock-audio"),
+      });
+    }
     if (/^\/chat\/recordings\/[^/]+\/url$/.test(path) && method === "GET") {
       return json(route, {
         id: "rec_1",

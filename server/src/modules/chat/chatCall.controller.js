@@ -90,6 +90,32 @@ export async function recordingUrl(req, res, next) {
   }
 }
 
+export async function recordingAudio(req, res, next) {
+  try {
+    const { recording, object } = await callService.getRecordingStream(
+      req.params.recordingId,
+      req.auth,
+    );
+    res.setHeader(
+      "Content-Type",
+      object.ContentType || recording.mimeType || "audio/webm",
+    );
+    if (object.ContentLength !== undefined) {
+      res.setHeader("Content-Length", object.ContentLength);
+    }
+    res.setHeader("Accept-Ranges", object.AcceptRanges || "bytes");
+    res.setHeader("Cache-Control", "private, max-age=300");
+    if (object.Body?.pipe) {
+      object.Body.pipe(res);
+    } else {
+      const bytes = await object.Body.transformToByteArray();
+      res.send(Buffer.from(bytes));
+    }
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function adminList(req, res, next) {
   try {
     await authUtil.checkRoleAndPermission(req.auth, ADMIN_ROLES);
@@ -106,6 +132,7 @@ const chatCallController = {
   uploadRecording,
   listRecordings,
   recordingUrl,
+  recordingAudio,
   adminList,
 };
 

@@ -14,6 +14,7 @@ import jwtUtils from "../../src/middlewares/jwt.middleware.js";
 import permissionServices from "../../src/modules/permission/permission.services.js";
 import { roleTemplates } from "../../src/database/templates.js";
 import s3Utils from "../../src/configs/s3Configs.js";
+import { s3 } from "../../src/configs/s3Configs.js";
 import callService from "../../src/modules/chat/chatCall.services.js";
 import voiceCallNamespace from "../../src/sockets/voiceCall.js";
 
@@ -232,6 +233,41 @@ describe("voice calls", () => {
     } finally {
       upload.restore();
       remove.restore();
+    }
+  });
+
+  test("recording audio streams to participants and admins only", async () => {
+    const send = sinon.stub(s3, "send").resolves({
+      ContentType: "audio/webm",
+      ContentLength: 10,
+      AcceptRanges: "bytes",
+      Body: {
+        transformToByteArray: async () => Buffer.from("mock-audio"),
+      },
+    });
+    try {
+      const recording = await db.CallRecording.findOne({
+        where: { callId: call.id, userId: client.id },
+      });
+      assert.ok(recording);
+
+      const participant = await request(app)
+        .get(`/api/chat/recordings/${recording.id}/audio`)
+        .set("Authorization", `Bearer ${clientToken}`);
+      assert.equal(participant.status, 200);
+      assert.match(participant.headers["content-type"], /audio/);
+
+      const admin = await request(app)
+        .get(`/api/chat/recordings/${recording.id}/audio`)
+        .set("Authorization", `Bearer ${adminToken}`);
+      assert.equal(admin.status, 200);
+
+      const outsiderResponse = await request(app)
+        .get(`/api/chat/recordings/${recording.id}/audio`)
+        .set("Authorization", `Bearer ${outsiderToken}`);
+      assert.equal(outsiderResponse.status, 403);
+    } finally {
+      send.restore();
     }
   });
 

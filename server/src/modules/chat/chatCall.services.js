@@ -1,8 +1,14 @@
 import { v4 as uuidv4 } from "uuid";
 import { Op, QueryTypes } from "sequelize";
+import { GetObjectCommand } from "@aws-sdk/client-s3";
 import db from "../../database/index.js";
 import { AppError } from "../../utils/error.class.js";
-import s3Utils, { generateDownloadUrl } from "../../configs/s3Configs.js";
+import s3Utils, {
+  generateDownloadUrl,
+  s3,
+  S3_BUCKET_NAME,
+  S3_ENDPOINT,
+} from "../../configs/s3Configs.js";
 import {
   CALL_RING_TIMEOUT_MS,
   CALL_STUN_URLS,
@@ -624,16 +630,32 @@ export async function getCallRecordings(callId, user) {
   }));
 }
 
-export async function getRecordingDownloadUrl(recordingId, user) {
-  const recording = await db.CallRecording.findByPk(recordingId);
+async function assertRecordingAccess(recording, user) {
   if (!recording) {
     throw new AppError(404, "Recording not found", true, "Recording not found");
   }
-  const role = user?.role || (await db.UserRole.findOne({ where: { userId: user.id } }))?.role;
+  const role =
+    user?.role ||
+    (await db.UserRole.findOne({ where: { userId: user.id } }))?.role;
   if (!ADMIN_ROLES.includes(role)) {
     const call = await db.Call.findByPk(recording.callId);
     requireParticipant(call, user.id);
   }
+  return recording;
+}
+
+function recordingObjectKey(recording) {
+  return String(recording.key).replace(
+    `${S3_ENDPOINT}/${S3_BUCKET_NAME}/`,
+    "",
+  );
+}
+
+export async function getRecordingDownloadUrl(recordingId, user) {
+  const recording = await assertRecordingAccess(
+    await db.CallRecording.findByPk(recordingId),
+    user,
+  );
   let url = null;
   try {
     url = await generateDownloadUrl(recording.key, 900);
@@ -655,6 +677,34 @@ export async function getRecordingDownloadUrl(recordingId, user) {
     createdAt: recording.createdAt,
     url,
   };
+}
+
+/**
+ * Stream the audio through the API. This keeps playback working in every
+ * deployment (including LocalStack staging, where the internal S3 host is not
+ * reachable from the browser) and avoids exposing object-store URLs.
+ */
+export async function getRecordingStream(recordingId, user) {
+  const recording = await assertRecordingAccess(
+    await db.CallRecording.findByPk(recordingId),
+    user,
+  );
+  try {
+    const object = await s3.send(
+      new GetObjectCommand({
+        Bucket: S3_BUCKET_NAME,
+        Key: recordingObjectKey(recording),
+      }),
+    );
+    return { recording, object };
+  } catch {
+    throw new AppError(
+      502,
+      "The recording is temporarily unavailable",
+      true,
+      "The recording is temporarily unavailable",
+    );
+  }
 }
 
 export async function getCallForUser(callId, user) {
@@ -699,6 +749,7 @@ export default {
   saveRecording,
   getCallRecordings,
   getRecordingDownloadUrl,
+  getRecordingStream,
   getCallForUser,
   getIceServers,
   participantIds,

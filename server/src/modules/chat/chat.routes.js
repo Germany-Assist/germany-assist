@@ -122,5 +122,10 @@ chatRouter.get(
   jwtUtils.authenticateJwt,
   chatCallController.recordingUrl,
 );
+chatRouter.get(
+  "/recordings/:recordingId/audio",
+  jwtUtils.authenticateJwt,
+  chatCallController.recordingAudio,
+);
 
 export default chatRouter;

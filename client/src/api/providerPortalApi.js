@@ -183,6 +183,12 @@ export const getRecordingUrl = async (recordingId) => {
   const res = await api.get(`/chat/recordings/${recordingId}/url`);
   return res.data;
 };
+export const getRecordingAudio = async (recordingId) => {
+  const res = await api.get(`/chat/recordings/${recordingId}/audio`, {
+    responseType: "blob",
+  });
+  return res.data;
+};
 export const uploadCallRecording = async (callId, blob, durationMs = 0) => {
   const formData = new FormData();
   const extension = blob.type.includes("mp4")
