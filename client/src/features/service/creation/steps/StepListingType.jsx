@@ -10,6 +10,26 @@ import { LISTING_TYPES } from "../listingOptions";
 const StepListingType = ({ data, onUpdate, onNext, locked = false }) => {
   const t = useT();
 
+  const selectType = (typeId) => {
+    const patch = { type: typeId };
+    if (typeId === "oneTime" && (data.variants || []).length === 0) {
+      patch.variants = [{ label: "", price: "", deliveryTime: "" }];
+    }
+    if (typeId === "timeline" && (data.timelines || []).length === 0) {
+      patch.timelines = [
+        {
+          label: "",
+          startDate: "",
+          endDate: "",
+          deadlineDate: "",
+          price: "",
+          maxParticipants: 1,
+        },
+      ];
+    }
+    onUpdate(patch);
+  };
+
   return (
     <div className="space-y-8">
       <div>
@@ -32,7 +52,7 @@ const StepListingType = ({ data, onUpdate, onNext, locked = false }) => {
               type="button"
               aria-pressed={selected}
               disabled={locked && !selected}
-              onClick={() => onUpdate({ type: type.id })}
+              onClick={() => selectType(type.id)}
               className={`flex flex-col gap-3 rounded-xl border p-5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
                 selected
                   ? "border-ink-900 bg-paper-subtle"
