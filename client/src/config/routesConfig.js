@@ -21,6 +21,7 @@ import {
   Settings,
   BookOpen,
   Flag,
+  BarChart3,
 } from "lucide-react";
 
 // Updated Dashboard
@@ -100,6 +101,9 @@ const DashboardPage = lazy(() => import("../pages/DashboardPage"));
 // Admin Tabs
 const AdminGeneral = lazy(
   () => import("../features/Dashboard/tabs/admin/AdminGeneral"),
+);
+const AnalyticsPage = lazy(
+  () => import("../features/analytics/AnalyticsPage"),
 );
 const AdminServices = lazy(
   () => import("../features/Dashboard/tabs/admin/AdminServices"),
@@ -325,6 +329,12 @@ export const routesConfig = [
         element: AdminGeneral,
         handle: { label: "General", icon: LayoutDashboard },
         roles: ["admin", "super_admin"],
+      },
+      {
+        path: "analytics",
+        element: AnalyticsPage,
+        handle: { label: "Analytics", icon: BarChart3 },
+        roles: ["super_admin"],
       },
       {
         path: "users",

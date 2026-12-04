@@ -40,6 +40,11 @@ import PostAsset from "./models/post_asset.js";
 import ServiceAsset from "./models/service_asset.js";
 import UserAsset from "./models/user_asset.js";
 import VerificationRequestAsset from "./models/verification_request_asset.js";
+import AnalyticsEvent from "./models/analyticsEvent.js";
+import AnalyticsSession from "./models/analyticsSession.js";
+import AnalyticsDailyMetric from "./models/analyticsDailyMetric.js";
+import AnalyticsConsent from "./models/analyticsConsent.js";
+import PathProgress from "./models/pathProgress.js";
 export const defineConstrains = () => {
   if (sequelize.associationsDefined) return;
   sequelize.associationsDefined = true;
@@ -412,6 +417,11 @@ const db = {
   ServiceAsset,
   UserAsset,
   VerificationRequestAsset,
+  AnalyticsEvent,
+  AnalyticsSession,
+  AnalyticsDailyMetric,
+  AnalyticsConsent,
+  PathProgress,
 };
 
 export default db;

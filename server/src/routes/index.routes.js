@@ -19,6 +19,7 @@ import payoutRouter from "../modules/payouts/payout.routes.js";
 import settingsRouter from "../modules/providerSettings/providerSetting.routes.js";
 import chatRouter from "../modules/chat/chat.routes.js";
 import supportRouter from "../modules/support/support.routes.js";
+import analyticsRouter from "../modules/analytics/analytics.routes.js";
 
 const apiRouter = Router();
 apiRouter
@@ -42,6 +43,7 @@ apiRouter
   .use("/payouts", payoutRouter)
   .use("/settings", settingsRouter)
   .use("/chat", chatRouter)
+  .use("/analytics", analyticsRouter)
   .use("/reports", supportRouter);
 
 export default apiRouter;

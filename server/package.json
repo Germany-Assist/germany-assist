@@ -35,6 +35,7 @@
     "seed": "node --env-file=dev.env ./src/database/seed.js",
     "seed:test": "node --env-file=dev.env ./src/database/seeds/runTestDataSeed.js",
     "seed:images": "node --env-file=dev.env ./src/database/seeds/backfillServiceImages.js",
+    "analytics:backfill": "node --env-file=dev.env ./src/database/seeds/backfillAnalytics.js",
     "migrate": "node --env-file=dev.env ./src/database/migrations/migrate.js"
   },
   "dependencies": {

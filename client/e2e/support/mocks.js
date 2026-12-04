@@ -65,6 +65,20 @@ export const adminProfile = {
   favorites: [],
 };
 
+export const superAdminProfile = {
+  id: 10,
+  firstName: "Sam",
+  lastName: "Super",
+  email: "super@example.com",
+  role: "super_admin",
+  relatedId: null,
+  relatedType: "admin",
+  image: null,
+  isVerified: true,
+  unReadNotifications: 0,
+  favorites: [],
+};
+
 export const serviceList = [
   {
     id: "srv_1",
@@ -504,9 +518,11 @@ export const settings = {
 const profileForRole = (role) =>
   role === "provider"
     ? providerProfile
-    : role === "admin"
-      ? adminProfile
-      : clientProfile;
+    : role === "super_admin"
+      ? superAdminProfile
+      : role === "admin"
+        ? adminProfile
+        : clientProfile;
 
 const json = (route, body, status = 200) =>
   route.fulfill({

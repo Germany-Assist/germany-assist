@@ -70,7 +70,7 @@ export const providerNavGroups = [
 ];
 
 const ADMIN_GROUPS = [
-  ["General", "Notifications"],
+  ["General", "Analytics", "Notifications"],
   ["Users", "Service Providers", "Service", "Orders", "Events"],
   ["Finance"],
   ["Profile"],

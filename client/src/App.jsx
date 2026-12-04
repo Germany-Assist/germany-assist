@@ -1,4 +1,4 @@
-import React, { Suspense, useMemo } from "react";
+import React, { Suspense, useEffect, useMemo } from "react";
 import { Navigate, useLocation, useRoutes } from "react-router-dom";
 import "./App.css";
 import ErrorBoundary from "./components/ErrorBoundary/ErrorBoundary.jsx";
@@ -8,6 +8,8 @@ import { useProfile } from "./contexts/ProfileContext.jsx";
 import { routesConfig } from "./config/routesConfig";
 import { filterRoutesByRole, isPrivatePath } from "./utils/routeUtils";
 import { useT } from "./i18n";
+import { trackPageView } from "./utils/analytics";
+import AnalyticsConsentBanner from "./features/analytics/components/ConsentBanner";
 
 function RouteFallback() {
   const t = useT();
@@ -28,6 +30,21 @@ function App() {
   const { isAuthenticated } = useAuth();
   const location = useLocation();
   const role = profile?.role;
+
+  // The consent banner is a public-site surface. Auth screens and the
+  // authenticated portals keep their own layout and are covered by the
+  // privacy policy; tracking still honours any consent stored earlier.
+  const showConsentBanner = ![
+    /^\/dashboard(\/|$)/,
+    /^\/admin(\/|$)/,
+    /^\/provider(\/|$)/,
+    /^\/signin(\/|$)/,
+    /^\/signup(\/|$)/,
+    /^\/forgot-password(\/|$)/,
+    /^\/reset-password(\/|$)/,
+    /^\/join(\/|$)/,
+    /^\/timeline(\/|$)/,
+  ].some((pattern) => pattern.test(location.pathname));
 
   // Routes are filtered by role, but private paths still redirect cleanly when
   // there is no session instead of falling through to a 404 or a blank shell.
@@ -58,13 +75,23 @@ function App() {
   }, [filteredRoutes]);
   const element = useRoutes(finalRoutes);
 
+  // Consent-gated, first-party page view tracking.
+  useEffect(() => {
+    trackPageView(location.pathname);
+  }, [location.pathname, location.search]);
+
   const next = encodeURIComponent(`${location.pathname}${location.search}`);
 
   if (!isAuthenticated && isPrivatePath(location.pathname)) {
     return <Navigate to={`/signin?next=${next}`} replace />;
   }
 
-  return <ErrorBoundary>{element}</ErrorBoundary>;
+  return (
+    <ErrorBoundary>
+      {element}
+      {showConsentBanner && <AnalyticsConsentBanner />}
+    </ErrorBoundary>
+  );
 }
 
 export default App;
