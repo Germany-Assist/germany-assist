@@ -94,7 +94,6 @@ const ServiceWizard = ({
     assets: [],
     variants: [],
     timelines: [],
-    tags: [],
     deliveryMode: "",
     type: "",
   });
@@ -136,7 +135,6 @@ const ServiceWizard = ({
         limitToPause: initialData.limitToPause || 0,
         requestedStatus: initialData.status || "draft",
         deliveryMode: initialData.deliveryMode || "online",
-        tags: Array.isArray(initialData.tags) ? initialData.tags : [],
         variants: (initialData.variants || []).map((v) => ({
           id: v.id,
           label: v.label || "",
@@ -175,8 +173,7 @@ const ServiceWizard = ({
       ...prev,
       category: categoryData.category,
       subcategory: "",
-      tags: [],
-    }));
+      }));
   };
 
   const updateFormData = (newData) => {
@@ -202,7 +199,6 @@ const ServiceWizard = ({
     sendData.append("description", formData.description);
     sendData.append("type", formData.type);
     sendData.append("deliveryMode", formData.deliveryMode);
-    sendData.append("tags", JSON.stringify(formData.tags || []));
     sendData.append("limitToPause", formData.limitToPause);
     sendData.append("status", status);
 

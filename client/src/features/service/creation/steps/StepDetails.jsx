@@ -7,7 +7,6 @@ import {
   Plus,
   ShieldAlert,
   ShieldCheck,
-  Tag,
   Trash2,
 } from "lucide-react";
 import DropdownMenu from "../DropdownMenu";
@@ -18,15 +17,13 @@ import {
   DELIVERY_MODES,
   DESCRIPTION_MAX_LENGTH,
   DESCRIPTION_MIN_LENGTH,
-  MAX_TAGS,
   TITLE_MAX_LENGTH,
   hasCoverImage,
-  tagsForCategory,
 } from "../listingOptions";
 
 /**
  * Step 2 — everything a client sees: cover image, title, category, delivery
- * mode, pricing/capacity, description, requirements and up to three tags.
+ * mode, pricing/capacity, description and client requirements.
  * Mirrors the approved add-listing form: nothing moves forward until every
  * required field is valid.
  */
@@ -46,12 +43,8 @@ const StepDetails = ({
 }) => {
   const t = useT();
   const [attempted, setAttempted] = useState(false);
-  const [tagsAtLimit, setTagsAtLimit] = useState(false);
 
   const isService = data.type === "oneTime";
-  const selectedCategory = categories.find((c) => c.id === data.category);
-  const tagPool = tagsForCategory(selectedCategory?.title);
-  const selectedTags = data.tags || [];
   const requirements = data.requirements || [""];
   const descriptionLength = (data.description || "").length;
 
@@ -146,20 +139,6 @@ const StepDetails = ({
       return;
     }
     onNext();
-  };
-
-  const toggleTag = (tag) => {
-    if (selectedTags.includes(tag)) {
-      onUpdate({ tags: selectedTags.filter((item) => item !== tag) });
-      setTagsAtLimit(false);
-      return;
-    }
-    if (selectedTags.length >= MAX_TAGS) {
-      setTagsAtLimit(true);
-      return;
-    }
-    onUpdate({ tags: [...selectedTags, tag] });
-    setTagsAtLimit(false);
   };
 
   const handleRequirementChange = (index, value) => {
@@ -467,55 +446,6 @@ const StepDetails = ({
             {t("service.create.stepBasics.addRequirement")}
           </button>
         </div>
-      </section>
-
-      <section className="space-y-3 border-t border-paper-line pt-6">
-        <h3 className="flex items-center gap-2 text-[13px] font-medium text-ink-950">
-          <Tag size={14} strokeWidth={1.5} aria-hidden="true" />
-          {t("service.create.details.tags")}{" "}
-          <span className="font-normal text-ink-400">
-            ({t("service.create.details.tagsSelected", {
-              count: selectedTags.length,
-              max: MAX_TAGS,
-            })})
-          </span>
-        </h3>
-        <p className="text-[12.5px] text-ink-500">
-          {t("service.create.details.tagsHint", { max: MAX_TAGS })}
-        </p>
-
-        {tagPool.length === 0 ? (
-          <p className="text-[12px] text-ink-400">
-            {t("service.create.details.tagsEmpty")}
-          </p>
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            {tagPool.map((tag) => {
-              const selected = selectedTags.includes(tag);
-              return (
-                <button
-                  key={tag}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => toggleTag(tag)}
-                  className={`rounded-full border px-3 py-1 text-[11.5px] font-medium transition-colors ${
-                    selected
-                      ? "border-ink-900 bg-ink-900 text-white"
-                      : "border-paper-line bg-white text-ink-600 hover:border-ink-900 hover:text-ink-950"
-                  }`}
-                >
-                  {tag}
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {tagsAtLimit && (
-          <p className="text-[11.5px] text-red-600">
-            {t("service.create.details.tagsLimit", { max: MAX_TAGS })}
-          </p>
-        )}
       </section>
 
       <section className="space-y-3 border-t border-paper-line pt-6">

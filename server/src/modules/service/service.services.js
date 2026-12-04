@@ -30,7 +30,6 @@ const publicAttributes = [
   "totalReviews",
   "requirements",
   "deliveryMode",
-  "tags",
 ];
 const safeJsonParse = (str) => {
   try {
@@ -51,22 +50,6 @@ const DELIVERY_MODES = ["online", "inPerson", "hybrid"];
 
 function normalizeDeliveryMode(value) {
   return DELIVERY_MODES.includes(value) ? value : "online";
-}
-
-/* Multipart fields arrive as JSON strings. Keep at most three unique,
- * non-empty tags — the same limit enforced by the listing wizard. */
-function normalizeTags(value) {
-  if (value === undefined || value === null) return [];
-  const parsed = typeof value === "string" ? safeJsonParse(value) : value;
-  if (!Array.isArray(parsed)) return [];
-  return [
-    ...new Set(
-      parsed
-        .filter((tag) => typeof tag === "string")
-        .map((tag) => tag.trim())
-        .filter(Boolean),
-    ),
-  ].slice(0, 3);
 }
 
 /**
@@ -293,7 +276,6 @@ async function createService(req, transaction) {
     type: req.body.type,
     subcategoryId,
     deliveryMode: normalizeDeliveryMode(req.body.deliveryMode),
-    tags: normalizeTags(req.body.tags),
     requirements: req.body.requirements,
     status:
       requestedStatus === "review"
@@ -763,10 +745,6 @@ async function updateService(serviceId, req, transaction) {
       req.body.deliveryMode === undefined
         ? service.deliveryMode
         : normalizeDeliveryMode(req.body.deliveryMode),
-    tags:
-      req.body.tags === undefined
-        ? service.tags || []
-        : normalizeTags(req.body.tags),
     requirements: req.body.requirements,
     status: nextStatus,
   };

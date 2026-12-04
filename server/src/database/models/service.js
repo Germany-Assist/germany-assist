@@ -124,13 +124,6 @@ Service.init(
       defaultValue: [],
       allowNull: false,
     },
-    // Free-text discovery tags, limited to three per listing. Chosen from the
-    // category-specific pool in the provider listing wizard.
-    tags: {
-      type: DataTypes.JSONB,
-      defaultValue: [],
-      allowNull: false,
-    },
     // Ordered list of asset names. The first entry is the media highlighted
     // first on the public service page and in social previews.
     mediaOrder: {

@@ -398,14 +398,6 @@ const messages = {
   "service.create.details.requirementsLabel":
     "Required client files / documents",
   "service.create.details.optional": "optional",
-  "service.create.details.tags": "Tags",
-  "service.create.details.tagsSelected": "{count} / {max} selected",
-  "service.create.details.tagsHint":
-    "Tags help clients find your listing in search. Pick up to {max} that describe it best.",
-  "service.create.details.tagsEmpty":
-    "Select a category above to see relevant tags.",
-  "service.create.details.tagsLimit":
-    "Maximum {max} tags allowed. Remove one to select another.",
   "service.create.details.advanced": "Advanced",
   "service.create.details.next": "Continue to review",
 
@@ -423,7 +415,6 @@ const messages = {
   "service.create.review.deadlineValue": "{days} days after booking",
   "service.create.review.scheduleRow": "First cohort",
   "service.create.review.seats": "{count} seats",
-  "service.create.review.tagsRow": "Tags",
   "service.create.review.thumbnailRow": "Thumbnail",
   "service.create.review.none": "Not set",
   "service.create.review.saveChanges": "Save changes",

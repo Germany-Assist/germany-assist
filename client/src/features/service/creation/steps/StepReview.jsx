@@ -134,28 +134,6 @@ const StepReview = ({
           </div>
         ))}
 
-        <div className="flex flex-col gap-1 border-b border-paper-line py-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-          <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-500">
-            {t("service.create.review.tagsRow")}
-          </span>
-          <span className="flex flex-wrap gap-1.5 sm:justify-end">
-            {(data.tags || []).length ? (
-              data.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="rounded-full border border-paper-line bg-white px-2.5 py-0.5 text-[11px] text-ink-700"
-                >
-                  {tag}
-                </span>
-              ))
-            ) : (
-              <span className="text-[13px] text-ink-400">
-                {t("service.create.review.none")}
-              </span>
-            )}
-          </span>
-        </div>
-
         <div className="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-500">
             {t("service.create.review.thumbnailRow")}

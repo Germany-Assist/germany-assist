@@ -384,14 +384,6 @@ const messages = {
   "service.create.details.requirementsLabel":
     "ملفات / مستندات مطلوبة من العميل",
   "service.create.details.optional": "اختياري",
-  "service.create.details.tags": "الوسوم",
-  "service.create.details.tagsSelected": "{count} / {max} محددة",
-  "service.create.details.tagsHint":
-    "تساعد الوسوم العملاء على إيجاد عرضك في البحث. اختر حتى {max} وسوم تصفه بشكل أفضل.",
-  "service.create.details.tagsEmpty":
-    "اختر فئة أعلاه لعرض الوسوم المناسبة.",
-  "service.create.details.tagsLimit":
-    "يُسمح بحد أقصى {max} وسوم. أزل واحدًا لاختيار آخر.",
   "service.create.details.advanced": "متقدم",
   "service.create.details.next": "المتابعة إلى المراجعة",
 
@@ -409,7 +401,6 @@ const messages = {
   "service.create.review.deadlineValue": "{days} أيام بعد الحجز",
   "service.create.review.scheduleRow": "الدفعة الأولى",
   "service.create.review.seats": "{count} مقعدًا",
-  "service.create.review.tagsRow": "الوسوم",
   "service.create.review.thumbnailRow": "الصورة المصغّرة",
   "service.create.review.none": "غير محدد",
   "service.create.review.saveChanges": "حفظ التغييرات",

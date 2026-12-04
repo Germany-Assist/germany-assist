@@ -403,14 +403,6 @@ const messages = {
   "service.create.details.requirementsLabel":
     "Benötigte Dateien / Dokumente der Kunden",
   "service.create.details.optional": "optional",
-  "service.create.details.tags": "Tags",
-  "service.create.details.tagsSelected": "{count} / {max} ausgewählt",
-  "service.create.details.tagsHint":
-    "Tags helfen Kunden, dein Angebot in der Suche zu finden. Wähle bis zu {max} passende aus.",
-  "service.create.details.tagsEmpty":
-    "Wähle oben eine Kategorie, um passende Tags zu sehen.",
-  "service.create.details.tagsLimit":
-    "Höchstens {max} Tags erlaubt. Entferne einen, um einen anderen zu wählen.",
   "service.create.details.advanced": "Erweitert",
   "service.create.details.next": "Weiter zur Prüfung",
 
@@ -428,7 +420,6 @@ const messages = {
   "service.create.review.deadlineValue": "{days} Tage nach Buchung",
   "service.create.review.scheduleRow": "Erster Durchgang",
   "service.create.review.seats": "{count} Plätze",
-  "service.create.review.tagsRow": "Tags",
   "service.create.review.thumbnailRow": "Vorschaubild",
   "service.create.review.none": "Nicht festgelegt",
   "service.create.review.saveChanges": "Änderungen speichern",
