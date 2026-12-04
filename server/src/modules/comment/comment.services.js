@@ -209,6 +209,24 @@ async function deleteComment(commentId, auth, t) {
     }
   }
 
+  const linkedAssets = await db.CommentAsset.findAll({
+    where: { commentId: [...doomed] },
+    attributes: ["assetId"],
+    transaction: t,
+  });
+  const assetIds = [...new Set(linkedAssets.map((item) => item.assetId))];
+
+  await db.CommentAsset.destroy({
+    where: { commentId: [...doomed] },
+    transaction: t,
+  });
+  if (assetIds.length) {
+    await db.Asset.destroy({
+      where: { id: assetIds },
+      transaction: t,
+    });
+  }
+
   await db.Comment.destroy({
     where: { id: [...doomed] },
     transaction: t,
