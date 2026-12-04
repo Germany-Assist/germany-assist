@@ -253,7 +253,7 @@ const ServiceWizard = ({
   };
 
   return (
-    <div className="relative mx-auto w-full max-w-[1180px]">
+    <div className="relative mx-auto w-full max-w-[1180px] text-left">
       <StatusModal {...statusModalCon} />
 
       {isEditMode && initialData?.rejectionReason && currentStep < SUCCESS_STEP && (
@@ -350,12 +350,6 @@ const ServiceWizard = ({
         {currentStep <= 2 && (
           <aside className="sticky top-24 hidden lg:block">
             <div className="rounded-2xl border border-paper-line bg-paper-subtle p-3">
-              <div className="mb-2 flex items-center justify-between px-2 pt-1">
-                <span className="meta">{t("service.create.livePreview")}</span>
-                <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-ink-400">
-                  {t("service.create.previewBadge", "Preview")}
-                </span>
-              </div>
               <LivePreview data={formData} categories={categories} />
             </div>
           </aside>
