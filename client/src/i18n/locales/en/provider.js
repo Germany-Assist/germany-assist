@@ -1195,6 +1195,7 @@ const messages = {
   "provider.timeline.emptyFeedTitle": "No updates yet",
   "provider.timeline.emptyFeedText": "Post the first update for {label}.",
   "provider.timeline.writeFirst": "Write the first update",
+  "provider.timeline.attachMedia": "Attach media",
   "provider.timeline.pinned": "Pinned",
   "provider.timeline.update": "Update",
   "provider.timeline.you": "You",

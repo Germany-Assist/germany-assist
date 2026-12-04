@@ -325,6 +325,21 @@ const messages = {
   "service.timeline.emptyFeed": "No updates yet",
   "service.timeline.emptyFeedHint":
     "Updates from your provider will appear here.",
+  "service.timeline.attach": "Attach",
+  "service.timeline.attachMedia": "Attach media",
+  "service.timeline.removeAttachment": "Remove attachment",
+  "service.timeline.pinnedItems": "Pinned",
+  "service.timeline.latestUpdates": "Latest updates",
+  "service.timeline.pinPost": "Pin post",
+  "service.timeline.unpinPost": "Unpin post",
+  "service.timeline.pinComment": "Pin comment",
+  "service.timeline.unpinComment": "Unpin comment",
+  "service.timeline.deleteComment": "Delete",
+  "service.timeline.deleteCommentTitle": "Delete this comment?",
+  "service.timeline.deleteCommentBody":
+    "This will remove {name}'s comment and any replies. This action cannot be undone.",
+  "service.timeline.deleteCommentConfirm": "Delete comment",
+  "service.timeline.deleteCommentCancel": "Keep comment",
 
   /* ---------- Gamified paths: UI ---------- */
   "service.paths.picker.profession": "Your profession",

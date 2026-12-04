@@ -884,6 +884,21 @@ const messages = {
     "استخدم «إظهار أولاً» على أي صورة أو فيديو ليكون أول ما يراه الزوار.",
   "service.create.media.showFirst": "إظهار أولاً",
   "service.create.media.addMedia": "إضافة صور أو فيديو",
+  "service.timeline.attach": "إرفاق",
+  "service.timeline.attachMedia": "إرفاق وسائط",
+  "service.timeline.removeAttachment": "إزالة المرفق",
+  "service.timeline.pinnedItems": "مثبّت",
+  "service.timeline.latestUpdates": "أحدث التحديثات",
+  "service.timeline.pinPost": "تثبيت المنشور",
+  "service.timeline.unpinPost": "إلغاء تثبيت المنشور",
+  "service.timeline.pinComment": "تثبيت التعليق",
+  "service.timeline.unpinComment": "إلغاء تثبيت التعليق",
+  "service.timeline.deleteComment": "حذف",
+  "service.timeline.deleteCommentTitle": "حذف هذا التعليق؟",
+  "service.timeline.deleteCommentBody":
+    "سيتم حذف تعليق {name} وجميع الردود. لا يمكن التراجع عن هذا الإجراء.",
+  "service.timeline.deleteCommentConfirm": "حذف التعليق",
+  "service.timeline.deleteCommentCancel": "الاحتفاظ بالتعليق",
 };
 
 export default messages;

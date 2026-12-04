@@ -23,6 +23,27 @@ const authorizePostCreation = async (timelineId, serviceProviderId) => {
   }
   return timeline;
 };
+const findOwnedPost = async (postId, serviceProviderId) => {
+  return db.Post.findOne({
+    where: { id: postId },
+    include: [
+      {
+        model: db.Timeline,
+        required: true,
+        attributes: ["id"],
+        include: [
+          {
+            model: db.Service,
+            required: true,
+            attributes: ["id"],
+            where: { serviceProviderId },
+          },
+        ],
+      },
+    ],
+  });
+};
+
 const authorizeClientTimelineFetching = async (userId, timelineId) => {
   return db.Timeline.findOne({
     where: { id: timelineId },
@@ -46,5 +67,6 @@ const postRepository = {
   authorizePostCreation,
   authorizeClientTimelineFetching,
   createNewPost,
+  findOwnedPost,
 };
 export default postRepository;

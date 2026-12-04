@@ -247,6 +247,12 @@ class AssetService {
         insert: (ownerId, assetIds, transaction) =>
           AssetRepository.addToPost(ownerId, assetIds, transaction),
       },
+      comment: {
+        count: (ownerId, typeKey, transaction) =>
+          AssetRepository.countCommentAssets(ownerId, typeKey, transaction),
+        insert: (ownerId, assetIds, transaction) =>
+          AssetRepository.addToComment(ownerId, assetIds, transaction),
+      },
       verificationRequest: {
         count: (ownerId, typeKey, transaction) =>
           AssetRepository.countVerificationAssets(ownerId, typeKey, transaction),
@@ -335,6 +341,7 @@ class AssetService {
         id,
         size: imageBuffer.length,
         contentType: "image/webp",
+        mediaType: "image",
       });
 
       if (thumb) {
@@ -349,6 +356,7 @@ class AssetService {
           id,
           size: thumbBuffer.length,
           contentType: "image/webp",
+          mediaType: "image",
         });
       }
     }
@@ -369,6 +377,7 @@ class AssetService {
         id,
         size: file.buffer.length,
         contentType: file.mimetype || "video/mp4",
+        mediaType: "video",
       };
     });
   }
@@ -386,6 +395,7 @@ class AssetService {
         id,
         size: file.buffer.length,
         contentType: file.mimetype || "application/pdf",
+        mediaType: "document",
       };
     });
   }
@@ -394,7 +404,7 @@ class AssetService {
     return filesToUpload.map((file) => ({
       name: file.id,
       size: file.size,
-      mediaType: file.contentType?.split("/")[0] || "image",
+      mediaType: file.mediaType || file.contentType?.split("/")[0] || "image",
       userId,
       key: file.type,
       thumb: file.thumb,

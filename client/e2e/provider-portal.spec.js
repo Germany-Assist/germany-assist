@@ -285,6 +285,40 @@ test("provider can post updates, reply to comments and see timeline members", as
   ).toBeVisible();
 });
 
+test("provider can pin posts and delete a client comment after confirmation", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "provider" });
+  await page.goto("/dashboard/services/srv_timeline/timelines/tl_1");
+
+  const firstPost = page.locator("article").first();
+  await expect(
+    firstPost.getByRole("button", { name: /^pin post$/i }),
+  ).toBeVisible();
+  await firstPost.getByRole("button", { name: /^pin post$/i }).click();
+  await expect(
+    firstPost.getByRole("button", { name: /^unpin post$/i }),
+  ).toBeVisible();
+  await expect(firstPost.getByText(/^pinned$/i)).toBeVisible();
+
+  await page.getByRole("button", { name: /1 comment/i }).click();
+  await expect(
+    page.getByText(/how do i prepare for the first session/i),
+  ).toBeVisible();
+  await page.getByRole("button", { name: /^delete$/i }).first().click();
+
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(
+    dialog.getByText(/delete this comment/i),
+  ).toBeVisible();
+  await dialog.getByRole("button", { name: /^delete comment$/i }).click();
+
+  await expect(
+    page.getByText(/how do i prepare for the first session/i),
+  ).toHaveCount(0);
+});
+
 test("legacy provider timeline URL redirects into the workspace", async ({
   page,
 }) => {

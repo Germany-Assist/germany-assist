@@ -36,6 +36,7 @@ AssetTypes.init(
         "serviceProvider",
         "service",
         "post",
+        "comment",
         "employer",
         "verificationRequest",
       ),

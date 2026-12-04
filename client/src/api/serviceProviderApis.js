@@ -76,6 +76,18 @@ export const createTimelineComment = async (payload) => {
   const res = await api.post(`/post/comment`, payload);
   return res.data;
 };
+export const deleteTimelineComment = async (commentId) => {
+  const res = await api.delete(`/post/comment/${commentId}`);
+  return res.data;
+};
+export const setTimelinePostPinned = async (postId, isPinned) => {
+  const res = await api.put(`/post/${postId}/pin`, { isPinned });
+  return res.data;
+};
+export const setTimelineCommentPinned = async (commentId, isPinned) => {
+  const res = await api.put(`/post/comment/${commentId}/pin`, { isPinned });
+  return res.data;
+};
 export const archiveVariant = async (variantId) => {
   const res = await api.put(
     `/service/variant/provider/archiveVariant/${variantId}`,

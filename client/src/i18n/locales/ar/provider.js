@@ -1221,6 +1221,7 @@ const messages = {
   "provider.timeline.registrationCloses": "يغلق التسجيل",
   "provider.timeline.membersTableHint":
     "العملاء المسجلون وحالة طلباتهم",
+  "provider.timeline.attachMedia": "إرفاق وسائط",
 };
 
 export default messages;

@@ -98,7 +98,7 @@
   {
     "id": 9,
     "key": "postAttachmentsVideo",
-    "limit": "1",
+    "limit": "2",
     "basekey": "videos/post/attachments",
     "size": 15000000,
     "thumb": false,
@@ -110,7 +110,7 @@
   {
     "id": 10,
     "key": "postAttachmentsDocuments",
-    "limit": "1",
+    "limit": "3",
     "basekey": "documents/post/attachments",
     "size": 3000000,
     "thumb": false,
@@ -122,7 +122,7 @@
   {
     "id": 11,
     "key": "postAttachmentsImage",
-    "limit": "1",
+    "limit": "6",
     "basekey": "images/post/attachments",
     "size": 3000000,
     "thumb": false,
@@ -164,6 +164,42 @@
     "thumb": false,
     "mediaType": "document",
     "ownerType": "user",
+    "createdAt": "2026-01-12T00:13:55.448Z",
+    "updatedAt": "2026-01-12T00:13:55.448Z"
+  },
+  {
+    "id": 15,
+    "key": "commentAttachmentsImage",
+    "limit": "4",
+    "basekey": "images/comments/attachments",
+    "size": 3000000,
+    "thumb": false,
+    "mediaType": "image",
+    "ownerType": "comment",
+    "createdAt": "2026-01-12T00:13:55.448Z",
+    "updatedAt": "2026-01-12T00:13:55.448Z"
+  },
+  {
+    "id": 16,
+    "key": "commentAttachmentsVideo",
+    "limit": "1",
+    "basekey": "videos/comments/attachments",
+    "size": 15000000,
+    "thumb": false,
+    "mediaType": "video",
+    "ownerType": "comment",
+    "createdAt": "2026-01-12T00:13:55.448Z",
+    "updatedAt": "2026-01-12T00:13:55.448Z"
+  },
+  {
+    "id": 17,
+    "key": "commentAttachmentsDocuments",
+    "limit": "2",
+    "basekey": "documents/comments/attachments",
+    "size": 3000000,
+    "thumb": false,
+    "mediaType": "document",
+    "ownerType": "comment",
     "createdAt": "2026-01-12T00:13:55.448Z",
     "updatedAt": "2026-01-12T00:13:55.448Z"
   }

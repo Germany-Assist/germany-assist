@@ -1248,6 +1248,7 @@ const messages = {
   "provider.timeline.registrationCloses": "Anmeldung endet",
   "provider.timeline.membersTableHint":
     "Angemeldete Kunden und ihr Bestellstatus",
+  "provider.timeline.attachMedia": "Medien anhängen",
 };
 
 export default messages;

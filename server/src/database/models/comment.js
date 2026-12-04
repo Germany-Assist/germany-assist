@@ -44,6 +44,11 @@ Comment.init(
         },
       },
     },
+    isPinned: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
   },
   {
     sequelize,

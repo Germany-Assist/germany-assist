@@ -1,7 +1,12 @@
-import { body } from "express-validator";
+import { body, param } from "express-validator";
 import hashIdUtil from "../../utils/hashId.util.js";
 
-const allowedTypes = ["post", "comment"];
+const validHashedId = (i) => {
+  const unHashed = hashIdUtil.hashIdDecode(i);
+  if (!unHashed) throw new Error("invalid id");
+  return true;
+};
+
 export const commentValidator = [
   body("commentBody")
     .trim()
@@ -14,17 +19,18 @@ export const commentValidator = [
   body("postId")
     .notEmpty()
     .withMessage("ID must be a valid id")
-    .custom((i) => {
-      const unHashed = hashIdUtil.hashIdDecode(i);
-      if (!unHashed) throw new Error("invalid id");
-      return true;
-    }),
-  body("commentId")
-    .optional()
-    .custom((i) => {
-      const unHashed = hashIdUtil.hashIdDecode(i);
-      if (!unHashed) throw new Error("invalid id");
-      return true;
-    }),
-  ,
+    .custom(validHashedId),
+  body("commentId").optional().custom(validHashedId),
 ];
+
+export const pinCommentValidator = [
+  param("commentId").notEmpty().custom(validHashedId),
+  body("isPinned")
+    .exists()
+    .withMessage("isPinned is required")
+    .isBoolean()
+    .withMessage("isPinned must be a boolean")
+    .toBoolean(),
+];
+
+export const commentIdValidator = [param("commentId").notEmpty().custom(validHashedId)];

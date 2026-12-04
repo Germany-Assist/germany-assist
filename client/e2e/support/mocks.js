@@ -466,11 +466,14 @@ export const providerTimelineComments = [
     id: "cmt_1",
     commentBody: "How do I prepare for the first session?",
     createdAt: "2026-11-23T09:00:00.000Z",
+    isPinned: false,
+    assets: [],
     user: {
       id: "usr_2",
       firstName: "Carla",
       lastName: "Client",
       email: "client@example.com",
+      role: "client",
     },
   },
 ];
@@ -553,6 +556,11 @@ export async function installApiMocks(page, options = {}) {
 
   const addedTimelinePosts = [];
   const addedTimelineComments = [];
+  // Per-install copies so pin/delete tests do not leak into later tests.
+  const timelinePosts = providerTimelinePosts.map((post) => ({ ...post }));
+  const timelineComments = providerTimelineComments.map((comment) => ({
+    ...comment,
+  }));
 
   await page.route("**/api/**", async (route) => {
     const request = route.request();
@@ -696,7 +704,7 @@ export async function installApiMocks(page, options = {}) {
         isArchived: false,
         posts: {
           id: "tl_1",
-          posts: [...addedTimelinePosts, ...providerTimelinePosts],
+          posts: [...addedTimelinePosts, ...timelinePosts],
         },
         pinnedPosts: { id: "tl_1", posts: [] },
       });
@@ -712,7 +720,7 @@ export async function installApiMocks(page, options = {}) {
           startDate: "2027-01-04T10:00:00.000Z",
           endDate: "2027-01-31T10:00:00.000Z",
           provider: { id: "sp_1", name: "Pia Provider", image: null },
-          posts: [...addedTimelinePosts, ...providerTimelinePosts],
+          posts: [...addedTimelinePosts, ...timelinePosts],
         },
         pinnedPosts: { id: "tl_1", posts: [] },
       });
@@ -730,7 +738,7 @@ export async function installApiMocks(page, options = {}) {
       return json(route, { success: true }, 201);
     }
     if (path === "/post/comment/getPostComments/post_1") {
-      return json(route, [...providerTimelineComments, ...addedTimelineComments]);
+      return json(route, [...timelineComments, ...addedTimelineComments]);
     }
     if (path === "/post/comment" && method === "POST") {
       const payload = request.postDataJSON() || {};
@@ -739,15 +747,44 @@ export async function installApiMocks(page, options = {}) {
         commentBody: payload.commentBody || "",
         parentId: payload.commentId || undefined,
         createdAt: now,
+        isPinned: false,
+        assets: [],
         user: {
           id: profile.id,
           firstName: profile.firstName,
           lastName: profile.lastName,
           email: profile.email,
+          role: "service_provider_root",
         },
       };
       addedTimelineComments.push(created);
       return json(route, created, 201);
+    }
+    if (/^\/post\/comment\/[^/]+$/.test(path) && method === "DELETE") {
+      const id = path.split("/").pop();
+      const index = addedTimelineComments.findIndex((item) => item.id === id);
+      if (index >= 0) addedTimelineComments.splice(index, 1);
+      const seededIndex = timelineComments.findIndex((item) => item.id === id);
+      if (seededIndex >= 0) timelineComments.splice(seededIndex, 1);
+      return json(route, { success: true });
+    }
+    if (/^\/post\/comment\/[^/]+\/pin$/.test(path) && method === "PUT") {
+      const id = path.split("/")[3];
+      const payload = request.postDataJSON() || {};
+      const target = [...timelineComments, ...addedTimelineComments].find(
+        (item) => item.id === id,
+      );
+      if (target) target.isPinned = Boolean(payload.isPinned);
+      return json(route, { success: true, isPinned: Boolean(payload.isPinned) });
+    }
+    if (/^\/post\/[^/]+\/pin$/.test(path) && method === "PUT") {
+      const id = path.split("/")[2];
+      const payload = request.postDataJSON() || {};
+      const target = [...timelinePosts, ...addedTimelinePosts].find(
+        (item) => item.id === id,
+      );
+      if (target) target.isPinned = Boolean(payload.isPinned);
+      return json(route, { success: true, isPinned: Boolean(payload.isPinned) });
     }
     if (path === "/payouts/provider/summary") return json(route, financeSummary);
     if (path === "/payouts/provider/transactions") {

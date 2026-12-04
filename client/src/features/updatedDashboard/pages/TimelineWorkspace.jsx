@@ -1,22 +1,16 @@
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
   CalendarDays,
-  CheckCircle2,
   ExternalLink,
   MessageSquare,
-  PencilLine,
+  Paperclip,
   Pin,
   RefreshCw,
   Send,
   Users,
+  X,
 } from "lucide-react";
 import PLACEHOLDER from "../../../assets/placeholders/placeholder.png";
 import {
@@ -34,7 +28,6 @@ import {
   Badge,
   Button,
   Tabs,
-  StatCard,
   Avatar,
   EmptyState,
   Loading,
@@ -45,7 +38,6 @@ import {
   useSnack,
   errorText,
   isNotFoundError,
-  C,
 } from "../ui";
 
 const MEMBER_LIMIT = 100;
@@ -106,12 +98,24 @@ const listingLabelKey = (service) => {
   }
 };
 
+const buildFormData = (fields, files) => {
+  const form = new FormData();
+  Object.entries(fields).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== "") {
+      form.append(key, value);
+    }
+  });
+  files.forEach((file) => form.append("attachments", file));
+  return form;
+};
+
 export default function TimelineWorkspace() {
   const t = useT();
   const { serviceId, timelineId } = useParams();
   const [searchParams] = useSearchParams();
   const { snack, showSnack } = useSnack();
   const composerRef = useRef(null);
+  const attachmentsRef = useRef(null);
 
   const [service, setService] = useState(null);
   const [timelineMeta, setTimelineMeta] = useState(null);
@@ -132,8 +136,8 @@ export default function TimelineWorkspace() {
 
   const [draft, setDraft] = useState("");
   const [pinPost, setPinPost] = useState(false);
+  const [attachments, setAttachments] = useState([]);
   const [posting, setPosting] = useState(false);
-
 
   const timeline = useMemo(() => {
     if (!service) return null;
@@ -231,13 +235,13 @@ export default function TimelineWorkspace() {
     if (description.length < 5 || posting) return;
     setPosting(true);
     try {
-      await createTimelinePost({
-        timelineId,
-        description,
-        isPinned: pinPost,
-      });
+      const payload = { timelineId, description, isPinned: pinPost };
+      await createTimelinePost(
+        attachments.length ? buildFormData(payload, attachments) : payload,
+      );
       setDraft("");
       setPinPost(false);
+      setAttachments([]);
       showSnack(t("provider.timeline.postedToast"));
       await loadFeed(0, false);
     } catch (err) {
@@ -263,6 +267,23 @@ export default function TimelineWorkspace() {
     setPosts(update);
     setPinnedPosts(update);
   }, []);
+
+  const handlePostPinChanged = useCallback((postId, isPinned) => {
+    const target = [...pinnedPosts, ...posts].find(
+      (item) => item.id === postId,
+    );
+    if (!target) return;
+    const updated = { ...target, isPinned };
+    const regular = posts.filter((item) => item.id !== postId);
+    const pinned = pinnedPosts.filter((item) => item.id !== postId);
+    if (isPinned) {
+      setPinnedPosts([updated, ...pinned]);
+      setPosts(regular);
+    } else {
+      setPinnedPosts(pinned);
+      setPosts([updated, ...regular]);
+    }
+  }, [pinnedPosts, posts]);
 
   if (loading) {
     return <Loading label={t("provider.timeline.loading")} />;
@@ -375,124 +396,78 @@ export default function TimelineWorkspace() {
         }
       />
 
-      <Card style={{ padding: "14px 16px" }}>
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
-          <div className="h-20 w-full shrink-0 overflow-hidden rounded-lg border border-paper-line bg-paper-muted lg:w-28">
-            <img
-              src={
-                (service.assets || []).find(
-                  (asset) =>
-                    !asset.thumb &&
-                    asset.mediaType !== "video" &&
-                    Boolean(asset.url),
-                )?.url || PLACEHOLDER
-              }
-              alt=""
-              className="h-full w-full object-cover"
-              onError={(event) => {
-                event.currentTarget.src = PLACEHOLDER;
-              }}
-            />
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge tone={listingTone(service)}>
-                {t(listingLabelKey(service))}
-              </Badge>
-              <Badge tone="blue">
-                <CalendarDays size={11} aria-hidden="true" />
-                {t("provider.timeline.tier")}
-              </Badge>
-              {tier.isArchived && (
-                <Badge tone="gray">{t("provider.status.archived")}</Badge>
-              )}
-            </div>
-            <p className="mt-2 mb-0 text-[12.5px] leading-relaxed text-ink-600">
-              {t("provider.timeline.heroHint", {
-                count: enrolled,
-                capacity: capacity || t("provider.timeline.unlimited"),
-              })}
-            </p>
-
-            <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] text-ink-500">
-              <span className="inline-flex items-center gap-1">
-                <Users size={12} aria-hidden="true" />
-                {enrolled === 1
-                  ? t("provider.timeline.memberOne", { count: 1 })
-                  : t("provider.timeline.memberCount", { count: enrolled })}
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <MessageSquare size={12} aria-hidden="true" />
-                {commentCount === 1
-                  ? t("provider.timeline.commentOne", { count: 1 })
-                  : t("provider.timeline.commentCount", {
-                      count: commentCount,
-                    })}
-              </span>
-              <span className="font-semibold text-ink-900">
-                {money(tier.price)}
-              </span>
-            </div>
-
-            {capacity > 0 && (
-              <div
-                className="mt-2.5 h-1.5 w-full max-w-md overflow-hidden rounded-full bg-ink-100"
-                role="progressbar"
-                aria-valuemin={0}
-                aria-valuemax={capacity}
-                aria-valuenow={Math.min(enrolled, capacity)}
-                aria-label={t("provider.workspace.capacityAria", {
-                  enrolled,
-                  capacity,
-                })}
-              >
-                <span
-                  className="block h-full rounded-full bg-ink-900"
-                  style={{ width: `${fill}%` }}
-                />
-              </div>
+      <Card style={{ padding: "12px 16px" }}>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[11.5px] text-ink-600">
+          <div className="flex items-center gap-2">
+            <span className="h-10 w-14 shrink-0 overflow-hidden rounded-md border border-paper-line bg-paper-muted">
+              <img
+                src={
+                  (service.assets || []).find(
+                    (asset) =>
+                      !asset.thumb &&
+                      asset.mediaType !== "video" &&
+                      Boolean(asset.url),
+                  )?.url || PLACEHOLDER
+                }
+                alt=""
+                className="h-full w-full object-cover"
+                onError={(event) => {
+                  event.currentTarget.src = PLACEHOLDER;
+                }}
+              />
+            </span>
+            <Badge tone={listingTone(service)}>
+              {t(listingLabelKey(service))}
+            </Badge>
+            {tier.isArchived && (
+              <Badge tone="gray">{t("provider.status.archived")}</Badge>
             )}
           </div>
+          <span className="inline-flex items-center gap-1">
+            <Users size={12} aria-hidden="true" />
+            {enrolled === 1
+              ? t("provider.timeline.memberOne", { count: 1 })
+              : t("provider.timeline.memberCount", { count: enrolled })}
+            {capacity ? ` / ${capacity}` : ""}
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <MessageSquare size={12} aria-hidden="true" />
+            {commentCount === 1
+              ? t("provider.timeline.commentOne", { count: 1 })
+              : t("provider.timeline.commentCount", { count: commentCount })}
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <CalendarDays size={12} aria-hidden="true" />
+            {t("provider.timeline.deadlineHint", {
+              date: formatDate(tier.deadlineDate),
+            })}
+          </span>
+          <span className="font-semibold text-ink-900">{money(tier.price)}</span>
+          {seatsLeft !== null && (
+            <span className="text-ink-500">
+              {t("provider.timeline.seatsLeft")}: {seatsLeft}
+            </span>
+          )}
+          {capacity > 0 && (
+            <span
+              className="ml-auto h-1.5 w-full max-w-[220px] overflow-hidden rounded-full bg-ink-100"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={capacity}
+              aria-valuenow={Math.min(enrolled, capacity)}
+              aria-label={t("provider.workspace.capacityAria", {
+                enrolled,
+                capacity,
+              })}
+            >
+              <span
+                className="block h-full rounded-full bg-ink-900"
+                style={{ width: `${fill}%` }}
+              />
+            </span>
+          )}
         </div>
       </Card>
-
-      <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-        <StatCard
-          label={t("provider.timeline.members")}
-          value={enrolled}
-          hint={t("provider.timeline.membersHint")}
-          icon={Users}
-          tone={C.blue}
-        />
-        <StatCard
-          label={t("provider.timeline.seatsLeft")}
-          value={seatsLeft === null ? "∞" : seatsLeft}
-          hint={
-            capacity
-              ? t("provider.timeline.capacityHint", { capacity })
-              : t("provider.timeline.unlimited")
-          }
-          icon={CheckCircle2}
-          tone={C.green}
-        />
-        <StatCard
-          label={t("provider.timeline.price")}
-          value={money(tier.price)}
-          hint={t("provider.timeline.priceHint")}
-          icon={PencilLine}
-          tone={C.warn}
-        />
-        <StatCard
-          label={t("provider.timeline.ends")}
-          value={formatDate(tier.endDate)}
-          hint={t("provider.timeline.deadlineHint", {
-            date: formatDate(tier.deadlineDate),
-          })}
-          icon={CalendarDays}
-          tone={C.sky}
-        />
-      </div>
 
       <Tabs
         items={[
@@ -512,28 +487,74 @@ export default function TimelineWorkspace() {
       />
 
       {tab === "updates" ? (
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_300px]">
-          <div className="min-w-0">
-            <Card style={{ marginBottom: "12px" }}>
-              <CardHeader
-                title={t("provider.timeline.composerTitle")}
-                subtitle={t("provider.timeline.composerHint", {
-                  label: tier.label,
-                })}
-              />
-              <form onSubmit={submitPost} style={{ padding: "12px 14px 14px" }}>
-                <div ref={composerRef}>
-                  <Textarea
-                    rows={4}
-                    value={draft}
-                    maxLength={1000}
-                    placeholder={t("provider.timeline.composerPlaceholder")}
-                    aria-label={t("provider.timeline.composerPlaceholder")}
-                    onChange={(event) => setDraft(event.target.value)}
-                    style={{ resize: "vertical" }}
-                  />
+        <div className="mx-auto flex w-full max-w-[880px] flex-col gap-3">
+          <Card>
+            <CardHeader
+              title={t("provider.timeline.composerTitle")}
+              subtitle={t("provider.timeline.composerHint", {
+                label: tier.label,
+              })}
+            />
+            <form onSubmit={submitPost} style={{ padding: "12px 14px 14px" }}>
+              <div ref={composerRef}>
+                <Textarea
+                  rows={4}
+                  value={draft}
+                  maxLength={1000}
+                  placeholder={t("provider.timeline.composerPlaceholder")}
+                  aria-label={t("provider.timeline.composerPlaceholder")}
+                  onChange={(event) => setDraft(event.target.value)}
+                  style={{ resize: "vertical" }}
+                />
+              </div>
+              {attachments.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {attachments.map((file, index) => (
+                    <span
+                      key={`${file.name}-${index}`}
+                      className="inline-flex max-w-[240px] items-center gap-1.5 rounded-full bg-paper-subtle px-2.5 py-1 text-[10.5px] text-ink-600"
+                    >
+                      <span className="truncate">{file.name}</span>
+                      <button
+                        type="button"
+                        aria-label={t("service.timeline.removeAttachment")}
+                        onClick={() =>
+                          setAttachments((current) =>
+                            current.filter((_, i) => i !== index),
+                          )
+                        }
+                        className="shrink-0 text-ink-500 hover:text-ink-900"
+                      >
+                        <X size={11} />
+                      </button>
+                    </span>
+                  ))}
                 </div>
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+              )}
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    ref={attachmentsRef}
+                    type="file"
+                    multiple
+                    accept="image/*,video/*,.pdf,.doc,.docx,.txt,.csv,.xls,.xlsx"
+                    className="sr-only"
+                    onChange={(event) => {
+                      const picked = Array.from(event.target.files || []);
+                      if (picked.length) {
+                        setAttachments((current) => [...current, ...picked]);
+                      }
+                      event.target.value = "";
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => attachmentsRef.current?.click()}
+                    className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-paper-line px-2.5 text-[11px] font-semibold text-ink-600 hover:bg-paper-subtle"
+                  >
+                    <Paperclip size={12} aria-hidden="true" />
+                    {t("provider.timeline.attachMedia")}
+                  </button>
                   <label className="inline-flex items-center gap-2 text-[11.5px] font-medium text-ink-600">
                     <input
                       type="checkbox"
@@ -543,163 +564,73 @@ export default function TimelineWorkspace() {
                     <Pin size={13} aria-hidden="true" />
                     {t("provider.timeline.pinThis")}
                   </label>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10.5px] text-ink-500">
-                      {t("provider.timeline.characterCount", {
-                        count: draft.length,
-                      })}
-                    </span>
-                    <Button
-                      type="submit"
-                      icon={Send}
-                      loading={posting}
-                      disabled={draft.trim().length < 5}
-                    >
-                      {t("provider.timeline.postUpdate")}
-                    </Button>
-                  </div>
                 </div>
-              </form>
-            </Card>
-
-            <ErrorBox>{feedError}</ErrorBox>
-
-            {feedLoading && allPosts.length === 0 ? (
-              <Card>
-                <Loading label={t("provider.timeline.loadingFeed")} />
-              </Card>
-            ) : allPosts.length === 0 ? (
-              <Card>
-                <EmptyState
-                  title={t("provider.timeline.emptyFeedTitle")}
-                  text={t("provider.timeline.emptyFeedText", {
-                    label: tier.label,
-                  })}
-                  action={
-                    <Button
-                      icon={PencilLine}
-                      onClick={() => {
-                        composerRef.current?.scrollIntoView({
-                          behavior: "smooth",
-                          block: "center",
-                        });
-                        composerRef.current?.querySelector("textarea")?.focus();
-                      }}
-                    >
-                      {t("provider.timeline.writeFirst")}
-                    </Button>
-                  }
-                />
-              </Card>
-            ) : (
-              <TimelineView
-                posts={posts}
-                pinnedPosts={pinnedPosts}
-                provider={{
-                  name:
-                    service.serviceProvider?.name ||
-                    t("service.timeline.providerBadge"),
-                  image: service.serviceProvider?.image,
-                }}
-                isProviderView
-                onCommentAdded={handleCommentAdded}
-                hasMore={hasMore}
-                isFetching={feedLoading}
-                loadMore={() => loadFeed(page + 1, true)}
-              />
-            )}
-          </div>
-
-          <aside className="flex min-w-0 flex-col gap-3">
-            <Card>
-              <CardHeader
-                title={t("provider.timeline.members")}
-                subtitle={t("provider.timeline.membersHint")}
-                actions={
+                <div className="flex items-center gap-2">
+                  <span className="text-[10.5px] text-ink-500">
+                    {t("provider.timeline.characterCount", {
+                      count: draft.length,
+                    })}
+                  </span>
                   <Button
-                    variant="ghost"
-                    onClick={() => setTab("members")}
-                    style={{ padding: "4px 8px", fontSize: "11px" }}
+                    type="submit"
+                    icon={Send}
+                    loading={posting}
+                    disabled={draft.trim().length < 5}
                   >
-                    {t("provider.timeline.viewAll")}
+                    {t("provider.timeline.postUpdate")}
+                  </Button>
+                </div>
+              </div>
+            </form>
+          </Card>
+
+          <ErrorBox>{feedError}</ErrorBox>
+
+          {feedLoading && allPosts.length === 0 ? (
+            <Card>
+              <Loading label={t("provider.timeline.loadingFeed")} />
+            </Card>
+          ) : allPosts.length === 0 ? (
+            <Card>
+              <EmptyState
+                title={t("provider.timeline.emptyFeedTitle")}
+                text={t("provider.timeline.emptyFeedText", {
+                  label: tier.label,
+                })}
+                action={
+                  <Button
+                    icon={Paperclip}
+                    onClick={() => {
+                      composerRef.current?.scrollIntoView({
+                        behavior: "smooth",
+                        block: "center",
+                      });
+                      composerRef.current?.querySelector("textarea")?.focus();
+                    }}
+                  >
+                    {t("provider.timeline.writeFirst")}
                   </Button>
                 }
               />
-              {membersLoading ? (
-                <Loading label={t("provider.timeline.loadingMembers")} />
-              ) : members.length === 0 ? (
-                <EmptyState
-                  title={t("provider.timeline.noMembersTitle")}
-                  text={t("provider.timeline.noMembersText", {
-                    label: tier.label,
-                  })}
-                />
-              ) : (
-                <div>
-                  {members.slice(0, 6).map((order) => (
-                    <div
-                      key={order.orderId}
-                      className="flex items-center gap-2 border-b border-ink-950/5 px-4 py-2.5 last:border-b-0"
-                    >
-                      <Avatar
-                        name={order.client?.name || t("home.roleClient")}
-                        size={28}
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="truncate text-[12px] font-semibold">
-                          {order.client?.name || t("home.roleClient")}
-                        </div>
-                        <div className="truncate text-[10.5px] text-ink-500">
-                          {order.client?.email || ""}
-                        </div>
-                      </div>
-                      <Link
-                        to={`/dashboard/messages?order=${encodeURIComponent(order.orderId)}`}
-                        aria-label={t("provider.timeline.messageMember", {
-                          name: order.client?.name || t("home.roleClient"),
-                        })}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-full text-ink-600 hover:bg-ink-100 hover:text-ink-950"
-                      >
-                        <MessageSquare size={13} aria-hidden="true" />
-                      </Link>
-                    </div>
-                  ))}
-                  {memberTotal > members.length && (
-                    <div className="px-4 py-2 text-[10.5px] text-ink-500">
-                      {t("provider.timeline.moreMembers", {
-                        count: memberTotal - members.length,
-                      })}
-                    </div>
-                  )}
-                </div>
-              )}
             </Card>
-
-            <Card>
-              <CardHeader
-                title={t("provider.timeline.aboutTier")}
-                subtitle={t("provider.timeline.aboutHint")}
-              />
-              <div className="flex flex-col gap-2 px-4 py-3 text-[11.5px] text-ink-600">
-                <span>
-                  {t("provider.timeline.starts")}: {formatDate(tier.startDate)}
-                </span>
-                <span>
-                  {t("provider.timeline.ends")}: {formatDate(tier.endDate)}
-                </span>
-                <span>
-                  {t("provider.timeline.registrationCloses")}:{" "}
-                  {formatDate(tier.deadlineDate)}
-                </span>
-                <span className="font-semibold text-ink-900">
-                  {money(tier.price)} ·{" "}
-                  {capacity
-                    ? t("provider.timeline.capacityHint", { capacity })
-                    : t("provider.timeline.unlimited")}
-                </span>
-              </div>
-            </Card>
-          </aside>
+          ) : (
+            <TimelineView
+              posts={posts}
+              pinnedPosts={pinnedPosts}
+              provider={{
+                name:
+                  service.serviceProvider?.name ||
+                  t("service.timeline.providerBadge"),
+                image: service.serviceProvider?.image,
+              }}
+              isProviderView
+              onCommentAdded={handleCommentAdded}
+              onPostPinChanged={handlePostPinChanged}
+              hasMore={hasMore}
+              isFetching={feedLoading}
+              loadMore={() => loadFeed(page + 1, true)}
+            />
+          )}
         </div>
       ) : (
         <Card>

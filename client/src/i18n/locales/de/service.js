@@ -948,6 +948,21 @@ const messages = {
     "Wähle bei einem Foto oder Video „Zuerst anzeigen“, damit es Besucher als erstes sehen.",
   "service.create.media.showFirst": "Zuerst anzeigen",
   "service.create.media.addMedia": "Bilder oder Video hinzufügen",
+  "service.timeline.attach": "Anhängen",
+  "service.timeline.attachMedia": "Medien anhängen",
+  "service.timeline.removeAttachment": "Anhang entfernen",
+  "service.timeline.pinnedItems": "Angeheftet",
+  "service.timeline.latestUpdates": "Neueste Updates",
+  "service.timeline.pinPost": "Beitrag anheften",
+  "service.timeline.unpinPost": "Beitrag lösen",
+  "service.timeline.pinComment": "Kommentar anheften",
+  "service.timeline.unpinComment": "Kommentar lösen",
+  "service.timeline.deleteComment": "Löschen",
+  "service.timeline.deleteCommentTitle": "Diesen Kommentar löschen?",
+  "service.timeline.deleteCommentBody":
+    "Der Kommentar von {name} und alle Antworten werden entfernt. Diese Aktion kann nicht rückgängig gemacht werden.",
+  "service.timeline.deleteCommentConfirm": "Kommentar löschen",
+  "service.timeline.deleteCommentCancel": "Kommentar behalten",
 };
 
 export default messages;

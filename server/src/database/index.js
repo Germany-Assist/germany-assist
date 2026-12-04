@@ -37,6 +37,7 @@ import Withdrawal from "./models/withdrawal.js";
 import ProviderSetting from "./models/providerSetting.js";
 import UserProfile from "./models/userProfile.js";
 import PostAsset from "./models/post_asset.js";
+import CommentAsset from "./models/comment_asset.js";
 import ServiceAsset from "./models/service_asset.js";
 import UserAsset from "./models/user_asset.js";
 import VerificationRequestAsset from "./models/verification_request_asset.js";
@@ -230,6 +231,19 @@ export const defineConstrains = () => {
     as: "assets",
   });
 
+  Asset.belongsToMany(Comment, {
+    through: CommentAsset,
+    foreignKey: "assetId",
+    otherKey: "commentId",
+    as: "comments",
+  });
+  Comment.belongsToMany(Asset, {
+    through: CommentAsset,
+    foreignKey: "commentId",
+    otherKey: "assetId",
+    as: "assets",
+  });
+
   Asset.belongsToMany(Service, {
     through: ServiceAsset,
     foreignKey: "assetId",
@@ -414,6 +428,7 @@ const db = {
   Withdrawal,
   ProviderSetting,
   PostAsset,
+  CommentAsset,
   ServiceAsset,
   UserAsset,
   VerificationRequestAsset,

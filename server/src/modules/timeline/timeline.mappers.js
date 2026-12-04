@@ -5,8 +5,9 @@ async function formatPost(post) {
   let assets = [];
   if (post.Assets && post.Assets.length > 0) {
     assets = await Promise.all(
-      post.Assets.map(async (i) => {
-        return { ...i, url: await generateDownloadUrl(i.url) };
+      post.Assets.map(async (asset) => {
+        const plain = asset?.get ? asset.get({ plain: true }) : asset;
+        return { ...plain, url: await generateDownloadUrl(plain.url) };
       }),
     );
   }

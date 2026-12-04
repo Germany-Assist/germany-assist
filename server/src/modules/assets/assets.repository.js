@@ -80,6 +80,14 @@ class AssetRepository {
     return db.PostAsset.bulkCreate(records, { transaction, ignoreDuplicates: true });
   }
 
+  static async addToComment(commentId, assetIds, transaction) {
+    const records = assetIds.map((assetId) => ({ commentId, assetId }));
+    return db.CommentAsset.bulkCreate(records, {
+      transaction,
+      ignoreDuplicates: true,
+    });
+  }
+
   static async addToService(serviceId, assetIds, transaction) {
     const records = assetIds.map((assetId) => ({ serviceId, assetId }));
     return db.ServiceAsset.bulkCreate(records, { transaction, ignoreDuplicates: true });
@@ -132,6 +140,20 @@ class AssetRepository {
         as: "posts",
         where: { id: postId },
         through: { where: { postId } },
+        attributes: [],
+      }],
+      where: { key: typeKey },
+      transaction,
+    });
+  }
+
+  static async countCommentAssets(commentId, typeKey, transaction) {
+    return db.Asset.count({
+      include: [{
+        model: db.Comment,
+        as: "comments",
+        where: { id: commentId },
+        through: { where: { commentId } },
         attributes: [],
       }],
       where: { key: typeKey },
