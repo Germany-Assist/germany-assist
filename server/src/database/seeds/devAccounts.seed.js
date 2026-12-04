@@ -2,6 +2,8 @@ import { sequelize } from "../../configs/database.js";
 import db from "../index.js";
 import bcryptUtil from "../../utils/bcrypt.util.js";
 import { v4 as uuidv4 } from "uuid";
+import { Op } from "sequelize";
+import { roleTemplates } from "../templates.js";
 
 /**
  * Deterministic development accounts and the data linked to them.
@@ -138,6 +140,34 @@ async function upsertUser({ email, password, firstName, lastName, dob }) {
     });
   }
   return user;
+}
+
+/* Grant the demo accounts the permissions their role template expects. The
+ * seed can run against a fresh or an existing database, so only missing rows
+ * are inserted. Without this, demo providers can log in but the API rejects
+ * service creation with "Permission Denied". */
+async function ensureRolePermissions(user, role) {
+  const template = roleTemplates[role];
+  if (!template?.length) return;
+  const permissions = await db.Permission.findAll({
+    where: { [Op.or]: template },
+    attributes: ["id"],
+  });
+  if (!permissions.length) return;
+
+  const existing = await db.UserPermission.findAll({
+    where: { userId: user.id },
+    attributes: ["permissionId"],
+  });
+  const granted = new Set(existing.map((row) => row.permissionId));
+  const missing = permissions
+    .map((permission) => permission.id)
+    .filter((id) => !granted.has(id))
+    .map((permissionId) => ({ userId: user.id, permissionId }));
+
+  if (missing.length > 0) {
+    await db.UserPermission.bulkCreate(missing, { ignoreDuplicates: true });
+  }
 }
 
 function imageAttachment(name, seed, size = 182400) {
@@ -441,6 +471,7 @@ export default async function seedDevAccounts() {
       ...account,
       dob: new Date(1990, 0, 1),
     });
+    await ensureRolePermissions(accounts[key], account.role);
   }
 
   // Business entities owned by the demo accounts (resolved unconditionally so
