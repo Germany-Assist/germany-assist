@@ -1,5 +1,12 @@
 import React, { useCallback, useState } from "react";
-import { Loader2, Phone, Play } from "lucide-react";
+import {
+  Loader2,
+  Phone,
+  PhoneIncoming,
+  PhoneMissed,
+  PhoneOutgoing,
+  Play,
+} from "lucide-react";
 import {
   getCallRecordings,
   getRecordingUrl,
@@ -12,19 +19,29 @@ function formatDuration(totalSeconds) {
   return `${minutes}:${String(rest).padStart(2, "0")}`;
 }
 
-function statusLabel(message, t) {
+function callLabel(message, outgoing, t) {
   const status = message.callStatus;
-  if (status === "declined") return t("calls.declined");
-  if (status === "missed" || status === "cancelled") return t("calls.missed");
+  if (status === "missed" || status === "cancelled") return t("calls.missedLog");
+  if (status === "declined" && !outgoing) return t("calls.missedLog");
+  if (status === "declined") return t("calls.declinedLog");
   if (status === "failed") return t("calls.failed");
-  return `${t("calls.history")} · ${formatDuration(message.durationSeconds)}`;
+  return outgoing ? t("calls.outgoingLog") : t("calls.incomingLog");
 }
 
-export default function CallMessage({ message, t }) {
+export default function CallMessage({ message, t, currentUserId, onCallBack }) {
   const [state, setState] = useState("idle");
   const [audioUrl, setAudioUrl] = useState("");
   const [error, setError] = useState("");
   const callId = message.callId;
+
+  const outgoing = Number(message.initiatedBy) === Number(currentUserId);
+  const status = message.callStatus;
+  const missed =
+    status === "missed" ||
+    status === "cancelled" ||
+    (status === "declined" && !outgoing);
+  const Icon = missed ? PhoneMissed : outgoing ? PhoneOutgoing : PhoneIncoming;
+  const showDuration = status === "ended" && Number(message.durationSeconds) >= 0;
 
   const loadRecording = useCallback(async () => {
     if (!callId || state === "loading") return;
@@ -49,9 +66,20 @@ export default function CallMessage({ message, t }) {
   return (
     <div className="my-3 flex flex-col items-center gap-1.5">
       <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-ink-200 bg-white px-3 py-1.5 text-xs text-ink-600 shadow-sm">
-        <Phone size={13} className="shrink-0 text-ink-500" aria-hidden="true" />
-        <span className="font-semibold text-ink-800">{statusLabel(message, t)}</span>
-        {message.callStatus === "ended" && (
+        <Icon
+          size={13}
+          className={`shrink-0 ${missed ? "text-red-500" : "text-ink-500"}`}
+          aria-hidden="true"
+        />
+        <span
+          className={`font-semibold ${missed ? "text-red-600" : "text-ink-800"}`}
+        >
+          {callLabel(message, outgoing, t)}
+        </span>
+        {showDuration && (
+          <span className="tabular-nums">{formatDuration(message.durationSeconds)}</span>
+        )}
+        {status === "ended" && (
           <span className="rounded-full bg-ink-100 px-2 py-0.5 text-[10px] font-medium text-ink-600">
             {t("calls.historyRecorded")}
           </span>
@@ -69,6 +97,16 @@ export default function CallMessage({ message, t }) {
               <Play size={11} aria-hidden="true" />
             )}
             {t("calls.playRecording")}
+          </button>
+        )}
+        {onCallBack && (
+          <button
+            type="button"
+            onClick={onCallBack}
+            className="inline-flex items-center gap-1 rounded-full border border-ink-200 px-2.5 py-1 text-[10.5px] font-semibold text-ink-700 transition hover:border-ink-400 hover:text-ink-900"
+          >
+            <Phone size={11} aria-hidden="true" />
+            {t("calls.callBack")}
           </button>
         )}
         {state === "none" && (

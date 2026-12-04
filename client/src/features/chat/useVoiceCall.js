@@ -7,6 +7,15 @@ import {
 } from "../../api/providerPortalApi";
 
 const ENDED_STATUSES = ["ended", "declined", "missed", "cancelled", "failed"];
+const DEFAULT_ACK_TIMEOUT_MS = 12000;
+
+function ackTimeoutMs() {
+  if (typeof window === "undefined") return DEFAULT_ACK_TIMEOUT_MS;
+  const override = Number(window.__GA_CALL_ACK_TIMEOUT_MS);
+  return Number.isFinite(override) && override > 0
+    ? override
+    : DEFAULT_ACK_TIMEOUT_MS;
+}
 
 function pickMimeType() {
   if (typeof window === "undefined" || !window.MediaRecorder) return "";
@@ -35,8 +44,16 @@ function durationMsFor(call, answeredAt) {
   return 0;
 }
 
+function isProvisionalId(id) {
+  return String(id || "").startsWith("pending-");
+}
+
 /**
  * Places and receives WebRTC voice calls for the current conversation list.
+ *
+ * The call screen is shown immediately when the caller taps the button; the
+ * server handshake then replaces the provisional call with the real one. This
+ * keeps the messenger behaviour even when signalling is slow or offline.
  *
  * Recording happens on both ends: each participant mixes their microphone and
  * the remote track with the Web Audio API and uploads the result when the call
@@ -53,6 +70,7 @@ export default function useVoiceCall({ token, currentUserId, onCallEnded }) {
   const [error, setError] = useState("");
   const [remoteStreamReady, setRemoteStreamReady] = useState(false);
   const [peerDisconnected, setPeerDisconnected] = useState(false);
+  const [socketConnected, setSocketConnected] = useState(false);
 
   const socketRef = useRef(null);
   const pcRef = useRef(null);
@@ -69,6 +87,9 @@ export default function useVoiceCall({ token, currentUserId, onCallEnded }) {
   const answeredAtRef = useRef(null);
   const uploadedForRef = useRef(null);
   const noticeTimerRef = useRef(null);
+  const startAcksRef = useRef(new Map());
+  const lastConversationRef = useRef(null);
+  const cleanupRef = useRef(null);
   const tokenRef = useRef(token);
   const currentUserRef = useRef(currentUserId);
   const onEndedRef = useRef(onCallEnded);
@@ -130,21 +151,31 @@ export default function useVoiceCall({ token, currentUserId, onCallEnded }) {
   }, [status]);
 
   useEffect(() => {
-    mountedRef.current = true;
-    let disposed = false;
+    if (!token) return;
+    if (socketRef.current) {
+      // Token refreshes must not tear down an active call. Update the auth on
+      // the existing socket and only reconnect when the transport is down.
+      socketRef.current.auth = { token };
+      if (!socketRef.current.connected) socketRef.current.connect();
+      return;
+    }
 
+    let disposed = false;
     const origin = SOCKET_ORIGIN || "";
     const socket = io(`${origin}/calls`, {
       path: SOCKET_PATH,
-      auth: { token: tokenRef.current },
+      auth: { token },
       transports: ["websocket", "polling"],
       reconnection: true,
+      // A dedicated manager avoids the socket.io-client cache returning a
+      // socket that was created before the access token existed.
+      forceNew: true,
     });
     socketRef.current = socket;
 
     const emitSignal = (data) => {
       const current = callRef.current;
-      if (!current) return;
+      if (!current || isProvisionalId(current.id)) return;
       const target =
         current.direction === "outgoing"
           ? Number(current.answeredBy)
@@ -456,6 +487,13 @@ export default function useVoiceCall({ token, currentUserId, onCallEnded }) {
       }
     };
 
+    socket.on("connect", () => {
+      if (mountedRef.current) setSocketConnected(true);
+    });
+    socket.on("disconnect", () => {
+      if (mountedRef.current) setSocketConnected(false);
+    });
+
     socket.on("call:incoming", ({ call: incomingCall }) => {
       if (callRef.current) return;
       setError("");
@@ -532,15 +570,19 @@ export default function useVoiceCall({ token, currentUserId, onCallEnded }) {
     });
 
     socket.on("connect_error", () => {
+      if (mountedRef.current) setSocketConnected(false);
       if (callRef.current) setError("connection");
     });
 
-    return () => {
+    cleanupRef.current = () => {
       disposed = true;
-      mountedRef.current = false;
       clearTimeout(noticeTimerRef.current);
+      for (const pending of startAcksRef.current.values()) {
+        clearTimeout(pending.timer);
+      }
+      startAcksRef.current.clear();
       const active = callRef.current;
-      if (active) {
+      if (active && !isProvisionalId(active.id)) {
         stopRecording(
           active.id,
           durationMsFor(null, answeredAtRef.current),
@@ -550,15 +592,24 @@ export default function useVoiceCall({ token, currentUserId, onCallEnded }) {
       socket.removeAllListeners();
       socket.disconnect();
       socketRef.current = null;
+      if (mountedRef.current) setSocketConnected(false);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token]);
+  }, [token, attachRemoteAudio, peerOf, syncCall, syncIncoming]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      cleanupRef.current?.();
+      cleanupRef.current = null;
+    };
+  }, []);
 
   const startCall = useCallback(
     (conversation) => {
       if (!conversation?.id || callRef.current || incoming) return;
       const socket = socketRef.current;
-      if (!socket) return;
+      lastConversationRef.current = conversation;
       clearTimeout(noticeTimerRef.current);
       setError("");
       setRecordingState("idle");
@@ -567,13 +618,49 @@ export default function useVoiceCall({ token, currentUserId, onCallEnded }) {
       answeredAtRef.current = null;
       uploadedForRef.current = null;
       setStatus("calling");
-      socket.emit(
+
+      const provisionalId = `pending-${Date.now()}`;
+      syncCall({
+        id: provisionalId,
+        chatId: conversation.id,
+        orderId: conversation.orderId || null,
+        initiatedBy: currentUserRef.current,
+        participants: conversation.participants || [],
+        answeredBy: null,
+        status: "calling",
+        direction: "outgoing",
+        peer: peerOf(conversation),
+        startedAt: new Date().toISOString(),
+      });
+      const pendingStart = { cancelled: false, timedOut: false, timer: null };
+      pendingStart.timer = setTimeout(() => {
+        pendingStart.timedOut = true;
+        if (callRef.current?.id !== provisionalId) return;
+        setStatus("failed");
+        setError("noResponse");
+      }, ackTimeoutMs());
+      startAcksRef.current.set(provisionalId, pendingStart);
+
+      socket?.emit(
         "call:start",
         { conversationId: conversation.id },
         (response) => {
           if (!mountedRef.current) return;
+          const pending = startAcksRef.current.get(provisionalId);
+          if (!pending) return;
+          clearTimeout(pending.timer);
+          startAcksRef.current.delete(provisionalId);
+          if (pending.cancelled || pending.timedOut) {
+            if (response?.success && response.call?.id) {
+              socketRef.current?.emit("call:cancel", {
+                callId: response.call.id,
+              });
+            }
+            return;
+          }
+          if (callRef.current?.id !== provisionalId) return;
           if (!response?.success) {
-            setStatus("idle");
+            setStatus("failed");
             setError(response?.message || "callFailed");
             return;
           }
@@ -606,6 +693,11 @@ export default function useVoiceCall({ token, currentUserId, onCallEnded }) {
       answeredAtRef.current = response.call.answeredAt
         ? new Date(response.call.answeredAt).getTime()
         : Date.now();
+      lastConversationRef.current = {
+        id: response.call.chatId,
+        participants: response.call.participants,
+        orderId: response.call.orderId,
+      };
       syncCall({
         ...response.call,
         direction: "incoming",
@@ -629,7 +721,7 @@ export default function useVoiceCall({ token, currentUserId, onCallEnded }) {
   const end = useCallback(() => {
     const socket = socketRef.current;
     const current = callRef.current;
-    if (!socket || !current) return;
+    if (!socket || !current || isProvisionalId(current.id)) return;
     setStatus("ending");
     socket.emit(
       "call:end",
@@ -643,13 +735,22 @@ export default function useVoiceCall({ token, currentUserId, onCallEnded }) {
   }, []);
 
   const cancel = useCallback(() => {
-    const socket = socketRef.current;
     const current = callRef.current;
-    if (!socket || !current) return;
-    socket.emit("call:cancel", { callId: current.id });
+    if (!current) return;
+    if (isProvisionalId(current.id)) {
+      const pending = startAcksRef.current.get(current.id);
+      if (pending) {
+        pending.cancelled = true;
+        clearTimeout(pending.timer);
+      }
+    } else {
+      socketRef.current?.emit("call:cancel", { callId: current.id });
+    }
     callRef.current = null;
     setCall(null);
     setStatus("idle");
+    setError("");
+    setRecordingState("idle");
   }, []);
 
   const toggleMute = useCallback(() => {
@@ -675,6 +776,20 @@ export default function useVoiceCall({ token, currentUserId, onCallEnded }) {
     uploadedForRef.current = null;
   }, [syncIncoming]);
 
+  const retry = useCallback(() => {
+    const conversation = lastConversationRef.current;
+    if (!conversation) return;
+    callRef.current = null;
+    setCall(null);
+    setStatus("idle");
+    setError("");
+    setElapsed(0);
+    setRecordingState("idle");
+    setPeerDisconnected(false);
+    uploadedForRef.current = null;
+    startCall(conversation);
+  }, [startCall]);
+
   const hasEnded =
     call && (ENDED_STATUSES.includes(status) || status === "ending");
 
@@ -689,12 +804,15 @@ export default function useVoiceCall({ token, currentUserId, onCallEnded }) {
     peerDisconnected,
     remoteStreamReady,
     remoteAudioRef,
+    socketConnected,
     hasEnded,
+    canRetry: Boolean(lastConversationRef.current),
     startCall,
     accept,
     decline,
     end,
     cancel,
+    retry,
     toggleMute,
     dismiss,
     active: Boolean(call || incoming),

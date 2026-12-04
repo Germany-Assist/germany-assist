@@ -32,6 +32,15 @@ const messages = {
   "calls.mediaError": "The microphone could not be accessed.",
   "calls.connectionLost": "The connection was lost.",
   "calls.callFailed": "The call could not be started.",
+  "calls.connectingService": "Connecting to the call service…",
+  "calls.noResponse":
+    "The call service did not respond. Check your connection and try again.",
+  "calls.callAgain": "Call again",
+  "calls.callBack": "Call back",
+  "calls.outgoingLog": "Outgoing call",
+  "calls.incomingLog": "Incoming call",
+  "calls.missedLog": "Missed call",
+  "calls.declinedLog": "Declined call",
   "calls.qualityHint":
     "Use headphones for the best quality and stay close to the microphone.",
   "calls.history": "Voice call",

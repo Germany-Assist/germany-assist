@@ -53,6 +53,8 @@ function errorKey(error) {
       return "calls.connectionLost";
     case "callFailed":
       return "calls.callFailed";
+    case "noResponse":
+      return "calls.noResponse";
     default:
       return null;
   }
@@ -69,10 +71,13 @@ export default function CallOverlay({ voice, t }) {
     error,
     peerDisconnected,
     remoteAudioRef,
+    socketConnected,
     accept,
     decline,
     end,
     cancel,
+    retry,
+    canRetry,
     toggleMute,
     dismiss,
   } = voice;
@@ -132,6 +137,11 @@ export default function CallOverlay({ voice, t }) {
               ? t("calls.incoming")
               : t(statusKey(status))}
           </p>
+          {isOutgoingRing && !socketConnected && (
+            <p className="mt-1 text-[11px] text-white/60">
+              {t("calls.connectingService")}
+            </p>
+          )}
           {isLive && (
             <p className="mt-1 font-mono text-xl tabular-nums text-white/90">
               {formatDuration(elapsed)}
@@ -247,15 +257,28 @@ export default function CallOverlay({ voice, t }) {
             )}
 
             {(isEnded || isEnding) && !isLive && (
-              <button
-                type="button"
-                onClick={dismiss}
-                disabled={isEnding}
-                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-ink-100 text-sm font-semibold text-ink-800 transition hover:bg-ink-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:opacity-60"
-              >
-                <X size={17} aria-hidden="true" />
-                {t("calls.close")}
-              </button>
+              <>
+                {canRetry && (
+                  <button
+                    type="button"
+                    onClick={retry}
+                    disabled={isEnding}
+                    className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-ink-900 text-sm font-semibold text-white transition hover:bg-ink-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:opacity-60"
+                  >
+                    <Phone size={17} aria-hidden="true" />
+                    {t("calls.callAgain")}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={dismiss}
+                  disabled={isEnding}
+                  className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-ink-100 text-sm font-semibold text-ink-800 transition hover:bg-ink-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:opacity-60"
+                >
+                  <X size={17} aria-hidden="true" />
+                  {t("calls.close")}
+                </button>
+              </>
             )}
           </div>
 

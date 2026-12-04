@@ -31,6 +31,15 @@ const messages = {
   "calls.mediaError": "تعذّر الوصول إلى الميكروفون.",
   "calls.connectionLost": "انقطع الاتصال.",
   "calls.callFailed": "تعذّر بدء المكالمة.",
+  "calls.connectingService": "جارٍ الاتصال بخدمة المكالمات…",
+  "calls.noResponse":
+    "لم تستجب خدمة المكالمات. تحقّق من اتصالك وحاول مرة أخرى.",
+  "calls.callAgain": "اتصل مرة أخرى",
+  "calls.callBack": "إعادة الاتصال",
+  "calls.outgoingLog": "مكالمة صادرة",
+  "calls.incomingLog": "مكالمة واردة",
+  "calls.missedLog": "مكالمة فائتة",
+  "calls.declinedLog": "مكالمة مرفوضة",
   "calls.qualityHint":
     "استخدم سماعات الرأس للحصول على أفضل جودة وابقَ قريبًا من الميكروفون.",
   "calls.history": "مكالمة صوتية",

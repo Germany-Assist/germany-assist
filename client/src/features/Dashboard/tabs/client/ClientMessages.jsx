@@ -681,7 +681,12 @@ export default function ClientMessages() {
                                 `call-${message.callId || message.timestamp}`
                               }
                             >
-                              <CallMessage message={message} t={t} />
+                              <CallMessage
+                                message={message}
+                                t={t}
+                                currentUserId={currentUserId}
+                                onCallBack={() => voice.startCall(thread)}
+                              />
                             </li>
                           );
                         }

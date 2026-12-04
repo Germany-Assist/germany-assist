@@ -878,6 +878,8 @@ export default function Messages() {
                               key={message.id}
                               message={message}
                               t={t}
+                              currentUserId={currentUserId}
+                              onCallBack={() => voice.startCall(active)}
                             />
                           );
                         }

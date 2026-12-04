@@ -876,7 +876,30 @@ export async function installApiMocks(page, options = {}) {
       });
     }
     if (/^\/chat\/conversations\/[^/]+$/.test(path) && method === "GET") {
-      return json(route, isProvider ? threadForProvider : threadForClient);
+      const base = isProvider ? threadForProvider : threadForClient;
+      return json(
+        route,
+        options.callHistory
+          ? {
+              ...base,
+              conversation: [
+                ...base.conversation,
+                {
+                  id: "msg_call_1",
+                  type: "call",
+                  body: "",
+                  callId: "call_hist_1",
+                  callStatus: "ended",
+                  durationSeconds: 95,
+                  initiatedBy: isProvider ? 2 : 7,
+                  senderId: isProvider ? 2 : 7,
+                  timestamp: String(Date.now() - 60_000),
+                  seen: true,
+                },
+              ],
+            }
+          : base,
+      );
     }
     if (/^\/chat\/conversations\/[^/]+\/messages$/.test(path) && method === "POST") {
       const payload = request.postDataJSON() || {};
@@ -914,6 +937,24 @@ export async function installApiMocks(page, options = {}) {
         durationMs: 154000,
         url: "data:audio/webm;base64,AAAA",
       });
+    }
+    if (
+      /^\/chat\/calls\/[^/]+\/recordings$/.test(path) &&
+      method === "GET"
+    ) {
+      return json(route, [
+        {
+          id: "rec_hist_1",
+          callId: "call_hist_1",
+          userId: isProvider ? 2 : 7,
+          mimeType: "audio/webm",
+          size: 4096,
+          durationMs: 95000,
+          status: "stored",
+          createdAt: now,
+          author: isProvider ? clientParticipant : providerParticipant,
+        },
+      ]);
     }
 
     // Notifications

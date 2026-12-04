@@ -32,6 +32,15 @@ const messages = {
   "calls.mediaError": "Auf das Mikrofon konnte nicht zugegriffen werden.",
   "calls.connectionLost": "Die Verbindung wurde unterbrochen.",
   "calls.callFailed": "Der Anruf konnte nicht gestartet werden.",
+  "calls.connectingService": "Verbindung zum Anrufdienst wird hergestellt…",
+  "calls.noResponse":
+    "Der Anrufdienst hat nicht geantwortet. Prüfe deine Verbindung und versuche es erneut.",
+  "calls.callAgain": "Erneut anrufen",
+  "calls.callBack": "Zurückrufen",
+  "calls.outgoingLog": "Ausgehender Anruf",
+  "calls.incomingLog": "Eingehender Anruf",
+  "calls.missedLog": "Verpasster Anruf",
+  "calls.declinedLog": "Abgelehnter Anruf",
   "calls.qualityHint":
     "Für die beste Qualität Kopfhörer verwenden und nahe am Mikrofon bleiben.",
   "calls.history": "Sprachanruf",
