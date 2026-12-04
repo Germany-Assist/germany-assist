@@ -488,6 +488,50 @@ export const financeSummary = {
   withdrawals: { requested: 0, processing: 0, paid: 0 },
 };
 
+export const adminCall = {
+  id: "call_1",
+  chatId: "con_1",
+  orderId: "ord_1",
+  order: { orderId: "ord_1", serviceTitle: "Relocation package" },
+  initiatedBy: 2,
+  participants: [
+    {
+      id: 2,
+      name: "Carla Client",
+      email: "client@example.com",
+      role: "client",
+      isProvider: false,
+      isClient: true,
+    },
+    {
+      id: 7,
+      name: "Pia Provider",
+      email: "provider@example.com",
+      role: "service_provider_root",
+      isProvider: true,
+      isClient: false,
+    },
+  ],
+  status: "ended",
+  startedAt: now,
+  endedAt: now,
+  durationSeconds: 154,
+  recordings: [
+    {
+      id: "rec_1",
+      callId: "call_1",
+      userId: 2,
+      mimeType: "audio/webm",
+      size: 12345,
+      durationMs: 154000,
+      status: "stored",
+      createdAt: now,
+      author: { id: 2, name: "Carla Client" },
+    },
+  ],
+  recordingCount: 1,
+};
+
 export const adminWithdrawal = {
   id: "wd_1",
   amount: 50,
@@ -849,6 +893,27 @@ export async function installApiMocks(page, options = {}) {
     }
     if (/^\/chat\/conversations\/provider\/[^/]+$/.test(path)) {
       return json(route, isProvider ? conversationForProvider : conversationForClient, 201);
+    }
+    if (path === "/chat/admin/calls" && method === "GET") {
+      return json(route, {
+        data: [adminCall],
+        total: 1,
+        stats: {
+          total: 1,
+          recorded: 1,
+          totalDurationSeconds: 154,
+          missed: 0,
+        },
+      });
+    }
+    if (/^\/chat\/recordings\/[^/]+\/url$/.test(path) && method === "GET") {
+      return json(route, {
+        id: "rec_1",
+        callId: "call_1",
+        mimeType: "audio/webm",
+        durationMs: 154000,
+        url: "data:audio/webm;base64,AAAA",
+      });
     }
 
     // Notifications

@@ -7,6 +7,7 @@ import adminMessages from "./admin.js";
 import serviceMessages from "./service.js";
 import supportMessages from "./support.js";
 import analyticsMessages from "./analytics.js";
+import callMessages from "./calls.js";
 
 const messages = {
   ...publicMessages,
@@ -17,6 +18,7 @@ const messages = {
   ...serviceMessages,
   ...supportMessages,
   ...analyticsMessages,
+  ...callMessages,
 };
 
 export default { ...base, ...messages };

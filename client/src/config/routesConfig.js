@@ -22,6 +22,7 @@ import {
   BookOpen,
   Flag,
   BarChart3,
+  Phone,
 } from "lucide-react";
 
 // Updated Dashboard
@@ -137,6 +138,9 @@ const AdminNotifications = lazy(
 );
 const AdminEvents = lazy(
   () => import("../features/Dashboard/tabs/admin/AdminEvents"),
+);
+const AdminCalls = lazy(
+  () => import("../features/Dashboard/tabs/admin/AdminCalls"),
 );
 const CreateNewSP = lazy(
   () => import("../features/Dashboard/tabs/admin/features/CreateNewSP"),
@@ -365,6 +369,12 @@ export const routesConfig = [
         path: "events",
         element: AdminEvents,
         handle: { label: "Events", icon: Calendar },
+        roles: ["admin", "super_admin"],
+      },
+      {
+        path: "calls",
+        element: AdminCalls,
+        handle: { label: "Calls", icon: Phone },
         roles: ["admin", "super_admin"],
       },
       {

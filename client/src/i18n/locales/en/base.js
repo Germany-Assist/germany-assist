@@ -244,6 +244,7 @@ const messages = {
     "Provider identification and contact details required by German law (Impressum).",
   "legal.backHome": "Back to home",
   "route.about-us": "About Us",
+  "route.calls": "Calls",
   "route.clients": "Clients",
   "route.create-new-admin": "Create New Admin",
   "route.create-new-service": "Create New Service",

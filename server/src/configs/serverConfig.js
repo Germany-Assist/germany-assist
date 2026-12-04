@@ -25,3 +25,23 @@ export const PLATFORM_FEE_RATE = Number(process.env.PLATFORM_FEE_RATE || 0.2);
 export const ESCROW_HOLD_DAYS = Number(process.env.ESCROW_HOLD_DAYS || 14);
 export const APP_DOMAIN = process.env.APP_DOMAIN;
 export const SUB_DOMAIN = process.env.SUB_DOMAIN || "www";
+
+// Voice calls use WebRTC. STUN alone covers most networks; a TURN server is
+// required for strict NATs. Both are configured through the environment so
+// credentials never end up in the client bundle.
+export const CALL_STUN_URLS = (
+  process.env.CALL_STUN_URLS ||
+  "stun:stun.l.google.com:19302,stun:stun.cloudflare.com:3478"
+)
+  .split(",")
+  .map((url) => url.trim())
+  .filter(Boolean);
+export const CALL_TURN_URLS = (process.env.CALL_TURN_URLS || "")
+  .split(",")
+  .map((url) => url.trim())
+  .filter(Boolean);
+export const CALL_TURN_USERNAME = process.env.CALL_TURN_USERNAME || "";
+export const CALL_TURN_CREDENTIAL = process.env.CALL_TURN_CREDENTIAL || "";
+export const CALL_RING_TIMEOUT_MS = Number(
+  process.env.CALL_RING_TIMEOUT_MS || 45000,
+);

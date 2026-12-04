@@ -5,6 +5,8 @@ import Asset from "./models/assets.js";
 import Review from "./models/review.js";
 import Coupon from "./models/coupon.js";
 import Chat from "./models/chat.js";
+import Call from "./models/call.js";
+import CallRecording from "./models/callRecording.js";
 import Permission from "./models/permission.js";
 import UserPermission from "./models/user_permission.js";
 import UserRole from "./models/user_role.js";
@@ -376,6 +378,17 @@ export const defineConstrains = () => {
     foreignKey: "serviceId",
   });
 
+  // voice calls
+  Chat.hasMany(Call, { foreignKey: "chatId", as: "calls" });
+  Call.belongsTo(Chat, { foreignKey: "chatId" });
+  Call.hasMany(CallRecording, {
+    foreignKey: "callId",
+    as: "recordings",
+    onDelete: "CASCADE",
+  });
+  CallRecording.belongsTo(Call, { foreignKey: "callId", as: "call" });
+  CallRecording.belongsTo(User, { foreignKey: "userId", as: "author" });
+
   //permission
   Permission.belongsToMany(User, {
     as: "permissionToUser",
@@ -397,6 +410,8 @@ const db = {
   Review,
   Coupon,
   Chat,
+  Call,
+  CallRecording,
   Permission,
   UserPermission,
   UserRole,

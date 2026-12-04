@@ -1,8 +1,11 @@
 import { Router } from "express";
 import jwtUtils from "../../middlewares/jwt.middleware.js";
-import multerUpload from "../../configs/multer.config.js";
+import multerUpload, {
+  multerRecordingUpload,
+} from "../../configs/multer.config.js";
 import { AppError } from "../../utils/error.class.js";
 import chatController from "./chat.controller.js";
+import chatCallController from "./chatCall.controller.js";
 
 const chatRouter = Router();
 
@@ -29,6 +32,23 @@ const uploadChatFiles = (req, res, next) => {
           "A message can include at most 5 files",
           true,
           "A message can include at most 5 files",
+        ),
+      );
+    }
+    return next(error);
+  });
+};
+
+const uploadRecordingFile = (req, res, next) => {
+  multerRecordingUpload.single("recording")(req, res, (error) => {
+    if (!error) return next();
+    if (error.code === "LIMIT_FILE_SIZE") {
+      return next(
+        new AppError(
+          413,
+          "The recording is too large",
+          true,
+          "The recording is too large",
         ),
       );
     }
@@ -63,6 +83,44 @@ chatRouter.post(
   "/conversations/:conversationId/seen",
   jwtUtils.authenticateJwt,
   chatController.seen,
+);
+
+/* ----------------------------- Voice calls ----------------------------- */
+chatRouter.get(
+  "/calls/ice",
+  jwtUtils.authenticateJwt,
+  chatCallController.ice,
+);
+chatRouter.get(
+  "/admin/calls",
+  jwtUtils.authenticateJwt,
+  chatCallController.adminList,
+);
+chatRouter.get(
+  "/conversations/:conversationId/calls",
+  jwtUtils.authenticateJwt,
+  chatCallController.listForConversation,
+);
+chatRouter.get(
+  "/calls/:callId",
+  jwtUtils.authenticateJwt,
+  chatCallController.get,
+);
+chatRouter.get(
+  "/calls/:callId/recordings",
+  jwtUtils.authenticateJwt,
+  chatCallController.listRecordings,
+);
+chatRouter.post(
+  "/calls/:callId/recordings",
+  jwtUtils.authenticateJwt,
+  uploadRecordingFile,
+  chatCallController.uploadRecording,
+);
+chatRouter.get(
+  "/recordings/:recordingId/url",
+  jwtUtils.authenticateJwt,
+  chatCallController.recordingUrl,
 );
 
 export default chatRouter;

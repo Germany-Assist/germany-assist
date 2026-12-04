@@ -10,4 +10,14 @@ const multerUpload = multer({
   },
 });
 
+// Call recordings are long-running audio files. They use their own ceiling so
+// the 15 MB attachment limit does not cut a normal conversation short.
+export const multerRecordingUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    files: 1,
+    fileSize: 200 * 1024 * 1024,
+  },
+});
+
 export default multerUpload;

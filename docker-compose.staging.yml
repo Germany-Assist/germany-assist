@@ -48,6 +48,12 @@ x-app-env: &app-env
   RESEND_API_KEY: "${RESEND_API_KEY:-}"
   EMAIL_FROM: "${EMAIL_FROM:-Germany Assist <onboarding@resend.dev>}"
   SENTRY_DSN: ""
+  # Voice calls (WebRTC). A TURN server is only needed for strict NATs.
+  CALL_STUN_URLS: "${CALL_STUN_URLS:-stun:stun.l.google.com:19302,stun:stun.cloudflare.com:3478}"
+  CALL_TURN_URLS: "${CALL_TURN_URLS:-}"
+  CALL_TURN_USERNAME: "${CALL_TURN_USERNAME:-}"
+  CALL_TURN_CREDENTIAL: "${CALL_TURN_CREDENTIAL:-}"
+  CALL_RING_TIMEOUT_MS: "${CALL_RING_TIMEOUT_MS:-45000}"
 
 services:
   app:

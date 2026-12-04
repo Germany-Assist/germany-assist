@@ -19,6 +19,7 @@ import {
   ShieldCheck,
   ShoppingBag,
   ExternalLink,
+  Phone,
 } from "lucide-react";
 import { useAuth } from "../../../../contexts/AuthContext";
 import {
@@ -29,6 +30,9 @@ import {
   startOrderConversation,
 } from "../../../../api/providerPortalApi";
 import { useT } from "../../../../i18n/index.jsx";
+import CallOverlay from "../../../chat/CallOverlay";
+import CallMessage from "../../../chat/CallMessage";
+import useVoiceCall from "../../../chat/useVoiceCall";
 import {
   Avatar,
   Badge,
@@ -288,6 +292,17 @@ export default function ClientMessages() {
     [t],
   );
 
+  const handleCallEnded = useCallback(() => {
+    if (selectedId) loadThread(selectedId);
+    setListReloadKey((key) => key + 1);
+  }, [selectedId, loadThread]);
+
+  const voice = useVoiceCall({
+    token: accessToken,
+    currentUserId,
+    onCallEnded: handleCallEnded,
+  });
+
   useEffect(() => {
     if (!selectedId) {
       setThread(null);
@@ -498,8 +513,10 @@ export default function ClientMessages() {
                     participant?.email ||
                     t("client.messages.conversation");
                   const preview =
-                    conversation.lastMessage?.body ||
-                    (conversation.lastMessage?.attachments?.length === 1
+                    conversation.lastMessage?.type === "call"
+                      ? t("calls.preview")
+                      : conversation.lastMessage?.body ||
+                        (conversation.lastMessage?.attachments?.length === 1
                       ? conversation.lastMessage.attachments[0]?.name ||
                         t("client.messages.attachmentPreviewOne")
                       : conversation.lastMessage?.attachments?.length > 1
@@ -607,6 +624,15 @@ export default function ClientMessages() {
                       {t("client.messages.orderConversation")}
                     </Badge>
                   )}
+                  <Button
+                    variant="secondary"
+                    icon={Phone}
+                    onClick={() => voice.startCall(thread)}
+                    aria-label={t("calls.startAria")}
+                    title={t("calls.start")}
+                  >
+                    {t("calls.start")}
+                  </Button>
                   <button
                     type="button"
                     onClick={() => loadThread(selectedId)}
@@ -647,6 +673,18 @@ export default function ClientMessages() {
                   ) : (
                     <ul className="space-y-3">
                       {messages.map((message) => {
+                        if (message.type === "call") {
+                          return (
+                            <li
+                              key={
+                                message.id ||
+                                `call-${message.callId || message.timestamp}`
+                              }
+                            >
+                              <CallMessage message={message} t={t} />
+                            </li>
+                          );
+                        }
                         const own = isOwnMessage(message);
                         return (
                           <li
@@ -763,6 +801,7 @@ export default function ClientMessages() {
       <Card className="p-4 text-sm text-ink-500">
         {t("client.messages.disclaimer")}
       </Card>
+      <CallOverlay voice={voice} t={t} />
     </div>
   );
 }

@@ -21,6 +21,7 @@ import {
   FileText,
   Download,
   ShieldCheck,
+  Phone,
 } from "lucide-react";
 import { useAuth } from "../../../contexts/AuthContext";
 import { useT } from "../../../i18n";
@@ -31,6 +32,9 @@ import {
   markConversationSeen,
   startOrderConversation,
 } from "../../../api/providerPortalApi";
+import CallOverlay from "../../chat/CallOverlay";
+import CallMessage from "../../chat/CallMessage";
+import useVoiceCall from "../../chat/useVoiceCall";
 import {
   PageHeader,
   Card,
@@ -226,6 +230,7 @@ function AttachmentList({ attachments, mine, t }) {
 function messagePreview(conversation, t) {
   const last = conversation.lastMessage;
   if (!last) return t("provider.messages.noMessages");
+  if (last.type === "call") return t("calls.preview");
   if (last.body) return last.body;
   const count = Array.isArray(last.attachments) ? last.attachments.length : 0;
   if (count === 1)
@@ -326,6 +331,17 @@ export default function Messages() {
     },
     [t],
   );
+
+  const handleCallEnded = useCallback(() => {
+    if (activeId) open({ id: activeId });
+    loadConversations();
+  }, [activeId, open, loadConversations]);
+
+  const voice = useVoiceCall({
+    token: accessToken,
+    currentUserId,
+    onCallEnded: handleCallEnded,
+  });
 
   useEffect(() => {
     if (loading) return;
@@ -775,6 +791,14 @@ export default function Messages() {
                     {activeParticipant?.email || t("home.roleClient")}
                   </div>
                 </div>
+                <Button
+                  variant="secondary"
+                  icon={Phone}
+                  onClick={() => voice.startCall(active)}
+                  aria-label={t("calls.startAria")}
+                  title={t("calls.start")}
+                  style={{ padding: "0 11px", flexShrink: 0 }}
+                />
               </div>
 
               <div style={{ padding: "10px 15px 0" }}>
@@ -848,6 +872,15 @@ export default function Messages() {
                       </div>
                     ) : (
                       messages.map((message) => {
+                        if (message.type === "call") {
+                          return (
+                            <CallMessage
+                              key={message.id}
+                              message={message}
+                              t={t}
+                            />
+                          );
+                        }
                         const mine =
                           currentUserId !== null
                             ? Number(message.senderId) ===
@@ -1064,6 +1097,7 @@ export default function Messages() {
           )}
         </Card>
       </div>
+      <CallOverlay voice={voice} t={t} />
     </div>
   );
 }

@@ -30,7 +30,7 @@ function isParticipant(chat, userId) {
   return Boolean(chat.participants && chat.participants[String(userId)]);
 }
 
-async function publicAssetUrl(asset) {
+export async function publicAssetUrl(asset) {
   if (!asset) return null;
   const plain = asset.toJSON ? asset.toJSON() : asset;
   if (!plain.url) return null;
@@ -125,7 +125,7 @@ function serializeOrderContext(order) {
   };
 }
 
-async function fetchOrderContexts(orderIds = []) {
+export async function fetchOrderContexts(orderIds = []) {
   const ids = [...new Set(orderIds.filter(Boolean))];
   if (ids.length === 0) return new Map();
   const orders = await db.Order.findAll({

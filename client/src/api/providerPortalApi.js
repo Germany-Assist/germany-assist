@@ -162,6 +162,44 @@ export const startOrderConversation = async (orderId) => {
   return res.data;
 };
 
+/* --------------------------- Voice calls -------------------------- */
+export const getCallIceServers = async () => {
+  const res = await api.get("/chat/calls/ice");
+  return res.data;
+};
+export const getConversationCalls = async (conversationId) => {
+  const res = await api.get(`/chat/conversations/${conversationId}/calls`);
+  return res.data;
+};
+export const getCall = async (callId) => {
+  const res = await api.get(`/chat/calls/${callId}`);
+  return res.data;
+};
+export const getCallRecordings = async (callId) => {
+  const res = await api.get(`/chat/calls/${callId}/recordings`);
+  return res.data;
+};
+export const getRecordingUrl = async (recordingId) => {
+  const res = await api.get(`/chat/recordings/${recordingId}/url`);
+  return res.data;
+};
+export const uploadCallRecording = async (callId, blob, durationMs = 0) => {
+  const formData = new FormData();
+  const extension = blob.type.includes("mp4")
+    ? "m4a"
+    : blob.type.includes("ogg")
+      ? "ogg"
+      : "webm";
+  formData.append("recording", blob, `call-${callId}.${extension}`);
+  formData.append("durationMs", String(Math.max(0, Math.round(durationMs))));
+  const res = await api.post(`/chat/calls/${callId}/recordings`, formData);
+  return res.data;
+};
+export const getAdminCalls = async (params = {}) => {
+  const res = await api.get("/chat/admin/calls", { params });
+  return res.data;
+};
+
 /* ----------------------------- Profile ---------------------------- */
 export const getProviderProfile = async (id) => {
   const res = await api.get(`/serviceProvider/${id}`);

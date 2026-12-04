@@ -237,6 +237,7 @@ const messages = {
     "بيانات تعريف مقدم الخدمة والتواصل المطلوبة بموجب القانون الألماني (Impressum).",
   "legal.backHome": "العودة إلى الرئيسية",
   "route.about-us": "من نحن",
+  "route.calls": "المكالمات",
   "route.clients": "العملاء",
   "route.create-new-admin": "إنشاء مشرف جديد",
   "route.create-new-service": "إنشاء خدمة جديدة",

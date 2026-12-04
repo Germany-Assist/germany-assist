@@ -1,0 +1,92 @@
+import React, { useCallback, useState } from "react";
+import { Loader2, Phone, Play } from "lucide-react";
+import {
+  getCallRecordings,
+  getRecordingUrl,
+} from "../../api/providerPortalApi";
+
+function formatDuration(totalSeconds) {
+  const seconds = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+  const minutes = Math.floor(seconds / 60);
+  const rest = seconds % 60;
+  return `${minutes}:${String(rest).padStart(2, "0")}`;
+}
+
+function statusLabel(message, t) {
+  const status = message.callStatus;
+  if (status === "declined") return t("calls.declined");
+  if (status === "missed" || status === "cancelled") return t("calls.missed");
+  if (status === "failed") return t("calls.failed");
+  return `${t("calls.history")} · ${formatDuration(message.durationSeconds)}`;
+}
+
+export default function CallMessage({ message, t }) {
+  const [state, setState] = useState("idle");
+  const [audioUrl, setAudioUrl] = useState("");
+  const [error, setError] = useState("");
+  const callId = message.callId;
+
+  const loadRecording = useCallback(async () => {
+    if (!callId || state === "loading") return;
+    setState("loading");
+    setError("");
+    try {
+      const recordings = await getCallRecordings(callId);
+      if (!Array.isArray(recordings) || recordings.length === 0) {
+        setState("none");
+        return;
+      }
+      const first = recordings[0];
+      const data = await getRecordingUrl(first.id);
+      setAudioUrl(data.url);
+      setState("ready");
+    } catch {
+      setState("error");
+      setError(t("calls.loadRecordingError"));
+    }
+  }, [callId, state, t]);
+
+  return (
+    <div className="my-3 flex flex-col items-center gap-1.5">
+      <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-ink-200 bg-white px-3 py-1.5 text-xs text-ink-600 shadow-sm">
+        <Phone size={13} className="shrink-0 text-ink-500" aria-hidden="true" />
+        <span className="font-semibold text-ink-800">{statusLabel(message, t)}</span>
+        {message.callStatus === "ended" && (
+          <span className="rounded-full bg-ink-100 px-2 py-0.5 text-[10px] font-medium text-ink-600">
+            {t("calls.historyRecorded")}
+          </span>
+        )}
+        {callId && state !== "ready" && state !== "none" && (
+          <button
+            type="button"
+            onClick={loadRecording}
+            disabled={state === "loading"}
+            className="inline-flex items-center gap-1 rounded-full bg-ink-900 px-2.5 py-1 text-[10.5px] font-semibold text-white transition hover:bg-ink-800 disabled:opacity-60"
+          >
+            {state === "loading" ? (
+              <Loader2 size={11} className="animate-spin" aria-hidden="true" />
+            ) : (
+              <Play size={11} aria-hidden="true" />
+            )}
+            {t("calls.playRecording")}
+          </button>
+        )}
+        {state === "none" && (
+          <span className="text-[10.5px] text-ink-500">
+            {t("calls.noRecording")}
+          </span>
+        )}
+      </div>
+      {state === "ready" && audioUrl && (
+        <audio
+          controls
+          autoPlay
+          src={audioUrl}
+          className="h-9 w-full max-w-xs"
+          aria-label={t("calls.playRecording")}
+        />
+      )}
+      {error && <span className="text-[10.5px] text-red-600">{error}</span>}
+    </div>
+  );
+}
