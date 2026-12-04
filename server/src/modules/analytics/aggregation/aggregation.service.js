@@ -401,7 +401,9 @@ export async function getGeography(range) {
         activated: int(row.activated),
         paidOrders,
         gmv: money(row.gmv_cents),
-        conversion: pct(paidOrders, registrations),
+        // Paying *users*, not orders: a single client with many orders must not
+        // push conversion above 100%.
+        conversion: pct(int(row.paying_users), registrations),
       };
     }),
   };

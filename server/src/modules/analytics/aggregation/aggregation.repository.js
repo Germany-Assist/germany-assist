@@ -482,6 +482,7 @@ export function geographyCorridors(range) {
            COUNT(*) AS registrations,
            COUNT(*) FILTER (WHERE a.user_id IS NOT NULL) AS activated,
            COALESCE(SUM(oa.paid_orders), 0) AS paid_orders,
+           COUNT(DISTINCT oa.user_id) AS paying_users,
            COALESCE(SUM(oa.gmv_cents), 0) AS gmv_cents
       FROM reg r
       LEFT JOIN activated a ON a.user_id = r.user_id
