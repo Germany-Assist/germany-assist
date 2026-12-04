@@ -447,4 +447,11 @@ export async function getRangeTotals(from, to) {
   return totals;
 }
 
-export default { computeDailyMetrics, computeRange, getDailyTotals, getRangeTotals };
+export default {
+  computeDailyMetrics,
+  computeRange,
+  getDailyTotals,
+  getRangeTotals,
+  dayBounds,
+  toDayString,
+};

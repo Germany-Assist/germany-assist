@@ -337,4 +337,8 @@ async function persistAlerts(alerts, day) {
   return fresh.length - failed.length;
 }
 
-export default { evaluateAlerts };
+export default {
+  evaluateAlerts,
+  countFailedPayments,
+  countVerificationBacklog,
+};
