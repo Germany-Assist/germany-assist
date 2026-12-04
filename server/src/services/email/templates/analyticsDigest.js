@@ -76,6 +76,59 @@ const alertBlock = (alert) => {
     </div>`;
 };
 
+const sectionTitle = (label) =>
+  `<h3 style="margin:18px 0 4px; font-size:15px; color:#111;">${escapeHtml(
+    label,
+  )}</h3>`;
+
+const countriesSection = (countries) => {
+  if (!Array.isArray(countries) || countries.length === 0) return "";
+  return `
+    ${sectionTitle("Top countries (last 7 days)")}
+    ${table(
+      countries.map((item) =>
+        row(
+          item.country || "unknown",
+          `${formatNumber(item.visitors)} visits · ${formatNumber(
+            item.registrations,
+          )} registrations`,
+        ),
+      ),
+    )}`;
+};
+
+const channelsSection = (channels) => {
+  if (!Array.isArray(channels) || channels.length === 0) return "";
+  return `
+    ${sectionTitle("Channels (last 7 days)")}
+    ${table(
+      channels.map((item) =>
+        row(
+          item.channel || "direct",
+          `${formatNumber(item.visitors)} visitors · ${formatNumber(
+            item.sessions,
+          )} sessions`,
+        ),
+      ),
+    )}`;
+};
+
+const guardrailsSection = (guardrails) => {
+  if (!guardrails || Object.keys(guardrails).length === 0) return "";
+  const percent = (value) => `${asNumber(value).toFixed(1)}%`;
+  const hours = (value) => `${asNumber(value).toFixed(1)}h`;
+  return `
+    ${sectionTitle("Guardrails")}
+    ${table([
+      row("Dispute rate", percent(guardrails.disputeRate)),
+      row("Refund rate", percent(guardrails.refundRate)),
+      row("Payment failure rate", percent(guardrails.paymentFailureRate)),
+      row("Median provider response", hours(guardrails.medianResponseHours)),
+      row("Verification backlog age", hours(guardrails.backlogAgeHours)),
+      row("Top-10 provider share", percent(guardrails.top10ProviderShare)),
+    ])}`;
+};
+
 const footerNote = `
   <p style="margin:18px 0 0; font-size:13px; color:#666;">
     Open the
@@ -90,6 +143,9 @@ export function dailyDigest(data = {}) {
       date,
     )}</strong> (UTC).</p>
     ${table(kpiRows(data))}
+    ${countriesSection(data.topCountries)}
+    ${channelsSection(data.channels)}
+    ${guardrailsSection(data.guardrails)}
     ${data.topAlert ? `<p style="margin:0 0 6px; font-weight:600;">Top alert</p>${alertBlock(data.topAlert)}` : '<p style="margin:12px 0; color:#166534;">No threshold alerts fired.</p>'}
     ${footerNote}
   `;

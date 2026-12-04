@@ -6,6 +6,7 @@ import rollupsService from "../modules/analytics/rollups/rollups.service.js";
 import alertsService from "../modules/analytics/alerts/alerts.service.js";
 import emailService from "../services/email/email.service.js";
 import analyticsDigest from "../services/email/templates/analyticsDigest.js";
+import aggregationService from "../modules/analytics/aggregation/aggregation.service.js";
 
 /**
  * Analytics schedules.
@@ -20,6 +21,28 @@ import analyticsDigest from "../services/email/templates/analyticsDigest.js";
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DIGEST_URL = "/dashboard/analytics";
 const EMAIL_BATCH_SIZE = 40;
+
+// Daily analytics recipients. Override with a comma-separated
+// ANALYTICS_DIGEST_RECIPIENTS env var; the defaults are the two requested
+// operations inboxes.
+const DEFAULT_DAILY_RECIPIENTS = [
+  "amer@germany-assist.de",
+  "amr@germany-assist.de",
+];
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function getConfiguredDailyRecipients() {
+  const raw = String(process.env.ANALYTICS_DIGEST_RECIPIENTS || "").trim();
+  const source = raw ? raw.split(",") : DEFAULT_DAILY_RECIPIENTS;
+  return [
+    ...new Set(
+      source
+        .map((value) => String(value).trim().toLowerCase())
+        .filter((value) => EMAIL_PATTERN.test(value)),
+    ),
+  ];
+}
 
 const toDayString = (date) => date.toISOString().slice(0, 10);
 
@@ -126,10 +149,17 @@ async function sendDigest(kind, data) {
     : analyticsDigest.weeklyDigest(data);
 
   let recipients = [];
-  try {
-    recipients = await getSuperAdminEmails();
-  } catch (error) {
-    errorLogger(`analytics digest (${kind}): recipient lookup failed`, error);
+  if (isDaily) {
+    // Daily pulse goes to the configured operations inboxes. Fall back to
+    // super admins only when the configured list is empty.
+    recipients = getConfiguredDailyRecipients();
+  }
+  if (recipients.length === 0) {
+    try {
+      recipients = await getSuperAdminEmails();
+    } catch (error) {
+      errorLogger(`analytics digest (${kind}): recipient lookup failed`, error);
+    }
   }
 
   let delivered = 0;
@@ -144,8 +174,9 @@ async function sendDigest(kind, data) {
 
   await notifyDigest(kind, data);
   infoLogger(
-    `analytics digest (${kind}) delivered to ${delivered}/${recipients.length} super admin(s)`,
+    `analytics digest (${kind}) delivered to ${delivered}/${recipients.length} recipient(s): ${recipients.join(", ")}`,
   );
+  return { kind, delivered, recipients, date: data.date };
 }
 
 const mapRollupTotals = (totals) => ({
@@ -174,8 +205,16 @@ async function buildDailyDigestData(day) {
   const totals = await rollupsService.getDailyTotals(day);
   const { start } = rollupsService.dayBounds(day);
   const end = new Date(start.getTime() + DAY_MS);
+  const range = aggregationService.resolveRange(shiftDay(day, -6), day);
 
-  const [failedPayments, verificationBacklog, topAlert] = await Promise.all([
+  const [
+    failedPayments,
+    verificationBacklog,
+    topAlert,
+    traffic,
+    geography,
+    overview,
+  ] = await Promise.all([
     alertsService.countFailedPayments(start, end).catch((error) => {
       errorLogger("analytics digest: failed payment count failed", error);
       return 0;
@@ -185,7 +224,52 @@ async function buildDailyDigestData(day) {
       return 0;
     }),
     evaluateForDigest(day),
+    aggregationService.getTraffic(range).catch((error) => {
+      errorLogger("analytics digest: traffic snapshot failed", error);
+      return { channels: [], countries: [] };
+    }),
+    aggregationService.getGeography(range).catch((error) => {
+      errorLogger("analytics digest: geography snapshot failed", error);
+      return { countries: [] };
+    }),
+    aggregationService.getOverview(range).catch((error) => {
+      errorLogger("analytics digest: overview snapshot failed", error);
+      return { guardrails: {} };
+    }),
   ]);
+
+  // Merge visitor traffic and registration geography into one country table.
+  const countryMap = new Map();
+  for (const item of traffic?.countries || []) {
+    const key = item.country || "unknown";
+    countryMap.set(key, {
+      country: key,
+      visitors: asNumber(item.visitors),
+      registrations: 0,
+    });
+  }
+  for (const item of geography?.countries || []) {
+    const key = item.country || "unknown";
+    const current = countryMap.get(key) || {
+      country: key,
+      visitors: 0,
+      registrations: 0,
+    };
+    current.registrations = asNumber(item.registrations);
+    countryMap.set(key, current);
+  }
+  const topCountries = [...countryMap.values()]
+    .sort(
+      (a, b) =>
+        b.visitors - a.visitors || b.registrations - a.registrations,
+    )
+    .slice(0, 6);
+
+  const channels = (traffic?.channels || []).slice(0, 6).map((item) => ({
+    channel: item.channel || "direct",
+    visitors: asNumber(item.visitors),
+    sessions: asNumber(item.sessions),
+  }));
 
   return {
     date: day,
@@ -195,6 +279,10 @@ async function buildDailyDigestData(day) {
     failedPayments,
     verificationBacklog,
     topAlert,
+    topCountries,
+    channels,
+    guardrails: overview?.guardrails || {},
+    snapshotRange: `${shiftDay(day, -6)} → ${day}`,
   };
 }
 
@@ -262,6 +350,19 @@ const weeklyDigestTask = cron.schedule(
   }),
   { timezone: "Europe/Berlin" },
 );
+
+/**
+ * Send the daily digest immediately (used by the one-off send script and any
+ * future super-admin "send now" action). Returns delivery details.
+ */
+export async function sendAnalyticsDigestNow(options = {}) {
+  const day = options.day || yesterdayUtc();
+  await rollupsService.computeDailyMetrics(day);
+  const data = await buildDailyDigestData(day);
+  return sendDigest(options.kind || "daily", data);
+}
+
+export { buildDailyDigestData, sendDigest, getSuperAdminEmails };
 
 const tasks = [rollupTask, dailyDigestTask, weeklyDigestTask];
 
