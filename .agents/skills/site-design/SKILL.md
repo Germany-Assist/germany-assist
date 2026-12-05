@@ -5,6 +5,12 @@ description: Load when designing, building, restyling, or extending any Germany 
 
 # Designing Germany Assist
 
+> **Pair this with the global `frontend-design` skill.** Before planning any
+> page, component or restyle, load `frontend-design` (installed in
+> `~/.agents/skills/frontend-design/`, from `anthropics/skills`). It decides the
+> aesthetic direction; this playbook decides the product constraints — tokens,
+> stack, light/dark, i18n and accessibility. See `AGENTS.md` → "Frontend work".
+
 This is the design playbook for the product: a relocation and service
 marketplace where people moving to Germany find verified specialists for visas,
 housing, jobs, and the administrative steps around them.

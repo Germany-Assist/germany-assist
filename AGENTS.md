@@ -1,5 +1,33 @@
 # Repository instructions
 
+## Frontend work — load `frontend-design` first
+
+For any frontend change — a new page or component, a restyle, layout,
+typography, colour, motion, or user-facing copy in `client/` — load the
+`frontend-design` skill **before** planning or editing:
+
+```
+skill: frontend-design
+```
+
+It is installed globally (`~/.agents/skills/frontend-design/`, from
+[anthropics/skills](https://github.com/anthropics/skills/tree/main/skills/frontend-design))
+so it applies to every project, and in this repository it outranks the generic
+design instincts of the other design skills.
+
+Then, and only then, load `site-design` for the Germany Assist specifics
+(tokens, routes, light/dark rules, i18n, accessibility). Precedence:
+
+- **`frontend-design`** sets the aesthetic direction: deliberate typography,
+  palette and layout, no templated defaults, one bold moment.
+- **`site-design`** supplies the constraints that are already decided: existing
+  theme tokens, the fixed stack, both colour modes, translation keys, and the
+  E2E/accessibility expectations. It never overrides a product constraint, and
+  `frontend-design` never overrides one either.
+
+Skip this only for non-visual frontend work such as data fetching, routing
+logic, or a pure bug fix that changes no rendered output.
+
 ## Delivery policy — always commit, push and deploy
 
 Every code change in this repository is finished only when it is verified,
