@@ -282,7 +282,7 @@ const ServicesPage = () => {
           );
 
   return (
-    <div className="min-h-screen bg-white text-left">
+    <div className="min-h-screen bg-paper text-left">
       <NavigationBar />
 
       <main

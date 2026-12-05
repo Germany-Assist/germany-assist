@@ -12,7 +12,7 @@ const SignupLayout = ({
 }) => {
   const t = useT();
   return (
-    <div className="flex h-screen flex-col bg-white font-sans text-ink-950">
+    <div className="flex h-screen flex-col bg-paper font-sans text-ink-950">
       <SignupHeader />
 
       <div className="flex h-[calc(100vh-64px)] flex-1 overflow-hidden">
@@ -22,7 +22,7 @@ const SignupLayout = ({
           className={`
  ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
  fixed z-40 flex h-full w-[280px] flex-shrink-0 flex-col
- overflow-y-auto border-r border-paper-line bg-paper-subtle px-6 py-8
+ overflow-y-auto border-r border-ink-200 bg-paper-subtle px-6 py-8
  transition-transform duration-300 ease-in-out
  lg:static lg:translate-x-0
  `}
@@ -39,7 +39,7 @@ const SignupLayout = ({
           />
         )}
 
-        <main className="flex-1 overflow-y-auto bg-white">
+        <main className="flex-1 overflow-y-auto bg-paper">
           <div className="flex min-h-full flex-col items-center px-4 py-10 sm:px-10 sm:py-14">
             <div className="w-full max-w-xl">{children}</div>
           </div>

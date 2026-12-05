@@ -79,10 +79,10 @@ disagree, the live code wins and both the code and this file get corrected.
 
 **"Green-forward editorial."** Resend (resend.com) is still the north star for
 typography and restraint: Inter for the interface, a high-contrast display
-serif for big statements, monospace for micro-labels. The palette is now a
-forest-green system on a clean white canvas: deep green primary actions, pale
-mint section washes, green-tinted hairlines, and small supporting moments of
-amber, blue and red for status. Whitespace, type scale, and hairline rules
+serif for big statements, monospace for micro-labels. The palette is a
+forest-green system on a soft off-white canvas: deep green primary actions,
+white cards, pale-mint section washes, green-tinted hairlines, and small
+supporting moments of amber, blue and red for status. Whitespace, type scale, and hairline rules
 still do most of the work — colour is intentional, not decorative confetti.
 The product should feel like a precise, expensive editorial product that
 happens to handle relocation.
@@ -130,10 +130,13 @@ happens to handle relocation.
     light / green-200 on dark) with hover `solid-hover`. Secondary: white with
     a green-tinted `paper-line` border. Links and eyebrows are green
     (`brand-700`/`brand-800`), not blue or black.
-  - Page: **pure white** (`#FFFFFF`) — never an off-white or dim grey. Section
-    wash `paper-subtle` is pale mint (`#EDF7F1`); borders `paper-line` are
-    green-tinted; headings `ink-950` are a deep green-black; body `ink-600`;
-    muted `ink-400`/`ink-500`.
+  - Page: soft off-white (`paper`, `#F4F7F5`) so cards and controls read as
+    raised; cards stay **pure white** (`white`, `#FFFFFF`). Section wash
+    `paper-subtle` is pale mint (`#E9F1EC`); borders `paper-line`
+    (`#B9D1C2`) are green-tinted, with `ink-200` for chrome (sidebars,
+    topbars) and `ink-300` for interactive controls (buttons, inputs).
+    Headings `ink-950` are a deep green-black; body `ink-600`; muted
+    `ink-400`/`ink-500`.
   - Dark mode: true black page (`#000000`), raised surfaces `white`
     (`#0B0F0D`), leaf-green primary actions with dark labels, and the same
     green-tinted ink scale inverted.
@@ -178,9 +181,10 @@ dark; both are loaded before the app mounts.
   `on-solid` are the primary-action family (forest green on light, leaf green
   on dark). `brand-50…950` is the green accent ramp for links, eyebrows,
   active nav and tinted panels.
-- **Paper scale:** `paper` page canvas, `paper-subtle` section wash,
-  `paper-muted` hover/inset surface, `paper-line` hairline. `white` is the
-  raised-surface token (white in light, a slightly lifted charcoal in dark).
+- **Paper scale:** `paper` page canvas (soft off-white in light, true black
+  in dark), `paper-subtle` section wash, `paper-muted` hover/inset surface,
+  `paper-line` hairline. `white` is the raised-surface token (pure white in
+  light, a slightly lifted charcoal in dark).
 - **Literal tokens:** `fixed-white`/`fixed-black` stay the same in both themes.
   Use them only for chrome that sits on photography or a fixed dark brand
   panel (lightbox controls, media scrims, `SigninLeftPanel`). `black` is also

@@ -8,7 +8,7 @@ import { useT } from "../i18n";
 function NotFoundPage() {
   const t = useT();
   return (
-    <div className="min-h-screen bg-white text-left">
+    <div className="min-h-screen bg-paper text-left">
       <NavigationBar />
 
       <main

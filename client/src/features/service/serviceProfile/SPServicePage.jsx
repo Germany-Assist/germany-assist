@@ -100,7 +100,7 @@ const SPServicePage = () => {
   );
 
   return (
-    <div className="min-h-screen bg-white text-ink-950 pb-20">
+    <div className="min-h-screen bg-paper text-ink-950 pb-20">
       <nav
         aria-label={t("service.profile.breadcrumbAria")}
         className="border-b border-paper-line "

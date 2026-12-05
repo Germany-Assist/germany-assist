@@ -163,7 +163,7 @@ export default function DashboardSidebar({
         ref={sidebarRef}
         id={id}
         aria-label={navLabel}
-        className={`fixed inset-y-0 left-0 z-50 flex w-[276px] max-w-[86vw] flex-col border-r border-paper-line bg-white transition-transform duration-200 ease-out lg:sticky lg:top-0 lg:z-30 lg:h-screen lg:w-[272px] lg:max-w-none lg:shrink-0 lg:translate-x-0 lg:shadow-none ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-[276px] max-w-[86vw] flex-col border-r border-ink-200 bg-white transition-transform duration-200 ease-out lg:sticky lg:top-0 lg:z-30 lg:h-screen lg:w-[272px] lg:max-w-none lg:shrink-0 lg:translate-x-0 lg:shadow-none ${
           mobileOpen
             ? "translate-x-0 shadow-2xl"
             : "-translate-x-full lg:shadow-none"
@@ -339,7 +339,7 @@ export default function DashboardSidebar({
           ))}
         </nav>
 
-        <div className="border-t border-paper-line px-3 py-2.5">
+        <div className="border-t border-ink-200 px-3 py-2.5">
           <NavLink
             to="/"
             onClick={onClose}

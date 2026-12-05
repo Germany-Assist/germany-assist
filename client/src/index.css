@@ -245,7 +245,7 @@
   }
 
   .btn-secondary {
-    @apply btn border border-paper-line bg-white text-ink-900 hover:border-brand-300 hover:bg-brand-50;
+    @apply btn border border-ink-300 bg-white text-ink-900 hover:border-brand-600 hover:bg-brand-50;
   }
 
   .btn-ghost {
@@ -275,7 +275,7 @@
 
   /* Form field: 1px hairline, green focus ring, no glow. */
   .field {
-    @apply min-h-11 w-full rounded-lg border border-paper-line bg-white px-3.5 text-[15px] text-ink-900 outline-none transition-colors placeholder:text-ink-400 focus:border-brand-700 focus:ring-1 focus:ring-brand-700 disabled:cursor-not-allowed disabled:bg-ink-50;
+    @apply min-h-11 w-full rounded-lg border border-ink-300 bg-white px-3.5 text-[15px] text-ink-900 outline-none transition-colors placeholder:text-ink-400 focus:border-brand-700 focus:ring-1 focus:ring-brand-700 disabled:cursor-not-allowed disabled:bg-ink-50;
   }
 
   /* Small metadata line. */
@@ -391,7 +391,7 @@
 .ga-btn-secondary {
   background: rgb(var(--paper));
   color: rgb(var(--ink-900));
-  border-color: rgb(var(--paper-line));
+  border-color: rgb(var(--ink-300));
 }
 .ga-btn-secondary:hover:not(:disabled) {
   border-color: rgb(var(--solid));
@@ -421,7 +421,7 @@
 }
 .ga-input {
   width: 100%;
-  border: 1px solid rgb(var(--paper-line));
+  border: 1px solid rgb(var(--ink-300));
   border-radius: 8px;
   padding: 10px 12px;
   font-family: "Inter", sans-serif;
@@ -441,7 +441,7 @@
   color: rgb(var(--ink-400));
 }
 .ga-tab {
-  border: 1px solid rgb(var(--paper-line));
+  border: 1px solid rgb(var(--ink-300));
   background: rgb(var(--paper));
   color: rgb(var(--ink-500));
   font-family: "Inter", sans-serif;

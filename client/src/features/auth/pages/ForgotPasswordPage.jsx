@@ -256,8 +256,8 @@ const ForgotPasswordPage = () => {
   const isCodeComplete = code.every(Boolean);
 
   return (
-    <div className="min-h-screen bg-white font-sans text-ink-950">
-      <header className="flex h-16 items-center justify-between gap-2 border-b border-paper-line bg-white px-4 sm:px-8">
+    <div className="min-h-screen bg-paper font-sans text-ink-950">
+      <header className="flex h-16 items-center justify-between gap-2 border-b border-ink-200 bg-white px-4 sm:px-8">
         <Link
           to="/"
           className="flex items-center rounded-md no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink-900"

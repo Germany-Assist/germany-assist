@@ -36,7 +36,7 @@ export default function Hero() {
   return (
     <section
       aria-labelledby="hero-title"
-      className="relative overflow-hidden border-b border-paper-line bg-white"
+      className="relative overflow-hidden border-b border-paper-line bg-paper"
     >
       {/* Quiet dot grid, the only decoration in the hero. */}
       <div

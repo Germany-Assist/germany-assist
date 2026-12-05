@@ -8,7 +8,7 @@ import { useT } from "../../../i18n";
 const SignupHeader = () => {
   const t = useT();
   return (
-    <header className="flex h-16 items-center justify-between gap-2 border-b border-paper-line bg-white px-4 sm:px-8">
+    <header className="flex h-16 items-center justify-between gap-2 border-b border-ink-200 bg-white px-4 sm:px-8">
       <Link
         to="/"
         className="flex min-w-0 items-center rounded-md no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink-900"

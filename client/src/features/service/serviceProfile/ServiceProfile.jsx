@@ -316,7 +316,7 @@ const ServiceProfile = ({ previewData = null }) => {
       <div
         role="status"
         aria-live="polite"
-        className="min-h-screen bg-white flex items-center justify-center"
+        className="min-h-screen bg-paper flex items-center justify-center"
       >
         <Loader2
           className="animate-spin motion-reduce:animate-none text-ink-900"
@@ -363,7 +363,7 @@ const ServiceProfile = ({ previewData = null }) => {
   const providerInitial = providerName?.charAt(0)?.toUpperCase() || "P";
 
   return (
-    <div className="relative min-h-screen bg-white pb-28 text-start text-ink-950 lg:pb-20">
+    <div className="relative min-h-screen bg-paper pb-28 text-start text-ink-950 lg:pb-20">
       {!previewData && <NavigationBar />}
       <ShareSheet
         isOpen={isShareOpen}
@@ -399,7 +399,7 @@ const ServiceProfile = ({ previewData = null }) => {
       {/* Breadcrumb Header */}
       <nav
         aria-label={t("service.profile.breadcrumbAria")}
-        className="sticky top-16 z-30 border-b border-paper-line bg-white/90 backdrop-blur-xl lg:top-[72px]"
+        className="sticky top-16 z-30 border-b border-ink-200 bg-white/90 backdrop-blur-xl lg:top-[72px]"
       >
         <div className="mx-auto flex h-14 max-w-[1240px] items-center justify-between gap-2 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-2 text-[13px]">

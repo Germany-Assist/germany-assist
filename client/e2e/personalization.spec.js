@@ -149,27 +149,43 @@ test.describe("language and theme consistency", () => {
     await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
   });
 
-  test("a stale dark preference cannot break page styling", async ({ page }) => {
+  test("theme preference is authoritative and survives navigation", async ({
+    page,
+  }) => {
     await installApiMocks(page, { role: "client" });
     await page.addInitScript(() => {
+      // The old light-only build used this key; it must not override ga_theme.
       window.localStorage.setItem("theme", "dark");
     });
 
     await page.goto("/services");
     await expect(page.locator("html")).not.toHaveClass(/(^|\s)dark(\s|$)/);
-    await expect(page.getByRole("button", { name: /switch to dark theme/i })).toHaveCount(
-      0,
-    );
-    const servicesBackground = await page.evaluate(
-      () => getComputedStyle(document.body).backgroundColor,
-    );
-    expect(servicesBackground).toBe("rgb(255, 255, 255)");
+    await expect(
+      page.getByRole("button", { name: /switch to dark mode/i }).first(),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => getComputedStyle(document.body).backgroundColor,
+      ),
+    ).toBe("rgb(244, 247, 245)");
+
+    await page
+      .getByRole("button", { name: /switch to dark mode/i })
+      .first()
+      .click();
+    await expect(page.locator("html")).toHaveClass(/(^|\s)dark(\s|$)/);
+    expect(
+      await page.evaluate(
+        () => getComputedStyle(document.body).backgroundColor,
+      ),
+    ).toBe("rgb(0, 0, 0)");
 
     await page.goto("/dashboard");
-    await expect(page.locator("html")).not.toHaveClass(/(^|\s)dark(\s|$)/);
-    const dashboardBackground = await page.evaluate(
-      () => getComputedStyle(document.body).backgroundColor,
-    );
-    expect(dashboardBackground).toBe("rgb(255, 255, 255)");
+    await expect(page.locator("html")).toHaveClass(/(^|\s)dark(\s|$)/);
+    expect(
+      await page.evaluate(
+        () => getComputedStyle(document.body).backgroundColor,
+      ),
+    ).toBe("rgb(0, 0, 0)");
   });
 });

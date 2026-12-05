@@ -71,7 +71,7 @@ const FOUNDERS = [
 const AboutPage = () => {
   const t = useT();
   return (
-    <div className="min-h-screen bg-white text-left">
+    <div className="min-h-screen bg-paper text-left">
       <NavigationBar />
 
       <main id="main-content" className="scroll-mt-16 lg:scroll-mt-20">

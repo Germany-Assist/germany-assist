@@ -7,7 +7,7 @@ import { useT } from "../i18n";
 export default function ForbiddenPage() {
   const t = useT();
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-paper">
       <NavigationBar />
       <main
         id="main-content"

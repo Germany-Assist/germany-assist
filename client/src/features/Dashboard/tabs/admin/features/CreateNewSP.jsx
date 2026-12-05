@@ -57,7 +57,7 @@ const CreateNewSP = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white text-ink-950 transition-colors duration-500">
+    <div className="min-h-screen bg-paper text-ink-950 transition-colors duration-500">
       <StatusModal {...statusCon} />
       {/* Top Navigation Bar */}
       <nav className="border-b border-paper-line px-8 py-4 flex items-center justify-between sticky top-0 bg-white/80 backdrop-blur-md z-10">

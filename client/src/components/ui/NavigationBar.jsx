@@ -92,7 +92,7 @@ const NavigationBar = () => {
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-50 w-full border-b border-paper-line bg-white/90 backdrop-blur-xl"
+      className="sticky top-0 z-50 w-full border-b border-ink-200 bg-white/90 backdrop-blur-xl"
     >
       <a
         href="#main-content"
@@ -186,7 +186,7 @@ const NavigationBar = () => {
         aria-label={t("public.nav.mobile", "Mobile navigation")}
         className={`${
           menuOpen ? "block" : "hidden"
-        } absolute inset-x-0 top-full border-b border-paper-line bg-white lg:hidden`}
+        } absolute inset-x-0 top-full border-b border-ink-200 bg-white lg:hidden`}
       >
         <div className="mx-auto max-w-[1240px] px-4 py-4 sm:px-6">
           <div className="flex flex-col">
@@ -195,7 +195,7 @@ const NavigationBar = () => {
                 key={item.to}
                 to={item.to}
                 onClick={() => closeMenu()}
-                className={`${getLinkStyles(item.to)} w-full justify-between rounded-none border-b border-paper-line/70 px-1`}
+                className={`${getLinkStyles(item.to)} w-full justify-between rounded-none border-b border-ink-200/70 px-1`}
                 aria-current={isActivePath(item.to) ? "page" : undefined}
               >
                 {t(item.key)}
@@ -205,7 +205,7 @@ const NavigationBar = () => {
               <Link
                 to="/jobs"
                 onClick={() => closeMenu()}
-                className={`${getLinkStyles("/jobs")} w-full justify-between rounded-none border-b border-paper-line/70 px-1`}
+                className={`${getLinkStyles("/jobs")} w-full justify-between rounded-none border-b border-ink-200/70 px-1`}
               >
                 {t("nav.jobs")}
                 <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500">

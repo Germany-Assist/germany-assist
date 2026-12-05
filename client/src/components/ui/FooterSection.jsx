@@ -28,7 +28,7 @@ function FooterSection() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="w-full border-t border-paper-line bg-paper-subtle px-4 pb-10 pt-16 text-ink-700 sm:px-6 md:px-8">
+    <footer className="w-full border-t border-ink-200 bg-paper-subtle px-4 pb-10 pt-16 text-ink-700 sm:px-6 md:px-8">
       <div className="mx-auto max-w-[1240px]">
         <div className="grid grid-cols-1 gap-12 md:grid-cols-12">
           <div className="md:col-span-6">

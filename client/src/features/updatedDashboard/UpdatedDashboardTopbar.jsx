@@ -61,8 +61,8 @@ export default function UpdatedDashboardTopbar({
     width: "44px",
     height: "44px",
     borderRadius: "10px",
-    border: "1px solid rgb(var(--ink-900) / 0.10)",
-    background: "rgb(var(--paper))",
+    border: "1px solid rgb(var(--ink-900) / 0.16)",
+    background: "rgb(var(--white))",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
@@ -76,8 +76,8 @@ export default function UpdatedDashboardTopbar({
     <header
       className="topbar"
       style={{
-        background: "rgb(var(--paper))",
-        borderBottom: "1px solid rgb(var(--ink-900) / 0.10)",
+        background: "rgb(var(--white))",
+        borderBottom: "1px solid rgb(var(--ink-900) / 0.16)",
         padding: "0 14px",
         display: "flex",
         alignItems: "center",

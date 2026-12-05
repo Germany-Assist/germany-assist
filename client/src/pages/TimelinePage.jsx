@@ -89,7 +89,7 @@ const TimelinePage = () => {
   const end = formatDate(timeline.endDate);
 
   return (
-    <div className="min-h-screen bg-white text-start text-ink-900">
+    <div className="min-h-screen bg-paper text-start text-ink-900">
       <NavigationBar />
 
       <main className="mx-auto max-w-[900px] px-4 pb-20 pt-28 sm:px-6">

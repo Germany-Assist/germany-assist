@@ -36,7 +36,7 @@ const ServiceProfileAdmin = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="min-h-screen bg-paper flex items-center justify-center">
         <Loader2 className="animate-spin text-ink-900" size={32} />
       </div>
     );
@@ -71,7 +71,7 @@ const ServiceProfileAdmin = () => {
       : data.timelines || data.Timelines || [];
 
   return (
-    <div className="min-h-screen bg-white text-ink-950 pb-20 relative transition-colors duration-500">
+    <div className="min-h-screen bg-paper text-ink-950 pb-20 relative transition-colors duration-500">
       <NavigationBar />
 
       {/* Breadcrumb Header - Read Only */}

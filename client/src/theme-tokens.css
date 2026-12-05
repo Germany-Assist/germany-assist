@@ -15,19 +15,19 @@
      botanical without tinting body copy. */
   --ink-50: 243 249 245;
   --ink-100: 230 240 234;
-  --ink-200: 210 226 216;
-  --ink-300: 180 201 189;
+  --ink-200: 176 203 190;
+  --ink-300: 155 184 167;
   --ink-400: 115 145 128;
-  --ink-500: 91 118 104;
+  --ink-500: 86 112 98;
   --ink-600: 74 101 87;
   --ink-700: 52 77 64;
   --ink-800: 32 56 44;
   --ink-900: 18 38 28;
   --ink-950: 7 23 16;
-  --paper: 255 255 255;
-  --paper-subtle: 237 247 241;
-  --paper-muted: 223 238 229;
-  --paper-line: 205 227 213;
+  --paper: 244 247 245;
+  --paper-subtle: 233 241 236;
+  --paper-muted: 220 233 225;
+  --paper-line: 185 209 194;
   --white: 255 255 255;
   /* Primary action: forest green with white labels. */
   --solid: 22 101 52;

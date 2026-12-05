@@ -50,7 +50,7 @@ export default function EventsPage() {
   }, [load]);
 
   return (
-    <div className="min-h-screen bg-white text-left selection:bg-solid-strong selection:text-white">
+    <div className="min-h-screen bg-paper text-left selection:bg-solid-strong selection:text-white">
       <NavigationBar />
 
       <main id="main-content" className="scroll-mt-16 lg:scroll-mt-20">

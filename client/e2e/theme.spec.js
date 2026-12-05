@@ -46,7 +46,7 @@ test("light/dark switch persists across reloads and routes", async ({ page }) =>
     await page.evaluate(
       () => getComputedStyle(document.body).backgroundColor,
     ),
-  ).toBe("rgb(255, 255, 255)");
+  ).toBe("rgb(244, 247, 245)");
   expect(await page.evaluate(() => localStorage.getItem("ga_theme"))).toBe(
     "light",
   );

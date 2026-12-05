@@ -20,7 +20,7 @@ function MaintenancePage({ nav = true, eyebrow, title, description }) {
   const Shell = nav ? "main" : "section";
 
   return (
-    <div className={`${nav ? "min-h-screen" : ""} bg-white text-left`}>
+    <div className={`${nav ? "min-h-screen" : ""} bg-paper text-left`}>
       {nav && <NavigationBar />}
 
       <Shell

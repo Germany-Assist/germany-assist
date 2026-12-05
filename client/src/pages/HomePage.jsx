@@ -95,7 +95,7 @@ const HomePage = () => {
   const showCatalogue = memberView ? Boolean(profile) && !hideCatalogue : true;
 
   return (
-    <div className="min-h-screen bg-white text-left selection:bg-ink-200/60">
+    <div className="min-h-screen bg-paper text-left selection:bg-ink-200/60">
       <NavigationBar />
       <main id="main-content" className="scroll-mt-16 lg:scroll-mt-20">
         {memberView ? (
