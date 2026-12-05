@@ -8,7 +8,7 @@ export const cx = (...parts) => parts.filter(Boolean).join(" ");
 
 const BUTTON_VARIANTS = {
   primary:
-    "bg-ink-900 text-white border border-ink-900 hover:bg-ink-950 hover:border-ink-950",
+    "bg-solid text-white border border-solid hover:bg-solid-strong hover:border-solid-strong",
   secondary:
     "border border-paper-line bg-white text-ink-700 hover:border-ink-300 hover:text-ink-950",
   ghost:
@@ -482,7 +482,7 @@ export function Field({
 }
 
 export const inputClasses =
-  "block min-h-11 w-full rounded-lg border border-paper-line bg-white px-3.5 py-2.5 text-[14px] text-ink-950 placeholder:text-ink-400 focus:border-ink-900 focus:outline-none focus:ring-1 focus:ring-ink-900 disabled:bg-ink-50 disabled:text-ink-500";
+  "block min-h-11 w-full rounded-lg border border-paper-line bg-white px-3.5 py-2.5 text-[14px] text-ink-950 placeholder:text-ink-400 focus:border-brand-700 focus:outline-none focus:ring-1 focus:ring-brand-700 disabled:bg-ink-50 disabled:text-ink-500";
 
 export function Input({ className = "", ...props }) {
   return <input className={cx(inputClasses, className)} {...props} />;
@@ -526,7 +526,7 @@ export function Avatar({ src, name = "", size = "md", className = "" }) {
   return (
     <span
       className={cx(
-        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-ink-900 font-medium text-white",
+        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-solid font-medium text-white",
         sizes[size] || sizes.md,
         className,
       )}

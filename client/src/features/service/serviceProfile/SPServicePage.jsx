@@ -202,7 +202,7 @@ const SPServicePage = () => {
                 </p>
               </div>
               <div
-                className="h-14 w-14 bg-ink-950 rounded-full flex items-center justify-center text-white text-xl font-bold"
+                className="h-14 w-14 bg-solid-strong rounded-full flex items-center justify-center text-white text-xl font-bold"
                 aria-hidden="true"
               >
                 {(provider?.name || "S").charAt(0).toUpperCase()}

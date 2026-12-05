@@ -109,7 +109,7 @@ export default function PathStep({ step, done, onToggle }) {
                     className="flex items-start gap-2 text-sm text-ink-700"
                   >
                     <span
-                      className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ink-900"
+                      className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-solid"
                       aria-hidden="true"
                     />
                     <span>{document}</span>

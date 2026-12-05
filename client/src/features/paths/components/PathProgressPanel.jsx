@@ -87,7 +87,7 @@ export default function PathProgressPanel({ path, summary, onReset }) {
           )}
         >
           <div
-            className="h-full rounded-full bg-ink-900 transition-all duration-500 ease-elegant"
+            className="h-full rounded-full bg-solid transition-all duration-500 ease-elegant"
             style={{ width: `${summary.percent}%` }}
           />
         </div>
@@ -138,7 +138,7 @@ export default function PathProgressPanel({ path, summary, onReset }) {
                 <span
                   className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
                     badge.earned
-                      ? "bg-ink-900 text-white"
+                      ? "bg-solid text-white"
                       : "bg-ink-100 text-ink-500"
                   }`}
                   aria-hidden="true"

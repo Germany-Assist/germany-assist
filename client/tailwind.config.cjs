@@ -121,10 +121,29 @@ module.exports = {
         fixed: {
           white: "#ffffff",
           black: "#000000",
+          brand: "#052e16",
         },
-        // Solid brand action tokens.
+        // Solid brand action tokens. Forest green on white; leaf green on
+        // true black in dark mode.
         solid: channel("solid"),
+        "solid-hover": channel("solid-hover"),
+        "solid-strong": channel("solid-strong"),
         "on-solid": channel("on-solid"),
+        // Green brand ramp used for accents, links, active nav and eyebrows.
+        brand: {
+          DEFAULT: channel("c-green-700"),
+          50: channel("c-green-50"),
+          100: channel("c-green-100"),
+          200: channel("c-green-200"),
+          300: channel("c-green-300"),
+          400: channel("c-green-400"),
+          500: channel("c-green-500"),
+          600: channel("c-green-600"),
+          700: channel("c-green-700"),
+          800: channel("c-green-800"),
+          900: channel("c-green-900"),
+          950: channel("c-green-950"),
+        },
         accent: {
           DEFAULT: channel("accent"), // decoration only
           soft: channel("accent-soft"),

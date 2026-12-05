@@ -1,7 +1,7 @@
 import React from "react";
 
 const colors = {
-  active: "bg-ink-900",
+  active: "bg-solid",
   pending: "bg-amber-500",
   completed: "bg-emerald-500",
   disputed: "bg-red-500",

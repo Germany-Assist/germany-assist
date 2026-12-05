@@ -779,7 +779,7 @@ export default function SignedInHome() {
                   <MessageSquare className="h-4 w-4" aria-hidden="true" />
                   {t("home.openMessages", "Open messages")}
                   {unreadMessages > 0 && (
-                    <span className="inline-flex min-w-[20px] items-center justify-center rounded-full bg-ink-900 px-1.5 font-mono text-[11px] font-semibold leading-5 text-white">
+                    <span className="inline-flex min-w-[20px] items-center justify-center rounded-full bg-solid px-1.5 font-mono text-[11px] font-semibold leading-5 text-white">
                       {unreadMessages}
                     </span>
                   )}
@@ -795,7 +795,7 @@ export default function SignedInHome() {
 
           <div className="rounded-2xl border border-paper-line bg-white p-5">
             <div className="flex items-center gap-3 border-b border-ink-100 pb-4">
-              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ink-900 font-mono text-[12px] font-medium text-white">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-solid font-mono text-[12px] font-medium text-white">
                 {initials(profile)}
               </span>
               <span className="min-w-0 flex-1">

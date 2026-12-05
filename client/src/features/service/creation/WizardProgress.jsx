@@ -32,7 +32,7 @@ const WizardProgress = ({ currentStep }) => {
               <span
                 className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border font-mono text-[11px] transition-colors ${
                   isDone
-                    ? "border-ink-900 bg-ink-900 text-white"
+                    ? "border-solid bg-solid text-white"
                     : isCurrent
                       ? "border-ink-900 bg-white text-ink-950"
                       : "border-paper-line bg-white text-ink-400"
@@ -63,7 +63,7 @@ const WizardProgress = ({ currentStep }) => {
               {stepNum < steps.length && (
                 <span
                   className={`mx-1 h-px min-w-3 flex-1 ${
-                    currentStep > stepNum ? "bg-ink-900" : "bg-paper-line"
+                    currentStep > stepNum ? "bg-solid" : "bg-paper-line"
                   }`}
                   aria-hidden="true"
                 />

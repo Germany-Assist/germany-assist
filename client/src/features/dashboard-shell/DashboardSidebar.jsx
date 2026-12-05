@@ -180,7 +180,7 @@ export default function DashboardSidebar({
               src={profile?.image}
               name={displayName}
               size={36}
-              style={{ borderRadius: "10px", background: "rgb(var(--ink-900))", color: "rgb(var(--paper))" }}
+              style={{ borderRadius: "10px", background: "rgb(var(--solid))", color: "rgb(var(--on-solid))" }}
             />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-semibold tracking-[-0.01em] text-ink-950">
@@ -268,7 +268,7 @@ export default function DashboardSidebar({
                               className={`ms-auto inline-flex min-w-[18px] items-center justify-center rounded-full px-1.5 font-mono text-[10px] font-semibold leading-4 ${
                                 item.badge === "verification"
                                   ? "bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200"
-                                  : "bg-ink-900 text-white"
+                                  : "bg-solid text-white"
                               }`}
                             >
                               {badgeValue}

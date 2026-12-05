@@ -10,26 +10,31 @@
 
 :root {
   color-scheme: light;
-  /* Core brand system: invertible neutral tokens. */
-  --ink-50: 247 247 247;
-  --ink-100: 235 236 237;
-  --ink-200: 221 221 221;
-  --ink-300: 196 196 196;
-  --ink-400: 160 160 160;
-  --ink-500: 108 108 108;
-  --ink-600: 83 83 83;
-  --ink-700: 58 58 58;
-  --ink-800: 27 27 27;
-  --ink-900: 10 10 10;
-  --ink-950: 0 0 0;
+  /* Core brand system: a forest-green family on a clean white canvas.
+     Neutrals carry a faint green undertone so the site feels warm and
+     botanical without tinting body copy. */
+  --ink-50: 243 249 245;
+  --ink-100: 230 240 234;
+  --ink-200: 210 226 216;
+  --ink-300: 180 201 189;
+  --ink-400: 115 145 128;
+  --ink-500: 91 118 104;
+  --ink-600: 74 101 87;
+  --ink-700: 52 77 64;
+  --ink-800: 32 56 44;
+  --ink-900: 18 38 28;
+  --ink-950: 7 23 16;
   --paper: 255 255 255;
-  --paper-subtle: 250 250 250;
-  --paper-muted: 245 245 245;
-  --paper-line: 235 236 237;
+  --paper-subtle: 237 247 241;
+  --paper-muted: 223 238 229;
+  --paper-line: 205 227 213;
   --white: 255 255 255;
-  --solid: 10 10 10;
+  /* Primary action: forest green with white labels. */
+  --solid: 22 101 52;
+  --solid-hover: 20 83 45;
+  --solid-strong: 5 46 22;
   --on-solid: 255 255 255;
-  --focus: 10 10 10;
+  --focus: 22 101 52;
   --accent: 0 163 255;
   --accent-soft: 0 126 230;
   --scrim: 0 0 0;
@@ -281,26 +286,29 @@
 
 .dark {
   color-scheme: dark;
-  /* Inverted neutral system. Surfaces get slightly lighter as they rise. */
-  --ink-50: 26 26 26;
-  --ink-100: 38 38 38;
-  --ink-200: 51 51 51;
-  --ink-300: 74 74 74;
-  --ink-400: 111 111 111;
-  --ink-500: 143 143 143;
-  --ink-600: 163 163 163;
-  --ink-700: 199 199 199;
-  --ink-800: 224 224 224;
-  --ink-900: 245 245 245;
-  --ink-950: 250 250 250;
-  --paper: 10 10 10;
-  --paper-subtle: 16 16 16;
-  --paper-muted: 26 26 26;
-  --paper-line: 42 42 42;
-  --white: 17 17 17;
-  --solid: 245 245 245;
-  --on-solid: 17 17 17;
-  --focus: 245 245 245;
+  /* True black canvas with green-tinted raised surfaces. Text and lines are
+     lightened, and primary actions use a bright leaf green with dark labels. */
+  --ink-50: 14 26 19;
+  --ink-100: 22 38 29;
+  --ink-200: 32 54 42;
+  --ink-300: 46 74 59;
+  --ink-400: 74 107 89;
+  --ink-500: 109 143 124;
+  --ink-600: 143 174 156;
+  --ink-700: 178 202 187;
+  --ink-800: 204 222 211;
+  --ink-900: 230 242 234;
+  --ink-950: 244 250 246;
+  --paper: 0 0 0;
+  --paper-subtle: 7 18 12;
+  --paper-muted: 15 26 20;
+  --paper-line: 30 43 36;
+  --white: 11 15 13;
+  --solid: 187 247 208;
+  --solid-hover: 134 239 172;
+  --solid-strong: 74 222 128;
+  --on-solid: 4 20 10;
+  --focus: 187 247 208;
   --accent: 56 189 248;
   --accent-soft: 14 165 233;
   --scrim: 0 0 0;

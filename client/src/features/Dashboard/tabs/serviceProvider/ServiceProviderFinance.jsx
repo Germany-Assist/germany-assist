@@ -187,8 +187,8 @@ const ServiceProviderFinance = () => {
 
   if (loading)
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[rgb(var(--ink-900))]">
-        <Loader2 className="animate-spin text-zinc-700" size={40} />
+      <div className="min-h-screen flex items-center justify-center bg-paper-subtle">
+        <Loader2 className="animate-spin text-brand-700" size={40} />
       </div>
     );
 

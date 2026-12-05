@@ -49,9 +49,9 @@ const NavigationBar = () => {
     const baseStyles =
       "inline-flex min-h-11 items-center rounded-full px-3.5 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900";
     if (isActivePath(path)) {
-      return `${baseStyles} font-medium text-ink-900`;
+      return `${baseStyles} font-medium text-brand-800`;
     }
-    return `${baseStyles} text-ink-500 hover:text-ink-900`;
+    return `${baseStyles} text-ink-500 hover:text-brand-800`;
   };
 
   useEffect(() => {
@@ -96,7 +96,7 @@ const NavigationBar = () => {
     >
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-ink-900 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-solid focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
       >
         {t("common.skipToContent")}
       </a>

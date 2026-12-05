@@ -102,7 +102,7 @@ const ServiceCard = ({
           }}
         />
         {serviceProvider && (
-          <span className="absolute left-3 top-3 max-w-[72%] truncate rounded-full bg-white/95 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-700 backdrop-blur">
+          <span className="absolute left-3 top-3 max-w-[72%] truncate rounded-full bg-solid/95 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-on-solid backdrop-blur">
             {serviceProvider}
           </span>
         )}
@@ -121,7 +121,7 @@ const ServiceCard = ({
             {hasReviews ? (
               <>
                 <Star
-                  className="h-3.5 w-3.5 text-ink-900"
+                  className="h-3.5 w-3.5 text-amber-500"
                   fill="currentColor"
                   aria-hidden="true"
                 />
@@ -147,7 +147,7 @@ const ServiceCard = ({
                 <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500">
                   {t("service.catalogue.from")}
                 </p>
-                <p className="mt-1 text-lg font-medium tracking-[-0.01em] text-ink-900">
+                <p className="mt-1 text-lg font-medium tracking-[-0.01em] text-brand-800">
                   {minPriceLabel}
                   <span className="ml-1 align-middle font-mono text-[10px] uppercase tracking-[0.08em] text-ink-500">
                     EUR
@@ -173,7 +173,7 @@ const ServiceCard = ({
           </div>
 
           <span
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-paper-line text-ink-900 transition-colors group-hover:border-ink-900 group-hover:bg-ink-900 group-hover:text-white"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-paper-line text-ink-900 transition-colors group-hover:border-solid group-hover:bg-solid group-hover:text-white"
             aria-hidden="true"
           >
             <ArrowUpRight className="h-4 w-4" />
@@ -184,7 +184,7 @@ const ServiceCard = ({
   );
 
   const cardClassName =
-    "flex h-full flex-col overflow-hidden rounded-2xl border border-paper-line bg-white transition-colors duration-300 group-hover:border-ink-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900";
+    "flex h-full flex-col overflow-hidden rounded-2xl border border-paper-line bg-white transition-colors duration-300 group-hover:border-brand-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900";
 
   return (
     <article className="group relative h-full w-full">

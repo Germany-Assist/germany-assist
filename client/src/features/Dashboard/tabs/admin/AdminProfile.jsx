@@ -37,7 +37,7 @@ const AdminProfile = () => {
                 </div>
               )}
             </div>
-            <label className="absolute bottom-0 right-0 bg-ink-500 text-white p-2 rounded-full cursor-pointer shadow-md hover:bg-ink-900 transition">
+            <label className="absolute bottom-0 right-0 bg-ink-500 text-white p-2 rounded-full cursor-pointer shadow-md hover:bg-solid transition">
               <input
                 type="file"
                 accept="image/*"

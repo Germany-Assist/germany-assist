@@ -41,7 +41,7 @@ const CreationSuccess = ({ serviceId, isEditMode, status }) => {
 
   return (
     <div className="flex flex-col items-center justify-center px-4 py-14 text-center">
-      <div className="mb-8 flex h-16 w-16 items-center justify-center rounded-full bg-ink-900 text-white">
+      <div className="mb-8 flex h-16 w-16 items-center justify-center rounded-full bg-solid text-white">
         <Icon size={26} strokeWidth={1.5} aria-hidden="true" />
       </div>
 

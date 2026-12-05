@@ -3,7 +3,7 @@ import React from "react";
 import { useT } from "../../../i18n/index.jsx";
 
 const VARIANTS = {
-  primary: "border-ink-900 bg-ink-900 text-white hover:bg-ink-700",
+  primary: "border-solid bg-solid text-white hover:bg-solid-hover",
   secondary:
     "border-paper-line bg-white text-ink-600 hover:border-ink-300 hover:text-ink-950",
   success:

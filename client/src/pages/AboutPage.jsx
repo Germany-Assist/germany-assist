@@ -202,14 +202,14 @@ const AboutPage = () => {
         </section>
 
         <section className="px-4 py-16 sm:px-6 sm:py-24">
-          <div className="mx-auto max-w-[1240px] overflow-hidden rounded-2xl bg-ink-950 px-7 py-14 text-center sm:px-12 sm:py-20">
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-500">
+          <div className="mx-auto max-w-[1240px] overflow-hidden rounded-2xl bg-fixed-brand px-7 py-14 text-center sm:px-12 sm:py-20">
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-fixed-white/60">
               {t("public.about.startEyebrow", "Next step")}
             </p>
-            <h2 className="mx-auto mt-5 max-w-[18ch] font-display text-4xl leading-[0.98] tracking-[-0.01em] text-white sm:text-6xl">
+            <h2 className="mx-auto mt-5 max-w-[18ch] font-display text-4xl leading-[0.98] tracking-[-0.01em] text-fixed-white sm:text-6xl">
               {t("public.about.startTitle", "Start your journey")}
             </h2>
-            <p className="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-ink-300">
+            <p className="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-fixed-white/75">
               {t(
                 "public.about.startBody",
                 "Browse approved services from verified providers, or create a free account to save services and register for live events.",
@@ -218,14 +218,14 @@ const AboutPage = () => {
             <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link
                 to="/services"
-                className="btn min-h-12 bg-white px-6 text-[15px] text-ink-950 hover:bg-ink-100"
+                className="btn min-h-12 bg-fixed-white px-6 text-[15px] text-fixed-brand hover:bg-fixed-white/90"
               >
                 {t("home.browseServices")}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 to="/signup"
-                className="inline-flex min-h-11 items-center px-1 text-[15px] font-medium text-white underline decoration-white/30 underline-offset-[6px] hover:decoration-white"
+                className="inline-flex min-h-11 items-center px-1 text-[15px] font-medium text-fixed-white underline decoration-fixed-white/30 underline-offset-[6px] hover:decoration-fixed-white"
               >
                 {t("public.about.getStarted", "Get started free")}
               </Link>

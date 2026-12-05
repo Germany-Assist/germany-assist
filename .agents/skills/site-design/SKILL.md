@@ -77,12 +77,15 @@ disagree, the live code wins and both the code and this file get corrected.
 
 ## Design language
 
-**"Editorial monochrome."** Resend (resend.com) is the north star: Inter for
-the interface, a high-contrast display serif for big statements, monospace for
-micro-labels, and a black / white / `#EBECED` palette with almost no colour.
-Whitespace, type scale, and hairline rules do the work — not gradients, glows,
-coloured shadows, or a wall of tinted cards. The product should feel like a
-precise, expensive editorial product that happens to handle relocation.
+**"Green-forward editorial."** Resend (resend.com) is still the north star for
+typography and restraint: Inter for the interface, a high-contrast display
+serif for big statements, monospace for micro-labels. The palette is now a
+forest-green system on a clean white canvas: deep green primary actions, pale
+mint section washes, green-tinted hairlines, and small supporting moments of
+amber, blue and red for status. Whitespace, type scale, and hairline rules
+still do most of the work — colour is intentional, not decorative confetti.
+The product should feel like a precise, expensive editorial product that
+happens to handle relocation.
 
 - **Three typefaces, three jobs:**
   - **Inter** (`font-sans`) for every piece of UI: body copy, labels, buttons,
@@ -97,51 +100,59 @@ precise, expensive editorial product that happens to handle relocation.
 - **Identity motifs (use sparingly — they make the product ours):**
   - The **relocation plan card** is a product panel, not a marketing card: a
     mono top bar (`relocation.plan`), three dots, a hairline divider system, a
-    thin progress bar, black check circles, and a quiet mono status. It appears
+    thin progress bar, green check circles, and a quiet mono status. It appears
     in the hero and can be reused wherever progress is the point.
-  - **Verification signals** — a black check in a white circle or a hairline
+  - **Verification signals** — a green check in a white circle or a hairline
     pill reading "Verified specialist". Only show a verification signal when
     the backend actually says the account is verified.
-  - The **provider chip over imagery** on service cards: white/95 pill,
-    monospace uppercase, no colour.
+  - The **provider chip over imagery** on service cards: forest-green/95 pill
+    with white (light) or near-black (dark) monospace uppercase text.
   - **Status labels** — a small dot plus an uppercase mono label. Colour is
     always paired with text, never the only signal.
-  - A **masked dot grid** behind the hero only. The rest of the page is white
-    or `paper-subtle`.
-  - **Trust strip** on the guest home: three hairline-divided columns with
-    `01 / 02 / 03` mono numbers. No floating cards, no logos we do not have.
+  - A **masked dot grid** behind the hero only. The rest of the page is pure
+    white or the pale-mint `paper-subtle` wash.
+  - **Trust strip** on the guest home: three hairline-divided columns on a
+    pale-mint band with green `01 / 02 / 03` mono numbers and green icon
+    circles. No floating cards, no logos we do not have.
 - **Shape:** `rounded-2xl` cards and panels, `rounded-lg` inputs and app
   controls, `rounded-full` for marketing buttons, pills and avatars. Borders
   are 1px `paper-line`. Shadows are nearly absent: `shadow-soft` is allowed
   for the floating hero product panel and for popovers; never use coloured
   shadows, glassmorphism, or a 2px hover lift.
-- **Type behaviour:** headings are tight (`tracking-[-0.01em]`) and near-black;
+- **Type behaviour:** headings are tight (`tracking-[-0.01em]`) and deep
+  green-black;
   body is `text-[15px]`/`16px` with `leading-relaxed` in `ink-500`/`ink-600`.
   Micro-labels appear once per block, never on every line. Compose sections as
   `eyebrow → display heading → one paragraph → action`, separated by
   `border-paper-line`.
 - **Colour:**
-  - Primary action: **ink-900** (`#0a0a0a`) with white text, hover `ink-700`.
-    Secondary: white with a `paper-line` border. Links are black with an
-    underline offset, not blue.
-  - Page: white; section wash `paper-subtle` (`#fafafa`); borders `paper-line`
-    (`#EBECED`); headings `ink-950`; body `ink-600`; muted `ink-400`/`ink-500`.
-  - `accent` (#00A3FF) survives as a tiny decorative accent — a chart line or
-    focus detail — and is never a button, body text, or large fill.
-  - Semantic states: emerald = verified/approved/live/success, amber =
-    pending/in-progress, red = rejected/refunded/error/destructive. Blue is no
-    longer a brand colour; if it appears at all it means "informational".
-  - Gradients are gone from brand surfaces. The only exceptions are functional
-    overlays (image scrims) and the masked dot grid. `sky-*` and `slate-*`
-    classes are migration debt: converge on `ink-*` and `paper-*` whenever you
-    touch a file.
+  - Primary action: **forest green** (`bg-solid text-on-solid`, green-800 on
+    light / green-200 on dark) with hover `solid-hover`. Secondary: white with
+    a green-tinted `paper-line` border. Links and eyebrows are green
+    (`brand-700`/`brand-800`), not blue or black.
+  - Page: **pure white** (`#FFFFFF`) — never an off-white or dim grey. Section
+    wash `paper-subtle` is pale mint (`#EDF7F1`); borders `paper-line` are
+    green-tinted; headings `ink-950` are a deep green-black; body `ink-600`;
+    muted `ink-400`/`ink-500`.
+  - Dark mode: true black page (`#000000`), raised surfaces `white`
+    (`#0B0F0D`), leaf-green primary actions with dark labels, and the same
+    green-tinted ink scale inverted.
+  - `accent` (#00A3FF) survives as a tiny informational/decorative accent — a
+    chart line or focus detail — and is never a primary button.
+  - Semantic states: green = verified/approved/live/success, amber =
+    pending/rating, red = rejected/refunded/error/destructive, blue =
+    informational.
+  - Gradients are still out of brand surfaces. The only exceptions are
+    functional overlays (image scrims) and the masked dot grid. `sky-*` and
+    `slate-*` classes are migration debt: converge on `ink-*`, `paper-*`,
+    `brand-*` and the semantic families whenever you touch a file.
 - **Layout:** public pages use `max-w-[1240px] mx-auto px-4 sm:px-6` with
   `py-16 sm:py-24` section rhythm. The guest hero is a two-column grid from
   `lg` with the headline on the left and the plan panel on the right, stacking
   to one column on phones. Auth uses a black brand panel (serif statement +
   numbered mono feature list) from `lg` and a 400px form column. Dashboards use
-  a white sidebar with a hairline border, a white topbar, and a `#fafafa`
-  canvas.
+  a white sidebar with a hairline border, a white topbar, and a pale-mint
+  `paper-subtle` canvas.
 - **Tone of copy:** plain, confident English for an international audience.
   Gloss German administrative terms on first use (Anmeldung, Blue Card,
   Sperrkonto) instead of assuming knowledge. Be precise about what is
@@ -149,7 +160,7 @@ precise, expensive editorial product that happens to handle relocation.
   approval guarantees, response times, or review counts — if the number is not
   in the data, it does not ship.
 - **One primary action per screen:** on the guest home that is "Explore
-  services" (black pill); "Get started free" is a black underlined text link.
+  services" (green pill); "Get started free" is a green underlined text link.
   On a service profile it is "Book" / "Request". On auth it is the submit
   button. Destructive actions (cancel, refund, delete, dispute) use red and
   never appear as the filled primary next to a neutral action.
@@ -160,11 +171,13 @@ Token values are **space-separated RGB channels** so Tailwind can compose
 alpha (`rgb(var(--ink-900) / 0.10)`). `:root` declares light, `.dark` declares
 dark; both are loaded before the app mounts.
 
-- **Ink scale** (`ink-50` … `ink-950`): neutrals. `ink-950` is
+- **Ink scale** (`ink-50` … `ink-950`): green-tinted neutrals. `ink-950` is
   headline/primary, `ink-600` body, `ink-400` muted. The dark theme reflects
-  the scale (`ink-900` → near-white, `ink-50` → near-black), so
-  `bg-ink-900 text-white` becomes a white button with dark text without any
-  `dark:` utility.
+  the scale (`ink-900` → near-white, `ink-50` → near-black).
+- **Action tokens:** `solid` / `solid-hover` / `solid-strong` /
+  `on-solid` are the primary-action family (forest green on light, leaf green
+  on dark). `brand-50…950` is the green accent ramp for links, eyebrows,
+  active nav and tinted panels.
 - **Paper scale:** `paper` page canvas, `paper-subtle` section wash,
   `paper-muted` hover/inset surface, `paper-line` hairline. `white` is the
   raised-surface token (white in light, a slightly lifted charcoal in dark).
@@ -439,7 +452,7 @@ Rules for new pages:
 
 - **Guest home (`/`)** — three sections. Hero: mono eyebrow pill, a
   `display-xl` serif headline with an italic `ink-500` clause, one-sentence
-  explanation, black pill CTA + underlined text link, a mono proof row, and
+  explanation, green pill CTA + green underlined text link, a mono proof row, and
   the relocation plan panel on the right over a masked dot grid. Then the
   trust strip (three hairline-divided numbered columns). Then the service
   discovery grid. Keep the hero honest and scannable; no autoplay carousel,
@@ -460,7 +473,7 @@ Rules for new pages:
   is capped around 380px tall, and disappears entirely when the service has no
   media. On phones the primary booking action is a sticky bottom bar. The
   price shown must match the selected variant or timeline. Booking CTA is a
-  full-width black pill; secondary actions are hairline pills.
+  full-width green pill; secondary actions are hairline pills.
 - **Service creation wizard** — numbered steps with `WizardProgress` (basics,
   type & pricing, media, preview, review), a live preview beside the form on
   `lg`, back/next with validation per step, and a truthful summary before
@@ -471,7 +484,7 @@ Rules for new pages:
   field errors, disabled pending state, and a clear link back to sign-in. Role
   choice (individual vs provider) is a page decision, not a dropdown buried in
   the form. Use `field` for inputs and `btn-primary` (full width) for submit.
-- **Dashboards** — sidebar + topbar + `#fafafa` canvas. All three roles share
+- **Dashboards** — sidebar + topbar + pale-mint `paper-subtle` canvas. All three roles share
   one rail (`features/dashboard-shell/DashboardSidebar.jsx`, rows from
   `navConfig.js`): the signed-in account switcher at the top, icon + label rows
   in unlabelled groups divided by hairlines, the active row a rounded `ink-100`
@@ -563,7 +576,7 @@ Run the app (`npm run dev`) and check:
 
 1. **North-star check** — does the page read like the same product as the
    Resend-inspired surfaces? Inter body, serif display only where it belongs,
-   mono eyebrows, black primary action, `#EBECED` hairlines, generous space.
+   green eyebrows, green primary action, green-tinted hairlines, generous space.
 2. **Squint test** — the primary action is the first thing you see; the page
    has one clear entry point and one clear next step.
 3. **Say it once** — no sentence, CTA, or nav row appears twice on the screen.

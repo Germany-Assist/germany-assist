@@ -567,7 +567,7 @@ export default function ClientMessages() {
                               )}
                             </span>
                             {conversation.unread > 0 && (
-                              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-ink-900 px-1.5 py-0.5 text-[11px] font-bold text-white">
+                              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-solid px-1.5 py-0.5 text-[11px] font-bold text-white">
                                 {conversation.unread}
                               </span>
                             )}
@@ -702,7 +702,7 @@ export default function ClientMessages() {
                             <div
                               className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm shadow-sm sm:max-w-[75%] ${
                                 own
-                                  ? "rounded-br-md bg-ink-900 text-white"
+                                  ? "rounded-br-md bg-solid text-white"
                                   : "rounded-bl-md border border-ink-200 bg-white text-ink-900"
                               }`}
                             >

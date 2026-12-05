@@ -245,7 +245,7 @@ const ProviderSignupPage = () => {
               <button
                 type="button"
                 onClick={() => setCurrentStep(3)}
-                className="w-full min-h-11 py-3 rounded-[10px] bg-[rgb(var(--ink-900))] text-white font-semibold text-[0.9rem] cursor-pointer transition-all hover:bg-[rgb(var(--ink-700))] hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
+                className="w-full min-h-11 py-3 rounded-[10px] bg-solid text-white font-semibold text-[0.9rem] cursor-pointer transition-all hover:bg-[rgb(var(--ink-700))] hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
                 style={{ boxShadow: "0 2px 10px rgb(var(--scrim) / 0.18)" }}
               >
                 {t("auth.signup.addDetailsCta")} →

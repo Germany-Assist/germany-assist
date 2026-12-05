@@ -2,7 +2,7 @@ import React from "react";
 
 const TONES = {
   default: "border-paper-line bg-white text-ink-700",
-  blue: "border-ink-900 bg-ink-900 text-white",
+  blue: "border-solid bg-solid text-white",
   red: "border-red-200 bg-red-50 text-red-600",
   yellow: "border-amber-200 bg-amber-50 text-amber-700",
   green: "border-emerald-200 bg-emerald-50 text-emerald-700",

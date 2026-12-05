@@ -109,7 +109,7 @@ export default function AnalyticsPage() {
               className={cx(
                 "flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition",
                 isActive
-                  ? "bg-ink-950 text-white"
+                  ? "bg-solid-strong text-white"
                   : "text-ink-600 hover:bg-ink-50 hover:text-ink-900",
               )}
             >

@@ -143,7 +143,7 @@ const RoleSelection = ({
                 <div
                   className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg border ${
                     isSelected
-                      ? "border-ink-900 bg-ink-900 text-white"
+                      ? "border-solid bg-solid text-white"
                       : "border-paper-line bg-paper-subtle text-ink-700"
                   }`}
                 >
@@ -162,7 +162,7 @@ const RoleSelection = ({
                     <div
                       className={`flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center rounded-full border ${
                         isSelected
-                          ? "border-ink-900 bg-ink-900"
+                          ? "border-solid bg-solid"
                           : "border-ink-300"
                       }`}
                     >
@@ -242,7 +242,7 @@ const RoleSelection = ({
                                 }`}
                               >
                                 <div
-                                  className={`absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-ink-900 text-white transition-transform ${
+                                  className={`absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-solid text-white transition-transform ${
                                     subRole === sub.id ? "scale-100" : "scale-0"
                                   }`}
                                 >

@@ -108,7 +108,7 @@ export default function CallOverlay({ voice, t }) {
       aria-label={t("calls.dialogLabel")}
     >
       <div className="w-full max-w-sm overflow-hidden rounded-3xl bg-white shadow-2xl">
-        <div className="relative bg-ink-950 px-6 pb-7 pt-8 text-center text-white">
+        <div className="relative bg-solid-strong px-6 pb-7 pt-8 text-center text-white">
           <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/20">
             {subject?.image ? (
               <img
@@ -263,7 +263,7 @@ export default function CallOverlay({ voice, t }) {
                     type="button"
                     onClick={retry}
                     disabled={isEnding}
-                    className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-ink-900 text-sm font-semibold text-white transition hover:bg-ink-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:opacity-60"
+                    className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-solid text-sm font-semibold text-white transition hover:bg-solid-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:opacity-60"
                   >
                     <Phone size={17} aria-hidden="true" />
                     {t("calls.callAgain")}

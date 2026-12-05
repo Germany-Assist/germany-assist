@@ -108,7 +108,7 @@ function TimelineModal({ isOpen, onClose, onSubmit }) {
         <form onSubmit={handleSubmit} className="p-8">
           {/* Header */}
           <div className="flex items-center gap-4 mb-8">
-            <div className="w-12 h-12 rounded-2xl bg-ink-900 flex items-center justify-center text-white shadow-lg shadow-blue-500/20">
+            <div className="w-12 h-12 rounded-2xl bg-solid flex items-center justify-center text-white shadow-lg shadow-blue-500/20">
               <Calendar size={24} strokeWidth={2.5} />
             </div>
             <div>
@@ -236,7 +236,7 @@ function TimelineModal({ isOpen, onClose, onSubmit }) {
             disabled={!validation.isValid}
             className={`w-full group flex items-center justify-center gap-3 py-5 rounded-[22px] font-semibold uppercase tracking-widest text-xs transition-all shadow-xl active:scale-95 ${
               validation.isValid
-                ? "bg-ink-900 text-white hover:bg-ink-800 shadow-blue-500/20"
+                ? "bg-solid text-white hover:bg-solid-hover shadow-blue-500/20"
                 : "bg-zinc-100 text-zinc-400 cursor-not-allowed shadow-none"
             }`}
           >

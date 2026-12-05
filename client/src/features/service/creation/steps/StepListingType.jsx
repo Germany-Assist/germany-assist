@@ -62,7 +62,7 @@ const StepListingType = ({ data, onUpdate, onNext, locked = false }) => {
               <span
                 className={`flex h-10 w-10 items-center justify-center rounded-lg ${
                   selected
-                    ? "bg-ink-900 text-white"
+                    ? "bg-solid text-white"
                     : "bg-paper-subtle text-ink-600"
                 }`}
               >

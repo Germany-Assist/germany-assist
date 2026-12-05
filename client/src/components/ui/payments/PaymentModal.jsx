@@ -217,7 +217,7 @@ const CheckoutForm = ({
         type="submit"
         disabled={loading || !stripe}
         aria-busy={loading}
-        className="w-full bg-ink-900 py-5 rounded-2xl text-white font-semibold uppercase tracking-widest hover:brightness-110 transition-all active:scale-95 shadow-xl shadow-accent/25 disabled:grayscale disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
+        className="w-full bg-solid py-5 rounded-2xl text-white font-semibold uppercase tracking-widest hover:brightness-110 transition-all active:scale-95 shadow-xl shadow-solid/20 disabled:grayscale disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2"
       >
         {loading ? (
           <span className="inline-flex items-center gap-2">
@@ -398,7 +398,7 @@ const PaymentModal = ({
               <Link
                 to="/dashboard/orders"
                 onClick={handleClose}
-                className="w-full flex items-center justify-center gap-2 bg-ink-950 text-white font-semibold uppercase tracking-widest text-xs py-4 rounded-2xl hover:bg-ink-900 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
+                className="w-full flex items-center justify-center gap-2 bg-solid-strong text-white font-semibold uppercase tracking-widest text-xs py-4 rounded-2xl hover:bg-solid hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
               >
                 {t("public.payment.viewOrders", "View my orders")}
                 <ArrowRight size={16} aria-hidden="true" />
@@ -408,7 +408,7 @@ const PaymentModal = ({
                 <Link
                   to={`/timeline/${timelineId}`}
                   onClick={handleClose}
-                  className="w-full flex items-center justify-center gap-2 border border-paper-line text-ink-700 font-semibold uppercase tracking-widest text-xs py-4 rounded-2xl hover:border-ink-900 hover:text-ink-900 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900"
+                  className="w-full flex items-center justify-center gap-2 border border-paper-line text-ink-700 font-semibold uppercase tracking-widest text-xs py-4 rounded-2xl hover:border-brand-700 hover:text-ink-900 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900"
                 >
                   {t("public.payment.openTimeline", "Open my timeline")}
                   <ArrowRight size={16} aria-hidden="true" />

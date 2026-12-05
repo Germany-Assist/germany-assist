@@ -214,9 +214,9 @@ export default function UpdatedDashboardTopbar({
           onClick={() => navigate("/dashboard/profile")}
           style={{
             ...iconButton,
-            background: "rgb(var(--ink-900))",
-            borderColor: "rgb(var(--ink-900))",
-            color: "rgb(var(--paper))",
+            background: "rgb(var(--solid))",
+            borderColor: "rgb(var(--solid))",
+            color: "rgb(var(--on-solid))",
             fontSize: "11px",
             fontWeight: 700,
             padding: 0,
@@ -232,8 +232,8 @@ export default function UpdatedDashboardTopbar({
                 width: "100%",
                 height: "100%",
                 borderRadius: "10px",
-                background: "rgb(var(--ink-900))",
-                color: "rgb(var(--paper))",
+                background: "rgb(var(--solid))",
+                color: "rgb(var(--on-solid))",
               }}
             />
           ) : (

@@ -32,7 +32,7 @@ export const FilterContainer = ({
 export const FilterToggle = ({ label, active, onClick, variant = "blue" }) => {
   const activeTone = {
     emerald: "border-emerald-700 bg-emerald-700 text-white",
-    blue: "border-ink-900 bg-ink-900 text-white",
+    blue: "border-solid bg-solid text-white",
     red: "border-red-600 bg-red-600 text-white",
   };
 

@@ -295,7 +295,7 @@ export default function SimpleDashboard() {
                     item.badgeColor === "red"
                       ? "bg-[rgb(var(--c-red-600))] text-white"
                       : item.badgeColor === "blue"
-                        ? "bg-[rgb(var(--ink-900))] text-white"
+                        ? "bg-solid text-white"
                         : "bg-[rgb(var(--ink-400))] text-white"
                   }`}
                 >
@@ -329,7 +329,7 @@ export default function SimpleDashboard() {
         {/* Profile */}
         <div className="p-3 border-t border-[rgb(var(--ink-900)_/_0.10)]">
           <div className="flex items-center gap-2.5 p-2 rounded-lg cursor-pointer hover:bg-[rgb(var(--ink-900)_/_0.07)]">
-            <div className="w-8 h-8 rounded-lg bg-[rgb(var(--ink-900))] flex items-center justify-center text-white text-xs font-bold">
+            <div className="w-8 h-8 rounded-lg bg-solid flex items-center justify-center text-white text-xs font-bold">
               GA
             </div>
             <div className="flex-1">
@@ -354,7 +354,7 @@ export default function SimpleDashboard() {
 
           {/* Period Pill */}
           <div className="flex bg-[rgb(var(--paper-subtle))] border border-[rgb(var(--ink-900)_/_0.10)] rounded-lg overflow-hidden">
-            <button className="px-3 py-1.5 text-[11.5px] bg-[rgb(var(--ink-900))] text-white font-medium">
+            <button className="px-3 py-1.5 text-[11.5px] bg-solid text-white font-medium">
               {t("client.simple.thisMonth")}
             </button>
             <button className="px-3 py-1.5 text-[11.5px] text-[rgb(var(--ink-500))] hover:text-[rgb(var(--ink-900))]">
@@ -383,7 +383,7 @@ export default function SimpleDashboard() {
           >
             <HelpCircle size={16} aria-hidden="true" />
           </button>
-          <div className="w-8 h-8 rounded-lg bg-[rgb(var(--ink-900))] flex items-center justify-center text-white text-xs font-bold">
+          <div className="w-8 h-8 rounded-lg bg-solid flex items-center justify-center text-white text-xs font-bold">
             GA
           </div>
         </div>

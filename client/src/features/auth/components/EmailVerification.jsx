@@ -174,7 +174,7 @@ const EmailVerification = ({
               aria-invalid={error ? "true" : "false"}
               className={`w-full min-w-0 h-11 sm:h-14 border-2 rounded-lg sm:rounded-xl text-center text-base sm:text-lg font-bold text-[rgb(var(--ink-900))] bg-white outline-none transition-all ${
                 digit ? "border-ink-400" : "border-[rgb(var(--paper-line))]"
-              } focus:border-[rgb(var(--ink-900))] focus:shadow-[0_0_0_3px_rgb(var(--ink-900)_/_0.1)] ${
+              } focus:border-[rgb(var(--c-green-700))] focus:shadow-[0_0_0_3px_rgb(var(--ink-900)_/_0.1)] ${
                 error ? "border-red-500 bg-[rgb(var(--c-red-50))]" : ""
               }`}
             />
@@ -196,7 +196,7 @@ const EmailVerification = ({
         type="button"
         onClick={handleVerify}
         disabled={!isComplete || isVerifying}
-        className="w-full min-h-11 py-3 rounded-xl bg-[rgb(var(--ink-900))] mb-2 text-white font-semibold text-sm cursor-pointer transition-all hover:bg-[rgb(var(--ink-700))] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
+        className="w-full min-h-11 py-3 rounded-xl bg-solid mb-2 text-white font-semibold text-sm cursor-pointer transition-all hover:bg-[rgb(var(--ink-700))] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
       >
         {isVerifying ? t("auth.verify.verifying") : t("auth.verify.submit")}
       </button>

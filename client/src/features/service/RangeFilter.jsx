@@ -87,7 +87,7 @@ function RangeFilter({ label, minKey, maxKey, filters, onUpdate }) {
               placeholder={t("service.filters.minPlaceholder")}
               value={minValue}
               onChange={(event) => onUpdate(minKey, event.target.value)}
-              className="min-h-11 w-full rounded-lg border border-ink-200 bg-white px-3 text-sm text-ink-950 outline-none transition-colors placeholder:text-ink-400 focus:border-ink-900 focus:ring-1 focus:ring-ink-900 "
+              className="min-h-11 w-full rounded-lg border border-ink-200 bg-white px-3 text-sm text-ink-950 outline-none transition-colors placeholder:text-ink-400 focus:border-brand-700 focus:ring-1 focus:ring-brand-700 "
             />
             <span className="text-ink-500" aria-hidden="true">
               –
@@ -104,7 +104,7 @@ function RangeFilter({ label, minKey, maxKey, filters, onUpdate }) {
               placeholder={t("service.filters.maxPlaceholder")}
               value={maxValue}
               onChange={(event) => onUpdate(maxKey, event.target.value)}
-              className="min-h-11 w-full rounded-lg border border-ink-200 bg-white px-3 text-sm text-ink-950 outline-none transition-colors placeholder:text-ink-400 focus:border-ink-900 focus:ring-1 focus:ring-ink-900 "
+              className="min-h-11 w-full rounded-lg border border-ink-200 bg-white px-3 text-sm text-ink-950 outline-none transition-colors placeholder:text-ink-400 focus:border-brand-700 focus:ring-1 focus:ring-brand-700 "
             />
           </div>
           <button
@@ -113,7 +113,7 @@ function RangeFilter({ label, minKey, maxKey, filters, onUpdate }) {
               setIsOpen(false);
               triggerRef.current?.focus();
             }}
-            className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-ink-900 px-3 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+            className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-solid px-3 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-solid-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
           >
             {t("service.filters.done")}
           </button>

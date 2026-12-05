@@ -30,7 +30,7 @@ export default function DateRangeBar({
             className={cx(
               "rounded-lg px-2.5 py-1 text-xs font-semibold transition",
               preset === item.key
-                ? "bg-ink-950 text-white"
+                ? "bg-solid-strong text-white"
                 : "text-ink-600 hover:bg-ink-50",
             )}
             aria-pressed={preset === item.key}

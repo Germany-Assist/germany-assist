@@ -160,7 +160,7 @@ export default function ClientOrders() {
             </Button>
             <Link
               to="/services"
-              className="inline-flex min-h-11 items-center rounded-xl bg-ink-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+              className="inline-flex min-h-11 items-center rounded-xl bg-solid px-4 py-2.5 text-sm font-semibold text-white hover:bg-solid-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
             >
               {t("home.browseServices")}
             </Link>
@@ -298,7 +298,7 @@ export default function ClientOrders() {
               orders.length === 0 ? (
                 <Link
                   to="/services"
-                  className="inline-flex min-h-11 items-center rounded-xl bg-ink-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-ink-950"
+                  className="inline-flex min-h-11 items-center rounded-xl bg-solid px-4 py-2.5 text-sm font-semibold text-white hover:bg-solid-strong"
                 >
                   {t("home.browseServices")}
                 </Link>
@@ -420,7 +420,7 @@ export default function ClientOrders() {
                     <div className="flex flex-wrap gap-2 border-t border-ink-100 p-4">
                       <Link
                         to={`/dashboard/orders/${order.orderId}`}
-                        className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-ink-950 px-4 py-2.5 text-sm font-semibold text-white hover:bg-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-950"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-solid-strong px-4 py-2.5 text-sm font-semibold text-white hover:bg-solid focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-950"
                       >
                         {t("client.orders.viewDetails")}
                         <ArrowRight size={15} aria-hidden="true" />

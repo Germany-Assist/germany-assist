@@ -291,7 +291,7 @@ const SigninRightPanel = () => {
                       aria-invalid={error ? "true" : "false"}
                       className={`h-12 w-full min-w-0 rounded-lg border text-center text-lg font-medium text-[rgb(var(--ink-900))] outline-none transition-colors sm:h-14 ${
                         digit ? "border-[rgb(var(--ink-900))] bg-white" : "border-[rgb(var(--paper-line))]"
-                      } focus:border-[rgb(var(--ink-900))] focus:ring-1 focus:ring-[rgb(var(--ink-900))] ${
+                      } focus:border-[rgb(var(--c-green-700))] focus:ring-1 focus:ring-[rgb(var(--ink-900))] ${
                         error ? "border-red-500 bg-red-50" : ""
                       }`}
                     />

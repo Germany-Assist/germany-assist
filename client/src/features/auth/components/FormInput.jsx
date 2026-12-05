@@ -75,7 +75,7 @@ const FormInput = ({
           className={`phone-input-container ${inputBaseStyle} ${
             error
               ? "border-red-500 ring-1 ring-red-500"
-              : "border-paper-line focus-within:border-ink-900 focus-within:ring-1 focus-within:ring-ink-900"
+              : "border-paper-line focus-within:border-brand-700 focus-within:ring-1 focus-within:ring-brand-700"
           }`}
         />
       ) : (
@@ -91,7 +91,7 @@ const FormInput = ({
           className={`${inputBaseStyle} ${
             error
               ? "border-red-500 focus:border-red-500"
-              : "border-paper-line focus:border-ink-900"
+              : "border-paper-line focus:border-brand-700"
           }`}
         />
       )}

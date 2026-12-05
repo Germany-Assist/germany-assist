@@ -97,7 +97,7 @@ export default function CallMessage({ message, t, currentUserId, onCallBack }) {
             type="button"
             onClick={loadRecording}
             disabled={state === "loading"}
-            className="inline-flex items-center gap-1 rounded-full bg-ink-900 px-2.5 py-1 text-[10.5px] font-semibold text-white transition hover:bg-ink-800 disabled:opacity-60"
+            className="inline-flex items-center gap-1 rounded-full bg-solid px-2.5 py-1 text-[10.5px] font-semibold text-white transition hover:bg-solid-hover disabled:opacity-60"
           >
             {state === "loading" ? (
               <Loader2 size={11} className="animate-spin" aria-hidden="true" />

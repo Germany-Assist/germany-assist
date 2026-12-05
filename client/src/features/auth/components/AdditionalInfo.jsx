@@ -118,7 +118,7 @@ const AdditionalInfo = ({
   };
 
   const inputBaseStyle =
-    "w-full py-2.5 px-3 border-2 border-[rgb(var(--paper-line))] rounded-xl text-sm text-[rgb(var(--ink-900))] bg-white outline-none transition-colors duration-300 focus:border-[rgb(var(--ink-900))] focus:shadow-[0_0_0_3px_rgb(var(--ink-900)_/_0.07)]";
+    "w-full py-2.5 px-3 border-2 border-[rgb(var(--paper-line))] rounded-xl text-sm text-[rgb(var(--ink-900))] bg-white outline-none transition-colors duration-300 focus:border-[rgb(var(--c-green-700))] focus:shadow-[0_0_0_3px_rgb(var(--ink-900)_/_0.07)]";
 
   return (
     <div className="w-full max-w-[560px] text-left px-4 sm:px-0 animate-fade-up">
@@ -140,7 +140,7 @@ const AdditionalInfo = ({
                 aria-hidden="true"
                 className={`w-6 h-6 rounded-full border-2 flex items-center justify-center text-xs font-bold transition-all ${
                   currentSubStep === step
-                    ? "bg-[rgb(var(--ink-900))] border-[rgb(var(--ink-900))] text-white ring-4 ring-blue-50"
+                    ? "bg-solid border-[rgb(var(--ink-900))] text-white ring-4 ring-blue-50"
                     : currentSubStep > step
                       ? "bg-ink-50 border-blue-400 text-blue-400"
                       : "bg-white border-gray-200 text-gray-400"
@@ -363,7 +363,7 @@ const AdditionalInfo = ({
                 formData.categories.length > 0 &&
                 !canProceedFromCategories())
             }
-            className="w-full min-h-11 py-3 bg-[rgb(var(--ink-900))] text-white rounded-xl font-bold hover:bg-ink-800 transition-all disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
+            className="w-full min-h-11 py-3 bg-solid text-white rounded-xl font-bold hover:bg-solid-hover transition-all disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
           >
             {isSubmitting
               ? t("common.loading")

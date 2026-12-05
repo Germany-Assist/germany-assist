@@ -67,7 +67,7 @@ function SortFilter({ currentSort, currentOrder, onUpdate }) {
         }
         className={`inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-full border px-4 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 sm:w-auto sm:max-w-[14rem] sm:justify-start ${
           isOpen
-            ? "border-ink-900 bg-ink-900 text-white"
+            ? "border-solid bg-solid text-white"
             : "border-paper-line bg-white text-ink-600 hover:border-ink-300 hover:text-ink-900"
         }`}
       >

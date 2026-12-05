@@ -43,7 +43,7 @@ export default function AnalyticsConsentBanner() {
             <button
               type="button"
               onClick={() => decide(true)}
-              className="rounded-lg bg-ink-950 px-3 py-1.5 text-xs font-semibold text-white hover:bg-ink-800"
+              className="rounded-lg bg-solid-strong px-3 py-1.5 text-xs font-semibold text-white hover:bg-solid-hover"
             >
               {t("analytics.consent.accept", "Accept analytics")}
             </button>

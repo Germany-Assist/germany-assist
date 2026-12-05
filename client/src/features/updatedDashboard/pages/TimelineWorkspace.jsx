@@ -461,7 +461,7 @@ export default function TimelineWorkspace() {
               })}
             >
               <span
-                className="block h-full rounded-full bg-ink-900"
+                className="block h-full rounded-full bg-solid"
                 style={{ width: `${fill}%` }}
               />
             </span>

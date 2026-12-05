@@ -116,7 +116,7 @@ function PostCreationModal({ isOpen, onClose, onSubmit }) {
           {/* Action Button */}
           <button
             type="submit"
-            className="w-full group flex items-center justify-center gap-3 bg-ink-950 text-white py-5 rounded-[20px] font-semibold uppercase tracking-widest text-xs hover:opacity-90 transition-all active:scale-[0.97] shadow-xl"
+            className="w-full group flex items-center justify-center gap-3 bg-solid-strong text-white py-5 rounded-[20px] font-semibold uppercase tracking-widest text-xs hover:opacity-90 transition-all active:scale-[0.97] shadow-xl"
           >
             {t("client.postModal.share")}
             <Send

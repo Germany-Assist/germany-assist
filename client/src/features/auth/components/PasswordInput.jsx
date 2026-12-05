@@ -39,7 +39,7 @@ const PasswordInput = ({
 
   const inputStyle =
     inputBaseStyle ||
-    "w-full min-h-11 rounded-lg border border-paper-line bg-white px-3.5 text-[14px] text-ink-900 outline-none transition-colors focus:border-ink-900 focus:ring-1 focus:ring-ink-900";
+    "w-full min-h-11 rounded-lg border border-paper-line bg-white px-3.5 text-[14px] text-ink-900 outline-none transition-colors focus:border-brand-700 focus:ring-1 focus:ring-brand-700";
 
   const requirements = [
     { key: "chars", labelKey: "auth.password.chars", met: value.length >= 8 },
@@ -80,7 +80,7 @@ const PasswordInput = ({
           className={`${inputStyle} pr-12 ${
             error
               ? "border-red-500 focus:border-red-500"
-              : "border-paper-line focus:border-ink-900"
+              : "border-paper-line focus:border-brand-700"
           }`}
         />
         <button
@@ -120,7 +120,7 @@ const PasswordInput = ({
               <div
                 key={i}
                 className={`h-px flex-1 transition-colors duration-300 ${
-                  i <= getPasswordStrength(value) ? "bg-ink-900" : "bg-ink-200"
+                  i <= getPasswordStrength(value) ? "bg-solid" : "bg-ink-200"
                 }`}
               />
             ))}
@@ -136,7 +136,7 @@ const PasswordInput = ({
                 <span
                   className={`flex h-3 w-3 items-center justify-center rounded-full border ${
                     req.met
-                      ? "border-ink-900 bg-ink-900 text-white"
+                      ? "border-solid bg-solid text-white"
                       : "border-ink-200"
                   }`}
                   aria-hidden="true"

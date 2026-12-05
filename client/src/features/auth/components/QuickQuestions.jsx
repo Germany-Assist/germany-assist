@@ -224,7 +224,7 @@ const QuickQuestions = () => {
             {t("auth.quick.basedOn")}
           </p>
           <div className="mb-6 flex items-start gap-3.5 rounded-xl border border-ink-900 bg-paper-subtle p-5">
-            <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg bg-ink-900 text-white">
+            <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg bg-solid text-white">
               <resultData.Icon
                 className="h-5 w-5"
                 strokeWidth={1.5}

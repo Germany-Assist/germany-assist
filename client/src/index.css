@@ -191,8 +191,8 @@
   }
 
   ::selection {
-    background: rgb(var(--ink-900));
-    color: rgb(var(--paper));
+    background: rgb(var(--solid));
+    color: rgb(var(--on-solid));
   }
 
   :focus-visible {
@@ -217,7 +217,7 @@
 @layer components {
   /* Small mono label above a heading or beside a section number. */
   .eyebrow {
-    @apply inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-ink-500;
+    @apply inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-brand-800;
   }
 
   /* Display serif. Use for h1 / hero and large section statements only. */
@@ -235,21 +235,21 @@
     font-size: clamp(2.3rem, 5vw, 4rem);
   }
 
-  /* Monochrome buttons. Primary is always black; secondary is a hairline pill. */
+  /* Buttons. Primary is forest green; secondary is a hairline pill. */
   .btn {
     @apply inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 text-sm font-medium transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:cursor-not-allowed disabled:opacity-40;
   }
 
   .btn-primary {
-    @apply btn bg-ink-900 text-white hover:bg-ink-700;
+    @apply btn bg-solid text-on-solid hover:bg-solid-hover;
   }
 
   .btn-secondary {
-    @apply btn border border-paper-line bg-white text-ink-900 hover:border-ink-300 hover:bg-paper-subtle;
+    @apply btn border border-paper-line bg-white text-ink-900 hover:border-brand-300 hover:bg-brand-50;
   }
 
   .btn-ghost {
-    @apply btn px-3 text-ink-600 hover:bg-ink-50 hover:text-ink-900;
+    @apply btn px-3 text-ink-600 hover:bg-brand-50 hover:text-brand-800;
   }
 
   .btn-danger {
@@ -258,11 +258,11 @@
 
   /* Square-ish app control used inside forms and dashboards. */
   .btn-square {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-ink-900 px-4 text-sm font-medium text-white transition-colors hover:bg-ink-700 disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-solid px-4 text-sm font-medium text-on-solid transition-colors hover:bg-solid-hover disabled:cursor-not-allowed disabled:opacity-40;
   }
 
   .link-underline {
-    @apply font-medium text-ink-900 underline decoration-ink-300 underline-offset-4 transition-colors hover:decoration-ink-900;
+    @apply font-medium text-brand-800 underline decoration-brand-300 underline-offset-4 transition-colors hover:decoration-brand-700;
   }
 
   .surface {
@@ -273,9 +273,9 @@
     @apply rounded-2xl border border-paper-line bg-paper-subtle;
   }
 
-  /* Form field: 1px hairline, black focus ring, no glow. */
+  /* Form field: 1px hairline, green focus ring, no glow. */
   .field {
-    @apply min-h-11 w-full rounded-lg border border-paper-line bg-white px-3.5 text-[15px] text-ink-900 outline-none transition-colors placeholder:text-ink-400 focus:border-ink-900 focus:ring-1 focus:ring-ink-900 disabled:cursor-not-allowed disabled:bg-ink-50;
+    @apply min-h-11 w-full rounded-lg border border-paper-line bg-white px-3.5 text-[15px] text-ink-900 outline-none transition-colors placeholder:text-ink-400 focus:border-brand-700 focus:ring-1 focus:ring-brand-700 disabled:cursor-not-allowed disabled:bg-ink-50;
   }
 
   /* Small metadata line. */
@@ -382,11 +382,11 @@
   cursor: not-allowed;
 }
 .ga-btn-primary {
-  background: rgb(var(--ink-900));
+  background: rgb(var(--solid));
   color: rgb(var(--on-solid));
 }
 .ga-btn-primary:hover:not(:disabled) {
-  background: rgb(var(--ink-700));
+  background: rgb(var(--solid-hover));
 }
 .ga-btn-secondary {
   background: rgb(var(--paper));
@@ -394,7 +394,7 @@
   border-color: rgb(var(--paper-line));
 }
 .ga-btn-secondary:hover:not(:disabled) {
-  border-color: rgb(var(--ink-900));
+  border-color: rgb(var(--solid));
 }
 .ga-btn-danger {
   background: rgb(var(--c-red-600));
@@ -404,11 +404,11 @@
   background: rgb(var(--c-red-700));
 }
 .ga-btn-success {
-  background: rgb(var(--ink-900));
+  background: rgb(var(--solid));
   color: rgb(var(--on-solid));
 }
 .ga-btn-success:hover:not(:disabled) {
-  background: rgb(var(--ink-700));
+  background: rgb(var(--solid-hover));
 }
 .ga-btn-ghost {
   background: transparent;
@@ -416,8 +416,8 @@
   border-color: transparent;
 }
 .ga-btn-ghost:hover:not(:disabled) {
-  background: rgb(var(--ink-50));
-  color: rgb(var(--ink-900));
+  background: rgb(var(--c-green-50));
+  color: rgb(var(--c-green-800));
 }
 .ga-input {
   width: 100%;
@@ -434,8 +434,8 @@
     box-shadow 0.15s;
 }
 .ga-input:focus {
-  border-color: rgb(var(--ink-900));
-  box-shadow: 0 0 0 3px rgb(var(--ink-900) / 0.06);
+  border-color: rgb(var(--c-green-700));
+  box-shadow: 0 0 0 3px rgb(var(--c-green-700) / 0.12);
 }
 .ga-input::placeholder {
   color: rgb(var(--ink-400));
@@ -454,13 +454,13 @@
   white-space: nowrap;
 }
 .ga-tab:hover {
-  border-color: rgb(var(--ink-900));
-  color: rgb(var(--ink-900));
+  border-color: rgb(var(--c-green-700));
+  color: rgb(var(--c-green-800));
 }
 .ga-tab.active {
-  background: rgb(var(--ink-900));
-  color: rgb(var(--paper));
-  border-color: rgb(var(--ink-900));
+  background: rgb(var(--solid));
+  color: rgb(var(--on-solid));
+  border-color: rgb(var(--solid));
 }
 .ga-row {
   transition: background 0.12s;
@@ -610,12 +610,12 @@
   color: rgb(var(--ink-900));
 }
 .ga-notif-btn--primary {
-  background: rgb(var(--ink-900));
-  border-color: rgb(var(--ink-900));
+  background: rgb(var(--solid));
+  border-color: rgb(var(--solid));
   color: rgb(var(--on-solid));
 }
 .ga-notif-btn--primary:hover {
-  background: rgb(var(--ink-950));
+  background: rgb(var(--solid-hover));
   color: rgb(var(--on-solid));
 }
 .ga-notif-btn--danger {
@@ -707,9 +707,9 @@
   color: rgb(var(--ink-900));
 }
 .ga-notif-chipbtn.is-active {
-  background: rgb(var(--ink-900));
+  background: rgb(var(--solid));
   color: rgb(var(--on-solid));
-  border-color: rgb(var(--ink-900));
+  border-color: rgb(var(--solid));
 }
 .ga-notif-chipbtn.is-urgent {
   color: rgb(var(--c-red-600));
@@ -749,8 +749,8 @@
   font-weight: 500;
   padding: 4px 9px;
   border-radius: 999px;
-  background: rgb(var(--ink-900) / 0.06);
-  color: rgb(var(--ink-900));
+  background: rgb(var(--c-green-700) / 0.08);
+  color: rgb(var(--c-green-800));
 }
 .ga-notif-active__pill button {
   border: none;
@@ -819,9 +819,9 @@
   color: rgb(var(--ink-900));
 }
 .ga-notif-filter-pill.is-active {
-  background: rgb(var(--ink-900));
+  background: rgb(var(--solid));
   color: rgb(var(--on-solid));
-  border-color: rgb(var(--ink-900));
+  border-color: rgb(var(--solid));
 }
 .ga-notif-filter-pill.is-urgent {
   color: rgb(var(--c-red-600));
@@ -904,7 +904,7 @@
 }
 .ga-action-tip__trigger:hover,
 .ga-action-tip__trigger:focus-visible {
-  background: rgb(var(--ink-900));
+  background: rgb(var(--solid));
   color: rgb(var(--on-solid));
 }
 .ga-action-tip__trigger:focus-visible {
@@ -920,7 +920,7 @@
   max-width: min(280px, 76vw);
   padding: 8px 10px;
   border-radius: 8px;
-  background: rgb(var(--ink-900));
+  background: rgb(var(--solid-strong));
   color: rgb(var(--on-solid));
   font-size: 11px;
   font-weight: 400;
@@ -943,7 +943,7 @@
   left: 50%;
   transform: translateX(-50%);
   border: 5px solid transparent;
-  border-bottom-color: rgb(var(--ink-900));
+  border-bottom-color: rgb(var(--solid-strong));
 }
 .ga-action-tip:hover .ga-action-tip__bubble,
 .ga-action-tip:focus-within .ga-action-tip__bubble {

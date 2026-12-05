@@ -71,7 +71,7 @@ const CreateNewSP = () => {
         </div>
         <button
           onClick={handleSubmit}
-          className="bg-ink-950 text-white px-8 py-2.5 rounded-full text-xs font-semibold uppercase tracking-widest hover:bg-ink-900 hover:text-white transition-all active:scale-95 shadow-lg shadow-ink-200 "
+          className="bg-solid-strong text-white px-8 py-2.5 rounded-full text-xs font-semibold uppercase tracking-widest hover:bg-solid hover:text-white transition-all active:scale-95 shadow-lg shadow-ink-200 "
         >
           {t("admin.provider.save")}
         </button>
@@ -134,7 +134,7 @@ const CreateNewSP = () => {
                   rows="8"
                   value={formData.description}
                   onChange={handleChange}
-                  className="w-full text-lg font-light bg-paper-subtle rounded-3xl p-6 border border-paper-line focus:border-ink-900 outline-none transition-all resize-none leading-relaxed"
+                  className="w-full text-lg font-light bg-paper-subtle rounded-3xl p-6 border border-paper-line focus:border-brand-700 outline-none transition-all resize-none leading-relaxed"
                   placeholder={t("admin.provider.descriptionPlaceholder")}
                 />
               </div>
@@ -158,7 +158,7 @@ const CreateNewSP = () => {
                     name="email"
                     value={formData.email}
                     onChange={handleChange}
-                    className="w-full bg-transparent border-b border-paper-line py-2 outline-none focus:border-ink-900 transition-all"
+                    className="w-full bg-transparent border-b border-paper-line py-2 outline-none focus:border-brand-700 transition-all"
                   />
                 </div>
 
@@ -171,7 +171,7 @@ const CreateNewSP = () => {
                     name="phone_number"
                     value={formData.phone_number}
                     onChange={handleChange}
-                    className="w-full bg-transparent border-b border-paper-line py-2 outline-none focus:border-ink-900 transition-all"
+                    className="w-full bg-transparent border-b border-paper-line py-2 outline-none focus:border-brand-700 transition-all"
                   />
                 </div>
               </div>
@@ -189,7 +189,7 @@ const CreateNewSP = () => {
                     name="password"
                     value={formData.password}
                     onChange={handleChange}
-                    className="w-full bg-transparent border-b border-paper-line py-2 outline-none focus:border-ink-900 transition-all"
+                    className="w-full bg-transparent border-b border-paper-line py-2 outline-none focus:border-brand-700 transition-all"
                   />
                 </div>
               </div>

@@ -12,7 +12,7 @@ const ContactCTA = () => {
           <p className="text-ink-600 mb-8">
             Ready to move? Book a consultation directly with our founders.
           </p>
-          <button className="bg-ink-900 text-white px-8 py-4 rounded-full font-bold uppercase tracking-widest text-xs hover:bg-ink-900/90 transition-all flex items-center mx-auto gap-2 group">
+          <button className="bg-solid text-white px-8 py-4 rounded-full font-bold uppercase tracking-widest text-xs hover:bg-solid-hover/90 transition-all flex items-center mx-auto gap-2 group">
             Contact Us
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </button>

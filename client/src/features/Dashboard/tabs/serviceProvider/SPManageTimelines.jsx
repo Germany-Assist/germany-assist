@@ -316,7 +316,7 @@ export default function ServiceProviderTimelines() {
                 <div className="flex items-center gap-1.5 pt-3 border-t border-zinc-100 ">
                   <button
                     onClick={() => setSelectedTimelineId(timeline.id)}
-                    className="flex-1 flex items-center justify-center gap-2 py-2 bg-ink-900 hover:bg-ink-800 text-white rounded-xl text-[10px] font-bold uppercase shadow-sm shadow-ink-100 transition-all active:scale-95"
+                    className="flex-1 flex items-center justify-center gap-2 py-2 bg-solid hover:bg-solid-hover text-white rounded-xl text-[10px] font-bold uppercase shadow-sm shadow-ink-100 transition-all active:scale-95"
                   >
                     <Signpost size={12} strokeWidth={2.5} />{" "}
                     {t("provider.legacy.postUpdate")}

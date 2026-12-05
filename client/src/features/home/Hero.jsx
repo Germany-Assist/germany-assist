@@ -55,8 +55,8 @@ export default function Hero() {
 
       <div className="relative mx-auto grid max-w-[1240px] items-center gap-14 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-28">
         <div className="animate-fade-up">
-          <p className="inline-flex items-center gap-2.5 rounded-full border border-paper-line bg-white py-1.5 pl-2 pr-4 text-[11px] font-medium uppercase tracking-[0.14em] text-ink-600">
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-ink-900">
+          <p className="inline-flex items-center gap-2.5 rounded-full border border-brand-200 bg-brand-50 py-1.5 pl-2 pr-4 text-[11px] font-medium uppercase tracking-[0.14em] text-brand-800">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-solid">
               <span
                 className="h-1.5 w-1.5 rounded-full bg-white"
                 aria-hidden="true"
@@ -70,7 +70,7 @@ export default function Hero() {
             className="display-xl mt-7 max-w-[13ch] text-balance"
           >
             {t("public.hero.titleLead", "Find the right specialist for your")}{" "}
-            <span className="italic text-ink-500">
+            <span className="italic text-brand-700">
               {t("public.hero.titleAccent", "move to Germany.")}
             </span>
           </h1>
@@ -92,7 +92,7 @@ export default function Hero() {
             </Link>
             <Link
               to="/signup"
-              className="inline-flex min-h-11 items-center px-1 text-[15px] font-medium text-ink-900 underline decoration-ink-300 underline-offset-[6px] transition-colors hover:decoration-ink-900"
+              className="inline-flex min-h-11 items-center px-1 text-[15px] font-medium text-brand-800 underline decoration-brand-300 underline-offset-[6px] transition-colors hover:decoration-brand-700"
             >
               {t("public.hero.getStarted", "Get started free")}
             </Link>
@@ -131,11 +131,11 @@ export default function Hero() {
                   className="h-2 w-2 rounded-full bg-ink-200"
                   aria-hidden="true"
                 />
-                <span className="ml-2 font-mono text-[11px] tracking-[0.06em] text-ink-500">
+                <span className="ml-2 font-mono text-[11px] tracking-[0.06em] text-brand-700">
                   relocation.plan
                 </span>
               </div>
-              <span className="rounded-full border border-paper-line px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-600">
+              <span className="rounded-full border border-brand-200 bg-brand-50 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-brand-800">
                 {t("public.hero.onTrack", "On track")}
               </span>
             </div>
@@ -152,7 +152,7 @@ export default function Hero() {
                 </div>
                 <div className="flex h-10 w-10 items-center justify-center rounded-full border border-paper-line">
                   <ShieldCheck
-                    className="h-4 w-4 text-ink-700"
+                    className="h-4 w-4 text-brand-700"
                     strokeWidth={1.5}
                     aria-hidden="true"
                   />
@@ -163,7 +163,7 @@ export default function Hero() {
                 className="mt-5 h-1 w-full overflow-hidden rounded-full bg-ink-100"
                 aria-hidden="true"
               >
-                <div className="h-full w-[62%] rounded-full bg-ink-900" />
+                <div className="h-full w-[62%] rounded-full bg-solid" />
               </div>
 
               <ul className="mt-5">
@@ -177,7 +177,7 @@ export default function Hero() {
                     }`}
                   >
                     {step.state === "done" ? (
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink-900 text-white">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-solid text-white">
                         <Check
                           className="h-3.5 w-3.5"
                           strokeWidth={2.5}
@@ -188,14 +188,14 @@ export default function Hero() {
                       <span
                         className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${
                           step.state === "current"
-                            ? "border-ink-900"
+                            ? "border-brand-700"
                             : "border-paper-line"
                         }`}
                       >
                         <Circle
                           className={`h-2 w-2 ${
                             step.state === "current"
-                              ? "fill-ink-900 text-ink-900"
+                              ? "fill-brand-700 text-brand-700"
                               : "text-ink-200"
                           }`}
                           aria-hidden="true"
@@ -236,7 +236,7 @@ export default function Hero() {
           </div>
 
           <div className="absolute -bottom-5 -left-4 hidden items-center gap-2 rounded-full border border-paper-line bg-white px-3.5 py-2 shadow-soft sm:flex">
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-ink-900">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-solid">
               <Check
                 className="h-3 w-3 text-white"
                 strokeWidth={3}

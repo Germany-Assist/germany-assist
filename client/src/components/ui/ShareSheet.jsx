@@ -327,7 +327,7 @@ const ShareSheet = ({
             <button
               type="button"
               onClick={handleNativeShare}
-              className="w-full flex items-center justify-center gap-2 rounded-2xl bg-ink-900 px-4 py-3 text-xs font-semibold uppercase tracking-widest text-white hover:brightness-110 transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
+              className="w-full flex items-center justify-center gap-2 rounded-2xl bg-solid px-4 py-3 text-xs font-semibold uppercase tracking-widest text-white hover:brightness-110 transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
             >
               <Share2 size={16} aria-hidden="true" />
               {t("public.share.native", "Share via device")}
@@ -373,7 +373,7 @@ const ShareSheet = ({
           <label htmlFor="share-url" className="sr-only">
             {t("public.share.linkLabel", "Shareable link")}
           </label>
-          <div className="flex items-center gap-2 rounded-2xl border border-paper-line bg-white p-1.5 transition-all focus-within:ring-2 focus-within:ring-ink-900/20 ">
+          <div className="flex items-center gap-2 rounded-2xl border border-paper-line bg-white p-1.5 transition-all focus-within:ring-2 focus-within:ring-brand-700/20 ">
             <input
               id="share-url"
               type="text"
@@ -389,7 +389,7 @@ const ShareSheet = ({
               className={`min-w-[88px] flex items-center justify-center gap-1 rounded-xl px-4 py-2 text-sm font-bold text-white transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 ${
                 copyState === "copied"
                   ? "bg-emerald-500"
-                  : "bg-ink-950 hover:bg-ink-900 "
+                  : "bg-solid-strong hover:bg-solid "
               }`}
             >
               {copyState === "copied" ? (

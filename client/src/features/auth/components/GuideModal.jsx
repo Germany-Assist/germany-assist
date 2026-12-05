@@ -66,7 +66,7 @@ const GuideModal = ({ isOpen, onClose, data }) => {
           <ul className="mb-8 space-y-3 border-t border-paper-line pt-5">
             {benefits.map((benefit, index) => (
               <li key={index} className="flex items-start gap-3">
-                <span className="mt-0.5 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full bg-ink-900 text-white">
+                <span className="mt-0.5 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full bg-solid text-white">
                   <Check
                     className="h-2.5 w-2.5"
                     strokeWidth={3}

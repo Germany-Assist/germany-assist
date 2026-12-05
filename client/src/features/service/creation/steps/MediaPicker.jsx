@@ -116,7 +116,7 @@ const MediaPicker = ({ data, onUpdate, onAssetDeleted }) => {
                 alt={t("service.create.details.coverAlt")}
               />
             )}
-            <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-ink-900 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-white">
+            <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-solid px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-white">
               <Star size={10} /> {t("service.create.details.coverBadge")}
             </span>
             <button
@@ -129,7 +129,7 @@ const MediaPicker = ({ data, onUpdate, onAssetDeleted }) => {
             </button>
           </div>
         ) : (
-          <label className="flex aspect-[4/3] w-full max-w-[420px] cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-paper-line text-ink-400 transition-colors hover:border-ink-900 hover:text-ink-700">
+          <label className="flex aspect-[4/3] w-full max-w-[420px] cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-paper-line text-ink-400 transition-colors hover:border-brand-700 hover:text-ink-700">
             <ImageIcon size={24} />
             <span className="font-mono text-[10px] uppercase tracking-[0.08em]">
               {t("service.create.details.uploadCover")}
@@ -203,7 +203,7 @@ const MediaPicker = ({ data, onUpdate, onAssetDeleted }) => {
                       </span>
                     ) : null}
                     {index === 0 && (
-                      <span className="rounded-full bg-ink-900 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-white">
+                      <span className="rounded-full bg-solid px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-white">
                         {t("service.create.details.coverBadge")}
                       </span>
                     )}
@@ -234,7 +234,7 @@ const MediaPicker = ({ data, onUpdate, onAssetDeleted }) => {
             })}
 
             {canUpload && (
-              <label className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-paper-line text-ink-400 transition-colors hover:border-ink-900 hover:text-ink-700">
+              <label className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-paper-line text-ink-400 transition-colors hover:border-brand-700 hover:text-ink-700">
                 <Upload size={20} />
                 <span className="px-2 text-center font-mono text-[9px] uppercase tracking-[0.06em]">
                   {t("service.create.details.addMedia")}

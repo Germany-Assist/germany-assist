@@ -27,7 +27,7 @@ const ServicesPagePagination = ({ page, setPage, totalPages = 1 }) => {
       </button>
 
       <span
-        className="inline-flex min-h-11 min-w-[7rem] items-center justify-center rounded-full bg-ink-900 px-4 font-mono text-[11px] uppercase tracking-[0.08em] text-white"
+        className="inline-flex min-h-11 min-w-[7rem] items-center justify-center rounded-full bg-solid px-4 font-mono text-[11px] uppercase tracking-[0.08em] text-white"
         aria-current="page"
         aria-label={t("service.pagination.page", "Page {current} of {total}", {
           current: currentPage,

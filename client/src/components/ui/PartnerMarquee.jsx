@@ -40,7 +40,7 @@ export default function PartnerMarquee() {
   return (
     <section
       aria-labelledby="trust-strip-title"
-      className="border-y border-paper-line bg-white px-4 sm:px-6"
+      className="border-y border-paper-line bg-paper-subtle px-4 sm:px-6"
     >
       <div className="mx-auto max-w-[1240px]">
         <h2 id="trust-strip-title" className="sr-only">
@@ -54,7 +54,7 @@ export default function PartnerMarquee() {
                 key={item.id}
                 className="flex items-start gap-4 py-7 sm:px-7 sm:first:pl-0 sm:last:pr-0"
               >
-                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-paper-line text-ink-800">
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-brand-200 bg-brand-50 text-brand-800">
                   <Icon
                     className="h-4 w-4"
                     strokeWidth={1.5}
@@ -63,7 +63,7 @@ export default function PartnerMarquee() {
                 </span>
                 <span className="min-w-0">
                   <span className="flex items-baseline gap-2">
-                    <span className="font-mono text-[10px] tracking-[0.12em] text-ink-500">
+                    <span className="font-mono text-[10px] tracking-[0.12em] text-brand-800">
                       {item.number}
                     </span>
                     <span className="block text-sm font-medium text-ink-900">

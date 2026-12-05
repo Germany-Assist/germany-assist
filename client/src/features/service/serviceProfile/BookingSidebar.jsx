@@ -195,7 +195,7 @@ const BookingSidebar = ({
 
                   {isSelected && (
                     <div
-                      className="absolute top-0 right-0 p-1 bg-ink-900 text-white rounded-bl-md"
+                      className="absolute top-0 right-0 p-1 bg-solid text-white rounded-bl-md"
                       aria-hidden="true"
                     >
                       <Check size={10} strokeWidth={4} />
@@ -249,7 +249,7 @@ const BookingSidebar = ({
         <button
           type="button"
           onClick={() => onNavigate?.(selectedId)}
-          className="mb-4 flex w-full items-center justify-center gap-3 rounded-full bg-ink-900 px-5 py-4 text-[13px] font-medium text-white transition-colors hover:bg-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
+          className="mb-4 flex w-full items-center justify-center gap-3 rounded-full bg-solid px-5 py-4 text-[13px] font-medium text-white transition-colors hover:bg-solid-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
         >
           <span>{t("service.booking.viewTimeline")}</span>
           <ArrowRight
@@ -261,7 +261,7 @@ const BookingSidebar = ({
       ) : isAlreadyPurchased ? (
         <Link
           to="/dashboard/orders"
-          className="mb-4 flex w-full items-center justify-center gap-3 rounded-full bg-ink-900 px-5 py-4 text-[13px] font-medium text-white transition-colors hover:bg-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
+          className="mb-4 flex w-full items-center justify-center gap-3 rounded-full bg-solid px-5 py-4 text-[13px] font-medium text-white transition-colors hover:bg-solid-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
         >
           <span>{t("service.booking.viewOrders")}</span>
           <ArrowRight
@@ -276,7 +276,7 @@ const BookingSidebar = ({
           onClick={() => onBuy?.(selectedOption)}
           disabled={isProcessing || !hasOptions}
           aria-busy={isProcessing}
-          className="mb-4 flex w-full items-center justify-center gap-3 rounded-full bg-ink-900 px-5 py-4 text-[13px] font-medium text-white transition-colors hover:bg-ink-700 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
+          className="mb-4 flex w-full items-center justify-center gap-3 rounded-full bg-solid px-5 py-4 text-[13px] font-medium text-white transition-colors hover:bg-solid-hover disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
         >
           {isProcessing ? (
             <>
@@ -358,7 +358,7 @@ const BookingSidebar = ({
                 <button
                   type="button"
                   onClick={() => onNavigate?.(selectedId)}
-                  className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-ink-900 px-5 text-[13px] font-medium text-white hover:bg-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-solid px-5 text-[13px] font-medium text-white hover:bg-solid-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
                 >
                   {t("service.booking.viewTimeline")}
                   <ArrowRight size={16} aria-hidden="true" />
@@ -366,7 +366,7 @@ const BookingSidebar = ({
               ) : (
                 <Link
                   to="/dashboard/orders"
-                  className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-ink-900 px-5 text-[13px] font-medium text-white no-underline hover:bg-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-solid px-5 text-[13px] font-medium text-white no-underline hover:bg-solid-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
                 >
                   {t("service.booking.viewOrders")}
                   <ArrowRight size={16} aria-hidden="true" />
@@ -378,7 +378,7 @@ const BookingSidebar = ({
                 onClick={() => onBuy?.(selectedOption)}
                 disabled={isProcessing}
                 aria-busy={isProcessing}
-                className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-ink-900 px-5 text-[13px] font-medium text-white hover:bg-ink-700 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
+                className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-solid px-5 text-[13px] font-medium text-white hover:bg-solid-hover disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
               >
                 {isProcessing ? (
                   <>

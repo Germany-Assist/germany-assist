@@ -242,7 +242,7 @@ export default function NotificationsPage({ role = "client" }) {
               }}
               className={`inline-flex min-h-11 items-center rounded-xl border px-4 py-2 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 ${
                 filter === option.value
-                  ? "border-ink-900 bg-ink-900 text-white"
+                  ? "border-solid bg-solid text-white"
                   : "border-ink-300 bg-white text-ink-600 hover:border-ink-500 hover:text-ink-900"
               }`}
             >
@@ -391,7 +391,7 @@ export default function NotificationsPage({ role = "client" }) {
                                     handleMarkRead(notification);
                                   }
                                 }}
-                                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-ink-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-solid px-4 py-2.5 text-sm font-semibold text-white hover:bg-solid-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                               >
                                 {t("client.notifications.open")}
                                 <ExternalLink size={15} aria-hidden="true" />
@@ -405,7 +405,7 @@ export default function NotificationsPage({ role = "client" }) {
                                     handleOpen(notification, link);
                                   }
                                 }}
-                                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-ink-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-solid px-4 py-2.5 text-sm font-semibold text-white hover:bg-solid-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                               >
                                 {t("client.notifications.open")}
                                 <ExternalLink size={15} aria-hidden="true" />

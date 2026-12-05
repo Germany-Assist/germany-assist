@@ -86,7 +86,7 @@ function PersonAvatar({ src, name, size = 38 }) {
 
   return (
     <span
-      className="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-ink-900 font-semibold text-white"
+      className="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-solid font-semibold text-white"
       style={{ width: size, height: size, fontSize: Math.max(10, size * 0.32) }}
       aria-hidden="true"
     >
@@ -167,7 +167,7 @@ function MediaGrid({ assets = [], t, compact = false }) {
               rel="noreferrer"
               className="flex items-center gap-3 rounded-xl border border-paper-line bg-paper-subtle p-3 no-underline transition-colors hover:border-ink-300"
             >
-              <span className="rounded-lg bg-ink-900 p-2 text-white">
+              <span className="rounded-lg bg-solid p-2 text-white">
                 <Download size={15} aria-hidden="true" />
               </span>
               <span className="truncate text-[12px] font-semibold text-ink-800">
@@ -506,13 +506,13 @@ function CommentThread({
               onSend(post.id);
             }
           }}
-          className="min-h-10 flex-1 resize-none rounded-xl border border-paper-line bg-white px-3 py-2.5 text-[13px] text-ink-900 outline-none transition-colors placeholder:text-ink-400 focus:border-ink-900"
+          className="min-h-10 flex-1 resize-none rounded-xl border border-paper-line bg-white px-3 py-2.5 text-[13px] text-ink-900 outline-none transition-colors placeholder:text-ink-400 focus:border-brand-700"
         />
         <button
           type="button"
           onClick={() => onSend(post.id)}
           disabled={!draft.trim() || sending}
-          className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl bg-ink-900 px-3.5 text-[11.5px] font-semibold text-white transition-colors hover:bg-ink-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl bg-solid px-3.5 text-[11.5px] font-semibold text-white transition-colors hover:bg-solid-hover disabled:cursor-not-allowed disabled:opacity-50"
         >
           {sending ? (
             <Loader2 size={13} className="animate-spin" aria-hidden="true" />
@@ -794,7 +794,7 @@ export default function TimelineView({
                       <span className="truncate text-[12.5px] font-semibold text-ink-950">
                         {isProviderView ? t("service.timeline.you") : name}
                       </span>
-                      <span className="rounded-full bg-ink-900 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.06em] text-white">
+                      <span className="rounded-full bg-solid px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.06em] text-white">
                         {t("service.timeline.providerBadge")}
                       </span>
                       {post.isPinned && (

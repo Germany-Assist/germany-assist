@@ -292,7 +292,7 @@ const ForgotPasswordPage = () => {
                           s < step
                             ? "border-green-500 bg-green-500 text-white"
                             : s === step
-                              ? "border-[rgb(var(--ink-900))] bg-[rgb(var(--ink-900))] text-white shadow-[0_0_0_4px_rgb(var(--ink-900)_/_0.12)]"
+                              ? "border-[rgb(var(--ink-900))] bg-solid text-white shadow-[0_0_0_4px_rgb(var(--ink-900)_/_0.12)]"
                               : "border-[rgb(var(--paper-line))] bg-white text-[rgb(var(--ink-500))]"
                         }`}
                       >
@@ -385,7 +385,7 @@ const ForgotPasswordPage = () => {
                       onKeyDown={(e) => e.key === "Enter" && handleSendCode()}
                       placeholder={t("auth.emailPlaceholder")}
                       aria-invalid={error ? "true" : "false"}
-                      className="w-full min-h-11 py-2.5 pl-9 pr-3 border border-[rgb(var(--paper-line))] rounded-xl text-sm text-[rgb(var(--ink-900))] bg-white outline-none focus:border-[rgb(var(--ink-900))] focus:shadow-[0_0_0_3px_rgb(var(--ink-900)_/_0.07)]"
+                      className="w-full min-h-11 py-2.5 pl-9 pr-3 border border-[rgb(var(--paper-line))] rounded-xl text-sm text-[rgb(var(--ink-900))] bg-white outline-none focus:border-[rgb(var(--c-green-700))] focus:shadow-[0_0_0_3px_rgb(var(--ink-900)_/_0.07)]"
                     />
                   </div>
                 </div>
@@ -394,7 +394,7 @@ const ForgotPasswordPage = () => {
                   type="button"
                   onClick={handleSendCode}
                   disabled={isLoading}
-                  className="w-full min-h-11 py-3 rounded-xl bg-[rgb(var(--ink-900))] text-white font-bold text-sm cursor-pointer transition-all hover:bg-[rgb(var(--ink-700))] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
+                  className="w-full min-h-11 py-3 rounded-xl bg-solid text-white font-bold text-sm cursor-pointer transition-all hover:bg-[rgb(var(--ink-700))] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
                 >
                   {isLoading ? t("auth.forgot.sending") : t("auth.forgot.send")}
                 </button>
@@ -478,7 +478,7 @@ const ForgotPasswordPage = () => {
                         className={`w-full min-w-0 h-11 sm:h-14 border-2 rounded-lg sm:rounded-xl text-center text-base sm:text-xl font-bold text-[rgb(var(--ink-900))] bg-white outline-none transition-all ${
                           c
                             ? "border-[rgb(var(--ink-900))] bg-[rgb(var(--paper-muted))]"
-                            : "border-[rgb(var(--paper-line))] focus:border-[rgb(var(--ink-900))] focus:shadow-[0_0_0_3px_rgb(var(--ink-900)_/_0.1)]"
+                            : "border-[rgb(var(--paper-line))] focus:border-[rgb(var(--c-green-700))] focus:shadow-[0_0_0_3px_rgb(var(--ink-900)_/_0.1)]"
                         } ${error ? "border-red-500 bg-[rgb(var(--c-red-50))]" : ""}`}
                       />
                     ))}
@@ -505,7 +505,7 @@ const ForgotPasswordPage = () => {
                   type="button"
                   onClick={handleVerifyCode}
                   disabled={isLoading || !isCodeComplete}
-                  className="w-full min-h-11 py-3 rounded-xl bg-[rgb(var(--ink-900))] text-white font-bold text-sm cursor-pointer transition-all hover:bg-[rgb(var(--ink-700))] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
+                  className="w-full min-h-11 py-3 rounded-xl bg-solid text-white font-bold text-sm cursor-pointer transition-all hover:bg-[rgb(var(--ink-700))] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
                 >
                   {isLoading
                     ? t("auth.forgot.verifying")
@@ -577,7 +577,7 @@ const ForgotPasswordPage = () => {
                       }
                       placeholder={t("auth.forgot.passwordPlaceholder")}
                       aria-invalid={error ? "true" : "false"}
-                      className="w-full min-h-11 py-2.5 pl-3 pr-12 border border-[rgb(var(--paper-line))] rounded-xl text-sm text-[rgb(var(--ink-900))] bg-white outline-none focus:border-[rgb(var(--ink-900))] focus:shadow-[0_0_0_3px_rgb(var(--ink-900)_/_0.07)]"
+                      className="w-full min-h-11 py-2.5 pl-3 pr-12 border border-[rgb(var(--paper-line))] rounded-xl text-sm text-[rgb(var(--ink-900))] bg-white outline-none focus:border-[rgb(var(--c-green-700))] focus:shadow-[0_0_0_3px_rgb(var(--ink-900)_/_0.07)]"
                     />
                     <button
                       type="button"
@@ -667,7 +667,7 @@ const ForgotPasswordPage = () => {
                           ? "true"
                           : "false"
                       }
-                      className="w-full min-h-11 py-2.5 pl-3 pr-12 border border-[rgb(var(--paper-line))] rounded-xl text-sm text-[rgb(var(--ink-900))] bg-white outline-none focus:border-[rgb(var(--ink-900))] focus:shadow-[0_0_0_3px_rgb(var(--ink-900)_/_0.07)]"
+                      className="w-full min-h-11 py-2.5 pl-3 pr-12 border border-[rgb(var(--paper-line))] rounded-xl text-sm text-[rgb(var(--ink-900))] bg-white outline-none focus:border-[rgb(var(--c-green-700))] focus:shadow-[0_0_0_3px_rgb(var(--ink-900)_/_0.07)]"
                     />
                     <button
                       type="button"
@@ -702,7 +702,7 @@ const ForgotPasswordPage = () => {
                   type="button"
                   onClick={handleResetPassword}
                   disabled={isLoading}
-                  className="w-full min-h-11 py-3 rounded-xl bg-[rgb(var(--ink-900))] text-white font-bold text-sm cursor-pointer transition-all hover:bg-[rgb(var(--ink-700))] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
+                  className="w-full min-h-11 py-3 rounded-xl bg-solid text-white font-bold text-sm cursor-pointer transition-all hover:bg-[rgb(var(--ink-700))] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
                 >
                   {isLoading
                     ? t("auth.forgot.resetting")
@@ -744,7 +744,7 @@ const ForgotPasswordPage = () => {
                 <button
                   type="button"
                   onClick={() => navigate("/signin")}
-                  className="w-full min-h-11 py-3 rounded-xl bg-[rgb(var(--ink-900))] text-white font-bold text-sm cursor-pointer transition-all hover:bg-[rgb(var(--ink-700))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
+                  className="w-full min-h-11 py-3 rounded-xl bg-solid text-white font-bold text-sm cursor-pointer transition-all hover:bg-[rgb(var(--ink-700))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
                 >
                   {t("auth.forgot.goSignIn")}
                 </button>

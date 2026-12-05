@@ -16,7 +16,7 @@ const LivePreview = ({ data }) => {
           {t("service.create.livePreview")}
         </span>
         <span
-          className="h-1.5 w-1.5 rounded-full bg-ink-900"
+          className="h-1.5 w-1.5 rounded-full bg-solid"
           aria-hidden="true"
         />
       </div>

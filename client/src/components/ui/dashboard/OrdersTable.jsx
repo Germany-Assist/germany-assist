@@ -8,7 +8,7 @@ const statusStyles = {
     bg: "border-amber-200 bg-amber-50 text-amber-800",
     dot: "bg-amber-500",
   },
-  active: { bg: "border-paper-line bg-white text-ink-700", dot: "bg-ink-900" },
+  active: { bg: "border-paper-line bg-white text-ink-700", dot: "bg-solid" },
   completed: {
     bg: "border-emerald-200 bg-emerald-50 text-emerald-800",
     dot: "bg-emerald-500",
@@ -104,7 +104,7 @@ export function OrdersTable({
                   key={tab.value}
                   className={`rounded-full px-3 py-1.5 text-[12px] transition-colors ${
                     (status || "all") === tab.value
-                      ? "bg-ink-900 font-medium text-white"
+                      ? "bg-solid font-medium text-white"
                       : "text-ink-500 hover:text-ink-950"
                   }`}
                 >

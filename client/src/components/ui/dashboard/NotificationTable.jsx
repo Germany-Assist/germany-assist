@@ -100,7 +100,7 @@ export default function NotificationsTable({
  inline-flex min-h-8 items-center rounded-full border px-3 text-[11.5px] font-medium transition-colors
  ${
    !row.isRead
-     ? "border-ink-900 bg-ink-900 text-white hover:bg-ink-700"
+     ? "border-solid bg-solid text-white hover:bg-solid-hover"
      : "cursor-not-allowed border-paper-line bg-paper-subtle text-ink-400"
  }
  `}

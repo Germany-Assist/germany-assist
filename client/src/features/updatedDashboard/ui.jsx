@@ -16,7 +16,7 @@ import { useT } from "../../i18n";
 // Theme-aware tokens for the provider portal. These resolve to CSS custom
 // properties so the inline styles below follow light/dark automatically.
 export const C = {
-  blue: "rgb(var(--ink-900))",
+  blue: "rgb(var(--solid))",
   sky: "rgb(var(--c-cyan-600))",
   green: "rgb(var(--c-emerald-600))",
   red: "rgb(var(--c-red-600))",

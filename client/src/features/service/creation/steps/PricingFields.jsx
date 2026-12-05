@@ -244,7 +244,7 @@ const PricingFields = ({ data, onUpdate, priceLocked = false }) => {
         <button
           type="button"
           onClick={addItem}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-paper-line py-4 text-[12.5px] font-medium text-ink-500 transition-colors hover:border-ink-900 hover:bg-paper-subtle hover:text-ink-950"
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-paper-line py-4 text-[12.5px] font-medium text-ink-500 transition-colors hover:border-brand-700 hover:bg-paper-subtle hover:text-ink-950"
         >
           <Plus size={18} />{" "}
           {isService

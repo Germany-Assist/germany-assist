@@ -40,7 +40,7 @@ const SigninLeftPanel = () => {
   ];
 
   return (
-    <div className="relative flex w-full flex-col overflow-hidden bg-fixed-black px-9 py-10 text-left text-fixed-white xl:px-11">
+    <div className="relative flex w-full flex-col overflow-hidden bg-fixed-brand px-9 py-10 text-left text-fixed-white xl:px-11">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-[0.16]"
@@ -66,11 +66,11 @@ const SigninLeftPanel = () => {
         <h2 className="mt-8 font-display text-[42px] leading-[0.98] tracking-[-0.01em] text-fixed-white xl:text-[52px]">
           {t("auth.marketing.titleLine1")}
           <br />
-          <span className="italic text-ink-500">
+          <span className="italic text-fixed-white/60">
             {t("auth.marketing.titleLine2")}
           </span>
         </h2>
-        <p className="mt-5 max-w-sm text-[13.5px] leading-relaxed text-ink-500">
+        <p className="mt-5 max-w-sm text-[13.5px] leading-relaxed text-fixed-white/60">
           {t("auth.marketing.subtitle")}
         </p>
       </div>
@@ -83,7 +83,7 @@ const SigninLeftPanel = () => {
               key={feature.titleKey}
               className="flex items-start gap-3.5 border-b border-fixed-white/10 py-4"
             >
-              <span className="mt-0.5 font-mono text-[10px] tracking-[0.1em] text-ink-500">
+              <span className="mt-0.5 font-mono text-[10px] tracking-[0.1em] text-fixed-white/60">
                 {String(index + 1).padStart(2, "0")}
               </span>
               <Icon
@@ -95,7 +95,7 @@ const SigninLeftPanel = () => {
                 <div className="text-[13.5px] font-medium text-fixed-white">
                   {t(feature.titleKey)}
                 </div>
-                <div className="mt-0.5 text-[12.5px] leading-relaxed text-ink-500">
+                <div className="mt-0.5 text-[12.5px] leading-relaxed text-fixed-white/60">
                   {t(feature.descKey)}
                 </div>
               </div>
@@ -104,7 +104,7 @@ const SigninLeftPanel = () => {
         })}
       </ul>
 
-      <div className="relative mt-8 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500">
+      <div className="relative mt-8 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-fixed-white/60">
         <ShieldCheck
           className="h-3.5 w-3.5"
           strokeWidth={1.5}

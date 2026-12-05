@@ -491,7 +491,7 @@ const ServiceProfile = ({ previewData = null }) => {
                   },
                 )}
               >
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-ink-900 text-[11px] font-medium text-white">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-solid text-[11px] font-medium text-white">
                   {providerInitial}
                 </div>
                 <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500">
@@ -503,7 +503,7 @@ const ServiceProfile = ({ previewData = null }) => {
               </Link>
             ) : (
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-ink-900 text-[11px] font-medium text-white">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-solid text-[11px] font-medium text-white">
                   {providerInitial}
                 </div>
                 <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500">

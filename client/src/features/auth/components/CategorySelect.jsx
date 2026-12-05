@@ -137,7 +137,7 @@ const CategorySelect = ({
           aria-expanded={isDropdownOpen}
           aria-controls="category-listbox"
           aria-labelledby="category-trigger-label"
-          className="flex w-full min-h-11 text-left items-center justify-between px-3 py-2.5 border-2 border-[rgb(var(--paper-line))] rounded-xl bg-white cursor-pointer transition-colors hover:border-[rgb(var(--ink-900))] focus:border-[rgb(var(--ink-900))] focus:shadow-[0_0_0_3px_rgb(var(--ink-900)_/_0.07)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
+          className="flex w-full min-h-11 text-left items-center justify-between px-3 py-2.5 border-2 border-[rgb(var(--paper-line))] rounded-xl bg-white cursor-pointer transition-colors hover:border-[rgb(var(--ink-900))] focus:border-[rgb(var(--c-green-700))] focus:shadow-[0_0_0_3px_rgb(var(--ink-900)_/_0.07)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
           onClick={() => setIsDropdownOpen(!isDropdownOpen)}
         >
           <div className="flex-1 flex flex-wrap gap-1.5">
@@ -193,7 +193,7 @@ const CategorySelect = ({
                     aria-hidden="true"
                     className={`w-4 h-4 rounded-full border-2 flex items-center justify-center transition-all ${
                       isSelected
-                        ? "border-[rgb(var(--ink-900))] bg-[rgb(var(--ink-900))]"
+                        ? "border-[rgb(var(--ink-900))] bg-solid"
                         : "border-[rgb(var(--paper-line))]"
                     }`}
                   >

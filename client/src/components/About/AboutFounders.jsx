@@ -37,7 +37,7 @@ const AboutFounders = () => {
         {founders.map((founder, idx) => (
           <div
             key={idx}
-            className="group bg-white p-8 rounded-[32px] border border-paper-line transition-all duration-500 hover:border-ink-900/50 hover:-translate-y-2"
+            className="group bg-white p-8 rounded-[32px] border border-paper-line transition-all duration-500 hover:border-brand-700/50 hover:-translate-y-2"
           >
             <div className="w-16 h-16 bg-white rounded-2xl mb-6 flex items-center justify-center group-hover:bg-ink-100 transition-colors">
               <Users className="text-ink-500 group-hover:text-ink-900" />

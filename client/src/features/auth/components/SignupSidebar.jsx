@@ -55,7 +55,7 @@ const SignupSidebar = ({ currentStep }) => {
               {i < steps.length - 1 && (
                 <div
                   className={`absolute left-[13px] top-7 h-full w-px ${
-                    isDone ? "bg-ink-900" : "bg-ink-200"
+                    isDone ? "bg-solid" : "bg-ink-200"
                   }`}
                   aria-hidden="true"
                 />
@@ -64,7 +64,7 @@ const SignupSidebar = ({ currentStep }) => {
               <div
                 className={`relative z-10 flex h-[27px] w-[27px] flex-shrink-0 items-center justify-center rounded-full border font-mono text-[11px] transition-colors ${
                   isDone
-                    ? "border-ink-900 bg-ink-900 text-white"
+                    ? "border-solid bg-solid text-white"
                     : isCurrent
                       ? "border-ink-900 bg-white text-ink-900"
                       : "border-ink-200 bg-white text-ink-500"

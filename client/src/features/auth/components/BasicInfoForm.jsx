@@ -151,7 +151,7 @@ const BasicInfoForm = ({
   };
 
   const inputBaseStyle =
-    "w-full py-2.5 px-3 border-2 border-[rgb(var(--paper-line))] rounded-xl text-sm text-[rgb(var(--ink-900))] bg-white outline-none transition-colors duration-300 focus:border-[rgb(var(--ink-900))] focus:shadow-[0_0_0_3px_rgb(var(--ink-900)_/_0.07)]";
+    "w-full py-2.5 px-3 border-2 border-[rgb(var(--paper-line))] rounded-xl text-sm text-[rgb(var(--ink-900))] bg-white outline-none transition-colors duration-300 focus:border-[rgb(var(--c-green-700))] focus:shadow-[0_0_0_3px_rgb(var(--ink-900)_/_0.07)]";
 
   const updateField = (field, value) => {
     const newFormData = { ...formData, [field]: value };
@@ -438,7 +438,7 @@ const BasicInfoForm = ({
         className={`w-full py-3 rounded-xl font-semibold text-sm transition-all btn-ripple ${
           checkingEmail
             ? "bg-[rgb(var(--paper-line))] text-[rgb(var(--ink-400))] cursor-not-allowed"
-            : "bg-[rgb(var(--ink-900))] text-white cursor-pointer hover:bg-[rgb(var(--ink-700))] hover:shadow-lg hover:-translate-y-0.5 active:scale-[0.98]"
+            : "bg-solid text-white cursor-pointer hover:bg-[rgb(var(--ink-700))] hover:shadow-lg hover:-translate-y-0.5 active:scale-[0.98]"
         }`}
       >
         {checkingEmail

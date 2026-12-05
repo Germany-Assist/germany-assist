@@ -28,7 +28,7 @@ const TermsCheckbox = ({ checked, onChange, error }) => {
           aria-hidden="true"
           className={`mt-0.5 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ink-900 peer-focus-visible:ring-offset-2 ${
             checked
-              ? "border-ink-900 bg-ink-900 text-white"
+              ? "border-solid bg-solid text-white"
               : "border-ink-400 bg-white"
           }`}
         >

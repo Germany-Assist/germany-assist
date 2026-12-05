@@ -50,7 +50,7 @@ export default function EventsPage() {
   }, [load]);
 
   return (
-    <div className="min-h-screen bg-white text-left selection:bg-ink-950 selection:text-white">
+    <div className="min-h-screen bg-white text-left selection:bg-solid-strong selection:text-white">
       <NavigationBar />
 
       <main id="main-content" className="scroll-mt-16 lg:scroll-mt-20">
@@ -160,7 +160,7 @@ export default function EventsPage() {
                 </p>
                 <Link
                   to="/services"
-                  className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-ink-900 px-4 text-sm font-semibold text-white transition-colors hover:bg-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                  className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-solid px-4 text-sm font-semibold text-white transition-colors hover:bg-solid-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                 >
                   {t("home.browseServices")}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -267,7 +267,7 @@ export default function EventsPage() {
                             type="button"
                             onClick={() => setRegisterEvent(event)}
                             disabled={event.registrationOpen === false}
-                            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-ink-900 px-3 text-[13px] font-medium text-white transition-colors hover:bg-ink-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-solid px-3 text-[13px] font-medium text-white transition-colors hover:bg-solid-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             {event.registrationOpen === false
                               ? t(
@@ -348,7 +348,7 @@ export default function EventsPage() {
                   setDetail(null);
                 }}
                 disabled={detail.registrationOpen === false}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-ink-900 px-4 text-sm font-semibold text-white transition-colors hover:bg-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-solid px-4 text-sm font-semibold text-white transition-colors hover:bg-solid-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Video className="h-4 w-4" aria-hidden="true" />
                 {detail.registrationOpen === false
