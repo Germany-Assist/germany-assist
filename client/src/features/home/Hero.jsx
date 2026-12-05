@@ -44,12 +44,12 @@ export default function Hero() {
         className="pointer-events-none absolute inset-0 opacity-[0.55]"
         style={{
           backgroundImage:
-            "radial-gradient(circle at 1px 1px, #dddddd 1px, transparent 0)",
+            "radial-gradient(circle at 1px 1px, rgb(var(--ink-200)) 1px, transparent 0)",
           backgroundSize: "22px 22px",
           maskImage:
-            "radial-gradient(ellipse 75% 65% at 50% 45%, #000 35%, transparent 100%)",
+            "radial-gradient(ellipse 75% 65% at 50% 45%, rgb(var(--ink-950)) 35%, transparent 100%)",
           WebkitMaskImage:
-            "radial-gradient(ellipse 75% 65% at 50% 45%, #000 35%, transparent 100%)",
+            "radial-gradient(ellipse 75% 65% at 50% 45%, rgb(var(--ink-950)) 35%, transparent 100%)",
         }}
       />
 

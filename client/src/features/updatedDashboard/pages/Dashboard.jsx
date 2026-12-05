@@ -329,7 +329,7 @@ export default function Dashboard() {
                     alignItems: "center",
                     gap: "10px",
                     padding: "11px 16px",
-                    borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                    borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                     textDecoration: "none",
                     color: "inherit",
                   }}
@@ -387,8 +387,8 @@ export default function Dashboard() {
                       >
                         <Star
                           size={12}
-                          color="#D97706"
-                          fill={rating ? "#D97706" : "none"}
+                          color="rgb(var(--c-amber-600))"
+                          fill={rating ? "rgb(var(--c-amber-600))" : "none"}
                         />
                         {rating ? rating.toFixed(1) : "—"}
                         <span>({service.totalReviews || 0})</span>
@@ -513,7 +513,7 @@ export default function Dashboard() {
                     alignItems: "center",
                     gap: "10px",
                     padding: "11px 16px",
-                    borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                    borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                     textDecoration: "none",
                     color: "inherit",
                   }}
@@ -624,7 +624,7 @@ export default function Dashboard() {
                   color: C.muted,
                 }}
               >
-                <Star size={13} color="#D97706" />
+                <Star size={13} color="rgb(var(--c-amber-600))" />
                 {services.length
                   ? t("provider.dashboard.ratedListings", {
                       count: services.filter((s) => s.rating).length,
@@ -722,7 +722,7 @@ export default function Dashboard() {
                   borderRadius: "10px",
                   padding: "12px",
                   color: C.text,
-                  background: "#fff",
+                  background: "rgb(var(--paper))",
                   transition: "all 0.15s",
                 }}
               >

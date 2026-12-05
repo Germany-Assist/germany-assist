@@ -16,7 +16,7 @@ export default function BrandLogo({ size = "md", showWordmark = true }) {
         src={logoIcon}
         alt=""
         aria-hidden="true"
-        className={`${markHeight} w-auto shrink-0 brightness-0`}
+        className={`${markHeight} w-auto shrink-0 brightness-0 dark:invert`}
       />
       {showWordmark && (
         <span

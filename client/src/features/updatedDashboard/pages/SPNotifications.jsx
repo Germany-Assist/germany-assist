@@ -85,12 +85,12 @@ const PREFERENCE_ROWS = [
 const CATEGORY_ORDER = ["orders", "finance", "verification", "system"];
 
 const TONE = {
-  ink: { color: C.blue, bg: "rgba(10, 10, 10, 0.07)" },
-  red: { color: C.red, bg: "rgba(220, 38, 38, 0.10)" },
-  warn: { color: C.warn, bg: "rgba(217, 119, 6, 0.12)" },
-  green: { color: C.green, bg: "rgba(5, 150, 105, 0.10)" },
-  sky: { color: "#0284C7", bg: "rgba(2, 132, 199, 0.10)" },
-  purple: { color: "#7C3AED", bg: "rgba(124, 58, 237, 0.10)" },
+  ink: { color: C.blue, bg: "rgb(var(--ink-900) / 0.07)" },
+  red: { color: C.red, bg: "rgb(var(--c-red-600) / 0.10)" },
+  warn: { color: C.warn, bg: "rgb(var(--c-amber-600) / 0.12)" },
+  green: { color: C.green, bg: "rgb(var(--c-emerald-600) / 0.10)" },
+  sky: { color: "rgb(var(--c-sky-600))", bg: "rgb(var(--c-sky-600) / 0.10)" },
+  purple: { color: "rgb(var(--c-violet-600))", bg: "rgb(var(--c-violet-600) / 0.10)" },
 };
 
 const CATEGORY_META = {

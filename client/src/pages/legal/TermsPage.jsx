@@ -66,7 +66,7 @@ export default function TermsPage() {
     <div className="min-h-screen bg-white text-ink-800">
       <a
         href="#legal-main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-[#0a0a0a] focus:shadow-lg "
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-[rgb(var(--ink-900))] focus:shadow-lg "
       >
         {t("common.skipToContent")}
       </a>
@@ -110,7 +110,7 @@ export default function TermsPage() {
               <li key={id}>
                 <a
                   href={`#${id}`}
-                  className="flex min-h-11 items-center text-sm text-[#0a0a0a] underline-offset-2 hover:underline "
+                  className="flex min-h-11 items-center text-sm text-[rgb(var(--ink-900))] underline-offset-2 hover:underline "
                 >
                   {t(key, fallback)}
                 </a>
@@ -136,7 +136,7 @@ export default function TermsPage() {
               )}
               <Link
                 to="/legal/imprint"
-                className="text-[#0a0a0a] underline underline-offset-2 "
+                className="text-[rgb(var(--ink-900))] underline underline-offset-2 "
               >
                 {t("footer.imprint")}
               </Link>
@@ -158,7 +158,7 @@ export default function TermsPage() {
               )}
               <Link
                 to="/legal/privacy"
-                className="text-[#0a0a0a] underline underline-offset-2 "
+                className="text-[rgb(var(--ink-900))] underline underline-offset-2 "
               >
                 {t("footer.privacy")}
               </Link>
@@ -437,7 +437,7 @@ export default function TermsPage() {
                 href="https://ec.europa.eu/consumers/odr"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#0a0a0a] underline underline-offset-2 "
+                className="text-[rgb(var(--ink-900))] underline underline-offset-2 "
               >
                 ec.europa.eu/consumers/odr
               </a>
@@ -458,7 +458,7 @@ export default function TermsPage() {
           </p>
           <Link
             to="/"
-            className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-[#0a0a0a] underline-offset-2 hover:underline "
+            className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-[rgb(var(--ink-900))] underline-offset-2 hover:underline "
           >
             <span aria-hidden="true" className="mr-1.5">
               ←

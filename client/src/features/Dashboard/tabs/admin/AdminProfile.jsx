@@ -23,7 +23,7 @@ const AdminProfile = () => {
         {/* Left: Avatar & Info */}
         <div className="md:w-1/3 flex flex-col items-center">
           <div className="relative w-64 h-64">
-            <div className="w-full h-full rounded-full overflow-hidden shadow-lg border-4 border-white hover:scale-105 transition-transform">
+            <div className="w-full h-full rounded-full overflow-hidden shadow-lg border-4 border-paper hover:scale-105 transition-transform">
               {profile.image ? (
                 <img
                   src={profile.image}

@@ -78,25 +78,25 @@ const FileUpload = ({
   };
 
   const uploadLabelClass =
-    "flex min-h-11 flex-shrink-0 items-center gap-1.5 px-3.5 py-2 rounded-lg border-2 border-[#0a0a0a] text-[#0a0a0a] text-xs font-semibold cursor-pointer hover:bg-[#f5f5f5] transition-all bg-white focus-within:ring-2 focus-within:ring-[#0a0a0a] focus-within:ring-offset-2";
+    "flex min-h-11 flex-shrink-0 items-center gap-1.5 px-3.5 py-2 rounded-lg border-2 border-[rgb(var(--ink-900))] text-[rgb(var(--ink-900))] text-xs font-semibold cursor-pointer hover:bg-[rgb(var(--paper-muted))] transition-all bg-white focus-within:ring-2 focus-within:ring-[rgb(var(--ink-900))] focus-within:ring-offset-2";
 
   return (
-    <div className="border-2 border-[#ebecED] rounded-xl p-4 mb-3 hover:border-[#dddddd] transition-all">
+    <div className="border-2 border-[rgb(var(--paper-line))] rounded-xl p-4 mb-3 hover:border-[rgb(var(--ink-200))] transition-all">
       <div className="flex items-start justify-between gap-3 mb-3">
         <div className="flex items-start gap-3 flex-1 min-w-0">
-          <span className="w-8 h-8 rounded-lg bg-[#f5f5f5] text-[#0a0a0a] flex items-center justify-center flex-shrink-0">
+          <span className="w-8 h-8 rounded-lg bg-[rgb(var(--paper-muted))] text-[rgb(var(--ink-900))] flex items-center justify-center flex-shrink-0">
             <Paperclip size={16} aria-hidden="true" />
           </span>
           <div>
-            <div className="text-sm font-semibold text-[#0a0a0a] flex items-center gap-1.5 flex-wrap">
+            <div className="text-sm font-semibold text-[rgb(var(--ink-900))] flex items-center gap-1.5 flex-wrap">
               {title}
               {badge && (
-                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] border border-[#FCD34D]">
+                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[rgb(var(--c-amber-100))] text-[rgb(var(--c-amber-800))] border border-[rgb(var(--c-amber-300))]">
                   {badgeText}
                 </span>
               )}
             </div>
-            <div className="text-xs text-[#6c6c6c] mt-0.5">{subtitle}</div>
+            <div className="text-xs text-[rgb(var(--ink-500))] mt-0.5">{subtitle}</div>
           </div>
         </div>
 
@@ -144,20 +144,20 @@ const FileUpload = ({
       )}
 
       {hasFiles && (
-        <div className="space-y-2 mt-3 pt-3 border-t border-[#ebecED]">
+        <div className="space-y-2 mt-3 pt-3 border-t border-[rgb(var(--paper-line))]">
           {fileList.map((file, index) => (
             <div
               key={`${file.name}-${index}`}
-              className="flex items-center gap-2 p-2 border border-[#ebecED] rounded-lg bg-white"
+              className="flex items-center gap-2 p-2 border border-[rgb(var(--paper-line))] rounded-lg bg-white"
             >
-              <div className="w-8 h-8 rounded-lg bg-[#f5f5f5] border border-paper-line flex items-center justify-center text-[10px] font-bold text-[#0a0a0a]">
+              <div className="w-8 h-8 rounded-lg bg-[rgb(var(--paper-muted))] border border-paper-line flex items-center justify-center text-[10px] font-bold text-[rgb(var(--ink-900))]">
                 {getFileExtension(file.name || "")}
               </div>
               <div className="flex-1 min-w-0">
-                <div className="text-sm font-medium text-[#0a0a0a] truncate">
+                <div className="text-sm font-medium text-[rgb(var(--ink-900))] truncate">
                   {file.name}
                 </div>
-                <div className="text-xs text-[#a0a0a0]">
+                <div className="text-xs text-[rgb(var(--ink-400))]">
                   {formatFileSize(file.size || 0)}
                 </div>
               </div>
@@ -167,7 +167,7 @@ const FileUpload = ({
                 aria-label={t("auth.file.removeNamed", "Remove {name}", {
                   name: file.name || t("auth.file.unnamed"),
                 })}
-                className="w-11 h-11 flex items-center justify-center rounded-lg text-[#a0a0a0] hover:text-red-500 hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
+                className="w-11 h-11 flex items-center justify-center rounded-lg text-[rgb(var(--ink-400))] hover:text-red-500 hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
               >
                 <X size={16} aria-hidden="true" />
               </button>
@@ -177,9 +177,9 @@ const FileUpload = ({
           {multiple && fileList.length < MAX_FILES && (
             <label
               htmlFor={inputId}
-              className="border-2 border-dashed border-[#ebecED] rounded-lg p-3 text-center cursor-pointer hover:border-[#0a0a0a] hover:bg-[#f5f5f5] transition-all block focus-within:ring-2 focus-within:ring-[#0a0a0a] focus-within:ring-offset-2"
+              className="border-2 border-dashed border-[rgb(var(--paper-line))] rounded-lg p-3 text-center cursor-pointer hover:border-[rgb(var(--ink-900))] hover:bg-[rgb(var(--paper-muted))] transition-all block focus-within:ring-2 focus-within:ring-[rgb(var(--ink-900))] focus-within:ring-offset-2"
             >
-              <span className="text-sm font-medium text-[#0a0a0a]">
+              <span className="text-sm font-medium text-[rgb(var(--ink-900))]">
                 + {t("auth.file.addMore")}
               </span>
             </label>

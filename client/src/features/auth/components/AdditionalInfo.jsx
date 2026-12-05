@@ -118,14 +118,14 @@ const AdditionalInfo = ({
   };
 
   const inputBaseStyle =
-    "w-full py-2.5 px-3 border-2 border-[#ebecED] rounded-xl text-sm text-[#0a0a0a] bg-white outline-none transition-colors duration-300 focus:border-[#0a0a0a] focus:shadow-[0_0_0_3px_rgba(10, 10, 10,0.07)]";
+    "w-full py-2.5 px-3 border-2 border-[rgb(var(--paper-line))] rounded-xl text-sm text-[rgb(var(--ink-900))] bg-white outline-none transition-colors duration-300 focus:border-[rgb(var(--ink-900))] focus:shadow-[0_0_0_3px_rgb(var(--ink-900)_/_0.07)]";
 
   return (
     <div className="w-full max-w-[560px] text-left px-4 sm:px-0 animate-fade-up">
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-sm mb-4 animate-shake"
+          className="flex items-start gap-2.5 p-3 rounded-xl bg-[rgb(var(--c-red-50))] border border-[rgb(var(--c-red-200))] text-[rgb(var(--c-red-800))] text-sm mb-4 animate-shake"
         >
           <span aria-hidden="true">⚠</span>
           <span>{error}</span>
@@ -140,7 +140,7 @@ const AdditionalInfo = ({
                 aria-hidden="true"
                 className={`w-6 h-6 rounded-full border-2 flex items-center justify-center text-xs font-bold transition-all ${
                   currentSubStep === step
-                    ? "bg-[#0a0a0a] border-[#0a0a0a] text-white ring-4 ring-blue-50"
+                    ? "bg-[rgb(var(--ink-900))] border-[rgb(var(--ink-900))] text-white ring-4 ring-blue-50"
                     : currentSubStep > step
                       ? "bg-ink-50 border-blue-400 text-blue-400"
                       : "bg-white border-gray-200 text-gray-400"
@@ -168,7 +168,7 @@ const AdditionalInfo = ({
         type="button"
         onClick={handleBack}
         disabled={isSubmitting}
-        className="flex items-center gap-1.5 border border-gray-200 rounded-lg min-h-11 py-1.5 px-3 text-sm text-gray-500 hover:border-blue-300 hover:text-gray-900 mb-6 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
+        className="flex items-center gap-1.5 border border-gray-200 rounded-lg min-h-11 py-1.5 px-3 text-sm text-gray-500 hover:border-blue-300 hover:text-gray-900 mb-6 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
       >
         <span aria-hidden="true">←</span> {t("common.back")}
       </button>
@@ -363,7 +363,7 @@ const AdditionalInfo = ({
                 formData.categories.length > 0 &&
                 !canProceedFromCategories())
             }
-            className="w-full min-h-11 py-3 bg-[#0a0a0a] text-white rounded-xl font-bold hover:bg-ink-800 transition-all disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
+            className="w-full min-h-11 py-3 bg-[rgb(var(--ink-900))] text-white rounded-xl font-bold hover:bg-ink-800 transition-all disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
           >
             {isSubmitting
               ? t("common.loading")
@@ -375,7 +375,7 @@ const AdditionalInfo = ({
             type="button"
             onClick={handleSkip}
             disabled={isSubmitting}
-            className="w-full min-h-11 py-3 border border-gray-200 text-gray-500 rounded-xl font-medium hover:border-blue-300 hover:text-gray-900 transition-all disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
+            className="w-full min-h-11 py-3 border border-gray-200 text-gray-500 rounded-xl font-medium hover:border-blue-300 hover:text-gray-900 transition-all disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
           >
             {t("auth.signup.skip")}
           </button>

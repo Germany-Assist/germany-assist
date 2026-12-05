@@ -40,6 +40,8 @@ const messages = {
     "We couldn't load this page. Your data is safe — please try again.",
   "common.skipToContent": "Skip to main content",
   "common.language": "Language",
+  "common.theme.toDark": "Switch to dark mode",
+  "common.theme.toLight": "Switch to light mode",
 
   "home.goodMorning": "Good morning",
   "home.goodAfternoon": "Good afternoon",

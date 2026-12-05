@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -13,6 +13,7 @@ import {
 } from "chart.js";
 import { Line, Bar, Doughnut } from "react-chartjs-2";
 import { useT } from "../../../i18n";
+import { useTheme } from "../../../contexts/ThemeContext";
 
 ChartJS.register(
   CategoryScale,
@@ -26,31 +27,66 @@ ChartJS.register(
   Filler,
 );
 
-const INK = "#0f172a";
-const MUTED = "#64748b";
-const GRID = "rgba(15, 23, 42, 0.08)";
-const PALETTE = [
-  "#0f172a",
-  "#2563eb",
-  "#0d9488",
-  "#d97706",
-  "#dc2626",
-  "#7c3aed",
-  "#0891b2",
-  "#65a30d",
-];
+// Canvas cannot resolve CSS custom properties, so read the live token values
+// from the document whenever the theme changes and hand Chart.js real colours.
+const readChannel = (name, fallback) => {
+  if (typeof window === "undefined") return fallback;
+  const value = window
+    .getComputedStyle(document.documentElement)
+    .getPropertyValue(name)
+    .trim();
+  return value || fallback;
+};
 
-const baseOptions = ({ currency = false, stacked = false } = {}) => ({
+function useChartColors() {
+  const { resolvedTheme } = useTheme();
+  return useMemo(() => {
+    // resolvedTheme is read so the token snapshot is recomputed on a switch.
+    const themeKey = resolvedTheme;
+    if (!themeKey) {
+      // Only possible during a server render; the fallbacks below cover it.
+    }
+    const ink = readChannel("--ink-900", "10 10 10");
+    const muted = readChannel("--ink-500", "108 108 108");
+    const tokens = [
+      ink,
+      readChannel("--c-blue-500", "59 130 246"),
+      readChannel("--c-teal-600", "13 148 136"),
+      readChannel("--c-amber-600", "217 119 6"),
+      readChannel("--c-red-600", "220 38 38"),
+      readChannel("--c-violet-600", "124 58 237"),
+      readChannel("--c-cyan-600", "8 145 178"),
+      readChannel("--c-lime-600", "101 163 13"),
+    ];
+    return {
+      ink: `rgb(${ink})`,
+      muted: `rgb(${muted})`,
+      grid: `rgb(${ink} / 0.10)`,
+      paper: `rgb(${readChannel("--paper", "255 255 255")})`,
+      palette: tokens.map((channels) => `rgb(${channels})`),
+    };
+    // resolvedTheme is the dependency: the CSS variables change with the class.
+  }, [resolvedTheme]);
+}
+
+const soft = (color) => `color-mix(in srgb, ${color} 14%, transparent)`;
+
+const baseOptions = (
+  { currency = false, stacked = false } = {},
+  colors,
+) => ({
   responsive: true,
   maintainAspectRatio: false,
   interaction: { mode: "index", intersect: false },
   plugins: {
     legend: {
       display: false,
-      labels: { color: MUTED, boxWidth: 10, usePointStyle: true },
+      labels: { color: colors.muted, boxWidth: 10, usePointStyle: true },
     },
     tooltip: {
-      backgroundColor: INK,
+      backgroundColor: colors.ink,
+      titleColor: colors.paper,
+      bodyColor: colors.paper,
       padding: 10,
       cornerRadius: 8,
       titleFont: { size: 12 },
@@ -67,28 +103,35 @@ const baseOptions = ({ currency = false, stacked = false } = {}) => ({
     x: {
       stacked,
       grid: { display: false },
-      ticks: { color: MUTED, maxRotation: 0, autoSkip: true, maxTicksLimit: 10 },
+      ticks: {
+        color: colors.muted,
+        maxRotation: 0,
+        autoSkip: true,
+        maxTicksLimit: 10,
+      },
     },
     y: {
       stacked,
       beginAtZero: true,
-      grid: { color: GRID },
-      ticks: { color: MUTED, precision: 0 },
+      grid: { color: colors.grid },
+      ticks: { color: colors.muted, precision: 0 },
     },
   },
 });
 
-const toDataset = (dataset, index) => ({
-  ...dataset,
-  borderColor: dataset.borderColor || PALETTE[index % PALETTE.length],
-  backgroundColor:
-    dataset.backgroundColor || `${PALETTE[index % PALETTE.length]}22`,
-  borderWidth: dataset.borderWidth ?? 2,
-  pointRadius: dataset.pointRadius ?? 0,
-  pointHoverRadius: 4,
-  tension: 0.35,
-  fill: dataset.fill ?? false,
-});
+const toDataset = (dataset, index, palette) => {
+  const color = dataset.borderColor || palette[index % palette.length];
+  return {
+    ...dataset,
+    borderColor: color,
+    backgroundColor: dataset.backgroundColor || soft(color),
+    borderWidth: dataset.borderWidth ?? 2,
+    pointRadius: dataset.pointRadius ?? 0,
+    pointHoverRadius: 4,
+    tension: 0.35,
+    fill: dataset.fill ?? false,
+  };
+};
 
 export function LineChart({
   labels = [],
@@ -96,14 +139,20 @@ export function LineChart({
   height = 260,
   currency = false,
 }) {
+  const colors = useChartColors();
   if (!labels.length) {
     return <ChartEmpty height={height} />;
   }
   return (
     <div style={{ height }}>
       <Line
-        data={{ labels, datasets: datasets.map(toDataset) }}
-        options={baseOptions({ currency })}
+        data={{
+          labels,
+          datasets: datasets.map((dataset, index) =>
+            toDataset(dataset, index, colors.palette),
+          ),
+        }}
+        options={baseOptions({ currency }, colors)}
       />
     </div>
   );
@@ -116,20 +165,27 @@ export function BarChart({
   currency = false,
   stacked = false,
 }) {
+  const colors = useChartColors();
   if (!labels.length) {
     return <ChartEmpty height={height} />;
   }
   return (
     <div style={{ height }}>
       <Bar
-        data={{ labels, datasets: datasets.map(toDataset) }}
-        options={baseOptions({ currency, stacked })}
+        data={{
+          labels,
+          datasets: datasets.map((dataset, index) =>
+            toDataset(dataset, index, colors.palette),
+          ),
+        }}
+        options={baseOptions({ currency, stacked }, colors)}
       />
     </div>
   );
 }
 
 export function DoughnutChart({ labels = [], values = [], height = 240 }) {
+  const colors = useChartColors();
   if (!labels.length) {
     return <ChartEmpty height={height} />;
   }
@@ -142,7 +198,7 @@ export function DoughnutChart({ labels = [], values = [], height = 240 }) {
             {
               data: values,
               backgroundColor: labels.map(
-                (_, index) => PALETTE[index % PALETTE.length],
+                (_, index) => colors.palette[index % colors.palette.length],
               ),
               borderWidth: 0,
             },
@@ -156,14 +212,16 @@ export function DoughnutChart({ labels = [], values = [], height = 240 }) {
             legend: {
               position: "bottom",
               labels: {
-                color: MUTED,
+                color: colors.muted,
                 boxWidth: 10,
                 usePointStyle: true,
                 padding: 14,
               },
             },
             tooltip: {
-              backgroundColor: INK,
+              backgroundColor: colors.ink,
+              titleColor: colors.paper,
+              bodyColor: colors.paper,
               padding: 10,
               cornerRadius: 8,
             },
@@ -174,8 +232,10 @@ export function DoughnutChart({ labels = [], values = [], height = 240 }) {
   );
 }
 
-export function Sparkline({ values = [], color = "#2563eb", height = 40 }) {
+export function Sparkline({ values = [], color, height = 40 }) {
+  const colors = useChartColors();
   if (!values.length) return null;
+  const stroke = color || colors.palette[1];
   return (
     <div style={{ height }}>
       <Line
@@ -184,8 +244,8 @@ export function Sparkline({ values = [], color = "#2563eb", height = 40 }) {
           datasets: [
             {
               data: values,
-              borderColor: color,
-              backgroundColor: `${color}22`,
+              borderColor: stroke,
+              backgroundColor: soft(stroke),
               borderWidth: 1.5,
               pointRadius: 0,
               tension: 0.4,

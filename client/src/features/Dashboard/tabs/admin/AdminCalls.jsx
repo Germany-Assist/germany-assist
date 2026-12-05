@@ -397,7 +397,7 @@ export default function AdminCalls() {
                                 gap: "5px",
                                 border: `1px solid ${C.border}`,
                                 borderRadius: "7px",
-                                background: "#fff",
+                                background: "rgb(var(--paper))",
                                 padding: "4px 8px",
                                 fontSize: "11px",
                                 color: C.text,

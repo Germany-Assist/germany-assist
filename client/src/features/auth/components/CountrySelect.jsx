@@ -44,7 +44,7 @@ const CountrySelect = ({
     <div className="w-full">
       <label
         htmlFor={inputId}
-        className="block text-sm font-medium text-[#0a0a0a] mb-1"
+        className="block text-sm font-medium text-[rgb(var(--ink-900))] mb-1"
       >
         {label} {required && <span className="text-red-600">*</span>}
       </label>
@@ -64,13 +64,51 @@ const CountrySelect = ({
             ...base,
             borderRadius: "0.75rem",
             minHeight: "45px",
+            backgroundColor: "rgb(var(--paper))",
             borderColor: error
-              ? "#ef4444"
+              ? "rgb(var(--c-red-500))"
               : state.isFocused
-                ? "#0a0a0a"
-                : "#ebecED",
+                ? "rgb(var(--ink-900))"
+                : "rgb(var(--paper-line))",
             boxShadow: "none",
-            "&:hover": { borderColor: error ? "#ef4444" : "#ebecED" },
+            "&:hover": { borderColor: error ? "rgb(var(--c-red-500))" : "rgb(var(--paper-line))" },
+          }),
+          menu: (base) => ({
+            ...base,
+            backgroundColor: "rgb(var(--paper))",
+            border: "1px solid rgb(var(--paper-line))",
+            borderRadius: "0.75rem",
+            overflow: "hidden",
+          }),
+          menuList: (base) => ({ ...base, backgroundColor: "transparent" }),
+          option: (base, state) => ({
+            ...base,
+            backgroundColor: state.isFocused
+              ? "rgb(var(--paper-muted))"
+              : "transparent",
+            color: "rgb(var(--ink-900))",
+            cursor: "pointer",
+          }),
+          singleValue: (base) => ({
+            ...base,
+            color: "rgb(var(--ink-900))",
+          }),
+          input: (base) => ({ ...base, color: "rgb(var(--ink-900))" }),
+          placeholder: (base) => ({
+            ...base,
+            color: "rgb(var(--ink-400))",
+          }),
+          indicatorSeparator: (base) => ({
+            ...base,
+            backgroundColor: "rgb(var(--paper-line))",
+          }),
+          dropdownIndicator: (base) => ({
+            ...base,
+            color: "rgb(var(--ink-500))",
+          }),
+          clearIndicator: (base) => ({
+            ...base,
+            color: "rgb(var(--ink-500))",
           }),
         }}
       />

@@ -210,7 +210,7 @@ export default function Guide() {
         style={{
           marginBottom: "14px",
           background:
-            "linear-gradient(120deg, rgba(10, 10, 10,0.06), rgba(160, 160, 160,0.08))",
+            "linear-gradient(120deg, rgb(var(--ink-900) / 0.06), rgb(var(--ink-400) / 0.08))",
         }}
       >
         <div style={{ padding: "18px 20px" }}>
@@ -292,7 +292,7 @@ export default function Guide() {
                 border: `1px solid ${C.border}`,
                 borderRadius: "10px",
                 padding: "12px",
-                background: "#fff",
+                background: "rgb(var(--paper))",
               }}
             >
               <div
@@ -349,7 +349,7 @@ export default function Guide() {
                   gap: "10px",
                   padding: "13px 16px",
                   border: "none",
-                  background: isOpen ? "rgba(10, 10, 10,0.03)" : "#fff",
+                  background: isOpen ? "rgb(var(--ink-900) / 0.03)" : "rgb(var(--paper))",
                   cursor: "pointer",
                   textAlign: "left",
                   fontFamily: "Inter, sans-serif",

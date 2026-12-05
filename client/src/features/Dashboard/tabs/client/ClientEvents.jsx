@@ -87,7 +87,7 @@ export default function ClientEvents() {
                   height: "100px",
                   background: event.thumbnail
                     ? `url(${event.thumbnail}) center/cover`
-                    : "linear-gradient(120deg, rgba(10, 10, 10,0.12), rgba(160, 160, 160,0.18))",
+                    : "linear-gradient(120deg, rgb(var(--ink-900) / 0.12), rgba(160, 160, 160,0.18))",
                   position: "relative",
                 }}
               >

@@ -198,7 +198,7 @@ const MediaPicker = ({ data, onUpdate, onAssetDeleted }) => {
 
                   <div className="absolute left-2 top-2 flex items-center gap-1">
                     {video ? (
-                      <span className="rounded-full bg-black/70 p-1 text-white">
+                      <span className="rounded-full bg-black/70 p-1 text-fixed-white">
                         <Video size={11} />
                       </span>
                     ) : null}

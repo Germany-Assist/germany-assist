@@ -260,7 +260,7 @@ export default function Settings() {
                   marginBottom: "2px",
                   background:
                     section === item.value
-                      ? "rgba(10, 10, 10,0.07)"
+                      ? "rgb(var(--ink-900) / 0.07)"
                       : "transparent",
                   color: section === item.value ? C.blue : C.muted,
                 }}
@@ -522,7 +522,7 @@ export default function Settings() {
                             border: "none",
                             background: enabled
                               ? C.green
-                              : "rgba(107,114,128,0.28)",
+                              : "rgb(var(--ink-400) / 0.28)",
                             cursor: saving ? "not-allowed" : "pointer",
                             position: "relative",
                             flexShrink: 0,
@@ -537,7 +537,7 @@ export default function Settings() {
                               width: "15px",
                               height: "15px",
                               borderRadius: "50%",
-                              background: "#fff",
+                              background: "rgb(var(--paper))",
                               transition: "left 0.15s",
                             }}
                           />
@@ -822,7 +822,7 @@ function TwoFactorCard({ settings, onUpdated, showSnack }) {
               display: "flex",
               gap: "9px",
               alignItems: "flex-start",
-              background: "rgba(107,114,128,0.07)",
+              background: "rgb(var(--ink-400) / 0.07)",
               border: `1px solid ${C.border}`,
               borderRadius: "8px",
               padding: "10px 12px",
@@ -841,8 +841,8 @@ function TwoFactorCard({ settings, onUpdated, showSnack }) {
                 display: "flex",
                 gap: "9px",
                 alignItems: "center",
-                background: "rgba(5,150,105,0.07)",
-                border: "1px solid rgba(5,150,105,0.18)",
+                background: "rgb(var(--c-emerald-600) / 0.07)",
+                border: "1px solid rgb(var(--c-emerald-600) / 0.18)",
                 borderRadius: "8px",
                 padding: "10px 12px",
                 fontSize: "12px",
@@ -940,7 +940,7 @@ function TwoFactorCard({ settings, onUpdated, showSnack }) {
                     fontFamily: "monospace",
                     fontSize: "12.5px",
                     wordBreak: "break-all",
-                    background: "#fff",
+                    background: "rgb(var(--paper))",
                     border: `1px solid ${C.border}`,
                     borderRadius: "6px",
                     padding: "6px 8px",
@@ -1014,8 +1014,8 @@ function TwoFactorCard({ settings, onUpdated, showSnack }) {
           <div style={{ display: "grid", gap: "10px" }}>
             <div
               style={{
-                background: "rgba(5,150,105,0.07)",
-                border: "1px solid rgba(5,150,105,0.18)",
+                background: "rgb(var(--c-emerald-600) / 0.07)",
+                border: "1px solid rgb(var(--c-emerald-600) / 0.18)",
                 borderRadius: "8px",
                 padding: "10px 12px",
                 fontSize: "12px",

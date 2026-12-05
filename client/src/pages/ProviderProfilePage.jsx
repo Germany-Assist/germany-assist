@@ -196,7 +196,7 @@ export default function ProviderProfilePage() {
                 style={{
                   height: "128px",
                   background:
-                    "linear-gradient(120deg, rgba(10, 10, 10,0.16), rgba(160, 160, 160,0.24))",
+                    "linear-gradient(120deg, rgb(var(--ink-900) / 0.16), rgba(160, 160, 160,0.24))",
                 }}
               />
               <div style={{ padding: "0 20px 20px" }}>
@@ -216,13 +216,13 @@ export default function ProviderProfilePage() {
                       background: provider.image
                         ? `url(${provider.image}) center/cover`
                         : C.blue,
-                      color: "#fff",
+                      color: "rgb(var(--paper))",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
                       fontSize: "30px",
                       fontWeight: 700,
-                      border: "4px solid #fff",
+                      border: "4px solid rgb(var(--paper))",
                       marginTop: "-42px",
                       flexShrink: 0,
                     }}
@@ -275,7 +275,7 @@ export default function ProviderProfilePage() {
                           gap: "4px",
                         }}
                       >
-                        <Star size={13} color="#D97706" />
+                        <Star size={13} color="rgb(var(--c-amber-600))" />
                         {provider.rating
                           ? Number(provider.rating).toFixed(1)
                           : t("public.provider.noRatingYet", "No rating yet")}
@@ -471,7 +471,7 @@ export default function ProviderProfilePage() {
                             height: "92px",
                             background: service.image
                               ? `url(${service.image}) center/cover`
-                              : "linear-gradient(120deg, rgba(10, 10, 10,0.10), rgba(160, 160, 160,0.16))",
+                              : "linear-gradient(120deg, rgb(var(--ink-900) / 0.10), rgba(160, 160, 160,0.16))",
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center",
@@ -506,7 +506,7 @@ export default function ProviderProfilePage() {
                               color: C.muted,
                             }}
                           >
-                            <Star size={11} color="#D97706" />
+                            <Star size={11} color="rgb(var(--c-amber-600))" />
                             {service.rating
                               ? Number(service.rating).toFixed(1)
                               : t("public.provider.noRating", "No rating")}

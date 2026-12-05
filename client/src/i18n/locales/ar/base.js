@@ -40,6 +40,8 @@ const messages = {
     "تعذّر تحميل هذه الصفحة. بياناتك في أمان — يرجى المحاولة مرة أخرى.",
   "common.skipToContent": "الانتقال إلى المحتوى الرئيسي",
   "common.language": "اللغة",
+  "common.theme.toDark": "التبديل إلى الوضع الداكن",
+  "common.theme.toLight": "التبديل إلى الوضع الفاتح",
 
   "home.goodMorning": "صباح الخير",
   "home.goodAfternoon": "طاب يومك",

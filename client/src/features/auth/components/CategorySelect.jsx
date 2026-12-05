@@ -124,10 +124,10 @@ const CategorySelect = ({
       <div className="relative" ref={dropdownRef}>
         <span
           id="category-trigger-label"
-          className="block text-sm font-medium text-[#0a0a0a] mb-2"
+          className="block text-sm font-medium text-[rgb(var(--ink-900))] mb-2"
         >
           {t("auth.category.mainLabel")}{" "}
-          <span className="text-[#6c6c6c] font-normal text-xs">
+          <span className="text-[rgb(var(--ink-500))] font-normal text-xs">
             {t("auth.category.chooseOne")}
           </span>
         </span>
@@ -137,12 +137,12 @@ const CategorySelect = ({
           aria-expanded={isDropdownOpen}
           aria-controls="category-listbox"
           aria-labelledby="category-trigger-label"
-          className="flex w-full min-h-11 text-left items-center justify-between px-3 py-2.5 border-2 border-[#ebecED] rounded-xl bg-white cursor-pointer transition-colors hover:border-[#0a0a0a] focus:border-[#0a0a0a] focus:shadow-[0_0_0_3px_rgba(10, 10, 10,0.07)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
+          className="flex w-full min-h-11 text-left items-center justify-between px-3 py-2.5 border-2 border-[rgb(var(--paper-line))] rounded-xl bg-white cursor-pointer transition-colors hover:border-[rgb(var(--ink-900))] focus:border-[rgb(var(--ink-900))] focus:shadow-[0_0_0_3px_rgb(var(--ink-900)_/_0.07)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
           onClick={() => setIsDropdownOpen(!isDropdownOpen)}
         >
           <div className="flex-1 flex flex-wrap gap-1.5">
             {selectedCategories.length === 0 ? (
-              <span className="text-[#C4C9D4] text-sm">
+              <span className="text-[rgb(var(--ink-300))] text-sm">
                 {t("auth.category.placeholder")}
               </span>
             ) : (
@@ -151,7 +151,7 @@ const CategorySelect = ({
                 return (
                   <span
                     key={id}
-                    className="text-xs px-2 py-0.5 rounded-full bg-[#f5f5f5] border border-paper-line text-[#0a0a0a] font-medium"
+                    className="text-xs px-2 py-0.5 rounded-full bg-[rgb(var(--paper-muted))] border border-paper-line text-[rgb(var(--ink-900))] font-medium"
                   >
                     {cat?.label || id}
                   </span>
@@ -161,7 +161,7 @@ const CategorySelect = ({
           </div>
           <span
             aria-hidden="true"
-            className={`text-[#6c6c6c] text-xs transition-transform ${isDropdownOpen ? "rotate-180" : ""}`}
+            className={`text-[rgb(var(--ink-500))] text-xs transition-transform ${isDropdownOpen ? "rotate-180" : ""}`}
           >
             ▼
           </span>
@@ -172,7 +172,7 @@ const CategorySelect = ({
             id="category-listbox"
             role="listbox"
             aria-labelledby="category-trigger-label"
-            className="absolute top-full left-0 right-0 mt-1 bg-white border-2 border-[#0a0a0a] rounded-xl z-50 max-h-[220px] overflow-y-auto shadow-lg"
+            className="absolute top-full left-0 right-0 mt-1 bg-white border-2 border-[rgb(var(--ink-900))] rounded-xl z-50 max-h-[220px] overflow-y-auto shadow-lg"
           >
             {categories.map((category) => {
               const isSelected = selectedCategories.includes(category.id);
@@ -183,18 +183,18 @@ const CategorySelect = ({
                   role="option"
                   aria-selected={isSelected}
                   onClick={() => toggleCategory(category.id)}
-                  className={`flex w-full text-left items-center gap-3 px-3 py-2.5 min-h-11 cursor-pointer transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#0a0a0a] ${
+                  className={`flex w-full text-left items-center gap-3 px-3 py-2.5 min-h-11 cursor-pointer transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[rgb(var(--ink-900))] ${
                     isSelected
-                      ? "bg-[#f5f5f5] hover:bg-[#dbe8fd]"
-                      : "hover:bg-[#f5f5f5]"
+                      ? "bg-[rgb(var(--paper-muted))] hover:bg-[rgb(var(--c-blue-100))]"
+                      : "hover:bg-[rgb(var(--paper-muted))]"
                   }`}
                 >
                   <div
                     aria-hidden="true"
                     className={`w-4 h-4 rounded-full border-2 flex items-center justify-center transition-all ${
                       isSelected
-                        ? "border-[#0a0a0a] bg-[#0a0a0a]"
-                        : "border-[#ebecED]"
+                        ? "border-[rgb(var(--ink-900))] bg-[rgb(var(--ink-900))]"
+                        : "border-[rgb(var(--paper-line))]"
                     }`}
                   >
                     {isSelected && (
@@ -204,7 +204,7 @@ const CategorySelect = ({
                   <span aria-hidden="true" className="text-lg">
                     {category.icon}
                   </span>
-                  <span className="text-sm text-[#0a0a0a]">
+                  <span className="text-sm text-[rgb(var(--ink-900))]">
                     {category.label}
                   </span>
                 </button>
@@ -216,15 +216,15 @@ const CategorySelect = ({
 
       {selectedCategories.length > 0 && (
         <div className="mt-5">
-          <div className="text-xs font-semibold text-[#6c6c6c] uppercase tracking-wider mb-3 pb-2 border-b border-[#ebecED]">
+          <div className="text-xs font-semibold text-[rgb(var(--ink-500))] uppercase tracking-wider mb-3 pb-2 border-b border-[rgb(var(--paper-line))]">
             🏅 {t("auth.category.credentialsTitle")}{" "}
-            <span className="font-normal text-[#a0a0a0] text-[10px]">
+            <span className="font-normal text-[rgb(var(--ink-400))] text-[10px]">
               — {t("auth.category.credentialsMeta")}
             </span>
           </div>
 
-          <div className="bg-[#f5f5f5] border border-paper-line rounded-lg p-3 mb-4">
-            <p className="text-sm text-[#6c6c6c] leading-relaxed">
+          <div className="bg-[rgb(var(--paper-muted))] border border-paper-line rounded-lg p-3 mb-4">
+            <p className="text-sm text-[rgb(var(--ink-500))] leading-relaxed">
               🏅 {t("auth.category.uploadInfo")}
             </p>
           </div>
@@ -237,12 +237,12 @@ const CategorySelect = ({
               return (
                 <div
                   key={category.id}
-                  className={`border-2 rounded-xl overflow-hidden ${hasFiles ? "border-green-500 bg-green-50" : "border-[#ebecED]"}`}
+                  className={`border-2 rounded-xl overflow-hidden ${hasFiles ? "border-green-500 bg-green-50" : "border-[rgb(var(--paper-line))]"}`}
                 >
-                  <div className="bg-[#fafafa] px-4 py-3 border-b border-[#ebecED] flex items-center justify-between">
+                  <div className="bg-[rgb(var(--paper-subtle))] px-4 py-3 border-b border-[rgb(var(--paper-line))] flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <span className="text-xl">{category.icon}</span>
-                      <span className="text-sm font-bold text-[#0a0a0a]">
+                      <span className="text-sm font-bold text-[rgb(var(--ink-900))]">
                         {category.title}
                       </span>
                     </div>
@@ -259,7 +259,7 @@ const CategorySelect = ({
                   </div>
 
                   <div className="p-4">
-                    <div className="text-xs font-semibold text-[#6c6c6c] uppercase tracking-wider mb-3">
+                    <div className="text-xs font-semibold text-[rgb(var(--ink-500))] uppercase tracking-wider mb-3">
                       {t("auth.category.accepted")}
                     </div>
 
@@ -268,13 +268,13 @@ const CategorySelect = ({
                         <li key={idx} className="flex items-start gap-2">
                           <span className="w-1.5 h-1.5 rounded-full bg-blue-300 mt-2 flex-shrink-0" />
                           <div className="flex-1">
-                            <div className="text-sm font-semibold text-[#0a0a0a]">
+                            <div className="text-sm font-semibold text-[rgb(var(--ink-900))]">
                               {req.icon} {req.title}
-                              <span className="text-xs font-semibold ml-2 px-1.5 py-0.5 rounded-full bg-[#f5f5f5] text-[#0a0a0a] border border-paper-line">
+                              <span className="text-xs font-semibold ml-2 px-1.5 py-0.5 rounded-full bg-[rgb(var(--paper-muted))] text-[rgb(var(--ink-900))] border border-paper-line">
                                 🏅 {req.badge}
                               </span>
                             </div>
-                            <div className="text-xs text-[#6c6c6c] mt-0.5 leading-relaxed">
+                            <div className="text-xs text-[rgb(var(--ink-500))] mt-0.5 leading-relaxed">
                               {req.description}
                             </div>
                           </div>
@@ -296,13 +296,13 @@ const CategorySelect = ({
                       {files.length === 0 ? (
                         <label
                           htmlFor={`upload_${category.id}`}
-                          className="border-2 border-dashed border-[#ebecED] rounded-lg p-4 text-center cursor-pointer hover:border-[#0a0a0a] hover:bg-[#f5f5f5] transition-all block"
+                          className="border-2 border-dashed border-[rgb(var(--paper-line))] rounded-lg p-4 text-center cursor-pointer hover:border-[rgb(var(--ink-900))] hover:bg-[rgb(var(--paper-muted))] transition-all block"
                         >
                           <div className="text-xl mb-1">📎</div>
-                          <div className="text-sm font-medium text-[#0a0a0a]">
+                          <div className="text-sm font-medium text-[rgb(var(--ink-900))]">
                             {t("auth.category.clickUpload")}
                           </div>
-                          <div className="text-xs text-[#a0a0a0] mt-1">
+                          <div className="text-xs text-[rgb(var(--ink-400))] mt-1">
                             {t("auth.category.fileSpecs")}
                           </div>
                         </label>
@@ -311,16 +311,16 @@ const CategorySelect = ({
                           {files.map((file, index) => (
                             <div
                               key={index}
-                              className="flex items-center gap-2 p-2 border border-[#ebecED] rounded-lg bg-white"
+                              className="flex items-center gap-2 p-2 border border-[rgb(var(--paper-line))] rounded-lg bg-white"
                             >
-                              <div className="w-8 h-8 rounded-lg bg-[#f5f5f5] border border-paper-line flex items-center justify-center text-xs font-bold text-[#0a0a0a]">
+                              <div className="w-8 h-8 rounded-lg bg-[rgb(var(--paper-muted))] border border-paper-line flex items-center justify-center text-xs font-bold text-[rgb(var(--ink-900))]">
                                 {getFileExtension(file.name)}
                               </div>
                               <div className="flex-1 min-w-0">
-                                <div className="text-sm font-medium text-[#0a0a0a] truncate">
+                                <div className="text-sm font-medium text-[rgb(var(--ink-900))] truncate">
                                   {file.name}
                                 </div>
-                                <div className="text-xs text-[#a0a0a0]">
+                                <div className="text-xs text-[rgb(var(--ink-400))]">
                                   {formatFileSize(file.size)}
                                 </div>
                               </div>
@@ -328,7 +328,7 @@ const CategorySelect = ({
                               <button
                                 type="button"
                                 onClick={() => removeFile(category.id, index)}
-                                className="text-[#a0a0a0] hover:text-red-500 text-sm px-1"
+                                className="text-[rgb(var(--ink-400))] hover:text-red-500 text-sm px-1"
                               >
                                 ✕
                               </button>
@@ -338,9 +338,9 @@ const CategorySelect = ({
                           {files.length < MAX_FILES_PER_CATEGORY && (
                             <label
                               htmlFor={`upload_${category.id}`}
-                              className="border-2 border-dashed border-[#ebecED] rounded-lg p-3 text-center cursor-pointer hover:border-[#0a0a0a] hover:bg-[#f5f5f5] transition-all block"
+                              className="border-2 border-dashed border-[rgb(var(--paper-line))] rounded-lg p-3 text-center cursor-pointer hover:border-[rgb(var(--ink-900))] hover:bg-[rgb(var(--paper-muted))] transition-all block"
                             >
-                              <div className="text-sm font-medium text-[#0a0a0a]">
+                              <div className="text-sm font-medium text-[rgb(var(--ink-900))]">
                                 + {t("auth.file.addMore")}
                               </div>
                             </label>
@@ -357,7 +357,7 @@ const CategorySelect = ({
       )}
 
       {selectedCategories.length === 0 && (
-        <div className="text-center py-8 text-[#6c6c6c] text-sm">
+        <div className="text-center py-8 text-[rgb(var(--ink-500))] text-sm">
           {t("auth.category.emptyHint")}
         </div>
       )}

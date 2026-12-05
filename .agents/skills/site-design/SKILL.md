@@ -21,15 +21,21 @@ disagree, the live code wins and both the code and this file get corrected.
   `client/src/config/routesConfig.js` with a `handle` label, optional role
   restrictions, and lazy-loaded page components. Role filtering happens in
   `client/src/utils/routeUtils.js`; `App.jsx` renders the filtered tree.
-- **Styling:** Tailwind CSS v3. Tokens live in `client/tailwind.config.cjs`;
-  global animations and the `@layer components` helpers live in
-  `client/src/index.css`. There is no CSS-in-JS. **The product ships one
-  complete light theme.** Older builds had a `ThemeSwitch` and partial `dark:`
-  variants, but both dashboards and many legacy screens were light-only, so
-  navigating between pages alternated between half-dark and light and broke
-  contrast. `index.html` now forces light, clears any stale `theme` key and the
-  switcher is gone. Do not reintroduce a theme toggle until every shell,
-  dashboard, modal and form has a complete dark treatment and an E2E test.
+- **Styling:** Tailwind CSS v3. Runtime theme tokens live in
+  `client/src/theme-tokens.css`; utilities map to them in
+  `client/tailwind.config.cjs`; global animations and the `@layer components`
+  helpers live in `client/src/index.css`. There is no CSS-in-JS. **The product
+  ships complete light and dark themes.** Colours resolve through CSS custom
+  properties, so every `ink-*`/`paper-*`/`white` utility (and every semantic
+  colour family such as `red-*` or `emerald-*`) flips with the `.dark` class on
+  `<html>`. The choice is managed by `contexts/ThemeContext.jsx` (persisted in
+  `localStorage` as `ga_theme`, defaulting to the OS `prefers-color-scheme`),
+  applied before first paint by the boot script in `client/index.html`, and
+  exposed through `components/ui/ThemeToggle.jsx` in the public header, auth
+  headers and both dashboard shells. Do not add a second theme store or
+  per-route theme classes. Any new surface must look correct in both modes; the
+  browser E2E suite (`e2e/theme.spec.js`) covers persistence and route
+  stability.
 - **Data:** all HTTP calls go through `client/src/api/*` (axios), never from a
   presentational component. Cross-page state lives in `client/src/contexts/`
   (`AuthContext`, `ProfileContext`, `MetadataContext`, `NotificationContext`,
@@ -148,14 +154,35 @@ precise, expensive editorial product that happens to handle relocation.
   button. Destructive actions (cancel, refund, delete, dispute) use red and
   never appear as the filled primary next to a neutral action.
 
-## Design tokens (`client/tailwind.config.cjs`, `client/src/index.css`)
+## Design tokens (`client/src/theme-tokens.css`, `client/tailwind.config.cjs`)
 
-- **Ink scale** (`ink-50` … `ink-950`): neutrals from `#f7f7f7` to `#000`.
-  `ink-950` is headline/primary, `ink-600` body, `ink-400` muted.
-- **Paper scale:** `paper` white, `paper-subtle` `#fafafa`, `paper-muted`
-  `#f5f5f5`, `paper-line` `#EBECED`.
-- **Legacy aliases:** `light-*` and `dark-*` resolve to the light palette for
-  older components. They do not create a dark UI; the product is light-only.
+Token values are **space-separated RGB channels** so Tailwind can compose
+alpha (`rgb(var(--ink-900) / 0.10)`). `:root` declares light, `.dark` declares
+dark; both are loaded before the app mounts.
+
+- **Ink scale** (`ink-50` … `ink-950`): neutrals. `ink-950` is
+  headline/primary, `ink-600` body, `ink-400` muted. The dark theme reflects
+  the scale (`ink-900` → near-white, `ink-50` → near-black), so
+  `bg-ink-900 text-white` becomes a white button with dark text without any
+  `dark:` utility.
+- **Paper scale:** `paper` page canvas, `paper-subtle` section wash,
+  `paper-muted` hover/inset surface, `paper-line` hairline. `white` is the
+  raised-surface token (white in light, a slightly lifted charcoal in dark).
+- **Literal tokens:** `fixed-white`/`fixed-black` stay the same in both themes.
+  Use them only for chrome that sits on photography or a fixed dark brand
+  panel (lightbox controls, media scrims, `SigninLeftPanel`). `black` is also
+  literal so overlays stay dark.
+- **Semantic families:** `red-*`, `amber-*`, `emerald-*`, `zinc-*`, etc. are
+  backed by variables and reflected in dark mode: tints (`50`–`200`) become
+  dark surfaces, labels (`600`–`950`) become light, and `400`–`500` stay mid so
+  muted text remains legible.
+- **Legacy aliases:** `light-*` and `dark-*` now resolve to the paper/ink
+  tokens so older screens follow the theme instead of pinning a light palette.
+- **Never hard-code a hex value in a component.** Inline styles must use
+  `rgb(var(--token))` (and `rgb(var(--token) / 0.1)` for alpha). Canvas
+  libraries (Chart.js) cannot resolve variables, so read the computed token
+  values at render time and recompute when `resolvedTheme` changes — see
+  `features/analytics/components/AnalyticsChart.jsx`.
 - `accent` (#00A3FF) and `accent-soft` (#007EE6) are decoration only.
 - Fonts: `font-sans` (Inter), `font-display` (Instrument Serif), `font-mono`
   (Geist Mono). `font-outfit` is a legacy alias for Inter. Loaded in
@@ -277,9 +304,18 @@ true in new work.
 - **Booking requires a session.** `Book Now` and the favourite control route
   guests to `/signin?next=<current path>`; authenticated actions show inline
   `role="alert"` errors and refresh purchased state after success.
-- **One theme, no flicker.** The whole app renders light. `index.html` clears
-  stale `theme` storage before first paint; do not add per-route theme classes
-  or a toggle until dark support is complete and tested.
+- **Two themes, persisted, no flicker.** `ThemeContext` resolves
+  `light` / `dark` / `system`, writes `ga_theme`, toggles `.dark` on `<html>`,
+  updates `color-scheme` and the `theme-color` meta tag, and follows OS changes
+  while on `system`. The boot script in `index.html` reads the same key before
+  first paint so no route flashes the wrong theme. Every shell, dashboard,
+  modal, form and chart must be checked in both modes; `ThemeToggle` lives in
+  the public header, auth headers, both dashboard topbars and both dashboard
+  sidebars. Add a browser test when a new surface introduces theme-specific
+  styling.
+- **Theme is not colour-only.** A status, error or verification signal must
+  still pair colour with text or an icon in both themes; the reflected palette
+  changes the hue lightness, not the meaning.
 - **Language is always reachable.** The `LanguageSwitcher` must be present in
   the public header, auth headers, and both dashboard shells. Switching updates
   `<html lang>` and `dir`, persists in `ga_language`, and must not introduce
@@ -466,9 +502,12 @@ Rules for new pages:
   through the existing contexts; do not add a second auth or profile store.
 - **Styling:** Tailwind utility classes in JSX. Reuse `eyebrow`, `display-*`,
   `btn-primary`/`btn-secondary`, `field`, `meta`, `surface`, `animate-*`, and
-  the `ink-*`/`paper-*` scales instead of re-deriving them. New global helpers
-  go into `@layer components` in `client/src/index.css`; new theme values go
-  into `client/tailwind.config.cjs`. Scoped one-off CSS is a last resort.
+  the `ink-*`/`paper-*`/semantic colour scales instead of re-deriving them.
+  New global helpers go into `@layer components` in `client/src/index.css`;
+  new theme values go into `client/src/theme-tokens.css` and
+  `client/tailwind.config.cjs`. Scoped one-off CSS is a last resort. When a
+  component must sit on an image or a fixed dark panel, use `fixed-white` /
+  `fixed-black`; otherwise a literal colour is a bug because it will not flip.
 - **Type & colour:** `font-sans` (Inter) for UI and body; `font-display`
   (Instrument Serif) only for hero/page headlines at 28px+; `font-mono`
   (Geist Mono) for eyebrows, numbers, prices' `EUR` suffix and metadata. No
@@ -547,6 +586,12 @@ Run the app (`npm run dev`) and check:
 10. **Async pass** — slow the network in DevTools: skeletons match the final
     layout, buttons disable and relabel, errors appear where the action was,
     and a refresh does not repeat a one-shot message.
+11. **Theme pass** — toggle light/dark in the header, then walk every page the
+    change touches (public, auth, both dashboards, modals, charts, media
+    lightbox, legal). Persist by reloading and navigating between routes. No
+    light island in dark mode, no dark text on a dark surface, no image overlay
+    whose white text has inverted, and no horizontal scroll introduced by the
+    extra header control at 320px.
 
 ## Automated checks
 
@@ -561,6 +606,10 @@ Run the app (`npm run dev`) and check:
 - **Role pass is automated:** at minimum assert that a guest is redirected to
   `/signin?next=…` from `/dashboard`, and that the mobile menu opens and exposes
   Services/About.
+- **Theme pass is automated:** `e2e/theme.spec.js` asserts the toggle flips
+  `<html class="dark">` and `data-theme`, persists `ga_theme` across a reload
+  and a route change, resets to light, and follows `prefers-color-scheme` when
+  no choice is stored.
 - **No fake data in tests:** fixtures must be clearly named as fixtures, but
   production screens must only render API data or honest empty states.
 

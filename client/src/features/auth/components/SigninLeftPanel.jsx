@@ -40,7 +40,7 @@ const SigninLeftPanel = () => {
   ];
 
   return (
-    <div className="relative flex w-full flex-col overflow-hidden bg-ink-950 px-9 py-10 text-left text-white xl:px-11">
+    <div className="relative flex w-full flex-col overflow-hidden bg-fixed-black px-9 py-10 text-left text-fixed-white xl:px-11">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-[0.16]"
@@ -55,15 +55,15 @@ const SigninLeftPanel = () => {
       />
 
       <div className="relative">
-        <p className="inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-300">
+        <p className="inline-flex items-center gap-2 rounded-full border border-fixed-white/15 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-fixed-white/70">
           <span
-            className="h-1.5 w-1.5 rounded-full bg-white"
+            className="h-1.5 w-1.5 rounded-full bg-fixed-white"
             aria-hidden="true"
           />
           {t("auth.marketing.badge")}
         </p>
 
-        <h2 className="mt-8 font-display text-[42px] leading-[0.98] tracking-[-0.01em] text-white xl:text-[52px]">
+        <h2 className="mt-8 font-display text-[42px] leading-[0.98] tracking-[-0.01em] text-fixed-white xl:text-[52px]">
           {t("auth.marketing.titleLine1")}
           <br />
           <span className="italic text-ink-500">
@@ -75,24 +75,24 @@ const SigninLeftPanel = () => {
         </p>
       </div>
 
-      <ul className="relative mt-10 flex-1 border-t border-white/10">
+      <ul className="relative mt-10 flex-1 border-t border-fixed-white/10">
         {features.map((feature, index) => {
           const Icon = feature.icon;
           return (
             <li
               key={feature.titleKey}
-              className="flex items-start gap-3.5 border-b border-white/10 py-4"
+              className="flex items-start gap-3.5 border-b border-fixed-white/10 py-4"
             >
               <span className="mt-0.5 font-mono text-[10px] tracking-[0.1em] text-ink-500">
                 {String(index + 1).padStart(2, "0")}
               </span>
               <Icon
-                className="mt-0.5 h-4 w-4 shrink-0 text-ink-300"
+                className="mt-0.5 h-4 w-4 shrink-0 text-fixed-white/70"
                 strokeWidth={1.5}
                 aria-hidden="true"
               />
               <div className="min-w-0 flex-1">
-                <div className="text-[13.5px] font-medium text-white">
+                <div className="text-[13.5px] font-medium text-fixed-white">
                   {t(feature.titleKey)}
                 </div>
                 <div className="mt-0.5 text-[12.5px] leading-relaxed text-ink-500">

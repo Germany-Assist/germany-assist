@@ -81,7 +81,7 @@ export default function JoinPage() {
       aria-busy={state.loading || joining}
       style={{
         minHeight: "100vh",
-        background: "#fafafa",
+        background: "rgb(var(--paper-subtle))",
         fontFamily: "Inter, sans-serif",
         display: "flex",
         alignItems: "center",
@@ -93,18 +93,18 @@ export default function JoinPage() {
         style={{
           width: "100%",
           maxWidth: "440px",
-          background: "#fff",
-          border: "1px solid rgba(10, 10, 10,0.10)",
+          background: "rgb(var(--paper))",
+          border: "1px solid rgb(var(--ink-900) / 0.10)",
           borderRadius: "16px",
           padding: "28px",
-          boxShadow: "0 18px 50px rgba(10, 10, 10,0.10)",
+          boxShadow: "0 18px 50px rgb(var(--scrim) / 0.10)",
         }}
       >
         <div
           style={{
             fontSize: "12px",
             fontWeight: 700,
-            color: "#0a0a0a",
+            color: "rgb(var(--ink-900))",
             letterSpacing: "0.08em",
             textTransform: "uppercase",
           }}
@@ -115,7 +115,7 @@ export default function JoinPage() {
           <p
             role="status"
             aria-live="polite"
-            style={{ color: "#6c6c6c", fontSize: "13px" }}
+            style={{ color: "rgb(var(--ink-500))", fontSize: "13px" }}
           >
             {t("public.join.checking", "Checking your invite…")}
           </p>
@@ -126,7 +126,7 @@ export default function JoinPage() {
             </h1>
             <p
               role="alert"
-              style={{ fontSize: "13px", color: "#6c6c6c", lineHeight: 1.6 }}
+              style={{ fontSize: "13px", color: "rgb(var(--ink-500))", lineHeight: 1.6 }}
             >
               {state.error}
             </p>
@@ -144,7 +144,7 @@ export default function JoinPage() {
             <h1 style={{ fontSize: "22px", margin: "8px 0 4px" }}>
               {t("public.join.invitedTitle", "You're invited")}
             </h1>
-            <p style={{ fontSize: "13px", color: "#6c6c6c", lineHeight: 1.6 }}>
+            <p style={{ fontSize: "13px", color: "rgb(var(--ink-500))", lineHeight: 1.6 }}>
               {providerName
                 ? t(
                     "public.join.invitedBy",
@@ -161,8 +161,8 @@ export default function JoinPage() {
                 display: "flex",
                 alignItems: "center",
                 gap: "10px",
-                border: "1px solid rgba(10, 10, 10,0.12)",
-                background: "#fafafa",
+                border: "1px solid rgb(var(--ink-900) / 0.12)",
+                background: "rgb(var(--paper-subtle))",
                 borderRadius: "10px",
                 padding: "12px",
                 margin: "16px 0",
@@ -173,8 +173,8 @@ export default function JoinPage() {
                   width: "38px",
                   height: "38px",
                   borderRadius: "9px",
-                  background: "#0a0a0a",
-                  color: "#fff",
+                  background: "rgb(var(--ink-900))",
+                  color: "rgb(var(--paper))",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -203,7 +203,7 @@ export default function JoinPage() {
                       alignItems: "center",
                       gap: "4px",
                       fontSize: "11px",
-                      color: "#059669",
+                      color: "rgb(var(--c-emerald-600))",
                     }}
                   >
                     <BadgeCheck size={12} aria-hidden="true" />{" "}
@@ -216,7 +216,7 @@ export default function JoinPage() {
                       alignItems: "center",
                       gap: "4px",
                       fontSize: "11px",
-                      color: "#6c6c6c",
+                      color: "rgb(var(--ink-500))",
                     }}
                   >
                     <ShieldCheck size={12} aria-hidden="true" />{" "}
@@ -227,7 +227,7 @@ export default function JoinPage() {
                   </div>
                 )}
               </div>
-              <span style={{ fontSize: "11px", color: "#6c6c6c" }}>
+              <span style={{ fontSize: "11px", color: "rgb(var(--ink-500))" }}>
                 {state.invite?.provider?.type === "company"
                   ? t("public.join.company", "Company")
                   : t("public.join.freelancer", "Freelancer")}
@@ -238,7 +238,7 @@ export default function JoinPage() {
                 role="alert"
                 style={{
                   fontSize: "12px",
-                  color: "#b91c1c",
+                  color: "rgb(var(--c-red-700))",
                   marginBottom: "8px",
                 }}
               >
@@ -267,11 +267,11 @@ export default function JoinPage() {
                 alignItems: "center",
                 gap: "6px",
                 fontSize: "11px",
-                color: "#6c6c6c",
+                color: "rgb(var(--ink-500))",
                 marginTop: "12px",
               }}
             >
-              <ShieldCheck size={13} color="#059669" aria-hidden="true" />
+              <ShieldCheck size={13} color="rgb(var(--c-emerald-600))" aria-hidden="true" />
               {t(
                 "public.join.perks",
                 "Free individual registration · escrow-protected orders",

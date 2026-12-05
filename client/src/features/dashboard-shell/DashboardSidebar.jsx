@@ -12,6 +12,7 @@ import { useProfile } from "../../contexts/ProfileContext";
 import { useNotifications } from "../../contexts/NotificationContext";
 import { getVerificationProfile } from "../../api/providerPortalApi";
 import LanguageSwitcher from "../../components/ui/LanguageSwitcher";
+import ThemeToggle from "../../components/ui/ThemeToggle";
 import { useT } from "../../i18n";
 import { Avatar } from "../updatedDashboard/ui";
 import { findNavItem, navItemLabel } from "./navConfig";
@@ -179,7 +180,7 @@ export default function DashboardSidebar({
               src={profile?.image}
               name={displayName}
               size={36}
-              style={{ borderRadius: "10px", background: "#0a0a0a", color: "#fff" }}
+              style={{ borderRadius: "10px", background: "rgb(var(--ink-900))", color: "rgb(var(--paper))" }}
             />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-semibold tracking-[-0.01em] text-ink-950">
@@ -375,7 +376,8 @@ export default function DashboardSidebar({
               </button>
             )}
 
-            <div className="ms-auto">
+            <div className="ms-auto flex items-center gap-0.5">
+              <ThemeToggle compact />
               <LanguageSwitcher compact />
             </div>
           </div>

@@ -10,6 +10,7 @@ import { SocketProvider } from "./contexts/SocketContext.jsx";
 import { NotificationProvider } from "./contexts/NotificationContext.jsx";
 import { LanguageProvider } from "./i18n/index.jsx";
 import { useT } from "./i18n/index.jsx";
+import { ThemeProvider } from "./contexts/ThemeContext.jsx";
 export const BootstrapGate = ({ children }) => {
   const { refreshAccessToken } = useAuth();
   const t = useT();
@@ -43,22 +44,24 @@ export const BootstrapGate = ({ children }) => {
 };
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <LanguageProvider>
-      <MetaContextProvider>
-        <BrowserRouter>
-          <AuthProvider>
-            <ProfileProvider>
-              <SocketProvider>
-                <NotificationProvider>
-                  <BootstrapGate>
-                    <App />
-                  </BootstrapGate>
-                </NotificationProvider>
-              </SocketProvider>
-            </ProfileProvider>
-          </AuthProvider>
-        </BrowserRouter>
-      </MetaContextProvider>
-    </LanguageProvider>
+    <ThemeProvider>
+      <LanguageProvider>
+        <MetaContextProvider>
+          <BrowserRouter>
+            <AuthProvider>
+              <ProfileProvider>
+                <SocketProvider>
+                  <NotificationProvider>
+                    <BootstrapGate>
+                      <App />
+                    </BootstrapGate>
+                  </NotificationProvider>
+                </SocketProvider>
+              </ProfileProvider>
+            </AuthProvider>
+          </BrowserRouter>
+        </MetaContextProvider>
+      </LanguageProvider>
+    </ThemeProvider>
   </React.StrictMode>,
 );

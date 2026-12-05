@@ -245,11 +245,11 @@ export default function Finance() {
     popup.document
       .write(`<!doctype html><html><head><title>${t("provider.finance.receiptTitle")}</title>
  <style>
- body { font-family: Arial, sans-serif; color: #0a0a0a; padding: 40px; }
+ body { font-family: Arial, sans-serif; color: #0a0a0a; background: #ffffff; padding: 40px; }
  h1 { font-size: 22px; margin: 0 0 4px; }
  .muted { color: #6c6c6c; font-size: 12px; }
  table { width: 100%; border-collapse: collapse; margin-top: 26px; }
- td { padding: 10px 0; border-bottom: 1px solid #ebecED; font-size: 13px; }
+ td { padding: 10px 0; border-bottom: 1px solid #ebeced; font-size: 13px; }
  td:last-child { text-align: right; font-weight: 600; }
  .total { font-size: 18px; font-weight: 700; }
  .footer { margin-top: 30px; font-size: 11px; color: #6c6c6c; }
@@ -306,8 +306,8 @@ export default function Finance() {
             display: "flex",
             gap: "9px",
             alignItems: "flex-start",
-            background: "rgba(217,119,6,0.07)",
-            border: "1px solid rgba(217,119,6,0.20)",
+            background: "rgb(var(--c-amber-600) / 0.07)",
+            border: "1px solid rgb(var(--c-amber-600) / 0.20)",
             borderRadius: "9px",
             padding: "10px 13px",
             marginBottom: "14px",
@@ -374,8 +374,8 @@ export default function Finance() {
             display: "flex",
             alignItems: "center",
             gap: "8px",
-            background: "rgba(220,38,38,0.06)",
-            border: "1px solid rgba(220,38,38,0.18)",
+            background: "rgb(var(--c-red-600) / 0.06)",
+            border: "1px solid rgb(var(--c-red-600) / 0.18)",
             borderRadius: "9px",
             padding: "9px 13px",
             marginBottom: "14px",
@@ -571,7 +571,7 @@ export default function Finance() {
                         <td
                           style={{
                             padding: "11px 14px",
-                            borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                            borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                             fontWeight: 600,
                           }}
                         >
@@ -581,7 +581,7 @@ export default function Finance() {
                         <td
                           style={{
                             padding: "11px 14px",
-                            borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                            borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                           }}
                         >
                           {transaction.client?.name || t("home.roleClient")}
@@ -589,7 +589,7 @@ export default function Finance() {
                         <td
                           style={{
                             padding: "11px 14px",
-                            borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                            borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                             fontFamily: "monospace",
                             fontSize: "11px",
                           }}
@@ -599,7 +599,7 @@ export default function Finance() {
                         <td
                           style={{
                             padding: "11px 14px",
-                            borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                            borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                           }}
                         >
                           {formatDate(transaction.date)}
@@ -607,7 +607,7 @@ export default function Finance() {
                         <td
                           style={{
                             padding: "11px 14px",
-                            borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                            borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                           }}
                         >
                           {money(transaction.gross)}
@@ -615,7 +615,7 @@ export default function Finance() {
                         <td
                           style={{
                             padding: "11px 14px",
-                            borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                            borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                             fontWeight: 700,
                             color: C.green,
                           }}
@@ -625,7 +625,7 @@ export default function Finance() {
                         <td
                           style={{
                             padding: "11px 14px",
-                            borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                            borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                           }}
                         >
                           <Badge
@@ -643,7 +643,7 @@ export default function Finance() {
                         <td
                           style={{
                             padding: "11px 14px",
-                            borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                            borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                           }}
                         >
                           <Button
@@ -727,7 +727,7 @@ export default function Finance() {
                         <td
                           style={{
                             padding: "11px 14px",
-                            borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                            borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                             fontFamily: "monospace",
                             fontSize: "11px",
                           }}
@@ -737,7 +737,7 @@ export default function Finance() {
                         <td
                           style={{
                             padding: "11px 14px",
-                            borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                            borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                           }}
                         >
                           {withdrawal.destination}
@@ -745,7 +745,7 @@ export default function Finance() {
                         <td
                           style={{
                             padding: "11px 14px",
-                            borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                            borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                             fontWeight: 700,
                           }}
                         >
@@ -754,7 +754,7 @@ export default function Finance() {
                         <td
                           style={{
                             padding: "11px 14px",
-                            borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                            borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                           }}
                         >
                           {formatDate(withdrawal.createdAt)}
@@ -762,7 +762,7 @@ export default function Finance() {
                         <td
                           style={{
                             padding: "11px 14px",
-                            borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                            borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                           }}
                         >
                           <Badge
@@ -774,7 +774,7 @@ export default function Finance() {
                         <td
                           style={{
                             padding: "11px 14px",
-                            borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                            borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                           }}
                         >
                           {withdrawal.status === "requested" && (
@@ -862,8 +862,8 @@ export default function Finance() {
             ) : (
               <div
                 style={{
-                  background: "rgba(217,119,6,0.07)",
-                  border: "1px solid rgba(217,119,6,0.20)",
+                  background: "rgb(var(--c-amber-600) / 0.07)",
+                  border: "1px solid rgb(var(--c-amber-600) / 0.20)",
                   borderRadius: "8px",
                   padding: "9px 11px",
                   fontSize: "11.5px",

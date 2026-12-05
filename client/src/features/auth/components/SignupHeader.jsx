@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import LanguageSwitcher from "../../../components/ui/LanguageSwitcher";
+import ThemeToggle from "../../../components/ui/ThemeToggle";
 import BrandLogo from "../../../components/ui/BrandLogo";
 import { useT } from "../../../i18n";
 
@@ -17,6 +18,7 @@ const SignupHeader = () => {
       </Link>
       <div className="flex shrink-0 items-center gap-2 sm:gap-4">
         <LanguageSwitcher compact />
+        <ThemeToggle compact />
         <Link
           to="/signin"
           className="shrink-0 whitespace-nowrap text-xs text-ink-500 no-underline transition-colors hover:text-ink-900 sm:text-sm"

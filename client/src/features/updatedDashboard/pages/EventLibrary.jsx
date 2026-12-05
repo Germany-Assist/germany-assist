@@ -118,7 +118,7 @@ export default function EventLibrary() {
                       borderRadius: "9px",
                       background: event.thumbnail
                         ? `url(${event.thumbnail}) center/cover`
-                        : "linear-gradient(120deg, rgba(10, 10, 10,0.12), rgba(160, 160, 160,0.18))",
+                        : "linear-gradient(120deg, rgb(var(--ink-900) / 0.12), rgb(var(--ink-400) / 0.18))",
                       flexShrink: 0,
                       display: "flex",
                       alignItems: "center",

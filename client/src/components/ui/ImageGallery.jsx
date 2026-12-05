@@ -127,7 +127,7 @@ const ImageGallery = ({ assets = [], title, showEmpty = false }) => {
           })}
 
           {isVideoAsset(mainImages[0]) && (
-            <span className="absolute inset-0 flex items-center justify-center bg-black/20 text-white">
+            <span className="absolute inset-0 flex items-center justify-center bg-black/20 text-fixed-white">
               <Maximize2 size={20} aria-hidden="true" />
             </span>
           )}
@@ -171,13 +171,13 @@ const ImageGallery = ({ assets = [], title, showEmpty = false }) => {
                   })}
 
                   {isVideoAsset(asset) && (
-                    <span className="absolute inset-0 flex items-center justify-center bg-black/20 text-white">
+                    <span className="absolute inset-0 flex items-center justify-center bg-black/20 text-fixed-white">
                       <Maximize2 size={18} aria-hidden="true" />
                     </span>
                   )}
 
                   {isLast && remaining > 0 && (
-                    <span className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 text-[12px] font-medium text-white">
+                    <span className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 text-[12px] font-medium text-fixed-white">
                       <Maximize2 size={20} className="mb-1" aria-hidden="true" />
                       {t("public.gallery.more", "+{count} photos", {
                         count: remaining,
@@ -207,7 +207,7 @@ const ImageGallery = ({ assets = [], title, showEmpty = false }) => {
             type="button"
             onClick={() => setIsLightboxOpen(false)}
             aria-label={t("public.gallery.close", "Close image gallery")}
-            className="absolute right-6 top-6 z-[110] rounded-full p-2 text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="absolute right-6 top-6 z-[110] rounded-full p-2 text-fixed-white hover:bg-fixed-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fixed-white"
           >
             <X size={32} aria-hidden="true" />
           </button>
@@ -216,7 +216,7 @@ const ImageGallery = ({ assets = [], title, showEmpty = false }) => {
             type="button"
             onClick={showPrevious}
             aria-label={t("public.gallery.previous", "Previous image")}
-            className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full p-2 text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full p-2 text-fixed-white transition hover:bg-fixed-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fixed-white"
           >
             <ChevronLeft size={48} aria-hidden="true" />
           </button>
@@ -250,7 +250,7 @@ const ImageGallery = ({ assets = [], title, showEmpty = false }) => {
             type="button"
             onClick={showNext}
             aria-label={t("public.gallery.next", "Next image")}
-            className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full p-2 text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full p-2 text-fixed-white transition hover:bg-fixed-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fixed-white"
           >
             <ChevronRight size={48} aria-hidden="true" />
           </button>

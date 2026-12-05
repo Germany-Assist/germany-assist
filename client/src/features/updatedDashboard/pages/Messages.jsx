@@ -131,8 +131,8 @@ function NoOrderNotice({ t }) {
         margin: "0 0 12px",
         padding: "10px 13px",
         borderRadius: "9px",
-        border: "1px solid rgba(217,119,6,0.28)",
-        background: "rgba(217,119,6,0.08)",
+        border: "1px solid rgb(var(--c-amber-600) / 0.28)",
+        background: "rgb(var(--c-amber-600) / 0.08)",
         color: C.warn,
         fontSize: "11.5px",
         lineHeight: 1.55,
@@ -172,7 +172,7 @@ function AttachmentList({ attachments, mine, t }) {
                   width: "auto",
                   borderRadius: "8px",
                   objectFit: "cover",
-                  border: mine ? "1px solid rgba(255,255,255,0.2)" : `1px solid ${C.border}`,
+                  border: mine ? "1px solid rgb(var(--on-solid) / 0.2)" : `1px solid ${C.border}`,
                 }}
               />
             </a>
@@ -191,8 +191,8 @@ function AttachmentList({ attachments, mine, t }) {
               minWidth: 0,
               padding: "7px 9px",
               borderRadius: "8px",
-              background: mine ? "rgba(255,255,255,0.12)" : "rgba(10,10,10,0.05)",
-              color: mine ? "#fff" : C.text,
+              background: mine ? "rgb(var(--on-solid) / 0.12)" : "rgb(var(--ink-900) / 0.05)",
+              color: mine ? "rgb(var(--paper))" : C.text,
               textDecoration: "none",
             }}
           >
@@ -608,8 +608,8 @@ export default function Messages() {
                       alignItems: "flex-start",
                       padding: "10px 13px",
                       border: "none",
-                      borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
-                      background: selected ? "rgba(10, 10, 10,0.06)" : "#fff",
+                      borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                      background: selected ? "rgb(var(--ink-900) / 0.06)" : "rgb(var(--paper))",
                       cursor: "pointer",
                       textAlign: "left",
                       fontFamily: "Inter, sans-serif",
@@ -913,8 +913,8 @@ export default function Messages() {
                             <div
                               style={{
                                 maxWidth: "78%",
-                                background: mine ? C.blue : "#fff",
-                                color: mine ? "#fff" : C.text,
+                                background: mine ? C.blue : "rgb(var(--paper))",
+                                color: mine ? "rgb(var(--paper))" : C.text,
                                 border: mine ? "none" : `1px solid ${C.border}`,
                                 borderRadius: mine
                                   ? "12px 12px 3px 12px"
@@ -972,7 +972,7 @@ export default function Messages() {
                       gap: "7px",
                       padding: "10px 12px",
                       borderTop: `1px solid ${C.border}`,
-                      background: "#fff",
+                      background: "rgb(var(--paper))",
                     }}
                   >
                     {fileError && (

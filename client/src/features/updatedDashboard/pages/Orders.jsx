@@ -304,7 +304,7 @@ export default function Orders() {
                       <td
                         style={{
                           padding: "11px 14px",
-                          borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                          borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                         }}
                       >
                         <div
@@ -345,7 +345,7 @@ export default function Orders() {
                       <td
                         style={{
                           padding: "11px 14px",
-                          borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                          borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                         }}
                       >
                         <div style={{ fontWeight: 500 }}>
@@ -358,7 +358,7 @@ export default function Orders() {
                       <td
                         style={{
                           padding: "11px 14px",
-                          borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                          borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                           fontFamily: "monospace",
                           fontSize: "11px",
                         }}
@@ -373,7 +373,7 @@ export default function Orders() {
                       <td
                         style={{
                           padding: "11px 14px",
-                          borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                          borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                         }}
                       >
                         {formatDate(order.createdAt)}
@@ -381,7 +381,7 @@ export default function Orders() {
                       <td
                         style={{
                           padding: "11px 14px",
-                          borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                          borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                           fontWeight: 700,
                         }}
                       >
@@ -390,7 +390,7 @@ export default function Orders() {
                       <td
                         style={{
                           padding: "11px 14px",
-                          borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                          borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                         }}
                       >
                         <Badge tone={st.tone}>{t(st.labelKey)}</Badge>
@@ -398,7 +398,7 @@ export default function Orders() {
                       <td
                         style={{
                           padding: "11px 14px",
-                          borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                          borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                         }}
                       >
                         <div

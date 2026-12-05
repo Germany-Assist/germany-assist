@@ -8,6 +8,7 @@ import {
 } from "../../../api/authService";
 import { useT } from "../../../i18n";
 import BrandLogo from "../../../components/ui/BrandLogo";
+import ThemeToggle from "../../../components/ui/ThemeToggle";
 
 const CODE_LENGTH = 8;
 
@@ -236,15 +237,15 @@ const ForgotPasswordPage = () => {
   const strengthLevel = [
     {
       labelKey: "auth.forgot.strengthVeryWeak",
-      color: "#DC2626",
+      color: "rgb(var(--c-red-600))",
       width: "20%",
     },
-    { labelKey: "auth.forgot.strengthWeak", color: "#F97316", width: "40%" },
-    { labelKey: "auth.forgot.strengthFair", color: "#EAB308", width: "60%" },
-    { labelKey: "auth.forgot.strengthStrong", color: "#22C55E", width: "85%" },
+    { labelKey: "auth.forgot.strengthWeak", color: "rgb(var(--c-orange-500))", width: "40%" },
+    { labelKey: "auth.forgot.strengthFair", color: "rgb(var(--c-yellow-500))", width: "60%" },
+    { labelKey: "auth.forgot.strengthStrong", color: "rgb(var(--c-green-500))", width: "85%" },
     {
       labelKey: "auth.forgot.strengthVeryStrong",
-      color: "#16A34A",
+      color: "rgb(var(--c-green-600))",
       width: "100%",
     },
   ];
@@ -264,15 +265,18 @@ const ForgotPasswordPage = () => {
         >
           <BrandLogo />
         </Link>
-        <Link
-          to="/signin"
-          className="inline-flex min-h-11 items-center gap-1.5 text-[13px] text-ink-500 no-underline transition-colors hover:text-ink-950"
-        >
-          <span aria-hidden="true">←</span> {t("auth.forgot.signIn")}
-        </Link>
+        <div className="flex items-center gap-2">
+          <ThemeToggle compact />
+          <Link
+            to="/signin"
+            className="inline-flex min-h-11 items-center gap-1.5 text-[13px] text-ink-500 no-underline transition-colors hover:text-ink-950"
+          >
+            <span aria-hidden="true">←</span> {t("auth.forgot.signIn")}
+          </Link>
+        </div>
       </header>
 
-      <main className="flex min-h-[calc(100vh-65px)] bg-[#fafafa]">
+      <main className="flex min-h-[calc(100vh-65px)] bg-[rgb(var(--paper-subtle))]">
         <div className="flex-1 flex items-center justify-center p-4 sm:p-5 overflow-auto">
           <div className="w-full max-w-[420px]">
             {step < 4 && (
@@ -288,15 +292,15 @@ const ForgotPasswordPage = () => {
                           s < step
                             ? "border-green-500 bg-green-500 text-white"
                             : s === step
-                              ? "border-[#0a0a0a] bg-[#0a0a0a] text-white shadow-[0_0_0_4px_rgba(10, 10, 10,0.12)]"
-                              : "border-[#ebecED] bg-white text-[#6c6c6c]"
+                              ? "border-[rgb(var(--ink-900))] bg-[rgb(var(--ink-900))] text-white shadow-[0_0_0_4px_rgb(var(--ink-900)_/_0.12)]"
+                              : "border-[rgb(var(--paper-line))] bg-white text-[rgb(var(--ink-500))]"
                         }`}
                       >
                         {s < step ? "✓" : s}
                       </div>
                       {s < 3 && (
                         <div
-                          className={`flex-1 h-0.5 transition-all ${s < step ? "bg-green-500" : "bg-[#ebecED]"}`}
+                          className={`flex-1 h-0.5 transition-all ${s < step ? "bg-green-500" : "bg-[rgb(var(--paper-line))]"}`}
                         />
                       )}
                     </React.Fragment>
@@ -312,10 +316,10 @@ const ForgotPasswordPage = () => {
                       key={labelKey}
                       className={`text-[11px] font-medium text-center flex-1 ${
                         i + 1 === step
-                          ? "text-[#0a0a0a] font-bold"
+                          ? "text-[rgb(var(--ink-900))] font-bold"
                           : i + 1 < step
                             ? "text-green-500"
-                            : "text-[#6c6c6c]"
+                            : "text-[rgb(var(--ink-500))]"
                       }`}
                     >
                       {t(labelKey)}
@@ -342,14 +346,14 @@ const ForgotPasswordPage = () => {
                 <h1 className="mb-2 font-display text-[38px] leading-[1.02] tracking-[-0.01em] text-ink-950">
                   {t("auth.forgot.title")}
                 </h1>
-                <p className="text-sm text-[#6c6c6c] mb-5">
+                <p className="text-sm text-[rgb(var(--ink-500))] mb-5">
                   {t("auth.forgot.subtitle")}
                 </p>
 
                 {error && (
                   <div
                     role="alert"
-                    className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-sm mb-4"
+                    className="flex items-start gap-2.5 p-3 rounded-xl bg-[rgb(var(--c-red-50))] border border-[rgb(var(--c-red-200))] text-[rgb(var(--c-red-800))] text-sm mb-4"
                   >
                     <span aria-hidden="true">⚠</span>
                     <span>{error}</span>
@@ -359,7 +363,7 @@ const ForgotPasswordPage = () => {
                 <div className="mb-5">
                   <label
                     htmlFor="forgot-email"
-                    className="block text-sm font-medium text-[#0a0a0a] mb-1.5"
+                    className="block text-sm font-medium text-[rgb(var(--ink-900))] mb-1.5"
                   >
                     {t("common.email")}
                   </label>
@@ -367,7 +371,7 @@ const ForgotPasswordPage = () => {
                     <Mail
                       size={16}
                       aria-hidden="true"
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6c6c6c] pointer-events-none"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 text-[rgb(var(--ink-500))] pointer-events-none"
                     />
                     <input
                       id="forgot-email"
@@ -381,7 +385,7 @@ const ForgotPasswordPage = () => {
                       onKeyDown={(e) => e.key === "Enter" && handleSendCode()}
                       placeholder={t("auth.emailPlaceholder")}
                       aria-invalid={error ? "true" : "false"}
-                      className="w-full min-h-11 py-2.5 pl-9 pr-3 border border-[#ebecED] rounded-xl text-sm text-[#0a0a0a] bg-white outline-none focus:border-[#0a0a0a] focus:shadow-[0_0_0_3px_rgba(10, 10, 10,0.07)]"
+                      className="w-full min-h-11 py-2.5 pl-9 pr-3 border border-[rgb(var(--paper-line))] rounded-xl text-sm text-[rgb(var(--ink-900))] bg-white outline-none focus:border-[rgb(var(--ink-900))] focus:shadow-[0_0_0_3px_rgb(var(--ink-900)_/_0.07)]"
                     />
                   </div>
                 </div>
@@ -390,16 +394,16 @@ const ForgotPasswordPage = () => {
                   type="button"
                   onClick={handleSendCode}
                   disabled={isLoading}
-                  className="w-full min-h-11 py-3 rounded-xl bg-[#0a0a0a] text-white font-bold text-sm cursor-pointer transition-all hover:bg-[#3a3a3a] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
+                  className="w-full min-h-11 py-3 rounded-xl bg-[rgb(var(--ink-900))] text-white font-bold text-sm cursor-pointer transition-all hover:bg-[rgb(var(--ink-700))] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
                 >
                   {isLoading ? t("auth.forgot.sending") : t("auth.forgot.send")}
                 </button>
 
-                <div className="text-center mt-4 text-sm text-[#6c6c6c]">
+                <div className="text-center mt-4 text-sm text-[rgb(var(--ink-500))]">
                   {t("auth.forgot.remembered")}{" "}
                   <Link
                     to="/signin"
-                    className="text-[#0a0a0a] font-semibold no-underline hover:underline"
+                    className="text-[rgb(var(--ink-900))] font-semibold no-underline hover:underline"
                   >
                     {t("auth.forgot.signIn")}
                   </Link>
@@ -418,15 +422,15 @@ const ForgotPasswordPage = () => {
                 <h1 className="mb-2 font-display text-[38px] leading-[1.02] tracking-[-0.01em] text-ink-950">
                   {t("auth.forgot.checkEmail")}
                 </h1>
-                <p className="text-sm text-[#6c6c6c] mb-5">
+                <p className="text-sm text-[rgb(var(--ink-500))] mb-5">
                   {t("auth.forgot.sentTo")}{" "}
-                  <b className="text-[#0a0a0a] break-all">{maskEmail(email)}</b>
+                  <b className="text-[rgb(var(--ink-900))] break-all">{maskEmail(email)}</b>
                 </p>
 
                 {error && (
                   <div
                     role="alert"
-                    className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-sm mb-4"
+                    className="flex items-start gap-2.5 p-3 rounded-xl bg-[rgb(var(--c-red-50))] border border-[rgb(var(--c-red-200))] text-[rgb(var(--c-red-800))] text-sm mb-4"
                   >
                     <span aria-hidden="true">⚠</span>
                     <span>{error}</span>
@@ -435,7 +439,7 @@ const ForgotPasswordPage = () => {
                 {successMsg && (
                   <div
                     role="status"
-                    className="flex items-start gap-2.5 p-3 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] text-[#166534] text-sm mb-4"
+                    className="flex items-start gap-2.5 p-3 rounded-xl bg-[rgb(var(--c-green-50))] border border-[rgb(var(--c-green-200))] text-[rgb(var(--c-green-800))] text-sm mb-4"
                   >
                     <span aria-hidden="true">✓</span>
                     <span>{successMsg}</span>
@@ -445,7 +449,7 @@ const ForgotPasswordPage = () => {
                 <div className="mb-4">
                   <span
                     id="forgot-code-label"
-                    className="block text-sm font-medium text-[#0a0a0a] mb-1.5"
+                    className="block text-sm font-medium text-[rgb(var(--ink-900))] mb-1.5"
                   >
                     {t("auth.verify.label")}
                   </span>
@@ -471,25 +475,25 @@ const ForgotPasswordPage = () => {
                         onFocus={(e) => e.target.select()}
                         aria-label={`${t("auth.verify.charLabel")} ${i + 1} / ${CODE_LENGTH}`}
                         aria-invalid={error ? "true" : "false"}
-                        className={`w-full min-w-0 h-11 sm:h-14 border-2 rounded-lg sm:rounded-xl text-center text-base sm:text-xl font-bold text-[#0a0a0a] bg-white outline-none transition-all ${
+                        className={`w-full min-w-0 h-11 sm:h-14 border-2 rounded-lg sm:rounded-xl text-center text-base sm:text-xl font-bold text-[rgb(var(--ink-900))] bg-white outline-none transition-all ${
                           c
-                            ? "border-[#0a0a0a] bg-[#f5f5f5]"
-                            : "border-[#ebecED] focus:border-[#0a0a0a] focus:shadow-[0_0_0_3px_rgba(10, 10, 10,0.1)]"
-                        } ${error ? "border-red-500 bg-[#FEF2F2]" : ""}`}
+                            ? "border-[rgb(var(--ink-900))] bg-[rgb(var(--paper-muted))]"
+                            : "border-[rgb(var(--paper-line))] focus:border-[rgb(var(--ink-900))] focus:shadow-[0_0_0_3px_rgb(var(--ink-900)_/_0.1)]"
+                        } ${error ? "border-red-500 bg-[rgb(var(--c-red-50))]" : ""}`}
                       />
                     ))}
                   </div>
                 </div>
 
                 <div className="flex items-center justify-between mb-4 gap-2">
-                  <span className="text-xs text-[#6c6c6c]">
+                  <span className="text-xs text-[rgb(var(--ink-500))]">
                     {t("auth.verify.didntReceive")}
                   </span>
                   <button
                     type="button"
                     onClick={handleResendCode}
                     disabled={timer > 0}
-                    className="text-xs min-h-11 px-2 text-[#0a0a0a] font-semibold bg-transparent border-none cursor-pointer disabled:text-[#6c6c6c] disabled:cursor-not-allowed underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
+                    className="text-xs min-h-11 px-2 text-[rgb(var(--ink-900))] font-semibold bg-transparent border-none cursor-pointer disabled:text-[rgb(var(--ink-500))] disabled:cursor-not-allowed underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
                   >
                     {timer > 0
                       ? `${t("auth.verify.resend")} (${Math.floor(timer / 60)}:${(timer % 60).toString().padStart(2, "0")})`
@@ -501,7 +505,7 @@ const ForgotPasswordPage = () => {
                   type="button"
                   onClick={handleVerifyCode}
                   disabled={isLoading || !isCodeComplete}
-                  className="w-full min-h-11 py-3 rounded-xl bg-[#0a0a0a] text-white font-bold text-sm cursor-pointer transition-all hover:bg-[#3a3a3a] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
+                  className="w-full min-h-11 py-3 rounded-xl bg-[rgb(var(--ink-900))] text-white font-bold text-sm cursor-pointer transition-all hover:bg-[rgb(var(--ink-700))] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
                 >
                   {isLoading
                     ? t("auth.forgot.verifying")
@@ -517,7 +521,7 @@ const ForgotPasswordPage = () => {
                       setError("");
                       setSuccessMsg("");
                     }}
-                    className="text-sm min-h-11 px-2 text-[#6c6c6c] bg-transparent border-none cursor-pointer hover:text-[#0a0a0a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
+                    className="text-sm min-h-11 px-2 text-[rgb(var(--ink-500))] bg-transparent border-none cursor-pointer hover:text-[rgb(var(--ink-900))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
                   >
                     <span aria-hidden="true">←</span>{" "}
                     {t("auth.forgot.useDifferent")}
@@ -537,14 +541,14 @@ const ForgotPasswordPage = () => {
                 <h1 className="mb-2 font-display text-[38px] leading-[1.02] tracking-[-0.01em] text-ink-950">
                   {t("auth.forgot.newPassword")}
                 </h1>
-                <p className="text-sm text-[#6c6c6c] mb-5">
+                <p className="text-sm text-[rgb(var(--ink-500))] mb-5">
                   {t("auth.forgot.newPasswordSubtitle")}
                 </p>
 
                 {error && (
                   <div
                     role="alert"
-                    className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-sm mb-4"
+                    className="flex items-start gap-2.5 p-3 rounded-xl bg-[rgb(var(--c-red-50))] border border-[rgb(var(--c-red-200))] text-[rgb(var(--c-red-800))] text-sm mb-4"
                   >
                     <span aria-hidden="true">⚠</span>
                     <span>{error}</span>
@@ -554,7 +558,7 @@ const ForgotPasswordPage = () => {
                 <div className="mb-5">
                   <label
                     htmlFor="passwordInput"
-                    className="block text-sm font-medium text-[#0a0a0a] mb-1.5"
+                    className="block text-sm font-medium text-[rgb(var(--ink-900))] mb-1.5"
                   >
                     {t("auth.forgot.newPasswordLabel")}
                   </label>
@@ -573,7 +577,7 @@ const ForgotPasswordPage = () => {
                       }
                       placeholder={t("auth.forgot.passwordPlaceholder")}
                       aria-invalid={error ? "true" : "false"}
-                      className="w-full min-h-11 py-2.5 pl-3 pr-12 border border-[#ebecED] rounded-xl text-sm text-[#0a0a0a] bg-white outline-none focus:border-[#0a0a0a] focus:shadow-[0_0_0_3px_rgba(10, 10, 10,0.07)]"
+                      className="w-full min-h-11 py-2.5 pl-3 pr-12 border border-[rgb(var(--paper-line))] rounded-xl text-sm text-[rgb(var(--ink-900))] bg-white outline-none focus:border-[rgb(var(--ink-900))] focus:shadow-[0_0_0_3px_rgb(var(--ink-900)_/_0.07)]"
                     />
                     <button
                       type="button"
@@ -584,7 +588,7 @@ const ForgotPasswordPage = () => {
                           : t("common.showPassword")
                       }
                       aria-pressed={showPassword}
-                      className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-lg text-[#6c6c6c] hover:text-[#0a0a0a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
+                      className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-lg text-[rgb(var(--ink-500))] hover:text-[rgb(var(--ink-900))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
                     >
                       {showPassword ? (
                         <EyeOff size={18} aria-hidden="true" />
@@ -596,7 +600,7 @@ const ForgotPasswordPage = () => {
                   {password && (
                     <div className="mt-2">
                       <div
-                        className="h-1 rounded-full bg-[#ebecED] overflow-hidden"
+                        className="h-1 rounded-full bg-[rgb(var(--paper-line))] overflow-hidden"
                         aria-hidden="true"
                       >
                         <div
@@ -619,14 +623,14 @@ const ForgotPasswordPage = () => {
                     {passwordRequirements.map((req) => (
                       <div
                         key={req.id}
-                        className={`flex items-center gap-1.5 text-[11px] transition-colors ${req.met ? "text-green-600" : "text-[#6c6c6c]"}`}
+                        className={`flex items-center gap-1.5 text-[11px] transition-colors ${req.met ? "text-green-600" : "text-[rgb(var(--ink-500))]"}`}
                       >
                         <span
                           aria-hidden="true"
                           className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center text-[8px] ${
                             req.met
                               ? "bg-green-500 border-green-500 text-white"
-                              : "border-[#ebecED]"
+                              : "border-[rgb(var(--paper-line))]"
                           }`}
                         >
                           ✓
@@ -640,7 +644,7 @@ const ForgotPasswordPage = () => {
                 <div className="mb-5">
                   <label
                     htmlFor="confirmPasswordInput"
-                    className="block text-sm font-medium text-[#0a0a0a] mb-1.5"
+                    className="block text-sm font-medium text-[rgb(var(--ink-900))] mb-1.5"
                   >
                     {t("common.confirmPassword")}
                   </label>
@@ -663,7 +667,7 @@ const ForgotPasswordPage = () => {
                           ? "true"
                           : "false"
                       }
-                      className="w-full min-h-11 py-2.5 pl-3 pr-12 border border-[#ebecED] rounded-xl text-sm text-[#0a0a0a] bg-white outline-none focus:border-[#0a0a0a] focus:shadow-[0_0_0_3px_rgba(10, 10, 10,0.07)]"
+                      className="w-full min-h-11 py-2.5 pl-3 pr-12 border border-[rgb(var(--paper-line))] rounded-xl text-sm text-[rgb(var(--ink-900))] bg-white outline-none focus:border-[rgb(var(--ink-900))] focus:shadow-[0_0_0_3px_rgb(var(--ink-900)_/_0.07)]"
                     />
                     <button
                       type="button"
@@ -674,7 +678,7 @@ const ForgotPasswordPage = () => {
                           : t("common.showPassword")
                       }
                       aria-pressed={showConfirmPassword}
-                      className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-lg text-[#6c6c6c] hover:text-[#0a0a0a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
+                      className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-lg text-[rgb(var(--ink-500))] hover:text-[rgb(var(--ink-900))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
                     >
                       {showConfirmPassword ? (
                         <EyeOff size={18} aria-hidden="true" />
@@ -698,7 +702,7 @@ const ForgotPasswordPage = () => {
                   type="button"
                   onClick={handleResetPassword}
                   disabled={isLoading}
-                  className="w-full min-h-11 py-3 rounded-xl bg-[#0a0a0a] text-white font-bold text-sm cursor-pointer transition-all hover:bg-[#3a3a3a] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
+                  className="w-full min-h-11 py-3 rounded-xl bg-[rgb(var(--ink-900))] text-white font-bold text-sm cursor-pointer transition-all hover:bg-[rgb(var(--ink-700))] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
                 >
                   {isLoading
                     ? t("auth.forgot.resetting")
@@ -714,7 +718,7 @@ const ForgotPasswordPage = () => {
                       setConfirmPassword("");
                       setError("");
                     }}
-                    className="text-sm min-h-11 px-2 text-[#6c6c6c] bg-transparent border-none cursor-pointer hover:text-[#0a0a0a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
+                    className="text-sm min-h-11 px-2 text-[rgb(var(--ink-500))] bg-transparent border-none cursor-pointer hover:text-[rgb(var(--ink-900))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
                   >
                     <span aria-hidden="true">←</span>{" "}
                     {t("auth.forgot.backToCode")}
@@ -734,13 +738,13 @@ const ForgotPasswordPage = () => {
                 <h1 className="text-2xl font-extrabold mb-2">
                   {t("auth.forgot.successTitle")}
                 </h1>
-                <p className="text-sm text-[#6c6c6c] mb-6 leading-relaxed">
+                <p className="text-sm text-[rgb(var(--ink-500))] mb-6 leading-relaxed">
                   {t("auth.forgot.successBody")}
                 </p>
                 <button
                   type="button"
                   onClick={() => navigate("/signin")}
-                  className="w-full min-h-11 py-3 rounded-xl bg-[#0a0a0a] text-white font-bold text-sm cursor-pointer transition-all hover:bg-[#3a3a3a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
+                  className="w-full min-h-11 py-3 rounded-xl bg-[rgb(var(--ink-900))] text-white font-bold text-sm cursor-pointer transition-all hover:bg-[rgb(var(--ink-700))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
                 >
                   {t("auth.forgot.goSignIn")}
                 </button>

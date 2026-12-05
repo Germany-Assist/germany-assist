@@ -40,6 +40,8 @@ const messages = {
     "Diese Seite konnte nicht geladen werden. Deine Daten sind sicher — bitte versuche es erneut.",
   "common.skipToContent": "Zum Hauptinhalt springen",
   "common.language": "Sprache",
+  "common.theme.toDark": "Zum dunklen Modus wechseln",
+  "common.theme.toLight": "Zum hellen Modus wechseln",
 
   "home.goodMorning": "Guten Morgen",
   "home.goodAfternoon": "Guten Tag",

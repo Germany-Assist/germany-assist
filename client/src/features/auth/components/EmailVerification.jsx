@@ -115,7 +115,7 @@ const EmailVerification = ({
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-sm mb-3.5"
+          className="flex items-start gap-2.5 p-3 rounded-xl bg-[rgb(var(--c-red-50))] border border-[rgb(var(--c-red-200))] text-[rgb(var(--c-red-800))] text-sm mb-3.5"
         >
           <span aria-hidden="true">⚠</span>
           <span>{error}</span>
@@ -125,11 +125,11 @@ const EmailVerification = ({
       <div className="flex flex-col items-center text-center py-1.5">
         <div
           aria-hidden="true"
-          className="w-16 h-16 rounded-full bg-[#f5f5f5] text-[#0a0a0a] flex items-center justify-center mx-auto mb-4"
+          className="w-16 h-16 rounded-full bg-[rgb(var(--paper-muted))] text-[rgb(var(--ink-900))] flex items-center justify-center mx-auto mb-4"
         >
           <Mail size={30} />
         </div>
-        <h1 className="text-xl font-bold text-[#0a0a0a] mb-1.5">
+        <h1 className="text-xl font-bold text-[rgb(var(--ink-900))] mb-1.5">
           {t("auth.verify.title")}
         </h1>
         <div className="flex items-center justify-center mb-4 gap-2 w-fit max-w-full px-3 py-1.5 bg-ink-50 border border-paper-line rounded-full">
@@ -142,7 +142,7 @@ const EmailVerification = ({
             {email || t("auth.emailPlaceholder")}
           </span>
         </div>
-        <p className="text-sm text-[#6c6c6c] max-w-[340px] mx-auto mb-2 leading-relaxed">
+        <p className="text-sm text-[rgb(var(--ink-500))] max-w-[340px] mx-auto mb-2 leading-relaxed">
           {t("auth.verify.subtitle")}
         </p>
       </div>
@@ -172,10 +172,10 @@ const EmailVerification = ({
               onFocus={(e) => e.target.select()}
               aria-label={`${t("auth.verify.charLabel")} ${i + 1} / ${CODE_LENGTH}`}
               aria-invalid={error ? "true" : "false"}
-              className={`w-full min-w-0 h-11 sm:h-14 border-2 rounded-lg sm:rounded-xl text-center text-base sm:text-lg font-bold text-[#0a0a0a] bg-white outline-none transition-all ${
-                digit ? "border-ink-400" : "border-[#ebecED]"
-              } focus:border-[#0a0a0a] focus:shadow-[0_0_0_3px_rgba(10, 10, 10,0.1)] ${
-                error ? "border-red-500 bg-[#FEF2F2]" : ""
+              className={`w-full min-w-0 h-11 sm:h-14 border-2 rounded-lg sm:rounded-xl text-center text-base sm:text-lg font-bold text-[rgb(var(--ink-900))] bg-white outline-none transition-all ${
+                digit ? "border-ink-400" : "border-[rgb(var(--paper-line))]"
+              } focus:border-[rgb(var(--ink-900))] focus:shadow-[0_0_0_3px_rgb(var(--ink-900)_/_0.1)] ${
+                error ? "border-red-500 bg-[rgb(var(--c-red-50))]" : ""
               }`}
             />
           ))}
@@ -185,7 +185,7 @@ const EmailVerification = ({
       {success && (
         <div
           role="status"
-          className="flex items-start gap-2.5 p-3 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] text-[#166534] text-sm mb-3"
+          className="flex items-start gap-2.5 p-3 rounded-xl bg-[rgb(var(--c-green-50))] border border-[rgb(var(--c-green-200))] text-[rgb(var(--c-green-800))] text-sm mb-3"
         >
           <span aria-hidden="true">✓</span>
           <span>{success}</span>
@@ -196,7 +196,7 @@ const EmailVerification = ({
         type="button"
         onClick={handleVerify}
         disabled={!isComplete || isVerifying}
-        className="w-full min-h-11 py-3 rounded-xl bg-[#0a0a0a] mb-2 text-white font-semibold text-sm cursor-pointer transition-all hover:bg-[#3a3a3a] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
+        className="w-full min-h-11 py-3 rounded-xl bg-[rgb(var(--ink-900))] mb-2 text-white font-semibold text-sm cursor-pointer transition-all hover:bg-[rgb(var(--ink-700))] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
       >
         {isVerifying ? t("auth.verify.verifying") : t("auth.verify.submit")}
       </button>
@@ -208,12 +208,12 @@ const EmailVerification = ({
       )}
 
       <div className="text-center mt-2 text-xs">
-        <span className="text-[#6c6c6c]">{t("auth.verify.didntReceive")} </span>
+        <span className="text-[rgb(var(--ink-500))]">{t("auth.verify.didntReceive")} </span>
         <button
           type="button"
           onClick={handleResend}
           disabled={cooldown > 0 || isResending}
-          className="min-h-11 px-2 text-[#0a0a0a] font-semibold bg-transparent border-none cursor-pointer underline-offset-2 hover:underline disabled:text-[#6c6c6c] disabled:no-underline disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
+          className="min-h-11 px-2 text-[rgb(var(--ink-900))] font-semibold bg-transparent border-none cursor-pointer underline-offset-2 hover:underline disabled:text-[rgb(var(--ink-500))] disabled:no-underline disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
         >
           {isResending
             ? t("auth.2fa.resending")
@@ -223,7 +223,7 @@ const EmailVerification = ({
         </button>
       </div>
 
-      <div className="border border-[#ebecED] rounded-xl overflow-hidden mt-3.5">
+      <div className="border border-[rgb(var(--paper-line))] rounded-xl overflow-hidden mt-3.5">
         {[
           {
             icon: Check,
@@ -245,11 +245,11 @@ const EmailVerification = ({
           return (
             <div
               key={item.text}
-              className="flex items-center gap-2.5 py-2.5 px-3.5 text-sm text-[#6c6c6c] border-b border-[#ebecED] last:border-b-0"
+              className="flex items-center gap-2.5 py-2.5 px-3.5 text-sm text-[rgb(var(--ink-500))] border-b border-[rgb(var(--paper-line))] last:border-b-0"
             >
               <div
                 aria-hidden="true"
-                className={`w-5 h-5 rounded-full flex items-center justify-center ${item.done ? "bg-[#D1FAE5] text-emerald-600" : "bg-[#f5f5f5] text-[#0a0a0a]"}`}
+                className={`w-5 h-5 rounded-full flex items-center justify-center ${item.done ? "bg-[rgb(var(--c-green-100))] text-emerald-600" : "bg-[rgb(var(--paper-muted))] text-[rgb(var(--ink-900))]"}`}
               >
                 <Icon size={12} />
               </div>

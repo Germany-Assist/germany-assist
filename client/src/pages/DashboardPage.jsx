@@ -6,6 +6,7 @@ import { useProfile } from "../contexts/ProfileContext";
 import DashboardSidebar from "../features/dashboard-shell/DashboardSidebar";
 import { getNavGroups, findNavItem } from "../features/dashboard-shell/navConfig";
 import LanguageSwitcher from "../components/ui/LanguageSwitcher";
+import ThemeToggle from "../components/ui/ThemeToggle";
 import { useActiveRoute, filterRoutesByRole } from "../utils/routeUtils";
 import { routesConfig } from "../config/routesConfig";
 import { Avatar, cx } from "../features/Dashboard/clientUi";
@@ -122,6 +123,7 @@ export default function DashboardPage() {
 
             <div className="flex items-center gap-1.5">
               <LanguageSwitcher compact className="hidden sm:inline-flex" />
+              <ThemeToggle compact />
               <Link
                 to="/"
                 aria-label={t("client.dashboard.backToSite")}

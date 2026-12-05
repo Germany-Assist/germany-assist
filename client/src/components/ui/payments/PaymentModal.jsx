@@ -18,6 +18,7 @@ import {
 import { Link } from "react-router-dom";
 import { STRIPE_KEY } from "../../../config/api";
 import { useT } from "../../../i18n";
+import { useTheme } from "../../../contexts/ThemeContext";
 
 const stripePromise = loadStripe(STRIPE_KEY);
 
@@ -115,6 +116,8 @@ const CheckoutForm = ({
   onBusyChange,
 }) => {
   const t = useT();
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === "dark";
   const stripe = useStripe();
   const elements = useElements();
   const [loading, setLoading] = useState(false);
@@ -186,8 +189,9 @@ const CheckoutForm = ({
                 base: {
                   fontSize: "16px",
                   fontFamily: "Inter, sans-serif",
-                  color: "#000000",
-                  "::placeholder": { color: "#94a3b8" },
+                  color: isDark ? "#f5f5f5" : "#0a0a0a",
+                  "::placeholder": { color: isDark ? "#8f8f8f" : "#a0a0a0" },
+                  iconColor: isDark ? "#bdbdbd" : "#6c6c6c",
                 },
               },
             }}
@@ -252,6 +256,7 @@ const PaymentModal = ({
   onSuccess,
 }) => {
   const t = useT();
+  const { resolvedTheme } = useTheme();
   const [step, setStep] = useState("pay");
   const [processing, setProcessing] = useState(false);
   const titleId = useId();
@@ -345,7 +350,14 @@ const PaymentModal = ({
               </p>
             </div>
             <div className="bg-light-50/50 p-10 pt-8">
-              <Elements stripe={stripePromise}>
+              <Elements
+                stripe={stripePromise}
+                options={{
+                  appearance: {
+                    theme: resolvedTheme === "dark" ? "night" : "stripe",
+                  },
+                }}
+              >
                 <CheckoutForm
                   clientSecret={clientSecret}
                   amount={amount}

@@ -1,3 +1,5 @@
+@import "./theme-tokens.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -139,8 +141,8 @@
 .spinner {
   width: 18px;
   height: 18px;
-  border: 2.5px solid rgba(255, 255, 255, 0.35);
-  border-top-color: #fff;
+  border: 2.5px solid rgb(var(--on-solid) / 0.35);
+  border-top-color: rgb(var(--on-solid));
   border-radius: 50%;
   animation: spin 0.65s linear infinite;
   flex-shrink: 0;
@@ -179,23 +181,26 @@
   html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+    background-color: rgb(var(--paper));
   }
 
   body {
-    @apply bg-white text-ink-800 antialiased;
+    @apply bg-paper text-ink-800 antialiased;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     overflow-x: hidden;
   }
 
   ::selection {
-    background: #0a0a0a;
-    color: #ffffff;
+    background: rgb(var(--ink-900));
+    color: rgb(var(--paper));
   }
 
   :focus-visible {
-    outline: 2px solid #0a0a0a;
+    outline: 2px solid rgb(var(--focus));
     outline-offset: 2px;
   }
+
+
 
   /* Instrument Serif is a display face: never let it render below 28px. */
   h1,
@@ -299,7 +304,7 @@
     inset: 0;
     background: radial-gradient(
       circle at var(--x, 50%) var(--y, 50%),
-      rgba(255, 255, 255, 0.22) 0%,
+      rgb(var(--on-solid) / 0.22) 0%,
       transparent 60%
     );
     opacity: 0;
@@ -311,7 +316,8 @@
   }
 
   .accent-glow {
-    @apply border-accent/30 shadow-[0_0_20px_rgba(0,163,255,0.14)];
+    border-color: rgb(var(--accent) / 0.3);
+    box-shadow: 0 0 20px rgb(var(--accent) / 0.14);
   }
 }
 
@@ -336,24 +342,24 @@
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(10, 10, 10, 0.18);
+  background: rgb(var(--ink-900) / 0.18);
   border-radius: 20px;
 }
 
 .custom-scrollbar:hover::-webkit-scrollbar-thumb {
-  background: rgba(10, 10, 10, 0.32);
+  background: rgb(var(--ink-900) / 0.32);
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #0a0a0a;
+  background: rgb(var(--ink-900));
 }
 
 /* ---------------------------------------------------------------------------
  Provider portal (updated dashboard) — retuned to the monochrome system.
  --------------------------------------------------------------------------- */
 .ga-card {
-  background: #fff;
-  border: 1px solid #ebeced;
+  background: rgb(var(--paper));
+  border: 1px solid rgb(var(--paper-line));
   border-radius: 12px;
 }
 .ga-btn {
@@ -376,68 +382,68 @@
   cursor: not-allowed;
 }
 .ga-btn-primary {
-  background: #0a0a0a;
-  color: #fff;
+  background: rgb(var(--ink-900));
+  color: rgb(var(--on-solid));
 }
 .ga-btn-primary:hover:not(:disabled) {
-  background: #3a3a3a;
+  background: rgb(var(--ink-700));
 }
 .ga-btn-secondary {
-  background: #fff;
-  color: #0a0a0a;
-  border-color: #ebeced;
+  background: rgb(var(--paper));
+  color: rgb(var(--ink-900));
+  border-color: rgb(var(--paper-line));
 }
 .ga-btn-secondary:hover:not(:disabled) {
-  border-color: #0a0a0a;
+  border-color: rgb(var(--ink-900));
 }
 .ga-btn-danger {
-  background: #dc2626;
-  color: #fff;
+  background: rgb(var(--c-red-600));
+  color: rgb(var(--on-solid));
 }
 .ga-btn-danger:hover:not(:disabled) {
-  background: #b91c1c;
+  background: rgb(var(--c-red-700));
 }
 .ga-btn-success {
-  background: #0a0a0a;
-  color: #fff;
+  background: rgb(var(--ink-900));
+  color: rgb(var(--on-solid));
 }
 .ga-btn-success:hover:not(:disabled) {
-  background: #3a3a3a;
+  background: rgb(var(--ink-700));
 }
 .ga-btn-ghost {
   background: transparent;
-  color: #6c6c6c;
+  color: rgb(var(--ink-500));
   border-color: transparent;
 }
 .ga-btn-ghost:hover:not(:disabled) {
-  background: #f7f7f7;
-  color: #0a0a0a;
+  background: rgb(var(--ink-50));
+  color: rgb(var(--ink-900));
 }
 .ga-input {
   width: 100%;
-  border: 1px solid #ebeced;
+  border: 1px solid rgb(var(--paper-line));
   border-radius: 8px;
   padding: 10px 12px;
   font-family: "Inter", sans-serif;
   font-size: 13px;
-  color: #0a0a0a;
-  background: #fff;
+  color: rgb(var(--ink-900));
+  background: rgb(var(--paper));
   outline: none;
   transition:
     border 0.15s,
     box-shadow 0.15s;
 }
 .ga-input:focus {
-  border-color: #0a0a0a;
-  box-shadow: 0 0 0 3px rgba(10, 10, 10, 0.06);
+  border-color: rgb(var(--ink-900));
+  box-shadow: 0 0 0 3px rgb(var(--ink-900) / 0.06);
 }
 .ga-input::placeholder {
-  color: #a0a0a0;
+  color: rgb(var(--ink-400));
 }
 .ga-tab {
-  border: 1px solid #ebeced;
-  background: #fff;
-  color: #6c6c6c;
+  border: 1px solid rgb(var(--paper-line));
+  background: rgb(var(--paper));
+  color: rgb(var(--ink-500));
   font-family: "Inter", sans-serif;
   font-size: 11.5px;
   font-weight: 500;
@@ -448,37 +454,37 @@
   white-space: nowrap;
 }
 .ga-tab:hover {
-  border-color: #0a0a0a;
-  color: #0a0a0a;
+  border-color: rgb(var(--ink-900));
+  color: rgb(var(--ink-900));
 }
 .ga-tab.active {
-  background: #0a0a0a;
-  color: #fff;
-  border-color: #0a0a0a;
+  background: rgb(var(--ink-900));
+  color: rgb(var(--paper));
+  border-color: rgb(var(--ink-900));
 }
 .ga-row {
   transition: background 0.12s;
 }
 .ga-row:hover {
-  background: #fafafa;
+  background: rgb(var(--paper-subtle));
 }
 .ga-notification-row {
   display: flex;
   align-items: stretch;
-  border-bottom: 1px solid rgba(10, 10, 10, 0.06);
-  background: #fff;
+  border-bottom: 1px solid rgb(var(--ink-900) / 0.06);
+  background: rgb(var(--paper));
   transition: background 0.12s;
 }
 .ga-notification-row[data-unread="true"] {
-  background: rgba(10, 10, 10, 0.025);
+  background: rgb(var(--ink-900) / 0.025);
 }
 .ga-notification-row:hover {
-  background: rgba(10, 10, 10, 0.05);
+  background: rgb(var(--ink-900) / 0.05);
 }
 /* Notification centre -- typed cards */
 .ga-notif-card {
-  background: #fff;
-  border: 1px solid rgba(10, 10, 10, 0.1);
+  background: rgb(var(--paper));
+  border: 1px solid rgb(var(--ink-900) / 0.10);
   border-left: 3px solid transparent;
   border-radius: 13px;
   overflow: hidden;
@@ -487,7 +493,7 @@
     transform 0.15s;
 }
 .ga-notif-card:hover {
-  box-shadow: 0 4px 18px rgba(10, 10, 10, 0.06);
+  box-shadow: 0 4px 18px rgb(var(--scrim) / 0.06);
 }
 .ga-notif-card__inner {
   display: flex;
@@ -533,7 +539,7 @@
 .ga-notif-time {
   margin-left: auto;
   font-size: 10.5px;
-  color: #6c6c6c;
+  color: rgb(var(--ink-500));
   white-space: nowrap;
 }
 .ga-notif-main {
@@ -550,7 +556,7 @@
   display: block;
   font-size: 13.5px;
   font-weight: 600;
-  color: #0a0a0a;
+  color: rgb(var(--ink-900));
   line-height: 1.45;
 }
 .ga-notif-card:not(.is-unread) .ga-notif-title {
@@ -560,7 +566,7 @@
   display: block;
   margin-top: 3px;
   font-size: 12px;
-  color: #6c6c6c;
+  color: rgb(var(--ink-500));
   line-height: 1.5;
 }
 .ga-notif-meta {
@@ -573,8 +579,8 @@
   font-size: 10.5px;
   padding: 2px 7px;
   border-radius: 5px;
-  background: #fafafa;
-  color: #6c6c6c;
+  background: rgb(var(--paper-subtle));
+  color: rgb(var(--ink-500));
   font-weight: 500;
 }
 .ga-notif-actions {
@@ -592,43 +598,43 @@
   padding: 5px 11px;
   min-height: 30px;
   border-radius: 7px;
-  border: 1px solid rgba(10, 10, 10, 0.12);
-  background: #fff;
-  color: #6c6c6c;
+  border: 1px solid rgb(var(--ink-900) / 0.12);
+  background: rgb(var(--paper));
+  color: rgb(var(--ink-500));
   cursor: pointer;
   font-family: "Inter", sans-serif;
   transition: all 0.13s;
 }
 .ga-notif-btn:hover {
-  border-color: #0a0a0a;
-  color: #0a0a0a;
+  border-color: rgb(var(--ink-900));
+  color: rgb(var(--ink-900));
 }
 .ga-notif-btn--primary {
-  background: #0a0a0a;
-  border-color: #0a0a0a;
-  color: #fff;
+  background: rgb(var(--ink-900));
+  border-color: rgb(var(--ink-900));
+  color: rgb(var(--on-solid));
 }
 .ga-notif-btn--primary:hover {
-  background: #000;
-  color: #fff;
+  background: rgb(var(--ink-950));
+  color: rgb(var(--on-solid));
 }
 .ga-notif-btn--danger {
-  background: #dc2626;
-  border-color: #dc2626;
-  color: #fff;
+  background: rgb(var(--c-red-600));
+  border-color: rgb(var(--c-red-600));
+  color: rgb(var(--on-solid));
 }
 .ga-notif-btn--danger:hover {
-  background: #b91c1c;
-  color: #fff;
+  background: rgb(var(--c-red-700));
+  color: rgb(var(--on-solid));
 }
 .ga-notif-btn--warn {
-  background: #d97706;
-  border-color: #d97706;
-  color: #fff;
+  background: rgb(var(--c-amber-600));
+  border-color: rgb(var(--c-amber-600));
+  color: rgb(var(--on-solid));
 }
 .ga-notif-btn--warn:hover {
-  background: #b45309;
-  color: #fff;
+  background: rgb(var(--c-amber-700));
+  color: rgb(var(--on-solid));
 }
 .ga-notif-read {
   display: flex;
@@ -638,23 +644,23 @@
   height: 32px;
   flex-shrink: 0;
   border-radius: 8px;
-  border: 1px solid rgba(10, 10, 10, 0.1);
-  background: #fff;
-  color: #6c6c6c;
+  border: 1px solid rgb(var(--ink-900) / 0.10);
+  background: rgb(var(--paper));
+  color: rgb(var(--ink-500));
   cursor: pointer;
   transition: all 0.13s;
 }
 .ga-notif-read:hover:not(:disabled) {
-  border-color: #0a0a0a;
-  color: #0a0a0a;
+  border-color: rgb(var(--ink-900));
+  color: rgb(var(--ink-900));
 }
 .ga-notif-read:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 .ga-notif-details {
-  border-top: 1px solid rgba(10, 10, 10, 0.08);
-  background: #fafafa;
+  border-top: 1px solid rgb(var(--ink-900) / 0.08);
+  background: rgb(var(--paper-subtle));
   padding: 10px 14px;
   display: grid;
   gap: 6px;
@@ -664,11 +670,11 @@
   gap: 6px;
   flex-wrap: wrap;
   font-size: 11.5px;
-  color: #6c6c6c;
+  color: rgb(var(--ink-500));
   line-height: 1.55;
 }
 .ga-notif-detail-row strong {
-  color: #0a0a0a;
+  color: rgb(var(--ink-900));
   font-weight: 600;
 }
 .ga-notif-quick {
@@ -677,7 +683,7 @@
   flex-wrap: wrap;
   margin-bottom: 14px;
   padding-bottom: 13px;
-  border-bottom: 1px solid rgba(10, 10, 10, 0.08);
+  border-bottom: 1px solid rgb(var(--ink-900) / 0.08);
 }
 .ga-notif-chipbtn {
   display: inline-flex;
@@ -688,38 +694,38 @@
   padding: 6px 12px;
   min-height: 32px;
   border-radius: 999px;
-  border: 1px solid rgba(10, 10, 10, 0.12);
-  background: #fff;
-  color: #6c6c6c;
+  border: 1px solid rgb(var(--ink-900) / 0.12);
+  background: rgb(var(--paper));
+  color: rgb(var(--ink-500));
   cursor: pointer;
   font-family: "Inter", sans-serif;
   transition: all 0.13s;
   white-space: nowrap;
 }
 .ga-notif-chipbtn:hover {
-  border-color: #0a0a0a;
-  color: #0a0a0a;
+  border-color: rgb(var(--ink-900));
+  color: rgb(var(--ink-900));
 }
 .ga-notif-chipbtn.is-active {
-  background: #0a0a0a;
-  color: #fff;
-  border-color: #0a0a0a;
+  background: rgb(var(--ink-900));
+  color: rgb(var(--on-solid));
+  border-color: rgb(var(--ink-900));
 }
 .ga-notif-chipbtn.is-urgent {
-  color: #dc2626;
-  border-color: rgba(220, 38, 38, 0.28);
+  color: rgb(var(--c-red-600));
+  border-color: rgb(var(--c-red-600) / 0.28);
 }
 .ga-notif-chipbtn.is-urgent.is-active {
-  background: #dc2626;
-  color: #fff;
-  border-color: #dc2626;
+  background: rgb(var(--c-red-600));
+  color: rgb(var(--on-solid));
+  border-color: rgb(var(--c-red-600));
 }
 .ga-notif-chip-count {
   font-size: 10px;
   font-weight: 700;
   padding: 1px 6px;
   border-radius: 999px;
-  background: rgba(10, 10, 10, 0.07);
+  background: rgb(var(--ink-900) / 0.07);
 }
 .ga-notif-chipbtn.is-active .ga-notif-chip-count {
   background: rgba(255, 255, 255, 0.24);
@@ -733,7 +739,7 @@
 }
 .ga-notif-active__label {
   font-size: 11px;
-  color: #6c6c6c;
+  color: rgb(var(--ink-500));
 }
 .ga-notif-active__pill {
   display: inline-flex;
@@ -743,8 +749,8 @@
   font-weight: 500;
   padding: 4px 9px;
   border-radius: 999px;
-  background: rgba(10, 10, 10, 0.06);
-  color: #0a0a0a;
+  background: rgb(var(--ink-900) / 0.06);
+  color: rgb(var(--ink-900));
 }
 .ga-notif-active__pill button {
   border: none;
@@ -752,29 +758,29 @@
   padding: 0;
   line-height: 1;
   font-size: 14px;
-  color: #6c6c6c;
+  color: rgb(var(--ink-500));
   cursor: pointer;
 }
 .ga-notif-active__pill button:hover {
-  color: #dc2626;
+  color: rgb(var(--c-red-600));
 }
 .ga-notif-active__clear {
   border: none;
   background: none;
   font-family: "Inter", sans-serif;
   font-size: 11px;
-  color: #6c6c6c;
+  color: rgb(var(--ink-500));
   cursor: pointer;
   padding: 4px 6px;
 }
 .ga-notif-active__clear:hover {
-  color: #dc2626;
+  color: rgb(var(--c-red-600));
 }
 .ga-notif-section {
   font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.07em;
-  color: #6c6c6c;
+  color: rgb(var(--ink-500));
   text-transform: uppercase;
   margin: 18px 0 8px;
   padding-left: 2px;
@@ -787,7 +793,7 @@
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: #6c6c6c;
+  color: rgb(var(--ink-500));
   margin-bottom: 9px;
 }
 .ga-notif-filter-grid {
@@ -801,37 +807,37 @@
   padding: 6px 13px;
   min-height: 34px;
   border-radius: 999px;
-  border: 1px solid rgba(10, 10, 10, 0.12);
-  background: #fff;
-  color: #6c6c6c;
+  border: 1px solid rgb(var(--ink-900) / 0.12);
+  background: rgb(var(--paper));
+  color: rgb(var(--ink-500));
   cursor: pointer;
   font-family: "Inter", sans-serif;
   transition: all 0.13s;
 }
 .ga-notif-filter-pill:hover {
-  border-color: #0a0a0a;
-  color: #0a0a0a;
+  border-color: rgb(var(--ink-900));
+  color: rgb(var(--ink-900));
 }
 .ga-notif-filter-pill.is-active {
-  background: #0a0a0a;
-  color: #fff;
-  border-color: #0a0a0a;
+  background: rgb(var(--ink-900));
+  color: rgb(var(--on-solid));
+  border-color: rgb(var(--ink-900));
 }
 .ga-notif-filter-pill.is-urgent {
-  color: #dc2626;
-  border-color: rgba(220, 38, 38, 0.28);
+  color: rgb(var(--c-red-600));
+  border-color: rgb(var(--c-red-600) / 0.28);
 }
 .ga-notif-filter-pill.is-urgent.is-active {
-  background: #dc2626;
-  color: #fff;
-  border-color: #dc2626;
+  background: rgb(var(--c-red-600));
+  color: rgb(var(--on-solid));
+  border-color: rgb(var(--c-red-600));
 }
 .ga-toggle {
   width: 38px;
   height: 22px;
   border-radius: 999px;
   border: none;
-  background: rgba(107, 114, 128, 0.28);
+  background: rgb(var(--ink-400) / 0.45);
   position: relative;
   cursor: pointer;
   flex-shrink: 0;
@@ -839,7 +845,7 @@
   padding: 0;
 }
 .ga-toggle.is-on {
-  background: #059669;
+  background: rgb(var(--c-emerald-600));
 }
 .ga-toggle:disabled {
   opacity: 0.55;
@@ -852,7 +858,7 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #fff;
+  background: #ffffff;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
   transition: left 0.15s;
 }
@@ -889,8 +895,8 @@
   padding: 0;
   border: 0;
   border-radius: 999px;
-  background: rgba(10, 10, 10, 0.07);
-  color: #6c6c6c;
+  background: rgb(var(--ink-900) / 0.07);
+  color: rgb(var(--ink-500));
   cursor: help;
   transition:
     background 0.13s,
@@ -898,11 +904,11 @@
 }
 .ga-action-tip__trigger:hover,
 .ga-action-tip__trigger:focus-visible {
-  background: #0a0a0a;
-  color: #fff;
+  background: rgb(var(--ink-900));
+  color: rgb(var(--on-solid));
 }
 .ga-action-tip__trigger:focus-visible {
-  outline: 2px solid #0a0a0a;
+  outline: 2px solid rgb(var(--ink-900));
   outline-offset: 2px;
 }
 .ga-action-tip__bubble {
@@ -914,13 +920,13 @@
   max-width: min(280px, 76vw);
   padding: 8px 10px;
   border-radius: 8px;
-  background: #0a0a0a;
-  color: #fff;
+  background: rgb(var(--ink-900));
+  color: rgb(var(--on-solid));
   font-size: 11px;
   font-weight: 400;
   line-height: 1.5;
   text-align: left;
-  box-shadow: 0 8px 24px rgba(10, 10, 10, 0.18);
+  box-shadow: 0 8px 24px rgb(var(--scrim) / 0.18);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -937,7 +943,7 @@
   left: 50%;
   transform: translateX(-50%);
   border: 5px solid transparent;
-  border-bottom-color: #0a0a0a;
+  border-bottom-color: rgb(var(--ink-900));
 }
 .ga-action-tip:hover .ga-action-tip__bubble,
 .ga-action-tip:focus-within .ga-action-tip__bubble {
@@ -950,7 +956,7 @@
   height: 8px;
 }
 .ga-scroll::-webkit-scrollbar-thumb {
-  background: #dddddd;
+  background: rgb(var(--ink-200));
   border-radius: 99px;
 }
 .ga-scroll::-webkit-scrollbar-track {

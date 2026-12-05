@@ -46,7 +46,7 @@ export default function ProfileAvatar({
         {showBadge && unreadCount > 0 && (
           <span
             aria-hidden="true"
-            className="absolute -right-1 -top-1 z-20 flex h-6 w-6 items-center justify-center rounded-full bg-red-600 text-[10px] font-bold text-white shadow-lg ring-2 ring-white "
+            className="absolute -right-1 -top-1 z-20 flex h-6 w-6 items-center justify-center rounded-full bg-red-600 text-[10px] font-bold text-white shadow-lg ring-2 ring-paper "
           >
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>

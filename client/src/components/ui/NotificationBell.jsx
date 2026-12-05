@@ -33,7 +33,7 @@ const NotificationBell = ({ className = "" }) => {
       {unreadCount > 0 && (
         <span
           aria-hidden="true"
-          className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white ring-2 ring-white "
+          className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white ring-2 ring-paper "
         >
           {unreadCount > 9 ? "9+" : unreadCount}
         </span>

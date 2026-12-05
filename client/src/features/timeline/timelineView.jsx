@@ -785,7 +785,7 @@ export default function TimelineView({
                 {t("service.timeline.latestUpdates")}
               </p>
             )}
-            <article className="overflow-hidden rounded-2xl border border-paper-line border-l-[3px] border-l-ink-900 bg-white shadow-[0_1px_2px_rgba(10,10,10,0.04)]">
+            <article className="overflow-hidden rounded-2xl border border-paper-line border-l-[3px] border-l-ink-900 bg-white shadow-[0_1px_2px_rgb(var(--ink-900)_/_0.04)]">
               <header className="flex flex-wrap items-start justify-between gap-2 bg-paper-subtle px-4 py-3 sm:px-5">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <PersonAvatar src={provider?.image} name={name} size={38} />

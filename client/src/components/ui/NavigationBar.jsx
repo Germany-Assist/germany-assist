@@ -6,6 +6,7 @@ import { useT } from "../../i18n";
 import ProfileAvatar from "./ProfileAvatar";
 import BrandLogo from "./BrandLogo";
 import LanguageSwitcher from "./LanguageSwitcher";
+import ThemeToggle from "./ThemeToggle";
 import NotificationBell from "./NotificationBell";
 
 // Guests get the full marketing nav. Signed-in members get their working
@@ -131,6 +132,7 @@ const NavigationBar = () => {
 
         <div className="flex items-center gap-1.5 sm:gap-2">
           <LanguageSwitcher className="hidden md:inline-flex" compact />
+          <ThemeToggle compact />
 
           {profile ? (
             <div className="flex items-center gap-1.5 sm:gap-2">

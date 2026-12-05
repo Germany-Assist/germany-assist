@@ -13,18 +13,20 @@ import { AlertCircle, CheckCircle2, Info, Loader2, X } from "lucide-react";
 import { useDialogA11y } from "../../components/ui/useDialogA11y";
 import { useT } from "../../i18n";
 
+// Theme-aware tokens for the provider portal. These resolve to CSS custom
+// properties so the inline styles below follow light/dark automatically.
 export const C = {
-  blue: "#0a0a0a",
-  sky: "#a0a0a0",
-  green: "#059669",
-  red: "#DC2626",
-  warn: "#D97706",
-  text: "#0a0a0a",
-  muted: "#6c6c6c",
-  light: "#fafafa",
-  white: "#fff",
-  border: "rgba(10, 10, 10,0.10)",
-  soft: "rgba(10, 10, 10,0.07)",
+  blue: "rgb(var(--ink-900))",
+  sky: "rgb(var(--c-cyan-600))",
+  green: "rgb(var(--c-emerald-600))",
+  red: "rgb(var(--c-red-600))",
+  warn: "rgb(var(--c-amber-600))",
+  text: "rgb(var(--ink-900))",
+  muted: "rgb(var(--ink-500))",
+  light: "rgb(var(--paper-subtle))",
+  white: "rgb(var(--paper))",
+  border: "rgb(var(--ink-900) / 0.10)",
+  soft: "rgb(var(--ink-900) / 0.07)",
 };
 
 export function money(value, currency = "EUR") {
@@ -249,12 +251,12 @@ export function Button({
 }
 
 const TONES = {
-  green: { bg: "rgba(5,150,105,0.10)", color: C.green },
-  red: { bg: "rgba(220,38,38,0.10)", color: C.red },
-  blue: { bg: "rgba(10, 10, 10,0.09)", color: C.blue },
-  warn: { bg: "rgba(217,119,6,0.12)", color: C.warn },
-  gray: { bg: "rgba(107,114,128,0.10)", color: C.muted },
-  sky: { bg: "rgba(160, 160, 160,0.14)", color: "#1a7fa3" },
+  green: { bg: "rgb(var(--c-emerald-600) / 0.10)", color: C.green },
+  red: { bg: "rgb(var(--c-red-600) / 0.10)", color: C.red },
+  blue: { bg: "rgb(var(--ink-900) / 0.09)", color: C.blue },
+  warn: { bg: "rgb(var(--c-amber-600) / 0.12)", color: C.warn },
+  gray: { bg: "rgb(var(--ink-400) / 0.10)", color: C.muted },
+  sky: { bg: "rgb(var(--ink-400) / 0.14)", color: "rgb(var(--c-cyan-600))" },
 };
 
 export function Badge({ tone = "gray", children }) {
@@ -313,7 +315,7 @@ export function StatCard({
             width: "32px",
             height: "32px",
             borderRadius: "9px",
-            background: `${tone}14`,
+            background: `color-mix(in srgb, ${tone} 12%, transparent)`,
             color: tone,
             display: "flex",
             alignItems: "center",
@@ -608,8 +610,8 @@ export function ErrorBox({ children }) {
         display: "flex",
         gap: "8px",
         alignItems: "flex-start",
-        background: "rgba(220,38,38,0.06)",
-        border: "1px solid rgba(220,38,38,0.18)",
+        background: "rgb(var(--c-red-600) / 0.06)",
+        border: "1px solid rgb(var(--c-red-600) / 0.18)",
         color: C.red,
         borderRadius: "8px",
         padding: "9px 12px",
@@ -645,8 +647,8 @@ export function useSnack() {
         bottom: "22px",
         left: "50%",
         transform: "translateX(-50%)",
-        background: "#0a0a0a",
-        color: "#fff",
+        background: "rgb(var(--ink-900))",
+        color: "rgb(var(--on-solid))",
         padding: "9px 16px",
         borderRadius: "8px",
         fontSize: "12px",
@@ -661,9 +663,9 @@ export function useSnack() {
       }}
     >
       {snack.tone === "error" ? (
-        <AlertCircle size={14} color="#fca5a5" />
+        <AlertCircle size={14} color={C.red} />
       ) : (
-        <CheckCircle2 size={14} color="#6ee7b7" />
+        <CheckCircle2 size={14} color={C.green} />
       )}
       {snack.message}
     </div>

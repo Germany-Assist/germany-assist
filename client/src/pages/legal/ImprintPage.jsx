@@ -13,7 +13,7 @@ export default function ImprintPage() {
     <div className="min-h-screen bg-white text-ink-800">
       <a
         href="#legal-main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-[#0a0a0a] focus:shadow-lg "
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-[rgb(var(--ink-900))] focus:shadow-lg "
       >
         {t("common.skipToContent")}
       </a>
@@ -149,7 +149,7 @@ export default function ImprintPage() {
                 href="https://ec.europa.eu/consumers/odr"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#0a0a0a] underline underline-offset-2 "
+                className="text-[rgb(var(--ink-900))] underline underline-offset-2 "
               >
                 ec.europa.eu/consumers/odr
               </a>
@@ -256,19 +256,19 @@ export default function ImprintPage() {
           <div className="mt-4 flex flex-wrap gap-4">
             <Link
               to="/legal/terms"
-              className="inline-flex min-h-11 items-center text-sm font-semibold text-[#0a0a0a] underline-offset-2 hover:underline "
+              className="inline-flex min-h-11 items-center text-sm font-semibold text-[rgb(var(--ink-900))] underline-offset-2 hover:underline "
             >
               {t("footer.terms")}
             </Link>
             <Link
               to="/legal/privacy"
-              className="inline-flex min-h-11 items-center text-sm font-semibold text-[#0a0a0a] underline-offset-2 hover:underline "
+              className="inline-flex min-h-11 items-center text-sm font-semibold text-[rgb(var(--ink-900))] underline-offset-2 hover:underline "
             >
               {t("footer.privacy")}
             </Link>
             <Link
               to="/"
-              className="inline-flex min-h-11 items-center text-sm font-semibold text-[#0a0a0a] underline-offset-2 hover:underline "
+              className="inline-flex min-h-11 items-center text-sm font-semibold text-[rgb(var(--ink-900))] underline-offset-2 hover:underline "
             >
               <span aria-hidden="true" className="mr-1.5">
                 ←

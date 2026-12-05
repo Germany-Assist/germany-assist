@@ -172,7 +172,7 @@ export default function Profile() {
           style={{
             height: "92px",
             background:
-              "linear-gradient(120deg, rgba(10, 10, 10,0.16), rgba(160, 160, 160,0.22))",
+              "linear-gradient(120deg, rgb(var(--ink-900) / 0.16), rgb(var(--ink-400) / 0.22))",
           }}
         />
         <div
@@ -192,13 +192,13 @@ export default function Profile() {
               background: provider?.image
                 ? `url(${provider.image}) center/cover`
                 : C.blue,
-              color: "#fff",
+              color: "rgb(var(--paper))",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               fontSize: "24px",
               fontWeight: 700,
-              border: "4px solid #fff",
+              border: "4px solid rgb(var(--paper))",
               marginTop: "-30px",
               flexShrink: 0,
             }}
@@ -270,7 +270,7 @@ export default function Profile() {
                   gap: "4px",
                 }}
               >
-                <Star size={12} color="#D97706" />
+                <Star size={12} color="rgb(var(--c-amber-600))" />
                 {provider?.rating ? Number(provider.rating).toFixed(1) : "—"} (
                 {t("provider.profile.reviews", {
                   count: provider?.totalReviews || 0,
@@ -486,7 +486,7 @@ export default function Profile() {
                     alignItems: "center",
                     gap: "10px",
                     padding: "11px 16px",
-                    borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                    borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                   }}
                 >
                   <div
@@ -661,7 +661,7 @@ function ProgressRow({ label, done }) {
           width: "16px",
           height: "16px",
           borderRadius: "50%",
-          background: done ? "rgba(5,150,105,0.12)" : "rgba(107,114,128,0.12)",
+          background: done ? "rgb(var(--c-emerald-600) / 0.12)" : "rgb(var(--ink-400) / 0.12)",
           color: done ? C.green : C.muted,
           display: "flex",
           alignItems: "center",

@@ -234,8 +234,8 @@ export default function VerificationCentre() {
             display: "flex",
             gap: "10px",
             alignItems: "flex-start",
-            background: "rgba(217,119,6,0.07)",
-            border: "1px solid rgba(217,119,6,0.20)",
+            background: "rgb(var(--c-amber-600) / 0.07)",
+            border: "1px solid rgb(var(--c-amber-600) / 0.20)",
             borderRadius: "10px",
             padding: "11px 14px",
             marginBottom: "16px",
@@ -405,8 +405,8 @@ export default function VerificationCentre() {
               {successMessage && (
                 <div
                   style={{
-                    background: "rgba(5,150,105,0.08)",
-                    border: "1px solid rgba(5,150,105,0.20)",
+                    background: "rgb(var(--c-emerald-600) / 0.08)",
+                    border: "1px solid rgb(var(--c-emerald-600) / 0.20)",
                     borderRadius: "8px",
                     padding: "9px 12px",
                     color: C.green,
@@ -597,7 +597,7 @@ function RequestCard({ request }) {
     <div
       style={{
         padding: "13px 16px",
-        borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+        borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
         display: "flex",
         gap: "11px",
         alignItems: "flex-start",
@@ -651,11 +651,11 @@ function RequestCard({ request }) {
               background:
                 request.status === "approved"
                   ? "transparent"
-                  : "rgba(217,119,6,0.07)",
+                  : "rgb(var(--c-amber-600) / 0.07)",
               border:
                 request.status === "approved"
                   ? "none"
-                  : "1px solid rgba(217,119,6,0.16)",
+                  : "1px solid rgb(var(--c-amber-600) / 0.16)",
               borderRadius: "7px",
               padding: request.status === "approved" ? 0 : "6px 9px",
               lineHeight: 1.5,
@@ -694,7 +694,7 @@ function RequestCard({ request }) {
                   padding: "5px 8px",
                   borderRadius: "7px",
                   border: `1px solid ${C.border}`,
-                  background: "#fff",
+                  background: "rgb(var(--paper))",
                   color: C.blue,
                   fontSize: "11px",
                   textDecoration: "none",

@@ -69,6 +69,8 @@ const FormInput = ({
           numberInputProps={{
             ...sharedFieldProps,
             inputMode: "tel",
+            // UA form-control backgrounds do not follow our tokens.
+            className: "PhoneInputInput bg-transparent text-ink-900 outline-none",
           }}
           className={`phone-input-container ${inputBaseStyle} ${
             error

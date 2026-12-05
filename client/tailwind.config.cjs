@@ -1,3 +1,51 @@
+/**
+ * Design tokens are declared as CSS custom properties in
+ * `src/theme-tokens.css` (light in `:root`, dark in `.dark`). Tailwind colours
+ * resolve through those variables, so every utility — including ones added to
+ * new pages later — follows the active theme without per-component `dark:`
+ * classes.
+ */
+const channel = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+
+const FAMILIES = [
+  "slate",
+  "gray",
+  "zinc",
+  "neutral",
+  "stone",
+  "red",
+  "orange",
+  "amber",
+  "yellow",
+  "lime",
+  "green",
+  "emerald",
+  "teal",
+  "cyan",
+  "sky",
+  "blue",
+  "indigo",
+  "violet",
+  "purple",
+  "fuchsia",
+  "pink",
+  "rose",
+];
+
+const SHADES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+
+const semanticFamilies = Object.fromEntries(
+  FAMILIES.map((family) => [
+    family,
+    Object.fromEntries(
+      SHADES.map((shade) => [
+        shade,
+        `rgb(var(--c-${family}-${shade}) / <alpha-value>)`,
+      ]),
+    ),
+  ]),
+);
+
 module.exports = {
   content: ["./index.html", "./src/**/*.{js,jsx,ts,tsx}"],
   darkMode: "class",
@@ -36,47 +84,72 @@ module.exports = {
         outfit: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       colors: {
-        // Monochrome ink scale derived from the Resend palette.
+        // Monochrome ink scale. `ink-900` is the primary text/action colour and
+        // becomes near-white in dark mode; `ink-50` is a quiet wash and becomes
+        // near-black.
         ink: {
-          50: "#f7f7f7",
-          100: "#ebeced",
-          200: "#dddddd",
-          300: "#c4c4c4",
-          400: "#a0a0a0",
-          500: "#6c6c6c",
-          600: "#535353",
-          700: "#3a3a3a",
-          800: "#1b1b1b",
-          900: "#0a0a0a",
-          950: "#000000",
+          50: channel("ink-50"),
+          100: channel("ink-100"),
+          200: channel("ink-200"),
+          300: channel("ink-300"),
+          400: channel("ink-400"),
+          500: channel("ink-500"),
+          600: channel("ink-600"),
+          700: channel("ink-700"),
+          800: channel("ink-800"),
+          900: channel("ink-900"),
+          950: channel("ink-950"),
         },
+        // Page and surface yellows. `paper` is the page canvas, `paper-subtle`
+        // is a section wash, `paper-muted` is a hover/inset surface and
+        // `paper-line` is the 1px hairline.
         paper: {
-          DEFAULT: "#ffffff",
-          subtle: "#fafafa",
-          muted: "#f5f5f5",
-          line: "#ebecED",
+          DEFAULT: channel("paper"),
+          subtle: channel("paper-subtle"),
+          muted: channel("paper-muted"),
+          line: channel("paper-line"),
         },
+        // `white` is the raised surface token: white in light mode, a slightly
+        // lighter charcoal in dark mode. `text-white` therefore stays readable
+        // on the inverted ink scale.
+        white: channel("white"),
+        // `black` stays literal on purpose: scrims and image overlays must
+        // remain dark in both themes.
+        black: "#000000",
+        // Literal colours for content that sits on top of photography and must
+        // not invert (lightbox chrome, scrims over media).
+        fixed: {
+          white: "#ffffff",
+          black: "#000000",
+        },
+        // Solid brand action tokens.
+        solid: channel("solid"),
+        "on-solid": channel("on-solid"),
+        accent: {
+          DEFAULT: channel("accent"), // decoration only
+          soft: channel("accent-soft"),
+        },
+        // Legacy aliases kept so older screens follow the theme instead of
+        // pinning a light palette.
         dark: {
-          950: "#ffffff", // legacy alias — the product is light-only
-          900: "#fafafa",
-          800: "#ffffff",
-          700: "#ebecED",
+          950: channel("paper"),
+          900: channel("paper-subtle"),
+          800: channel("paper"),
+          700: channel("paper-line"),
         },
         light: {
-          950: "#ffffff", // Page background
-          900: "#fafafa", // Section wash
-          800: "#ffffff", // Raised surface
-          700: "#ebecED", // Borders
-          text: "#1b1b1b", // Near-black body ink
+          50: channel("paper-subtle"),
+          950: channel("paper"),
+          900: channel("paper-subtle"),
+          800: channel("paper"),
+          700: channel("paper-line"),
+          text: channel("ink-800"),
         },
-        accent: {
-          DEFAULT: "#00a3ff", // Resend's single cool accent — decoration only
-          soft: "#007ee6",
-        },
+        ...semanticFamilies,
       },
       boxShadow: {
-        soft: "0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.04)",
-        lift: "0 2px 4px rgba(0,0,0,0.04), 0 16px 40px rgba(0,0,0,0.08)",
+        soft: "0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.04)",
+        lift: "0 2px 4px rgb(0 0 0 / 0.04), 0 16px 40px rgb(0 0 0 / 0.08)",
       },
       animation: {
         float: "floating 6s ease-in-out infinite",

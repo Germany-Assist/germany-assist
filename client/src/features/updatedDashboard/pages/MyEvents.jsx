@@ -180,7 +180,7 @@ export default function MyEvents() {
           display: "flex",
           gap: "8px",
           alignItems: "flex-start",
-          background: "rgba(10, 10, 10,0.05)",
+          background: "rgb(var(--ink-900) / 0.05)",
           border: `1px solid ${C.border}`,
           borderRadius: "9px",
           padding: "10px 13px",
@@ -264,7 +264,7 @@ export default function MyEvents() {
                   height: "96px",
                   background: event.thumbnail
                     ? `url(${event.thumbnail}) center/cover`
-                    : "linear-gradient(120deg, rgba(10, 10, 10,0.12), rgba(160, 160, 160,0.18))",
+                    : "linear-gradient(120deg, rgb(var(--ink-900) / 0.12), rgb(var(--ink-400) / 0.18))",
                   position: "relative",
                 }}
               >

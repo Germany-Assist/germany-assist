@@ -6,7 +6,7 @@ const TransactionCell = ({
   title,
 }) => {
   const variants = {
-    default: "bg-zinc-100 dark:bg-zinc-800 text-zinc-400",
+    default: "bg-zinc-100 text-zinc-400",
     danger: "bg-red-500/10 text-red-500",
     success: "bg-emerald-500/10 text-emerald-600",
   };

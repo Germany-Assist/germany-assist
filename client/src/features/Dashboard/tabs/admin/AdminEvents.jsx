@@ -377,7 +377,7 @@ export default function AdminEvents() {
                     <td
                       style={{
                         padding: "11px 14px",
-                        borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                        borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                       }}
                     >
                       <div style={{ fontWeight: 600 }}>{event.title}</div>
@@ -397,7 +397,7 @@ export default function AdminEvents() {
                     <td
                       style={{
                         padding: "11px 14px",
-                        borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                        borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                       }}
                     >
                       <div>{formatDate(event.eventDate)}</div>
@@ -408,7 +408,7 @@ export default function AdminEvents() {
                     <td
                       style={{
                         padding: "11px 14px",
-                        borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                        borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                       }}
                     >
                       {event.registeredCount} / {event.capacity}
@@ -416,7 +416,7 @@ export default function AdminEvents() {
                     <td
                       style={{
                         padding: "11px 14px",
-                        borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                        borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                       }}
                     >
                       <Badge tone={statusTone[event.status] || "gray"}>
@@ -426,7 +426,7 @@ export default function AdminEvents() {
                     <td
                       style={{
                         padding: "11px 14px",
-                        borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                        borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                       }}
                     >
                       <div

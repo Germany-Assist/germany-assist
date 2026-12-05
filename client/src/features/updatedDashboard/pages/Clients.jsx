@@ -371,7 +371,7 @@ export default function Clients() {
                     <td
                       style={{
                         padding: "11px 14px",
-                        borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                        borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                       }}
                     >
                       <div style={{ fontWeight: 600 }}>
@@ -384,7 +384,7 @@ export default function Clients() {
                     <td
                       style={{
                         padding: "11px 14px",
-                        borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                        borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                       }}
                     >
                       {formatDate(invite.createdAt)}
@@ -392,7 +392,7 @@ export default function Clients() {
                     <td
                       style={{
                         padding: "11px 14px",
-                        borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                        borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                       }}
                     >
                       {invite.acceptedAt ? formatDate(invite.acceptedAt) : "—"}
@@ -400,7 +400,7 @@ export default function Clients() {
                     <td
                       style={{
                         padding: "11px 14px",
-                        borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                        borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                       }}
                     >
                       <Badge
@@ -422,7 +422,7 @@ export default function Clients() {
                     <td
                       style={{
                         padding: "11px 14px",
-                        borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                        borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                       }}
                     >
                       <div

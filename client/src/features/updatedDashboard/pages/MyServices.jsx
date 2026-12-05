@@ -268,8 +268,8 @@ export default function MyServices() {
             display: "flex",
             gap: "9px",
             alignItems: "flex-start",
-            background: "rgba(217,119,6,0.07)",
-            border: "1px solid rgba(217,119,6,0.20)",
+            background: "rgb(var(--c-amber-600) / 0.07)",
+            border: "1px solid rgb(var(--c-amber-600) / 0.20)",
             borderRadius: "10px",
             padding: "10px 13px",
             marginBottom: "14px",
@@ -432,7 +432,7 @@ export default function MyServices() {
                       <td
                         style={{
                           padding: "11px 14px",
-                          borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                          borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                         }}
                       >
                         <div
@@ -493,7 +493,7 @@ export default function MyServices() {
                       <td
                         style={{
                           padding: "11px 14px",
-                          borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                          borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                         }}
                       >
                         {service.type === "timeline"
@@ -503,7 +503,7 @@ export default function MyServices() {
                       <td
                         style={{
                           padding: "11px 14px",
-                          borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                          borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                           fontWeight: 700,
                         }}
                       >
@@ -527,7 +527,7 @@ export default function MyServices() {
                       <td
                         style={{
                           padding: "11px 14px",
-                          borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                          borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                         }}
                       >
                         <span
@@ -537,7 +537,7 @@ export default function MyServices() {
                             gap: "4px",
                           }}
                         >
-                          <Star size={12} color="#D97706" />
+                          <Star size={12} color="rgb(var(--c-amber-600))" />
                           {service.rating
                             ? Number(service.rating).toFixed(1)
                             : "—"}
@@ -549,7 +549,7 @@ export default function MyServices() {
                       <td
                         style={{
                           padding: "11px 14px",
-                          borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                          borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                         }}
                       >
                         <Badge tone={st.tone}>{t(st.labelKey)}</Badge>
@@ -557,7 +557,7 @@ export default function MyServices() {
                       <td
                         style={{
                           padding: "11px 14px",
-                          borderBottom: `1px solid rgba(10, 10, 10,0.06)`,
+                          borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                         }}
                       >
                         <div

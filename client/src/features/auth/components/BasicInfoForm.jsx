@@ -151,7 +151,7 @@ const BasicInfoForm = ({
   };
 
   const inputBaseStyle =
-    "w-full py-2.5 px-3 border-2 border-[#ebecED] rounded-xl text-sm text-[#0a0a0a] bg-white outline-none transition-colors duration-300 focus:border-[#0a0a0a] focus:shadow-[0_0_0_3px_rgba(10, 10, 10,0.07)]";
+    "w-full py-2.5 px-3 border-2 border-[rgb(var(--paper-line))] rounded-xl text-sm text-[rgb(var(--ink-900))] bg-white outline-none transition-colors duration-300 focus:border-[rgb(var(--ink-900))] focus:shadow-[0_0_0_3px_rgb(var(--ink-900)_/_0.07)]";
 
   const updateField = (field, value) => {
     const newFormData = { ...formData, [field]: value };
@@ -259,12 +259,12 @@ const BasicInfoForm = ({
     <div className="w-full max-w-[560px] text-left px-4 sm:px-0 animate-fade-up">
       <button
         onClick={onBack}
-        className="flex items-center justify-center gap-1.5 border border-[#ebecED] rounded-lg py-1.5 px-2.75 text-sm text-[#6c6c6c] cursor-pointer transition-all hover:border-[#dddddd] hover:text-[#0a0a0a] mb-5 pl-2.5 pr-2.5"
+        className="flex items-center justify-center gap-1.5 border border-[rgb(var(--paper-line))] rounded-lg py-1.5 px-2.75 text-sm text-[rgb(var(--ink-500))] cursor-pointer transition-all hover:border-[rgb(var(--ink-200))] hover:text-[rgb(var(--ink-900))] mb-5 pl-2.5 pr-2.5"
       >
         <span className="flex items-center">←</span> {t("common.back")}
       </button>
 
-      <div className="text-xl font-bold text-[#0a0a0a] mb-1">
+      <div className="text-xl font-bold text-[rgb(var(--ink-900))] mb-1">
         {role === "provider"
           ? subRole === "company"
             ? t("auth.basic.accountCompany")
@@ -272,14 +272,14 @@ const BasicInfoForm = ({
           : t("auth.role.guide.individualTitle")}
       </div>
 
-      <div className="text-sm text-[#6c6c6c] mb-5.5">
+      <div className="text-sm text-[rgb(var(--ink-500))] mb-5.5">
         {t("auth.basic.subtitle")}
       </div>
 
       {(error || errors.general) && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-sm mb-4"
+          className="flex items-start gap-2.5 p-3 rounded-xl bg-[rgb(var(--c-red-50))] border border-[rgb(var(--c-red-200))] text-[rgb(var(--c-red-800))] text-sm mb-4"
         >
           <span aria-hidden="true">⚠</span>
           <span>{error || errors.general}</span>
@@ -347,7 +347,7 @@ const BasicInfoForm = ({
           />
         </div>
 
-        <p className="text-xs text-[#6c6c6c] mt-[-1rem] mb-4">
+        <p className="text-xs text-[rgb(var(--ink-500))] mt-[-1rem] mb-4">
           {t("auth.basic.nameHint")}
         </p>
 
@@ -437,8 +437,8 @@ const BasicInfoForm = ({
         disabled={checkingEmail}
         className={`w-full py-3 rounded-xl font-semibold text-sm transition-all btn-ripple ${
           checkingEmail
-            ? "bg-[#ebecED] text-[#a0a0a0] cursor-not-allowed"
-            : "bg-[#0a0a0a] text-white cursor-pointer hover:bg-[#3a3a3a] hover:shadow-lg hover:-translate-y-0.5 active:scale-[0.98]"
+            ? "bg-[rgb(var(--paper-line))] text-[rgb(var(--ink-400))] cursor-not-allowed"
+            : "bg-[rgb(var(--ink-900))] text-white cursor-pointer hover:bg-[rgb(var(--ink-700))] hover:shadow-lg hover:-translate-y-0.5 active:scale-[0.98]"
         }`}
       >
         {checkingEmail

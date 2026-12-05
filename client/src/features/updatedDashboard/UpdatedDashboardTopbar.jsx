@@ -4,6 +4,7 @@ import { Bell, Home, MessageSquare, HelpCircle, Menu } from "lucide-react";
 import { useProfile } from "../../contexts/ProfileContext";
 import { useNotifications } from "../../contexts/NotificationContext";
 import LanguageSwitcher from "../../components/ui/LanguageSwitcher";
+import ThemeToggle from "../../components/ui/ThemeToggle";
 import { Avatar } from "./ui";
 import { useT } from "../../i18n";
 
@@ -60,13 +61,13 @@ export default function UpdatedDashboardTopbar({
     width: "44px",
     height: "44px",
     borderRadius: "10px",
-    border: "1px solid rgba(10, 10, 10,0.10)",
-    background: "#fff",
+    border: "1px solid rgb(var(--ink-900) / 0.10)",
+    background: "rgb(var(--paper))",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
     cursor: "pointer",
-    color: "#6c6c6c",
+    color: "rgb(var(--ink-500))",
     transition: "all 0.13s",
     flexShrink: 0,
   };
@@ -75,8 +76,8 @@ export default function UpdatedDashboardTopbar({
     <header
       className="topbar"
       style={{
-        background: "#fff",
-        borderBottom: "1px solid rgba(10, 10, 10,0.10)",
+        background: "rgb(var(--paper))",
+        borderBottom: "1px solid rgb(var(--ink-900) / 0.10)",
         padding: "0 14px",
         display: "flex",
         alignItems: "center",
@@ -105,7 +106,7 @@ export default function UpdatedDashboardTopbar({
 
       <div
         className="tb-title"
-        style={{ fontSize: "14px", fontWeight: 600, color: "#0a0a0a" }}
+        style={{ fontSize: "14px", fontWeight: 600, color: "rgb(var(--ink-900))" }}
       >
         {t(pageTitle(location.pathname))}
       </div>
@@ -119,6 +120,7 @@ export default function UpdatedDashboardTopbar({
           gap: "6px",
         }}
       >
+        <ThemeToggle compact />
         <LanguageSwitcher compact className="hidden sm:inline-flex" />
         <Link
           to="/"
@@ -130,8 +132,8 @@ export default function UpdatedDashboardTopbar({
             width: "auto",
             padding: "0 10px",
             gap: "7px",
-            color: "#0a0a0a",
-            background: "rgba(10, 10, 10,0.07)",
+            color: "rgb(var(--ink-900))",
+            background: "rgb(var(--ink-900) / 0.07)",
           }}
         >
           <Home size={16} aria-hidden="true" />
@@ -165,9 +167,9 @@ export default function UpdatedDashboardTopbar({
                 height: "15px",
                 padding: "0 4px",
                 borderRadius: "999px",
-                background: "#E53E3E",
-                border: "1.5px solid #fff",
-                color: "#fff",
+                background: "rgb(var(--c-red-600))",
+                border: "1.5px solid rgb(var(--paper))",
+                color: "rgb(var(--paper))",
                 fontSize: "9px",
                 fontWeight: 700,
                 lineHeight: "12px",
@@ -197,9 +199,9 @@ export default function UpdatedDashboardTopbar({
           onClick={() => navigate("/dashboard/guide")}
           style={{
             ...iconButton,
-            borderColor: "rgba(10, 10, 10,0.20)",
-            background: "rgba(10, 10, 10,0.07)",
-            color: "#0a0a0a",
+            borderColor: "rgb(var(--ink-900) / 0.20)",
+            background: "rgb(var(--ink-900) / 0.07)",
+            color: "rgb(var(--ink-900))",
           }}
         >
           <HelpCircle size={17} />
@@ -212,9 +214,9 @@ export default function UpdatedDashboardTopbar({
           onClick={() => navigate("/dashboard/profile")}
           style={{
             ...iconButton,
-            background: "#0a0a0a",
-            borderColor: "#0a0a0a",
-            color: "#fff",
+            background: "rgb(var(--ink-900))",
+            borderColor: "rgb(var(--ink-900))",
+            color: "rgb(var(--paper))",
             fontSize: "11px",
             fontWeight: 700,
             padding: 0,
@@ -230,8 +232,8 @@ export default function UpdatedDashboardTopbar({
                 width: "100%",
                 height: "100%",
                 borderRadius: "10px",
-                background: "#0a0a0a",
-                color: "#fff",
+                background: "rgb(var(--ink-900))",
+                color: "rgb(var(--paper))",
               }}
             />
           ) : (
