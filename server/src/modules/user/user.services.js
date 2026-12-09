@@ -15,6 +15,7 @@ import verificationRequestRepository from "../verificationRequests/verificationR
 import userDomain from "./user.domain.js";
 import userMapper from "./user.mapper.js";
 import userRepository from "./user.repository.js";
+import db from "../../database/index.js";
 
 const getFile = (files, field) => files?.[field]?.[0] || null;
 
@@ -253,8 +254,7 @@ export async function getAllUsers(auth) {
   });
   return await Promise.all(sanitizedUsers);
 }
-export async function getReps(auth) {
-  await authUtil.checkRoleAndPermission(
+export async function getReps(auth) {  await authUtil.checkRoleAndPermission(
     auth,
     ["service_provider_root", "service_provider_rep"],
     true,
@@ -267,6 +267,79 @@ export async function getReps(auth) {
   });
   return await Promise.all(sanitizedUsers);
 }
+export async function getOnboarding(userId) {
+  const [user, profile] = await Promise.all([
+    db.User.findByPk(userId, {
+      attributes: ["id", "onboardingCompletedAt"],
+    }),
+    db.UserProfile.findOne({ where: { userId } }),
+  ]);
+  if (!user) throw new AppError(404, "User not found", true, "User not found");
+  return {
+    completed: Boolean(user.onboardingCompletedAt),
+    completedAt: user.onboardingCompletedAt,
+    answers: {
+      background: profile?.background || null,
+      objective: profile?.objective || null,
+      readiness: profile?.readiness || null,
+      germanLevel: profile?.germanLevel || null,
+      englishLevel: profile?.englishLevel || null,
+      city: profile?.city || null,
+      nationality: profile?.nationality || null,
+      countryOfResidence: profile?.countryOfResidence || null,
+    },
+  };
+}
+
+const ONBOARDING_ENUMS = {
+  background: ["student", "job_seeker", "skilled_worker", "ausbildung", "other"],
+  objective: ["study", "work", "ausbildung", "relocation"],
+  readiness: ["exploring", "preparing", "ready_to_apply", "already_moving"],
+  germanLevel: ["none", "a1", "a2", "b1", "b2", "c1", "c2", "native"],
+  englishLevel: ["none", "a1", "a2", "b1", "b2", "c1", "c2", "native"],
+};
+
+export async function saveOnboarding(userId, payload = {}) {
+  const answers = {};
+  for (const [field, allowed] of Object.entries(ONBOARDING_ENUMS)) {
+    if (payload[field] === undefined) continue;
+    if (payload[field] === null) {
+      answers[field] = null;
+      continue;
+    }
+    if (!allowed.includes(payload[field])) {
+      throw new AppError(
+        422,
+        `Invalid value for ${field}`,
+        true,
+        `Invalid ${field}`,
+      );
+    }
+    answers[field] = payload[field];
+  }
+  if (payload.city !== undefined) {
+    answers.city = String(payload.city || "").slice(0, 120) || null;
+  }
+  if (!Object.keys(answers).length) {
+    throw new AppError(422, "No answers submitted", true, "No answers submitted");
+  }
+
+  await sequelize.transaction(async (t) => {
+    const [profile] = await db.UserProfile.findOrCreate({
+      where: { userId },
+      defaults: { userId },
+      transaction: t,
+    });
+    await profile.update(answers, { transaction: t });
+    await db.User.update(
+      { onboardingCompletedAt: new Date() },
+      { where: { id: userId }, transaction: t },
+    );
+  });
+
+  return getOnboarding(userId);
+}
+
 export const updateImage = async (auth, file) => {
   // 1.first i accept the image from the user
   // 2.i need to mark the current image as unconfirmed in the assets
@@ -304,5 +377,7 @@ const userServices = {
   registerAdmin,
   getAllUsers,
   getReps,
+  getOnboarding,
+  saveOnboarding,
 };
 export default userServices;

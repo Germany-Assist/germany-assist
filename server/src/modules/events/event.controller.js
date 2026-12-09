@@ -1,6 +1,8 @@
 import eventService from "./event.services.js";
+import eventCommentService from "./eventComment.service.js";
 import authUtil from "../../utils/authorize.util.js";
 import hashIdUtil from "../../utils/hashId.util.js";
+import { AppError } from "../../utils/error.class.js";
 
 const PROVIDER_ROLES = ["service_provider_root", "service_provider_rep"];
 const ADMIN_ROLES = ["admin", "super_admin"];
@@ -198,6 +200,65 @@ export async function getPublic(req, res, next) {
   }
 }
 
+/* ------------------------------ Comments ------------------------------ */
+
+export async function listComments(req, res, next) {
+  try {
+    const eventId = hashIdUtil.hashIdDecode(req.params.id);
+    res
+      .status(200)
+      .json({ data: await eventCommentService.listEventComments(eventId) });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function createComment(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, [
+      "client",
+      "service_provider_root",
+      "service_provider_rep",
+      "admin",
+      "super_admin",
+    ]);
+    const eventId = hashIdUtil.hashIdDecode(req.params.id);
+    res
+      .status(201)
+      .json({
+        message: "Comment added",
+        data: await eventCommentService.createEventComment(
+          eventId,
+          req.auth,
+          req.body,
+        ),
+      });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function deleteComment(req, res, next) {
+  try {
+    const eventId = hashIdUtil.hashIdDecode(req.params.id);
+    const commentId = hashIdUtil.hashIdDecode(req.params.commentId);
+    if (!commentId) {
+      throw new AppError(404, "Comment not found", true, "Comment not found");
+    }
+    res
+      .status(200)
+      .json(
+        await eventCommentService.deleteEventComment(
+          eventId,
+          commentId,
+          req.auth,
+        ),
+      );
+  } catch (error) {
+    next(error);
+  }
+}
+
 const eventController = {
   adminList,
   adminCreate,
@@ -212,6 +273,9 @@ const eventController = {
   register,
   listPublic,
   getPublic,
+  listComments,
+  createComment,
+  deleteComment,
 };
 
 export default eventController;

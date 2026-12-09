@@ -4,6 +4,7 @@ import { validateExpress } from "../../middlewares/expressValidator.js";
 import userControllers from "./user.controller.js";
 import jwt from "../../middlewares/jwt.middleware.js";
 import multerUpload from "../../configs/multer.config.js";
+import authUtil from "../../utils/authorize.util.js";
 const userRouter = Router();
 
 //creation
@@ -34,6 +35,16 @@ userRouter.post(
   userControllers.createRepController,
 );
 userRouter.get("/root/rep", jwt.authenticateJwt, userControllers.getReps);
+userRouter.get(
+  "/onboarding",
+  jwt.authenticateJwt,
+  userControllers.getOnboarding,
+);
+userRouter.put(
+  "/onboarding",
+  jwt.authenticateJwt,
+  userControllers.saveOnboarding,
+);
 userRouter.get("/admin/all", jwt.authenticateJwt, userControllers.getAllUsers);
 // update user profile image
 userRouter.post(

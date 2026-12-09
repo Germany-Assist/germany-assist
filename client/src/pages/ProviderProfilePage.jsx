@@ -8,6 +8,8 @@ import {
   ArrowLeft,
   Share2,
   AlertCircle,
+  MapPin,
+  Globe2,
 } from "lucide-react";
 import NavigationBar from "../components/ui/NavigationBar";
 import FooterSection from "../components/ui/FooterSection";
@@ -16,6 +18,7 @@ import {
   fetchProviderProfile,
   startConversationWithProvider,
 } from "../api/publicApis";
+import { getProviderBadges } from "../api/providerPortalApi";
 import { useT } from "../i18n";
 import {
   Card,
@@ -44,6 +47,7 @@ export default function ProviderProfilePage() {
   const navigate = useNavigate();
   const { isAuthenticated, user } = useAuth();
   const [provider, setProvider] = useState(null);
+  const [badges, setBadges] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [ctaError, setCtaError] = useState("");
@@ -56,8 +60,23 @@ export default function ProviderProfilePage() {
     try {
       const data = await fetchProviderProfile(providerId);
       setProvider(data);
+      try {
+        const badgeData = await getProviderBadges(providerId);
+        setBadges(
+          Array.isArray(badgeData)
+            ? badgeData
+            : Array.isArray(badgeData?.data)
+              ? badgeData.data
+              : [],
+        );
+      } catch {
+        // The profile response already includes public badges; use it rather
+        // than showing an error when the dedicated endpoint is unavailable.
+        setBadges(Array.isArray(data?.badges) ? data.badges : []);
+      }
     } catch (err) {
       setError(errorText(err));
+      setBadges([]);
     } finally {
       setLoading(false);
     }
@@ -141,6 +160,18 @@ export default function ProviderProfilePage() {
       </div>
     );
   }
+
+  const typeLabel =
+    provider?.type === "company"
+      ? t("public.provider.company", "Company")
+      : provider?.type === "school"
+        ? t("public.provider.school", "School")
+        : provider?.type === "freelancer"
+          ? t("public.provider.freelance", "Freelance")
+          : "";
+  const location = [provider?.city, provider?.country]
+    .filter(Boolean)
+    .join(", ");
 
   return (
     <div
@@ -257,7 +288,83 @@ export default function ProviderProfilePage() {
                           <BadgeCheck size={11} /> {t("home.verified")}
                         </Badge>
                       )}
+                      {typeLabel && <Badge tone="blue">{typeLabel}</Badge>}
                     </div>
+                    {badges.length > 0 && (
+                      <div
+                        style={{
+                          display: "flex",
+                          gap: "6px",
+                          flexWrap: "wrap",
+                          marginTop: "8px",
+                        }}
+                        aria-label={t(
+                          "public.provider.badgesAria",
+                          "Verified badges",
+                        )}
+                      >
+                        {badges.map((badge) => {
+                          const performance =
+                            badge.kind === "performance";
+                          return (
+                            <span
+                              key={badge.key || badge.name}
+                              title={badge.description || undefined}
+                              style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "5px",
+                                border: `1px solid ${
+                                  performance
+                                    ? "rgb(var(--c-amber-600) / 0.28)"
+                                    : "rgb(var(--c-emerald-600) / 0.28)"
+                                }`,
+                                background: performance
+                                  ? "rgb(var(--c-amber-600) / 0.10)"
+                                  : "rgb(var(--c-emerald-600) / 0.10)",
+                                color: performance ? C.warn : C.green,
+                                borderRadius: "999px",
+                                padding: "3px 9px",
+                                fontSize: "11px",
+                                fontWeight: 600,
+                                maxWidth: "100%",
+                              }}
+                            >
+                              <span aria-hidden="true">
+                                {badge.icon || "🏅"}
+                              </span>
+                              <span
+                                style={{
+                                  overflow: "hidden",
+                                  textOverflow: "ellipsis",
+                                  whiteSpace: "nowrap",
+                                }}
+                              >
+                                {badge.name || badge.key}
+                              </span>
+                              <span
+                                style={{
+                                  fontSize: "9px",
+                                  textTransform: "uppercase",
+                                  letterSpacing: "0.06em",
+                                  opacity: 0.85,
+                                }}
+                              >
+                                {performance
+                                  ? t(
+                                      "public.provider.performanceBadge",
+                                      "Performance",
+                                    )
+                                  : t(
+                                      "public.provider.qualificationBadge",
+                                      "Qualification",
+                                    )}
+                              </span>
+                            </span>
+                          );
+                        })}
+                      </div>
+                    )}
                     <div
                       style={{
                         display: "flex",
@@ -268,6 +375,30 @@ export default function ProviderProfilePage() {
                         color: C.muted,
                       }}
                     >
+                      {location && (
+                        <span
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "4px",
+                          }}
+                        >
+                          <MapPin size={13} aria-hidden="true" />
+                          {location}
+                        </span>
+                      )}
+                      {provider.timezone && (
+                        <span
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "4px",
+                          }}
+                        >
+                          <Globe2 size={13} aria-hidden="true" />
+                          {provider.timezone}
+                        </span>
+                      )}
                       <span
                         style={{
                           display: "inline-flex",

@@ -275,6 +275,7 @@ const messages = {
   "route.new-service-provider": "New Service Provider",
   "route.not-found": "Not Found",
   "route.notifications": "Notifications",
+  "route.onboarding": "Getting started",
   "route.order-details": "Order Details",
   "route.orders": "Orders",
   "route.privacy-policy": "Privacy Policy",

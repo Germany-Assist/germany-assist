@@ -31,6 +31,46 @@ export async function confirmClientOrder(orderId) {
   const res = await api.post(`/order/client/${orderId}/confirm`);
   return res.data;
 }
+export async function requestOrderCancellation(orderId, reason) {
+  const res = await api.post(`/order/client/${orderId}/cancel`, { reason });
+  return res.data;
+}
+export async function fetchClientWallet() {
+  const res = await api.get("/order/client/wallet");
+  return res.data;
+}
+export async function fetchClientLedger(params = {}) {
+  const res = await api.get("/order/client/ledger", { params });
+  return res.data;
+}
+export async function downloadClientInvoice(orderId) {
+  const res = await api.get(`/order/client/${orderId}/invoice`, {
+    responseType: "blob",
+  });
+  return res.data;
+}
+
+/* --------------------------- Onboarding --------------------------- */
+export async function fetchOnboarding() {
+  const res = await api.get("/user/onboarding");
+  return res.data;
+}
+export async function saveOnboarding(payload) {
+  const res = await api.put("/user/onboarding", payload);
+  return res.data;
+}
+
+/* ----------------------- Identity verification -------------------- */
+export async function fetchClientVerification() {
+  const res = await api.get("/verification-requests/client/profile");
+  return res.data;
+}
+export async function submitClientVerification(formData) {
+  const res = await api.post("/verification-requests/client", formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+  return res.data;
+}
 export async function startProviderConversation(providerId) {
   const res = await api.post(`/chat/conversations/provider/${providerId}`);
   return res.data;

@@ -207,11 +207,17 @@ export default function ClientOrders() {
               onChange={(event) => updateFilter("status", event.target.value)}
             >
               <option value="">{t("client.orders.allStatuses")}</option>
+              <option value="pending_acceptance">
+                {t("client.status.pendingAcceptance", "Awaiting provider")}
+              </option>
               <option value="active">{t("client.status.active")}</option>
               <option value="pending_completion">
                 {t("client.status.pendingCompletion")}
               </option>
               <option value="completed">{t("client.status.completed")}</option>
+              <option value="refunded">
+                {t("client.status.refunded", "Refunded")}
+              </option>
               <option value="cancelled">{t("client.status.cancelled")}</option>
             </Select>
           </div>

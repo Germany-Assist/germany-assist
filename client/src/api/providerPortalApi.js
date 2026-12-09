@@ -1,8 +1,7 @@
 import { api } from "./client";
 
 /* ----------------------------- Events ----------------------------- */
-export const getMyEvents = async (params = {}) => {
-  const res = await api.get("/events/provider/mine", { params });
+export const getMyEvents = async (params = {}) => {  const res = await api.get("/events/provider/mine", { params });
   return res.data;
 };
 export const createProviderEvent = async (payload) => {
@@ -211,6 +210,10 @@ export const getProviderProfile = async (id) => {
   const res = await api.get(`/serviceProvider/${id}`);
   return res.data;
 };
+export const getMyProviderProfile = async () => {
+  const res = await api.get("/serviceProvider/me/profile");
+  return res.data;
+};
 export const getProviderOrderDetail = async (orderId) => {
   const res = await api.get(`/order/provider/${orderId}`);
   return res.data;
@@ -235,8 +238,7 @@ export const respondToDispute = async (disputeId, response, files = []) => {
   });
   return res.data;
 };
-export const getVerificationProfile = async () => {
-  const res = await api.get("/verification-requests/provider/profile");
+export const getVerificationProfile = async () => {  const res = await api.get("/verification-requests/provider/profile");
   return res.data;
 };
 export const submitVerification = async (payload) => {
@@ -249,5 +251,53 @@ export const updateVerification = async (payload) => {
 };
 export const updateProviderProfile = async (payload) => {
   const res = await api.put("/serviceProvider", payload);
+  return res.data;
+};
+
+/* ------------------------- Order lifecycle ------------------------ */
+export const acceptProviderOrder = async (orderId) => {
+  const res = await api.post(`/order/provider/${orderId}/accept`);
+  return res.data;
+};
+export const declineProviderOrder = async (orderId, reason) => {
+  const res = await api.post(`/order/provider/${orderId}/decline`, { reason });
+  return res.data;
+};
+export const cancelProviderOrder = async (orderId, reason) => {
+  const res = await api.post(`/order/provider/${orderId}/cancel`, { reason });
+  return res.data;
+};
+export const completeProviderOrder = async (orderId) => {
+  const res = await api.post(`/order/serviceProvider/close/${orderId}`);
+  return res.data;
+};
+
+/* ----------------------------- Badges ----------------------------- */
+export const getMyBadges = async () => {
+  const res = await api.get("/serviceProvider/me/badges");
+  return res.data;
+};
+export const getProviderBadges = async (providerId) => {
+  const res = await api.get(`/serviceProvider/${providerId}/badges`);
+  return res.data;
+};
+
+/* ------------------------- Event comments ------------------------- */
+export const getEventComments = async (eventId) => {
+  const res = await api.get(`/events/${eventId}/comments`);
+  return res.data;
+};
+export const addEventComment = async (eventId, payload) => {
+  const res = await api.post(`/events/${eventId}/comments`, payload);
+  return res.data;
+};
+export const deleteEventComment = async (eventId, commentId) => {
+  const res = await api.delete(`/events/${eventId}/comments/${commentId}`);
+  return res.data;
+};
+
+/* ------------------------- Timeline chat -------------------------- */
+export const startTimelineConversation = async (timelineId) => {
+  const res = await api.post(`/chat/conversations/timeline/${timelineId}`);
   return res.data;
 };

@@ -122,7 +122,9 @@ export default function ClientGeneral() {
     () =>
       orders.filter(
         (order) =>
-          order.status === "active" || order.status === "pending_completion",
+          order.status === "pending_acceptance" ||
+          order.status === "active" ||
+          order.status === "pending_completion",
       ),
     [orders],
   );
@@ -321,6 +323,25 @@ export default function ClientGeneral() {
         }
       />
 
+      {!profile?.onboardingCompletedAt && (
+        <div className="flex flex-col gap-3 rounded-2xl border border-paper-line bg-paper-subtle p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm font-semibold text-ink-950">
+              {t("client.onboarding.promptTitle", "Finish your relocation profile")}
+            </p>
+            <p className="mt-1 text-sm text-ink-600">
+              {t(
+                "client.onboarding.promptBody",
+                "Tell us your goal, background and language level so your dashboard can show the right next steps.",
+              )}
+            </p>
+          </div>
+          <LinkButton to="/onboarding" variant="primary">
+            {t("client.onboarding.promptAction", "Start onboarding")}
+          </LinkButton>
+        </div>
+      )}
+
       {partialError && (
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
           {t("client.general.partialError")}{" "}
@@ -439,7 +460,7 @@ export default function ClientGeneral() {
                   {t("client.general.emailStatus")}
                 </dt>
                 <dd>
-                  {profile?.isVerified ? (
+                  {profile?.identityVerified ? (
                     <Badge tone="green">{t("home.verified")}</Badge>
                   ) : (
                     <Badge tone="amber">

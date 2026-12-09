@@ -326,6 +326,7 @@ const messages = {
   "admin.disputes.tab.open": "Open",
   "admin.disputes.tab.in_review": "In review",
   "admin.disputes.tab.resolved": "Resolved",
+  "admin.verification.type.badge": "Badge",
 };
 
 export default messages;

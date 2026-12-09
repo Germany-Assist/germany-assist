@@ -12,11 +12,13 @@ import notificationQueue from "../../jobs/queues/notification.queue.js";
 import auditLogsRepository from "../auditLogs/auditLogs.repository.js";
 import stripeUtils from "../../utils/stripe.util.js";
 import escrowService from "../../services/escrow.service.js";
+import ledgerService from "../../services/ledger.service.js";
 import {
   uploadAttachments,
   validateAttachments,
 } from "../../utils/attachment.util.js";
 import { errorLogger, infoLogger } from "../../utils/loggers.js";
+import { maskContactInfo } from "../../utils/contactMask.util.js";
 
 /**
  * Open a dispute for an order.
@@ -68,8 +70,8 @@ export async function openDispute(data, auth) {
         {
           userId: auth.id,
           serviceProviderId: order.serviceProviderId,
-          reason,
-          description,
+          reason: maskContactInfo(reason).text,
+          description: maskContactInfo(description).text,
           status: "open",
           providerResponse: null,
           providerResponseAttachments: null,
@@ -89,8 +91,8 @@ export async function openDispute(data, auth) {
           userId: auth.id,
           serviceProviderId: order.serviceProviderId,
           orderId,
-          reason,
-          description,
+          reason: maskContactInfo(reason).text,
+          description: maskContactInfo(description).text,
         },
         { transaction },
       );
@@ -136,7 +138,7 @@ export async function providerResponse({ body, disputeId, auth, files = [] }) {
     ? existing.providerResponseAttachments
     : [];
   const dispute = await disputeRepository.updateDispute(filters, {
-    providerResponse: response,
+    providerResponse: maskContactInfo(response).text,
     ...(uploaded.length
       ? { providerResponseAttachments: [...previous, ...uploaded] }
       : {}),
@@ -280,33 +282,27 @@ export async function resolveDispute(
         stripeUtils.isStripeConfigured() &&
         paymentIntentId.startsWith("pi_") &&
         !/^pi_(dev|test)_/.test(paymentIntentId);
-      if (!canRefund) {
-        throw new AppError(
-          422,
-          "This order has no real Stripe test payment attached; refund it manually before resolving",
-          true,
-          "No Stripe test payment is attached to this order",
-        );
-      }
-      try {
-        refund = await stripeUtils.createRefund({
-          paymentIntentId,
-          amount: escrowService.orderAmountCents(order),
-          metadata: {
-            orderId: order.id,
-            disputeId: dispute.id,
-          },
-          idempotencyKey: `refund:dispute:${dispute.id}`,
-        });
-        infoLogger(`Refund ${refund.id} created for dispute ${dispute.id}`);
-      } catch (error) {
-        errorLogger(`Refund failed for dispute ${dispute.id}:`, error);
-        throw new AppError(
-          502,
-          `Stripe refund failed: ${error?.message || "unknown error"}`,
-          true,
-          "Stripe refund failed; the dispute was not resolved",
-        );
+      if (canRefund) {
+        try {
+          refund = await stripeUtils.createRefund({
+            paymentIntentId,
+            amount: escrowService.orderAmountCents(order),
+            metadata: {
+              orderId: order.id,
+              disputeId: dispute.id,
+            },
+            idempotencyKey: `refund:dispute:${dispute.id}`,
+          });
+          infoLogger(`Refund ${refund.id} created for dispute ${dispute.id}`);
+        } catch (error) {
+          errorLogger(`Refund failed for dispute ${dispute.id}:`, error);
+          throw new AppError(
+            502,
+            `Stripe refund failed: ${error?.message || "unknown error"}`,
+            true,
+            "Stripe refund failed; the dispute was not resolved",
+          );
+        }
       }
     }
 
@@ -326,6 +322,17 @@ export async function resolveDispute(
 
     if (resolution === "buyer_won") {
       await order.update({ status: "refunded" }, { transaction });
+      await ledgerService.recordRefundCredit(
+        {
+          order,
+          amount: escrowService.orderAmountCents(order) / 100,
+          reason: note || "Dispute resolved in favour of the client",
+          actorType: "admin",
+          actorId: adminId,
+          stripeRefundId: refund?.id || null,
+        },
+        transaction,
+      );
       await db.Payout.update(
         { status: "failed", lastError: "Order refunded after dispute" },
         {

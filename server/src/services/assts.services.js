@@ -298,12 +298,30 @@ class AssetService {
     // Skip size check if size is "*" (unlimited)
     if (constraints.size === "*") return;
 
+    const DOCUMENT_MAX_BYTES = 5 * 1024 * 1024;
+    const DOCUMENT_EXTENSIONS = new Set([".pdf", ".jpg", ".jpeg", ".png"]);
+
     for (const file of files) {
-      if (file.buffer.length > constraints.size) {
+      const limit =
+        constraints.mediaType === "document"
+          ? Math.min(Number(constraints.size) || DOCUMENT_MAX_BYTES, DOCUMENT_MAX_BYTES)
+          : constraints.size;
+      if (file.buffer.length > limit) {
         throw new AppError(
           413,
-          `File size exceeds allowed limit (${constraints.size} bytes)`,
+          `File size exceeds allowed limit (${limit} bytes)`,
         );
+      }
+      if (constraints.mediaType === "document") {
+        const ext = String(file.originalname || "")
+          .slice(String(file.originalname || "").lastIndexOf("."))
+          .toLowerCase();
+        if (!DOCUMENT_EXTENSIONS.has(ext)) {
+          throw new AppError(
+            422,
+            "Only PDF, JPG and PNG documents are allowed",
+          );
+        }
       }
     }
   }

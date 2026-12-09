@@ -19,6 +19,7 @@ import {
   serviceProviderGetAllOrders,
   viewTimeline,
 } from "../../../api/serviceProviderApis";
+import { startTimelineConversation } from "../../../api/providerPortalApi";
 import TimelineView from "../../timeline/timelineView";
 import { useT } from "../../../i18n";
 import {
@@ -138,6 +139,10 @@ export default function TimelineWorkspace() {
   const [pinPost, setPinPost] = useState(false);
   const [attachments, setAttachments] = useState([]);
   const [posting, setPosting] = useState(false);
+  const [cohort, setCohort] = useState(null);
+  const [cohortLoading, setCohortLoading] = useState(false);
+  const [cohortError, setCohortError] = useState("");
+  const cohortRequestRef = useRef(false);
 
   const timeline = useMemo(() => {
     if (!service) return null;
@@ -228,6 +233,32 @@ export default function TimelineWorkspace() {
       composerRef.current?.querySelector("textarea")?.focus();
     }, 120);
   }, [loading, searchParams]);
+
+  const loadCohort = useCallback(
+    async (force = false) => {
+      if (cohortRequestRef.current) return;
+      if (!force && cohort) return;
+      cohortRequestRef.current = true;
+      setCohortLoading(true);
+      setCohortError("");
+      try {
+        const data = await startTimelineConversation(timelineId);
+        setCohort(data);
+      } catch (err) {
+        setCohortError(errorText(err, t));
+      } finally {
+        cohortRequestRef.current = false;
+        setCohortLoading(false);
+      }
+    },
+    [timelineId, cohort, t],
+  );
+
+  useEffect(() => {
+    if (tab !== "chat") return;
+    if (cohort || cohortLoading || cohortError) return;
+    loadCohort();
+  }, [tab, cohort, cohortLoading, cohortError, loadCohort]);
 
   const submitPost = async (event) => {
     event?.preventDefault();
@@ -481,6 +512,10 @@ export default function TimelineWorkspace() {
             label: t("provider.timeline.membersTab"),
             count: memberTotal,
           },
+          {
+            value: "chat",
+            label: t("provider.timeline.cohortChat", "Cohort chat"),
+          },
         ]}
         value={tab}
         onChange={setTab}
@@ -537,7 +572,7 @@ export default function TimelineWorkspace() {
                     ref={attachmentsRef}
                     type="file"
                     multiple
-                    accept="image/*,video/*,.pdf,.doc,.docx,.txt,.csv,.xls,.xlsx"
+                    accept="image/png,image/jpeg,image/webp,application/pdf"
                     className="sr-only"
                     onChange={(event) => {
                       const picked = Array.from(event.target.files || []);
@@ -631,6 +666,99 @@ export default function TimelineWorkspace() {
               loadMore={() => loadFeed(page + 1, true)}
             />
           )}
+        </div>
+      ) : tab === "chat" ? (
+        <div className="mx-auto w-full max-w-[880px]">
+          <Card>
+            <CardHeader
+              title={t(
+                "provider.timeline.cohortChatTitle",
+                "Cohort chat",
+              )}
+              subtitle={t(
+                "provider.timeline.cohortChatHint",
+                "One conversation for everyone enrolled in this cohort. Messages live in your inbox.",
+              )}
+              actions={
+                <Button
+                  variant="secondary"
+                  icon={RefreshCw}
+                  onClick={() => loadCohort(true)}
+                  loading={cohortLoading}
+                >
+                  {t("provider.common.refresh")}
+                </Button>
+              }
+            />
+            <div
+              className="flex flex-col gap-3 px-4 py-4"
+              style={{ fontSize: "12.5px" }}
+            >
+              <ErrorBox>{cohortError}</ErrorBox>
+              {cohortLoading && !cohort && (
+                <Loading
+                  label={t(
+                    "provider.timeline.cohortChatLoading",
+                    "Opening the cohort conversation…",
+                  )}
+                />
+              )}
+              {cohort ? (
+                <>
+                  <p className="m-0 text-ink-600">
+                    {t(
+                      "provider.timeline.cohortChatBody",
+                      "This chat is shared with {count} enrolled members. Use it for questions about the schedule, materials and group work.",
+                      { count: memberTotal },
+                    )}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link
+                      to={`/dashboard/messages?conversation=${encodeURIComponent(cohort.id)}`}
+                    >
+                      <Button icon={MessageSquare}>
+                        {t(
+                          "provider.timeline.openCohortChat",
+                          "Open cohort chat",
+                        )}
+                      </Button>
+                    </Link>
+                    <span className="text-[11px] text-ink-500">
+                      {t(
+                        "provider.timeline.cohortChatNote",
+                        "Opens in Messages so attachments, read receipts and moderation keep working.",
+                      )}
+                    </span>
+                  </div>
+                </>
+              ) : (
+                !cohortLoading &&
+                !cohortError && (
+                  <EmptyState
+                    title={t(
+                      "provider.timeline.cohortChatEmptyTitle",
+                      "No conversation yet",
+                    )}
+                    text={t(
+                      "provider.timeline.cohortChatEmptyText",
+                      "Open the chat to start the shared conversation for this cohort.",
+                    )}
+                    action={
+                      <Button
+                        icon={MessageSquare}
+                        onClick={() => loadCohort(true)}
+                      >
+                        {t(
+                          "provider.timeline.startCohortChat",
+                          "Start cohort chat",
+                        )}
+                      </Button>
+                    }
+                  />
+                )
+              )}
+            </div>
+          </Card>
         </div>
       ) : (
         <Card>

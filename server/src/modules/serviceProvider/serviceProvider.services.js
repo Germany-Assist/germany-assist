@@ -12,12 +12,13 @@ import jwtUtils from "../../middlewares/jwt.middleware.js";
 import userMapper from "../user/user.mapper.js";
 import AssetService from "../../services/assts.services.js";
 import verificationRequestRepository from "../verificationRequests/verificationRequest.repository.js";
+import badgeService from "../../services/badge.service.js";
 import { PROVIDER_TYPES } from "../../configs/constants.js";
 import hashIdUtil from "../../utils/hashId.util.js";
 
 const getFile = (files, field) => files?.[field]?.[0] || null;
 
-const MAX_CATEGORIES = 1;
+const MAX_CATEGORIES = 2;
 const MAX_FILES_PER_CATEGORY = 10;
 
 // Helper to process category files - parses categoryEntries and maps files to categories
@@ -174,6 +175,7 @@ export const registerFreelancer = async (body, files) => {
     const categoryFilesMap = processCategoryFiles(body, categoryFiles);
 
     // For each category, create a verification request and upload the files
+    let categoryIndex = 0;
     for (const [categoryId, catFiles] of Object.entries(categoryFilesMap)) {
       if (catFiles && catFiles.length > 0) {
         const categoryRequest =
@@ -183,9 +185,11 @@ export const registerFreelancer = async (body, files) => {
               serviceProviderId: sp.id,
               type: "category",
               relatedId: hashIdUtil.hashIdDecode(categoryId),
+              isPrimary: categoryIndex === 0,
             },
             t,
           );
+        categoryIndex += 1;
         await AssetService.uploadAsset({
           files: catFiles,
           ownerId: categoryRequest.id,
@@ -360,6 +364,7 @@ export const registerCompany = async (body, files) => {
     const categoryFilesMap = processCategoryFiles(body, categoryFiles);
 
     // For each category, create a verification request and upload the files
+    let categoryIndex = 0;
     for (const [categoryId, catFiles] of Object.entries(categoryFilesMap)) {
       if (catFiles && catFiles.length > 0) {
         const categoryRequest =
@@ -369,9 +374,11 @@ export const registerCompany = async (body, files) => {
               serviceProviderId: sp.id,
               type: "category",
               relatedId: hashIdUtil.hashIdDecode(categoryId),
+              isPrimary: categoryIndex === 0,
             },
             t,
           );
+        categoryIndex += 1;
         await AssetService.uploadAsset({
           files: catFiles,
           ownerId: categoryRequest.id,
@@ -500,6 +507,21 @@ export const getAllServiceProvider = async () => {
   });
 };
 
+export const getMyProviderProfile = async (id) => {
+  const profile = await db.ServiceProvider.findByPk(id);
+  if (!profile) {
+    throw new AppError(
+      404,
+      "Service Provider not found",
+      true,
+      "Service Provider not found",
+    );
+  }
+  const data = profile.toJSON();
+  data.badges = await badgeService.getPublicBadges(profile.id);
+  return data;
+};
+
 export const getServiceProviderById = async (id) => {
   const profile = await db.ServiceProvider.findByPk(id, {
     attributes: [
@@ -512,6 +534,11 @@ export const getServiceProviderById = async (id) => {
       "totalReviews",
       "rating",
       "email",
+      "type",
+      "city",
+      "country",
+      "timezone",
+      "legalName",
     ],
     include: [
       {
@@ -532,7 +559,9 @@ export const getServiceProviderById = async (id) => {
       true,
       "Service Provider not found",
     );
-  return profile.toJSON();
+  const data = profile.toJSON();
+  data.badges = await badgeService.getPublicBadges(profile.id);
+  return data;
 };
 
 export const updateServiceProvider = async (id, updateData) => {

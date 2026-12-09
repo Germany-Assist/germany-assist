@@ -45,6 +45,13 @@ export function sanitizeOrders(orders) {
         currency: String(order.currency || "eur").toLowerCase(),
         createdAt: order.createdAt,
         updatedAt: order.updatedAt,
+        acceptanceDeadline: order.acceptanceDeadline || null,
+        acceptedAt: order.acceptedAt || null,
+        dueAt: order.dueAt || null,
+        deliveredAt: order.deliveredAt || null,
+        reviewEndsAt: order.reviewEndsAt || null,
+        cancellationRequestedAt: order.cancellationRequestedAt || null,
+        cancellationRequestedBy: order.cancellationRequestedBy || null,
         client: order.User
           ? {
               id: hashIdUtil.hashIdEncode(order.User.id),
@@ -119,6 +126,16 @@ export function sanitizeOrderDetail(order, { perspective = "client", related = n
     status: plain.status,
     createdAt: plain.createdAt,
     updatedAt: plain.updatedAt,
+    acceptanceDeadline: plain.acceptanceDeadline || null,
+    acceptedAt: plain.acceptedAt || null,
+    declinedAt: plain.declinedAt || null,
+    declineReason: plain.declineReason || null,
+    dueAt: plain.dueAt || null,
+    deliveredAt: plain.deliveredAt || null,
+    reviewEndsAt: plain.reviewEndsAt || null,
+    cancellationRequestedAt: plain.cancellationRequestedAt || null,
+    cancellationRequestedBy: plain.cancellationRequestedBy || null,
+    cancellationReason: plain.cancellationReason || null,
     provider: provider
       ? {
           id: provider.id,

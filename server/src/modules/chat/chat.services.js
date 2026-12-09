@@ -9,6 +9,7 @@ import {
   uploadAttachments,
   serializeAttachments,
 } from "../../utils/attachment.util.js";
+import { maskContactInfo } from "../../utils/contactMask.util.js";
 
 const PROVIDER_ROLES = ["service_provider_root", "service_provider_rep"];
 
@@ -202,6 +203,9 @@ export async function getConversation(conversationId, userId) {
   if (!isParticipant(chat, userId)) {
     throw new AppError(403, "Forbidden", true, "Forbidden");
   }
+  if (chat.context === "timeline") {
+    await syncTimelineParticipants(chat);
+  }
   const plain = chat.toJSON();
   const others = await participantsWithProfiles(plain, userId);
   const orderMap = await fetchOrderContexts([plain.orderId]);
@@ -210,6 +214,8 @@ export async function getConversation(conversationId, userId) {
     id: plain.id,
     orderId: order?.orderId || null,
     order,
+    context: plain.context || "general",
+    timelineId: plain.timelineId || null,
     participants: others,
     conversation: await Promise.all(
       (Array.isArray(plain.conversation) ? plain.conversation : []).map(
@@ -226,8 +232,24 @@ export async function startConversation(userId, otherUserId) {
   }
   const other = await db.User.findByPk(otherUserId);
   if (!other) throw new AppError(404, "User not found", true, "User not found");
+  // General enquiries are client -> provider only. Without this check any
+  // authenticated user could open a thread with any other user by id.
+  const targetRole = await db.UserRole.findOne({
+    where: { userId: otherUserId, role: { [Op.in]: PROVIDER_ROLES } },
+    attributes: ["role", "relatedId"],
+  });
+  if (!targetRole) {
+    throw new AppError(
+      403,
+      "General conversations are only available between clients and providers",
+      true,
+      "Invalid conversation target",
+    );
+  }
   let chat = await db.Chat.findOne({
     where: {
+      context: "general",
+      orderId: null,
       [Op.and]: [
         { [`participants.${userId}`]: { [Op.ne]: null } },
         { [`participants.${otherUserId}`]: { [Op.ne]: null } },
@@ -307,25 +329,11 @@ export async function startOrderConversation(userId, orderId) {
     order: [["createdAt", "ASC"]],
   });
   if (!chat) {
-    // If the two parties already had a direct/pre-sale thread, promote it to the
-    // order conversation instead of creating a duplicate orderless chat.
-    chat = await db.Chat.findOne({
-      where: {
-        orderId: null,
-        [Op.and]: [
-          { [`participants.${userId}`]: { [Op.ne]: null } },
-          { [`participants.${otherUserId}`]: { [Op.ne]: null } },
-        ],
-      },
-      order: [["createdAt", "ASC"]],
-    });
-    if (chat) {
-      await chat.update({ orderId: order.id });
-    }
-  }
-  if (!chat) {
+    // Order threads are intentionally separate from pre-sale general enquiries.
+    // Promoting a general DM would leak order context into that thread.
     chat = await db.Chat.create({
       orderId: order.id,
+      context: "order",
       conversation: [],
       participants: {
         [userId]: {
@@ -350,7 +358,99 @@ export async function startOrderConversation(userId, orderId) {
         lastUpdated: Date.now().toString(),
       },
     };
-    await chat.update({ participants });
+    await chat.update({ participants, context: "order" });
+  }
+  return getConversation(chat.id, userId);
+}
+
+async function timelineMemberIds(timelineId, serviceProviderId) {
+  const [providerUsers, orders] = await Promise.all([
+    db.UserRole.findAll({
+      where: {
+        relatedId: serviceProviderId,
+        role: { [Op.in]: PROVIDER_ROLES },
+      },
+      attributes: ["userId"],
+    }),
+    db.Order.findAll({
+      where: {
+        relatedType: "timeline",
+        relatedId: timelineId,
+        status: { [Op.in]: ["active", "pending_completion", "completed"] },
+      },
+      attributes: ["userId"],
+    }),
+  ]);
+  return [
+    ...new Set([
+      ...providerUsers.map((row) => Number(row.userId)),
+      ...orders.map((row) => Number(row.userId)),
+    ]),
+  ].filter(Boolean);
+}
+
+async function syncTimelineParticipants(chat) {
+  if (chat.context !== "timeline" || !chat.timelineId) return chat;
+  const timeline = await db.Timeline.findByPk(chat.timelineId, {
+    include: [{ model: db.Service, attributes: ["serviceProviderId"] }],
+  });
+  if (!timeline?.Service) return chat;
+  const ids = await timelineMemberIds(
+    chat.timelineId,
+    timeline.Service.serviceProviderId,
+  );
+  const participants = { ...(chat.participants || {}) };
+  const now = Date.now().toString();
+  let changed = false;
+  for (const id of ids) {
+    if (!participants[String(id)]) {
+      participants[String(id)] = { lastFetch: now, lastUpdated: now };
+      changed = true;
+    }
+  }
+  if (changed) await chat.update({ participants });
+  return chat;
+}
+
+/**
+ * One shared cohort thread per timeline. Members are derived from live orders,
+ * so enrolling adds the client and cancelling removes them on next sync.
+ */
+export async function startTimelineConversation(userId, timelineId) {
+  const timeline = await db.Timeline.findByPk(timelineId, {
+    include: [{ model: db.Service, attributes: ["serviceProviderId"] }],
+  });
+  if (!timeline?.Service) {
+    throw new AppError(404, "Timeline not found", true, "Timeline not found");
+  }
+  const serviceProviderId = timeline.Service.serviceProviderId;
+  const memberIds = await timelineMemberIds(timelineId, serviceProviderId);
+  const isMember = memberIds.includes(Number(userId));
+  if (!isMember) {
+    throw new AppError(
+      403,
+      "Only enrolled members can join this timeline chat",
+      true,
+      "Not a timeline member",
+    );
+  }
+
+  let chat = await db.Chat.findOne({
+    where: { context: "timeline", timelineId },
+  });
+  if (!chat) {
+    const now = Date.now().toString();
+    chat = await db.Chat.create({
+      context: "timeline",
+      timelineId,
+      orderId: null,
+      conversation: [],
+      participants: Object.fromEntries(
+        memberIds.map((id) => [id, { lastFetch: now, lastUpdated: now }]),
+      ),
+    });
+  } else {
+    await syncTimelineParticipants(chat);
   }
   return getConversation(chat.id, userId);
 }
@@ -387,9 +487,10 @@ export async function sendMessage(conversationId, userId, body, files = []) {
   const attachments = uploads.length
     ? await uploadAttachments(`chat/${chat.id}`, uploads)
     : [];
+  const masked = maskContactInfo(text);
   const message = {
     id: uuidv4(),
-    body: text,
+    body: masked.text,
     type: attachments.length
       ? attachments.every((item) => item.mediaType === "image")
         ? "image"
@@ -402,10 +503,24 @@ export async function sendMessage(conversationId, userId, body, files = []) {
     stored: true,
     seen: false,
     delivered: true,
+    ...(masked.masked ? { masked: true } : {}),
     ...(attachments.length ? { attachments } : {}),
   };
   const conversation = Array.isArray(chat.conversation) ? chat.conversation : [];
   await chat.update({ conversation: [...conversation, message] });
+
+  // Track the first provider reply per order for response-time badges.
+  if (chat.orderId) {
+    const order = await db.Order.findByPk(chat.orderId);
+    if (
+      order &&
+      !order.firstResponseAt &&
+      (await userBelongsToProvider(userId, order.serviceProviderId))
+    ) {
+      await order.update({ firstResponseAt: new Date() });
+    }
+  }
+
   return serializeMessage(message);
 }
 
@@ -433,6 +548,7 @@ const chatService = {
   getConversation,
   startConversation,
   startOrderConversation,
+  startTimelineConversation,
   sendMessage,
   markSeen,
 };

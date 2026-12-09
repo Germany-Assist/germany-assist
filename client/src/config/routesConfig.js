@@ -61,6 +61,15 @@ const UpdatedDisputes = lazy(
   () => import("../features/updatedDashboard/pages/Disputes"),
 );
 const ReportProblem = lazy(() => import("../features/support/ReportProblem"));
+const ClientVerification = lazy(
+  () => import("../features/Dashboard/tabs/client/ClientVerification"),
+);
+const ClientFinance = lazy(
+  () => import("../features/Dashboard/tabs/client/ClientFinance"),
+);
+const OnboardingPage = lazy(
+  () => import("../features/onboarding/OnboardingPage"),
+);
 
 // Public Pages
 const Homepage = lazy(() => import("../pages/HomePage"));
@@ -294,6 +303,12 @@ export const routesConfig = [
     handle: { label: "Imprint" },
   },
   {
+    path: "/onboarding",
+    element: OnboardingPage,
+    handle: { label: "Onboarding" },
+    roles: ["client"],
+  },
+  {
     path: "/forbidden",
     element: ForbiddenPage,
     handle: { label: "Forbidden" },
@@ -474,6 +489,18 @@ export const routesConfig = [
         path: "disputes",
         element: ClientDisputes,
         handle: { label: "Disputes", icon: AlertCircle },
+        roles: ["client"],
+      },
+      {
+        path: "finance",
+        element: ClientFinance,
+        handle: { label: "Finance", icon: Wallet },
+        roles: ["client"],
+      },
+      {
+        path: "verification",
+        element: ClientVerification,
+        handle: { label: "Verification", icon: ShieldCheck },
         roles: ["client"],
       },
       {

@@ -13,10 +13,9 @@ import {
 } from "../../configs/constants.js";
 import notificationQueue from "../../jobs/queues/notification.queue.js";
 import AssetRepository from "../assets/assets.repository.js";
-import { app } from "../../app.js";
 import timelineRepository from "../timeline/timeline.repository.js";
 import VariantRepository from "../variant/variant.repository.js";
-import verificationRequestRepository from "../verificationRequests/verificationRequest.repository.js";
+import qualityGateService from "../../services/qualityGate.service.js";
 
 const publicAttributes = [
   "id",
@@ -244,22 +243,11 @@ async function assertCategoryVerified(providerId, subcategoryId, transaction) {
   if (!subcategory) {
     throw new AppError(404, "Subcategory not found", false, "Subcategory not found");
   }
-  const approvedCategoryIds =
-    await verificationRequestRepository.getApprovedCategoryIds(
-      providerId,
-      transaction,
-    );
-  const approved = approvedCategoryIds.some(
-    (categoryId) => Number(categoryId) === Number(subcategory.categoryId),
+  await qualityGateService.assertCategoryGate(
+    providerId,
+    subcategory.categoryId,
+    transaction,
   );
-  if (!approved) {
-    throw new AppError(
-      403,
-      "Verify this service category before creating services",
-      true,
-      "Verify this service category before creating services",
-    );
-  }
   return subcategory;
 }
 
@@ -675,7 +663,14 @@ async function getClientServices(userId) {
         attributes: ["id"],
         where: {
           userId,
-          status: { [Op.in]: ["active", "pending_completion", "completed"] },
+          status: {
+            [Op.in]: [
+              "pending_acceptance",
+              "active",
+              "pending_completion",
+              "completed",
+            ],
+          },
         },
         include: [
           {

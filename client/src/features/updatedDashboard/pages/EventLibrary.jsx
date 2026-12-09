@@ -22,17 +22,6 @@ import {
   C,
 } from "../ui";
 
-function recordingUrl(event) {
-  return (
-    event?.recordingUrl ||
-    event?.recordingURL ||
-    event?.recordingLink ||
-    event?.recording?.url ||
-    event?.recordings?.[0]?.url ||
-    ""
-  );
-}
-
 export default function EventLibrary() {
   const t = useT();
   const [events, setEvents] = useState([]);
@@ -100,7 +89,8 @@ export default function EventLibrary() {
       ) : (
         <div style={{ display: "grid", gap: "10px" }}>
           {pastEvents.map((event) => {
-            const url = recordingUrl(event);
+            // The API only returns recordingUrl once the recording is published.
+            const url = event.recordingUrl || "";
             return (
               <Card key={event.id} style={{ padding: "14px 16px" }}>
                 <div
@@ -141,11 +131,14 @@ export default function EventLibrary() {
                         {event.title}
                       </span>
                       <Badge
-                        tone={event.status === "completed" ? "blue" : "gray"}
+                        tone={url ? "blue" : "gray"}
                       >
-                        {event.status === "completed"
+                        {url
                           ? t("provider.eventLibrary.recorded")
-                          : t("provider.eventLibrary.past")}
+                          : t(
+                              "provider.eventLibrary.recordingPendingBadge",
+                              "Recording pending",
+                            )}
                       </Badge>
                       {event.isRecorded && (
                         <Badge tone="green">

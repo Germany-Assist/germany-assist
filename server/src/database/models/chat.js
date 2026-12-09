@@ -33,6 +33,17 @@ Chat.init(
       type: DataTypes.INTEGER,
       allowNull: true,
     },
+    // Chat routing: general 1:1 enquiries, order-scoped threads, and shared
+    // timeline cohort threads. Enforced server-side, never trusted from input.
+    context: {
+      type: DataTypes.ENUM("general", "order", "timeline"),
+      allowNull: false,
+      defaultValue: "general",
+    },
+    timelineId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+    },
     participants: {
       type: DataTypes.JSONB,
       allowNull: false,

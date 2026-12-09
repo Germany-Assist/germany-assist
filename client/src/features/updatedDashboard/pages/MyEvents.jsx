@@ -10,10 +10,13 @@ import {
   Info,
   Radio,
   Plus,
+  Pencil,
+  AlertTriangle,
 } from "lucide-react";
 import {
   getMyEvents,
   createProviderEvent,
+  updateProviderEvent,
 } from "../../../api/providerPortalApi";
 import EventRegistrationModal from "../../events/EventRegistrationModal";
 import { useT } from "../../../i18n";
@@ -72,7 +75,30 @@ const EMPTY_EVENT_FORM = {
   capacity: 50,
   notes: "",
   isRecorded: true,
+  recordingUrl: "",
 };
+
+function isPastEvent(event) {
+  if (!event) return false;
+  if (event.status === "completed") return true;
+  if (!event.eventDate) return false;
+  const date = new Date(`${event.eventDate}T23:59:59`);
+  return !Number.isNaN(date.getTime()) && date.getTime() < Date.now();
+}
+
+function eventToForm(event) {
+  return {
+    title: event.title || "",
+    description: event.description || "",
+    eventDate: event.eventDate || "",
+    startTime: event.startTime || "18:00",
+    timezone: event.timezone || "Europe/Berlin",
+    registrationDeadline: event.registrationDeadline || "",
+    capacity: event.capacity || 1,
+    notes: event.notes || "",
+    recordingUrl: event.recordingUrl || "",
+  };
+}
 
 export default function MyEvents() {
   const t = useT();
@@ -91,6 +117,9 @@ export default function MyEvents() {
   const [error, setError] = useState("");
   const [detail, setDetail] = useState(null);
   const [registerEvent, setRegisterEvent] = useState(null);
+  const [editTarget, setEditTarget] = useState(null);
+  const [editForm, setEditForm] = useState(EMPTY_EVENT_FORM);
+  const [savingEdit, setSavingEdit] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -147,6 +176,44 @@ export default function MyEvents() {
       showSnack(errorText(err, t), "error");
     } finally {
       setSavingEvent(false);
+    }
+  };
+
+  const startEdit = (event) => {
+    setEditTarget(event);
+    setEditForm(eventToForm(event));
+  };
+
+  const updateEditForm = (key, value) =>
+    setEditForm((current) => ({ ...current, [key]: value }));
+
+  const saveEdit = async () => {
+    if (!editTarget) return;
+    setSavingEdit(true);
+    try {
+      const payload = {
+        title: editForm.title.trim(),
+        description: editForm.description.trim(),
+        eventDate: editForm.eventDate,
+        startTime: editForm.startTime,
+        timezone: editForm.timezone,
+        registrationDeadline: editForm.registrationDeadline,
+        capacity: Number(editForm.capacity) || 1,
+        // The server rejects isRecorded:false; every session is recorded.
+        isRecorded: true,
+      };
+      if (editForm.notes.trim()) payload.notes = editForm.notes.trim();
+      if (editForm.recordingUrl.trim()) {
+        payload.recordingUrl = editForm.recordingUrl.trim();
+      }
+      await updateProviderEvent(editTarget.id, payload);
+      showSnack(t("provider.events.updated", "Event updated."));
+      setEditTarget(null);
+      await load();
+    } catch (err) {
+      showSnack(errorText(err, t), "error");
+    } finally {
+      setSavingEdit(false);
     }
   };
 
@@ -350,13 +417,48 @@ export default function MyEvents() {
                     <Users size={12} /> {event.registeredCount}/{event.capacity}
                   </span>
                 </div>
-                <div style={{ display: "flex", gap: "6px", marginTop: "12px" }}>
+                {isPastEvent(event) && !event.recordingUrl && (
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: "6px",
+                      alignItems: "flex-start",
+                      marginTop: "9px",
+                      background: "rgb(var(--c-amber-600) / 0.07)",
+                      border: "1px solid rgb(var(--c-amber-600) / 0.18)",
+                      borderRadius: "8px",
+                      padding: "7px 9px",
+                      fontSize: "11px",
+                      color: C.warn,
+                      lineHeight: 1.5,
+                    }}
+                  >
+                    <AlertTriangle
+                      size={12}
+                      style={{ flexShrink: 0, marginTop: "1px" }}
+                      aria-hidden="true"
+                    />
+                    {t(
+                      "provider.events.recordingRequired",
+                      "Recording is required for every session",
+                    )}
+                  </div>
+                )}
+                <div style={{ display: "flex", gap: "6px", marginTop: "12px", flexWrap: "wrap" }}>
                   <Button
                     variant="secondary"
                     onClick={() => setDetail(event)}
                     style={{ padding: "5px 10px", fontSize: "11px" }}
                   >
                     {t("provider.common.details")}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    icon={Pencil}
+                    onClick={() => startEdit(event)}
+                    style={{ padding: "5px 10px", fontSize: "11px" }}
+                  >
+                    {t("provider.events.edit", "Edit")}
                   </Button>
                   <Button
                     variant="ghost"
@@ -427,6 +529,33 @@ export default function MyEvents() {
                 />
               )}
             </div>
+            {isPastEvent(detail) && !detail.recordingUrl && (
+              <div
+                style={{
+                  display: "flex",
+                  gap: "6px",
+                  alignItems: "flex-start",
+                  marginTop: "10px",
+                  background: "rgb(var(--c-amber-600) / 0.07)",
+                  border: "1px solid rgb(var(--c-amber-600) / 0.18)",
+                  borderRadius: "8px",
+                  padding: "8px 10px",
+                  fontSize: "11.5px",
+                  color: C.warn,
+                  lineHeight: 1.5,
+                }}
+              >
+                <AlertTriangle
+                  size={13}
+                  style={{ flexShrink: 0, marginTop: "1px" }}
+                  aria-hidden="true"
+                />
+                {t(
+                  "provider.events.recordingRequired",
+                  "Recording is required for every session",
+                )}
+              </div>
+            )}
             <div
               style={{
                 display: "flex",
@@ -436,6 +565,16 @@ export default function MyEvents() {
                 justifyContent: "flex-end",
               }}
             >
+              <Button
+                variant="secondary"
+                icon={Pencil}
+                onClick={() => {
+                  startEdit(detail);
+                  setDetail(null);
+                }}
+              >
+                {t("provider.events.edit", "Edit")}
+              </Button>
               <Button
                 variant="primary"
                 icon={ExternalLink}
@@ -610,6 +749,174 @@ export default function MyEvents() {
           </Button>
           <Button loading={savingEvent} onClick={createEvent}>
             {t("provider.events.publish", "Publish event")}
+          </Button>
+        </div>
+      </Modal>
+
+      <Modal
+        open={Boolean(editTarget)}
+        onClose={() => setEditTarget(null)}
+        title={t("provider.events.editTitle", "Edit event")}
+        subtitle={t(
+          "provider.events.editSubtitle",
+          "Update the session details and publish the recording once it is ready.",
+        )}
+        width={640}
+      >
+        <div style={{ display: "grid", gap: "10px" }}>
+          <Field label={t("provider.events.titleLabel", "Title")} required>
+            <Input
+              value={editForm.title}
+              maxLength={80}
+              onChange={(event) =>
+                updateEditForm("title", event.target.value)
+              }
+            />
+          </Field>
+          <Field
+            label={t("provider.events.descriptionLabel", "Description")}
+            required
+            hint={t(
+              "provider.events.descriptionHint",
+              "At least 100 characters so attendees know what to expect.",
+            )}
+          >
+            <Textarea
+              rows={4}
+              value={editForm.description}
+              maxLength={2000}
+              onChange={(event) =>
+                updateEditForm("description", event.target.value)
+              }
+            />
+          </Field>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
+              gap: "10px",
+            }}
+          >
+            <Field
+              label={t("provider.events.dateLabel", "Event date")}
+              required
+            >
+              <Input
+                type="date"
+                value={editForm.eventDate}
+                onChange={(event) =>
+                  updateEditForm("eventDate", event.target.value)
+                }
+              />
+            </Field>
+            <Field
+              label={t("provider.events.startLabel", "Start time")}
+              required
+            >
+              <Input
+                type="time"
+                value={editForm.startTime}
+                onChange={(event) =>
+                  updateEditForm("startTime", event.target.value)
+                }
+              />
+            </Field>
+            <Field
+              label={t(
+                "provider.events.deadlineLabel",
+                "Registration deadline",
+              )}
+              required
+            >
+              <Input
+                type="date"
+                value={editForm.registrationDeadline}
+                onChange={(event) =>
+                  updateEditForm("registrationDeadline", event.target.value)
+                }
+              />
+            </Field>
+            <Field
+              label={t("provider.events.capacityLabel", "Capacity")}
+              required
+            >
+              <Input
+                type="number"
+                min={1}
+                value={editForm.capacity}
+                onChange={(event) =>
+                  updateEditForm("capacity", event.target.value)
+                }
+              />
+            </Field>
+          </div>
+          <Field
+            label={t("provider.events.recordingUrlLabel", "Recording URL")}
+            hint={t(
+              "provider.events.recordingUrlHint",
+              "Publish the recording link here after the session. Attendees only see it once it is set.",
+            )}
+          >
+            <Input
+              value={editForm.recordingUrl}
+              placeholder="https://…"
+              onChange={(event) =>
+                updateEditForm("recordingUrl", event.target.value)
+              }
+            />
+          </Field>
+          <div
+            style={{
+              display: "flex",
+              gap: "6px",
+              alignItems: "flex-start",
+              background: C.light,
+              border: `1px solid ${C.border}`,
+              borderRadius: "8px",
+              padding: "8px 10px",
+              fontSize: "11px",
+              color: C.muted,
+              lineHeight: 1.5,
+            }}
+          >
+            <Info size={12} style={{ flexShrink: 0, marginTop: "1px" }} />
+            {t(
+              "provider.events.recordingLocked",
+              "Every session is recorded. Recording cannot be turned off.",
+            )}
+          </div>
+          <Field label={t("provider.events.timezoneLabel", "Timezone")}>
+            <Input
+              value={editForm.timezone}
+              onChange={(event) =>
+                updateEditForm("timezone", event.target.value)
+              }
+            />
+          </Field>
+          <Field label={t("provider.events.notesLabel", "Notes for attendees")}>
+            <Input
+              value={editForm.notes}
+              maxLength={500}
+              onChange={(event) =>
+                updateEditForm("notes", event.target.value)
+              }
+            />
+          </Field>
+        </div>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            gap: "8px",
+            marginTop: "16px",
+            flexWrap: "wrap",
+          }}
+        >
+          <Button variant="secondary" onClick={() => setEditTarget(null)}>
+            {t("common.cancel")}
+          </Button>
+          <Button loading={savingEdit} onClick={saveEdit}>
+            {t("common.save", "Save")}
           </Button>
         </div>
       </Modal>

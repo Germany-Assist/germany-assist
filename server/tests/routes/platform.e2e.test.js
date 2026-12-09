@@ -182,7 +182,7 @@ describe("E2E: EUR currency", () => {
       const args = stripeStub.firstCall.args[0];
       assert.equal(args.currency, "eur");
       assert.equal(args.amount, 4250);
-      assert.equal(args.metadata.serviceId, service.id);
+      assert.equal(args.metadata.serviceId, String(service.id));
     } finally {
       stripeStub.restore();
     }

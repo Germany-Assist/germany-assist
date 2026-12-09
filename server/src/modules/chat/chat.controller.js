@@ -24,9 +24,26 @@ export async function get(req, res, next) {
 
 export async function start(req, res, next) {
   try {
+    await authUtil.checkRoleAndPermission(req.auth, ["client"]);
     res
       .status(201)
       .json(await chatService.startConversation(req.auth.id, req.body.userId));
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function startForTimeline(req, res, next) {
+  try {
+    const timelineId = hashIdUtil.hashIdDecode(req.params.timelineId);
+    if (!timelineId) {
+      throw new AppError(404, "Timeline not found", true, "Timeline not found");
+    }
+    res
+      .status(201)
+      .json(
+        await chatService.startTimelineConversation(req.auth.id, timelineId),
+      );
   } catch (error) {
     next(error);
   }
@@ -126,6 +143,7 @@ const chatController = {
   get,
   start,
   startForOrder,
+  startForTimeline,
   startWithProvider,
   send,
   seen,

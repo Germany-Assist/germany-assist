@@ -35,6 +35,17 @@ VerificationRequest.init(
         },
       },
     },
+    // Which typed credential this request satisfies (see qualityGates config).
+    credentialKey: {
+      type: DataTypes.STRING(64),
+      allowNull: true,
+    },
+    // Primary vs secondary category for provider profiles.
+    isPrimary: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: true,
+    },
     status: {
       type: DataTypes.ENUM("pending", "approved", "rejected", "adminRequest"),
       allowNull: false,

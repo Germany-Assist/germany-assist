@@ -23,6 +23,9 @@ export const STRIPE_MODE =
   (String(process.env.STRIPE_SK || "").startsWith("sk_live_") ? "live" : "test");
 export const PLATFORM_FEE_RATE = Number(process.env.PLATFORM_FEE_RATE || 0.2);
 export const ESCROW_HOLD_DAYS = Number(process.env.ESCROW_HOLD_DAYS || 14);
+export const ACCEPTANCE_WINDOW_DAYS = Number(
+  process.env.ACCEPTANCE_WINDOW_DAYS || 3,
+);
 export const APP_DOMAIN = process.env.APP_DOMAIN;
 export const SUB_DOMAIN = process.env.SUB_DOMAIN || "www";
 

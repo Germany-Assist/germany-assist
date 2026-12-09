@@ -48,6 +48,10 @@ import AnalyticsSession from "./models/analyticsSession.js";
 import AnalyticsDailyMetric from "./models/analyticsDailyMetric.js";
 import AnalyticsConsent from "./models/analyticsConsent.js";
 import PathProgress from "./models/pathProgress.js";
+import LedgerEntry from "./models/ledgerEntry.js";
+import Invoice from "./models/invoice.js";
+import Badge from "./models/badge.js";
+import ProviderBadge from "./models/providerBadge.js";
 export const defineConstrains = () => {
   if (sequelize.associationsDefined) return;
   sequelize.associationsDefined = true;
@@ -389,6 +393,44 @@ export const defineConstrains = () => {
   CallRecording.belongsTo(Call, { foreignKey: "callId", as: "call" });
   CallRecording.belongsTo(User, { foreignKey: "userId", as: "author" });
 
+  // timeline cohort chat
+  Chat.belongsTo(Timeline, { foreignKey: "timelineId", as: "timeline" });
+  Timeline.hasMany(Chat, { foreignKey: "timelineId", as: "chats" });
+
+  // money ledger + invoices
+  LedgerEntry.belongsTo(Order, { foreignKey: "orderId" });
+  LedgerEntry.belongsTo(User, { foreignKey: "userId" });
+  LedgerEntry.belongsTo(ServiceProvider, { foreignKey: "serviceProviderId" });
+  Order.hasMany(LedgerEntry, { foreignKey: "orderId", as: "ledgerEntries" });
+  Invoice.belongsTo(Order, { foreignKey: "orderId" });
+  Invoice.belongsTo(User, { foreignKey: "userId" });
+  Invoice.belongsTo(ServiceProvider, { foreignKey: "serviceProviderId" });
+  Order.hasOne(Invoice, { foreignKey: "orderId" });
+
+  // badges
+  Badge.hasMany(ProviderBadge, { foreignKey: "badgeId", as: "awards" });
+  ProviderBadge.belongsTo(Badge, { foreignKey: "badgeId", as: "badge" });
+  ServiceProvider.hasMany(ProviderBadge, {
+    foreignKey: "serviceProviderId",
+    as: "badges",
+  });
+  ProviderBadge.belongsTo(ServiceProvider, {
+    foreignKey: "serviceProviderId",
+    as: "provider",
+  });
+
+  // event comments
+  Comment.belongsTo(ProviderEvent, {
+    foreignKey: "eventId",
+    as: "event",
+    constraints: false,
+  });
+  ProviderEvent.hasMany(Comment, {
+    foreignKey: "eventId",
+    as: "comments",
+    constraints: false,
+  });
+
   //permission
   Permission.belongsToMany(User, {
     as: "permissionToUser",
@@ -452,6 +494,10 @@ const db = {
   AnalyticsDailyMetric,
   AnalyticsConsent,
   PathProgress,
+  LedgerEntry,
+  Invoice,
+  Badge,
+  ProviderBadge,
 };
 
 export default db;

@@ -557,7 +557,8 @@ describe("E2E: buying a service", () => {
     const order = await db.Order.findOne({ where: { serviceId } });
     assert.ok(order, "the free order must be committed");
     assert.equal(order.userId, client.user.id);
-    assert.equal(order.status, "active");
+    assert.equal(order.status, "pending_acceptance");
+    assert.ok(order.acceptanceDeadline, "the acceptance window must be set");
     assert.equal(order.relatedType, "oneTime");
 
     const orders = await request(app)
@@ -615,8 +616,15 @@ describe("E2E: buying a service", () => {
     assert.equal(providerOrders.body.data.length, 1);
 
     const order = await db.Order.findOne({ where: { serviceId } });
+    const accept = await request(app)
+      .post(`/api/order/provider/${hashIdUtil.hashIdEncode(order.id)}/accept`)
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(accept.status, 200);
+    await order.reload();
+    assert.equal(order.status, "active");
+
     const close = await request(app)
-      .get(`/api/order/serviceProvider/close/${hashIdUtil.hashIdEncode(order.id)}`)
+      .post(`/api/order/serviceProvider/close/${hashIdUtil.hashIdEncode(order.id)}`)
       .set("Authorization", `Bearer ${provider.token}`);
     assert.equal(close.status, 200);
     assert.equal(close.body.success, true);
@@ -790,6 +798,10 @@ describe("E2E: buying a service", () => {
     assert.equal(pay.status, 200);
 
     const order = await db.Order.findOne({ where: { serviceId } });
+    await request(app)
+      .post(`/api/order/provider/${hashIdUtil.hashIdEncode(order.id)}/accept`)
+      .set("Authorization", `Bearer ${provider.token}`)
+      .expect(200);
     const dispute = await request(app)
       .post("/api/dispute")
       .set("Authorization", `Bearer ${client.token}`)
@@ -805,6 +817,128 @@ describe("E2E: buying a service", () => {
     const stored = await db.Dispute.findOne({ where: { orderId: order.id } });
     assert.ok(stored);
     assert.equal(stored.status, "open");
+  });
+
+  it("declines an unaccepted order and records the refund as client credit", async () => {
+    const provider = await createProvider({ email: "decline@e2e.test" });
+    const client = await createClient({ email: "decline-client@e2e.test" });
+    const subcategory = await firstSubcategory();
+    const { serviceId, variant } = await approvedService(
+      provider,
+      subcategory,
+      25,
+    );
+
+    const order = await db.Order.create({
+      status: "pending_acceptance",
+      amount: 1000,
+      userId: client.user.id,
+      serviceId,
+      serviceProviderId: provider.provider.id,
+      relatedType: "oneTime",
+      relatedId: variant.id,
+      stripePaymentIntentId: `pi_test_decline_${Date.now()}`,
+      currency: "eur",
+      acceptanceDeadline: new Date(Date.now() + 60 * 60 * 1000),
+    });
+
+    const decline = await request(app)
+      .post(`/api/order/provider/${hashIdUtil.hashIdEncode(order.id)}/decline`)
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({ reason: "Outside my availability" });
+    assert.equal(decline.status, 200);
+
+    await order.reload();
+    assert.equal(order.status, "cancelled");
+    assert.equal(order.declineReason, "Outside my availability");
+
+    const refund = await db.LedgerEntry.findOne({
+      where: { orderId: order.id, kind: "refund" },
+    });
+    assert.ok(refund, "the decline must record a client refund entry");
+    assert.equal(Number(refund.amount), 10);
+  });
+
+  it("refuses a second enrollment once a timeline is full", async () => {
+    const provider = await createProvider({ email: "capacity@e2e.test" });
+    const clientA = await createClient({ email: "capacity-a@e2e.test" });
+    const clientB = await createClient({ email: "capacity-b@e2e.test" });
+    const subcategory = await firstSubcategory();
+    const service = await db.Service.create({
+      title: "Full cohort",
+      description: "A cohort that only has one seat for this test.",
+      userId: provider.user.id,
+      serviceProviderId: provider.provider.id,
+      type: "timeline",
+      subcategoryId: subcategory.id,
+      status: "approved",
+      deliveryMode: "online",
+    });
+    const timeline = await db.Timeline.create({
+      serviceId: service.id,
+      price: 0,
+      label: "Cohort",
+      startDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      deadlineDate: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+      endDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+      maxParticipants: 1,
+    });
+
+    const first = await request(app)
+      .get("/api/order/pay")
+      .query({
+        serviceId: hashIdUtil.hashIdEncode(service.id),
+        optionId: hashIdUtil.hashIdEncode(timeline.id),
+        type: "timeline",
+      })
+      .set("Authorization", `Bearer ${clientA.token}`);
+    assert.equal(first.status, 200);
+
+    const second = await request(app)
+      .get("/api/order/pay")
+      .query({
+        serviceId: hashIdUtil.hashIdEncode(service.id),
+        optionId: hashIdUtil.hashIdEncode(timeline.id),
+        type: "timeline",
+      })
+      .set("Authorization", `Bearer ${clientB.token}`);
+    assert.equal(second.status, 409);
+  });
+
+  it("masks contact details in order chat messages", async () => {
+    const provider = await createProvider({ email: "mask@e2e.test" });
+    const client = await createClient({ email: "mask-client@e2e.test" });
+    const subcategory = await firstSubcategory();
+    const { serviceId, variant } = await approvedService(
+      provider,
+      subcategory,
+      25,
+    );
+    const order = await db.Order.create({
+      status: "active",
+      amount: 2500,
+      userId: client.user.id,
+      serviceId,
+      serviceProviderId: provider.provider.id,
+      relatedType: "oneTime",
+      relatedId: variant.id,
+      stripePaymentIntentId: `pi_test_mask_${Date.now()}`,
+      currency: "eur",
+    });
+
+    const conversation = await request(app)
+      .post(`/api/chat/conversations/order/${hashIdUtil.hashIdEncode(order.id)}`)
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(conversation.status, 201);
+
+    const sent = await request(app)
+      .post(`/api/chat/conversations/${conversation.body.id}/messages`)
+      .set("Authorization", `Bearer ${client.token}`)
+      .send({ body: "Email me at jane.doe@example.com or call +49 170 1234567" });
+    assert.equal(sent.status, 201);
+    assert.match(sent.body.body, /\[email hidden\]/);
+    assert.match(sent.body.body, /\[phone hidden\]/);
+    assert.equal(sent.body.masked, true);
   });
 });
 

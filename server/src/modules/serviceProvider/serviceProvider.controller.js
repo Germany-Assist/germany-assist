@@ -3,6 +3,7 @@ import { AppError } from "../../utils/error.class.js";
 import authUtils from "../../utils/authorize.util.js";
 import hashIdUtil from "../../utils/hashId.util.js";
 import authDomain from "../auth/auth.domain.js";
+import badgeService from "../../services/badge.service.js";
 
 export async function signupFreelancer(req, res, next) {
   try {
@@ -97,6 +98,14 @@ export async function updateServiceProvider(req, res, next) {
       "phoneNumber",
       "image",
       "email",
+      "type",
+      "legalName",
+      "registrationNumber",
+      "vatId",
+      "legalAddress",
+      "city",
+      "country",
+      "timezone",
     ];
     const updateFields = {};
     allowedFields.forEach((field) => {
@@ -111,6 +120,60 @@ export async function updateServiceProvider(req, res, next) {
     next(error);
   }
 }
+export async function getMyProviderProfile(req, res, next) {
+  try {
+    await authUtils.checkRoleAndPermission(req.auth, [
+      "service_provider_root",
+      "service_provider_rep",
+    ]);
+    res
+      .status(200)
+      .json(
+        await serviceProviderServices.getMyProviderProfile(req.auth.relatedId),
+      );
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getMyBadges(req, res, next) {
+  try {
+    await authUtils.checkRoleAndPermission(req.auth, [
+      "service_provider_root",
+      "service_provider_rep",
+    ]);
+    const rows = await badgeService.getProviderBadges(req.auth.relatedId);
+    res.status(200).json({
+      data: rows.map((row) => ({
+        id: row.id,
+        key: row.badge?.key,
+        name: row.badge?.name,
+        kind: row.badge?.kind,
+        description: row.badge?.description,
+        icon: row.badge?.icon,
+        status: row.status,
+        awardedAt: row.awardedAt,
+        expiresAt: row.expiresAt,
+        metrics: row.metrics,
+      })),
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getProviderBadgesPublic(req, res, next) {
+  try {
+    const id = /^\d+$/.test(req.params.id)
+      ? Number(req.params.id)
+      : hashIdUtil.hashIdDecode(req.params.id);
+    if (!id) throw new AppError(404, "Provider not found", true);
+    res.status(200).json({ data: await badgeService.getPublicBadges(id) });
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function deleteServiceProvider(req, res, next) {
   try {
     const hasPermission = await authUtils.checkRoleAndPermission(
@@ -153,5 +216,8 @@ const serviceProviderController = {
   createServiceProvider,
   signupFreelancer,
   signupCompany,
+  getMyBadges,
+  getProviderBadgesPublic,
+  getMyProviderProfile,
 };
 export default serviceProviderController;

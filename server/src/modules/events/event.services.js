@@ -20,6 +20,7 @@ const EDITABLE_FIELDS = [
   "capacity",
   "notes",
   "isRecorded",
+  "recordingUrl",
 ];
 
 const PROVIDER_INCLUDE = {
@@ -48,6 +49,8 @@ function serialize(event, { includeLink = false } = {}) {
     timezone: plain.timezone,
     registrationDeadline: plain.registrationDeadline,
     ...(includeLink ? { eventLink: plain.eventLink } : {}),
+    recordingUrl: plain.recordingPublishedAt ? plain.recordingUrl : null,
+    recordingPublishedAt: plain.recordingPublishedAt || null,
     capacity: plain.capacity,
     registeredCount: plain.registeredCount,
     spotsLeft,
@@ -134,7 +137,9 @@ export async function createEvent(
     eventLink: payload.eventLink,
     capacity: payload.capacity,
     notes: payload.notes || null,
-    isRecorded: payload.isRecorded !== false,
+    isRecorded: true,
+    recordingUrl: payload.recordingUrl || null,
+    recordingPublishedAt: payload.recordingUrl ? new Date() : null,
   });
   return getEvent(event.id, { includeLink: true });
 }
@@ -233,6 +238,17 @@ export async function updateEvent(
   EDITABLE_FIELDS.forEach((field) => {
     if (payload[field] !== undefined) updates[field] = payload[field];
   });
+  if (updates.recordingUrl) {
+    updates.recordingPublishedAt = new Date();
+  }
+  if (updates.isRecorded === false) {
+    throw new AppError(
+      422,
+      "All sessions are recorded; this cannot be turned off",
+      true,
+      "Recording is mandatory",
+    );
+  }
   validateDates({
     eventDate: updates.eventDate ?? event.eventDate,
     registrationDeadline:

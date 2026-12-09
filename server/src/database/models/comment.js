@@ -19,9 +19,18 @@ Comment.init(
     },
     postId: {
       type: DataTypes.INTEGER,
-      allowNull: false,
+      allowNull: true,
       validate: {
         isInt: { msg: "post id must be a integer" },
+      },
+    },
+    // Event comments use eventId instead of postId (comments-only interaction
+    // for webinars; events never get a live chat).
+    eventId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      validate: {
+        isInt: { msg: "event id must be a integer" },
       },
     },
     parentId: {

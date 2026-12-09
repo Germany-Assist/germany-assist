@@ -1264,6 +1264,114 @@ const messages = {
   "provider.timeline.membersTableHint":
     "العملاء المسجلون وحالة طلباتهم",
   "provider.timeline.attachMedia": "إرفاق وسائط",
+  "provider.orders.accept": "قبول الطلب",
+  "provider.orders.decline": "رفض",
+  "provider.orders.accepted": "تم قبول الطلب.",
+  "provider.orders.declined": "تم رفض الطلب واسترداد المبلغ.",
+  "provider.orders.cancelled": "تم إلغاء الطلب واسترداد مبلغ العميل.",
+  "provider.orders.acceptExpired":
+    "انتهت فترة القبول — قد يُلغى الطلب تلقائيًا.",
+  "provider.orders.acceptWithinDay": "اقبل خلال {days} يوم و{hours} ساعة",
+  "provider.orders.acceptWithinDays": "اقبل خلال {days} أيام و{hours} ساعة",
+  "provider.orders.acceptWithinHours": "اقبل خلال {hours} ساعة",
+  "provider.orders.acceptWithinMinutes": "اقبل خلال {minutes} دقيقة",
+  "provider.orders.acceptHint":
+    "اقبل لبدء العمل. إذا رفضت، يُسترد مبلغ العميل ويُغلق الطلب.",
+  "provider.orders.completeBy": "أكمل بحلول {date}",
+  "provider.orders.reviewEnds": "تنتهي مراجعة العميل في {date}",
+  "provider.orders.cancellationRequested": "طلب العميل الإلغاء",
+  "provider.orders.cancellationBannerTitle": "طلب العميل إلغاء هذا الطلب",
+  "provider.orders.cancellationBannerBody":
+    "وافق على الإلغاء لاسترداد مبلغ الضمان وإغلاق الطلب. إذا بدأت العمل، راسل العميل أولًا.",
+  "provider.orders.clientReason": "سبب العميل: {reason}",
+  "provider.orders.agreeCancel": "الموافقة على الإلغاء",
+  "provider.orders.agreeCancelRefund": "الموافقة على الإلغاء والاسترداد",
+  "provider.orders.keepOrder": "الاحتفاظ بالطلب",
+  "provider.orders.declineTitle": "رفض هذا الطلب؟",
+  "provider.orders.declineSubtitle":
+    "يُسترد مبلغ العميل بالكامل. أخبره بما كان ناقصًا ليعدّل طلبه.",
+  "provider.orders.declineIntro":
+    "رفض {service} لـ {client} يغلق الطلب ويعيد مبلغ الضمان إلى العميل.",
+  "provider.orders.declineReasonLabel": "السبب",
+  "provider.orders.declineReasonHint": "مطلوب. يظهر للعميل.",
+  "provider.orders.declineReasonPlaceholder":
+    "مثال: التاريخ المطلوب خارج أوقات توفري.",
+  "provider.orders.declineReasonRequired":
+    "أضف سببًا قصيرًا ليعرف العميل السبب.",
+  "provider.orders.declineConfirm": "رفض واسترداد",
+  "provider.orders.cancelTitle": "الموافقة على إلغاء هذا الطلب؟",
+  "provider.orders.cancelSubtitle":
+    "طلب العميل الإلغاء. التأكيد يسترد مبلغ الضمان ويغلق الطلب.",
+  "provider.orders.cancelIntro":
+    "طلب {client} إلغاء {service}. يمكنك إضافة ملاحظة قصيرة.",
+  "provider.orders.cancelNoteLabel": "ملاحظة (اختياري)",
+  "provider.orderDetail.acceptedAt": "تم القبول",
+  "provider.orderDetail.deliveredAt": "تم التسليم",
+  "provider.orderDetail.acceptanceDeadline": "اقبل بحلول",
+  "provider.dashboard.noBadges":
+    "لا شارات بعد — أكمل التحقق للحصول على شارات المؤهلات",
+  "provider.profile.badgesTitle": "الشارات",
+  "provider.profile.badgesHint":
+    "تبقى شارات المؤهل نشطة ما دام المستند صالحًا؛ وتُعاد تقييم شارات الأداء بانتظام.",
+  "provider.profile.qualificationBadge": "مؤهل",
+  "provider.profile.performanceBadge": "أداء",
+  "provider.profile.badgeAwarded": "مُنحت في {date}",
+  "provider.profile.badgeExpires": "تنتهي في {date}",
+  "provider.profile.categoriesTitle": "فئات التحقق",
+  "provider.profile.categoriesHint":
+    "الفئات المعتمدة التي تم التحقق منها. تظهر فئتك الأساسية أولًا.",
+  "provider.profile.noCategories": "لا فئات معتمدة بعد.",
+  "provider.profile.startVerification": "ابدأ التحقق",
+  "provider.profile.unknownCategory": "الفئة",
+  "provider.profile.school": "مدرسة",
+  "provider.profile.legalEntity": "الكيان القانوني والموقع",
+  "provider.profile.locationLegal": "الموقع والكيان القانوني",
+  "provider.profile.legalName": "الاسم القانوني المسجل",
+  "provider.profile.registrationNumber": "رقم التسجيل",
+  "provider.profile.vatId": "رقم ضريبة القيمة المضافة",
+  "provider.profile.legalAddress": "العنوان المسجل",
+  "provider.profile.city": "المدينة",
+  "provider.profile.country": "البلد",
+  "provider.profile.timezone": "المنطقة الزمنية",
+  "provider.profile.timezoneHint": "اسم IANA، مثل Europe/Berlin",
+  "provider.verification.credentialLabel": "المستند الذي ترسله",
+  "provider.verification.credentialHint": "المقبول لهذه الفئة: {credentials}",
+  "provider.verification.credentialBadgeHint":
+    "اختر المستند الذي يستند إليه طلب الشارة.",
+  "provider.verification.credentialRequired":
+    "اختر المستند الذي ترسله لهذه الفئة.",
+  "provider.verification.selectCredential": "اختر مستندًا",
+  "provider.verification.categoryRoleLabel": "دور الفئة",
+  "provider.verification.categoryRoleHint":
+    "فئتك الأولى أساسية. يمكنك إضافة فئة ثانية كفئة ثانوية.",
+  "provider.verification.categoryPrimary": "الفئة الأساسية",
+  "provider.verification.categorySecondary": "الفئة الثانوية",
+  "provider.verification.primaryTaken":
+    "توجد فئة أساسية مسجلة، لذا يُرسل هذا الطلب كفئة ثانوية.",
+  "provider.events.edit": "تعديل",
+  "provider.events.editTitle": "تعديل الفعالية",
+  "provider.events.editSubtitle": "حدّث تفاصيل الجلسة وانشر التسجيل عندما يكون جاهزًا.",
+  "provider.events.recordingUrlLabel": "رابط التسجيل",
+  "provider.events.recordingUrlHint":
+    "انشر رابط التسجيل بعد الجلسة. لا يراه المشاركون إلا بعد تعيينه.",
+  "provider.events.recordingLocked": "تُسجل كل جلسة. لا يمكن إيقاف التسجيل.",
+  "provider.events.recordingRequired": "التسجيل مطلوب لكل جلسة",
+  "provider.events.updated": "تم تحديث الفعالية.",
+  "provider.eventLibrary.recordingPendingBadge": "التسجيل قيد الانتظار",
+  "provider.timeline.cohortChat": "دردشة الدفعة",
+  "provider.timeline.cohortChatTitle": "دردشة الدفعة",
+  "provider.timeline.cohortChatHint":
+    "محادثة واحدة لكل الملتحقين بهذه الدفعة. الرسائل في صندوق الوارد.",
+  "provider.timeline.cohortChatBody":
+    "هذه الدردشة مشتركة مع {count} عضوًا ملتحقًا. استخدمها لأسئلة الجدول والمواد والعمل الجماعي.",
+  "provider.timeline.cohortChatLoading": "جارٍ فتح محادثة الدفعة…",
+  "provider.timeline.cohortChatNote":
+    "تُفتح في الرسائل ليبقى المرفقات وإشعارات القراءة والإشراف تعمل.",
+  "provider.timeline.cohortChatEmptyTitle": "لا محادثة بعد",
+  "provider.timeline.cohortChatEmptyText":
+    "افتح الدردشة لبدء المحادثة المشتركة لهذه الدفعة.",
+  "provider.timeline.openCohortChat": "فتح دردشة الدفعة",
+  "provider.timeline.startCohortChat": "بدء دردشة الدفعة",
 };
 
 export default messages;

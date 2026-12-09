@@ -334,6 +334,7 @@ const messages = {
   "admin.disputes.tab.open": "مفتوح",
   "admin.disputes.tab.in_review": "قيد المراجعة",
   "admin.disputes.tab.resolved": "محلول",
+  "admin.verification.type.badge": "شارة",
 };
 
 export default messages;

@@ -72,14 +72,44 @@ ServiceProvider.init(
       },
     },
     type: {
-      type: DataTypes.ENUM("freelancer", "company"),
+      type: DataTypes.ENUM("freelancer", "company", "school"),
       allowNull: false,
       validate: {
         isIn: {
-          args: [["freelancer", "company"]],
-          msg: "Type must be 'freelancer' or 'company'",
+          args: [["freelancer", "company", "school"]],
+          msg: "Type must be 'freelancer', 'company' or 'school'",
         },
       },
+    },
+    // Legal entity + location details used for in-person services, invoices
+    // and local timezone resolution.
+    legalName: {
+      type: DataTypes.STRING(200),
+      allowNull: true,
+    },
+    registrationNumber: {
+      type: DataTypes.STRING(80),
+      allowNull: true,
+    },
+    vatId: {
+      type: DataTypes.STRING(40),
+      allowNull: true,
+    },
+    legalAddress: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+    },
+    city: {
+      type: DataTypes.STRING(120),
+      allowNull: true,
+    },
+    country: {
+      type: DataTypes.STRING(80),
+      allowNull: true,
+    },
+    timezone: {
+      type: DataTypes.STRING(64),
+      allowNull: true,
     },
     totalReviews: {
       type: DataTypes.INTEGER,

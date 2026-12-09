@@ -7,19 +7,25 @@ import { applyProviderSettingMigrations } from "../database/migrations/providerS
 import { applyPaymentFinanceMigrations } from "../database/migrations/paymentFinanceMigrations.js";
 import { applyTimelineMediaMigrations } from "../database/migrations/timelineMediaMigrations.js";
 import { applyNotificationTypeMigrations } from "../database/migrations/notificationTypeMigrations.js";
+import { applySpecMigrations, applySpecEnums } from "../database/migrations/specMigrations.js";
+import badgeService from "../services/badge.service.js";
 
 export async function startup() {
   infoLogger("🚀 Starting application...");
 
   // DB
   await sequelize.authenticate();
-  await sequelize.sync({ alter: true });
   await import("../database/index.js");
+  // Enum values must exist before sync({ alter }) rebuilds enum columns.
+  await applySpecEnums();
+  await sequelize.sync({ alter: true });
   await applyProviderEventMigrations();
   await applyProviderSettingMigrations();
   await applyPaymentFinanceMigrations();
   await applyTimelineMediaMigrations();
   await applyNotificationTypeMigrations();
+  await applySpecMigrations();
+  await badgeService.ensureBadgeCatalog();
   infoLogger(`✅ Database connected (${DB_NAME})`);
 
   // Redis

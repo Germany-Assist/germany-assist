@@ -79,7 +79,7 @@ const ADMIN_GROUPS = [
 const CLIENT_GROUPS = [
   ["General", "Messages", "Notifications"],
   ["Orders", "Disputes", "Events", "Favorite"],
-  ["Profile", "Report a Problem"],
+  ["Finance", "Profile", "Verification", "Report a Problem"],
 ];
 
 const ADMIN_ROLES = ["admin", "super_admin"];

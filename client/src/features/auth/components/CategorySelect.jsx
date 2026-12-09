@@ -3,7 +3,7 @@ import { fetchCategoriesForRegister } from "../../../api/meta.api";
 import { useT } from "../../../i18n";
 
 const MAX_FILES_PER_CATEGORY = 10;
-const MAX_CATEGORIES = 1;
+const MAX_CATEGORIES = 2;
 const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
 
 const CategorySelect = ({

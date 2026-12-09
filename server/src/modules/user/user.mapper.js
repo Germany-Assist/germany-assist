@@ -70,6 +70,8 @@ const sanitizeUser = async (user) => {
     image: signedImage,
     imageKey: imageKey,
     isVerified: user.isVerified,
+    identityVerified: Boolean(user.identityVerified),
+    onboardingCompletedAt: user.onboardingCompletedAt || null,
     role: user.UserRole.role,
     relatedType: user.UserRole.relatedType,
     relatedId: user.UserRole.relatedId,

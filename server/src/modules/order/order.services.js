@@ -5,11 +5,166 @@ import stripeUtils from "../../utils/stripe.util.js";
 import orderRepository from "./order.repository.js";
 import { v4 as uuidv4 } from "uuid";
 import ordersMapper from "./order.mapper.js";
-import { Sequelize } from "sequelize";
+import { Sequelize, Op } from "sequelize";
 import { sequelize } from "../../configs/database.js";
 import auditLogsRepository from "../auditLogs/auditLogs.repository.js";
 import { AUDIT_LOGS_CONSTANTS } from "../../configs/constants.js";
 import escrowService from "../../services/escrow.service.js";
+import ledgerService from "../../services/ledger.service.js";
+import {
+  ACCEPTANCE_WINDOW_DAYS,
+  ESCROW_HOLD_DAYS,
+} from "../../configs/serverConfig.js";
+import { errorLogger } from "../../utils/loggers.js";
+
+const LIVE_ORDER_STATUSES = [
+  "pending_acceptance",
+  "active",
+  "pending_completion",
+  "completed",
+];
+
+function addDays(date, days) {
+  return new Date(new Date(date).getTime() + days * 24 * 60 * 60 * 1000);
+}
+
+function acceptanceDeadline(now = new Date()) {
+  return addDays(now, ACCEPTANCE_WINDOW_DAYS);
+}
+
+async function enrollmentContext({ serviceId, optionId, type, transaction }) {
+  const service = await db.Service.findOne({
+    where: { id: serviceId, status: "approved", isPaused: false },
+    include:
+      type === "timeline"
+        ? [
+            {
+              model: db.Timeline,
+              as: "timelines",
+              where: { id: optionId },
+              required: true,
+            },
+          ]
+        : [
+            {
+              model: db.Variant,
+              as: "variants",
+              where: { id: optionId },
+              required: true,
+            },
+          ],
+    transaction,
+  });
+  if (!service) {
+    throw new AppError(
+      409,
+      "This listing is no longer available",
+      true,
+      "Service not available",
+    );
+  }
+  const option =
+    type === "timeline" ? service.timelines?.[0] : service.variants?.[0];
+  if (!option) {
+    throw new AppError(
+      404,
+      "The selected option was not found",
+      true,
+      "Option not found",
+    );
+  }
+  return { service, option };
+}
+
+/**
+ * Capacity, registration deadline, archive state and duplicate enrollment are
+ * enforced before a payment intent is created and again inside the webhook,
+ * under a row lock, so concurrent buyers cannot overbook a cohort.
+ */
+export async function assertCanEnroll({
+  serviceId,
+  optionId,
+  type,
+  userId,
+  transaction = null,
+}) {
+  const { service, option } = await enrollmentContext({
+    serviceId,
+    optionId,
+    type,
+    transaction,
+  });
+
+  if (type === "timeline") {
+    if (option.isArchived) {
+      throw new AppError(
+        409,
+        "This course is archived and no longer accepts enrollments",
+        true,
+        "Timeline archived",
+      );
+    }
+    if (option.deadlineDate && new Date(option.deadlineDate) < new Date()) {
+      throw new AppError(
+        409,
+        "Registration for this course has closed",
+        true,
+        "Registration deadline passed",
+      );
+    }
+    if (option.maxParticipants) {
+      const enrolled = await db.Order.count({
+        where: {
+          relatedType: "timeline",
+          relatedId: option.id,
+          status: { [Op.in]: LIVE_ORDER_STATUSES },
+        },
+        transaction,
+        lock: transaction ? transaction.LOCK.UPDATE : undefined,
+      });
+      if (enrolled >= option.maxParticipants) {
+        throw new AppError(
+          409,
+          "This course is fully booked",
+          true,
+          "Timeline capacity reached",
+        );
+      }
+    }
+    if (userId) {
+      const duplicate = await db.Order.findOne({
+        where: {
+          userId,
+          relatedType: "timeline",
+          relatedId: option.id,
+          status: { [Op.in]: LIVE_ORDER_STATUSES },
+        },
+        transaction,
+      });
+      if (duplicate) {
+        throw new AppError(
+          409,
+          "You are already enrolled in this course",
+          true,
+          "Duplicate enrollment",
+        );
+      }
+    }
+  }
+
+  return { service, option };
+}
+
+function enrollmentDeadline(type, option, purchasedAt = new Date()) {
+  if (type === "timeline") {
+    return option.endDate ? new Date(option.endDate) : null;
+  }
+  if (option.deliveryTime === null || option.deliveryTime === undefined) {
+    return null;
+  }
+  return addDays(purchasedAt, Number(option.deliveryTime) || 0);
+}
+
 
 export async function getOrdersForSP(SPId, filters) {
   const orders = await orderRepository.getOrdersForSP(SPId, filters);
@@ -31,10 +186,11 @@ export async function payOrder(req) {
   const type = req.query.type;
   const idempotencyKey =
     req.get?.("idempotency-key") || req.headers?.["idempotency-key"];
-  const service = await orderRepository.getServiceForPayment({
+  const { service, option } = await assertCanEnroll({
     serviceId,
     optionId,
     type,
+    userId: req.auth.id,
   });
   const metadata = {
     serviceId,
@@ -42,17 +198,25 @@ export async function payOrder(req) {
     serviceProviderId: service.serviceProviderId,
     relatedType: type,
     relatedId: optionId,
+    deliveryDays:
+      type === "oneTime" ? Number(option.deliveryTime) || 0 : undefined,
+    timelineEndDate:
+      type === "timeline" && option.endDate
+        ? new Date(option.endDate).toISOString()
+        : undefined,
   };
-  const amount =
-    type === "timeline" ? service.timelines.price : service.variants.price;
+  const amount = type === "timeline" ? option.price : option.price;
   // // in the future subscription may go here
   if (amount === 0) {
     const t = await sequelize.transaction();
     try {
-      //free service
+      const now = new Date();
+      // Free services still go through provider acceptance.
       const orderData = {
         amount: 0,
-        status: "active",
+        status: "pending_acceptance",
+        acceptanceDeadline: acceptanceDeadline(now),
+        dueAt: enrollmentDeadline(type, option, now),
         userId: metadata.userId,
         serviceId: metadata.serviceId,
         serviceProviderId: service.serviceProviderId,
@@ -62,6 +226,7 @@ export async function payOrder(req) {
         currency: "eur",
       };
       const order = await orderRepository.createOrder(orderData, t);
+      await ledgerService.recordOrderPayment(order, t);
       const logData = {
         orderId: order.id,
         action: AUDIT_LOGS_CONSTANTS.ORDER_CREATE,
@@ -109,12 +274,296 @@ export async function serviceProviderCloseOrder({
     reason: "Order was closed by the service provider",
     actorSnapshot: user,
     oldValue: order.toJSON(),
-    newValue: { ...order.toJSON(), status: "completed" },
+    newValue: { ...order.toJSON(), status: "pending_completion" },
     actorType: AUDIT_LOGS_CONSTANTS.ACTOR_PROVIDER,
   };
-  await order.update({ status: "pending_completion" }, { transaction });
+  const now = new Date();
+  await order.update(
+    {
+      status: "pending_completion",
+      deliveredAt: now,
+      reviewEndsAt: addDays(now, ESCROW_HOLD_DAYS),
+    },
+    { transaction },
+  );
   await auditLogsRepository.createNewLogRecord(logData, transaction);
   return;
+}
+
+/**
+ * Provider accepts a paid/free order inside the 3-day window.
+ */
+export async function acceptOrder({ orderId, auth, user }) {
+  const transaction = await sequelize.transaction();
+  try {
+    const order = await db.Order.findOne({
+      where: {
+        id: orderId,
+        serviceProviderId: auth.relatedId,
+        status: "pending_acceptance",
+      },
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+    if (!order) {
+      throw new AppError(
+        404,
+        "Order not found or already handled",
+        true,
+        "Order not pending acceptance",
+      );
+    }
+    const oldValue = order.toJSON();
+    await order.update(
+      { status: "active", acceptedAt: new Date() },
+      { transaction },
+    );
+    await auditLogsRepository.createNewLogRecord(
+      {
+        orderId: order.id,
+        action: AUDIT_LOGS_CONSTANTS.ORDER_UPDATE,
+        reason: "Order accepted by the service provider",
+        actorSnapshot: user,
+        oldValue,
+        newValue: order.toJSON(),
+        actorType: AUDIT_LOGS_CONSTANTS.ACTOR_PROVIDER,
+      },
+      transaction,
+    );
+    await transaction.commit();
+    return order;
+  } catch (error) {
+    if (!transaction.finished) await transaction.rollback();
+    throw error;
+  }
+}
+
+async function refundOrderToClient({ order, reason, actorType, actorId, transaction }) {
+  const euros = Math.round(Number(order.amount) || 0) / 100;
+  let stripeRefundId = null;
+  if (
+    order.stripePaymentIntentId &&
+    /^pi_/.test(String(order.stripePaymentIntentId)) &&
+    stripeUtils.isStripeConfigured()
+  ) {
+    try {
+      const refund = await stripeUtils.createRefund({
+        paymentIntentId: order.stripePaymentIntentId,
+        reason: "requested_by_customer",
+        metadata: { orderId: order.id, reason },
+        idempotencyKey: `order-${order.id}-refund`,
+      });
+      stripeRefundId = refund.id;
+    } catch (error) {
+      errorLogger(
+        `Stripe refund failed for order ${order.id}; recording credit instead`,
+        error,
+      );
+    }
+  }
+  // Always record the client-side credit ledger entry; for Stripe refunds this
+  // keeps history complete, for free/dev orders it is the actual balance.
+  await ledgerService.recordRefundCredit(
+    { order, amount: euros, reason, actorType, actorId, stripeRefundId },
+    transaction,
+  );
+}
+
+/**
+ * Provider declines an order inside the 3-day window. Funds are returned to the
+ * client as card refund + ledger credit.
+ */
+export async function declineOrder({ orderId, auth, user, reason }) {
+  const transaction = await sequelize.transaction();
+  try {
+    const order = await db.Order.findOne({
+      where: {
+        id: orderId,
+        serviceProviderId: auth.relatedId,
+        status: "pending_acceptance",
+      },
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+    if (!order) {
+      throw new AppError(
+        404,
+        "Order not found or already handled",
+        true,
+        "Order not pending acceptance",
+      );
+    }
+    const oldValue = order.toJSON();
+    await order.update(
+      {
+        status: "cancelled",
+        declinedAt: new Date(),
+        cancelledAt: new Date(),
+        declineReason: reason || null,
+        cancellationReason: reason || "Declined by provider",
+      },
+      { transaction },
+    );
+    await refundOrderToClient({
+      order,
+      reason: reason || "Order declined by provider",
+      actorType: "provider",
+      actorId: auth.id,
+      transaction,
+    });
+    await auditLogsRepository.createNewLogRecord(
+      {
+        orderId: order.id,
+        action: AUDIT_LOGS_CONSTANTS.ORDER_UPDATE,
+        reason: `Order declined by provider: ${reason || "no reason"}`,
+        actorSnapshot: user,
+        oldValue,
+        newValue: order.toJSON(),
+        actorType: AUDIT_LOGS_CONSTANTS.ACTOR_PROVIDER,
+      },
+      transaction,
+    );
+    await transaction.commit();
+    return order;
+  } catch (error) {
+    if (!transaction.finished) await transaction.rollback();
+    throw error;
+  }
+}
+
+/**
+ * A client asks to cancel; the provider must agree (mutual cancellation).
+ */
+export async function requestCancellation({ orderId, userId, reason }) {
+  const order = await db.Order.findOne({ where: { id: orderId, userId } });
+  if (!order) throw new AppError(404, "Order not found", true, "Order not found");
+  if (!["pending_acceptance", "active"].includes(order.status)) {
+    throw new AppError(
+      409,
+      "This order can no longer be cancelled",
+      true,
+      "Order not cancellable",
+    );
+  }
+  await order.update({
+    cancellationRequestedAt: new Date(),
+    cancellationRequestedBy: "client",
+    cancellationReason: reason || null,
+  });
+  return order;
+}
+
+/**
+ * Provider agrees to a client cancellation request, or cancels on their own
+ * before delivery. Both paths return the client's money as credit.
+ */
+export async function cancelOrderMutually({ orderId, auth, user, reason }) {
+  const transaction = await sequelize.transaction();
+  try {
+    const order = await db.Order.findOne({
+      where: { id: orderId, serviceProviderId: auth.relatedId },
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+    if (!order) throw new AppError(404, "Order not found", true, "Order not found");
+    if (!["pending_acceptance", "active"].includes(order.status)) {
+      throw new AppError(
+        409,
+        "Only orders that have not been delivered can be cancelled",
+        true,
+        "Order not cancellable",
+      );
+    }
+    const oldValue = order.toJSON();
+    await order.update(
+      {
+        status: "cancelled",
+        cancelledAt: new Date(),
+        cancellationReason: reason || order.cancellationReason || "Mutual cancellation",
+      },
+      { transaction },
+    );
+    await refundOrderToClient({
+      order,
+      reason: reason || "Mutual cancellation",
+      actorType: "provider",
+      actorId: auth.id,
+      transaction,
+    });
+    await auditLogsRepository.createNewLogRecord(
+      {
+        orderId: order.id,
+        action: AUDIT_LOGS_CONSTANTS.ORDER_UPDATE,
+        reason: "Order cancelled by mutual agreement",
+        actorSnapshot: user,
+        oldValue,
+        newValue: order.toJSON(),
+        actorType: AUDIT_LOGS_CONSTANTS.ACTOR_PROVIDER,
+      },
+      transaction,
+    );
+    await transaction.commit();
+    return order;
+  } catch (error) {
+    if (!transaction.finished) await transaction.rollback();
+    throw error;
+  }
+}
+
+/**
+ * Cron: expire pending acceptances after the 3-day window.
+ */
+export async function expirePendingAcceptances() {
+  const cutoff = new Date();
+  const legacyCutoff = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000);
+  const orders = await db.Order.findAll({
+    where: {
+      status: "pending_acceptance",
+      [Op.or]: [
+        { acceptanceDeadline: { [Op.lte]: cutoff } },
+        {
+          acceptanceDeadline: null,
+          createdAt: { [Op.lte]: legacyCutoff },
+        },
+      ],
+    },
+    attributes: ["id"],
+  });
+  let expired = 0;
+  for (const row of orders) {
+    const transaction = await sequelize.transaction();
+    try {
+      const order = await db.Order.findByPk(row.id, {
+        transaction,
+        lock: transaction.LOCK.UPDATE,
+      });
+      if (!order || order.status !== "pending_acceptance") {
+        await transaction.commit();
+        continue;
+      }
+      await order.update(
+        {
+          status: "cancelled",
+          cancelledAt: new Date(),
+          cancellationReason: "Provider did not accept within 3 days",
+        },
+        { transaction },
+      );
+      await refundOrderToClient({
+        order,
+        reason: "Provider did not accept within 3 days",
+        actorType: "system",
+        actorId: null,
+        transaction,
+      });
+      await transaction.commit();
+      expired += 1;
+    } catch (error) {
+      if (!transaction.finished) await transaction.rollback();
+      errorLogger(`Failed to expire order ${row.id}:`, error);
+    }
+  }
+  return expired;
 }
 
 export async function getOrdersForClient(userId, filters) {
@@ -191,5 +640,11 @@ export const orderService = {
   payOrder,
   confirmClientOrder,
   checkIfUserBoughtService,
+  acceptOrder,
+  declineOrder,
+  requestCancellation,
+  cancelOrderMutually,
+  expirePendingAcceptances,
+  assertCanEnroll,
 };
 export default orderService;

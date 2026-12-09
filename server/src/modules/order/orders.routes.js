@@ -39,6 +39,23 @@ ordersRouter.get(
   orderController.getOrdersClient,
 );
 ordersRouter.get(
+  "/client/wallet",
+  jwtMiddleware.authenticateJwt,
+  orderController.getWallet,
+);
+ordersRouter.get(
+  "/client/ledger",
+  jwtMiddleware.authenticateJwt,
+  orderController.getLedger,
+);
+ordersRouter.get(
+  "/client/:orderId/invoice",
+  jwtMiddleware.authenticateJwt,
+  idHashedOrderIdParamValidator,
+  validateExpress,
+  orderController.downloadInvoice,
+);
+ordersRouter.get(
   "/client/:orderId",
   jwtMiddleware.authenticateJwt,
   orderController.getClientOrderDetail,
@@ -50,6 +67,34 @@ ordersRouter.post(
   validateExpress,
   orderController.confirmClientOrder,
 );
+ordersRouter.post(
+  "/client/:orderId/cancel",
+  jwtMiddleware.authenticateJwt,
+  idHashedOrderIdParamValidator,
+  validateExpress,
+  orderController.requestCancellation,
+);
+ordersRouter.post(
+  "/provider/:orderId/accept",
+  jwtMiddleware.authenticateJwt,
+  idHashedOrderIdParamValidator,
+  validateExpress,
+  orderController.acceptOrder,
+);
+ordersRouter.post(
+  "/provider/:orderId/decline",
+  jwtMiddleware.authenticateJwt,
+  idHashedOrderIdParamValidator,
+  validateExpress,
+  orderController.declineOrder,
+);
+ordersRouter.post(
+  "/provider/:orderId/cancel",
+  jwtMiddleware.authenticateJwt,
+  idHashedOrderIdParamValidator,
+  validateExpress,
+  orderController.cancelOrderMutually,
+);
 ordersRouter.get(
   "/provider/:orderId",
   jwtMiddleware.authenticateJwt,
@@ -58,6 +103,13 @@ ordersRouter.get(
 ordersRouter.get(
   "/serviceProvider/close/:orderId",
   jwtMiddleware.authenticateJwt,
+  orderController.serviceProviderCloseOrder,
+);
+ordersRouter.post(
+  "/serviceProvider/close/:orderId",
+  jwtMiddleware.authenticateJwt,
+  idHashedOrderIdParamValidator,
+  validateExpress,
   orderController.serviceProviderCloseOrder,
 );
 export default ordersRouter;

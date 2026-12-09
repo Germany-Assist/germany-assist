@@ -281,6 +281,7 @@ const messages = {
   "route.new-service-provider": "Neuer Dienstleister",
   "route.not-found": "Nicht gefunden",
   "route.notifications": "Benachrichtigungen",
+  "route.onboarding": "Erste Schritte",
   "route.order-details": "Bestelldetails",
   "route.orders": "Bestellungen",
   "route.privacy-policy": "Datenschutz",

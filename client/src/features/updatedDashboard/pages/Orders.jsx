@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, Outlet, useMatch } from "react-router-dom";
+import { Link, Outlet, useMatch, useSearchParams } from "react-router-dom";
 import {
   Search,
   ShoppingBag,
@@ -8,12 +8,17 @@ import {
   RefreshCw,
   ExternalLink,
   Calendar,
+  Check,
+  Clock,
+  Ban,
+  XCircle,
 } from "lucide-react";
+import { serviceProviderGetAllOrders } from "../../../api/serviceProviderApis";
 import {
-  serviceProviderGetAllOrders,
-  serviceProviderCloseOrder,
-} from "../../../api/serviceProviderApis";
-import {
+  acceptProviderOrder,
+  cancelProviderOrder,
+  completeProviderOrder,
+  declineProviderOrder,
   sendChatMessage,
   startOrderConversation,
 } from "../../../api/providerPortalApi";
@@ -48,6 +53,86 @@ const TABS = [
   { value: "disputed", labelKey: "home.disputed" },
 ];
 
+// Lets other pages deep-link into a filtered view, e.g.
+// /dashboard/orders?status=pending_acceptance.
+const TAB_FOR_STATUS = {
+  active: "active",
+  pending_acceptance: "pending",
+  pending_completion: "delivered",
+  completed: "completed",
+};
+
+function useDeadlineNow(active = true) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!active) return undefined;
+    const timer = window.setInterval(() => setNow(Date.now()), 30000);
+    return () => window.clearInterval(timer);
+  }, [active]);
+  return now;
+}
+
+function acceptanceCountdown(deadline, t, now) {
+  if (!deadline) return "";
+  const time = new Date(deadline).getTime();
+  if (Number.isNaN(time)) return "";
+  const ms = time - now;
+  if (ms <= 0) {
+    return t(
+      "provider.orders.acceptExpired",
+      "The acceptance window has passed — the order may be cancelled automatically.",
+    );
+  }
+  const totalMinutes = Math.floor(ms / 60000);
+  const days = Math.floor(totalMinutes / (60 * 24));
+  const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
+  const minutes = Math.max(1, totalMinutes % 60);
+  if (days > 0) {
+    return days === 1
+      ? t("provider.orders.acceptWithinDay", "Accept within {days} day {hours} h", {
+          days,
+          hours,
+        })
+      : t(
+          "provider.orders.acceptWithinDays",
+          "Accept within {days} days {hours} h",
+          { days, hours },
+        );
+  }
+  if (hours > 0) {
+    return t("provider.orders.acceptWithinHours", "Accept within {hours} h", {
+      hours,
+    });
+  }
+  return t("provider.orders.acceptWithinMinutes", "Accept within {minutes} min", {
+    minutes,
+  });
+}
+
+function Countdown({ deadline }) {
+  const t = useT();
+  const now = useDeadlineNow(Boolean(deadline));
+  const text = acceptanceCountdown(deadline, t, now);
+  if (!text) return null;
+  const expired = new Date(deadline).getTime() <= now;
+  return (
+    <span
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "4px",
+        fontSize: "10.5px",
+        fontWeight: 600,
+        color: expired ? C.red : C.warn,
+        lineHeight: 1.4,
+      }}
+    >
+      <Clock size={11} aria-hidden="true" />
+      {text}
+    </span>
+  );
+}
+
 function status(order) {
   if (
     order.dispute &&
@@ -77,7 +162,9 @@ export default function Orders() {
   const t = useT();
   const { snack, showSnack } = useSnack();
   const detailMatch = useMatch("/dashboard/orders/:orderId");
-  const [tab, setTab] = useState("all");
+  const [searchParams] = useSearchParams();
+  const statusParam = searchParams.get("status") || "";
+  const [tab, setTab] = useState(() => TAB_FOR_STATUS[statusParam] || "all");
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [orders, setOrders] = useState([]);
@@ -88,6 +175,18 @@ export default function Orders() {
   const [deliveryNote, setDeliveryNote] = useState("");
   const [working, setWorking] = useState(false);
   const [noteStatus, setNoteStatus] = useState("");
+  const [busyId, setBusyId] = useState("");
+  const [declineTarget, setDeclineTarget] = useState(null);
+  const [declineReason, setDeclineReason] = useState("");
+  const [declineError, setDeclineError] = useState("");
+  const [cancelTarget, setCancelTarget] = useState(null);
+  const [cancelReason, setCancelReason] = useState("");
+  const [dialogWorking, setDialogWorking] = useState(false);
+
+  useEffect(() => {
+    const nextTab = TAB_FOR_STATUS[statusParam];
+    if (nextTab) setTab(nextTab);
+  }, [statusParam]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -164,7 +263,7 @@ export default function Orders() {
           noteSkipped = true;
         }
       }
-      await serviceProviderCloseOrder(actionOrder.orderId);
+      await completeProviderOrder(actionOrder.orderId);
       showSnack(
         noteSkipped
           ? t("provider.orders.submittedNoChat")
@@ -177,6 +276,68 @@ export default function Orders() {
       showSnack(errorText(err, t), "error");
     } finally {
       setWorking(false);
+    }
+  };
+
+  const acceptOrder = async (order) => {
+    if (!order) return;
+    setBusyId(order.orderId);
+    try {
+      await acceptProviderOrder(order.orderId);
+      showSnack(t("provider.orders.accepted", "Order accepted."));
+      await load(meta.page);
+    } catch (err) {
+      showSnack(errorText(err, t), "error");
+    } finally {
+      setBusyId("");
+    }
+  };
+
+  const submitDecline = async () => {
+    if (!declineTarget) return;
+    const reason = declineReason.trim();
+    if (reason.length < 3) {
+      setDeclineError(
+        t(
+          "provider.orders.declineReasonRequired",
+          "Add a short reason so the client knows why.",
+        ),
+      );
+      return;
+    }
+    setDialogWorking(true);
+    setDeclineError("");
+    try {
+      await declineProviderOrder(declineTarget.orderId, reason);
+      showSnack(t("provider.orders.declined", "Order declined and refunded."));
+      setDeclineTarget(null);
+      setDeclineReason("");
+      await load(meta.page);
+    } catch (err) {
+      setDeclineError(errorText(err, t));
+    } finally {
+      setDialogWorking(false);
+    }
+  };
+
+  const submitCancel = async () => {
+    if (!cancelTarget) return;
+    setDialogWorking(true);
+    try {
+      await cancelProviderOrder(
+        cancelTarget.orderId,
+        cancelReason.trim() || undefined,
+      );
+      showSnack(
+        t("provider.orders.cancelled", "Order cancelled and client refunded."),
+      );
+      setCancelTarget(null);
+      setCancelReason("");
+      await load(meta.page);
+    } catch (err) {
+      showSnack(errorText(err, t), "error");
+    } finally {
+      setDialogWorking(false);
     }
   };
 
@@ -393,7 +554,58 @@ export default function Orders() {
                           borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                         }}
                       >
-                        <Badge tone={st.tone}>{t(st.labelKey)}</Badge>
+                        <div
+                          style={{
+                            display: "grid",
+                            gap: "4px",
+                            justifyItems: "start",
+                          }}
+                        >
+                          <Badge tone={st.tone}>{t(st.labelKey)}</Badge>
+                          {order.status === "pending_acceptance" && (
+                            <Countdown deadline={order.acceptanceDeadline} />
+                          )}
+                          {order.status === "active" && order.dueAt && (
+                            <span
+                              style={{ fontSize: "10.5px", color: C.muted }}
+                            >
+                              {t(
+                                "provider.orders.completeBy",
+                                "Complete by {date}",
+                                { date: formatDate(order.dueAt) },
+                              )}
+                            </span>
+                          )}
+                          {order.status === "pending_completion" &&
+                            order.reviewEndsAt && (
+                              <span
+                                style={{ fontSize: "10.5px", color: C.muted }}
+                              >
+                                {t(
+                                  "provider.orders.reviewEnds",
+                                  "Client review ends {date}",
+                                  { date: formatDate(order.reviewEndsAt) },
+                                )}
+                              </span>
+                            )}
+                          {order.cancellationRequestedBy === "client" &&
+                            !["cancelled", "refunded"].includes(
+                              order.status,
+                            ) && (
+                              <span
+                                style={{
+                                  fontSize: "10.5px",
+                                  fontWeight: 600,
+                                  color: C.warn,
+                                }}
+                              >
+                                {t(
+                                  "provider.orders.cancellationRequested",
+                                  "Client requested cancellation",
+                                )}
+                              </span>
+                            )}
+                        </div>
                       </td>
                       <td
                         style={{
@@ -408,6 +620,50 @@ export default function Orders() {
                             flexWrap: "wrap",
                           }}
                         >
+                          {order.status === "pending_acceptance" && (
+                            <>
+                              <Button
+                                variant="primary"
+                                icon={Check}
+                                loading={busyId === order.orderId}
+                                onClick={() => acceptOrder(order)}
+                                style={{ padding: "5px 9px", fontSize: "11px" }}
+                              >
+                                {t("provider.orders.accept", "Accept order")}
+                              </Button>
+                              <Button
+                                variant="danger"
+                                icon={XCircle}
+                                onClick={() => {
+                                  setDeclineTarget(order);
+                                  setDeclineReason("");
+                                  setDeclineError("");
+                                }}
+                                style={{ padding: "5px 9px", fontSize: "11px" }}
+                              >
+                                {t("provider.orders.decline", "Decline")}
+                              </Button>
+                            </>
+                          )}
+                          {order.cancellationRequestedBy === "client" &&
+                            !["cancelled", "refunded"].includes(
+                              order.status,
+                            ) && (
+                              <Button
+                                variant="danger"
+                                icon={Ban}
+                                onClick={() => {
+                                  setCancelTarget(order);
+                                  setCancelReason("");
+                                }}
+                                style={{ padding: "5px 9px", fontSize: "11px" }}
+                              >
+                                {t(
+                                  "provider.orders.agreeCancel",
+                                  "Agree to cancel",
+                                )}
+                              </Button>
+                            )}
                           {order.status === "active" && (
                               <Button
                                 variant="success"
@@ -553,6 +809,148 @@ export default function Orders() {
           </Button>
           <Button variant="success" loading={working} onClick={closeOrder}>
             {t("provider.orders.confirmDelivery")}
+          </Button>
+        </div>
+      </Modal>
+      <Modal
+        open={Boolean(declineTarget)}
+        onClose={() => setDeclineTarget(null)}
+        title={t("provider.orders.declineTitle", "Decline this order?")}
+        subtitle={t(
+          "provider.orders.declineSubtitle",
+          "The client is refunded in full. Tell them what was missing so they can adjust the request.",
+        )}
+        width={480}
+      >
+        <ErrorBox>{declineError}</ErrorBox>
+        <div style={{ fontSize: "12.5px", color: C.muted, lineHeight: 1.6 }}>
+          {t(
+            "provider.orders.declineIntro",
+            "Declining {service} for {client} closes the order and releases the escrow back to the client.",
+            {
+              service:
+                declineTarget?.serviceTitle || t("provider.common.service"),
+              client:
+                declineTarget?.client?.name || t("provider.common.theClient"),
+            },
+          )}
+        </div>
+        <div style={{ marginTop: "12px" }}>
+          <Field
+            label={t("provider.orders.declineReasonLabel", "Reason")}
+            hint={t(
+              "provider.orders.declineReasonHint",
+              "Required. This is shared with the client.",
+            )}
+            required
+          >
+            <Textarea
+              rows={3}
+              value={declineReason}
+              maxLength={400}
+              onChange={(event) => setDeclineReason(event.target.value)}
+              placeholder={t(
+                "provider.orders.declineReasonPlaceholder",
+                "e.g. The requested date is outside my availability.",
+              )}
+            />
+          </Field>
+        </div>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            gap: "8px",
+            marginTop: "18px",
+            flexWrap: "wrap",
+          }}
+        >
+          <Button variant="secondary" onClick={() => setDeclineTarget(null)}>
+            {t("common.cancel")}
+          </Button>
+          <Button
+            variant="danger"
+            loading={dialogWorking}
+            onClick={submitDecline}
+          >
+            {t("provider.orders.declineConfirm", "Decline and refund")}
+          </Button>
+        </div>
+      </Modal>
+
+      <Modal
+        open={Boolean(cancelTarget)}
+        onClose={() => setCancelTarget(null)}
+        title={t("provider.orders.cancelTitle", "Agree to cancel this order?")}
+        subtitle={t(
+          "provider.orders.cancelSubtitle",
+          "The client asked to cancel. Confirming refunds the escrow and closes the order.",
+        )}
+        width={480}
+      >
+        <div style={{ fontSize: "12.5px", color: C.muted, lineHeight: 1.6 }}>
+          {t(
+            "provider.orders.cancelIntro",
+            "{client} asked to cancel {service}. You can add a short note for the record.",
+            {
+              service:
+                cancelTarget?.serviceTitle || t("provider.common.service"),
+              client: cancelTarget?.client?.name || t("provider.common.theClient"),
+            },
+          )}
+        </div>
+        {cancelTarget?.cancellationReason && (
+          <div
+            style={{
+              marginTop: "10px",
+              fontSize: "12px",
+              color: C.text,
+              background: C.light,
+              border: `1px solid ${C.border}`,
+              borderRadius: "8px",
+              padding: "9px 11px",
+              lineHeight: 1.55,
+            }}
+          >
+            {t("provider.orders.clientReason", "Client's reason: {reason}", {
+              reason: cancelTarget.cancellationReason,
+            })}
+          </div>
+        )}
+        <div style={{ marginTop: "12px" }}>
+          <Field
+            label={t("provider.orders.cancelNoteLabel", "Note (optional)")}
+          >
+            <Textarea
+              rows={2}
+              value={cancelReason}
+              maxLength={400}
+              onChange={(event) => setCancelReason(event.target.value)}
+            />
+          </Field>
+        </div>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            gap: "8px",
+            marginTop: "18px",
+            flexWrap: "wrap",
+          }}
+        >
+          <Button variant="secondary" onClick={() => setCancelTarget(null)}>
+            {t("provider.orders.keepOrder", "Keep order")}
+          </Button>
+          <Button
+            variant="danger"
+            icon={Ban}
+            loading={dialogWorking}
+            onClick={submitCancel}
+          >
+            {t(
+              "provider.orders.agreeCancelRefund",
+              "Agree to cancel and refund",
+            )}
           </Button>
         </div>
       </Modal>

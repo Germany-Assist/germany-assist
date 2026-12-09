@@ -29,6 +29,22 @@ router.get(
   verificationRequestController.getAllProvider,
 ); // List profiles status requests
 
+// -------------------- Client --------------------
+router.post(
+  "/client",
+  multerUpload.fields([
+    { name: "verificationImage", maxCount: 4 },
+    { name: "verificationDocument", maxCount: 4 },
+  ]),
+  jwtUtils.authenticateJwt,
+  verificationRequestController.createClient,
+);
+router.get(
+  "/client/profile",
+  jwtUtils.authenticateJwt,
+  verificationRequestController.getAllClient,
+);
+
 // -------------------- Admin --------------------
 router.get(
   "/admin",

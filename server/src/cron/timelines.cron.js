@@ -35,17 +35,27 @@ const timelinesClosingCron = cron.schedule("0 * * * * *", async () => {
       return;
     }
 
-    const closedOrder = await db.Order.update(
-      { status: "pending_completion" },
+    const now = new Date();
+    const reviewEndsAt = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000);
+    await db.Order.update(
+      {
+        status: "pending_completion",
+        deliveredAt: now,
+        reviewEndsAt,
+      },
       {
         where: { id: orders.map((o) => o.id) },
         transaction,
         returning: true,
       },
     );
-    await notificationQueue.add(NOTIFICATION_EVENTS.ORDER.CLOSED, {
-      orderId: closedOrder.id,
-    });
+    await Promise.all(
+      orders.map((order) =>
+        notificationQueue.add(NOTIFICATION_EVENTS.ORDER.CLOSED, {
+          orderId: order.id,
+        }),
+      ),
+    );
     const logsData = orders.map((order) => ({
       orderId: order.id,
       action: AUDIT_LOGS_CONSTANTS.ORDER_UPDATE, // ideally a constant

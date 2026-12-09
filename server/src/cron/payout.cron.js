@@ -19,7 +19,13 @@ const payoutCron = cron.schedule("0 * * * * *", async () => {
     const orders = await db.Order.findAll({
       where: {
         status: "pending_completion",
-        updatedAt: { [Op.lte]: cutoff },
+        [Op.or]: [
+          { reviewEndsAt: { [Op.lte]: new Date() } },
+          {
+            reviewEndsAt: null,
+            updatedAt: { [Op.lte]: cutoff },
+          },
+        ],
         id: {
           [Op.notIn]: sequelize.literal(`(
             SELECT "order_id"

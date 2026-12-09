@@ -4,6 +4,7 @@ import hashIdUtil from "../../utils/hashId.util.js";
 import { AppError } from "../../utils/error.class.js";
 import commentMappers from "./comment.mapper.js";
 import { uploadTimelineMedia } from "../timeline/timeline.media.js";
+import { maskContactInfo } from "../../utils/contactMask.util.js";
 
 const PROVIDER_ROLES = ["service_provider_root", "service_provider_rep"];
 const LIVE_ORDER_STATUSES = ["active", "pending_completion", "completed"];
@@ -106,7 +107,7 @@ async function createNewComment(body, auth, t, files = []) {
     userId: auth.id,
     parentId: parentId || null,
     postId,
-    body: body.commentBody,
+    body: maskContactInfo(body.commentBody).text,
   };
 
   const created = await db.Comment.create(data, { transaction: t });

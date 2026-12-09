@@ -11,7 +11,7 @@ import s3Utils, { generateDownloadUrl } from "../configs/s3Configs.js";
  * URL is generated whenever the owning record is read.
  */
 export const MAX_ATTACHMENTS = 5;
-export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
+export const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
 
 const BLOCKED_EXTENSIONS = new Set([
   ".app",
@@ -27,6 +27,24 @@ const BLOCKED_EXTENSIONS = new Set([
   ".scr",
   ".sh",
   ".vbs",
+]);
+
+// Strict allow-list for evidence, deliverables and chat files: PDF, JPG, PNG
+// (plus WebP, which our own image pipeline emits). Anything else is rejected
+// instead of relying on a blocklist of dangerous extensions.
+const ALLOWED_EXTENSIONS = new Set([
+  ".pdf",
+  ".jpg",
+  ".jpeg",
+  ".png",
+  ".webp",
+]);
+const ALLOWED_MIME_TYPES = new Set([
+  "application/pdf",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "application/octet-stream",
 ]);
 
 export function mediaTypeFor(mimeType, fileName) {
@@ -73,16 +91,25 @@ export function validateAttachments(files = [], { noun = "response" } = {}) {
     if (size > MAX_ATTACHMENT_BYTES) {
       throw new AppError(
         413,
-        "Each attachment must be 10 MB or smaller",
+        "Each attachment must be 5 MB or smaller",
         true,
-        "Each attachment must be 10 MB or smaller",
+        "Each attachment must be 5 MB or smaller",
       );
     }
     const ext = path.extname(String(file.originalname || "")).toLowerCase();
-    if (BLOCKED_EXTENSIONS.has(ext)) {
+    const mime = String(file.mimetype || "").toLowerCase();
+    if (BLOCKED_EXTENSIONS.has(ext) || !ALLOWED_EXTENSIONS.has(ext)) {
       throw new AppError(
         422,
+        "Only PDF, JPG and PNG files are allowed",
+        true,
         "This file type is not allowed",
+      );
+    }
+    if (mime && !ALLOWED_MIME_TYPES.has(mime)) {
+      throw new AppError(
+        422,
+        "Only PDF, JPG and PNG files are allowed",
         true,
         "This file type is not allowed",
       );

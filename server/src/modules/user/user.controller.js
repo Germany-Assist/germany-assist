@@ -1,6 +1,7 @@
 import authDomain from "../auth/auth.domain.js";
 import userDomain from "./user.domain.js";
 import userServices from "./user.services.js";
+import authUtil from "../../utils/authorize.util.js";
 export async function createClientController(req, res, next) {
   try {
     const result = await userServices.registerClient(req.body, req.files);
@@ -60,6 +61,24 @@ export async function updateImage(req, res, next) {
     next(error);
   }
 }
+export async function getOnboarding(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, ["client"]);
+    res.send(await userServices.getOnboarding(req.auth.id));
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function saveOnboarding(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, ["client"]);
+    res.send(await userServices.saveOnboarding(req.auth.id, req.body));
+  } catch (error) {
+    next(error);
+  }
+}
+
 const userController = {
   getReps,
   getAllUsers,
@@ -67,5 +86,7 @@ const userController = {
   createAdminController,
   createRepController,
   createClientController,
+  getOnboarding,
+  saveOnboarding,
 };
 export default userController;

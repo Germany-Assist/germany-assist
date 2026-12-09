@@ -15,8 +15,10 @@ import {
 } from "lucide-react";
 import {
   confirmClientOrder,
+  downloadClientInvoice,
   fetchClientOrderDetail,
   openNewDispute,
+  requestOrderCancellation,
 } from "../../../../api/clientUserApis";
 import DisputeModal from "../../../../components/ui/dashboard/DisputeModal";
 import { useT } from "../../../../i18n/index.jsx";
@@ -59,6 +61,8 @@ export default function ClientOrderDetail() {
   const [disputeOpen, setDisputeOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const [notice, setNotice] = useState("");
   const [noticeTone, setNoticeTone] = useState("success");
   const [reloadKey, setReloadKey] = useState(0);
@@ -109,8 +113,7 @@ export default function ClientOrderDetail() {
     }
   };
 
-  const handleConfirmDelivery = async () => {
-    setConfirming(true);
+  const handleConfirmDelivery = async () => {    setConfirming(true);
     setNotice("");
     setNoticeTone("success");
     try {
@@ -123,6 +126,52 @@ export default function ClientOrderDetail() {
       setNotice(errorText(err, t("client.orderDetail.confirmDeliveryError"), t));
     } finally {
       setConfirming(false);
+    }
+  };
+
+  const handleRequestCancellation = async () => {
+    setCancelling(true);
+    setNotice("");
+    try {
+      await requestOrderCancellation(order.orderId, "Requested by client");
+      setNoticeTone("success");
+      setNotice(
+        t(
+          "client.orderDetail.cancellationRequested",
+          "Cancellation requested. The provider must agree before the order is cancelled and refunded.",
+        ),
+      );
+      setReloadKey((key) => key + 1);
+    } catch (err) {
+      setNoticeTone("error");
+      setNotice(
+        errorText(err, t("client.orderDetail.cancelError", "Could not request cancellation"), t),
+      );
+    } finally {
+      setCancelling(false);
+    }
+  };
+
+  const handleInvoice = async () => {
+    setDownloading(true);
+    setNotice("");
+    try {
+      const blob = await downloadClientInvoice(order.orderId);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `invoice-${order.orderId}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setNoticeTone("error");
+      setNotice(
+        errorText(err, t("client.orderDetail.invoiceError", "Invoice is not available yet"), t),
+      );
+    } finally {
+      setDownloading(false);
     }
   };
 
@@ -414,6 +463,85 @@ export default function ClientOrderDetail() {
           </div>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader
+          title={t("client.orderDetail.timelineTitle", "Order timeline")}
+          description={t(
+            "client.orderDetail.timelineDescription",
+            "Acceptance, delivery and the review window for this order.",
+          )}
+          actions={
+            <Button
+              variant="secondary"
+              loading={downloading}
+              onClick={handleInvoice}
+            >
+              {t("client.orderDetail.invoice", "Download invoice")}
+            </Button>
+          }
+        />
+        <dl className="grid gap-5 p-5 sm:grid-cols-2">
+          {order.acceptanceDeadline &&
+            order.status === "pending_acceptance" && (
+              <Detail
+                label={t(
+                  "client.orderDetail.acceptanceDeadline",
+                  "Provider accepts by",
+                )}
+                value={formatDateTime(order.acceptanceDeadline)}
+                icon={CalendarClock}
+              />
+            )}
+          {order.dueAt && (
+            <Detail
+              label={t("client.orderDetail.dueAt", "Completion deadline")}
+              value={formatDateTime(order.dueAt)}
+              icon={CalendarClock}
+            />
+          )}
+          {order.deliveredAt && (
+            <Detail
+              label={t("client.orderDetail.deliveredAt", "Delivered")}
+              value={formatDateTime(order.deliveredAt)}
+            />
+          )}
+          {order.reviewEndsAt && order.status === "pending_completion" && (
+            <Detail
+              label={t("client.orderDetail.reviewEndsAt", "Review window ends")}
+              value={formatDateTime(order.reviewEndsAt)}
+            />
+          )}
+        </dl>
+        {order.cancellationRequestedBy === "client" ? (
+          <div className="border-t border-paper-line px-5 py-4">
+            <InlineNotice tone="warning">
+              {t(
+                "client.orderDetail.cancellationPending",
+                "Cancellation requested. Waiting for the provider to agree.",
+              )}
+            </InlineNotice>
+          </div>
+        ) : (
+          ["pending_acceptance", "active"].includes(order.status) && (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-paper-line px-5 py-4">
+              <p className="text-sm text-ink-500">
+                {t(
+                  "client.orderDetail.cancelHint",
+                  "Cancellation is mutual: the provider must agree, then your money returns as credit.",
+                )}
+              </p>
+              <Button
+                variant="danger"
+                loading={cancelling}
+                onClick={handleRequestCancellation}
+              >
+                {t("client.orderDetail.requestCancellation", "Request cancellation")}
+              </Button>
+            </div>
+          )
+        )}
+      </Card>
 
       <Card>
         <CardHeader

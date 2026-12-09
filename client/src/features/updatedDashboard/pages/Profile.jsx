@@ -13,11 +13,17 @@ import {
   Briefcase,
   ShieldCheck,
   RefreshCw,
+  Award,
+  Building2,
+  Globe2,
 } from "lucide-react";
 import { useProfile } from "../../../contexts/ProfileContext";
+import { useMeta } from "../../../contexts/MetadataContext";
 import { useT } from "../../../i18n";
 import {
-  getProviderProfile,
+  getMyBadges,
+  getMyProviderProfile,
+  getVerificationProfile,
   updateProviderProfile,
 } from "../../../api/providerPortalApi";
 import { getAllServices } from "../../../api/serviceProviderApis";
@@ -29,11 +35,13 @@ import {
   Button,
   Input,
   Textarea,
+  Select,
   Field,
   Tabs,
   Loading,
   ErrorBox,
   Modal,
+  formatDate,
   useSnack,
   errorText,
   C,
@@ -48,22 +56,35 @@ const serviceStatusKey = (status) =>
     archived: "provider.status.archived",
   })[status] || status;
 
+const EMPTY_FORM = {
+  name: "",
+  about: "",
+  phoneNumber: "",
+  email: "",
+  type: "freelancer",
+  legalName: "",
+  registrationNumber: "",
+  vatId: "",
+  legalAddress: "",
+  city: "",
+  country: "",
+  timezone: "",
+};
+
 export default function Profile() {
   const t = useT();
   const { profile, fetchProfile } = useProfile();
+  const { categories } = useMeta();
   const { snack, showSnack } = useSnack();
   const [provider, setProvider] = useState(null);
   const [services, setServices] = useState([]);
+  const [badges, setBadges] = useState([]);
+  const [verification, setVerification] = useState([]);
   const [tab, setTab] = useState("general");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [editOpen, setEditOpen] = useState(false);
-  const [form, setForm] = useState({
-    name: "",
-    about: "",
-    phoneNumber: "",
-    email: "",
-  });
+  const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
 
@@ -75,17 +96,46 @@ export default function Profile() {
     setLoading(true);
     setError("");
     try {
-      const [providerData, serviceData] = await Promise.all([
-        getProviderProfile(profile.relatedId),
-        getAllServices({ limit: 100, page: 1 }),
-      ]);
+      const [providerResult, serviceResult, badgeResult, verificationResult] =
+        await Promise.allSettled([
+          getMyProviderProfile(),
+          getAllServices({ limit: 100, page: 1 }),
+          getMyBadges(),
+          getVerificationProfile(),
+        ]);
+      if (providerResult.status !== "fulfilled") {
+        throw providerResult.reason;
+      }
+      const providerData = providerResult.value;
       setProvider(providerData);
-      setServices(serviceData.data || []);
+      setServices(
+        serviceResult.status === "fulfilled"
+          ? serviceResult.value.data || []
+          : [],
+      );
+      setBadges(
+        badgeResult.status === "fulfilled"
+          ? badgeResult.value?.data || []
+          : [],
+      );
+      setVerification(
+        verificationResult.status === "fulfilled"
+          ? verificationResult.value?.data || []
+          : [],
+      );
       setForm({
         name: providerData.name || "",
         about: providerData.about || "",
         phoneNumber: providerData.phoneNumber || "",
         email: providerData.email || "",
+        type: providerData.type || "freelancer",
+        legalName: providerData.legalName || "",
+        registrationNumber: providerData.registrationNumber || "",
+        vatId: providerData.vatId || "",
+        legalAddress: providerData.legalAddress || "",
+        city: providerData.city || "",
+        country: providerData.country || "",
+        timezone: providerData.timezone || "",
       });
     } catch (err) {
       setError(errorText(err, t));
@@ -143,6 +193,32 @@ export default function Profile() {
   const activeServices = services.filter(
     (service) => service.status === "approved" && !service.isPaused,
   );
+
+  const categoryRows = verification
+    .filter(
+      (request) =>
+        request.type === "category" && request.status === "approved",
+    )
+    .sort(
+      (a, b) =>
+        Number(b.isPrimary !== false) - Number(a.isPrimary !== false),
+    )
+    .map((request) => {
+      const match = (categories || []).find(
+        (category) => category.id === request.relatedId,
+      );
+      return {
+        ...request,
+        label:
+          match?.label ||
+          match?.title ||
+          t("provider.profile.unknownCategory", "Category"),
+      };
+    });
+
+  const locationLine = [provider?.city, provider?.country]
+    .filter(Boolean)
+    .join(", ");
 
   return (
     <div style={{ animation: "fadeUp 0.3s ease both" }}>
@@ -226,8 +302,10 @@ export default function Profile() {
               )}
               <Badge tone="blue">
                 {provider?.type === "company"
-                  ? t("provider.profile.registeredCompany")
-                  : t("provider.profile.freelancer")}
+                  ? t("provider.profile.registeredCompany", "Company")
+                  : provider?.type === "school"
+                    ? t("provider.profile.school", "School")
+                    : t("provider.profile.freelancer", "Freelance")}
               </Badge>
             </div>
             <div
@@ -240,6 +318,28 @@ export default function Profile() {
                 color: C.muted,
               }}
             >
+              {locationLine && (
+                <span
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "4px",
+                  }}
+                >
+                  <MapPin size={12} /> {locationLine}
+                </span>
+              )}
+              {provider?.timezone && (
+                <span
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "4px",
+                  }}
+                >
+                  <Globe2 size={12} /> {provider.timezone}
+                </span>
+              )}
               <span
                 style={{
                   display: "inline-flex",
@@ -355,8 +455,10 @@ export default function Profile() {
                   label={t("provider.profile.providerType")}
                   value={
                     provider?.type === "company"
-                      ? t("provider.profile.registeredCompany")
-                      : t("provider.profile.freelancer")
+                      ? t("provider.profile.registeredCompany", "Company")
+                      : provider?.type === "school"
+                        ? t("provider.profile.school", "School")
+                        : t("provider.profile.freelancer", "Freelance")
                   }
                 />
                 <InfoRow
@@ -378,6 +480,100 @@ export default function Profile() {
                   }
                 />
               </div>
+              {(provider?.legalName ||
+                provider?.registrationNumber ||
+                provider?.vatId ||
+                provider?.legalAddress ||
+                provider?.city ||
+                provider?.country ||
+                provider?.timezone) && (
+                <div
+                  style={{
+                    borderTop: `1px solid ${C.border}`,
+                    paddingTop: "11px",
+                    display: "grid",
+                    gap: "9px",
+                  }}
+                >
+                  <div
+                    style={{
+                      fontSize: "10px",
+                      fontWeight: 700,
+                      color: C.muted,
+                      textTransform: "uppercase",
+                      letterSpacing: "0.06em",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "5px",
+                    }}
+                  >
+                    <Building2 size={11} aria-hidden="true" />
+                    {t(
+                      "provider.profile.locationLegal",
+                      "Location & legal entity",
+                    )}
+                  </div>
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "1fr 1fr",
+                      gap: "10px",
+                    }}
+                  >
+                    {provider?.legalName && (
+                      <InfoRow
+                        label={t(
+                          "provider.profile.legalName",
+                          "Registered legal name",
+                        )}
+                        value={provider.legalName}
+                      />
+                    )}
+                    {provider?.registrationNumber && (
+                      <InfoRow
+                        label={t(
+                          "provider.profile.registrationNumber",
+                          "Registration number",
+                        )}
+                        value={provider.registrationNumber}
+                      />
+                    )}
+                    {provider?.vatId && (
+                      <InfoRow
+                        label={t("provider.profile.vatId", "VAT ID")}
+                        value={provider.vatId}
+                      />
+                    )}
+                    {provider?.legalAddress && (
+                      <InfoRow
+                        label={t(
+                          "provider.profile.legalAddress",
+                          "Registered address",
+                        )}
+                        value={provider.legalAddress}
+                      />
+                    )}
+                    {provider?.city && (
+                      <InfoRow
+                        label={t("provider.profile.city", "City")}
+                        value={provider.city}
+                      />
+                    )}
+                    {provider?.country && (
+                      <InfoRow
+                        label={t("provider.profile.country", "Country")}
+                        value={provider.country}
+                      />
+                    )}
+                    {provider?.timezone && (
+                      <InfoRow
+                        label={t("provider.profile.timezone", "Timezone")}
+                        value={provider.timezone}
+                      />
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           </Card>
 
@@ -409,6 +605,188 @@ export default function Profile() {
                 />
               </div>
             </Card>
+            <Card>
+              <CardHeader
+                title={t("provider.profile.badgesTitle", "Badges")}
+                subtitle={t(
+                  "provider.profile.badgesHint",
+                  "Qualification badges stay active while the credential is valid; performance badges are re-evaluated regularly.",
+                )}
+              />
+              <div
+                style={{
+                  padding: "13px 16px",
+                  display: "grid",
+                  gap: "10px",
+                }}
+              >
+                {badges.length === 0 ? (
+                  <div style={{ fontSize: "12px", color: C.muted, lineHeight: 1.5 }}>
+                    {t(
+                      "provider.dashboard.noBadges",
+                      "No badges yet — complete verification to earn qualification badges",
+                    )}
+                  </div>
+                ) : (
+                  badges.map((badge) => (
+                    <div
+                      key={badge.id || badge.key || badge.name}
+                      style={{
+                        display: "flex",
+                        gap: "9px",
+                        alignItems: "flex-start",
+                      }}
+                    >
+                      <span
+                        aria-hidden="true"
+                        style={{
+                          width: "28px",
+                          height: "28px",
+                          borderRadius: "8px",
+                          background: C.soft,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          fontSize: "14px",
+                          flexShrink: 0,
+                        }}
+                      >
+                        {badge.icon || "🏅"}
+                      </span>
+                      <div style={{ minWidth: 0 }}>
+                        <div
+                          style={{
+                            display: "flex",
+                            gap: "6px",
+                            alignItems: "center",
+                            flexWrap: "wrap",
+                          }}
+                        >
+                          <span style={{ fontSize: "12.5px", fontWeight: 600 }}>
+                            {badge.name || badge.key}
+                          </span>
+                          <Badge
+                            tone={
+                              badge.kind === "performance" ? "warn" : "green"
+                            }
+                          >
+                            {badge.kind === "performance"
+                              ? t(
+                                  "provider.profile.performanceBadge",
+                                  "Performance",
+                                )
+                              : t(
+                                  "provider.profile.qualificationBadge",
+                                  "Qualification",
+                                )}
+                          </Badge>
+                        </div>
+                        {badge.description && (
+                          <div
+                            style={{
+                              fontSize: "11px",
+                              color: C.muted,
+                              lineHeight: 1.5,
+                              marginTop: "2px",
+                            }}
+                          >
+                            {badge.description}
+                          </div>
+                        )}
+                        <div
+                          style={{
+                            fontSize: "10.5px",
+                            color: C.muted,
+                            marginTop: "3px",
+                          }}
+                        >
+                          {badge.awardedAt &&
+                            t(
+                              "provider.profile.badgeAwarded",
+                              "Awarded {date}",
+                              { date: formatDate(badge.awardedAt) },
+                            )}
+                          {badge.awardedAt && badge.expiresAt ? " · " : ""}
+                          {badge.expiresAt &&
+                            t("provider.profile.badgeExpires", "Expires {date}", {
+                              date: formatDate(badge.expiresAt),
+                            })}
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </Card>
+
+            <Card>
+              <CardHeader
+                title={t(
+                  "provider.profile.categoriesTitle",
+                  "Verification categories",
+                )}
+                subtitle={t(
+                  "provider.profile.categoriesHint",
+                  "Approved categories you are verified for. Your primary category is shown first.",
+                )}
+              />
+              <div
+                style={{
+                  padding: "13px 16px",
+                  display: "grid",
+                  gap: "8px",
+                }}
+              >
+                {categoryRows.length === 0 ? (
+                  <div style={{ fontSize: "12px", color: C.muted }}>
+                    {t(
+                      "provider.profile.noCategories",
+                      "No approved categories yet.",
+                    )}{" "}
+                    <Link
+                      to="/dashboard/verification"
+                      style={{ color: C.blue }}
+                    >
+                      {t(
+                        "provider.profile.startVerification",
+                        "Start verification",
+                      )}{" "}
+                      →
+                    </Link>
+                  </div>
+                ) : (
+                  categoryRows.map((request) => (
+                    <div
+                      key={request.id}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: "8px",
+                        flexWrap: "wrap",
+                        fontSize: "12.5px",
+                      }}
+                    >
+                      <span style={{ fontWeight: 600 }}>{request.label}</span>
+                      <Badge
+                        tone={request.isPrimary === false ? "gray" : "blue"}
+                      >
+                        {request.isPrimary === false
+                          ? t(
+                              "provider.verification.categorySecondary",
+                              "Secondary",
+                            )
+                          : t(
+                              "provider.verification.categoryPrimary",
+                              "Primary",
+                            )}
+                      </Badge>
+                    </div>
+                  ))
+                )}
+              </div>
+            </Card>
+
             <Card>
               <CardHeader title={t("provider.profile.trustTitle")} />
               <div
@@ -594,6 +972,136 @@ export default function Profile() {
                 value={form.phoneNumber}
                 onChange={(event) =>
                   setForm({ ...form, phoneNumber: event.target.value })
+                }
+              />
+            </Field>
+          </div>
+          <div
+            style={{
+              borderTop: `1px solid ${C.border}`,
+              paddingTop: "11px",
+              display: "grid",
+              gap: "10px",
+            }}
+          >
+            <div
+              style={{
+                fontSize: "10px",
+                fontWeight: 700,
+                color: C.muted,
+                textTransform: "uppercase",
+                letterSpacing: "0.06em",
+              }}
+            >
+              {t("provider.profile.legalEntity", "Legal entity & location")}
+            </div>
+            <Field
+              label={t("provider.profile.providerType", "Provider type")}
+            >
+              <Select
+                value={form.type}
+                onChange={(event) =>
+                  setForm({ ...form, type: event.target.value })
+                }
+              >
+                <option value="freelancer">
+                  {t("provider.profile.freelancer", "Freelance")}
+                </option>
+                <option value="company">
+                  {t("provider.profile.registeredCompany", "Company")}
+                </option>
+                <option value="school">
+                  {t("provider.profile.school", "School")}
+                </option>
+              </Select>
+            </Field>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
+                gap: "10px",
+              }}
+            >
+              <Field
+                label={t(
+                  "provider.profile.legalName",
+                  "Registered legal name",
+                )}
+              >
+                <Input
+                  value={form.legalName}
+                  maxLength={200}
+                  onChange={(event) =>
+                    setForm({ ...form, legalName: event.target.value })
+                  }
+                />
+              </Field>
+              <Field
+                label={t(
+                  "provider.profile.registrationNumber",
+                  "Registration number",
+                )}
+              >
+                <Input
+                  value={form.registrationNumber}
+                  maxLength={80}
+                  onChange={(event) =>
+                    setForm({ ...form, registrationNumber: event.target.value })
+                  }
+                />
+              </Field>
+              <Field label={t("provider.profile.vatId", "VAT ID")}>
+                <Input
+                  value={form.vatId}
+                  maxLength={40}
+                  onChange={(event) =>
+                    setForm({ ...form, vatId: event.target.value })
+                  }
+                />
+              </Field>
+              <Field label={t("provider.profile.city", "City")}>
+                <Input
+                  value={form.city}
+                  maxLength={120}
+                  onChange={(event) =>
+                    setForm({ ...form, city: event.target.value })
+                  }
+                />
+              </Field>
+              <Field label={t("provider.profile.country", "Country")}>
+                <Input
+                  value={form.country}
+                  maxLength={80}
+                  onChange={(event) =>
+                    setForm({ ...form, country: event.target.value })
+                  }
+                />
+              </Field>
+              <Field
+                label={t("provider.profile.timezone", "Timezone")}
+                hint={t(
+                  "provider.profile.timezoneHint",
+                  "IANA name, e.g. Europe/Berlin",
+                )}
+              >
+                <Input
+                  value={form.timezone}
+                  maxLength={64}
+                  placeholder="Europe/Berlin"
+                  onChange={(event) =>
+                    setForm({ ...form, timezone: event.target.value })
+                  }
+                />
+              </Field>
+            </div>
+            <Field
+              label={t("provider.profile.legalAddress", "Registered address")}
+            >
+              <Input
+                value={form.legalAddress}
+                maxLength={255}
+                onChange={(event) =>
+                  setForm({ ...form, legalAddress: event.target.value })
                 }
               />
             </Field>

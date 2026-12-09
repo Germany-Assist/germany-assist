@@ -280,7 +280,7 @@ function AttachmentPicker({ files, onChange, t, compact = false }) {
         ref={inputRef}
         type="file"
         multiple
-        accept="image/*,video/*,.pdf,.doc,.docx,.txt,.csv,.xls,.xlsx"
+        accept="image/png,image/jpeg,image/webp,application/pdf"
         className="sr-only"
         onChange={(event) => {
           const picked = Array.from(event.target.files || []);

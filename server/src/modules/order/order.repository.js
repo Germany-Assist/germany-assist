@@ -173,7 +173,14 @@ export async function getOrdersForClient(userId, filters = {}) {
   if (filters.status) {
     where.status = filters.status;
   } else {
-    where.status = ["active", "pending_completion", "completed"];
+    where.status = [
+      "pending_acceptance",
+      "active",
+      "pending_completion",
+      "completed",
+      "refunded",
+      "cancelled",
+    ];
   }
   // optional order filters
   if (filters.type) {
@@ -321,7 +328,14 @@ export const checkIfUserBoughtService = async (userId, serviceId) => {
     where: {
       userId,
       serviceId,
-      status: { [Op.in]: ["active", "completed", "pending_completion"] },
+      status: {
+        [Op.in]: [
+          "pending_acceptance",
+          "active",
+          "completed",
+          "pending_completion",
+        ],
+      },
     },
   });
   return bought;

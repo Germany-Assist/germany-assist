@@ -11,6 +11,10 @@ import { useActiveRoute, filterRoutesByRole } from "../utils/routeUtils";
 import { routesConfig } from "../config/routesConfig";
 import { Avatar, cx } from "../features/Dashboard/clientUi";
 import { useT } from "../i18n/index.jsx";
+import {
+  fetchClientOrders,
+  fetchClientWallet,
+} from "../api/clientUserApis";
 
 export default function DashboardPage() {
   const t = useT();
@@ -19,7 +23,33 @@ export default function DashboardPage() {
   const { label, labelKey } = useActiveRoute();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [wallet, setWallet] = useState(null);
+  const [activeOrders, setActiveOrders] = useState(null);
   const role = profile?.role;
+
+  useEffect(() => {
+    if (role !== "client") return;
+    let cancelled = false;
+    Promise.all([
+      fetchClientWallet().catch(() => null),
+      Promise.all([
+        fetchClientOrders({ status: "active", limit: 1 }).catch(() => null),
+        fetchClientOrders({ status: "pending_acceptance", limit: 1 }).catch(
+          () => null,
+        ),
+      ]),
+    ]).then(([walletData, [active, requested]]) => {
+      if (cancelled) return;
+      setWallet(walletData);
+      setActiveOrders(
+        (Number(active?.meta?.total) || 0) +
+          (Number(requested?.meta?.total) || 0),
+      );
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [role]);
 
   const dashboardRoutes = useMemo(() => {
     const dashboardRoot = routesConfig.find(
@@ -120,6 +150,47 @@ export default function DashboardPage() {
                 {t(labelKey, label)}
               </h1>
             </div>
+
+            {role === "client" && (
+              <div className="hidden items-center gap-4 rounded-xl border border-paper-line bg-paper-subtle px-3 py-1.5 lg:flex">
+                <div className="text-right">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500">
+                    {t("client.wallet.credit", "Refunds & credit")}
+                  </p>
+                  <p className="text-sm font-semibold text-ink-950">
+                    {wallet
+                      ? new Intl.NumberFormat("de-DE", {
+                          style: "currency",
+                          currency: "EUR",
+                        }).format(Number(wallet.balance) || 0)
+                      : "—"}
+                  </p>
+                </div>
+                <div className="h-8 w-px bg-paper-line" aria-hidden="true" />
+                <div className="text-right">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500">
+                    {t("client.wallet.activeOrders", "Active orders")}
+                  </p>
+                  <p className="text-sm font-semibold text-ink-950">
+                    {activeOrders === null ? "—" : activeOrders}
+                  </p>
+                </div>
+                <div className="h-8 w-px bg-paper-line" aria-hidden="true" />
+                <div className="text-right">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500">
+                    {t("client.wallet.totalSpent", "Total spent")}
+                  </p>
+                  <p className="text-sm font-semibold text-ink-950">
+                    {wallet
+                      ? new Intl.NumberFormat("de-DE", {
+                          style: "currency",
+                          currency: "EUR",
+                        }).format(Number(wallet.totalSpent) || 0)
+                      : "—"}
+                  </p>
+                </div>
+              </div>
+            )}
 
             <div className="flex items-center gap-1.5">
               <LanguageSwitcher compact className="hidden sm:inline-flex" />

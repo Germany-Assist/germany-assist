@@ -268,6 +268,7 @@ const messages = {
   "route.new-service-provider": "مزوّد خدمة جديد",
   "route.not-found": "غير موجود",
   "route.notifications": "الإشعارات",
+  "route.onboarding": "البداية",
   "route.order-details": "تفاصيل الطلب",
   "route.orders": "الطلبات",
   "route.privacy-policy": "سياسة الخصوصية",

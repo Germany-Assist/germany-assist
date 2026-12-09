@@ -5,6 +5,9 @@ import { sequelize } from "../../configs/database.js";
 import notificationQueue from "../../jobs/queues/notification.queue.js";
 import { NOTIFICATION_EVENTS } from "../../configs/constants.js";
 import { AppError } from "../../utils/error.class.js";
+import db from "../../database/index.js";
+import ledgerService from "../../services/ledger.service.js";
+import invoiceService from "../../services/invoice.service.js";
 export async function payOrder(req, res, next) {
   try {
     await authUtil.checkRoleAndPermission(req.auth, ["client"], false);
@@ -156,6 +159,137 @@ export async function checkIfUserBoughtService(req, res, next) {
   }
 }
 
+export async function acceptOrder(req, res, next) {
+  try {
+    const user = await authUtil.checkRoleAndPermission(req.auth, [
+      "service_provider_rep",
+      "service_provider_root",
+    ]);
+    await orderService.acceptOrder({
+      orderId: hashIdUtil.hashIdDecode(req.params.orderId),
+      auth: req.auth,
+      user,
+    });
+    res.send({ success: true, message: "Order accepted" });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function declineOrder(req, res, next) {
+  try {
+    const user = await authUtil.checkRoleAndPermission(req.auth, [
+      "service_provider_rep",
+      "service_provider_root",
+    ]);
+    await orderService.declineOrder({
+      orderId: hashIdUtil.hashIdDecode(req.params.orderId),
+      auth: req.auth,
+      user,
+      reason: req.body?.reason,
+    });
+    res.send({ success: true, message: "Order declined and refunded" });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function requestCancellation(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, ["client"]);
+    await orderService.requestCancellation({
+      orderId: hashIdUtil.hashIdDecode(req.params.orderId),
+      userId: req.auth.id,
+      reason: req.body?.reason,
+    });
+    res.send({ success: true, message: "Cancellation requested" });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function cancelOrderMutually(req, res, next) {
+  try {
+    const user = await authUtil.checkRoleAndPermission(req.auth, [
+      "service_provider_rep",
+      "service_provider_root",
+    ]);
+    await orderService.cancelOrderMutually({
+      orderId: hashIdUtil.hashIdDecode(req.params.orderId),
+      auth: req.auth,
+      user,
+      reason: req.body?.reason,
+    });
+    res.send({ success: true, message: "Order cancelled and refunded" });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getWallet(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, ["client"]);
+    const [balance, totalSpent] = await Promise.all([
+      ledgerService.getClientBalance(req.auth.id),
+      ledgerService.getClientTotalSpent(req.auth.id),
+    ]);
+    res.send({ balance, totalSpent, currency: "eur" });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getLedger(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, ["client"]);
+    const ledger = await ledgerService.getClientLedger(req.auth.id, req.query);
+    res.send(ledger);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function downloadInvoice(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, [
+      "client",
+      "admin",
+      "super_admin",
+    ]);
+    const orderId = hashIdUtil.hashIdDecode(req.params.orderId);
+    const order = await db.Order.findByPk(orderId, {
+      include: [
+        { model: db.User, required: false },
+        { model: db.Service, required: false },
+        { model: db.ServiceProvider, required: false },
+      ],
+    });
+    if (!order) throw new AppError(404, "Order not found", true, "Order not found");
+    if (
+      req.auth.role === "client" &&
+      Number(order.userId) !== Number(req.auth.id)
+    ) {
+      throw new AppError(403, "Forbidden", true, "Forbidden");
+    }
+    const invoice = await invoiceService.ensureInvoice(order);
+    const pdf = await invoiceService.renderInvoicePdf({
+      invoice,
+      order,
+      user: order.User,
+      service: order.Service,
+      provider: order.ServiceProvider,
+    });
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="${invoice.number}.pdf"`,
+    );
+    res.send(pdf);
+  } catch (err) {
+    next(err);
+  }
+}
+
 const orderController = {
   serviceProviderCloseOrder,
   checkIfUserBoughtService,
@@ -167,6 +301,13 @@ const orderController = {
   payOrder,
   getOrdersSP,
   getOrdersClient,
+  acceptOrder,
+  declineOrder,
+  requestCancellation,
+  cancelOrderMutually,
+  getWallet,
+  getLedger,
+  downloadInvoice,
 };
 
 export default orderController;

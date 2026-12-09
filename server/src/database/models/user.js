@@ -100,6 +100,19 @@ User.init(
       type: DataTypes.BOOLEAN,
       defaultValue: false,
     },
+    // Identity verification is separate from email verification (isVerified).
+    identityVerified: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: false,
+    },
+    identityVerifiedAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+    onboardingCompletedAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
   },
   {
     sequelize,

@@ -597,6 +597,27 @@ const messages = {
     "Verifizierte Unterstützung für Visum, Wohnung und Alltag in Deutschland.",
   "public.share.previewAlt": "Service-Vorschaubild",
   "public.share.previewTitle": "Ein Service auf Germany Assist",
+  "public.events.commentsTitle": "Kommentare",
+  "public.events.commentsOnly": "Nur Kommentare",
+  "public.events.commentsHint":
+    "Stelle eine Frage oder tausche Notizen mit anderen Teilnehmenden. Das ist kein Live-Chat.",
+  "public.events.commentsListAria": "Event-Kommentare",
+  "public.events.commentsLoading": "Kommentare werden geladen…",
+  "public.events.noComments": "Noch keine Kommentare. Stelle die erste Frage.",
+  "public.events.anonymous": "Teilnehmer",
+  "public.events.commentLabel": "Kommentar hinzufügen",
+  "public.events.commentPlaceholder": "Schreibe eine Frage oder einen Kommentar…",
+  "public.events.commentPost": "Kommentar posten",
+  "public.events.commentPosting": "Wird gepostet…",
+  "public.events.deleteComment": "Deinen Kommentar löschen",
+  "public.events.signInToComment": "Anmelden",
+  "public.events.signInCommentSuffix": "um mitzukommentieren.",
+  "public.provider.company": "Unternehmen",
+  "public.provider.freelance": "Freiberuflich",
+  "public.provider.school": "Schule",
+  "public.provider.badgesAria": "Verifizierte Badges",
+  "public.provider.qualificationBadge": "Qualifikation",
+  "public.provider.performanceBadge": "Leistung",
 };
 
 export default messages;

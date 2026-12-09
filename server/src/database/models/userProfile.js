@@ -36,6 +36,37 @@ UserProfile.init(
       type: DataTypes.DATE,
       allowNull: true,
     },
+    // Onboarding questionnaire answers.
+    background: {
+      type: DataTypes.ENUM(
+        "student",
+        "job_seeker",
+        "skilled_worker",
+        "ausbildung",
+        "other",
+      ),
+      allowNull: true,
+    },
+    objective: {
+      type: DataTypes.ENUM("study", "work", "ausbildung", "relocation"),
+      allowNull: true,
+    },
+    readiness: {
+      type: DataTypes.ENUM("exploring", "preparing", "ready_to_apply", "already_moving"),
+      allowNull: true,
+    },
+    germanLevel: {
+      type: DataTypes.ENUM("none", "a1", "a2", "b1", "b2", "c1", "c2", "native"),
+      allowNull: true,
+    },
+    englishLevel: {
+      type: DataTypes.ENUM("none", "a1", "a2", "b1", "b2", "c1", "c2", "native"),
+      allowNull: true,
+    },
+    city: {
+      type: DataTypes.STRING(120),
+      allowNull: true,
+    },
   },
   {
     sequelize,

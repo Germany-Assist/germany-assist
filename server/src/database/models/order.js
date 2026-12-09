@@ -32,6 +32,26 @@ Order.init(
     stripePaymentIntentId: { type: DataTypes.STRING, unique: true },
     currency: { type: DataTypes.STRING, defaultValue: "eur" },
     amount: { type: DataTypes.FLOAT, allowNull: false },
+    // Provider acceptance window (3 days from purchase).
+    acceptanceDeadline: { type: DataTypes.DATE, allowNull: true },
+    acceptedAt: { type: DataTypes.DATE, allowNull: true },
+    declinedAt: { type: DataTypes.DATE, allowNull: true },
+    declineReason: { type: DataTypes.TEXT, allowNull: true },
+    // Completion deadline derived from the purchased variant/timeline.
+    dueAt: { type: DataTypes.DATE, allowNull: true },
+    deliveredAt: { type: DataTypes.DATE, allowNull: true },
+    // End of the client review window (deliveredAt + ESCROW_HOLD_DAYS).
+    reviewEndsAt: { type: DataTypes.DATE, allowNull: true },
+    cancelledAt: { type: DataTypes.DATE, allowNull: true },
+    cancellationReason: { type: DataTypes.TEXT, allowNull: true },
+    cancellationRequestedAt: { type: DataTypes.DATE, allowNull: true },
+    cancellationRequestedBy: {
+      type: DataTypes.ENUM("client", "provider"),
+      allowNull: true,
+    },
+    // First provider reply in the order conversation; powers response-time
+    // performance badges without scanning chat JSON on every request.
+    firstResponseAt: { type: DataTypes.DATE, allowNull: true },
   },
   {
     sequelize,

@@ -95,6 +95,26 @@ eventRouter.get(
   eventController.getForProvider,
 );
 
+/* Comments-only interaction for events */
+eventRouter.get(
+  "/:id/comments",
+  idHashedParamValidator,
+  validateExpress,
+  eventController.listComments,
+);
+eventRouter.post(
+  "/:id/comments",
+  jwtUtils.authenticateJwt,
+  idHashedParamValidator,
+  validateExpress,
+  eventController.createComment,
+);
+eventRouter.delete(
+  "/:id/comments/:commentId",
+  jwtUtils.authenticateJwt,
+  eventController.deleteComment,
+);
+
 /* Public single event (keep last so /admin/* and /provider/* are not swallowed) */
 eventRouter.get(
   "/:id",

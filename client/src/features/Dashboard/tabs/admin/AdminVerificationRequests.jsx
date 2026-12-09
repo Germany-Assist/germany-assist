@@ -128,6 +128,8 @@ export default function AdminVerificationManager() {
         return t("admin.verification.type.identity");
       case "category":
         return t("admin.verification.type.category");
+      case "badge":
+        return t("admin.verification.type.badge", "Badge");
       default:
         return type;
     }
@@ -148,7 +150,7 @@ export default function AdminVerificationManager() {
             id: req.id,
           })}
           subtext={t("admin.verification.providerLabel", undefined, {
-            id: req.serviceProviderId,
+            id: req.serviceProviderId || "—",
           })}
           icon={ShieldCheck}
           variant={req.status === "rejected" ? "danger" : "default"}
@@ -170,6 +172,11 @@ export default function AdminVerificationManager() {
                   category,
                 })
               : typeText(req.type)}
+            {req.credentialKey && (
+              <span className="ml-2 normal-case tracking-normal text-ink-600">
+                {req.credentialKey}
+              </span>
+            )}
           </span>
         );
       },

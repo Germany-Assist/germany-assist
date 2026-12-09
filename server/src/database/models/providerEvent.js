@@ -72,7 +72,7 @@ ProviderEvent.init(
     capacity: {
       type: DataTypes.INTEGER,
       allowNull: false,
-      validate: { min: { args: [1], msg: "Capacity must be at least 1" } },
+      validate: { min: { args: [1], msg: "Capacity must be at least 1" }, max: { args: [1000], msg: "Capacity cannot exceed 1000" } },
     },
     registeredCount: {
       type: DataTypes.INTEGER,
@@ -93,6 +93,16 @@ ProviderEvent.init(
       type: DataTypes.BOOLEAN,
       allowNull: false,
       defaultValue: true,
+    },
+    // Published recording of the session. Events are mandatory-recorded, so a
+    // completed event without this is flagged in the admin/provider UI.
+    recordingUrl: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
+    recordingPublishedAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
     },
     status: {
       type: DataTypes.ENUM("active", "completed", "cancelled", "archived"),

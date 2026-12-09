@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   ArrowRight,
   Calendar,
@@ -7,12 +7,21 @@ import {
   RefreshCw,
   Users,
   Video,
+  MessageCircle,
+  Send,
+  Trash2,
 } from "lucide-react";
 import NavigationBar from "../components/ui/NavigationBar";
 import FooterSection from "../components/ui/FooterSection";
 import EventRegistrationModal from "../features/events/EventRegistrationModal";
-import { getPublicEvents } from "../api/providerPortalApi";
+import {
+  addEventComment,
+  deleteEventComment,
+  getEventComments,
+  getPublicEvents,
+} from "../api/providerPortalApi";
 import { Modal, formatDate, errorText } from "../features/updatedDashboard/ui";
+import { useAuth } from "../contexts/AuthContext";
 import { useT } from "../i18n";
 
 const BRAND_FALLBACK = "Germany Assist";
@@ -25,11 +34,19 @@ function eventHostName(event) {
 
 export default function EventsPage() {
   const t = useT();
+  const location = useLocation();
+  const { isAuthenticated, user } = useAuth();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [detail, setDetail] = useState(null);
   const [registerEvent, setRegisterEvent] = useState(null);
+  const [comments, setComments] = useState([]);
+  const [commentsLoading, setCommentsLoading] = useState(false);
+  const [commentsError, setCommentsError] = useState("");
+  const [commentDraft, setCommentDraft] = useState("");
+  const [postingComment, setPostingComment] = useState(false);
+  const [deletingCommentId, setDeletingCommentId] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -48,6 +65,74 @@ export default function EventsPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  const detailId = detail?.id || null;
+
+  useEffect(() => {
+    if (!detailId) {
+      setComments([]);
+      setCommentsError("");
+      setCommentDraft("");
+      return undefined;
+    }
+    let active = true;
+    setCommentsLoading(true);
+    setCommentsError("");
+    getEventComments(detailId)
+      .then((data) => {
+        if (!active) return;
+        setComments(Array.isArray(data) ? data : data?.data || []);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setComments([]);
+        setCommentsError(errorText(err));
+      })
+      .finally(() => {
+        if (active) setCommentsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [detailId]);
+
+  const submitComment = async (event) => {
+    event.preventDefault();
+    const body = commentDraft.trim();
+    if (!detail || !body || postingComment) return;
+    setPostingComment(true);
+    setCommentsError("");
+    try {
+      const created = await addEventComment(detail.id, { commentBody: body });
+      const comment = created?.data || created;
+      setComments((current) => [...current, comment]);
+      setCommentDraft("");
+    } catch (err) {
+      setCommentsError(errorText(err));
+    } finally {
+      setPostingComment(false);
+    }
+  };
+
+  const removeComment = async (commentId) => {
+    if (!detail || !commentId) return;
+    setDeletingCommentId(commentId);
+    setCommentsError("");
+    try {
+      await deleteEventComment(detail.id, commentId);
+      setComments((current) =>
+        current.filter((comment) => comment.id !== commentId),
+      );
+    } catch (err) {
+      setCommentsError(errorText(err));
+    } finally {
+      setDeletingCommentId("");
+    }
+  };
+
+  const signinHref = `/signin?next=${encodeURIComponent(
+    `${location.pathname}${location.search}`,
+  )}`;
 
   return (
     <div className="min-h-screen bg-paper text-left selection:bg-solid-strong selection:text-white">
@@ -339,6 +424,159 @@ export default function EventsPage() {
                 />
               )}
             </dl>
+
+            <div className="mt-6 border-t border-paper-line pt-5">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="flex items-center gap-2 text-sm font-semibold text-ink-950">
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  {t("public.events.commentsTitle", "Comments")}
+                  {comments.length > 0 && (
+                    <span className="font-mono text-[11px] font-normal text-ink-500">
+                      {comments.length}
+                    </span>
+                  )}
+                </h3>
+                <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-500">
+                  {t("public.events.commentsOnly", "Comments only")}
+                </span>
+              </div>
+              <p className="mt-1 text-[11.5px] leading-relaxed text-ink-500">
+                {t(
+                  "public.events.commentsHint",
+                  "Ask a question or share notes with other attendees. This is not a live chat.",
+                )}
+              </p>
+
+              {commentsError && (
+                <p
+                  role="alert"
+                  className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[12px] text-red-700"
+                >
+                  {commentsError}
+                </p>
+              )}
+
+              {commentsLoading ? (
+                <p role="status" className="mt-3 text-[12px] text-ink-500">
+                  {t("public.events.commentsLoading", "Loading comments…")}
+                </p>
+              ) : comments.length === 0 ? (
+                <p className="mt-3 rounded-lg border border-dashed border-paper-line px-3 py-3 text-[12px] text-ink-500">
+                  {t(
+                    "public.events.noComments",
+                    "No comments yet. Be the first to ask a question.",
+                  )}
+                </p>
+              ) : (
+                <ul
+                  className="mt-3 max-h-64 space-y-3 overflow-y-auto pr-1"
+                  aria-label={t(
+                    "public.events.commentsListAria",
+                    "Event comments",
+                  )}
+                >
+                  {comments.map((comment) => {
+                    const mine = Boolean(
+                      user?.id &&
+                        comment.author?.id &&
+                        String(user.id) === String(comment.author.id),
+                    );
+                    return (
+                      <li
+                        key={comment.id}
+                        className="rounded-xl border border-paper-line bg-paper-subtle px-3 py-2.5"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="text-[12px] font-semibold text-ink-950">
+                              {comment.author?.name ||
+                                t("public.events.anonymous", "Attendee")}
+                            </p>
+                            <p className="font-mono text-[10px] text-ink-500">
+                              {formatDate(comment.createdAt)}
+                            </p>
+                          </div>
+                          {mine && (
+                            <button
+                              type="button"
+                              onClick={() => removeComment(comment.id)}
+                              disabled={deletingCommentId === comment.id}
+                              aria-label={t(
+                                "public.events.deleteComment",
+                                "Delete your comment",
+                              )}
+                              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-white hover:text-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:opacity-50"
+                            >
+                              <Trash2
+                                className="h-3.5 w-3.5"
+                                aria-hidden="true"
+                              />
+                            </button>
+                          )}
+                        </div>
+                        <p className="mt-1 whitespace-pre-line break-words text-[12.5px] leading-relaxed text-ink-700">
+                          {comment.body}
+                        </p>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+
+              {isAuthenticated ? (
+                <form onSubmit={submitComment} className="mt-4">
+                  <label
+                    htmlFor="event-comment-input"
+                    className="text-[11px] font-semibold text-ink-700"
+                  >
+                    {t("public.events.commentLabel", "Add a comment")}
+                  </label>
+                  <textarea
+                    id="event-comment-input"
+                    value={commentDraft}
+                    onChange={(event) => setCommentDraft(event.target.value)}
+                    maxLength={500}
+                    rows={3}
+                    required
+                    placeholder={t(
+                      "public.events.commentPlaceholder",
+                      "Write a question or comment…",
+                    )}
+                    className="mt-1 w-full rounded-xl border border-paper-line bg-white px-3 py-2 text-[13px] text-ink-950 placeholder:text-ink-500 focus:border-ink-400 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                  />
+                  <div className="mt-2 flex items-center justify-between gap-3">
+                    <span className="font-mono text-[10.5px] text-ink-500">
+                      {commentDraft.length}/500
+                    </span>
+                    <button
+                      type="submit"
+                      disabled={
+                        postingComment || commentDraft.trim().length < 2
+                      }
+                      className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-solid px-4 text-[13px] font-semibold text-white transition-colors hover:bg-solid-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                      {postingComment
+                        ? t("public.events.commentPosting", "Posting…")
+                        : t("public.events.commentPost", "Post comment")}
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <p className="mt-4 text-[12.5px] text-ink-600">
+                  <Link
+                    to={signinHref}
+                    className="font-semibold text-ink-950 underline decoration-ink-300 underline-offset-2 hover:decoration-ink-900"
+                  >
+                    {t("public.events.signInToComment", "Sign in")}
+                  </Link>{" "}
+                  {t(
+                    "public.events.signInCommentSuffix",
+                    "to join the comments.",
+                  )}
+                </p>
+              )}
+            </div>
 
             <div className="mt-6 flex justify-end">
               <button

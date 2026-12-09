@@ -153,4 +153,13 @@ export const updateServiceProviderValidator = [
     .withMessage("Image must be a valid URL")
     .matches(/\.(jpg|jpeg|png|gif)$/i)
     .withMessage("Image must end with .jpg, .jpeg, .png, or .gif"),
+
+  body("type").optional().isIn(["freelancer", "company", "school"]),
+  body("legalName").optional({ nullable: true }).isLength({ max: 200 }),
+  body("registrationNumber").optional({ nullable: true }).isLength({ max: 80 }),
+  body("vatId").optional({ nullable: true }).isLength({ max: 40 }),
+  body("legalAddress").optional({ nullable: true }).isLength({ max: 255 }),
+  body("city").optional({ nullable: true }).isLength({ max: 120 }),
+  body("country").optional({ nullable: true }).isLength({ max: 80 }),
+  body("timezone").optional({ nullable: true }).isLength({ max: 64 }),
 ];

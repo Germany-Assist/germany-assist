@@ -16,10 +16,15 @@ import {
   Users,
   ChevronRight,
   Info,
+  Award,
 } from "lucide-react";
 import { useProfile } from "../../../contexts/ProfileContext";
 import { useT } from "../../../i18n";
-import { getFinanceSummary, getMyEvents } from "../../../api/providerPortalApi";
+import {
+  getFinanceSummary,
+  getMyBadges,
+  getMyEvents,
+} from "../../../api/providerPortalApi";
 import {
   getAllServices,
   serviceProviderGetAllOrders,
@@ -138,6 +143,7 @@ export default function Dashboard() {
   const [orders, setOrders] = useState([]);
   const [services, setServices] = useState([]);
   const [events, setEvents] = useState(null);
+  const [badges, setBadges] = useState([]);
 
   const load = useCallback(async () => {
     setState({ loading: true, error: "" });
@@ -151,8 +157,9 @@ export default function Dashboard() {
       }),
       getAllServices({ limit: 100, page: 1 }),
       getMyEvents({ limit: 5 }),
+      getMyBadges(),
     ]);
-    const errors = results.filter((r) => r.status === "rejected");
+    const errors = results.slice(0, 5).filter((r) => r.status === "rejected");
     setFinance(results[0].status === "fulfilled" ? results[0].value : null);
 
     // The default provider order feed excludes pending acceptance requests, so
@@ -172,6 +179,11 @@ export default function Dashboard() {
       results[3].status === "fulfilled" ? results[3].value.data || [] : [],
     );
     setEvents(results[4].status === "fulfilled" ? results[4].value : null);
+    setBadges(
+      results[5].status === "fulfilled"
+        ? results[5].value?.data || []
+        : [],
+    );
     setState({
       loading: false,
       error: errors.length ? errorText(errors[0].reason, t) : "",
@@ -202,6 +214,9 @@ export default function Dashboard() {
       0,
     );
   const firstName = profile?.firstName || "";
+  const pendingAcceptanceCount = orders.filter(
+    (order) => order.status === "pending_acceptance",
+  ).length;
 
   return (
     <div style={{ animation: "fadeUp 0.3s ease both" }}>
@@ -261,6 +276,92 @@ export default function Dashboard() {
           tone={C.sky}
         />
       </div>
+
+      <Card style={{ marginBottom: "16px", padding: "11px 16px" }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "10px",
+            flexWrap: "wrap",
+          }}
+        >
+          <span
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "5px",
+              fontSize: "12px",
+              fontWeight: 700,
+              color: C.text,
+            }}
+          >
+            <Award size={14} color={C.blue} aria-hidden="true" />
+            {t("provider.profile.badgesTitle", "Badges")}
+          </span>
+          {badges.length === 0 ? (
+            <span style={{ fontSize: "11.5px", color: C.muted }}>
+              {t(
+                "provider.dashboard.noBadges",
+                "No badges yet — complete verification to earn qualification badges",
+              )}
+            </span>
+          ) : (
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+              {badges.map((badge) => (
+                <span
+                  key={badge.id || badge.key || badge.name}
+                  title={badge.description || undefined}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "5px",
+                    border: `1px solid ${C.border}`,
+                    background: C.light,
+                    borderRadius: "999px",
+                    padding: "3px 9px",
+                    fontSize: "11px",
+                    fontWeight: 600,
+                    color: C.text,
+                    maxWidth: "100%",
+                  }}
+                >
+                  <span aria-hidden="true">{badge.icon || "🏅"}</span>
+                  <span
+                    style={{
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {badge.name || badge.key}
+                  </span>
+                  {badge.kind === "performance" && (
+                    <span style={{ fontSize: "9.5px", color: C.warn }}>
+                      {t(
+                        "provider.profile.performanceBadge",
+                        "Performance",
+                      )}
+                    </span>
+                  )}
+                </span>
+              ))}
+            </div>
+          )}
+          <Link
+            to="/dashboard/verification"
+            style={{
+              marginInlineStart: "auto",
+              fontSize: "11.5px",
+              color: C.blue,
+              fontWeight: 600,
+              textDecoration: "none",
+            }}
+          >
+            {t("home.verification")}
+          </Link>
+        </div>
+      </Card>
 
       <Card style={{ marginBottom: "16px" }}>
         <CardHeader
@@ -483,17 +584,32 @@ export default function Dashboard() {
                 : t("provider.dashboard.actionNeededHint")
             }
             actions={
-              <Link
-                to="/dashboard/orders"
-                style={{
-                  fontSize: "11.5px",
-                  color: C.blue,
-                  fontWeight: 600,
-                  textDecoration: "none",
-                }}
-              >
-                {t("provider.dashboard.allOrders")}
-              </Link>
+              <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
+                {pendingAcceptanceCount > 0 && (
+                  <Link
+                    to="/dashboard/orders?status=pending_acceptance"
+                    style={{
+                      fontSize: "11.5px",
+                      color: C.warn,
+                      fontWeight: 700,
+                      textDecoration: "none",
+                    }}
+                  >
+                    {t("home.ordersToAccept", "Orders to accept")}
+                  </Link>
+                )}
+                <Link
+                  to="/dashboard/orders"
+                  style={{
+                    fontSize: "11.5px",
+                    color: C.blue,
+                    fontWeight: 600,
+                    textDecoration: "none",
+                  }}
+                >
+                  {t("provider.dashboard.allOrders")}
+                </Link>
+              </div>
             }
           />
           {pendingOrders.length === 0 ? (

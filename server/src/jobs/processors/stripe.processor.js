@@ -8,7 +8,15 @@ import { debugLogger, errorLogger, infoLogger } from "../../utils/loggers.js";
 import stripeServices from "../../services/stripe.service.js";
 import notificationQueue from "../queues/notification.queue.js";
 import orderRepository from "../../modules/order/order.repository.js";
+import orderService from "../../modules/order/order.services.js";
+import ledgerService from "../../services/ledger.service.js";
+import stripeUtils from "../../utils/stripe.util.js";
 import auditLogsRepository from "../../modules/auditLogs/auditLogs.repository.js";
+import { ACCEPTANCE_WINDOW_DAYS } from "../../configs/serverConfig.js";
+
+function addDays(date, days) {
+  return new Date(new Date(date).getTime() + days * 24 * 60 * 60 * 1000);
+}
 export async function stripeProcessor(job) {
   const startTime = Date.now();
   const event = job.data.event;
@@ -50,9 +58,46 @@ export async function stripeProcessor(job) {
             );
             break;
           }
+          // Re-check capacity/deadline under the transaction: a cohort can sell
+          // out between intent creation and webhook confirmation. If it fails,
+          // refund the card instead of taking money without an order.
+          try {
+            await orderService.assertCanEnroll({
+              serviceId: Number(metadata.serviceId),
+              optionId: Number(metadata.relatedId),
+              type: metadata.relatedType,
+              userId: Number(metadata.userId),
+              transaction: t,
+            });
+          } catch (error) {
+            errorLogger(
+              `Enrollment check failed after payment for ${pi.id}; refunding`,
+              error,
+            );
+            try {
+              await stripeUtils.createRefund({
+                paymentIntentId: pi.id,
+                reason: "requested_by_customer",
+                metadata: { reason: "enrollment_unavailable" },
+                idempotencyKey: `enrollment-${pi.id}-refund`,
+              });
+            } catch (refundError) {
+              errorLogger(`Automatic refund failed for ${pi.id}:`, refundError);
+            }
+            break;
+          }
+          const now = new Date();
+          const dueAt =
+            metadata.relatedType === "timeline" && metadata.timelineEndDate
+              ? new Date(metadata.timelineEndDate)
+              : metadata.deliveryDays !== undefined
+                ? addDays(now, Number(metadata.deliveryDays) || 0)
+                : null;
           const orderData = {
             amount: pi.amount,
-            status: "active",
+            status: "pending_acceptance",
+            acceptanceDeadline: addDays(now, ACCEPTANCE_WINDOW_DAYS),
+            dueAt,
             userId: metadata.userId,
             serviceId: metadata.serviceId,
             relatedId: metadata.relatedId,
@@ -62,6 +107,7 @@ export async function stripeProcessor(job) {
             currency: "eur",
           };
           const order = await orderRepository.createOrder(orderData, t);
+          await ledgerService.recordOrderPayment(order, t);
           const logData = {
             orderId: order.id,
             action: AUDIT_LOGS_CONSTANTS.ORDER_CREATE,

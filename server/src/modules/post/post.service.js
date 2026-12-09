@@ -2,6 +2,7 @@ import { AppError } from "../../utils/error.class.js";
 import hashIdUtil from "../../utils/hashId.util.js";
 import postRepository from "./post.repository.js";
 import { uploadTimelineMedia } from "../timeline/timeline.media.js";
+import { maskContactInfo } from "../../utils/contactMask.util.js";
 
 const normalizeBoolean = (value) => value === true || value === "true";
 
@@ -14,7 +15,7 @@ async function createNewPost({ body, auth, transaction, files = [] }) {
   );
   const newPostData = {
     timelineId,
-    description,
+    description: maskContactInfo(description).text,
     isPinned: normalizeBoolean(body.isPinned),
   };
   const post = await postRepository.createNewPost(newPostData, transaction);

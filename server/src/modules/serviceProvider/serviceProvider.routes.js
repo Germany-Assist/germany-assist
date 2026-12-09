@@ -51,6 +51,20 @@ serviceProviderRouter.post(
 );
 
 serviceProviderRouter.get(
+  "/me/profile",
+  jwt.authenticateJwt,
+  serviceProviderController.getMyProviderProfile,
+);
+serviceProviderRouter.get(
+  "/me/badges",
+  jwt.authenticateJwt,
+  serviceProviderController.getMyBadges,
+);
+serviceProviderRouter.get(
+  "/:id/badges",
+  serviceProviderController.getProviderBadgesPublic,
+);
+serviceProviderRouter.get(
   "/:id",
   idIntParamValidator,
   validateExpress,

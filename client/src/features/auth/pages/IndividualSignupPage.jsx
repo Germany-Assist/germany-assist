@@ -119,7 +119,7 @@ const IndividualSignupPage = () => {
     try {
       await verifyAccountConfirmResponse({ token: code, email });
       navigate(
-        `/signin?next=${encodeURIComponent("/dashboard")}&email=${encodeURIComponent(email)}&verified=1`,
+        `/signin?next=${encodeURIComponent("/onboarding")}&email=${encodeURIComponent(email)}&verified=1`,
         { replace: true },
       );
     } catch {

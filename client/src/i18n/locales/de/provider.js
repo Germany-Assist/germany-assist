@@ -1293,6 +1293,117 @@ const messages = {
   "provider.timeline.membersTableHint":
     "Angemeldete Kunden und ihr Bestellstatus",
   "provider.timeline.attachMedia": "Medien anhängen",
+  "provider.orders.accept": "Bestellung annehmen",
+  "provider.orders.decline": "Ablehnen",
+  "provider.orders.accepted": "Bestellung angenommen.",
+  "provider.orders.declined": "Bestellung abgelehnt und erstattet.",
+  "provider.orders.cancelled": "Bestellung storniert und Kunde erstattet.",
+  "provider.orders.acceptExpired":
+    "Die Annahmefrist ist abgelaufen — die Bestellung wird möglicherweise automatisch storniert.",
+  "provider.orders.acceptWithinDay": "Annehmen innerhalb von {days} Tag {hours} Std.",
+  "provider.orders.acceptWithinDays": "Annehmen innerhalb von {days} Tagen {hours} Std.",
+  "provider.orders.acceptWithinHours": "Annehmen innerhalb von {hours} Std.",
+  "provider.orders.acceptWithinMinutes": "Annehmen innerhalb von {minutes} Min.",
+  "provider.orders.acceptHint":
+    "Nimm an, um zu starten. Wenn du ablehnst, wird der Kunde erstattet und die Bestellung geschlossen.",
+  "provider.orders.completeBy": "Fertig bis {date}",
+  "provider.orders.reviewEnds": "Kundenprüfung endet {date}",
+  "provider.orders.cancellationRequested": "Kunde hat Stornierung angefragt",
+  "provider.orders.cancellationBannerTitle":
+    "Der Kunde möchte diese Bestellung stornieren",
+  "provider.orders.cancellationBannerBody":
+    "Stimme der Stornierung zu, um das Treuhandgeld zu erstatten und die Bestellung zu schließen. Wenn du bereits arbeitest, schreibe zuerst dem Kunden.",
+  "provider.orders.clientReason": "Grund des Kunden: {reason}",
+  "provider.orders.agreeCancel": "Stornierung zustimmen",
+  "provider.orders.agreeCancelRefund": "Zustimmen und erstatten",
+  "provider.orders.keepOrder": "Bestellung behalten",
+  "provider.orders.declineTitle": "Diese Bestellung ablehnen?",
+  "provider.orders.declineSubtitle":
+    "Der Kunde wird vollständig erstattet. Sag ihm, was gefehlt hat, damit er die Anfrage anpassen kann.",
+  "provider.orders.declineIntro":
+    "Wenn du {service} für {client} ablehnst, wird die Bestellung geschlossen und das Treuhandgeld an den Kunden zurückgegeben.",
+  "provider.orders.declineReasonLabel": "Grund",
+  "provider.orders.declineReasonHint": "Pflichtfeld. Wird dem Kunden angezeigt.",
+  "provider.orders.declineReasonPlaceholder":
+    "z. B. Der gewünschte Termin liegt außerhalb meiner Verfügbarkeit.",
+  "provider.orders.declineReasonRequired":
+    "Füge einen kurzen Grund hinzu, damit der Kunde ihn versteht.",
+  "provider.orders.declineConfirm": "Ablehnen und erstatten",
+  "provider.orders.cancelTitle": "Der Stornierung zustimmen?",
+  "provider.orders.cancelSubtitle":
+    "Der Kunde möchte stornieren. Bestätigen erstattet das Treuhandgeld und schließt die Bestellung.",
+  "provider.orders.cancelIntro":
+    "{client} möchte {service} stornieren. Du kannst eine kurze Notiz hinzufügen.",
+  "provider.orders.cancelNoteLabel": "Notiz (optional)",
+  "provider.orderDetail.acceptedAt": "Angenommen",
+  "provider.orderDetail.deliveredAt": "Geliefert",
+  "provider.orderDetail.acceptanceDeadline": "Annehmen bis",
+  "provider.dashboard.noBadges":
+    "Noch keine Badges — schließe die Verifizierung ab, um Qualifikations-Badges zu erhalten",
+  "provider.profile.badgesTitle": "Badges",
+  "provider.profile.badgesHint":
+    "Qualifikations-Badges bleiben aktiv, solange der Nachweis gültig ist; Leistungs-Badges werden regelmäßig neu bewertet.",
+  "provider.profile.qualificationBadge": "Qualifikation",
+  "provider.profile.performanceBadge": "Leistung",
+  "provider.profile.badgeAwarded": "Verliehen am {date}",
+  "provider.profile.badgeExpires": "Läuft ab am {date}",
+  "provider.profile.categoriesTitle": "Verifizierte Kategorien",
+  "provider.profile.categoriesHint":
+    "Freigegebene Kategorien, für die du verifiziert bist. Deine Hauptkategorie steht zuerst.",
+  "provider.profile.noCategories": "Noch keine freigegebenen Kategorien.",
+  "provider.profile.startVerification": "Verifizierung starten",
+  "provider.profile.unknownCategory": "Kategorie",
+  "provider.profile.school": "Schule",
+  "provider.profile.legalEntity": "Rechtsträger & Standort",
+  "provider.profile.locationLegal": "Standort & Rechtsträger",
+  "provider.profile.legalName": "Eingetragener Firmenname",
+  "provider.profile.registrationNumber": "Registernummer",
+  "provider.profile.vatId": "USt-IdNr.",
+  "provider.profile.legalAddress": "Eingetragene Adresse",
+  "provider.profile.city": "Stadt",
+  "provider.profile.country": "Land",
+  "provider.profile.timezone": "Zeitzone",
+  "provider.profile.timezoneHint": "IANA-Name, z. B. Europe/Berlin",
+  "provider.verification.credentialLabel": "Nachweis, den du einreichst",
+  "provider.verification.credentialHint": "Für diese Kategorie akzeptiert: {credentials}",
+  "provider.verification.credentialBadgeHint":
+    "Wähle den Nachweis, auf dem dieser Badge-Antrag basiert.",
+  "provider.verification.credentialRequired":
+    "Wähle, welchen Nachweis du für diese Kategorie einreichst.",
+  "provider.verification.selectCredential": "Nachweis auswählen",
+  "provider.verification.categoryRoleLabel": "Rolle der Kategorie",
+  "provider.verification.categoryRoleHint":
+    "Deine erste Kategorie ist die Hauptkategorie. Du kannst eine zweite als Nebenkategorie hinzufügen.",
+  "provider.verification.categoryPrimary": "Hauptkategorie",
+  "provider.verification.categorySecondary": "Nebenkategorie",
+  "provider.verification.primaryTaken":
+    "Eine Hauptkategorie ist bereits hinterlegt, daher wird dieser Antrag als Nebenkategorie eingereicht.",
+  "provider.events.edit": "Bearbeiten",
+  "provider.events.editTitle": "Event bearbeiten",
+  "provider.events.editSubtitle":
+    "Aktualisiere die Details und veröffentliche die Aufzeichnung, sobald sie bereit ist.",
+  "provider.events.recordingUrlLabel": "Aufzeichnungs-URL",
+  "provider.events.recordingUrlHint":
+    "Veröffentliche den Link nach der Session. Teilnehmende sehen ihn erst, wenn er gesetzt ist.",
+  "provider.events.recordingLocked":
+    "Jede Session wird aufgezeichnet. Die Aufzeichnung kann nicht deaktiviert werden.",
+  "provider.events.recordingRequired": "Für jede Session ist eine Aufzeichnung Pflicht",
+  "provider.events.updated": "Event aktualisiert.",
+  "provider.eventLibrary.recordingPendingBadge": "Aufzeichnung ausstehend",
+  "provider.timeline.cohortChat": "Kohorten-Chat",
+  "provider.timeline.cohortChatTitle": "Kohorten-Chat",
+  "provider.timeline.cohortChatHint":
+    "Eine Unterhaltung für alle in dieser Kohorte. Nachrichten liegen in deinem Postfach.",
+  "provider.timeline.cohortChatBody":
+    "Dieser Chat wird mit {count} angemeldeten Mitgliedern geteilt. Nutze ihn für Fragen zu Terminen, Materialien und Gruppenarbeit.",
+  "provider.timeline.cohortChatLoading": "Kohorten-Unterhaltung wird geöffnet…",
+  "provider.timeline.cohortChatNote":
+    "Öffnet sich in Nachrichten, damit Anhänge, Lesebestätigungen und Moderation funktionieren.",
+  "provider.timeline.cohortChatEmptyTitle": "Noch keine Unterhaltung",
+  "provider.timeline.cohortChatEmptyText":
+    "Öffne den Chat, um die gemeinsame Unterhaltung für diese Kohorte zu starten.",
+  "provider.timeline.openCohortChat": "Kohorten-Chat öffnen",
+  "provider.timeline.startCohortChat": "Kohorten-Chat starten",
 };
 
 export default messages;

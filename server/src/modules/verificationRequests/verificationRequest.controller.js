@@ -24,6 +24,8 @@ async function createProvider(req, res, next) {
       type: req.body.type,
       providerId: req.auth.relatedId,
       relatedId: req.body?.relatedId,
+      credentialKey: req.body?.credentialKey,
+      isPrimary: req.body?.isPrimary,
       t,
     });
 
@@ -57,6 +59,8 @@ async function updateProvider(req, res, next) {
       providerId: req.auth.relatedId,
       type: req.body.type,
       relatedId: req.body?.relatedId,
+      credentialKey: req.body?.credentialKey,
+      isPrimary: req.body?.isPrimary,
       t,
     });
     await t.commit();
@@ -76,6 +80,45 @@ async function getAllProvider(req, res, next) {
     const results = await verificationRequestService.getAllProvider(
       req.auth.relatedId,
     );
+    res.status(200).json({ success: true, data: results });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// ================== Client ==================
+
+async function createClient(req, res, next) {
+  const t = await sequelize.transaction();
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, ["client"]);
+    if (!req.files || Object.values(req.files).flat().filter(Boolean).length < 1) {
+      throw new AppError(
+        422,
+        "Upload a passport/national ID and a selfie",
+        true,
+        "missing verification files",
+      );
+    }
+    await verificationRequestService.createClient({
+      auth: req.auth,
+      files: req.files,
+      t,
+    });
+    await t.commit();
+    res
+      .status(201)
+      .json({ success: true, message: "Verification submitted for review" });
+  } catch (error) {
+    await t.rollback();
+    next(error);
+  }
+}
+
+async function getAllClient(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, ["client"]);
+    const results = await verificationRequestService.getAllClient(req.auth.id);
     res.status(200).json({ success: true, data: results });
   } catch (error) {
     next(error);
@@ -125,6 +168,8 @@ const verificationRequestController = {
   createProvider,
   getAllProvider,
   updateProvider,
+  createClient,
+  getAllClient,
 };
 
 export default verificationRequestController;

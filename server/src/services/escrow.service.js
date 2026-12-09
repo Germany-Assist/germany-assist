@@ -13,6 +13,7 @@ import {
   orderAmountCents,
   splitPayout,
 } from "../utils/money.util.js";
+import ledgerService from "./ledger.service.js";
 
 export { orderAmountCents, splitPayout };
 
@@ -91,6 +92,16 @@ export async function releaseOrderToPayout({
         },
         transaction,
       });
+      if (created) {
+        await ledgerService.recordProviderEarning(
+          {
+            order,
+            netCents: net,
+            reference: `order:${order.id}:earning`,
+          },
+          transaction,
+        );
+      }
     }
 
     await auditLogsRepository.createNewLogRecord(

@@ -1259,6 +1259,117 @@ const messages = {
   "provider.timeline.registrationCloses": "Registration closes",
   "provider.timeline.membersTableHint":
     "Enrolled clients and their order status",
+  "provider.orders.accept": "Accept order",
+  "provider.orders.decline": "Decline",
+  "provider.orders.accepted": "Order accepted.",
+  "provider.orders.declined": "Order declined and refunded.",
+  "provider.orders.cancelled": "Order cancelled and client refunded.",
+  "provider.orders.acceptExpired":
+    "The acceptance window has passed — the order may be cancelled automatically.",
+  "provider.orders.acceptWithinDay": "Accept within {days} day {hours} h",
+  "provider.orders.acceptWithinDays": "Accept within {days} days {hours} h",
+  "provider.orders.acceptWithinHours": "Accept within {hours} h",
+  "provider.orders.acceptWithinMinutes": "Accept within {minutes} min",
+  "provider.orders.acceptHint":
+    "Accept to start work. If you decline, the client is refunded and the order closes.",
+  "provider.orders.completeBy": "Complete by {date}",
+  "provider.orders.reviewEnds": "Client review ends {date}",
+  "provider.orders.cancellationRequested": "Client requested cancellation",
+  "provider.orders.cancellationBannerTitle":
+    "The client asked to cancel this order",
+  "provider.orders.cancellationBannerBody":
+    "Agree to cancel to refund the escrow and close the order. If work is already underway, message the client first.",
+  "provider.orders.clientReason": "Client's reason: {reason}",
+  "provider.orders.agreeCancel": "Agree to cancel",
+  "provider.orders.agreeCancelRefund": "Agree to cancel and refund",
+  "provider.orders.keepOrder": "Keep order",
+  "provider.orders.declineTitle": "Decline this order?",
+  "provider.orders.declineSubtitle":
+    "The client is refunded in full. Tell them what was missing so they can adjust the request.",
+  "provider.orders.declineIntro":
+    "Declining {service} for {client} closes the order and releases the escrow back to the client.",
+  "provider.orders.declineReasonLabel": "Reason",
+  "provider.orders.declineReasonHint": "Required. This is shared with the client.",
+  "provider.orders.declineReasonPlaceholder":
+    "e.g. The requested date is outside my availability.",
+  "provider.orders.declineReasonRequired":
+    "Add a short reason so the client knows why.",
+  "provider.orders.declineConfirm": "Decline and refund",
+  "provider.orders.cancelTitle": "Agree to cancel this order?",
+  "provider.orders.cancelSubtitle":
+    "The client asked to cancel. Confirming refunds the escrow and closes the order.",
+  "provider.orders.cancelIntro":
+    "{client} asked to cancel {service}. You can add a short note for the record.",
+  "provider.orders.cancelNoteLabel": "Note (optional)",
+  "provider.orderDetail.acceptedAt": "Accepted",
+  "provider.orderDetail.deliveredAt": "Delivered",
+  "provider.orderDetail.acceptanceDeadline": "Accept by",
+  "provider.dashboard.noBadges":
+    "No badges yet — complete verification to earn qualification badges",
+  "provider.profile.badgesTitle": "Badges",
+  "provider.profile.badgesHint":
+    "Qualification badges stay active while the credential is valid; performance badges are re-evaluated regularly.",
+  "provider.profile.qualificationBadge": "Qualification",
+  "provider.profile.performanceBadge": "Performance",
+  "provider.profile.badgeAwarded": "Awarded {date}",
+  "provider.profile.badgeExpires": "Expires {date}",
+  "provider.profile.categoriesTitle": "Verification categories",
+  "provider.profile.categoriesHint":
+    "Approved categories you are verified for. Your primary category is shown first.",
+  "provider.profile.noCategories": "No approved categories yet.",
+  "provider.profile.startVerification": "Start verification",
+  "provider.profile.unknownCategory": "Category",
+  "provider.profile.school": "School",
+  "provider.profile.legalEntity": "Legal entity & location",
+  "provider.profile.locationLegal": "Location & legal entity",
+  "provider.profile.legalName": "Registered legal name",
+  "provider.profile.registrationNumber": "Registration number",
+  "provider.profile.vatId": "VAT ID",
+  "provider.profile.legalAddress": "Registered address",
+  "provider.profile.city": "City",
+  "provider.profile.country": "Country",
+  "provider.profile.timezone": "Timezone",
+  "provider.profile.timezoneHint": "IANA name, e.g. Europe/Berlin",
+  "provider.verification.credentialLabel": "Credential you are submitting",
+  "provider.verification.credentialHint": "Accepted for this category: {credentials}",
+  "provider.verification.credentialBadgeHint":
+    "Pick the credential this badge request is based on.",
+  "provider.verification.credentialRequired":
+    "Select which credential you are submitting for this category.",
+  "provider.verification.selectCredential": "Select a credential",
+  "provider.verification.categoryRoleLabel": "Category role",
+  "provider.verification.categoryRoleHint":
+    "Your first category is primary. You can add a second category as secondary.",
+  "provider.verification.categoryPrimary": "Primary category",
+  "provider.verification.categorySecondary": "Secondary category",
+  "provider.verification.primaryTaken":
+    "A primary category is already on record, so this request is submitted as your secondary category.",
+  "provider.events.edit": "Edit",
+  "provider.events.editTitle": "Edit event",
+  "provider.events.editSubtitle":
+    "Update the session details and publish the recording once it is ready.",
+  "provider.events.recordingUrlLabel": "Recording URL",
+  "provider.events.recordingUrlHint":
+    "Publish the recording link here after the session. Attendees only see it once it is set.",
+  "provider.events.recordingLocked":
+    "Every session is recorded. Recording cannot be turned off.",
+  "provider.events.recordingRequired": "Recording is required for every session",
+  "provider.events.updated": "Event updated.",
+  "provider.eventLibrary.recordingPendingBadge": "Recording pending",
+  "provider.timeline.cohortChat": "Cohort chat",
+  "provider.timeline.cohortChatTitle": "Cohort chat",
+  "provider.timeline.cohortChatHint":
+    "One conversation for everyone enrolled in this cohort. Messages live in your inbox.",
+  "provider.timeline.cohortChatBody":
+    "This chat is shared with {count} enrolled members. Use it for questions about the schedule, materials and group work.",
+  "provider.timeline.cohortChatLoading": "Opening the cohort conversation…",
+  "provider.timeline.cohortChatNote":
+    "Opens in Messages so attachments, read receipts and moderation keep working.",
+  "provider.timeline.cohortChatEmptyTitle": "No conversation yet",
+  "provider.timeline.cohortChatEmptyText":
+    "Open the chat to start the shared conversation for this cohort.",
+  "provider.timeline.openCohortChat": "Open cohort chat",
+  "provider.timeline.startCohortChat": "Start cohort chat",
 };
 
 export default messages;

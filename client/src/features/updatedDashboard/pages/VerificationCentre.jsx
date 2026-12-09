@@ -70,6 +70,57 @@ const TYPE_ICON = {
   badge: Award,
 };
 
+// Typed credentials accepted by the server quality gates. The keys must match
+// server/src/configs/qualityGates.js.
+const CREDENTIALS = {
+  teaching_certificate: "Teaching certificate (Goethe/TELC/TestDaF)",
+  germanistics_degree: "Germanistics degree (DaF/DaZ)",
+  exam_center_accreditation: "Exam centre accreditation",
+  coaching_credentials: "ICF/EMCC credential",
+  coaching_case_studies: "Coaching case studies",
+  sworn_translator_appointment: "Court appointment (Bestallungsurkunde)",
+  translation_degree: "Translation degree",
+  recruitment_license: "Recruitment licence",
+  recruitment_track_record: "Placement track record",
+  visa_legal_license: "Legal licence/business registration",
+  visa_success_documents: "Anonymised visa-granted documents",
+  recognition_cases: "Defizitbescheid/Approbation cases",
+  recognition_business_registration: "Business registration",
+  relocation_residency_proof: "Proof of residence in Germany",
+  relocation_experience: "Relocation experience",
+  admission_placements: "Admission placements",
+  admission_language_proof: "C1/TestDaF certificate",
+};
+
+const CREDENTIAL_KEYS = Object.keys(CREDENTIALS);
+
+const CREDENTIALS_BY_CATEGORY = {
+  "german-language": [
+    "teaching_certificate",
+    "germanistics_degree",
+    "exam_center_accreditation",
+  ],
+  "career-coaching": ["coaching_credentials", "coaching_case_studies"],
+  "translation-services": [
+    "sworn_translator_appointment",
+    "translation_degree",
+  ],
+  "recruitment-services": ["recruitment_license", "recruitment_track_record"],
+  "visa-immigration": ["visa_legal_license", "visa_success_documents"],
+  "certificate-recognition": [
+    "recognition_cases",
+    "recognition_business_registration",
+  ],
+  "relocation-services": [
+    "relocation_residency_proof",
+    "relocation_experience",
+  ],
+  "university-student-services": [
+    "admission_placements",
+    "admission_language_proof",
+  ],
+};
+
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 function statusMeta(status) {
@@ -103,6 +154,8 @@ export default function VerificationCentre() {
   const [form, setForm] = useState({
     type: "identity",
     relatedId: "",
+    credentialKey: "",
+    isPrimary: true,
     files: [],
   });
   const [formError, setFormError] = useState("");
@@ -161,6 +214,27 @@ export default function VerificationCentre() {
 
   const existingForType = latest[form.type];
 
+  const selectedCategory = (categories || []).find(
+    (category) => category.id === form.relatedId,
+  );
+  const credentialOptions =
+    form.type === "category"
+      ? CREDENTIALS_BY_CATEGORY[selectedCategory?.title] ||
+        (selectedCategory ? CREDENTIAL_KEYS : [])
+      : form.type === "badge"
+        ? CREDENTIAL_KEYS
+        : [];
+
+  // One category is primary, a second can be secondary. The server stores
+  // isPrimary on each category request.
+  const activeCategoryRequests = categoryRequests.filter((request) =>
+    ["pending", "approved", "adminRequest"].includes(request.status),
+  );
+  const existingPrimaryCategory = activeCategoryRequests.find(
+    (request) => request.isPrimary !== false,
+  );
+  const primaryLocked = Boolean(existingPrimaryCategory);
+
   const submit = async (event) => {
     event.preventDefault();
     setFormError("");
@@ -188,6 +262,15 @@ export default function VerificationCentre() {
       setFormError(t("provider.verification.relatedRequired"));
       return;
     }
+    if (form.type === "category" && !form.credentialKey) {
+      setFormError(
+        t(
+          "provider.verification.credentialRequired",
+          "Select which credential you are submitting for this category.",
+        ),
+      );
+      return;
+    }
 
     const body = new FormData();
     files.forEach((file) => {
@@ -198,6 +281,13 @@ export default function VerificationCentre() {
     });
     body.append("type", form.type);
     if (form.relatedId.trim()) body.append("relatedId", form.relatedId.trim());
+    if (form.credentialKey) body.append("credentialKey", form.credentialKey);
+    if (form.type === "category") {
+      body.append(
+        "isPrimary",
+        primaryLocked || form.isPrimary === false ? "false" : "true",
+      );
+    }
 
     setSubmitting(true);
     try {
@@ -208,7 +298,13 @@ export default function VerificationCentre() {
         await submitVerification(body);
         setSuccessMessage(t("provider.verification.submitted"));
       }
-      setForm({ type: form.type, relatedId: "", files: [] });
+      setForm({
+        type: form.type,
+        relatedId: "",
+        credentialKey: "",
+        isPrimary: true,
+        files: [],
+      });
       setFileKey((value) => value + 1);
       await load();
       window.dispatchEvent(new Event("ga:verification-updated"));
@@ -424,6 +520,8 @@ export default function VerificationCentre() {
                       ...form,
                       type: event.target.value,
                       relatedId: "",
+                      credentialKey: "",
+                      isPrimary: !primaryLocked,
                     })
                   }
                 >
@@ -447,7 +545,12 @@ export default function VerificationCentre() {
                   <Select
                     value={form.relatedId}
                     onChange={(event) =>
-                      setForm({ ...form, relatedId: event.target.value })
+                      setForm({
+                        ...form,
+                        relatedId: event.target.value,
+                        credentialKey: "",
+                        isPrimary: !primaryLocked,
+                      })
                     }
                   >
                     <option value="">
@@ -456,6 +559,50 @@ export default function VerificationCentre() {
                     {(categories || []).map((category) => (
                       <option key={category.id} value={category.id}>
                         {category.label || category.title}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+              )}
+              {form.type !== "identity" && credentialOptions.length > 0 && (
+                <Field
+                  label={t(
+                    "provider.verification.credentialLabel",
+                    "Credential you are submitting",
+                  )}
+                  required
+                  hint={
+                    form.type === "category"
+                      ? t(
+                          "provider.verification.credentialHint",
+                          "Accepted for this category: {credentials}",
+                          {
+                            credentials: credentialOptions
+                              .map((key) => CREDENTIALS[key])
+                              .join(" · "),
+                          },
+                        )
+                      : t(
+                          "provider.verification.credentialBadgeHint",
+                          "Pick the credential this badge request is based on.",
+                        )
+                  }
+                >
+                  <Select
+                    value={form.credentialKey}
+                    onChange={(event) =>
+                      setForm({ ...form, credentialKey: event.target.value })
+                    }
+                  >
+                    <option value="">
+                      {t(
+                        "provider.verification.selectCredential",
+                        "Select a credential",
+                      )}
+                    </option>
+                    {credentialOptions.map((key) => (
+                      <option key={key} value={key}>
+                        {CREDENTIALS[key]}
                       </option>
                     ))}
                   </Select>
@@ -477,6 +624,55 @@ export default function VerificationCentre() {
                     )}
                   />
                 </Field>
+              )}
+              {form.type === "category" && (
+                <Field
+                  label={t(
+                    "provider.verification.categoryRoleLabel",
+                    "Category role",
+                  )}
+                  hint={t(
+                    "provider.verification.categoryRoleHint",
+                    "Your first category is primary. You can add a second category as secondary.",
+                  )}
+                >
+                  <Select
+                    value={form.isPrimary ? "primary" : "secondary"}
+                    onChange={(event) =>
+                      setForm({
+                        ...form,
+                        isPrimary: event.target.value === "primary",
+                      })
+                    }
+                  >
+                    <option value="primary" disabled={primaryLocked}>
+                      {t(
+                        "provider.verification.categoryPrimary",
+                        "Primary category",
+                      )}
+                    </option>
+                    <option value="secondary">
+                      {t(
+                        "provider.verification.categorySecondary",
+                        "Secondary category",
+                      )}
+                    </option>
+                  </Select>
+                </Field>
+              )}
+              {form.type === "category" && primaryLocked && (
+                <div
+                  style={{
+                    fontSize: "11.5px",
+                    color: C.muted,
+                    lineHeight: 1.5,
+                  }}
+                >
+                  {t(
+                    "provider.verification.primaryTaken",
+                    "A primary category is already on record, so this request is submitted as your secondary category.",
+                  )}
+                </div>
               )}
               <Field
                 label={t("provider.verification.document")}
@@ -536,7 +732,13 @@ export default function VerificationCentre() {
                   variant="secondary"
                   type="button"
                   onClick={() => {
-                    setForm({ type: "identity", relatedId: "", files: [] });
+                    setForm({
+                      type: "identity",
+                      relatedId: "",
+                      credentialKey: "",
+                      isPrimary: true,
+                      files: [],
+                    });
                     setFormError("");
                     setSuccessMessage("");
                     setFileKey((value) => value + 1);
@@ -637,6 +839,25 @@ function RequestCard({ request }) {
               })}
             </span>
           )}
+          {request.credentialKey && (
+            <span style={{ fontSize: "11px", color: C.muted }}>
+              {CREDENTIALS[request.credentialKey] || request.credentialKey}
+            </span>
+          )}
+          {request.type === "category" &&
+            (request.isPrimary === true || request.isPrimary === false) && (
+              <Badge tone={request.isPrimary === false ? "gray" : "blue"}>
+                {request.isPrimary === false
+                  ? t(
+                      "provider.verification.categorySecondary",
+                      "Secondary category",
+                    )
+                  : t(
+                      "provider.verification.categoryPrimary",
+                      "Primary category",
+                    )}
+              </Badge>
+            )}
           <Badge tone={meta.tone}>
             <StatusIcon size={10} /> {t(meta.labelKey)}
           </Badge>

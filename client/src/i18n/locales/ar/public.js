@@ -566,6 +566,27 @@ const messages = {
     "دعم موثّق للتأشيرات والسكن والحياة اليومية في ألمانيا.",
   "public.share.previewAlt": "صورة الخدمة المصغرة",
   "public.share.previewTitle": "خدمة على Germany Assist",
+  "public.events.commentsTitle": "التعليقات",
+  "public.events.commentsOnly": "تعليقات فقط",
+  "public.events.commentsHint":
+    "اطرح سؤالًا أو شارك ملاحظات مع المشاركين. هذه ليست دردشة مباشرة.",
+  "public.events.commentsListAria": "تعليقات الفعالية",
+  "public.events.commentsLoading": "جارٍ تحميل التعليقات…",
+  "public.events.noComments": "لا تعليقات بعد. كن أول من يسأل.",
+  "public.events.anonymous": "مشارك",
+  "public.events.commentLabel": "أضف تعليقًا",
+  "public.events.commentPlaceholder": "اكتب سؤالًا أو تعليقًا…",
+  "public.events.commentPost": "نشر التعليق",
+  "public.events.commentPosting": "جارٍ النشر…",
+  "public.events.deleteComment": "احذف تعليقك",
+  "public.events.signInToComment": "تسجيل الدخول",
+  "public.events.signInCommentSuffix": "للمشاركة في التعليقات.",
+  "public.provider.company": "شركة",
+  "public.provider.freelance": "مستقل",
+  "public.provider.school": "مدرسة",
+  "public.provider.badgesAria": "الشارات الموثقة",
+  "public.provider.qualificationBadge": "مؤهل",
+  "public.provider.performanceBadge": "أداء",
 };
 
 export default messages;

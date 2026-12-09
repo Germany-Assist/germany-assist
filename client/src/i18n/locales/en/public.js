@@ -586,6 +586,27 @@ const messages = {
     "Verified support for visas, housing and everyday life in Germany.",
   "public.share.previewAlt": "Service thumbnail",
   "public.share.previewTitle": "A service on Germany Assist",
+  "public.events.commentsTitle": "Comments",
+  "public.events.commentsOnly": "Comments only",
+  "public.events.commentsHint":
+    "Ask a question or share notes with other attendees. This is not a live chat.",
+  "public.events.commentsListAria": "Event comments",
+  "public.events.commentsLoading": "Loading comments…",
+  "public.events.noComments": "No comments yet. Be the first to ask a question.",
+  "public.events.anonymous": "Attendee",
+  "public.events.commentLabel": "Add a comment",
+  "public.events.commentPlaceholder": "Write a question or comment…",
+  "public.events.commentPost": "Post comment",
+  "public.events.commentPosting": "Posting…",
+  "public.events.deleteComment": "Delete your comment",
+  "public.events.signInToComment": "Sign in",
+  "public.events.signInCommentSuffix": "to join the comments.",
+  "public.provider.company": "Company",
+  "public.provider.freelance": "Freelance",
+  "public.provider.school": "School",
+  "public.provider.badgesAria": "Verified badges",
+  "public.provider.qualificationBadge": "Qualification",
+  "public.provider.performanceBadge": "Performance",
 };
 
 export default messages;
