@@ -175,8 +175,8 @@ also printed by the seed script.
 3. Enter your full name, profession and email.
 4. Submit; the confirmation email contains the join link.
 5. Join links are not exposed publicly — registration is required.
-6. After the session, the recording appears in the event library once the host
-   publishes it.
+6. The host publishes the recording link after the session; it is shown in the
+   provider event library. Client-side recording playback is not built yet.
 
 ### 2.4 Provider profile
 
@@ -569,7 +569,7 @@ Awarded when the matching credential is approved:
 
 | Badge | Credential |
 | --- | --- |
-| Certified Teacher / Examiner | Teaching certificate |
+| Certified Teacher | Teaching certificate |
 | Expert Teacher | Germanistics degree |
 | Certified Exam Center | Exam centre accreditation |
 | Certified Coach | ICF/EMCC credential |
