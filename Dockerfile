@@ -28,6 +28,7 @@ COPY server/package*.json ./
 RUN npm ci --omit=dev
 
 COPY server/src ./src
+COPY readme.md ./readme.md
 COPY --from=client-build /build/server/public ./public
 
 RUN mkdir -p logs

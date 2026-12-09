@@ -340,6 +340,17 @@ const messages = {
   "admin.disputes.tab.in_review": "In Prüfung",
   "admin.disputes.tab.resolved": "Entschieden",
   "admin.verification.type.badge": "Badge",
+  "admin.docs.eyebrow": "Super-Admin",
+  "admin.docs.description": "Die vollständige Produkt- und Betriebsanleitung, gerendert aus der README des Repositories.",
+  "admin.docs.updated": "Aktualisiert {date}",
+  "admin.docs.download": "Markdown herunterladen",
+  "admin.docs.print": "Drucken",
+  "admin.docs.github": "Auf GitHub öffnen",
+  "admin.docs.loading": "Dokumentation wird geladen…",
+  "admin.docs.loadError": "Die Dokumentation konnte nicht geladen werden.",
+  "admin.docs.loadErrorHint": "Prüfe, ob der Server readme.md lesen kann, und versuche es erneut.",
+  "admin.docs.empty": "Die Dokumentation ist leer.",
+  "admin.docs.toc": "Auf dieser Seite",
 };
 
 export default messages;

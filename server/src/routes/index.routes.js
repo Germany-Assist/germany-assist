@@ -21,6 +21,7 @@ import chatRouter from "../modules/chat/chat.routes.js";
 import supportRouter from "../modules/support/support.routes.js";
 import analyticsRouter from "../modules/analytics/analytics.routes.js";
 import mediaRouter from "../modules/media/media.routes.js";
+import docsRouter from "../modules/docs/docs.routes.js";
 
 const apiRouter = Router();
 apiRouter
@@ -46,6 +47,7 @@ apiRouter
   .use("/chat", chatRouter)
   .use("/analytics", analyticsRouter)
   .use("/reports", supportRouter)
-  .use("/media", mediaRouter);
+  .use("/media", mediaRouter)
+  .use("/docs", docsRouter);
 
 export default apiRouter;

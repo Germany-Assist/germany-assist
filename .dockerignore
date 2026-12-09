@@ -16,5 +16,6 @@ server/database/seeds/data
 server/.vscode
 examples
 *.md
+!readme.md
 Dockerfile
 docker-compose*.yml

@@ -85,7 +85,10 @@ async function createClient({ email = "client@e2e.test" } = {}) {
   return { user, token: tokenFor(user, { role: "client" }) };
 }
 
-async function createAdmin({ email = "admin@e2e.test" } = {}) {
+async function createAdmin({
+  email = "admin@e2e.test",
+  role = "admin",
+} = {}) {
   const user = await db.User.create(
     {
       firstName: "Ada",
@@ -93,12 +96,16 @@ async function createAdmin({ email = "admin@e2e.test" } = {}) {
       email,
       password: bcryptUtil.hashPassword(ADMIN_PASSWORD),
       isVerified: true,
-      UserRole: { role: "admin", relatedType: "admin", relatedId: null },
+      UserRole: { role, relatedType: "admin", relatedId: null },
     },
     { include: [db.UserRole] },
   );
-  await permissionServices.initPermissions(user.id, roleTemplates.admin);
-  return { user, token: tokenFor(user, { role: "admin" }) };
+  // super_admin bypasses permission checks, and its template is not required
+  // for this test; the admin role needs its permissions initialised.
+  if (role !== "super_admin") {
+    await permissionServices.initPermissions(user.id, roleTemplates[role]);
+  }
+  return { user, token: tokenFor(user, { role }) };
 }
 
 async function firstSubcategory() {
@@ -1539,6 +1546,31 @@ describe("E2E: provider settings", () => {
     // 2FA can only be enabled through the verified TOTP setup flow.
     assert.equal(secRes.body.twoFactorEnabled, false);
     assert.equal(secRes.body.twoFactorMethod, "none");
+  });
+});
+
+describe("E2E: platform documentation", () => {
+  it("serves the README to super admins only", async () => {
+    const superAdmin = await createAdmin({
+      email: "docs-super@e2e.test",
+      role: "super_admin",
+    });
+    const admin = await createAdmin({ email: "docs-admin@e2e.test" });
+
+    const guest = await request(app).get("/api/docs/readme");
+    assert.equal(guest.status, 401);
+
+    const forbidden = await request(app)
+      .get("/api/docs/readme")
+      .set("Authorization", `Bearer ${admin.token}`);
+    assert.equal(forbidden.status, 403);
+
+    const ok = await request(app)
+      .get("/api/docs/readme")
+      .set("Authorization", `Bearer ${superAdmin.token}`);
+    assert.equal(ok.status, 200);
+    assert.match(ok.body.content, /Germany Assist/);
+    assert.ok(ok.body.updatedAt);
   });
 });
 

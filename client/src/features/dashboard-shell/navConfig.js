@@ -73,7 +73,7 @@ const ADMIN_GROUPS = [
   ["General", "Analytics", "Notifications"],
   ["Users", "Service Providers", "Service", "Orders", "Events", "Calls"],
   ["Finance"],
-  ["Profile"],
+  ["Profile", "Documentation"],
 ];
 
 const CLIENT_GROUPS = [

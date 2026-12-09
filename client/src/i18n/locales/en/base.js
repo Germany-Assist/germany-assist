@@ -252,6 +252,7 @@ const messages = {
   "route.create-new-service": "Create New Service",
   "route.dashboard": "Dashboard",
   "route.disputes": "Disputes",
+  "route.documentation": "Documentation",
   "route.edit-service": "Edit Service",
   "route.event-library": "Event Library",
   "route.events": "Events",

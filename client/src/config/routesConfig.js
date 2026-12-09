@@ -145,6 +145,9 @@ const AdminVerificationRequests = lazy(
 const AdminNotifications = lazy(
   () => import("../features/Dashboard/tabs/admin/AdminNotifications"),
 );
+const AdminDocumentation = lazy(
+  () => import("../features/Dashboard/tabs/admin/AdminDocumentation"),
+);
 const AdminEvents = lazy(
   () => import("../features/Dashboard/tabs/admin/AdminEvents"),
 );
@@ -438,6 +441,12 @@ export const routesConfig = [
         path: "notifications",
         element: AdminNotifications,
         handle: { label: "Notifications", icon: MessageSquare },
+        roles: ["super_admin"],
+      },
+      {
+        path: "documentation",
+        element: AdminDocumentation,
+        handle: { label: "Documentation", icon: BookOpen },
         roles: ["super_admin"],
       },
 

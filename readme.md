@@ -24,6 +24,7 @@ escalate to a human if something goes wrong.
 | Client dashboard | <https://germany-assist.com/dashboard> |
 | Provider dashboard | <https://germany-assist.com/dashboard> (provider account) |
 | Admin dashboard | <https://germany-assist.com/dashboard> (admin account) |
+| Platform documentation | <https://germany-assist.com/dashboard/documentation> (super admin) |
 | Create a client account | <https://germany-assist.com/signup/individual> |
 | Create a provider account | <https://germany-assist.com/signup/provider> |
 | Sign in | <https://germany-assist.com/signin> |
@@ -486,6 +487,15 @@ Sign in as `admin@germanyassist.dev` and open `/dashboard`.
 
 Open **Analytics** for traffic, acquisition, conversion, marketplace and path
 metrics. The analytics tab is restricted to `super_admin`.
+
+### 5.8 Platform documentation (super admin)
+
+1. Sign in as a `super_admin`.
+2. Open **Documentation** in the dashboard sidebar.
+3. The page renders the repository `readme.md` with a table of contents.
+4. Use **Download Markdown**, **Print**, or **Open on GitHub** to share it.
+5. The API endpoint is `GET /api/docs/readme` and returns `403` for every other
+   role.
 
 ---
 

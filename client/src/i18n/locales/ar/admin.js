@@ -335,6 +335,17 @@ const messages = {
   "admin.disputes.tab.in_review": "قيد المراجعة",
   "admin.disputes.tab.resolved": "محلول",
   "admin.verification.type.badge": "شارة",
+  "admin.docs.eyebrow": "مسؤول أعلى",
+  "admin.docs.description": "دليل المنتج والعمليات الكامل، معروض من ملف README في المستودع.",
+  "admin.docs.updated": "آخر تحديث {date}",
+  "admin.docs.download": "تنزيل Markdown",
+  "admin.docs.print": "طباعة",
+  "admin.docs.github": "فتح على GitHub",
+  "admin.docs.loading": "جارٍ تحميل التوثيق…",
+  "admin.docs.loadError": "تعذر تحميل التوثيق.",
+  "admin.docs.loadErrorHint": "تحقق من أن الخادم يستطيع قراءة readme.md ثم حاول مرة أخرى.",
+  "admin.docs.empty": "التوثيق فارغ.",
+  "admin.docs.toc": "في هذه الصفحة",
 };
 
 export default messages;

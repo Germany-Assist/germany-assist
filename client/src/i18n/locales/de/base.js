@@ -258,6 +258,7 @@ const messages = {
   "route.create-new-service": "Neue Leistung erstellen",
   "route.dashboard": "Dashboard",
   "route.disputes": "Streitfälle",
+  "route.documentation": "Dokumentation",
   "route.edit-service": "Leistung bearbeiten",
   "route.event-library": "Veranstaltungsbibliothek",
   "route.events": "Veranstaltungen",

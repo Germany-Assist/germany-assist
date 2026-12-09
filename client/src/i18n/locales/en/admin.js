@@ -327,6 +327,17 @@ const messages = {
   "admin.disputes.tab.in_review": "In review",
   "admin.disputes.tab.resolved": "Resolved",
   "admin.verification.type.badge": "Badge",
+  "admin.docs.eyebrow": "Super admin",
+  "admin.docs.description": "The complete product and operations guide, rendered from the repository README.",
+  "admin.docs.updated": "Updated {date}",
+  "admin.docs.download": "Download Markdown",
+  "admin.docs.print": "Print",
+  "admin.docs.github": "Open on GitHub",
+  "admin.docs.loading": "Loading documentation…",
+  "admin.docs.loadError": "Documentation could not be loaded.",
+  "admin.docs.loadErrorHint": "Check that the server can read readme.md, then try again.",
+  "admin.docs.empty": "Documentation is empty.",
+  "admin.docs.toc": "On this page",
 };
 
 export default messages;

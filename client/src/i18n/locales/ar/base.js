@@ -245,7 +245,7 @@ const messages = {
   "route.create-new-service": "إنشاء خدمة جديدة",
   "route.dashboard": "لوحة التحكم",
   "route.disputes": "النزاعات",
-  "route.edit-service": "تعديل الخدمة",
+  "route.documentation": "التوثيق",  "route.edit-service": "تعديل الخدمة",
   "route.event-library": "مكتبة الفعاليات",
   "route.events": "الفعاليات",
   "route.favorite": "المفضلة",
