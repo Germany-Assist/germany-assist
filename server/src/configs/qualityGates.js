@@ -11,6 +11,10 @@ export const CREDENTIALS = {
     label: "Teaching certificate (Goethe, TELC, TestDaF or equivalent)",
     badge: "certified_teacher",
   },
+  examiner_certification: {
+    label: "Examiner certification for a recognised German exam",
+    badge: "certified_examiner",
+  },
   germanistics_degree: {
     label: "University degree in Germanistics (DaF/DaZ)",
     badge: "expert_teacher",
@@ -82,6 +86,7 @@ export const QUALITY_GATES = {
     categoryId: 3,
     credentials: [
       "teaching_certificate",
+      "examiner_certification",
       "germanistics_degree",
       "exam_center_accreditation",
     ],

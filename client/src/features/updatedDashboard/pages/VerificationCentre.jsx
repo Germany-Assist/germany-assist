@@ -74,6 +74,7 @@ const TYPE_ICON = {
 // server/src/configs/qualityGates.js.
 const CREDENTIALS = {
   teaching_certificate: "Teaching certificate (Goethe/TELC/TestDaF)",
+  examiner_certification: "Examiner certification (Goethe/TELC/TestDaF)",
   germanistics_degree: "Germanistics degree (DaF/DaZ)",
   exam_center_accreditation: "Exam centre accreditation",
   coaching_credentials: "ICF/EMCC credential",
@@ -97,6 +98,7 @@ const CREDENTIAL_KEYS = Object.keys(CREDENTIALS);
 const CREDENTIALS_BY_CATEGORY = {
   "german-language": [
     "teaching_certificate",
+    "examiner_certification",
     "germanistics_degree",
     "exam_center_accreditation",
   ],

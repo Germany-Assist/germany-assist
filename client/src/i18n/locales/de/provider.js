@@ -1347,6 +1347,63 @@ const messages = {
   "provider.profile.performanceBadge": "Leistung",
   "provider.profile.badgeAwarded": "Verliehen am {date}",
   "provider.profile.badgeExpires": "Läuft ab am {date}",
+  "provider.badge.certified_teacher.name": "Zertifizierte Lehrkraft",
+  "provider.badge.certified_teacher.description":
+    "Lehrbefähigung für Goethe, TELC, TestDaF oder eine gleichwertige Prüfung.",
+  "provider.badge.certified_examiner.name": "Zertifizierte Prüferin / Prüfer",
+  "provider.badge.certified_examiner.description":
+    "Zertifizierte Prüferin bzw. zertifizierter Prüfer für eine anerkannte Deutschprüfung.",
+  "provider.badge.expert_teacher.name": "Fachlehrkraft Germanistik",
+  "provider.badge.expert_teacher.description":
+    "Hochschulabschluss in Germanistik (DaF/DaZ).",
+  "provider.badge.certified_exam_center.name": "Zertifiziertes Prüfungszentrum",
+  "provider.badge.certified_exam_center.description":
+    "Akkreditiertes offizielles Prüfungszentrum.",
+  "provider.badge.certified_coach.name": "Zertifizierter Coach",
+  "provider.badge.certified_coach.description":
+    "ICF-, EMCC- oder gleichwertige Coaching-Qualifikation.",
+  "provider.badge.german_market_expert.name": "Experte für den deutschen Markt",
+  "provider.badge.german_market_expert.description":
+    "Nachgewiesene Coaching-Erfahrung im deutschen Markt.",
+  "provider.badge.sworn_translator.name": "Beeidigter Übersetzer",
+  "provider.badge.sworn_translator.description":
+    "Vom Gericht bestellter beeidigter Übersetzer mit Dienstsiegel.",
+  "provider.badge.certified_translator.name": "Zertifizierter Übersetzer",
+  "provider.badge.certified_translator.description":
+    "Offizieller Übersetzungs- oder Sprachwissenschaftsabschluss.",
+  "provider.badge.licensed_agency.name": "Lizenzierte Agentur",
+  "provider.badge.licensed_agency.description":
+    "Gewerbliche Vermittlungslizenz geprüft.",
+  "provider.badge.certified_recruiter.name": "Zertifizierter Personalvermittler",
+  "provider.badge.certified_recruiter.description":
+    "Nachgewiesene Vermittlungserfolge.",
+  "provider.badge.licensed_consultant.name": "Lizenzierte Beratung",
+  "provider.badge.licensed_consultant.description":
+    "Lizenzierte oder registrierte Einwanderungsberatung.",
+  "provider.badge.certified_consultant.name": "Zertifizierte Beratung",
+  "provider.badge.certified_consultant.description":
+    "Anonymisierte Fälle mit erteiltem Visum geprüft.",
+  "provider.badge.recognition_expert.name": "Anerkennungsexperte",
+  "provider.badge.recognition_expert.description":
+    "Geprüfte Defizitbescheid- oder Approbationsfälle.",
+  "provider.badge.local_relocation_expert.name": "Lokaler Relocation-Experte",
+  "provider.badge.local_relocation_expert.description":
+    "Nachweis des Wohnsitzes in Deutschland und lokaler Erfahrung.",
+  "provider.badge.admission_expert.name": "Zulassungsexperte",
+  "provider.badge.admission_expert.description":
+    "Nachgewiesene Universitätszulassungen.",
+  "provider.badge.top_rated.name": "Top bewertet",
+  "provider.badge.top_rated.description":
+    "Top 10 % der Kategorie, 4,5+ Bewertung und 95 % pünktliche Lieferung.",
+  "provider.badge.rising_star.name": "Aufsteigender Stern",
+  "provider.badge.rising_star.description":
+    "In den letzten 6 Monaten beigetreten, 4,5+ Bewertung und keine Stornierungen durch den Anbieter.",
+  "provider.badge.lightning_responder.name": "Blitzschnelle Antwort",
+  "provider.badge.lightning_responder.description":
+    "95 % der ersten Antworten innerhalb von 2 Stunden.",
+  "provider.badge.trusted_expert.name": "Vertrauenswürdiger Experte",
+  "provider.badge.trusted_expert.description":
+    "99 % Abschlussquote in den letzten 6 Monaten.",
   "provider.profile.categoriesTitle": "Verifizierte Kategorien",
   "provider.profile.categoriesHint":
     "Freigegebene Kategorien, für die du verifiziert bist. Deine Hauptkategorie steht zuerst.",

@@ -27,6 +27,7 @@ import {
   updateProviderProfile,
 } from "../../../api/providerPortalApi";
 import { getAllServices } from "../../../api/serviceProviderApis";
+import { localizeProviderBadge } from "../../badges/providerBadgeCopy";
 import {
   PageHeader,
   Card,
@@ -628,7 +629,9 @@ export default function Profile() {
                     )}
                   </div>
                 ) : (
-                  badges.map((badge) => (
+                  badges.map((rawBadge) => {
+                    const badge = localizeProviderBadge(rawBadge, t);
+                    return (
                     <div
                       key={badge.id || badge.key || badge.name}
                       style={{
@@ -714,7 +717,8 @@ export default function Profile() {
                         </div>
                       </div>
                     </div>
-                  ))
+                    );
+                  })
                 )}
               </div>
             </Card>

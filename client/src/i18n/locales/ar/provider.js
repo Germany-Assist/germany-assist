@@ -1317,6 +1317,63 @@ const messages = {
   "provider.profile.performanceBadge": "أداء",
   "provider.profile.badgeAwarded": "مُنحت في {date}",
   "provider.profile.badgeExpires": "تنتهي في {date}",
+  "provider.badge.certified_teacher.name": "معلّم معتمد",
+  "provider.badge.certified_teacher.description":
+    "مؤهل تدريس لامتحان Goethe أو TELC أو TestDaF أو ما يعادله.",
+  "provider.badge.certified_examiner.name": "ممتحن معتمد",
+  "provider.badge.certified_examiner.description":
+    "ممتحن معتمد لامتحان لغة ألمانية معترف به.",
+  "provider.badge.expert_teacher.name": "معلّم خبير",
+  "provider.badge.expert_teacher.description":
+    "شهادة جامعية في الدراسات الألمانية (DaF/DaZ).",
+  "provider.badge.certified_exam_center.name": "مركز امتحانات معتمد",
+  "provider.badge.certified_exam_center.description":
+    "مركز امتحانات رسمي معتمد.",
+  "provider.badge.certified_coach.name": "مدرّب معتمد",
+  "provider.badge.certified_coach.description":
+    "مؤهل تدريب ICF أو EMCC أو ما يعادله.",
+  "provider.badge.german_market_expert.name": "خبير السوق الألماني",
+  "provider.badge.german_market_expert.description":
+    "خبرة موثقة في التدريب على السوق الألماني.",
+  "provider.badge.sworn_translator.name": "مترجم محلف",
+  "provider.badge.sworn_translator.description":
+    "مترجم محلف معيّن من المحكمة بخاتم رسمي.",
+  "provider.badge.certified_translator.name": "مترجم معتمد",
+  "provider.badge.certified_translator.description":
+    "شهادة رسمية في الترجمة أو اللسانيات.",
+  "provider.badge.licensed_agency.name": "وكالة مرخصة",
+  "provider.badge.licensed_agency.description":
+    "تم التحقق من ترخيص التوظيف التجاري.",
+  "provider.badge.certified_recruiter.name": "مسؤول توظيف معتمد",
+  "provider.badge.certified_recruiter.description":
+    "سجل توظيف موثق.",
+  "provider.badge.licensed_consultant.name": "مستشار مرخص",
+  "provider.badge.licensed_consultant.description":
+    "استشارات هجرة مرخصة أو مسجلة.",
+  "provider.badge.certified_consultant.name": "مستشار معتمد",
+  "provider.badge.certified_consultant.description":
+    "حالات تأشيرات ممنوحة موثقة ومجهولة الهوية.",
+  "provider.badge.recognition_expert.name": "خبير الاعتراف",
+  "provider.badge.recognition_expert.description":
+    "أدلة معتمدة على قضايا Defizitbescheid أو Approbation.",
+  "provider.badge.local_relocation_expert.name": "خبير انتقال محلي",
+  "provider.badge.local_relocation_expert.description":
+    "إثبات الإقامة في ألمانيا وخبرة الانتقال المحلي.",
+  "provider.badge.admission_expert.name": "خبير القبول",
+  "provider.badge.admission_expert.description":
+    "قبولات جامعية موثقة.",
+  "provider.badge.top_rated.name": "الأعلى تقييمًا",
+  "provider.badge.top_rated.description":
+    "ضمن أفضل 10% في الفئة، بتقييم 4.5+ وتسليم في الموعد بنسبة 95%.",
+  "provider.badge.rising_star.name": "نجم صاعد",
+  "provider.badge.rising_star.description":
+    "انضم خلال 6 أشهر، بتقييم 4.5+ ودون إلغاءات من المزود.",
+  "provider.badge.lightning_responder.name": "سريع الاستجابة",
+  "provider.badge.lightning_responder.description":
+    "95% من الردود الأولى خلال ساعتين.",
+  "provider.badge.trusted_expert.name": "خبير موثوق",
+  "provider.badge.trusted_expert.description":
+    "معدل إنجاز 99% خلال الأشهر الستة الماضية.",
   "provider.profile.categoriesTitle": "فئات التحقق",
   "provider.profile.categoriesHint":
     "الفئات المعتمدة التي تم التحقق منها. تظهر فئتك الأساسية أولًا.",

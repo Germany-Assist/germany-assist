@@ -463,10 +463,32 @@ const messages = {
   "service.paths.spotlight.body":
     "Wähle Beruf und Staatsangehörigkeit. Du erhältst einen Schritt-für-Schritt-Weg für deinen Deutschlandumzug mit XP, Badges, Dokumenten-Checklisten und einem Link zur offiziellen Quelle hinter jedem Schritt.",
   "service.paths.spotlight.meta":
-    "{count} Schritte · {xp} XP · auf diesem Gerät gespeichert",
+    "{count} Schritte · {xp} XP · in deinem Konto oder auf diesem Gerät gespeichert",
   "service.paths.spotlight.cta": "Meinen Weg ansehen",
   "service.paths.spotlight.sample": "Beispielweg",
   "service.paths.spotlight.more": "+{count} weitere",
+  "service.paths.page.eyebrow": "Wege nach Deutschland",
+  "service.paths.page.title":
+    "Ein Weg nach Deutschland, der zu Beruf, Pass und Ziel passt.",
+  "service.paths.page.body":
+    "Jeder Weg ist eine Checkliste, kein Versprechen. Jeder Schritt verlinkt eine offizielle Quelle, nennt die nötigen Dokumente und zählt deinen Fortschritt — mit XP, Stufen und Badges für echte Schritte.",
+  "service.paths.page.stepCount": "{count} Schritte",
+  "service.paths.page.totalXp": "{xp} XP insgesamt",
+  "service.paths.page.reviewed": "Zuletzt geprüft am {date}",
+  "service.paths.page.phaseCount": "{count} Schritte",
+  "service.paths.page.disclaimerTitle": "Bevor du zahlst",
+  "service.paths.page.notFoundTitle": "Dieser Weg ist nicht verfügbar",
+  "service.paths.page.notFoundBody":
+    "Prüfe Beruf, Staatsangehörigkeit und Ziel oder erstelle über die Übersicht einen neuen Weg.",
+  "service.paths.page.browse": "Wege ansehen",
+  "service.paths.page.allPaths": "Alle Wege nach Deutschland",
+  "service.paths.examples.title": "Starte mit einem echten Szenario",
+  "service.paths.examples.body":
+    "Diese Beispiele zeigen, wie unterschiedlich ein Weg aussieht — je nach Beruf, Pass und Ziel.",
+  "service.paths.examples.cta": "Diesen Weg öffnen",
+  "service.paths.badges.title": "Badges, die du verdienen kannst",
+  "service.paths.badges.body":
+    "Badges werden aus deinen abgeschlossenen Schritten berechnet. Sie vergleichen dich nicht mit anderen und schalten nichts frei, was du nicht selbst erledigt hast.",
   "service.paths.progress.eyebrow": "Dein Fortschritt",
   "service.paths.progress.xp": "{xp} / {total} XP",
   "service.paths.progress.streak": "{count} Tage in Folge",

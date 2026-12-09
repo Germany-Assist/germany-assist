@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, RefreshCw } from "lucide-react";
 import ServiceCard from "../service/ServiceCard";
+import PathSpotlight from "../paths/components/PathSpotlight";
 import { useProfile } from "../../contexts/ProfileContext";
 import { fetchServicesApi } from "../../api/publicApis";
 import { useT } from "../../i18n";
@@ -174,6 +175,10 @@ export default function ServiceGrid({ signedIn = false }) {
             ))}
           </div>
         )}
+      </div>
+
+      <div className="mt-14 border-t border-paper-line pt-10">
+        <PathSpotlight />
       </div>
     </section>
   );

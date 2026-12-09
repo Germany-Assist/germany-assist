@@ -472,10 +472,32 @@ const messages = {
   "service.paths.spotlight.body":
     "Pick your profession and nationality. Get a step-by-step German relocation path with XP, badges, document checklists, and a link to the official source behind every step.",
   "service.paths.spotlight.meta":
-    "{count} steps · {xp} XP · saved on this device",
+    "{count} steps · {xp} XP · saved to your account or this device",
   "service.paths.spotlight.cta": "Preview my path",
   "service.paths.spotlight.sample": "Sample path",
   "service.paths.spotlight.more": "+{count} more",
+  "service.paths.page.eyebrow": "Relocation paths",
+  "service.paths.page.title":
+    "A relocation path built around your profession, passport, and goal.",
+  "service.paths.page.body":
+    "Every path is a checklist, not a promise. It links each step to an official source, shows the documents to prepare, and tracks the progress you make — with XP, levels, and badges for real steps.",
+  "service.paths.page.stepCount": "{count} steps",
+  "service.paths.page.totalXp": "{xp} XP total",
+  "service.paths.page.reviewed": "Last reviewed {date}",
+  "service.paths.page.phaseCount": "{count} steps",
+  "service.paths.page.disclaimerTitle": "Before you pay",
+  "service.paths.page.notFoundTitle": "This path is not available",
+  "service.paths.page.notFoundBody":
+    "Check the profession, nationality, and goal, or build a new path from the path index.",
+  "service.paths.page.browse": "Browse paths",
+  "service.paths.page.allPaths": "All relocation paths",
+  "service.paths.examples.title": "Start from a real scenario",
+  "service.paths.examples.body":
+    "These examples show how different a path looks depending on your profession, passport, and goal.",
+  "service.paths.examples.cta": "Open this path",
+  "service.paths.badges.title": "Badges you can earn",
+  "service.paths.badges.body":
+    "Badges are calculated from the steps you complete. They do not compare you with anyone else, and they do not unlock anything you have not done yourself.",
   "service.paths.progress.eyebrow": "Your progress",
   "service.paths.progress.xp": "{xp} / {total} XP",
   "service.paths.progress.streak": "{count}-day streak",

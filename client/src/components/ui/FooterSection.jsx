@@ -9,6 +9,7 @@ const FOOTER_LINKS = [
     links: [
       { key: "public.footer.aboutUs", fallback: "About us", to: "/about" },
       { key: "nav.services", to: "/services" },
+      { key: "nav.paths", to: "/paths" },
       { key: "nav.events", to: "/events" },
       { key: "nav.jobs", to: "/jobs", noteKey: "public.nav.soon" },
     ],

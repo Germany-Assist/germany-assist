@@ -1313,6 +1313,63 @@ const messages = {
   "provider.profile.performanceBadge": "Performance",
   "provider.profile.badgeAwarded": "Awarded {date}",
   "provider.profile.badgeExpires": "Expires {date}",
+  "provider.badge.certified_teacher.name": "Certified Teacher",
+  "provider.badge.certified_teacher.description":
+    "Teaching credential for Goethe, TELC, TestDaF or an equivalent exam.",
+  "provider.badge.certified_examiner.name": "Certified Examiner",
+  "provider.badge.certified_examiner.description":
+    "Certified examiner for a recognised German language exam.",
+  "provider.badge.expert_teacher.name": "Expert Teacher",
+  "provider.badge.expert_teacher.description":
+    "University degree in Germanistics (DaF/DaZ).",
+  "provider.badge.certified_exam_center.name": "Certified Exam Center",
+  "provider.badge.certified_exam_center.description":
+    "Accredited official exam centre.",
+  "provider.badge.certified_coach.name": "Certified Coach",
+  "provider.badge.certified_coach.description":
+    "ICF, EMCC or equivalent professional coaching credential.",
+  "provider.badge.german_market_expert.name": "German Market Expert",
+  "provider.badge.german_market_expert.description":
+    "Documented German-market coaching experience.",
+  "provider.badge.sworn_translator.name": "Sworn Translator",
+  "provider.badge.sworn_translator.description":
+    "Court-appointed sworn translator with official stamp.",
+  "provider.badge.certified_translator.name": "Certified Translator",
+  "provider.badge.certified_translator.description":
+    "Official translation or linguistics degree.",
+  "provider.badge.licensed_agency.name": "Licensed Agency",
+  "provider.badge.licensed_agency.description":
+    "Commercial recruitment licence verified.",
+  "provider.badge.certified_recruiter.name": "Certified Recruiter",
+  "provider.badge.certified_recruiter.description":
+    "Documented placement track record.",
+  "provider.badge.licensed_consultant.name": "Licensed Consultant",
+  "provider.badge.licensed_consultant.description":
+    "Licensed or registered immigration consultancy.",
+  "provider.badge.certified_consultant.name": "Certified Consultant",
+  "provider.badge.certified_consultant.description":
+    "Anonymised visa-granted cases verified.",
+  "provider.badge.recognition_expert.name": "Recognition Expert",
+  "provider.badge.recognition_expert.description":
+    "Verified Defizitbescheid or Approbation case evidence.",
+  "provider.badge.local_relocation_expert.name": "Local Relocation Expert",
+  "provider.badge.local_relocation_expert.description":
+    "Proof of local residence and relocation experience.",
+  "provider.badge.admission_expert.name": "Admission Expert",
+  "provider.badge.admission_expert.description":
+    "Documented university admission placements.",
+  "provider.badge.top_rated.name": "Top Rated",
+  "provider.badge.top_rated.description":
+    "Top 10% of the category, 4.5+ rating and 95% on-time delivery.",
+  "provider.badge.rising_star.name": "Rising Star",
+  "provider.badge.rising_star.description":
+    "Joined within 6 months, 4.5+ rating and no provider cancellations.",
+  "provider.badge.lightning_responder.name": "Lightning Responder",
+  "provider.badge.lightning_responder.description":
+    "95% of first replies within 2 hours.",
+  "provider.badge.trusted_expert.name": "Trusted Expert",
+  "provider.badge.trusted_expert.description":
+    "99% completion rate over the last 6 months.",
   "provider.profile.categoriesTitle": "Verification categories",
   "provider.profile.categoriesHint":
     "Approved categories you are verified for. Your primary category is shown first.",

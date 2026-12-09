@@ -442,10 +442,32 @@ const messages = {
   "service.paths.spotlight.body":
     "اختر مهنتك وجنسيتك. احصل على مسار انتقال إلى ألمانيا خطوة بخطوة مع نقاط الخبرة والشارات وقوائم المستندات ورابط إلى المصدر الرسمي لكل خطوة.",
   "service.paths.spotlight.meta":
-    "{count} خطوة · {xp} XP · محفوظ على هذا الجهاز",
+    "{count} خطوات · {xp} XP · تُحفظ في حسابك أو على هذا الجهاز",
   "service.paths.spotlight.cta": "معاينة مساري",
   "service.paths.spotlight.sample": "مسار تجريبي",
   "service.paths.spotlight.more": "+{count} أخرى",
+  "service.paths.page.eyebrow": "مسارات الانتقال",
+  "service.paths.page.title":
+    "مسار انتقال مبني على مهنتك وجواز سفرك وهدفك.",
+  "service.paths.page.body":
+    "كل مسار قائمة تحقق وليس وعدًا. يربط كل خطوة بمصدر رسمي، ويعرض المستندات المطلوبة، ويتابع تقدمك — مع نقاط الخبرة والمستويات والشارات مقابل خطوات حقيقية.",
+  "service.paths.page.stepCount": "{count} خطوات",
+  "service.paths.page.totalXp": "{xp} نقاط خبرة إجمالًا",
+  "service.paths.page.reviewed": "آخر مراجعة {date}",
+  "service.paths.page.phaseCount": "{count} خطوات",
+  "service.paths.page.disclaimerTitle": "قبل أن تدفع",
+  "service.paths.page.notFoundTitle": "هذا المسار غير متاح",
+  "service.paths.page.notFoundBody":
+    "تحقق من المهنة والجنسية والهدف، أو أنشئ مسارًا جديدًا من صفحة المسارات.",
+  "service.paths.page.browse": "تصفح المسارات",
+  "service.paths.page.allPaths": "كل مسارات الانتقال",
+  "service.paths.examples.title": "ابدأ من سيناريو حقيقي",
+  "service.paths.examples.body":
+    "توضح هذه الأمثلة كيف يختلف المسار حسب المهنة وجواز السفر والهدف.",
+  "service.paths.examples.cta": "افتح هذا المسار",
+  "service.paths.badges.title": "شارات يمكنك الحصول عليها",
+  "service.paths.badges.body":
+    "تُحتسب الشارات من خطواتك المكتملة. لا تقارنك بأحد ولا تفتح ميزة لم تُنجزها بنفسك.",
   "service.paths.progress.eyebrow": "تقدمك",
   "service.paths.progress.xp": "{xp} / {total} XP",
   "service.paths.progress.streak": "{count} يوم متتالي",

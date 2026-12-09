@@ -68,11 +68,27 @@ const applyCompletion = (path, progress) => {
     steps.length > 0 &&
     steps.every((step) => Boolean(normalized.completed[step.id]));
 
+  const completedAt = complete
+    ? normalized.completedAt || normalized.updatedAt || new Date().toISOString()
+    : null;
+
+  if (!path || !Array.isArray(path.steps) || path.steps.length === 0) {
+    return { ...normalized, completedAt };
+  }
+
+  // Publish the derived progress alongside the completions. Analytics stores
+  // these columns, and the sync payload is built from this object, so they must
+  // travel with every write rather than only existing in the render summary.
+  const summary = summarizePathProgress(path, normalized);
+
   return {
     ...normalized,
-    completedAt: complete
-      ? normalized.completedAt || normalized.updatedAt || new Date().toISOString()
-      : null,
+    completedAt,
+    xp: summary.xp,
+    level: summary.level.key,
+    profession: path.profession?.id || null,
+    goal: path.goal?.id || null,
+    nationality: path.country?.code || null,
   };
 };
 

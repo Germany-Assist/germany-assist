@@ -38,10 +38,13 @@ approval, a cost, or a processing time that the platform cannot verify.
 - **Identity honesty.** A path is a planning aid. The page must say it is not
   legal advice and that the competent authority or German mission makes the
   final decision.
-- **Device-local progress for now.** XP and completed steps are stored in
-  `localStorage` under `ga:path:v1:<userId|guest>:<pathId>`. The profession and
-  relocation goal are persisted on `UserProfile`. Server-side progress sync is
-  an explicit follow-up, not an implicit claim.
+- **Offline-first progress.** XP and completed steps are cached in
+  `localStorage` under `ga:path:v1:<userId|guest>:<pathId>`. Signed-in users
+  mirror the cache to `PathProgress` through
+  `PUT /analytics/paths/progress/:pathId`; the server copy wins only when its
+  `updatedAt` is strictly newer, and failed writes queue for an online retry.
+  The sync payload carries `xp`, `level`, `profession`, `goal`, and
+  `nationality` so analytics never has to re-derive them.
 
 ## Where the feature lives
 
@@ -54,27 +57,34 @@ client/src/features/paths/
   data/goals.js          work / jobseeker / study / vocational
   pathEngine.js          buildPath(), validation, source resolution
   gamification.js        XP, levels, badges, streaks
-  pathProgress.js        localStorage progress helpers (ga:path:v1)
+  pathProgress.js        offline cache + server sync + usePathProgress hook
   components/            PathSpotlight, PathPicker, PathStep, PathProgressPanel
   components/icons.js    icon map used by the picker and steps
+client/src/pages/
+  PathsPage.jsx          /paths index: spotlight, sample scenarios, badge list
+  PathDetailPage.jsx     /paths/:professionId/:countryCode?goal= checklist
+client/src/api/pathProgressApi.js
+                         authenticated GET/PUT/DELETE for path progress
 ```
 
-Current state on `main`: the module is **not wired into the app yet** — there is
-no `/paths` route, no navigation/footer link, no signup step and no home
-spotlight. Wire the feature in the same commit as the UI that first uses it.
+Wired integration points:
 
-Planned integration points (do not assume they already exist):
-
-- **Public home** — render `PathSpotlight` inside the existing service-discovery
-  section, not as a fourth guest-home section (see `site-design`).
-- **Navigation** — add a `Paths` link to `components/ui/NavigationBar.jsx` and
-  `FooterSection.jsx` only when the routes exist.
-- **Signup** — a path-onboarding step for individual (client) signups, storing
-  the selection on `UserProfile`.
-- **Signed-in area** — a "Your relocation path" panel in the dashboard.
+- **Public home** — `PathSpotlight` renders inside the existing service-discovery
+  section (`features/home/ServiceGrid.jsx`), not as a fourth guest-home section.
+- **Navigation** — `Paths` appears in `NavigationBar.jsx` (guest and member nav)
+  and in the footer company group.
+- **Detail page** — steps grouped by phase, `PathProgressPanel` sticky beside
+  them, and the disclaimer plus "last reviewed" date visible on the page.
 - **Service catalog** — each step can carry a `serviceCategory`; the detail
   page links to `/services?category=<slug>` so a customer can buy help for that
   step without searching.
+
+Still open (do not assume it exists):
+
+- A path-onboarding step for individual (client) signups, storing the selection
+  on `UserProfile`.
+- A "Your relocation path" panel in the dashboard; the public `/paths` page is
+  currently the only progress surface.
 
 ## The data model
 
@@ -182,10 +192,13 @@ thresholds and blocked-account amounts are usually updated on 1 January).
 
 ## Evals
 
-There is no eval suite or test runner on `main` yet: `client/package.json` has
-no `test` or `eval:paths` script, and the paths module has no `__tests__/`
-folder. Until one is added, review the matrix by hand and run
-`npm run lint --prefix client` + `npm run build --prefix client`.
+There is still no unit or eval runner for the paths module, but the browser
+suite now covers the feature: `client/e2e/paths.spec.js` asserts the index
+(spotlight, six real scenarios, badge list), opens a path, checks a step, and
+verifies XP, the "First move" badge, localStorage persistence after reload, and
+no horizontal scroll. Run it with `npm run test:e2e:ui --prefix client` after
+`npm run build --prefix client`. Review the matrix below by hand until a
+dedicated unit runner exists.
 
 When adding the suite, it must check:
 

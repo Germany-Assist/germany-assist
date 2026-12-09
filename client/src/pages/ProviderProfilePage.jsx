@@ -19,6 +19,7 @@ import {
   startConversationWithProvider,
 } from "../api/publicApis";
 import { getProviderBadges } from "../api/providerPortalApi";
+import { localizeProviderBadge } from "../features/badges/providerBadgeCopy";
 import { useT } from "../i18n";
 import {
   Card,
@@ -303,7 +304,8 @@ export default function ProviderProfilePage() {
                           "Verified badges",
                         )}
                       >
-                        {badges.map((badge) => {
+                        {badges.map((rawBadge) => {
+                          const badge = localizeProviderBadge(rawBadge, t);
                           const performance =
                             badge.kind === "performance";
                           return (

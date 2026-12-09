@@ -38,17 +38,17 @@ export default function PathSpotlight() {
   };
 
   return (
-    <div className="mb-12 rounded-2xl border border-ink-200 bg-gradient-to-br from-ink-50 via-white to-white p-6 md:p-8">
+    <div className="rounded-2xl border border-paper-line bg-paper-subtle p-6 md:p-8">
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-end">
         <div className="min-w-0">
-          <p className="inline-flex items-center gap-2 rounded-full border border-ink-200 bg-white px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-ink-950">
+          <p className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-brand-800">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             {t("service.paths.spotlight.badge")}
           </p>
-          <h3 className="mt-4 text-2xl font-bold tracking-tight text-ink-950 sm:text-3xl">
+          <h2 className="mt-4 font-display text-2xl tracking-[-0.01em] text-ink-950 sm:text-3xl">
             {t("service.paths.spotlight.title")}
-          </h3>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-600 sm:text-base">
+          </h2>
+          <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-ink-600">
             {t("service.paths.spotlight.body")}
           </p>
         </div>
@@ -63,16 +63,16 @@ export default function PathSpotlight() {
           />
 
           <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs text-ink-500">
+            <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-500">
               {t(
                 "service.paths.spotlight.meta",
-                "{count} steps · {xp} XP · saved on this device",
+                "{count} steps · {xp} XP · saved to your account or this device",
                 { count: path.steps.length, xp: path.totalXp },
               )}
             </p>
             <Link
               to={getPathHref(path)}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-ink-900 bg-white px-5 text-sm font-semibold text-ink-950 transition-colors hover:bg-ink-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+              className="btn-secondary min-h-11 gap-2 px-5"
             >
               {t("service.paths.spotlight.cta")}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

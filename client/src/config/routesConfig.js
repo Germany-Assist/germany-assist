@@ -76,6 +76,8 @@ const Homepage = lazy(() => import("../pages/HomePage"));
 const AboutPage = lazy(() => import("../pages/AboutPage"));
 const JobsPage = lazy(() => import("../pages/JobsPage"));
 const ServicesPage = lazy(() => import("../pages/ServicesPage"));
+const PathsPage = lazy(() => import("../pages/PathsPage"));
+const PathDetailPage = lazy(() => import("../pages/PathDetailPage"));
 const EventsPage = lazy(() => import("../pages/EventsPage"));
 const ServiceProfile = lazy(
   () => import("../features/service/serviceProfile/ServiceProfile"),
@@ -274,6 +276,16 @@ export const routesConfig = [
     path: "/services",
     element: ServicesPage,
     handle: { label: "Services" },
+  },
+  {
+    path: "/paths",
+    element: PathsPage,
+    handle: { label: "Paths" },
+  },
+  {
+    path: "/paths/:professionId/:countryCode",
+    element: PathDetailPage,
+    handle: { label: "Relocation path" },
   },
   {
     path: "/events",

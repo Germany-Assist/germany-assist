@@ -86,7 +86,13 @@ async function createProvider({
 }
 function normalizeCredentialKey(type, categoryId, credentialKey) {
   if (!credentialKey) return null;
-  if (type === "badge") return String(credentialKey).slice(0, 64);
+  if (type === "badge") {
+    const key = String(credentialKey).slice(0, 64);
+    if (!credentialFor(key)) {
+      throw new AppError(422, "Unknown credential", true, "Unknown credential");
+    }
+    return key;
+  }
   if (type !== "category") return null;
   const gate = gateForCategoryId(categoryId);
   if (!gate) return String(credentialKey).slice(0, 64);
@@ -317,7 +323,8 @@ async function updateAdmin(requestId, updates, t) {
       });
     }
     if (update.type === "badge") {
-      // Badge requests identify the badge directly through credentialKey.
+      // Badge requests carry the credential key that justifies the badge; the
+      // badge itself is resolved through the quality-gate mapping.
       await badgeService.awardQualificationBadge({
         serviceProviderId: update.serviceProviderId,
         credentialKey: update.credentialKey,

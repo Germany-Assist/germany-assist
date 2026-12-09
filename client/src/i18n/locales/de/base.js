@@ -1,6 +1,7 @@
 const messages = {
   "nav.home": "Start",
   "nav.services": "Leistungen",
+  "nav.paths": "Wege",
   "nav.events": "Events",
   "nav.jobs": "Jobs",
   "nav.about": "Über uns",

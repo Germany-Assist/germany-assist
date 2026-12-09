@@ -14,12 +14,14 @@ import NotificationBell from "./NotificationBell";
 // the dashboard is where their day starts.
 const GUEST_NAV_ITEMS = [
   { to: "/services", key: "nav.services" },
+  { to: "/paths", key: "nav.paths" },
   { to: "/events", key: "nav.events" },
   { to: "/about", key: "nav.about" },
 ];
 
 const MEMBER_NAV_ITEMS = [
   { to: "/services", key: "nav.services" },
+  { to: "/paths", key: "nav.paths" },
   { to: "/events", key: "nav.events" },
   { to: "/dashboard", key: "nav.dashboard" },
 ];

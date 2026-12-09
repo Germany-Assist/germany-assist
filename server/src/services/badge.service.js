@@ -116,16 +116,81 @@ function badgeCatalogEntries() {
 export async function ensureBadgeCatalog() {
   const entries = badgeCatalogEntries();
   for (const entry of entries) {
-    await db.Badge.findOrCreate({
-      where: { key: entry.key },
-      defaults: entry,
-    });
+    // upsert keeps code-owned names, descriptions and validity windows in sync
+    // when the catalogue changes, instead of freezing the first insert forever.
+    await db.Badge.upsert(entry);
   }
   return entries.length;
 }
 
 function badgeKeyForCredential(credentialKey) {
   return credentialFor(credentialKey)?.badge || null;
+}
+
+/**
+ * Writes an in-app notification the first time a badge is earned. Badge
+ * awards must never fail because the notification failed, so errors are
+ * logged and swallowed.
+ */
+async function notifyBadgeAward({
+  serviceProviderId,
+  badge,
+  kind,
+  transaction = null,
+}) {
+  if (!serviceProviderId || !badge) return null;
+  try {
+    return await db.Notification.create(
+      {
+        serviceProviderId,
+        title: "Quality badge awarded",
+        message: `Your provider profile earned the "${badge.name}" quality badge.`,
+        url: "/dashboard/profile",
+        type: "info",
+        category: "verification",
+        tag: "quality_badge",
+        metadata: {
+          badgeId: badge.id,
+          badgeKey: badge.key,
+          kind,
+        },
+      },
+      { transaction },
+    );
+  } catch (error) {
+    errorLogger("Failed to create badge notification:", error);
+    return null;
+  }
+}
+
+/**
+ * A badge can be earned by more than one credential (for example
+ * recognition_expert). Revoking one credential must not remove the badge while
+ * another approved request still maps to the same badge key.
+ */
+async function anotherCredentialStillEarnsBadge({
+  serviceProviderId,
+  badgeKey,
+  transaction = null,
+}) {
+  // The rejected request has already been written as rejected by the caller,
+  // so every approved row here is a different request that may still justify
+  // the badge.
+  const rows = await db.VerificationRequest.findAll({
+    where: {
+      serviceProviderId,
+      status: "approved",
+      credentialKey: { [Op.ne]: null },
+    },
+    attributes: ["credentialKey"],
+    transaction,
+  });
+
+  return rows.some(
+    (row) =>
+      row.credentialKey &&
+      badgeKeyForCredential(row.credentialKey) === badgeKey,
+  );
 }
 
 export async function awardQualificationBadge(
@@ -157,6 +222,13 @@ export async function awardQualificationBadge(
       },
       { transaction },
     );
+  } else {
+    await notifyBadgeAward({
+      serviceProviderId,
+      badge,
+      kind: "qualification",
+      transaction,
+    });
   }
   return award;
 }
@@ -168,6 +240,14 @@ export async function revokeQualificationBadge(
   if (!key) return null;
   const badge = await db.Badge.findOne({ where: { key }, transaction });
   if (!badge) return null;
+
+  const stillEarned = await anotherCredentialStillEarnsBadge({
+    serviceProviderId,
+    badgeKey: key,
+    transaction,
+  });
+  if (stillEarned) return false;
+
   await db.ProviderBadge.update(
     { status: "revoked" },
     { where: { serviceProviderId, badgeId: badge.id }, transaction },
@@ -287,7 +367,7 @@ async function upsertPerformanceBadge({
   const expiresAt = new Date(
     Date.now() + Number(badge.validityDays || 90) * 24 * 60 * 60 * 1000,
   );
-  const [award] = await db.ProviderBadge.findOrCreate({
+  const [award, created] = await db.ProviderBadge.findOrCreate({
     where: { serviceProviderId, badgeId: badge.id },
     defaults: {
       serviceProviderId,
@@ -299,10 +379,19 @@ async function upsertPerformanceBadge({
     },
     transaction,
   });
+  const wasActive = !created && award.status === "active";
   await award.update(
     { status: "active", awardedAt: new Date(), expiresAt, metrics },
     { transaction },
   );
+  if (!wasActive) {
+    await notifyBadgeAward({
+      serviceProviderId,
+      badge,
+      kind: "performance",
+      transaction,
+    });
+  }
   return award;
 }
 
@@ -402,8 +491,17 @@ export async function evaluateAllProviders() {
 }
 
 export async function getProviderBadges(serviceProviderId) {
+  // Filter on expiresAt as well as status: the daily cron marks expired awards,
+  // but a failed or delayed run must not expose a stale performance badge.
   return db.ProviderBadge.findAll({
-    where: { serviceProviderId, status: "active" },
+    where: {
+      serviceProviderId,
+      status: "active",
+      [Op.or]: [
+        { expiresAt: null },
+        { expiresAt: { [Op.gt]: new Date() } },
+      ],
+    },
     include: [{ model: db.Badge, as: "badge" }],
     order: [["awardedAt", "DESC"]],
   });
