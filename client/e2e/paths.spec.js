@@ -54,3 +54,39 @@ test("a customer can complete a path step and earn the first badge", async ({
   await expect(page.getByText(/^earned$/i).first()).toBeVisible();
   await expectNoHorizontalScroll(page);
 });
+
+test("signed-in progress sync carries xp, level and path dimensions", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "client" });
+
+  let syncPayload = null;
+  await page.route("**/api/analytics/paths/progress**", async (route) => {
+    if (route.request().method() === "PUT") {
+      syncPayload = route.request().postDataJSON();
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ success: true, data: syncPayload }),
+      });
+    }
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ success: true, data: [] }),
+    });
+  });
+
+  await page.goto("/paths/software-engineer/IN?goal=work");
+  await expect(page.getByText(/your progress/i)).toBeVisible();
+  await page.getByRole("checkbox").first().check();
+
+  await expect
+    .poll(() => syncPayload?.xp)
+    .toBe(30);
+  expect(syncPayload.completed["quick-check"]).toBeTruthy();
+  expect(syncPayload.profession).toBe("software-engineer");
+  expect(syncPayload.goal).toBe("work");
+  expect(syncPayload.nationality).toBe("IN");
+  expect(typeof syncPayload.level).toBe("string");
+});
