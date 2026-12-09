@@ -30,7 +30,11 @@ covered by the API or browser suites unless noted.
   and duplicate enrollment are checked before payment and again in the webhook
   under a lock. A payment that cannot be enrolled is refunded automatically.
 - **Client ledger** (`ledger_entries`) for payments, refunds, credit and credit
-  used; balances and total spent are API-backed.
+  used; balances and total spent are API-backed. Available credit is applied
+  automatically at checkout before the card is charged.
+- **Card refunds and credit refunds are separated.** A real card refund records
+  a `refund_card` history entry; only internal refunds increase available
+  credit, so a client is never refunded twice.
 - **PDF invoices** generated on demand with a stable invoice number.
 - Dispute refunds now fall back to ledger credit when no real Stripe payment is
   attached.

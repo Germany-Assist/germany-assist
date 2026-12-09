@@ -35,6 +35,7 @@ LedgerEntry.init(
       type: DataTypes.ENUM(
         "order_payment",
         "refund",
+        "refund_card",
         "credit",
         "credit_applied",
         "provider_earning",

@@ -94,7 +94,10 @@ export async function stripeProcessor(job) {
                 ? addDays(now, Number(metadata.deliveryDays) || 0)
                 : null;
           const orderData = {
-            amount: pi.amount,
+            amount:
+              metadata.orderAmountEuros !== undefined
+                ? Math.round(Number(metadata.orderAmountEuros) * 100)
+                : pi.amount,
             status: "pending_acceptance",
             acceptanceDeadline: addDays(now, ACCEPTANCE_WINDOW_DAYS),
             dueAt,
@@ -107,7 +110,14 @@ export async function stripeProcessor(job) {
             currency: "eur",
           };
           const order = await orderRepository.createOrder(orderData, t);
-          await ledgerService.recordOrderPayment(order, t);
+          await ledgerService.recordCheckout(
+            {
+              order,
+              cashCents: pi.amount,
+              creditAppliedEuros: Number(metadata.creditAppliedEuros) || 0,
+            },
+            t,
+          );
           const logData = {
             orderId: order.id,
             action: AUDIT_LOGS_CONSTANTS.ORDER_CREATE,

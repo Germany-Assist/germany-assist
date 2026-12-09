@@ -192,12 +192,21 @@ export async function payOrder(req) {
     type,
     userId: req.auth.id,
   });
+  const fullPrice = Math.max(Number(option.price) || 0, 0);
+  const balance = await ledgerService.getClientBalance(req.auth.id);
+  const creditApplied = Math.min(balance, fullPrice);
+  const amountDue = Math.max(
+    Math.round((fullPrice - creditApplied) * 100) / 100,
+    0,
+  );
   const metadata = {
     serviceId,
     userId: req.auth.id,
     serviceProviderId: service.serviceProviderId,
     relatedType: type,
     relatedId: optionId,
+    orderAmountEuros: fullPrice,
+    creditAppliedEuros: creditApplied,
     deliveryDays:
       type === "oneTime" ? Number(option.deliveryTime) || 0 : undefined,
     timelineEndDate:
@@ -205,9 +214,8 @@ export async function payOrder(req) {
         ? new Date(option.endDate).toISOString()
         : undefined,
   };
-  const amount = type === "timeline" ? option.price : option.price;
   // // in the future subscription may go here
-  if (amount === 0) {
+  if (fullPrice === 0) {
     const t = await sequelize.transaction();
     try {
       const now = new Date();
@@ -226,7 +234,7 @@ export async function payOrder(req) {
         currency: "eur",
       };
       const order = await orderRepository.createOrder(orderData, t);
-      await ledgerService.recordOrderPayment(order, t);
+      await ledgerService.recordCheckout({ order }, t);
       const logData = {
         orderId: order.id,
         action: AUDIT_LOGS_CONSTANTS.ORDER_CREATE,
@@ -242,15 +250,63 @@ export async function payOrder(req) {
     }
 
     return { success: true };
-  } else {
+  }
+
+  if (amountDue === 0) {
+    // Credit covers the whole order: create it without a card charge, but keep
+    // the full price on the order so payout and invoice math stay correct.
+    const t = await sequelize.transaction();
+    try {
+      const now = new Date();
+      const order = await orderRepository.createOrder(
+        {
+          amount: Math.round(fullPrice * 100),
+          status: "pending_acceptance",
+          acceptanceDeadline: acceptanceDeadline(now),
+          dueAt: enrollmentDeadline(type, option, now),
+          userId: metadata.userId,
+          serviceId: metadata.serviceId,
+          serviceProviderId: service.serviceProviderId,
+          relatedType: type,
+          relatedId: optionId,
+          stripePaymentIntentId: `credit_${uuidv4()}`,
+          currency: "eur",
+        },
+        t,
+      );
+      await ledgerService.recordCheckout(
+        { order, cashCents: 0, creditAppliedEuros: creditApplied },
+        t,
+      );
+      await auditLogsRepository.createNewLogRecord(
+        {
+          orderId: order.id,
+          action: AUDIT_LOGS_CONSTANTS.ORDER_CREATE,
+          reason: "paid with account credit",
+          newValue: order.toJSON(),
+          actorType: AUDIT_LOGS_CONSTANTS.ACTOR_CLIENT,
+        },
+        t,
+      );
+      await t.commit();
+      return { success: true, creditApplied };
+    } catch (error) {
+      if (!t.finished) await t.rollback();
+      throw error;
+    }
+  }
+
+  {
     //paid service
     const pi = await stripeUtils.createPaymentIntent({
-      amount,
+      amount: amountDue,
       metadata,
       idempotencyKey,
     });
     return {
       clientSecret: pi.client_secret,
+      creditApplied,
+      amountDue,
     };
   }
 }
@@ -362,12 +418,19 @@ async function refundOrderToClient({ order, reason, actorType, actorId, transact
       );
     }
   }
-  // Always record the client-side credit ledger entry; for Stripe refunds this
-  // keeps history complete, for free/dev orders it is the actual balance.
-  await ledgerService.recordRefundCredit(
-    { order, amount: euros, reason, actorType, actorId, stripeRefundId },
-    transaction,
-  );
+  // Card refunds are informational ledger entries (money went back to the
+  // card); only internal refunds increase the client's available credit.
+  if (stripeRefundId) {
+    await ledgerService.recordCardRefund(
+      { order, amount: euros, reason, actorType, actorId, stripeRefundId },
+      transaction,
+    );
+  } else {
+    await ledgerService.recordRefundCredit(
+      { order, amount: euros, reason, actorType, actorId, stripeRefundId },
+      transaction,
+    );
+  }
 }
 
 /**

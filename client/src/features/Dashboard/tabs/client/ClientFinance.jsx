@@ -50,6 +50,11 @@ const KINDS = [
     label: "Refunds",
   },
   {
+    value: "refund_card",
+    labelKey: "client.finance.kind.refundCard",
+    label: "Card refunds",
+  },
+  {
     value: "credit",
     labelKey: "client.finance.kind.credit",
     label: "Credit added",
@@ -70,6 +75,11 @@ const KIND_BY_VALUE = {
   refund: {
     labelKey: "client.finance.entry.refund",
     label: "Refund",
+    tone: "green",
+  },
+  refund_card: {
+    labelKey: "client.finance.entry.refundCard",
+    label: "Card refund",
     tone: "green",
   },
   credit: {
@@ -423,7 +433,9 @@ export default function ClientFinance() {
                   const positive = value >= 0;
                   const canDownload =
                     Boolean(row.orderId) &&
-                    (row.kind === "order_payment" || row.kind === "refund");
+                    ["order_payment", "refund", "refund_card"].includes(
+                      row.kind,
+                    );
                   return (
                     <li
                       key={row.id}

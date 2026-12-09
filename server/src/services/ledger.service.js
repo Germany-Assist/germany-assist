@@ -93,7 +93,10 @@ export async function getClientBalance(userId, transaction = null) {
 
 export async function getClientTotalSpent(userId) {
   const rows = await db.LedgerEntry.findAll({
-    where: { userId, kind: "order_payment" },
+    where: {
+      userId,
+      kind: { [Op.in]: ["order_payment", "credit_applied"] },
+    },
     attributes: ["amount"],
   });
   return toAmount(rows.reduce((sum, row) => sum + Math.abs(Number(row.amount)), 0));
@@ -150,24 +153,88 @@ export async function getClientLedger(userId, filters = {}) {
 }
 
 /**
- * Record the client's payment for an order. Amounts are stored in EUR; Stripe
- * orders arrive in cents, so callers pass explicit euros.
+ * Record a checkout as two entries: the cash actually charged and the credit
+ * consumed. `order.amount` stays the full price so provider payouts and
+ * invoices reflect what the service cost.
  */
+export async function recordCheckout(
+  { order, cashCents = null, creditAppliedEuros = 0, actorType = "client", actorId = null },
+  transaction = null,
+) {
+  if (!order) return [];
+  const cash = toAmount(
+    cashCents === null ? orderEuros(order) : Number(cashCents) / 100,
+  );
+  const credit = toAmount(creditAppliedEuros);
+  const entries = [];
+  if (cash > 0) {
+    entries.push(
+      await postEntry(
+        {
+          userId: order.userId,
+          orderId: order.id,
+          kind: "order_payment",
+          amount: -cash,
+          currency: order.currency || "eur",
+          description: "Order payment",
+          reference: `order:${order.id}:payment`,
+          metadata: { relatedType: order.relatedType, relatedId: order.relatedId },
+          actorType,
+          actorId: actorId || order.userId,
+        },
+        transaction,
+      ),
+    );
+  }
+  if (credit > 0) {
+    entries.push(
+      await postEntry(
+        {
+          userId: order.userId,
+          orderId: order.id,
+          kind: "credit_applied",
+          amount: -credit,
+          currency: order.currency || "eur",
+          description: "Credit applied to order",
+          reference: `order:${order.id}:credit-applied`,
+          actorType,
+          actorId: actorId || order.userId,
+        },
+        transaction,
+      ),
+    );
+  }
+  return entries.filter(Boolean);
+}
+
 export async function recordOrderPayment(order, transaction = null) {
-  if (!order || !Number(order.amount)) return null;
-  const euros = toAmount(orderEuros(order));
+  if (!order) return null;
+  const entries = await recordCheckout({ order }, transaction);
+  return entries[0] || null;
+}
+
+/**
+ * Informational entry for a card refund. It shows in history but is excluded
+ * from the credit balance, because the money went back to the card.
+ */
+export async function recordCardRefund(
+  { order, amount, reason, actorType = "system", actorId = null, stripeRefundId = null },
+  transaction = null,
+) {
+  const euros = toAmount(amount);
+  if (euros <= 0) return null;
   return postEntry(
     {
       userId: order.userId,
       orderId: order.id,
-      kind: "order_payment",
-      amount: -euros,
+      kind: "refund_card",
+      amount: euros,
       currency: order.currency || "eur",
-      description: "Order payment",
-      reference: `order:${order.id}:payment`,
-      metadata: { relatedType: order.relatedType, relatedId: order.relatedId },
-      actorType: "client",
-      actorId: order.userId,
+      description: reason || "Refund to card",
+      reference: `order:${order.id}:refund-card`,
+      metadata: { stripeRefundId },
+      actorType,
+      actorId,
     },
     transaction,
   );
@@ -245,7 +312,9 @@ export const ledgerService = {
   getClientTotalSpent,
   getClientLedger,
   recordOrderPayment,
+  recordCheckout,
   recordRefundCredit,
+  recordCardRefund,
   applyCreditToOrder,
   recordProviderEarning,
   CREDIT_KINDS,

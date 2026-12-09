@@ -13,6 +13,7 @@ import jwtUtils from "../../src/middlewares/jwt.middleware.js";
 import permissionServices from "../../src/modules/permission/permission.services.js";
 import { roleTemplates } from "../../src/database/templates.js";
 import stripeUtils from "../../src/utils/stripe.util.js";
+import ledgerService from "../../src/services/ledger.service.js";
 import { backfillServiceImages } from "../../src/database/seeds/backfillServiceImages.js";
 
 const PROVIDER_PASSWORD = "Provider@2026";
@@ -903,6 +904,42 @@ describe("E2E: buying a service", () => {
       })
       .set("Authorization", `Bearer ${clientB.token}`);
     assert.equal(second.status, 409);
+  });
+
+  it("uses account credit before charging the card", async () => {
+    const provider = await createProvider({ email: "credit@e2e.test" });
+    const client = await createClient({ email: "credit-client@e2e.test" });
+    const subcategory = await firstSubcategory();
+    const { serviceId, variant } = await approvedService(
+      provider,
+      subcategory,
+      25,
+    );
+    await ledgerService.postEntry({
+      userId: client.user.id,
+      kind: "credit",
+      amount: 25,
+      description: "Test credit",
+      reference: `test:credit:${client.user.id}`,
+    });
+
+    const pay = await request(app)
+      .get("/api/order/pay")
+      .query({
+        serviceId: hashIdUtil.hashIdEncode(serviceId),
+        optionId: hashIdUtil.hashIdEncode(variant.id),
+        type: "oneTime",
+      })
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(pay.status, 200);
+    assert.equal(pay.body.message.success, true);
+
+    const order = await db.Order.findOne({ where: { serviceId } });
+    assert.ok(order);
+    assert.equal(order.status, "pending_acceptance");
+    assert.equal(Number(order.amount), 2500);
+    assert.equal(await ledgerService.getClientBalance(client.user.id), 0);
+    assert.equal(await ledgerService.getClientTotalSpent(client.user.id), 25);
   });
 
   it("masks contact details in order chat messages", async () => {

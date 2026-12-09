@@ -322,17 +322,30 @@ export async function resolveDispute(
 
     if (resolution === "buyer_won") {
       await order.update({ status: "refunded" }, { transaction });
-      await ledgerService.recordRefundCredit(
-        {
-          order,
-          amount: escrowService.orderAmountCents(order) / 100,
-          reason: note || "Dispute resolved in favour of the client",
-          actorType: "admin",
-          actorId: adminId,
-          stripeRefundId: refund?.id || null,
-        },
-        transaction,
-      );
+      if (refund?.id) {
+        await ledgerService.recordCardRefund(
+          {
+            order,
+            amount: escrowService.orderAmountCents(order) / 100,
+            reason: note || "Dispute resolved in favour of the client",
+            actorType: "admin",
+            actorId: adminId,
+            stripeRefundId: refund.id,
+          },
+          transaction,
+        );
+      } else {
+        await ledgerService.recordRefundCredit(
+          {
+            order,
+            amount: escrowService.orderAmountCents(order) / 100,
+            reason: note || "Dispute resolved in favour of the client",
+            actorType: "admin",
+            actorId: adminId,
+          },
+          transaction,
+        );
+      }
       await db.Payout.update(
         { status: "failed", lastError: "Order refunded after dispute" },
         {

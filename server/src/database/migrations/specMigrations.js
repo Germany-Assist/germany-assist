@@ -28,6 +28,11 @@ export async function applySpecEnums() {
   } catch {
     // Enum already contains the value or the type is managed differently.
   }
+  try {
+    await ensureEnumValue("refund", "refund_card");
+  } catch {
+    // Enum already contains the value or the type is managed differently.
+  }
 }
 
 export async function applySpecMigrations() {
