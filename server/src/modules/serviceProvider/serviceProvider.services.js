@@ -629,6 +629,7 @@ const serviceProviderService = {
   getAllServiceProvider,
   createServiceProvider,
   getServiceProviderById,
+  getMyProviderProfile,
   updateServiceProvider,
   deleteServiceProvider,
   restoreServiceProvider,

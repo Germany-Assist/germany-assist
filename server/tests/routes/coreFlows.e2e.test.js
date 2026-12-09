@@ -942,6 +942,19 @@ describe("E2E: buying a service", () => {
   });
 });
 
+describe("E2E: provider own profile", () => {
+  it("returns the editable provider profile to the signed-in provider", async () => {
+    const provider = await createProvider({ email: "own-profile@e2e.test" });
+    const res = await request(app)
+      .get("/api/serviceProvider/me/profile")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(res.status, 200);
+    assert.equal(res.body.id, provider.provider.id);
+    assert.equal(res.body.email, "own-profile@e2e.test");
+    assert.ok(Array.isArray(res.body.badges));
+  });
+});
+
 describe("E2E: verification requests", () => {
   it("lets providers read their status and admins review requests", async () => {
     const provider = await createProvider();

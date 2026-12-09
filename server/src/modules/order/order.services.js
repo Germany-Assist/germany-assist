@@ -344,6 +344,7 @@ async function refundOrderToClient({ order, reason, actorType, actorId, transact
   if (
     order.stripePaymentIntentId &&
     /^pi_/.test(String(order.stripePaymentIntentId)) &&
+    !/^pi_(dev|test)_/.test(String(order.stripePaymentIntentId)) &&
     stripeUtils.isStripeConfigured()
   ) {
     try {
