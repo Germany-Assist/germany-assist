@@ -402,9 +402,9 @@ const messages = {
     "The Request column names the account that submitted the request; View profile opens the provider's public page. Select an attachment to download it, then approve only what you can see and match to the provider.",
   "admin.docs.verification.s3Title": "Decide or ask for changes.",
   "admin.docs.verification.s3Text":
-    "Approve accepts the request. Reject requires a reason. Leave a note sets Admin requested changes so the provider can resubmit.",
+    "Approve accepts the request. Reject requires a reason. Leave a note sets Admin requested changes so the provider can resubmit. Every decision sends the submitter an in-app notification and an email with the status and your note.",
   "admin.docs.verification.note":
-    "Write notes for the provider to read: the decision and the note appear in their Verification Centre.",
+    "Write notes for the provider to read: the decision and the note appear in their Verification Centre and in the email and in-app notification they receive.",
 
   "admin.docs.services.title": "Approve or reject a service",
   "admin.docs.services.summary":

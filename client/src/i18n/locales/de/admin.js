@@ -415,9 +415,9 @@ const messages = {
     "Die Spalte Anfrage nennt das Konto, das die Anfrage gestellt hat; Profil ansehen öffnet die öffentliche Dienstleisterseite. Wähle einen Anhang, um ihn herunterzuladen, und gib nur frei, was du sehen und dem Dienstleister zuordnen kannst.",
   "admin.docs.verification.s3Title": "Entscheide oder fordere Änderungen an.",
   "admin.docs.verification.s3Text":
-    "Freigeben akzeptiert die Anfrage. Ablehnen verlangt einen Grund. Notiz hinterlassen setzt „Änderungen angefordert“, damit der Dienstleister erneut einreichen kann.",
+    "Freigeben akzeptiert die Anfrage. Ablehnen verlangt einen Grund. Notiz hinterlassen setzt „Änderungen angefordert“, damit der Dienstleister erneut einreichen kann. Jede Entscheidung löst eine In-App-Benachrichtigung und eine E-Mail mit Status und Notiz an den Einreichenden aus.",
   "admin.docs.verification.note":
-    "Schreibe Notizen für den Dienstleister: Entscheidung und Notiz erscheinen in seinem Verifizierungszentrum.",
+    "Schreibe Notizen für den Dienstleister: Entscheidung und Notiz erscheinen in seinem Verifizierungszentrum sowie in der E-Mail und der In-App-Benachrichtigung, die er erhält.",
 
   "admin.docs.services.title": "Leistung freigeben oder ablehnen",
   "admin.docs.services.summary":

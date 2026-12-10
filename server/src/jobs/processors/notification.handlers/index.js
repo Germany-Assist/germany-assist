@@ -20,6 +20,9 @@ import handleOrderCanceled from "./order/order.canceled.js";
 import handleDisputeRaised from "./dispute/dispute.raised.js";
 import handleDisputeUpdated from "./dispute/dispute.updated.js";
 
+// Verification
+import handleVerificationStatusUpdated from "./verification/verification.statusUpdated.js";
+
 export const handlers = {
   // Service
   // draft creation or direct request to publish will be realized from the service in the handler
@@ -45,4 +48,8 @@ export const handlers = {
   // Dispute
   [NOTIFICATION_EVENTS.DISPUTE.RAISED]: handleDisputeRaised,
   [NOTIFICATION_EVENTS.DISPUTE.UPDATED]: handleDisputeUpdated,
+
+  // Verification
+  [NOTIFICATION_EVENTS.VERIFICATION.STATUS_UPDATED]:
+    handleVerificationStatusUpdated,
 };

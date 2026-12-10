@@ -1091,7 +1091,7 @@ const messages = {
     "Die Kategorieverifizierung wird erst nach Genehmigung deiner Identitätsanfrage freigeschaltet. Wähle dann den Nachweis und lege ihn als primär oder sekundär fest. Nur ein primärer Nachweis pro Kategorie.",
   "provider.docs.verification.s3Title": "Einreichen und verfolgen.",
   "provider.docs.verification.s3Text":
-    "Reiche zur Prüfung ein. Status und Prüfnotiz erscheinen an der Anfrage; bei Änderungswünschen lädst du einen Ersatz hoch.",
+    "Reiche zur Prüfung ein. Status und Prüfnotiz erscheinen an der Anfrage; bei Änderungswünschen lädst du einen Ersatz hoch. Bei jeder Entscheidung erhältst du zusätzlich eine In-App-Benachrichtigung und eine E-Mail.",
   "provider.docs.verification.note":
     "Badges werden automatisch vergeben, wenn der passende Nachweis freigegeben ist; du kannst kein Badge separat beantragen.",
 

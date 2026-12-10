@@ -1068,7 +1068,7 @@ const messages = {
     "Category verification unlocks after your identity request is approved. For a category, choose the credential you are submitting and set it as primary or secondary. Only one primary per category.",
   "provider.docs.verification.s3Title": "Submit and track.",
   "provider.docs.verification.s3Text":
-    "Submit for review. The status and any reviewer note appear on the request; if changes are requested, upload a replacement.",
+    "Submit for review. The status and any reviewer note appear on the request; if changes are requested, upload a replacement. You also receive an in-app notification and an email when a decision is made.",
   "provider.docs.verification.note":
     "Badges are awarded automatically when the matching credential is approved; you cannot request a badge separately.",
 

@@ -1,8 +1,17 @@
 import { sequelize } from "../../configs/database.js";
+import { NOTIFICATION_EVENTS } from "../../configs/constants.js";
+import notificationQueue from "../../jobs/queues/notification.queue.js";
 import authUtil from "../../utils/authorize.util.js";
 import { AppError } from "../../utils/error.class.js";
+import { errorLogger } from "../../utils/loggers.js";
 import hashIdUtil from "../../utils/hashId.util.js";
 import verificationRequestService from "./verificationRequest.services.js";
+
+const NOTIFIABLE_VERIFICATION_STATUSES = new Set([
+  "approved",
+  "rejected",
+  "adminRequest",
+]);
 
 async function createProvider(req, res, next) {
   const t = await sequelize.transaction();
@@ -172,6 +181,7 @@ async function downloadAsset(req, res, next) {
 
 async function updateAdmin(req, res, next) {
   const t = await sequelize.transaction();
+  let result;
 
   try {
     const hasPermission = await authUtil.checkRoleAndPermission(req.auth, [
@@ -179,15 +189,33 @@ async function updateAdmin(req, res, next) {
       "super_admin",
     ]);
     const requestId = hashIdUtil.hashIdDecode(req.params.id);
-    await verificationRequestService.updateAdmin(requestId, req.body, t);
+    result = await verificationRequestService.updateAdmin(requestId, req.body, t);
     await t.commit();
-    res
-      .status(200)
-      .json({ success: true, message: "Successfully updated the request" });
   } catch (error) {
-    await t.rollback();
-    next(error);
+    if (!t.finished) await t.rollback();
+    return next(error);
   }
+
+  // Notify the submitter only when the decision actually changes, so that
+  // re-saving a note on an already approved request does not resend an email.
+  const { request, previousStatus } = result;
+  if (
+    request.status !== previousStatus &&
+    NOTIFIABLE_VERIFICATION_STATUSES.has(request.status)
+  ) {
+    try {
+      await notificationQueue.add(
+        NOTIFICATION_EVENTS.VERIFICATION.STATUS_UPDATED,
+        { requestId: request.id },
+      );
+    } catch (error) {
+      errorLogger("Failed queueing verification status notification", error);
+    }
+  }
+
+  return res
+    .status(200)
+    .json({ success: true, message: "Successfully updated the request" });
 }
 
 const verificationRequestController = {

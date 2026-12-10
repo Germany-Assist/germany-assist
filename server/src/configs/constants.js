@@ -28,6 +28,9 @@ export const NOTIFICATION_EVENTS = {
     RAISED: "dispute.raised",
     UPDATED: "dispute.updated",
   },
+  VERIFICATION: {
+    STATUS_UPDATED: "verification.statusUpdated",
+  },
   ACCOUNT: {
     PASSWORD_RESET: "account.password_reset",
     PASSWORD_CHANGED: "account.password_changed",

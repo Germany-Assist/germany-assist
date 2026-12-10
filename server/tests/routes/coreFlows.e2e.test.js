@@ -17,6 +17,10 @@ import ledgerService from "../../src/services/ledger.service.js";
 import badgeService from "../../src/services/badge.service.js";
 import AssetService from "../../src/services/assts.services.js";
 import { backfillServiceImages } from "../../src/database/seeds/backfillServiceImages.js";
+import notificationQueue from "../../src/jobs/queues/notification.queue.js";
+import emailQueue from "../../src/jobs/queues/email.queue.js";
+import handleVerificationStatusUpdated from "../../src/jobs/processors/notification.handlers/verification/verification.statusUpdated.js";
+import { NOTIFICATION_EVENTS } from "../../src/configs/constants.js";
 
 const PROVIDER_PASSWORD = "Provider@2026";
 const CLIENT_PASSWORD = "Client@2026";
@@ -1054,6 +1058,128 @@ describe("E2E: verification requests", () => {
     assert.equal(update.status, 200);
     await verification.reload();
     assert.equal(verification.status, "approved");
+  });
+});
+
+describe("E2E: verification decisions notify the submitter", () => {
+  it("queues the notification event when an admin changes a client decision", async () => {
+    const admin = await createAdmin({ email: "verifier-admin@e2e.test" });
+    const client = await createClient({ email: "verified-client@e2e.test" });
+    const verification = await db.VerificationRequest.create({
+      userId: client.user.id,
+      serviceProviderId: null,
+      type: "identity",
+      status: "pending",
+    });
+    const queueStub = sinon.stub(notificationQueue, "add").resolves();
+
+    try {
+      const res = await request(app)
+        .put(
+          `/api/verification-requests/admin/${hashIdUtil.hashIdEncode(
+            verification.id,
+          )}`,
+        )
+        .set("Authorization", `Bearer ${admin.token}`)
+        .send({
+          status: "adminRequest",
+          adminNote: "Send a clearer photo of the ID.",
+        });
+
+      assert.equal(res.status, 200);
+      assert.equal(queueStub.calledOnce, true);
+      assert.equal(
+        queueStub.firstCall.args[0],
+        NOTIFICATION_EVENTS.VERIFICATION.STATUS_UPDATED,
+      );
+      assert.deepEqual(queueStub.firstCall.args[1], {
+        requestId: verification.id,
+      });
+    } finally {
+      queueStub.restore();
+    }
+  });
+
+  it("creates an in-app notification and queues an email for the client", async () => {
+    const client = await createClient({ email: "declined-client@e2e.test" });
+    const verification = await db.VerificationRequest.create({
+      userId: client.user.id,
+      serviceProviderId: null,
+      type: "identity",
+      status: "rejected",
+      adminNote: "The selfie does not match the ID.",
+    });
+    const emailStub = sinon.stub(emailQueue, "add").resolves();
+
+    try {
+      await handleVerificationStatusUpdated({ requestId: verification.id });
+
+      const notification = await db.Notification.findOne({
+        where: {
+          userId: client.user.id,
+          category: "verification",
+        },
+      });
+      assert.ok(notification, "the client inbox must receive a notification");
+      assert.equal(notification.title, "Verification declined");
+      assert.equal(notification.type, "warning");
+      assert.equal(notification.url, "/dashboard/verification");
+      assert.match(notification.message, /does not match the ID/);
+
+      assert.equal(emailStub.calledOnce, true);
+      const email = emailStub.firstCall.args[1];
+      assert.deepEqual(email.to, [client.user.email]);
+      assert.match(email.subject, /Verification declined/);
+      assert.match(email.html, /does not match the ID/);
+    } finally {
+      emailStub.restore();
+    }
+  });
+
+  it("writes to the provider inbox and emails the provider on approval", async () => {
+    const provider = await createProvider({ email: "approved-provider@e2e.test" });
+    const verification = await db.VerificationRequest.create({
+      userId: provider.user.id,
+      serviceProviderId: provider.provider.id,
+      type: "category",
+      status: "approved",
+      adminNote: "Credential verified.",
+    });
+    const emailStub = sinon.stub(emailQueue, "add").resolves();
+
+    try {
+      await handleVerificationStatusUpdated({ requestId: verification.id });
+
+      const providerNotification = await db.Notification.findOne({
+        where: {
+          serviceProviderId: provider.provider.id,
+          category: "verification",
+        },
+      });
+      assert.ok(
+        providerNotification,
+        "the provider inbox must receive a notification",
+      );
+      assert.equal(providerNotification.title, "Verification approved");
+
+      const userNotification = await db.Notification.findOne({
+        where: {
+          userId: provider.user.id,
+          category: "verification",
+        },
+      });
+      assert.ok(
+        userNotification,
+        "the submitting account must receive a notification",
+      );
+
+      assert.equal(emailStub.calledOnce, true);
+      const email = emailStub.firstCall.args[1];
+      assert.deepEqual(email.to, [provider.user.email]);
+      assert.match(email.subject, /Verification approved/);
+    } finally {
+      emailStub.restore();
+    }
   });
 });
 

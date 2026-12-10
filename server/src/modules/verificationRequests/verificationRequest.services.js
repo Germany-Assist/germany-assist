@@ -429,7 +429,7 @@ async function updateAdmin(requestId, updates, t) {
     });
   }
 
-  return update;
+  return { request: update, previousStatus: before.status };
 }
 const verificationRequestService = {
   createProvider,
