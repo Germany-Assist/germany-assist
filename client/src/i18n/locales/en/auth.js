@@ -238,6 +238,8 @@ const messages = {
   "auth.additional.identityTitle": "Identity verification",
   "auth.additional.identityDesc":
     "An ID document is required before a provider profile can be published. Documents are reviewed securely by our team and never shared publicly.",
+  "auth.additional.identityDescFreelancer":
+    "Documents are optional for freelancer accounts — upload them now or later from your dashboard. They are reviewed securely by our team and never shared publicly.",
   "auth.additional.idTitle": "Passport or national ID",
   "auth.additional.idOptionalDesc":
     "Optional — upload a clear scan or photo (PDF, JPG or PNG). It speeds up verification and is never shared publicly.",
@@ -249,8 +251,6 @@ const messages = {
   "auth.additional.businessTitle": "Business registration",
   "auth.additional.businessDescCompany":
     "Required for company accounts — upload your Gewerbeanmeldung or equivalent registration document.",
-  "auth.additional.businessDescOptional":
-    "Optional — upload a registration document if you have one.",
   "auth.additional.submit": "Submit & continue",
   "auth.additional.next": "Next step",
 

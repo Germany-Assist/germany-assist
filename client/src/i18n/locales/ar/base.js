@@ -179,7 +179,7 @@ const messages = {
   "auth.signup.optionalDocs":
     "اختياري — يمكنك إضافة المستندات لاحقًا من لوحة التحكم.",
   "auth.signup.providerDocsRequired":
-    "مستند الهوية مطلوب قبل نشر ملف مقدّم الخدمة.",
+    "تحتاج حسابات الشركات إلى مستند هوية وتسجيل النشاط التجاري قبل نشر الملف. يمكن لحسابات المستقلين إضافة المستندات لاحقًا.",
   "auth.signup.docsRequiredError":
     "يرجى تحميل مستند الهوية للإرسال، أو اختيار «تخطّي الآن».",
   "auth.signup.businessDocsRequiredError":

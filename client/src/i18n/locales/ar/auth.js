@@ -230,6 +230,8 @@ const messages = {
   "auth.additional.identityTitle": "التحقق من الهوية",
   "auth.additional.identityDesc":
     "مطلوب مستند هوية قبل نشر ملف مزوّد الخدمة. يراجع فريقنا المستندات بشكل آمن ولا يشاركها علنًا أبدًا.",
+  "auth.additional.identityDescFreelancer":
+    "المستندات اختيارية لحسابات المستقلين — ارفعها الآن أو لاحقًا من لوحة التحكم. يراجعها فريقنا بأمان ولا يشاركها علنًا أبدًا.",
   "auth.additional.idTitle": "جواز السفر أو الهوية الوطنية",
   "auth.additional.idOptionalDesc":
     "اختياري — ارفع نسخة واضحة أو صورة (PDF أو JPG أو PNG). يساعد ذلك على تسريع التحقق ولا تتم مشاركته علنًا أبدًا.",
@@ -241,8 +243,6 @@ const messages = {
   "auth.additional.businessTitle": "تسجيل النشاط التجاري",
   "auth.additional.businessDescCompany":
     "مطلوب لحسابات الشركات — ارفع Gewerbeanmeldung أو مستند تسجيل معادلًا.",
-  "auth.additional.businessDescOptional":
-    "اختياري — ارفع مستند تسجيل إن كان لديك.",
   "auth.additional.submit": "إرسال ومتابعة",
   "auth.additional.next": "الخطوة التالية",
 

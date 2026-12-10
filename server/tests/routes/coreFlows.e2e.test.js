@@ -1267,6 +1267,50 @@ describe("E2E: verification request ordering", () => {
   });
 });
 
+describe("E2E: provider signup documents", () => {
+  it("stores freelancer documents without requiring a business registration", async () => {
+    const uploadStub = sinon.stub(AssetService, "uploadAsset").resolves({});
+    const emailStub = sinon.stub(emailQueue, "add").resolves();
+
+    try {
+      const res = await request(app)
+        .post("/api/serviceProvider/freelancer/signup")
+        .field("firstName", "Frida")
+        .field("lastName", "Freelance")
+        .field("email", "freelancer-docs@e2e.test")
+        .field("phone", "+4915112345678")
+        .field("password", "Frida@2026")
+        .field("nationality", "DE")
+        .field("countryOfResidence", "DE")
+        .attach("proofOfResidence", Buffer.from("test"), "proof.pdf");
+
+      assert.equal(res.status, 201);
+
+      const provider = await db.ServiceProvider.findOne({
+        where: { email: "freelancer-docs@e2e.test" },
+      });
+      assert.ok(provider, "the freelancer provider profile must be created");
+
+      const requestRow = await db.VerificationRequest.findOne({
+        where: { serviceProviderId: provider.id, type: "identity" },
+      });
+      assert.ok(
+        requestRow,
+        "an identity request must be created for an optional freelancer document",
+      );
+
+      const labels = uploadStub.getCalls().map((call) => call.args[0].label);
+      assert.ok(
+        labels.includes("proofOfResidence"),
+        "the optional proof of residence must be stored",
+      );
+    } finally {
+      uploadStub.restore();
+      emailStub.restore();
+    }
+  });
+});
+
 describe("E2E: automatic qualification badges", () => {
   it("awards the matching badge when an admin approves a category credential", async () => {
     const provider = await createProvider({ email: "badge-auto@e2e.test" });

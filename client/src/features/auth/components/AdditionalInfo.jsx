@@ -84,11 +84,18 @@ const AdditionalInfo = ({
 
   const validateVerificationStep = () => {
     if (role !== "provider") return true;
+    // Freelancers may publish without identity verification, so their document
+    // upload is optional. Company accounts need an ID and a business
+    // registration ("accreditation") before they can submit the step.
+    if (subRole !== "company") {
+      setErrors({});
+      return true;
+    }
     const nextErrors = {};
     if (!formData.idDocument) {
       nextErrors.idDocument = t("auth.signup.docsRequiredError");
     }
-    if (subRole === "company" && !formData.businessRegistration) {
+    if (!formData.businessRegistration) {
       nextErrors.businessRegistration = t(
         "auth.signup.businessDocsRequiredError",
       );
@@ -283,15 +290,25 @@ const AdditionalInfo = ({
               {t("auth.additional.identityTitle")}
             </h2>
             <p className="text-sm text-gray-500 mb-6">
-              {t("auth.additional.identityDesc")}
+              {subRole === "company"
+                ? t("auth.additional.identityDesc")
+                : t("auth.additional.identityDescFreelancer")}
             </p>
             <div className="flex flex-col gap-4 mb-6">
               <FileUpload
                 title={t("auth.additional.idTitle")}
-                subtitle={t("auth.additional.idRequiredDesc")}
+                subtitle={
+                  subRole === "company"
+                    ? t("auth.additional.idRequiredDesc")
+                    : t("auth.additional.idOptionalDesc")
+                }
                 badge
-                badgeText={t("common.required")}
-                error={errors.idDocument}
+                badgeText={
+                  subRole === "company"
+                    ? t("common.required")
+                    : t("common.optional")
+                }
+                error={subRole === "company" ? errors.idDocument : ""}
                 files={formData.idDocument ? [formData.idDocument] : []}
                 onUpload={(files) =>
                   updateField(
@@ -317,33 +334,27 @@ const AdditionalInfo = ({
                 }
                 onRemove={() => updateField("proofOfResidence", null)}
               />
-              <FileUpload
-                title={t("auth.additional.businessTitle")}
-                subtitle={
-                  subRole === "company"
-                    ? t("auth.additional.businessDescCompany")
-                    : t("auth.additional.businessDescOptional")
-                }
-                badge
-                badgeText={
-                  subRole === "company"
-                    ? t("common.required")
-                    : t("common.optional")
-                }
-                error={subRole === "company" ? errors.businessRegistration : ""}
-                files={
-                  formData.businessRegistration
-                    ? [formData.businessRegistration]
-                    : []
-                }
-                onUpload={(files) =>
-                  updateField(
-                    "businessRegistration",
-                    Array.isArray(files) ? files[0] : files,
-                  )
-                }
-                onRemove={() => updateField("businessRegistration", null)}
-              />
+              {subRole === "company" && (
+                <FileUpload
+                  title={t("auth.additional.businessTitle")}
+                  subtitle={t("auth.additional.businessDescCompany")}
+                  badge
+                  badgeText={t("common.required")}
+                  error={errors.businessRegistration}
+                  files={
+                    formData.businessRegistration
+                      ? [formData.businessRegistration]
+                      : []
+                  }
+                  onUpload={(files) =>
+                    updateField(
+                      "businessRegistration",
+                      Array.isArray(files) ? files[0] : files,
+                    )
+                  }
+                  onRemove={() => updateField("businessRegistration", null)}
+                />
+              )}
             </div>
             {role === "provider" && (
               <p className="text-xs text-gray-500 mb-4">

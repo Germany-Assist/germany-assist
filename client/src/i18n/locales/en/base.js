@@ -184,7 +184,7 @@ const messages = {
   "auth.signup.optionalDocs":
     "Optional — you can add documents later from your dashboard.",
   "auth.signup.providerDocsRequired":
-    "An ID document is required before a provider profile can be published.",
+    "Company accounts need an ID document and business registration before the profile can be published. Freelancer accounts can add documents later.",
   "auth.signup.docsRequiredError":
     "Please upload your ID document to submit, or choose “Skip for now”.",
   "auth.signup.businessDocsRequiredError":

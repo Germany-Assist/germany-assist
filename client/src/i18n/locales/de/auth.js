@@ -244,6 +244,8 @@ const messages = {
   "auth.additional.identityTitle": "Identitätsprüfung",
   "auth.additional.identityDesc":
     "Bevor ein Dienstleisterprofil veröffentlicht werden kann, ist ein Ausweisdokument erforderlich. Unser Team prüft Dokumente sicher und teilt sie niemals öffentlich.",
+  "auth.additional.identityDescFreelancer":
+    "Dokumente sind für Freiberufler-Konten optional — lade sie jetzt oder später über dein Dashboard hoch. Unser Team prüft sie sicher und teilt sie niemals öffentlich.",
   "auth.additional.idTitle": "Reisepass oder Personalausweis",
   "auth.additional.idOptionalDesc":
     "Optional — lade einen klaren Scan oder ein Foto hoch (PDF, JPG oder PNG). Das beschleunigt die Verifizierung und wird niemals öffentlich geteilt.",
@@ -255,8 +257,6 @@ const messages = {
   "auth.additional.businessTitle": "Gewerbeanmeldung",
   "auth.additional.businessDescCompany":
     "Für Unternehmenskonten erforderlich — lade deine Gewerbeanmeldung oder ein gleichwertiges Registrierungsdokument hoch.",
-  "auth.additional.businessDescOptional":
-    "Optional — lade ein Registrierungsdokument hoch, falls vorhanden.",
   "auth.additional.submit": "Absenden & weiter",
   "auth.additional.next": "Nächster Schritt",
 

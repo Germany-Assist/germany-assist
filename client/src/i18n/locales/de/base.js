@@ -189,7 +189,7 @@ const messages = {
   "auth.signup.optionalDocs":
     "Optional — Dokumente kannst du später im Dashboard hochladen.",
   "auth.signup.providerDocsRequired":
-    "Ein Ausweisdokument ist erforderlich, bevor ein Anbieterprofil veröffentlicht werden kann.",
+    "Unternehmenskonten benötigen ein Ausweisdokument und eine Gewerbeanmeldung, bevor das Profil veröffentlicht werden kann. Freiberufler können Dokumente später ergänzen.",
   "auth.signup.docsRequiredError":
     "Bitte lade dein Ausweisdokument hoch oder wähle „Jetzt überspringen“.",
   "auth.signup.businessDocsRequiredError":

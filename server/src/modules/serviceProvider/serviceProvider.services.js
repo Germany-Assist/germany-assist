@@ -147,7 +147,10 @@ export const registerFreelancer = async (body, files) => {
     }
 
     const idDocument = getFile(files, "idDocument");
-    if (idDocument) {
+    const proofOfResidence = getFile(files, "proofOfResidence");
+    // Freelancer documents are optional, but any document that is attached must
+    // be stored. Business registration is a company-only accreditation.
+    if (idDocument || proofOfResidence) {
       const request = await verificationRequestRepository.createRequest(
         {
           userId: user.id,
@@ -157,17 +160,32 @@ export const registerFreelancer = async (body, files) => {
         },
         t,
       );
-      await AssetService.uploadAsset({
-        files: [idDocument],
-        ownerId: request.id,
-        typeKey:
-          idDocument.mimetype === "application/pdf"
-            ? "verificationDocument"
-            : "verificationImage",
-        label: "Identity Document",
-        userId: user.id,
-        transaction: t,
-      });
+      if (idDocument) {
+        await AssetService.uploadAsset({
+          files: [idDocument],
+          ownerId: request.id,
+          typeKey:
+            idDocument.mimetype === "application/pdf"
+              ? "verificationDocument"
+              : "verificationImage",
+          label: "Identity Document",
+          userId: user.id,
+          transaction: t,
+        });
+      }
+      if (proofOfResidence) {
+        await AssetService.uploadAsset({
+          files: [proofOfResidence],
+          ownerId: request.id,
+          typeKey:
+            proofOfResidence.mimetype === "application/pdf"
+              ? "verificationDocument"
+              : "verificationImage",
+          label: "proofOfResidence",
+          userId: user.id,
+          transaction: t,
+        });
+      }
     }
 
     // Process category credential files
