@@ -1141,6 +1141,9 @@ const messages = {
   "provider.docs.orders.s3Title": "Stornierung bearbeiten.",
   "provider.docs.orders.s3Text":
     "Wenn der Kunde storniert, kannst du mit optionaler Notiz zustimmen und erstatten oder die Bestellung behalten.",
+  "provider.docs.orders.s4Title": "Abgeschlossene Bestellungen verfolgen.",
+  "provider.docs.orders.s4Text":
+    "Eine abgeschlossene Bestellung behält Titel und Status Abgeschlossen in dieser Liste. Die Bestätigung des Kunden gibt die Netto-Auszahlung frei, die in Finanzen erscheint.",
   "provider.docs.orders.note":
     "Zeitplan-Bestellungen verlinken aus derselben Zeile direkt in den Kohorten-Arbeitsbereich.",
 
