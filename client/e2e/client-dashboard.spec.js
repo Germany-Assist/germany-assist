@@ -71,6 +71,32 @@ test("client confirms delivery and releases escrow", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("client can change their profile photo", async ({ page }) => {
+  await page.route("**/api/user/profile/image", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        success: true,
+        publicUrls: [{ url: "https://example.com/avatar.webp" }],
+      }),
+    }),
+  );
+
+  await page.goto("/dashboard/profile");
+
+  await expect(
+    page.getByRole("heading", { name: /your profile/i }),
+  ).toBeVisible();
+  await page.setInputFiles("#profile-photo", {
+    name: "avatar.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("fake-png"),
+  });
+
+  await expect(page.getByText(/your profile photo was updated/i)).toBeVisible();
+});
+
 test("client dashboard has an accessible mobile drawer", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/dashboard");
