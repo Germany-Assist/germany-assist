@@ -163,6 +163,34 @@ test("provider can enrol a real TOTP authenticator", async ({ page }) => {
   await expect(page.getByText(/AAAA-BBBB/)).toBeVisible();
 });
 
+test("provider can update the public profile photo from Edit profile", async ({ page }) => {
+  await installApiMocks(page, { role: "provider" });
+  await page.route("**/api/serviceProvider", async (route) => {
+    if (route.request().method() !== "PUT") return route.fallback();
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ image: "https://example.com/photo.webp" }),
+    });
+  });
+
+  await page.goto("/dashboard/profile");
+  await expect(
+    page.getByRole("heading", { name: /my profile/i }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: /edit profile/i }).click();
+  await expect(page.getByText(/^profile photo$/i)).toBeVisible();
+  await page.setInputFiles("#provider-profile-photo", {
+    name: "photo.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("fake-image"),
+  });
+  await page.getByRole("button", { name: /save changes/i }).click();
+
+  await expect(page.getByText(/profile updated/i)).toBeVisible();
+});
+
 test("provider portal has an accessible mobile drawer", async ({ page }) => {
   await installApiMocks(page, { role: "provider" });
   await page.setViewportSize({ width: 390, height: 844 });

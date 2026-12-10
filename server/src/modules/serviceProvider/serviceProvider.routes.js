@@ -79,9 +79,10 @@ serviceProviderRouter.delete(
 );
 serviceProviderRouter.put(
   "/",
+  jwt.authenticateJwt,
+  multerUpload.single("profileImage"),
   updateServiceProviderValidator,
   validateExpress,
-  jwt.authenticateJwt,
   serviceProviderController.updateServiceProvider,
 );
 

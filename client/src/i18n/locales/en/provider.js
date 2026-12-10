@@ -753,6 +753,13 @@ const messages = {
   "provider.profile.notVerified": "Not verified",
   "provider.profile.completeness": "Profile completeness",
   "provider.profile.photo": "Photo",
+  "provider.profile.photoLabel": "Profile photo",
+  "provider.profile.photoHint":
+    "JPG, PNG or WebP, up to 5 MB. Clients see it on your public profile.",
+  "provider.profile.uploadPhoto": "Upload photo",
+  "provider.profile.changePhoto": "Change photo",
+  "provider.profile.photoTypeError": "Choose a JPEG, PNG or WebP image.",
+  "provider.profile.photoSizeError": "The image must be 5 MB or smaller.",
   "provider.profile.bioLabel": "Bio",
   "provider.profile.emailVerified": "Email verified",
   "provider.profile.identityVerified": "Identity verified",
@@ -1156,7 +1163,7 @@ const messages = {
     "Clients see this page before they book, so keep the business details current.",
   "provider.docs.profile.s1Title": "Edit the essentials.",
   "provider.docs.profile.s1Text":
-    "Select Edit profile and update display name, bio, email, phone and provider type.",
+    "Select Edit profile, add or change your profile photo, and update display name, bio, email, phone and provider type.",
   "provider.docs.profile.s2Title": "Complete the legal entity.",
   "provider.docs.profile.s2Text":
     "Add registered legal name, registration number, VAT ID, city, country, timezone and registered address.",

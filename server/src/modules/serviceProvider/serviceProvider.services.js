@@ -11,6 +11,7 @@ import { roleTemplates } from "../../database/templates.js";
 import jwtUtils from "../../middlewares/jwt.middleware.js";
 import userMapper from "../user/user.mapper.js";
 import AssetService from "../../services/assts.services.js";
+import AssetRepository from "../assets/assets.repository.js";
 import verificationRequestRepository from "../verificationRequests/verificationRequest.repository.js";
 import badgeService from "../../services/badge.service.js";
 import { PROVIDER_TYPES } from "../../configs/constants.js";
@@ -573,6 +574,60 @@ export const updateServiceProvider = async (id, updateData) => {
   return profile;
 };
 
+/**
+ * Save provider profile fields and, when a photo was selected, replace the
+ * root account's avatar with it in the same transaction. The stored value is
+ * the stable public URL without the expiring signature query.
+ */
+export const updateServiceProviderWithImage = async (
+  id,
+  updateData,
+  { authId, file } = {},
+) => {
+  const t = await sequelize.transaction();
+  try {
+    if (file) {
+      const profileImageIds = await AssetRepository.findProfileImageId(
+        authId,
+        t,
+      );
+      if (profileImageIds?.length) {
+        await AssetRepository.markAsUnconfirmed(profileImageIds, t);
+      }
+
+      const result = await AssetService.uploadAsset({
+        files: [file],
+        ownerId: authId,
+        typeKey: "userImage",
+        userId: authId,
+        transaction: t,
+      });
+      const uploaded =
+        (result.urls || []).find((asset) => asset.thumb === false) ||
+        result.urls?.[0];
+      if (!uploaded?.url) {
+        throw new AppError(500, "Image upload failed", true, "image upload failed");
+      }
+      updateData.image = String(uploaded.url).split("?")[0];
+    }
+
+    const [count, [profile]] = await db.ServiceProvider.update(updateData, {
+      where: { id },
+      returning: true,
+      transaction: t,
+    });
+    if (count === 0) {
+      throw new AppError(404, "Service Provider not found", true);
+    }
+
+    await t.commit();
+    return profile;
+  } catch (error) {
+    if (!t.finished) await t.rollback();
+    throw error;
+  }
+};
+
 export const deleteServiceProvider = async (id) => {
   const profile = await db.ServiceProvider.findByPk(id);
   if (!profile)
@@ -631,6 +686,7 @@ const serviceProviderService = {
   getServiceProviderById,
   getMyProviderProfile,
   updateServiceProvider,
+  updateServiceProviderWithImage,
   deleteServiceProvider,
   restoreServiceProvider,
   updateServiceProviderRating,

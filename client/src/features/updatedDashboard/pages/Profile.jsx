@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   UserCircle,
@@ -16,6 +16,7 @@ import {
   Award,
   Building2,
   Globe2,
+  Camera,
 } from "lucide-react";
 import { useProfile } from "../../../contexts/ProfileContext";
 import { useMeta } from "../../../contexts/MetadataContext";
@@ -74,7 +75,7 @@ const EMPTY_FORM = {
 
 export default function Profile() {
   const t = useT();
-  const { profile, fetchProfile } = useProfile();
+  const { profile, setProfile } = useProfile();
   const { categories } = useMeta();
   const { snack, showSnack } = useSnack();
   const [provider, setProvider] = useState(null);
@@ -88,6 +89,10 @@ export default function Profile() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
+  const [photoFile, setPhotoFile] = useState(null);
+  const [photoPreview, setPhotoPreview] = useState("");
+  const [photoError, setPhotoError] = useState("");
+  const photoInputRef = useRef(null);
 
   const load = useCallback(async () => {
     if (!profile?.relatedId) {
@@ -149,6 +154,46 @@ export default function Profile() {
     load();
   }, [load]);
 
+  useEffect(() => {
+    if (!photoPreview) return undefined;
+    return () => URL.revokeObjectURL(photoPreview);
+  }, [photoPreview]);
+
+  const openEdit = () => {
+    setPhotoFile(null);
+    setPhotoPreview("");
+    setPhotoError("");
+    setFormError("");
+    setEditOpen(true);
+  };
+
+  const closeEdit = () => {
+    setEditOpen(false);
+    setPhotoFile(null);
+    setPhotoPreview("");
+    setPhotoError("");
+    setFormError("");
+  };
+
+  const handlePhotoChange = (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    setPhotoError("");
+    if (!file.type.startsWith("image/")) {
+      setPhotoError(t("provider.profile.photoTypeError"));
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setPhotoError(t("provider.profile.photoSizeError"));
+      return;
+    }
+
+    setPhotoFile(file);
+    setPhotoPreview(URL.createObjectURL(file));
+  };
+
   const save = async () => {
     if (!form.name.trim()) {
       setFormError(t("provider.profile.nameRequired"));
@@ -157,10 +202,15 @@ export default function Profile() {
     setSaving(true);
     setFormError("");
     try {
-      await updateProviderProfile(form);
-      setEditOpen(false);
+      const updated = await updateProviderProfile(form, photoFile);
+      closeEdit();
+      if (updated?.image) {
+        setProfile((current) =>
+          current ? { ...current, image: updated.image } : current,
+        );
+      }
+      await load();
       showSnack(t("provider.profile.updated"));
-      await Promise.all([load(), fetchProfile()]);
     } catch (err) {
       setFormError(errorText(err, t));
     } finally {
@@ -190,6 +240,7 @@ export default function Profile() {
     .join("")
     .slice(0, 2)
     .toUpperCase();
+  const photoSrc = photoPreview || provider?.image || "";
 
   const activeServices = services.filter(
     (service) => service.status === "approved" && !service.isPaused,
@@ -220,6 +271,7 @@ export default function Profile() {
   const locationLine = [provider?.city, provider?.country]
     .filter(Boolean)
     .join(", ");
+  const canManageProfile = profile?.role === "service_provider_root";
 
   return (
     <div style={{ animation: "fadeUp 0.3s ease both" }}>
@@ -235,9 +287,11 @@ export default function Profile() {
             <Button variant="secondary" icon={Share2} onClick={share}>
               {t("provider.profile.share")}
             </Button>
-            <Button icon={Pencil} onClick={() => setEditOpen(true)}>
-              {t("provider.profile.edit")}
-            </Button>
+            {canManageProfile && (
+              <Button icon={Pencil} onClick={openEdit}>
+                {t("provider.profile.edit")}
+              </Button>
+            )}
           </>
         }
       />
@@ -926,13 +980,94 @@ export default function Profile() {
 
       <Modal
         open={editOpen}
-        onClose={() => setEditOpen(false)}
+        onClose={closeEdit}
         title={t("provider.profile.edit")}
         subtitle={t("provider.profile.editHint")}
         width={520}
       >
         <ErrorBox>{formError}</ErrorBox>
         <div style={{ display: "grid", gap: "11px" }}>
+          <div
+            style={{
+              display: "flex",
+              gap: "12px",
+              alignItems: "center",
+              padding: "12px",
+              border: `1px solid ${C.border}`,
+              borderRadius: "12px",
+              background: C.soft,
+            }}
+          >
+            <div
+              aria-hidden="true"
+              style={{
+                width: "64px",
+                height: "64px",
+                borderRadius: "14px",
+                background: photoSrc
+                  ? `url(${photoSrc}) center/cover`
+                  : C.blue,
+                color: "rgb(var(--paper))",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: "20px",
+                fontWeight: 700,
+                flexShrink: 0,
+              }}
+            >
+              {!photoSrc && initials}
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: "12.5px", fontWeight: 600 }}>
+                {t("provider.profile.photoLabel")}
+              </div>
+              <p
+                id="provider-photo-hint"
+                style={{
+                  fontSize: "11px",
+                  color: C.muted,
+                  margin: "2px 0 0",
+                  lineHeight: 1.5,
+                }}
+              >
+                {t("provider.profile.photoHint")}
+              </p>
+              <input
+                ref={photoInputRef}
+                id="provider-profile-photo"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="peer sr-only"
+                onChange={handlePhotoChange}
+                aria-describedby={
+                  photoError ? "provider-photo-error" : "provider-photo-hint"
+                }
+              />
+              <label
+                htmlFor="provider-profile-photo"
+                className="mt-2 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-ink-300 bg-white px-3 py-1.5 text-xs font-semibold text-ink-700 transition hover:border-ink-500 hover:text-ink-900 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink-900"
+              >
+                <Camera size={13} aria-hidden="true" />
+                {photoFile
+                  ? t("provider.profile.changePhoto")
+                  : t("provider.profile.uploadPhoto")}
+              </label>
+              {photoError && (
+                <p
+                  id="provider-photo-error"
+                  role="alert"
+                  style={{
+                    fontSize: "11px",
+                    color: "rgb(var(--c-rose-700))",
+                    margin: "4px 0 0",
+                  }}
+                >
+                  {photoError}
+                </p>
+              )}
+            </div>
+          </div>
           <Field label={t("provider.profile.displayName")} required>
             <Input
               value={form.name}
@@ -1119,7 +1254,7 @@ export default function Profile() {
             marginTop: "16px",
           }}
         >
-          <Button variant="secondary" onClick={() => setEditOpen(false)}>
+          <Button variant="secondary" onClick={closeEdit}>
             {t("common.cancel")}
           </Button>
           <Button loading={saving} onClick={save}>

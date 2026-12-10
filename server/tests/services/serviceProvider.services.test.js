@@ -4,6 +4,9 @@ import sinon from "sinon";
 
 import serviceProviderService from "../../src/modules/serviceProvider/serviceProvider.services.js";
 import db from "../../src/database/index.js";
+import { sequelize } from "../../src/configs/database.js";
+import AssetRepository from "../../src/modules/assets/assets.repository.js";
+import AssetService from "../../src/services/assts.services.js";
 import { AppError } from "../../src/utils/error.class.js";
 
 let sandbox;
@@ -107,6 +110,51 @@ describe("testing Service Provider Services", () => {
       serviceProviderService.updateServiceProvider(1, {}),
       (err) => err instanceof AppError && err.httpCode === 404
     );
+  });
+
+  test("updateServiceProviderWithImage() replaces the avatar and stores a stable URL", async () => {
+    const transaction = {
+      commit: sandbox.stub().resolves(),
+      rollback: sandbox.stub().resolves(),
+      finished: false,
+    };
+    sandbox.stub(sequelize, "transaction").resolves(transaction);
+    sandbox.stub(AssetRepository, "findProfileImageId").resolves([3]);
+    sandbox.stub(AssetRepository, "markAsUnconfirmed").resolves();
+    sandbox.stub(AssetService, "uploadAsset").resolves({
+      urls: [
+        {
+          url: "https://example.com/media/bucket/images/users/profile/a.webp?sig=1",
+          thumb: false,
+        },
+        {
+          url: "https://example.com/media/bucket/images/users/profile/thumb/a.webp?sig=1",
+          thumb: true,
+        },
+      ],
+    });
+    const update = sandbox.stub(db.ServiceProvider, "update").resolves([
+      1,
+      [{ id: 9, image: "https://example.com/media/bucket/images/users/profile/a.webp" }],
+    ]);
+
+    const file = { buffer: Buffer.from("image") };
+    const result = await serviceProviderService.updateServiceProviderWithImage(
+      9,
+      { name: "Updated" },
+      { authId: 5, file }
+    );
+
+    assert.equal(
+      result.image,
+      "https://example.com/media/bucket/images/users/profile/a.webp"
+    );
+    assert.deepEqual(update.firstCall.args[0], {
+      name: "Updated",
+      image: "https://example.com/media/bucket/images/users/profile/a.webp",
+    });
+    assert.ok(AssetRepository.markAsUnconfirmed.calledOnceWith([3], transaction));
+    assert.ok(transaction.commit.calledOnce);
   });
 
   //

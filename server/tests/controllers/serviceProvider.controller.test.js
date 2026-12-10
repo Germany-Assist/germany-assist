@@ -106,6 +106,32 @@ describe("Update service provider Controller Unit Tests", () => {
     await serviceProviderController.updateServiceProvider(req, res, next);
     sinon.assert.calledOnce(next);
   });
+  it("should upload a photo before updating when a file is present", async () => {
+    req.auth = { id: 5, role: "service_provider_root", relatedId: 9 };
+    req.body = { name: "Provider" };
+    req.file = {
+      originalname: "photo.png",
+      mimetype: "image/png",
+      buffer: Buffer.from("image"),
+    };
+    sinon.stub(authUtil, "checkRoleAndPermission").resolves(true);
+    sinon.stub(authUtil, "checkOwnership").resolves(true);
+    const updateWithImage = sinon
+      .stub(serviceProviderServices, "updateServiceProviderWithImage")
+      .resolves({ id: 9, image: "https://example.com/photo.webp" });
+    const update = sinon.spy(serviceProviderServices, "updateServiceProvider");
+
+    await serviceProviderController.updateServiceProvider(req, res, next);
+
+    sinon.assert.calledOnceWithMatch(
+      updateWithImage,
+      9,
+      { name: "Provider" },
+      { authId: 5, file: req.file }
+    );
+    sinon.assert.notCalled(update);
+    sinon.assert.calledWith(res.status, 200);
+  });
 });
 describe("Restore service provider Controller Unit Tests", () => {
   let req, res, next;

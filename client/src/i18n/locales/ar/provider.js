@@ -754,6 +754,14 @@ const messages = {
   "provider.profile.notVerified": "غير موثّق",
   "provider.profile.completeness": "اكتمال الملف",
   "provider.profile.photo": "الصورة",
+  "provider.profile.photoLabel": "صورة الملف",
+  "provider.profile.photoHint":
+    "JPG أو PNG أو WebP، حتى 5 ميغابايت. يراها العملاء في ملفك العام.",
+  "provider.profile.uploadPhoto": "رفع صورة",
+  "provider.profile.changePhoto": "تغيير الصورة",
+  "provider.profile.photoTypeError": "اختر صورة بصيغة JPEG أو PNG أو WebP.",
+  "provider.profile.photoSizeError":
+    "يجب ألا يتجاوز حجم الصورة 5 ميغابايت.",
   "provider.profile.bioLabel": "النبذة",
   "provider.profile.emailVerified": "البريد موثّق",
   "provider.profile.identityVerified": "الهوية موثّقة",
@@ -1153,7 +1161,7 @@ const messages = {
     "يرى العملاء هذه الصفحة قبل الحجز، لذا أبقِ بيانات النشاط محدّثة.",
   "provider.docs.profile.s1Title": "حرّر الأساسيات.",
   "provider.docs.profile.s1Text":
-    "اختر «تعديل الملف» وحدّث الاسم الظاهر والنبذة والبريد والهاتف ونوع المزوّد.",
+    "اختر «تعديل الملف»، وأضف أو غيّر صورة الملف، وحدّث الاسم الظاهر والنبذة والبريد والهاتف ونوع المزوّد.",
   "provider.docs.profile.s2Title": "أكمل الكيان القانوني.",
   "provider.docs.profile.s2Text":
     "أضف الاسم القانوني المسجّل ورقم التسجيل والرقم الضريبي والمدينة والبلد والمنطقة الزمنية والعنوان المسجّل.",

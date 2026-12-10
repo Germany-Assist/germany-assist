@@ -256,7 +256,17 @@ export const downloadVerificationAsset = async (requestId, assetId) => {
   );
   return res.data;
 };
-export const updateProviderProfile = async (payload) => {
+export const updateProviderProfile = async (payload, photoFile = null) => {
+  if (photoFile) {
+    const formData = new FormData();
+    Object.entries(payload).forEach(([key, value]) => {
+      if (value === undefined || value === null) return;
+      formData.append(key, value);
+    });
+    formData.append("profileImage", photoFile);
+    const res = await api.put("/serviceProvider", formData);
+    return res.data;
+  }
   const res = await api.put("/serviceProvider", payload);
   return res.data;
 };

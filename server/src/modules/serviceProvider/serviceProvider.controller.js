@@ -111,10 +111,18 @@ export async function updateServiceProvider(req, res, next) {
     allowedFields.forEach((field) => {
       if (req.body[field]) updateFields[field] = req.body[field];
     });
-    const profile = await serviceProviderServices.updateServiceProvider(
-      req.auth.relatedId,
-      updateFields,
-    );
+    const isProviderRoot = req.auth.role === "service_provider_root";
+    const profile =
+      req.file && isProviderRoot
+        ? await serviceProviderServices.updateServiceProviderWithImage(
+            req.auth.relatedId,
+            updateFields,
+            { authId: req.auth.id, file: req.file },
+          )
+        : await serviceProviderServices.updateServiceProvider(
+            req.auth.relatedId,
+            updateFields,
+          );
     res.status(200).json(profile);
   } catch (error) {
     next(error);

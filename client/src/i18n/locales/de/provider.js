@@ -774,6 +774,14 @@ const messages = {
   "provider.profile.notVerified": "Nicht verifiziert",
   "provider.profile.completeness": "Profilvollständigkeit",
   "provider.profile.photo": "Foto",
+  "provider.profile.photoLabel": "Profilfoto",
+  "provider.profile.photoHint":
+    "JPG, PNG oder WebP, bis zu 5 MB. Kunden sehen es in deinem öffentlichen Profil.",
+  "provider.profile.uploadPhoto": "Foto hochladen",
+  "provider.profile.changePhoto": "Foto ändern",
+  "provider.profile.photoTypeError": "Wähle ein JPEG-, PNG- oder WebP-Bild.",
+  "provider.profile.photoSizeError":
+    "Das Bild darf höchstens 5 MB groß sein.",
   "provider.profile.bioLabel": "Bio",
   "provider.profile.emailVerified": "E-Mail verifiziert",
   "provider.profile.identityVerified": "Identität verifiziert",
@@ -1179,7 +1187,7 @@ const messages = {
     "Kunden sehen diese Seite vor der Buchung – halte die Geschäftsdaten aktuell.",
   "provider.docs.profile.s1Title": "Bearbeite das Wesentliche.",
   "provider.docs.profile.s1Text":
-    "Wähle Profil bearbeiten und aktualisiere Anzeigename, Bio, E-Mail, Telefon und Anbietertyp.",
+    "Wähle Profil bearbeiten, füge ein Profilfoto hinzu oder ändere es, und aktualisiere Anzeigename, Bio, E-Mail, Telefon und Anbietertyp.",
   "provider.docs.profile.s2Title": "Vervollständige die Rechtseinheit.",
   "provider.docs.profile.s2Text":
     "Ergänze eingetragenen Firmennamen, Registernummer, USt-IdNr., Stadt, Land, Zeitzone und eingetragene Adresse.",
