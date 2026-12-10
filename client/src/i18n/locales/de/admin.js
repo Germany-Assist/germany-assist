@@ -463,12 +463,12 @@ const messages = {
     "Wähle Datum, Startzeit, Zeitzone und Anmeldeschluss. Der Anmeldeschluss muss am oder vor dem Eventdatum liegen.",
   "admin.docs.events.s3Title": "Füge den Raum hinzu.",
   "admin.docs.events.s3Text":
-    "Füge den Meeting-Link ein, setze die Teilnehmergrenze und ergänze optional Vorschaubild und Hinweise.",
+    "Füge den Meeting-Link ein, lege die Teilnehmerzahl (1-1000) fest und ergänze optional ein Vorschaubild und Hinweise für Teilnehmende. Optionale Felder dürfen leer bleiben und blockieren die Veröffentlichung nicht.",
   "admin.docs.events.s4Title": "Veröffentlichen und verwalten.",
   "admin.docs.events.s4Text":
     "Event veröffentlichen macht es sofort sichtbar. Als abgeschlossen markieren, absagen, archivieren oder reaktivieren geht aus derselben Zeile.",
   "admin.docs.events.note":
-    "Der Preis ist fest auf KOSTENLOS — 0,00 €; Events lassen sich über dieses Formular nicht verkaufen.",
+    "Der Preis ist fest auf KOSTENLOS — 0,00 € gesetzt; Events können über dieses Formular nicht verkauft werden. Pflichtfelder liefern eine feldgenaue Meldung, daher müssen ein fehlender Link oder ein fehlendes Datum vor dem Veröffentlichen korrigiert werden.",
 
   "admin.docs.disputes.title": "Streitfall lösen",
   "admin.docs.disputes.summary":

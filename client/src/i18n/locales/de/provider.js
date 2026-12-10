@@ -1119,15 +1119,15 @@ const messages = {
     "Wähle Leistung hinzufügen und dann Leistung für ein einmaliges Angebot oder Kurs für Termin-Kohorten.",
   "provider.docs.services.s2Title": "Beschreibe das Angebot.",
   "provider.docs.services.s2Text":
-    "Ergänze Medien, Titel, Kategorie, Preis, Umfang und Lieferzeit. Nur Kategorien mit freigegebener Verifizierung sind wählbar.",
+    "Füge Medien, Titel, Kategorie, Preis, Umfang und Lieferzeit hinzu. Ein Titelbild ist erforderlich; zusätzlich sind bis zu fünf Galeriebilder und ein kurzes Video möglich. Wählbar sind nur Kategorien mit freigegebener Verifizierung.",
   "provider.docs.services.s3Title": "Beantrage die Veröffentlichung.",
   "provider.docs.services.s3Text":
-    "Reiche die Leistung im letzten Schritt zur Prüfung ein. Das Germany-Assist-Team prüft sie, bevor sie in der Suche erscheint.",
+    "Sende das Angebot im letzten Schritt zur Prüfung. Das Germany-Assist-Team prüft es, bevor es in der Suche erscheint. Schlägt die Validierung fehl, nennt der Editor das betroffene Feld statt einer allgemeinen Fehlermeldung.",
   "provider.docs.services.s4Title": "Verwalte sie im Alltag.",
   "provider.docs.services.s4Text":
     "Unter Meine Leistungen kannst du bearbeiten, pausieren, fortsetzen, teilen oder archivieren. Eine abgelehnte Leistung zeigt den Grund.",
   "provider.docs.services.note":
-    "Kurs-Kohorten entstehen im Leistungseditor und werden über die Zeitpläne-Karte der Leistung geöffnet.",
+    "Das erste Bild ist das Titelbild. Medienänderungen werden beim Absenden gespeichert; Kurskohorten werden über die Timelines-Karte des Angebots geöffnet.",
 
   "provider.docs.orders.title": "Bestellung annehmen und liefern",
   "provider.docs.orders.summary":

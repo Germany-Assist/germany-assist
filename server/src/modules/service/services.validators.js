@@ -24,10 +24,11 @@ export const createServiceValidator = [
     .withMessage("Subcategory ID is required")
     .custom((i) => {
       const unHashed = hashIdUtil.hashIdDecode(i);
-      if (!unHashed) throw new Error("invalid id");
+      if (!unHashed) throw new Error("Subcategory ID is invalid");
       return true;
     }),
   body("deliveryMode")
+    .customSanitizer((value) => (value === "" ? undefined : value))
     .optional()
     .isIn(["online", "inPerson", "hybrid"])
     .withMessage("Delivery mode must be online, inPerson or hybrid"),
@@ -42,10 +43,9 @@ export const updateServiceValidator = [
     .withMessage("Service ID param is required")
     .custom((i) => {
       const unHashed = hashIdUtil.hashIdDecode(i);
-      if (!unHashed) throw new Error("invalid id");
+      if (!unHashed) throw new Error("Service ID is invalid");
       return true;
     }),
-  ,
   body("title")
     .optional()
     .isString()
@@ -59,19 +59,24 @@ export const updateServiceValidator = [
     .isLength({ min: 10, max: 5000 })
     .withMessage("Description must be between 10 and 5000 characters"),
   body("deliveryMode")
+    .customSanitizer((value) => (value === "" ? undefined : value))
     .optional()
     .isIn(["online", "inPerson", "hybrid"])
     .withMessage("Delivery mode must be online, inPerson or hybrid"),
-  body("image").optional().isURL().withMessage("Image must be a valid URL"),
+  body("image")
+    .customSanitizer((value) => (value === "" ? undefined : value))
+    .optional()
+    .isURL()
+    .withMessage("Image must be a valid URL"),
 ];
 
 export const createInquiryValidator = [
   body("id")
     .notEmpty()
-    .withMessage("ID must be a valid")
+    .withMessage("Inquiry ID is required")
     .custom((i) => {
       const unHashed = hashIdUtil.hashIdDecode(i);
-      if (!unHashed) throw new Error("invalid id");
+      if (!unHashed) throw new Error("Service ID is invalid");
       return true;
     }),
   body("message")
@@ -89,7 +94,7 @@ export const pauseResumeServiceValidator = [
     .withMessage("Service ID param is required")
     .custom((i) => {
       const unHashed = hashIdUtil.hashIdDecode(i);
-      if (!unHashed) throw new Error("invalid id");
+      if (!unHashed) throw new Error("Service ID is invalid");
       return true;
     }),
   body("action")
@@ -98,7 +103,8 @@ export const pauseResumeServiceValidator = [
     .isString()
     .withMessage("Action must be a string")
     .custom((a) => {
-      if (!["pause", "resume"].includes(a)) throw new Error("invalid action");
+      if (!["pause", "resume"].includes(a))
+        throw new Error("Action must be pause or resume");
       return true;
     }),
 ];
@@ -109,7 +115,7 @@ export const approveRejectServiceValidator = [
     .withMessage("Service ID param is required")
     .custom((i) => {
       const unHashed = hashIdUtil.hashIdDecode(i);
-      if (!unHashed) throw new Error("invalid id");
+      if (!unHashed) throw new Error("Service ID is invalid");
       return true;
     }),
   body("action")
@@ -118,7 +124,8 @@ export const approveRejectServiceValidator = [
     .isString()
     .withMessage("Action must be a string")
     .custom((a) => {
-      if (!["approve", "reject"].includes(a)) throw new Error("invalid action");
+      if (!["approve", "reject"].includes(a))
+        throw new Error("Action must be approve or reject");
       return true;
     }),
   body("rejection_reason")

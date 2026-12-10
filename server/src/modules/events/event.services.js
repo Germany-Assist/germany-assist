@@ -23,6 +23,14 @@ const EDITABLE_FIELDS = [
   "recordingUrl",
 ];
 
+/* Untouched optional inputs arrive as empty strings from the provider and
+ * admin forms. Clearing them must not overwrite the stored value with "". */
+const CLEARABLE_OPTIONAL_FIELDS = new Set([
+  "thumbnail",
+  "notes",
+  "recordingUrl",
+]);
+
 const PROVIDER_INCLUDE = {
   model: db.ServiceProvider,
   attributes: ["id", "name", "image", "isVerified", "type"],
@@ -236,10 +244,21 @@ export async function updateEvent(
 
   const updates = {};
   EDITABLE_FIELDS.forEach((field) => {
-    if (payload[field] !== undefined) updates[field] = payload[field];
+    if (payload[field] === undefined) return;
+    let value = payload[field];
+    if (typeof value === "string" && value.trim() === "") {
+      if (CLEARABLE_OPTIONAL_FIELDS.has(field)) value = null;
+      // Empty required/derived fields keep their stored value; the validators
+      // reject them before this service is reached.
+      else return;
+    }
+    if (field === "timezone" && value === null) return;
+    updates[field] = value;
   });
   if (updates.recordingUrl) {
     updates.recordingPublishedAt = new Date();
+  } else if ("recordingUrl" in updates && !updates.recordingUrl) {
+    updates.recordingPublishedAt = null;
   }
   if (updates.isRecorded === false) {
     throw new AppError(

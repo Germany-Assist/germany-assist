@@ -1094,15 +1094,15 @@ const messages = {
     "Select Add service, then choose Service for a one-time offer or Course for dated cohorts.",
   "provider.docs.services.s2Title": "Describe the offer.",
   "provider.docs.services.s2Text":
-    "Add media, title, category, price, scope and delivery time. Only categories with an approved verification can be selected.",
+    "Add media, title, category, price, scope and delivery time. A cover image is required; you can add up to five gallery images and one short video. Only categories with an approved verification can be selected.",
   "provider.docs.services.s3Title": "Request publish.",
   "provider.docs.services.s3Text":
-    "Send the listing for review from the final step. The Germany Assist team checks it before it appears in search.",
+    "Send the listing for review from the final step. The Germany Assist team checks it before it appears in search. If validation fails, the editor names the field to fix instead of showing a generic error.",
   "provider.docs.services.s4Title": "Run it day to day.",
   "provider.docs.services.s4Text":
     "From My Services you can edit, pause, resume, share or archive a listing. A rejected listing shows the reason to fix.",
   "provider.docs.services.note":
-    "Course cohorts are created in the service editor and opened from the service's Timelines card.",
+    "The first image is the cover. Removing or replacing media is saved when you submit, and course cohorts are opened from the Timelines card of the service.",
 
   "provider.docs.orders.title": "Accept and deliver an order",
   "provider.docs.orders.summary":

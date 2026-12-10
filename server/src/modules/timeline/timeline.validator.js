@@ -47,16 +47,17 @@ export const timelineValidator = [
 
 export const timelinesValidator = [
   body("timelines")
-    .optional()
     .customSanitizer((v) => {
+      if (v === "" || v === null) return undefined;
       try {
         return typeof v === "string" ? JSON.parse(v) : v;
       } catch {
         return null;
       }
     })
+    .optional()
     .isArray()
-    .withMessage("Timelines must be an array"),
+    .withMessage("Schedules must be sent as a list"),
 
   // Basic Fields
   body("timelines.*.label")
