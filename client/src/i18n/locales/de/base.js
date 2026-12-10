@@ -155,7 +155,9 @@ const messages = {
   "auth.signin.createAccount": "Kostenlos erstellen",
   "auth.signin.orEmail": "oder mit E-Mail anmelden",
   "auth.signin.google": "Mit Google anmelden",
-  "auth.signin.verified": "E-Mail bestätigt — melde dich an, um fortzufahren",
+  "auth.signin.verifiedTitle": "E-Mail-Adresse bestätigt",
+  "auth.signin.verified":
+    "Deine E-Mail-Adresse wurde erfolgreich bestätigt. Du kannst dich jetzt in deinem Konto anmelden.",
   "auth.signin.verifyFailed":
     "Dieser Bestätigungslink ist ungültig oder wurde bereits verwendet. Melde dich an und fordere eine neue E-Mail an.",
   "auth.signin.redirectHint":

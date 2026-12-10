@@ -233,7 +233,12 @@ const SigninRightPanel = () => {
               className="mt-px h-4 w-4 shrink-0"
               aria-hidden="true"
             />
-            <span>{t("auth.signin.verified")}</span>
+            <span className="flex flex-col gap-0.5">
+              <span className="font-medium">
+                {t("auth.signin.verifiedTitle")}
+              </span>
+              <span>{t("auth.signin.verified")}</span>
+            </span>
           </div>
         )}
 

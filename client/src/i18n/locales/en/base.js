@@ -152,7 +152,9 @@ const messages = {
   "auth.signin.createAccount": "Create one for free",
   "auth.signin.orEmail": "or sign in with email",
   "auth.signin.google": "Sign in with Google",
-  "auth.signin.verified": "Email verified — sign in to continue",
+  "auth.signin.verifiedTitle": "Email address verified",
+  "auth.signin.verified":
+    "Your email address has been verified successfully. You can now sign in to your account.",
   "auth.signin.verifyFailed":
     "That verification link is invalid or has already been used. Sign in and request a new email.",
   "auth.signin.redirectHint": "You'll be taken back where you left off.",

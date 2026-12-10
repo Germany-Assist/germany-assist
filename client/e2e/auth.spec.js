@@ -53,7 +53,9 @@ test("a verified email link lands on sign-in with a confirmation", async ({
   await installApiMocks(page, { role: "guest" });
   await page.goto("/signin?verified=1&email=client%40example.com");
 
-  await expect(page.getByText(/email verified/i)).toBeVisible();
+  const banner = page.getByRole("status");
+  await expect(banner).toContainText(/email address verified/i);
+  await expect(banner).toContainText(/can now sign in to your account/i);
 });
 
 test("an invalid verification link explains the problem on sign-in", async ({

@@ -147,7 +147,9 @@ const messages = {
   "auth.signin.createAccount": "أنشئ حسابًا مجانيًا",
   "auth.signin.orEmail": "أو سجّل الدخول بالبريد الإلكتروني",
   "auth.signin.google": "تسجيل الدخول عبر Google",
-  "auth.signin.verified": "تم تأكيد البريد الإلكتروني — سجّل الدخول للمتابعة",
+  "auth.signin.verifiedTitle": "تم تأكيد البريد الإلكتروني",
+  "auth.signin.verified":
+    "تم تأكيد بريدك الإلكتروني بنجاح. يمكنك الآن تسجيل الدخول إلى حسابك.",
   "auth.signin.verifyFailed":
     "رابط التحقق غير صالح أو تم استخدامه بالفعل. سجّل الدخول واطلب رسالة جديدة.",
   "auth.signin.redirectHint": "سيتم إرجاعك إلى الصفحة التي كنت فيها.",
