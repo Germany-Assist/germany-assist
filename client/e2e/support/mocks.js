@@ -566,9 +566,9 @@ export const adminWithdrawal = {
 };
 
 const adminVerificationSubmitter = {
-  serviceProviderId: "sp_7",
+  serviceProviderId: 7,
   serviceProvider: {
-    id: "sp_7",
+    id: 7,
     name: "Pia Provider",
     email: "provider@example.com",
     isVerified: true,

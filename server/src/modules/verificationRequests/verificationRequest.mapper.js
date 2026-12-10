@@ -21,8 +21,10 @@ const userSummary = (request) => {
 const providerSummary = (request) => {
   const provider = request.ServiceProvider;
   if (!provider) return null;
+  // The public provider profile route (`/service-provider/:id`) still takes
+  // the numeric provider id, so keep it unhashed here.
   return {
-    id: encodeId(provider.id),
+    id: provider.id,
     name: provider.name || null,
     email: provider.email || null,
     isVerified: Boolean(provider.isVerified),
@@ -42,7 +44,7 @@ const assetsFor = async (assets = []) =>
 const singleRequestMapper = async (request) => {
   return {
     id: hashIdUtil.hashIdEncode(request.id),
-    serviceProviderId: encodeId(request.serviceProviderId),
+    serviceProviderId: request.serviceProviderId,
     serviceProvider: providerSummary(request),
     submittedBy: userSummary(request),
     type: request.type,
@@ -65,7 +67,7 @@ const multiRequestMapper = async (requests) => {
     requests.map(async (request) => {
       return {
         id: hashIdUtil.hashIdEncode(request.id),
-        serviceProviderId: encodeId(request.serviceProviderId),
+        serviceProviderId: request.serviceProviderId,
         serviceProvider: providerSummary(request),
         submittedBy: userSummary(request),
         type: request.type,

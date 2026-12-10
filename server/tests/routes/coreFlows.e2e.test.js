@@ -1041,9 +1041,10 @@ describe("E2E: verification requests", () => {
       provider.provider.name,
       "the admin queue must expose the provider profile link data",
     );
-    assert.ok(
+    assert.equal(
       adminView.body.data[0].serviceProvider.id,
-      "the provider id must be hashed for the public profile route",
+      provider.provider.id,
+      "the provider id must match the public profile route",
     );
 
     const update = await request(app)

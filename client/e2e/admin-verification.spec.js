@@ -24,7 +24,7 @@ test("verification centre opens the pending queue first and switches tabs", asyn
   await expect(page.getByText("Pia Provider").first()).toBeVisible();
   await expect(
     page.getByRole("link", { name: /view profile/i }).first(),
-  ).toHaveAttribute("href", "/service-provider/sp_7");
+  ).toHaveAttribute("href", "/service-provider/7");
 
   const downloadPromise = page.waitForEvent("download");
   await page
