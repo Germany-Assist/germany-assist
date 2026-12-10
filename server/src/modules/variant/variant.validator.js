@@ -9,8 +9,8 @@ export const variantValidator = [
 ];
 export const variantsValidator = [
   body("variants")
-    .optional()
     .customSanitizer((value) => {
+      if (value === "" || value === null) return undefined;
       // If it's already an array, keep it. If it's a string, parse it.
       if (typeof value === "string") {
         try {
@@ -21,8 +21,9 @@ export const variantsValidator = [
       }
       return value;
     })
+    .optional()
     .isArray()
-    .withMessage("Variants must be an array"),
+    .withMessage("Packages must be sent as a list"),
 
   body("variants.*.label")
     .trim()
