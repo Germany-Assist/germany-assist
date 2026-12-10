@@ -11,6 +11,7 @@ import bcryptUtil from "../../src/utils/bcrypt.util.js";
 import jwtUtils from "../../src/middlewares/jwt.middleware.js";
 import permissionServices from "../../src/modules/permission/permission.services.js";
 import { roleTemplates } from "../../src/database/templates.js";
+import { applyChatServiceMigrations } from "../../src/database/migrations/chatServiceMigrations.js";
 
 const PROVIDER_PASSWORD = "Provider@2026";
 const CLIENT_PASSWORD = "Client@2026";
@@ -146,6 +147,15 @@ after(async () => {
 });
 
 describe("E2E: service-linked pre-sale enquiries", () => {
+  it("applies the service_id migration to the real chats table", async () => {
+    await applyChatServiceMigrations();
+    const [columns] = await sequelize.query(
+      `SELECT column_name FROM information_schema.columns
+       WHERE table_name = 'chats' AND column_name = 'service_id'`,
+    );
+    assert.equal(columns.length, 1);
+  });
+
   it("creates a service enquiry that both sides see with service context", async () => {
     const provider = await createProvider({ email: "enquiry-provider@e2e.test" });
     const client = await createClient({ email: "enquiry-client@e2e.test" });
