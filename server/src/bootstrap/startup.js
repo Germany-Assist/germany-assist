@@ -10,6 +10,7 @@ import { applyNotificationTypeMigrations } from "../database/migrations/notifica
 import { applyProfileImageMigrations } from "../database/migrations/profileImageMigrations.js";
 import { applySpecMigrations, applySpecEnums } from "../database/migrations/specMigrations.js";
 import { applyChatServiceMigrations } from "../database/migrations/chatServiceMigrations.js";
+import { applyTimelineSessionsMigrations } from "../database/migrations/timelineSessionsMigrations.js";
 import badgeService from "../services/badge.service.js";
 
 export async function startup() {
@@ -29,6 +30,7 @@ export async function startup() {
   await applyProfileImageMigrations();
   await applySpecMigrations();
   await applyChatServiceMigrations();
+  await applyTimelineSessionsMigrations();
   await badgeService.ensureBadgeCatalog();
   // Award qualification badges for credentials approved before the badge
   // catalogue existed (or while the server was down). No provider action needed.

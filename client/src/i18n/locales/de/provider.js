@@ -1122,7 +1122,7 @@ const messages = {
     "Füge Medien, Titel, Kategorie, Preis, Umfang und Lieferzeit hinzu. Ein Titelbild ist erforderlich; zusätzlich sind bis zu fünf Galeriebilder und ein kurzes Video möglich. Wählbar sind nur Kategorien mit freigegebener Verifizierung.",
   "provider.docs.services.s3Title": "Plane die Sitzungen.",
   "provider.docs.services.s3Text":
-    "Bei einer einmaligen Leistung klickst du im Sitzungskalender auf Daten und legst für jede Sitzung Beginn und Ende fest. Füge einen statischen Meeting-Link hinzu, der für alle Sitzungen gilt. Die Prüfansicht zeigt die Gesamtstunden vor dem Veröffentlichen.",
+    "Bei einer einmaligen Leistung klickst du im Sitzungskalender auf Daten und legst für jede Sitzung Beginn und Ende fest. Füge einen statischen Meeting-Link hinzu, der für alle Sitzungen gilt. Bei einem Kurs hat jeder Durchgang einen eigenen Kalender: Trage die genauen Unterrichtstage und -zeiten ein, und Start- und Enddatum des Durchgangs folgen dem Zeitplan. Die Prüfansicht zeigt die Stunden pro Durchgang und die Gesamtsumme über alle Durchgänge.",
   "provider.docs.services.s4Title": "Beantrage die Veröffentlichung.",
   "provider.docs.services.s4Text":
     "Sende das Angebot im letzten Schritt zur Prüfung. Das Germany-Assist-Team prüft es, bevor es in der Suche erscheint. Schlägt die Validierung fehl, nennt der Editor das betroffene Feld statt einer allgemeinen Fehlermeldung.",
@@ -1130,7 +1130,7 @@ const messages = {
   "provider.docs.services.s5Text":
     "Unter Meine Leistungen kannst du bearbeiten, pausieren, fortsetzen, teilen oder archivieren. Eine abgelehnte Leistung zeigt den Grund.",
   "provider.docs.services.note":
-    "Das erste Bild ist das Titelbild, und Medienänderungen werden beim Absenden gespeichert. Sitzungskalender und Meeting-Link gelten für einmalige Leistungen. Kurskohorten werden über die Timelines-Karte des Angebots geöffnet.",
+    "Das erste Bild ist das Titelbild, und Medienänderungen werden beim Absenden gespeichert. Der Meeting-Link gilt für einmalige Leistungen; Kursdurchgänge haben eigene Zeitpläne.",
 
   "provider.docs.orders.title": "Bestellung annehmen und liefern",
   "provider.docs.orders.summary":

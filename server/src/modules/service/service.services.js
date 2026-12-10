@@ -279,6 +279,13 @@ const safeJsonParseTimelines = (value, serviceId = null) => {
         deadlineDate: i.deadlineDate,
         endDate: i.endDate,
         maxParticipants: parseInt(i.maxParticipants) || 1,
+        sessions: Array.isArray(i.sessions)
+          ? i.sessions.map((session) => ({
+              date: session?.date,
+              start: session?.start,
+              end: session?.end,
+            }))
+          : [],
       };
 
       const optionId = i.id ? hashIdUtil.hashIdDecode(i.id) || Number(i.id) : null;
@@ -490,6 +497,7 @@ async function getAllServices(filters, authority) {
         "endDate",
         "deadlineDate",
         "maxParticipants",
+        "sessions",
       ],
     },
     {
@@ -1017,6 +1025,7 @@ async function updateService(serviceId, req, transaction) {
               endDate: next.endDate,
               deadlineDate: next.deadlineDate,
               maxParticipants: next.maxParticipants,
+              sessions: next.sessions,
             },
             { transaction },
           );

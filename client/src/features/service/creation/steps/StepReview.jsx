@@ -151,6 +151,32 @@ const StepReview = ({
           })}`
         : "—",
     });
+
+    const courseSchedule = summarizeSessions(
+      pricing.flatMap((timeline) => timeline.sessions || []),
+    );
+    rows.push({
+      label: t("service.create.review.courseSessionsRow"),
+      value: courseSchedule.sessionCount
+        ? t("service.create.review.courseSessionsValue", {
+            sessions: sessionCountLabel(courseSchedule.sessionCount, t),
+            hours: formatHours(courseSchedule.totalMinutes),
+          })
+        : t("service.create.review.sessionsNone"),
+    });
+    if (courseSchedule.sessionCount > 0) {
+      const firstSession = [...courseSchedule.sessions].sort(
+        (a, b) =>
+          String(a.date).localeCompare(String(b.date)) ||
+          String(a.start).localeCompare(String(b.start)),
+      )[0];
+      rows.push({
+        label: t("service.create.review.firstSessionRow"),
+        value: `${formatSessionDate(firstSession.date, language, {
+          year: "numeric",
+        })} · ${formatSessionTimeRange(firstSession)}`,
+      });
+    }
   }
 
   return (

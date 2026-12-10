@@ -1,6 +1,97 @@
 import { body, param } from "express-validator";
 import hashIdUtil from "../../utils/hashId.util.js";
 
+const SESSION_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const SESSION_TIME_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/;
+const MAX_SESSIONS_PER_COHORT = 500;
+
+const toDateKey = (value) => {
+  if (!value) return null;
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toISOString().slice(0, 10);
+};
+
+/** JSON array sent either as one JSON string or as repeated form fields. */
+const parseSessionsField = (value) => {
+  if (value === undefined || value === null || value === "") return [];
+  if (typeof value !== "string") return value;
+  const trimmed = value.trim();
+  if (trimmed === "") return [];
+  try {
+    return JSON.parse(trimmed);
+  } catch {
+    return value;
+  }
+};
+
+const validateSessions = (value, { req, path }) => {
+  const index = Number(String(path).match(/\d+/)?.[0]);
+  const timeline = Array.isArray(req.body.timelines)
+    ? req.body.timelines[index]
+    : req.body;
+  const startKey = toDateKey(timeline?.startDate);
+  const endKey = toDateKey(timeline?.endDate);
+  const sessions = value ?? [];
+
+  if (!Array.isArray(sessions)) {
+    throw new Error(
+      "Sessions must be a list of dates with start and end times",
+    );
+  }
+  if (sessions.length > MAX_SESSIONS_PER_COHORT) {
+    throw new Error(
+      `A cohort can have at most ${MAX_SESSIONS_PER_COHORT} sessions`,
+    );
+  }
+
+  sessions.forEach((session, sessionIndex) => {
+    const label = `Session ${sessionIndex + 1}`;
+    const parsedDate =
+      typeof session?.date === "string"
+        ? new Date(`${session.date}T00:00:00Z`)
+        : null;
+    if (
+      typeof session?.date !== "string" ||
+      !SESSION_DATE_PATTERN.test(session.date) ||
+      Number.isNaN(parsedDate?.getTime()) ||
+      parsedDate.toISOString().slice(0, 10) !== session.date
+    ) {
+      throw new Error(`${label} must use a valid date (YYYY-MM-DD)`);
+    }
+    if (
+      typeof session?.start !== "string" ||
+      !SESSION_TIME_PATTERN.test(session.start)
+    ) {
+      throw new Error(`${label} start time must use 24-hour HH:MM`);
+    }
+    if (
+      typeof session?.end !== "string" ||
+      !SESSION_TIME_PATTERN.test(session.end)
+    ) {
+      throw new Error(`${label} end time must use 24-hour HH:MM`);
+    }
+    if (session.end <= session.start) {
+      throw new Error(`${label} must end after it starts`);
+    }
+    if (startKey && session.date < startKey) {
+      throw new Error(`${label} is before the cohort start date`);
+    }
+    if (endKey && session.date > endKey) {
+      throw new Error(`${label} is after the cohort end date`);
+    }
+  });
+
+  return true;
+};
+
+const sessionsRules = (path) => [
+  body(path)
+    .optional({ values: "falsy" })
+    .customSanitizer(parseSessionsField)
+    .custom(validateSessions),
+];
+
 export const timelineValidator = [
   body("label")
     .trim()
@@ -43,6 +134,8 @@ export const timelineValidator = [
       }
       return true;
     }),
+
+  ...sessionsRules("sessions"),
 ];
 
 export const timelinesValidator = [
@@ -109,4 +202,6 @@ export const timelinesValidator = [
       }
       return true;
     }),
+
+  ...sessionsRules("timelines.*.sessions"),
 ];

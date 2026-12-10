@@ -86,6 +86,7 @@ async function getTimelineForClient({
       "deadlineDate",
       "maxParticipants",
       "isArchived",
+      "sessions",
     ],
     where: { id: timelineId },
     include: [

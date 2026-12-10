@@ -281,6 +281,10 @@ const messages = {
   "service.create.pricing.deadline": "Frist",
   "service.create.pricing.addVariant": "Variante hinzufügen",
   "service.create.pricing.addTimeline": "Zeitplan hinzufügen",
+  "service.create.pricing.courseTotal":
+    "{sessions} in allen Durchgängen · {hours} Std. gesamt",
+  "service.create.pricing.datesFromCalendar":
+    "Start und Ende richten sich automatisch nach dem frühesten und spätesten Unterrichtstag.",
   "service.create.pricing.next": "Weiter: Medien",
   "service.create.media.title": "Bilder überzeugen",
   "service.create.media.subtitle":
@@ -330,7 +334,7 @@ const messages = {
     "Einmalig oder wiederkehrend, jeweils für eine Person erbracht.",
   "service.create.type.course": "Kurs",
   "service.create.type.courseHint":
-    "Mehrteiliges Programm mit Terminen, Anmeldefrist und begrenzter Teilnehmerzahl.",
+    "Mehrteiliges Programm mit genauen Unterrichtstagen, Sitzungszeiten, Anmeldefrist und begrenzter Teilnehmerzahl.",
   "service.create.type.locked":
     "Der Anzeigentyp kann nicht mehr geändert werden, sobald eine Bestellung vorliegt.",
   "service.create.type.next": "Weiter",
@@ -380,7 +384,7 @@ const messages = {
     "Füge mindestens ein Paket hinzu. Der Preis ist das, was Kunden zahlen; die Frist gibt an, wie viele Tage du nach der Buchung brauchst.",
   "service.create.details.cohortsSection": "Durchgang und Zeitplan",
   "service.create.details.cohortsHint":
-    "Füge den ersten Durchgang hinzu. Weitere Durchgänge kannst du nach der Freigabe ergänzen.",
+    "Füge den ersten Durchgang hinzu und wähle seine Unterrichtstage im Kalender. Weitere Durchgänge kannst du nach der Freigabe ergänzen.",
   "service.create.details.variantName": "Name der Variante",
   "service.create.details.cohortName": "Name des Zeitplans",
   "service.create.details.price": "Preis (€)",
@@ -395,7 +399,7 @@ const messages = {
   "service.create.details.cohortRequired":
     "Füge mindestens einen Durchgang hinzu.",
   "service.create.details.cohortInvalid":
-    "Jeder Durchgang braucht einen Namen, einen Preis, eine Teilnehmergrenze und gültige Termine (Ende nach Start).",
+    "Jeder Durchgang braucht einen Namen, einen Preis, eine Teilnehmergrenze, gültige Termine (Ende nach Start) und vollständige Sitzungszeiten.",
   "service.create.details.descriptionSection":
     "Beschreibung und Anforderungen",
   "service.create.details.descriptionTooShort":
@@ -1151,6 +1155,9 @@ const messages = {
   "service.create.review.sessionsRow": "Sitzungskalender",
   "service.create.review.sessionsValue": "{sessions} · {hours} Std. gesamt",
   "service.create.review.sessionsNone": "Nicht geplant",
+  "service.create.review.courseSessionsRow": "Kurszeitplan",
+  "service.create.review.courseSessionsValue":
+    "{sessions} · {hours} Std. gesamt",
   "service.create.review.firstSessionRow": "Erste Sitzung",
   "service.create.review.meetingLinkRow": "Meeting-Link",
   "service.create.success.scheduleHint":

@@ -73,6 +73,13 @@ Timeline.init(
         isDate: { msg: "Start data should be valid date" },
       },
     },
+    // Exact timetable for a course cohort. Each entry is
+    // { date: "YYYY-MM-DD", start: "HH:mm", end: "HH:mm" }.
+    sessions: {
+      type: DataTypes.JSONB,
+      defaultValue: [],
+      allowNull: false,
+    },
     label: {
       type: DataTypes.STRING(100),
       allowNull: false,

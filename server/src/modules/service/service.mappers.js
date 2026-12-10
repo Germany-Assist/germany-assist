@@ -52,6 +52,7 @@ const timelinesFormatter = (timelines) => {
       limit,
       deadlineDate,
       maxParticipants,
+      sessions,
     }) => {
       const numericPrice = parseFloat(price);
       if (numericPrice < minPrice) minPrice = numericPrice;
@@ -66,6 +67,7 @@ const timelinesFormatter = (timelines) => {
         deadlineDate,
         maxParticipants,
         limit,
+        sessions,
       };
     },
   );
@@ -179,6 +181,7 @@ export const sanitizeServiceProfile = async (service) => {
             isArchived,
             deadlineDate,
             maxParticipants,
+            sessions,
           }) => ({
             id: encodeId(id),
             serviceId: encodeId(serviceId),
@@ -189,6 +192,7 @@ export const sanitizeServiceProfile = async (service) => {
             isArchived,
             deadlineDate,
             maxParticipants,
+            sessions: Array.isArray(sessions) ? sessions : [],
             ...(service.enrollmentCounts && {
               participantCount: Number(service.enrollmentCounts?.[id] || 0),
             }),

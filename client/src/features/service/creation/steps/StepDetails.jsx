@@ -102,7 +102,15 @@ const StepDetails = ({
             !timeline.startDate ||
             !timeline.endDate ||
             !timeline.deadlineDate ||
-            new Date(timeline.endDate) < new Date(timeline.startDate),
+            new Date(timeline.endDate) < new Date(timeline.startDate) ||
+            (timeline.sessions || []).some(
+              (session) =>
+                !isSessionValid(session) ||
+                (timeline.startDate &&
+                  session.date < String(timeline.startDate).slice(0, 10)) ||
+                (timeline.endDate &&
+                  session.date > String(timeline.endDate).slice(0, 10)),
+            ),
         )
       ) {
         next.pricing = t("service.create.details.cohortInvalid");

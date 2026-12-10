@@ -63,7 +63,14 @@ const sessionsOnDate = (sessions, key) =>
  * exact start and end time; every change is reported to the wizard through
  * `onChange`.
  */
-const SessionCalendar = ({ sessions = [], onChange, meetingLink = "", onMeetingLinkChange }) => {
+const SessionCalendar = ({
+  sessions = [],
+  onChange,
+  meetingLink = "",
+  onMeetingLinkChange,
+  showMeetingLink = true,
+  idPrefix = "service",
+}) => {
   const t = useT();
   const { language } = useLanguage();
   const normalized = useMemo(() => normalizeSessions(sessions), [sessions]);
@@ -289,13 +296,13 @@ const SessionCalendar = ({ sessions = [], onChange, meetingLink = "", onMeetingL
                   <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
                     <div>
                       <label
-                        htmlFor={`session-start-${session.date}-${sessionIndex}`}
+                        htmlFor={`${idPrefix}-session-start-${session.date}-${sessionIndex}`}
                         className="mb-1 block font-mono text-[9px] uppercase tracking-[0.06em] text-ink-500"
                       >
                         {t("service.schedule.startTime")}
                       </label>
                       <input
-                        id={`session-start-${session.date}-${sessionIndex}`}
+                        id={`${idPrefix}-session-start-${session.date}-${sessionIndex}`}
                         type="time"
                         step="900"
                         className={`field h-11 py-1 text-[13px] ${
@@ -310,13 +317,13 @@ const SessionCalendar = ({ sessions = [], onChange, meetingLink = "", onMeetingL
                     </div>
                     <div>
                       <label
-                        htmlFor={`session-end-${session.date}-${sessionIndex}`}
+                        htmlFor={`${idPrefix}-session-end-${session.date}-${sessionIndex}`}
                         className="mb-1 block font-mono text-[9px] uppercase tracking-[0.06em] text-ink-500"
                       >
                         {t("service.schedule.endTime")}
                       </label>
                       <input
-                        id={`session-end-${session.date}-${sessionIndex}`}
+                        id={`${idPrefix}-session-end-${session.date}-${sessionIndex}`}
                         type="time"
                         step="900"
                         className={`field h-11 py-1 text-[13px] ${
@@ -366,34 +373,36 @@ const SessionCalendar = ({ sessions = [], onChange, meetingLink = "", onMeetingL
         </button>
       </div>
 
-      <div className="mt-3">
-        <label
-          htmlFor="service-meeting-link"
-          className="mb-1 flex items-center gap-1.5 text-[12px] font-medium text-ink-900"
-        >
-          <Link2 size={13} strokeWidth={1.5} aria-hidden="true" />
-          {t("service.schedule.meetingLink")}
-        </label>
-        <input
-          id="service-meeting-link"
-          type="url"
-          inputMode="url"
-          className={`field text-[13.5px] ${linkInvalid ? "border-red-400" : ""}`}
-          placeholder={t("service.schedule.meetingLinkPlaceholder")}
-          value={meetingLink}
-          aria-invalid={linkInvalid || undefined}
-          onChange={(event) => onMeetingLinkChange?.(event.target.value)}
-        />
-        <p
-          className={`mt-1 text-[11px] leading-relaxed ${
-            linkInvalid ? "text-red-600" : "text-ink-500"
-          }`}
-        >
-          {linkInvalid
-            ? t("service.schedule.meetingLinkInvalid")
-            : t("service.schedule.meetingLinkHint")}
-        </p>
-      </div>
+      {showMeetingLink && (
+        <div className="mt-3">
+          <label
+            htmlFor={`${idPrefix}-meeting-link`}
+            className="mb-1 flex items-center gap-1.5 text-[12px] font-medium text-ink-900"
+          >
+            <Link2 size={13} strokeWidth={1.5} aria-hidden="true" />
+            {t("service.schedule.meetingLink")}
+          </label>
+          <input
+            id={`${idPrefix}-meeting-link`}
+            type="url"
+            inputMode="url"
+            className={`field text-[13.5px] ${linkInvalid ? "border-red-400" : ""}`}
+            placeholder={t("service.schedule.meetingLinkPlaceholder")}
+            value={meetingLink}
+            aria-invalid={linkInvalid || undefined}
+            onChange={(event) => onMeetingLinkChange?.(event.target.value)}
+          />
+          <p
+            className={`mt-1 text-[11px] leading-relaxed ${
+              linkInvalid ? "text-red-600" : "text-ink-500"
+            }`}
+          >
+            {linkInvalid
+              ? t("service.schedule.meetingLinkInvalid")
+              : t("service.schedule.meetingLinkHint")}
+          </p>
+        </div>
+      )}
     </div>
   );
 };

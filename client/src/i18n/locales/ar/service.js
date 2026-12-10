@@ -270,6 +270,10 @@ const messages = {
   "service.create.pricing.deadline": "الموعد النهائي",
   "service.create.pricing.addVariant": "إضافة خيار",
   "service.create.pricing.addTimeline": "إضافة جدول زمني",
+  "service.create.pricing.courseTotal":
+    "{sessions} في جميع الدفعات · {hours} ساعة إجمالًا",
+  "service.create.pricing.datesFromCalendar":
+    "يتحدّث تاريخا البدء والانتهاء ليطابقا أول يوم وآخر يوم مجدول.",
   "service.create.pricing.next": "التالي: الوسائط",
   "service.create.media.title": "الصور تهم",
   "service.create.media.subtitle": "ارفع صورة غلاف ومعرض أعمالك.",
@@ -315,7 +319,7 @@ const messages = {
     "لمرة واحدة أو متكررة، تُقدَّم لعميل واحد في كل مرة.",
   "service.create.type.course": "دورة",
   "service.create.type.courseHint":
-    "برنامج متعدد الجلسات بمواعيد وموعد تسجيل نهائي وحد أقصى للمشاركين.",
+    "برنامج متعدد الجلسات بأيام تدريس وأوقات جلسات وموعد تسجيل نهائي وحد أقصى للمشاركين.",
   "service.create.type.locked":
     "لا يمكن تغيير نوع الإدراج بعد وجود طلب على الخدمة.",
   "service.create.type.next": "متابعة",
@@ -364,7 +368,7 @@ const messages = {
     "أضف باقة واحدة على الأقل. السعر هو ما يدفعه العميل؛ والمدة هي عدد الأيام التي تحتاجها بعد الحجز.",
   "service.create.details.cohortsSection": "الدفعة والجدول",
   "service.create.details.cohortsHint":
-    "أضف الدفعة الأولى. يمكنك إضافة دفعات أخرى بعد اعتماد العرض.",
+    "أضف الدفعة الأولى ثم اختر أيام التدريس في التقويم. يمكنك إضافة دفعات أخرى بعد اعتماد العرض.",
   "service.create.details.variantName": "اسم الخيار",
   "service.create.details.cohortName": "اسم الجدول الزمني",
   "service.create.details.price": "السعر (€)",
@@ -377,7 +381,7 @@ const messages = {
     "كل باقة تحتاج إلى اسم وسعر أكبر من صفر ومدة تسليم.",
   "service.create.details.cohortRequired": "أضف دفعة واحدة على الأقل.",
   "service.create.details.cohortInvalid":
-    "كل دفعة تحتاج إلى اسم وسعر وحد للمقاعد وتواريخ صحيحة (النهاية بعد البداية).",
+    "كل دفعة تحتاج إلى اسم وسعر وحد للمقاعد وتواريخ صحيحة (النهاية بعد البداية) وأوقات جلسات كاملة.",
   "service.create.details.descriptionSection": "الوصف والمتطلبات",
   "service.create.details.descriptionTooShort":
     "يجب ألا يقل الوصف عن {min} حرفًا.",
@@ -1083,6 +1087,9 @@ const messages = {
   "service.create.review.sessionsValue":
     "{sessions} · {hours} ساعة إجمالًا",
   "service.create.review.sessionsNone": "غير مجدولة",
+  "service.create.review.courseSessionsRow": "الجدول الزمني للدورة",
+  "service.create.review.courseSessionsValue":
+    "{sessions} · {hours} ساعة إجمالًا",
   "service.create.review.firstSessionRow": "أول جلسة",
   "service.create.review.meetingLinkRow": "رابط الاجتماع",
   "service.create.success.scheduleHint":

@@ -43,6 +43,41 @@ test("provider can schedule individual sessions and sees the total hours", async
   ).toHaveValue("https://meet.example.com/relocation-room");
 });
 
+test("provider can schedule the exact course days and sees the course hours", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "provider" });
+  await page.goto("/dashboard/services/new");
+
+  await page
+    .getByRole("button", { name: /^course/i })
+    .first()
+    .click();
+  await page
+    .getByRole("button", { name: /^continue/i })
+    .first()
+    .click();
+
+  await expect(page.getByText(/session calendar/i).first()).toBeVisible();
+  await expect(
+    page.getByText(/no sessions scheduled/i).first(),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: /add session/i }).click();
+
+  await expect(
+    page.getByText(/1 session · 1 h total/i).first(),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/across all cohorts/i).first(),
+  ).toBeVisible();
+
+  // The cohort start/end dates follow the scheduled days.
+  const dateInputs = page.locator('input[type="date"]');
+  await expect(dateInputs.nth(0)).not.toHaveValue("");
+  await expect(dateInputs.nth(1)).not.toHaveValue("");
+});
+
 test("verification centre uses real data instead of mock documents", async ({ page }) => {
   await installApiMocks(page, { role: "provider" });
   await page.goto("/dashboard/verification");

@@ -1097,7 +1097,7 @@ const messages = {
     "Add media, title, category, price, scope and delivery time. A cover image is required; you can add up to five gallery images and one short video. Only categories with an approved verification can be selected.",
   "provider.docs.services.s3Title": "Schedule the sessions.",
   "provider.docs.services.s3Text":
-    "For a one-time service, click dates in the session calendar and set each start and end time. Add one static meeting link that applies to every session. The review step shows the total hours before you publish.",
+    "For a one-time service, click dates in the session calendar and set each start and end time. Add one static meeting link that applies to every session. For a course, every cohort has its own calendar: add the exact teaching days and times, and the cohort start and end dates follow the timetable. The review step shows the hours per cohort and the total across all cohorts.",
   "provider.docs.services.s4Title": "Request publish.",
   "provider.docs.services.s4Text":
     "Send the listing for review from the final step. The Germany Assist team checks it before it appears in search. If validation fails, the editor names the field to fix instead of showing a generic error.",
@@ -1105,7 +1105,7 @@ const messages = {
   "provider.docs.services.s5Text":
     "From My Services you can edit, pause, resume, share or archive a listing. A rejected listing shows the reason to fix.",
   "provider.docs.services.note":
-    "The first image is the cover, and media changes are saved when you submit. The session calendar and meeting link are for one-time services. Course cohorts are opened from the service's Timelines card.",
+    "The first image is the cover, and media changes are saved when you submit. The meeting link applies to one-time services; course cohorts carry their own timetables.",
 
   "provider.docs.orders.title": "Accept and deliver an order",
   "provider.docs.orders.summary":

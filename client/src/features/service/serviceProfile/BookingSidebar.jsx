@@ -42,15 +42,6 @@ const BookingSidebar = ({
   const t = useT();
   const { language } = useLanguage();
   const schedule = useMemo(() => summarizeSessions(sessions), [sessions]);
-  const scheduledSessions = useMemo(
-    () =>
-      [...schedule.sessions].sort(
-        (a, b) =>
-          String(a.date).localeCompare(String(b.date)) ||
-          String(a.start).localeCompare(String(b.start)),
-      ),
-    [schedule.sessions],
-  );
   const [selectedId, setSelectedId] = useState(null);
 
   useEffect(() => {
@@ -62,6 +53,22 @@ const BookingSidebar = ({
   const selectedOption = options.find((o) => o.id === selectedId) || options[0];
   const hasOptions = options.length > 0;
   const freeLabel = t("service.common.free");
+
+  const timelineSchedule = useMemo(
+    () => summarizeSessions(selectedOption?.sessions || []),
+    [selectedOption?.sessions],
+  );
+  const activeSchedule =
+    serviceType === "timeline" ? timelineSchedule : schedule;
+  const activeSessions = useMemo(
+    () =>
+      [...activeSchedule.sessions].sort(
+        (a, b) =>
+          String(a.date).localeCompare(String(b.date)) ||
+          String(a.start).localeCompare(String(b.start)),
+      ),
+    [activeSchedule.sessions],
+  );
 
   const isPurchased = (option) =>
     Boolean(option) &&
@@ -194,6 +201,22 @@ const BookingSidebar = ({
                         </p>
                       )}
 
+                      {serviceType === "timeline" &&
+                        (option.sessions || []).length > 0 && (
+                          <p className="text-[10px] text-ink-500 mt-1 flex items-center gap-1">
+                            <Clock size={10} aria-hidden="true" />
+                            {t("service.schedule.total", {
+                              sessions: sessionCountLabel(
+                                (option.sessions || []).length,
+                                t,
+                              ),
+                              hours: formatHours(
+                                summarizeSessions(option.sessions).totalMinutes,
+                              ),
+                            })}
+                          </p>
+                        )}
+
                       {serviceType !== "timeline" &&
                         Number(option.deliveryTime) > 0 && (
                           <p className="text-[10px] text-ink-500 mt-1 flex items-center gap-1">
@@ -236,21 +259,21 @@ const BookingSidebar = ({
         )}
       </div>
 
-      {serviceType !== "timeline" && schedule.sessionCount > 0 && (
+      {activeSchedule.sessionCount > 0 && (
         <div className="mb-8 rounded-lg border border-paper-line bg-paper-subtle p-4">
           <div className="flex items-baseline justify-between gap-2">
             <span className="meta">{t("service.booking.scheduleTitle")}</span>
             <span className="font-mono text-[10px] text-ink-600">
               {t("service.schedule.hoursTotal", {
-                hours: formatHours(schedule.totalMinutes),
+                hours: formatHours(activeSchedule.totalMinutes),
               })}
             </span>
           </div>
           <p className="mt-1 text-[12.5px] font-medium text-ink-950">
-            {sessionCountLabel(schedule.sessionCount, t)}
+            {sessionCountLabel(activeSchedule.sessionCount, t)}
           </p>
           <ul className="m-0 mt-2 max-h-36 list-none space-y-1 overflow-y-auto p-0 pr-1 custom-scrollbar">
-            {scheduledSessions.map((session, index) => (
+            {activeSessions.map((session, index) => (
               <li
                 key={`${session.date}-${session.start}-${index}`}
                 className="flex items-center justify-between gap-2 text-[11px] text-ink-600"

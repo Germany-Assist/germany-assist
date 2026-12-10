@@ -1,6 +1,13 @@
 import React from "react";
 import { Plus, Trash2, Users, Clock, Banknote } from "lucide-react";
+import SessionCalendar from "./SessionCalendar";
 import { useT } from "../../../../i18n/index.jsx";
+import {
+  formatHours,
+  isSessionValid,
+  sessionCountLabel,
+  summarizeSessions,
+} from "../../sessions";
 
 /**
  * Price + capacity fields for the selected listing type.
@@ -32,6 +39,7 @@ const PricingFields = ({ data, onUpdate, priceLocked = false }) => {
           deadlineDate: "",
           price: "",
           maxParticipants: 1,
+          sessions: [],
         },
       ],
     });
@@ -56,6 +64,30 @@ const PricingFields = ({ data, onUpdate, priceLocked = false }) => {
     next[index] = { ...next[index], ...patch };
     onUpdate({ timelines: next });
   };
+
+  /* The calendar is the source of truth for a cohort's span: whenever the
+   * provider adds or removes a day, the cohort start/end dates follow the
+   * earliest and latest session so the review step cannot contradict the
+   * timetable. */
+  const updateSessions = (index, sessions) => {
+    const patch = { sessions };
+    const dates = sessions
+      .filter((session) => isSessionValid(session))
+      .map((session) => session.date)
+      .sort();
+    if (dates.length > 0) {
+      patch.startDate = dates[0];
+      patch.endDate = dates[dates.length - 1];
+    }
+    updateItem(index, patch);
+  };
+
+  const courseSchedule = React.useMemo(() => {
+    if (isService) return summarizeSessions([]);
+    return summarizeSessions(
+      (data.timelines || []).flatMap((timeline) => timeline.sessions || []),
+    );
+  }, [data.timelines, isService]);
 
   return (
     <div className="space-y-4">
@@ -224,6 +256,21 @@ const PricingFields = ({ data, onUpdate, priceLocked = false }) => {
                   />
                 </div>
               </div>
+
+              {(item.sessions || []).length > 0 && (
+                <p className="text-[11px] leading-relaxed text-ink-500">
+                  {t("service.create.pricing.datesFromCalendar")}
+                </p>
+              )}
+
+              <div className="border-t border-paper-line pt-4">
+                <SessionCalendar
+                  sessions={item.sessions || []}
+                  onChange={(sessions) => updateSessions(index, sessions)}
+                  showMeetingLink={false}
+                  idPrefix={`cohort-${index}`}
+                />
+              </div>
             </>
           )}
 
@@ -251,6 +298,15 @@ const PricingFields = ({ data, onUpdate, priceLocked = false }) => {
             ? t("service.create.pricing.addVariant")
             : t("service.create.pricing.addTimeline")}
         </button>
+      )}
+
+      {!isService && courseSchedule.sessionCount > 0 && (
+        <p className="rounded-lg border border-paper-line bg-white px-4 py-3 text-[12px] text-ink-600">
+          {t("service.create.pricing.courseTotal", {
+            sessions: sessionCountLabel(courseSchedule.sessionCount, t),
+            hours: formatHours(courseSchedule.totalMinutes),
+          })}
+        </p>
       )}
     </div>
   );

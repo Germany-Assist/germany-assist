@@ -122,6 +122,7 @@ export const updateServiceValidator = [
     .optional()
     .isURL()
     .withMessage("Image must be a valid URL"),
+  ...timelinesValidator,
   ...sessionsValidator,
 ];
 

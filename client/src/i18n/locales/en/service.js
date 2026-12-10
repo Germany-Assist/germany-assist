@@ -278,6 +278,10 @@ const messages = {
   "service.create.pricing.deadline": "Deadline",
   "service.create.pricing.addVariant": "Add Variant",
   "service.create.pricing.addTimeline": "Add Timeline",
+  "service.create.pricing.courseTotal":
+    "{sessions} across all cohorts · {hours} h total",
+  "service.create.pricing.datesFromCalendar":
+    "Start and end update to match the earliest and latest scheduled day.",
   "service.create.pricing.next": "Next: Media",
   "service.create.media.title": "Visuals matter",
   "service.create.media.subtitle": "Upload a cover photo and your portfolio.",
@@ -326,7 +330,7 @@ const messages = {
     "One-time or recurring, delivered to one client at a time.",
   "service.create.type.course": "Course",
   "service.create.type.courseHint":
-    "Multi-session program with dates, a registration deadline and a participant cap.",
+    "Multi-session program with exact teaching days, session times, a registration deadline and a participant cap.",
   "service.create.type.locked":
     "The listing type cannot change once the service has an order.",
   "service.create.type.next": "Continue",
@@ -376,7 +380,7 @@ const messages = {
     "Add at least one package. The price is what clients pay; the deadline is how many days you need after booking.",
   "service.create.details.cohortsSection": "Cohort and schedule",
   "service.create.details.cohortsHint":
-    "Add the first cohort. You can add more cohorts after the listing is approved.",
+    "Add the first cohort, then pick its teaching days in the calendar. You can add more cohorts after the listing is approved.",
   "service.create.details.variantName": "Variant name",
   "service.create.details.cohortName": "Timeline name",
   "service.create.details.price": "Price (€)",
@@ -389,7 +393,7 @@ const messages = {
     "Every package needs a name, a price above zero and a delivery deadline.",
   "service.create.details.cohortRequired": "Add at least one cohort.",
   "service.create.details.cohortInvalid":
-    "Every cohort needs a name, a price, a seat cap and valid dates (end after start).",
+    "Every cohort needs a name, a price, a seat cap, valid dates (end after start) and complete session times.",
   "service.create.details.descriptionSection":
     "Description and requirements",
   "service.create.details.descriptionTooShort":
@@ -1134,6 +1138,8 @@ const messages = {
   "service.create.review.sessionsRow": "Session calendar",
   "service.create.review.sessionsValue": "{sessions} · {hours} h total",
   "service.create.review.sessionsNone": "Not scheduled",
+  "service.create.review.courseSessionsRow": "Course timetable",
+  "service.create.review.courseSessionsValue": "{sessions} · {hours} h total",
   "service.create.review.firstSessionRow": "First session",
   "service.create.review.meetingLinkRow": "Meeting link",
   "service.create.success.scheduleHint":

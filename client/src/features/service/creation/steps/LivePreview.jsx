@@ -5,7 +5,11 @@ import { scheduleSummaryLabel, summarizeSessions } from "../../sessions";
 
 const LivePreview = ({ data }) => {
   const t = useT();
-  const schedule = summarizeSessions(data.sessions || []);
+  const schedule = summarizeSessions(
+    data.type === "timeline"
+      ? (data.timelines || []).flatMap((timeline) => timeline.sessions || [])
+      : data.sessions || [],
+  );
   const profileImg = data.assets?.find(
     (a) => a.key === "serviceProfileImage",
   )?.url;
@@ -23,7 +27,8 @@ const LivePreview = ({ data }) => {
         />
       </div>
       <ServiceCard data={data} isDummy={true} dummyProfileImage={profileImg} />
-      {data.type === "oneTime" && schedule.sessionCount > 0 && (
+      {(data.type === "oneTime" || data.type === "timeline") &&
+        schedule.sessionCount > 0 && (
         <p className="mt-3 flex items-center justify-center gap-1.5 px-2 font-mono text-[10px] uppercase tracking-[0.06em] text-ink-600">
           <CalendarDays size={12} strokeWidth={1.5} aria-hidden="true" />
           {scheduleSummaryLabel(schedule, t)}

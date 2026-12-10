@@ -24,6 +24,7 @@ const StepListingType = ({ data, onUpdate, onNext, locked = false }) => {
           deadlineDate: "",
           price: "",
           maxParticipants: 1,
+          sessions: [],
         },
       ];
     }

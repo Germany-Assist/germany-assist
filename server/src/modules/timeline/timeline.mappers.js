@@ -40,6 +40,7 @@ async function sanitizeTimeline(timeline) {
       endDate: timeline.endDate,
       deadlineDate: timeline.deadlineDate,
       maxParticipants: timeline.maxParticipants,
+      sessions: Array.isArray(timeline.sessions) ? timeline.sessions : [],
       isArchived: Boolean(timeline.isArchived),
     }),
     ...(timeline.Service?.title && { serviceTitle: timeline.Service.title }),

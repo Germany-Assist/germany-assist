@@ -63,8 +63,15 @@ async function archiveTimeline(providerId, timelineId) {
   return result;
 }
 async function createNewTimeline(providerId, body) {
-  const { startDate, endDate, deadlineDate, maxParticipants, label, price } =
-    body;
+  const {
+    startDate,
+    endDate,
+    deadlineDate,
+    maxParticipants,
+    label,
+    price,
+    sessions,
+  } = body;
   const serviceId = hashIdUtil.hashIdDecode(body.serviceId);
   const data = {
     startDate,
@@ -74,6 +81,7 @@ async function createNewTimeline(providerId, body) {
     label,
     price,
     serviceId,
+    sessions: Array.isArray(sessions) ? sessions : [],
   };
   const authorize = await timelineRepository.authorizeTimelineCreation(
     providerId,
