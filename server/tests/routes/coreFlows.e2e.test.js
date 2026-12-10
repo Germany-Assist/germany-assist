@@ -1025,6 +1025,12 @@ describe("E2E: verification requests", () => {
       .set("Authorization", `Bearer ${admin.token}`);
     assert.equal(adminView.status, 200);
     assert.equal(adminView.body.data.length, 1);
+    assert.deepEqual(adminView.body.meta.counts, {
+      pending: 1,
+      approved: 0,
+      adminRequest: 0,
+      rejected: 0,
+    });
 
     const update = await request(app)
       .put(`/api/requests/admin/${hashIdUtil.hashIdEncode(verification.id)}`)

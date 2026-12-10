@@ -270,6 +270,9 @@ async function getAllAdmin(query) {
   if (query.status) filters.status = query.status;
 
   const total = await verificationRequestRepository.countRequests(filters);
+  const statusCounts = await verificationRequestRepository.countByStatus({
+    type: query.type,
+  });
   const rows = await verificationRequestRepository.getAllAdmin({
     limit,
     offset,
@@ -277,7 +280,18 @@ async function getAllAdmin(query) {
   });
   const data = await verificationRequestMappers.multiRequestMapper(rows);
   const response = {
-    meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
+    meta: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+      counts: {
+        pending: statusCounts.pending || 0,
+        approved: statusCounts.approved || 0,
+        adminRequest: statusCounts.adminRequest || 0,
+        rejected: statusCounts.rejected || 0,
+      },
+    },
     data,
   };
   return response;

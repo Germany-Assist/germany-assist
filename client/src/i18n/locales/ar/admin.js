@@ -241,6 +241,8 @@ const messages = {
   "admin.verification.confirmRejection": "تأكيد الرفض",
   "admin.verification.typeLabel": "النوع:",
   "admin.verification.allTypes": "كل أنواع التحقق",
+  "admin.verification.statusFilter": "حالة التحقق",
+  "admin.verification.empty": "لا توجد طلبات بهذه الحالة.",
   "admin.verification.statusUpdated": "تم تحديث الطلب: {status}.",
 
   "admin.provider.newTitle": "مزوّد خدمة جديد",
@@ -398,7 +400,7 @@ const messages = {
     "افحص المستندات خلف طلبات الهوية والفئة والشارات، ثم سجّل القرار.",
   "admin.docs.verification.s1Title": "صفِّ القائمة.",
   "admin.docs.verification.s1Text":
-    "افتح طلبات التوثيق واختر نوع التوثيق مع قيد الانتظار أو معتمد أو مرفوض.",
+    "افتح طلبات التوثيق واستخدم تبويبات الحالة — يفتح «قيد الانتظار» أولًا — للتنقل بين قيد الانتظار ومعتمد وطلبت الإدارة تغييرات ومرفوض. اختر نوع التوثيق لتضييق القائمة.",
   "admin.docs.verification.s2Title": "افتح كل مرفق.",
   "admin.docs.verification.s2Text":
     "اقرأ المستند أو الصورة المرفوعة من الصف. اعتمد فقط ما تراه ويمكن ربطه بالمزوّد.",

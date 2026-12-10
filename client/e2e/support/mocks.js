@@ -565,6 +565,51 @@ export const adminWithdrawal = {
   updatedAt: now,
 };
 
+export const adminVerificationRequests = [
+  {
+    id: "req_pending_identity",
+    type: "identity",
+    status: "pending",
+    serviceProviderId: 7,
+    adminNote: null,
+    assets: [],
+  },
+  {
+    id: "req_pending_category",
+    type: "category",
+    status: "pending",
+    serviceProviderId: 7,
+    relatedId: "cat_1",
+    adminNote: null,
+    assets: [],
+  },
+  {
+    id: "req_approved_identity",
+    type: "identity",
+    status: "approved",
+    serviceProviderId: 7,
+    adminNote: null,
+    assets: [],
+  },
+  {
+    id: "req_admin_request",
+    type: "category",
+    status: "adminRequest",
+    serviceProviderId: 7,
+    relatedId: "cat_1",
+    adminNote: "Add a clearer scan",
+    assets: [],
+  },
+  {
+    id: "req_rejected_identity",
+    type: "identity",
+    status: "rejected",
+    serviceProviderId: 7,
+    adminNote: "Document expired",
+    assets: [],
+  },
+];
+
 export const settings = {
   language: "en",
   timezone: "Europe/Berlin",
@@ -1028,7 +1073,36 @@ export async function installApiMocks(page, options = {}) {
       });
     }
     if (path === "/user/admin/all") return routeList(route, [clientProfile]);
-    if (path === "/verification-requests/admin") return routeList(route, []);
+    if (
+      path === "/requests/admin" ||
+      path === "/verification-requests/admin"
+    ) {
+      const status = url.searchParams.get("status");
+      const type = url.searchParams.get("type");
+      const counts = adminVerificationRequests.reduce(
+        (acc, item) => {
+          acc[item.status] += 1;
+          return acc;
+        },
+        { pending: 0, approved: 0, adminRequest: 0, rejected: 0 },
+      );
+      const matching = adminVerificationRequests.filter(
+        (item) =>
+          (!status || item.status === status) &&
+          (!type || item.type === type),
+      );
+      return json(route, {
+        success: true,
+        data: matching,
+        meta: {
+          page: 1,
+          limit: 10,
+          total: matching.length,
+          totalPages: 1,
+          counts,
+        },
+      });
+    }
 
     // Reviews
     if (path.startsWith("/review/serviceUser/")) return json(route, null);

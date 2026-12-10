@@ -1,3 +1,4 @@
+import { fn, col } from "sequelize";
 import db from "../../database/index.js";
 
 async function createRequest(data, t) {
@@ -25,6 +26,24 @@ async function countRequests(filters = {}) {
     distinct: true,
     col: "id",
   });
+}
+
+// Counts per status for the admin status tabs. The status filter is
+// intentionally ignored so every tab shows its own total; the type filter is
+// kept so the counts match the rows the table can return.
+async function countByStatus(filters = {}) {
+  const where = {};
+  if (filters.type) where.type = filters.type;
+  const rows = await db.VerificationRequest.findAll({
+    where,
+    attributes: ["status", [fn("COUNT", col("id")), "count"]],
+    group: ["status"],
+    raw: true,
+  });
+  return rows.reduce((counts, row) => {
+    counts[row.status] = Number(row.count);
+    return counts;
+  }, {});
 }
 async function getAllAdmin({ limit, offset, filters }) {
   return db.VerificationRequest.findAll({
@@ -77,6 +96,7 @@ async function getApprovedCategoryIds(serviceProviderId, t) {
 
 const verificationRequestRepository = {
   countRequests,
+  countByStatus,
   createRequest,
   getAllProvider,
   getAllAdmin,

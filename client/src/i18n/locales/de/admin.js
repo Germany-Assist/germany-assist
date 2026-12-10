@@ -244,6 +244,8 @@ const messages = {
   "admin.verification.confirmRejection": "Ablehnung bestätigen",
   "admin.verification.typeLabel": "Art:",
   "admin.verification.allTypes": "Alle Verifizierungsarten",
+  "admin.verification.statusFilter": "Verifizierungsstatus",
+  "admin.verification.empty": "Keine Anfragen mit diesem Status.",
   "admin.verification.statusUpdated": "Anfrage aktualisiert: {status}.",
 
   "admin.provider.newTitle": "Neuer Dienstleister",
@@ -403,7 +405,7 @@ const messages = {
     "Prüfe die Dokumente hinter Identitäts-, Kategorie- und Badge-Anfragen und halte die Entscheidung fest.",
   "admin.docs.verification.s1Title": "Filtere die Warteschlange.",
   "admin.docs.verification.s1Text":
-    "Öffne Verifizierungsanfragen und wähle den Verifizierungstyp sowie Ausstehend, Freigegeben oder Abgelehnt.",
+    "Öffne Verifizierungsanfragen und wechsle über die Status-Tabs – Ausstehend öffnet zuerst – zwischen Ausstehend, Freigegeben, Änderungen durch Admin angefordert und Abgelehnt. Wähle zusätzlich den Verifizierungstyp, um die Liste einzugrenzen.",
   "admin.docs.verification.s2Title": "Öffne jeden Anhang.",
   "admin.docs.verification.s2Text":
     "Lies das hochgeladene Dokument oder Bild in der Zeile. Gib nur frei, was du sehen und dem Dienstleister zuordnen kannst.",

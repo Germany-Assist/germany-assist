@@ -3,9 +3,6 @@ import {
   ShieldCheck,
   FileText,
   Image as ImageIcon,
-  CheckCircle,
-  XCircle,
-  Eye,
   Loader2,
 } from "lucide-react";
 
@@ -13,9 +10,6 @@ import {
 import MultiUseTable from "../../../../components/ui/dashboard/MultiUseTable";
 import TransactionCell from "../../../../components/ui/dashboard/TransactionCell";
 import ActionGroup from "../../../../components/ui/dashboard/ActionGroup";
-import FilterContainer, {
-  FilterToggle,
-} from "../../../../components/ui/dashboard/FilterContainer";
 import StatusModal from "../../../../components/ui/StatusModal";
 import DashboardHeader from "../../../../components/ui/dashboard/DashboardHeader";
 
@@ -24,6 +18,8 @@ import adminApis from "../../../../api/adminApis";
 import { getErrorMessage } from "../../../../api/errorMessages";
 import { useMeta } from "../../../../contexts/MetadataContext";
 import { useT } from "../../../../i18n";
+
+const STATUS_TABS = ["pending", "approved", "adminRequest", "rejected"];
 
 /* ---------------- MAIN COMPONENT ---------------- */
 
@@ -38,7 +34,7 @@ export default function AdminVerificationManager() {
   const [filters, setFilters] = useState({
     page: 1,
     limit: 10,
-    status: undefined,
+    status: "pending",
     type: undefined,
   });
 
@@ -194,7 +190,7 @@ export default function AdminVerificationManager() {
                   href={url}
                   target="_blank"
                   rel="noreferrer"
-                  className="p-2 rounded-xl bg-zinc-800 border border-white/5 hover:bg-zinc-700 hover:border-blue-500/50 transition-all group"
+                  className="rounded-xl border border-paper-line bg-paper-subtle p-2 transition-colors hover:bg-paper-muted"
                   title={
                     isPdf
                       ? t("admin.verification.openDocument")
@@ -208,7 +204,7 @@ export default function AdminVerificationManager() {
                   )}
                 </a>
                 {asset.label && (
-                  <span className="text-[10px] font-bold text-zinc-400 bg-zinc-800 px-2 py-1 rounded">
+                  <span className="rounded bg-paper-subtle px-2 py-1 text-[10px] font-semibold text-ink-600">
                     {asset.label}
                   </span>
                 )}
@@ -216,7 +212,7 @@ export default function AdminVerificationManager() {
             );
           })}
           {(!req.assets || req.assets.length === 0) && (
-            <span className="text-[10px] text-zinc-600 font-bold uppercase italic">
+            <span className="text-[10px] font-bold uppercase italic text-ink-400">
               {t("admin.verification.noAssets")}
             </span>
           )}
@@ -267,7 +263,7 @@ export default function AdminVerificationManager() {
       render: (req) => {
         if (processingId === req.id)
           return (
-            <Loader2 className="animate-spin text-zinc-500 mr-4" size={20} />
+            <Loader2 className="mr-4 animate-spin text-ink-500" size={20} />
           );
 
         return (
@@ -339,6 +335,8 @@ export default function AdminVerificationManager() {
     },
   ];
 
+  const statusCounts = meta.counts || {};
+
   return (
     <div className="max-w-8xl mx-auto space-y-6 p-6">
       <DashboardHeader
@@ -346,15 +344,60 @@ export default function AdminVerificationManager() {
         subtitle={t("admin.verification.subtitle")}
       />
 
-      <FilterContainer hideSearch={true}>
-        <div className="flex items-center gap-3">
-          <span className="text-[10px] font-semibold uppercase text-zinc-500 ml-2">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div
+          role="group"
+          aria-label={t("admin.verification.statusFilter")}
+          className="no-scrollbar flex w-full gap-1 overflow-x-auto border-b border-paper-line lg:w-auto"
+        >
+          {STATUS_TABS.map((status) => {
+            const active = filters.status === status;
+            const count = statusCounts[status];
+            return (
+              <button
+                key={status}
+                type="button"
+                aria-pressed={active}
+                onClick={() => handleFilterChange("status", status)}
+                className={`relative inline-flex min-h-11 shrink-0 items-center gap-2 px-3.5 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 ${
+                  active
+                    ? "text-ink-950"
+                    : "text-ink-500 hover:text-ink-950"
+                }`}
+              >
+                <span>{statusText(status)}</span>
+                <span
+                  className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
+                    active
+                      ? "bg-solid text-on-solid"
+                      : "bg-ink-900/5 text-ink-500"
+                  }`}
+                >
+                  {count ?? 0}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-x-2 -bottom-px h-0.5 rounded-full transition-colors ${
+                    active ? "bg-solid" : "bg-transparent"
+                  }`}
+                />
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex items-center gap-2 lg:shrink-0">
+          <label
+            htmlFor="verification-type-filter"
+            className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500"
+          >
             {t("admin.verification.typeLabel")}
-          </span>
+          </label>
           <select
+            id="verification-type-filter"
             value={filters.type || ""}
             onChange={(e) => handleFilterChange("type", e.target.value)}
-            className="bg-zinc-900 border border-white/5 px-4 py-2.5 rounded-xl text-[10px] font-semibold uppercase outline-none focus:ring-2 ring-blue-500/20 transition-all"
+            className="field min-h-11 w-full lg:w-auto"
           >
             <option value="">{t("admin.verification.allTypes")}</option>
             <option value="identity">
@@ -365,35 +408,16 @@ export default function AdminVerificationManager() {
             </option>
           </select>
         </div>
-
-        {/* Status Filter Toggles */}
-        <div className="flex flex-wrap gap-2 lg:ml-auto">
-          {["pending", "approved", "rejected"].map((stat) => (
-            <FilterToggle
-              key={stat}
-              label={statusText(stat)}
-              active={filters.status === stat}
-              variant={stat === "rejected" ? "red" : "emerald"}
-              onClick={() =>
-                handleFilterChange(
-                  "status",
-                  filters.status === stat ? undefined : stat,
-                )
-              }
-            />
-          ))}
-        </div>
-      </FilterContainer>
-
-      <div className="bg-zinc-900/50 rounded-[2rem] border border-white/5 overflow-hidden">
-        <MultiUseTable
-          columns={verificationColumns}
-          data={requests}
-          loading={loading}
-          pagination={meta}
-          onPageChange={(newPage) => handleFilterChange("page", newPage)}
-        />
       </div>
+
+      <MultiUseTable
+        columns={verificationColumns}
+        data={requests}
+        loading={loading}
+        pagination={meta}
+        emptyMessage={t("admin.verification.empty")}
+        onPageChange={(newPage) => handleFilterChange("page", newPage)}
+      />
 
       <StatusModal
         {...statusModalCon}

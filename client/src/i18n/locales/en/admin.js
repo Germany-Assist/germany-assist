@@ -232,6 +232,8 @@ const messages = {
   "admin.verification.confirmRejection": "Confirm Rejection",
   "admin.verification.typeLabel": "Type:",
   "admin.verification.allTypes": "All Verification Types",
+  "admin.verification.statusFilter": "Verification status",
+  "admin.verification.empty": "No requests with this status.",
   "admin.verification.statusUpdated": "Request updated: {status}.",
 
   "admin.provider.newTitle": "New Provider",
@@ -390,7 +392,7 @@ const messages = {
     "Check the documents behind identity, category and badge requests, then record a decision.",
   "admin.docs.verification.s1Title": "Filter the queue.",
   "admin.docs.verification.s1Text":
-    "Open Verification Requests and choose a verification type, plus Pending, Approved or Rejected.",
+    "Open Verification Requests and use the status tabs — Pending opens first — to move between Pending, Approved, Admin requested changes and Rejected. Choose a verification type to narrow the list.",
   "admin.docs.verification.s2Title": "Open every attachment.",
   "admin.docs.verification.s2Text":
     "Read the uploaded document or image from the row. Approve only what you can see and match to the provider.",
