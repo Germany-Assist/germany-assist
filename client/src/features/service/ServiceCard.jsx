@@ -90,7 +90,7 @@ const ServiceCard = ({
 
   const cardContent = (
     <>
-      <div className="relative h-48 w-full overflow-hidden border-b border-paper-line bg-ink-50">
+      <div className="relative h-36 w-full overflow-hidden border-b border-paper-line bg-ink-50">
         <img
           src={dummyProfileImage || image || LOCAL_FALLBACK}
           alt={displayTitle}
@@ -102,22 +102,22 @@ const ServiceCard = ({
           }}
         />
         {serviceProvider && (
-          <span className="absolute left-3 top-3 max-w-[72%] truncate rounded-full bg-solid/95 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-on-solid backdrop-blur">
+          <span className="absolute left-3 top-3 max-w-[58%] truncate rounded-full bg-solid/95 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.1em] text-on-solid backdrop-blur">
             {serviceProvider}
           </span>
         )}
       </div>
 
-      <div className="flex flex-1 flex-col p-5">
+      <div className="flex flex-1 flex-col p-4">
         <div className="flex-1">
-          <h3 className="text-[17px] font-medium leading-snug tracking-[-0.01em] text-ink-900 transition-colors group-hover:text-ink-600">
+          <h3 className="text-[15px] font-medium leading-snug tracking-[-0.01em] text-ink-900 transition-colors group-hover:text-ink-600">
             {displayTitle}
           </h3>
-          <p className="mt-2 line-clamp-2 text-[13.5px] leading-relaxed text-ink-500">
+          <p className="mt-1.5 line-clamp-2 text-[12.5px] leading-relaxed text-ink-500">
             {displayDescription}
           </p>
 
-          <div className="mt-4 flex items-center gap-1.5 text-xs">
+          <div className="mt-3 flex items-center gap-1.5 text-xs">
             {hasReviews ? (
               <>
                 <Star
@@ -128,33 +128,33 @@ const ServiceCard = ({
                 <span className="font-medium text-ink-900">
                   {Number(rating).toFixed(1)}
                 </span>
-                <span className="font-mono text-[11px] text-ink-500">
+                <span className="font-mono text-[10.5px] text-ink-500">
                   ({totalReviews})
                 </span>
               </>
             ) : (
-              <span className="rounded-full border border-paper-line px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-500">
+              <span className="rounded-full border border-paper-line px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.1em] text-ink-500">
                 {t("service.common.new")}
               </span>
             )}
           </div>
         </div>
 
-        <div className="mt-5 flex items-end justify-between gap-3 border-t border-paper-line pt-4">
+        <div className="mt-4 flex items-end justify-between gap-3 border-t border-paper-line pt-3">
           <div>
             {hasPrice ? (
               <>
-                <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500">
+                <p className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-ink-500">
                   {t("service.catalogue.from")}
                 </p>
-                <p className="mt-1 text-lg font-medium tracking-[-0.01em] text-brand-800">
+                <p className="mt-0.5 text-base font-medium tracking-[-0.01em] text-brand-800">
                   {minPriceLabel}
-                  <span className="ml-1 align-middle font-mono text-[10px] uppercase tracking-[0.08em] text-ink-500">
+                  <span className="ml-1 align-middle font-mono text-[9.5px] uppercase tracking-[0.08em] text-ink-500">
                     EUR
                   </span>
                 </p>
                 {maxPriceLabel && (
-                  <p className="font-mono text-[10px] text-ink-500">
+                  <p className="font-mono text-[9.5px] text-ink-500">
                     {t("service.catalogue.upTo", "up to {price}", {
                       price: maxPriceLabel,
                     })}
@@ -162,21 +162,21 @@ const ServiceCard = ({
                 )}
               </>
             ) : isFree ? (
-              <p className="text-lg font-medium text-ink-900">
+              <p className="text-base font-medium text-ink-900">
                 {t("service.common.free")}
               </p>
             ) : (
-              <p className="text-[13px] font-medium text-ink-500">
+              <p className="text-[12.5px] font-medium text-ink-500">
                 {t("service.catalogue.priceOnRequest")}
               </p>
             )}
           </div>
 
           <span
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-paper-line text-ink-900 transition-colors group-hover:border-solid group-hover:bg-solid group-hover:text-white"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-paper-line text-ink-900 transition-colors group-hover:border-solid group-hover:bg-solid group-hover:text-white"
             aria-hidden="true"
           >
-            <ArrowUpRight className="h-4 w-4" />
+            <ArrowUpRight className="h-3.5 w-3.5" />
           </span>
         </div>
       </div>
@@ -232,7 +232,7 @@ const ServiceCard = ({
               ? t("service.catalogue.remove")
               : t("service.catalogue.save")
           }
-          className={`absolute right-3 top-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:cursor-wait disabled:opacity-70 ${
+          className={`absolute right-2.5 top-2.5 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:cursor-wait disabled:opacity-70 ${
             isFavorite
               ? "border-red-200 bg-white text-red-600"
               : "border-transparent bg-white/90 text-ink-700 hover:bg-white hover:text-ink-950"

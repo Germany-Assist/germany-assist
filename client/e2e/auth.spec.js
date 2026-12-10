@@ -37,7 +37,7 @@ test("client sign-in lands on the personalised discovery home", async ({
 
   await expect(page).toHaveURL(/\/$/);
   await expect(
-    page.getByRole("heading", { name: /good (morning|afternoon|evening), carla/i }),
+    page.getByRole("heading", { level: 1, name: /your current services/i }),
   ).toBeVisible();
   await expect(
     page.getByRole("heading", { level: 2, name: /recommended services/i }),

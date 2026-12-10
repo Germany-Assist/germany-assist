@@ -26,19 +26,29 @@ test.describe("signed-in experience", () => {
     await page.goto("/");
 
     await expect(
-      page.getByRole("heading", {
-        level: 1,
-        name: /good (morning|afternoon|evening), carla/i,
-      }),
+      page.getByRole("heading", { level: 1, name: /your current services/i }),
     ).toBeVisible();
-    await expect(page.getByText(/your account · client/i)).toBeVisible();
-    await expect(page.getByRole("link", { name: /open dashboard/i })).toHaveAttribute(
-      "href",
-      "/dashboard",
+    await expect(
+      page.getByRole("link", { name: /open relocation package order/i }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /open visa consultation order/i }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 2, name: /recommended services/i }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /^all$/i }),
+    ).toHaveAttribute("aria-pressed", "true");
+
+    // The old dashboard-style home panels are gone.
+    await expect(page.getByText(/good (morning|afternoon|evening), carla/i)).toHaveCount(
+      0,
     );
-    await expect(page.getByText(/^at a glance$/i)).toBeVisible();
-    await expect(page.getByText(/^active orders$/i).first()).toBeVisible();
-    await expect(page.getByText(/^recent orders$/i)).toBeVisible();
+    await expect(page.getByText(/^next steps$/i)).toHaveCount(0);
+    await expect(page.getByText(/^quick links$/i)).toHaveCount(0);
+    await expect(page.getByText(/^recent orders$/i)).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /open dashboard/i })).toHaveCount(0);
     await expect(page.getByRole("link", { name: /get started free/i })).toHaveCount(
       0,
     );
@@ -49,7 +59,7 @@ test.describe("signed-in experience", () => {
     await page.goto("/");
 
     await expect(
-      page.getByRole("heading", { level: 1, name: /carla/i }),
+      page.getByRole("heading", { level: 1, name: /your current services/i }),
     ).toBeVisible();
     await expectNoHorizontalScroll(page);
   });
@@ -64,7 +74,7 @@ test.describe("signed-in experience", () => {
 
     await expect(page).toHaveURL(/\/$/);
     await expect(
-      page.getByRole("heading", { level: 1, name: /carla/i }),
+      page.getByRole("heading", { level: 1, name: /your current services/i }),
     ).toBeVisible();
   });
 });

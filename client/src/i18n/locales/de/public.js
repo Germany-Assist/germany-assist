@@ -104,6 +104,23 @@ const messages = {
   "public.discover.openEventAria":
     "{title} auf der Event-Seite öffnen",
 
+  // Client home — current services
+  "public.clientServices.eyebrow": "Deine Leistungen",
+  "public.clientServices.title": "Deine aktuellen Leistungen",
+  "public.clientServices.subtitle":
+    "Kurse und Pakete, die du gebucht hast. Öffne eine Leistung, um den Fortschritt zu verfolgen.",
+  "public.clientServices.loading": "Deine Leistungen werden geladen…",
+  "public.clientServices.error":
+    "Deine aktuellen Leistungen konnten nicht geladen werden.",
+  "public.clientServices.emptyTitle": "Noch keine aktiven Leistungen",
+  "public.clientServices.emptyBody":
+    "Stöbere unten nach Kategorie und buche deine erste Leistung.",
+  "public.clientServices.viewAll": "Alle Aufträge ansehen",
+  "public.clientServices.browse": "Leistungen entdecken",
+  "public.clientServices.untitled": "Leistung",
+  "public.clientServices.openAria": "Auftrag „{title}“ öffnen",
+  "public.clientServices.booked": "Gebucht am {date}",
+
   // About page
   "public.about.mission": "Unsere Mission",
   "public.about.titleLead": "Deine Brücke nach",

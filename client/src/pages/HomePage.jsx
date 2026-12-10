@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import Hero from "../features/home/Hero";
 import SignedInHome from "../features/home/SignedInHome";
+import ClientServicesSection from "../features/home/ClientServicesSection";
 import DiscoverSection from "../features/home/DiscoverSection";
 import PartnerMarquee from "../components/ui/PartnerMarquee";
 import NavigationBar from "../components/ui/NavigationBar";
@@ -87,6 +88,7 @@ const HomePage = () => {
   const { profile, error, fetchProfile } = useProfile();
   const { isAuthenticated } = useAuth();
   const memberView = Boolean(profile) || isAuthenticated;
+  const isClient = profile?.role === "client";
   // Providers and admins work from their own listings; the public catalogue
   // is for guests and clients who are still choosing a service.
   const hideCatalogue =
@@ -100,7 +102,11 @@ const HomePage = () => {
       <main id="main-content" className="scroll-mt-16 lg:scroll-mt-20">
         {memberView ? (
           profile ? (
-            <SignedInHome />
+            isClient ? (
+              <ClientServicesSection />
+            ) : (
+              <SignedInHome />
+            )
           ) : (
             <MemberHomeFallback error={error} onRetry={fetchProfile} />
           )

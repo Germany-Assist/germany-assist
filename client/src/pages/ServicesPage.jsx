@@ -365,14 +365,14 @@ const ServicesPage = () => {
                   {Array.from({ length: 6 }).map((_, index) => (
                     <div
                       key={index}
-                      className="h-[430px] w-full animate-pulse overflow-hidden rounded-2xl border border-paper-line bg-white"
+                      className="h-[340px] w-full animate-pulse overflow-hidden rounded-2xl border border-paper-line bg-white"
                     >
-                      <div className="h-48 w-full border-b border-paper-line bg-ink-50" />
-                      <div className="space-y-4 p-5">
-                        <div className="h-5 w-3/4 rounded bg-ink-100" />
+                      <div className="h-36 w-full border-b border-paper-line bg-ink-50" />
+                      <div className="space-y-3 p-4">
+                        <div className="h-4 w-3/4 rounded bg-ink-100" />
                         <div className="h-3 w-full rounded bg-ink-100" />
                         <div className="h-3 w-5/6 rounded bg-ink-100" />
-                        <div className="h-10 w-1/2 rounded bg-ink-100" />
+                        <div className="mt-6 h-8 w-1/2 rounded bg-ink-100" />
                       </div>
                     </div>
                   ))}

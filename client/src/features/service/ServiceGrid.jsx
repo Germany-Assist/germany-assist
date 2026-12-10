@@ -9,7 +9,7 @@ const ServiceGrid = ({ services = [], isSearching = false }) => {
 
   return (
     <div
-      className={`grid grid-cols-1 gap-6 transition-opacity duration-300 md:grid-cols-2 lg:grid-cols-3 ${
+      className={`grid grid-cols-1 gap-5 transition-opacity duration-300 md:grid-cols-2 lg:grid-cols-3 ${
         isSearching ? "opacity-60" : "opacity-100"
       }`}
     >

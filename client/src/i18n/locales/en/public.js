@@ -97,6 +97,23 @@ const messages = {
   "public.discover.resultAllMany": "Showing {shown} of {total} services",
   "public.discover.openEventAria": "Open {title} on the events page",
 
+  // Client home — current services
+  "public.clientServices.eyebrow": "Your services",
+  "public.clientServices.title": "Your current services",
+  "public.clientServices.subtitle":
+    "Courses and packages you have booked. Open one to follow its progress.",
+  "public.clientServices.loading": "Loading your current services…",
+  "public.clientServices.error":
+    "We couldn't load your current services.",
+  "public.clientServices.emptyTitle": "No active services yet",
+  "public.clientServices.emptyBody":
+    "Browse the categories below and book your first service.",
+  "public.clientServices.viewAll": "View all orders",
+  "public.clientServices.browse": "Browse services",
+  "public.clientServices.untitled": "Service",
+  "public.clientServices.openAria": "Open {title} order",
+  "public.clientServices.booked": "Booked {date}",
+
   // About page
   "public.about.mission": "Our mission",
   "public.about.titleLead": "Your bridge to",

@@ -370,17 +370,18 @@ top-level tab.
 **Public site**
 
 - **Home** (`/`) — guests get the marketing hero, trust strip and the
-  discovery section: category rail, latest/offer/event spotlight mosaic and a
-  filtered service grid. Signed-in users get `features/home/SignedInHome.jsx`
-  instead: a personalised greeting, role label, live stats from their APIs,
-  next actions, quick links and recent orders. Unread conversations come first
-  for clients and providers, so a pending chat is the first thing they can act
-  on. Clients also see "Recommended services" through the same discovery
-  section; providers and admins do not — the public catalogue is for choosing a
-  service, not for selling one. Clients land here after sign-in; providers and
-  admins land on `/dashboard`. Never show the guest signup CTA to a signed-in
-  user. Signed-in header nav drops About and the Jobs placeholder and adds
-  Dashboard.
+  discovery section: category rail, compact latest/offer/event spotlights and a
+  filtered service grid. Signed-in clients get `ClientServicesSection` plus the
+  same discovery section — a compact "Your current services" row first, then
+  categories and services; they do not get the dashboard-style greeting,
+  quick links or recent-orders panels. Providers and admins get
+  `features/home/SignedInHome.jsx` instead: a personalised greeting, role
+  label, live stats from their APIs, next actions, quick links and recent
+  orders. Unread conversations come first for providers. The public catalogue
+  is for guests and clients choosing a service; providers and admins do not see
+  it. Clients land here after sign-in; providers and admins land on
+  `/dashboard`. Never show the guest signup CTA to a signed-in user. Signed-in
+  header nav drops About and the Jobs placeholder and adds Dashboard.
 - **Signed-in header** — Home, Services, Events and Dashboard only. Guests keep
   Home, Services, Events, About and the "Soon" Jobs link. Both signed-in
   dashboard shells keep a visible "Main site" exit in the topbar and a labelled
@@ -469,20 +470,28 @@ Rules for new pages:
   the relocation plan panel on the right over a masked dot grid. Then the
   trust strip (three hairline-divided numbered columns). Then the discovery
   section: a horizontal category rail (real catalogue categories plus All and
-  Events), a three-card spotlight mosaic (latest/new listing, service offer,
-  next live session), the filtered service or event grid, and the path
-  spotlight below it. Category selection updates `?category=<title>` on `/`;
-  `?category=events` switches the grid to upcoming events. Keep the hero
-  honest and scannable; no autoplay carousel, no video, no second marketing
-  section.
+  Events), a compact three-card spotlight row (latest/new listing, service
+  offer, next live session; a swipeable rail on phones, three-up from `md`), the
+  filtered service or event grid, and the path spotlight below it. Category
+  selection updates `?category=<title>` on `/`; `?category=events` switches the
+  grid to upcoming events. Keep the hero honest and scannable; no autoplay
+  carousel, no video, no second marketing section.
+- **Client home (`/`)** — no dashboard panels. It opens with
+  `ClientServicesSection`: a compact "Your current services" row of active
+  orders (title, status, amount, booked date) with a "View all orders" link and
+  an honest empty state. The discovery section follows, with the same category
+  rail, spotlights and grid; the "Browse services" action scrolls to the
+  discovery heading. The page has one `<h1>` ("Your current services").
 - **Services (`/services`)** — editorial page header (`eyebrow → display
   heading → paragraph`, bottom hairline), a hairline filter bar with a search
   field and pill filters (black when active), 9 cards, pagination, dimmed grid
   while re-fetching, skeleton cards on first load, and an empty state with a
   clear-filters action. Filters reset pagination to page 1.
-- **Service card** — image with white/95 mono provider chip, 17px medium title,
-  two-line description, mono rating, hairline footer with price + black arrow
-  circle. Hover darkens the border; no lift, no coloured shadow.
+- **Service card** — compact image (144px tall) with white/95 mono provider
+  chip, 15px medium title, two-line description, mono rating, hairline footer
+  with price + arrow circle. The home discovery grid is four-up from `xl`,
+  three-up from `lg`, and two-up from `sm`; the services catalogue stays
+  three-up. Hover darkens the border; no lift, no coloured shadow.
 - **Service profile (`/service/:serviceId`)** — breadcrumb bar under the main
   header, a left-aligned `display-lg` title and provider mono line, then a
   two-column layout: a content column with the media, description and reviews,

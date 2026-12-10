@@ -94,6 +94,22 @@ const messages = {
   "public.discover.resultAllMany": "عرض {shown} من {total} خدمة",
   "public.discover.openEventAria": "فتح {title} في صفحة الفعاليات",
 
+  // Client home — current services
+  "public.clientServices.eyebrow": "خدماتك",
+  "public.clientServices.title": "خدماتك الحالية",
+  "public.clientServices.subtitle":
+    "الدورات والحزم التي حجزتها. افتح خدمة لمتابعة تقدمها.",
+  "public.clientServices.loading": "جارٍ تحميل خدماتك…",
+  "public.clientServices.error": "تعذّر تحميل خدماتك الحالية.",
+  "public.clientServices.emptyTitle": "لا توجد خدمات نشطة بعد",
+  "public.clientServices.emptyBody":
+    "تصفّح الفئات أدناه واحجز خدمتك الأولى.",
+  "public.clientServices.viewAll": "عرض كل الطلبات",
+  "public.clientServices.browse": "استكشف الخدمات",
+  "public.clientServices.untitled": "خدمة",
+  "public.clientServices.openAria": "فتح طلب {title}",
+  "public.clientServices.booked": "تم الحجز في {date}",
+
   // About page
   "public.about.mission": "مهمتنا",
   "public.about.titleLead": "جسرك إلى",

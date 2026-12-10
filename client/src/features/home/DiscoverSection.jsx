@@ -18,40 +18,48 @@ import { getPublicEvents } from "../../api/providerPortalApi";
 import { useT } from "../../i18n";
 
 const EVENTS_FILTER = "events";
-const FETCH_LIMIT = 8;
-const GRID_LIMIT = 6;
+const FETCH_LIMIT = 10;
+const GRID_LIMIT = 8;
 
 function ServiceSkeleton() {
   return (
-    <div className="h-[430px] animate-pulse overflow-hidden rounded-2xl border border-paper-line bg-white">
-      <div className="h-48 w-full border-b border-paper-line bg-ink-50" />
-      <div className="space-y-4 p-5">
-        <div className="h-5 w-3/4 rounded bg-ink-100" />
+    <div className="h-[340px] animate-pulse overflow-hidden rounded-2xl border border-paper-line bg-white">
+      <div className="h-36 w-full border-b border-paper-line bg-ink-50" />
+      <div className="space-y-3 p-4">
+        <div className="h-4 w-3/4 rounded bg-ink-100" />
         <div className="h-3 w-full rounded bg-ink-100" />
         <div className="h-3 w-5/6 rounded bg-ink-100" />
-        <div className="mt-8 h-10 w-1/2 rounded bg-ink-100" />
+        <div className="mt-6 h-8 w-1/2 rounded bg-ink-100" />
       </div>
     </div>
   );
 }
 
-function MosaicSkeleton() {
+function SpotlightSkeleton() {
   return (
-    <div className="mt-8 grid gap-4 lg:grid-cols-3 lg:grid-rows-2" aria-hidden="true">
-      <div className="h-[360px] animate-pulse rounded-2xl border border-paper-line bg-ink-100 lg:col-span-2 lg:row-span-2 lg:h-auto" />
-      <div className="h-[196px] animate-pulse rounded-2xl border border-paper-line bg-paper-subtle" />
-      <div className="h-[196px] animate-pulse rounded-2xl bg-paper-muted" />
+    <div
+      className="mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 no-scrollbar md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:pb-0"
+      aria-hidden="true"
+    >
+      {Array.from({ length: 3 }).map((_, index) => (
+        <div
+          key={index}
+          className={`h-[210px] w-[85%] shrink-0 animate-pulse rounded-2xl border border-paper-line md:w-auto ${
+            index === 2 ? "bg-paper-muted" : "bg-ink-100"
+          }`}
+        />
+      ))}
     </div>
   );
 }
 
 function EventSkeleton() {
   return (
-    <div className="h-[380px] animate-pulse overflow-hidden rounded-2xl border border-paper-line bg-white">
-      <div className="h-40 border-b border-paper-line bg-ink-50" />
-      <div className="space-y-3 p-5">
+    <div className="h-[320px] animate-pulse overflow-hidden rounded-2xl border border-paper-line bg-white">
+      <div className="h-32 border-b border-paper-line bg-ink-50" />
+      <div className="space-y-3 p-4">
         <div className="h-3 w-1/3 rounded bg-ink-100" />
-        <div className="h-5 w-3/4 rounded bg-ink-100" />
+        <div className="h-4 w-3/4 rounded bg-ink-100" />
         <div className="h-3 w-full rounded bg-ink-100" />
       </div>
     </div>
@@ -62,16 +70,16 @@ function BrowseSpotlight({ t }) {
   return (
     <Link
       to="/services"
-      className="group flex h-full min-h-[196px] flex-col justify-between rounded-2xl border border-paper-line bg-white p-5 transition-colors hover:border-brand-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 sm:p-6"
+      className="group flex h-full min-h-[196px] flex-col justify-between rounded-2xl border border-paper-line bg-white p-4 transition-colors hover:border-brand-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 sm:min-h-[210px] sm:p-5"
     >
-      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-brand-800">
+      <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-brand-800">
         {t("public.serviceGrid.eyebrow", "Catalogue")}
       </span>
-      <span className="mt-5">
-        <span className="block font-display text-2xl leading-tight tracking-[-0.01em] text-ink-950">
+      <span className="mt-4">
+        <span className="block font-display text-xl leading-tight tracking-[-0.01em] text-ink-950">
           {t("public.discover.browseTitle", "See every verified service")}
         </span>
-        <span className="mt-2 inline-flex items-center gap-2 text-[12.5px] font-medium text-ink-900">
+        <span className="mt-2 inline-flex items-center gap-2 text-[12px] font-medium text-ink-900">
           {t("public.serviceGrid.viewAll", "View all services")}
           <ArrowRight
             className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
@@ -283,7 +291,9 @@ export default function DiscoverSection({ signedIn = false }) {
   return (
     <section
       aria-labelledby="home-services-title"
-      className="mx-auto max-w-[1240px] px-4 py-16 sm:px-6 sm:py-24"
+      className={`mx-auto max-w-[1240px] px-4 sm:px-6 ${
+        signedIn ? "pb-16 pt-10 sm:pb-24 sm:pt-14" : "py-16 sm:py-24"
+      }`}
     >
       <div className="flex flex-col gap-6 border-b border-paper-line pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -294,7 +304,10 @@ export default function DiscoverSection({ signedIn = false }) {
             </span>{" "}
             {t("public.serviceGrid.label", "Verified providers")}
           </p>
-          <h2 id="home-services-title" className="display-lg mt-4 max-w-[18ch]">
+          <h2
+            id="home-services-title"
+            className="display-lg mt-4 max-w-[18ch] scroll-mt-24"
+          >
             {signedIn
               ? t("home.recommendedServices", "Recommended services")
               : t(
@@ -329,21 +342,21 @@ export default function DiscoverSection({ signedIn = false }) {
         onSelect={handleSelect}
       />
 
-      {servicesLoading && !activeFilter && <MosaicSkeleton />}
+      {servicesLoading && !activeFilter && <SpotlightSkeleton />}
 
       {showMosaic && (
-        <div className="mt-8 grid gap-4 lg:grid-cols-3 lg:grid-rows-2">
-          <div className="lg:col-span-2 lg:row-span-2">
+        <div className="mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 no-scrollbar md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:pb-0">
+          <div className="w-[85%] shrink-0 snap-start md:w-auto">
             <ServiceSpotlight service={spotlights.newest} t={t} />
           </div>
-          <div>
+          <div className="w-[85%] shrink-0 snap-start md:w-auto">
             {spotlights.offer ? (
               <OfferSpotlight service={spotlights.offer} t={t} />
             ) : (
               <BrowseSpotlight t={t} />
             )}
           </div>
-          <div>
+          <div className="w-[85%] shrink-0 snap-start md:w-auto">
             <EventSpotlight event={nextEvent} t={t} />
           </div>
         </div>
@@ -351,7 +364,7 @@ export default function DiscoverSection({ signedIn = false }) {
 
       <div
         id="discover-results"
-        className="mt-10"
+        className="mt-10 scroll-mt-24"
         aria-busy={eventsView ? eventsLoading : servicesLoading}
       >
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -379,7 +392,7 @@ export default function DiscoverSection({ signedIn = false }) {
             <p className="sr-only" role="status" aria-live="polite">
               {t("public.serviceGrid.loading", "Loading services…")}
             </p>
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {Array.from({ length: 6 }).map((_, index) => (
                 <ServiceSkeleton key={index} />
               ))}
@@ -390,7 +403,7 @@ export default function DiscoverSection({ signedIn = false }) {
             <p className="sr-only" role="status" aria-live="polite">
               {t("public.events.loading", "Loading events…")}
             </p>
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {Array.from({ length: 3 }).map((_, index) => (
                 <EventSkeleton key={index} />
               ))}
@@ -466,13 +479,13 @@ export default function DiscoverSection({ signedIn = false }) {
             </Link>
           </div>
         ) : eventsView ? (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {upcomingEvents.map((event) => (
               <DiscoverEventCard key={event.id} event={event} />
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {gridServices.map((service) => (
               <ServiceCard
                 key={service.id}
