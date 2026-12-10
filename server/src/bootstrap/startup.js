@@ -7,6 +7,7 @@ import { applyProviderSettingMigrations } from "../database/migrations/providerS
 import { applyPaymentFinanceMigrations } from "../database/migrations/paymentFinanceMigrations.js";
 import { applyTimelineMediaMigrations } from "../database/migrations/timelineMediaMigrations.js";
 import { applyNotificationTypeMigrations } from "../database/migrations/notificationTypeMigrations.js";
+import { applyProfileImageMigrations } from "../database/migrations/profileImageMigrations.js";
 import { applySpecMigrations, applySpecEnums } from "../database/migrations/specMigrations.js";
 import badgeService from "../services/badge.service.js";
 
@@ -24,6 +25,7 @@ export async function startup() {
   await applyPaymentFinanceMigrations();
   await applyTimelineMediaMigrations();
   await applyNotificationTypeMigrations();
+  await applyProfileImageMigrations();
   await applySpecMigrations();
   await badgeService.ensureBadgeCatalog();
   // Award qualification badges for credentials approved before the badge

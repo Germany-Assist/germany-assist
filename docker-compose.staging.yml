@@ -30,6 +30,7 @@ x-app-env: &app-env
   AWS_REGION: "us-east-2"
   S3_BUCKET_NAME: "germany-assist-staging"
   S3_ENDPOINT: "http://localstack:4566"
+  S3_EXTERNAL_ENDPOINT: "${STAGING_ORIGIN:-http://localhost:3000}/media"
   SIGN_URL_EXPIRATION: "600"
   STRIPE_SK: "${STRIPE_SK:-}"
   STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET:-}"

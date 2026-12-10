@@ -14,7 +14,11 @@ import path from "node:path";
 import fs from "node:fs/promises";
 import db from "./database/index.js";
 import hashIdUtil from "./utils/hashId.util.js";
-import { generateDownloadUrl } from "./configs/s3Configs.js";
+import {
+  S3_BUCKET_NAME,
+  generateDownloadUrl,
+  getObjectFromS3,
+} from "./configs/s3Configs.js";
 
 const isProd = NODE_ENV === "production";
 export const app = express();
@@ -191,6 +195,39 @@ async function serviceSharePreview(req, res, next) {
 }
 
 app.get("/service/:id", serviceSharePreview);
+
+/**
+ * Staging stores uploaded files in LocalStack, whose hostname is only
+ * resolvable inside the compose network. Signed URLs are rewritten to
+ * /media/<bucket>/<key> through S3_EXTERNAL_ENDPOINT so the browser can load
+ * public images. Only image assets are exposed; verification documents stay
+ * behind the authenticated download endpoints.
+ */
+async function servePublicMedia(req, res) {
+  try {
+    const requested = decodeURIComponent(req.params[0] || "");
+    const key = requested.startsWith(`${S3_BUCKET_NAME}/`)
+      ? requested.slice(S3_BUCKET_NAME.length + 1)
+      : requested;
+    if (!key.startsWith("images/") || key.includes("..")) {
+      return res.status(404).end();
+    }
+
+    const object = await getObjectFromS3(key);
+    if (object.ContentType) {
+      res.setHeader("Content-Type", object.ContentType);
+    }
+    if (object.ContentLength) {
+      res.setHeader("Content-Length", object.ContentLength);
+    }
+    res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    object.Body.pipe(res);
+  } catch {
+    res.status(404).end();
+  }
+}
+
+app.get(/^\/media\/(.+)$/, servePublicMedia);
 
 app.use(express.static(clientPath));
 

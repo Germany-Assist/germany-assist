@@ -8,21 +8,25 @@ class AssetRepository {
     return s3Utils.uploadFilesToS3(files);
   }
 
-  static async findProfileImageId() {
-    const x = await db.User.findOne({
+  static async findProfileImageId(userId, transaction) {
+    // Scope to the caller. The association already only returns confirmed
+    // userImage assets, so this is the image currently shown on the profile.
+    const user = await db.User.findOne({
       attributes: ["id"],
+      where: { id: userId },
       include: [
         {
           model: db.Asset,
-          required: true,
+          required: false,
           as: "profilePicture",
           attributes: ["id"],
         },
       ],
+      transaction,
     });
-    if (!x) return null;
-    const repose = x.get({ plain: true });
-    return repose.profilePicture.map((i) => i.id);
+    if (!user) return [];
+    const plain = user.get({ plain: true });
+    return (plain.profilePicture || []).map((asset) => asset.id);
   }
   // Save asset metadata to DB
   static async saveAssets(assets, transaction) {
@@ -34,7 +38,10 @@ class AssetRepository {
     const result = [];
     for (const file of files) {
       const url = await s3Utils.generateDownloadUrl(file.key, expire);
-      result.push({ ...file, url });
+      // Never serialise the binary buffer into an API response. Callers only
+      // need the object metadata and the signed URL.
+      const { buffer, ...metadata } = file;
+      result.push({ ...metadata, url });
     }
     return result;
   }
@@ -114,7 +121,9 @@ class AssetRepository {
         through: { where: { userId } },
         attributes: [],
       }],
-      where: { key: typeKey },
+      // Replaced assets are kept as history with confirmed = false. They must
+      // not count against the "one profile image" limit.
+      where: { key: typeKey, confirmed: true },
       transaction,
     });
   }

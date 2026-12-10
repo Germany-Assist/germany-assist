@@ -5,7 +5,7 @@ const assetTypes = [
     key: "userImage",
     limit: 1,
     basekey: "images/users/profile",
-    size: 3000000,
+    size: 5242880,
     thumb: true,
     mediaType: "image",
     ownerType: "user",

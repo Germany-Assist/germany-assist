@@ -351,7 +351,7 @@ export const updateImage = async (auth, file) => {
       auth.id,
       t,
     );
-    if (profileImageIds) {
+    if (profileImageIds?.length) {
       await AssetRepository.markAsUnconfirmed(profileImageIds, t);
     }
     const result = await AssetService.uploadAsset({
