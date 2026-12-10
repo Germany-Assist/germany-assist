@@ -162,8 +162,14 @@ export const providerDocsConfig = {
               "provider.docs.messages.s3Title",
               "provider.docs.messages.s3Text",
             ),
+            step(
+              "messages-4",
+              "provider.docs.messages.s4Title",
+              "provider.docs.messages.s4Text",
+            ),
           ],
           link: { to: "/dashboard/messages" },
+          noteKey: "provider.docs.messages.note",
         },
         {
           id: "disputes",

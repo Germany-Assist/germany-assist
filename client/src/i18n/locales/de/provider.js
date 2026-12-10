@@ -182,7 +182,7 @@ const messages = {
 
   // Messages
   "provider.messages.subtitle":
-    "Bestellbezogene Unterhaltungen mit deinen Kunden – die Leistungsdetails bleiben immer sichtbar.",
+    "Bestell- und servicebezogene Unterhaltungen mit deinen Kunden – die Leistungsdetails bleiben immer sichtbar.",
   "provider.messages.missingConversation":
     "Es gibt noch keine Unterhaltung mit {email}. Ein Thread erscheint hier, sobald der Kunde eine Leistung bestellt oder einen Chat startet.",
   "provider.messages.conversations": "Unterhaltungen",
@@ -205,6 +205,14 @@ const messages = {
   "provider.messages.placeholder": "Nachricht schreiben…",
   "provider.messages.orderLinked": "Bestellung verknüpft",
   "provider.messages.generalEnquiry": "Allgemeine Anfrage",
+  "provider.messages.serviceEnquiry": "Service-Anfrage",
+  "provider.messages.service": "Leistung",
+  "provider.messages.serviceProvider": "Anbieter: {name}",
+  "provider.messages.purchaseRequiredTitle":
+    "Bestellung für den Bestell-Chat erforderlich",
+  "provider.messages.purchaseRequired":
+    "Das ist eine Vorverkaufsfrage zu dieser Leistung. Bestelle oder buche sie, um den Bestell-Thread mit Zahlungs- und Lieferkontext zu öffnen.",
+  "provider.messages.openOrderThread": "Bestell-Thread öffnen",
   "provider.messages.orderMissingTitle": "Keine Bestellung verknüpft",
   "provider.messages.orderMissing":
     "Dieser Thread wurde vor einer Bestellung begonnen. Öffne eine Bestellung und starte die Unterhaltung dort, damit die Leistungsdetails verknüpft bleiben.",
@@ -1138,16 +1146,21 @@ const messages = {
 
   "provider.docs.messages.title": "Mit Kunden sprechen",
   "provider.docs.messages.summary":
-    "Bestellkontext, Dateien und Anrufe bleiben in einem Gespräch.",
+    "Bestell- und Servicekontext, Dateien und Anrufe bleiben in einem Gespräch.",
   "provider.docs.messages.s1Title": "Öffne den richtigen Thread.",
   "provider.docs.messages.s1Text":
-    "Suche Kunden oder öffne ein Gespräch aus einer Bestellung. Bestell-Badge und Bestellung ansehen halten den Kontext sichtbar.",
+    "Suche Kunden oder öffne ein Gespräch aus einer Bestellung, einem Zeitplan oder einer Leistungsseite. Bestell- oder Service-Badge und die zugehörige Karte halten den Kontext sichtbar.",
   "provider.docs.messages.s2Title": "Antworte mit Dateien.",
   "provider.docs.messages.s2Text":
     "Schreibe bis zu 1000 Zeichen, hänge bis zu fünf Dateien an und sende. Enter sendet die Nachricht.",
   "provider.docs.messages.s3Title": "Rufe aus dem Thread an.",
   "provider.docs.messages.s3Text":
     "Die Telefontaste startet einen Anruf im Browser; der Anruf wird im selben Gespräch protokolliert.",
+  "provider.docs.messages.s4Title": "Kenne die Zugriffsregeln.",
+  "provider.docs.messages.s4Text":
+    "Eine Service-Anfrage ist Vorverkauf: Ein Kunde kann zu genau einer freigegebenen, nicht pausierten Leistung vor dem Kauf fragen; lesen können sie nur dieser Kunde, dein Root-Konto und die Teilnehmenden. Bestell-Threads setzen einen Kauf voraus, Zeitplan-Threads eine Buchung, und beide sind auf Käufer bzw. gebuchte Mitglieder und dein Team beschränkt. Hat der Kunde die Leistung bestellt, verlinkt die Service-Karte auf den Bestell-Thread statt auf die Vorverkaufs-Anfrage.",
+  "provider.docs.messages.note":
+    "Anbieter können keine Anfragen starten, und ein Kunde kann eine Anfrage nicht an die Leistung eines anderen Anbieters hängen.",
 
   "provider.docs.disputes.title": "Auf einen Streitfall antworten",
   "provider.docs.disputes.summary":

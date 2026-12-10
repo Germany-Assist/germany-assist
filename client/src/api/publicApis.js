@@ -20,6 +20,11 @@ export const startConversationWithProvider = async (providerId) => {
   return res.data;
 };
 
+export const startConversationForService = async (serviceId) => {
+  const res = await api.post(`/chat/conversations/service/${serviceId}`);
+  return res.data;
+};
+
 export const fetchServicesApi = async (query) => {
   const data = await api.get(`/service?${query.toString()}`);
   return data.data;

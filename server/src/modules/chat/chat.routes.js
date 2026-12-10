@@ -64,6 +64,11 @@ chatRouter.post(
   chatController.startWithProvider,
 );
 chatRouter.post(
+  "/conversations/service/:serviceId",
+  jwtUtils.authenticateJwt,
+  chatController.startForService,
+);
+chatRouter.post(
   "/conversations/order/:orderId",
   jwtUtils.authenticateJwt,
   chatController.startForOrder,

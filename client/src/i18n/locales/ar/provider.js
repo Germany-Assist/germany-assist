@@ -177,7 +177,7 @@ const messages = {
 
   // Messages
   "provider.messages.subtitle":
-    "محادثات مرتبطة بالطلبات مع عملائك، مع بقاء تفاصيل الخدمة ظاهرة دائمًا.",
+    "محادثات مرتبطة بالطلبات أو بالخدمات مع عملائك، مع بقاء تفاصيل الخدمة ظاهرة دائمًا.",
   "provider.messages.missingConversation":
     "لا توجد محادثة مع {email} بعد. تظهر المحادثة هنا بعد أن يطلب العميل خدمة أو يبدأ محادثة.",
   "provider.messages.conversations": "المحادثات",
@@ -200,6 +200,13 @@ const messages = {
   "provider.messages.placeholder": "اكتب رسالة…",
   "provider.messages.orderLinked": "مرتبطة بطلب",
   "provider.messages.generalEnquiry": "استفسار عام",
+  "provider.messages.serviceEnquiry": "استفسار عن خدمة",
+  "provider.messages.service": "الخدمة",
+  "provider.messages.serviceProvider": "المزوّد: {name}",
+  "provider.messages.purchaseRequiredTitle": "الشراء مطلوب لمحادثة الطلب",
+  "provider.messages.purchaseRequired":
+    "هذا سؤال قبل الشراء حول هذه الخدمة. اطلب الخدمة أو سجّل فيها لفتح محادثة الطلب مع سياق الدفع والتسليم.",
+  "provider.messages.openOrderThread": "فتح محادثة الطلب",
   "provider.messages.orderMissingTitle": "لا يوجد طلب مرتبط",
   "provider.messages.orderMissing":
     "بدأت هذه المحادثة قبل إنشاء طلب. افتح طلبًا وابدأ المحادثة من هناك لتبقى تفاصيل الخدمة مرتبطة.",
@@ -1112,16 +1119,21 @@ const messages = {
 
   "provider.docs.messages.title": "تحدث مع العملاء",
   "provider.docs.messages.summary":
-    "سياق الطلب والملفات والمكالمات تبقى في محادثة واحدة.",
+    "سياق الطلب أو الخدمة والملفات والمكالمات تبقى في محادثة واحدة.",
   "provider.docs.messages.s1Title": "افتح المحادثة الصحيحة.",
   "provider.docs.messages.s1Text":
-    "ابحث عن العملاء أو افتح محادثة من طلب. شارة الطلب و«عرض الطلب» يبقيان السياق ظاهرًا.",
+    "ابحث عن العملاء أو افتح محادثة من طلب أو جدول زمني أو صفحة خدمة. شارة الطلب أو الخدمة وبطاقتها يبقيان السياق ظاهرًا.",
   "provider.docs.messages.s2Title": "رد مع ملفات.",
   "provider.docs.messages.s2Text":
     "اكتب حتى 1000 حرف، وأرفق حتى خمسة ملفات، ثم أرسل. Enter يرسل الرسالة.",
   "provider.docs.messages.s3Title": "اتصل من المحادثة.",
   "provider.docs.messages.s3Text":
     "زر الهاتف يبدأ مكالمة في المتصفح، وتُسجَّل المكالمة في المحادثة نفسها.",
+  "provider.docs.messages.s4Title": "اعرف قواعد الوصول.",
+  "provider.docs.messages.s4Text":
+    "استفسار الخدمة يسبق الشراء: يمكن للعميل السؤال عن خدمة واحدة معتمدة وغير موقوفة قبل الشراء، ولا يقرأها إلا ذلك العميل وحسابك الرئيسي والمشاركون. محادثات الطلب تتطلب الشراء، ومحادثات الجدول الزمني تتطلب التسجيل، وكلتاهما مقصورتان على المشتري أو الأعضاء المسجّلين وفريقك. عندما يطلب العميل الخدمة، تربط بطاقة الخدمة بمحادثة الطلب بدل محادثة ما قبل البيع.",
+  "provider.docs.messages.note":
+    "لا يمكن للمزوّدين بدء الاستفسارات، ولا يمكن للعميل ربط استفسار بخدمة مزوّد آخر.",
 
   "provider.docs.disputes.title": "الرد على نزاع",
   "provider.docs.disputes.summary":

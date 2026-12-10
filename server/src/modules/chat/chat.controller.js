@@ -114,6 +114,24 @@ export async function startWithProvider(req, res, next) {
   }
 }
 
+export async function startForService(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, ["client"]);
+    const rawServiceId = req.params.serviceId;
+    const serviceId = /^\d+$/.test(rawServiceId)
+      ? Number(rawServiceId)
+      : hashIdUtil.hashIdDecode(rawServiceId);
+    if (!serviceId) {
+      throw new AppError(404, "Service not found", true, "Service not found");
+    }
+    res
+      .status(201)
+      .json(await chatService.startServiceConversation(req.auth.id, serviceId));
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function send(req, res, next) {
   try {
     const message = await chatService.sendMessage(
@@ -143,6 +161,7 @@ const chatController = {
   get,
   start,
   startForOrder,
+  startForService,
   startForTimeline,
   startWithProvider,
   send,
