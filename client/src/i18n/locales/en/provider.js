@@ -1109,6 +1109,9 @@ const messages = {
   "provider.docs.orders.s3Title": "Handle a cancellation.",
   "provider.docs.orders.s3Text":
     "If the client requests cancellation, agree to cancel and refund or keep the order, with an optional note.",
+  "provider.docs.orders.s4Title": "Track completed orders.",
+  "provider.docs.orders.s4Text":
+    "A completed order keeps its title and Completed status in this list. The client's confirmation releases the net payout, which appears in Finance.",
   "provider.docs.orders.note":
     "Timeline orders link straight to their cohort workspace from the same row.",
 
