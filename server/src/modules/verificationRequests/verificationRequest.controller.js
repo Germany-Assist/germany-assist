@@ -196,13 +196,17 @@ async function updateAdmin(req, res, next) {
     return next(error);
   }
 
-  // Notify the submitter only when the decision actually changes, so that
-  // re-saving a note on an already approved request does not resend an email.
-  const { request, previousStatus } = result;
-  if (
-    request.status !== previousStatus &&
-    NOTIFIABLE_VERIFICATION_STATUSES.has(request.status)
-  ) {
+  // Notify the submitter when the decision changes. Asking for more input
+  // again with a new note is also a decision change for the submitter.
+  const { request, previousStatus, previousNote } = result;
+  const statusChanged = request.status !== previousStatus;
+  const noteChanged =
+    (request.adminNote || null) !== (previousNote || null);
+  const shouldNotify =
+    NOTIFIABLE_VERIFICATION_STATUSES.has(request.status) &&
+    (statusChanged || (request.status === "adminRequest" && noteChanged));
+
+  if (shouldNotify) {
     try {
       await notificationQueue.add(
         NOTIFICATION_EVENTS.VERIFICATION.STATUS_UPDATED,

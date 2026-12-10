@@ -1095,6 +1095,22 @@ describe("E2E: verification decisions notify the submitter", () => {
       assert.deepEqual(queueStub.firstCall.args[1], {
         requestId: verification.id,
       });
+
+      // A second request for more information with a new note is a new
+      // decision for the submitter and must notify them again.
+      const followUp = await request(app)
+        .put(
+          `/api/verification-requests/admin/${hashIdUtil.hashIdEncode(
+            verification.id,
+          )}`,
+        )
+        .set("Authorization", `Bearer ${admin.token}`)
+        .send({
+          status: "adminRequest",
+          adminNote: "Please add a clearer selfie.",
+        });
+      assert.equal(followUp.status, 200);
+      assert.equal(queueStub.callCount, 2);
     } finally {
       queueStub.restore();
     }
