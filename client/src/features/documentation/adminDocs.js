@@ -10,6 +10,8 @@ import {
   Wallet,
 } from "lucide-react";
 
+// Keep this file in sync with the admin dashboard UI. See AGENTS.md →
+// "Documentation is part of the feature".
 const step = (key, leadKey, textKey) => ({ key, leadKey, textKey });
 
 export const adminDocsConfig = {

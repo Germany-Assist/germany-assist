@@ -58,7 +58,7 @@ export default function UpdatedDashboardLayout() {
       />
 
       <main
-        className="ga-portal-main isolate min-w-0 flex-1 overflow-auto bg-paper-subtle"
+        className="ga-portal-main isolate min-w-0 flex-1 overflow-x-clip bg-paper-subtle"
       >
         <UpdatedDashboardTopbar
           onToggleSidebar={toggleSidebar}

@@ -28,6 +28,32 @@ Then, and only then, load `site-design` for the Germany Assist specifics
 Skip this only for non-visual frontend work such as data fetching, routing
 logic, or a pure bug fix that changes no rendered output.
 
+## Documentation is part of the feature
+
+The in-app operations manuals are product surfaces, not release notes:
+
+- Admin: `/dashboard/documentation` → `client/src/features/documentation/adminDocs.js`
+- Service provider: `/dashboard/guide` → `client/src/features/documentation/providerDocs.js`
+- Shared layout: `client/src/features/documentation/ActionDocs.jsx`
+
+Whenever you add, remove or change a dashboard feature, action, state
+transition, permission or button label:
+
+1. Update the guide that owns the workflow. Add a new section when the feature
+   introduces a job the manual does not cover yet; never document an action the
+   UI cannot perform.
+2. Add the English copy in `client/src/i18n/locales/en/{admin,provider}.js` and
+   the same keys in DE and AR, then run
+   `npm run i18n:check --prefix client`.
+3. Keep the copy truthful: only document behaviour the code enforces (limits,
+   statuses, permissions). If a flow is broken or unfinished, do not describe it
+   as working.
+4. In the delivery summary, name the guide and section that changed. If the
+   change is not user-facing (refactor, test, styling-only), say explicitly that
+   no guide update was required and why.
+
+A feature is not finished until its manual entry is correct.
+
 ## Delivery policy — always commit, push and deploy
 
 Every code change in this repository is finished only when it is verified,
@@ -73,6 +99,10 @@ After making changes:
    - Confirm `https://germany-assist.com/health` responds.
    - For provider changes, sign in with the provider demo account and walk the
      affected route.
+
+6. **Report documentation coverage**
+   - State which guide/section under `client/src/features/documentation/` was
+     updated, or why no guide change was needed.
 
 If any step is blocked (no push access, CI failure, server unreachable), stop
 and report the exact step and error instead of leaving the change half-delivered.
