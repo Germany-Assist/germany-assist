@@ -1021,155 +1021,157 @@ const messages = {
   "provider.verification.removeFile": "إزالة الملف",
   "provider.verification.underReviewSuccess": "طلبك قيد المراجعة الآن.",
 
-  // Guide
-  "provider.guide.title": "الدليل والدروس",
-  "provider.guide.subtitle":
-    "كل ما تحتاجه لإعداد خدماتك وإدارتها وتنميتها على Germany Assist.",
-  "provider.guide.welcome": "مرحبًا بك في دليل مزوّد الخدمة",
-  "provider.guide.intro":
-    "اتبع الخطوات أدناه للبدء. يستغرق كل فصل بضع دقائق ويؤدي مباشرة إلى الصفحة التي يمكنك اتخاذ إجراء منها.",
-  "provider.guide.chapters": "الفصول",
-  "provider.guide.steps": "الخطوات",
-  "provider.guide.readTime": "مدة القراءة",
-  "provider.guide.readTimeValue": "~20 دقيقة",
-  "provider.guide.quickTitle": "بداية سريعة — 4 خطوات للانطلاق",
-  "provider.guide.quickHint": "أسرع طريق إلى أول طلب",
-  "provider.guide.stepLabel": "الخطوة 0{number}",
-  "provider.guide.stepCount": "الخطوات: {count}",
-  "provider.guide.helpTitle": "هل ما زلت بحاجة إلى مساعدة؟",
-  "provider.guide.helpHint": "نرد عادة خلال يوم عمل واحد",
-  "provider.guide.helpText":
-    "استخدم «الإبلاغ عن مشكلة» في لوحة التحكم أو راسل فريق الدعم مباشرة.",
-  "provider.guide.openSettings": "فتح الإعدادات",
-  "provider.guide.reportProblem": "الإبلاغ عن مشكلة",
-  "provider.guide.quickProfileTitle": "أكمل ملفك الشخصي",
-  "provider.guide.quickProfileText":
-    "أضف صورتك ونبذتك وبيانات الاتصال وخبرتك.",
-  "provider.guide.quickVerificationTitle": "احصل على التوثيق",
-  "provider.guide.quickVerificationText":
-    "قدّم هويتك ومؤهلاتك المهنية للمراجعة.",
-  "provider.guide.quickServicesTitle": "أضف خدمة",
-  "provider.guide.quickServicesText":
-    "أنشئ خدمتك الأولى مع السعر وتفاصيل التسليم.",
-  "provider.guide.quickPayoutTitle": "أعدّ عمليات السحب",
-  "provider.guide.quickPayoutText":
-    "أضف بياناتك المصرفية لاستلام عمليات السحب.",
-  "provider.guide.gettingStarted.title": "البدء",
-  "provider.guide.gettingStarted.subtitle":
-    "الخطوات الأربع للانطلاق",
-  "provider.guide.gettingStarted.s1Title": "أكمل ملفك الشخصي",
-  "provider.guide.gettingStarted.s1Text":
-    "أضف صورة مهنية ونبذة من 100 إلى 250 كلمة ولغاتك والمدن التي تخدمها. الملفات التي تحتوي على صور تحقق تحويلًا أفضل بكثير.",
-  "provider.guide.gettingStarted.s2Title": "احصل على التوثيق",
-  "provider.guide.gettingStarted.s2Text":
-    "ارفع هوية رسمية ومؤهلات كل فئة تعمل فيها. يفتح التحقق شارة موثّق وزيادة الظهور.",
-  "provider.guide.gettingStarted.s3Title": "أضف خدمتك الأولى",
-  "provider.guide.gettingStarted.s3Text":
-    "اختر الفئة الأكثر تحديدًا، واكتب نطاقًا واضحًا، وحدد موعد تسليم واقعيًا. يمكنك الحصول على ما يصل إلى 20 خدمة نشطة.",
-  "provider.guide.gettingStarted.s4Title": "أعدّ عمليات السحب",
-  "provider.guide.gettingStarted.s4Text":
-    "أضف بياناتك المصرفية في الإعدادات → الدفع والفوترة. الحد الأدنى للسحب €50 وتستغرق التحويلات 1–3 أيام عمل.",
-  "provider.guide.gettingStarted.link": "الانتقال إلى لوحة التحكم",
-  "provider.guide.profile.title": "إعداد الملف الشخصي",
-  "provider.guide.profile.subtitle":
-    "الصورة والنبذة والمهارات واللغات وبيانات الاتصال",
-  "provider.guide.profile.s1Title": "ارفع صورة مهنية",
-  "provider.guide.profile.s1Text":
-    "استخدم صورة رأسية مربعة وواضحة بحجم 400×400 بكسل على الأقل. الصورة المهنية تزيد ثقة العملاء.",
-  "provider.guide.profile.s2Title": "اكتب نبذة مقنعة",
-  "provider.guide.profile.s2Text":
-    "صف خبرتك وتخصصاتك وما يميزك في 100–250 كلمة. اذكر مدنًا محددة وسنوات الخبرة في ألمانيا.",
-  "provider.guide.profile.s3Title":
-    "حافظ على تحديث بيانات الاتصال",
-  "provider.guide.profile.s3Text":
-    "يستخدم العملاء بريدك الإلكتروني وهاتفك لتنسيق الطلبات. حدّثهما في ملفي الشخصي → تعديل الملف.",
-  "provider.guide.profile.link": "فتح الملف الشخصي",
-  "provider.guide.services.title": "إدارة الخدمات",
-  "provider.guide.services.subtitle":
-    "الفئة والسعر والوصف والتسليم",
-  "provider.guide.services.s1Title": "اختر الفئة الصحيحة",
-  "provider.guide.services.s1Text":
-    "اختر الفئة الأكثر تحديدًا. التصنيف الصحيح يحسّن الظهور في عمليات بحث العملاء.",
-  "provider.guide.services.s2Title": "حدد سعرًا عادلًا",
-  "provider.guide.services.s2Text":
-    "استخدم خيارات متدرجة (أساسي / قياسي / مميز) للخدمات لمرة واحدة، أو مستويات الجدول الزمني للدورات.",
-  "provider.guide.services.s3Title": "اطلب النشر",
-  "provider.guide.services.s3Text":
-    "يمكن تقديم المسودات والخدمات المرفوضة للمراجعة. بعد الاعتماد تصبح مرئية في السوق.",
-  "provider.guide.services.s4Title": "أوقف مؤقتًا عند الانشغال",
-  "provider.guide.services.s4Text":
-    "أخفِ الخدمة مؤقتًا دون فقدان تقييماتها أو سجل طلباتها. استأنفها في أي وقت.",
-  "provider.guide.services.link": "فتح خدماتي",
-  "provider.guide.orders.title": "الطلبات والتسليم",
-  "provider.guide.orders.subtitle":
-    "من إنشاء الطلب إلى الإفراج عن الدفع",
-  "provider.guide.orders.s1Title": "اقبل بسرعة",
-  "provider.guide.orders.s1Text":
-    "ينبغي مراجعة الطلبات الجديدة بسرعة — التأخير المتكرر يؤثر على ترتيبك.",
-  "provider.guide.orders.s2Title": "سلّم قبل الموعد",
-  "provider.guide.orders.s2Text":
-    "أرسل التسليم من صفحة الطلبات بمجرد وضع كل الملفات والملاحظات في محادثة الطلب.",
-  "provider.guide.orders.s3Title": "نافذة مراجعة 14 يومًا",
-  "provider.guide.orders.s3Text":
-    "لدى العميل 14 يومًا للموافقة أو فتح نزاع. إذا لم يتخذ أي إجراء، يُفرج عن الدفع تلقائيًا.",
-  "provider.guide.orders.s4Title": "أبقِ التواصل على المنصة",
-  "provider.guide.orders.s4Text":
-    "تُسجَّل جميع الرسائل، ما يحميك أثناء النزاع.",
-  "provider.guide.orders.link": "فتح الطلبات",
-  "provider.guide.finance.title": "المالية والسحب",
-  "provider.guide.finance.subtitle":
-    "المحفظة والضمان وعمليات السحب",
-  "provider.guide.finance.s1Title": "افهم الضمان",
-  "provider.guide.finance.s1Text":
-    "تُحتجز مدفوعات العملاء بأمان حتى تسلّم وتنتهي نافذة المراجعة.",
-  "provider.guide.finance.s2Title": "اسحب رصيدك",
-  "provider.guide.finance.s2Text":
-    "اطلب السحب من المالية. الحد الأدنى €50 دون رسوم معالجة.",
-  "provider.guide.finance.s3Title": "تابع كل معاملة",
-  "provider.guide.finance.s3Text":
-    "تُحفظ المبالغ الإجمالية والصافية ومراجع السحب والإيصالات لسجلاتك الضريبية.",
-  "provider.guide.finance.link": "فتح المالية",
-  "provider.guide.verification.title": "التحقق والشارات",
-  "provider.guide.verification.subtitle":
-    "الهوية والمؤهلات والوصول إلى الفئات",
-  "provider.guide.verification.s1Title": "التحقق من الهوية",
-  "provider.guide.verification.s1Text":
-    "ارفع جواز سفر ساريًا أو بطاقة هوية وطنية (PDF أو JPG أو PNG، بحد أقصى 5 MB).",
-  "provider.guide.verification.s2Title": "مؤهلات الفئة",
-  "provider.guide.verification.s2Text":
-    "يمكن لمعلّمي اللغة الألمانية الحصول على شارة معلّم معتمد أو ممتحن. يمكن للمترجمين التقدم لشارة مترجم محلف.",
-  "provider.guide.verification.s3Title":
-    "حافظ على صلاحية المستندات",
-  "provider.guide.verification.s3Text":
-    "توقف المستندات المنتهية الظهور حتى إعادة رفعها. راقب تنبيهات مركز التحقق.",
-  "provider.guide.verification.link": "فتح مركز التحقق",
-  "provider.guide.messages.title": "الرسائل",
-  "provider.guide.messages.subtitle":
-    "تواصل العملاء ومعدل الاستجابة",
-  "provider.guide.messages.s1Title": "رد خلال 24 ساعة",
-  "provider.guide.messages.s1Text":
-    "معدل الاستجابة المرتفع يعزز الظهور في نتائج البحث.",
-  "provider.guide.messages.s2Title": "أرسل رسالة ترحيب",
-  "provider.guide.messages.s2Text":
-    "وضّح التوقعات بمجرد قبولك للطلب.",
-  "provider.guide.messages.s3Title": "شارك الملفات في المحادثة",
-  "provider.guide.messages.s3Text":
-    "احتفظ بالمستندات وقوائم التحقق والملاحظات في مكان واحد.",
-  "provider.guide.messages.link": "فتح الرسائل",
-  "provider.guide.settings.title": "إعدادات الحساب",
-  "provider.guide.settings.subtitle":
-    "الأمان والإشعارات والمنطقة",
-  "provider.guide.settings.s1Title": "فعّل المصادقة الثنائية",
-  "provider.guide.settings.s1Text":
-    "احمِ أرباحك وبياناتك الشخصية عبر تطبيق مصادقة أو رسالة نصية.",
-  "provider.guide.settings.s2Title": "اضبط الإشعارات",
-  "provider.guide.settings.s2Text":
-    "اختر تنبيهات الطلبات والنزاعات والسحب التي تصل إلى صندوق الوارد.",
-  "provider.guide.settings.s3Title": "حدد منطقتك الزمنية",
-  "provider.guide.settings.s3Text":
-    "تُعرض المواعيد النهائية وأوقات الجلسات وفق منطقتك الزمنية المحلية.",
-  "provider.guide.settings.link": "فتح الإعدادات",
+  // Documentation
+  "provider.docs.eyebrow": "مزوّد خدمة",
+  "provider.docs.title": "عمليات المزوّد",
+  "provider.docs.summary":
+    "دليل العمل في لوحتك: كل إجراء، والصفحة التي يوجد فيها، والترتيب الذي تنفذه به.",
+  "provider.docs.scope": "بوابة المزوّد",
+  "provider.docs.group.start": "ابدأ من هنا",
+  "provider.docs.group.work": "العمل",
+  "provider.docs.group.money": "المال",
+  "provider.docs.group.account": "الحساب",
+  "provider.docs.help.title": "ما زلت تواجه مشكلة؟",
+  "provider.docs.help.text":
+    "أرسل إلى فريق الدعم الصفحة وما كنت تحاول فعله؛ يتضمن التقرير الرابط الحالي.",
+  "provider.docs.help.label": "الإبلاغ عن مشكلة",
 
+  "provider.docs.dashboard.title": "ابدأ من لوحتك",
+  "provider.docs.dashboard.summary":
+    "تحوّل الصفحة الرئيسية الطلبات والخدمات والرصيد إلى الخطوة التالية.",
+  "provider.docs.dashboard.s1Title": "اقرأ «إجراء مطلوب».",
+  "provider.docs.dashboard.s1Text":
+    "تظهر القبولات المعلّقة والطلبات النشطة والنزاعات المفتوحة أولًا. اختر صفًا لفتح الطلب أو النزاع.",
+  "provider.docs.dashboard.s2Title": "راجع بطاقات المال.",
+  "provider.docs.dashboard.s2Text":
+    "الرصيد المتاح جاهز للسحب. الأرباح المعلّقة لا تزال في الضمان.",
+  "provider.docs.dashboard.s3Title": "استخدم إجراءً سريعًا.",
+  "provider.docs.dashboard.s3Text":
+    "أضف خدمة أو تصفّح الفعاليات أو ادعُ عميلًا أو اسحب أموالًا دون البحث في الشريط الجانبي.",
+  "provider.docs.dashboard.note":
+    "تظهر شارة مركز التوثيق عندما يحتاج مستند أو فئة إلى انتباه.",
+
+  "provider.docs.verification.title": "احصل على التوثيق",
+  "provider.docs.verification.summary":
+    "تفتح مستندات الهوية والفئة شارة التوثيق والفئات التي يمكنك بيعها.",
+  "provider.docs.verification.s1Title": "اختر النوع.",
+  "provider.docs.verification.s1Text":
+    "قدّم في مركز التوثيق مستندات الهوية أو مؤهل الفئة بصيغة PDF أو JPG أو PNG وأقل من 5 ميغابايت.",
+  "provider.docs.verification.s2Title": "اختر المؤهل والدور.",
+  "provider.docs.verification.s2Text":
+    "للفئة، اختر المؤهل الذي تقدّمه وحدّده كأساسي أو ثانوي. مؤهل أساسي واحد فقط لكل فئة.",
+  "provider.docs.verification.s3Title": "أرسل وتابع.",
+  "provider.docs.verification.s3Text":
+    "أرسل للمراجعة. تظهر الحالة وأي ملاحظة للمراجع على الطلب؛ وإذا طُلب تغيير فارفع بديلًا.",
+  "provider.docs.verification.note":
+    "تُمنح الشارات تلقائيًا عند اعتماد المؤهل المطابق؛ لا يمكن طلب شارة منفصلة.",
+
+  "provider.docs.services.title": "انشر خدمة وأدرها",
+  "provider.docs.services.summary":
+    "تنتقل الخدمة من مسودة إلى مراجعة إلى منشورة، ويمكنك إيقافها متى شئت.",
+  "provider.docs.services.s1Title": "أنشئ الخدمة.",
+  "provider.docs.services.s1Text":
+    "اختر «إضافة خدمة» ثم «خدمة» لعرض لمرة واحدة أو «دورة» لمجموعات بمواعيد.",
+  "provider.docs.services.s2Title": "صِف العرض.",
+  "provider.docs.services.s2Text":
+    "أضف الوسائط والعنوان والفئة والسعر والنطاق ووقت التسليم. لا يمكن اختيار إلا الفئات الموثّقة.",
+  "provider.docs.services.s3Title": "اطلب النشر.",
+  "provider.docs.services.s3Text":
+    "أرسل الخدمة للمراجعة من الخطوة الأخيرة. يراجعها فريق Germany Assist قبل ظهورها في البحث.",
+  "provider.docs.services.s4Title": "أدرها يوميًا.",
+  "provider.docs.services.s4Text":
+    "من «خدماتي» يمكنك التعديل أو الإيقاف أو الاستئناف أو المشاركة أو الأرشفة. تعرض الخدمة المرفوضة سبب الرفض.",
+  "provider.docs.services.note":
+    "تُنشأ مجموعات الدورات في محرر الخدمة وتُفتح من بطاقة الجداول الزمنية للخدمة.",
+
+  "provider.docs.orders.title": "اقبل الطلب وسلّمه",
+  "provider.docs.orders.summary":
+    "لك قراران في كل طلب: القبول ثم التسليم.",
+  "provider.docs.orders.s1Title": "اقبل أو ارفض.",
+  "provider.docs.orders.s1Text":
+    "تظهر الطلبات الجديدة تحت «قيد الانتظار». «قبول الطلب» يبدأ العمل؛ «رفض» يتطلب سببًا ويعيد المبلغ للعميل.",
+  "provider.docs.orders.s2Title": "سلّم مع السياق.",
+  "provider.docs.orders.s2Text":
+    "في طلب نشط اختر «تسليم»، أضف ملاحظة تسليم وأكّد. تُنشر الملاحظة في محادثة الطلب.",
+  "provider.docs.orders.s3Title": "تعامل مع الإلغاء.",
+  "provider.docs.orders.s3Text":
+    "إذا طلب العميل الإلغاء، يمكنك الموافقة والاسترداد أو الاحتفاظ بالطلب، مع ملاحظة اختيارية.",
+  "provider.docs.orders.note":
+    "طلبات الجداول الزمنية تربط مباشرة بمساحة عمل المجموعة من الصف نفسه.",
+
+  "provider.docs.messages.title": "تحدث مع العملاء",
+  "provider.docs.messages.summary":
+    "سياق الطلب والملفات والمكالمات تبقى في محادثة واحدة.",
+  "provider.docs.messages.s1Title": "افتح المحادثة الصحيحة.",
+  "provider.docs.messages.s1Text":
+    "ابحث عن العملاء أو افتح محادثة من طلب. شارة الطلب و«عرض الطلب» يبقيان السياق ظاهرًا.",
+  "provider.docs.messages.s2Title": "رد مع ملفات.",
+  "provider.docs.messages.s2Text":
+    "اكتب حتى 1000 حرف، وأرفق حتى خمسة ملفات، ثم أرسل. Enter يرسل الرسالة.",
+  "provider.docs.messages.s3Title": "اتصل من المحادثة.",
+  "provider.docs.messages.s3Text":
+    "زر الهاتف يبدأ مكالمة في المتصفح، وتُسجَّل المكالمة في المحادثة نفسها.",
+
+  "provider.docs.disputes.title": "الرد على نزاع",
+  "provider.docs.disputes.summary":
+    "يراجع مسؤول الإدارة ردك وأدلتك قبل اتخاذ قرار بشأن الطلب.",
+  "provider.docs.disputes.s1Title": "اقرأ الشكوى.",
+  "provider.docs.disputes.s1Text":
+    "افتح النزاعات واقرأ السبب ووصف العميل والطلب المعني.",
+  "provider.docs.disputes.s2Title": "اكتب ردًا واقعيًا.",
+  "provider.docs.disputes.s2Text":
+    "بين 2 و500 حرف: ما تم تسليمه ومتى وما استلمه العميل.",
+  "provider.docs.disputes.s3Title": "أرفق الأدلة.",
+  "provider.docs.disputes.s3Text":
+    "أضف حتى خمسة ملفات مثل ملاحظات التسليم أو لقطات الشاشة أو المستندات، ثم أرسل الرد.",
+  "provider.docs.disputes.s4Title": "حدّث عند الحاجة.",
+  "provider.docs.disputes.s4Text":
+    "يمكنك تعديل الرد ما دام النزاع مفتوحًا. يظهر قرار الإدارة على البطاقة.",
+  "provider.docs.disputes.note":
+    "العملاء فقط يمكنهم فتح نزاع؛ المزوّدون يردّون.",
+
+  "provider.docs.finance.title": "احصل على أموالك واسحبها",
+  "provider.docs.finance.summary":
+    "يحرّر الضمان رصيدك المتاح، وتبدأ عمليات السحب من هنا.",
+  "provider.docs.finance.s1Title": "أعدّ حساب الدفع.",
+  "provider.docs.finance.s1Text":
+    "أضف اسم صاحب الحساب واسم البنك وIBAN في الإعدادات ← الدفع والفواتير قبل أول سحب.",
+  "provider.docs.finance.s2Title": "اطلب سحبًا.",
+  "provider.docs.finance.s2Text":
+    "اختر «سحب الأموال»، وأدخل مبلغًا حتى رصيدك المتاح وأكّد. الحد الأدنى 50 € دون رسوم.",
+  "provider.docs.finance.s3Title": "احتفظ بالسجل.",
+  "provider.docs.finance.s3Text":
+    "تعرض المعاملات المبالغ الإجمالية والصافية. اطبع إيصالًا لكل صف أو صدّر السجل كاملًا بصيغة CSV.",
+  "provider.docs.finance.note":
+    "يمكن إلغاء السحب ما دامت حالته «مطلوب».",
+
+  "provider.docs.profile.title": "أكمل ملفك العام",
+  "provider.docs.profile.summary":
+    "يرى العملاء هذه الصفحة قبل الحجز، لذا أبقِ بيانات النشاط محدّثة.",
+  "provider.docs.profile.s1Title": "حرّر الأساسيات.",
+  "provider.docs.profile.s1Text":
+    "اختر «تعديل الملف» وحدّث الاسم الظاهر والنبذة والبريد والهاتف ونوع المزوّد.",
+  "provider.docs.profile.s2Title": "أكمل الكيان القانوني.",
+  "provider.docs.profile.s2Text":
+    "أضف الاسم القانوني المسجّل ورقم التسجيل والرقم الضريبي والمدينة والبلد والمنطقة الزمنية والعنوان المسجّل.",
+  "provider.docs.profile.s3Title": "شارك وتحقق من الاكتمال.",
+  "provider.docs.profile.s3Text":
+    "«مشاركة الملف» تنسخ رابطك العام. تعرض قائمة الاكتمال ما لا يزال ناقصًا.",
+  "provider.docs.profile.note":
+    "حساب المالك فقط يمكنه حفظ تغييرات الملف؛ يمكن لأعضاء الفريق عرض الملف.",
+
+  "provider.docs.settings.title": "أمّن حسابك واضبطه",
+  "provider.docs.settings.summary":
+    "الأمان والتنبيهات وبيانات الدفع والمنطقة كلها في الإعدادات.",
+  "provider.docs.settings.s1Title": "فعّل المصادقة الثنائية.",
+  "provider.docs.settings.s1Text":
+    "أعدّ تطبيق المصادقة، وأدخل الرمز المكوّن من ستة أرقام، واحفظ رموز الاسترداد.",
+  "provider.docs.settings.s2Title": "اختر تنبيهاتك.",
+  "provider.docs.settings.s2Text":
+    "ستة مفاتيح تغطي النزاعات والطلبات والمدفوعات والتوثيق والرسائل والأداء. يُحفظ كل تغيير فورًا.",
+  "provider.docs.settings.s3Title": "اضبط الدفع والمنطقة.",
+  "provider.docs.settings.s3Text":
+    "احفظ صاحب الحساب والبنك وIBAN في «الدفع والفواتير»؛ واضبط اللغة والمنطقة الزمنية في «اللغة والمنطقة».",
   // Timelines
   "provider.workspace.timelines": "الجداول الزمنية",
   "provider.workspace.timelinesHint":

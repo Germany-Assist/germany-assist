@@ -341,16 +341,162 @@ const messages = {
   "admin.disputes.tab.resolved": "Entschieden",
   "admin.verification.type.badge": "Badge",
   "admin.docs.eyebrow": "Super-Admin",
-  "admin.docs.description": "Die vollständige Produkt- und Betriebsanleitung, gerendert aus der README des Repositories.",
-  "admin.docs.updated": "Aktualisiert {date}",
-  "admin.docs.download": "Markdown herunterladen",
-  "admin.docs.print": "Drucken",
-  "admin.docs.github": "Auf GitHub öffnen",
-  "admin.docs.loading": "Dokumentation wird geladen…",
-  "admin.docs.loadError": "Die Dokumentation konnte nicht geladen werden.",
-  "admin.docs.loadErrorHint": "Prüfe, ob der Server readme.md lesen kann, und versuche es erneut.",
-  "admin.docs.empty": "Die Dokumentation ist leer.",
-  "admin.docs.toc": "Auf dieser Seite",
+  "admin.docs.title": "Admin-Abläufe",
+  "admin.docs.summary":
+    "Jede Entscheidung, die dieses Dashboard dir übergibt, als Runbook: was du öffnest, was du prüfst und was sich ändert, wenn du den Knopf drückst.",
+  "admin.docs.scope": "Dashboard-Aktionen",
+  "admin.docs.group.start": "Hier starten",
+  "admin.docs.group.people": "Personen",
+  "admin.docs.group.marketplace": "Marktplatz",
+  "admin.docs.group.money": "Finanzen",
+
+  "admin.docs.overview.title": "Beginne mit der Übersicht",
+  "admin.docs.overview.summary":
+    "Die Startseite zeigt, was eine Entscheidung braucht, bevor du einen anderen Tab öffnest.",
+  "admin.docs.overview.s1Title": "Arbeite die Freigabeliste ab.",
+  "admin.docs.overview.s1Text":
+    "Ausstehende Leistungsfreigaben und Verifizierungsanfragen stehen im Aktionsbereich. Wähle einen Eintrag, um direkt zur passenden Warteschlange zu springen.",
+  "admin.docs.overview.s2Title": "Lies die vier Kennzahlen.",
+  "admin.docs.overview.s2Text":
+    "Leistungen, Bestellungen, Nutzer und Plattformfinanzen zeigen Live-Werte. Jede Karte öffnet den Bereich dahinter.",
+  "admin.docs.overview.s3Title": "Lass die Liste auf null.",
+  "admin.docs.overview.s3Text":
+    "Wenn dort „Alles erledigt“ steht, wartet nichts auf eine Admin-Entscheidung. Auszahlungen und Streitfälle liegen in der letzten Seitengruppe.",
+  "admin.docs.overview.note":
+    "Die Glocke oben sammelt dieselben Freigabe-Links, du kannst also auch von einer Benachrichtigung aus starten.",
+
+  "admin.docs.users.title": "Konto finden und verifizieren",
+  "admin.docs.users.summary":
+    "Durchsuche das Register, filtere nach Verifizierungsstatus und prüfe, wer hinter dem Konto steht.",
+  "admin.docs.users.s1Title": "Suche, bevor du handelst.",
+  "admin.docs.users.s1Text":
+    "Gib Name oder E-Mail in Nutzer suchen ein und grenze mit Alle Nutzer, Nicht verifiziert oder Verifiziert ein.",
+  "admin.docs.users.s2Title": "Lies die ganze Zeile.",
+  "admin.docs.users.s2Text":
+    "Identität, Kontaktdaten, Beitrittsdatum und Verifizierungsstatus stehen in einer Zeile. Ansehen öffnet den vollständigen Datensatz in einem neuen Tab.",
+  "admin.docs.users.s3Title": "Verifiziere das Konto.",
+  "admin.docs.users.s3Text":
+    "Wähle Verifizieren bei einer nicht verifizierten Zeile. Die Prüfung wird sofort gesetzt – stelle sicher, dass du die richtige Person erwischt hast.",
+  "admin.docs.users.note":
+    "Das markiert das Konto als verifiziert. Dokumente von Dienstleistern prüfst du separat unter Verifizierungsanfragen.",
+
+  "admin.docs.providers.title": "Dienstleister anlegen",
+  "admin.docs.providers.summary":
+    "Richte die Organisation und ihren ersten Zugang ein und übergib dann die Zugangsdaten.",
+  "admin.docs.providers.s1Title": "Öffne das Formular.",
+  "admin.docs.providers.s1Text":
+    "Öffne in der Seitenleiste Dienstleister und dann Neuer Dienstleister.",
+  "admin.docs.providers.s2Title": "Beschreibe die Organisation.",
+  "admin.docs.providers.s2Text":
+    "Trage Organisationsname, kurzen Slogan und die vollständige Beschreibung ein, die im öffentlichen Profil erscheint.",
+  "admin.docs.providers.s3Title": "Lege den ersten Zugang an.",
+  "admin.docs.providers.s3Text":
+    "Gib Kontakt-E-Mail, Telefonnummer und ein Passwort für die erste Anmeldung des Dienstleisters ein.",
+  "admin.docs.providers.s4Title": "Speichern und übergeben.",
+  "admin.docs.providers.s4Text":
+    "Wähle Profil speichern. Das neue Konto kann sich mit diesen Zugangsdaten im Dienstleister-Dashboard anmelden.",
+  "admin.docs.providers.note":
+    "Das Formular öffnet mit Beispielwerten; ersetze jedes Feld vor dem Speichern.",
+
+  "admin.docs.verification.title": "Verifizierungsanfragen prüfen",
+  "admin.docs.verification.summary":
+    "Prüfe die Dokumente hinter Identitäts-, Kategorie- und Badge-Anfragen und halte die Entscheidung fest.",
+  "admin.docs.verification.s1Title": "Filtere die Warteschlange.",
+  "admin.docs.verification.s1Text":
+    "Öffne Verifizierungsanfragen und wähle den Verifizierungstyp sowie Ausstehend, Freigegeben oder Abgelehnt.",
+  "admin.docs.verification.s2Title": "Öffne jeden Anhang.",
+  "admin.docs.verification.s2Text":
+    "Lies das hochgeladene Dokument oder Bild in der Zeile. Gib nur frei, was du sehen und dem Dienstleister zuordnen kannst.",
+  "admin.docs.verification.s3Title": "Entscheide oder fordere Änderungen an.",
+  "admin.docs.verification.s3Text":
+    "Freigeben akzeptiert die Anfrage. Ablehnen verlangt einen Grund. Notiz hinterlassen setzt „Änderungen angefordert“, damit der Dienstleister erneut einreichen kann.",
+  "admin.docs.verification.note":
+    "Schreibe Notizen für den Dienstleister: Entscheidung und Notiz erscheinen in seinem Verifizierungszentrum.",
+
+  "admin.docs.services.title": "Leistung freigeben oder ablehnen",
+  "admin.docs.services.summary":
+    "Jede Leistung eines Dienstleisters läuft durch diese Warteschlange, bevor Kunden sie sehen.",
+  "admin.docs.services.s1Title": "Finde die Leistung.",
+  "admin.docs.services.s1Text":
+    "Filtere Leistung nach Ausstehend oder suche nach Titel, wenn die Liste lang ist.",
+  "admin.docs.services.s2Title": "Prüfe vor der Entscheidung.",
+  "admin.docs.services.s2Text":
+    "Wähle Ansehen, um das schreibgeschützte Admin-Profil mit Dienstleister, Preis, Beschreibung und Medien zu öffnen.",
+  "admin.docs.services.s3Title": "Gib sie frei.",
+  "admin.docs.services.s3Text":
+    "Wähle Freigeben und dann Freigabe bestätigen. Die Leistung wird für Kunden sichtbar.",
+  "admin.docs.services.s4Title": "Oder lehne sie mit Grund ab.",
+  "admin.docs.services.s4Text":
+    "Wähle Ablehnen und schreibe, was der Dienstleister korrigieren muss. Der Grund bleibt unter Verlauf für die nächste Prüfung.",
+  "admin.docs.services.note":
+    "Entwürfe sind nicht in der Freigabeliste; nur eingereichte Leistungen warten auf eine Entscheidung.",
+
+  "admin.docs.orders.title": "Bestellung prüfen",
+  "admin.docs.orders.summary":
+    "Die Bestelltabelle zeigt, was gekauft wurde, von wem und zu welchem Ablauf sie gehört.",
+  "admin.docs.orders.s1Title": "Sortiere die Tabelle.",
+  "admin.docs.orders.s1Text":
+    "Wähle eine Spaltenüberschrift zum Sortieren. Die Zeile zeigt Leistung, Käufer, Dienstleister, Betrag und Status.",
+  "admin.docs.orders.s2Title": "Öffne den Kontext.",
+  "admin.docs.orders.s2Text":
+    "Nutze das Zeilenmenü, um Leistung ansehen oder Zeitplan ansehen in einem neuen Tab zu öffnen.",
+  "admin.docs.orders.s3Title": "Geld bewegst du woanders.",
+  "admin.docs.orders.s3Text":
+    "Rückerstattungen und Treuhand entscheidest du unter Streitfälle. Auszahlungen an Dienstleister laufen über Auszahlungen.",
+
+  "admin.docs.events.title": "Plattform-Event veröffentlichen",
+  "admin.docs.events.summary":
+    "Events sind kostenlose, aufgezeichnete Sessions für Kunden und Dienstleister.",
+  "admin.docs.events.s1Title": "Lege die Session an.",
+  "admin.docs.events.s1Text":
+    "Wähle Event erstellen und gib einen Titel mit bis zu 80 Zeichen sowie eine Beschreibung mit mindestens 100 Zeichen ein.",
+  "admin.docs.events.s2Title": "Setze den Zeitplan.",
+  "admin.docs.events.s2Text":
+    "Wähle Datum, Startzeit, Zeitzone und Anmeldeschluss. Der Anmeldeschluss muss am oder vor dem Eventdatum liegen.",
+  "admin.docs.events.s3Title": "Füge den Raum hinzu.",
+  "admin.docs.events.s3Text":
+    "Füge den Meeting-Link ein, setze die Teilnehmergrenze und ergänze optional Vorschaubild und Hinweise.",
+  "admin.docs.events.s4Title": "Veröffentlichen und verwalten.",
+  "admin.docs.events.s4Text":
+    "Event veröffentlichen macht es sofort sichtbar. Als abgeschlossen markieren, absagen, archivieren oder reaktivieren geht aus derselben Zeile.",
+  "admin.docs.events.note":
+    "Der Preis ist fest auf KOSTENLOS — 0,00 €; Events lassen sich über dieses Formular nicht verkaufen.",
+
+  "admin.docs.disputes.title": "Streitfall lösen",
+  "admin.docs.disputes.summary":
+    "Ein Streitfall friert die Treuhand der Bestellung ein, bis du eine Entscheidung und ihren Grund festhältst.",
+  "admin.docs.disputes.s1Title": "Lies die Forderung.",
+  "admin.docs.disputes.s1Text":
+    "Öffne Streitfälle und lies Grund, Beschreibung des Kunden und Antwort des Dienstleisters samt Anhängen.",
+  "admin.docs.disputes.s2Title": "Markiere die Prüfung.",
+  "admin.docs.disputes.s2Text":
+    "Wähle In Prüfung markieren, sobald du startest, damit das Team sieht, dass der Fall bearbeitet wird.",
+  "admin.docs.disputes.s3Title": "Wähle das Ergebnis.",
+  "admin.docs.disputes.s3Text":
+    "Käufer gewinnt erstattet über Stripe und storniert die Auszahlung. Dienstleister gewinnt gibt die Treuhand frei. Abgebrochen lässt die Bestellung unverändert.",
+  "admin.docs.disputes.s4Title": "Halte den Grund fest.",
+  "admin.docs.disputes.s4Text":
+    "Füge eine interne Notiz hinzu und bestätige. Käufer gewinnt fehlt ohne erstattbare Zahlung, Dienstleister gewinnt braucht eine Bestellung, die auf Abschluss wartet.",
+  "admin.docs.disputes.note":
+    "Eine Rückerstattung oder Freigabe lässt sich hier nicht rückgängig machen; prüfe den Hinweis im Dialog vor dem Bestätigen.",
+
+  "admin.docs.withdrawals.title": "Dienstleister auszahlen",
+  "admin.docs.withdrawals.summary":
+    "Auszahlungsanfragen werden erst freigegeben und dann als bezahlt markiert, mit der Überweisungsreferenz.",
+  "admin.docs.withdrawals.s1Title": "Filtere die Anfragen.",
+  "admin.docs.withdrawals.s1Text":
+    "Öffne Auszahlungen und filtere Angefordert, um zu sehen, was wartet.",
+  "admin.docs.withdrawals.s2Title": "Gib zuerst frei.",
+  "admin.docs.withdrawals.s2Text":
+    "Wähle Freigeben und ergänze optional eine Notiz. Die Anfrage wechselt zu In Bearbeitung.",
+  "admin.docs.withdrawals.s3Title": "Markiere als bezahlt.",
+  "admin.docs.withdrawals.s3Text":
+    "Wähle Als bezahlt markieren, trage die Stripe-Test-Referenz ein und bestätige.",
+  "admin.docs.withdrawals.s4Title": "Lehne mit Grund ab.",
+  "admin.docs.withdrawals.s4Text":
+    "Wenn eine Anfrage nicht ausgezahlt werden kann, wähle Ablehnen und erkläre warum, damit der Dienstleister weiß, was zu ändern ist.",
+  "admin.docs.withdrawals.note":
+    "Freigeben bewegt kein Geld. Erst Als bezahlt markieren hält die Auszahlung fest.",
 };
 
 export default messages;

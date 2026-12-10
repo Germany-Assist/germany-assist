@@ -1047,157 +1047,157 @@ const messages = {
   "provider.verification.removeFile": "Datei entfernen",
   "provider.verification.underReviewSuccess": "Dein Antrag ist jetzt in Prüfung.",
 
-  // Guide
-  "provider.guide.title": "Leitfaden & Tutorials",
-  "provider.guide.subtitle":
-    "Alles, was du brauchst, um deine Leistungen auf Germany Assist einzurichten, zu verwalten und auszubauen.",
-  "provider.guide.welcome": "Willkommen im Dienstleister-Leitfaden",
-  "provider.guide.intro":
-    "Folge den Schritten unten, um loszulegen. Jedes Kapitel dauert wenige Minuten und verlinkt direkt auf die Seite, auf der du handeln kannst.",
-  "provider.guide.chapters": "Kapitel",
-  "provider.guide.steps": "Schritte",
-  "provider.guide.readTime": "Lesezeit",
-  "provider.guide.readTimeValue": "~20 Min.",
-  "provider.guide.quickTitle": "Schnellstart — 4 Schritte zum Livegang",
-  "provider.guide.quickHint": "Dein schnellster Weg zur ersten Bestellung",
-  "provider.guide.stepLabel": "SCHRITT 0{number}",
-  "provider.guide.stepCount": "{count} Schritte",
-  "provider.guide.helpTitle": "Brauchst du noch Hilfe?",
-  "provider.guide.helpHint":
-    "Wir antworten in der Regel innerhalb eines Werktags",
-  "provider.guide.helpText":
-    "Nutze „Problem melden“ in deinem Dashboard oder schreibe dem Support-Team direkt.",
-  "provider.guide.openSettings": "Einstellungen öffnen",
-  "provider.guide.reportProblem": "Problem melden",
-  "provider.guide.quickProfileTitle": "Profil vervollständigen",
-  "provider.guide.quickProfileText":
-    "Füge Foto, Bio, Kontaktdaten und Expertise hinzu.",
-  "provider.guide.quickVerificationTitle": "Verifizieren lassen",
-  "provider.guide.quickVerificationText":
-    "Reiche deinen Ausweis und deine beruflichen Nachweise zur Prüfung ein.",
-  "provider.guide.quickServicesTitle": "Leistung hinzufügen",
-  "provider.guide.quickServicesText":
-    "Erstelle deine erste Leistung mit Preis- und Lieferdetails.",
-  "provider.guide.quickPayoutTitle": "Auszahlungen einrichten",
-  "provider.guide.quickPayoutText":
-    "Füge deine Bankdaten hinzu, um Auszahlungen zu erhalten.",
-  "provider.guide.gettingStarted.title": "Erste Schritte",
-  "provider.guide.gettingStarted.subtitle":
-    "Die vier Schritte zum Livegang",
-  "provider.guide.gettingStarted.s1Title": "Profil vervollständigen",
-  "provider.guide.gettingStarted.s1Text":
-    "Füge ein professionelles Foto, eine Bio mit 100–250 Wörtern, deine Sprachen und die Städte hinzu, in denen du tätig bist. Profile mit Foto konvertieren deutlich besser.",
-  "provider.guide.gettingStarted.s2Title": "Verifizieren lassen",
-  "provider.guide.gettingStarted.s2Text":
-    "Lade einen amtlichen Ausweis und die Nachweise für jede Kategorie hoch, in der du tätig bist. Die Verifizierung schaltet das Verifiziert-Badge und höhere Sichtbarkeit frei.",
-  "provider.guide.gettingStarted.s3Title": "Erste Leistung hinzufügen",
-  "provider.guide.gettingStarted.s3Text":
-    "Wähle die spezifischste Kategorie, schreibe einen klaren Leistungsumfang und setze eine realistische Lieferfrist. Du kannst bis zu 20 aktive Leistungen haben.",
-  "provider.guide.gettingStarted.s4Title": "Auszahlungen einrichten",
-  "provider.guide.gettingStarted.s4Text":
-    "Füge deine Bankdaten unter Einstellungen → Zahlung & Abrechnung hinzu. Die Mindestauszahlung beträgt 50 € und Überweisungen dauern 1–3 Werktage.",
-  "provider.guide.gettingStarted.link": "Zum Dashboard",
-  "provider.guide.profile.title": "Profil einrichten",
-  "provider.guide.profile.subtitle":
-    "Foto, Bio, Fähigkeiten, Sprachen & Kontaktdaten",
-  "provider.guide.profile.s1Title": "Professionelles Foto hochladen",
-  "provider.guide.profile.s1Text":
-    "Verwende ein klares quadratisches Porträtfoto mit mindestens 400×400 px. Ein professionelles Foto stärkt das Vertrauen der Kunden.",
-  "provider.guide.profile.s2Title": "Überzeugende Bio schreiben",
-  "provider.guide.profile.s2Text":
-    "Beschreibe deine Erfahrung, Spezialgebiete und was dich in 100–250 Wörtern einzigartig macht. Nenne konkrete Städte und Jahre an Erfahrung in Deutschland.",
-  "provider.guide.profile.s3Title": "Kontaktdaten aktuell halten",
-  "provider.guide.profile.s3Text":
-    "Kunden nutzen deine E-Mail und Telefonnummer, um Bestellungen abzustimmen. Aktualisiere sie unter Mein Profil → Profil bearbeiten.",
-  "provider.guide.profile.link": "Profil öffnen",
-  "provider.guide.services.title": "Leistungen verwalten",
-  "provider.guide.services.subtitle":
-    "Kategorie, Preis, Beschreibung & Lieferung",
-  "provider.guide.services.s1Title": "Richtige Kategorie wählen",
-  "provider.guide.services.s1Text":
-    "Wähle die spezifischste Kategorie. Eine korrekte Kategorisierung verbessert die Sichtbarkeit in Kundensuchen.",
-  "provider.guide.services.s2Title": "Faire Preise festlegen",
-  "provider.guide.services.s2Text":
-    "Verwende gestaffelte Varianten (Basis / Standard / Premium) für einmalige Leistungen oder Zeitplanstufen für Kurse.",
-  "provider.guide.services.s3Title": "Veröffentlichung beantragen",
-  "provider.guide.services.s3Text":
-    "Entwürfe und abgelehnte Leistungen können zur Prüfung eingereicht werden. Nach der Genehmigung werden sie im Marktplatz sichtbar.",
-  "provider.guide.services.s4Title": "Bei Auslastung pausieren",
-  "provider.guide.services.s4Text":
-    "Blende eine Leistung vorübergehend aus, ohne ihre Bewertungen oder Bestellhistorie zu verlieren. Setze sie jederzeit fort.",
-  "provider.guide.services.link": "Meine Leistungen öffnen",
-  "provider.guide.orders.title": "Bestellungen & Lieferung",
-  "provider.guide.orders.subtitle":
-    "Von der Aufgabe bis zur Zahlungsfreigabe",
-  "provider.guide.orders.s1Title": "Schnell annehmen",
-  "provider.guide.orders.s1Text":
-    "Neue Bestellungen sollten zügig geprüft werden — wiederholte Verzögerungen wirken sich auf dein Ranking aus.",
-  "provider.guide.orders.s2Title": "Vor der Frist liefern",
-  "provider.guide.orders.s2Text":
-    "Übermittle die Lieferung auf der Seite Bestellungen, sobald alle Dateien und Hinweise im Bestellchat sind.",
-  "provider.guide.orders.s3Title": "14-tägiges Prüfungsfenster",
-  "provider.guide.orders.s3Text":
-    "Der Kunde hat 14 Tage Zeit für Freigabe oder Streitfall. Erfolgt keine Aktion, wird die Zahlung automatisch freigegeben.",
-  "provider.guide.orders.s4Title":
-    "Kommunikation auf der Plattform halten",
-  "provider.guide.orders.s4Text":
-    "Alle Nachrichten werden aufgezeichnet, was dich während eines Streitfalls schützt.",
-  "provider.guide.orders.link": "Bestellungen öffnen",
-  "provider.guide.finance.title": "Finanzen & Auszahlungen",
-  "provider.guide.finance.subtitle":
-    "Guthaben, Treuhand und Auszahlungen",
-  "provider.guide.finance.s1Title": "Treuhand verstehen",
-  "provider.guide.finance.s1Text":
-    "Kundenzahlungen werden sicher verwahrt, bis du lieferst und das Prüfungsfenster endet.",
-  "provider.guide.finance.s2Title": "Guthaben auszahlen",
-  "provider.guide.finance.s2Text":
-    "Fordere eine Auszahlung unter Finanzen an. Mindestens 50 €, keine Bearbeitungsgebühr.",
-  "provider.guide.finance.s3Title": "Jede Transaktion verfolgen",
-  "provider.guide.finance.s3Text":
-    "Brutto- und Nettobeträge, Auszahlungsreferenzen und Quittungen werden für deine Steuerunterlagen aufbewahrt.",
-  "provider.guide.finance.link": "Finanzen öffnen",
-  "provider.guide.verification.title": "Verifizierung & Badges",
-  "provider.guide.verification.subtitle":
-    "Identität, Nachweise und Kategoriezugang",
-  "provider.guide.verification.s1Title": "Identitätsverifizierung",
-  "provider.guide.verification.s1Text":
-    "Lade einen gültigen Reisepass oder Personalausweis hoch (PDF, JPG oder PNG, max. 5 MB).",
-  "provider.guide.verification.s2Title": "Kategorienachweise",
-  "provider.guide.verification.s2Text":
-    "Deutschlehrkräfte können die Badges Zertifizierte Lehrkraft oder Prüfer/in erhalten. Übersetzer/innen können das Badge Beeidigte/r Übersetzer/in beantragen.",
-  "provider.guide.verification.s3Title": "Dokumente gültig halten",
-  "provider.guide.verification.s3Text":
-    "Abgelaufene Dokumente pausieren die Sichtbarkeit, bis sie erneut hochgeladen werden. Achte auf die Hinweise im Verifizierungszentrum.",
-  "provider.guide.verification.link":
-    "Verifizierungszentrum öffnen",
-  "provider.guide.messages.title": "Nachrichten",
-  "provider.guide.messages.subtitle":
-    "Kundenkommunikation und Antwortquote",
-  "provider.guide.messages.s1Title": "Innerhalb von 24 Std. antworten",
-  "provider.guide.messages.s1Text":
-    "Eine hohe Antwortquote verbessert die Sichtbarkeit in Suchergebnissen.",
-  "provider.guide.messages.s2Title": "Willkommensnachricht senden",
-  "provider.guide.messages.s2Text":
-    "Kläre Erwartungen, sobald du eine Bestellung annimmst.",
-  "provider.guide.messages.s3Title": "Dateien im Thread teilen",
-  "provider.guide.messages.s3Text":
-    "Halte Dokumente, Checklisten und Hinweise an einem Ort.",
-  "provider.guide.messages.link": "Nachrichten öffnen",
-  "provider.guide.settings.title": "Kontoeinstellungen",
-  "provider.guide.settings.subtitle":
-    "Sicherheit, Benachrichtigungen und Region",
-  "provider.guide.settings.s1Title":
-    "Zwei-Faktor-Authentifizierung aktivieren",
-  "provider.guide.settings.s1Text":
-    "Schütze deine Einnahmen und persönlichen Daten mit einer Authenticator-App oder SMS.",
-  "provider.guide.settings.s2Title": "Benachrichtigungen abstimmen",
-  "provider.guide.settings.s2Text":
-    "Wähle, welche Bestell-, Streitfall- und Auszahlungshinweise in deinem Posteingang landen.",
-  "provider.guide.settings.s3Title": "Zeitzone festlegen",
-  "provider.guide.settings.s3Text":
-    "Fristen und Sitzungszeiten werden in deiner lokalen Zeitzone angezeigt.",
-  "provider.guide.settings.link": "Einstellungen öffnen",
+  // Documentation
+  "provider.docs.eyebrow": "Dienstleister",
+  "provider.docs.title": "Dienstleister-Abläufe",
+  "provider.docs.summary":
+    "Das Arbeitshandbuch für dein Portal: jede Aktion, die Seite dahinter und die Reihenfolge, in der du sie ausführst.",
+  "provider.docs.scope": "Dienstleister-Portal",
+  "provider.docs.group.start": "Hier starten",
+  "provider.docs.group.work": "Arbeit",
+  "provider.docs.group.money": "Finanzen",
+  "provider.docs.group.account": "Konto",
+  "provider.docs.help.title": "Noch nicht weitergekommen?",
+  "provider.docs.help.text":
+    "Schicke dem Support die Seite und was du tun wolltest; der Bericht enthält die aktuelle URL.",
+  "provider.docs.help.label": "Problem melden",
 
+  "provider.docs.dashboard.title": "Starte mit deinem Dashboard",
+  "provider.docs.dashboard.summary":
+    "Die Startseite macht aus Bestellungen, Leistungen und Guthaben die nächste Aufgabe.",
+  "provider.docs.dashboard.s1Title": "Lies Handlungsbedarf.",
+  "provider.docs.dashboard.s1Text":
+    "Ausstehende Annahmen, aktive Bestellungen und offene Streitfälle stehen zuerst. Wähle eine Zeile, um die Bestellung oder den Streitfall zu öffnen.",
+  "provider.docs.dashboard.s2Title": "Prüfe die Geldkarten.",
+  "provider.docs.dashboard.s2Text":
+    "Verfügbares Guthaben kannst du auszahlen. Ausstehende Einnahmen liegen noch in der Treuhand.",
+  "provider.docs.dashboard.s3Title": "Nutze eine Schnellaktion.",
+  "provider.docs.dashboard.s3Text":
+    "Leistung hinzufügen, Events ansehen, Kunden einladen oder Geld auszahlen – ohne die Seitenleiste zu durchsuchen.",
+  "provider.docs.dashboard.note":
+    "Das Badge im Verifizierungszentrum erscheint, wenn ein Dokument oder eine Kategorie Aufmerksamkeit braucht.",
+
+  "provider.docs.verification.title": "Lass dich verifizieren",
+  "provider.docs.verification.summary":
+    "Identitäts- und Kategoriedokumente schalten das Verifiziert-Badge und die Kategorien frei, die du verkaufen kannst.",
+  "provider.docs.verification.s1Title": "Wähle den Typ.",
+  "provider.docs.verification.s1Text":
+    "Reiche im Verifizierungszentrum Identitätsdokumente oder einen Kategorienachweis als PDF, JPG oder PNG unter 5 MB ein.",
+  "provider.docs.verification.s2Title": "Wähle Nachweis und Rolle.",
+  "provider.docs.verification.s2Text":
+    "Wähle für eine Kategorie den Nachweis und lege ihn als primär oder sekundär fest. Nur ein primärer Nachweis pro Kategorie.",
+  "provider.docs.verification.s3Title": "Einreichen und verfolgen.",
+  "provider.docs.verification.s3Text":
+    "Reiche zur Prüfung ein. Status und Prüfnotiz erscheinen an der Anfrage; bei Änderungswünschen lädst du einen Ersatz hoch.",
+  "provider.docs.verification.note":
+    "Badges werden automatisch vergeben, wenn der passende Nachweis freigegeben ist; du kannst kein Badge separat beantragen.",
+
+  "provider.docs.services.title": "Leistung veröffentlichen und verwalten",
+  "provider.docs.services.summary":
+    "Eine Leistung geht von Entwurf über Prüfung zu live – und du kannst sie jederzeit pausieren.",
+  "provider.docs.services.s1Title": "Erstelle die Leistung.",
+  "provider.docs.services.s1Text":
+    "Wähle Leistung hinzufügen und dann Leistung für ein einmaliges Angebot oder Kurs für Termin-Kohorten.",
+  "provider.docs.services.s2Title": "Beschreibe das Angebot.",
+  "provider.docs.services.s2Text":
+    "Ergänze Medien, Titel, Kategorie, Preis, Umfang und Lieferzeit. Nur Kategorien mit freigegebener Verifizierung sind wählbar.",
+  "provider.docs.services.s3Title": "Beantrage die Veröffentlichung.",
+  "provider.docs.services.s3Text":
+    "Reiche die Leistung im letzten Schritt zur Prüfung ein. Das Germany-Assist-Team prüft sie, bevor sie in der Suche erscheint.",
+  "provider.docs.services.s4Title": "Verwalte sie im Alltag.",
+  "provider.docs.services.s4Text":
+    "Unter Meine Leistungen kannst du bearbeiten, pausieren, fortsetzen, teilen oder archivieren. Eine abgelehnte Leistung zeigt den Grund.",
+  "provider.docs.services.note":
+    "Kurs-Kohorten entstehen im Leistungseditor und werden über die Zeitpläne-Karte der Leistung geöffnet.",
+
+  "provider.docs.orders.title": "Bestellung annehmen und liefern",
+  "provider.docs.orders.summary":
+    "Bei jeder Bestellung liegen zwei Entscheidungen bei dir: annehmen und dann liefern.",
+  "provider.docs.orders.s1Title": "Annehmen oder ablehnen.",
+  "provider.docs.orders.s1Text":
+    "Neue Bestellungen stehen unter Ausstehend. Bestellung annehmen startet die Arbeit; Ablehnen verlangt einen Grund und erstattet den Kunden.",
+  "provider.docs.orders.s2Title": "Mit Kontext liefern.",
+  "provider.docs.orders.s2Text":
+    "Wähle bei einer aktiven Bestellung Liefern, ergänze eine Liefernotiz und bestätige. Die Notiz wird im Bestellchat gepostet.",
+  "provider.docs.orders.s3Title": "Stornierung bearbeiten.",
+  "provider.docs.orders.s3Text":
+    "Wenn der Kunde storniert, kannst du mit optionaler Notiz zustimmen und erstatten oder die Bestellung behalten.",
+  "provider.docs.orders.note":
+    "Zeitplan-Bestellungen verlinken aus derselben Zeile direkt in den Kohorten-Arbeitsbereich.",
+
+  "provider.docs.messages.title": "Mit Kunden sprechen",
+  "provider.docs.messages.summary":
+    "Bestellkontext, Dateien und Anrufe bleiben in einem Gespräch.",
+  "provider.docs.messages.s1Title": "Öffne den richtigen Thread.",
+  "provider.docs.messages.s1Text":
+    "Suche Kunden oder öffne ein Gespräch aus einer Bestellung. Bestell-Badge und Bestellung ansehen halten den Kontext sichtbar.",
+  "provider.docs.messages.s2Title": "Antworte mit Dateien.",
+  "provider.docs.messages.s2Text":
+    "Schreibe bis zu 1000 Zeichen, hänge bis zu fünf Dateien an und sende. Enter sendet die Nachricht.",
+  "provider.docs.messages.s3Title": "Rufe aus dem Thread an.",
+  "provider.docs.messages.s3Text":
+    "Die Telefontaste startet einen Anruf im Browser; der Anruf wird im selben Gespräch protokolliert.",
+
+  "provider.docs.disputes.title": "Auf einen Streitfall antworten",
+  "provider.docs.disputes.summary":
+    "Deine Antwort und Belege prüft ein Admin, bevor über die Bestellung entschieden wird.",
+  "provider.docs.disputes.s1Title": "Lies die Forderung.",
+  "provider.docs.disputes.s1Text":
+    "Öffne Streitfälle und lies Grund, Beschreibung des Kunden und die zugehörige Bestellung.",
+  "provider.docs.disputes.s2Title": "Schreibe sachlich.",
+  "provider.docs.disputes.s2Text":
+    "Zwischen 2 und 500 Zeichen: was geliefert wurde, wann und was der Kunde erhalten hat.",
+  "provider.docs.disputes.s3Title": "Füge Belege an.",
+  "provider.docs.disputes.s3Text":
+    "Hänge bis zu fünf Dateien an, etwa Liefernotizen, Screenshots oder Dokumente, und sende die Antwort.",
+  "provider.docs.disputes.s4Title": "Aktualisiere bei Bedarf.",
+  "provider.docs.disputes.s4Text":
+    "Solange der Streitfall offen ist, kannst du die Antwort überarbeiten. Die Admin-Entscheidung erscheint auf der Karte.",
+  "provider.docs.disputes.note":
+    "Nur Kunden können einen Streitfall eröffnen; Dienstleister antworten.",
+
+  "provider.docs.finance.title": "Bezahlt werden und auszahlen",
+  "provider.docs.finance.summary":
+    "Die Treuhand gibt Guthaben frei, und Auszahlungen starten hier.",
+  "provider.docs.finance.s1Title": "Richte das Auszahlungskonto ein.",
+  "provider.docs.finance.s1Text":
+    "Trage Kontoinhaber, Bankname und IBAN vor der ersten Auszahlung unter Einstellungen → Zahlung & Abrechnung ein.",
+  "provider.docs.finance.s2Title": "Beantrage eine Auszahlung.",
+  "provider.docs.finance.s2Text":
+    "Wähle Geld auszahlen, gib einen Betrag bis zu deinem verfügbaren Guthaben ein und bestätige. Minimum 50 €, ohne Gebühr.",
+  "provider.docs.finance.s3Title": "Behalte den Nachweis.",
+  "provider.docs.finance.s3Text":
+    "Transaktionen zeigen Brutto- und Nettobeträge. Drucke eine Quittung pro Zeile oder exportiere das gesamte Journal als CSV.",
+  "provider.docs.finance.note":
+    "Eine Auszahlung lässt sich stornieren, solange ihr Status Angefordert ist.",
+
+  "provider.docs.profile.title": "Öffentliches Profil vervollständigen",
+  "provider.docs.profile.summary":
+    "Kunden sehen diese Seite vor der Buchung – halte die Geschäftsdaten aktuell.",
+  "provider.docs.profile.s1Title": "Bearbeite das Wesentliche.",
+  "provider.docs.profile.s1Text":
+    "Wähle Profil bearbeiten und aktualisiere Anzeigename, Bio, E-Mail, Telefon und Anbietertyp.",
+  "provider.docs.profile.s2Title": "Vervollständige die Rechtseinheit.",
+  "provider.docs.profile.s2Text":
+    "Ergänze eingetragenen Firmennamen, Registernummer, USt-IdNr., Stadt, Land, Zeitzone und eingetragene Adresse.",
+  "provider.docs.profile.s3Title": "Teilen und Vollständigkeit prüfen.",
+  "provider.docs.profile.s3Text":
+    "Profil teilen kopiert deinen öffentlichen Link. Die Checkliste zeigt, was noch fehlt.",
+  "provider.docs.profile.note":
+    "Nur das Inhaberkonto kann Profiländerungen speichern; Teammitglieder können das Profil ansehen.",
+
+  "provider.docs.settings.title": "Konto sichern und einrichten",
+  "provider.docs.settings.summary":
+    "Sicherheit, Hinweise, Auszahlungsdaten und Region liegen unter Einstellungen.",
+  "provider.docs.settings.s1Title": "Aktiviere Zwei-Faktor-Authentifizierung.",
+  "provider.docs.settings.s1Text":
+    "Richte die Authenticator-App ein, gib den sechsstelligen Code ein und verwahre die Wiederherstellungscodes.",
+  "provider.docs.settings.s2Title": "Wähle deine Hinweise.",
+  "provider.docs.settings.s2Text":
+    "Sechs Schalter steuern Streitfälle, Bestellungen, Auszahlungen, Verifizierung, Nachrichten und Leistung. Jede Änderung wird sofort gespeichert.",
+  "provider.docs.settings.s3Title": "Setze Auszahlung und Region.",
+  "provider.docs.settings.s3Text":
+    "Speichere Kontoinhaber, Bank und IBAN unter Zahlung & Abrechnung; lege Sprache und Zeitzone unter Sprache & Region fest.",
   // Timelines
   "provider.workspace.timelines": "Timelines",
   "provider.workspace.timelinesHint":

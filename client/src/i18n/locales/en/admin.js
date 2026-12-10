@@ -328,16 +328,162 @@ const messages = {
   "admin.disputes.tab.resolved": "Resolved",
   "admin.verification.type.badge": "Badge",
   "admin.docs.eyebrow": "Super admin",
-  "admin.docs.description": "The complete product and operations guide, rendered from the repository README.",
-  "admin.docs.updated": "Updated {date}",
-  "admin.docs.download": "Download Markdown",
-  "admin.docs.print": "Print",
-  "admin.docs.github": "Open on GitHub",
-  "admin.docs.loading": "Loading documentation…",
-  "admin.docs.loadError": "Documentation could not be loaded.",
-  "admin.docs.loadErrorHint": "Check that the server can read readme.md, then try again.",
-  "admin.docs.empty": "Documentation is empty.",
-  "admin.docs.toc": "On this page",
+  "admin.docs.title": "Admin operations",
+  "admin.docs.summary":
+    "Every decision this dashboard puts in your hands, written as a runbook: what to open, what to check, and what changes when you press the button.",
+  "admin.docs.scope": "Dashboard actions",
+  "admin.docs.group.start": "Start here",
+  "admin.docs.group.people": "People",
+  "admin.docs.group.marketplace": "Marketplace",
+  "admin.docs.group.money": "Money",
+
+  "admin.docs.overview.title": "Start with the overview",
+  "admin.docs.overview.summary":
+    "The landing page shows what needs a decision before you open any other tab.",
+  "admin.docs.overview.s1Title": "Work the approval queue.",
+  "admin.docs.overview.s1Text":
+    "Pending service approvals and verification requests are listed in the action panel. Select one to jump straight to that queue.",
+  "admin.docs.overview.s2Title": "Read the four headline numbers.",
+  "admin.docs.overview.s2Text":
+    "Services, orders, users and platform finance show live totals. Each card opens the section behind it.",
+  "admin.docs.overview.s3Title": "Leave the queue at zero.",
+  "admin.docs.overview.s3Text":
+    "When the panel reads All clear, nothing is waiting on an admin decision. Withdrawals and disputes sit in the last sidebar group.",
+  "admin.docs.overview.note":
+    "The bell in the top bar collects the same approval links, so you can start from a notification instead.",
+
+  "admin.docs.users.title": "Find and verify an account",
+  "admin.docs.users.summary":
+    "Search the registry, narrow by verification state, and confirm the person behind the account.",
+  "admin.docs.users.s1Title": "Search before you act.",
+  "admin.docs.users.s1Text":
+    "Enter a name or email in Search users, then narrow the list with All Users, Unverified or Verified.",
+  "admin.docs.users.s2Title": "Read the whole row.",
+  "admin.docs.users.s2Text":
+    "Identity, contact details, join date and verification state sit in one row. View opens the full user record in a new tab.",
+  "admin.docs.users.s3Title": "Verify the account.",
+  "admin.docs.users.s3Text":
+    "Select Verify on an unverified row. The check is applied immediately, so confirm you picked the right person.",
+  "admin.docs.users.note":
+    "This marks the account as verified. Provider documents are reviewed separately under Verification Requests.",
+
+  "admin.docs.providers.title": "Create a service provider",
+  "admin.docs.providers.summary":
+    "Set up the organisation and its first login, then hand the credentials over.",
+  "admin.docs.providers.s1Title": "Open the form.",
+  "admin.docs.providers.s1Text":
+    "In the sidebar, open Service Providers, then New Service Provider.",
+  "admin.docs.providers.s2Title": "Describe the organisation.",
+  "admin.docs.providers.s2Text":
+    "Add the organisation name, a short tagline and the full description that will appear on the public profile.",
+  "admin.docs.providers.s3Title": "Add the first login.",
+  "admin.docs.providers.s3Text":
+    "Enter the contact email, phone number and a password for the provider's first sign-in.",
+  "admin.docs.providers.s4Title": "Save and hand over.",
+  "admin.docs.providers.s4Text":
+    "Select Save Profile. The new account can sign in to the provider dashboard with those credentials.",
+  "admin.docs.providers.note":
+    "The form opens with sample values; replace every field before saving.",
+
+  "admin.docs.verification.title": "Review verification requests",
+  "admin.docs.verification.summary":
+    "Check the documents behind identity, category and badge requests, then record a decision.",
+  "admin.docs.verification.s1Title": "Filter the queue.",
+  "admin.docs.verification.s1Text":
+    "Open Verification Requests and choose a verification type, plus Pending, Approved or Rejected.",
+  "admin.docs.verification.s2Title": "Open every attachment.",
+  "admin.docs.verification.s2Text":
+    "Read the uploaded document or image from the row. Approve only what you can see and match to the provider.",
+  "admin.docs.verification.s3Title": "Decide or ask for changes.",
+  "admin.docs.verification.s3Text":
+    "Approve accepts the request. Reject requires a reason. Leave a note sets Admin requested changes so the provider can resubmit.",
+  "admin.docs.verification.note":
+    "Write notes for the provider to read: the decision and the note appear in their Verification Centre.",
+
+  "admin.docs.services.title": "Approve or reject a service",
+  "admin.docs.services.summary":
+    "Every provider listing passes through this queue before it can appear to clients.",
+  "admin.docs.services.s1Title": "Find the listing.",
+  "admin.docs.services.s1Text":
+    "Filter Service by Pending, or search by title when the queue is long.",
+  "admin.docs.services.s2Title": "Audit before deciding.",
+  "admin.docs.services.s2Text":
+    "Select View to open the read-only admin profile with provider, pricing, description and media.",
+  "admin.docs.services.s3Title": "Approve it.",
+  "admin.docs.services.s3Text":
+    "Select Approve, then Confirm Approval. The listing becomes live for clients.",
+  "admin.docs.services.s4Title": "Or reject it with a reason.",
+  "admin.docs.services.s4Text":
+    "Select Reject and write what the provider must fix. The reason stays in History for the next review.",
+  "admin.docs.services.note":
+    "Drafts are not in the approval queue; only submitted listings wait for a decision.",
+
+  "admin.docs.orders.title": "Inspect an order",
+  "admin.docs.orders.summary":
+    "Use the order table to see what was bought, by whom, and which journey it belongs to.",
+  "admin.docs.orders.s1Title": "Sort the table.",
+  "admin.docs.orders.s1Text":
+    "Select a column heading to sort. The row shows service, buyer, provider, amount and status.",
+  "admin.docs.orders.s2Title": "Open the context.",
+  "admin.docs.orders.s2Text":
+    "Use the row menu to open View Service or View Timeline in a new tab.",
+  "admin.docs.orders.s3Title": "Move money elsewhere.",
+  "admin.docs.orders.s3Text":
+    "Refunds and escrow decisions live in Disputes. Provider payouts are handled in Withdrawals.",
+
+  "admin.docs.events.title": "Publish a platform event",
+  "admin.docs.events.summary":
+    "Events are free, recorded sessions that appear to both clients and providers.",
+  "admin.docs.events.s1Title": "Create the session.",
+  "admin.docs.events.s1Text":
+    "Select Create event and give it a title of up to 80 characters and a description of at least 100.",
+  "admin.docs.events.s2Title": "Set the schedule.",
+  "admin.docs.events.s2Text":
+    "Choose the date, start time, timezone and registration deadline. The deadline must fall on or before the event date.",
+  "admin.docs.events.s3Title": "Add the room.",
+  "admin.docs.events.s3Text":
+    "Paste the meeting link, set the participant cap and optionally add a thumbnail and attendee notes.",
+  "admin.docs.events.s4Title": "Publish and manage.",
+  "admin.docs.events.s4Text":
+    "Publish event makes it visible immediately. Mark completed, cancel, archive or reactivate it from the same row.",
+  "admin.docs.events.note":
+    "Pricing is fixed at FREE — €0.00; events cannot be sold from this form.",
+
+  "admin.docs.disputes.title": "Resolve a dispute",
+  "admin.docs.disputes.summary":
+    "A dispute freezes the order's escrow until you record a decision and the reasoning behind it.",
+  "admin.docs.disputes.s1Title": "Read the claim.",
+  "admin.docs.disputes.s1Text":
+    "Open Disputes and read the reason, the client's description and the provider's response with any attachments.",
+  "admin.docs.disputes.s2Title": "Mark it in review.",
+  "admin.docs.disputes.s2Text":
+    "Select Mark in review once you start investigating, so the team can see the claim is being handled.",
+  "admin.docs.disputes.s3Title": "Choose the outcome.",
+  "admin.docs.disputes.s3Text":
+    "Buyer wins refunds the buyer through Stripe and cancels the provider payout. Provider wins releases escrow. Cancelled keeps the order as it is.",
+  "admin.docs.disputes.s4Title": "Record why.",
+  "admin.docs.disputes.s4Text":
+    "Add an internal note and confirm. Buyer wins is unavailable without a refundable payment, and Provider wins needs an order awaiting completion.",
+  "admin.docs.disputes.note":
+    "A refund or release cannot be undone from this screen; check the warning in the dialog before confirming.",
+
+  "admin.docs.withdrawals.title": "Pay out a provider",
+  "admin.docs.withdrawals.summary":
+    "Payout requests are approved first and marked paid second, with the transfer reference recorded.",
+  "admin.docs.withdrawals.s1Title": "Filter the requests.",
+  "admin.docs.withdrawals.s1Text":
+    "Open Withdrawals and filter Requested to see what is waiting.",
+  "admin.docs.withdrawals.s2Title": "Approve first.",
+  "admin.docs.withdrawals.s2Text":
+    "Select Approve and add an optional note. The request moves to Processing.",
+  "admin.docs.withdrawals.s3Title": "Mark it paid.",
+  "admin.docs.withdrawals.s3Text":
+    "Select Mark paid, enter the Stripe test payout reference and confirm.",
+  "admin.docs.withdrawals.s4Title": "Reject with a reason.",
+  "admin.docs.withdrawals.s4Text":
+    "If a request cannot be paid, select Reject and explain why so the provider knows what to change.",
+  "admin.docs.withdrawals.note":
+    "Approving does not move money. Mark paid is the step that records the payout.",
 };
 
 export default messages;

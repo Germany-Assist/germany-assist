@@ -4,57 +4,64 @@ import {
   expectNoHorizontalScroll,
 } from "./support/mocks.js";
 
-const README = `# Platform guide
-
-Everything a super admin needs to run Germany Assist.
-
-## Money
-
-Payments settle to the platform balance and providers are paid manually.
-
-| Step | Owner |
-| --- | --- |
-| Accept order | Provider |
-| Confirm delivery | Client |
-
-\`\`\`bash
-npm run test:e2e
-\`\`\`
-`;
-
 test.describe("platform documentation", () => {
-  test("super admin can read the rendered README", async ({ page }) => {
+  test("super admin reads the operations manual", async ({ page }) => {
     await installApiMocks(page, { role: "super_admin" });
-    await page.route("**/api/docs/readme", (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          content: README,
-          updatedAt: "2026-12-09T12:00:00.000Z",
-          filename: "readme.md",
-        }),
-      }),
-    );
-
     await page.goto("/dashboard/documentation");
 
     await expect(
-      page.getByRole("heading", { level: 1, name: /platform guide/i }),
+      page.getByRole("heading", { level: 1, name: /admin operations/i }),
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", { level: 2, name: /money/i }),
+      page.getByRole("heading", {
+        level: 2,
+        name: /start with the overview/i,
+      }),
     ).toBeVisible();
-    const width = page.viewportSize()?.width || 1280;
-    if (width >= 1280) {
-      await expect(
-        page.getByRole("navigation", { name: /on this page/i }),
-      ).toBeVisible();
-    }
     await expect(
-      page.getByRole("button", { name: /download markdown/i }),
+      page
+        .getByRole("navigation", { name: /guide sections/i })
+        .or(page.getByRole("button", { name: /contents/i })),
     ).toBeVisible();
-    await expect(page.getByText(/accept order/i)).toBeVisible();
+    await expect(
+      page.getByText(/pending service approvals/i).first(),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /go to this page/i }).first(),
+    ).toBeVisible();
+  });
+
+  test("search narrows the manual to matching guides", async ({ page }) => {
+    await installApiMocks(page, { role: "super_admin" });
+    await page.goto("/dashboard/documentation");
+
+    await page.getByLabel(/search the guide/i).fill("stripe test payout");
+
+    await expect(
+      page.getByRole("heading", { level: 2, name: /pay out a provider/i }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", {
+        level: 2,
+        name: /start with the overview/i,
+      }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("status").filter({ hasText: /1 of 9 guides match/i }),
+    ).toBeVisible();
+
+    await page.getByLabel(/search the guide/i).fill("no-such-action");
+    await expect(
+      page.getByText(/no guide matches .no-such-action/i),
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: /^clear search$/i }).click();
+    await expect(
+      page.getByRole("heading", {
+        level: 2,
+        name: /start with the overview/i,
+      }),
+    ).toBeVisible();
   });
 
   test("regular admins do not see the documentation entry", async ({ page }) => {
@@ -68,18 +75,18 @@ test.describe("platform documentation", () => {
 
   test("documentation fits a 320px screen", async ({ page }) => {
     await installApiMocks(page, { role: "super_admin" });
-    await page.route("**/api/docs/readme", (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ content: README, updatedAt: null }),
-      }),
-    );
     await page.setViewportSize({ width: 320, height: 720 });
     await page.goto("/dashboard/documentation");
+
     await expect(
-      page.getByRole("heading", { level: 1, name: /platform guide/i }),
+      page.getByRole("heading", { level: 1, name: /admin operations/i }),
     ).toBeVisible();
+
+    await page.getByRole("button", { name: /contents/i }).click();
+    await expect(
+      page.getByRole("link", { name: /pay out a provider/i }),
+    ).toBeVisible();
+
     await expectNoHorizontalScroll(page);
   });
 });

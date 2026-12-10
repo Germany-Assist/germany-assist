@@ -1,0 +1,285 @@
+import {
+  AlertCircle,
+  Briefcase,
+  LayoutDashboard,
+  MessageSquare,
+  Settings,
+  ShieldCheck,
+  ShoppingBag,
+  UserCircle,
+  Wallet,
+} from "lucide-react";
+
+const step = (key, leadKey, textKey) => ({ key, leadKey, textKey });
+
+export const providerDocsConfig = {
+  eyebrowKey: "provider.docs.eyebrow",
+  titleKey: "provider.docs.title",
+  summaryKey: "provider.docs.summary",
+  scopeKey: "provider.docs.scope",
+  help: {
+    titleKey: "provider.docs.help.title",
+    textKey: "provider.docs.help.text",
+    labelKey: "provider.docs.help.label",
+    to: "/dashboard/report",
+  },
+  groups: [
+    {
+      id: "start",
+      titleKey: "provider.docs.group.start",
+      sections: [
+        {
+          id: "dashboard",
+          icon: LayoutDashboard,
+          titleKey: "provider.docs.dashboard.title",
+          summaryKey: "provider.docs.dashboard.summary",
+          steps: [
+            step(
+              "dashboard-1",
+              "provider.docs.dashboard.s1Title",
+              "provider.docs.dashboard.s1Text",
+            ),
+            step(
+              "dashboard-2",
+              "provider.docs.dashboard.s2Title",
+              "provider.docs.dashboard.s2Text",
+            ),
+            step(
+              "dashboard-3",
+              "provider.docs.dashboard.s3Title",
+              "provider.docs.dashboard.s3Text",
+            ),
+          ],
+          link: { to: "/dashboard" },
+          noteKey: "provider.docs.dashboard.note",
+        },
+        {
+          id: "verification",
+          icon: ShieldCheck,
+          titleKey: "provider.docs.verification.title",
+          summaryKey: "provider.docs.verification.summary",
+          steps: [
+            step(
+              "verification-1",
+              "provider.docs.verification.s1Title",
+              "provider.docs.verification.s1Text",
+            ),
+            step(
+              "verification-2",
+              "provider.docs.verification.s2Title",
+              "provider.docs.verification.s2Text",
+            ),
+            step(
+              "verification-3",
+              "provider.docs.verification.s3Title",
+              "provider.docs.verification.s3Text",
+            ),
+          ],
+          link: { to: "/dashboard/verification" },
+          noteKey: "provider.docs.verification.note",
+        },
+        {
+          id: "services",
+          icon: Briefcase,
+          titleKey: "provider.docs.services.title",
+          summaryKey: "provider.docs.services.summary",
+          steps: [
+            step(
+              "services-1",
+              "provider.docs.services.s1Title",
+              "provider.docs.services.s1Text",
+            ),
+            step(
+              "services-2",
+              "provider.docs.services.s2Title",
+              "provider.docs.services.s2Text",
+            ),
+            step(
+              "services-3",
+              "provider.docs.services.s3Title",
+              "provider.docs.services.s3Text",
+            ),
+            step(
+              "services-4",
+              "provider.docs.services.s4Title",
+              "provider.docs.services.s4Text",
+            ),
+          ],
+          link: { to: "/dashboard/services" },
+          noteKey: "provider.docs.services.note",
+        },
+      ],
+    },
+    {
+      id: "work",
+      titleKey: "provider.docs.group.work",
+      sections: [
+        {
+          id: "orders",
+          icon: ShoppingBag,
+          titleKey: "provider.docs.orders.title",
+          summaryKey: "provider.docs.orders.summary",
+          steps: [
+            step(
+              "orders-1",
+              "provider.docs.orders.s1Title",
+              "provider.docs.orders.s1Text",
+            ),
+            step(
+              "orders-2",
+              "provider.docs.orders.s2Title",
+              "provider.docs.orders.s2Text",
+            ),
+            step(
+              "orders-3",
+              "provider.docs.orders.s3Title",
+              "provider.docs.orders.s3Text",
+            ),
+          ],
+          link: { to: "/dashboard/orders" },
+          noteKey: "provider.docs.orders.note",
+        },
+        {
+          id: "messages",
+          icon: MessageSquare,
+          titleKey: "provider.docs.messages.title",
+          summaryKey: "provider.docs.messages.summary",
+          steps: [
+            step(
+              "messages-1",
+              "provider.docs.messages.s1Title",
+              "provider.docs.messages.s1Text",
+            ),
+            step(
+              "messages-2",
+              "provider.docs.messages.s2Title",
+              "provider.docs.messages.s2Text",
+            ),
+            step(
+              "messages-3",
+              "provider.docs.messages.s3Title",
+              "provider.docs.messages.s3Text",
+            ),
+          ],
+          link: { to: "/dashboard/messages" },
+        },
+        {
+          id: "disputes",
+          icon: AlertCircle,
+          titleKey: "provider.docs.disputes.title",
+          summaryKey: "provider.docs.disputes.summary",
+          steps: [
+            step(
+              "disputes-1",
+              "provider.docs.disputes.s1Title",
+              "provider.docs.disputes.s1Text",
+            ),
+            step(
+              "disputes-2",
+              "provider.docs.disputes.s2Title",
+              "provider.docs.disputes.s2Text",
+            ),
+            step(
+              "disputes-3",
+              "provider.docs.disputes.s3Title",
+              "provider.docs.disputes.s3Text",
+            ),
+            step(
+              "disputes-4",
+              "provider.docs.disputes.s4Title",
+              "provider.docs.disputes.s4Text",
+            ),
+          ],
+          link: { to: "/dashboard/disputes" },
+          noteKey: "provider.docs.disputes.note",
+        },
+      ],
+    },
+    {
+      id: "money",
+      titleKey: "provider.docs.group.money",
+      sections: [
+        {
+          id: "finance",
+          icon: Wallet,
+          titleKey: "provider.docs.finance.title",
+          summaryKey: "provider.docs.finance.summary",
+          steps: [
+            step(
+              "finance-1",
+              "provider.docs.finance.s1Title",
+              "provider.docs.finance.s1Text",
+            ),
+            step(
+              "finance-2",
+              "provider.docs.finance.s2Title",
+              "provider.docs.finance.s2Text",
+            ),
+            step(
+              "finance-3",
+              "provider.docs.finance.s3Title",
+              "provider.docs.finance.s3Text",
+            ),
+          ],
+          link: { to: "/dashboard/finance" },
+          noteKey: "provider.docs.finance.note",
+        },
+      ],
+    },
+    {
+      id: "account",
+      titleKey: "provider.docs.group.account",
+      sections: [
+        {
+          id: "profile",
+          icon: UserCircle,
+          titleKey: "provider.docs.profile.title",
+          summaryKey: "provider.docs.profile.summary",
+          steps: [
+            step(
+              "profile-1",
+              "provider.docs.profile.s1Title",
+              "provider.docs.profile.s1Text",
+            ),
+            step(
+              "profile-2",
+              "provider.docs.profile.s2Title",
+              "provider.docs.profile.s2Text",
+            ),
+            step(
+              "profile-3",
+              "provider.docs.profile.s3Title",
+              "provider.docs.profile.s3Text",
+            ),
+          ],
+          link: { to: "/dashboard/profile" },
+          noteKey: "provider.docs.profile.note",
+        },
+        {
+          id: "settings",
+          icon: Settings,
+          titleKey: "provider.docs.settings.title",
+          summaryKey: "provider.docs.settings.summary",
+          steps: [
+            step(
+              "settings-1",
+              "provider.docs.settings.s1Title",
+              "provider.docs.settings.s1Text",
+            ),
+            step(
+              "settings-2",
+              "provider.docs.settings.s2Title",
+              "provider.docs.settings.s2Text",
+            ),
+            step(
+              "settings-3",
+              "provider.docs.settings.s3Title",
+              "provider.docs.settings.s3Text",
+            ),
+          ],
+          link: { to: "/dashboard/settings" },
+        },
+      ],
+    },
+  ],
+};

@@ -1024,150 +1024,157 @@ const messages = {
   "provider.verification.removeFile": "Remove file",
   "provider.verification.underReviewSuccess": "Your application is now under review.",
 
-  // Guide
-  "provider.guide.title": "Guide & Tutorials",
-  "provider.guide.subtitle":
-    "Everything you need to set up, manage and grow your services on Germany Assist.",
-  "provider.guide.welcome": "Welcome to the Provider Guide",
-  "provider.guide.intro":
-    "Follow the steps below to get started. Each chapter takes a few minutes and links directly to the page where you can take action.",
-  "provider.guide.chapters": "Chapters",
-  "provider.guide.steps": "Steps",
-  "provider.guide.readTime": "Read time",
-  "provider.guide.readTimeValue": "~20min",
-  "provider.guide.quickTitle": "Quick start — 4 steps to go live",
-  "provider.guide.quickHint": "Your fastest path to the first order",
-  "provider.guide.stepLabel": "STEP 0{number}",
-  "provider.guide.stepCount": "{count} steps",
-  "provider.guide.helpTitle": "Still need help?",
-  "provider.guide.helpHint": "We usually reply within one business day",
-  "provider.guide.helpText":
-    "Use Report a Problem in your dashboard or email the support team directly.",
-  "provider.guide.openSettings": "Open Settings",
-  "provider.guide.reportProblem": "Report a Problem",
-  "provider.guide.quickProfileTitle": "Complete your profile",
-  "provider.guide.quickProfileText":
-    "Add your photo, bio, contact information and expertise.",
-  "provider.guide.quickVerificationTitle": "Get verified",
-  "provider.guide.quickVerificationText":
-    "Submit your ID and professional credentials for review.",
-  "provider.guide.quickServicesTitle": "Add a service",
-  "provider.guide.quickServicesText":
-    "Create your first listing with pricing and delivery details.",
-  "provider.guide.quickPayoutTitle": "Set up payouts",
-  "provider.guide.quickPayoutText":
-    "Add your bank details to receive withdrawals.",
-  "provider.guide.gettingStarted.title": "Getting started",
-  "provider.guide.gettingStarted.subtitle": "The four steps to go live",
-  "provider.guide.gettingStarted.s1Title": "Complete your profile",
-  "provider.guide.gettingStarted.s1Text":
-    "Add a professional photo, a 100–250 word bio, your languages and the cities you serve. Profiles with photos convert significantly better.",
-  "provider.guide.gettingStarted.s2Title": "Get verified",
-  "provider.guide.gettingStarted.s2Text":
-    "Upload a government ID and the credentials for each category you operate in. Verification unlocks the Verified badge and higher visibility.",
-  "provider.guide.gettingStarted.s3Title": "Add your first service",
-  "provider.guide.gettingStarted.s3Text":
-    "Choose the most specific category, write a clear scope and set a realistic delivery deadline. You can have up to 20 active listings.",
-  "provider.guide.gettingStarted.s4Title": "Set up payouts",
-  "provider.guide.gettingStarted.s4Text":
-    "Add your bank details in Settings → Payment & Billing. Minimum withdrawal is €50 and transfers take 1–3 business days.",
-  "provider.guide.gettingStarted.link": "Go to Dashboard",
-  "provider.guide.profile.title": "Profile setup",
-  "provider.guide.profile.subtitle":
-    "Photo, bio, skills, languages & contact details",
-  "provider.guide.profile.s1Title": "Upload a professional photo",
-  "provider.guide.profile.s1Text":
-    "Use a clear, square headshot of at least 400×400px. A professional photo increases client trust.",
-  "provider.guide.profile.s2Title": "Write a compelling bio",
-  "provider.guide.profile.s2Text":
-    "Describe your experience, specialties and what makes you unique in 100–250 words. Mention specific cities and years of experience in Germany.",
-  "provider.guide.profile.s3Title": "Keep contact details current",
-  "provider.guide.profile.s3Text":
-    "Clients use your email and phone to coordinate orders. Update them in My Profile → Edit profile.",
-  "provider.guide.profile.link": "Open Profile",
-  "provider.guide.services.title": "Managing services",
-  "provider.guide.services.subtitle":
-    "Category, pricing, description & delivery",
-  "provider.guide.services.s1Title": "Choose the right category",
-  "provider.guide.services.s1Text":
-    "Select the most specific category. Correct categorization improves visibility in client searches.",
-  "provider.guide.services.s2Title": "Set fair pricing",
-  "provider.guide.services.s2Text":
-    "Use tiered variants (Basic / Standard / Premium) for one-time services, or timeline levels for courses.",
-  "provider.guide.services.s3Title": "Request publish",
-  "provider.guide.services.s3Text":
-    "Drafts and rejected listings can be submitted for review. Once approved they become visible in the marketplace.",
-  "provider.guide.services.s4Title": "Pause when busy",
-  "provider.guide.services.s4Text":
-    "Temporarily hide a listing without losing its reviews or order history. Resume at any time.",
-  "provider.guide.services.link": "Open My Services",
-  "provider.guide.orders.title": "Orders & delivery",
-  "provider.guide.orders.subtitle": "From placement to payment release",
-  "provider.guide.orders.s1Title": "Accept quickly",
-  "provider.guide.orders.s1Text":
-    "New orders should be reviewed promptly — repeated delays affect your ranking.",
-  "provider.guide.orders.s2Title": "Deliver before the deadline",
-  "provider.guide.orders.s2Text":
-    "Submit the delivery from the Orders page once all files and notes are in the order chat.",
-  "provider.guide.orders.s3Title": "14-day review window",
-  "provider.guide.orders.s3Text":
-    "The client has 14 days to approve or dispute. If there is no action, payment releases automatically.",
-  "provider.guide.orders.s4Title": "Keep communication on-platform",
-  "provider.guide.orders.s4Text":
-    "All messages are recorded, which protects you during a dispute.",
-  "provider.guide.orders.link": "Open Orders",
-  "provider.guide.finance.title": "Finance & payouts",
-  "provider.guide.finance.subtitle": "Wallet, escrow and withdrawals",
-  "provider.guide.finance.s1Title": "Understand escrow",
-  "provider.guide.finance.s1Text":
-    "Client payments are held securely until you deliver and the review window closes.",
-  "provider.guide.finance.s2Title": "Withdraw your balance",
-  "provider.guide.finance.s2Text":
-    "Request a withdrawal from Finance. Minimum €50, no processing fee.",
-  "provider.guide.finance.s3Title": "Track every transaction",
-  "provider.guide.finance.s3Text":
-    "Gross and net amounts, payout references and receipts are kept for your tax records.",
-  "provider.guide.finance.link": "Open Finance",
-  "provider.guide.verification.title": "Verification & badges",
-  "provider.guide.verification.subtitle":
-    "Identity, credentials and category access",
-  "provider.guide.verification.s1Title": "Identity verification",
-  "provider.guide.verification.s1Text":
-    "Upload a valid passport or national ID (PDF, JPG or PNG, max 5MB).",
-  "provider.guide.verification.s2Title": "Category credentials",
-  "provider.guide.verification.s2Text":
-    "German Language teachers can earn Certified Teacher or Examiner badges. Translators can apply for the Sworn Translator badge.",
-  "provider.guide.verification.s3Title": "Keep documents valid",
-  "provider.guide.verification.s3Text":
-    "Expired documents pause visibility until re-uploaded. Watch the Verification Centre alerts.",
-  "provider.guide.verification.link": "Open Verification Centre",
-  "provider.guide.messages.title": "Messages",
-  "provider.guide.messages.subtitle":
-    "Client communication and response rate",
-  "provider.guide.messages.s1Title": "Reply within 24h",
-  "provider.guide.messages.s1Text":
-    "A high response rate boosts visibility in search results.",
-  "provider.guide.messages.s2Title": "Send a welcome message",
-  "provider.guide.messages.s2Text":
-    "Set expectations as soon as you accept an order.",
-  "provider.guide.messages.s3Title": "Share files in the thread",
-  "provider.guide.messages.s3Text":
-    "Keep documents, checklists and notes in one place.",
-  "provider.guide.messages.link": "Open Messages",
-  "provider.guide.settings.title": "Account settings",
-  "provider.guide.settings.subtitle":
-    "Security, notifications and region",
-  "provider.guide.settings.s1Title": "Enable two-factor authentication",
-  "provider.guide.settings.s1Text":
-    "Protect your earnings and personal data with an authenticator app or SMS.",
-  "provider.guide.settings.s2Title": "Tune notifications",
-  "provider.guide.settings.s2Text":
-    "Choose which order, dispute and payout alerts reach your inbox.",
-  "provider.guide.settings.s3Title": "Set your timezone",
-  "provider.guide.settings.s3Text":
-    "Deadlines and session times are displayed in your local timezone.",
-  "provider.guide.settings.link": "Open Settings",
+  // Documentation
+  "provider.docs.eyebrow": "Service provider",
+  "provider.docs.title": "Provider operations",
+  "provider.docs.summary":
+    "The working manual for your portal: every action, the page it lives on, and the order to do it in.",
+  "provider.docs.scope": "Provider portal",
+  "provider.docs.group.start": "Start here",
+  "provider.docs.group.work": "Work",
+  "provider.docs.group.money": "Money",
+  "provider.docs.group.account": "Account",
+  "provider.docs.help.title": "Still stuck?",
+  "provider.docs.help.text":
+    "Send the support team the page and what you were trying to do; the report includes the current URL.",
+  "provider.docs.help.label": "Report a problem",
 
+  "provider.docs.dashboard.title": "Start from your dashboard",
+  "provider.docs.dashboard.summary":
+    "The home screen turns orders, listings and balance into the next thing to do.",
+  "provider.docs.dashboard.s1Title": "Read Action needed.",
+  "provider.docs.dashboard.s1Text":
+    "Pending acceptances, active orders and open disputes appear first. Select a row to open the order or dispute.",
+  "provider.docs.dashboard.s2Title": "Check the money cards.",
+  "provider.docs.dashboard.s2Text":
+    "Available balance is ready to withdraw. Pending earnings are still held in escrow.",
+  "provider.docs.dashboard.s3Title": "Use a quick action.",
+  "provider.docs.dashboard.s3Text":
+    "Add a service, browse events, invite a client or withdraw funds without searching the sidebar.",
+  "provider.docs.dashboard.note":
+    "The Verification Centre badge appears when a document or category needs attention.",
+
+  "provider.docs.verification.title": "Get verified",
+  "provider.docs.verification.summary":
+    "Identity and category documents unlock the verified badge and the categories you can sell.",
+  "provider.docs.verification.s1Title": "Choose the type.",
+  "provider.docs.verification.s1Text":
+    "In Verification Centre, submit identity documents or a category credential as PDF, JPG or PNG under 5 MB.",
+  "provider.docs.verification.s2Title": "Pick the credential and role.",
+  "provider.docs.verification.s2Text":
+    "For a category, choose the credential you are submitting and set it as primary or secondary. Only one primary per category.",
+  "provider.docs.verification.s3Title": "Submit and track.",
+  "provider.docs.verification.s3Text":
+    "Submit for review. The status and any reviewer note appear on the request; if changes are requested, upload a replacement.",
+  "provider.docs.verification.note":
+    "Badges are awarded automatically when the matching credential is approved; you cannot request a badge separately.",
+
+  "provider.docs.services.title": "Publish and manage a service",
+  "provider.docs.services.summary":
+    "A listing moves from draft to review to live, and you can pause it whenever you need.",
+  "provider.docs.services.s1Title": "Create the listing.",
+  "provider.docs.services.s1Text":
+    "Select Add service, then choose Service for a one-time offer or Course for dated cohorts.",
+  "provider.docs.services.s2Title": "Describe the offer.",
+  "provider.docs.services.s2Text":
+    "Add media, title, category, price, scope and delivery time. Only categories with an approved verification can be selected.",
+  "provider.docs.services.s3Title": "Request publish.",
+  "provider.docs.services.s3Text":
+    "Send the listing for review from the final step. The Germany Assist team checks it before it appears in search.",
+  "provider.docs.services.s4Title": "Run it day to day.",
+  "provider.docs.services.s4Text":
+    "From My Services you can edit, pause, resume, share or archive a listing. A rejected listing shows the reason to fix.",
+  "provider.docs.services.note":
+    "Course cohorts are created in the service editor and opened from the service's Timelines card.",
+
+  "provider.docs.orders.title": "Accept and deliver an order",
+  "provider.docs.orders.summary":
+    "Two decisions are yours on every order: accept the work, then deliver it.",
+  "provider.docs.orders.s1Title": "Accept or decline.",
+  "provider.docs.orders.s1Text":
+    "New orders sit under Pending. Accept order starts the work; Decline needs a reason and refunds the client.",
+  "provider.docs.orders.s2Title": "Deliver with context.",
+  "provider.docs.orders.s2Text":
+    "On an active order select Deliver, add a delivery note and confirm. The note is posted in the order chat.",
+  "provider.docs.orders.s3Title": "Handle a cancellation.",
+  "provider.docs.orders.s3Text":
+    "If the client requests cancellation, agree to cancel and refund or keep the order, with an optional note.",
+  "provider.docs.orders.note":
+    "Timeline orders link straight to their cohort workspace from the same row.",
+
+  "provider.docs.messages.title": "Talk to clients",
+  "provider.docs.messages.summary":
+    "Order context, files and calls stay in one conversation.",
+  "provider.docs.messages.s1Title": "Open the right thread.",
+  "provider.docs.messages.s1Text":
+    "Search clients or open a conversation from an order. The order badge and View order keep the context visible.",
+  "provider.docs.messages.s2Title": "Reply with files.",
+  "provider.docs.messages.s2Text":
+    "Write up to 1000 characters, attach up to five files, then send. Enter sends the message.",
+  "provider.docs.messages.s3Title": "Call from the thread.",
+  "provider.docs.messages.s3Text":
+    "The phone button starts an in-browser call, and the call is logged in the same conversation.",
+
+  "provider.docs.disputes.title": "Respond to a dispute",
+  "provider.docs.disputes.summary":
+    "Your response and evidence are what an admin reviews before deciding the order.",
+  "provider.docs.disputes.s1Title": "Read the claim.",
+  "provider.docs.disputes.s1Text":
+    "Open Disputes and read the reason, the client's description and the order it belongs to.",
+  "provider.docs.disputes.s2Title": "Write a factual response.",
+  "provider.docs.disputes.s2Text":
+    "Between 2 and 500 characters: what was delivered, when, and what the client received.",
+  "provider.docs.disputes.s3Title": "Attach evidence.",
+  "provider.docs.disputes.s3Text":
+    "Add up to five files such as delivery notes, screenshots or documents, then Send response.",
+  "provider.docs.disputes.s4Title": "Update if needed.",
+  "provider.docs.disputes.s4Text":
+    "You can revise the response while the dispute is open. The admin resolution appears on the card.",
+  "provider.docs.disputes.note":
+    "Only clients can open a dispute; providers can respond.",
+
+  "provider.docs.finance.title": "Get paid and withdraw",
+  "provider.docs.finance.summary":
+    "Escrow releases into your available balance, and withdrawals start here.",
+  "provider.docs.finance.s1Title": "Set the payout account.",
+  "provider.docs.finance.s1Text":
+    "Add account holder, bank name and IBAN under Settings → Payment & Billing before your first withdrawal.",
+  "provider.docs.finance.s2Title": "Request a withdrawal.",
+  "provider.docs.finance.s2Text":
+    "Select Withdraw Funds, enter an amount up to your available balance and confirm. The minimum is €50 and no fee is added.",
+  "provider.docs.finance.s3Title": "Keep the record.",
+  "provider.docs.finance.s3Text":
+    "Transactions show gross and net amounts. Print a receipt per row or export the full ledger as CSV.",
+  "provider.docs.finance.note":
+    "A withdrawal can be cancelled while its status is still requested.",
+
+  "provider.docs.profile.title": "Complete your public profile",
+  "provider.docs.profile.summary":
+    "Clients see this page before they book, so keep the business details current.",
+  "provider.docs.profile.s1Title": "Edit the essentials.",
+  "provider.docs.profile.s1Text":
+    "Select Edit profile and update display name, bio, email, phone and provider type.",
+  "provider.docs.profile.s2Title": "Complete the legal entity.",
+  "provider.docs.profile.s2Text":
+    "Add registered legal name, registration number, VAT ID, city, country, timezone and registered address.",
+  "provider.docs.profile.s3Title": "Share and check completeness.",
+  "provider.docs.profile.s3Text":
+    "Share profile copies your public link. The completeness checklist shows what is still missing.",
+  "provider.docs.profile.note":
+    "Only the owner account can save profile changes; team representatives can view the profile.",
+
+  "provider.docs.settings.title": "Secure and configure your account",
+  "provider.docs.settings.summary":
+    "Security, alerts, payout details and region are all under Settings.",
+  "provider.docs.settings.s1Title": "Turn on two-factor authentication.",
+  "provider.docs.settings.s1Text":
+    "Set up the authenticator app, enter the six-digit code and store the recovery codes.",
+  "provider.docs.settings.s2Title": "Choose your alerts.",
+  "provider.docs.settings.s2Text":
+    "Six switches cover disputes, orders, payouts, verification, messages and performance. Each change saves immediately.",
+  "provider.docs.settings.s3Title": "Set payout details and region.",
+  "provider.docs.settings.s3Text":
+    "Save account holder, bank and IBAN under Payment & Billing; set interface language and timezone under Language & Region.",
   // Timelines
   "provider.workspace.timelines": "Timelines",
   "provider.workspace.timelinesHint":

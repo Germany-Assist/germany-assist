@@ -1,0 +1,295 @@
+import {
+  AlertCircle,
+  Briefcase,
+  Building2,
+  Calendar,
+  LayoutDashboard,
+  ShieldCheck,
+  ShoppingBag,
+  Users,
+  Wallet,
+} from "lucide-react";
+
+const step = (key, leadKey, textKey) => ({ key, leadKey, textKey });
+
+export const adminDocsConfig = {
+  eyebrowKey: "admin.docs.eyebrow",
+  titleKey: "admin.docs.title",
+  summaryKey: "admin.docs.summary",
+  scopeKey: "admin.docs.scope",
+  groups: [
+    {
+      id: "start",
+      titleKey: "admin.docs.group.start",
+      sections: [
+        {
+          id: "overview",
+          icon: LayoutDashboard,
+          titleKey: "admin.docs.overview.title",
+          summaryKey: "admin.docs.overview.summary",
+          steps: [
+            step(
+              "overview-1",
+              "admin.docs.overview.s1Title",
+              "admin.docs.overview.s1Text",
+            ),
+            step(
+              "overview-2",
+              "admin.docs.overview.s2Title",
+              "admin.docs.overview.s2Text",
+            ),
+            step(
+              "overview-3",
+              "admin.docs.overview.s3Title",
+              "admin.docs.overview.s3Text",
+            ),
+          ],
+          link: { to: "/dashboard" },
+          noteKey: "admin.docs.overview.note",
+        },
+      ],
+    },
+    {
+      id: "people",
+      titleKey: "admin.docs.group.people",
+      sections: [
+        {
+          id: "users",
+          icon: Users,
+          titleKey: "admin.docs.users.title",
+          summaryKey: "admin.docs.users.summary",
+          steps: [
+            step(
+              "users-1",
+              "admin.docs.users.s1Title",
+              "admin.docs.users.s1Text",
+            ),
+            step(
+              "users-2",
+              "admin.docs.users.s2Title",
+              "admin.docs.users.s2Text",
+            ),
+            step(
+              "users-3",
+              "admin.docs.users.s3Title",
+              "admin.docs.users.s3Text",
+            ),
+          ],
+          link: { to: "/dashboard/users" },
+          noteKey: "admin.docs.users.note",
+        },
+        {
+          id: "providers",
+          icon: Building2,
+          titleKey: "admin.docs.providers.title",
+          summaryKey: "admin.docs.providers.summary",
+          steps: [
+            step(
+              "providers-1",
+              "admin.docs.providers.s1Title",
+              "admin.docs.providers.s1Text",
+            ),
+            step(
+              "providers-2",
+              "admin.docs.providers.s2Title",
+              "admin.docs.providers.s2Text",
+            ),
+            step(
+              "providers-3",
+              "admin.docs.providers.s3Title",
+              "admin.docs.providers.s3Text",
+            ),
+            step(
+              "providers-4",
+              "admin.docs.providers.s4Title",
+              "admin.docs.providers.s4Text",
+            ),
+          ],
+          link: { to: "/dashboard/service-providers/new" },
+          noteKey: "admin.docs.providers.note",
+        },
+        {
+          id: "verification",
+          icon: ShieldCheck,
+          titleKey: "admin.docs.verification.title",
+          summaryKey: "admin.docs.verification.summary",
+          steps: [
+            step(
+              "verification-1",
+              "admin.docs.verification.s1Title",
+              "admin.docs.verification.s1Text",
+            ),
+            step(
+              "verification-2",
+              "admin.docs.verification.s2Title",
+              "admin.docs.verification.s2Text",
+            ),
+            step(
+              "verification-3",
+              "admin.docs.verification.s3Title",
+              "admin.docs.verification.s3Text",
+            ),
+          ],
+          link: { to: "/dashboard/service-providers/verification" },
+          noteKey: "admin.docs.verification.note",
+        },
+      ],
+    },
+    {
+      id: "marketplace",
+      titleKey: "admin.docs.group.marketplace",
+      sections: [
+        {
+          id: "services",
+          icon: Briefcase,
+          titleKey: "admin.docs.services.title",
+          summaryKey: "admin.docs.services.summary",
+          steps: [
+            step(
+              "services-1",
+              "admin.docs.services.s1Title",
+              "admin.docs.services.s1Text",
+            ),
+            step(
+              "services-2",
+              "admin.docs.services.s2Title",
+              "admin.docs.services.s2Text",
+            ),
+            step(
+              "services-3",
+              "admin.docs.services.s3Title",
+              "admin.docs.services.s3Text",
+            ),
+            step(
+              "services-4",
+              "admin.docs.services.s4Title",
+              "admin.docs.services.s4Text",
+            ),
+          ],
+          link: { to: "/dashboard/services" },
+          noteKey: "admin.docs.services.note",
+        },
+        {
+          id: "orders",
+          icon: ShoppingBag,
+          titleKey: "admin.docs.orders.title",
+          summaryKey: "admin.docs.orders.summary",
+          steps: [
+            step(
+              "orders-1",
+              "admin.docs.orders.s1Title",
+              "admin.docs.orders.s1Text",
+            ),
+            step(
+              "orders-2",
+              "admin.docs.orders.s2Title",
+              "admin.docs.orders.s2Text",
+            ),
+            step(
+              "orders-3",
+              "admin.docs.orders.s3Title",
+              "admin.docs.orders.s3Text",
+            ),
+          ],
+          link: { to: "/dashboard/orders" },
+        },
+        {
+          id: "events",
+          icon: Calendar,
+          titleKey: "admin.docs.events.title",
+          summaryKey: "admin.docs.events.summary",
+          steps: [
+            step(
+              "events-1",
+              "admin.docs.events.s1Title",
+              "admin.docs.events.s1Text",
+            ),
+            step(
+              "events-2",
+              "admin.docs.events.s2Title",
+              "admin.docs.events.s2Text",
+            ),
+            step(
+              "events-3",
+              "admin.docs.events.s3Title",
+              "admin.docs.events.s3Text",
+            ),
+            step(
+              "events-4",
+              "admin.docs.events.s4Title",
+              "admin.docs.events.s4Text",
+            ),
+          ],
+          link: { to: "/dashboard/events" },
+          noteKey: "admin.docs.events.note",
+        },
+      ],
+    },
+    {
+      id: "money",
+      titleKey: "admin.docs.group.money",
+      sections: [
+        {
+          id: "disputes",
+          icon: AlertCircle,
+          titleKey: "admin.docs.disputes.title",
+          summaryKey: "admin.docs.disputes.summary",
+          steps: [
+            step(
+              "disputes-1",
+              "admin.docs.disputes.s1Title",
+              "admin.docs.disputes.s1Text",
+            ),
+            step(
+              "disputes-2",
+              "admin.docs.disputes.s2Title",
+              "admin.docs.disputes.s2Text",
+            ),
+            step(
+              "disputes-3",
+              "admin.docs.disputes.s3Title",
+              "admin.docs.disputes.s3Text",
+            ),
+            step(
+              "disputes-4",
+              "admin.docs.disputes.s4Title",
+              "admin.docs.disputes.s4Text",
+            ),
+          ],
+          link: { to: "/dashboard/disputes" },
+          noteKey: "admin.docs.disputes.note",
+        },
+        {
+          id: "withdrawals",
+          icon: Wallet,
+          titleKey: "admin.docs.withdrawals.title",
+          summaryKey: "admin.docs.withdrawals.summary",
+          steps: [
+            step(
+              "withdrawals-1",
+              "admin.docs.withdrawals.s1Title",
+              "admin.docs.withdrawals.s1Text",
+            ),
+            step(
+              "withdrawals-2",
+              "admin.docs.withdrawals.s2Title",
+              "admin.docs.withdrawals.s2Text",
+            ),
+            step(
+              "withdrawals-3",
+              "admin.docs.withdrawals.s3Title",
+              "admin.docs.withdrawals.s3Text",
+            ),
+            step(
+              "withdrawals-4",
+              "admin.docs.withdrawals.s4Title",
+              "admin.docs.withdrawals.s4Text",
+            ),
+          ],
+          link: { to: "/dashboard/withdrawals" },
+          noteKey: "admin.docs.withdrawals.note",
+        },
+      ],
+    },
+  ],
+};

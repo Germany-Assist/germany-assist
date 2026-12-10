@@ -336,16 +336,162 @@ const messages = {
   "admin.disputes.tab.resolved": "محلول",
   "admin.verification.type.badge": "شارة",
   "admin.docs.eyebrow": "مسؤول أعلى",
-  "admin.docs.description": "دليل المنتج والعمليات الكامل، معروض من ملف README في المستودع.",
-  "admin.docs.updated": "آخر تحديث {date}",
-  "admin.docs.download": "تنزيل Markdown",
-  "admin.docs.print": "طباعة",
-  "admin.docs.github": "فتح على GitHub",
-  "admin.docs.loading": "جارٍ تحميل التوثيق…",
-  "admin.docs.loadError": "تعذر تحميل التوثيق.",
-  "admin.docs.loadErrorHint": "تحقق من أن الخادم يستطيع قراءة readme.md ثم حاول مرة أخرى.",
-  "admin.docs.empty": "التوثيق فارغ.",
-  "admin.docs.toc": "في هذه الصفحة",
+  "admin.docs.title": "عمليات الإدارة",
+  "admin.docs.summary":
+    "كل قرار تمنحك هذه اللوحة إياه، مكتوبًا كدليل تشغيل: ماذا تفتح، وماذا تتحقق، وما الذي يتغيّر عند الضغط على الزر.",
+  "admin.docs.scope": "إجراءات لوحة التحكم",
+  "admin.docs.group.start": "ابدأ من هنا",
+  "admin.docs.group.people": "الأشخاص",
+  "admin.docs.group.marketplace": "السوق",
+  "admin.docs.group.money": "المال",
+
+  "admin.docs.overview.title": "ابدأ من النظرة العامة",
+  "admin.docs.overview.summary":
+    "تعرض الصفحة الرئيسية ما يحتاج إلى قرار قبل فتح أي تبويب آخر.",
+  "admin.docs.overview.s1Title": "اعمل على قائمة الموافقات.",
+  "admin.docs.overview.s1Text":
+    "تظهر موافقات الخدمات وطلبات التوثيق المعلّقة في لوحة الإجراءات. اختر واحدًا للانتقال مباشرة إلى قائمته.",
+  "admin.docs.overview.s2Title": "اقرأ الأرقام الأربعة.",
+  "admin.docs.overview.s2Text":
+    "تعرض الخدمات والطلبات والمستخدمين ومالية المنصة أرقامًا مباشرة. كل بطاقة تفتح القسم الذي يقف خلفها.",
+  "admin.docs.overview.s3Title": "أنهِ القائمة عند الصفر.",
+  "admin.docs.overview.s3Text":
+    "عندما تظهر «كل شيء منجز» فلا شيء ينتظر قرارًا إداريًا. توجد عمليات السحب والنزاعات في آخر مجموعة في الشريط الجانبي.",
+  "admin.docs.overview.note":
+    "يجمع الجرس في الأعلى روابط الموافقات نفسها، لذا يمكنك البدء من إشعار.",
+
+  "admin.docs.users.title": "ابحث عن حساب ووثّقه",
+  "admin.docs.users.summary":
+    "ابحث في السجل، وضيِّق النتائج بحسب حالة التوثيق، وتأكد من صاحب الحساب.",
+  "admin.docs.users.s1Title": "ابحث قبل أن تتصرف.",
+  "admin.docs.users.s1Text":
+    "أدخل اسمًا أو بريدًا إلكترونيًا في البحث عن المستخدمين، ثم ضيّق القائمة عبر كل المستخدمين أو غير موثّق أو موثّق.",
+  "admin.docs.users.s2Title": "اقرأ الصف كاملًا.",
+  "admin.docs.users.s2Text":
+    "تظهر الهوية وبيانات التواصل وتاريخ الانضمام وحالة التوثيق في صف واحد. «عرض» يفتح سجل المستخدم الكامل في تبويب جديد.",
+  "admin.docs.users.s3Title": "وثّق الحساب.",
+  "admin.docs.users.s3Text":
+    "اختر «توثيق» في صف غير موثّق. يُطبَّق التحقق فورًا، لذا تأكد من اختيار الشخص الصحيح.",
+  "admin.docs.users.note":
+    "هذا يضع علامة توثيق على الحساب. تُراجع مستندات مزوّدي الخدمة بشكل منفصل ضمن طلبات التوثيق.",
+
+  "admin.docs.providers.title": "أنشئ مزوّد خدمة",
+  "admin.docs.providers.summary":
+    "جهّز المؤسسة وأول تسجيل دخول لها، ثم سلّم بيانات الدخول.",
+  "admin.docs.providers.s1Title": "افتح النموذج.",
+  "admin.docs.providers.s1Text":
+    "من الشريط الجانبي، افتح مزوّدو الخدمة ثم مزوّد خدمة جديد.",
+  "admin.docs.providers.s2Title": "صِف المؤسسة.",
+  "admin.docs.providers.s2Text":
+    "أضف اسم المؤسسة وشعارًا قصيرًا والوصف الكامل الذي سيظهر في الملف العام.",
+  "admin.docs.providers.s3Title": "أضف أول تسجيل دخول.",
+  "admin.docs.providers.s3Text":
+    "أدخل بريد التواصل ورقم الهاتف وكلمة مرور لتسجيل دخول المزوّد الأول.",
+  "admin.docs.providers.s4Title": "احفظ وسلّم.",
+  "admin.docs.providers.s4Text":
+    "اختر «حفظ الملف». يمكن للحساب الجديد تسجيل الدخول إلى لوحة المزوّد بهذه البيانات.",
+  "admin.docs.providers.note":
+    "يفتح النموذج بقيم تجريبية؛ استبدل كل حقل قبل الحفظ.",
+
+  "admin.docs.verification.title": "راجع طلبات التوثيق",
+  "admin.docs.verification.summary":
+    "افحص المستندات خلف طلبات الهوية والفئة والشارات، ثم سجّل القرار.",
+  "admin.docs.verification.s1Title": "صفِّ القائمة.",
+  "admin.docs.verification.s1Text":
+    "افتح طلبات التوثيق واختر نوع التوثيق مع قيد الانتظار أو معتمد أو مرفوض.",
+  "admin.docs.verification.s2Title": "افتح كل مرفق.",
+  "admin.docs.verification.s2Text":
+    "اقرأ المستند أو الصورة المرفوعة من الصف. اعتمد فقط ما تراه ويمكن ربطه بالمزوّد.",
+  "admin.docs.verification.s3Title": "قرّر أو اطلب تغييرات.",
+  "admin.docs.verification.s3Text":
+    "الاعتماد يقبل الطلب. الرفض يتطلب سببًا. «ترك ملاحظة» يضبط الحالة إلى «طُلب تغيير إداري» ليعيد المزوّد الإرسال.",
+  "admin.docs.verification.note":
+    "اكتب الملاحظات ليقرأها المزوّد: يظهر القرار والملاحظة في مركز التوثيق لديه.",
+
+  "admin.docs.services.title": "اعتمد خدمة أو ارفضها",
+  "admin.docs.services.summary":
+    "تمر كل خدمة يقدّمها المزوّد عبر هذه القائمة قبل أن تظهر للعملاء.",
+  "admin.docs.services.s1Title": "اعثر على الخدمة.",
+  "admin.docs.services.s1Text":
+    "صفِّ «الخدمة» بحسب قيد الانتظار أو ابحث بالعنوان إذا طالت القائمة.",
+  "admin.docs.services.s2Title": "راجع قبل القرار.",
+  "admin.docs.services.s2Text":
+    "اختر «عرض» لفتح ملف الإدارة للقراءة فقط مع المزوّد والسعر والوصف والوسائط.",
+  "admin.docs.services.s3Title": "اعتمدها.",
+  "admin.docs.services.s3Text":
+    "اختر «اعتماد» ثم «تأكيد الاعتماد». تصبح الخدمة ظاهرة للعملاء.",
+  "admin.docs.services.s4Title": "أو ارفضها بسبب.",
+  "admin.docs.services.s4Text":
+    "اختر «رفض» واكتب ما يجب على المزوّد إصلاحه. يبقى السبب في السجل للمراجعة التالية.",
+  "admin.docs.services.note":
+    "المسودات ليست في قائمة الاعتماد؛ الخدمات المرسلة فقط تنتظر القرار.",
+
+  "admin.docs.orders.title": "افحص طلبًا",
+  "admin.docs.orders.summary":
+    "يعرض جدول الطلبات ما تم شراؤه ومن اشتراه وإلى أي مسار ينتمي.",
+  "admin.docs.orders.s1Title": "رتّب الجدول.",
+  "admin.docs.orders.s1Text":
+    "اختر عنوان عمود للترتيب. يعرض الصف الخدمة والمشتري والمزوّد والمبلغ والحالة.",
+  "admin.docs.orders.s2Title": "افتح السياق.",
+  "admin.docs.orders.s2Text":
+    "استخدم قائمة الصف لفتح «عرض الخدمة» أو «عرض الجدول الزمني» في تبويب جديد.",
+  "admin.docs.orders.s3Title": "حرّك المال في مكان آخر.",
+  "admin.docs.orders.s3Text":
+    "تُقرَّر المبالغ المستردة والضمان في النزاعات. وتُعالَج مدفوعات المزوّدين في عمليات السحب.",
+
+  "admin.docs.events.title": "انشر فعالية للمنصة",
+  "admin.docs.events.summary":
+    "الفعاليات جلسات مجانية مسجّلة تظهر للعملاء والمزوّدين.",
+  "admin.docs.events.s1Title": "أنشئ الجلسة.",
+  "admin.docs.events.s1Text":
+    "اختر «إنشاء فعالية» وأدخل عنوانًا حتى 80 حرفًا ووصفًا لا يقل عن 100 حرف.",
+  "admin.docs.events.s2Title": "حدّد الجدول.",
+  "admin.docs.events.s2Text":
+    "اختر التاريخ ووقت البدء والمنطقة الزمنية وموعد إغلاق التسجيل. يجب أن يكون الإغلاق في تاريخ الفعالية أو قبله.",
+  "admin.docs.events.s3Title": "أضف الغرفة.",
+  "admin.docs.events.s3Text":
+    "ألصق رابط الاجتماع، وحدّد سقف المشاركين، وأضف اختياريًا صورة مصغرة وملاحظات للحضور.",
+  "admin.docs.events.s4Title": "انشر وأدر.",
+  "admin.docs.events.s4Text":
+    "«نشر الفعالية» يجعلها ظاهرة فورًا. يمكنك تعليمها مكتملة أو إلغاءها أو أرشفتها أو إعادة تنشيطها من الصف نفسه.",
+  "admin.docs.events.note":
+    "السعر ثابت عند مجاني — 0.00 €؛ لا يمكن بيع الفعاليات من هذا النموذج.",
+
+  "admin.docs.disputes.title": "حلّ نزاعًا",
+  "admin.docs.disputes.summary":
+    "يجمّد النزاع ضمان الطلب حتى تسجّل قرارًا وسببه.",
+  "admin.docs.disputes.s1Title": "اقرأ الشكوى.",
+  "admin.docs.disputes.s1Text":
+    "افتح النزاعات واقرأ السبب ووصف العميل ورد المزوّد مع أي مرفقات.",
+  "admin.docs.disputes.s2Title": "ضع علامة قيد المراجعة.",
+  "admin.docs.disputes.s2Text":
+    "اختر «وضع قيد المراجعة» عند بدء التحقيق ليرى الفريق أن الشكوى قيد المعالجة.",
+  "admin.docs.disputes.s3Title": "اختر النتيجة.",
+  "admin.docs.disputes.s3Text":
+    "«فوز المشتري» يعيد المبلغ عبر Stripe ويلغي دفع المزوّد. «فوز المزوّد» يحرّر الضمان. «ملغى» يترك الطلب كما هو.",
+  "admin.docs.disputes.s4Title": "سجّل السبب.",
+  "admin.docs.disputes.s4Text":
+    "أضف ملاحظة داخلية وأكّد. يتعذر «فوز المشتري» دون دفعة قابلة للاسترداد، ويحتاج «فوز المزوّد» إلى طلب بانتظار الإتمام.",
+  "admin.docs.disputes.note":
+    "لا يمكن التراجع عن الاسترداد أو التحرير من هذه الشاشة؛ راجع التحذير في النافذة قبل التأكيد.",
+
+  "admin.docs.withdrawals.title": "ادفع لمزوّد",
+  "admin.docs.withdrawals.summary":
+    "تُعتمد طلبات السحب أولًا ثم تُعلَّم كمدفوعة مع تسجيل مرجع التحويل.",
+  "admin.docs.withdrawals.s1Title": "صفِّ الطلبات.",
+  "admin.docs.withdrawals.s1Text":
+    "افتح عمليات السحب وصفِّ «مطلوب» لرؤية ما ينتظر.",
+  "admin.docs.withdrawals.s2Title": "اعتمد أولًا.",
+  "admin.docs.withdrawals.s2Text":
+    "اختر «اعتماد» وأضف ملاحظة اختيارية. ينتقل الطلب إلى «قيد المعالجة».",
+  "admin.docs.withdrawals.s3Title": "علّمه كمدفوع.",
+  "admin.docs.withdrawals.s3Text":
+    "اختر «تعليم كمدفوع»، وأدخل مرجع دفع Stripe التجريبي وأكّد.",
+  "admin.docs.withdrawals.s4Title": "ارفض بسبب.",
+  "admin.docs.withdrawals.s4Text":
+    "إذا تعذر الدفع، اختر «رفض» واشرح السبب ليعرف المزوّد ما يجب تغييره.",
+  "admin.docs.withdrawals.note":
+    "الاعتماد لا ينقل المال. «تعليم كمدفوع» هو الخطوة التي تسجّل الدفع.",
 };
 
 export default messages;
