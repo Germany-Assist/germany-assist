@@ -377,7 +377,8 @@ top-level tab.
   for clients and providers, so a pending chat is the first thing they can act
   on. Clients also see "Recommended services" through the same discovery
   section; providers and admins do not — the public catalogue is for choosing a
-  service, not for selling one. Never show the guest signup CTA to a signed-in
+  service, not for selling one. Clients land here after sign-in; providers and
+  admins land on `/dashboard`. Never show the guest signup CTA to a signed-in
   user. Signed-in header nav drops About and the Jobs placeholder and adds
   Dashboard.
 - **Signed-in header** — Home, Services, Events and Dashboard only. Guests keep

@@ -112,14 +112,14 @@ export const AuthProvider = ({ children }) => {
 
   // 6. Auth Actions
   const landingFor = (user) => {
-    if (
-      user?.role === "service_provider_root" ||
-      user?.role === "service_provider_rep"
-    ) {
-      return "/dashboard";
+    // Clients land on the personalised home, where the category-led
+    // discovery section lives. Providers and admins work from the dashboard.
+    if (user?.role === "client") {
+      return "/";
     }
     if (
-      user?.role === "client" ||
+      user?.role === "service_provider_root" ||
+      user?.role === "service_provider_rep" ||
       user?.role === "admin" ||
       user?.role === "super_admin"
     ) {

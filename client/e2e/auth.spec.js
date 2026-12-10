@@ -25,9 +25,31 @@ test("sign-in respects the next parameter", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("client sign-in lands on the personalised discovery home", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "client", authenticated: false });
+  await page.goto("/signin");
+
+  await page.getByLabel(/email address/i).fill("client@example.com");
+  await page.getByLabel(/^password$/i).fill("Client@2026");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+
+  await expect(page).toHaveURL(/\/$/);
+  await expect(
+    page.getByRole("heading", { name: /good (morning|afternoon|evening), carla/i }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: /recommended services/i }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /^all$/i }),
+  ).toHaveAttribute("aria-pressed", "true");
+});
+
 test("2FA challenge is required and completes", async ({ page }) => {
   await installApiMocks(page, {
-    role: "client",
+    role: "provider",
     authenticated: false,
     twoFactor: true,
   });
