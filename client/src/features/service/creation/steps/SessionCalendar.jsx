@@ -165,7 +165,7 @@ const SessionCalendar = ({ sessions = [], onChange, meetingLink = "", onMeetingL
             type="button"
             onClick={() => shiftMonth(-1)}
             aria-label={t("service.schedule.previousMonth")}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-ink-600 transition-colors hover:bg-paper-subtle hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+            className="flex h-11 w-11 items-center justify-center rounded-full text-ink-600 transition-colors hover:bg-paper-subtle hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
           >
             <ChevronLeft size={16} aria-hidden="true" />
           </button>
@@ -179,7 +179,7 @@ const SessionCalendar = ({ sessions = [], onChange, meetingLink = "", onMeetingL
             type="button"
             onClick={() => shiftMonth(1)}
             aria-label={t("service.schedule.nextMonth")}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-ink-600 transition-colors hover:bg-paper-subtle hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+            className="flex h-11 w-11 items-center justify-center rounded-full text-ink-600 transition-colors hover:bg-paper-subtle hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
           >
             <ChevronRight size={16} aria-hidden="true" />
           </button>
@@ -298,7 +298,7 @@ const SessionCalendar = ({ sessions = [], onChange, meetingLink = "", onMeetingL
                         id={`session-start-${session.date}-${sessionIndex}`}
                         type="time"
                         step="900"
-                        className={`field h-10 py-1 text-[13px] ${
+                        className={`field h-11 py-1 text-[13px] ${
                           invalid ? "border-red-400" : ""
                         }`}
                         value={session.start}
@@ -319,7 +319,7 @@ const SessionCalendar = ({ sessions = [], onChange, meetingLink = "", onMeetingL
                         id={`session-end-${session.date}-${sessionIndex}`}
                         type="time"
                         step="900"
-                        className={`field h-10 py-1 text-[13px] ${
+                        className={`field h-11 py-1 text-[13px] ${
                           invalid ? "border-red-400" : ""
                         }`}
                         value={session.end}
@@ -339,7 +339,7 @@ const SessionCalendar = ({ sessions = [], onChange, meetingLink = "", onMeetingL
                         aria-label={t("service.schedule.removeSession", {
                           time: formatSessionTimeRange(session),
                         })}
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                       >
                         <Trash2 size={14} strokeWidth={1.5} aria-hidden="true" />
                       </button>
