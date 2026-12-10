@@ -106,6 +106,11 @@ export const providerDocsConfig = {
               "provider.docs.services.s4Title",
               "provider.docs.services.s4Text",
             ),
+            step(
+              "services-5",
+              "provider.docs.services.s5Title",
+              "provider.docs.services.s5Text",
+            ),
           ],
           link: { to: "/dashboard/services" },
           noteKey: "provider.docs.services.note",

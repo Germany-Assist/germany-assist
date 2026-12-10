@@ -124,6 +124,18 @@ Service.init(
       defaultValue: [],
       allowNull: false,
     },
+    // Individual session calendar for one-time services. Each entry is
+    // { date: "YYYY-MM-DD", start: "HH:mm", end: "HH:mm" }.
+    sessions: {
+      type: DataTypes.JSONB,
+      defaultValue: [],
+      allowNull: false,
+    },
+    // One static room link used for every scheduled session.
+    meetingLink: {
+      type: DataTypes.STRING(2048),
+      allowNull: true,
+    },
     // Ordered list of asset names. The first entry is the media highlighted
     // first on the public service page and in social previews.
     mediaOrder: {

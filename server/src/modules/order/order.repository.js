@@ -295,7 +295,7 @@ export async function getOrderDetailById(orderId) {
     include: [
       {
         model: db.Service,
-        attributes: ["id", "title", "type"],
+        attributes: ["id", "title", "type", "sessions", "meetingLink"],
         required: false,
       },
       {

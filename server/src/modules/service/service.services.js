@@ -17,6 +17,7 @@ import timelineRepository from "../timeline/timeline.repository.js";
 import VariantRepository from "../variant/variant.repository.js";
 import qualityGateService from "../../services/qualityGate.service.js";
 import badgeService from "../../services/badge.service.js";
+import { normalizeSessions } from "../../utils/session.util.js";
 
 const publicAttributes = [
   "id",
@@ -30,6 +31,8 @@ const publicAttributes = [
   "totalReviews",
   "requirements",
   "deliveryMode",
+  "sessions",
+  "meetingLink",
 ];
 const safeJsonParse = (str) => {
   try {
@@ -50,6 +53,39 @@ const DELIVERY_MODES = ["online", "inPerson", "hybrid"];
 
 function normalizeDeliveryMode(value) {
   return DELIVERY_MODES.includes(value) ? value : "online";
+}
+
+/**
+ * Sessions arrive as a JSON string in the multipart create/edit form and as an
+ * array in the JSON API. Store only the three fields the calendar owns.
+ */
+function parseSessions(value) {
+  if (value === undefined || value === null || value === "") return [];
+  const parsed = typeof value === "string" ? safeJsonParse(value) : value;
+  if (!Array.isArray(parsed)) {
+    throw new AppError(
+      422,
+      "Sessions must be an array",
+      false,
+      "Sessions must be an array",
+    );
+  }
+  return normalizeSessions(parsed);
+}
+
+function normalizeMeetingLink(value) {
+  if (typeof value !== "string") return null;
+  const link = value.trim();
+  if (!link) return null;
+  if (!/^https?:\/\//i.test(link)) {
+    throw new AppError(
+      422,
+      "Meeting link must be a full http:// or https:// URL",
+      false,
+      "Meeting link must be a full http:// or https:// URL",
+    );
+  }
+  return link;
 }
 
 /**
@@ -266,6 +302,14 @@ async function createService(req, transaction) {
     subcategoryId,
     deliveryMode: normalizeDeliveryMode(req.body.deliveryMode),
     requirements: req.body.requirements,
+    sessions:
+      req.body.type === SERVICE_TYPES.oneTime
+        ? parseSessions(req.body.sessions)
+        : [],
+    meetingLink:
+      req.body.type === SERVICE_TYPES.oneTime
+        ? normalizeMeetingLink(req.body.meetingLink)
+        : null,
     status:
       requestedStatus === "review"
         ? SERVICES_STATUS.pending
@@ -745,6 +789,20 @@ async function updateService(serviceId, req, transaction) {
     );
   }
 
+  const nextType = req.body.type || service.type;
+  const nextSessions =
+    nextType === SERVICE_TYPES.oneTime
+      ? req.body.sessions === undefined
+        ? normalizeSessions(service.sessions)
+        : parseSessions(req.body.sessions)
+      : [];
+  const nextMeetingLink =
+    nextType === SERVICE_TYPES.oneTime
+      ? req.body.meetingLink === undefined
+        ? service.meetingLink || null
+        : normalizeMeetingLink(req.body.meetingLink)
+      : null;
+
   let updateData = {
     title: req.body.title,
     description: req.body.description,
@@ -755,6 +813,8 @@ async function updateService(serviceId, req, transaction) {
         ? service.deliveryMode
         : normalizeDeliveryMode(req.body.deliveryMode),
     requirements: req.body.requirements,
+    sessions: nextSessions,
+    meetingLink: nextMeetingLink,
     status: nextStatus,
   };
 

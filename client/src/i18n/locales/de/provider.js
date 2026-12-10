@@ -1112,14 +1112,17 @@ const messages = {
   "provider.docs.services.s2Title": "Beschreibe das Angebot.",
   "provider.docs.services.s2Text":
     "Ergänze Medien, Titel, Kategorie, Preis, Umfang und Lieferzeit. Nur Kategorien mit freigegebener Verifizierung sind wählbar.",
-  "provider.docs.services.s3Title": "Beantrage die Veröffentlichung.",
+  "provider.docs.services.s3Title": "Plane die Sitzungen.",
   "provider.docs.services.s3Text":
-    "Reiche die Leistung im letzten Schritt zur Prüfung ein. Das Germany-Assist-Team prüft sie, bevor sie in der Suche erscheint.",
-  "provider.docs.services.s4Title": "Verwalte sie im Alltag.",
+    "Bei einer einmaligen Leistung klickst du im Sitzungskalender auf Daten und legst für jede Sitzung Beginn und Ende fest. Füge einen statischen Meeting-Link hinzu, der für alle Sitzungen gilt. Die Prüfansicht zeigt die Gesamtstunden vor dem Veröffentlichen.",
+  "provider.docs.services.s4Title": "Beantrage die Veröffentlichung.",
   "provider.docs.services.s4Text":
+    "Reiche die Leistung im letzten Schritt zur Prüfung ein. Das Germany-Assist-Team prüft sie, bevor sie in der Suche erscheint.",
+  "provider.docs.services.s5Title": "Verwalte sie im Alltag.",
+  "provider.docs.services.s5Text":
     "Unter Meine Leistungen kannst du bearbeiten, pausieren, fortsetzen, teilen oder archivieren. Eine abgelehnte Leistung zeigt den Grund.",
   "provider.docs.services.note":
-    "Kurs-Kohorten entstehen im Leistungseditor und werden über die Zeitpläne-Karte der Leistung geöffnet.",
+    "Sitzungskalender und Meeting-Link gelten für einmalige Leistungen. Kurs-Kohorten entstehen im Leistungseditor und werden über die Zeitpläne-Karte der Leistung geöffnet.",
 
   "provider.docs.orders.title": "Bestellung annehmen und liefern",
   "provider.docs.orders.summary":
@@ -1471,6 +1474,10 @@ const messages = {
     "Öffne den Chat, um die gemeinsame Unterhaltung für diese Kohorte zu starten.",
   "provider.timeline.openCohortChat": "Kohorten-Chat öffnen",
   "provider.timeline.startCohortChat": "Kohorten-Chat starten",
+  "provider.orderDetail.scheduleTitle": "Sitzungsplan",
+  "provider.orderDetail.scheduleHint":
+    "Die Termine und Uhrzeiten, die der Kunde gebucht hat. Ändere sie im Leistungseditor.",
+  "provider.orderDetail.meetingLink": "Meeting-Link öffnen",
 };
 
 export default messages;

@@ -107,6 +107,13 @@ test("service profile keeps the gallery compact and booking reachable", async ({
   await expect(
     page.getByRole("button", { name: /^book now$/i }).filter({ visible: true }).first(),
   ).toBeVisible();
+
+  // The individual session calendar is visible to clients before booking.
+  await expect(page.getByText(/^2 sessions$/i)).toBeVisible();
+  await expect(page.getByText(/^3 h total$/i)).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /open meeting link/i }).first(),
+  ).toBeVisible();
 });
 
 test("service profile explains the provider's badges on hover", async ({

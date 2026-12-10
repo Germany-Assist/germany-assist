@@ -721,6 +721,10 @@ const messages = {
   "client.finance.entry.refundCard": "Kartenerstattung",
   "client.finance.entry.credit": "Guthaben hinzugefügt",
   "client.finance.entry.creditApplied": "Guthaben genutzt",
+  "client.orderDetail.scheduleTitle": "Sitzungsplan",
+  "client.orderDetail.scheduleDescription":
+    "Die genauen Termine und Uhrzeiten dieser Buchung.",
+  "client.orderDetail.meetingLink": "Meeting-Link öffnen",
 };
 
 export default messages;

@@ -1110,6 +1110,53 @@ const messages = {
     "Der Kommentar von {name} und alle Antworten werden entfernt. Diese Aktion kann nicht rückgängig gemacht werden.",
   "service.timeline.deleteCommentConfirm": "Kommentar löschen",
   "service.timeline.deleteCommentCancel": "Kommentar behalten",
+
+  /* ---------- Individual session calendar ---------- */
+  "service.schedule.label": "Sitzungskalender",
+  "service.schedule.hint":
+    "Klicke auf ein Datum, um eine Sitzung hinzuzufügen, und lege die genaue Start- und Endzeit fest. Die Zeiten gelten in deiner lokalen Zeitzone.",
+  "service.schedule.total": "{sessions} · {hours} Std. gesamt",
+  "service.schedule.hoursTotal": "{hours} Std. gesamt",
+  "service.schedule.sessionOne": "1 Sitzung",
+  "service.schedule.sessionMany": "{count} Sitzungen",
+  "service.schedule.noSessions": "Keine Sitzungen geplant",
+  "service.schedule.selectedDay": "Sitzungen am {date}",
+  "service.schedule.dayTotal": "{hours} Std. an diesem Tag",
+  "service.schedule.dayEmpty": "Keine Sitzungen",
+  "service.schedule.dayEmptyHint":
+    "Wähle ein anderes Datum oder füge für diesen Tag eine Sitzung hinzu.",
+  "service.schedule.startTime": "Beginn",
+  "service.schedule.endTime": "Ende",
+  "service.schedule.invalidTime":
+    "Die Endzeit muss nach der Startzeit liegen.",
+  "service.schedule.addSession": "Sitzung hinzufügen",
+  "service.schedule.removeSession": "Sitzung um {time} entfernen",
+  "service.schedule.previousMonth": "Vorheriger Monat",
+  "service.schedule.nextMonth": "Nächster Monat",
+  "service.schedule.calendarAria": "Sitzungskalender für {month}",
+  "service.schedule.dayAria": "{date}, {count} Sitzungen",
+  "service.schedule.dayAriaEmpty": "{date}, keine Sitzungen",
+  "service.schedule.meetingLink": "Statischer Meeting-Link",
+  "service.schedule.meetingLinkHint":
+    "Ein Link gilt für alle Sitzungen. Kunden sehen ihn auf der Leistungsseite und in ihrer Bestellung.",
+  "service.schedule.meetingLinkPlaceholder":
+    "https://meet.example.com/your-room",
+  "service.schedule.meetingLinkInvalid":
+    "Gib einen vollständigen Link mit http:// oder https:// ein.",
+  "service.schedule.meetingLinkOpen": "Meeting-Link öffnen",
+  "service.create.details.sessionsInvalid":
+    "Jede geplante Sitzung braucht ein Datum und eine Endzeit nach der Startzeit.",
+  "service.create.details.meetingLinkInvalid":
+    "Der Meeting-Link muss eine vollständige http://- oder https://-URL sein.",
+  "service.create.review.sessionsRow": "Sitzungskalender",
+  "service.create.review.sessionsValue": "{sessions} · {hours} Std. gesamt",
+  "service.create.review.sessionsNone": "Nicht geplant",
+  "service.create.review.firstSessionRow": "Erste Sitzung",
+  "service.create.review.meetingLinkRow": "Meeting-Link",
+  "service.create.success.scheduleHint":
+    "Kunden sehen diese Termine und die Gesamtstunden auf deiner Leistungsseite.",
+  "service.booking.scheduleTitle": "Sitzungsplan",
+  "service.booking.meetingLink": "Meeting-Link öffnen",
 };
 
 export default messages;

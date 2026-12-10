@@ -1088,14 +1088,17 @@ const messages = {
   "provider.docs.services.s2Title": "Describe the offer.",
   "provider.docs.services.s2Text":
     "Add media, title, category, price, scope and delivery time. Only categories with an approved verification can be selected.",
-  "provider.docs.services.s3Title": "Request publish.",
+  "provider.docs.services.s3Title": "Schedule the sessions.",
   "provider.docs.services.s3Text":
-    "Send the listing for review from the final step. The Germany Assist team checks it before it appears in search.",
-  "provider.docs.services.s4Title": "Run it day to day.",
+    "For a one-time service, click dates in the session calendar and set each start and end time. Add one static meeting link that applies to every session. The review step shows the total hours before you publish.",
+  "provider.docs.services.s4Title": "Request publish.",
   "provider.docs.services.s4Text":
+    "Send the listing for review from the final step. The Germany Assist team checks it before it appears in search.",
+  "provider.docs.services.s5Title": "Run it day to day.",
+  "provider.docs.services.s5Text":
     "From My Services you can edit, pause, resume, share or archive a listing. A rejected listing shows the reason to fix.",
   "provider.docs.services.note":
-    "Course cohorts are created in the service editor and opened from the service's Timelines card.",
+    "The session calendar and meeting link are for one-time services. Course cohorts are created in the service editor and opened from the service's Timelines card.",
 
   "provider.docs.orders.title": "Accept and deliver an order",
   "provider.docs.orders.summary":
@@ -1443,6 +1446,10 @@ const messages = {
     "Open the chat to start the shared conversation for this cohort.",
   "provider.timeline.openCohortChat": "Open cohort chat",
   "provider.timeline.startCohortChat": "Start cohort chat",
+  "provider.orderDetail.scheduleTitle": "Session schedule",
+  "provider.orderDetail.scheduleHint":
+    "The dates and times the client booked. Reschedule them from the service editor.",
+  "provider.orderDetail.meetingLink": "Open meeting link",
 };
 
 export default messages;

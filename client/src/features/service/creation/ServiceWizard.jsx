@@ -15,6 +15,10 @@ import { useMeta } from "../../../contexts/MetadataContext";
 import StatusModal from "../../../components/ui/StatusModal";
 import { getErrorMessage } from "../../../api/errorMessages";
 import { useT } from "../../../i18n/index.jsx";
+import {
+  normalizeSessions,
+  summarizeSessions,
+} from "../sessions";
 
 const TOTAL_STEPS = 3;
 const SUCCESS_STEP = 4;
@@ -94,6 +98,8 @@ const ServiceWizard = ({
     assets: [],
     variants: [],
     timelines: [],
+    sessions: [],
+    meetingLink: "",
     deliveryMode: "",
     type: "",
   });
@@ -150,6 +156,8 @@ const ServiceWizard = ({
           endDate: t.endDate || "",
           deadlineDate: t.deadlineDate || "",
         })),
+        sessions: normalizeSessions(initialData.sessions),
+        meetingLink: initialData.meetingLink || "",
         assets: (initialData.assets || [])
           .filter((asset) => !asset.thumb)
           .map((asset) => ({
@@ -180,6 +188,11 @@ const ServiceWizard = ({
     setFormData((prev) => ({ ...prev, ...newData }));
   };
 
+  const scheduleSummary = useMemo(
+    () => summarizeSessions(formData.sessions),
+    [formData.sessions],
+  );
+
   const trackDeletedAsset = (name) => {
     if (name) setDeletedAssets((prev) => [...prev, name]);
   };
@@ -208,6 +221,8 @@ const ServiceWizard = ({
     );
     sendData.append("variants", JSON.stringify(formData.variants));
     sendData.append("timelines", JSON.stringify(formData.timelines));
+    sendData.append("sessions", JSON.stringify(formData.sessions || []));
+    sendData.append("meetingLink", formData.meetingLink || "");
 
     if (isEditMode && deletedAssets.length > 0) {
       sendData.append("deletedAssets", JSON.stringify(deletedAssets));
@@ -339,6 +354,7 @@ const ServiceWizard = ({
               serviceId={successServiceId}
               isEditMode={isEditMode}
               status={submittedStatus}
+              schedule={scheduleSummary}
             />
           )}
         </div>

@@ -4,6 +4,59 @@ import { SERVICE_TYPES } from "../../configs/constants.js";
 import { timelinesValidator } from "../timeline/timeline.validator.js";
 import { variantsValidator } from "../variant/variant.validator.js";
 
+const parseJsonField = (value) => {
+  if (typeof value !== "string") return value;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return value;
+  }
+};
+
+/**
+ * Individual session calendar for a one-time service. Entries are
+ * { date: "YYYY-MM-DD", start: "HH:mm", end: "HH:mm" } and an optional static
+ * meeting link is shared by every session.
+ */
+export const sessionsValidator = [
+  body("sessions")
+    .optional({ values: "falsy" })
+    .customSanitizer(parseJsonField)
+    .custom((value) => {
+      if (!Array.isArray(value)) {
+        throw new Error("Sessions must be an array");
+      }
+      if (value.length > 500) {
+        throw new Error("A service can have at most 500 sessions");
+      }
+      value.forEach((session) => {
+        if (
+          typeof session?.date !== "string" ||
+          !/^\d{4}-\d{2}-\d{2}$/.test(session.date)
+        ) {
+          throw new Error("Session date must use YYYY-MM-DD");
+        }
+        const timePattern = /^([01]\d|2[0-3]):([0-5]\d)$/;
+        if (typeof session.start !== "string" || !timePattern.test(session.start)) {
+          throw new Error("Session start time must use HH:mm");
+        }
+        if (typeof session.end !== "string" || !timePattern.test(session.end)) {
+          throw new Error("Session end time must use HH:mm");
+        }
+        if (session.end <= session.start) {
+          throw new Error("Session end time must be after the start time");
+        }
+      });
+      return true;
+    }),
+  body("meetingLink")
+    .optional({ values: "falsy" })
+    .isString()
+    .withMessage("Meeting link must be a string")
+    .isURL({ protocols: ["http", "https"], require_protocol: true })
+    .withMessage("Meeting link must be a full http:// or https:// URL"),
+];
+
 // Validation for creating a new service
 export const createServiceValidator = [
   body("title")
@@ -33,6 +86,7 @@ export const createServiceValidator = [
     .withMessage("Delivery mode must be online, inPerson or hybrid"),
   ...timelinesValidator,
   ...variantsValidator,
+  ...sessionsValidator,
 ];
 
 // Validation for updating a service
@@ -63,6 +117,7 @@ export const updateServiceValidator = [
     .isIn(["online", "inPerson", "hybrid"])
     .withMessage("Delivery mode must be online, inPerson or hybrid"),
   body("image").optional().isURL().withMessage("Image must be a valid URL"),
+  ...sessionsValidator,
 ];
 
 export const createInquiryValidator = [

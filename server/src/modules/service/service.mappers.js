@@ -1,5 +1,6 @@
 import { generateDownloadUrl } from "../../configs/s3Configs.js";
 import hashIdUtil from "../../utils/hashId.util.js";
+import { summarizeSessions } from "../../utils/session.util.js";
 
 /* ----------------------------- helpers ----------------------------- */
 
@@ -108,6 +109,7 @@ export const sanitizeServices = async (services = []) => {
     services.map(async (service) => {
       const orderedAssets = orderAssets(service.assets, service.mediaOrder);
       const highlighted = highlightedImage(orderedAssets);
+      const schedule = summarizeSessions(service.sessions);
       return {
         id: encodeId(service.id),
         title: service.title,
@@ -127,6 +129,9 @@ export const sanitizeServices = async (services = []) => {
         serviceProvider: service.ServiceProvider.name,
         image: await resolveImageUrl(highlighted?.url),
         mediaOrder: Array.isArray(service.mediaOrder) ? service.mediaOrder : [],
+        meetingLink: service.meetingLink || null,
+        sessionCount: schedule.sessionCount,
+        totalHours: schedule.totalHours,
         timelines: timelinesFormatter(service.timelines),
         variants: variantsFormatter(service.variants),
         status: service.status,
@@ -191,6 +196,8 @@ export const sanitizeServiceProfile = async (service) => {
         ) ?? [])
       : undefined;
 
+  const schedule = summarizeSessions(service.sessions);
+
   const variants =
     service.type === "oneTime"
       ? (service.variants?.map(
@@ -222,6 +229,10 @@ export const sanitizeServiceProfile = async (service) => {
     deliveryMode: service.deliveryMode || "online",
     requirements: service.requirements,
     mediaOrder: Array.isArray(service.mediaOrder) ? service.mediaOrder : [],
+    sessions: schedule.sessions || [],
+    meetingLink: service.meetingLink || null,
+    sessionCount: schedule.sessionCount,
+    totalHours: schedule.totalHours,
     purchaseCount: Number(service.purchaseCount || 0),
     activeStudents: Number(attributeValue(service, "activeStudents") || 0),
     ...(attributeValue(service, "completedCount") !== undefined && {

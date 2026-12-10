@@ -153,6 +153,11 @@ export const serviceDetail = {
     { id: "var_2", label: "Premium", price: 129, deliveryTime: 3 },
   ],
   timelines: [],
+  sessions: [
+    { date: "2027-01-12", start: "09:00", end: "10:30" },
+    { date: "2027-01-19", start: "09:00", end: "10:30" },
+  ],
+  meetingLink: "https://meet.example.com/relocation",
   reviews: [],
 };
 
@@ -386,6 +391,11 @@ export const providerService = {
     },
   ],
   timelines: [],
+  sessions: [
+    { date: "2027-01-12", start: "09:00", end: "10:30" },
+    { date: "2027-01-19", start: "09:00", end: "10:30" },
+  ],
+  meetingLink: "https://meet.example.com/relocation",
 };
 
 const timelineOrder = {

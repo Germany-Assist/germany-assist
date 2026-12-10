@@ -708,6 +708,8 @@ const ServiceProfile = ({ previewData = null }) => {
               showMobileBar={!previewData}
               bookingError={bookingError}
               onRetryBooking={handleInitiatePayment}
+              sessions={data.sessions || []}
+              meetingLink={data.meetingLink || ""}
             />
           </aside>
         </div>

@@ -12,6 +12,37 @@ test("provider dashboard is live and honest", async ({ page }) => {
   await expect(page.getByText(/escrow/i).first()).toBeVisible();
 });
 
+test("provider can schedule individual sessions and sees the total hours", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "provider" });
+  await page.goto("/dashboard/services/new");
+
+  await page
+    .getByRole("button", { name: /^service/i })
+    .first()
+    .click();
+  await page
+    .getByRole("button", { name: /^continue/i })
+    .first()
+    .click();
+
+  await expect(
+    page.getByText(/session calendar/i).first(),
+  ).toBeVisible();
+  await page.getByRole("button", { name: /add session/i }).click();
+
+  await expect(
+    page.getByText(/1 session · 1 h total/i).first(),
+  ).toBeVisible();
+  await page
+    .getByPlaceholder(/meet\.example\.com/i)
+    .fill("https://meet.example.com/relocation-room");
+  await expect(
+    page.getByPlaceholder(/meet\.example\.com/i),
+  ).toHaveValue("https://meet.example.com/relocation-room");
+});
+
 test("verification centre uses real data instead of mock documents", async ({ page }) => {
   await installApiMocks(page, { role: "provider" });
   await page.goto("/dashboard/verification");
@@ -53,6 +84,7 @@ test("provider service console shows enrollees and a way to reach them", async (
   await expect(page.getByText(/^enrollments$/i)).toBeVisible();
   await expect(page.getByText(/^3$/).first()).toBeVisible();
   await expect(page.getByText(/3 enrolled/i).first()).toBeVisible();
+  await expect(page.getByText(/2 sessions · 3 h total/i).first()).toBeVisible();
   await expect(page.locator("table tbody tr")).toHaveCount(3);
 
   await page.getByRole("button", { name: /^completed$/i }).click();

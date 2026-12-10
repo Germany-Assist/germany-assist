@@ -1,9 +1,17 @@
 import React from "react";
-import { Check, ArrowRight, FileText, Clock, Sparkles } from "lucide-react";
+import {
+  CalendarDays,
+  Check,
+  ArrowRight,
+  FileText,
+  Clock,
+  Sparkles,
+} from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useT } from "../../../i18n/index.jsx";
+import { formatHours, sessionCountLabel } from "../sessions";
 
-const CreationSuccess = ({ serviceId, isEditMode, status }) => {
+const CreationSuccess = ({ serviceId, isEditMode, status, schedule = null }) => {
   const t = useT();
   const navigate = useNavigate();
 
@@ -54,6 +62,28 @@ const CreationSuccess = ({ serviceId, isEditMode, status }) => {
       <p className="mx-auto mt-4 max-w-sm text-[13.5px] leading-relaxed text-ink-500">
         {content.desc}
       </p>
+
+      {schedule?.sessionCount > 0 && (
+        <div className="mt-7 w-full max-w-sm rounded-xl border border-paper-line bg-paper-subtle p-4 text-left">
+          <p className="m-0 flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.1em] text-ink-500">
+            <CalendarDays size={12} strokeWidth={1.5} aria-hidden="true" />
+            {t("service.schedule.label")}
+          </p>
+          <div className="mt-2 flex items-baseline justify-between gap-3">
+            <p className="m-0 text-[13.5px] font-medium text-ink-950">
+              {sessionCountLabel(schedule.sessionCount, t)}
+            </p>
+            <p className="m-0 font-mono text-[11px] text-ink-600">
+              {t("service.schedule.hoursTotal", {
+                hours: formatHours(schedule.totalMinutes),
+              })}
+            </p>
+          </div>
+          <p className="mt-1 text-[11.5px] leading-relaxed text-ink-500">
+            {t("service.create.success.scheduleHint")}
+          </p>
+        </div>
+      )}
 
       <div className="mt-9 flex w-full max-w-sm flex-col gap-2">
         <button

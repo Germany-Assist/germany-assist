@@ -694,6 +694,10 @@ const messages = {
   "client.finance.entry.refundCard": "Card refund",
   "client.finance.entry.credit": "Credit added",
   "client.finance.entry.creditApplied": "Credit used",
+  "client.orderDetail.scheduleTitle": "Session schedule",
+  "client.orderDetail.scheduleDescription":
+    "The exact dates and times included in this booking.",
+  "client.orderDetail.meetingLink": "Open meeting link",
 };
 
 export default messages;

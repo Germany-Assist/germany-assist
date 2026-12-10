@@ -1086,14 +1086,17 @@ const messages = {
   "provider.docs.services.s2Title": "صِف العرض.",
   "provider.docs.services.s2Text":
     "أضف الوسائط والعنوان والفئة والسعر والنطاق ووقت التسليم. لا يمكن اختيار إلا الفئات الموثّقة.",
-  "provider.docs.services.s3Title": "اطلب النشر.",
+  "provider.docs.services.s3Title": "جدول الجلسات.",
   "provider.docs.services.s3Text":
-    "أرسل الخدمة للمراجعة من الخطوة الأخيرة. يراجعها فريق Germany Assist قبل ظهورها في البحث.",
-  "provider.docs.services.s4Title": "أدرها يوميًا.",
+    "في الخدمة لمرة واحدة، انقر على التواريخ في تقويم الجلسات وحدّد وقت البدء والانتهاء لكل جلسة. أضف رابط اجتماع ثابتًا يسري على كل الجلسات. تعرض خطوة المراجعة إجمالي الساعات قبل النشر.",
+  "provider.docs.services.s4Title": "اطلب النشر.",
   "provider.docs.services.s4Text":
+    "أرسل الخدمة للمراجعة من الخطوة الأخيرة. يراجعها فريق Germany Assist قبل ظهورها في البحث.",
+  "provider.docs.services.s5Title": "أدرها يوميًا.",
+  "provider.docs.services.s5Text":
     "من «خدماتي» يمكنك التعديل أو الإيقاف أو الاستئناف أو المشاركة أو الأرشفة. تعرض الخدمة المرفوضة سبب الرفض.",
   "provider.docs.services.note":
-    "تُنشأ مجموعات الدورات في محرر الخدمة وتُفتح من بطاقة الجداول الزمنية للخدمة.",
+    "تقويم الجلسات ورابط الاجتماع مخصصان للخدمات لمرة واحدة. تُنشأ مجموعات الدورات في محرر الخدمة وتُفتح من بطاقة الجداول الزمنية للخدمة.",
 
   "provider.docs.orders.title": "اقبل الطلب وسلّمه",
   "provider.docs.orders.summary":
@@ -1440,6 +1443,10 @@ const messages = {
     "افتح الدردشة لبدء المحادثة المشتركة لهذه الدفعة.",
   "provider.timeline.openCohortChat": "فتح دردشة الدفعة",
   "provider.timeline.startCohortChat": "بدء دردشة الدفعة",
+  "provider.orderDetail.scheduleTitle": "جدول الجلسات",
+  "provider.orderDetail.scheduleHint":
+    "التواريخ والأوقات التي حجزها العميل. أعد جدولتها من محرر الخدمة.",
+  "provider.orderDetail.meetingLink": "فتح رابط الاجتماع",
 };
 
 export default messages;

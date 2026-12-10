@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   CalendarClock,
+  CalendarDays,
   CheckCircle2,
   ExternalLink,
   Mail,
@@ -12,6 +13,7 @@ import {
   Scale,
   ShoppingBag,
   UserRound,
+  Video,
 } from "lucide-react";
 import {
   confirmClientOrder,
@@ -21,7 +23,14 @@ import {
   requestOrderCancellation,
 } from "../../../../api/clientUserApis";
 import DisputeModal from "../../../../components/ui/dashboard/DisputeModal";
-import { useT } from "../../../../i18n/index.jsx";
+import { useLanguage, useT } from "../../../../i18n/index.jsx";
+import {
+  formatHours,
+  formatSessionDate,
+  formatSessionTimeRange,
+  sessionCountLabel,
+  summarizeSessions,
+} from "../../../service/sessions";
 import {
   Badge,
   Button,
@@ -53,6 +62,7 @@ function normalizeOrder(response) {
 
 export default function ClientOrderDetail() {
   const t = useT();
+  const { language } = useLanguage();
   const { orderId } = useParams();
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -240,6 +250,12 @@ export default function ClientOrderDetail() {
   const client = order.client || order.user || null;
   const conversationTarget =
     order.conversationId || provider?.email || client?.email || "";
+  const schedule = summarizeSessions(order.sessions || []);
+  const scheduledSessions = [...schedule.sessions].sort(
+    (a, b) =>
+      String(a.date).localeCompare(String(b.date)) ||
+      String(a.start).localeCompare(String(b.start)),
+  );
 
   return (
     <div className="space-y-5">
@@ -392,6 +408,60 @@ export default function ClientOrderDetail() {
           </Link>
         </div>
       </Card>
+
+      {order.serviceType === "oneTime" && schedule.sessionCount > 0 && (
+        <Card>
+          <CardHeader
+            title={t("client.orderDetail.scheduleTitle")}
+            description={t("client.orderDetail.scheduleDescription")}
+          />
+          <div className="p-5">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <p className="m-0 text-[13.5px] font-semibold text-ink-950">
+                {sessionCountLabel(schedule.sessionCount, t)}
+              </p>
+              <p className="m-0 font-mono text-[11px] text-ink-600">
+                {t("service.schedule.hoursTotal", {
+                  hours: formatHours(schedule.totalMinutes),
+                })}
+              </p>
+            </div>
+            <ul className="m-0 mt-3 grid list-none gap-2 p-0 sm:grid-cols-2">
+              {scheduledSessions.map((session, index) => (
+                <li
+                  key={`${session.date}-${session.start}-${index}`}
+                  className="flex items-center justify-between gap-2 rounded-lg border border-paper-line bg-paper-subtle px-3 py-2 text-[12px] text-ink-700"
+                >
+                  <span className="inline-flex items-center gap-1.5">
+                    <CalendarDays
+                      size={13}
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
+                    {formatSessionDate(session.date, language, {
+                      year: "numeric",
+                    })}
+                  </span>
+                  <span className="font-mono">
+                    {formatSessionTimeRange(session)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {order.meetingLink && (
+              <a
+                href={order.meetingLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-flex min-h-9 items-center gap-1.5 text-[12px] font-semibold text-brand-800 underline decoration-brand-700/40 underline-offset-4 hover:decoration-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+              >
+                <Video size={14} strokeWidth={1.5} aria-hidden="true" />
+                {t("client.orderDetail.meetingLink")}
+              </a>
+            )}
+          </div>
+        </Card>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">

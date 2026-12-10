@@ -1041,6 +1041,54 @@ const messages = {
     "سيتم حذف تعليق {name} وجميع الردود. لا يمكن التراجع عن هذا الإجراء.",
   "service.timeline.deleteCommentConfirm": "حذف التعليق",
   "service.timeline.deleteCommentCancel": "الاحتفاظ بالتعليق",
+
+  /* ---------- Individual session calendar ---------- */
+  "service.schedule.label": "تقويم الجلسات",
+  "service.schedule.hint":
+    "انقر على تاريخ لإضافة جلسة، ثم حدّد وقت البدء والانتهاء بدقة. تُعرض الأوقات بتوقيتك المحلي.",
+  "service.schedule.total": "{sessions} · {hours} ساعة إجمالًا",
+  "service.schedule.hoursTotal": "{hours} ساعة إجمالًا",
+  "service.schedule.sessionOne": "جلسة واحدة",
+  "service.schedule.sessionMany": "{count} جلسات",
+  "service.schedule.noSessions": "لا توجد جلسات مجدولة",
+  "service.schedule.selectedDay": "جلسات {date}",
+  "service.schedule.dayTotal": "{hours} ساعة في هذا اليوم",
+  "service.schedule.dayEmpty": "لا جلسات",
+  "service.schedule.dayEmptyHint":
+    "اختر تاريخًا آخر أو أضف جلسة لهذا اليوم.",
+  "service.schedule.startTime": "البدء",
+  "service.schedule.endTime": "الانتهاء",
+  "service.schedule.invalidTime":
+    "يجب أن يكون وقت الانتهاء بعد وقت البدء.",
+  "service.schedule.addSession": "إضافة جلسة",
+  "service.schedule.removeSession": "إزالة الجلسة في {time}",
+  "service.schedule.previousMonth": "الشهر السابق",
+  "service.schedule.nextMonth": "الشهر التالي",
+  "service.schedule.calendarAria": "تقويم جلسات {month}",
+  "service.schedule.dayAria": "{date}، {count} جلسات",
+  "service.schedule.dayAriaEmpty": "{date}، لا جلسات",
+  "service.schedule.meetingLink": "رابط اجتماع ثابت",
+  "service.schedule.meetingLinkHint":
+    "يُستخدم رابط واحد لكل الجلسات. يراه العملاء في صفحة الخدمة وفي طلبهم.",
+  "service.schedule.meetingLinkPlaceholder":
+    "https://meet.example.com/your-room",
+  "service.schedule.meetingLinkInvalid":
+    "أدخل رابطًا كاملًا يبدأ بـ http:// أو https://.",
+  "service.schedule.meetingLinkOpen": "فتح رابط الاجتماع",
+  "service.create.details.sessionsInvalid":
+    "كل جلسة مجدولة تحتاج إلى تاريخ ووقت انتهاء بعد وقت البدء.",
+  "service.create.details.meetingLinkInvalid":
+    "يجب أن يكون رابط الاجتماع عنوانًا كاملًا يبدأ بـ http:// أو https://.",
+  "service.create.review.sessionsRow": "تقويم الجلسات",
+  "service.create.review.sessionsValue":
+    "{sessions} · {hours} ساعة إجمالًا",
+  "service.create.review.sessionsNone": "غير مجدولة",
+  "service.create.review.firstSessionRow": "أول جلسة",
+  "service.create.review.meetingLinkRow": "رابط الاجتماع",
+  "service.create.success.scheduleHint":
+    "يرى العملاء هذه التواريخ وإجمالي الساعات في صفحة خدمتك.",
+  "service.booking.scheduleTitle": "جدول الجلسات",
+  "service.booking.meetingLink": "فتح رابط الاجتماع",
 };
 
 export default messages;

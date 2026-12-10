@@ -673,6 +673,10 @@ const messages = {
   "client.finance.entry.refundCard": "استرداد بطاقة",
   "client.finance.entry.credit": "رصيد مضاف",
   "client.finance.entry.creditApplied": "رصيد مستخدم",
+  "client.orderDetail.scheduleTitle": "جدول الجلسات",
+  "client.orderDetail.scheduleDescription":
+    "التواريخ والأوقات الدقيقة المشمولة في هذا الطلب.",
+  "client.orderDetail.meetingLink": "فتح رابط الاجتماع",
 };
 
 export default messages;

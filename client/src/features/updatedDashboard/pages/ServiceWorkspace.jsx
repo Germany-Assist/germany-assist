@@ -26,7 +26,14 @@ import {
 } from "../../../api/serviceProviderApis";
 import ShareSheet from "../../../components/ui/ShareSheet";
 import PLACEHOLDER from "../../../assets/placeholders/placeholder.png";
-import { useT } from "../../../i18n";
+import { useLanguage, useT } from "../../../i18n";
+import {
+  formatHours,
+  formatSessionDate,
+  formatSessionTimeRange,
+  sessionCountLabel,
+  summarizeSessions,
+} from "../../service/sessions";
 import {
   PageHeader,
   Card,
@@ -102,6 +109,7 @@ const orderStatus = (order) => {
 
 export default function ServiceWorkspace() {
   const t = useT();
+  const { language } = useLanguage();
   const { serviceId } = useParams();
   const { snack, showSnack } = useSnack();
   const [service, setService] = useState(null);
@@ -179,6 +187,18 @@ export default function ServiceWorkspace() {
       service.type === "timeline" ? service.timelines : service.variants;
     return Array.isArray(list) ? list : [];
   }, [service]);
+
+  const schedule = useMemo(() => {
+    const summary = summarizeSessions(service?.sessions || []);
+    return {
+      ...summary,
+      sessions: [...summary.sessions].sort(
+        (a, b) =>
+          String(a.date).localeCompare(String(b.date)) ||
+          String(a.start).localeCompare(String(b.start)),
+      ),
+    };
+  }, [service?.sessions]);
 
   const optionLabel = useCallback(
     (relatedId) => {
@@ -960,6 +980,47 @@ export default function ServiceWorkspace() {
                     </div>
                   );
                 })}
+              </div>
+            )}
+
+            {service.type !== "timeline" && schedule.sessionCount > 0 && (
+              <div className="border-t border-ink-950/5 px-4 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.06em] text-ink-500">
+                    <CalendarDays size={11} aria-hidden="true" />
+                    {t("service.schedule.label")}
+                  </span>
+                  <span className="font-mono text-[10.5px] font-semibold text-ink-700">
+                    {t("service.schedule.total", {
+                      sessions: sessionCountLabel(schedule.sessionCount, t),
+                      hours: formatHours(schedule.totalMinutes),
+                    })}
+                  </span>
+                </div>
+                <ul className="m-0 mt-2 max-h-40 list-none space-y-1 overflow-y-auto p-0 pr-1 custom-scrollbar">
+                  {schedule.sessions.map((session, index) => (
+                    <li
+                      key={`${session.date}-${session.start}-${index}`}
+                      className="flex items-center justify-between gap-2 text-[11px] text-ink-600"
+                    >
+                      <span>{formatSessionDate(session.date, language)}</span>
+                      <span className="font-mono">
+                        {formatSessionTimeRange(session)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                {service.meetingLink && (
+                  <a
+                    href={service.meetingLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 inline-flex min-h-9 items-center gap-1.5 text-[11px] font-semibold text-ink-700 no-underline hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                  >
+                    <ExternalLink size={12} aria-hidden="true" />
+                    {t("service.schedule.meetingLinkOpen")}
+                  </a>
+                )}
               </div>
             )}
           </Card>

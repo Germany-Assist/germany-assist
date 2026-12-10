@@ -1,5 +1,6 @@
 import hashIdUtil from "../../utils/hashId.util.js";
 import { orderAmountCents } from "../../utils/money.util.js";
+import { summarizeSessions } from "../../utils/session.util.js";
 
 export function sanitizeOrders(orders) {
   return orders.map((order) => {
@@ -108,6 +109,7 @@ export function sanitizeOrderDetail(order, { perspective = "client", related = n
   const provider = plain.ServiceProvider || null;
   const user = plain.User || null;
   const dispute = plain.Dispute || null;
+  const schedule = summarizeSessions(service?.sessions);
 
   const detail = {
     type: "order",
@@ -121,6 +123,10 @@ export function sanitizeOrderDetail(order, { perspective = "client", related = n
     related: serializeRelated(plain, related),
     timeline: plain.relatedType === "timeline" ? serializeRelated(plain, related) : null,
     variant: plain.relatedType === "oneTime" ? serializeRelated(plain, related) : null,
+    sessions: schedule.sessions,
+    sessionCount: schedule.sessionCount,
+    totalHours: schedule.totalHours,
+    meetingLink: service?.meetingLink || null,
     amount: Number((orderAmountCents(plain) / 100).toFixed(2)),
     currency: String(plain.currency || "eur").toLowerCase(),
     status: plain.status,

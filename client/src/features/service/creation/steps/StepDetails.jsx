@@ -12,6 +12,12 @@ import {
 import DropdownMenu from "../DropdownMenu";
 import MediaPicker from "./MediaPicker";
 import PricingFields from "./PricingFields";
+import SessionCalendar from "./SessionCalendar";
+import {
+  isHttpUrl,
+  isSessionValid,
+  normalizeSessions,
+} from "../../sessions";
 import { useT } from "../../../../i18n/index.jsx";
 import {
   DELIVERY_MODES,
@@ -103,6 +109,15 @@ const StepDetails = ({
       }
     }
 
+    if (isService) {
+      const sessions = normalizeSessions(data.sessions);
+      if (sessions.some((session) => !isSessionValid(session))) {
+        next.sessions = t("service.create.details.sessionsInvalid");
+      } else if (data.meetingLink && !isHttpUrl(data.meetingLink)) {
+        next.sessions = t("service.create.details.meetingLinkInvalid");
+      }
+    }
+
     if (descriptionLength < DESCRIPTION_MIN_LENGTH) {
       next.description = t("service.create.details.descriptionTooShort", {
         min: DESCRIPTION_MIN_LENGTH,
@@ -123,6 +138,8 @@ const StepDetails = ({
     data.deliveryMode,
     data.variants,
     data.timelines,
+    data.sessions,
+    data.meetingLink,
     descriptionLength,
     isService,
     t,
@@ -357,6 +374,22 @@ const StepDetails = ({
           <p className="text-[11.5px] text-red-600">{errors.pricing}</p>
         )}
       </section>
+
+      {isService && (
+        <section className="space-y-4 border-t border-paper-line pt-6">
+          <SessionCalendar
+            sessions={data.sessions || []}
+            onChange={(sessions) => onUpdate({ sessions })}
+            meetingLink={data.meetingLink || ""}
+            onMeetingLinkChange={(meetingLink) => onUpdate({ meetingLink })}
+          />
+          {showError("sessions") && (
+            <p role="alert" className="text-[11.5px] text-red-600">
+              {errors.sessions}
+            </p>
+          )}
+        </section>
+      )}
 
       <section className="space-y-4 border-t border-paper-line pt-6">
         <h3 className="text-[13px] font-medium text-ink-950">

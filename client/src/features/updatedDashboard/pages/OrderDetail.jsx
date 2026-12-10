@@ -7,6 +7,8 @@ import {
   ShoppingBag,
   AlertTriangle,
   Calendar,
+  CalendarDays,
+  Video,
   User,
   Wallet,
   PackageCheck,
@@ -25,7 +27,14 @@ import {
   sendChatMessage,
 } from "../../../api/providerPortalApi";
 import { serviceProviderGetAllOrders } from "../../../api/serviceProviderApis";
-import { useT } from "../../../i18n";
+import { useLanguage, useT } from "../../../i18n";
+import {
+  formatHours,
+  formatSessionDate,
+  formatSessionTimeRange,
+  sessionCountLabel,
+  summarizeSessions,
+} from "../../service/sessions";
 import {
   PageHeader,
   Card,
@@ -148,6 +157,7 @@ function Countdown({ deadline }) {
 
 export default function OrderDetail() {
   const t = useT();
+  const { language } = useLanguage();
   const { orderId } = useParams();
   const { snack, showSnack } = useSnack();
   const [order, setOrder] = useState(null);
@@ -343,6 +353,12 @@ export default function OrderDetail() {
   const cancellationRequested =
     order.cancellationRequestedBy === "client" &&
     !["cancelled", "refunded"].includes(order.status);
+  const schedule = summarizeSessions(order?.sessions || []);
+  const scheduledSessions = [...schedule.sessions].sort(
+    (a, b) =>
+      String(a.date).localeCompare(String(b.date)) ||
+      String(a.start).localeCompare(String(b.start)),
+  );
 
   return (
     <div style={{ animation: "fadeUp 0.3s ease both" }}>
@@ -545,6 +561,60 @@ export default function OrderDetail() {
               )}
             </div>
           </Card>
+
+          {order.serviceType === "oneTime" && schedule.sessionCount > 0 && (
+            <Card>
+              <CardHeader
+                title={t("provider.orderDetail.scheduleTitle")}
+                subtitle={t("provider.orderDetail.scheduleHint")}
+              />
+              <div style={{ padding: "14px 16px" }}>
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <span className="text-[12.5px] font-semibold text-ink-950">
+                    {sessionCountLabel(schedule.sessionCount, t)}
+                  </span>
+                  <span className="font-mono text-[10.5px] text-ink-600">
+                    {t("service.schedule.hoursTotal", {
+                      hours: formatHours(schedule.totalMinutes),
+                    })}
+                  </span>
+                </div>
+                <ul className="m-0 mt-2 list-none space-y-1 p-0">
+                  {scheduledSessions.map((session, index) => (
+                    <li
+                      key={`${session.date}-${session.start}-${index}`}
+                      className="flex items-center justify-between gap-2 rounded-lg bg-paper-subtle px-2.5 py-1.5 text-[11.5px] text-ink-700"
+                    >
+                      <span className="inline-flex items-center gap-1.5">
+                        <CalendarDays
+                          size={12}
+                          strokeWidth={1.5}
+                          aria-hidden="true"
+                        />
+                        {formatSessionDate(session.date, language, {
+                          year: "numeric",
+                        })}
+                      </span>
+                      <span className="font-mono">
+                        {formatSessionTimeRange(session)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                {order.meetingLink && (
+                  <a
+                    href={order.meetingLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 inline-flex min-h-9 items-center gap-1.5 text-[11.5px] font-semibold text-brand-800 underline decoration-brand-700/40 underline-offset-4 hover:decoration-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                  >
+                    <Video size={13} strokeWidth={1.5} aria-hidden="true" />
+                    {t("provider.orderDetail.meetingLink")}
+                  </a>
+                )}
+              </div>
+            </Card>
+          )}
 
           <Card>
             <CardHeader title={t("provider.table.client")} subtitle={t("provider.orderDetail.clientHint")} />

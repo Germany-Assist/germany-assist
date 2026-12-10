@@ -1093,6 +1093,53 @@ const messages = {
     "Use “Show first” on any photo or video to make it the first media visitors see.",
   "service.create.media.showFirst": "Show first",
   "service.create.media.addMedia": "Add images or video",
+
+  /* ---------- Individual session calendar ---------- */
+  "service.schedule.label": "Session calendar",
+  "service.schedule.hint":
+    "Click a date to schedule a session, then set the exact start and end time. Times are shown in your local time.",
+  "service.schedule.total": "{sessions} · {hours} h total",
+  "service.schedule.hoursTotal": "{hours} h total",
+  "service.schedule.sessionOne": "1 session",
+  "service.schedule.sessionMany": "{count} sessions",
+  "service.schedule.noSessions": "No sessions scheduled",
+  "service.schedule.selectedDay": "Sessions on {date}",
+  "service.schedule.dayTotal": "{hours} h that day",
+  "service.schedule.dayEmpty": "No sessions",
+  "service.schedule.dayEmptyHint":
+    "Pick another date or add a session to this day.",
+  "service.schedule.startTime": "Start",
+  "service.schedule.endTime": "End",
+  "service.schedule.invalidTime":
+    "End time must be after the start time.",
+  "service.schedule.addSession": "Add session",
+  "service.schedule.removeSession": "Remove session at {time}",
+  "service.schedule.previousMonth": "Previous month",
+  "service.schedule.nextMonth": "Next month",
+  "service.schedule.calendarAria": "Session calendar for {month}",
+  "service.schedule.dayAria": "{date}, {count} sessions",
+  "service.schedule.dayAriaEmpty": "{date}, no sessions",
+  "service.schedule.meetingLink": "Static meeting link",
+  "service.schedule.meetingLinkHint":
+    "One link is used for every session. Clients see it on your service page and on their order.",
+  "service.schedule.meetingLinkPlaceholder":
+    "https://meet.example.com/your-room",
+  "service.schedule.meetingLinkInvalid":
+    "Enter a full http:// or https:// link.",
+  "service.schedule.meetingLinkOpen": "Open meeting link",
+  "service.create.details.sessionsInvalid":
+    "Every scheduled session needs a date and an end time after its start time.",
+  "service.create.details.meetingLinkInvalid":
+    "The meeting link must be a full http:// or https:// URL.",
+  "service.create.review.sessionsRow": "Session calendar",
+  "service.create.review.sessionsValue": "{sessions} · {hours} h total",
+  "service.create.review.sessionsNone": "Not scheduled",
+  "service.create.review.firstSessionRow": "First session",
+  "service.create.review.meetingLinkRow": "Meeting link",
+  "service.create.success.scheduleHint":
+    "Clients see these dates and the total hours on your service page.",
+  "service.booking.scheduleTitle": "Session schedule",
+  "service.booking.meetingLink": "Open meeting link",
 };
 
 export default messages;
