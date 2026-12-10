@@ -785,6 +785,11 @@ const messages = {
   "provider.verification.typeIdentity": "التحقق من الهوية",
   "provider.verification.typeCategory": "التحقق من الفئة",
   "provider.verification.typeBadge": "التحقق من الشارة",
+  "provider.verification.badgesCardTitle": "الشارات",
+  "provider.verification.badgesAutomatic": "تلقائي",
+  "provider.verification.badgesCardHint": "تُمنح تلقائيًا عند الموافقة على المؤهل.",
+  "provider.verification.badgesAutomaticNote":
+    "لا تحتاج إلى طلب شارة منفصل. نمنح الشارات المطابقة تلقائيًا عند الموافقة على المؤهل.",
   "provider.verification.noneSubmitted":
     "لم تقدّم أي مستندات تحقق بعد.",
   "provider.verification.identityMissing":
@@ -808,11 +813,11 @@ const messages = {
   "provider.verification.replacementTitle": "إرسال مستند بديل",
   "provider.verification.uploadTitle": "تقديم مستند تحقق",
   "provider.verification.uploadHint":
-    "ارفع مستندات الهوية أو الفئة أو الشارة. تُرسل الملفات كبيانات نموذج متعددة الأجزاء.",
+    "ارفع مستندات الهوية أو الفئة. تُرسل الملفات كبيانات نموذج متعددة الأجزاء.",
   "provider.verification.typeLabel": "نوع التحقق",
-  "provider.verification.relatedId": "معرّف الفئة / الشارة المرتبطة",
+  "provider.verification.relatedId": "معرّف الفئة المرتبطة",
   "provider.verification.relatedIdHint":
-    "استخدم المعرّف المعروض للفئة أو الشارة التي تتحقق منها. تتطلب طلبات الفئة طلب تحقق معتمدًا للهوية أولًا.",
+    "اختر الفئة التي تتحقق منها. تتطلب طلبات الفئة طلب تحقق معتمدًا للهوية أولًا.",
   "provider.verification.relatedIdPlaceholder": "الصق المعرّف المرتبط",
   "provider.verification.categoryLabel": "الفئة",
   "provider.verification.selectCategory": "اختر فئة",
@@ -829,7 +834,7 @@ const messages = {
   "provider.verification.fileTooLarge":
     "حجم الملف أكبر من 5 MB. يرجى رفع مستند أصغر.",
   "provider.verification.relatedRequired":
-    "تتطلب طلبات الفئة والشارة المعرّف المرتبط. يمكنك تركه فارغًا للتحقق من الهوية.",
+    "تتطلب طلبات الفئة تحديد فئة. يمكنك تركه فارغًا للتحقق من الهوية.",
   "provider.verification.replacementUploaded":
     "تم رفع المستند البديل. عاد إلى المراجعة.",
   "provider.verification.submitted":
@@ -1400,11 +1405,11 @@ const messages = {
   "provider.verification.selectCredential": "اختر مستندًا",
   "provider.verification.categoryRoleLabel": "دور الفئة",
   "provider.verification.categoryRoleHint":
-    "فئتك الأولى أساسية. يمكنك إضافة فئة ثانية كفئة ثانوية.",
+    "فئتك الأولى أساسية. تُسجَّل الفئات أو المؤهلات الإضافية كفئة ثانوية.",
   "provider.verification.categoryPrimary": "الفئة الأساسية",
   "provider.verification.categorySecondary": "الفئة الثانوية",
   "provider.verification.primaryTaken":
-    "توجد فئة أساسية مسجلة، لذا يُرسل هذا الطلب كفئة ثانوية.",
+    "توجد فئة أساسية مسجلة، لذا يُسجَّل هذا الطلب كفئة ثانوية.",
   "provider.events.edit": "تعديل",
   "provider.events.editTitle": "تعديل الفعالية",
   "provider.events.editSubtitle": "حدّث تفاصيل الجلسة وانشر التسجيل عندما يكون جاهزًا.",

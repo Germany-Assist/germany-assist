@@ -324,7 +324,8 @@ also printed by the seed script.
    - choose the credential you are submitting;
    - mark it primary or secondary;
    - upload the document.
-4. Optionally submit a **badge** request based on a credential.
+4. Badges are automatic: approving a credential adds the matching qualification
+   badge to your profile. There is no separate badge request.
 5. Wait for the admin review. Approved categories unlock service creation.
 6. Category gates are enforced on create and edit. Legacy categories without a
    typed credential keep working until the listing is edited.
@@ -418,8 +419,9 @@ also printed by the seed script.
 
 - **Profile:** public details, legal entity (legal name, registration number,
   VAT ID, address), city/country/timezone, services and badges.
-- **Badges:** qualification badges from approved credentials; performance badges
-  from real metrics. Public profiles show active badges.
+- **Badges:** qualification badges are derived from approved credentials and
+  appear automatically; performance badges come from real metrics. Public
+  profiles show active badges.
 - **Settings:** password, TOTP 2FA setup/disable, notification preferences,
   payout details and region.
 - **Notifications:** in-app feed with unread/read and filters.
@@ -448,11 +450,13 @@ Sign in as `admin@germanyassist.dev` and open `/dashboard`.
 ### 5.2 Review verification requests
 
 1. Open **Service Providers** → **Verification Requests**.
-2. Filter by type (identity, category, badge) and status.
+2. Filter by type (identity, category; legacy badge requests stay visible) and
+   status.
 3. Open the attached documents.
 4. Approve or reject with a note.
 5. Approving identity marks the provider or client verified.
-6. Approving a category or badge awards the matching badge.
+6. Approving a category credential awards every qualification badge its
+   approved credentials earn — no separate badge request is needed.
 
 ### 5.3 Moderate services
 
@@ -575,7 +579,11 @@ Accepted credential keys live in
 
 ### Qualification badges
 
-Awarded when the matching credential is approved:
+Awarded automatically when the matching credential is approved. Providers do
+not submit a separate badge request: approving a category credential is the
+submission, and the badge is derived from the approved credential. Awards are
+re-synced on every approval, on the daily maintenance pass, and at startup, so
+approvals made before a badge existed are backfilled without provider action.
 
 | Badge | Credential |
 | --- | --- |
@@ -894,9 +902,9 @@ unless the route is public. Provider routes accept both
 
 Schema changes are applied at startup by
 [`server/src/database/migrations/specMigrations.js`](server/src/database/migrations/specMigrations.js)
-plus `sequelize.sync({ alter: true })`. The badge catalogue is upserted at
-startup. Pending acceptances expire every minute; payouts, timelines, badges and
-analytics run on crons.
+plus `sequelize.sync({ alter: true })`. The badge catalogue is upserted and
+qualification badges are backfilled at startup. Pending acceptances expire every
+minute; payouts, timelines, badges and analytics run on crons.
 
 ---
 

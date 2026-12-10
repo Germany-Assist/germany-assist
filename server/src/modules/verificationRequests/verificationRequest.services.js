@@ -22,11 +22,27 @@ async function createProvider({
 }) {
   const exist = await verificationRequestRepository.getAllProvider(providerId);
   const unhashedRelatedId = hashIdUtil.hashIdDecode(relatedId);
-  if (
-    exist &&
-    exist.length > 0 &&
-    exist.some((i) => i.relatedId === unhashedRelatedId)
-  )
+  // Normalise before the duplicate check so the comparison uses the same
+  // credential key that will be stored.
+  const normalizedCredential = normalizeCredentialKey(
+    type,
+    unhashedRelatedId,
+    credentialKey,
+  );
+
+  // A provider can hold several credentials for the same category (one badge
+  // per credential), so only an exact repeat of the same credential is a
+  // duplicate. Requests that were rejected may be submitted again.
+  const duplicate = (exist || []).some((request) => {
+    if (request.relatedId !== unhashedRelatedId) return false;
+    if (!normalizedCredential && !request.credentialKey) return true;
+    return (
+      Boolean(normalizedCredential) &&
+      request.credentialKey === normalizedCredential &&
+      ["pending", "approved", "adminRequest"].includes(request.status)
+    );
+  });
+  if (duplicate)
     throw new AppError(
       409,
       "You already have a request for verification",
@@ -53,14 +69,15 @@ async function createProvider({
     );
 
   const verificationRequest = {
+    userId: auth.id,
     serviceProviderId: providerId,
     type: type,
     relatedId: unhashedRelatedId,
     status: "pending",
-    credentialKey: normalizeCredentialKey(type, unhashedRelatedId, credentialKey),
+    credentialKey: normalizedCredential,
     isPrimary: isPrimary !== false && isPrimary !== "false",
   };
-  const request = await verificationRequestRepository.createProvider(
+  const request = await verificationRequestRepository.createRequest(
     verificationRequest,
     t,
   );
@@ -313,25 +330,17 @@ async function updateAdmin(requestId, updates, t) {
     }
   }
 
-  if (status === "approved" && update.serviceProviderId) {
-    if (update.type === "category" && update.credentialKey) {
-      await badgeService.awardQualificationBadge({
-        serviceProviderId: update.serviceProviderId,
-        credentialKey: update.credentialKey,
-        categoryId: update.relatedId,
-        transaction: t,
-      });
-    }
-    if (update.type === "badge") {
-      // Badge requests carry the credential key that justifies the badge; the
-      // badge itself is resolved through the quality-gate mapping.
-      await badgeService.awardQualificationBadge({
-        serviceProviderId: update.serviceProviderId,
-        credentialKey: update.credentialKey,
-        categoryId: update.relatedId,
-        transaction: t,
-      });
-    }
+  if (
+    status === "approved" &&
+    update.serviceProviderId &&
+    (update.type === "category" || update.type === "badge")
+  ) {
+    // Credentials are the evidence; badges are derived from them. Syncing all
+    // approved credentials means approving a category request awards its badge
+    // without a separate badge submission, and older approvals still backfill.
+    await badgeService.syncQualificationBadges(update.serviceProviderId, {
+      transaction: t,
+    });
   }
 
   if (

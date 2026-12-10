@@ -26,7 +26,6 @@ import {
   Badge,
   Button,
   Field,
-  Input,
   Select,
   EmptyState,
   Loading,
@@ -212,20 +211,19 @@ export default function VerificationCentre() {
   const categoryRequests = requests.filter(
     (request) => request.type === "category",
   );
-  const badgeRequests = requests.filter((request) => request.type === "badge");
 
   const existingForType = latest[form.type];
 
   const selectedCategory = (categories || []).find(
     (category) => category.id === form.relatedId,
   );
+  // Category credentials are the only submission: approving one awards the
+  // matching qualification badge automatically, so there is no badge form.
   const credentialOptions =
     form.type === "category"
       ? CREDENTIALS_BY_CATEGORY[selectedCategory?.title] ||
         (selectedCategory ? CREDENTIAL_KEYS : [])
-      : form.type === "badge"
-        ? CREDENTIAL_KEYS
-        : [];
+      : [];
 
   // One category is primary, a second can be secondary. The server stores
   // isPrimary on each category request.
@@ -414,21 +412,16 @@ export default function VerificationCentre() {
                 />
                 <SummaryCard
                   icon={Award}
-                  title={t("provider.verification.typeBadge")}
+                  title={t("provider.verification.badgesCardTitle", "Badges")}
                   value={
-                    badgeRequests.length > 0 ? (
-                      <Badge tone={statusMeta(badgeRequests[0].status).tone}>
-                        {t(statusMeta(badgeRequests[0].status).labelKey)}
-                      </Badge>
-                    ) : (
-                      <Badge tone="gray">
-                        {t("provider.status.notSubmitted")}
-                      </Badge>
-                    )
+                    <Badge tone="green">
+                      {t("provider.verification.badgesAutomatic", "Automatic")}
+                    </Badge>
                   }
-                  hint={t("provider.verification.requestsOnRecord", {
-                    count: badgeRequests.length,
-                  })}
+                  hint={t(
+                    "provider.verification.badgesCardHint",
+                    "Awarded automatically when a credential is approved.",
+                  )}
                 />
               </div>
 
@@ -533,9 +526,6 @@ export default function VerificationCentre() {
                   <option value="category">
                     {t("provider.verification.typeCategory")}
                   </option>
-                  <option value="badge">
-                    {t("provider.verification.typeBadge")}
-                  </option>
                 </Select>
               </Field>
               {form.type === "category" && (
@@ -573,22 +563,15 @@ export default function VerificationCentre() {
                     "Credential you are submitting",
                   )}
                   required
-                  hint={
-                    form.type === "category"
-                      ? t(
-                          "provider.verification.credentialHint",
-                          "Accepted for this category: {credentials}",
-                          {
-                            credentials: credentialOptions
-                              .map((key) => CREDENTIALS[key])
-                              .join(" · "),
-                          },
-                        )
-                      : t(
-                          "provider.verification.credentialBadgeHint",
-                          "Pick the credential this badge request is based on.",
-                        )
-                  }
+                  hint={t(
+                    "provider.verification.credentialHint",
+                    "Accepted for this category: {credentials}",
+                    {
+                      credentials: credentialOptions
+                        .map((key) => CREDENTIALS[key])
+                        .join(" · "),
+                    },
+                  )}
                 >
                   <Select
                     value={form.credentialKey}
@@ -610,22 +593,15 @@ export default function VerificationCentre() {
                   </Select>
                 </Field>
               )}
-              {form.type === "badge" && (
-                <Field
-                  label={t("provider.verification.relatedId")}
-                  required
-                  hint={t("provider.verification.relatedIdHint")}
+              {form.type === "category" && (
+                <div
+                  style={{ fontSize: "11.5px", color: C.muted, lineHeight: 1.5 }}
                 >
-                  <Input
-                    value={form.relatedId}
-                    onChange={(event) =>
-                      setForm({ ...form, relatedId: event.target.value })
-                    }
-                    placeholder={t(
-                      "provider.verification.relatedIdPlaceholder",
-                    )}
-                  />
-                </Field>
+                  {t(
+                    "provider.verification.badgesAutomaticNote",
+                    "You don't need a separate badge request. We award matching badges automatically when a credential is approved.",
+                  )}
+                </div>
               )}
               {form.type === "category" && (
                 <Field

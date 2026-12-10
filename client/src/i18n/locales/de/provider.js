@@ -806,6 +806,12 @@ const messages = {
   "provider.verification.typeIdentity": "Identitätsverifizierung",
   "provider.verification.typeCategory": "Kategorieverifizierung",
   "provider.verification.typeBadge": "Badge-Verifizierung",
+  "provider.verification.badgesCardTitle": "Badges",
+  "provider.verification.badgesAutomatic": "Automatisch",
+  "provider.verification.badgesCardHint":
+    "Wird automatisch vergeben, sobald ein Nachweis genehmigt ist.",
+  "provider.verification.badgesAutomaticNote":
+    "Du musst keinen separaten Badge-Antrag stellen. Passende Badges werden automatisch vergeben, sobald ein Nachweis genehmigt ist.",
   "provider.verification.noneSubmitted":
     "Du hast noch keine Verifizierungsdokumente eingereicht.",
   "provider.verification.identityMissing":
@@ -832,11 +838,11 @@ const messages = {
   "provider.verification.uploadTitle":
     "Verifizierungsdokument einreichen",
   "provider.verification.uploadHint":
-    "Lade Identitäts-, Kategorie- oder Badge-Dokumente hoch. Dateien werden als Multipart-Formulardaten gesendet.",
+    "Lade Identitäts- oder Kategorie-Dokumente hoch. Dateien werden als Multipart-Formulardaten gesendet.",
   "provider.verification.typeLabel": "Verifizierungstyp",
-  "provider.verification.relatedId": "Zugehörige Kategorie-/Badge-ID",
+  "provider.verification.relatedId": "Zugehörige Kategorie-ID",
   "provider.verification.relatedIdHint":
-    "Verwende die ID, die für die Kategorie oder das Badge angezeigt wird, das du verifizierst. Kategorieanfragen erfordern zuerst eine genehmigte Identitätsanfrage.",
+    "Wähle die Kategorie, die du verifizierst. Kategorieanfragen erfordern zuerst eine genehmigte Identitätsanfrage.",
   "provider.verification.relatedIdPlaceholder": "Zugehörige ID einfügen",
   "provider.verification.categoryLabel": "Kategorie",
   "provider.verification.selectCategory": "Kategorie wählen",
@@ -853,7 +859,7 @@ const messages = {
   "provider.verification.fileTooLarge":
     "Die Datei ist größer als 5 MB. Bitte lade ein kleineres Dokument hoch.",
   "provider.verification.relatedRequired":
-    "Kategorie- und Badgeanfragen benötigen die zugehörige ID. Für die Identitätsverifizierung kannst du sie leer lassen.",
+    "Kategorieanfragen benötigen eine Kategorie. Für die Identitätsverifizierung kannst du sie leer lassen.",
   "provider.verification.replacementUploaded":
     "Ersatzdokument hochgeladen. Es ist wieder in Prüfung.",
   "provider.verification.submitted":
@@ -1430,11 +1436,11 @@ const messages = {
   "provider.verification.selectCredential": "Nachweis auswählen",
   "provider.verification.categoryRoleLabel": "Rolle der Kategorie",
   "provider.verification.categoryRoleHint":
-    "Deine erste Kategorie ist die Hauptkategorie. Du kannst eine zweite als Nebenkategorie hinzufügen.",
+    "Deine erste Kategorie ist die Hauptkategorie. Weitere Kategorien oder Nachweise werden als Nebenkategorie erfasst.",
   "provider.verification.categoryPrimary": "Hauptkategorie",
   "provider.verification.categorySecondary": "Nebenkategorie",
   "provider.verification.primaryTaken":
-    "Eine Hauptkategorie ist bereits hinterlegt, daher wird dieser Antrag als Nebenkategorie eingereicht.",
+    "Eine Hauptkategorie ist bereits hinterlegt, daher wird dieser Antrag als Nebenkategorie erfasst.",
   "provider.events.edit": "Bearbeiten",
   "provider.events.editTitle": "Event bearbeiten",
   "provider.events.editSubtitle":

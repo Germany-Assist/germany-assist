@@ -785,6 +785,12 @@ const messages = {
   "provider.verification.typeIdentity": "Identity verification",
   "provider.verification.typeCategory": "Category verification",
   "provider.verification.typeBadge": "Badge verification",
+  "provider.verification.badgesCardTitle": "Badges",
+  "provider.verification.badgesAutomatic": "Automatic",
+  "provider.verification.badgesCardHint":
+    "Awarded automatically when a credential is approved.",
+  "provider.verification.badgesAutomaticNote":
+    "You don't need a separate badge request. We award matching badges automatically when a credential is approved.",
   "provider.verification.noneSubmitted":
     "You have not submitted any verification documents yet.",
   "provider.verification.identityMissing":
@@ -810,11 +816,11 @@ const messages = {
   "provider.verification.uploadTitle":
     "Submit a verification document",
   "provider.verification.uploadHint":
-    "Upload identity, category or badge documents. Files are sent as multipart form data.",
+    "Upload identity or category documents. Files are sent as multipart form data.",
   "provider.verification.typeLabel": "Verification type",
-  "provider.verification.relatedId": "Related category / badge ID",
+  "provider.verification.relatedId": "Related category ID",
   "provider.verification.relatedIdHint":
-    "Use the ID shown for the category or badge you are verifying. Category requests require an approved identity request first.",
+    "Choose the category you are verifying. Category requests require an approved identity request first.",
   "provider.verification.relatedIdPlaceholder": "Paste the related ID",
   "provider.verification.categoryLabel": "Category",
   "provider.verification.selectCategory": "Select a category",
@@ -831,7 +837,7 @@ const messages = {
   "provider.verification.fileTooLarge":
     "The file is larger than 5 MB. Please upload a smaller document.",
   "provider.verification.relatedRequired":
-    "Category and badge requests need the related ID. You can leave it empty for identity verification.",
+    "Category requests need a category. You can leave it empty for identity verification.",
   "provider.verification.replacementUploaded":
     "Replacement document uploaded. It is back under review.",
   "provider.verification.submitted":
@@ -1396,11 +1402,11 @@ const messages = {
   "provider.verification.selectCredential": "Select a credential",
   "provider.verification.categoryRoleLabel": "Category role",
   "provider.verification.categoryRoleHint":
-    "Your first category is primary. You can add a second category as secondary.",
+    "Your first category is primary. Additional categories or credentials are recorded as secondary.",
   "provider.verification.categoryPrimary": "Primary category",
   "provider.verification.categorySecondary": "Secondary category",
   "provider.verification.primaryTaken":
-    "A primary category is already on record, so this request is submitted as your secondary category.",
+    "A primary category is already on record, so this request is recorded as secondary.",
   "provider.events.edit": "Edit",
   "provider.events.editTitle": "Edit event",
   "provider.events.editSubtitle":

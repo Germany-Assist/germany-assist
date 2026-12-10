@@ -13,7 +13,7 @@ covered by the API or browser suites unless noted.
 | Escrow | Client is charged on purchase; provider has 3 days to accept. Declining or not answering refunds the card (when a real Stripe payment exists) and records a ledger credit. Stripe Connect is still out of scope. |
 | Client verification | Passport/national ID plus a selfie, reviewed manually by an admin. No automated biometric matching. |
 | Quality gates | Enforced on service creation and edits. Legacy approved categories without typed credentials keep working until the provider edits the listing. |
-| Badges | All four performance badges are implemented from real order/chat metrics. Qualification badges are awarded when an admin approves the matching credential. |
+| Badges | All four performance badges are implemented from real order/chat metrics. Qualification badges are derived from approved credentials and awarded automatically, with a startup backfill; providers do not submit a separate badge request. |
 | Files | 5 MB PDF/JPG/PNG allow-list for documents, evidence and chat attachments. Profile and feed images keep their image-only pipeline. OCR/document parsing was deferred. |
 
 ## Implemented
@@ -59,7 +59,8 @@ covered by the API or browser suites unless noted.
 - Typed quality gates per category (`server/src/configs/qualityGates.js`) with
   credential selection in the Verification Centre.
 - Badge catalogue and awards (`badges`, `provider_badges`), qualification
-  badges on credential approval, performance badges evaluated daily.
+  badges derived automatically from approved credentials (with startup
+  backfill, no separate badge submission), performance badges evaluated daily.
 - Profile badge section, public badge chips, and a `me/profile` endpoint for
   editable private fields.
 - Order accept/decline/cancel actions, delivery via POST, countdown and review
@@ -102,6 +103,7 @@ covered by the API or browser suites unless noted.
 
 - Schema changes are applied by `server/src/bootstrap/startup.js` through
   `specMigrations.js` (idempotent) plus `sequelize.sync({ alter: true })`.
-- The badge catalogue is upserted at startup; performance evaluation runs daily
-  at 03:00 and expiry is applied on the same run.
+- The badge catalogue is upserted and qualification awards are backfilled at
+  startup; performance evaluation runs daily at 03:00 and expiry is applied on
+  the same run.
 - Pending acceptances are expired every minute by `orderAcceptance.cron.js`.

@@ -26,6 +26,9 @@ export async function startup() {
   await applyNotificationTypeMigrations();
   await applySpecMigrations();
   await badgeService.ensureBadgeCatalog();
+  // Award qualification badges for credentials approved before the badge
+  // catalogue existed (or while the server was down). No provider action needed.
+  await badgeService.backfillQualificationBadges();
   infoLogger(`✅ Database connected (${DB_NAME})`);
 
   // Redis

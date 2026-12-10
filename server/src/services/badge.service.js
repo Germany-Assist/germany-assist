@@ -255,6 +255,58 @@ export async function revokeQualificationBadge(
   return true;
 }
 
+/**
+ * Qualification badges are evidence-derived: a provider is entitled to the
+ * badge as soon as an approved verification request carries a credential that
+ * maps to it. Deriving the awards from approved credentials means a provider
+ * never submits a separate badge request — approving the credential is the
+ * submission. Awards are idempotent, so this is safe to run on every approval,
+ * on the daily maintenance pass, and at startup to backfill older approvals.
+ */
+export async function syncQualificationBadges(
+  serviceProviderId,
+  { transaction = null } = {},
+) {
+  if (!serviceProviderId) return [];
+
+  const approved = await db.VerificationRequest.findAll({
+    where: {
+      serviceProviderId,
+      status: "approved",
+      credentialKey: { [Op.ne]: null },
+    },
+    attributes: ["credentialKey", "relatedId", "updatedAt"],
+    order: [["updatedAt", "DESC"]],
+    transaction,
+  });
+
+  // Several credentials can map to the same badge (recognition_expert,
+  // local_relocation_expert, admission_expert). The latest approved credential
+  // supplies the metrics snapshot; the award itself is per badge key.
+  const evidence = new Map();
+  for (const row of approved) {
+    const key = badgeKeyForCredential(row.credentialKey);
+    if (key && !evidence.has(key)) {
+      evidence.set(key, {
+        credentialKey: row.credentialKey,
+        categoryId: row.relatedId ?? null,
+      });
+    }
+  }
+
+  const awarded = [];
+  for (const [key, source] of evidence) {
+    const award = await awardQualificationBadge({
+      serviceProviderId,
+      credentialKey: source.credentialKey,
+      categoryId: source.categoryId,
+      transaction,
+    });
+    if (award) awarded.push(key);
+  }
+  return awarded;
+}
+
 /* -------------------------------------------------------------------------
  * Performance metrics
  * ---------------------------------------------------------------------- */
@@ -481,6 +533,9 @@ export async function evaluateAllProviders() {
   for (const provider of providers) {
     try {
       await evaluateProvider(provider);
+      // Re-derive qualification awards too, so a credential approved while the
+      // server was down (or before the badge catalogue existed) self-heals.
+      await syncQualificationBadges(provider.id);
       evaluated += 1;
     } catch (error) {
       errorLogger(`Badge evaluation failed for provider ${provider.id}:`, error);
@@ -488,6 +543,40 @@ export async function evaluateAllProviders() {
   }
   infoLogger(`Evaluated badges for ${evaluated} provider(s)`);
   return evaluated;
+}
+
+/**
+ * One-off catch-up used at startup. Awards qualification badges for every
+ * provider who already has an approved credential, so nothing depends on the
+ * provider re-submitting after a deployment or a catalogue change.
+ */
+export async function backfillQualificationBadges() {
+  const rows = await db.VerificationRequest.findAll({
+    where: {
+      status: "approved",
+      credentialKey: { [Op.ne]: null },
+      serviceProviderId: { [Op.ne]: null },
+    },
+    attributes: ["serviceProviderId"],
+    group: ["serviceProviderId"],
+  });
+
+  let synced = 0;
+  for (const row of rows) {
+    try {
+      await syncQualificationBadges(row.serviceProviderId);
+      synced += 1;
+    } catch (error) {
+      errorLogger(
+        `Qualification badge backfill failed for provider ${row.serviceProviderId}:`,
+        error,
+      );
+    }
+  }
+  if (synced) {
+    infoLogger(`Qualification badges synced for ${synced} provider(s)`);
+  }
+  return synced;
 }
 
 export async function getProviderBadges(serviceProviderId) {
@@ -524,6 +613,8 @@ export const badgeService = {
   ensureBadgeCatalog,
   awardQualificationBadge,
   revokeQualificationBadge,
+  syncQualificationBadges,
+  backfillQualificationBadges,
   evaluateAllProviders,
   evaluateProvider,
   getProviderBadges,

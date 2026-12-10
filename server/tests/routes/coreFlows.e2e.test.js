@@ -14,6 +14,8 @@ import permissionServices from "../../src/modules/permission/permission.services
 import { roleTemplates } from "../../src/database/templates.js";
 import stripeUtils from "../../src/utils/stripe.util.js";
 import ledgerService from "../../src/services/ledger.service.js";
+import badgeService from "../../src/services/badge.service.js";
+import AssetService from "../../src/services/assts.services.js";
 import { backfillServiceImages } from "../../src/database/seeds/backfillServiceImages.js";
 
 const PROVIDER_PASSWORD = "Provider@2026";
@@ -1031,6 +1033,106 @@ describe("E2E: verification requests", () => {
     assert.equal(update.status, 200);
     await verification.reload();
     assert.equal(verification.status, "approved");
+  });
+});
+
+describe("E2E: automatic qualification badges", () => {
+  it("awards the matching badge when an admin approves a category credential", async () => {
+    const provider = await createProvider({ email: "badge-auto@e2e.test" });
+    const admin = await createAdmin();
+    await badgeService.ensureBadgeCatalog();
+    const category = await db.Category.findOne({ order: [["id", "ASC"]] });
+    assert.ok(category, "seeded categories are required");
+
+    const verification = await db.VerificationRequest.create({
+      userId: provider.user.id,
+      serviceProviderId: provider.provider.id,
+      type: "category",
+      relatedId: category.id,
+      credentialKey: "teaching_certificate",
+      status: "pending",
+    });
+
+    const updated = await request(app)
+      .put(`/api/requests/admin/${hashIdUtil.hashIdEncode(verification.id)}`)
+      .set("Authorization", `Bearer ${admin.token}`)
+      .send({ status: "approved" });
+    assert.equal(updated.status, 200);
+
+    const badges = await request(app)
+      .get("/api/serviceProvider/me/badges")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(badges.status, 200);
+    const keys = badges.body.data.map((badge) => badge.key);
+    assert.ok(
+      keys.includes("certified_teacher"),
+      "approving the credential must award its badge without a badge request",
+    );
+
+    const publicBadges = await request(app).get(
+      `/api/serviceProvider/${provider.provider.id}/badges`,
+    );
+    assert.equal(publicBadges.status, 200);
+    assert.ok(
+      publicBadges.body.data.some((badge) => badge.key === "certified_teacher"),
+    );
+  });
+
+  it("backfills badges from credentials approved before the catalogue existed", async () => {
+    const provider = await createProvider({ email: "badge-backfill@e2e.test" });
+    await badgeService.ensureBadgeCatalog();
+    await db.VerificationRequest.create({
+      userId: provider.user.id,
+      serviceProviderId: provider.provider.id,
+      type: "category",
+      relatedId: 4,
+      credentialKey: "sworn_translator_appointment",
+      status: "approved",
+    });
+
+    const synced = await badgeService.backfillQualificationBadges();
+    assert.ok(synced >= 1, "the backfill must visit the provider");
+
+    const awards = await badgeService.getProviderBadges(provider.provider.id);
+    assert.ok(
+      awards.some((award) => award.badge?.key === "sworn_translator"),
+      "the pre-existing approval must be backfilled",
+    );
+  });
+
+  it("accepts a second credential for one category but blocks an exact repeat", async () => {
+    const provider = await createProvider({ email: "badge-repeat@e2e.test" });
+    await db.VerificationRequest.create({
+      userId: provider.user.id,
+      serviceProviderId: provider.provider.id,
+      type: "identity",
+      status: "approved",
+    });
+    // Use the German-language gate so both credentials below are valid there.
+    const languageCategoryId = 3;
+    const uploadStub = sinon.stub(AssetService, "uploadAsset").resolves({});
+
+    try {
+      const submit = (credentialKey) =>
+        request(app)
+          .post("/api/verification-requests/provider")
+          .set("Authorization", `Bearer ${provider.token}`)
+          .field("type", "category")
+          .field("relatedId", hashIdUtil.hashIdEncode(languageCategoryId))
+          .field("credentialKey", credentialKey)
+          .attach("verificationDocument", Buffer.from("test"), "doc.pdf");
+
+      const first = await submit("teaching_certificate");
+      assert.equal(first.status, 201);
+
+      const repeat = await submit("teaching_certificate");
+      assert.equal(repeat.status, 409);
+
+      const second = await submit("examiner_certification");
+      assert.equal(second.status, 201);
+    } finally {
+      uploadStub.restore();
+    }
   });
 });
 
