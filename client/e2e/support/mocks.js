@@ -122,6 +122,25 @@ export const serviceDetail = {
     id: 7,
     name: "Pia Provider",
     isVerified: true,
+    type: "company",
+    badges: [
+      {
+        key: "certified_teacher",
+        name: "Certified Teacher",
+        kind: "qualification",
+        description:
+          "Teaching credential for Goethe, TELC, TestDaF or an equivalent exam.",
+        icon: "🎓",
+      },
+      {
+        key: "top_rated",
+        name: "Top Rated",
+        kind: "performance",
+        description:
+          "Top 10% of the category, 4.5+ rating and 95% on-time delivery.",
+        icon: "⚡",
+      },
+    ],
   },
   variants: [
     { id: "var_1", label: "Basic", price: 49, deliveryTime: 7 },

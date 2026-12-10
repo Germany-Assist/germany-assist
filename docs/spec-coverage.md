@@ -61,7 +61,8 @@ covered by the API or browser suites unless noted.
 - Badge catalogue and awards (`badges`, `provider_badges`), qualification
   badges derived automatically from approved credentials (with startup
   backfill, no separate badge submission), performance badges evaluated daily.
-- Profile badge section, public badge chips, and a `me/profile` endpoint for
+- Profile badge section, public badge chips, a service-page "Provided by"
+  provider card with badge explanations, and a `me/profile` endpoint for
   editable private fields.
 - Order accept/decline/cancel actions, delivery via POST, countdown and review
   dates.

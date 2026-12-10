@@ -85,6 +85,9 @@ const messages = {
   "service.profile.saved": "محفوظة",
   "service.profile.viewProviderAria": "عرض ملف {provider}",
   "service.profile.by": "من",
+  "service.profile.providedBy": "مقدَّم من",
+  "service.profile.badgeHint":
+    "مرّر فوق الشارة أو اضغط عليها لمعرفة معناها.",
   "service.profile.defaultProvider": "مزوّد خدمة Germany Assist",
   "service.profile.messageProvider": "راسل مزوّد الخدمة",
   "service.profile.experience": "التجربة",

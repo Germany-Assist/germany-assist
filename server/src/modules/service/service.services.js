@@ -16,6 +16,7 @@ import AssetRepository from "../assets/assets.repository.js";
 import timelineRepository from "../timeline/timeline.repository.js";
 import VariantRepository from "../variant/variant.repository.js";
 import qualityGateService from "../../services/qualityGate.service.js";
+import badgeService from "../../services/badge.service.js";
 
 const publicAttributes = [
   "id",
@@ -517,14 +518,22 @@ async function getServiceByIdPublic(id) {
       },
       {
         model: db.ServiceProvider,
-        attributes: ["id", "name", "email", "phoneNumber", "isVerified"],
+        attributes: ["id", "name", "email", "phoneNumber", "isVerified", "type"],
       },
     ],
   });
 
   if (!service) throw new AppError(404, "Service not found");
   await service.increment("views");
-  return service.toJSON();
+  const data = service.toJSON();
+  if (data.ServiceProvider?.id) {
+    // Active quality badges are part of the public provider card on the
+    // service page, alongside the identity "Verified" flag.
+    data.ServiceProvider.badges = await badgeService.getPublicBadges(
+      data.ServiceProvider.id,
+    );
+  }
+  return data;
 }
 
 async function getServiceProfileForAdminAndSP(
@@ -582,13 +591,18 @@ async function getServiceProfileForAdminAndSP(
       },
       {
         model: db.ServiceProvider,
-        attributes: ["id", "name", "email", "phoneNumber", "isVerified"],
+        attributes: ["id", "name", "email", "phoneNumber", "isVerified", "type"],
       },
     ],
   });
 
   if (!service) throw new AppError(404, "Service not found");
   const plain = service.toJSON();
+  if (plain.ServiceProvider?.id) {
+    plain.ServiceProvider.badges = await badgeService.getPublicBadges(
+      plain.ServiceProvider.id,
+    );
+  }
   const purchaseCount = await db.Order.count({
     where: {
       serviceId: service.id,

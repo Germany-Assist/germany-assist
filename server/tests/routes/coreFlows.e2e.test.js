@@ -1100,6 +1100,45 @@ describe("E2E: automatic qualification badges", () => {
     );
   });
 
+  it("exposes active badges on the public service profile", async () => {
+    const provider = await createProvider({ email: "badge-service@e2e.test" });
+    await badgeService.ensureBadgeCatalog();
+    const subcategory = await firstSubcategory();
+
+    // The credential earns the badge; the service only needs its own category
+    // approved so it can be public.
+    await db.VerificationRequest.create({
+      userId: provider.user.id,
+      serviceProviderId: provider.provider.id,
+      type: "category",
+      status: "approved",
+      relatedId: 3,
+      credentialKey: "teaching_certificate",
+    });
+    await badgeService.syncQualificationBadges(provider.provider.id);
+
+    const created = await createServiceViaApi({ provider, subcategory });
+    assert.equal(created.status, 201);
+    const serviceId = hashIdUtil.hashIdDecode(created.body.data.id);
+    await db.Service.update(
+      { status: "approved" },
+      { where: { id: serviceId } },
+    );
+
+    const res = await request(app).get(
+      `/api/service/${hashIdUtil.hashIdEncode(serviceId)}`,
+    );
+    assert.equal(res.status, 200);
+    assert.ok(Array.isArray(res.body.serviceProvider.badges));
+    assert.ok(
+      res.body.serviceProvider.badges.some(
+        (badge) => badge.key === "certified_teacher",
+      ),
+      "the public service payload must carry the provider's active badges",
+    );
+    assert.equal(res.body.serviceProvider.type, "company");
+  });
+
   it("accepts a second credential for one category but blocks an exact repeat", async () => {
     const provider = await createProvider({ email: "badge-repeat@e2e.test" });
     await db.VerificationRequest.create({

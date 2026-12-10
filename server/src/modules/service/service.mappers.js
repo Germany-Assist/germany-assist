@@ -245,6 +245,10 @@ export const sanitizeServiceProfile = async (service) => {
       id: service.ServiceProvider.id,
       name: service.ServiceProvider.name,
       isVerified: service.ServiceProvider.isVerified,
+      type: service.ServiceProvider.type || null,
+      badges: Array.isArray(service.ServiceProvider.badges)
+        ? service.ServiceProvider.badges
+        : [],
     },
 
     /* -------- options -------- */

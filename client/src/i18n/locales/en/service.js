@@ -85,6 +85,8 @@ const messages = {
   "service.profile.saved": "Saved",
   "service.profile.viewProviderAria": "View {provider} profile",
   "service.profile.by": "By",
+  "service.profile.providedBy": "Provided by",
+  "service.profile.badgeHint": "Hover or tap a badge to see what it means.",
   "service.profile.defaultProvider": "Germany Assist provider",
   "service.profile.messageProvider": "Message provider",
   "service.profile.experience": "The Experience",

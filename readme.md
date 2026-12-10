@@ -164,7 +164,8 @@ also printed by the seed script.
 ### 2.2 Read a service profile
 
 1. Open `/service/:serviceId`.
-2. Review the gallery, provider, description and reviews.
+2. Review the gallery, the **Provided by** card (provider name, verification,
+   and quality badges with a hover/tap explanation), description and reviews.
 3. Choose a package (one-time) or a timeline (course).
 4. Check the price, delivery time, start date, deadline and seats.
 5. Press **Book** — guests are redirected to sign in and returned to the page.
@@ -421,7 +422,7 @@ also printed by the seed script.
   VAT ID, address), city/country/timezone, services and badges.
 - **Badges:** qualification badges are derived from approved credentials and
   appear automatically; performance badges come from real metrics. Public
-  profiles show active badges.
+  profiles and service pages show active badges.
 - **Settings:** password, TOTP 2FA setup/disable, notification preferences,
   payout details and region.
 - **Notifications:** in-app feed with unread/read and filters.

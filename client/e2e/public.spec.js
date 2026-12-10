@@ -69,6 +69,43 @@ test("service profile keeps the gallery compact and booking reachable", async ({
   ).toBeVisible();
 });
 
+test("service profile explains the provider's badges on hover", async ({
+  page,
+}) => {
+  await page.goto("/service/srv_1");
+
+  const providerSection = page.locator(
+    'section[aria-labelledby="service-provided-by"]',
+  );
+  await expect(providerSection).toBeVisible();
+  await expect(
+    providerSection.getByRole("link", { name: /pia provider/i }),
+  ).toBeVisible();
+  await expect(providerSection.getByText(/^provided by$/i)).toBeVisible();
+
+  const qualificationBadge = providerSection.getByRole("button", {
+    name: /certified teacher/i,
+  });
+  const performanceBadge = providerSection.getByRole("button", {
+    name: /top rated.*performance/i,
+  });
+  await expect(qualificationBadge).toBeVisible();
+  await expect(performanceBadge).toBeVisible();
+
+  await expect(
+    providerSection.getByText(/hover or tap a badge/i),
+  ).toBeVisible();
+  await qualificationBadge.hover();
+  await expect(
+    providerSection.getByText(/teaching credential for goethe/i),
+  ).toBeVisible();
+
+  await performanceBadge.hover();
+  await expect(
+    providerSection.getByText(/top 10% of the category/i),
+  ).toBeVisible();
+});
+
 test("services catalogue shows counts, filters, and EUR cards", async ({ page }) => {
   await page.goto("/services");
 
