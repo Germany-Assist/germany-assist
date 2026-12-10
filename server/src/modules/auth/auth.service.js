@@ -211,11 +211,19 @@ export async function sendVerificationEmail(userEmail, userId, t) {
   }
 }
 
+/**
+ * Verify an account from an email verification token.
+ * `email` is optional: the signup screen verifies a code with the address,
+ * while the link inside the email only carries the token.
+ * Returns the verified user (without password) so callers can redirect by role.
+ */
 export async function verifyAccountConfirm(token, email) {
   const t = await sequelize.transaction();
   try {
     const hashedToken = hashToken(token);
-    const dbToken = await authRepository.retrieveToken(hashedToken, email, t);
+    const dbToken = email
+      ? await authRepository.retrieveToken(hashedToken, email, t)
+      : await authRepository.retrieveTokenByHash(hashedToken, t);
     if (!dbToken)
       throw new AppError(
         404,
@@ -240,10 +248,10 @@ export async function verifyAccountConfirm(token, email) {
     if (dbToken.expiresAt < new Date())
       throw new AppError(400, "token is expired", false, "token is expired");
     await userRepository.alterUserVerification(dbToken.userId, true, t);
-    dbToken.update({ isValid: false });
-    await dbToken.save();
+    const user = await userRepository.getUserById(dbToken.userId, t);
+    await dbToken.update({ isValid: false }, { transaction: t });
     await t.commit();
-    return true;
+    return user;
   } catch (error) {
     await t.rollback();
     throw error;

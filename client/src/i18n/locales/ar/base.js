@@ -148,6 +148,8 @@ const messages = {
   "auth.signin.orEmail": "أو سجّل الدخول بالبريد الإلكتروني",
   "auth.signin.google": "تسجيل الدخول عبر Google",
   "auth.signin.verified": "تم تأكيد البريد الإلكتروني — سجّل الدخول للمتابعة",
+  "auth.signin.verifyFailed":
+    "رابط التحقق غير صالح أو تم استخدامه بالفعل. سجّل الدخول واطلب رسالة جديدة.",
   "auth.signin.redirectHint": "سيتم إرجاعك إلى الصفحة التي كنت فيها.",
 
   "auth.2fa.title": "المصادقة الثنائية",

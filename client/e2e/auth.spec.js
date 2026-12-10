@@ -47,6 +47,26 @@ test("2FA challenge is required and completes", async ({ page }) => {
   await expect(page).toHaveURL(/\/dashboard$/);
 });
 
+test("a verified email link lands on sign-in with a confirmation", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "guest" });
+  await page.goto("/signin?verified=1&email=client%40example.com");
+
+  await expect(page.getByText(/email verified/i)).toBeVisible();
+});
+
+test("an invalid verification link explains the problem on sign-in", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "guest" });
+  await page.goto("/signin?verified=error");
+
+  await expect(page.getByRole("alert")).toContainText(
+    /verification link is invalid/i,
+  );
+});
+
 test("forgot-password OTP fits a 320px screen", async ({ page }) => {
   await installApiMocks(page, { role: "guest" });
   await page.setViewportSize({ width: 320, height: 800 });

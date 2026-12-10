@@ -1,4 +1,5 @@
 import { FRONTEND_URL } from "../../configs/serverConfig.js";
+import { errorLogger } from "../../utils/loggers.js";
 import authServices from "./auth.service.js";
 import { AppError } from "../../utils/error.class.js";
 import authUtil from "../../utils/authorize.util.js";
@@ -77,6 +78,33 @@ export async function verifyAccountByDigits(req, res, next) {
     next(error);
   }
 }
+
+// The "Verify Email" button in the verification email opens this endpoint in a
+// browser (GET, token only). Verify, then send the user to the sign-in page so
+// they can log in — an API route must never render a raw 404 in a tab.
+export async function verifyAccountByLink(req, res) {
+  const signInUrl = (status) => `${FRONTEND_URL}/signin?verified=${status}`;
+
+  try {
+    const token = req.query.token;
+    if (!token) return res.redirect(signInUrl("error"));
+
+    const user = await authServices.verifyAccountConfirm(token);
+    const role = user?.UserRole?.role || "";
+    const nextPath =
+      role.startsWith("service_provider") || role.endsWith("_root")
+        ? "/dashboard"
+        : "/onboarding";
+    const email = user?.email ? `&email=${encodeURIComponent(user.email)}` : "";
+    return res.redirect(
+      `${signInUrl("1")}${email}&next=${encodeURIComponent(nextPath)}`,
+    );
+  } catch (error) {
+    errorLogger(error);
+    return res.redirect(signInUrl("error"));
+  }
+}
+
 export async function resendVerificationEmail(req, res, next) {
   try {
     const email = req.body.email;
@@ -224,6 +252,7 @@ const authController = {
   googleAuthSignin,
   getUserProfile,
   verifyAccountByDigits,
+  verifyAccountByLink,
   resendVerificationEmail,
   login,
   loginWith2fa,

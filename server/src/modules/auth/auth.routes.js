@@ -20,6 +20,7 @@ authRouter.post("/google/retrieveInfo", authController.googleAuthRetrieveInfo);
 authRouter.post("/check-email", authController.checkEmailExists);
 
 authRouter.post("/verifyAccount", authController.verifyAccountByDigits);
+authRouter.get("/verifyAccount", authController.verifyAccountByLink);
 authRouter.post(
   "/resendVerificationEmail",
   authController.resendVerificationEmail,

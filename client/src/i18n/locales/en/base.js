@@ -153,6 +153,8 @@ const messages = {
   "auth.signin.orEmail": "or sign in with email",
   "auth.signin.google": "Sign in with Google",
   "auth.signin.verified": "Email verified — sign in to continue",
+  "auth.signin.verifyFailed":
+    "That verification link is invalid or has already been used. Sign in and request a new email.",
   "auth.signin.redirectHint": "You'll be taken back where you left off.",
 
   "auth.2fa.title": "Two-factor authentication",

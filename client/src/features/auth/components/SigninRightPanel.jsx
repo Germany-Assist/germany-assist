@@ -20,6 +20,7 @@ const SigninRightPanel = () => {
   const next = searchParams.get("next") || "";
   const emailParam = searchParams.get("email") || "";
   const justVerified = searchParams.get("verified") === "1";
+  const verifyFailed = searchParams.get("verified") === "error";
 
   const [email, setEmail] = useState(emailParam);
   const [password, setPassword] = useState("");
@@ -210,6 +211,19 @@ const SigninRightPanel = () => {
       className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-5 py-12 text-left sm:px-10"
     >
       <div className="w-full max-w-[400px]">
+        {verifyFailed && !challenge && (
+          <div
+            role="alert"
+            className="mb-5 flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 p-3 text-[13px] text-red-800"
+          >
+            <AlertCircle
+              className="mt-px h-4 w-4 shrink-0"
+              aria-hidden="true"
+            />
+            <span>{t("auth.signin.verifyFailed")}</span>
+          </div>
+        )}
+
         {justVerified && !challenge && (
           <div
             role="status"
