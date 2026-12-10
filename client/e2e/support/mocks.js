@@ -565,20 +565,42 @@ export const adminWithdrawal = {
   updatedAt: now,
 };
 
+const adminVerificationSubmitter = {
+  serviceProviderId: "sp_7",
+  serviceProvider: {
+    id: "sp_7",
+    name: "Pia Provider",
+    email: "provider@example.com",
+    isVerified: true,
+  },
+  submittedBy: {
+    id: "u_7",
+    name: "Pia Provider",
+    email: "provider@example.com",
+  },
+};
+
 export const adminVerificationRequests = [
   {
     id: "req_pending_identity",
     type: "identity",
     status: "pending",
-    serviceProviderId: 7,
+    ...adminVerificationSubmitter,
     adminNote: null,
-    assets: [],
+    assets: [
+      {
+        id: 9001,
+        url: "https://example.com/passport.pdf",
+        label: "passport.pdf",
+        mediaType: "document",
+      },
+    ],
   },
   {
     id: "req_pending_category",
     type: "category",
     status: "pending",
-    serviceProviderId: 7,
+    ...adminVerificationSubmitter,
     relatedId: "cat_1",
     adminNote: null,
     assets: [],
@@ -587,7 +609,7 @@ export const adminVerificationRequests = [
     id: "req_approved_identity",
     type: "identity",
     status: "approved",
-    serviceProviderId: 7,
+    ...adminVerificationSubmitter,
     adminNote: null,
     assets: [],
   },
@@ -595,7 +617,7 @@ export const adminVerificationRequests = [
     id: "req_admin_request",
     type: "category",
     status: "adminRequest",
-    serviceProviderId: 7,
+    ...adminVerificationSubmitter,
     relatedId: "cat_1",
     adminNote: "Add a clearer scan",
     assets: [],
@@ -604,7 +626,7 @@ export const adminVerificationRequests = [
     id: "req_rejected_identity",
     type: "identity",
     status: "rejected",
-    serviceProviderId: 7,
+    ...adminVerificationSubmitter,
     adminNote: "Document expired",
     assets: [],
   },
@@ -1101,6 +1123,19 @@ export async function installApiMocks(page, options = {}) {
           totalPages: 1,
           counts,
         },
+      });
+    }
+    if (
+      /^\/verification-requests\/[^/]+\/assets\/[^/]+\/download$/.test(path) &&
+      method === "GET"
+    ) {
+      return route.fulfill({
+        status: 200,
+        headers: {
+          "content-type": "application/pdf",
+          "content-disposition": 'attachment; filename="passport.pdf"',
+        },
+        body: "%PDF-1.4 fixture",
       });
     }
 

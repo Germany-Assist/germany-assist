@@ -64,14 +64,23 @@ async function uploadFilesToS3(files) {
 }
 
 /**
+ * Assets are stored as either a bare S3 key ("verification/documents/…") or a
+ * full object URL. Normalise both back to the key the S3 client expects.
+ */
+export function objectKeyFromUrl(objectUrl = "") {
+  const prefix = `${S3_ENDPOINT}/${S3_BUCKET_NAME}/`;
+  return String(objectUrl).startsWith(prefix)
+    ? String(objectUrl).slice(prefix.length)
+    : String(objectUrl);
+}
+
+/**
  * Signed download URL
  */
 export async function generateDownloadUrl(objectUrl, expireTime) {
-  const key = objectUrl.replace(`${S3_ENDPOINT}/${S3_BUCKET_NAME}/`, "");
-
   const command = new GetObjectCommand({
     Bucket: S3_BUCKET_NAME,
-    Key: key,
+    Key: objectKeyFromUrl(objectUrl),
   });
 
   const url = await getSignedUrl(s3, command, {
@@ -80,6 +89,21 @@ export async function generateDownloadUrl(objectUrl, expireTime) {
   return S3_EXTERNAL_ENDPOINT
     ? url.replace(S3_ENDPOINT, S3_EXTERNAL_ENDPOINT)
     : url;
+}
+
+/**
+ * Fetch an object from the internal S3 endpoint so the API can stream it to a
+ * signed-in user. Browsers cannot resolve the compose-internal `localstack`
+ * host, and presigned URLs expire, so sensitive documents are proxied instead
+ * of exposing the bucket directly.
+ */
+export async function getObjectFromS3(objectUrl) {
+  return s3.send(
+    new GetObjectCommand({
+      Bucket: S3_BUCKET_NAME,
+      Key: objectKeyFromUrl(objectUrl),
+    }),
+  );
 }
 
 export const listS3Assets = async (prefix = "") => {
@@ -110,6 +134,8 @@ export const deleteFromS3 = async (key) => {
 export default {
   uploadFilesToS3,
   generateDownloadUrl,
+  getObjectFromS3,
+  objectKeyFromUrl,
   listS3Assets,
   deleteFromS3,
   S3_BUCKET_NAME,

@@ -1031,6 +1031,20 @@ describe("E2E: verification requests", () => {
       adminRequest: 0,
       rejected: 0,
     });
+    assert.equal(
+      adminView.body.data[0].submittedBy.email,
+      provider.user.email,
+      "the admin queue must identify who submitted the request",
+    );
+    assert.equal(
+      adminView.body.data[0].serviceProvider.name,
+      provider.provider.name,
+      "the admin queue must expose the provider profile link data",
+    );
+    assert.ok(
+      adminView.body.data[0].serviceProvider.id,
+      "the provider id must be hashed for the public profile route",
+    );
 
     const update = await request(app)
       .put(`/api/requests/admin/${hashIdUtil.hashIdEncode(verification.id)}`)
@@ -1039,6 +1053,57 @@ describe("E2E: verification requests", () => {
     assert.equal(update.status, 200);
     await verification.reload();
     assert.equal(verification.status, "approved");
+  });
+});
+
+describe("E2E: verification request ordering", () => {
+  it("blocks a category request until identity verification is approved", async () => {
+    const provider = await createProvider({ email: "identity-first@e2e.test" });
+    await db.VerificationRequest.create({
+      userId: provider.user.id,
+      serviceProviderId: provider.provider.id,
+      type: "identity",
+      status: "pending",
+    });
+    const uploadStub = sinon.stub(AssetService, "uploadAsset").resolves({});
+
+    try {
+      const blocked = await request(app)
+        .post("/api/verification-requests/provider")
+        .set("Authorization", `Bearer ${provider.token}`)
+        .field("type", "category")
+        .field("relatedId", hashIdUtil.hashIdEncode(3))
+        .field("credentialKey", "teaching_certificate")
+        .attach("verificationDocument", Buffer.from("test"), "doc.pdf");
+
+      assert.equal(blocked.status, 409);
+      assert.match(
+        blocked.body.message,
+        /identity verification must be approved/i,
+      );
+
+      await db.VerificationRequest.update(
+        { status: "approved" },
+        {
+          where: {
+            serviceProviderId: provider.provider.id,
+            type: "identity",
+          },
+        },
+      );
+
+      const accepted = await request(app)
+        .post("/api/verification-requests/provider")
+        .set("Authorization", `Bearer ${provider.token}`)
+        .field("type", "category")
+        .field("relatedId", hashIdUtil.hashIdEncode(3))
+        .field("credentialKey", "teaching_certificate")
+        .attach("verificationDocument", Buffer.from("test"), "doc.pdf");
+
+      assert.equal(accepted.status, 201);
+    } finally {
+      uploadStub.restore();
+    }
   });
 });
 

@@ -818,6 +818,9 @@ const messages = {
   "provider.verification.relatedId": "معرّف الفئة المرتبطة",
   "provider.verification.relatedIdHint":
     "اختر الفئة التي تتحقق منها. تتطلب طلبات الفئة طلب تحقق معتمدًا للهوية أولًا.",
+  "provider.verification.identityFirst":
+    "يُفتح التحقق من الفئة بعد اعتماد طلب الهوية. قدّم مستندات الهوية أولًا، ثم أضف الفئة بعد اعتمادها.",
+  "provider.verification.downloadDocument": "تنزيل المستند",
   "provider.verification.relatedIdPlaceholder": "الصق المعرّف المرتبط",
   "provider.verification.categoryLabel": "الفئة",
   "provider.verification.selectCategory": "اختر فئة",
@@ -1059,7 +1062,7 @@ const messages = {
     "قدّم في مركز التوثيق مستندات الهوية أو مؤهل الفئة بصيغة PDF أو JPG أو PNG وأقل من 5 ميغابايت.",
   "provider.docs.verification.s2Title": "اختر المؤهل والدور.",
   "provider.docs.verification.s2Text":
-    "للفئة، اختر المؤهل الذي تقدّمه وحدّده كأساسي أو ثانوي. مؤهل أساسي واحد فقط لكل فئة.",
+    "يُفتح التحقق من الفئة بعد اعتماد طلب الهوية. عندها اختر المؤهل الذي تقدّمه وحدّده كأساسي أو ثانوي. مؤهل أساسي واحد فقط لكل فئة.",
   "provider.docs.verification.s3Title": "أرسل وتابع.",
   "provider.docs.verification.s3Text":
     "أرسل للمراجعة. تظهر الحالة وأي ملاحظة للمراجع على الطلب؛ وإذا طُلب تغيير فارفع بديلًا.",

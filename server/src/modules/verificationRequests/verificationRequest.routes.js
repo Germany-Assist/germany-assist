@@ -51,6 +51,11 @@ router.get(
   jwtUtils.authenticateJwt,
   verificationRequestController.getAllAdmin,
 ); // List all requests
+router.get(
+  "/:id/assets/:assetId/download",
+  jwtUtils.authenticateJwt,
+  verificationRequestController.downloadAsset,
+); // Stream one document to an admin or the owning account
 router.put(
   "/admin/:id",
   jwtUtils.authenticateJwt,

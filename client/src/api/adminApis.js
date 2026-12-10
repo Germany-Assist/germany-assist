@@ -164,6 +164,13 @@ export const updateRequest = async (id, payload = {}) => {
   const res = await api.put(`/requests/admin/${id}`, payload);
   return res.data;
 };
+export const downloadVerificationAsset = async (requestId, assetId) => {
+  const res = await api.get(
+    `/verification-requests/${requestId}/assets/${assetId}/download`,
+    { responseType: "blob" },
+  );
+  return res.data;
+};
 export const getServiceProfile = async (id) => {
   const res = await api.get(`/service/admin/services/${id}`);
   return res.data;
@@ -179,6 +186,7 @@ const adminApis = {
   markAdminDisputeInReview,
   resolveAdminDispute,
   updateRequest,
+  downloadVerificationAsset,
   getAllOrders,
   getAllRequests,
   deleteAsset,

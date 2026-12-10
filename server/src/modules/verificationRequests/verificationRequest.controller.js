@@ -142,6 +142,34 @@ async function getAllAdmin(req, res, next) {
   }
 }
 
+function contentDisposition(filename) {
+  const name = String(filename || "document")
+    .replace(/[\r\n"]/g, "_")
+    .slice(0, 180);
+  const ascii = name.replace(/[^\x20-\x7E]/g, "_") || "document";
+  return `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(name)}`;
+}
+
+async function downloadAsset(req, res, next) {
+  try {
+    const requestId = hashIdUtil.hashIdDecode(req.params.id);
+    const assetId = Number(req.params.assetId);
+    const { body, contentType, contentLength, filename } =
+      await verificationRequestService.getAssetForDownload({
+        auth: req.auth,
+        requestId,
+        assetId,
+      });
+
+    res.setHeader("Content-Type", contentType || "application/octet-stream");
+    res.setHeader("Content-Disposition", contentDisposition(filename));
+    if (contentLength) res.setHeader("Content-Length", String(contentLength));
+    body.pipe(res);
+  } catch (error) {
+    next(error);
+  }
+}
+
 async function updateAdmin(req, res, next) {
   const t = await sequelize.transaction();
 
@@ -164,6 +192,7 @@ async function updateAdmin(req, res, next) {
 
 const verificationRequestController = {
   getAllAdmin,
+  downloadAsset,
   updateAdmin,
   createProvider,
   getAllProvider,

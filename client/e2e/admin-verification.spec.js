@@ -21,6 +21,18 @@ test("verification centre opens the pending queue first and switches tabs", asyn
   await expect(pendingTab).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText("Request req_pending_identity")).toBeVisible();
   await expect(page.getByText("Request req_approved_identity")).toHaveCount(0);
+  await expect(page.getByText("Pia Provider").first()).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /view profile/i }).first(),
+  ).toHaveAttribute("href", "/service-provider/sp_7");
+
+  const downloadPromise = page.waitForEvent("download");
+  await page
+    .getByRole("button", { name: /download document/i })
+    .first()
+    .click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("passport.pdf");
 
   const approvedTab = page.getByRole("button", { name: /^approved/i });
   await approvedTab.click();

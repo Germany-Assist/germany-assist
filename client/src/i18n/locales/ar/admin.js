@@ -220,6 +220,10 @@ const messages = {
   "admin.verification.table.request": "الطلب",
   "admin.verification.requestTitle": "الطلب {id}",
   "admin.verification.providerLabel": "مزوّد الخدمة: {id}",
+  "admin.verification.unknownSubmitter": "مرسل غير معروف",
+  "admin.verification.viewProfile": "عرض الملف الشخصي",
+  "admin.verification.downloadDocument": "تنزيل المستند",
+  "admin.verification.downloadFailed": "تعذّر تنزيل هذا المستند.",
   "admin.verification.table.type": "نوع التحقق",
   "admin.verification.type.identity": "الهوية",
   "admin.verification.type.category": "الفئة",
@@ -403,7 +407,7 @@ const messages = {
     "افتح طلبات التوثيق واستخدم تبويبات الحالة — يفتح «قيد الانتظار» أولًا — للتنقل بين قيد الانتظار ومعتمد وطلبت الإدارة تغييرات ومرفوض. اختر نوع التوثيق لتضييق القائمة.",
   "admin.docs.verification.s2Title": "افتح كل مرفق.",
   "admin.docs.verification.s2Text":
-    "اقرأ المستند أو الصورة المرفوعة من الصف. اعتمد فقط ما تراه ويمكن ربطه بالمزوّد.",
+    "يعرض عمود الطلب الحساب الذي قدّم الطلب، ويفتح «عرض الملف الشخصي» الصفحة العامة للمزوّد. اختر مرفقًا لتنزيله، ثم اعتمد فقط ما تراه ويمكن ربطه بالمزوّد.",
   "admin.docs.verification.s3Title": "قرّر أو اطلب تغييرات.",
   "admin.docs.verification.s3Text":
     "الاعتماد يقبل الطلب. الرفض يتطلب سببًا. «ترك ملاحظة» يضبط الحالة إلى «طُلب تغيير إداري» ليعيد المزوّد الإرسال.",

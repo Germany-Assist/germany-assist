@@ -249,6 +249,13 @@ export const updateVerification = async (payload) => {
   const res = await api.put("/verification-requests/provider", payload);
   return res.data;
 };
+export const downloadVerificationAsset = async (requestId, assetId) => {
+  const res = await api.get(
+    `/verification-requests/${requestId}/assets/${assetId}/download`,
+    { responseType: "blob" },
+  );
+  return res.data;
+};
 export const updateProviderProfile = async (payload) => {
   const res = await api.put("/serviceProvider", payload);
   return res.data;

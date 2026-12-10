@@ -1,4 +1,4 @@
-import { generateDownloadUrl } from "../../configs/s3Configs.js";
+import { generateDownloadUrl, getObjectFromS3 } from "../../configs/s3Configs.js";
 import AssetService from "../../services/assts.services.js";
 import { AppError } from "../../utils/error.class.js";
 import hashIdUtil from "../../utils/hashId.util.js";
@@ -62,10 +62,10 @@ async function createProvider({
   }
   if (!identityStatus && type == "category")
     throw new AppError(
-      404,
-      "You Need to verify you identity first",
+      409,
+      "Identity verification must be approved before a category request can be submitted",
       true,
-      "You Need to verify you identity first",
+      "Your identity verification must be approved before you can submit a category request.",
     );
 
   const verificationRequest = {
@@ -135,7 +135,7 @@ async function getAllClient(userId) {
         model: db.Asset,
         as: "assets",
         through: { attributes: [] },
-        attributes: ["mediaType", "url", "label"],
+        attributes: ["id", "mediaType", "url", "label"],
       },
     ],
     order: [["updatedAt", "DESC"]],
@@ -297,6 +297,65 @@ async function getAllAdmin(query) {
   return response;
 }
 
+// Stream one verification document to an admin or to the account that owns
+// the request. Presigned S3 URLs are not usable by the browser in this
+// deployment (the signing endpoint is the compose-internal `localstack` host),
+// so the API proxies the object and forces a download.
+async function getAssetForDownload({ auth, requestId, assetId }) {
+  if (!requestId || !assetId) {
+    throw new AppError(404, "Document not found", true, "Document not found");
+  }
+
+  const request = await db.VerificationRequest.findByPk(requestId, {
+    include: [
+      {
+        model: db.Asset,
+        as: "assets",
+        through: { attributes: [] },
+        attributes: ["id", "url", "label", "mediaType"],
+      },
+    ],
+  });
+  if (!request) {
+    throw new AppError(404, "Document not found", true, "Document not found");
+  }
+
+  const isAdmin = ["admin", "super_admin"].includes(auth?.role);
+  const ownsProviderRequest =
+    request.serviceProviderId != null &&
+    auth?.relatedId != null &&
+    Number(auth.relatedId) === Number(request.serviceProviderId);
+  const ownsClientRequest =
+    request.userId != null &&
+    auth?.id != null &&
+    Number(auth.id) === Number(request.userId);
+
+  if (!isAdmin && !ownsProviderRequest && !ownsClientRequest) {
+    throw new AppError(
+      403,
+      "You cannot access this document",
+      true,
+      "You cannot access this document",
+    );
+  }
+
+  const asset = (request.assets || []).find(
+    (row) => String(row.id) === String(assetId),
+  );
+  if (!asset) {
+    throw new AppError(404, "Document not found", true, "Document not found");
+  }
+
+  const object = await getObjectFromS3(asset.url);
+  return {
+    body: object.Body,
+    contentType: object.ContentType,
+    contentLength: object.ContentLength,
+    filename:
+      asset.label || String(asset.url || "").split("/").pop() || "document",
+  };
+}
+
 async function updateAdmin(requestId, updates, t) {
   const { adminNote, status } = updates;
   const before = await db.VerificationRequest.findByPk(requestId, {
@@ -378,6 +437,7 @@ const verificationRequestService = {
   getAllProvider,
   getAllClient,
   getAllAdmin,
+  getAssetForDownload,
   updateAdmin,
   updateProvider,
 };

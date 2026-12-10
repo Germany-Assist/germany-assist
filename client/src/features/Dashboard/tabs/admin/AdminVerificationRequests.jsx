@@ -1,14 +1,16 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { Link } from "react-router-dom";
 import {
   ShieldCheck,
   FileText,
   Image as ImageIcon,
   Loader2,
+  Download,
+  ExternalLink,
 } from "lucide-react";
 
 // Standard UI Components from your project
 import MultiUseTable from "../../../../components/ui/dashboard/MultiUseTable";
-import TransactionCell from "../../../../components/ui/dashboard/TransactionCell";
 import ActionGroup from "../../../../components/ui/dashboard/ActionGroup";
 import StatusModal from "../../../../components/ui/StatusModal";
 import DashboardHeader from "../../../../components/ui/dashboard/DashboardHeader";
@@ -18,6 +20,7 @@ import adminApis from "../../../../api/adminApis";
 import { getErrorMessage } from "../../../../api/errorMessages";
 import { useMeta } from "../../../../contexts/MetadataContext";
 import { useT } from "../../../../i18n";
+import { downloadBlob } from "../../../../utils/downloadBlob";
 
 const STATUS_TABS = ["pending", "approved", "adminRequest", "rejected"];
 
@@ -29,6 +32,7 @@ export default function AdminVerificationManager() {
   const [meta, setMeta] = useState({ page: 1, totalPages: 1, total: 0 });
   const [loading, setLoading] = useState(false);
   const [processingId, setProcessingId] = useState(null); // To show loading on specific actions
+  const [downloadingAsset, setDownloadingAsset] = useState(null);
   const [statusModalCon, setStatusModalCon] = useState(null);
   const { categories } = useMeta();
   const [filters, setFilters] = useState({
@@ -135,23 +139,99 @@ export default function AdminVerificationManager() {
     const cat = categories.find((i) => i.id === id);
     return cat ? cat.title : null;
   };
+
+  const handleDownloadAsset = async (req, asset) => {
+    if (!asset?.id) {
+      setStatusModalCon({
+        isOpen: true,
+        type: "error",
+        message: t("admin.verification.downloadFailed"),
+        buttonText: t("common.close"),
+      });
+      return;
+    }
+    const key = `${req.id}:${asset.id}`;
+    setDownloadingAsset(key);
+    try {
+      const blob = await adminApis.downloadVerificationAsset(req.id, asset.id);
+      downloadBlob(
+        blob,
+        asset.label || t("admin.verification.downloadDocument"),
+      );
+    } catch (err) {
+      setStatusModalCon({
+        isOpen: true,
+        type: "error",
+        message: getErrorMessage(err),
+        buttonText: t("common.close"),
+      });
+    } finally {
+      setDownloadingAsset(null);
+    }
+  };
+
+  const submitterName = (req) =>
+    req.submittedBy?.name ||
+    req.serviceProvider?.name ||
+    req.submittedBy?.email ||
+    req.serviceProvider?.email ||
+    t("admin.verification.unknownSubmitter");
+
+  const profileId = (req) => req.serviceProvider?.id || null;
+
   /* ---------------- TABLE COLUMNS ---------------- */
 
   const verificationColumns = [
     {
       header: t("admin.verification.table.request"),
-      render: (req) => (
-        <TransactionCell
-          title={t("admin.verification.requestTitle", undefined, {
-            id: req.id,
-          })}
-          subtext={t("admin.verification.providerLabel", undefined, {
-            id: req.serviceProviderId || "—",
-          })}
-          icon={ShieldCheck}
-          variant={req.status === "rejected" ? "danger" : "default"}
-        />
-      ),
+      render: (req) => {
+        const provider = req.serviceProvider;
+        const submittedBy = req.submittedBy;
+        const href = profileId(req);
+        const secondary =
+          provider?.name && provider.name !== submittedBy?.name
+            ? provider.name
+            : submittedBy?.email || null;
+        return (
+          <div className="flex min-w-[200px] items-start gap-3">
+            <div
+              className={`rounded-xl p-2 ${
+                req.status === "rejected"
+                  ? "bg-red-500/10 text-red-500"
+                  : "bg-ink-500/5 text-ink-500"
+              }`}
+            >
+              <ShieldCheck size={16} aria-hidden="true" />
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-[13px] font-semibold text-ink-950">
+                {submitterName(req)}
+              </p>
+              <p className="truncate text-[11px] text-ink-500">
+                {secondary || "—"}
+              </p>
+              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[9px] uppercase tracking-[0.08em] text-ink-400">
+                <span>
+                  {t("admin.verification.requestTitle", undefined, {
+                    id: req.id,
+                  })}
+                </span>
+                {href && (
+                  <Link
+                    to={`/service-provider/${href}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-6 items-center gap-1 rounded text-brand-700 transition-colors hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                  >
+                    {t("admin.verification.viewProfile")}
+                    <ExternalLink size={10} aria-hidden="true" />
+                  </Link>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      },
     },
     {
       header: t("admin.verification.table.type"),
@@ -182,33 +262,51 @@ export default function AdminVerificationManager() {
       render: (req) => (
         <div className="flex flex-col gap-2">
           {req.assets?.map((asset, idx) => {
-            const url = asset.url;
-            const isPdf = url.toLowerCase().includes(".pdf");
+            const isPdf =
+              asset.mediaType === "document" ||
+              String(asset.label || asset.url || "")
+                .toLowerCase()
+                .includes(".pdf");
+            const key = `${req.id}:${asset.id}`;
+            const isDownloading = downloadingAsset === key;
             return (
-              <div key={idx} className="flex items-center gap-2">
-                <a
-                  href={url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="rounded-xl border border-paper-line bg-paper-subtle p-2 transition-colors hover:bg-paper-muted"
-                  title={
-                    isPdf
-                      ? t("admin.verification.openDocument")
-                      : t("admin.verification.openImage")
-                  }
-                >
-                  {isPdf ? (
-                    <FileText size={16} className="text-purple-400" />
-                  ) : (
-                    <ImageIcon size={16} className="text-blue-400" />
-                  )}
-                </a>
-                {asset.label && (
-                  <span className="rounded bg-paper-subtle px-2 py-1 text-[10px] font-semibold text-ink-600">
-                    {asset.label}
-                  </span>
+              <button
+                key={asset.id ?? idx}
+                type="button"
+                onClick={() => handleDownloadAsset(req, asset)}
+                disabled={isDownloading}
+                className="inline-flex min-h-11 max-w-[220px] items-center gap-2 rounded-xl border border-paper-line bg-paper-subtle px-2.5 py-1.5 text-left transition-colors hover:bg-paper-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:cursor-wait disabled:opacity-60"
+                title={t("admin.verification.downloadDocument")}
+                aria-label={t("admin.verification.downloadDocument")}
+              >
+                {isDownloading ? (
+                  <Loader2
+                    size={16}
+                    className="shrink-0 animate-spin text-ink-500"
+                    aria-hidden="true"
+                  />
+                ) : isPdf ? (
+                  <FileText
+                    size={16}
+                    className="shrink-0 text-purple-400"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <ImageIcon
+                    size={16}
+                    className="shrink-0 text-blue-400"
+                    aria-hidden="true"
+                  />
                 )}
-              </div>
+                <span className="min-w-0 flex-1 truncate text-[10px] font-semibold text-ink-600">
+                  {asset.label || t("admin.verification.downloadDocument")}
+                </span>
+                <Download
+                  size={12}
+                  className="shrink-0 text-ink-400"
+                  aria-hidden="true"
+                />
+              </button>
             );
           })}
           {(!req.assets || req.assets.length === 0) && (

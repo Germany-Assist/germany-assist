@@ -13,7 +13,7 @@ async function getAllProvider(serviceProviderId, filters = {}) {
         model: db.Asset,
         as: "assets",
         through: { attributes: [] },
-        attributes: ["mediaType", "url", "label"],
+        attributes: ["id", "mediaType", "url", "label"],
       },
     ],
     order: [["updatedAt", "DESC"]],
@@ -55,7 +55,17 @@ async function getAllAdmin({ limit, offset, filters }) {
         through: {
           attributes: [],
         },
-        attributes: ["url", "label"],
+        attributes: ["id", "mediaType", "url", "label"],
+      },
+      {
+        model: db.ServiceProvider,
+        attributes: ["id", "name", "email", "isVerified"],
+        required: false,
+      },
+      {
+        model: db.User,
+        attributes: ["id", "firstName", "lastName", "email"],
+        required: false,
       },
     ],
     order: [["updatedAt", "DESC"]],

@@ -223,6 +223,10 @@ const messages = {
   "admin.verification.table.request": "Anfrage",
   "admin.verification.requestTitle": "Anfrage {id}",
   "admin.verification.providerLabel": "Dienstleister: {id}",
+  "admin.verification.unknownSubmitter": "Unbekannter Absender",
+  "admin.verification.viewProfile": "Profil ansehen",
+  "admin.verification.downloadDocument": "Dokument herunterladen",
+  "admin.verification.downloadFailed": "Das Dokument konnte nicht heruntergeladen werden.",
   "admin.verification.table.type": "Verifizierungsart",
   "admin.verification.type.identity": "Identität",
   "admin.verification.type.category": "Kategorie",
@@ -408,7 +412,7 @@ const messages = {
     "Öffne Verifizierungsanfragen und wechsle über die Status-Tabs – Ausstehend öffnet zuerst – zwischen Ausstehend, Freigegeben, Änderungen durch Admin angefordert und Abgelehnt. Wähle zusätzlich den Verifizierungstyp, um die Liste einzugrenzen.",
   "admin.docs.verification.s2Title": "Öffne jeden Anhang.",
   "admin.docs.verification.s2Text":
-    "Lies das hochgeladene Dokument oder Bild in der Zeile. Gib nur frei, was du sehen und dem Dienstleister zuordnen kannst.",
+    "Die Spalte Anfrage nennt das Konto, das die Anfrage gestellt hat; Profil ansehen öffnet die öffentliche Dienstleisterseite. Wähle einen Anhang, um ihn herunterzuladen, und gib nur frei, was du sehen und dem Dienstleister zuordnen kannst.",
   "admin.docs.verification.s3Title": "Entscheide oder fordere Änderungen an.",
   "admin.docs.verification.s3Text":
     "Freigeben akzeptiert die Anfrage. Ablehnen verlangt einen Grund. Notiz hinterlassen setzt „Änderungen angefordert“, damit der Dienstleister erneut einreichen kann.",

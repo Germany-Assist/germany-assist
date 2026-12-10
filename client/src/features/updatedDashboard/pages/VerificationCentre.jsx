@@ -11,14 +11,17 @@ import {
   Building2,
   Award,
   User,
+  Loader2,
 } from "lucide-react";
 import {
+  downloadVerificationAsset,
   getVerificationProfile,
   submitVerification,
   updateVerification,
 } from "../../../api/providerPortalApi";
 import { useMeta } from "../../../contexts/MetadataContext";
 import { useT } from "../../../i18n";
+import { downloadBlob } from "../../../utils/downloadBlob";
 import {
   PageHeader,
   Card,
@@ -134,10 +137,6 @@ function statusMeta(status) {
   );
 }
 
-function isImageUrl(url = "") {
-  return /\.(png|jpe?g|webp|gif)(\?|$)/i.test(url);
-}
-
 function latestByType(requests) {
   const map = {};
   requests.forEach((request) => {
@@ -182,6 +181,7 @@ export default function VerificationCentre() {
   }, [load]);
 
   const latest = useMemo(() => latestByType(requests), [requests]);
+  const identityApproved = latest.identity?.status === "approved";
 
   const actionNeeded = useMemo(() => {
     if (requests.length === 0) {
@@ -260,6 +260,10 @@ export default function VerificationCentre() {
     }
     if (form.type !== "identity" && !form.relatedId.trim()) {
       setFormError(t("provider.verification.relatedRequired"));
+      return;
+    }
+    if (form.type === "category" && !identityApproved) {
+      setFormError(t("provider.verification.identityFirst"));
       return;
     }
     if (form.type === "category" && !form.credentialKey) {
@@ -523,10 +527,22 @@ export default function VerificationCentre() {
                   <option value="identity">
                     {t("provider.verification.typeIdentity")}
                   </option>
-                  <option value="category">
+                  <option value="category" disabled={!identityApproved}>
                     {t("provider.verification.typeCategory")}
                   </option>
                 </Select>
+                {!identityApproved && (
+                  <div
+                    style={{
+                      marginTop: "6px",
+                      fontSize: "11.5px",
+                      color: C.muted,
+                      lineHeight: 1.5,
+                    }}
+                  >
+                    {t("provider.verification.identityFirst")}
+                  </div>
+                )}
               </Field>
               {form.type === "category" && (
                 <Field
@@ -763,6 +779,8 @@ function SummaryCard({ icon, title, value, hint }) {
 function RequestCard({ request }) {
   const t = useT();
   const { categories } = useMeta();
+  const [downloading, setDownloading] = useState(null);
+  const [downloadError, setDownloadError] = useState("");
   const meta = statusMeta(request.status);
   const StatusIcon = meta.icon;
   const TypeIcon = TYPE_ICON[request.type] || FileText;
@@ -772,6 +790,20 @@ function RequestCard({ request }) {
       ? (categories || []).find((category) => category.id === request.relatedId)
           ?.label
       : null;
+
+  const handleDownload = async (asset) => {
+    if (!asset?.id) return;
+    setDownloading(asset.id);
+    setDownloadError("");
+    try {
+      const blob = await downloadVerificationAsset(request.id, asset.id);
+      downloadBlob(blob, asset.label || t("provider.verification.openDocument"));
+    } catch (err) {
+      setDownloadError(errorText(err, t));
+    } finally {
+      setDownloading(null);
+    }
+  };
 
   return (
     <div
@@ -880,36 +912,30 @@ function RequestCard({ request }) {
             </span>
           ) : (
             assets.map((asset, index) => (
-              <a
-                key={`${asset.url}-${index}`}
-                href={asset.url}
-                target="_blank"
-                rel="noreferrer"
+              <button
+                key={asset.id ?? `${asset.url}-${index}`}
+                type="button"
+                onClick={() => handleDownload(asset)}
+                disabled={downloading === asset.id}
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
                   gap: "6px",
                   maxWidth: "260px",
+                  minHeight: "36px",
                   padding: "5px 8px",
                   borderRadius: "7px",
                   border: `1px solid ${C.border}`,
                   background: "rgb(var(--paper))",
                   color: C.blue,
                   fontSize: "11px",
-                  textDecoration: "none",
+                  textAlign: "left",
+                  cursor: "pointer",
                 }}
+                aria-label={t("provider.verification.downloadDocument", "Download document")}
               >
-                {isImageUrl(asset.url) ? (
-                  <img
-                    src={asset.url}
-                    alt={asset.label || t("provider.verification.documentAlt")}
-                    style={{
-                      width: "24px",
-                      height: "24px",
-                      objectFit: "cover",
-                      borderRadius: "4px",
-                    }}
-                  />
+                {downloading === asset.id ? (
+                  <Loader2 size={12} className="animate-spin" />
                 ) : (
                   <FileText size={12} />
                 )}
@@ -925,10 +951,18 @@ function RequestCard({ request }) {
                     t("provider.verification.openDocument")}
                 </span>
                 <ExternalLink size={11} />
-              </a>
+              </button>
             ))
           )}
         </div>
+        {downloadError && (
+          <div
+            role="alert"
+            style={{ fontSize: "11px", color: C.red, marginTop: "6px" }}
+          >
+            {downloadError}
+          </div>
+        )}
 
         {request.status === "adminRequest" && (
           <div style={{ fontSize: "11px", color: C.muted, marginTop: "7px" }}>

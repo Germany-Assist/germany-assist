@@ -821,6 +821,9 @@ const messages = {
   "provider.verification.relatedId": "Related category ID",
   "provider.verification.relatedIdHint":
     "Choose the category you are verifying. Category requests require an approved identity request first.",
+  "provider.verification.identityFirst":
+    "Category verification unlocks after your identity request is approved. Submit identity documents first; you can add the category once it is approved.",
+  "provider.verification.downloadDocument": "Download document",
   "provider.verification.relatedIdPlaceholder": "Paste the related ID",
   "provider.verification.categoryLabel": "Category",
   "provider.verification.selectCategory": "Select a category",
@@ -1062,7 +1065,7 @@ const messages = {
     "In Verification Centre, submit identity documents or a category credential as PDF, JPG or PNG under 5 MB.",
   "provider.docs.verification.s2Title": "Pick the credential and role.",
   "provider.docs.verification.s2Text":
-    "For a category, choose the credential you are submitting and set it as primary or secondary. Only one primary per category.",
+    "Category verification unlocks after your identity request is approved. For a category, choose the credential you are submitting and set it as primary or secondary. Only one primary per category.",
   "provider.docs.verification.s3Title": "Submit and track.",
   "provider.docs.verification.s3Text":
     "Submit for review. The status and any reviewer note appear on the request; if changes are requested, upload a replacement.",

@@ -843,6 +843,9 @@ const messages = {
   "provider.verification.relatedId": "Zugehörige Kategorie-ID",
   "provider.verification.relatedIdHint":
     "Wähle die Kategorie, die du verifizierst. Kategorieanfragen erfordern zuerst eine genehmigte Identitätsanfrage.",
+  "provider.verification.identityFirst":
+    "Die Kategorieverifizierung wird freigeschaltet, sobald deine Identitätsanfrage genehmigt ist. Reiche zuerst Identitätsdokumente ein; die Kategorie kannst du danach ergänzen.",
+  "provider.verification.downloadDocument": "Dokument herunterladen",
   "provider.verification.relatedIdPlaceholder": "Zugehörige ID einfügen",
   "provider.verification.categoryLabel": "Kategorie",
   "provider.verification.selectCategory": "Kategorie wählen",
@@ -1085,7 +1088,7 @@ const messages = {
     "Reiche im Verifizierungszentrum Identitätsdokumente oder einen Kategorienachweis als PDF, JPG oder PNG unter 5 MB ein.",
   "provider.docs.verification.s2Title": "Wähle Nachweis und Rolle.",
   "provider.docs.verification.s2Text":
-    "Wähle für eine Kategorie den Nachweis und lege ihn als primär oder sekundär fest. Nur ein primärer Nachweis pro Kategorie.",
+    "Die Kategorieverifizierung wird erst nach Genehmigung deiner Identitätsanfrage freigeschaltet. Wähle dann den Nachweis und lege ihn als primär oder sekundär fest. Nur ein primärer Nachweis pro Kategorie.",
   "provider.docs.verification.s3Title": "Einreichen und verfolgen.",
   "provider.docs.verification.s3Text":
     "Reiche zur Prüfung ein. Status und Prüfnotiz erscheinen an der Anfrage; bei Änderungswünschen lädst du einen Ersatz hoch.",

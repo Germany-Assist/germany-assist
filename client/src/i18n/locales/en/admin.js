@@ -212,6 +212,10 @@ const messages = {
   "admin.verification.table.request": "Request",
   "admin.verification.requestTitle": "Request {id}",
   "admin.verification.providerLabel": "Provider: {id}",
+  "admin.verification.unknownSubmitter": "Unknown submitter",
+  "admin.verification.viewProfile": "View profile",
+  "admin.verification.downloadDocument": "Download document",
+  "admin.verification.downloadFailed": "That document could not be downloaded.",
   "admin.verification.table.type": "Verification Type",
   "admin.verification.type.identity": "Identity",
   "admin.verification.type.category": "Category",
@@ -395,7 +399,7 @@ const messages = {
     "Open Verification Requests and use the status tabs — Pending opens first — to move between Pending, Approved, Admin requested changes and Rejected. Choose a verification type to narrow the list.",
   "admin.docs.verification.s2Title": "Open every attachment.",
   "admin.docs.verification.s2Text":
-    "Read the uploaded document or image from the row. Approve only what you can see and match to the provider.",
+    "The Request column names the account that submitted the request; View profile opens the provider's public page. Select an attachment to download it, then approve only what you can see and match to the provider.",
   "admin.docs.verification.s3Title": "Decide or ask for changes.",
   "admin.docs.verification.s3Text":
     "Approve accepts the request. Reject requires a reason. Leave a note sets Admin requested changes so the provider can resubmit.",
