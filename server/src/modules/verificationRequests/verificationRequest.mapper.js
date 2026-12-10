@@ -55,7 +55,6 @@ const singleRequestMapper = async (request) => {
         ? hashIdUtil.hashIdEncode(request.relatedId)
         : null,
     credentialKey: request.credentialKey || null,
-    isPrimary: request.isPrimary !== false,
     createdAt: request.createdAt,
     updatedAt: request.updatedAt,
     assets: await assetsFor(request.assets || []),
@@ -78,7 +77,6 @@ const multiRequestMapper = async (requests) => {
             ? hashIdUtil.hashIdEncode(request.relatedId)
             : null,
         credentialKey: request.credentialKey || null,
-        isPrimary: request.isPrimary !== false,
         createdAt: request.createdAt,
         updatedAt: request.updatedAt,
         assets: await assetsFor(request.assets || []),

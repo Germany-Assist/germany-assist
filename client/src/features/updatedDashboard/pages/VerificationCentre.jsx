@@ -155,7 +155,6 @@ export default function VerificationCentre() {
     type: "identity",
     relatedId: "",
     credentialKey: "",
-    isPrimary: true,
     files: [],
   });
   const [formError, setFormError] = useState("");
@@ -225,16 +224,6 @@ export default function VerificationCentre() {
         (selectedCategory ? CREDENTIAL_KEYS : [])
       : [];
 
-  // One category is primary, a second can be secondary. The server stores
-  // isPrimary on each category request.
-  const activeCategoryRequests = categoryRequests.filter((request) =>
-    ["pending", "approved", "adminRequest"].includes(request.status),
-  );
-  const existingPrimaryCategory = activeCategoryRequests.find(
-    (request) => request.isPrimary !== false,
-  );
-  const primaryLocked = Boolean(existingPrimaryCategory);
-
   const submit = async (event) => {
     event.preventDefault();
     setFormError("");
@@ -286,12 +275,6 @@ export default function VerificationCentre() {
     body.append("type", form.type);
     if (form.relatedId.trim()) body.append("relatedId", form.relatedId.trim());
     if (form.credentialKey) body.append("credentialKey", form.credentialKey);
-    if (form.type === "category") {
-      body.append(
-        "isPrimary",
-        primaryLocked || form.isPrimary === false ? "false" : "true",
-      );
-    }
 
     setSubmitting(true);
     try {
@@ -306,7 +289,6 @@ export default function VerificationCentre() {
         type: form.type,
         relatedId: "",
         credentialKey: "",
-        isPrimary: true,
         files: [],
       });
       setFileKey((value) => value + 1);
@@ -520,7 +502,6 @@ export default function VerificationCentre() {
                       type: event.target.value,
                       relatedId: "",
                       credentialKey: "",
-                      isPrimary: !primaryLocked,
                     })
                   }
                 >
@@ -557,7 +538,6 @@ export default function VerificationCentre() {
                         ...form,
                         relatedId: event.target.value,
                         credentialKey: "",
-                        isPrimary: !primaryLocked,
                       })
                     }
                   >
@@ -616,55 +596,6 @@ export default function VerificationCentre() {
                   {t(
                     "provider.verification.badgesAutomaticNote",
                     "You don't need a separate badge request. We award matching badges automatically when a credential is approved.",
-                  )}
-                </div>
-              )}
-              {form.type === "category" && (
-                <Field
-                  label={t(
-                    "provider.verification.categoryRoleLabel",
-                    "Category role",
-                  )}
-                  hint={t(
-                    "provider.verification.categoryRoleHint",
-                    "Your first category is primary. You can add a second category as secondary.",
-                  )}
-                >
-                  <Select
-                    value={form.isPrimary ? "primary" : "secondary"}
-                    onChange={(event) =>
-                      setForm({
-                        ...form,
-                        isPrimary: event.target.value === "primary",
-                      })
-                    }
-                  >
-                    <option value="primary" disabled={primaryLocked}>
-                      {t(
-                        "provider.verification.categoryPrimary",
-                        "Primary category",
-                      )}
-                    </option>
-                    <option value="secondary">
-                      {t(
-                        "provider.verification.categorySecondary",
-                        "Secondary category",
-                      )}
-                    </option>
-                  </Select>
-                </Field>
-              )}
-              {form.type === "category" && primaryLocked && (
-                <div
-                  style={{
-                    fontSize: "11.5px",
-                    color: C.muted,
-                    lineHeight: 1.5,
-                  }}
-                >
-                  {t(
-                    "provider.verification.primaryTaken",
-                    "A primary category is already on record, so this request is submitted as your secondary category.",
                   )}
                 </div>
               )}
@@ -730,7 +661,6 @@ export default function VerificationCentre() {
                       type: "identity",
                       relatedId: "",
                       credentialKey: "",
-                      isPrimary: true,
                       files: [],
                     });
                     setFormError("");
@@ -854,20 +784,6 @@ function RequestCard({ request }) {
               {CREDENTIALS[request.credentialKey] || request.credentialKey}
             </span>
           )}
-          {request.type === "category" &&
-            (request.isPrimary === true || request.isPrimary === false) && (
-              <Badge tone={request.isPrimary === false ? "gray" : "blue"}>
-                {request.isPrimary === false
-                  ? t(
-                      "provider.verification.categorySecondary",
-                      "Secondary category",
-                    )
-                  : t(
-                      "provider.verification.categoryPrimary",
-                      "Primary category",
-                    )}
-              </Badge>
-            )}
           <Badge tone={meta.tone}>
             <StatusIcon size={10} /> {t(meta.labelKey)}
           </Badge>

@@ -176,7 +176,6 @@ export const registerFreelancer = async (body, files) => {
     const categoryFilesMap = processCategoryFiles(body, categoryFiles);
 
     // For each category, create a verification request and upload the files
-    let categoryIndex = 0;
     for (const [categoryId, catFiles] of Object.entries(categoryFilesMap)) {
       if (catFiles && catFiles.length > 0) {
         const categoryRequest =
@@ -186,11 +185,10 @@ export const registerFreelancer = async (body, files) => {
               serviceProviderId: sp.id,
               type: "category",
               relatedId: hashIdUtil.hashIdDecode(categoryId),
-              isPrimary: categoryIndex === 0,
+              isPrimary: true,
             },
             t,
           );
-        categoryIndex += 1;
         await AssetService.uploadAsset({
           files: catFiles,
           ownerId: categoryRequest.id,
@@ -365,7 +363,6 @@ export const registerCompany = async (body, files) => {
     const categoryFilesMap = processCategoryFiles(body, categoryFiles);
 
     // For each category, create a verification request and upload the files
-    let categoryIndex = 0;
     for (const [categoryId, catFiles] of Object.entries(categoryFilesMap)) {
       if (catFiles && catFiles.length > 0) {
         const categoryRequest =
@@ -375,11 +372,10 @@ export const registerCompany = async (body, files) => {
               serviceProviderId: sp.id,
               type: "category",
               relatedId: hashIdUtil.hashIdDecode(categoryId),
-              isPrimary: categoryIndex === 0,
+              isPrimary: true,
             },
             t,
           );
-        categoryIndex += 1;
         await AssetService.uploadAsset({
           files: catFiles,
           ownerId: categoryRequest.id,

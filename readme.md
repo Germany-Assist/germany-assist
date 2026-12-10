@@ -323,8 +323,8 @@ also printed by the seed script.
 3. Submit a **category** request:
    - choose the category;
    - choose the credential you are submitting;
-   - mark it primary or secondary;
    - upload the document.
+   Every category is a main category — there is no secondary category.
 4. Badges are automatic: approving a credential adds the matching qualification
    badge to your profile. There is no separate badge request.
 5. Wait for the admin review. Approved categories unlock service creation.

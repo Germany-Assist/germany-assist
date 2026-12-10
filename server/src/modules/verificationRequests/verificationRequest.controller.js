@@ -34,7 +34,6 @@ async function createProvider(req, res, next) {
       providerId: req.auth.relatedId,
       relatedId: req.body?.relatedId,
       credentialKey: req.body?.credentialKey,
-      isPrimary: req.body?.isPrimary,
       t,
     });
 
@@ -69,7 +68,6 @@ async function updateProvider(req, res, next) {
       type: req.body.type,
       relatedId: req.body?.relatedId,
       credentialKey: req.body?.credentialKey,
-      isPrimary: req.body?.isPrimary,
       t,
     });
     await t.commit();

@@ -55,7 +55,7 @@ covered by the API or browser suites unless noted.
 
 - School account type, legal-entity fields (legal name, registration number,
   VAT ID, address), city/country/timezone.
-- Primary/secondary category selection (two categories).
+- One category per category request; every category is a main category.
 - Typed quality gates per category (`server/src/configs/qualityGates.js`) with
   credential selection in the Verification Centre.
 - Badge catalogue and awards (`badges`, `provider_badges`), qualification

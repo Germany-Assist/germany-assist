@@ -251,10 +251,6 @@ export default function Profile() {
       (request) =>
         request.type === "category" && request.status === "approved",
     )
-    .sort(
-      (a, b) =>
-        Number(b.isPrimary !== false) - Number(a.isPrimary !== false),
-    )
     .map((request) => {
       const match = (categories || []).find(
         (category) => category.id === request.relatedId,
@@ -826,19 +822,6 @@ export default function Profile() {
                       }}
                     >
                       <span style={{ fontWeight: 600 }}>{request.label}</span>
-                      <Badge
-                        tone={request.isPrimary === false ? "gray" : "blue"}
-                      >
-                        {request.isPrimary === false
-                          ? t(
-                              "provider.verification.categorySecondary",
-                              "Secondary",
-                            )
-                          : t(
-                              "provider.verification.categoryPrimary",
-                              "Primary",
-                            )}
-                      </Badge>
                     </div>
                   ))
                 )}

@@ -1094,9 +1094,9 @@ const messages = {
   "provider.docs.verification.s1Title": "Wähle den Typ.",
   "provider.docs.verification.s1Text":
     "Reiche im Verifizierungszentrum Identitätsdokumente oder einen Kategorienachweis als PDF, JPG oder PNG unter 5 MB ein.",
-  "provider.docs.verification.s2Title": "Wähle Nachweis und Rolle.",
+  "provider.docs.verification.s2Title": "Wähle den Nachweis.",
   "provider.docs.verification.s2Text":
-    "Die Kategorieverifizierung wird erst nach Genehmigung deiner Identitätsanfrage freigeschaltet. Wähle dann den Nachweis und lege ihn als primär oder sekundär fest. Nur ein primärer Nachweis pro Kategorie.",
+    "Die Kategorieverifizierung wird erst nach Genehmigung deiner Identitätsanfrage freigeschaltet. Wähle dann den Nachweis für die Kategorie. Jede Kategorieanfrage ist eine Hauptkategorie; eine Nebenkategorie gibt es nicht.",
   "provider.docs.verification.s3Title": "Einreichen und verfolgen.",
   "provider.docs.verification.s3Text":
     "Reiche zur Prüfung ein. Status und Prüfnotiz erscheinen an der Anfrage; bei Änderungswünschen lädst du einen Ersatz hoch. Bei jeder Entscheidung erhältst du zusätzlich eine In-App-Benachrichtigung und eine E-Mail.",
@@ -1423,7 +1423,7 @@ const messages = {
     "99 % Abschlussquote in den letzten 6 Monaten.",
   "provider.profile.categoriesTitle": "Verifizierte Kategorien",
   "provider.profile.categoriesHint":
-    "Freigegebene Kategorien, für die du verifiziert bist. Deine Hauptkategorie steht zuerst.",
+    "Freigegebene Kategorien, für die du verifiziert bist. Jede Kategorie ist eine Hauptkategorie.",
   "provider.profile.noCategories": "Noch keine freigegebenen Kategorien.",
   "provider.profile.startVerification": "Verifizierung starten",
   "provider.profile.unknownCategory": "Kategorie",
@@ -1445,13 +1445,6 @@ const messages = {
   "provider.verification.credentialRequired":
     "Wähle, welchen Nachweis du für diese Kategorie einreichst.",
   "provider.verification.selectCredential": "Nachweis auswählen",
-  "provider.verification.categoryRoleLabel": "Rolle der Kategorie",
-  "provider.verification.categoryRoleHint":
-    "Deine erste Kategorie ist die Hauptkategorie. Weitere Kategorien oder Nachweise werden als Nebenkategorie erfasst.",
-  "provider.verification.categoryPrimary": "Hauptkategorie",
-  "provider.verification.categorySecondary": "Nebenkategorie",
-  "provider.verification.primaryTaken":
-    "Eine Hauptkategorie ist bereits hinterlegt, daher wird dieser Antrag als Nebenkategorie erfasst.",
   "provider.events.edit": "Bearbeiten",
   "provider.events.editTitle": "Event bearbeiten",
   "provider.events.editSubtitle":

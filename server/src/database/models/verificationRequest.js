@@ -40,7 +40,9 @@ VerificationRequest.init(
       type: DataTypes.STRING(64),
       allowNull: true,
     },
-    // Primary vs secondary category for provider profiles.
+    // Legacy column: every category request is a main category, so it is always
+    // true. Kept so `sync({ alter: true })` does not drop the column; the API
+    // and UI no longer expose or accept a secondary category.
     isPrimary: {
       type: DataTypes.BOOLEAN,
       allowNull: false,

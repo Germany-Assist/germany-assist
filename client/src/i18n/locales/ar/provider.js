@@ -1068,9 +1068,9 @@ const messages = {
   "provider.docs.verification.s1Title": "اختر النوع.",
   "provider.docs.verification.s1Text":
     "قدّم في مركز التوثيق مستندات الهوية أو مؤهل الفئة بصيغة PDF أو JPG أو PNG وأقل من 5 ميغابايت.",
-  "provider.docs.verification.s2Title": "اختر المؤهل والدور.",
+  "provider.docs.verification.s2Title": "اختر المؤهل.",
   "provider.docs.verification.s2Text":
-    "يُفتح التحقق من الفئة بعد اعتماد طلب الهوية. عندها اختر المؤهل الذي تقدّمه وحدّده كأساسي أو ثانوي. مؤهل أساسي واحد فقط لكل فئة.",
+    "يُفتح التحقق من الفئة بعد اعتماد طلب الهوية. عندها اختر المؤهل الذي تقدّمه للفئة. كل طلب فئة هو فئة رئيسية؛ لا توجد فئة ثانوية.",
   "provider.docs.verification.s3Title": "أرسل وتابع.",
   "provider.docs.verification.s3Text":
     "أرسل للمراجعة. تظهر الحالة وأي ملاحظة للمراجع على الطلب؛ وإذا طُلب تغيير فارفع بديلًا. كما تستلم إشعارًا داخل التطبيق وبريدًا إلكترونيًا عند اتخاذ القرار.",
@@ -1394,7 +1394,7 @@ const messages = {
     "معدل إنجاز 99% خلال الأشهر الستة الماضية.",
   "provider.profile.categoriesTitle": "فئات التحقق",
   "provider.profile.categoriesHint":
-    "الفئات المعتمدة التي تم التحقق منها. تظهر فئتك الأساسية أولًا.",
+    "الفئات المعتمدة التي تم التحقق منها. كل فئة هي فئة رئيسية.",
   "provider.profile.noCategories": "لا فئات معتمدة بعد.",
   "provider.profile.startVerification": "ابدأ التحقق",
   "provider.profile.unknownCategory": "الفئة",
@@ -1416,13 +1416,6 @@ const messages = {
   "provider.verification.credentialRequired":
     "اختر المستند الذي ترسله لهذه الفئة.",
   "provider.verification.selectCredential": "اختر مستندًا",
-  "provider.verification.categoryRoleLabel": "دور الفئة",
-  "provider.verification.categoryRoleHint":
-    "فئتك الأولى أساسية. تُسجَّل الفئات أو المؤهلات الإضافية كفئة ثانوية.",
-  "provider.verification.categoryPrimary": "الفئة الأساسية",
-  "provider.verification.categorySecondary": "الفئة الثانوية",
-  "provider.verification.primaryTaken":
-    "توجد فئة أساسية مسجلة، لذا يُسجَّل هذا الطلب كفئة ثانوية.",
   "provider.events.edit": "تعديل",
   "provider.events.editTitle": "تعديل الفعالية",
   "provider.events.editSubtitle": "حدّث تفاصيل الجلسة وانشر التسجيل عندما يكون جاهزًا.",

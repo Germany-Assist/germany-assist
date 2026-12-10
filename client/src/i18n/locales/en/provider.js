@@ -1070,9 +1070,9 @@ const messages = {
   "provider.docs.verification.s1Title": "Choose the type.",
   "provider.docs.verification.s1Text":
     "In Verification Centre, submit identity documents or a category credential as PDF, JPG or PNG under 5 MB.",
-  "provider.docs.verification.s2Title": "Pick the credential and role.",
+  "provider.docs.verification.s2Title": "Pick the credential.",
   "provider.docs.verification.s2Text":
-    "Category verification unlocks after your identity request is approved. For a category, choose the credential you are submitting and set it as primary or secondary. Only one primary per category.",
+    "Category verification unlocks after your identity request is approved. For a category, choose the credential you are submitting. Every category request is a main category; there is no secondary category.",
   "provider.docs.verification.s3Title": "Submit and track.",
   "provider.docs.verification.s3Text":
     "Submit for review. The status and any reviewer note appear on the request; if changes are requested, upload a replacement. You also receive an in-app notification and an email when a decision is made.",
@@ -1395,7 +1395,7 @@ const messages = {
     "99% completion rate over the last 6 months.",
   "provider.profile.categoriesTitle": "Verification categories",
   "provider.profile.categoriesHint":
-    "Approved categories you are verified for. Your primary category is shown first.",
+    "Approved categories you are verified for. Every category is a main category.",
   "provider.profile.noCategories": "No approved categories yet.",
   "provider.profile.startVerification": "Start verification",
   "provider.profile.unknownCategory": "Category",
@@ -1417,13 +1417,6 @@ const messages = {
   "provider.verification.credentialRequired":
     "Select which credential you are submitting for this category.",
   "provider.verification.selectCredential": "Select a credential",
-  "provider.verification.categoryRoleLabel": "Category role",
-  "provider.verification.categoryRoleHint":
-    "Your first category is primary. Additional categories or credentials are recorded as secondary.",
-  "provider.verification.categoryPrimary": "Primary category",
-  "provider.verification.categorySecondary": "Secondary category",
-  "provider.verification.primaryTaken":
-    "A primary category is already on record, so this request is recorded as secondary.",
   "provider.events.edit": "Edit",
   "provider.events.editTitle": "Edit event",
   "provider.events.editSubtitle":

@@ -95,6 +95,11 @@ export async function applySpecMigrations() {
        ADD COLUMN IF NOT EXISTS credential_key VARCHAR(64),
        ADD COLUMN IF NOT EXISTS is_primary BOOLEAN NOT NULL DEFAULT true`,
   );
+  // Every category request is a main category now. The former primary/secondary
+  // split is retired, so normalise legacy rows that were stored as secondary.
+  await sequelize.query(
+    `UPDATE verification_requests SET is_primary = true WHERE is_primary = false`,
+  );
 
   // Events
   await sequelize.query(

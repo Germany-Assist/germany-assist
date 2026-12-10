@@ -18,7 +18,6 @@ async function createProvider({
   relatedId,
   type,
   credentialKey = null,
-  isPrimary = true,
 }) {
   const exist = await verificationRequestRepository.getAllProvider(providerId);
   const unhashedRelatedId = hashIdUtil.hashIdDecode(relatedId);
@@ -75,7 +74,8 @@ async function createProvider({
     relatedId: unhashedRelatedId,
     status: "pending",
     credentialKey: normalizedCredential,
-    isPrimary: isPrimary !== false && isPrimary !== "false",
+    // Every category request is a main category; there is no secondary.
+    isPrimary: true,
   };
   const request = await verificationRequestRepository.createRequest(
     verificationRequest,
@@ -206,7 +206,6 @@ async function updateProvider({
   type,
   t,
   credentialKey = null,
-  isPrimary = true,
 }) {
   const unhashedRelatedId = hashIdUtil.hashIdDecode(relatedId);
   const filters = { type };
@@ -233,7 +232,7 @@ async function updateProvider({
         unhashedRelatedId,
         credentialKey,
       ),
-      isPrimary: isPrimary !== false && isPrimary !== "false",
+      isPrimary: true,
     },
     t,
   );
