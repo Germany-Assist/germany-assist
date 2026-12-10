@@ -83,14 +83,12 @@ export async function updateServiceProvider(req, res, next) {
       "serviceProvider",
       "update",
     );
-
-    const isOwner = await authUtils.checkOwnership(
-      req.auth.relatedId,
-      req.auth.relatedId,
-      "ServiceProvider",
-    );
-    if (!hasPermission || !isOwner)
+    // The provider is always the one named in the signed token; there is no
+    // separate resource id to compare against. Rejecting a missing relatedId
+    // keeps a malformed token from updating provider 0/null.
+    if (!hasPermission || !req.auth.relatedId) {
       throw new AppError(403, "UnAuthorized", true, "UnAuthorized");
+    }
     const allowedFields = [
       "name",
       "about",

@@ -74,11 +74,9 @@ describe("Update service provider Controller Unit Tests", () => {
   beforeEach(() => {
     req = {
       auth: {
-        user: {
-          id: 1,
-          serviceProviderId: "8cd39bc7-5c7c-4ca9-8047-2d54b5250324",
-          role: "root_serviceProvider",
-        },
+        id: 5,
+        role: "service_provider_root",
+        relatedId: 9,
       },
       body: { id: 2 },
     };
@@ -88,12 +86,10 @@ describe("Update service provider Controller Unit Tests", () => {
   afterEach(() => sinon.restore());
   it("should update service provider successfully", async () => {
     sinon.stub(authUtil, "checkRoleAndPermission").resolves(true);
-    sinon.stub(authUtil, "checkOwnership").resolves(true);
     sinon
       .stub(serviceProviderServices, "updateServiceProvider")
       .resolves({ newBody: "newBody" });
     await serviceProviderController.updateServiceProvider(req, res, next);
-    sinon.assert.calledOnce(authUtil.checkOwnership);
     sinon.assert.calledOnce(authUtil.checkRoleAndPermission);
     sinon.assert.calledOnce(serviceProviderServices.updateServiceProvider);
     sinon.assert.calledWith(res.status, 200);
@@ -115,7 +111,6 @@ describe("Update service provider Controller Unit Tests", () => {
       buffer: Buffer.from("image"),
     };
     sinon.stub(authUtil, "checkRoleAndPermission").resolves(true);
-    sinon.stub(authUtil, "checkOwnership").resolves(true);
     const updateWithImage = sinon
       .stub(serviceProviderServices, "updateServiceProviderWithImage")
       .resolves({ id: 9, image: "https://example.com/photo.webp" });
