@@ -61,6 +61,49 @@ const messages = {
   "public.serviceGrid.emptyBody":
     "Neue Leistungen erscheinen hier, sobald Dienstleister freigegeben sind.",
 
+  // Home discovery
+  "public.discover.eyebrow": "Entdecken",
+  "public.discover.title": "Finde deinen nächsten Schritt in Deutschland",
+  "public.discover.subtitle":
+    "Stöbere nach Kategorie, sieh dir Neues an und nimm an einer kommenden Live-Sitzung teil. Jede Leistung stammt von einem geprüften Anbieter.",
+  "public.discover.railAria": "Nach Kategorie filtern",
+  "public.discover.all": "Alle",
+  "public.discover.events": "Events",
+  "public.discover.newBadge": "Neue Leistung",
+  "public.discover.latestBadge": "Neueste Leistung",
+  "public.discover.offerLabel": "Leistungsangebot",
+  "public.discover.eventLabel": "Nächste Live-Sitzung",
+  "public.discover.eventEmptyTitle": "Keine Sitzungen geplant",
+  "public.discover.eventEmptyBody":
+    "Neue kostenlose Sitzungen erscheinen auf der Event-Seite.",
+  "public.discover.eventCta": "Sitzung ansehen",
+  "public.discover.browseEvents": "Events ansehen",
+  "public.discover.browseTitle": "Alle geprüften Leistungen ansehen",
+  "public.discover.eventsError": "Events konnten gerade nicht geladen werden.",
+  "public.discover.eventsEmptyTitle": "Keine kommenden Events",
+  "public.discover.eventsEmptyBody":
+    "Neue kostenlose Sitzungen werden regelmäßig veröffentlicht. Sieh dir in der Zwischenzeit den Leistungskatalog an.",
+  "public.discover.eventsCountOne": "1 kommendes Event",
+  "public.discover.eventsCountMany": "{count} kommende Events",
+  "public.discover.servicesErrorTitle":
+    "Leistungen konnten nicht geladen werden",
+  "public.discover.servicesErrorBody":
+    "Prüfe deine Verbindung und versuche es erneut.",
+  "public.discover.emptyFilteredTitle":
+    "Noch keine Leistungen in dieser Kategorie",
+  "public.discover.emptyFilteredBody":
+    "Wähle eine andere Kategorie oder sieh dir den gesamten Katalog an.",
+  "public.discover.clearCategory": "{category} zurücksetzen",
+  "public.discover.priceOnRequest": "Preis auf Anfrage",
+  "public.discover.from": "Ab",
+  "public.discover.free": "Kostenlos",
+  "public.discover.resultAllOne":
+    "{shown} von {total} Leistung wird angezeigt",
+  "public.discover.resultAllMany":
+    "{shown} von {total} Leistungen werden angezeigt",
+  "public.discover.openEventAria":
+    "{title} auf der Event-Seite öffnen",
+
   // About page
   "public.about.mission": "Unsere Mission",
   "public.about.titleLead": "Deine Brücke nach",

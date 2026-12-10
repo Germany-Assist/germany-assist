@@ -56,6 +56,44 @@ const messages = {
   "public.serviceGrid.emptyBody":
     "تظهر الخدمات الجديدة هنا بمجرد اعتماد مزوّدي الخدمات.",
 
+  // Home discovery
+  "public.discover.eyebrow": "اكتشف",
+  "public.discover.title": "اعثر على خطوتك التالية في ألمانيا",
+  "public.discover.subtitle":
+    "تصفّح حسب الفئة، وشاهد أحدث الخدمات، وانضم إلى جلسة مباشرة قادمة. كل خدمة يقدّمها مزوّد موثّق.",
+  "public.discover.railAria": "تصفية حسب الفئة",
+  "public.discover.all": "الكل",
+  "public.discover.events": "الفعاليات",
+  "public.discover.newBadge": "خدمة جديدة",
+  "public.discover.latestBadge": "أحدث خدمة",
+  "public.discover.offerLabel": "عرض خدمة",
+  "public.discover.eventLabel": "الجلسة المباشرة القادمة",
+  "public.discover.eventEmptyTitle": "لا توجد جلسات مجدولة",
+  "public.discover.eventEmptyBody":
+    "تظهر الجلسات المجانية الجديدة في صفحة الفعاليات.",
+  "public.discover.eventCta": "عرض الجلسة",
+  "public.discover.browseEvents": "تصفّح الفعاليات",
+  "public.discover.browseTitle": "اطّلع على كل الخدمات الموثّقة",
+  "public.discover.eventsError": "تعذّر تحميل الفعاليات الآن.",
+  "public.discover.eventsEmptyTitle": "لا توجد فعاليات قادمة",
+  "public.discover.eventsEmptyBody":
+    "تُنشر جلسات مجانية جديدة بانتظام. تصفّح كتالوج الخدمات في هذه الأثناء.",
+  "public.discover.eventsCountOne": "فعالية قادمة واحدة",
+  "public.discover.eventsCountMany": "{count} فعاليات قادمة",
+  "public.discover.servicesErrorTitle": "تعذّر تحميل الخدمات",
+  "public.discover.servicesErrorBody":
+    "تحقّق من اتصالك وحاول مرة أخرى.",
+  "public.discover.emptyFilteredTitle": "لا توجد خدمات في هذه الفئة بعد",
+  "public.discover.emptyFilteredBody":
+    "جرّب فئة أخرى أو تصفّح الكتالوج الكامل.",
+  "public.discover.clearCategory": "مسح {category}",
+  "public.discover.priceOnRequest": "السعر عند الطلب",
+  "public.discover.from": "ابتداءً من",
+  "public.discover.free": "مجانًا",
+  "public.discover.resultAllOne": "عرض {shown} من {total} خدمة",
+  "public.discover.resultAllMany": "عرض {shown} من {total} خدمة",
+  "public.discover.openEventAria": "فتح {title} في صفحة الفعاليات",
+
   // About page
   "public.about.mission": "مهمتنا",
   "public.about.titleLead": "جسرك إلى",

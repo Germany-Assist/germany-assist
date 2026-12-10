@@ -19,6 +19,46 @@ test("guest home shows real services and honest copy", async ({ page }) => {
   await expect(page.getByText(/match rate/i)).toHaveCount(0);
 });
 
+test("guest home discovery filters categories and surfaces new services, offers, and events", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  await expect(
+    page.getByRole("heading", { level: 2, name: /find your next step/i }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /^all$/i }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText(/new listing/i)).toBeVisible();
+  await expect(page.getByText(/service offer/i)).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /view session/i }),
+  ).toBeVisible();
+  await expect(page.getByText(/blue card q&a/i).first()).toBeVisible();
+
+  const categoryRequest = page.waitForRequest(
+    (request) =>
+      request.url().includes("/api/service?") &&
+      request.url().includes("category=visa"),
+  );
+  await page.getByRole("button", { name: /^visa$/i }).click();
+  await categoryRequest;
+
+  await expect(page).toHaveURL(/category=visa/);
+  await expect(
+    page.getByRole("button", { name: /^visa$/i }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText(/services match your filters/i)).toBeVisible();
+
+  await page.getByRole("button", { name: /^events$/i }).click();
+  await expect(page).toHaveURL(/category=events/);
+  await expect(page.getByText(/1 upcoming event/i)).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /open blue card q&a/i }),
+  ).toBeVisible();
+});
+
 test("client timeline highlights provider updates, newest first, with replies", async ({
   page,
 }) => {

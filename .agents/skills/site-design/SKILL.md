@@ -369,15 +369,17 @@ top-level tab.
 
 **Public site**
 
-- **Home** (`/`) — guests get the marketing hero, trust strip and fresh
-  services. Signed-in users get `features/home/SignedInHome.jsx` instead: a
-  personalised greeting, role label, live stats from their APIs, next actions,
-  quick links and recent orders. Unread conversations come first for clients
-  and providers, so a pending chat is the first thing they can act on. Clients
-  also see "Recommended services"; providers and admins do not — the public
-  catalogue is for choosing a service, not for selling one. Never show the guest
-  signup CTA to a signed-in user. Signed-in header nav drops About and the Jobs
-  placeholder and adds Dashboard.
+- **Home** (`/`) — guests get the marketing hero, trust strip and the
+  discovery section: category rail, latest/offer/event spotlight mosaic and a
+  filtered service grid. Signed-in users get `features/home/SignedInHome.jsx`
+  instead: a personalised greeting, role label, live stats from their APIs,
+  next actions, quick links and recent orders. Unread conversations come first
+  for clients and providers, so a pending chat is the first thing they can act
+  on. Clients also see "Recommended services" through the same discovery
+  section; providers and admins do not — the public catalogue is for choosing a
+  service, not for selling one. Never show the guest signup CTA to a signed-in
+  user. Signed-in header nav drops About and the Jobs placeholder and adds
+  Dashboard.
 - **Signed-in header** — Home, Services, Events and Dashboard only. Guests keep
   Home, Services, Events, About and the "Soon" Jobs link. Both signed-in
   dashboard shells keep a visible "Main site" exit in the topbar and a labelled
@@ -464,9 +466,14 @@ Rules for new pages:
   `display-xl` serif headline with an italic `ink-500` clause, one-sentence
   explanation, green pill CTA + green underlined text link, a mono proof row, and
   the relocation plan panel on the right over a masked dot grid. Then the
-  trust strip (three hairline-divided numbered columns). Then the service
-  discovery grid. Keep the hero honest and scannable; no autoplay carousel,
-  no video, no second marketing section.
+  trust strip (three hairline-divided numbered columns). Then the discovery
+  section: a horizontal category rail (real catalogue categories plus All and
+  Events), a three-card spotlight mosaic (latest/new listing, service offer,
+  next live session), the filtered service or event grid, and the path
+  spotlight below it. Category selection updates `?category=<title>` on `/`;
+  `?category=events` switches the grid to upcoming events. Keep the hero
+  honest and scannable; no autoplay carousel, no video, no second marketing
+  section.
 - **Services (`/services`)** — editorial page header (`eyebrow → display
   heading → paragraph`, bottom hairline), a hairline filter bar with a search
   field and pill filters (black when active), 9 cards, pagination, dimmed grid

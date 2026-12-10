@@ -58,6 +58,45 @@ const messages = {
   "public.serviceGrid.emptyBody":
     "New services appear here as soon as providers are approved.",
 
+  // Home discovery
+  "public.discover.eyebrow": "Discover",
+  "public.discover.title": "Find your next step in Germany",
+  "public.discover.subtitle":
+    "Browse by category, see what is new, and join an upcoming live session. Every service comes from a reviewed provider.",
+  "public.discover.railAria": "Filter by category",
+  "public.discover.all": "All",
+  "public.discover.events": "Events",
+  "public.discover.newBadge": "New listing",
+  "public.discover.latestBadge": "Latest listing",
+  "public.discover.offerLabel": "Service offer",
+  "public.discover.eventLabel": "Next live session",
+  "public.discover.eventEmptyTitle": "No sessions scheduled",
+  "public.discover.eventEmptyBody":
+    "New free sessions appear on the events page.",
+  "public.discover.eventCta": "View session",
+  "public.discover.browseEvents": "Browse events",
+  "public.discover.browseTitle": "See every verified service",
+  "public.discover.eventsError": "We couldn't load events right now.",
+  "public.discover.eventsEmptyTitle": "No upcoming events",
+  "public.discover.eventsEmptyBody":
+    "New free sessions are published regularly. Browse the service catalogue in the meantime.",
+  "public.discover.eventsCountOne": "1 upcoming event",
+  "public.discover.eventsCountMany": "{count} upcoming events",
+  "public.discover.servicesErrorTitle": "We couldn't load services",
+  "public.discover.servicesErrorBody":
+    "Check your connection and try again.",
+  "public.discover.emptyFilteredTitle":
+    "No services in this category yet",
+  "public.discover.emptyFilteredBody":
+    "Try another category or browse the full catalogue.",
+  "public.discover.clearCategory": "Clear {category}",
+  "public.discover.priceOnRequest": "Price on request",
+  "public.discover.from": "From",
+  "public.discover.free": "Free",
+  "public.discover.resultAllOne": "Showing {shown} of {total} service",
+  "public.discover.resultAllMany": "Showing {shown} of {total} services",
+  "public.discover.openEventAria": "Open {title} on the events page",
+
   // About page
   "public.about.mission": "Our mission",
   "public.about.titleLead": "Your bridge to",

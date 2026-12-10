@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import Hero from "../features/home/Hero";
 import SignedInHome from "../features/home/SignedInHome";
-import ServiceGrid from "../features/home/ServiceGrid";
+import DiscoverSection from "../features/home/DiscoverSection";
 import PartnerMarquee from "../components/ui/PartnerMarquee";
 import NavigationBar from "../components/ui/NavigationBar";
 import FooterSection from "../components/ui/FooterSection";
@@ -110,7 +110,7 @@ const HomePage = () => {
             <PartnerMarquee />
           </>
         )}
-        {showCatalogue && <ServiceGrid signedIn={memberView} />}
+        {showCatalogue && <DiscoverSection signedIn={memberView} />}
       </main>
       <FooterSection />
     </div>
