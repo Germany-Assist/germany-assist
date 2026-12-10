@@ -177,7 +177,7 @@ const messages = {
 
   // Messages
   "provider.messages.subtitle":
-    "Order-linked conversations with your clients, with the service details always in view.",
+    "Order and service-linked conversations with your clients, with the service details always in view.",
   "provider.messages.missingConversation":
     "No conversation with {email} exists yet. A thread appears here after the client orders a service or starts a chat.",
   "provider.messages.conversations": "Conversations",
@@ -200,6 +200,13 @@ const messages = {
   "provider.messages.placeholder": "Write a message…",
   "provider.messages.orderLinked": "Order linked",
   "provider.messages.generalEnquiry": "General enquiry",
+  "provider.messages.serviceEnquiry": "Service enquiry",
+  "provider.messages.service": "Service",
+  "provider.messages.serviceProvider": "Provider: {name}",
+  "provider.messages.purchaseRequiredTitle": "Purchase required for order chat",
+  "provider.messages.purchaseRequired":
+    "This is a pre-sale question about this service. Order or enrol to open the order thread with the payment and delivery context.",
+  "provider.messages.openOrderThread": "Open order thread",
   "provider.messages.orderMissingTitle": "No order linked",
   "provider.messages.orderMissing":
     "This thread started before an order was placed. Open an order and start the conversation from there so the service details stay attached.",
@@ -1087,18 +1094,18 @@ const messages = {
     "Select Add service, then choose Service for a one-time offer or Course for dated cohorts.",
   "provider.docs.services.s2Title": "Describe the offer.",
   "provider.docs.services.s2Text":
-    "Add media, title, category, price, scope and delivery time. Only categories with an approved verification can be selected.",
+    "Add media, title, category, price, scope and delivery time. A cover image is required; you can add up to five gallery images and one short video. Only categories with an approved verification can be selected.",
   "provider.docs.services.s3Title": "Schedule the sessions.",
   "provider.docs.services.s3Text":
     "For a one-time service, click dates in the session calendar and set each start and end time. Add one static meeting link that applies to every session. The review step shows the total hours before you publish.",
   "provider.docs.services.s4Title": "Request publish.",
   "provider.docs.services.s4Text":
-    "Send the listing for review from the final step. The Germany Assist team checks it before it appears in search.",
+    "Send the listing for review from the final step. The Germany Assist team checks it before it appears in search. If validation fails, the editor names the field to fix instead of showing a generic error.",
   "provider.docs.services.s5Title": "Run it day to day.",
   "provider.docs.services.s5Text":
     "From My Services you can edit, pause, resume, share or archive a listing. A rejected listing shows the reason to fix.",
   "provider.docs.services.note":
-    "The session calendar and meeting link are for one-time services. Course cohorts are created in the service editor and opened from the service's Timelines card.",
+    "The first image is the cover, and media changes are saved when you submit. The session calendar and meeting link are for one-time services. Course cohorts are opened from the service's Timelines card.",
 
   "provider.docs.orders.title": "Accept and deliver an order",
   "provider.docs.orders.summary":
@@ -1112,21 +1119,29 @@ const messages = {
   "provider.docs.orders.s3Title": "Handle a cancellation.",
   "provider.docs.orders.s3Text":
     "If the client requests cancellation, agree to cancel and refund or keep the order, with an optional note.",
+  "provider.docs.orders.s4Title": "Track completed orders.",
+  "provider.docs.orders.s4Text":
+    "A completed order keeps its title and Completed status in this list. The client's confirmation releases the net payout, which appears in Finance.",
   "provider.docs.orders.note":
     "Timeline orders link straight to their cohort workspace from the same row.",
 
   "provider.docs.messages.title": "Talk to clients",
   "provider.docs.messages.summary":
-    "Order context, files and calls stay in one conversation.",
+    "Order and service context, files and calls stay in one conversation.",
   "provider.docs.messages.s1Title": "Open the right thread.",
   "provider.docs.messages.s1Text":
-    "Search clients or open a conversation from an order. The order badge and View order keep the context visible.",
+    "Search clients or open a conversation from an order, a timeline or a service page. The order or service badge and its card keep the context visible.",
   "provider.docs.messages.s2Title": "Reply with files.",
   "provider.docs.messages.s2Text":
     "Write up to 1000 characters, attach up to five files, then send. Enter sends the message.",
   "provider.docs.messages.s3Title": "Call from the thread.",
   "provider.docs.messages.s3Text":
     "The phone button starts an in-browser call, and the call is logged in the same conversation.",
+  "provider.docs.messages.s4Title": "Know what is gated.",
+  "provider.docs.messages.s4Text":
+    "A service enquiry is pre-sale: a client can ask about one approved, non-paused listing before buying, and only that client, your root account and the participants can read it. Order threads need a purchase, timeline threads need an enrolment, and both are limited to the buyer or enrolled members and your team. When the client has ordered the service, the service card links to the order thread instead of the pre-sale thread.",
+  "provider.docs.messages.note":
+    "Providers cannot start enquiries, and a client cannot attach an enquiry to another provider's service.",
 
   "provider.docs.disputes.title": "Respond to a dispute",
   "provider.docs.disputes.summary":

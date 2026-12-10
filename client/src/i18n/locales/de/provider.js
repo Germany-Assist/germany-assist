@@ -182,7 +182,7 @@ const messages = {
 
   // Messages
   "provider.messages.subtitle":
-    "Bestellbezogene Unterhaltungen mit deinen Kunden – die Leistungsdetails bleiben immer sichtbar.",
+    "Bestell- und servicebezogene Unterhaltungen mit deinen Kunden – die Leistungsdetails bleiben immer sichtbar.",
   "provider.messages.missingConversation":
     "Es gibt noch keine Unterhaltung mit {email}. Ein Thread erscheint hier, sobald der Kunde eine Leistung bestellt oder einen Chat startet.",
   "provider.messages.conversations": "Unterhaltungen",
@@ -205,6 +205,14 @@ const messages = {
   "provider.messages.placeholder": "Nachricht schreiben…",
   "provider.messages.orderLinked": "Bestellung verknüpft",
   "provider.messages.generalEnquiry": "Allgemeine Anfrage",
+  "provider.messages.serviceEnquiry": "Service-Anfrage",
+  "provider.messages.service": "Leistung",
+  "provider.messages.serviceProvider": "Anbieter: {name}",
+  "provider.messages.purchaseRequiredTitle":
+    "Bestellung für den Bestell-Chat erforderlich",
+  "provider.messages.purchaseRequired":
+    "Das ist eine Vorverkaufsfrage zu dieser Leistung. Bestelle oder buche sie, um den Bestell-Thread mit Zahlungs- und Lieferkontext zu öffnen.",
+  "provider.messages.openOrderThread": "Bestell-Thread öffnen",
   "provider.messages.orderMissingTitle": "Keine Bestellung verknüpft",
   "provider.messages.orderMissing":
     "Dieser Thread wurde vor einer Bestellung begonnen. Öffne eine Bestellung und starte die Unterhaltung dort, damit die Leistungsdetails verknüpft bleiben.",
@@ -1111,18 +1119,18 @@ const messages = {
     "Wähle Leistung hinzufügen und dann Leistung für ein einmaliges Angebot oder Kurs für Termin-Kohorten.",
   "provider.docs.services.s2Title": "Beschreibe das Angebot.",
   "provider.docs.services.s2Text":
-    "Ergänze Medien, Titel, Kategorie, Preis, Umfang und Lieferzeit. Nur Kategorien mit freigegebener Verifizierung sind wählbar.",
+    "Füge Medien, Titel, Kategorie, Preis, Umfang und Lieferzeit hinzu. Ein Titelbild ist erforderlich; zusätzlich sind bis zu fünf Galeriebilder und ein kurzes Video möglich. Wählbar sind nur Kategorien mit freigegebener Verifizierung.",
   "provider.docs.services.s3Title": "Plane die Sitzungen.",
   "provider.docs.services.s3Text":
     "Bei einer einmaligen Leistung klickst du im Sitzungskalender auf Daten und legst für jede Sitzung Beginn und Ende fest. Füge einen statischen Meeting-Link hinzu, der für alle Sitzungen gilt. Die Prüfansicht zeigt die Gesamtstunden vor dem Veröffentlichen.",
   "provider.docs.services.s4Title": "Beantrage die Veröffentlichung.",
   "provider.docs.services.s4Text":
-    "Reiche die Leistung im letzten Schritt zur Prüfung ein. Das Germany-Assist-Team prüft sie, bevor sie in der Suche erscheint.",
+    "Sende das Angebot im letzten Schritt zur Prüfung. Das Germany-Assist-Team prüft es, bevor es in der Suche erscheint. Schlägt die Validierung fehl, nennt der Editor das betroffene Feld statt einer allgemeinen Fehlermeldung.",
   "provider.docs.services.s5Title": "Verwalte sie im Alltag.",
   "provider.docs.services.s5Text":
     "Unter Meine Leistungen kannst du bearbeiten, pausieren, fortsetzen, teilen oder archivieren. Eine abgelehnte Leistung zeigt den Grund.",
   "provider.docs.services.note":
-    "Sitzungskalender und Meeting-Link gelten für einmalige Leistungen. Kurs-Kohorten entstehen im Leistungseditor und werden über die Zeitpläne-Karte der Leistung geöffnet.",
+    "Das erste Bild ist das Titelbild, und Medienänderungen werden beim Absenden gespeichert. Sitzungskalender und Meeting-Link gelten für einmalige Leistungen. Kurskohorten werden über die Timelines-Karte des Angebots geöffnet.",
 
   "provider.docs.orders.title": "Bestellung annehmen und liefern",
   "provider.docs.orders.summary":
@@ -1136,21 +1144,29 @@ const messages = {
   "provider.docs.orders.s3Title": "Stornierung bearbeiten.",
   "provider.docs.orders.s3Text":
     "Wenn der Kunde storniert, kannst du mit optionaler Notiz zustimmen und erstatten oder die Bestellung behalten.",
+  "provider.docs.orders.s4Title": "Abgeschlossene Bestellungen verfolgen.",
+  "provider.docs.orders.s4Text":
+    "Eine abgeschlossene Bestellung behält Titel und Status Abgeschlossen in dieser Liste. Die Bestätigung des Kunden gibt die Netto-Auszahlung frei, die in Finanzen erscheint.",
   "provider.docs.orders.note":
     "Zeitplan-Bestellungen verlinken aus derselben Zeile direkt in den Kohorten-Arbeitsbereich.",
 
   "provider.docs.messages.title": "Mit Kunden sprechen",
   "provider.docs.messages.summary":
-    "Bestellkontext, Dateien und Anrufe bleiben in einem Gespräch.",
+    "Bestell- und Servicekontext, Dateien und Anrufe bleiben in einem Gespräch.",
   "provider.docs.messages.s1Title": "Öffne den richtigen Thread.",
   "provider.docs.messages.s1Text":
-    "Suche Kunden oder öffne ein Gespräch aus einer Bestellung. Bestell-Badge und Bestellung ansehen halten den Kontext sichtbar.",
+    "Suche Kunden oder öffne ein Gespräch aus einer Bestellung, einem Zeitplan oder einer Leistungsseite. Bestell- oder Service-Badge und die zugehörige Karte halten den Kontext sichtbar.",
   "provider.docs.messages.s2Title": "Antworte mit Dateien.",
   "provider.docs.messages.s2Text":
     "Schreibe bis zu 1000 Zeichen, hänge bis zu fünf Dateien an und sende. Enter sendet die Nachricht.",
   "provider.docs.messages.s3Title": "Rufe aus dem Thread an.",
   "provider.docs.messages.s3Text":
     "Die Telefontaste startet einen Anruf im Browser; der Anruf wird im selben Gespräch protokolliert.",
+  "provider.docs.messages.s4Title": "Kenne die Zugriffsregeln.",
+  "provider.docs.messages.s4Text":
+    "Eine Service-Anfrage ist Vorverkauf: Ein Kunde kann zu genau einer freigegebenen, nicht pausierten Leistung vor dem Kauf fragen; lesen können sie nur dieser Kunde, dein Root-Konto und die Teilnehmenden. Bestell-Threads setzen einen Kauf voraus, Zeitplan-Threads eine Buchung, und beide sind auf Käufer bzw. gebuchte Mitglieder und dein Team beschränkt. Hat der Kunde die Leistung bestellt, verlinkt die Service-Karte auf den Bestell-Thread statt auf die Vorverkaufs-Anfrage.",
+  "provider.docs.messages.note":
+    "Anbieter können keine Anfragen starten, und ein Kunde kann eine Anfrage nicht an die Leistung eines anderen Anbieters hängen.",
 
   "provider.docs.disputes.title": "Auf einen Streitfall antworten",
   "provider.docs.disputes.summary":

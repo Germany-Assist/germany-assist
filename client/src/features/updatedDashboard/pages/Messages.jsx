@@ -22,6 +22,7 @@ import {
   Download,
   ShieldCheck,
   Phone,
+  Tag,
 } from "lucide-react";
 import { useAuth } from "../../../contexts/AuthContext";
 import { useT } from "../../../i18n";
@@ -120,6 +121,120 @@ function OrderContextCard({ order, compact = false }) {
           {String(order.status || "").replace(/_/g, " ")}
         </Badge>
       </div>
+    </div>
+  );
+}
+
+/**
+ * A pre-sale enquiry is linked to one service but is not order-scoped. Once
+ * the buyer orders that service, the same card shows the order context and
+ * points at the purchase-gated order thread instead of pretending this
+ * conversation carries the order.
+ */
+function ServiceContextCard({ service, order, t, compact = false }) {
+  if (!service) return null;
+  return (
+    <div
+      style={{
+        margin: compact ? "6px 0 0" : "0 0 12px",
+        padding: compact ? "7px 9px" : "10px 13px",
+        borderRadius: "9px",
+        border: `1px solid ${C.border}`,
+        background: C.light,
+        display: "grid",
+        gap: compact ? "3px" : "6px",
+        fontSize: compact ? "10.5px" : "11.5px",
+        color: C.muted,
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "7px",
+          flexWrap: "wrap",
+        }}
+      >
+        {service.thumbnail ? (
+          <img
+            src={service.thumbnail}
+            alt=""
+            style={{
+              width: compact ? 18 : 24,
+              height: compact ? 18 : 24,
+              borderRadius: "5px",
+              objectFit: "cover",
+              flexShrink: 0,
+            }}
+          />
+        ) : (
+          <Tag size={compact ? 11 : 13} color={C.blue} />
+        )}
+        <span style={{ color: C.text, fontWeight: 600 }}>
+          {service.title || t("provider.messages.service")}
+        </span>
+        {service.provider?.name && (
+          <span>{t("provider.messages.serviceProvider", { name: service.provider.name })}</span>
+        )}
+      </div>
+
+      {order ? (
+        <>
+          <div
+            style={{
+              display: "flex",
+              gap: "10px",
+              flexWrap: "wrap",
+              alignItems: "center",
+            }}
+          >
+            <span
+              style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}
+            >
+              <ShoppingBag size={compact ? 10 : 12} />
+              <strong style={{ color: C.text }}>#{order.orderId}</strong>
+            </span>
+            <span
+              style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}
+            >
+              <Wallet size={compact ? 10 : 12} />
+              {money(order.amount, order.currency)}
+            </span>
+            <Badge tone={order.status === "completed" ? "green" : "blue"}>
+              {String(order.status || "").replace(/_/g, " ")}
+            </Badge>
+          </div>
+          {!compact && (
+            <div>
+              <Link to={`/dashboard/messages?order=${order.orderId}`}>
+                <Button
+                  variant="secondary"
+                  icon={ExternalLink}
+                  style={{ padding: "5px 9px", fontSize: "11px" }}
+                >
+                  {t("provider.messages.openOrderThread")}
+                </Button>
+              </Link>
+            </div>
+          )}
+        </>
+      ) : (
+        <div
+          style={{
+            padding: "7px 9px",
+            borderRadius: "7px",
+            border: "1px solid rgb(var(--c-amber-600) / 0.28)",
+            background: "rgb(var(--c-amber-600) / 0.08)",
+            color: C.warn,
+            lineHeight: 1.5,
+          }}
+        >
+          <strong style={{ display: "block", marginBottom: "2px" }}>
+            {t("provider.messages.purchaseRequiredTitle")}
+          </strong>
+          {t("provider.messages.purchaseRequired")}
+        </div>
+      )}
     </div>
   );
 }
@@ -355,8 +470,13 @@ export default function Messages() {
       );
     }
     if (!target && orderParam) {
+      // Only the purchase-gated order thread matches an order deep link. A
+      // pre-sale service enquiry can also surface the order context, but it
+      // must not be opened in place of the real order thread.
       target = conversations.find(
-        (conversation) => String(conversation.orderId) === String(orderParam),
+        (conversation) =>
+          conversation.context === "order" &&
+          String(conversation.orderId) === String(orderParam),
       );
     }
     if (!target && withEmail) {
@@ -477,6 +597,7 @@ export default function Messages() {
             participant.email?.toLowerCase().includes(needle),
         ) ||
         conversation.order?.serviceTitle?.toLowerCase().includes(needle) ||
+        conversation.service?.title?.toLowerCase().includes(needle) ||
         conversation.orderId?.toLowerCase?.().includes(needle) ||
         messagePreview(conversation, t).toLowerCase().includes(needle),
     );
@@ -685,6 +806,31 @@ export default function Messages() {
                             {conversation.order.serviceTitle}
                           </span>
                         </div>
+                      ) : conversation.service ? (
+                        <div
+                          style={{
+                            marginTop: "3px",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "4px",
+                            fontSize: "10px",
+                            color: C.blue,
+                            fontWeight: 600,
+                            whiteSpace: "nowrap",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                          }}
+                        >
+                          <Tag size={10} style={{ flexShrink: 0 }} />
+                          <span
+                            style={{
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                            }}
+                          >
+                            {conversation.service.title}
+                          </span>
+                        </div>
                       ) : (
                         <div
                           style={{
@@ -773,6 +919,11 @@ export default function Messages() {
                         <ShieldCheck size={11} />
                         {t("provider.messages.orderLinked")}
                       </Badge>
+                    ) : active.service ? (
+                      <Badge tone="blue">
+                        <Tag size={11} />
+                        {t("provider.messages.serviceEnquiry")}
+                      </Badge>
                     ) : (
                       <Badge tone="warn">
                         {t("provider.messages.generalEnquiry")}
@@ -802,7 +953,13 @@ export default function Messages() {
               </div>
 
               <div style={{ padding: "10px 15px 0" }}>
-                {active.order ? (
+                {active.service ? (
+                  <ServiceContextCard
+                    service={active.service}
+                    order={active.order}
+                    t={t}
+                  />
+                ) : active.order ? (
                   <OrderContextCard order={active.order} />
                 ) : (
                   <NoOrderNotice t={t} />

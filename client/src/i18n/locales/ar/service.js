@@ -74,7 +74,7 @@ const messages = {
   "service.profile.providerContactUnavailable":
     "بيانات التواصل مع مزوّد الخدمة غير متاحة حاليًا.",
   "service.profile.chatError":
-    "تعذّر فتح محادثة مع مزوّد الخدمة هذا. يرجى المحاولة مرة أخرى.",
+    "تعذّر فتح استفسار حول هذه الخدمة. يرجى المحاولة مرة أخرى.",
   "service.profile.breadcrumbAria": "مسار التنقل",
   "service.profile.shareAria": "مشاركة هذه الخدمة",
   "service.profile.share": "مشاركة",
@@ -89,7 +89,7 @@ const messages = {
   "service.profile.badgeHint":
     "مرّر فوق الشارة أو اضغط عليها لمعرفة معناها.",
   "service.profile.defaultProvider": "مزوّد خدمة Germany Assist",
-  "service.profile.messageProvider": "راسل مزوّد الخدمة",
+  "service.profile.messageProvider": "اسأل عن هذه الخدمة",
   "service.profile.experience": "التجربة",
 
   /* ---------- لوحة الحجز ---------- */

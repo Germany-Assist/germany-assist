@@ -12,7 +12,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   fetchServiceProfile,
   fetchPaymentIntentApi,
-  startConversationWithProvider,
+  startConversationForService,
 } from "../../../api/publicApis";
 import ImageGallery from "../../../components/ui/ImageGallery";
 import BookingSidebar from "./BookingSidebar";
@@ -278,8 +278,11 @@ const ServiceProfile = ({ previewData = null }) => {
       navigate(`/signin?next=${nextParam}`);
       return;
     }
-    const providerId = data?.serviceProvider?.id;
-    if (!providerId) {
+    // Enquiries are linked to this exact service (not just the provider), so
+    // the provider sees which listing the client is asking about and the
+    // thread can point at the order once it exists.
+    const listingId = data?.id || serviceId;
+    if (!listingId) {
       setContactError(
         t(
           "service.profile.providerContactUnavailable",
@@ -292,7 +295,7 @@ const ServiceProfile = ({ previewData = null }) => {
     setContactError(null);
     setIsContactingProvider(true);
     try {
-      const conversation = await startConversationWithProvider(providerId);
+      const conversation = await startConversationForService(listingId);
       const conversationId =
         conversation?.id ?? conversation?.data?.id ?? conversation?.chat?.id;
       const messagesPath = "/dashboard/messages";

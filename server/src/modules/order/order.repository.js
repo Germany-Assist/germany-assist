@@ -75,6 +75,8 @@ export async function getOrdersForSP(SPId, filters = {}) {
     {
       model: db.Service,
       attributes: ["title"],
+      // Keep the order visible even if the service was soft-deleted.
+      required: false,
     },
     {
       model: db.User,
@@ -148,8 +150,14 @@ export async function createOrder(data, t) {
   });
 }
 
-export async function findOrderByPaymentIntentId(stripePaymentIntentId) {
-  return await db.Order.findOne({ where: { stripePaymentIntentId } });
+export async function findOrderByPaymentIntentId(
+  stripePaymentIntentId,
+  transaction = null,
+) {
+  return await db.Order.findOne({
+    where: { stripePaymentIntentId },
+    transaction,
+  });
 }
 
 export async function serviceProviderFindOrder({ orderId, SPID, transaction }) {

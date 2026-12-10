@@ -76,7 +76,7 @@ const messages = {
   "service.profile.providerContactUnavailable":
     "Die Kontaktdaten des Dienstleisters sind gerade nicht verfügbar.",
   "service.profile.chatError":
-    "Der Chat mit diesem Dienstleister konnte nicht geöffnet werden. Bitte versuche es erneut.",
+    "Die Anfrage zu dieser Leistung konnte nicht geöffnet werden. Bitte versuche es erneut.",
   "service.profile.breadcrumbAria": "Brotkrümelnavigation",
   "service.profile.shareAria": "Diese Leistung teilen",
   "service.profile.share": "Teilen",
@@ -91,7 +91,7 @@ const messages = {
   "service.profile.badgeHint":
     "Fahre über ein Badge oder tippe es an, um die Bedeutung zu sehen.",
   "service.profile.defaultProvider": "Germany Assist Dienstleister",
-  "service.profile.messageProvider": "Dienstleister anschreiben",
+  "service.profile.messageProvider": "Zu dieser Leistung fragen",
   "service.profile.experience": "Das Erlebnis",
 
   /* ---------- Buchungsleiste ---------- */

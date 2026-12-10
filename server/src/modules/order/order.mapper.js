@@ -2,79 +2,82 @@ import hashIdUtil from "../../utils/hashId.util.js";
 import { orderAmountCents } from "../../utils/money.util.js";
 import { summarizeSessions } from "../../utils/session.util.js";
 
+function serializeClient(user) {
+  if (!user) return null;
+  return {
+    id: hashIdUtil.hashIdEncode(user.id),
+    name: [user.firstName, user.lastName].filter(Boolean).join(" "),
+    email: user.email,
+  };
+}
+
+function serializePayout(payout) {
+  if (!payout) return null;
+  const plain = payout.toJSON ? payout.toJSON() : payout;
+  return {
+    id: hashIdUtil.hashIdEncode(plain.id),
+    status: plain.status,
+    amount: Number((Number(plain.amount) || 0) / 100),
+    amountToPay:
+      plain.amountToPay === null || plain.amountToPay === undefined
+        ? null
+        : Number((Number(plain.amountToPay) || 0) / 100),
+    currency: String(plain.currency || "eur").toLowerCase(),
+    createdAt: plain.createdAt,
+    updatedAt: plain.updatedAt,
+  };
+}
+
+/**
+ * One feed row shape for every order, whether or not escrow has already
+ * produced a payout. Payout rows used to be re-typed as `payout`, which hid the
+ * service title and replaced the order status with the payout status, so a
+ * completed purchase looked like an untitled pending payout in the dashboard.
+ * The payout is now additional data on the order, not a replacement for it.
+ */
 export function sanitizeOrders(orders) {
   return orders.map((order) => {
-    if (order.Payout) {
-      return {
-        type: "payout",
-        orderId: hashIdUtil.hashIdEncode(order.id),
-        payoutId: hashIdUtil.hashIdEncode(order.Payout.id),
-        serviceId: hashIdUtil.hashIdEncode(order.serviceId),
-        serviceType: order.relatedType,
-        relatedId: hashIdUtil.hashIdEncode(order.relatedId),
-        buyerId: hashIdUtil.hashIdEncode(order.userId),
-        amount: parseFloat(order.Payout.amount / 100),
-        amountToPay: order.Payout.amountToPay
-          ? parseFloat(order.Payout.amountToPay / 100)
-          : null,
-        status: order.Payout.status,
-        currency: String(order.Payout.currency || "eur").toLowerCase(),
-        createdAt: order.Payout.createdAt,
-        updatedAt: order.Payout.updatedAt,
-        client: order.User
-          ? {
-              id: hashIdUtil.hashIdEncode(order.User.id),
-              name: [order.User.firstName, order.User.lastName]
-                .filter(Boolean)
-                .join(" "),
-              email: order.User.email,
-            }
-          : null,
-        dispute: null,
-      };
-    } else {
-      return {
-        type: "order",
-        orderId: hashIdUtil.hashIdEncode(order.id),
-        serviceId: hashIdUtil.hashIdEncode(order.serviceId),
-        serviceType: order.relatedType,
-        relatedId: hashIdUtil.hashIdEncode(order.relatedId),
-        buyerId: hashIdUtil.hashIdEncode(order.userId),
-        amount: Math.round(orderAmountCents(order)) / 100,
-        serviceTitle: order.Service.title,
-        status: order.status,
-        currency: String(order.currency || "eur").toLowerCase(),
-        createdAt: order.createdAt,
-        updatedAt: order.updatedAt,
-        acceptanceDeadline: order.acceptanceDeadline || null,
-        acceptedAt: order.acceptedAt || null,
-        dueAt: order.dueAt || null,
-        deliveredAt: order.deliveredAt || null,
-        reviewEndsAt: order.reviewEndsAt || null,
-        cancellationRequestedAt: order.cancellationRequestedAt || null,
-        cancellationRequestedBy: order.cancellationRequestedBy || null,
-        client: order.User
-          ? {
-              id: hashIdUtil.hashIdEncode(order.User.id),
-              name: [order.User.firstName, order.User.lastName]
-                .filter(Boolean)
-                .join(" "),
-              email: order.User.email,
-            }
-          : null,
-        dispute: order.Dispute
-          ? {
-              id: hashIdUtil.hashIdEncode(order.Dispute.id),
-              openedBy: order.Dispute.openedBy,
-              reason: order.Dispute.reason,
-              status: order.Dispute.status,
-              resolution: order.Dispute.resolution || null,
-              createdAt: order.Dispute.createdAt,
-              updatedAt: order.Dispute.updatedAt,
-            }
-          : null,
-      };
-    }
+    const payout = serializePayout(order.Payout);
+    return {
+      type: "order",
+      orderId: hashIdUtil.hashIdEncode(order.id),
+      serviceId: hashIdUtil.hashIdEncode(order.serviceId),
+      serviceType: order.relatedType,
+      relatedId: hashIdUtil.hashIdEncode(order.relatedId),
+      buyerId: hashIdUtil.hashIdEncode(order.userId),
+      amount: Math.round(orderAmountCents(order)) / 100,
+      // A service can be soft-deleted after it was purchased. The order must
+      // stay visible with its own status instead of failing the whole feed.
+      serviceTitle: order.Service?.title || null,
+      status: order.status,
+      currency: String(order.currency || "eur").toLowerCase(),
+      createdAt: order.createdAt,
+      updatedAt: order.updatedAt,
+      acceptanceDeadline: order.acceptanceDeadline || null,
+      acceptedAt: order.acceptedAt || null,
+      dueAt: order.dueAt || null,
+      deliveredAt: order.deliveredAt || null,
+      reviewEndsAt: order.reviewEndsAt || null,
+      cancellationRequestedAt: order.cancellationRequestedAt || null,
+      cancellationRequestedBy: order.cancellationRequestedBy || null,
+      client: serializeClient(order.User),
+      // Backward-compatible flat payout fields plus the nested record.
+      payoutId: payout?.id || null,
+      payoutStatus: payout?.status || null,
+      amountToPay: payout?.amountToPay ?? null,
+      payout,
+      dispute: order.Dispute
+        ? {
+            id: hashIdUtil.hashIdEncode(order.Dispute.id),
+            openedBy: order.Dispute.openedBy,
+            reason: order.Dispute.reason,
+            status: order.Dispute.status,
+            resolution: order.Dispute.resolution || null,
+            createdAt: order.Dispute.createdAt,
+            updatedAt: order.Dispute.updatedAt,
+          }
+        : null,
+    };
   });
 }
 

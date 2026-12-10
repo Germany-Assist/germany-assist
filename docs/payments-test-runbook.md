@@ -31,8 +31,12 @@ Some services belong to the Munich provider (`relatedId 145`); use
 
 1. Sign in as a client, open an approved service and complete checkout with
    `4242 4242 4242 4242`.
-2. The signed `payment_intent.succeeded` webhook creates an `active` order.
-3. Sign in as the provider that owns the service and open **Orders**.
+2. The signed `payment_intent.succeeded` webhook creates the order as
+   `pending_acceptance` and starts the provider's 3-day acceptance window. The
+   provider is notified and the order appears under **Orders → Pending**; free
+   and fully credit-funded orders go through the same path without Stripe.
+3. Sign in as the provider that owns the service and open **Orders**. Accept
+   the order; it moves to `active`. Declining refunds the client and closes it.
 4. Click **Deliver** on an active order. It moves to `pending_completion`.
 5. Sign in as the client, open the order and click **Confirm delivery**. This
    marks the order `completed` and creates the provider payout:
@@ -41,6 +45,10 @@ Some services belong to the Munich provider (`relatedId 145`); use
    - net = 80% available to the provider
 6. If the client never confirms, the cron releases the order after
    `ESCROW_HOLD_DAYS` unless a dispute is open.
+
+Completed orders keep their title and `completed` order status in the provider
+feed; the payout record is additional data (`payoutId`, `payoutStatus`,
+`amountToPay`) on the same row rather than a replacement order type.
 
 ## Withdrawals
 

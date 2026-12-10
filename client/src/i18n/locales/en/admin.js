@@ -450,12 +450,12 @@ const messages = {
     "Choose the date, start time, timezone and registration deadline. The deadline must fall on or before the event date.",
   "admin.docs.events.s3Title": "Add the room.",
   "admin.docs.events.s3Text":
-    "Paste the meeting link, set the participant cap and optionally add a thumbnail and attendee notes.",
+    "Paste the meeting link, set the participant cap (1-1000) and optionally add a thumbnail URL and attendee notes. Optional fields may stay empty and do not block publishing.",
   "admin.docs.events.s4Title": "Publish and manage.",
   "admin.docs.events.s4Text":
     "Publish event makes it visible immediately. Mark completed, cancel, archive or reactivate it from the same row.",
   "admin.docs.events.note":
-    "Pricing is fixed at FREE — €0.00; events cannot be sold from this form.",
+    "Pricing is fixed at FREE — €0.00; events cannot be sold from this form. Required fields return a field-specific message, so a blank link or date must be corrected before publishing.",
 
   "admin.docs.disputes.title": "Resolve a dispute",
   "admin.docs.disputes.summary":

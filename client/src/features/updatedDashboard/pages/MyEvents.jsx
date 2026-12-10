@@ -78,6 +78,36 @@ const EMPTY_EVENT_FORM = {
   recordingUrl: "",
 };
 
+const OPTIONAL_EVENT_FIELDS = [
+  "thumbnail",
+  "notes",
+  "recordingUrl",
+  "timezone",
+];
+
+/* Never post untouched optional inputs as empty strings: the API stores null
+ * for a cleared file/link and keeps the existing value otherwise. */
+function eventToPayload(form) {
+  const payload = {
+    title: String(form.title || "").trim(),
+    description: String(form.description || "").trim(),
+    eventDate: form.eventDate,
+    startTime: form.startTime,
+    registrationDeadline: form.registrationDeadline,
+    capacity: Number(form.capacity) || 1,
+  };
+  // The edit form does not carry the join link; omitting it keeps the stored
+  // link instead of submitting an empty string.
+  if (form.eventLink !== undefined) {
+    payload.eventLink = String(form.eventLink || "").trim();
+  }
+  OPTIONAL_EVENT_FIELDS.forEach((field) => {
+    const value = String(form[field] || "").trim();
+    if (value) payload[field] = value;
+  });
+  return payload;
+}
+
 function isPastEvent(event) {
   if (!event) return false;
   if (event.status === "completed") return true;
@@ -164,10 +194,7 @@ export default function MyEvents() {
   const createEvent = async () => {
     setSavingEvent(true);
     try {
-      await createProviderEvent({
-        ...eventForm,
-        capacity: Number(eventForm.capacity) || 1,
-      });
+      await createProviderEvent(eventToPayload(eventForm));
       showSnack(t("provider.events.created", "Event published successfully."));
       setCreateOpen(false);
       setEventForm(EMPTY_EVENT_FORM);
@@ -191,21 +218,9 @@ export default function MyEvents() {
     if (!editTarget) return;
     setSavingEdit(true);
     try {
-      const payload = {
-        title: editForm.title.trim(),
-        description: editForm.description.trim(),
-        eventDate: editForm.eventDate,
-        startTime: editForm.startTime,
-        timezone: editForm.timezone,
-        registrationDeadline: editForm.registrationDeadline,
-        capacity: Number(editForm.capacity) || 1,
-        // The server rejects isRecorded:false; every session is recorded.
-        isRecorded: true,
-      };
-      if (editForm.notes.trim()) payload.notes = editForm.notes.trim();
-      if (editForm.recordingUrl.trim()) {
-        payload.recordingUrl = editForm.recordingUrl.trim();
-      }
+      const payload = eventToPayload(editForm);
+      // The server rejects isRecorded:false; every session is recorded.
+      payload.isRecorded = true;
       await updateProviderEvent(editTarget.id, payload);
       showSnack(t("provider.events.updated", "Event updated."));
       setEditTarget(null);

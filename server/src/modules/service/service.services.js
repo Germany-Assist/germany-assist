@@ -34,19 +34,92 @@ const publicAttributes = [
   "sessions",
   "meetingLink",
 ];
-const safeJsonParse = (str) => {
-  try {
-    return JSON.parse(str);
-  } catch (error) {
-    return str;
+/**
+ * Multipart bodies are not always shaped the way the JSON API is.
+ * `multer`/`append-field` turns `imageKeys[0]` into `req.body.imageKeys[0]`
+ * (an array), while a single plain `imageKeys` field stays a string and some
+ * clients send the literal `imageKeys[0]` key. Accept all three shapes.
+ */
+function multipartValues(body, field) {
+  if (!body) return [];
+  const direct = body[field];
+  if (Array.isArray(direct)) {
+    return direct.filter((value) => value !== undefined && value !== null);
   }
-};
+  if (direct !== undefined && direct !== null) return [direct];
 
-function parseMediaOrder(value) {
-  if (!value) return null;
-  const parsed = typeof value === "string" ? safeJsonParse(value) : value;
-  if (!Array.isArray(parsed)) return null;
-  return parsed.filter((token) => typeof token === "string");
+  const bracketPattern = new RegExp(`^${field}\\[(\\d*)\\]$`);
+  const indexed = [];
+  Object.keys(body).forEach((key) => {
+    const match = key.match(bracketPattern);
+    if (!match) return;
+    const value = body[key];
+    if (value === undefined || value === null) return;
+    if (match[1] === "") indexed.push(value);
+    else indexed[Number(match[1])] = value;
+  });
+  return indexed.filter((value) => value !== undefined && value !== null);
+}
+
+function invalidFieldError(field, message) {
+  return new AppError(422, message, true, {
+    errors: [
+      {
+        type: "field",
+        value: undefined,
+        msg: message,
+        path: field,
+        location: "body",
+      },
+    ],
+  });
+}
+
+/** JSON array sent either as one JSON string or as repeated form fields. */
+function parseJsonArrayField(body, field, message) {
+  const entries = multipartValues(body, field);
+  if (entries.length === 0) return [];
+  const merged = entries.length === 1 ? entries[0] : entries;
+  let parsed = merged;
+  if (typeof merged === "string") {
+    if (merged.trim() === "") return [];
+    try {
+      parsed = JSON.parse(merged);
+    } catch {
+      throw invalidFieldError(field, message);
+    }
+  }
+  if (!Array.isArray(parsed)) throw invalidFieldError(field, message);
+  return parsed
+    .filter((value) => typeof value === "string" && value.trim() !== "")
+    .map((value) => value.trim());
+}
+
+function parseMediaOrder(body) {
+  const tokens = parseJsonArrayField(
+    body,
+    "mediaOrder",
+    "The media order is not valid. Please retry the upload.",
+  );
+  return tokens.length > 0 ? tokens : null;
+}
+
+function assertUploadKeysMatch(files, imageKeys) {
+  if (files.length !== imageKeys.length) {
+    throw invalidFieldError(
+      "imageKeys",
+      `The upload is incomplete: ${files.length} file(s) were sent with ${imageKeys.length} media type key(s). Please remove the attachment and add it again.`,
+    );
+  }
+  const hasEmptyKey = imageKeys.some(
+    (key) => typeof key !== "string" || key.trim() === "",
+  );
+  if (hasEmptyKey) {
+    throw invalidFieldError(
+      "imageKeys",
+      "Every uploaded file needs its media type. Please remove the attachment and add it again.",
+    );
+  }
 }
 
 const DELIVERY_MODES = ["online", "inPerson", "hybrid"];
@@ -61,7 +134,14 @@ function normalizeDeliveryMode(value) {
  */
 function parseSessions(value) {
   if (value === undefined || value === null || value === "") return [];
-  const parsed = typeof value === "string" ? safeJsonParse(value) : value;
+  let parsed = value;
+  if (typeof value === "string") {
+    try {
+      parsed = JSON.parse(value);
+    } catch {
+      parsed = null;
+    }
+  }
   if (!Array.isArray(parsed)) {
     throw new AppError(
       422,
@@ -337,9 +417,8 @@ async function createService(req, transaction) {
   );
 
   const files = req.files || [];
-  const imageKeys = req.body.imageKeys || [];
-  if (files.length !== imageKeys.length)
-    throw new Error("Files and imageKeys length mismatch");
+  const imageKeys = multipartValues(req.body, "imageKeys");
+  assertUploadKeysMatch(files, imageKeys);
 
   const uploadedByIndex = await uploadServiceMedia({
     files,
@@ -348,7 +427,7 @@ async function createService(req, transaction) {
     userId: req.auth.id,
     transaction,
   });
-  const requestedOrder = parseMediaOrder(req.body.mediaOrder);
+  const requestedOrder = parseMediaOrder(req.body);
   const mediaOrder =
     requestedOrder !== null
       ? resolveMediaOrder(requestedOrder, uploadedByIndex)
@@ -991,24 +1070,27 @@ async function updateService(serviceId, req, transaction) {
   const existingNames = new Set(existingAssetRows.map((asset) => asset.name));
 
   // step one delete the deleted assets
-  const deletedAssets = safeJsonParse(req.body.deletedAssets);
-  const deletedNames = new Set(
-    Array.isArray(deletedAssets) ? deletedAssets : [],
+  const deletedAssets = parseJsonArrayField(
+    req.body,
+    "deletedAssets",
+    "The list of removed files is not valid. Please retry the upload.",
   );
-  if (deletedAssets) {
+  // Assets only belong to a service through the join table; filter to the
+  // names that are actually attached so a stray name cannot delete another
+  // provider's file. (Asset has no serviceProviderId column.)
+  const deletedNames = new Set(
+    deletedAssets.filter((name) => existingNames.has(name)),
+  );
+  if (deletedNames.size > 0) {
     await AssetRepository.deleteAssets({
-      where: {
-        name: { [Op.in]: deletedAssets },
-        serviceProviderId: req.auth.relatedId,
-      },
+      where: { name: { [Op.in]: [...deletedNames] } },
       transaction: transaction,
     });
   }
   // step two upload the new assets only if they exist
   const files = req.files || [];
-  const imageKeys = req.body.imageKeys || [];
-  if (files.length !== imageKeys.length)
-    throw new Error("Files and imageKeys length mismatch");
+  const imageKeys = multipartValues(req.body, "imageKeys");
+  assertUploadKeysMatch(files, imageKeys);
 
   const uploadedByIndex = await uploadServiceMedia({
     files,
@@ -1025,7 +1107,7 @@ async function updateService(serviceId, req, transaction) {
     .filter(Boolean)
     .forEach((asset) => allowedNames.add(asset.name));
 
-  const requestedOrder = parseMediaOrder(req.body.mediaOrder);
+  const requestedOrder = parseMediaOrder(req.body);
   const currentOrder = Array.isArray(service.mediaOrder)
     ? service.mediaOrder
     : [];

@@ -8,9 +8,10 @@ import ordersMapper from "./order.mapper.js";
 import { Sequelize, Op } from "sequelize";
 import { sequelize } from "../../configs/database.js";
 import auditLogsRepository from "../auditLogs/auditLogs.repository.js";
-import { AUDIT_LOGS_CONSTANTS } from "../../configs/constants.js";
+import { AUDIT_LOGS_CONSTANTS, NOTIFICATION_EVENTS } from "../../configs/constants.js";
 import escrowService from "../../services/escrow.service.js";
 import ledgerService from "../../services/ledger.service.js";
+import notificationQueue from "../../jobs/queues/notification.queue.js";
 import {
   ACCEPTANCE_WINDOW_DAYS,
   ESCROW_HOLD_DAYS,
@@ -30,6 +31,28 @@ function addDays(date, days) {
 
 function acceptanceDeadline(now = new Date()) {
   return addDays(now, ACCEPTANCE_WINDOW_DAYS);
+}
+
+/**
+ * Webhook orders queue this event from the Stripe processor. Free and fully
+ * credit-funded orders never reach Stripe, so they must queue it here or the
+ * provider is never told that the purchase happened.
+ */
+async function queueOrderActiveNotification(order) {
+  if (!order) return;
+  await notificationQueue
+    .add(NOTIFICATION_EVENTS.ORDER.ACTIVE, {
+      orderId: order.id,
+      userId: order.userId,
+      serviceId: order.serviceId,
+      serviceProviderId: order.serviceProviderId,
+      relatedType: order.relatedType,
+      relatedId: order.relatedId,
+      amount: Number(order.amount) || 0,
+    })
+    .catch((error) =>
+      errorLogger("Failed to queue order active notification:", error),
+    );
 }
 
 async function enrollmentContext({ serviceId, optionId, type, transaction }) {
@@ -244,6 +267,7 @@ export async function payOrder(req) {
       };
       await auditLogsRepository.createNewLogRecord(logData, t);
       await t.commit();
+      await queueOrderActiveNotification(order);
     } catch (error) {
       if (!t.finished) await t.rollback();
       throw error;
@@ -289,6 +313,7 @@ export async function payOrder(req) {
         t,
       );
       await t.commit();
+      await queueOrderActiveNotification(order);
       return { success: true, creditApplied };
     } catch (error) {
       if (!t.finished) await t.rollback();
