@@ -90,6 +90,30 @@ async function setProviderVerified(serviceProviderId, isVerified, t) {
   );
 }
 
+// A provider's category requests can only be approved once its identity
+// verification is approved. Both helpers answer that question: the first for
+// one provider, the second for a page of admin rows so the UI can warn before
+// the admin clicks approve.
+async function hasApprovedIdentity(serviceProviderId, t) {
+  if (!serviceProviderId) return false;
+  const count = await db.VerificationRequest.count({
+    where: { serviceProviderId, type: "identity", status: "approved" },
+    transaction: t,
+  });
+  return count > 0;
+}
+
+async function getProviderIdsWithApprovedIdentity(serviceProviderIds, t) {
+  const ids = [...new Set((serviceProviderIds || []).filter(Boolean))];
+  if (ids.length === 0) return new Set();
+  const rows = await db.VerificationRequest.findAll({
+    where: { serviceProviderId: ids, type: "identity", status: "approved" },
+    attributes: ["serviceProviderId"],
+    transaction: t,
+  });
+  return new Set(rows.map((row) => row.serviceProviderId));
+}
+
 async function getApprovedCategoryIds(serviceProviderId, t) {
   if (!serviceProviderId) return [];
   const rows = await db.VerificationRequest.findAll({
@@ -112,6 +136,8 @@ const verificationRequestRepository = {
   getAllAdmin,
   updateAdmin,
   setProviderVerified,
+  hasApprovedIdentity,
+  getProviderIdsWithApprovedIdentity,
   getApprovedCategoryIds,
 };
 

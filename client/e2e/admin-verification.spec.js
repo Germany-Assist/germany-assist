@@ -52,6 +52,33 @@ test("verification centre opens the pending queue first and switches tabs", asyn
   await expect(page.getByText("Request req_rejected_identity")).toBeVisible();
 });
 
+test("blocks approving a category before the provider's identity is approved", async ({
+  page,
+}) => {
+  await page.goto("/dashboard/service-providers/verification");
+
+  const categoryRow = page
+    .getByRole("row")
+    .filter({ hasText: "Request req_pending_category" });
+
+  await expect(
+    categoryRow.getByText("Approve the provider's identity verification first."),
+  ).toBeVisible();
+  await expect(
+    categoryRow.getByRole("button", { name: /^approve$/i }),
+  ).toBeDisabled();
+
+  const adminRequestRow = page
+    .getByRole("row")
+    .filter({ hasText: "Request req_admin_request" });
+  await page
+    .getByRole("button", { name: /admin requested changes/i })
+    .click();
+  await expect(
+    adminRequestRow.getByRole("button", { name: /^approve$/i }),
+  ).toBeEnabled();
+});
+
 test("verification centre fits a 320px screen", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/dashboard/service-providers/verification");

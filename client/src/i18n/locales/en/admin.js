@@ -239,6 +239,8 @@ const messages = {
   "admin.verification.statusFilter": "Verification status",
   "admin.verification.empty": "No requests with this status.",
   "admin.verification.statusUpdated": "Request updated: {status}.",
+  "admin.verification.identityApprovalRequired":
+    "Approve the provider's identity verification first.",
 
   "admin.provider.newTitle": "New Provider",
   "admin.provider.save": "Save Profile",
@@ -402,7 +404,7 @@ const messages = {
     "The Request column names the account that submitted the request; View profile opens the provider's public page. Select an attachment to download it, then approve only what you can see and match to the provider.",
   "admin.docs.verification.s3Title": "Decide or ask for changes.",
   "admin.docs.verification.s3Text":
-    "Approve accepts the request. Reject requires a reason. Leave a note sets Admin requested changes so the provider can resubmit. Every decision sends the submitter an in-app notification and an email with the status and your note.",
+    "Approve accepts the request. Reject requires a reason. Leave a note sets Admin requested changes so the provider can resubmit. A category request can only be approved after the provider's identity verification is approved; the Approve button stays disabled and explains this until then. Every decision sends the submitter an in-app notification and an email with the status and your note.",
   "admin.docs.verification.note":
     "Write notes for the provider to read: the decision and the note appear in their Verification Centre and in the email and in-app notification they receive.",
 

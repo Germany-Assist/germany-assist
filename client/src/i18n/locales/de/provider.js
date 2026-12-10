@@ -850,9 +850,9 @@ const messages = {
   "provider.verification.typeLabel": "Verifizierungstyp",
   "provider.verification.relatedId": "Zugehörige Kategorie-ID",
   "provider.verification.relatedIdHint":
-    "Wähle die Kategorie, die du verifizierst. Kategorieanfragen erfordern zuerst eine genehmigte Identitätsanfrage.",
-  "provider.verification.identityFirst":
-    "Die Kategorieverifizierung wird freigeschaltet, sobald deine Identitätsanfrage genehmigt ist. Reiche zuerst Identitätsdokumente ein; die Kategorie kannst du danach ergänzen.",
+    "Wähle die Kategorie, die du verifizierst. Du kannst sie zusammen mit deinen Identitätsdokumenten einreichen.",
+  "provider.verification.identityApprovalNote":
+    "Du kannst Identitäts- und Kategorieanfragen gleichzeitig einreichen. Eine Prüfperson genehmigt zuerst deine Identitätsverifizierung, die Kategorieanfrage bleibt so lange in Prüfung.",
   "provider.verification.downloadDocument": "Dokument herunterladen",
   "provider.verification.relatedIdPlaceholder": "Zugehörige ID einfügen",
   "provider.verification.categoryLabel": "Kategorie",
@@ -1096,7 +1096,7 @@ const messages = {
     "Reiche im Verifizierungszentrum Identitätsdokumente oder einen Kategorienachweis als PDF, JPG oder PNG unter 5 MB ein.",
   "provider.docs.verification.s2Title": "Wähle den Nachweis.",
   "provider.docs.verification.s2Text":
-    "Die Kategorieverifizierung wird erst nach Genehmigung deiner Identitätsanfrage freigeschaltet. Wähle dann den Nachweis für die Kategorie. Jede Kategorieanfrage ist eine Hauptkategorie; eine Nebenkategorie gibt es nicht.",
+    "Du kannst eine Kategorieanfrage einreichen, bevor deine Identität genehmigt ist – beides kann zusammen gesendet werden. Wähle für die Kategorie den Nachweis, den du einreichst. Eine Prüfperson genehmigt zuerst deine Identitätsanfrage, daher wartet die Kategorie in der Prüfung. Jede Kategorieanfrage ist eine Hauptkategorie; eine Nebenkategorie gibt es nicht.",
   "provider.docs.verification.s3Title": "Einreichen und verfolgen.",
   "provider.docs.verification.s3Text":
     "Reiche zur Prüfung ein. Status und Prüfnotiz erscheinen an der Anfrage; bei Änderungswünschen lädst du einen Ersatz hoch. Bei jeder Entscheidung erhältst du zusätzlich eine In-App-Benachrichtigung und eine E-Mail.",

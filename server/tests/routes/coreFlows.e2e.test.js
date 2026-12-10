@@ -1200,41 +1200,13 @@ describe("E2E: verification decisions notify the submitter", () => {
 });
 
 describe("E2E: verification request ordering", () => {
-  it("blocks a category request until identity verification is approved", async () => {
+  it("accepts a category request before identity approval but blocks its approval", async () => {
     const provider = await createProvider({ email: "identity-first@e2e.test" });
-    await db.VerificationRequest.create({
-      userId: provider.user.id,
-      serviceProviderId: provider.provider.id,
-      type: "identity",
-      status: "pending",
-    });
+    const admin = await createAdmin({ email: "order-admin@e2e.test" });
     const uploadStub = sinon.stub(AssetService, "uploadAsset").resolves({});
 
     try {
-      const blocked = await request(app)
-        .post("/api/verification-requests/provider")
-        .set("Authorization", `Bearer ${provider.token}`)
-        .field("type", "category")
-        .field("relatedId", hashIdUtil.hashIdEncode(3))
-        .field("credentialKey", "teaching_certificate")
-        .attach("verificationDocument", Buffer.from("test"), "doc.pdf");
-
-      assert.equal(blocked.status, 409);
-      assert.match(
-        blocked.body.message,
-        /identity verification must be approved/i,
-      );
-
-      await db.VerificationRequest.update(
-        { status: "approved" },
-        {
-          where: {
-            serviceProviderId: provider.provider.id,
-            type: "identity",
-          },
-        },
-      );
-
+      // The identity approval is not required to submit a category request.
       const accepted = await request(app)
         .post("/api/verification-requests/provider")
         .set("Authorization", `Bearer ${provider.token}`)
@@ -1244,6 +1216,51 @@ describe("E2E: verification request ordering", () => {
         .attach("verificationDocument", Buffer.from("test"), "doc.pdf");
 
       assert.equal(accepted.status, 201);
+
+      const categoryRequest = await db.VerificationRequest.findOne({
+        where: {
+          serviceProviderId: provider.provider.id,
+          type: "category",
+        },
+      });
+      assert.ok(categoryRequest, "the category request must be stored");
+
+      // An admin cannot approve the category before the identity is approved.
+      const blocked = await request(app)
+        .put(
+          `/api/requests/admin/${hashIdUtil.hashIdEncode(categoryRequest.id)}`,
+        )
+        .set("Authorization", `Bearer ${admin.token}`)
+        .send({ status: "approved" });
+
+      assert.equal(blocked.status, 409);
+      assert.match(blocked.body.message, /identity verification/i);
+      await categoryRequest.reload();
+      assert.equal(categoryRequest.status, "pending");
+
+      // Approving the identity first unlocks the category decision.
+      const identity = await db.VerificationRequest.create({
+        userId: provider.user.id,
+        serviceProviderId: provider.provider.id,
+        type: "identity",
+        status: "pending",
+      });
+      const identityApproval = await request(app)
+        .put(`/api/requests/admin/${hashIdUtil.hashIdEncode(identity.id)}`)
+        .set("Authorization", `Bearer ${admin.token}`)
+        .send({ status: "approved" });
+      assert.equal(identityApproval.status, 200);
+
+      const approved = await request(app)
+        .put(
+          `/api/requests/admin/${hashIdUtil.hashIdEncode(categoryRequest.id)}`,
+        )
+        .set("Authorization", `Bearer ${admin.token}`)
+        .send({ status: "approved" });
+
+      assert.equal(approved.status, 200);
+      await categoryRequest.reload();
+      assert.equal(categoryRequest.status, "approved");
     } finally {
       uploadStub.restore();
     }
@@ -1257,6 +1274,14 @@ describe("E2E: automatic qualification badges", () => {
     await badgeService.ensureBadgeCatalog();
     const category = await db.Category.findOne({ order: [["id", "ASC"]] });
     assert.ok(category, "seeded categories are required");
+
+    // Admin approvals of categories require an approved provider identity.
+    await db.VerificationRequest.create({
+      userId: provider.user.id,
+      serviceProviderId: provider.provider.id,
+      type: "identity",
+      status: "approved",
+    });
 
     const verification = await db.VerificationRequest.create({
       userId: provider.user.id,

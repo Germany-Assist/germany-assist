@@ -48,25 +48,10 @@ async function createProvider({
       false,
       "You already have a request for verification",
     );
-  const identityStatus = exist.some(
-    (i) => i.type === "identity" && i.status == "approved",
-  );
-  if (identityStatus == "pending") {
-    throw new AppError(
-      409,
-      "You already have a request for verification",
-      false,
-      "You already have a request for verification",
-    );
-  }
-  if (!identityStatus && type == "category")
-    throw new AppError(
-      409,
-      "Identity verification must be approved before a category request can be submitted",
-      true,
-      "Your identity verification must be approved before you can submit a category request.",
-    );
 
+  // Identity and category requests can be submitted together. The ordering is
+  // enforced when an admin approves the category (see updateAdmin), not when
+  // the provider submits it.
   const verificationRequest = {
     userId: auth.id,
     serviceProviderId: providerId,
@@ -277,7 +262,13 @@ async function getAllAdmin(query) {
     offset,
     filters,
   });
-  const data = await verificationRequestMappers.multiRequestMapper(rows);
+  const approvedIdentityProviderIds =
+    await verificationRequestRepository.getProviderIdsWithApprovedIdentity(
+      rows.map((row) => row.serviceProviderId),
+    );
+  const data = await verificationRequestMappers.multiRequestMapper(rows, {
+    approvedIdentityProviderIds,
+  });
   const response = {
     meta: {
       page,
@@ -368,6 +359,27 @@ async function updateAdmin(requestId, updates, t) {
       "failed to update request",
     );
   }
+
+  // Category verifications depend on the provider's identity. Providers may
+  // submit both at once, but an admin cannot approve a category until the
+  // identity request for the same provider is approved.
+  if (
+    status === "approved" &&
+    before.type === "category" &&
+    before.serviceProviderId &&
+    !(await verificationRequestRepository.hasApprovedIdentity(
+      before.serviceProviderId,
+      t,
+    ))
+  ) {
+    throw new AppError(
+      409,
+      "Identity verification must be approved before the category request can be approved",
+      true,
+      "Approve the provider's identity verification before approving this category request.",
+    );
+  }
+
   const update = await verificationRequestRepository.updateAdmin(
     requestId,
     {

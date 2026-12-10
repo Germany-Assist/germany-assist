@@ -827,9 +827,9 @@ const messages = {
   "provider.verification.typeLabel": "Verification type",
   "provider.verification.relatedId": "Related category ID",
   "provider.verification.relatedIdHint":
-    "Choose the category you are verifying. Category requests require an approved identity request first.",
-  "provider.verification.identityFirst":
-    "Category verification unlocks after your identity request is approved. Submit identity documents first; you can add the category once it is approved.",
+    "Choose the category you are verifying. You can submit it together with your identity documents.",
+  "provider.verification.identityApprovalNote":
+    "You can submit identity and category requests at the same time. An admin approves your identity verification before the category request, so a category stays pending until your identity is approved.",
   "provider.verification.downloadDocument": "Download document",
   "provider.verification.relatedIdPlaceholder": "Paste the related ID",
   "provider.verification.categoryLabel": "Category",
@@ -1072,7 +1072,7 @@ const messages = {
     "In Verification Centre, submit identity documents or a category credential as PDF, JPG or PNG under 5 MB.",
   "provider.docs.verification.s2Title": "Pick the credential.",
   "provider.docs.verification.s2Text":
-    "Category verification unlocks after your identity request is approved. For a category, choose the credential you are submitting. Every category request is a main category; there is no secondary category.",
+    "You can submit a category request before your identity is approved — both can be sent together. For a category, choose the credential you are submitting. An admin approves your identity request before the category, so the category waits in review. Every category request is a main category; there is no secondary category.",
   "provider.docs.verification.s3Title": "Submit and track.",
   "provider.docs.verification.s3Text":
     "Submit for review. The status and any reviewer note appear on the request; if changes are requested, upload a replacement. You also receive an in-app notification and an email when a decision is made.",

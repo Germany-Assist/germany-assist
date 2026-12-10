@@ -364,70 +364,88 @@ export default function AdminVerificationManager() {
             <Loader2 className="mr-4 animate-spin text-ink-500" size={20} />
           );
 
+        // Category approvals wait for the provider's identity approval. The
+        // server enforces this too; the hint avoids a failed click.
+        const identityGateBlocked =
+          req.type === "category" &&
+          ["pending", "adminRequest"].includes(req.status) &&
+          req.identityApproved === false;
+
         return (
-          <ActionGroup
-            actions={[
-              {
-                label: t("admin.verification.notes"),
-                show: Boolean(req.adminNote),
-                onClick: () =>
-                  setStatusModalCon({
-                    isOpen: true,
-                    type: "info",
-                    message: req.adminNote
-                      ? req.adminNote
-                      : t("admin.verification.noNotes"),
-                    buttonText: t("common.close"),
-                  }),
-                variant: "default",
-              },
-              {
-                label: t("admin.verification.leaveNote"),
-                show: req.status === "pending" || req.status === "adminRequest",
-                onClick: () =>
-                  setStatusModalCon({
-                    isOpen: true,
-                    type: "input",
-                    title: t("admin.verification.leaveNote"),
-                    message: t("admin.verification.leaveNote"),
-                    buttonText: t("admin.verification.submit"),
-                    secondaryButtonText: t("common.cancel"),
-                    showInput: true,
-                    inputPlaceholder: req.adminNote
-                      ? req.adminNote
-                      : t("admin.verification.notePlaceholder"),
-                    onConfirm: (note) =>
-                      handleUpdateStatus(req.id, "adminRequest", note),
-                    onClose: setStatusModalCon(null),
-                  }),
-                variant: "alert",
-              },
-              {
-                label: t("admin.services.approve"),
-                show: req.status === "pending" || req.status === "adminRequest",
-                onClick: () => handleUpdateStatus(req.id, "approved"),
-                variant: "success",
-              },
-              {
-                label: t("admin.services.reject"),
-                show: req.status === "pending" || req.status === "adminRequest",
-                onClick: () => {
-                  setStatusModalCon({
-                    isOpen: true,
-                    type: "input",
-                    title: t("admin.verification.confirmRejection"),
-                    message: t("admin.verification.rejectPrompt"),
-                    buttonText: t("admin.verification.confirmRejection"),
-                    secondaryButtonText: t("common.cancel"),
-                    showInput: true,
-                    onConfirm: (note) =>
-                      handleUpdateStatus(req.id, "rejected", note),
-                  });
+          <div className="flex flex-col items-end gap-1.5">
+            {identityGateBlocked && (
+              <span className="max-w-[210px] text-right text-[10px] leading-snug text-amber-600">
+                {t("admin.verification.identityApprovalRequired")}
+              </span>
+            )}
+            <ActionGroup
+              actions={[
+                {
+                  label: t("admin.verification.notes"),
+                  show: Boolean(req.adminNote),
+                  onClick: () =>
+                    setStatusModalCon({
+                      isOpen: true,
+                      type: "info",
+                      message: req.adminNote
+                        ? req.adminNote
+                        : t("admin.verification.noNotes"),
+                      buttonText: t("common.close"),
+                    }),
+                  variant: "default",
                 },
-                variant: "danger",
-              },
-            ]}
-          />
+                {
+                  label: t("admin.verification.leaveNote"),
+                  show:
+                    req.status === "pending" || req.status === "adminRequest",
+                  onClick: () =>
+                    setStatusModalCon({
+                      isOpen: true,
+                      type: "input",
+                      title: t("admin.verification.leaveNote"),
+                      message: t("admin.verification.leaveNote"),
+                      buttonText: t("admin.verification.submit"),
+                      secondaryButtonText: t("common.cancel"),
+                      showInput: true,
+                      inputPlaceholder: req.adminNote
+                        ? req.adminNote
+                        : t("admin.verification.notePlaceholder"),
+                      onConfirm: (note) =>
+                        handleUpdateStatus(req.id, "adminRequest", note),
+                      onClose: setStatusModalCon(null),
+                    }),
+                  variant: "alert",
+                },
+                {
+                  label: t("admin.services.approve"),
+                  show:
+                    req.status === "pending" || req.status === "adminRequest",
+                  disabled: identityGateBlocked,
+                  onClick: () => handleUpdateStatus(req.id, "approved"),
+                  variant: "success",
+                },
+                {
+                  label: t("admin.services.reject"),
+                  show:
+                    req.status === "pending" || req.status === "adminRequest",
+                  onClick: () => {
+                    setStatusModalCon({
+                      isOpen: true,
+                      type: "input",
+                      title: t("admin.verification.confirmRejection"),
+                      message: t("admin.verification.rejectPrompt"),
+                      buttonText: t("admin.verification.confirmRejection"),
+                      secondaryButtonText: t("common.cancel"),
+                      showInput: true,
+                      onConfirm: (note) =>
+                        handleUpdateStatus(req.id, "rejected", note),
+                    });
+                  },
+                  variant: "danger",
+                },
+              ]}
+            />
+          </div>
         );
       },
     },

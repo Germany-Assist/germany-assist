@@ -1715,21 +1715,23 @@ export default async function seedDevAccounts() {
     },
   });
 
-  // Verification requests (identity / category / badge) for the admin dashboard
+  // Verification requests (identity / category / badge) for the admin dashboard.
+  // Provider identities are approved because their demo accounts already own
+  // approved categories and are flagged as verified in the provider profile.
   const verificationDefs = [
     {
       userId: providerUser.id,
       serviceProviderId: provider.id,
       type: "identity",
-      status: "pending",
-      adminNote: null,
+      status: "approved",
+      adminNote: "Identity verified for the Berlin demo account.",
     },
     {
       userId: accounts.providerTwo.id,
       serviceProviderId: providerTwo.id,
       type: "identity",
-      status: "pending",
-      adminNote: null,
+      status: "approved",
+      adminNote: "Identity verified for the Munich demo account.",
     },
     {
       userId: accounts.student.id,
@@ -1757,8 +1759,21 @@ export default async function seedDevAccounts() {
     },
   ];
   for (const def of verificationDefs) {
-    const existing = await db.VerificationRequest.findOne({ where: def });
-    if (!existing) await db.VerificationRequest.create(def);
+    // Match on the identity of the request, not on its status, so re-running
+    // the seed converges existing rows instead of adding duplicates.
+    const existing = await db.VerificationRequest.findOne({
+      where: {
+        userId: def.userId,
+        serviceProviderId: def.serviceProviderId ?? null,
+        type: def.type,
+        relatedId: def.relatedId ?? null,
+      },
+    });
+    if (existing) {
+      await existing.update({ status: def.status, adminNote: def.adminNote });
+    } else {
+      await db.VerificationRequest.create(def);
+    }
   }
 
   /* Approved service categories for the demo providers. The listing wizard

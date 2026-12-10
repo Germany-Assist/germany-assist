@@ -41,7 +41,21 @@ const assetsFor = async (assets = []) =>
     })),
   );
 
-const singleRequestMapper = async (request) => {
+// Only the admin queue needs this flag; it lets the table warn before an admin
+// tries to approve a category whose provider has no approved identity yet.
+const identityApprovalFlag = (request, approvedIdentityProviderIds) => {
+  if (!approvedIdentityProviderIds) return {};
+  return {
+    identityApproved: request.serviceProviderId
+      ? approvedIdentityProviderIds.has(request.serviceProviderId)
+      : null,
+  };
+};
+
+const singleRequestMapper = async (
+  request,
+  { approvedIdentityProviderIds } = {},
+) => {
   return {
     id: hashIdUtil.hashIdEncode(request.id),
     serviceProviderId: request.serviceProviderId,
@@ -55,13 +69,17 @@ const singleRequestMapper = async (request) => {
         ? hashIdUtil.hashIdEncode(request.relatedId)
         : null,
     credentialKey: request.credentialKey || null,
+    ...identityApprovalFlag(request, approvedIdentityProviderIds),
     createdAt: request.createdAt,
     updatedAt: request.updatedAt,
     assets: await assetsFor(request.assets || []),
   };
 };
 
-const multiRequestMapper = async (requests) => {
+const multiRequestMapper = async (
+  requests,
+  { approvedIdentityProviderIds } = {},
+) => {
   return await Promise.all(
     requests.map(async (request) => {
       return {
@@ -77,6 +95,7 @@ const multiRequestMapper = async (requests) => {
             ? hashIdUtil.hashIdEncode(request.relatedId)
             : null,
         credentialKey: request.credentialKey || null,
+        ...identityApprovalFlag(request, approvedIdentityProviderIds),
         createdAt: request.createdAt,
         updatedAt: request.updatedAt,
         assets: await assetsFor(request.assets || []),

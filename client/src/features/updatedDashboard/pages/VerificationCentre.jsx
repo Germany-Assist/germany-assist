@@ -180,7 +180,6 @@ export default function VerificationCentre() {
   }, [load]);
 
   const latest = useMemo(() => latestByType(requests), [requests]);
-  const identityApproved = latest.identity?.status === "approved";
 
   const actionNeeded = useMemo(() => {
     if (requests.length === 0) {
@@ -249,10 +248,6 @@ export default function VerificationCentre() {
     }
     if (form.type !== "identity" && !form.relatedId.trim()) {
       setFormError(t("provider.verification.relatedRequired"));
-      return;
-    }
-    if (form.type === "category" && !identityApproved) {
-      setFormError(t("provider.verification.identityFirst"));
       return;
     }
     if (form.type === "category" && !form.credentialKey) {
@@ -508,22 +503,20 @@ export default function VerificationCentre() {
                   <option value="identity">
                     {t("provider.verification.typeIdentity")}
                   </option>
-                  <option value="category" disabled={!identityApproved}>
+                  <option value="category">
                     {t("provider.verification.typeCategory")}
                   </option>
                 </Select>
-                {!identityApproved && (
-                  <div
-                    style={{
-                      marginTop: "6px",
-                      fontSize: "11.5px",
-                      color: C.muted,
-                      lineHeight: 1.5,
-                    }}
-                  >
-                    {t("provider.verification.identityFirst")}
-                  </div>
-                )}
+                <div
+                  style={{
+                    marginTop: "6px",
+                    fontSize: "11.5px",
+                    color: C.muted,
+                    lineHeight: 1.5,
+                  }}
+                >
+                  {t("provider.verification.identityApprovalNote")}
+                </div>
               </Field>
               {form.type === "category" && (
                 <Field
