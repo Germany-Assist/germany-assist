@@ -397,6 +397,10 @@ export const defineConstrains = () => {
   Chat.belongsTo(Timeline, { foreignKey: "timelineId", as: "timeline" });
   Timeline.hasMany(Chat, { foreignKey: "timelineId", as: "chats" });
 
+  // service-linked pre-sale enquiries
+  Chat.belongsTo(Service, { foreignKey: "serviceId", as: "service" });
+  Service.hasMany(Chat, { foreignKey: "serviceId", as: "chats" });
+
   // money ledger + invoices
   LedgerEntry.belongsTo(Order, { foreignKey: "orderId" });
   LedgerEntry.belongsTo(User, { foreignKey: "userId" });

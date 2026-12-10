@@ -74,7 +74,7 @@ const messages = {
   "service.profile.providerContactUnavailable":
     "Provider contact details are unavailable right now.",
   "service.profile.chatError":
-    "We could not open a chat with this provider. Please try again.",
+    "We could not open an enquiry for this service. Please try again.",
   "service.profile.breadcrumbAria": "Breadcrumb",
   "service.profile.shareAria": "Share this service",
   "service.profile.share": "Share",
@@ -88,7 +88,7 @@ const messages = {
   "service.profile.providedBy": "Provided by",
   "service.profile.badgeHint": "Hover or tap a badge to see what it means.",
   "service.profile.defaultProvider": "Germany Assist provider",
-  "service.profile.messageProvider": "Message provider",
+  "service.profile.messageProvider": "Ask about this service",
   "service.profile.experience": "The Experience",
 
   /* ---------- Booking sidebar ---------- */

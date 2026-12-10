@@ -33,6 +33,13 @@ Chat.init(
       type: DataTypes.INTEGER,
       allowNull: true,
     },
+    // Pre-sale enquiries can be linked to the service the client asked about.
+    // Order and timeline threads derive their service from orderId/timelineId
+    // instead, so this stays null for them.
+    serviceId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+    },
     // Chat routing: general 1:1 enquiries, order-scoped threads, and shared
     // timeline cohort threads. Enforced server-side, never trusted from input.
     context: {
@@ -73,7 +80,10 @@ Chat.init(
   {
     sequelize,
     paranoid: true,
-    indexes: [{ fields: ["order_id"] }],
+    indexes: [
+      { fields: ["order_id"] },
+      { fields: ["service_id"] },
+    ],
   }
 );
 

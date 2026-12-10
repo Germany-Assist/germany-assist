@@ -10,8 +10,29 @@ import {
   serializeAttachments,
 } from "../../utils/attachment.util.js";
 import { maskContactInfo } from "../../utils/contactMask.util.js";
+import { SERVICES_STATUS } from "../../configs/constants.js";
 
 const PROVIDER_ROLES = ["service_provider_root", "service_provider_rep"];
+
+/*
+ * Chat gating rules (enforced server-side, never trusted from the client):
+ *
+ * 1. `general` + `serviceId` -> pre-sale enquiry about one specific service.
+ *    Only clients can open one, only for an approved, non-paused service, and
+ *    the thread is scoped to that service and that provider's root account.
+ *    No purchase is required. The provider cannot start this thread.
+ * 2. `general` without `serviceId` -> legacy provider DM opened from the
+ *    provider profile. Still client -> provider root only.
+ * 3. `order` -> purchase-gated. Only the buyer and representatives of the
+ *    selling provider may open/read/send.
+ * 4. `timeline` -> purchase/enrolment-gated. Only enrolled members and the
+ *    provider's representatives may open/read/send.
+ *
+ * When a buyer already owns an order for the service, a service enquiry is
+ * redirected to that order thread (see startServiceConversation) so order
+ * context is never silently dropped from a pre-sale conversation.
+ */
+const SERVICE_ENQUIRY_STATUSES = [SERVICES_STATUS.approved];
 
 function isParticipant(chat, userId) {
   return Boolean(chat.participants && chat.participants[String(userId)]);
@@ -112,29 +133,109 @@ function serializeOrderContext(order) {
   };
 }
 
+const ORDER_CONTEXT_INCLUDE = [
+  { model: db.Service, attributes: ["id", "title", "type"], required: false },
+  {
+    model: db.ServiceProvider,
+    attributes: ["id", "name"],
+    required: false,
+  },
+  {
+    model: db.User,
+    attributes: ["id", "firstName", "lastName", "email"],
+    required: false,
+  },
+  { model: db.Variant, as: "variant", required: false },
+  { model: db.Timeline, as: "timeline", required: false },
+];
+
 export async function fetchOrderContexts(orderIds = []) {
   const ids = [...new Set(orderIds.filter(Boolean))];
   if (ids.length === 0) return new Map();
   const orders = await db.Order.findAll({
     where: { id: { [Op.in]: ids } },
+    include: ORDER_CONTEXT_INCLUDE,
+  });
+  const map = new Map();
+  orders.forEach((order) => map.set(Number(order.id), serializeOrderContext(order)));
+  return map;
+}
+
+/**
+ * Orders that belong to a service-linked pre-sale thread. A general enquiry
+ * keeps its own thread, but both sides must see the purchase context as soon
+ * as the buyer orders the service. Keyed by `${serviceId}:${buyerId}` because
+ * one provider may have several clients enquiring about the same service.
+ */
+async function fetchServiceOrderContexts(serviceIds = []) {
+  const ids = [...new Set(serviceIds.filter(Boolean))];
+  if (ids.length === 0) return new Map();
+  const orders = await db.Order.findAll({
+    where: { serviceId: { [Op.in]: ids } },
+    include: ORDER_CONTEXT_INCLUDE,
+    order: [["createdAt", "DESC"]],
+  });
+  const map = new Map();
+  orders.forEach((order) => {
+    const key = `${Number(order.serviceId)}:${Number(order.userId)}`;
+    if (!map.has(key)) map.set(key, serializeOrderContext(order));
+  });
+  return map;
+}
+
+/* ---------------------------------------------------------------------------
+ * Service context
+ *
+ * Pre-sale enquiries point at the service the client asked about. Both sides
+ * get the hashed id (for links), the title, the owning provider and an
+ * optional thumbnail so the thread never becomes an anonymous DM.
+ * ------------------------------------------------------------------------- */
+async function serializeServiceContext(service) {
+  if (!service) return null;
+  const plain = service.toJSON ? service.toJSON() : service;
+  const provider = plain.ServiceProvider || null;
+  const assets = Array.isArray(plain.assets) ? plain.assets : [];
+  const thumbnail =
+    assets.find((asset) => !asset.thumb && asset.mediaType !== "document") ||
+    assets.find((asset) => !asset.thumb) ||
+    assets[0] ||
+    null;
+  return {
+    id: hashIdUtil.hashIdEncode(plain.id),
+    serviceId: hashIdUtil.hashIdEncode(plain.id),
+    title: plain.title,
+    type: plain.type,
+    provider: provider
+      ? { id: provider.id, name: provider.name }
+      : null,
+    thumbnail: await publicAssetUrl(thumbnail),
+  };
+}
+
+export async function fetchServiceContexts(serviceIds = []) {
+  const ids = [...new Set(serviceIds.filter(Boolean))];
+  if (ids.length === 0) return new Map();
+  const services = await db.Service.findAll({
+    where: { id: { [Op.in]: ids } },
+    attributes: ["id", "title", "type"],
     include: [
-      { model: db.Service, attributes: ["id", "title", "type"], required: false },
       {
         model: db.ServiceProvider,
         attributes: ["id", "name"],
         required: false,
       },
       {
-        model: db.User,
-        attributes: ["id", "firstName", "lastName", "email"],
+        model: db.Asset,
+        as: "assets",
+        attributes: ["id", "url", "isLocal", "thumb", "mediaType"],
         required: false,
       },
-      { model: db.Variant, as: "variant", required: false },
-      { model: db.Timeline, as: "timeline", required: false },
     ],
   });
   const map = new Map();
-  orders.forEach((order) => map.set(Number(order.id), serializeOrderContext(order)));
+  for (const service of services) {
+    map.set(Number(service.id), await serializeServiceContext(service));
+  }
   return map;
 }
 
@@ -157,13 +258,15 @@ async function serializeMessage(message) {
   };
 }
 
-async function summarize(chat, others, order = null) {
+async function summarize(chat, others, order = null, service = null) {
   const messages = Array.isArray(chat.conversation) ? chat.conversation : [];
   const last = await serializeMessage(messages[messages.length - 1] || null);
   return {
     id: chat.id,
+    context: chat.context || "general",
     orderId: order?.orderId || null,
     order,
+    service,
     participants: others,
     messageCount: messages.length,
     lastMessage: last,
@@ -180,19 +283,47 @@ export async function listConversations(userId) {
     where: { [`participants.${userId}`]: { [Op.ne]: null } },
     order: [["updatedAt", "DESC"]],
   });
-  const orderMap = await fetchOrderContexts(
-    chats.map((chat) => chat.orderId),
-  );
+  const [orderMap, serviceMap, serviceOrderMap] = await Promise.all([
+    fetchOrderContexts(chats.map((chat) => chat.orderId)),
+    fetchServiceContexts(chats.map((chat) => chat.serviceId)),
+    fetchServiceOrderContexts(chats.map((chat) => chat.serviceId)),
+  ]);
   const result = [];
   for (const chat of chats) {
     const plain = chat.toJSON();
     plain._currentUserId = userId;
     const others = await participantsWithProfiles(plain, userId);
+    const order =
+      orderMap.get(Number(plain.orderId)) ||
+      (plain.serviceId
+        ? serviceOrderMap.get(`${Number(plain.serviceId)}:${Number(userId)}`) ||
+          findServiceOrderForParticipants(plain, serviceOrderMap)
+        : null) ||
+      null;
     result.push(
-      await summarize(plain, others, orderMap.get(Number(plain.orderId)) || null),
+      await summarize(
+        plain,
+        others,
+        order,
+        serviceMap.get(Number(plain.serviceId)) || null,
+      ),
     );
   }
   return result;
+}
+
+/**
+ * On the provider side the signed-in user is not the buyer, so the key above
+ * misses. Resolve the order through the client participant instead.
+ */
+function findServiceOrderForParticipants(chat, serviceOrderMap) {
+  if (!chat.serviceId) return null;
+  const participantIds = Object.keys(chat.participants || {});
+  for (const id of participantIds) {
+    const order = serviceOrderMap.get(`${Number(chat.serviceId)}:${Number(id)}`);
+    if (order) return order;
+  }
+  return null;
 }
 
 export async function getConversation(conversationId, userId) {
@@ -208,12 +339,26 @@ export async function getConversation(conversationId, userId) {
   }
   const plain = chat.toJSON();
   const others = await participantsWithProfiles(plain, userId);
-  const orderMap = await fetchOrderContexts([plain.orderId]);
-  const order = orderMap.get(Number(plain.orderId)) || null;
+  const [orderMap, serviceMap, serviceOrderMap] = await Promise.all([
+    fetchOrderContexts([plain.orderId]),
+    fetchServiceContexts([plain.serviceId]),
+    fetchServiceOrderContexts([plain.serviceId]),
+  ]);
+  // A pre-sale service enquiry keeps its own thread, but once the buyer has
+  // ordered that service both sides see the order context here. The UI links
+  // to the order thread instead of pretending the enquiry is order-scoped.
+  const order =
+    orderMap.get(Number(plain.orderId)) ||
+    (plain.serviceId
+      ? serviceOrderMap.get(`${Number(plain.serviceId)}:${Number(userId)}`) ||
+        findServiceOrderForParticipants(plain, serviceOrderMap)
+      : null) ||
+    null;
   return {
     id: plain.id,
     orderId: order?.orderId || null,
     order,
+    service: serviceMap.get(Number(plain.serviceId)) || null,
     context: plain.context || "general",
     timelineId: plain.timelineId || null,
     participants: others,
@@ -246,10 +391,13 @@ export async function startConversation(userId, otherUserId) {
       "Invalid conversation target",
     );
   }
+  // Keep the bare provider DM separate from service-linked enquiries: a
+  // service thread carries serviceId and must never be reused as a generic DM.
   let chat = await db.Chat.findOne({
     where: {
       context: "general",
       orderId: null,
+      serviceId: null,
       [Op.and]: [
         { [`participants.${userId}`]: { [Op.ne]: null } },
         { [`participants.${otherUserId}`]: { [Op.ne]: null } },
@@ -274,16 +422,127 @@ export async function startConversation(userId, otherUserId) {
   return getConversation(chat.id, userId);
 }
 
-async function resolveProviderContact(order) {
+/**
+ * Find or create the pre-sale enquiry thread for one service.
+ *
+ * Gating: clients only (enforced in the controller), approved and non-paused
+ * service, and the thread is scoped to exactly this service + its provider's
+ * root account. The provider is derived from the service, so a client cannot
+ * attach a thread to another provider's service.
+ *
+ * If the client already bought this service, the order thread is returned
+ * instead: purchased conversations must carry the order context, and the
+ * pre-sale thread is never silently promoted.
+ */
+export async function startServiceConversation(userId, serviceId) {
+  const service = await db.Service.findByPk(serviceId, {
+    attributes: [
+      "id",
+      "title",
+      "type",
+      "status",
+      "isPaused",
+      "serviceProviderId",
+    ],
+  });
+  if (!service) {
+    throw new AppError(404, "Service not found", true, "Service not found");
+  }
+  if (
+    !SERVICE_ENQUIRY_STATUSES.includes(service.status) ||
+    service.isPaused
+  ) {
+    throw new AppError(
+      403,
+      "This service is not accepting enquiries right now",
+      true,
+      "Service not open for enquiries",
+    );
+  }
+
+  const providerUserId = await resolveProviderRoot(service.serviceProviderId);
+  if (!providerUserId) {
+    throw new AppError(
+      404,
+      "The provider is not available for this service",
+      true,
+      "Provider account not found",
+    );
+  }
+  // A provider can never be a client of its own service enquiry.
+  if (Number(providerUserId) === Number(userId)) {
+    throw new AppError(
+      403,
+      "Providers cannot start an enquiry about their own service",
+      true,
+      "Forbidden",
+    );
+  }
+
+  // Existing purchase takes precedence over the pre-sale thread.
+  const existingOrder = await db.Order.findOne({
+    where: { serviceId: service.id, userId },
+    order: [["createdAt", "DESC"]],
+    attributes: ["id"],
+  });
+  if (existingOrder) {
+    return startOrderConversation(userId, existingOrder.id);
+  }
+
+  let chat = await db.Chat.findOne({
+    where: {
+      context: "general",
+      orderId: null,
+      serviceId: service.id,
+      [`participants.${userId}`]: { [Op.ne]: null },
+    },
+    order: [["createdAt", "ASC"]],
+  });
+  if (!chat) {
+    chat = await db.Chat.create({
+      context: "general",
+      serviceId: service.id,
+      orderId: null,
+      conversation: [],
+      participants: {
+        [userId]: {
+          lastFetch: Date.now().toString(),
+          lastUpdated: Date.now().toString(),
+        },
+        [providerUserId]: {
+          lastFetch: Date.now().toString(),
+          lastUpdated: Date.now().toString(),
+        },
+      },
+    });
+  } else if (!isParticipant(chat, providerUserId)) {
+    // The provider's root account can change over time. Keep the client's
+    // existing thread but make sure the current root can answer it.
+    const now = Date.now().toString();
+    await chat.update({
+      participants: {
+        ...(chat.participants || {}),
+        [providerUserId]: { lastFetch: now, lastUpdated: now },
+      },
+    });
+  }
+  return getConversation(chat.id, userId);
+}
+
+async function resolveProviderRoot(serviceProviderId) {
   const root = await db.UserRole.findOne({
     where: {
-      relatedId: order.serviceProviderId,
+      relatedId: serviceProviderId,
       role: { [Op.in]: PROVIDER_ROLES },
     },
     order: [["role", "ASC"]],
     attributes: ["userId"],
   });
   return root?.userId || null;
+}
+
+async function resolveProviderContact(order) {
+  return resolveProviderRoot(order.serviceProviderId);
 }
 
 async function userBelongsToProvider(userId, serviceProviderId) {
@@ -547,6 +806,7 @@ const chatService = {
   listConversations,
   getConversation,
   startConversation,
+  startServiceConversation,
   startOrderConversation,
   startTimelineConversation,
   sendMessage,

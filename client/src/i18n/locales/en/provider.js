@@ -177,7 +177,7 @@ const messages = {
 
   // Messages
   "provider.messages.subtitle":
-    "Order-linked conversations with your clients, with the service details always in view.",
+    "Order and service-linked conversations with your clients, with the service details always in view.",
   "provider.messages.missingConversation":
     "No conversation with {email} exists yet. A thread appears here after the client orders a service or starts a chat.",
   "provider.messages.conversations": "Conversations",
@@ -200,6 +200,13 @@ const messages = {
   "provider.messages.placeholder": "Write a message…",
   "provider.messages.orderLinked": "Order linked",
   "provider.messages.generalEnquiry": "General enquiry",
+  "provider.messages.serviceEnquiry": "Service enquiry",
+  "provider.messages.service": "Service",
+  "provider.messages.serviceProvider": "Provider: {name}",
+  "provider.messages.purchaseRequiredTitle": "Purchase required for order chat",
+  "provider.messages.purchaseRequired":
+    "This is a pre-sale question about this service. Order or enrol to open the order thread with the payment and delivery context.",
+  "provider.messages.openOrderThread": "Open order thread",
   "provider.messages.orderMissingTitle": "No order linked",
   "provider.messages.orderMissing":
     "This thread started before an order was placed. Open an order and start the conversation from there so the service details stay attached.",
@@ -1114,16 +1121,21 @@ const messages = {
 
   "provider.docs.messages.title": "Talk to clients",
   "provider.docs.messages.summary":
-    "Order context, files and calls stay in one conversation.",
+    "Order and service context, files and calls stay in one conversation.",
   "provider.docs.messages.s1Title": "Open the right thread.",
   "provider.docs.messages.s1Text":
-    "Search clients or open a conversation from an order. The order badge and View order keep the context visible.",
+    "Search clients or open a conversation from an order, a timeline or a service page. The order or service badge and its card keep the context visible.",
   "provider.docs.messages.s2Title": "Reply with files.",
   "provider.docs.messages.s2Text":
     "Write up to 1000 characters, attach up to five files, then send. Enter sends the message.",
   "provider.docs.messages.s3Title": "Call from the thread.",
   "provider.docs.messages.s3Text":
     "The phone button starts an in-browser call, and the call is logged in the same conversation.",
+  "provider.docs.messages.s4Title": "Know what is gated.",
+  "provider.docs.messages.s4Text":
+    "A service enquiry is pre-sale: a client can ask about one approved, non-paused listing before buying, and only that client, your root account and the participants can read it. Order threads need a purchase, timeline threads need an enrolment, and both are limited to the buyer or enrolled members and your team. When the client has ordered the service, the service card links to the order thread instead of the pre-sale thread.",
+  "provider.docs.messages.note":
+    "Providers cannot start enquiries, and a client cannot attach an enquiry to another provider's service.",
 
   "provider.docs.disputes.title": "Respond to a dispute",
   "provider.docs.disputes.summary":
