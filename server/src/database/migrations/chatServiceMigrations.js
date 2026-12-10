@@ -14,12 +14,12 @@ import { sequelize } from "../../configs/database.js";
  */
 export async function applyChatServiceMigrations() {
   await sequelize.query(
-    `ALTER TABLE IF EXISTS "Chats"
+    `ALTER TABLE IF EXISTS chats
        ADD COLUMN IF NOT EXISTS service_id INTEGER`,
   );
   await sequelize.query(
     `CREATE INDEX IF NOT EXISTS chats_service_id
-       ON "Chats" (service_id)`,
+       ON chats (service_id)`,
   );
 }
 
