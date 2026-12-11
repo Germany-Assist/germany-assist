@@ -7,8 +7,12 @@ import {
   formatHours,
   isSessionValid,
   sessionCountLabel,
+  shiftDateKey,
   summarizeSessions,
 } from "../../sessions";
+
+/** The registration deadline defaults to the day before the cohort starts. */
+const defaultDeadline = (startDate) => shiftDateKey(startDate, -1);
 
 /**
  * Price + capacity fields for the selected listing type.
@@ -69,7 +73,8 @@ const PricingFields = ({ data, onUpdate, priceLocked = false }) => {
   /* The calendar is the source of truth for a cohort's span: whenever the
    * provider adds or removes a day, the cohort start/end dates follow the
    * earliest and latest session so the review step cannot contradict the
-   * timetable. */
+   * timetable. A moved start date also resets the registration deadline to the
+   * day before it; the provider can adjust that deadline afterwards. */
   const updateSessions = (index, sessions) => {
     const patch = { sessions };
     const dates = sessions
@@ -77,7 +82,11 @@ const PricingFields = ({ data, onUpdate, priceLocked = false }) => {
       .map((session) => session.date)
       .sort();
     if (dates.length > 0) {
-      patch.startDate = dates[0];
+      const startDate = dates[0];
+      if (startDate !== String(items[index]?.startDate || "").slice(0, 10)) {
+        patch.deadlineDate = defaultDeadline(startDate);
+      }
+      patch.startDate = startDate;
       patch.endDate = dates[dates.length - 1];
     }
     updateItem(index, patch);
@@ -225,9 +234,14 @@ const PricingFields = ({ data, onUpdate, priceLocked = false }) => {
                     type="date"
                     className="field text-[13px]"
                     value={item.startDate}
-                    onChange={(e) =>
-                      updateItem(index, { startDate: e.target.value })
-                    }
+                    onChange={(e) => {
+                      const startDate = e.target.value;
+                      const patch = { startDate };
+                      if (startDate) {
+                        patch.deadlineDate = defaultDeadline(startDate);
+                      }
+                      updateItem(index, patch);
+                    }}
                   />
                 </div>
                 <div>
@@ -250,11 +264,19 @@ const PricingFields = ({ data, onUpdate, priceLocked = false }) => {
                   <PickerInput
                     type="date"
                     className="field text-[13px]"
+                    max={defaultDeadline(item.startDate) || undefined}
                     value={item.deadlineDate}
                     onChange={(e) =>
                       updateItem(index, { deadlineDate: e.target.value })
                     }
+                    aria-describedby={`cohort-${index}-deadline-hint`}
                   />
+                  <p
+                    id={`cohort-${index}-deadline-hint`}
+                    className="mt-1 text-[11px] leading-relaxed text-ink-500"
+                  >
+                    {t("service.create.details.registrationDeadlineHint")}
+                  </p>
                 </div>
               </div>
 

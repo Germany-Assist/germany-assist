@@ -388,12 +388,14 @@ const messages = {
   "service.create.details.deadlinePlaceholder": "e.g. 3",
   "service.create.details.maxParticipants": "Max participants",
   "service.create.details.registrationDeadline": "Registration deadline",
+  "service.create.details.registrationDeadlineHint":
+    "Set to the day before the start date. You can change it, but it must be earlier than the start date.",
   "service.create.details.packageRequired": "Add at least one package.",
   "service.create.details.packageInvalid":
     "Every package needs a name, a price above zero and a delivery deadline.",
   "service.create.details.cohortRequired": "Add at least one cohort.",
   "service.create.details.cohortInvalid":
-    "Every cohort needs a name, a price, a seat cap, valid dates (end after start) and complete session times.",
+    "Every cohort needs a name, a price, a seat cap, a registration deadline before the start date, valid dates (end after start) and complete session times.",
   "service.create.details.descriptionSection":
     "Description and requirements",
   "service.create.details.descriptionTooShort":
