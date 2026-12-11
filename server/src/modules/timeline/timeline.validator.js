@@ -45,6 +45,7 @@ const validateSessions = (value, { req, path }) => {
     );
   }
 
+  const seenDates = new Set();
   sessions.forEach((session, sessionIndex) => {
     const label = `Session ${sessionIndex + 1}`;
     const parsedDate =
@@ -59,6 +60,10 @@ const validateSessions = (value, { req, path }) => {
     ) {
       throw new Error(`${label} must use a valid date (YYYY-MM-DD)`);
     }
+    if (seenDates.has(session.date)) {
+      throw new Error(`${label} repeats a date; only one session per day is allowed`);
+    }
+    seenDates.add(session.date);
     if (
       typeof session?.start !== "string" ||
       !SESSION_TIME_PATTERN.test(session.start)

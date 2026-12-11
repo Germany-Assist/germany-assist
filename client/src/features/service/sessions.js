@@ -23,9 +23,25 @@ export function normalizeSession(session = {}) {
   };
 }
 
+/**
+ * Normalize the stored list and keep one session per calendar day. Older
+ * records may contain more than one entry for a date; the first one wins so a
+ * provider always sees a single editable row per day. The result is sorted
+ * chronologically, which keeps the review, booking and order views stable.
+ */
 export function normalizeSessions(value) {
   if (!Array.isArray(value)) return [];
-  return value.map(normalizeSession);
+  const seenDates = new Set();
+  const sessions = [];
+  value.forEach((entry) => {
+    const session = normalizeSession(entry);
+    if (session.date) {
+      if (seenDates.has(session.date)) return;
+      seenDates.add(session.date);
+    }
+    sessions.push(session);
+  });
+  return sessions.sort((a, b) => a.date.localeCompare(b.date));
 }
 
 export function timeToMinutes(value) {

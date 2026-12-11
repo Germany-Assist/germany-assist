@@ -5,6 +5,7 @@ import {
   ChevronRight,
   Link2,
   Plus,
+  Repeat,
   Trash2,
 } from "lucide-react";
 import { useLanguage, useT } from "../../../../i18n/index.jsx";
@@ -15,7 +16,7 @@ import {
   formatSessionDate,
   formatSessionTimeRange,
   isHttpUrl,
-  minutesToTime,
+  isSessionValid,
   normalizeSessions,
   scheduleSummaryLabel,
   sessionMinutes,
@@ -52,16 +53,17 @@ const weekdayLabels = (language) => {
   );
 };
 
-const sessionsOnDate = (sessions, key) =>
-  sessions
-    .filter((session) => session.date === key)
-    .sort((a, b) => String(a.start).localeCompare(String(b.start)));
+const defaultTimeFrom = (session) => ({
+  start: session?.start || "09:00",
+  end: session?.end || "10:00",
+});
 
 /**
- * Month calendar + per-day time editor for the individual sessions included in
- * a one-time service. The provider clicks a date to add a session and sets the
- * exact start and end time; every change is reported to the wizard through
- * `onChange`.
+ * Month calendar + day editor for the individual sessions included in a
+ * one-time service or a course cohort. Exactly one session is allowed per
+ * calendar day: clicking an empty date schedules it, clicking the selected
+ * date again removes it. The time editor below applies to the selected day,
+ * and the bulk row copies one time range to every scheduled day.
  */
 const SessionCalendar = ({
   sessions = [],
@@ -83,6 +85,16 @@ const SessionCalendar = ({
     const base = dateFromKey(normalized[0]?.date) || new Date();
     return new Date(base.getFullYear(), base.getMonth(), 1);
   });
+  const [defaultTime, setDefaultTime] = useState(() =>
+    defaultTimeFrom(normalized[0]),
+  );
+  const [bulkStart, setBulkStart] = useState(
+    () => defaultTimeFrom(normalized[0]).start,
+  );
+  const [bulkEnd, setBulkEnd] = useState(
+    () => defaultTimeFrom(normalized[0]).end,
+  );
+  const [bulkStatus, setBulkStatus] = useState("");
   const syncedRef = useRef(false);
 
   // Edit mode fills the form after the first render. Jump to the first stored
@@ -93,49 +105,92 @@ const SessionCalendar = ({
     if (!first) return;
     setSelectedDate(normalized[0].date);
     setMonth(new Date(first.getFullYear(), first.getMonth(), 1));
+    setDefaultTime(defaultTimeFrom(normalized[0]));
+    setBulkStart(normalized[0].start);
+    setBulkEnd(normalized[0].end);
     syncedRef.current = true;
   }, [normalized]);
 
   const byDate = useMemo(() => {
     const map = new Map();
     normalized.forEach((session) => {
-      if (!session.date) return;
-      const list = map.get(session.date) || [];
-      list.push(session);
-      map.set(session.date, list);
+      if (session.date) map.set(session.date, session);
     });
     return map;
   }, [normalized]);
 
   const cells = useMemo(() => monthCells(month), [month]);
   const weekdays = useMemo(() => weekdayLabels(language), [language]);
-  const selectedSessions = sessionsOnDate(normalized, selectedDate);
-  const selectedSummary = summarizeSessions(selectedSessions);
+  const selectedSession = byDate.get(selectedDate) || null;
+  const selectedDuration = selectedSession
+    ? sessionMinutes(selectedSession)
+    : 0;
 
-  const updateSession = (target, patch) => {
+  const bulkStartMinutes = timeToMinutes(bulkStart);
+  const bulkEndMinutes = timeToMinutes(bulkEnd);
+  const bulkValid =
+    bulkStartMinutes !== null &&
+    bulkEndMinutes !== null &&
+    bulkEndMinutes > bulkStartMinutes;
+
+  const rememberTime = (session) => {
+    if (isSessionValid(session)) setDefaultTime(defaultTimeFrom(session));
+  };
+
+  const updateSelected = (patch) => {
+    if (!selectedSession) return;
+    const nextSession = { ...selectedSession, ...patch };
+    setBulkStatus("");
+    rememberTime(nextSession);
     onChange(
       normalized.map((session) =>
-        session === target ? { ...session, ...patch } : session,
+        session.date === selectedSession.date ? nextSession : session,
       ),
     );
   };
 
-  const removeSession = (target) => {
-    onChange(normalized.filter((session) => session !== target));
+  const removeDate = (dateKey) => {
+    setBulkStatus("");
+    onChange(normalized.filter((session) => session.date !== dateKey));
   };
 
-  const addSession = (dateKey) => {
-    const daySessions = sessionsOnDate(normalized, dateKey);
-    const last = daySessions[daySessions.length - 1];
-    const start = last?.end || "09:00";
-    const startMinutes = timeToMinutes(start);
-    const end = minutesToTime((startMinutes ?? 9 * 60) + 60);
-    onChange([...normalized, { date: dateKey, start, end }]);
+  const addDate = (dateKey) => {
+    if (!dateKey || byDate.has(dateKey)) return;
+    setBulkStatus("");
+    onChange([
+      ...normalized,
+      { date: dateKey, start: defaultTime.start, end: defaultTime.end },
+    ]);
   };
 
+  /* Clicking the selected date a second time removes its session. Clicking a
+   * different scheduled date selects it so its time can be edited. */
   const handleDayClick = (dateKey) => {
+    const scheduled = byDate.has(dateKey);
+    if (scheduled && selectedDate === dateKey) {
+      removeDate(dateKey);
+      return;
+    }
     setSelectedDate(dateKey);
-    if (!byDate.has(dateKey)) addSession(dateKey);
+    if (!scheduled) addDate(dateKey);
+  };
+
+  const applyToAll = () => {
+    if (!bulkValid || normalized.length === 0) return;
+    setDefaultTime({ start: bulkStart, end: bulkEnd });
+    setBulkStatus(
+      t("service.schedule.bulkApplied", {
+        time: `${bulkStart} – ${bulkEnd}`,
+        count: normalized.length,
+      }),
+    );
+    onChange(
+      normalized.map((session) => ({
+        ...session,
+        start: bulkStart,
+        end: bulkEnd,
+      })),
+    );
   };
 
   const shiftMonth = (delta) => {
@@ -213,45 +268,42 @@ const SessionCalendar = ({
             if (!cell) {
               return <span key={`blank-${index}`} aria-hidden="true" />;
             }
-            const daySessions = byDate.get(cell.key) || [];
+            const session = byDate.get(cell.key);
             const selected = selectedDate === cell.key;
             const isToday = cell.key === todayKey;
+            const dayLabel = session
+              ? t("service.schedule.dayAria", {
+                  date: formatSessionDate(cell.key, language),
+                  range: formatSessionTimeRange(session),
+                })
+              : t("service.schedule.dayAriaEmpty", {
+                  date: formatSessionDate(cell.key, language),
+                });
             return (
               <button
                 key={cell.key}
                 type="button"
-                aria-pressed={selected}
-                aria-label={
-                  daySessions.length
-                    ? t("service.schedule.dayAria", {
-                        date: formatSessionDate(cell.key, language),
-                        count: daySessions.length,
-                      })
-                    : t("service.schedule.dayAriaEmpty", {
-                        date: formatSessionDate(cell.key, language),
-                      })
-                }
+                data-date={cell.key}
+                aria-label={dayLabel}
+                aria-current={selected ? "true" : undefined}
                 onClick={() => handleDayClick(cell.key)}
-                className={`relative flex min-h-9 flex-col items-center justify-center rounded-lg text-[12px] leading-none transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 sm:min-h-11 ${
-                  selected
+                className={`relative flex min-h-11 flex-col items-center justify-center rounded-lg text-[12px] leading-none transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 ${
+                  selected && session
                     ? "bg-solid font-medium text-white"
-                    : daySessions.length
-                      ? "border border-brand-700/30 bg-brand-50 text-ink-950 hover:border-brand-700"
-                      : "text-ink-600 hover:bg-paper-subtle"
+                    : selected
+                      ? "border border-ink-900 bg-white text-ink-950 ring-1 ring-ink-900"
+                      : session
+                        ? "border border-brand-700/30 bg-brand-50 text-ink-950 hover:border-brand-700"
+                        : "text-ink-600 hover:bg-paper-subtle"
                 } ${isToday && !selected ? "ring-1 ring-ink-300" : ""}`}
               >
                 <span>{cell.day}</span>
-                {daySessions.length > 0 && (
-                  <span className="mt-1 flex h-1 items-center gap-0.5">
-                    {daySessions.slice(0, 3).map((session, dotIndex) => (
-                      <span
-                        key={`${cell.key}-${dotIndex}`}
-                        className={`h-1 w-1 rounded-full ${
-                          selected ? "bg-white/80" : "bg-brand-700"
-                        }`}
-                      />
-                    ))}
-                  </span>
+                {session && (
+                  <span
+                    className={`mt-1 h-1 w-1 rounded-full ${
+                      selected ? "bg-white/80" : "bg-brand-700"
+                    }`}
+                  />
                 )}
               </button>
             );
@@ -259,118 +311,191 @@ const SessionCalendar = ({
         </div>
       </div>
 
+      {normalized.length > 1 && (
+        <div className="mt-3 rounded-lg border border-paper-line bg-white p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="m-0 inline-flex items-center gap-1.5 text-[12px] font-medium text-ink-900">
+              <Repeat size={13} strokeWidth={1.5} aria-hidden="true" />
+              {t("service.schedule.bulkTitle")}
+            </p>
+            <span className="font-mono text-[9.5px] uppercase tracking-[0.06em] text-ink-500">
+              {t("service.schedule.sessionMany", {
+                count: normalized.length,
+              })}
+            </span>
+          </div>
+          <p className="mt-1 text-[11px] leading-relaxed text-ink-500">
+            {t("service.schedule.bulkHint")}
+          </p>
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor={`${idPrefix}-bulk-start`}
+                className="mb-1 block font-mono text-[9px] uppercase tracking-[0.06em] text-ink-500"
+              >
+                {t("service.schedule.startTime")}
+              </label>
+              <input
+                id={`${idPrefix}-bulk-start`}
+                type="time"
+                step="900"
+                value={bulkStart}
+                className="field h-11 py-1 text-[13px]"
+                onChange={(event) => {
+                  setBulkStart(event.target.value);
+                  setBulkStatus("");
+                }}
+              />
+            </div>
+            <div>
+              <label
+                htmlFor={`${idPrefix}-bulk-end`}
+                className="mb-1 block font-mono text-[9px] uppercase tracking-[0.06em] text-ink-500"
+              >
+                {t("service.schedule.endTime")}
+              </label>
+              <input
+                id={`${idPrefix}-bulk-end`}
+                type="time"
+                step="900"
+                value={bulkEnd}
+                aria-invalid={!bulkValid || undefined}
+                className={`field h-11 py-1 text-[13px] ${
+                  bulkValid ? "" : "border-red-400"
+                }`}
+                onChange={(event) => {
+                  setBulkEnd(event.target.value);
+                  setBulkStatus("");
+                }}
+              />
+            </div>
+            <button
+              type="button"
+              onClick={applyToAll}
+              disabled={!bulkValid}
+              className="btn-secondary rounded-lg px-4 text-[12.5px] sm:col-span-2"
+            >
+              {t("service.schedule.applyToAll")}
+            </button>
+          </div>
+          {bulkStatus ? (
+            <p role="status" className="mt-1.5 text-[11px] text-brand-800">
+              {bulkStatus}
+            </p>
+          ) : !bulkValid ? (
+            <p role="alert" className="mt-1.5 text-[11px] text-red-600">
+              {t("service.schedule.invalidTime")}
+            </p>
+          ) : null}
+        </div>
+      )}
+
       <div className="mt-3 rounded-lg border border-paper-line bg-white p-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="m-0 text-[12px] font-medium text-ink-900">
-            {t("service.schedule.selectedDay", {
-              date: formatSessionDate(selectedDate, language, {
-                year: "numeric",
-              }),
-            })}
-          </p>
-          <span className="font-mono text-[9.5px] uppercase tracking-[0.06em] text-ink-500">
-            {selectedSummary.sessionCount
-              ? t("service.schedule.dayTotal", {
-                  hours:
-                    Math.round((selectedSummary.totalMinutes / 60) * 10) / 10,
+            {selectedSession
+              ? t("service.schedule.selectedDay", {
+                  date: formatSessionDate(selectedDate, language, {
+                    year: "numeric",
+                  }),
                 })
-              : t("service.schedule.dayEmpty")}
-          </span>
+              : t("service.schedule.selectedDayEmpty", {
+                  date: formatSessionDate(selectedDate, language, {
+                    year: "numeric",
+                  }),
+                })}
+          </p>
+          {selectedSession && (
+            <span className="font-mono text-[9.5px] uppercase tracking-[0.06em] text-ink-500">
+              {t("service.schedule.dayTotal", {
+                hours: Math.round((selectedDuration / 60) * 10) / 10,
+              })}
+            </span>
+          )}
         </div>
 
-        {selectedSessions.length === 0 ? (
-          <p className="mt-2 text-[11.5px] leading-relaxed text-ink-500">
-            {t("service.schedule.dayEmptyHint")}
-          </p>
-        ) : (
-          <ul className="m-0 mt-2 list-none space-y-2 p-0">
-            {selectedSessions.map((session) => {
-              const duration = sessionMinutes(session);
-              const invalid = duration <= 0;
-              const sessionIndex = normalized.indexOf(session);
-              return (
-                <li
-                  key={`${session.date}-${sessionIndex}`}
-                  className="rounded-lg bg-paper-subtle p-2.5"
+        {selectedSession ? (
+          <div className="mt-2 rounded-lg bg-paper-subtle p-2.5">
+            <div className="grid gap-2 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor={`${idPrefix}-session-start-${selectedSession.date}`}
+                  className="mb-1 block font-mono text-[9px] uppercase tracking-[0.06em] text-ink-500"
                 >
-                  <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
-                    <div>
-                      <label
-                        htmlFor={`${idPrefix}-session-start-${session.date}-${sessionIndex}`}
-                        className="mb-1 block font-mono text-[9px] uppercase tracking-[0.06em] text-ink-500"
-                      >
-                        {t("service.schedule.startTime")}
-                      </label>
-                      <input
-                        id={`${idPrefix}-session-start-${session.date}-${sessionIndex}`}
-                        type="time"
-                        step="900"
-                        className={`field h-11 py-1 text-[13px] ${
-                          invalid ? "border-red-400" : ""
-                        }`}
-                        value={session.start}
-                        aria-invalid={invalid || undefined}
-                        onChange={(event) =>
-                          updateSession(session, { start: event.target.value })
-                        }
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor={`${idPrefix}-session-end-${session.date}-${sessionIndex}`}
-                        className="mb-1 block font-mono text-[9px] uppercase tracking-[0.06em] text-ink-500"
-                      >
-                        {t("service.schedule.endTime")}
-                      </label>
-                      <input
-                        id={`${idPrefix}-session-end-${session.date}-${sessionIndex}`}
-                        type="time"
-                        step="900"
-                        className={`field h-11 py-1 text-[13px] ${
-                          invalid ? "border-red-400" : ""
-                        }`}
-                        value={session.end}
-                        aria-invalid={invalid || undefined}
-                        onChange={(event) =>
-                          updateSession(session, { end: event.target.value })
-                        }
-                      />
-                    </div>
-                    <div className="flex items-center justify-between gap-2 sm:justify-end">
-                      <span className="rounded-full border border-paper-line bg-white px-2 py-1 font-mono text-[9.5px] text-ink-600">
-                        {formatDuration(duration)}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => removeSession(session)}
-                        aria-label={t("service.schedule.removeSession", {
-                          time: formatSessionTimeRange(session),
-                        })}
-                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
-                      >
-                        <Trash2 size={14} strokeWidth={1.5} aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
-                  {invalid && (
-                    <p role="alert" className="mt-1.5 text-[11px] text-red-600">
-                      {t("service.schedule.invalidTime")}
-                    </p>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+                  {t("service.schedule.startTime")}
+                </label>
+                <input
+                  id={`${idPrefix}-session-start-${selectedSession.date}`}
+                  type="time"
+                  step="900"
+                  className={`field h-11 py-1 text-[13px] ${
+                    selectedDuration <= 0 ? "border-red-400" : ""
+                  }`}
+                  value={selectedSession.start}
+                  aria-invalid={selectedDuration <= 0 || undefined}
+                  onChange={(event) =>
+                    updateSelected({ start: event.target.value })
+                  }
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor={`${idPrefix}-session-end-${selectedSession.date}`}
+                  className="mb-1 block font-mono text-[9px] uppercase tracking-[0.06em] text-ink-500"
+                >
+                  {t("service.schedule.endTime")}
+                </label>
+                <input
+                  id={`${idPrefix}-session-end-${selectedSession.date}`}
+                  type="time"
+                  step="900"
+                  className={`field h-11 py-1 text-[13px] ${
+                    selectedDuration <= 0 ? "border-red-400" : ""
+                  }`}
+                  value={selectedSession.end}
+                  aria-invalid={selectedDuration <= 0 || undefined}
+                  onChange={(event) =>
+                    updateSelected({ end: event.target.value })
+                  }
+                />
+              </div>
+            </div>
+            <div className="mt-2 flex items-center justify-between gap-2">
+              <span className="rounded-full border border-paper-line bg-white px-2 py-1 font-mono text-[9.5px] text-ink-600">
+                {formatDuration(selectedDuration)}
+              </span>
+              <button
+                type="button"
+                onClick={() => removeDate(selectedSession.date)}
+                aria-label={t("service.schedule.removeSession", {
+                  time: formatSessionTimeRange(selectedSession),
+                })}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+              >
+                <Trash2 size={14} strokeWidth={1.5} aria-hidden="true" />
+              </button>
+            </div>
+            {selectedDuration <= 0 && (
+              <p role="alert" className="mt-1.5 text-[11px] text-red-600">
+                {t("service.schedule.invalidTime")}
+              </p>
+            )}
+          </div>
+        ) : (
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+            <p className="m-0 max-w-[34ch] text-[11.5px] leading-relaxed text-ink-500">
+              {t("service.schedule.dayEmptyHint")}
+            </p>
+            <button
+              type="button"
+              onClick={() => addDate(selectedDate)}
+              className="inline-flex min-h-9 items-center gap-1.5 text-[11.5px] font-medium text-ink-900 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+            >
+              <Plus size={13} aria-hidden="true" />
+              {t("service.schedule.addSession")}
+            </button>
+          </div>
         )}
-
-        <button
-          type="button"
-          onClick={() => addSession(selectedDate)}
-          className="mt-2 inline-flex min-h-9 items-center gap-1.5 text-[11.5px] font-medium text-ink-900 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
-        >
-          <Plus size={13} aria-hidden="true" />
-          {t("service.schedule.addSession")}
-        </button>
       </div>
 
       {showMeetingLink && (

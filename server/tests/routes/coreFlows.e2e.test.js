@@ -300,6 +300,26 @@ describe("E2E: create and publish a service", () => {
     assert.equal(res.status, 422);
   });
 
+  it("rejects two sessions on the same day", async () => {
+    const provider = await createProvider();
+    const subcategory = await firstSubcategory();
+
+    const res = await createServiceViaApi({
+      provider,
+      subcategory,
+      overrides: {
+        sessions: [
+          { date: "2027-03-04", start: "09:00", end: "10:00" },
+          { date: "2027-03-04", start: "11:00", end: "12:00" },
+        ],
+      },
+    });
+
+    assert.equal(res.status, 422);
+    const error = res.body?.message?.errors?.[0];
+    assert.match(error?.msg ?? "", /only one session/i);
+  });
+
   it("rejects a meeting link without an http(s) protocol", async () => {
     const provider = await createProvider();
     const subcategory = await firstSubcategory();

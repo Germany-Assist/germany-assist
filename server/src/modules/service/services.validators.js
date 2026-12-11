@@ -29,6 +29,7 @@ export const sessionsValidator = [
       if (value.length > 500) {
         throw new Error("A service can have at most 500 sessions");
       }
+      const seenDates = new Set();
       value.forEach((session) => {
         if (
           typeof session?.date !== "string" ||
@@ -36,6 +37,10 @@ export const sessionsValidator = [
         ) {
           throw new Error("Session date must use YYYY-MM-DD");
         }
+        if (seenDates.has(session.date)) {
+          throw new Error("Only one session can be scheduled per day");
+        }
+        seenDates.add(session.date);
         const timePattern = /^([01]\d|2[0-3]):([0-5]\d)$/;
         if (typeof session.start !== "string" || !timePattern.test(session.start)) {
           throw new Error("Session start time must use HH:mm");

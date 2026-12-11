@@ -243,4 +243,29 @@ describe("E2E: course cohort timetable", () => {
     const error = fieldErrors(res)[0];
     assert.match(error.msg, /must end after it starts/);
   });
+
+  it("rejects two sessions on the same cohort day", async () => {
+    const provider = await createProvider({ email: "course-duplicate@e2e.test" });
+    const subcategory = await firstSubcategory();
+    await approveCategory(provider, subcategory);
+
+    const res = await request(app)
+      .post("/api/service/provider")
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send(
+        servicePayload(subcategory, [
+          {
+            ...cohort,
+            sessions: [
+              { date: "2027-03-01", start: "09:00", end: "10:00" },
+              { date: "2027-03-01", start: "11:00", end: "12:00" },
+            ],
+          },
+        ]),
+      );
+
+    assert.equal(res.status, 422, JSON.stringify(res.body));
+    const error = fieldErrors(res)[0];
+    assert.match(error.msg, /one session per day/i);
+  });
 });

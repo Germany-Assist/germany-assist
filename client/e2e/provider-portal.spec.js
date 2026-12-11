@@ -30,17 +30,128 @@ test("provider can schedule individual sessions and sees the total hours", async
   await expect(
     page.getByText(/session calendar/i).first(),
   ).toBeVisible();
-  await page.getByRole("button", { name: /add session/i }).click();
 
+  const calendar = page
+    .getByRole("group", { name: /session calendar/i })
+    .first();
+  const firstDay = calendar.locator("[data-date]").first();
+
+  await firstDay.click();
   await expect(
     page.getByText(/1 session · 1 h total/i).first(),
   ).toBeVisible();
+
+  // Clicking the selected date again unselects the day.
+  await firstDay.click();
+  await expect(
+    page.getByText(/no sessions scheduled/i).first(),
+  ).toBeVisible();
+
+  await firstDay.click();
+  await expect(
+    page.getByText(/1 session · 1 h total/i).first(),
+  ).toBeVisible();
+
   await page
     .getByPlaceholder(/meet\.example\.com/i)
     .fill("https://meet.example.com/relocation-room");
   await expect(
     page.getByPlaceholder(/meet\.example\.com/i),
   ).toHaveValue("https://meet.example.com/relocation-room");
+});
+
+test("provider can apply one time range to every scheduled day", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "provider" });
+  await page.goto("/dashboard/services/new");
+
+  await page
+    .getByRole("button", { name: /^service/i })
+    .first()
+    .click();
+  await page
+    .getByRole("button", { name: /^continue/i })
+    .first()
+    .click();
+
+  const calendar = page
+    .getByRole("group", { name: /session calendar/i })
+    .first();
+  const days = calendar.locator("[data-date]");
+
+  // One session per day: three different days, three sessions.
+  await days.nth(0).click();
+  await days.nth(1).click();
+  await days.nth(2).click();
+  await expect(
+    page.getByText(/3 sessions · 3 h total/i).first(),
+  ).toBeVisible();
+
+  await page.locator("#service-bulk-start").fill("08:15");
+  await page.locator("#service-bulk-end").fill("09:45");
+  await page.getByRole("button", { name: /apply to all days/i }).click();
+
+  await expect(
+    page.getByText(/applied 08:15 – 09:45 to 3 days/i).first(),
+  ).toBeVisible();
+  await expect(page.locator("#service-bulk-start")).toHaveValue("08:15");
+  await expect(
+    page.locator('input[id^="service-session-start-"]'),
+  ).toHaveValue("08:15");
+
+  // Selecting another day keeps its single session; clicking it again removes
+  // that day without touching the others.
+  await days.nth(0).click();
+  await expect(
+    page.locator('input[id^="service-session-start-"]'),
+  ).toHaveValue("08:15");
+  await days.nth(0).click();
+  await expect(
+    page.getByText(/2 sessions · 3 h total/i).first(),
+  ).toBeVisible();
+
+  // The removed day can be scheduled again without creating a duplicate.
+  await days.nth(0).click();
+  await expect(
+    page.getByText(/3 sessions · 4\.5 h total/i).first(),
+  ).toBeVisible();
+  await days.nth(0).click();
+  await expect(
+    page.getByText(/2 sessions · 3 h total/i).first(),
+  ).toBeVisible();
+});
+
+test("provider editing a service sees stored days and can remove one by clicking it", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "provider" });
+  await page.goto("/dashboard/services/srv_1/edit");
+
+  const calendar = page
+    .getByRole("group", { name: /session calendar/i })
+    .first();
+  await expect(calendar).toBeVisible();
+  await expect(
+    page.getByText(/2 sessions · 3 h total/i).first(),
+  ).toBeVisible();
+  await expect(page.getByText(/january 2027/i).first()).toBeVisible();
+
+  await expect(
+    page.locator('input[id^="service-session-start-"]'),
+  ).toHaveValue("09:00");
+  await expect(
+    page.getByRole("button", { name: /apply to all days/i }),
+  ).toBeVisible();
+
+  // The first stored day is selected on load; clicking it again removes it.
+  const firstScheduledDay = calendar
+    .locator('[data-date][aria-current="true"]')
+    .first();
+  await firstScheduledDay.click();
+  await expect(
+    page.getByText(/1 session · 1\.5 h total/i).first(),
+  ).toBeVisible();
 });
 
 test("provider can schedule the exact course days and sees the course hours", async ({
@@ -63,7 +174,10 @@ test("provider can schedule the exact course days and sees the course hours", as
     page.getByText(/no sessions scheduled/i).first(),
   ).toBeVisible();
 
-  await page.getByRole("button", { name: /add session/i }).click();
+  const calendar = page
+    .getByRole("group", { name: /session calendar/i })
+    .first();
+  await calendar.locator("[data-date]").first().click();
 
   await expect(
     page.getByText(/1 session · 1 h total/i).first(),

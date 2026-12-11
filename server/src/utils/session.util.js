@@ -27,9 +27,25 @@ export function normalizeSession(input = {}) {
   };
 }
 
+/**
+ * Normalize the stored list and keep one session per calendar day. Only one
+ * session can be scheduled per date; if legacy data holds duplicates, the
+ * first entry wins. The result is sorted chronologically so totals, review
+ * screens and order timelines stay stable.
+ */
 export function normalizeSessions(value) {
   if (!Array.isArray(value)) return [];
-  return value.map(normalizeSession);
+  const seenDates = new Set();
+  const sessions = [];
+  value.forEach((entry) => {
+    const session = normalizeSession(entry);
+    if (session.date) {
+      if (seenDates.has(session.date)) return;
+      seenDates.add(session.date);
+    }
+    sessions.push(session);
+  });
+  return sessions.sort((a, b) => a.date.localeCompare(b.date));
 }
 
 export function timeToMinutes(value) {
