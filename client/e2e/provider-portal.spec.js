@@ -154,6 +154,43 @@ test("provider editing a service sees stored days and can remove one by clicking
   ).toBeVisible();
 });
 
+test("date and time fields open their picker from anywhere in the field", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    window.__pickerCalls = 0;
+    HTMLInputElement.prototype.showPicker = function showPicker() {
+      window.__pickerCalls += 1;
+    };
+  });
+  await installApiMocks(page, { role: "provider" });
+  await page.goto("/dashboard/services/new");
+
+  await page
+    .getByRole("button", { name: /^course/i })
+    .first()
+    .click();
+  await page
+    .getByRole("button", { name: /^continue/i })
+    .first()
+    .click();
+
+  const pickerCalls = () =>
+    page.evaluate(() => window.__pickerCalls ?? 0);
+
+  // A cohort date field opens from a click in the middle of the field.
+  await page.locator('input[type="date"]').first().click();
+  await expect.poll(pickerCalls).toBe(1);
+
+  // The per-day time field behaves the same way.
+  const calendar = page
+    .getByRole("group", { name: /session calendar/i })
+    .first();
+  await calendar.locator("[data-date]").first().click();
+  await page.locator('input[id^="cohort-0-session-start-"]').click();
+  await expect.poll(pickerCalls).toBe(2);
+});
+
 test("provider can schedule the exact course days and sees the course hours", async ({
   page,
 }) => {

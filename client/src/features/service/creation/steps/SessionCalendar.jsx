@@ -9,6 +9,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useLanguage, useT } from "../../../../i18n/index.jsx";
+import PickerInput from "../../../../components/ui/PickerInput";
 import {
   dateFromKey,
   formatDuration,
@@ -335,7 +336,7 @@ const SessionCalendar = ({
               >
                 {t("service.schedule.startTime")}
               </label>
-              <input
+              <PickerInput
                 id={`${idPrefix}-bulk-start`}
                 type="time"
                 step="900"
@@ -354,7 +355,7 @@ const SessionCalendar = ({
               >
                 {t("service.schedule.endTime")}
               </label>
-              <input
+              <PickerInput
                 id={`${idPrefix}-bulk-end`}
                 type="time"
                 step="900"
@@ -424,7 +425,7 @@ const SessionCalendar = ({
                 >
                   {t("service.schedule.startTime")}
                 </label>
-                <input
+                <PickerInput
                   id={`${idPrefix}-session-start-${selectedSession.date}`}
                   type="time"
                   step="900"
@@ -445,7 +446,7 @@ const SessionCalendar = ({
                 >
                   {t("service.schedule.endTime")}
                 </label>
-                <input
+                <PickerInput
                   id={`${idPrefix}-session-end-${selectedSession.date}`}
                   type="time"
                   step="900"

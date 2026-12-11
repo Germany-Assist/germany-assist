@@ -1,6 +1,7 @@
 import React from "react";
 import { Plus, Trash2, Users, Clock, Banknote } from "lucide-react";
 import SessionCalendar from "./SessionCalendar";
+import PickerInput from "../../../../components/ui/PickerInput";
 import { useT } from "../../../../i18n/index.jsx";
 import {
   formatHours,
@@ -215,12 +216,12 @@ const PricingFields = ({ data, onUpdate, priceLocked = false }) => {
                 </div>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block font-mono text-[9.5px] uppercase tracking-[0.08em] text-ink-500">
                     {t("service.create.pricing.start")}
                   </label>
-                  <input
+                  <PickerInput
                     type="date"
                     className="field text-[13px]"
                     value={item.startDate}
@@ -233,7 +234,7 @@ const PricingFields = ({ data, onUpdate, priceLocked = false }) => {
                   <label className="mb-1 block font-mono text-[9.5px] uppercase tracking-[0.08em] text-ink-500">
                     {t("service.create.pricing.end")}
                   </label>
-                  <input
+                  <PickerInput
                     type="date"
                     className="field text-[13px]"
                     value={item.endDate}
@@ -242,11 +243,11 @@ const PricingFields = ({ data, onUpdate, priceLocked = false }) => {
                     }
                   />
                 </div>
-                <div>
+                <div className="sm:col-span-2">
                   <label className="mb-1 block font-mono text-[9.5px] uppercase tracking-[0.08em] text-ink-500">
                     {t("service.create.details.registrationDeadline")}
                   </label>
-                  <input
+                  <PickerInput
                     type="date"
                     className="field text-[13px]"
                     value={item.deadlineDate}
