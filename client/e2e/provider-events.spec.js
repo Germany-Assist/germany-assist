@@ -42,6 +42,64 @@ test("provider event form omits untouched optional fields", async ({ page }) => 
   expect(payload.recordingUrl).toBeUndefined();
 });
 
+test("provider event registration deadline defaults to the day before", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "provider" });
+  await page.goto("/dashboard/events");
+  await page.getByRole("button", { name: /create event/i }).first().click();
+
+  const eventDate = page.getByLabel(/^event date/i);
+  const deadline = page.getByLabel(/^registration deadline/i);
+
+  await eventDate.fill("2027-05-20");
+  await expect(deadline).toHaveValue("2027-05-19");
+  await expect(deadline).toHaveAttribute("max", "2027-05-19");
+
+  // The provider can override the default with an earlier date.
+  await deadline.fill("2027-05-01");
+  await expect(deadline).toHaveValue("2027-05-01");
+
+  // Moving the event date re-applies the day-before default.
+  await eventDate.fill("2027-06-10");
+  await expect(deadline).toHaveValue("2027-06-09");
+  await expect(deadline).toHaveAttribute("max", "2027-06-09");
+});
+
+test("provider event deadline cannot be on or after the event date", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "provider" });
+
+  let posted = false;
+  await page.route("**/api/events/provider", async (route) => {
+    if (route.request().method() !== "POST") return route.fallback();
+    posted = true;
+    await route.fallback();
+  });
+
+  await page.goto("/dashboard/events");
+  await page.getByRole("button", { name: /create event/i }).first().click();
+
+  await page.getByLabel(/^title/i).fill("Student visa clinic");
+  await page.getByLabel(/^description/i).fill(DESCRIPTION);
+  await page.getByLabel(/^event date/i).fill("2027-05-20");
+  await page.getByLabel(/^registration deadline/i).fill("2027-05-20");
+  await page.getByLabel(/^capacity/i).fill("40");
+  await page
+    .getByLabel(/^join link/i)
+    .fill("https://meet.google.com/abc-defg-hij");
+
+  await page.getByRole("button", { name: /publish event/i }).click();
+
+  await expect(
+    page.getByText(
+      /registration deadline must be earlier than the event date/i,
+    ),
+  ).toBeVisible();
+  expect(posted).toBe(false);
+});
+
 test("provider event form shows the field message returned by the API", async ({
   page,
 }) => {

@@ -1,6 +1,7 @@
 import {
   AlertCircle,
   Briefcase,
+  Calendar,
   LayoutDashboard,
   MessageSquare,
   Settings,
@@ -150,6 +151,31 @@ export const providerDocsConfig = {
           ],
           link: { to: "/dashboard/orders" },
           noteKey: "provider.docs.orders.note",
+        },
+        {
+          id: "events",
+          icon: Calendar,
+          titleKey: "provider.docs.events.title",
+          summaryKey: "provider.docs.events.summary",
+          steps: [
+            step(
+              "events-1",
+              "provider.docs.events.s1Title",
+              "provider.docs.events.s1Text",
+            ),
+            step(
+              "events-2",
+              "provider.docs.events.s2Title",
+              "provider.docs.events.s2Text",
+            ),
+            step(
+              "events-3",
+              "provider.docs.events.s3Title",
+              "provider.docs.events.s3Text",
+            ),
+          ],
+          link: { to: "/dashboard/events" },
+          noteKey: "provider.docs.events.note",
         },
         {
           id: "messages",

@@ -697,7 +697,7 @@ const messages = {
 
   // Events
   "provider.events.subtitle":
-    "Kostenlose Live-Sitzungen des Germany-Assist-Teams. Aufzeichnungen erscheinen in deinem Veranstaltungsarchiv, sobald sie veröffentlicht werden.",
+    "Kostenlose Live-Sitzungen, die du für deine Kunden veröffentlichst. Aufzeichnungen erscheinen in deinem Veranstaltungsarchiv, sobald du sie veröffentlichst.",
   "provider.events.library": "Veranstaltungsarchiv",
   "provider.events.created": "Veranstaltung erfolgreich veröffentlicht.",
   "provider.events.create": "Veranstaltung erstellen",
@@ -710,6 +710,10 @@ const messages = {
   "provider.events.dateLabel": "Veranstaltungsdatum",
   "provider.events.startLabel": "Startzeit",
   "provider.events.deadlineLabel": "Anmeldeschluss",
+  "provider.events.deadlineHint":
+    "Wird auf den Tag vor dem Veranstaltungsdatum gesetzt. Du kannst den Anmeldeschluss ändern, er muss aber vor dem Veranstaltungsdatum liegen.",
+  "provider.events.deadlineAfterDate":
+    "Der Anmeldeschluss muss vor dem Veranstaltungsdatum liegen.",
   "provider.events.capacityLabel": "Kapazität",
   "provider.events.linkLabel": "Teilnahmelink",
   "provider.events.linkHint": "Der Link wird nur an registrierte Teilnehmende gesendet.",
@@ -722,7 +726,7 @@ const messages = {
   "provider.verification.fileTooLargeNamed": "{name} ist größer als 5 MB.",
   "provider.verification.selectedCount": "{count} Dokument(e) zum Hochladen bereit",
   "provider.events.info":
-    "Veranstaltungen werden von Germany-Assist-Admins erstellt und verwaltet. Du kannst den Zeitplan durchsuchen und Veranstaltungslinks mit deinen Kunden teilen.",
+    "Erstelle und verwalte hier deine eigenen Veranstaltungen. Teilnehmende registrieren sich über Germany Assist und erhalten den Teilnahmelink nach der Anmeldung.",
   "provider.events.openRegistration": "Offen für Anmeldungen",
   "provider.events.recordingsAvailable": "Aufzeichnungen verfügbar",
   "provider.events.loading": "Veranstaltungen werden geladen…",
@@ -1149,6 +1153,21 @@ const messages = {
     "Eine abgeschlossene Bestellung behält Titel und Status Abgeschlossen in dieser Liste. Die Bestätigung des Kunden gibt die Netto-Auszahlung frei, die in Finanzen erscheint.",
   "provider.docs.orders.note":
     "Zeitplan-Bestellungen verlinken aus derselben Zeile direkt in den Kohorten-Arbeitsbereich.",
+
+  "provider.docs.events.title": "Veranstaltung veröffentlichen und durchführen",
+  "provider.docs.events.summary":
+    "Erstelle eine kostenlose Live-Sitzung, verwalte Anmeldungen und veröffentliche die Aufzeichnung.",
+  "provider.docs.events.s1Title": "Erstelle die Veranstaltung.",
+  "provider.docs.events.s1Text":
+    "Wähle Veranstaltung erstellen und ergänze Titel, eine Beschreibung mit mindestens 100 Zeichen, optional ein Vorschaubild und die Kapazität.",
+  "provider.docs.events.s2Title": "Plane sie.",
+  "provider.docs.events.s2Text":
+    "Wähle Veranstaltungsdatum und Startzeit. Der Anmeldeschluss wird auf den Tag vor dem Veranstaltungsdatum gesetzt; du kannst ihn ändern, er muss aber vor dem Veranstaltungsdatum bleiben. Füge den Teilnahmelink hinzu, den registrierte Teilnehmende erhalten.",
+  "provider.docs.events.s3Title": "Verwalte die Sitzung.",
+  "provider.docs.events.s3Text":
+    "Öffne die Veranstaltung, um Anmeldungen zu sehen oder Details zu bearbeiten. Veröffentliche nach der Sitzung die Aufzeichnungs-URL; Teilnehmende sehen sie erst, wenn sie gespeichert ist.",
+  "provider.docs.events.note":
+    "Veranstaltungen sind kostenlos. Jede Sitzung wird aufgezeichnet, und die Aufzeichnung kann nicht deaktiviert werden.",
 
   "provider.docs.messages.title": "Mit Kunden sprechen",
   "provider.docs.messages.summary":
