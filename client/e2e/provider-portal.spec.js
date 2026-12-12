@@ -229,67 +229,6 @@ test("provider can schedule the exact course days and sees the course hours", as
   await expect(dateInputs.nth(1)).not.toHaveValue("");
 });
 
-test("course registration deadline defaults to the day before the start", async ({
-  page,
-}) => {
-  await installApiMocks(page, { role: "provider" });
-  await page.goto("/dashboard/services/new");
-
-  await page
-    .getByRole("button", { name: /^course/i })
-    .first()
-    .click();
-  await page
-    .getByRole("button", { name: /^continue/i })
-    .first()
-    .click();
-
-  const dateInputs = page.locator('input[type="date"]');
-  const startDate = dateInputs.nth(0);
-  const deadline = dateInputs.nth(2);
-
-  await startDate.fill("2027-05-20");
-  await expect(deadline).toHaveValue("2027-05-19");
-  await expect(deadline).toHaveAttribute("max", "2027-05-19");
-
-  // The provider can override the default with an earlier date.
-  await deadline.fill("2027-05-01");
-  await expect(deadline).toHaveValue("2027-05-01");
-
-  // Moving the course start re-applies the day-before default.
-  await startDate.fill("2027-06-10");
-  await expect(deadline).toHaveValue("2027-06-09");
-  await expect(deadline).toHaveAttribute("max", "2027-06-09");
-});
-
-test("course registration deadline cannot be set on or after the start", async ({
-  page,
-}) => {
-  await installApiMocks(page, { role: "provider" });
-  await page.goto("/dashboard/services/new");
-
-  await page
-    .getByRole("button", { name: /^course/i })
-    .first()
-    .click();
-  await page
-    .getByRole("button", { name: /^continue/i })
-    .first()
-    .click();
-
-  const dateInputs = page.locator('input[type="date"]');
-  await dateInputs.nth(0).fill("2027-05-20");
-  await dateInputs.nth(2).fill("2027-05-20");
-
-  await page
-    .getByRole("button", { name: /continue to review/i })
-    .click();
-
-  await expect(
-    page.getByText(/registration deadline before the start date/i).first(),
-  ).toBeVisible();
-});
-
 test("verification centre uses real data instead of mock documents", async ({ page }) => {
   await installApiMocks(page, { role: "provider" });
   await page.goto("/dashboard/verification");

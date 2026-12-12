@@ -122,14 +122,6 @@ export function dateFromKey(key) {
   return new Date(year, month - 1, day);
 }
 
-/** Move a YYYY-MM-DD key by whole days without crossing a timezone. */
-export function shiftDateKey(key, days) {
-  const date = dateFromKey(key);
-  if (!date) return "";
-  date.setDate(date.getDate() + Number(days || 0));
-  return toDateKey(date);
-}
-
 export function formatSessionDate(key, language = "en", options = {}) {
   const date = dateFromKey(key);
   if (!date) return "—";
