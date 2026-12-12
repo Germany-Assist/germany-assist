@@ -227,6 +227,15 @@ test("provider can schedule the exact course days and sees the course hours", as
   const dateInputs = page.locator('input[type="date"]');
   await expect(dateInputs.nth(0)).not.toHaveValue("");
   await expect(dateInputs.nth(1)).not.toHaveValue("");
+
+  // The registration deadline defaults to the day before the start and cannot
+  // be set on or after it.
+  const startValue = await dateInputs.nth(0).inputValue();
+  const dayBeforeStart = new Date(`${startValue}T00:00:00Z`);
+  dayBeforeStart.setUTCDate(dayBeforeStart.getUTCDate() - 1);
+  const expectedDeadline = dayBeforeStart.toISOString().slice(0, 10);
+  await expect(dateInputs.nth(2)).toHaveValue(expectedDeadline);
+  await expect(dateInputs.nth(2)).toHaveAttribute("max", expectedDeadline);
 });
 
 test("verification centre uses real data instead of mock documents", async ({ page }) => {
