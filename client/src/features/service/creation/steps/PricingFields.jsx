@@ -4,24 +4,11 @@ import SessionCalendar from "./SessionCalendar";
 import PickerInput from "../../../../components/ui/PickerInput";
 import { useT } from "../../../../i18n/index.jsx";
 import {
-  dateFromKey,
   formatHours,
   isSessionValid,
   sessionCountLabel,
   summarizeSessions,
-  toDateKey,
 } from "../../sessions";
-
-/**
- * Shift a YYYY-MM-DD key by a number of days without leaving the local
- * calendar (a plain Date arithmetic would drift across DST boundaries).
- */
-const shiftDateKey = (key, days) => {
-  const date = dateFromKey(key);
-  if (!date) return "";
-  date.setDate(date.getDate() + days);
-  return toDateKey(date);
-};
 
 /**
  * Price + capacity fields for the selected listing type.
@@ -90,13 +77,7 @@ const PricingFields = ({ data, onUpdate, priceLocked = false }) => {
       .map((session) => session.date)
       .sort();
     if (dates.length > 0) {
-      const startDate = dates[0];
-      // Only re-derive the deadline when the course start actually moved, so
-      // editing a session time does not overwrite a hand-picked deadline.
-      if (startDate !== items[index]?.startDate) {
-        patch.deadlineDate = shiftDateKey(startDate, -1);
-      }
-      patch.startDate = startDate;
+      patch.startDate = dates[0];
       patch.endDate = dates[dates.length - 1];
     }
     updateItem(index, patch);
@@ -244,16 +225,9 @@ const PricingFields = ({ data, onUpdate, priceLocked = false }) => {
                     type="date"
                     className="field text-[13px]"
                     value={item.startDate}
-                    onChange={(e) => {
-                      const startDate = e.target.value;
-                      const patch = { startDate };
-                      // The deadline is derived from the start day but stays
-                      // editable; it can never land on or after that day.
-                      if (startDate) {
-                        patch.deadlineDate = shiftDateKey(startDate, -1);
-                      }
-                      updateItem(index, patch);
-                    }}
+                    onChange={(e) =>
+                      updateItem(index, { startDate: e.target.value })
+                    }
                   />
                 </div>
                 <div>
@@ -276,19 +250,11 @@ const PricingFields = ({ data, onUpdate, priceLocked = false }) => {
                   <PickerInput
                     type="date"
                     className="field text-[13px]"
-                    max={
-                      item.startDate
-                        ? shiftDateKey(item.startDate, -1)
-                        : undefined
-                    }
                     value={item.deadlineDate}
                     onChange={(e) =>
                       updateItem(index, { deadlineDate: e.target.value })
                     }
                   />
-                  <p className="mt-1 text-[11px] leading-relaxed text-ink-500">
-                    {t("service.create.details.registrationDeadlineHint")}
-                  </p>
                 </div>
               </div>
 

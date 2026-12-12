@@ -102,9 +102,6 @@ const StepDetails = ({
             !timeline.startDate ||
             !timeline.endDate ||
             !timeline.deadlineDate ||
-            (timeline.startDate &&
-              String(timeline.deadlineDate).slice(0, 10) >=
-                String(timeline.startDate).slice(0, 10)) ||
             new Date(timeline.endDate) < new Date(timeline.startDate) ||
             (timeline.sessions || []).some(
               (session) =>

@@ -392,8 +392,6 @@ const messages = {
   "service.create.details.deadlinePlaceholder": "z. B. 3",
   "service.create.details.maxParticipants": "Max. Teilnehmer",
   "service.create.details.registrationDeadline": "Anmeldefrist",
-  "service.create.details.registrationDeadlineHint":
-    "Wird automatisch auf einen Tag vor dem Startdatum gesetzt. Du kannst sie ändern, sie muss aber vor Kursbeginn liegen.",
   "service.create.details.packageRequired":
     "Füge mindestens ein Paket hinzu.",
   "service.create.details.packageInvalid":
@@ -401,7 +399,7 @@ const messages = {
   "service.create.details.cohortRequired":
     "Füge mindestens einen Durchgang hinzu.",
   "service.create.details.cohortInvalid":
-    "Jeder Durchgang braucht einen Namen, einen Preis, eine Teilnehmergrenze, gültige Termine (Anmeldefrist vor Start, Ende nach Start) und vollständige Sitzungszeiten.",
+    "Jeder Durchgang braucht einen Namen, einen Preis, eine Teilnehmergrenze, gültige Termine (Ende nach Start) und vollständige Sitzungszeiten.",
   "service.create.details.descriptionSection":
     "Beschreibung und Anforderungen",
   "service.create.details.descriptionTooShort":

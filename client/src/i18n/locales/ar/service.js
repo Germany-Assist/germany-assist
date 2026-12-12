@@ -376,14 +376,12 @@ const messages = {
   "service.create.details.deadlinePlaceholder": "مثال: 3",
   "service.create.details.maxParticipants": "الحد الأقصى للمشاركين",
   "service.create.details.registrationDeadline": "آخر موعد للتسجيل",
-  "service.create.details.registrationDeadlineHint":
-    "يُضبط تلقائيًا قبل يوم واحد من تاريخ البدء. يمكنك تغييره، لكن يجب أن يكون قبل بدء الدورة.",
   "service.create.details.packageRequired": "أضف باقة واحدة على الأقل.",
   "service.create.details.packageInvalid":
     "كل باقة تحتاج إلى اسم وسعر أكبر من صفر ومدة تسليم.",
   "service.create.details.cohortRequired": "أضف دفعة واحدة على الأقل.",
   "service.create.details.cohortInvalid":
-    "كل دفعة تحتاج إلى اسم وسعر وحد للمقاعد وتواريخ صحيحة (موعد التسجيل قبل البدء والنهاية بعد البداية) وأوقات جلسات كاملة.",
+    "كل دفعة تحتاج إلى اسم وسعر وحد للمقاعد وتواريخ صحيحة (النهاية بعد البداية) وأوقات جلسات كاملة.",
   "service.create.details.descriptionSection": "الوصف والمتطلبات",
   "service.create.details.descriptionTooShort":
     "يجب ألا يقل الوصف عن {min} حرفًا.",
