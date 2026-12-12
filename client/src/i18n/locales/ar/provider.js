@@ -676,7 +676,7 @@ const messages = {
 
   // Events
   "provider.events.subtitle":
-    "جلسات مباشرة مجانية تنشرها لعملائك. تظهر تسجيلات الجلسات في مكتبة فعالياتك عند نشرها.",
+    "جلسات مباشرة مجانية ينشرها فريق Germany Assist. تظهر التسجيلات في مكتبة فعالياتك عند نشرها.",
   "provider.events.library": "مكتبة الفعاليات",
   "provider.events.created": "تم نشر الفعالية بنجاح.",
   "provider.events.create": "إنشاء فعالية",
@@ -689,10 +689,6 @@ const messages = {
   "provider.events.dateLabel": "تاريخ الفعالية",
   "provider.events.startLabel": "وقت البدء",
   "provider.events.deadlineLabel": "آخر موعد للتسجيل",
-  "provider.events.deadlineHint":
-    "يُضبط تلقائيًا على اليوم السابق لتاريخ الفعالية. يمكنك تغييره، لكن يجب أن يسبق تاريخ الفعالية.",
-  "provider.events.deadlineAfterDate":
-    "يجب أن يسبق آخر موعد للتسجيل تاريخ الفعالية.",
   "provider.events.capacityLabel": "السعة",
   "provider.events.linkLabel": "رابط الانضمام",
   "provider.events.linkHint": "يُرسل الرابط فقط إلى المسجّلين.",
@@ -705,7 +701,7 @@ const messages = {
   "provider.verification.fileTooLargeNamed": "{name} أكبر من ٥ ميغابايت.",
   "provider.verification.selectedCount": "{count} مستند(ات) جاهزة للرفع",
   "provider.events.info":
-    "أنشئ فعالياتك وأدرها من هنا. يسجّل الحضور عبر Germany Assist ويستلمون رابط الانضمام بعد التسجيل.",
+    "تُنشأ الفعاليات وتُدار من قِبل مسؤولي Germany Assist. يمكنك تصفح الجدول ومشاركة روابط الفعاليات مع عملائك.",
   "provider.events.openRegistration": "مفتوح للتسجيل",
   "provider.events.recordingsAvailable": "التسجيلات متاحة",
   "provider.events.loading": "جارٍ تحميل الفعاليات…",
@@ -1126,21 +1122,6 @@ const messages = {
     "يحتفظ الطلب المكتمل بعنوانه وحالة «مكتمل» في هذه القائمة. تأكيد العميل يحرّر صافي الدفعة الذي يظهر في المالية.",
   "provider.docs.orders.note":
     "طلبات الجداول الزمنية تربط مباشرة بمساحة عمل المجموعة من الصف نفسه.",
-
-  "provider.docs.events.title": "نشر فعالية وإدارتها",
-  "provider.docs.events.summary":
-    "أنشئ جلسة مباشرة مجانية، وأدر المشاركات وانشر تسجيل الجلسة.",
-  "provider.docs.events.s1Title": "أنشئ الفعالية.",
-  "provider.docs.events.s1Text":
-    "اختر إنشاء فعالية، ثم أضف العنوان ووصفًا لا يقل عن ١٠٠ حرف وصورة مصغّرة اختيارية والسعة.",
-  "provider.docs.events.s2Title": "جدولها.",
-  "provider.docs.events.s2Text":
-    "اختر تاريخ الفعالية ووقت البدء. يُضبط آخر موعد للتسجيل على اليوم السابق لتاريخ الفعالية؛ يمكنك تغييره، لكن يجب أن يبقى قبل تاريخ الفعالية. أضف رابط الانضمام الذي يستلمه المسجّلون.",
-  "provider.docs.events.s3Title": "أدر الجلسة.",
-  "provider.docs.events.s3Text":
-    "افتح الفعالية لعرض المشاركات أو تعديل التفاصيل. بعد الجلسة، انشر رابط تسجيل الجلسة؛ لا يراه الحضور إلا بعد حفظه.",
-  "provider.docs.events.note":
-    "الفعاليات مجانية. تُسجَّل كل جلسة ولا يمكن تعطيل تسجيل الجلسة.",
 
   "provider.docs.messages.title": "تحدث مع العملاء",
   "provider.docs.messages.summary":

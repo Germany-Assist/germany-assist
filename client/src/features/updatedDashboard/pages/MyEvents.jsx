@@ -19,7 +19,6 @@ import {
   updateProviderEvent,
 } from "../../../api/providerPortalApi";
 import EventRegistrationModal from "../../events/EventRegistrationModal";
-import { shiftDateKey } from "../../service/sessions";
 import { useT } from "../../../i18n";
 import {
   PageHeader,
@@ -78,9 +77,6 @@ const EMPTY_EVENT_FORM = {
   isRecorded: true,
   recordingUrl: "",
 };
-
-/** The registration deadline defaults to the day before the event. */
-const defaultDeadline = (eventDate) => shiftDateKey(eventDate, -1);
 
 const OPTIONAL_EVENT_FIELDS = [
   "thumbnail",
@@ -193,30 +189,9 @@ export default function MyEvents() {
   );
 
   const updateEventForm = (key, value) =>
-    setEventForm((current) => {
-      const next = { ...current, [key]: value };
-      if (key === "eventDate" && value) {
-        next.registrationDeadline = defaultDeadline(value);
-      }
-      return next;
-    });
-
-  const deadlineError = (form) =>
-    form.eventDate &&
-    form.registrationDeadline &&
-    form.registrationDeadline >= form.eventDate
-      ? t(
-          "provider.events.deadlineAfterDate",
-          "The registration deadline must be earlier than the event date.",
-        )
-      : null;
+    setEventForm((current) => ({ ...current, [key]: value }));
 
   const createEvent = async () => {
-    const dateError = deadlineError(eventForm);
-    if (dateError) {
-      showSnack(dateError, "error");
-      return;
-    }
     setSavingEvent(true);
     try {
       await createProviderEvent(eventToPayload(eventForm));
@@ -237,21 +212,10 @@ export default function MyEvents() {
   };
 
   const updateEditForm = (key, value) =>
-    setEditForm((current) => {
-      const next = { ...current, [key]: value };
-      if (key === "eventDate" && value) {
-        next.registrationDeadline = defaultDeadline(value);
-      }
-      return next;
-    });
+    setEditForm((current) => ({ ...current, [key]: value }));
 
   const saveEdit = async () => {
     if (!editTarget) return;
-    const dateError = deadlineError(editForm);
-    if (dateError) {
-      showSnack(dateError, "error");
-      return;
-    }
     setSavingEdit(true);
     try {
       const payload = eventToPayload(editForm);
@@ -730,15 +694,10 @@ export default function MyEvents() {
                 "provider.events.deadlineLabel",
                 "Registration deadline",
               )}
-              hint={t(
-                "provider.events.deadlineHint",
-                "Set to the day before the event date. You can change it, but it must be earlier than the event date.",
-              )}
               required
             >
               <Input
                 type="date"
-                max={defaultDeadline(eventForm.eventDate) || undefined}
                 value={eventForm.registrationDeadline}
                 onChange={(event) =>
                   updateEventForm("registrationDeadline", event.target.value)
@@ -882,15 +841,10 @@ export default function MyEvents() {
                 "provider.events.deadlineLabel",
                 "Registration deadline",
               )}
-              hint={t(
-                "provider.events.deadlineHint",
-                "Set to the day before the event date. You can change it, but it must be earlier than the event date.",
-              )}
               required
             >
               <Input
                 type="date"
-                max={defaultDeadline(editForm.eventDate) || undefined}
                 value={editForm.registrationDeadline}
                 onChange={(event) =>
                   updateEditForm("registrationDeadline", event.target.value)

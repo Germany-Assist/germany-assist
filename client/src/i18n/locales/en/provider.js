@@ -674,7 +674,7 @@ const messages = {
 
   // Events
   "provider.events.subtitle":
-    "Free live sessions you publish for your clients. Recordings appear in your event library when you publish them.",
+    "Free live sessions published by the Germany Assist team. Recordings appear in your event library when they are published.",
   "provider.events.library": "Event library",
   "provider.events.created": "Event published successfully.",
   "provider.events.create": "Create event",
@@ -687,10 +687,6 @@ const messages = {
   "provider.events.dateLabel": "Event date",
   "provider.events.startLabel": "Start time",
   "provider.events.deadlineLabel": "Registration deadline",
-  "provider.events.deadlineHint":
-    "Set to the day before the event date. You can change it, but it must be earlier than the event date.",
-  "provider.events.deadlineAfterDate":
-    "The registration deadline must be earlier than the event date.",
   "provider.events.capacityLabel": "Capacity",
   "provider.events.linkLabel": "Join link",
   "provider.events.linkHint": "The link is only sent to registered attendees.",
@@ -703,7 +699,7 @@ const messages = {
   "provider.verification.fileTooLargeNamed": "{name} is larger than 5 MB.",
   "provider.verification.selectedCount": "{count} document(s) ready to upload",
   "provider.events.info":
-    "Create and manage your own events here. Attendees register through Germany Assist and receive the join link after registering.",
+    "Events are created and managed by Germany Assist admins. You can browse the schedule and share event links with your clients.",
   "provider.events.openRegistration": "Open for registration",
   "provider.events.recordingsAvailable": "Recordings available",
   "provider.events.loading": "Loading events…",
@@ -1128,21 +1124,6 @@ const messages = {
     "A completed order keeps its title and Completed status in this list. The client's confirmation releases the net payout, which appears in Finance.",
   "provider.docs.orders.note":
     "Timeline orders link straight to their cohort workspace from the same row.",
-
-  "provider.docs.events.title": "Publish and run an event",
-  "provider.docs.events.summary":
-    "Create a free live session, manage registrations and publish the recording.",
-  "provider.docs.events.s1Title": "Create the event.",
-  "provider.docs.events.s1Text":
-    "Select Create event, then add the title, a description of at least 100 characters, an optional thumbnail and the capacity.",
-  "provider.docs.events.s2Title": "Schedule it.",
-  "provider.docs.events.s2Text":
-    "Pick the event date and start time. The registration deadline is set to the day before the event date; you can change it, but it must stay before the event date. Add the join link that registered attendees receive.",
-  "provider.docs.events.s3Title": "Manage the session.",
-  "provider.docs.events.s3Text":
-    "Open the event to see registrations or edit the details. After the session, publish the recording URL; attendees only see it once it is saved.",
-  "provider.docs.events.note":
-    "Events are free. Every session is recorded and recording cannot be turned off.",
 
   "provider.docs.messages.title": "Talk to clients",
   "provider.docs.messages.summary":
