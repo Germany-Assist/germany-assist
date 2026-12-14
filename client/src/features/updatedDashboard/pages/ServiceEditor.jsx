@@ -72,7 +72,7 @@ export default function ServiceEditor() {
         }
       />
 
-      <ErrorBox>{error}</ErrorBox>
+      {error && !isEditMode && <ErrorBox>{error}</ErrorBox>}
 
       {loading ? (
         <Loading label={t("provider.serviceEditor.loading")} />
@@ -88,6 +88,26 @@ export default function ServiceEditor() {
                   {t("provider.serviceEditor.back")}
                 </Button>
               </Link>
+            }
+          />
+        </Card>
+      ) : error ? (
+        <Card>
+          <EmptyState
+            icon={Briefcase}
+            title={t("provider.serviceEditor.loadErrorTitle")}
+            text={error}
+            action={
+              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", justifyContent: "center" }}>
+                <Button variant="secondary" icon={RefreshCw} onClick={load}>
+                  {t("common.retry")}
+                </Button>
+                <Link to="/dashboard/services">
+                  <Button variant="secondary" icon={ArrowLeft}>
+                    {t("provider.serviceEditor.back")}
+                  </Button>
+                </Link>
+              </div>
             }
           />
         </Card>
@@ -123,6 +143,7 @@ export default function ServiceEditor() {
           <ServiceWizard
             initialData={isEditMode ? service : null}
             isEditMode={isEditMode}
+            priceLocked={Boolean(isEditMode && service?.priceLocked)}
           />
         </Card>
       )}

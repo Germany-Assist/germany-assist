@@ -54,6 +54,29 @@ transition, permission or button label:
 
 A feature is not finished until its manual entry is correct.
 
+## Changelog is automatic — never wait to be asked
+
+Every push to `main` must update the platform changelog at
+`server/src/modules/changelog/changelog.json`. Load the `changelog` skill and
+follow it without waiting for the user to remind you in this or any future
+session.
+
+- Add the release entry **before** committing and pushing: CI runs
+  `npm run eval:changelog` before staging and blocks the deploy if the push does
+  not update the changelog or the newest entry does not represent `HEAD`.
+- Write entries for a busy admin: plain-language title, outcome-focused
+  summary, concrete user-visible highlights, real app routes in `where`, and
+  real changed files in `sourceLinks`.
+- After the first push succeeds, update the shipped entry (or entries) with the
+  deployed commit's short SHA in `commit`, commit that post-push changelog
+  update, and push it to `main` so the ledger links to the release that shipped.
+- The local `pre-push` hook in `.githooks/pre-push` enforces changelog coverage
+  for `main`. If the hook path is not configured in a fresh clone, run
+  `git config core.hooksPath .githooks`.
+
+Do not ship a dashboard, API, copy or workflow change without the matching
+changelog entry, even when the user does not mention the changelog.
+
 ## Delivery policy — always commit, push and deploy
 
 Every code change in this repository is finished only when it is verified,

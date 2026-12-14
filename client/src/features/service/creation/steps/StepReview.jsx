@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useState } from "react";
 import { ChevronLeft, FileText, Image as ImageIcon, Send } from "lucide-react";
 import { useLanguage, useT } from "../../../../i18n/index.jsx";
+import { Modal } from "../../../updatedDashboard/ui";
 import { hasCoverImage, isVideoAsset } from "../listingOptions";
 import {
   formatHours,
@@ -53,11 +54,14 @@ const StepReview = ({
   onBack,
   onSubmit,
   isEditMode = false,
+  currentStatus = "draft",
   submitting = false,
 }) => {
   const t = useT();
   const { language } = useLanguage();
+  const [confirmLiveReview, setConfirmLiveReview] = useState(false);
   const isService = data.type === "oneTime";
+  const isLive = isEditMode && currentStatus === "approved";
 
   const category = categories.find((item) => item.id === data.category);
   const subcategory = subcategories.find((item) => item.id === data.subcategory);
@@ -243,26 +247,76 @@ const StepReview = ({
             type="button"
             disabled={submitting}
             onClick={() => onSubmit("draft")}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-paper-line bg-white px-5 text-[13px] font-medium text-ink-700 transition-colors hover:border-ink-300 disabled:opacity-40"
+            className={
+              isLive
+                ? "btn-primary order-1 disabled:opacity-40 sm:order-2"
+                : "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-paper-line bg-white px-5 text-[13px] font-medium text-ink-700 transition-colors hover:border-ink-300 disabled:opacity-40"
+            }
           >
             <FileText size={15} aria-hidden="true" />
             {isEditMode
-              ? t("service.create.review.saveChanges")
+              ? isLive
+                ? t("service.create.review.saveLiveChanges")
+                : t("service.create.review.saveChanges")
               : t("service.create.review.saveDraft")}
           </button>
           <button
             type="button"
             disabled={submitting}
-            onClick={() => onSubmit("review")}
+            onClick={() =>
+              isLive ? setConfirmLiveReview(true) : onSubmit("review")
+            }
+            className={
+              isLive
+                ? "order-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-paper-line bg-white px-5 text-[13px] font-medium text-ink-700 transition-colors hover:border-ink-300 disabled:opacity-40 sm:order-1"
+                : "btn-primary disabled:opacity-40"
+            }
+          >
+            <Send size={15} aria-hidden="true" />
+            {submitting
+              ? t("service.create.review.submitting")
+              : isEditMode
+                ? t("service.create.review.submitForReview")
+                : t("service.create.review.publish")}
+          </button>
+        </div>
+      </div>
+      <Modal
+        open={confirmLiveReview}
+        onClose={() => !submitting && setConfirmLiveReview(false)}
+        title={t("service.create.review.liveReviewTitle")}
+        width={460}
+      >
+        <p className="m-0 text-[13px] leading-relaxed text-ink-600">
+          {t("service.create.review.liveReviewBody", {
+            title: data.title || t("service.create.review.titleRow"),
+          })}
+        </p>
+        <div className="mt-5 flex flex-wrap justify-end gap-2">
+          <button
+            type="button"
+            disabled={submitting}
+            onClick={() => setConfirmLiveReview(false)}
+            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-paper-line bg-white px-4 text-[13px] font-medium text-ink-700 transition-colors hover:border-ink-300 disabled:opacity-40"
+          >
+            {t("service.create.review.keepLive")}
+          </button>
+          <button
+            type="button"
+            disabled={submitting}
+            onClick={() => {
+              setConfirmLiveReview(false);
+              onSubmit("review");
+            }}
             className="btn-primary disabled:opacity-40"
           >
             <Send size={15} aria-hidden="true" />
             {submitting
               ? t("service.create.review.submitting")
-              : t("service.create.review.publish")}
+              : t("service.create.review.liveReviewConfirm")}
           </button>
         </div>
-      </div>
+      </Modal>
     </div>
   );
 };

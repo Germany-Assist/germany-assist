@@ -1,12 +1,15 @@
 import {
   AlertCircle,
   Briefcase,
+  Calendar,
+  Layers,
   LayoutDashboard,
   MessageSquare,
   Settings,
   ShieldCheck,
   ShoppingBag,
   UserCircle,
+  Users,
   Wallet,
 } from "lucide-react";
 
@@ -150,6 +153,81 @@ export const providerDocsConfig = {
           ],
           link: { to: "/dashboard/orders" },
           noteKey: "provider.docs.orders.note",
+        },
+        {
+          id: "clients",
+          icon: Users,
+          titleKey: "provider.docs.clients.title",
+          summaryKey: "provider.docs.clients.summary",
+          steps: [
+            step(
+              "clients-1",
+              "provider.docs.clients.s1Title",
+              "provider.docs.clients.s1Text",
+            ),
+            step(
+              "clients-2",
+              "provider.docs.clients.s2Title",
+              "provider.docs.clients.s2Text",
+            ),
+            step(
+              "clients-3",
+              "provider.docs.clients.s3Title",
+              "provider.docs.clients.s3Text",
+            ),
+          ],
+          link: { to: "/dashboard/clients" },
+          noteKey: "provider.docs.clients.note",
+        },
+        {
+          id: "events",
+          icon: Calendar,
+          titleKey: "provider.docs.events.title",
+          summaryKey: "provider.docs.events.summary",
+          steps: [
+            step(
+              "events-1",
+              "provider.docs.events.s1Title",
+              "provider.docs.events.s1Text",
+            ),
+            step(
+              "events-2",
+              "provider.docs.events.s2Title",
+              "provider.docs.events.s2Text",
+            ),
+            step(
+              "events-3",
+              "provider.docs.events.s3Title",
+              "provider.docs.events.s3Text",
+            ),
+          ],
+          link: { to: "/dashboard/events" },
+          noteKey: "provider.docs.events.note",
+        },
+        {
+          id: "timeline",
+          icon: Layers,
+          titleKey: "provider.docs.timeline.title",
+          summaryKey: "provider.docs.timeline.summary",
+          steps: [
+            step(
+              "timeline-1",
+              "provider.docs.timeline.s1Title",
+              "provider.docs.timeline.s1Text",
+            ),
+            step(
+              "timeline-2",
+              "provider.docs.timeline.s2Title",
+              "provider.docs.timeline.s2Text",
+            ),
+            step(
+              "timeline-3",
+              "provider.docs.timeline.s3Title",
+              "provider.docs.timeline.s3Text",
+            ),
+          ],
+          link: { to: "/dashboard/services" },
+          noteKey: "provider.docs.timeline.note",
         },
         {
           id: "messages",

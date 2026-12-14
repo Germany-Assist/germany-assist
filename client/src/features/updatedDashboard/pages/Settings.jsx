@@ -38,6 +38,7 @@ import {
   Field,
   Loading,
   ErrorBox,
+  EmptyState,
   useSnack,
   errorText,
   isUnavailableError,
@@ -219,6 +220,34 @@ export default function Settings() {
   ).length;
 
   if (loading) return <Loading label={t("provider.settings.loading")} />;
+
+  if (!settings && error) {
+    return (
+      <div style={{ animation: "fadeUp 0.3s ease both" }}>
+        {snack}
+        <PageHeader
+          title={t("provider.nav.settings")}
+          subtitle={t("provider.settings.subtitle")}
+          actions={
+            <Button variant="secondary" icon={RefreshCw} onClick={load}>
+              {t("provider.common.refresh")}
+            </Button>
+          }
+        />
+        <Card>
+          <EmptyState
+            title={t("provider.settings.loadErrorTitle")}
+            text={error}
+            action={
+              <Button variant="secondary" icon={RefreshCw} onClick={load}>
+                {t("common.retry")}
+              </Button>
+            }
+          />
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div style={{ animation: "fadeUp 0.3s ease both" }}>

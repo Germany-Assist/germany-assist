@@ -11,7 +11,6 @@ import {
   ExternalLink,
   Star,
   Pencil,
-  Archive,
   Share2,
   ShieldAlert,
 } from "lucide-react";
@@ -36,7 +35,6 @@ import {
   EmptyState,
   Loading,
   ErrorBox,
-  Modal,
   money,
   useSnack,
   errorText,
@@ -110,8 +108,6 @@ export default function MyServices() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState(null);
-  const [archiveTarget, setArchiveTarget] = useState(null);
-  const [archiving, setArchiving] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -210,24 +206,62 @@ export default function MyServices() {
     }
   };
 
-  const archive = async () => {
-    if (!archiveTarget) return;
-    setArchiving(true);
-    try {
-      await pauseResumeService(archiveTarget.id, "pause");
-      setServices((rows) =>
-        rows.map((row) =>
-          row.id === archiveTarget.id ? { ...row, isPaused: true } : row,
-        ),
-      );
-      showSnack(t("provider.myServices.archived"));
-      setArchiveTarget(null);
-    } catch (err) {
-      showSnack(errorText(err, t), "error");
-    } finally {
-      setArchiving(false);
-    }
-  };
+  const renderServiceActions = (service) => (
+    <div style={{ display: "flex", gap: "5px", flexWrap: "wrap" }}>
+      <Link to={`/dashboard/services/${service.id}`}>
+        <Button
+          variant="secondary"
+          icon={ExternalLink}
+          style={{ padding: "5px 9px", fontSize: "11px" }}
+        >
+          {t("provider.common.view")}
+        </Button>
+      </Link>
+      {!["pending", "archived"].includes(service.status) && (
+        <Link to={`/dashboard/services/${service.id}/edit`}>
+          <Button
+            variant="secondary"
+            icon={Pencil}
+            style={{ padding: "5px 9px", fontSize: "11px" }}
+          >
+            {t("provider.common.edit")}
+          </Button>
+        </Link>
+      )}
+      <Button
+        variant="ghost"
+        icon={Share2}
+        onClick={() => setShareService(service)}
+        style={{ padding: "5px 9px", fontSize: "11px" }}
+      >
+        {t("provider.common.share", "Share")}
+      </Button>
+      {(service.status === "draft" || service.status === "rejected") && (
+        <Button
+          variant="primary"
+          icon={Send}
+          loading={busyId === service.id}
+          onClick={() => submitForReview(service)}
+          style={{ padding: "5px 9px", fontSize: "11px" }}
+        >
+          {t("provider.myServices.submit")}
+        </Button>
+      )}
+      {service.status === "approved" && (
+        <Button
+          variant="ghost"
+          icon={service.isPaused ? PlayCircle : PauseCircle}
+          loading={busyId === service.id}
+          onClick={() => togglePause(service)}
+          style={{ padding: "5px 9px", fontSize: "11px" }}
+        >
+          {service.isPaused
+            ? t("provider.myServices.resume")
+            : t("provider.myServices.pause")}
+        </Button>
+      )}
+    </div>
+  );
 
   if (isChildRoute) return <Outlet />;
 
@@ -388,7 +422,8 @@ export default function MyServices() {
             }
           />
         ) : (
-          <div style={{ overflowX: "auto" }} className="ga-scroll">
+          <>
+          <div style={{ overflowX: "auto" }} className="ga-scroll hidden lg:block">
             <table
               style={{
                 width: "100%",
@@ -560,84 +595,7 @@ export default function MyServices() {
                           borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                         }}
                       >
-                        <div
-                          style={{
-                            display: "flex",
-                            gap: "5px",
-                            flexWrap: "wrap",
-                          }}
-                        >
-                          <Link to={`/dashboard/services/${service.id}`}>
-                            <Button
-                              variant="secondary"
-                              icon={ExternalLink}
-                              style={{ padding: "5px 9px", fontSize: "11px" }}
-                            >
-                              {t("provider.common.view")}
-                            </Button>
-                          </Link>
-                          {!["pending", "archived"].includes(
-                            service.status,
-                          ) && (
-                            <Link
-                              to={`/dashboard/services/${service.id}/edit`}
-                            >
-                              <Button
-                                variant="secondary"
-                                icon={Pencil}
-                                style={{ padding: "5px 9px", fontSize: "11px" }}
-                              >
-                                {t("provider.common.edit")}
-                              </Button>
-                            </Link>
-                          )}
-                          <Button
-                            variant="ghost"
-                            icon={Share2}
-                            onClick={() => setShareService(service)}
-                            style={{ padding: "5px 9px", fontSize: "11px" }}
-                          >
-                            {t("provider.common.share", "Share")}
-                          </Button>
-                          {(service.status === "draft" ||
-                            service.status === "rejected") && (
-                            <Button
-                              variant="primary"
-                              icon={Send}
-                              loading={busyId === service.id}
-                              onClick={() => submitForReview(service)}
-                              style={{ padding: "5px 9px", fontSize: "11px" }}
-                            >
-                              {t("provider.myServices.submit")}
-                            </Button>
-                          )}
-                          {service.status === "approved" && (
-                            <Button
-                              variant="ghost"
-                              icon={service.isPaused ? PlayCircle : PauseCircle}
-                              loading={busyId === service.id}
-                              onClick={() => togglePause(service)}
-                              style={{ padding: "5px 9px", fontSize: "11px" }}
-                            >
-                              {service.isPaused
-                                ? t("provider.myServices.resume")
-                                : t("provider.myServices.pause")}
-                            </Button>
-                          )}
-                          {service.status === "approved" && (
-                            <Button
-                              variant="ghost"
-                              icon={Archive}
-                              aria-label={t("provider.myServices.archiveAria", {
-                                title: service.title,
-                              })}
-                              onClick={() => setArchiveTarget(service)}
-                              style={{ padding: "5px 9px", fontSize: "11px" }}
-                            >
-                              {t("provider.myServices.archive")}
-                            </Button>
-                          )}
-                        </div>
+                        {renderServiceActions(service)}
                       </td>
                     </tr>
                   );
@@ -645,43 +603,80 @@ export default function MyServices() {
               </tbody>
             </table>
           </div>
+          <div className="lg:hidden">
+            {filtered.map((service) => {
+              const st = serviceStatus(service);
+              const price = priceOf(service);
+              return (
+                <div
+                  key={service.id}
+                  style={{
+                    padding: "13px 14px",
+                    borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "flex-start", gap: "9px" }}>
+                    <div
+                      style={{
+                        width: "42px",
+                        height: "34px",
+                        borderRadius: "7px",
+                        background: service.image
+                          ? `url(${service.image}) center/cover`
+                          : C.soft,
+                        flexShrink: 0,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        color: C.blue,
+                      }}
+                    >
+                      {!service.image && <Briefcase size={15} />}
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontSize: "13px", fontWeight: 600 }}>
+                        {service.title}
+                      </div>
+                      <div
+                        style={{
+                          fontSize: "11px",
+                          color: C.muted,
+                          marginTop: "2px",
+                          display: "-webkit-box",
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: "vertical",
+                          overflow: "hidden",
+                        }}
+                      >
+                        {service.description}
+                      </div>
+                      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "7px", marginTop: "7px" }}>
+                        <Badge tone={st.tone}>{t(st.labelKey)}</Badge>
+                        <span style={{ fontSize: "12px", fontWeight: 700 }}>
+                          {price === null ? "—" : money(price)}
+                        </span>
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: "3px", fontSize: "11px", color: C.muted }}>
+                          <Star size={11} color="rgb(var(--c-amber-600))" />
+                          {service.rating ? Number(service.rating).toFixed(1) : "—"} ({service.totalReviews || 0})
+                        </span>
+                      </div>
+                      {service.status === "rejected" && service.rejectionReason && (
+                        <div style={{ fontSize: "11px", color: C.red, marginTop: "5px" }}>
+                          {service.rejectionReason}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <div style={{ marginTop: "11px" }}>
+                    {renderServiceActions(service)}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          </>
         )}
       </Card>
-
-      <Modal
-        open={Boolean(archiveTarget)}
-        onClose={() => setArchiveTarget(null)}
-        title={t("provider.myServices.archiveTitle")}
-        subtitle={t("provider.myServices.archiveSubtitle")}
-        width={440}
-      >
-        <div style={{ fontSize: "12.5px", color: C.muted, lineHeight: 1.6 }}>
-          {t("provider.myServices.archiveBody", {
-            title: archiveTarget?.title,
-          })}
-        </div>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "flex-end",
-            gap: "8px",
-            marginTop: "18px",
-            flexWrap: "wrap",
-          }}
-        >
-          <Button variant="secondary" onClick={() => setArchiveTarget(null)}>
-            {t("common.cancel")}
-          </Button>
-          <Button
-            variant="danger"
-            icon={Archive}
-            loading={archiving}
-            onClick={archive}
-          >
-            {t("provider.myServices.archiveConfirm")}
-          </Button>
-        </div>
-      </Modal>
     </div>
   );
 }

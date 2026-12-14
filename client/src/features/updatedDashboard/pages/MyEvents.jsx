@@ -12,11 +12,16 @@ import {
   Plus,
   Pencil,
   AlertTriangle,
+  Archive,
+  Ban,
+  CheckCircle2,
+  RotateCcw,
 } from "lucide-react";
 import {
   getMyEvents,
   createProviderEvent,
   updateProviderEvent,
+  changeProviderEventStatus,
 } from "../../../api/providerPortalApi";
 import EventRegistrationModal from "../../events/EventRegistrationModal";
 import { useT } from "../../../i18n";
@@ -87,7 +92,7 @@ const OPTIONAL_EVENT_FIELDS = [
 
 /* Never post untouched optional inputs as empty strings: the API stores null
  * for a cleared file/link and keeps the existing value otherwise. */
-function eventToPayload(form) {
+function eventToPayload(form, { isEdit = false } = {}) {
   const payload = {
     title: String(form.title || "").trim(),
     description: String(form.description || "").trim(),
@@ -96,11 +101,15 @@ function eventToPayload(form) {
     registrationDeadline: form.registrationDeadline,
     capacity: Number(form.capacity) || 1,
   };
-  // The edit form does not carry the join link; omitting it keeps the stored
-  // link instead of submitting an empty string.
-  if (form.eventLink !== undefined) {
+  if (isEdit) {
     payload.eventLink = String(form.eventLink || "").trim();
+    payload.thumbnail = String(form.thumbnail || "").trim() || null;
+    payload.notes = String(form.notes || "").trim() || null;
+    payload.recordingUrl = String(form.recordingUrl || "").trim() || null;
+    payload.timezone = String(form.timezone || "").trim() || "Europe/Berlin";
+    return payload;
   }
+  payload.eventLink = String(form.eventLink || "").trim();
   OPTIONAL_EVENT_FIELDS.forEach((field) => {
     const value = String(form[field] || "").trim();
     if (value) payload[field] = value;
@@ -120,10 +129,12 @@ function eventToForm(event) {
   return {
     title: event.title || "",
     description: event.description || "",
+    thumbnail: event.thumbnail || "",
     eventDate: event.eventDate || "",
     startTime: event.startTime || "18:00",
     timezone: event.timezone || "Europe/Berlin",
     registrationDeadline: event.registrationDeadline || "",
+    eventLink: event.eventLink || "",
     capacity: event.capacity || 1,
     notes: event.notes || "",
     recordingUrl: event.recordingUrl || "",
@@ -150,6 +161,8 @@ export default function MyEvents() {
   const [editTarget, setEditTarget] = useState(null);
   const [editForm, setEditForm] = useState(EMPTY_EVENT_FORM);
   const [savingEdit, setSavingEdit] = useState(false);
+  const [statusTarget, setStatusTarget] = useState(null);
+  const [statusWorking, setStatusWorking] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -218,7 +231,7 @@ export default function MyEvents() {
     if (!editTarget) return;
     setSavingEdit(true);
     try {
-      const payload = eventToPayload(editForm);
+      const payload = eventToPayload(editForm, { isEdit: true });
       // The server rejects isRecorded:false; every session is recorded.
       payload.isRecorded = true;
       await updateProviderEvent(editTarget.id, payload);
@@ -231,6 +244,73 @@ export default function MyEvents() {
       setSavingEdit(false);
     }
   };
+
+  const applyStatusChange = async () => {
+    if (!statusTarget) return;
+    setStatusWorking(true);
+    try {
+      await changeProviderEventStatus(
+        statusTarget.event.id,
+        statusTarget.action,
+      );
+      showSnack(
+        t("provider.events.statusUpdated", "Event status updated."),
+      );
+      setStatusTarget(null);
+      setDetail(null);
+      await load();
+    } catch (err) {
+      showSnack(errorText(err, t), "error");
+    } finally {
+      setStatusWorking(false);
+    }
+  };
+
+  const statusActionsFor = (event) => {
+    if (!event.canManage) return [];
+    if (event.status === "active") {
+      return [
+        {
+          action: "complete",
+          label: t("provider.events.markCompleted", "Mark completed"),
+          variant: "secondary",
+          icon: CheckCircle2,
+        },
+        {
+          action: "cancel",
+          label: t("provider.events.cancelEvent", "Cancel event"),
+          variant: "danger",
+          icon: Ban,
+        },
+      ];
+    }
+    if (event.status === "archived") {
+      return [
+        {
+          action: "activate",
+          label: t("provider.events.reactivate", "Reactivate"),
+          variant: "secondary",
+          icon: RotateCcw,
+        },
+      ];
+    }
+    return [
+      {
+        action: "archive",
+        label: t("provider.events.archiveEvent", "Archive"),
+        variant: "ghost",
+        icon: Archive,
+      },
+    ];
+  };
+
+  const statusActionLabel = (action) =>
+    ({
+      complete: t("provider.events.markCompleted", "Mark completed"),
+      cancel: t("provider.events.cancelEvent", "Cancel event"),
+      archive: t("provider.events.archiveEvent", "Archive"),
+      activate: t("provider.events.reactivate", "Reactivate"),
+    })[action] || action;
 
   return (
     <div style={{ animation: "fadeUp 0.3s ease both" }}>
@@ -363,6 +443,11 @@ export default function MyEvents() {
                     {t(statusKey(event.status))}
                   </Badge>
                   <Badge tone="sky">{t("provider.events.freeBadge")}</Badge>
+                  <Badge tone={event.canManage ? "green" : "gray"}>
+                    {event.canManage
+                      ? t("provider.events.ownedBadge", "Your event")
+                      : t("provider.events.platformBadge", "Platform")}
+                  </Badge>
                 </div>
                 {event.status === "active" && (
                   <div
@@ -467,14 +552,16 @@ export default function MyEvents() {
                   >
                     {t("provider.common.details")}
                   </Button>
-                  <Button
-                    variant="secondary"
-                    icon={Pencil}
-                    onClick={() => startEdit(event)}
-                    style={{ padding: "5px 10px", fontSize: "11px" }}
-                  >
-                    {t("provider.events.edit", "Edit")}
-                  </Button>
+                  {event.canManage && (
+                    <Button
+                      variant="secondary"
+                      icon={Pencil}
+                      onClick={() => startEdit(event)}
+                      style={{ padding: "5px 10px", fontSize: "11px" }}
+                    >
+                      {t("provider.events.edit", "Edit")}
+                    </Button>
+                  )}
                   <Button
                     variant="ghost"
                     icon={ExternalLink}
@@ -486,6 +573,22 @@ export default function MyEvents() {
                       ? t("provider.events.closed")
                       : t("provider.events.register")}
                   </Button>
+                  {statusActionsFor(event).map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <Button
+                        key={item.action}
+                        variant={item.variant}
+                        icon={Icon}
+                        onClick={() =>
+                          setStatusTarget({ event, action: item.action })
+                        }
+                        style={{ padding: "5px 10px", fontSize: "11px" }}
+                      >
+                        {item.label}
+                      </Button>
+                    );
+                  })}
                 </div>
               </div>
             </Card>
@@ -507,6 +610,11 @@ export default function MyEvents() {
                 {t(statusKey(detail.status))}
               </Badge>
               <Badge tone="sky">{t("provider.events.freeBadge")}</Badge>
+              <Badge tone={detail.canManage ? "green" : "gray"}>
+                {detail.canManage
+                  ? t("provider.events.ownedBadge", "Your event")
+                  : t("provider.events.platformBadge", "Platform")}
+              </Badge>
               {detail.isRecorded && (
                 <Badge tone="blue">{t("provider.events.alwaysRecorded")}</Badge>
               )}
@@ -580,16 +688,33 @@ export default function MyEvents() {
                 justifyContent: "flex-end",
               }}
             >
-              <Button
-                variant="secondary"
-                icon={Pencil}
-                onClick={() => {
-                  startEdit(detail);
-                  setDetail(null);
-                }}
-              >
-                {t("provider.events.edit", "Edit")}
-              </Button>
+              {detail.canManage && (
+                <Button
+                  variant="secondary"
+                  icon={Pencil}
+                  onClick={() => {
+                    startEdit(detail);
+                    setDetail(null);
+                  }}
+                >
+                  {t("provider.events.edit", "Edit")}
+                </Button>
+              )}
+              {statusActionsFor(detail).map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Button
+                    key={item.action}
+                    variant={item.variant}
+                    icon={Icon}
+                    onClick={() =>
+                      setStatusTarget({ event: detail, action: item.action })
+                    }
+                  >
+                    {item.label}
+                  </Button>
+                );
+              })}
               <Button
                 variant="primary"
                 icon={ExternalLink}
@@ -805,6 +930,37 @@ export default function MyEvents() {
               }
             />
           </Field>
+          <Field
+            label={t("provider.events.thumbnailLabel", "Thumbnail URL")}
+            hint={t(
+              "provider.events.thumbnailHint",
+              "Shown in the event catalogue and in social previews.",
+            )}
+          >
+            <Input
+              value={editForm.thumbnail}
+              placeholder="https://…"
+              onChange={(event) =>
+                updateEditForm("thumbnail", event.target.value)
+              }
+            />
+          </Field>
+          <Field
+            label={t("provider.events.linkLabel", "Join link")}
+            required
+            hint={t(
+              "provider.events.linkHint",
+              "The link is only sent to registered attendees.",
+            )}
+          >
+            <Input
+              value={editForm.eventLink}
+              placeholder="https://meet.google.com/…"
+              onChange={(event) =>
+                updateEditForm("eventLink", event.target.value)
+              }
+            />
+          </Field>
           <div
             style={{
               display: "grid",
@@ -932,6 +1088,41 @@ export default function MyEvents() {
           </Button>
           <Button loading={savingEdit} onClick={saveEdit}>
             {t("common.save", "Save")}
+          </Button>
+        </div>
+      </Modal>
+
+      <Modal
+        open={Boolean(statusTarget)}
+        onClose={() => !statusWorking && setStatusTarget(null)}
+        title={t("provider.events.statusConfirmTitle", {
+          action: statusTarget ? statusActionLabel(statusTarget.action) : "",
+        })}
+        width={440}
+      >
+        <p style={{ margin: 0, fontSize: "12.5px", lineHeight: 1.6, color: C.muted }}>
+          {t("provider.events.statusConfirmBody", {
+            title: statusTarget?.event?.title || "",
+          })}
+        </p>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            gap: "8px",
+            marginTop: "18px",
+            flexWrap: "wrap",
+          }}
+        >
+          <Button
+            variant="secondary"
+            disabled={statusWorking}
+            onClick={() => setStatusTarget(null)}
+          >
+            {t("common.cancel")}
+          </Button>
+          <Button loading={statusWorking} onClick={applyStatusChange}>
+            {t("provider.events.statusConfirmAction", "Confirm")}
           </Button>
         </div>
       </Modal>

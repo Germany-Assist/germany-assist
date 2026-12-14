@@ -16,6 +16,13 @@ const CreationSuccess = ({ serviceId, isEditMode, status, schedule = null }) => 
   const navigate = useNavigate();
 
   const getStatusContent = () => {
+    if (status === "review") {
+      return {
+        title: t("service.create.success.review"),
+        desc: t("service.create.success.reviewHint"),
+        Icon: Clock,
+      };
+    }
     if (isEditMode) {
       return {
         title: t("service.create.success.changesSaved"),
@@ -28,13 +35,6 @@ const CreationSuccess = ({ serviceId, isEditMode, status, schedule = null }) => 
         title: t("service.create.success.draft"),
         desc: t("service.create.success.draftHint"),
         Icon: FileText,
-      };
-    }
-    if (status === "review") {
-      return {
-        title: t("service.create.success.review"),
-        desc: t("service.create.success.reviewHint"),
-        Icon: Clock,
       };
     }
     return {
@@ -97,7 +97,7 @@ const CreationSuccess = ({ serviceId, isEditMode, status, schedule = null }) => 
 
         <button
           type="button"
-          onClick={() => navigate("/provider/dashboard")}
+          onClick={() => navigate("/dashboard")}
           className="inline-flex min-h-11 items-center justify-center text-[13px] font-medium text-ink-500 transition-colors hover:text-ink-950"
         >
           {t("service.create.success.dashboard")}

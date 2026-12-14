@@ -486,7 +486,7 @@ const messages = {
 
   // Service editor
   "provider.serviceEditor.editSubtitle":
-    "Aktualisiere deine Leistung. Entwürfe und abgelehnte Leistungen können bearbeitet und erneut eingereicht werden.",
+    "Aktualisiere deine Leistung. Speichern lässt eine aktive Leistung online; das Einreichen zur Prüfung nimmt sie offline, während das Team sie prüft.",
   "provider.serviceEditor.newSubtitle":
     "Erstelle eine Leistung für dein Schaufenster. Du kannst sie als Entwurf speichern oder zur Prüfung einreichen.",
   "provider.serviceEditor.back": "Zurück zu den Leistungen",
@@ -496,15 +496,15 @@ const messages = {
     "Diese Leistung existiert nicht oder gehört nicht zu deinem Konto.",
   "provider.serviceEditor.statusTitle": "Status dieser Leistung: {status}",
   "provider.serviceEditor.statusText":
-    "Leistungen in Prüfung oder im Archiv können nicht bearbeitet werden. Über die Freigabe entscheidet das Prüfteam; stelle eine archivierte Leistung zuerst wieder her.",
+    "Leistungen in Prüfung oder im Archiv können nicht bearbeitet werden. Archivierte Leistungen sind schreibgeschützt.",
 
   // Clients
   "provider.clients.subtitle":
     "Verwalte deine Kundenbeziehungen und baue deine Praxis mit persönlichen Einladungen aus.",
-  "provider.clients.invite": "Kunde einladen",
+  "provider.clients.invite": "Einladungslinks erstellen",
   "provider.clients.totalClients": "Kunden insgesamt",
   "provider.clients.allTime": "Insgesamt",
-  "provider.clients.invitesSent": "Gesendete Einladungslinks",
+  "provider.clients.invitesSent": "Aktive Einladungslinks",
   "provider.clients.awaitingSignup": "Warten auf Registrierung",
   "provider.clients.newInvites": "Neue Einladungen",
   "provider.clients.conversion": "Konversion",
@@ -521,10 +521,10 @@ const messages = {
   "provider.clients.loading": "Kunden werden geladen…",
   "provider.clients.emptyTitle": "Noch keine Kundeneinladungen",
   "provider.clients.emptyText":
-    "Sende eine persönliche Einladung per E-Mail oder teile deinen Registrierungslink.",
+    "Erstelle einen persönlichen Einladungslink oder teile deinen Registrierungslink.",
   "provider.clients.inviteAction": "Kunde einladen",
   "provider.clients.tabAccepted": "Registrierung abgeschlossen",
-  "provider.clients.tabInviteSent": "Einladung gesendet",
+  "provider.clients.tabInviteSent": "Link erstellt",
   "provider.clients.revoked": "Widerrufen",
   "provider.clients.invitationDate": "Einladungsdatum",
   "provider.clients.signupDate": "Registrierungsdatum",
@@ -543,13 +543,13 @@ const messages = {
   "provider.clients.revokedToast": "Einladung widerrufen.",
   "provider.clients.codeRegenerated":
     "Für diesen Kunden wurde ein neuer Einladungscode erstellt.",
-  "provider.clients.inviteTitle": "Kunde einladen",
+  "provider.clients.inviteTitle": "Einladungslinks erstellen",
   "provider.clients.inviteSubtitle":
-    "Jeder Empfänger erhält einen persönlichen Registrierungslink. Du kannst bis zu 20 E-Mails auf einmal hinzufügen.",
+    "Erstelle für jede E-Mail-Adresse einen persönlichen Registrierungslink. Die Links werden nicht automatisch per E-Mail versendet – kopiere und teile sie selbst.",
   "provider.clients.emailsLabel": "E-Mail-Adressen der Empfänger",
   "provider.clients.emailsHint":
-    "Trenne Adressen durch Kommas, Leerzeichen oder Zeilenumbrüche.",
-  "provider.clients.sendInvites": "Einladungen senden",
+    "Trenne Adressen durch Kommas, Leerzeichen oder Zeilenumbrüche. Du erhältst für jeden Empfänger einen kopierbaren Link.",
+  "provider.clients.sendInvites": "Links erstellen",
   "provider.clients.qrTitle": "Zum Registrieren scannen",
   "provider.clients.qrSubtitle":
     "Kunden können mit jeder Kamera diesen Code scannen, um deine Registrierungsseite zu öffnen.",
@@ -583,7 +583,7 @@ const messages = {
   "provider.finance.scheduleEscrow":
     "Gelder bleiben im Treuhandkonto, bis der Kunde die Lieferung freigibt (oder nach der 14-tägigen Prüfungsfrist, wenn kein Streitfall eröffnet wird).",
   "provider.finance.scheduleCsv":
-    "Exportiere eine CSV für deine Steuerunterlagen oder drucke eine Quittung für einzelne Transaktionen aus der Tabelle unten.",
+    "Exportiere eine CSV für deine Steuerunterlagen oder drucke eine Quittung für einzelne Transaktionen aus der Liste unten.",
   "provider.finance.export": "Transaktionen exportieren (CSV)",
   "provider.finance.transactions": "Transaktionen",
   "provider.finance.withdrawals": "Auszahlungen",
@@ -697,7 +697,7 @@ const messages = {
 
   // Events
   "provider.events.subtitle":
-    "Kostenlose Live-Sitzungen des Germany-Assist-Teams. Aufzeichnungen erscheinen in deinem Veranstaltungsarchiv, sobald sie veröffentlicht werden.",
+    "Kostenlose Live-Sitzungen von Germany Assist und deine eigenen Veranstaltungen. Aufzeichnungen erscheinen im Veranstaltungsarchiv, sobald sie veröffentlicht sind.",
   "provider.events.library": "Veranstaltungsarchiv",
   "provider.events.created": "Veranstaltung erfolgreich veröffentlicht.",
   "provider.events.create": "Veranstaltung erstellen",
@@ -722,13 +722,13 @@ const messages = {
   "provider.verification.fileTooLargeNamed": "{name} ist größer als 5 MB.",
   "provider.verification.selectedCount": "{count} Dokument(e) zum Hochladen bereit",
   "provider.events.info":
-    "Veranstaltungen werden von Germany-Assist-Admins erstellt und verwaltet. Du kannst den Zeitplan durchsuchen und Veranstaltungslinks mit deinen Kunden teilen.",
+    "Plattform-Sitzungen werden von Germany Assist verwaltet. Mit „Deine Veranstaltung“ markierte Events kannst du selbst bearbeiten und verwalten.",
   "provider.events.openRegistration": "Offen für Anmeldungen",
   "provider.events.recordingsAvailable": "Aufzeichnungen verfügbar",
   "provider.events.loading": "Veranstaltungen werden geladen…",
   "provider.events.emptyTitle": "Keine Veranstaltungen in dieser Ansicht",
   "provider.events.emptyText":
-    "Neue Plattform-Veranstaltungen erscheinen hier, sobald das Germany-Assist-Team sie veröffentlicht.",
+    "Neue Plattform- und Anbieter-Veranstaltungen erscheinen hier, sobald sie veröffentlicht sind.",
   "provider.events.freeBadge": "KOSTENLOS",
   "provider.events.liveSoon": "Live in Kürze",
   "provider.events.closed": "Geschlossen",
@@ -1125,10 +1125,10 @@ const messages = {
     "Bei einer einmaligen Leistung klickst du im Sitzungskalender auf Daten und planst eine Sitzung pro Tag, dann legst du Beginn und Ende fest. Klicke das ausgewählte Datum erneut an, um die Sitzung zu entfernen, oder übernimm mit der Zeile „Gleiche Zeit an jedem Tag“ einen Zeitraum für alle geplanten Tage und passe danach einzelne Tage an. Füge einen statischen Meeting-Link hinzu, der für alle Sitzungen gilt. Bei einem Kurs hat jeder Durchgang einen eigenen Kalender: Trage die genauen Unterrichtstage und -zeiten ein, und Start- und Enddatum des Durchgangs folgen dem Zeitplan. Die Anmeldefrist wird automatisch einen Tag vor dem Startdatum eingetragen; du kannst sie ändern, sie muss aber vor Kursbeginn liegen. Die Prüfansicht zeigt die Stunden pro Durchgang und die Gesamtsumme über alle Durchgänge.",
   "provider.docs.services.s4Title": "Beantrage die Veröffentlichung.",
   "provider.docs.services.s4Text":
-    "Sende das Angebot im letzten Schritt zur Prüfung. Das Germany-Assist-Team prüft es, bevor es in der Suche erscheint. Schlägt die Validierung fehl, nennt der Editor das betroffene Feld statt einer allgemeinen Fehlermeldung.",
+    "Sende die Leistung im letzten Schritt zur Prüfung. Das Germany-Assist-Team prüft sie, bevor sie in der Suche erscheint. Schlägt die Validierung fehl, zeigt der Editor die Meldung des Servers.",
   "provider.docs.services.s5Title": "Verwalte sie im Alltag.",
   "provider.docs.services.s5Text":
-    "Unter Meine Leistungen kannst du bearbeiten, pausieren, fortsetzen, teilen oder archivieren. Eine abgelehnte Leistung zeigt den Grund.",
+    "In Meine Services kannst du eine Leistung bearbeiten, pausieren, fortsetzen oder teilen. Archivierte Leistungen sind schreibgeschützt; bei einer abgelehnten Leistung wird der Grund zur Korrektur angezeigt.",
   "provider.docs.services.note":
     "Das erste Bild ist das Titelbild, und Medienänderungen werden beim Absenden gespeichert. Der Meeting-Link gilt für einmalige Leistungen; Kursdurchgänge haben eigene Zeitpläne.",
 
@@ -1197,7 +1197,7 @@ const messages = {
     "Wähle Geld auszahlen, gib einen Betrag bis zu deinem verfügbaren Guthaben ein und bestätige. Minimum 50 €, ohne Gebühr.",
   "provider.docs.finance.s3Title": "Behalte den Nachweis.",
   "provider.docs.finance.s3Text":
-    "Transaktionen zeigen Brutto- und Nettobeträge. Drucke eine Quittung pro Zeile oder exportiere das gesamte Journal als CSV.",
+    "Transaktionen zeigen Brutto- und Nettobeträge, mit Seitensteuerung für längere Verläufe. Drucke eine Quittung pro Zeile oder exportiere alle Transaktionen als CSV.",
   "provider.docs.finance.note":
     "Eine Auszahlung lässt sich stornieren, solange ihr Status Angefordert ist.",
 
@@ -1494,6 +1494,59 @@ const messages = {
   "provider.orderDetail.scheduleHint":
     "Die Termine und Uhrzeiten, die der Kunde gebucht hat. Ändere sie im Leistungseditor.",
   "provider.orderDetail.meetingLink": "Meeting-Link öffnen",
+  "provider.messages.backToList": "Zurück zu den Unterhaltungen",
+  "provider.serviceEditor.loadErrorTitle": "Diese Leistung konnte nicht geladen werden",
+  "provider.settings.loadErrorTitle": "Einstellungen konnten nicht geladen werden",
+  "provider.finance.exportedCount": "{count} Transaktion(en) als CSV exportiert.",
+  "provider.timeline.archive": "Archivieren",
+  "provider.timeline.archiveTitle": "Diese Timeline archivieren?",
+  "provider.timeline.archiveSubtitle": "Archivierte Timelines wandern zu Vergangen und nehmen keine neuen Anmeldungen mehr an.",
+  "provider.timeline.archiveBody": "Mitglieder von {label} behalten Zugriff auf Updates und den Kohorten-Chat.",
+  "provider.timeline.archiveConfirm": "Timeline archivieren",
+  "provider.timeline.archivedToast": "Timeline archiviert.",
+  "provider.timeline.createdToast": "Timeline erstellt.",
+  "provider.clients.linksReadyTitle": "Einladungslinks bereit",
+  "provider.clients.linksReadySubtitle": "Kopiere jeden Link und sende ihn an den Kunden. Es wird keine E-Mail automatisch versendet.",
+  "provider.clients.linkNew": "Neuer Link",
+  "provider.clients.linkExisting": "Bereits vorhanden",
+  "provider.clients.linksReadyToast": "{created} neue(r) Link(s) erstellt; {existing} war(en) bereits vorhanden.",
+  "provider.events.ownedBadge": "Deine Veranstaltung",
+  "provider.events.platformBadge": "Plattform",
+  "provider.events.markCompleted": "Als abgeschlossen markieren",
+  "provider.events.cancelEvent": "Veranstaltung absagen",
+  "provider.events.archiveEvent": "Archivieren",
+  "provider.events.reactivate": "Reaktivieren",
+  "provider.events.statusUpdated": "Veranstaltungsstatus aktualisiert.",
+  "provider.events.statusConfirmTitle": "{action}?",
+  "provider.events.statusConfirmBody": "Status von {title} aktualisieren? Du kannst ihn später erneut ändern.",
+  "provider.events.statusConfirmAction": "Bestätigen",
+  "provider.docs.clients.title": "Kunden-Einladungslinks erstellen",
+  "provider.docs.clients.summary": "Erstelle persönliche Registrierungslinks für Kunden und verfolge, wer sich registriert hat.",
+  "provider.docs.clients.s1Title": "Links erstellen.",
+  "provider.docs.clients.s1Text": "Wähle Einladungslinks erstellen, gib bis zu 20 E-Mail-Adressen ein und wähle Links erstellen. Die Links werden nicht automatisch per E-Mail versendet.",
+  "provider.docs.clients.s2Title": "Kopieren und teilen.",
+  "provider.docs.clients.s2Text": "Kopiere jeden persönlichen Link aus dem Ergebnisdialog und sende ihn selbst an den Kunden. Für alle anderen kannst du deinen allgemeinen Registrierungslink oder QR-Code teilen.",
+  "provider.docs.clients.s3Title": "Anmeldungen verfolgen.",
+  "provider.docs.clients.s3Text": "Die Tabelle zeigt, welche Links erstellt wurden, welche Kunden sich registriert haben und welche Einladungen widerrufen wurden. Für ausstehende Einladungen kannst du einen neuen Code erstellen.",
+  "provider.docs.clients.note": "Nur angenommene Einladungen zählen als Kunden. Widerrufene Links funktionieren nicht mehr.",
+  "provider.docs.events.title": "Veranstaltungen erstellen und verwalten",
+  "provider.docs.events.summary": "Veröffentliche kostenlose Live-Sitzungen und verwalte die, die deine Praxis erstellt hat.",
+  "provider.docs.events.s1Title": "Veranstaltung erstellen.",
+  "provider.docs.events.s1Text": "Wähle Veranstaltung erstellen, ergänze Titel, Beschreibung, Datum, Uhrzeit, Anmeldeschluss, Kapazität und Teilnahmelink und wähle Veranstaltung veröffentlichen.",
+  "provider.docs.events.s2Title": "Eigene Veranstaltungen bearbeiten.",
+  "provider.docs.events.s2Text": "Plattform-Sitzungen sind schreibgeschützt. Bei Veranstaltungen mit der Markierung „Deine Veranstaltung“ kannst du über Bearbeiten Teilnahmelink, Vorschaubild, Hinweise, Aufzeichnungslink und Zeitplan ändern.",
+  "provider.docs.events.s3Title": "Status verwalten.",
+  "provider.docs.events.s3Text": "Aktive Veranstaltungen können als abgeschlossen markiert oder abgesagt werden. Abgeschlossene und abgesagte Veranstaltungen können archiviert und archivierte Veranstaltungen reaktiviert werden.",
+  "provider.docs.events.note": "Anmeldungen werden von Germany Assist verwaltet; du kannst dich auch über Veranstaltungen für Plattform-Sitzungen anmelden.",
+  "provider.docs.timeline.title": "Kurs-Timelines verwalten",
+  "provider.docs.timeline.summary": "Erstelle Kohorten, öffne den Mitgliederbereich und archiviere abgeschlossene Timelines.",
+  "provider.docs.timeline.s1Title": "Timeline erstellen.",
+  "provider.docs.timeline.s1Text": "Öffne einen Kurs unter Meine Services oder auf seiner Timelines-Seite und wähle Timeline erstellen. Lege Bezeichnung, Preis, Kapazität, Anmeldeschluss, Start- und Enddatum fest.",
+  "provider.docs.timeline.s2Title": "Updates posten und antworten.",
+  "provider.docs.timeline.s2Text": "Öffne eine Timeline, um Updates zu posten, wichtige Beiträge anzupinnen und auf Kommentare von Mitgliedern zu antworten. Mitglieder sehen Updates und den Kohorten-Chat.",
+  "provider.docs.timeline.s3Title": "Timeline archivieren.",
+  "provider.docs.timeline.s3Text": "Nutze Archivieren auf einer Timeline-Karte, um sie zu Vergangen zu verschieben. Eingeschriebene Mitglieder behalten Zugriff auf Updates und Kohorten-Chat.",
+  "provider.docs.timeline.note": "Kohortendaten werden im Timeline-Dialog festgelegt; bearbeite das Kursangebot selbst unter Meine Services.",
 };
 
 export default messages;

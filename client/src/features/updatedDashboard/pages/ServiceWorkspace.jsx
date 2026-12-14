@@ -25,6 +25,7 @@ import {
   serviceProviderGetAllOrders,
 } from "../../../api/serviceProviderApis";
 import ShareSheet from "../../../components/ui/ShareSheet";
+import TimelineCreateModal from "../TimelineCreateModal";
 import PLACEHOLDER from "../../../assets/placeholders/placeholder.png";
 import { useLanguage, useT } from "../../../i18n";
 import {
@@ -118,6 +119,7 @@ export default function ServiceWorkspace() {
   const [notFound, setNotFound] = useState(false);
   const [busy, setBusy] = useState("");
   const [shareOpen, setShareOpen] = useState(false);
+  const [timelineCreateOpen, setTimelineCreateOpen] = useState(false);
 
   const [tab, setTab] = useState("all");
   const [search, setSearch] = useState("");
@@ -300,9 +302,18 @@ export default function ServiceWorkspace() {
     return (
       <div style={{ animation: "fadeUp 0.3s ease both" }}>
         <ErrorBox>{error || t("provider.workspace.loadError")}</ErrorBox>
-        <Button variant="secondary" icon={RefreshCw} onClick={loadService}>
-          {t("provider.common.refresh")}
-        </Button>
+        <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+          <Link
+            to="/dashboard/services"
+            className="ga-btn ga-btn-secondary"
+          >
+            <ArrowLeft size={14} aria-hidden="true" />
+            {t("provider.workspace.backToServices")}
+          </Link>
+          <Button variant="secondary" icon={RefreshCw} onClick={loadService}>
+            {t("provider.common.refresh")}
+          </Button>
+        </div>
       </div>
     );
   }
@@ -847,13 +858,13 @@ export default function ServiceWorkspace() {
               }
               actions={
                 service.type === "timeline" ? (
-                  <Link
-                    to="/dashboard/services/timelines"
-                    className="ga-btn ga-btn-ghost"
+                  <Button
+                    variant="ghost"
+                    onClick={() => setTimelineCreateOpen(true)}
                     style={{ padding: "4px 8px", fontSize: "11px" }}
                   >
                     {t("provider.workspace.createTimeline")}
-                  </Link>
+                  </Button>
                 ) : undefined
               }
             />
@@ -884,11 +895,13 @@ export default function ServiceWorkspace() {
                         </Button>
                       </Link>
                     ) : (
-                      <Link to="/dashboard/services/timelines">
-                        <Button variant="secondary" icon={CalendarDays}>
-                          {t("provider.workspace.createTimeline")}
-                        </Button>
-                      </Link>
+                      <Button
+                        variant="secondary"
+                        icon={CalendarDays}
+                        onClick={() => setTimelineCreateOpen(true)}
+                      >
+                        {t("provider.workspace.createTimeline")}
+                      </Button>
                     )
                   ) : undefined
                 }
@@ -1072,6 +1085,18 @@ export default function ServiceWorkspace() {
           </Card>
         </aside>
       </div>
+
+      <TimelineCreateModal
+        open={timelineCreateOpen}
+        onClose={() => setTimelineCreateOpen(false)}
+        serviceId={service.id}
+        onCreated={async () => {
+          await loadService();
+          showSnack(
+            t("provider.timeline.createdToast", "Timeline created."),
+          );
+        }}
+      />
 
       <ShareSheet
         isOpen={shareOpen}

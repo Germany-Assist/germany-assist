@@ -348,6 +348,7 @@ const ServiceWizard = ({
               onBack={prevStep}
               onSubmit={handleSubmit}
               isEditMode={isEditMode}
+              currentStatus={initialData?.status || "draft"}
               submitting={isSubmitting}
             />
           )}

@@ -356,6 +356,24 @@ export const event = {
   registrationOpen: true,
   isRecorded: true,
   hostName: "Germany Assist",
+  status: "active",
+  isOwner: false,
+  canManage: false,
+};
+
+export const providerOwnedEvent = {
+  ...event,
+  id: "evt_own",
+  title: "Provider Career Clinic",
+  description:
+    "A provider-hosted clinic covering CV feedback, interview practice and salary negotiation questions for newcomers.",
+  hostName: "Pia Provider",
+  eventLink: "https://meet.example.com/provider-clinic",
+  thumbnail: "https://example.com/thumb.png",
+  notes: "Bring your CV.",
+  recordingUrl: null,
+  isOwner: true,
+  canManage: true,
 };
 
 export const providerService = {
@@ -877,7 +895,27 @@ export async function installApiMocks(page, options = {}) {
     // Events
     if (path === "/events") return routeList(route, [event]);
     if (path === "/events/provider/mine") {
-      return json(route, { data: [event], stats: { active: 1, totalRegistrations: 12 } });
+      return json(route, {
+        data: [event, providerOwnedEvent],
+        stats: { active: 2, completed: 0, totalRegistrations: 24 },
+      });
+    }
+    if (/^\/events\/provider\/[^/]+$/.test(path) && method === "PUT") {
+      const payload = request.postDataJSON() || {};
+      return json(route, { ...providerOwnedEvent, ...payload });
+    }
+    if (/^\/events\/provider\/[^/]+\/status$/.test(path) && method === "PATCH") {
+      const payload = request.postDataJSON() || {};
+      const statuses = {
+        cancel: "cancelled",
+        archive: "archived",
+        complete: "completed",
+        activate: "active",
+      };
+      return json(route, {
+        ...providerOwnedEvent,
+        status: statuses[payload.action] || providerOwnedEvent.status,
+      });
     }
     if (path.startsWith("/events/") && path.endsWith("/register")) {
       return json(route, { success: true, alreadyRegistered: false, email: profile.email });
@@ -1049,6 +1087,56 @@ export async function installApiMocks(page, options = {}) {
           status: "paid",
         },
       ]);
+    }
+    if (path === "/clients/provider/link" && method === "GET") {
+      return json(route, {
+        id: "inv_personal",
+        code: "personalcode",
+        link: "https://germany-assist.com/join/personalcode",
+      });
+    }
+    if (path === "/clients/provider/invites" && method === "GET") {
+      return json(route, {
+        data: [],
+        stats: { total: 0, accepted: 0, pending: 0, thisMonth: 0 },
+        meta: { page: 1, totalPages: 1, total: 0 },
+      });
+    }
+    if (path === "/clients/provider/invites" && method === "POST") {
+      const payload = request.postDataJSON() || {};
+      const emails = Array.isArray(payload.emails) ? payload.emails : [];
+      const data = emails.map((email, index) => ({
+        id: `inv_${index}`,
+        email,
+        status: "pending",
+        link: `https://germany-assist.com/join/code${index}`,
+        isNew: !String(email).startsWith("existing"),
+        createdAt: now,
+      }));
+      const createdCount = data.filter((item) => item.isNew).length;
+      return json(
+        route,
+        {
+          data,
+          meta: {
+            createdCount,
+            existingCount: data.length - createdCount,
+          },
+        },
+        201,
+      );
+    }
+    if (
+      /^\/service\/timeline\/provider\/createNewTimeline$/.test(path) &&
+      method === "POST"
+    ) {
+      return json(route, { success: true, id: "tl_new" }, 201);
+    }
+    if (
+      /^\/service\/timeline\/provider\/archiveTimeline\/[^/]+$/.test(path) &&
+      method === "PUT"
+    ) {
+      return json(route, { success: true });
     }
     if (path === "/payouts/provider/withdrawals") return routeList(route, []);
     if (path === "/settings/provider") return json(route, settings);

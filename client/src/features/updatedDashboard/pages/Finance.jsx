@@ -68,6 +68,9 @@ export default function Finance() {
   const { snack, showSnack } = useSnack();
   const [summary, setSummary] = useState(null);
   const [transactions, setTransactions] = useState([]);
+  const [txMeta, setTxMeta] = useState({ page: 1, totalPages: 1, total: 0 });
+  const [txLoading, setTxLoading] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [withdrawals, setWithdrawals] = useState([]);
   const [payoutMethod, setPayoutMethod] = useState(null);
   const [tab, setTab] = useState("transactions");
@@ -86,12 +89,15 @@ export default function Finance() {
       const [summaryData, txData, withdrawalData, settingsData] =
         await Promise.all([
           getFinanceSummary(),
-          getFinanceTransactions({ limit: 50 }),
+          getFinanceTransactions({ page: 1, limit: 50 }),
           getWithdrawals(),
           getProviderSettings(),
         ]);
       setSummary(summaryData);
       setTransactions(txData.data || []);
+      setTxMeta(
+        txData.meta || { page: 1, totalPages: 1, total: (txData.data || []).length },
+      );
       setWithdrawals(withdrawalData.data || []);
       setPayoutMethod(settingsData?.payoutMethod || {});
     } catch (err) {
@@ -104,6 +110,22 @@ export default function Finance() {
   useEffect(() => {
     load();
   }, [load]);
+
+  const loadTransactionsPage = async (page) => {
+    setTxLoading(true);
+    setError("");
+    try {
+      const data = await getFinanceTransactions({ page, limit: 50 });
+      setTransactions(data.data || []);
+      setTxMeta(
+        data.meta || { page, totalPages: 1, total: (data.data || []).length },
+      );
+    } catch (err) {
+      showSnack(errorText(err, t), "error");
+    } finally {
+      setTxLoading(false);
+    }
+  };
 
   const hasPayoutMethod = Boolean(
     payoutMethod?.holder?.trim() && payoutMethod?.iban?.trim(),
@@ -174,47 +196,69 @@ export default function Finance() {
     }
   };
 
-  const exportCsv = () => {
-    if (transactions.length === 0) {
+  const exportCsv = async () => {
+    if (txMeta.total === 0 && transactions.length === 0) {
       showSnack(t("provider.finance.noExportData"), "error");
       return;
     }
-    const escape = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
-    const header = [
-      t("provider.table.date"),
-      t("provider.table.order"),
-      t("provider.common.service"),
-      t("provider.table.client"),
-      t("provider.finance.grossEur"),
-      t("provider.finance.netEur"),
-      t("provider.table.status"),
-    ];
-    const rows = transactions.map((transaction) => [
-      formatDate(transaction.date),
-      transaction.orderId || "",
-      transaction.service?.title || "",
-      transaction.client?.name || "",
-      Number(transaction.gross || 0).toFixed(2),
-      Number(transaction.net || 0).toFixed(2),
-      transaction.status || "",
-    ]);
-    const csv = [header, ...rows]
-      .map((row) => row.map(escape).join(","))
-      .join("\r\n");
-    const blob = new Blob([`\uFEFF${csv}`], {
-      type: "text/csv;charset=utf-8;",
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `germany-assist-transactions-${new Date()
-      .toISOString()
-      .slice(0, 10)}.csv`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-    showSnack(t("provider.finance.exported"));
+    setExporting(true);
+    try {
+      const all = [];
+      let page = 1;
+      let totalPages = 1;
+      do {
+        const data = await getFinanceTransactions({ page, limit: 100 });
+        all.push(...(data.data || []));
+        totalPages = Number(data.meta?.totalPages) || 1;
+        page += 1;
+      } while (page <= totalPages && page <= 100);
+      if (all.length === 0) {
+        showSnack(t("provider.finance.noExportData"), "error");
+        return;
+      }
+      const escape = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
+      const header = [
+        t("provider.table.date"),
+        t("provider.table.order"),
+        t("provider.common.service"),
+        t("provider.table.client"),
+        t("provider.finance.grossEur"),
+        t("provider.finance.netEur"),
+        t("provider.table.status"),
+      ];
+      const rows = all.map((transaction) => [
+        formatDate(transaction.date),
+        transaction.orderId || "",
+        transaction.service?.title || "",
+        transaction.client?.name || "",
+        Number(transaction.gross || 0).toFixed(2),
+        Number(transaction.net || 0).toFixed(2),
+        transaction.status || "",
+      ]);
+      const csv = [header, ...rows]
+        .map((row) => row.map(escape).join(","))
+        .join("\r\n");
+      const blob = new Blob([`\uFEFF${csv}`], {
+        type: "text/csv;charset=utf-8;",
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `germany-assist-transactions-${new Date()
+        .toISOString()
+        .slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showSnack(
+        t("provider.finance.exportedCount", { count: all.length }),
+      );
+    } catch (err) {
+      showSnack(errorText(err, t), "error");
+    } finally {
+      setExporting(false);
+    }
   };
 
   const printReceipt = (transaction) => {
@@ -473,16 +517,6 @@ export default function Finance() {
               <Receipt size={14} color={C.blue} style={{ marginTop: "1px" }} />
               {t("provider.finance.scheduleCsv")}
             </div>
-            <div>
-              <Button
-                variant="secondary"
-                icon={FileDown}
-                onClick={exportCsv}
-                disabled={transactions.length === 0}
-              >
-                {t("provider.finance.export")}
-              </Button>
-            </div>
           </div>
         </Card>
       </div>
@@ -492,7 +526,7 @@ export default function Finance() {
           {
             value: "transactions",
             label: t("provider.finance.transactions"),
-            count: transactions.length,
+            count: txMeta.total || transactions.length,
           },
           {
             value: "withdrawals",
@@ -514,8 +548,9 @@ export default function Finance() {
                 <Button
                   variant="secondary"
                   icon={FileDown}
+                  loading={exporting}
                   onClick={exportCsv}
-                  disabled={transactions.length === 0}
+                  disabled={txMeta.total === 0 && transactions.length === 0}
                   style={{ padding: "6px 10px", fontSize: "11px" }}
                 >
                   {t("provider.finance.exportShort")}
@@ -528,7 +563,7 @@ export default function Finance() {
                 text={t("provider.finance.noTransactionsText")}
               />
             ) : (
-              <div style={{ overflowX: "auto" }} className="ga-scroll">
+              <div style={{ overflowX: "auto" }} className="ga-scroll hidden lg:block">
                 <table
                   style={{
                     width: "100%",
@@ -664,6 +699,105 @@ export default function Finance() {
                 </table>
               </div>
             )}
+            {transactions.length > 0 && (
+              <div className="lg:hidden">
+                {transactions.map((transaction) => (
+                  <div
+                    key={transaction.id}
+                    style={{
+                      padding: "13px 14px",
+                      borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                    }}
+                  >
+                    <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "10px" }}>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: "13px", fontWeight: 600 }}>
+                          {transaction.service?.title || t("provider.common.service")}
+                        </div>
+                        <div style={{ fontSize: "11px", color: C.muted, marginTop: "2px" }}>
+                          {transaction.client?.name || t("home.roleClient")} ·{" "}
+                          {formatDate(transaction.date)}
+                        </div>
+                      </div>
+                      <Badge
+                        tone={
+                          transaction.status === "paid"
+                            ? "green"
+                            : transaction.status === "processing"
+                              ? "blue"
+                              : "warn"
+                        }
+                      >
+                        {t(statusKey(transaction.status))}
+                      </Badge>
+                    </div>
+                    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px", marginTop: "8px", fontSize: "11.5px" }}>
+                      <span style={{ fontFamily: "monospace", color: C.blue }}>
+                        #{transaction.orderId || "—"}
+                      </span>
+                      <span style={{ color: C.muted }}>
+                        {t("provider.finance.gross")}: {money(transaction.gross)}
+                      </span>
+                      <span style={{ fontWeight: 700, color: C.green }}>
+                        {t("provider.finance.net")}: {money(transaction.net)}
+                      </span>
+                    </div>
+                    <div style={{ marginTop: "10px" }}>
+                      <Button
+                        variant="secondary"
+                        icon={Printer}
+                        aria-label={t("provider.finance.printReceiptAria", {
+                          orderId: transaction.orderId || "—",
+                        })}
+                        onClick={() => printReceipt(transaction)}
+                        style={{ padding: "5px 9px", fontSize: "11px" }}
+                      >
+                        {t("provider.finance.print")}
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+            {(txMeta.totalPages > 1 || txLoading) && (
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  padding: "10px 14px",
+                  borderTop: `1px solid ${C.border}`,
+                  fontSize: "11.5px",
+                  color: C.muted,
+                  gap: "8px",
+                  flexWrap: "wrap",
+                }}
+              >
+                <span>
+                  {t("provider.common.pageOf", {
+                    page: txMeta.page,
+                    pages: txMeta.totalPages,
+                  })}
+                </span>
+                <div style={{ display: "flex", gap: "6px" }}>
+                  <Button
+                    variant="secondary"
+                    disabled={txLoading || txMeta.page <= 1}
+                    onClick={() => loadTransactionsPage(txMeta.page - 1)}
+                  >
+                    {t("provider.common.previous")}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    loading={txLoading}
+                    disabled={txMeta.page >= txMeta.totalPages}
+                    onClick={() => loadTransactionsPage(txMeta.page + 1)}
+                  >
+                    {t("provider.common.next")}
+                  </Button>
+                </div>
+              </div>
+            )}
           </>
         ) : (
           <>
@@ -686,7 +820,8 @@ export default function Finance() {
                 }
               />
             ) : (
-              <div style={{ overflowX: "auto" }} className="ga-scroll">
+              <>
+              <div style={{ overflowX: "auto" }} className="ga-scroll hidden lg:block">
                 <table
                   style={{
                     width: "100%",
@@ -794,6 +929,51 @@ export default function Finance() {
                   </tbody>
                 </table>
               </div>
+              <div className="lg:hidden">
+                {withdrawals.map((withdrawal) => (
+                  <div
+                    key={withdrawal.id}
+                    style={{
+                      padding: "13px 14px",
+                      borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                    }}
+                  >
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "10px" }}>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontFamily: "monospace", fontSize: "11px", color: C.blue }}>
+                          {withdrawal.reference || "—"}
+                        </div>
+                        <div style={{ fontSize: "11.5px", color: C.muted, marginTop: "3px", wordBreak: "break-word" }}>
+                          {withdrawal.destination}
+                        </div>
+                      </div>
+                      <Badge tone={withdrawalTone[withdrawal.status] || "gray"}>
+                        {t(statusKey(withdrawal.status))}
+                      </Badge>
+                    </div>
+                    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px", marginTop: "8px" }}>
+                      <span style={{ fontSize: "13px", fontWeight: 700 }}>
+                        {money(withdrawal.amount)}
+                      </span>
+                      <span style={{ fontSize: "11px", color: C.muted }}>
+                        {formatDate(withdrawal.createdAt)}
+                      </span>
+                      {withdrawal.status === "requested" && (
+                        <Button
+                          variant="ghost"
+                          icon={Ban}
+                          loading={busyId === withdrawal.id}
+                          onClick={() => cancel(withdrawal)}
+                          style={{ padding: "5px 9px", fontSize: "11px" }}
+                        >
+                          {t("common.cancel")}
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              </>
             )}
           </>
         )}

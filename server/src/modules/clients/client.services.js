@@ -115,19 +115,21 @@ export async function inviteClients(serviceProviderId, emails = []) {
       where: { serviceProviderId, email },
     });
     if (existing) {
-      invites.push(existing);
+      invites.push({ invite: existing, isNew: false });
       continue;
     }
-    invites.push(
-      await db.ClientInvite.create({
-        serviceProviderId,
-        email,
-        code: newCode(),
-        status: "pending",
-      }),
-    );
+    const created = await db.ClientInvite.create({
+      serviceProviderId,
+      email,
+      code: newCode(),
+      status: "pending",
+    });
+    invites.push({ invite: created, isNew: true });
   }
-  return invites.map(serialize);
+  return invites.map(({ invite, isNew }) => ({
+    ...serialize(invite),
+    isNew,
+  }));
 }
 
 export async function listInvites(serviceProviderId, filters = {}) {

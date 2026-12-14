@@ -37,10 +37,20 @@ const PROVIDER_INCLUDE = {
   required: false,
 };
 
-function serialize(event, { includeLink = false } = {}) {
+function serialize(
+  event,
+  { includeLink = false, viewerProviderId = null, canManage = null } = {},
+) {
   const plain = event.toJSON ? event.toJSON() : event;
   const provider = plain.ServiceProvider;
   const hostName = provider?.name || "Germany Assists";
+  const isOwner =
+    viewerProviderId !== null &&
+    viewerProviderId !== undefined &&
+    plain.serviceProviderId !== null &&
+    plain.serviceProviderId !== undefined &&
+    Number(plain.serviceProviderId) === Number(viewerProviderId);
+  const manageable = canManage === null ? isOwner : Boolean(canManage);
   const deadlinePassed =
     new Date(`${plain.registrationDeadline}T23:59:59Z`).getTime() < Date.now();
   const spotsLeft = Math.max(
@@ -56,7 +66,7 @@ function serialize(event, { includeLink = false } = {}) {
     startTime: plain.startTime,
     timezone: plain.timezone,
     registrationDeadline: plain.registrationDeadline,
-    ...(includeLink ? { eventLink: plain.eventLink } : {}),
+    ...(includeLink || isOwner ? { eventLink: plain.eventLink } : {}),
     recordingUrl: plain.recordingPublishedAt ? plain.recordingUrl : null,
     recordingPublishedAt: plain.recordingPublishedAt || null,
     capacity: plain.capacity,
@@ -69,6 +79,8 @@ function serialize(event, { includeLink = false } = {}) {
     isRecorded: plain.isRecorded,
     status: plain.status,
     hostName,
+    isOwner,
+    canManage: manageable,
     host: provider
       ? {
           id: hashIdUtil.hashIdEncode(provider.id),
@@ -149,7 +161,11 @@ export async function createEvent(
     recordingUrl: payload.recordingUrl || null,
     recordingPublishedAt: payload.recordingUrl ? new Date() : null,
   });
-  return getEvent(event.id, { includeLink: true });
+  return getEvent(event.id, {
+    includeLink: true,
+    viewerProviderId: serviceProviderId,
+    canManage: serviceProviderId !== null ? true : null,
+  });
 }
 
 export async function listEvents(filters = {}, options = {}) {
@@ -178,14 +194,38 @@ export async function listEvents(filters = {}, options = {}) {
     offset: (page - 1) * limit,
   });
 
+  const statsWhere = filters.serviceProviderId
+    ? {
+        [Op.or]: [
+          { serviceProviderId: filters.serviceProviderId },
+          { serviceProviderId: null },
+        ],
+      }
+    : {};
   const [active, completed, totalRegistrations] = await Promise.all([
-    db.ProviderEvent.count({ where: { status: "active" } }),
-    db.ProviderEvent.count({ where: { status: "completed" } }),
-    db.ProviderEvent.sum("registeredCount"),
+    db.ProviderEvent.count({ where: { ...statsWhere, status: "active" } }),
+    db.ProviderEvent.count({ where: { ...statsWhere, status: "completed" } }),
+    db.ProviderEvent.sum("registeredCount", { where: statsWhere }),
   ]);
 
   return {
-    data: rows.map((row) => serialize(row, options)),
+    data: rows.map((row) => {
+      const plain = row.toJSON ? row.toJSON() : row;
+      const isOwner =
+        options.viewerProviderId !== null &&
+        options.viewerProviderId !== undefined &&
+        plain.serviceProviderId !== null &&
+        plain.serviceProviderId !== undefined &&
+        Number(plain.serviceProviderId) === Number(options.viewerProviderId);
+      return serialize(row, {
+        ...options,
+        includeLink:
+          Boolean(options.includeLink) ||
+          (options.viewerProviderId !== null &&
+            options.viewerProviderId !== undefined &&
+            isOwner),
+      });
+    }),
     stats: {
       active,
       completed,
@@ -205,6 +245,7 @@ export async function listProviderEvents(filters = {}, serviceProviderId = null)
     serviceProviderId
       ? { ...filters, serviceProviderId }
       : filters,
+    serviceProviderId ? { viewerProviderId: serviceProviderId } : {},
   );
 }
 
@@ -275,7 +316,11 @@ export async function updateEvent(
   });
 
   await event.update(updates);
-  return getEvent(eventId, { includeLink: true });
+  return getEvent(eventId, {
+    includeLink: true,
+    viewerProviderId: serviceProviderId,
+    canManage: serviceProviderId !== null ? true : null,
+  });
 }
 
 export async function changeEventStatus(
@@ -304,7 +349,11 @@ export async function changeEventStatus(
     throw new AppError(403, "Forbidden", true, "Forbidden");
   }
   await event.update({ status: nextStatus });
-  return getEvent(eventId, { includeLink: true });
+  return getEvent(eventId, {
+    includeLink: true,
+    viewerProviderId: serviceProviderId,
+    canManage: serviceProviderId !== null ? true : null,
+  });
 }
 
 export async function listPublicEvents(filters = {}) {

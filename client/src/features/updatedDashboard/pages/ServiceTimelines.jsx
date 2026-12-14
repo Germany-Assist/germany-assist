@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
+  Archive,
   CalendarDays,
   Clock,
   ExternalLink,
@@ -10,7 +11,11 @@ import {
   Send,
   Users,
 } from "lucide-react";
-import { providerPrivateView } from "../../../api/serviceProviderApis";
+import {
+  archiveTimeline,
+  providerPrivateView,
+} from "../../../api/serviceProviderApis";
+import TimelineCreateModal from "../TimelineCreateModal";
 import { useT } from "../../../i18n";
 import {
   PageHeader,
@@ -21,10 +26,13 @@ import {
   EmptyState,
   Loading,
   ErrorBox,
+  Modal,
   money,
   formatDate,
+  useSnack,
   errorText,
   isNotFoundError,
+  C,
 } from "../ui";
 
 const isTimelinePrevious = (timeline, now = Date.now()) => {
@@ -50,7 +58,7 @@ const timelineState = (timeline, now, t) => {
   return { label: t("provider.timeline.ongoing"), tone: "green" };
 };
 
-function TimelineCard({ service, timeline, now, t }) {
+function TimelineCard({ service, timeline, now, t, onArchive }) {
   const state = timelineState(timeline, now, t);
   const enrolled = Number(timeline.participantCount) || 0;
   const capacity = Number(timeline.maxParticipants) || 0;
@@ -141,6 +149,16 @@ function TimelineCard({ service, timeline, now, t }) {
             {t("provider.workspace.newUpdate")}
           </Link>
         )}
+        {!timeline.isArchived && (
+          <Button
+            variant="ghost"
+            icon={Archive}
+            onClick={() => onArchive(timeline)}
+            style={{ padding: "5px 9px", fontSize: "11px" }}
+          >
+            {t("provider.timeline.archive", "Archive")}
+          </Button>
+        )}
       </div>
     </Card>
   );
@@ -149,12 +167,16 @@ function TimelineCard({ service, timeline, now, t }) {
 export default function ServiceTimelines() {
   const t = useT();
   const { serviceId } = useParams();
+  const { snack, showSnack } = useSnack();
   const [searchParams, setSearchParams] = useSearchParams();
   const view = searchParams.get("view") === "previous" ? "previous" : "current";
   const [service, setService] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notFound, setNotFound] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [archiveTarget, setArchiveTarget] = useState(null);
+  const [archiving, setArchiving] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -202,6 +224,21 @@ export default function ServiceTimelines() {
     setSearchParams(params, { replace: true });
   };
 
+  const archive = async () => {
+    if (!archiveTarget) return;
+    setArchiving(true);
+    try {
+      await archiveTimeline(archiveTarget.id);
+      setArchiveTarget(null);
+      showSnack(t("provider.timeline.archivedToast", "Timeline archived."));
+      await load();
+    } catch (err) {
+      showSnack(errorText(err, t), "error");
+    } finally {
+      setArchiving(false);
+    }
+  };
+
   if (loading) return <Loading label={t("provider.timeline.loading")} />;
 
   if (notFound) {
@@ -238,6 +275,7 @@ export default function ServiceTimelines() {
       className="flex flex-col gap-3 text-start"
       style={{ animation: "fadeUp 0.3s ease both" }}
     >
+      {snack}
       <Link
         to={`/dashboard/services/${service.id}`}
         className="inline-flex min-h-9 w-fit items-center gap-1.5 text-[12.5px] font-semibold text-ink-600 no-underline hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
@@ -253,11 +291,13 @@ export default function ServiceTimelines() {
         })}
         actions={
           <>
-            <Link to="/dashboard/services/timelines">
-              <Button variant="secondary" icon={CalendarDays}>
-                {t("provider.workspace.createTimeline")}
-              </Button>
-            </Link>
+            <Button
+              variant="secondary"
+              icon={CalendarDays}
+              onClick={() => setCreateOpen(true)}
+            >
+              {t("provider.workspace.createTimeline")}
+            </Button>
             <Button variant="secondary" icon={RefreshCw} onClick={load}>
               {t("provider.common.refresh")}
             </Button>
@@ -297,11 +337,13 @@ export default function ServiceTimelines() {
             }
             action={
               view === "current" && timelines.length === 0 ? (
-                <Link to="/dashboard/services/timelines">
-                  <Button variant="secondary" icon={CalendarDays}>
-                    {t("provider.timeline.createFirst")}
-                  </Button>
-                </Link>
+                <Button
+                  variant="secondary"
+                  icon={CalendarDays}
+                  onClick={() => setCreateOpen(true)}
+                >
+                  {t("provider.timeline.createFirst")}
+                </Button>
               ) : view === "current" ? (
                 <Button
                   variant="secondary"
@@ -331,10 +373,59 @@ export default function ServiceTimelines() {
               timeline={timeline}
               now={now}
               t={t}
+              onArchive={setArchiveTarget}
             />
           ))}
         </div>
       )}
+      <TimelineCreateModal
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
+        serviceId={service.id}
+        onCreated={async () => {
+          await load();
+          showSnack(
+            t("provider.timeline.createdToast", "Timeline created."),
+          );
+        }}
+      />
+      <Modal
+        open={Boolean(archiveTarget)}
+        onClose={() => setArchiveTarget(null)}
+        title={t("provider.timeline.archiveTitle", "Archive this timeline?")}
+        subtitle={t(
+          "provider.timeline.archiveSubtitle",
+          "Archived timelines move to Previous and stop accepting new enrollments.",
+        )}
+        width={440}
+      >
+        <div style={{ fontSize: "12.5px", color: C.muted, lineHeight: 1.6 }}>
+          {t("provider.timeline.archiveBody", {
+            label: archiveTarget?.label || "",
+          })}
+        </div>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            gap: "8px",
+            marginTop: "18px",
+            flexWrap: "wrap",
+          }}
+        >
+          <Button variant="secondary" onClick={() => setArchiveTarget(null)}>
+            {t("common.cancel")}
+          </Button>
+          <Button
+            variant="danger"
+            icon={Archive}
+            loading={archiving}
+            onClick={archive}
+          >
+            {t("provider.timeline.archiveConfirm", "Archive timeline")}
+          </Button>
+        </div>
+      </Modal>
     </div>
   );
 }

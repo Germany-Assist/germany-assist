@@ -1665,6 +1665,31 @@ describe("E2E: platform events (admin-managed)", () => {
         (event) => event.title === "Provider-hosted visa clinic",
       ),
     );
+    const adminEventForProvider = providerList.body.data.find(
+      (event) => event.id === createRes.body.id,
+    );
+    assert.equal(adminEventForProvider.canManage, false);
+    assert.equal(adminEventForProvider.isOwner, false);
+    assert.equal(adminEventForProvider.eventLink, undefined);
+    const ownEventForProvider = providerList.body.data.find(
+      (event) => event.title === "Provider-hosted visa clinic",
+    );
+    assert.equal(ownEventForProvider.canManage, true);
+    assert.equal(ownEventForProvider.isOwner, true);
+    assert.equal(
+      ownEventForProvider.eventLink,
+      payload.eventLink,
+    );
+    const providerUpdatePlatform = await request(app)
+      .put(`/api/events/provider/${createRes.body.id}`)
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({ capacity: 10 });
+    assert.equal(providerUpdatePlatform.status, 403);
+    const providerStatusPlatform = await request(app)
+      .patch(`/api/events/provider/${createRes.body.id}/status`)
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({ action: "archive" });
+    assert.equal(providerStatusPlatform.status, 403);
     assert.equal(providerList.body.stats.active, 2);
 
     const publicList = await request(app).get("/api/events");
@@ -1855,6 +1880,18 @@ describe("E2E: provider client invites", () => {
       .send({ emails: ["invited@e2e.test", "second@e2e.test"] });
     assert.equal(inviteRes.status, 201);
     assert.equal(inviteRes.body.data.length, 2);
+    assert.equal(inviteRes.body.data[0].isNew, true);
+    assert.equal(inviteRes.body.meta.createdCount, 2);
+    assert.equal(inviteRes.body.meta.existingCount, 0);
+
+    const repeatInviteRes = await request(app)
+      .post("/api/clients/provider/invites")
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({ emails: ["invited@e2e.test"] });
+    assert.equal(repeatInviteRes.status, 201);
+    assert.equal(repeatInviteRes.body.data[0].isNew, false);
+    assert.equal(repeatInviteRes.body.meta.createdCount, 0);
+    assert.equal(repeatInviteRes.body.meta.existingCount, 1);
 
     const resolveRes = await request(app).get(
       `/api/clients/join/${inviteRes.body.data[0].code}`,

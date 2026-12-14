@@ -1,0 +1,32 @@
+#!/bin/sh
+# Require the platform changelog to be updated for every push to main.
+set -eu
+
+remote="$1"
+url="$2"
+zero="0000000000000000000000000000000000000000"
+
+while read local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" != "refs/heads/main" ]; then
+    continue
+  fi
+  if ! printf '%s' "$local_sha" | grep -qE '^[0-9a-f]{40}$'; then
+    continue
+  fi
+  if [ "$remote_sha" = "$zero" ]; then
+    base="$(git rev-list --max-parents=0 "$local_sha" | head -n 1)"
+  else
+    base="$remote_sha"
+  fi
+  if ! git diff --name-only "$base..$local_sha" | grep -q '^server/src/modules/changelog/changelog.json$'; then
+    echo "Push blocked: server/src/modules/changelog/changelog.json was not updated in $base..$local_sha." >&2
+    echo "Add a changelog entry for this push (see the changelog skill) and try again." >&2
+    exit 1
+  fi
+  if ! CHANGELOG_BASE_SHA="$base" node scripts/evals/changelog.eval.mjs; then
+    echo "Push blocked: npm run eval:changelog failed for this push." >&2
+    exit 1
+  fi
+done
+
+exit 0

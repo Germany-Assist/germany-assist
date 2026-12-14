@@ -468,7 +468,7 @@ const messages = {
 
   // Service editor
   "provider.serviceEditor.editSubtitle":
-    "Update your listing. Draft and rejected listings can be edited and resubmitted.",
+    "Update your listing. Saving keeps a live listing online; submitting for review takes it offline while the team checks it.",
   "provider.serviceEditor.newSubtitle":
     "Create a listing for your storefront. You can save it as a draft or submit it for review.",
   "provider.serviceEditor.back": "Back to services",
@@ -478,15 +478,15 @@ const messages = {
     "This listing does not exist or does not belong to your account.",
   "provider.serviceEditor.statusTitle": "This listing is {status}",
   "provider.serviceEditor.statusText":
-    "Listings under review or archived cannot be edited. Approval is decided by the review team; restore an archived listing before editing it.",
+    "Listings under review or archived cannot be edited. Archived listings are read-only.",
 
   // Clients
   "provider.clients.subtitle":
     "Manage your client relationships and grow your practice with personal invites.",
-  "provider.clients.invite": "Invite Client",
+  "provider.clients.invite": "Create invite links",
   "provider.clients.totalClients": "Total clients",
   "provider.clients.allTime": "All time",
-  "provider.clients.invitesSent": "Invite links sent",
+  "provider.clients.invitesSent": "Active invite links",
   "provider.clients.awaitingSignup": "Awaiting signup",
   "provider.clients.newInvites": "New invites",
   "provider.clients.conversion": "Conversion",
@@ -502,10 +502,10 @@ const messages = {
   "provider.clients.loading": "Loading clients…",
   "provider.clients.emptyTitle": "No client invites yet",
   "provider.clients.emptyText":
-    "Send a personal invite by email or share your signup link.",
+    "Create a personal invite link or share your signup link.",
   "provider.clients.inviteAction": "Invite a client",
   "provider.clients.tabAccepted": "Sign up complete",
-  "provider.clients.tabInviteSent": "Invite sent",
+  "provider.clients.tabInviteSent": "Link created",
   "provider.clients.revoked": "Revoked",
   "provider.clients.invitationDate": "Invitation date",
   "provider.clients.signupDate": "Sign-up date",
@@ -523,13 +523,13 @@ const messages = {
   "provider.clients.revokedToast": "Invite revoked.",
   "provider.clients.codeRegenerated":
     "A fresh invite code was generated for this client.",
-  "provider.clients.inviteTitle": "Invite a client",
+  "provider.clients.inviteTitle": "Create invite links",
   "provider.clients.inviteSubtitle":
-    "Each recipient gets a personal signup link. Add up to 20 emails at once.",
+    "Create a personal signup link for each email. Links are not emailed automatically — copy and share them yourself.",
   "provider.clients.emailsLabel": "Recipient emails",
   "provider.clients.emailsHint":
-    "Separate addresses with commas, spaces or new lines.",
-  "provider.clients.sendInvites": "Send invites",
+    "Separate addresses with commas, spaces or new lines. You'll get a copyable link for each recipient.",
+  "provider.clients.sendInvites": "Create links",
   "provider.clients.qrTitle": "Scan to sign up",
   "provider.clients.qrSubtitle":
     "Clients can point any camera at this code to open your signup page.",
@@ -563,7 +563,7 @@ const messages = {
   "provider.finance.scheduleEscrow":
     "Funds are held in escrow until the client approves delivery (or after the 14-day review window if no dispute is raised).",
   "provider.finance.scheduleCsv":
-    "Export a CSV for your tax records, or print a receipt for any individual transaction from the table below.",
+    "Export a CSV for your tax records, or print a receipt for any individual transaction from the list below.",
   "provider.finance.export": "Export transactions (CSV)",
   "provider.finance.transactions": "Transactions",
   "provider.finance.withdrawals": "Withdrawals",
@@ -674,7 +674,7 @@ const messages = {
 
   // Events
   "provider.events.subtitle":
-    "Free live sessions published by the Germany Assist team. Recordings appear in your event library when they are published.",
+    "Free live sessions from Germany Assist and your own events. Recordings appear in your event library when published.",
   "provider.events.library": "Event library",
   "provider.events.created": "Event published successfully.",
   "provider.events.create": "Create event",
@@ -699,13 +699,13 @@ const messages = {
   "provider.verification.fileTooLargeNamed": "{name} is larger than 5 MB.",
   "provider.verification.selectedCount": "{count} document(s) ready to upload",
   "provider.events.info":
-    "Events are created and managed by Germany Assist admins. You can browse the schedule and share event links with your clients.",
+    "Platform sessions are managed by Germany Assist. Events marked Your event can be edited and managed by you.",
   "provider.events.openRegistration": "Open for registration",
   "provider.events.recordingsAvailable": "Recordings available",
   "provider.events.loading": "Loading events…",
   "provider.events.emptyTitle": "No events in this view",
   "provider.events.emptyText":
-    "New platform events will appear here as soon as the Germany Assist team publishes them.",
+    "New platform and provider events will appear here as soon as they are published.",
   "provider.events.freeBadge": "FREE",
   "provider.events.liveSoon": "Live soon",
   "provider.events.closed": "Closed",
@@ -1100,10 +1100,10 @@ const messages = {
     "For a one-time service, click dates in the session calendar to schedule one session per day, then set its start and end time. Click the selected date again to remove it, or use the same-time row to apply one time range to every scheduled day before adjusting individual days. Add one static meeting link that applies to every session. For a course, every cohort has its own calendar: add the exact teaching days and times, and the cohort start and end dates follow the timetable. The registration deadline is filled in automatically one day before the start date; you can change it, but it must stay before the course starts. The review step shows the hours per cohort and the total across all cohorts.",
   "provider.docs.services.s4Title": "Request publish.",
   "provider.docs.services.s4Text":
-    "Send the listing for review from the final step. The Germany Assist team checks it before it appears in search. If validation fails, the editor names the field to fix instead of showing a generic error.",
+    "Send the listing for review from the final step. The Germany Assist team checks it before it appears in search. If validation fails, the editor shows the message returned by the server.",
   "provider.docs.services.s5Title": "Run it day to day.",
   "provider.docs.services.s5Text":
-    "From My Services you can edit, pause, resume, share or archive a listing. A rejected listing shows the reason to fix.",
+    "From My Services you can edit, pause, resume or share a listing. Archived listings are read-only; a rejected listing shows the reason to fix.",
   "provider.docs.services.note":
     "The first image is the cover, and media changes are saved when you submit. The meeting link applies to one-time services; course cohorts carry their own timetables.",
 
@@ -1172,7 +1172,7 @@ const messages = {
     "Select Withdraw Funds, enter an amount up to your available balance and confirm. The minimum is €50 and no fee is added.",
   "provider.docs.finance.s3Title": "Keep the record.",
   "provider.docs.finance.s3Text":
-    "Transactions show gross and net amounts. Print a receipt per row or export the full ledger as CSV.",
+    "Transactions show gross and net amounts, with page controls for longer histories. Print a receipt per row or export all transactions as CSV.",
   "provider.docs.finance.note":
     "A withdrawal can be cancelled while its status is still requested.",
 
@@ -1465,6 +1465,59 @@ const messages = {
   "provider.orderDetail.scheduleHint":
     "The dates and times the client booked. Reschedule them from the service editor.",
   "provider.orderDetail.meetingLink": "Open meeting link",
+  "provider.messages.backToList": "Back to conversations",
+  "provider.serviceEditor.loadErrorTitle": "Could not load this service",
+  "provider.settings.loadErrorTitle": "Could not load settings",
+  "provider.finance.exportedCount": "Exported {count} transaction(s) as CSV.",
+  "provider.timeline.archive": "Archive",
+  "provider.timeline.archiveTitle": "Archive this timeline?",
+  "provider.timeline.archiveSubtitle": "Archived timelines move to Previous and stop accepting new enrollments.",
+  "provider.timeline.archiveBody": "Members of {label} keep access to updates and the cohort chat.",
+  "provider.timeline.archiveConfirm": "Archive timeline",
+  "provider.timeline.archivedToast": "Timeline archived.",
+  "provider.timeline.createdToast": "Timeline created.",
+  "provider.clients.linksReadyTitle": "Invite links ready",
+  "provider.clients.linksReadySubtitle": "Copy each link and send it to the client. No email is sent automatically.",
+  "provider.clients.linkNew": "New link",
+  "provider.clients.linkExisting": "Already existed",
+  "provider.clients.linksReadyToast": "Created {created} new link(s); {existing} already existed.",
+  "provider.events.ownedBadge": "Your event",
+  "provider.events.platformBadge": "Platform",
+  "provider.events.markCompleted": "Mark completed",
+  "provider.events.cancelEvent": "Cancel event",
+  "provider.events.archiveEvent": "Archive",
+  "provider.events.reactivate": "Reactivate",
+  "provider.events.statusUpdated": "Event status updated.",
+  "provider.events.statusConfirmTitle": "{action}?",
+  "provider.events.statusConfirmBody": "Update the status of {title}? You can change it again later.",
+  "provider.events.statusConfirmAction": "Confirm",
+  "provider.docs.clients.title": "Create client invite links",
+  "provider.docs.clients.summary": "Create personal signup links for clients and track who has signed up.",
+  "provider.docs.clients.s1Title": "Create links.",
+  "provider.docs.clients.s1Text": "Select Create invite links, enter up to 20 email addresses and choose Create links. Links are not emailed automatically.",
+  "provider.docs.clients.s2Title": "Copy and share.",
+  "provider.docs.clients.s2Text": "Copy each personal link from the result dialog and send it to the client yourself. Share your general signup link or QR code for anyone to join.",
+  "provider.docs.clients.s3Title": "Track signups.",
+  "provider.docs.clients.s3Text": "The table shows which links were created, which clients signed up and which invites were revoked. You can create a new code for a pending invite.",
+  "provider.docs.clients.note": "Only accepted invites count as clients. Revoked links no longer work.",
+  "provider.docs.events.title": "Create and manage events",
+  "provider.docs.events.summary": "Publish free live sessions and manage the ones your practice created.",
+  "provider.docs.events.s1Title": "Create an event.",
+  "provider.docs.events.s1Text": "Select Create event, add the title, description, date, time, registration deadline, capacity and join link, then Publish event.",
+  "provider.docs.events.s2Title": "Edit your events.",
+  "provider.docs.events.s2Text": "Platform sessions are read-only. On events marked Your event, Edit lets you update the join link, thumbnail, notes, recording URL and schedule details.",
+  "provider.docs.events.s3Title": "Manage status.",
+  "provider.docs.events.s3Text": "Active events can be marked completed or cancelled. Completed and cancelled events can be archived, and archived events can be reactivated.",
+  "provider.docs.events.note": "Registrations are handled by Germany Assist; you can also register for platform sessions from Events.",
+  "provider.docs.timeline.title": "Run course timelines",
+  "provider.docs.timeline.summary": "Create cohorts, open the member workspace and archive finished timelines.",
+  "provider.docs.timeline.s1Title": "Create a timeline.",
+  "provider.docs.timeline.s1Text": "Open a course from My Services or its Timelines page and select Create a timeline. Set the cohort label, price, capacity, registration deadline, start date and end date.",
+  "provider.docs.timeline.s2Title": "Post updates and reply.",
+  "provider.docs.timeline.s2Text": "Open a timeline to post updates, pin important posts and reply to member comments. Members see updates and the cohort chat.",
+  "provider.docs.timeline.s3Title": "Archive a timeline.",
+  "provider.docs.timeline.s3Text": "Use Archive on a timeline card to move it to Previous. Enrolled members keep access to its updates and cohort chat.",
+  "provider.docs.timeline.note": "Cohort dates are set from the timeline dialog; edit the course listing itself from My Services.",
 };
 
 export default messages;

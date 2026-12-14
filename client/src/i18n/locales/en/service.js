@@ -317,7 +317,7 @@ const messages = {
   "service.create.success.allSet": "All Set!",
   "service.create.success.allSetHint":
     "Your service is now live and ready for bookings.",
-  "service.create.success.preview": "Preview Service",
+  "service.create.success.preview": "Open service workspace",
   "service.create.success.dashboard": "Go to Dashboard",
 
   /* ---------- Add listing flow ---------- */
@@ -1086,7 +1086,7 @@ const messages = {
   "service.paths.step.start-life.document.0":
     "Your first payslip or enrolment confirmation",
   "service.create.pricing.priceLocked":
-    "This service already has an order. You can still update the description, images and package names, but prices and the package structure are locked.",
+    "This service already has an order. You can still update the description, images and names, but prices and the package or cohort structure are locked.",
   "service.booking.deliveryTime": "Delivery in {days} day(s)",
   "service.create.media.highlighted": "Highlighted media (shown first)",
   "service.create.media.firstBadge": "First",
@@ -1153,6 +1153,12 @@ const messages = {
     "Clients see these dates and the total hours on your service page.",
   "service.booking.scheduleTitle": "Session schedule",
   "service.booking.meetingLink": "Open meeting link",
+  "service.create.review.saveLiveChanges": "Save changes (stays live)",
+  "service.create.review.submitForReview": "Submit changes for review",
+  "service.create.review.liveReviewTitle": "Take this listing offline for review?",
+  "service.create.review.liveReviewBody": "Submitting changes takes {title} offline while the Germany Assist team reviews it. Save changes without submitting to keep the listing live.",
+  "service.create.review.liveReviewConfirm": "Submit for review",
+  "service.create.review.keepLive": "Keep it live",
 };
 
 export default messages;

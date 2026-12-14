@@ -23,6 +23,7 @@ import {
   ShieldCheck,
   Phone,
   Tag,
+  ArrowLeft,
 } from "lucide-react";
 import { useAuth } from "../../../contexts/AuthContext";
 import { useT } from "../../../i18n";
@@ -51,6 +52,7 @@ import {
   useSnack,
   errorText,
   money,
+  useMediaQuery,
   C,
 } from "../ui";
 
@@ -367,6 +369,7 @@ function otherParticipant(conversation) {
 
 export default function Messages() {
   const t = useT();
+  const isNarrow = useMediaQuery("(max-width: 899px)");
   const { accessToken } = useAuth();
   const { snack, showSnack } = useSnack();
   const [searchParams] = useSearchParams();
@@ -673,9 +676,9 @@ export default function Messages() {
         <Card
           style={{
             overflow: "hidden",
-            display: "flex",
+            display: isNarrow && active ? "none" : "flex",
             flexDirection: "column",
-            maxHeight: "620px",
+            maxHeight: isNarrow ? "none" : "620px",
           }}
         >
           <CardHeader
@@ -697,6 +700,7 @@ export default function Messages() {
               <Input
                 style={{ paddingLeft: "29px" }}
                 placeholder={t("provider.messages.searchPlaceholder")}
+                aria-label={t("provider.messages.searchPlaceholder")}
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
               />
@@ -856,10 +860,11 @@ export default function Messages() {
 
         <Card
           style={{
-            display: "flex",
+            display: isNarrow && !active ? "none" : "flex",
             flexDirection: "column",
-            minHeight: "480px",
-            maxHeight: "620px",
+            height: isNarrow ? "calc(100dvh - 250px)" : undefined,
+            minHeight: isNarrow ? "380px" : "480px",
+            maxHeight: isNarrow ? "none" : "620px",
           }}
         >
           {!active ? (
@@ -888,6 +893,18 @@ export default function Messages() {
                   borderBottom: `1px solid ${C.border}`,
                 }}
               >
+                {isNarrow && (
+                  <Button
+                    variant="secondary"
+                    icon={ArrowLeft}
+                    onClick={() => {
+                      setActive(null);
+                      setActiveId(null);
+                    }}
+                    aria-label={t("provider.messages.backToList")}
+                    style={{ padding: "0 10px", flexShrink: 0 }}
+                  />
+                )}
                 <Avatar
                   src={activeParticipant?.image}
                   name={activeName}

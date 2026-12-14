@@ -306,7 +306,7 @@ const messages = {
     "استلمنا طلبك! سيراجع فريقنا خدمتك. سيتم إشعارك بعد الموافقة عليها.",
   "service.create.success.allSet": "كل شيء جاهز!",
   "service.create.success.allSetHint": "خدمتك متاحة الآن ويمكن حجزها.",
-  "service.create.success.preview": "معاينة الخدمة",
+  "service.create.success.preview": "فتح مساحة عمل الخدمة",
   "service.create.success.dashboard": "الذهاب إلى لوحة التحكم",
 
   /* ---------- Add listing flow ---------- */
@@ -1019,7 +1019,7 @@ const messages = {
   "service.paths.step.start-life.document.0":
     "أول كشف راتب أو تأكيد التسجيل الدراسي",
   "service.create.pricing.priceLocked":
-    "هذه الخدمة لديها طلب بالفعل. يمكنك تحديث الوصف والصور وأسماء الحزم، لكن الأسعار وبنية الحزم مقفلة.",
+    "لهذه الخدمة طلب بالفعل. يمكنك تحديث الوصف والصور والأسماء، لكن الأسعار وهيكل الباقات أو الدفعات مقفلة.",
   "service.booking.deliveryTime": "التسليم في {days} يوم",
   "service.create.media.highlighted": "الوسائط المميزة (تظهر أولاً)",
   "service.create.media.firstBadge": "أولاً",
@@ -1103,6 +1103,12 @@ const messages = {
     "يرى العملاء هذه التواريخ وإجمالي الساعات في صفحة خدمتك.",
   "service.booking.scheduleTitle": "جدول الجلسات",
   "service.booking.meetingLink": "فتح رابط الاجتماع",
+  "service.create.review.saveLiveChanges": "حفظ التغييرات (يبقى منشورًا)",
+  "service.create.review.submitForReview": "إرسال التغييرات للمراجعة",
+  "service.create.review.liveReviewTitle": "إيقاف نشر هذا العرض مؤقتًا للمراجعة؟",
+  "service.create.review.liveReviewBody": "سيؤدي إرسال التغييرات إلى إخفاء {title} أثناء مراجعة فريق Germany Assist له. احفظ التغييرات دون إرسال للإبقاء على العرض منشورًا.",
+  "service.create.review.liveReviewConfirm": "إرسال للمراجعة",
+  "service.create.review.keepLive": "إبقاؤه منشورًا",
 };
 
 export default messages;

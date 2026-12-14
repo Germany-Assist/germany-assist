@@ -341,6 +341,97 @@ export default function Orders() {
     }
   };
 
+  const chatHrefFor = (order) =>
+    order.orderId
+      ? `/dashboard/messages?order=${encodeURIComponent(order.orderId)}`
+      : order.client?.email
+        ? `/dashboard/messages?with=${encodeURIComponent(order.client.email)}`
+        : "/dashboard/messages";
+
+  const renderOrderActions = (order) => (
+    <div style={{ display: "flex", gap: "5px", flexWrap: "wrap" }}>
+      {order.status === "pending_acceptance" && (
+        <>
+          <Button
+            variant="primary"
+            icon={Check}
+            loading={busyId === order.orderId}
+            onClick={() => acceptOrder(order)}
+            style={{ padding: "5px 9px", fontSize: "11px" }}
+          >
+            {t("provider.orders.accept", "Accept order")}
+          </Button>
+          <Button
+            variant="danger"
+            icon={XCircle}
+            onClick={() => {
+              setDeclineTarget(order);
+              setDeclineReason("");
+              setDeclineError("");
+            }}
+            style={{ padding: "5px 9px", fontSize: "11px" }}
+          >
+            {t("provider.orders.decline", "Decline")}
+          </Button>
+        </>
+      )}
+      {order.cancellationRequestedBy === "client" &&
+        !["cancelled", "refunded"].includes(order.status) && (
+          <Button
+            variant="danger"
+            icon={Ban}
+            onClick={() => {
+              setCancelTarget(order);
+              setCancelReason("");
+            }}
+            style={{ padding: "5px 9px", fontSize: "11px" }}
+          >
+            {t("provider.orders.agreeCancel", "Agree to cancel")}
+          </Button>
+        )}
+      {order.status === "active" && (
+        <Button
+          variant="success"
+          onClick={() => openDeliver(order)}
+          style={{ padding: "5px 9px", fontSize: "11px" }}
+        >
+          {t("provider.orders.deliver")}
+        </Button>
+      )}
+      {order.serviceType === "timeline" && (
+        <Link
+          to={`/dashboard/services/${order.serviceId}/timelines/${order.relatedId}`}
+        >
+          <Button
+            variant="ghost"
+            icon={Calendar}
+            style={{ padding: "5px 9px", fontSize: "11px" }}
+          >
+            {t("provider.timeline.title")}
+          </Button>
+        </Link>
+      )}
+      <Link to={`/dashboard/orders/${order.orderId}`}>
+        <Button
+          variant="secondary"
+          icon={ExternalLink}
+          style={{ padding: "5px 9px", fontSize: "11px" }}
+        >
+          {t("provider.common.details")}
+        </Button>
+      </Link>
+      <Link to={chatHrefFor(order)}>
+        <Button
+          variant="ghost"
+          icon={MessageSquare}
+          style={{ padding: "5px 9px", fontSize: "11px" }}
+        >
+          {t("provider.common.chat")}
+        </Button>
+      </Link>
+    </div>
+  );
+
   if (detailMatch) return <Outlet />;
 
   return (
@@ -416,7 +507,8 @@ export default function Orders() {
             }
           />
         ) : (
-          <div style={{ overflowX: "auto" }} className="ga-scroll">
+          <>
+          <div style={{ overflowX: "auto" }} className="ga-scroll hidden lg:block">
             <table
               style={{
                 width: "100%",
@@ -455,11 +547,6 @@ export default function Orders() {
               <tbody>
                 {filtered.map((order) => {
                   const st = status(order);
-                  const chatHref = order.orderId
-                    ? `/dashboard/messages?order=${encodeURIComponent(order.orderId)}`
-                    : order.client?.email
-                      ? `/dashboard/messages?with=${encodeURIComponent(order.client.email)}`
-                      : "/dashboard/messages";
                   return (
                     <tr key={order.orderId} className="ga-row">
                       <td
@@ -613,100 +700,7 @@ export default function Orders() {
                           borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                         }}
                       >
-                        <div
-                          style={{
-                            display: "flex",
-                            gap: "5px",
-                            flexWrap: "wrap",
-                          }}
-                        >
-                          {order.status === "pending_acceptance" && (
-                            <>
-                              <Button
-                                variant="primary"
-                                icon={Check}
-                                loading={busyId === order.orderId}
-                                onClick={() => acceptOrder(order)}
-                                style={{ padding: "5px 9px", fontSize: "11px" }}
-                              >
-                                {t("provider.orders.accept", "Accept order")}
-                              </Button>
-                              <Button
-                                variant="danger"
-                                icon={XCircle}
-                                onClick={() => {
-                                  setDeclineTarget(order);
-                                  setDeclineReason("");
-                                  setDeclineError("");
-                                }}
-                                style={{ padding: "5px 9px", fontSize: "11px" }}
-                              >
-                                {t("provider.orders.decline", "Decline")}
-                              </Button>
-                            </>
-                          )}
-                          {order.cancellationRequestedBy === "client" &&
-                            !["cancelled", "refunded"].includes(
-                              order.status,
-                            ) && (
-                              <Button
-                                variant="danger"
-                                icon={Ban}
-                                onClick={() => {
-                                  setCancelTarget(order);
-                                  setCancelReason("");
-                                }}
-                                style={{ padding: "5px 9px", fontSize: "11px" }}
-                              >
-                                {t(
-                                  "provider.orders.agreeCancel",
-                                  "Agree to cancel",
-                                )}
-                              </Button>
-                            )}
-                          {order.status === "active" && (
-                              <Button
-                                variant="success"
-                                onClick={() => openDeliver(order)}
-                                style={{ padding: "5px 9px", fontSize: "11px" }}
-                              >
-                                {t("provider.orders.deliver")}
-                              </Button>
-                            )}
-                          {order.serviceType === "timeline" && (
-                            <Link
-                              to={`/dashboard/services/${order.serviceId}/timelines/${order.relatedId}`}
-                            >
-                              <Button
-                                variant="ghost"
-                                icon={Calendar}
-                                style={{ padding: "5px 9px", fontSize: "11px" }}
-                              >
-                                {t("provider.timeline.title")}
-                              </Button>
-                            </Link>
-                          )}
-                          <Link
-                            to={`/dashboard/orders/${order.orderId}`}
-                          >
-                            <Button
-                              variant="secondary"
-                              icon={ExternalLink}
-                              style={{ padding: "5px 9px", fontSize: "11px" }}
-                            >
-                              {t("provider.common.details")}
-                            </Button>
-                          </Link>
-                          <Link to={chatHref}>
-                            <Button
-                              variant="ghost"
-                              icon={MessageSquare}
-                              style={{ padding: "5px 9px", fontSize: "11px" }}
-                            >
-                              {t("provider.common.chat")}
-                            </Button>
-                          </Link>
-                        </div>
+                        {renderOrderActions(order)}
                       </td>
                     </tr>
                   );
@@ -714,6 +708,83 @@ export default function Orders() {
               </tbody>
             </table>
           </div>
+          <div className="lg:hidden">
+            {filtered.map((order) => {
+              const st = status(order);
+              return (
+                <div
+                  key={order.orderId}
+                  style={{
+                    padding: "13px 14px",
+                    borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "flex-start",
+                      gap: "9px",
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: "32px",
+                        height: "32px",
+                        borderRadius: "8px",
+                        background: C.soft,
+                        color: C.blue,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        flexShrink: 0,
+                      }}
+                    >
+                      <PackageCheck size={15} />
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontSize: "13px", fontWeight: 600 }}>
+                        {order.serviceTitle || t("provider.common.service")}
+                      </div>
+                      <div style={{ fontSize: "11px", color: C.muted, marginTop: "2px" }}>
+                        {order.client?.name || t("home.roleClient")} ·{" "}
+                        {formatDate(order.createdAt)}
+                      </div>
+                      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "7px", marginTop: "7px" }}>
+                        <Badge tone={st.tone}>{t(st.labelKey)}</Badge>
+                        <span style={{ fontSize: "12px", fontWeight: 700 }}>
+                          {money(order.amount)}
+                        </span>
+                        <Link
+                          to={`/dashboard/orders/${order.orderId}`}
+                          style={{ fontSize: "10.5px", color: C.blue, fontFamily: "monospace" }}
+                        >
+                          #{order.orderId}
+                        </Link>
+                      </div>
+                      {order.status === "pending_acceptance" && (
+                        <div style={{ marginTop: "5px" }}>
+                          <Countdown deadline={order.acceptanceDeadline} />
+                        </div>
+                      )}
+                      {order.cancellationRequestedBy === "client" &&
+                        !["cancelled", "refunded"].includes(order.status) && (
+                          <div style={{ marginTop: "5px", fontSize: "11px", fontWeight: 600, color: C.warn }}>
+                            {t(
+                              "provider.orders.cancellationRequested",
+                              "Client requested cancellation",
+                            )}
+                          </div>
+                        )}
+                    </div>
+                  </div>
+                  <div style={{ marginTop: "11px" }}>
+                    {renderOrderActions(order)}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          </>
         )}
 
         {meta.totalPages > 1 && (

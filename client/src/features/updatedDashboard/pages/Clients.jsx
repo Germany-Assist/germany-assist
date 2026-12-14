@@ -63,6 +63,8 @@ export default function Clients() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [inviteOpen, setInviteOpen] = useState(false);
+  const [resultOpen, setResultOpen] = useState(false);
+  const [resultInvites, setResultInvites] = useState([]);
   const [qrOpen, setQrOpen] = useState(false);
   const [emails, setEmails] = useState("");
   const [sending, setSending] = useState(false);
@@ -143,10 +145,24 @@ export default function Clients() {
     }
     setSending(true);
     try {
-      await sendClientInvites(parsed);
+      const response = await sendClientInvites(parsed);
+      const created = response?.data || [];
+      const createdCount =
+        response?.meta?.createdCount ??
+        created.filter((invite) => invite.isNew).length;
+      const existingCount =
+        response?.meta?.existingCount ??
+        Math.max(created.length - createdCount, 0);
       setInviteOpen(false);
       setEmails("");
-      showSnack(t("provider.clients.invitesCreated", { count: parsed.length }));
+      setResultInvites(created);
+      setResultOpen(true);
+      showSnack(
+        t("provider.clients.linksReadyToast", {
+          created: createdCount,
+          existing: existingCount,
+        }),
+      );
       load();
     } catch (err) {
       showSnack(errorText(err, t), "error");
@@ -506,6 +522,97 @@ export default function Clients() {
           </Button>
           <Button icon={Send} loading={sending} onClick={sendInvites}>
             {t("provider.clients.sendInvites")}
+          </Button>
+        </div>
+      </Modal>
+
+      <Modal
+        open={resultOpen}
+        onClose={() => setResultOpen(false)}
+        title={t("provider.clients.linksReadyTitle")}
+        subtitle={t("provider.clients.linksReadySubtitle")}
+        width={520}
+      >
+        <div style={{ display: "grid", gap: "8px" }}>
+          {resultInvites.map((invite) => (
+            <div
+              key={invite.id || invite.email}
+              style={{
+                border: `1px solid ${C.border}`,
+                borderRadius: "9px",
+                padding: "10px 11px",
+                background: C.light,
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  flexWrap: "wrap",
+                  marginBottom: "6px",
+                }}
+              >
+                <span style={{ fontSize: "12.5px", fontWeight: 600 }}>
+                  {invite.email}
+                </span>
+                <Badge tone={invite.isNew ? "green" : "gray"}>
+                  {invite.isNew
+                    ? t("provider.clients.linkNew")
+                    : t("provider.clients.linkExisting")}
+                </Badge>
+              </div>
+              {invite.status === "pending" && invite.link ? (
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "7px",
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <span
+                    style={{
+                      flex: 1,
+                      minWidth: "160px",
+                      fontFamily: "monospace",
+                      fontSize: "10.5px",
+                      color: C.muted,
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {invite.link}
+                  </span>
+                  <Button
+                    variant="secondary"
+                    icon={Copy}
+                    onClick={() => copy(invite.link)}
+                    style={{ padding: "5px 9px", fontSize: "11px" }}
+                  >
+                    {t("provider.common.copy")}
+                  </Button>
+                </div>
+              ) : (
+                <Badge tone={invite.status === "accepted" ? "green" : "gray"}>
+                  {invite.status === "accepted"
+                    ? t("provider.clients.signedUp")
+                    : t("provider.clients.revoked")}
+                </Badge>
+              )}
+            </div>
+          ))}
+        </div>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            marginTop: "16px",
+          }}
+        >
+          <Button variant="secondary" onClick={() => setResultOpen(false)}>
+            {t("common.close")}
           </Button>
         </div>
       </Modal>

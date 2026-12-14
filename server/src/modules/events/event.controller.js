@@ -144,18 +144,11 @@ export async function getForProvider(req, res, next) {
   try {
     await authUtil.checkRoleAndPermission(req.auth, PROVIDER_ROLES);
     const eventId = hashIdUtil.hashIdDecode(req.params.id);
-    const event = await eventService.getEvent(eventId);
-    const ownsEvent =
-      event.host?.id &&
-      String(event.host.id) ===
-        String(hashIdUtil.hashIdEncode(req.auth.relatedId));
-    res
-      .status(200)
-      .json(
-        ownsEvent
-          ? await eventService.getEvent(eventId, { includeLink: true })
-          : event,
-      );
+    res.status(200).json(
+      await eventService.getEvent(eventId, {
+        viewerProviderId: req.auth.relatedId,
+      }),
+    );
   } catch (error) {
     next(error);
   }

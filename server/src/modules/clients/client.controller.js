@@ -47,7 +47,14 @@ export async function createInvites(req, res, next) {
       req.auth.relatedId,
       emails,
     );
-    res.status(201).json({ data: invites });
+    const createdCount = invites.filter((invite) => invite.isNew).length;
+    res.status(201).json({
+      data: invites,
+      meta: {
+        createdCount,
+        existingCount: invites.length - createdCount,
+      },
+    });
   } catch (error) {
     next(error);
   }

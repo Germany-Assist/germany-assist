@@ -321,7 +321,7 @@ const messages = {
   "service.create.success.allSet": "Alles bereit!",
   "service.create.success.allSetHint":
     "Deine Leistung ist jetzt online und buchbar.",
-  "service.create.success.preview": "Leistung ansehen",
+  "service.create.success.preview": "Service-Arbeitsbereich öffnen",
   "service.create.success.dashboard": "Zum Dashboard",
 
   /* ---------- Add listing flow ---------- */
@@ -1088,7 +1088,7 @@ const messages = {
   "service.paths.step.start-life.document.0":
     "Deine erste Gehaltsabrechnung oder Immatrikulationsbescheinigung",
   "service.create.pricing.priceLocked":
-    "Dieser Service hat bereits eine Bestellung. Beschreibung, Bilder und Paketnamen kannst du weiterhin ändern, Preise und Paketstruktur sind jedoch gesperrt.",
+    "Diese Leistung hat bereits eine Bestellung. Beschreibung, Bilder und Namen kannst du weiterhin ändern, Preise und die Paket- oder Kohortenstruktur sind jedoch gesperrt.",
   "service.booking.deliveryTime": "Lieferung in {days} Tag(en)",
   "service.create.media.highlighted": "Hervorgehobene Medien (zuerst sichtbar)",
   "service.create.media.firstBadge": "Zuerst",
@@ -1171,6 +1171,12 @@ const messages = {
     "Kunden sehen diese Termine und die Gesamtstunden auf deiner Leistungsseite.",
   "service.booking.scheduleTitle": "Sitzungsplan",
   "service.booking.meetingLink": "Meeting-Link öffnen",
+  "service.create.review.saveLiveChanges": "Änderungen speichern (bleibt online)",
+  "service.create.review.submitForReview": "Änderungen zur Prüfung einreichen",
+  "service.create.review.liveReviewTitle": "Dieses Angebot für die Prüfung offline nehmen?",
+  "service.create.review.liveReviewBody": "Mit dem Einreichen wird {title} offline genommen, während das Germany-Assist-Team es prüft. Speichere die Änderungen ohne Einreichung, damit das Angebot online bleibt.",
+  "service.create.review.liveReviewConfirm": "Zur Prüfung einreichen",
+  "service.create.review.keepLive": "Online lassen",
 };
 
 export default messages;

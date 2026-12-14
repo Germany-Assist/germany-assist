@@ -471,7 +471,7 @@ const messages = {
 
   // Service editor
   "provider.serviceEditor.editSubtitle":
-    "حدّث خدمتك. يمكن تعديل المسودات والخدمات المرفوضة وإعادة تقديمها.",
+    "حدّث خدمتك. الحفظ يُبقي الخدمة المنشورة متاحة؛ والإرسال للمراجعة يوقف نشرها مؤقتًا أثناء فحص الفريق لها.",
   "provider.serviceEditor.newSubtitle":
     "أنشئ خدمة لواجهتك. يمكنك حفظها كمسودة أو تقديمها للمراجعة.",
   "provider.serviceEditor.back": "العودة إلى الخدمات",
@@ -481,15 +481,15 @@ const messages = {
     "هذه الخدمة غير موجودة أو لا تنتمي إلى حسابك.",
   "provider.serviceEditor.statusTitle": "حالة هذه الخدمة: {status}",
   "provider.serviceEditor.statusText":
-    "لا يمكن تعديل الخدمات قيد المراجعة أو المؤرشفة. يقرر فريق المراجعة الاعتماد؛ استعد الخدمة المؤرشفة قبل تعديلها.",
+    "لا يمكن تعديل الخدمات قيد المراجعة أو المؤرشفة. الخدمات المؤرشفة للقراءة فقط.",
 
   // Clients
   "provider.clients.subtitle":
     "أدر علاقاتك مع العملاء ووسّع أعمالك عبر دعوات شخصية.",
-  "provider.clients.invite": "دعوة عميل",
+  "provider.clients.invite": "إنشاء روابط الدعوة",
   "provider.clients.totalClients": "إجمالي العملاء",
   "provider.clients.allTime": "الإجمالي",
-  "provider.clients.invitesSent": "روابط الدعوة المرسلة",
+  "provider.clients.invitesSent": "روابط الدعوة النشطة",
   "provider.clients.awaitingSignup": "بانتظار التسجيل",
   "provider.clients.newInvites": "دعوات جديدة",
   "provider.clients.conversion": "معدل التحويل",
@@ -506,10 +506,10 @@ const messages = {
   "provider.clients.loading": "جارٍ تحميل العملاء…",
   "provider.clients.emptyTitle": "لا توجد دعوات عملاء بعد",
   "provider.clients.emptyText":
-    "أرسل دعوة شخصية عبر البريد الإلكتروني أو شارك رابط التسجيل.",
+    "أنشئ رابط دعوة شخصيًا أو شارك رابط التسجيل.",
   "provider.clients.inviteAction": "دعوة عميل",
   "provider.clients.tabAccepted": "اكتمل التسجيل",
-  "provider.clients.tabInviteSent": "أُرسلت الدعوة",
+  "provider.clients.tabInviteSent": "تم إنشاء الرابط",
   "provider.clients.revoked": "ملغاة",
   "provider.clients.invitationDate": "تاريخ الدعوة",
   "provider.clients.signupDate": "تاريخ التسجيل",
@@ -528,13 +528,13 @@ const messages = {
   "provider.clients.revokedToast": "تم إلغاء الدعوة.",
   "provider.clients.codeRegenerated":
     "تم إنشاء رمز دعوة جديد لهذا العميل.",
-  "provider.clients.inviteTitle": "دعوة عميل",
+  "provider.clients.inviteTitle": "إنشاء روابط الدعوة",
   "provider.clients.inviteSubtitle":
-    "يحصل كل مستلم على رابط تسجيل شخصي. يمكنك إضافة ما يصل إلى 20 بريدًا إلكترونيًا في المرة.",
+    "أنشئ رابط تسجيل شخصيًا لكل بريد إلكتروني. لا تُرسل الروابط تلقائيًا عبر البريد — انسخها وشاركها بنفسك.",
   "provider.clients.emailsLabel": "بريد المستلمين الإلكتروني",
   "provider.clients.emailsHint":
-    "افصل العناوين بفواصل أو مسافات أو أسطر جديدة.",
-  "provider.clients.sendInvites": "إرسال الدعوات",
+    "افصل العناوين بفواصل أو مسافات أو أسطر جديدة. ستحصل على رابط قابل للنسخ لكل مستلم.",
+  "provider.clients.sendInvites": "إنشاء الروابط",
   "provider.clients.qrTitle": "امسح للتسجيل",
   "provider.clients.qrSubtitle":
     "يمكن للعملاء توجيه أي كاميرا إلى هذا الرمز لفتح صفحة التسجيل.",
@@ -566,7 +566,7 @@ const messages = {
   "provider.finance.scheduleEscrow":
     "تُحتجز الأموال في الضمان حتى يوافق العميل على التسليم (أو بعد نافذة المراجعة البالغة 14 يومًا إذا لم يُفتح نزاع).",
   "provider.finance.scheduleCsv":
-    "صدّر ملف CSV لسجلاتك الضريبية، أو اطبع إيصالًا لأي معاملة من الجدول أدناه.",
+    "صدّر ملف CSV لسجلاتك الضريبية، أو اطبع إيصالًا لأي معاملة من القائمة أدناه.",
   "provider.finance.export": "تصدير المعاملات (CSV)",
   "provider.finance.transactions": "المعاملات",
   "provider.finance.withdrawals": "عمليات السحب",
@@ -676,7 +676,7 @@ const messages = {
 
   // Events
   "provider.events.subtitle":
-    "جلسات مباشرة مجانية ينشرها فريق Germany Assist. تظهر التسجيلات في مكتبة فعالياتك عند نشرها.",
+    "جلسات مباشرة مجانية من Germany Assist وفعالياتك الخاصة. تظهر التسجيلات في مكتبة فعالياتك عند نشرها.",
   "provider.events.library": "مكتبة الفعاليات",
   "provider.events.created": "تم نشر الفعالية بنجاح.",
   "provider.events.create": "إنشاء فعالية",
@@ -701,13 +701,13 @@ const messages = {
   "provider.verification.fileTooLargeNamed": "{name} أكبر من ٥ ميغابايت.",
   "provider.verification.selectedCount": "{count} مستند(ات) جاهزة للرفع",
   "provider.events.info":
-    "تُنشأ الفعاليات وتُدار من قِبل مسؤولي Germany Assist. يمكنك تصفح الجدول ومشاركة روابط الفعاليات مع عملائك.",
+    "تُدار جلسات المنصة من قِبل Germany Assist. الفعاليات المعلّمة بـ «فعاليتك» يمكنك تعديلها وإدارتها بنفسك.",
   "provider.events.openRegistration": "مفتوح للتسجيل",
   "provider.events.recordingsAvailable": "التسجيلات متاحة",
   "provider.events.loading": "جارٍ تحميل الفعاليات…",
   "provider.events.emptyTitle": "لا توجد فعاليات في هذا العرض",
   "provider.events.emptyText":
-    "ستظهر فعاليات المنصة الجديدة هنا بمجرد أن ينشرها فريق Germany Assist.",
+    "ستظهر فعاليات المنصة والمزوّد الجديدة هنا بمجرد نشرها.",
   "provider.events.freeBadge": "مجاني",
   "provider.events.liveSoon": "مباشر قريبًا",
   "provider.events.closed": "مغلق",
@@ -1098,10 +1098,10 @@ const messages = {
     "في الخدمة لمرة واحدة، انقر على التواريخ في تقويم الجلسات لجدولة جلسة واحدة لكل يوم، ثم حدّد وقت البدء والانتهاء. انقر على التاريخ المحدد مرة أخرى لإزالة الجلسة، أو استخدم صف الوقت نفسه في كل يوم لتطبيق نطاق زمني واحد على كل الأيام المجدولة ثم عدّل ما تحتاجه لكل يوم. أضف رابط اجتماع ثابتًا يسري على كل الجلسات. في الدورة، لكل دفعة تقويمها الخاص: أضف أيام التدريس وأوقاتها بدقة، وسيتبع تاريخ بدء الدفعة وانتهائها الجدول الزمني. يُملأ موعد التسجيل تلقائيًا قبل يوم واحد من تاريخ البدء؛ يمكنك تغييره لكن يجب أن يبقى قبل بدء الدورة. تعرض خطوة المراجعة الساعات لكل دفعة وإجمالي كل الدفعات.",
   "provider.docs.services.s4Title": "اطلب النشر.",
   "provider.docs.services.s4Text":
-    "أرسل العرض للمراجعة من الخطوة الأخيرة. يراجعه فريق Germany Assist قبل ظهوره في البحث. إذا فشل التحقق، يذكر المحرر الحقل الذي يحتاج إلى تصحيح بدلًا من رسالة خطأ عامة.",
+    "أرسل الخدمة للمراجعة من الخطوة الأخيرة. يفحصها فريق Germany Assist قبل ظهورها في البحث. إذا فشل التحقق، يعرض المحرر رسالة الخادم.",
   "provider.docs.services.s5Title": "أدرها يوميًا.",
   "provider.docs.services.s5Text":
-    "من «خدماتي» يمكنك التعديل أو الإيقاف أو الاستئناف أو المشاركة أو الأرشفة. تعرض الخدمة المرفوضة سبب الرفض.",
+    "من خدماتي يمكنك تعديل الخدمة أو إيقافها مؤقتًا أو استئنافها أو مشاركتها. الخدمات المؤرشفة للقراءة فقط؛ وتظهر الخدمة المرفوضة سبب الرفض لإصلاحه.",
   "provider.docs.services.note":
     "الصورة الأولى هي صورة الغلاف، وتُحفظ تغييرات الوسائط عند الإرسال. رابط الاجتماع مخصص للخدمات لمرة واحدة؛ ولدفعات الدورة جداول زمنية خاصة بها.",
 
@@ -1170,7 +1170,7 @@ const messages = {
     "اختر «سحب الأموال»، وأدخل مبلغًا حتى رصيدك المتاح وأكّد. الحد الأدنى 50 € دون رسوم.",
   "provider.docs.finance.s3Title": "احتفظ بالسجل.",
   "provider.docs.finance.s3Text":
-    "تعرض المعاملات المبالغ الإجمالية والصافية. اطبع إيصالًا لكل صف أو صدّر السجل كاملًا بصيغة CSV.",
+    "تعرض المعاملات المبالغ الإجمالية والصافية، مع أزرار صفحات للسجلات الأطول. اطبع إيصالًا لكل صف أو صدّر جميع المعاملات بصيغة CSV.",
   "provider.docs.finance.note":
     "يمكن إلغاء السحب ما دامت حالته «مطلوب».",
 
@@ -1462,6 +1462,59 @@ const messages = {
   "provider.orderDetail.scheduleHint":
     "التواريخ والأوقات التي حجزها العميل. أعد جدولتها من محرر الخدمة.",
   "provider.orderDetail.meetingLink": "فتح رابط الاجتماع",
+  "provider.messages.backToList": "العودة إلى المحادثات",
+  "provider.serviceEditor.loadErrorTitle": "تعذّر تحميل هذه الخدمة",
+  "provider.settings.loadErrorTitle": "تعذّر تحميل الإعدادات",
+  "provider.finance.exportedCount": "تم تصدير {count} معاملة بصيغة CSV.",
+  "provider.timeline.archive": "أرشفة",
+  "provider.timeline.archiveTitle": "أرشفة هذا الجدول الزمني؟",
+  "provider.timeline.archiveSubtitle": "تنتقل الجداول المؤرشفة إلى السابقة وتتوقف عن قبول تسجيلات جديدة.",
+  "provider.timeline.archiveBody": "يحتفظ أعضاء {label} بالوصول إلى التحديثات ودردشة الدفعة.",
+  "provider.timeline.archiveConfirm": "أرشفة الجدول الزمني",
+  "provider.timeline.archivedToast": "تمت أرشفة الجدول الزمني.",
+  "provider.timeline.createdToast": "تم إنشاء الجدول الزمني.",
+  "provider.clients.linksReadyTitle": "روابط الدعوة جاهزة",
+  "provider.clients.linksReadySubtitle": "انسخ كل رابط وأرسله إلى العميل. لا يُرسل أي بريد إلكتروني تلقائيًا.",
+  "provider.clients.linkNew": "رابط جديد",
+  "provider.clients.linkExisting": "كان موجودًا بالفعل",
+  "provider.clients.linksReadyToast": "تم إنشاء {created} رابطًا جديدًا؛ و{existing} كان موجودًا بالفعل.",
+  "provider.events.ownedBadge": "فعاليتك",
+  "provider.events.platformBadge": "المنصة",
+  "provider.events.markCompleted": "وضع علامة مكتملة",
+  "provider.events.cancelEvent": "إلغاء الفعالية",
+  "provider.events.archiveEvent": "أرشفة",
+  "provider.events.reactivate": "إعادة التفعيل",
+  "provider.events.statusUpdated": "تم تحديث حالة الفعالية.",
+  "provider.events.statusConfirmTitle": "{action}؟",
+  "provider.events.statusConfirmBody": "تحديث حالة {title}؟ يمكنك تغييرها مرة أخرى لاحقًا.",
+  "provider.events.statusConfirmAction": "تأكيد",
+  "provider.docs.clients.title": "إنشاء روابط دعوة للعملاء",
+  "provider.docs.clients.summary": "أنشئ روابط تسجيل شخصية للعملاء وتابع من سجّل منهم.",
+  "provider.docs.clients.s1Title": "إنشاء الروابط.",
+  "provider.docs.clients.s1Text": "اختر إنشاء روابط الدعوة، أدخل حتى 20 بريدًا إلكترونيًا ثم اختر إنشاء الروابط. لا تُرسل الروابط تلقائيًا عبر البريد.",
+  "provider.docs.clients.s2Title": "النسخ والمشاركة.",
+  "provider.docs.clients.s2Text": "انسخ كل رابط شخصي من نافذة النتيجة وأرسله إلى العميل بنفسك. شارك رابط التسجيل العام أو رمز QR للسماح للآخرين بالانضمام.",
+  "provider.docs.clients.s3Title": "متابعة التسجيلات.",
+  "provider.docs.clients.s3Text": "يعرض الجدول الروابط التي أُنشئت والعملاء الذين سجّلوا والدعوات الملغاة. يمكنك إنشاء رمز جديد لدعوة قيد الانتظار.",
+  "provider.docs.clients.note": "تُحتسب الدعوات المقبولة فقط كعملاء. الروابط الملغاة لم تعد تعمل.",
+  "provider.docs.events.title": "إنشاء الفعاليات وإدارتها",
+  "provider.docs.events.summary": "انشر جلسات مباشرة مجانية وأدر الفعاليات التي أنشأها نشاطك.",
+  "provider.docs.events.s1Title": "إنشاء فعالية.",
+  "provider.docs.events.s1Text": "اختر إنشاء فعالية، أضف العنوان والوصف والتاريخ والوقت وآخر موعد للتسجيل والسعة ورابط الانضمام ثم اختر نشر الفعالية.",
+  "provider.docs.events.s2Title": "تعديل فعالياتك.",
+  "provider.docs.events.s2Text": "جلسات المنصة للقراءة فقط. في الفعاليات المعلّمة بـ «فعاليتك»، يتيح تعديل تحديث رابط الانضمام والصورة المصغّرة والملاحظات ورابط التسجيل وتفاصيل الموعد.",
+  "provider.docs.events.s3Title": "إدارة الحالة.",
+  "provider.docs.events.s3Text": "يمكن وضع علامة مكتملة أو إلغاء الفعاليات النشطة. ويمكن أرشفة المكتملة والملغاة، وإعادة تفعيل المؤرشفة.",
+  "provider.docs.events.note": "يتولى Germany Assist التسجيلات؛ ويمكنك أيضًا التسجيل في جلسات المنصة من صفحة الفعاليات.",
+  "provider.docs.timeline.title": "إدارة الجداول الزمنية للدورات",
+  "provider.docs.timeline.summary": "أنشئ دفعات وافتح مساحة الأعضاء وأرشف الجداول المنتهية.",
+  "provider.docs.timeline.s1Title": "إنشاء جدول زمني.",
+  "provider.docs.timeline.s1Text": "افتح دورة من خدماتي أو من صفحة الجداول الزمنية واختر إنشاء جدول زمني. حدّد اسم الدفعة والسعر والسعة وآخر موعد للتسجيل وتاريخي البداية والنهاية.",
+  "provider.docs.timeline.s2Title": "نشر التحديثات والرد.",
+  "provider.docs.timeline.s2Text": "افتح جدولًا زمنيًا لنشر التحديثات وتثبيت المنشورات المهمة والرد على تعليقات الأعضاء. يرى الأعضاء التحديثات ودردشة الدفعة.",
+  "provider.docs.timeline.s3Title": "أرشفة جدول زمني.",
+  "provider.docs.timeline.s3Text": "استخدم أرشفة على بطاقة الجدول لنقله إلى السابقة. يحتفظ الأعضاء المسجّلون بالوصول إلى تحديثاته ودردشة الدفعة.",
+  "provider.docs.timeline.note": "تُحدَّد تواريخ الدفعة من نافذة الجدول الزمني؛ عدّل عرض الدورة نفسه من خدماتي.",
 };
 
 export default messages;
