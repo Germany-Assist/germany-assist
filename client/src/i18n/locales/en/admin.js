@@ -492,6 +492,65 @@ const messages = {
     "If a request cannot be paid, select Reject and explain why so the provider knows what to change.",
   "admin.docs.withdrawals.note":
     "Approving does not move money. Mark paid is the step that records the payout.",
+
+  "admin.docs.changelog.title": "Read the release ledger",
+  "admin.docs.changelog.summary":
+    "The Changelog page records every platform release in plain language, with links to affected pages, roles and code.",
+  "admin.docs.changelog.s1Title": "Open Changelog.",
+  "admin.docs.changelog.s1Text":
+    "Select Changelog in the sidebar. Releases are listed newest first with a date, type, short summary and the concrete changes in each one. Use the type filters to show All changes, New feature, Fix, Improvement or Maintenance entries.",
+  "admin.docs.changelog.s2Title": "Follow the change to its pages.",
+  "admin.docs.changelog.s2Text":
+    "Where it lives links to the dashboard or public pages affected by the release; route patterns with parameters open from a specific record. Who it affects names the roles involved, and the footer links the authors, the GitHub commit and the source files.",
+  "admin.docs.changelog.s3Title": "Check the live release.",
+  "admin.docs.changelog.s3Text":
+    "The card at the top shows the commit and deploy time currently running when the server provides them, with links to the matching GitHub commit and repository. If the environment has no deployment metadata, the card says so.",
+  "admin.docs.changelog.note":
+    "The page is visible to admins and super admins only. Each push to main must add a release entry to the changelog before staging or production deploys; the CI gate blocks the deployment when the entry is missing.",
+
+  "admin.changelog.eyebrow": "Release ledger",
+  "admin.changelog.title": "Every platform change, in plain language",
+  "admin.changelog.summary":
+    "What was shipped, who it affects and where to find it. Every release that reaches main is added here before it deploys.",
+  "admin.changelog.releaseCount": "{count} releases",
+  "admin.changelog.liveRelease": "Live release",
+  "admin.changelog.deployedAt": "Deployed {date}",
+  "admin.changelog.deploymentUnknown":
+    "Deployment details are not available in this environment.",
+  "admin.changelog.repoLink": "Open repository",
+  "admin.changelog.externalHint": "opens in a new tab",
+  "admin.changelog.loading": "Loading platform changes…",
+  "admin.changelog.errorTitle": "Changes could not be loaded",
+  "admin.changelog.errorBody":
+    "The changelog is unavailable right now. Check your connection and try again.",
+  "admin.changelog.emptyTitle": "No changes recorded yet",
+  "admin.changelog.emptyBody":
+    "New platform releases will appear here after they are documented and deployed.",
+  "admin.changelog.emptyFilteredTitle": "No changes match this filter",
+  "admin.changelog.emptyFilteredBody":
+    "Choose another change type to see more releases.",
+  "admin.changelog.showAll": "Show all releases",
+  "admin.changelog.all": "All changes",
+  "admin.changelog.filterLabel": "Filter by change type",
+  "admin.changelog.resultCount": "{shown} of {total} releases shown",
+  "admin.changelog.highlights": "What changed",
+  "admin.changelog.where": "Where it lives",
+  "admin.changelog.actors": "Who it affects",
+  "admin.changelog.shippedBy": "Shipped by",
+  "admin.changelog.sources": "Code and sources",
+  "admin.changelog.commit": "Commit {sha}",
+  "admin.changelog.latest": "Latest release",
+  "admin.changelog.type.feature": "New feature",
+  "admin.changelog.type.fix": "Fix",
+  "admin.changelog.type.improvement": "Improvement",
+  "admin.changelog.type.maintenance": "Maintenance",
+  "admin.changelog.actor.admin": "Admins",
+  "admin.changelog.actor.super_admin": "Super admins",
+  "admin.changelog.actor.client": "Clients",
+  "admin.changelog.actor.service_provider": "Service providers",
+  "admin.changelog.actor.service_provider_root": "Provider owners",
+  "admin.changelog.actor.service_provider_rep": "Provider team",
+  "admin.changelog.actor.guest": "Visitors",
 };
 
 export default messages;

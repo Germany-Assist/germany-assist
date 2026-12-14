@@ -23,6 +23,7 @@ import {
   Flag,
   BarChart3,
   Phone,
+  History,
 } from "lucide-react";
 
 // Updated Dashboard
@@ -149,6 +150,9 @@ const AdminNotifications = lazy(
 );
 const AdminDocumentation = lazy(
   () => import("../features/Dashboard/tabs/admin/AdminDocumentation"),
+);
+const AdminChangelog = lazy(
+  () => import("../features/changelog/ChangelogPage"),
 );
 const AdminEvents = lazy(
   () => import("../features/Dashboard/tabs/admin/AdminEvents"),
@@ -460,6 +464,12 @@ export const routesConfig = [
         element: AdminDocumentation,
         handle: { label: "Documentation", icon: BookOpen },
         roles: ["super_admin"],
+      },
+      {
+        path: "changelog",
+        element: AdminChangelog,
+        handle: { label: "Changelog", icon: History },
+        roles: ["admin", "super_admin"],
       },
 
       // Client Routes

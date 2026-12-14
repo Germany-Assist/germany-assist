@@ -505,6 +505,65 @@ const messages = {
     "Wenn eine Anfrage nicht ausgezahlt werden kann, wähle Ablehnen und erkläre warum, damit der Dienstleister weiß, was zu ändern ist.",
   "admin.docs.withdrawals.note":
     "Freigeben bewegt kein Geld. Erst Als bezahlt markieren hält die Auszahlung fest.",
+
+  "admin.docs.changelog.title": "Änderungsprotokoll lesen",
+  "admin.docs.changelog.summary":
+    "Die Seite Änderungsprotokoll hält jede Plattformversion in verständlicher Sprache fest, mit Links zu betroffenen Seiten, Rollen und Code.",
+  "admin.docs.changelog.s1Title": "Öffne das Änderungsprotokoll.",
+  "admin.docs.changelog.s1Text":
+    "Wähle in der Seitenleiste Änderungsprotokoll. Versionen stehen neueste zuerst mit Datum, Typ, kurzer Zusammenfassung und den konkreten Änderungen. Mit den Typfiltern zeigst du Alle Änderungen, Neue Funktion, Fehlerbehebung, Verbesserung oder Wartung.",
+  "admin.docs.changelog.s2Title": "Folge der Änderung zu ihren Seiten.",
+  "admin.docs.changelog.s2Text":
+    "Wo es zu finden ist verlinkt die betroffenen Dashboard- oder öffentlichen Seiten; Routenmuster mit Parametern öffnen sich aus einem bestimmten Datensatz. Wen es betrifft nennt die beteiligten Rollen, und der Abschluss verlinkt Autorinnen und Autoren, den GitHub-Commit und die Quelldateien.",
+  "admin.docs.changelog.s3Title": "Prüfe die Live-Version.",
+  "admin.docs.changelog.s3Text":
+    "Die Karte oben zeigt Commit und Bereitstellungszeit der laufenden Version, sofern der Server sie liefert, mit Links zum passenden GitHub-Commit und Repository. Fehlen in der Umgebung Deployment-Daten, sagt die Karte das.",
+  "admin.docs.changelog.note":
+    "Die Seite ist nur für Admins und Super-Admins sichtbar. Jeder Push auf main muss vor dem Staging- oder Produktions-Deployment einen Eintrag im Änderungsprotokoll ergänzen; fehlt er, blockiert das CI-Gate die Bereitstellung.",
+
+  "admin.changelog.eyebrow": "Änderungsprotokoll",
+  "admin.changelog.title": "Jede Plattformänderung, verständlich erklärt",
+  "admin.changelog.summary":
+    "Was veröffentlicht wurde, wen es betrifft und wo du es findest. Jede Version, die main erreicht, wird vor dem Deployment hier eingetragen.",
+  "admin.changelog.releaseCount": "{count} Veröffentlichungen",
+  "admin.changelog.liveRelease": "Live-Version",
+  "admin.changelog.deployedAt": "Bereitgestellt am {date}",
+  "admin.changelog.deploymentUnknown":
+    "In dieser Umgebung sind keine Deployment-Informationen verfügbar.",
+  "admin.changelog.repoLink": "Repository öffnen",
+  "admin.changelog.externalHint": "öffnet in einem neuen Tab",
+  "admin.changelog.loading": "Plattformänderungen werden geladen…",
+  "admin.changelog.errorTitle": "Änderungen konnten nicht geladen werden",
+  "admin.changelog.errorBody":
+    "Das Änderungsprotokoll ist gerade nicht verfügbar. Prüfe deine Verbindung und versuche es erneut.",
+  "admin.changelog.emptyTitle": "Noch keine Änderungen erfasst",
+  "admin.changelog.emptyBody":
+    "Neue Plattformversionen erscheinen hier, sobald sie dokumentiert und bereitgestellt wurden.",
+  "admin.changelog.emptyFilteredTitle": "Keine Änderungen für diesen Filter",
+  "admin.changelog.emptyFilteredBody":
+    "Wähle einen anderen Änderungstyp, um weitere Versionen zu sehen.",
+  "admin.changelog.showAll": "Alle Versionen anzeigen",
+  "admin.changelog.all": "Alle Änderungen",
+  "admin.changelog.filterLabel": "Nach Änderungstyp filtern",
+  "admin.changelog.resultCount": "{shown} von {total} Versionen angezeigt",
+  "admin.changelog.highlights": "Was sich geändert hat",
+  "admin.changelog.where": "Wo es zu finden ist",
+  "admin.changelog.actors": "Wen es betrifft",
+  "admin.changelog.shippedBy": "Veröffentlicht von",
+  "admin.changelog.sources": "Code und Quellen",
+  "admin.changelog.commit": "Commit {sha}",
+  "admin.changelog.latest": "Neueste Version",
+  "admin.changelog.type.feature": "Neue Funktion",
+  "admin.changelog.type.fix": "Fehlerbehebung",
+  "admin.changelog.type.improvement": "Verbesserung",
+  "admin.changelog.type.maintenance": "Wartung",
+  "admin.changelog.actor.admin": "Admins",
+  "admin.changelog.actor.super_admin": "Super-Admins",
+  "admin.changelog.actor.client": "Kunden",
+  "admin.changelog.actor.service_provider": "Dienstleister",
+  "admin.changelog.actor.service_provider_root": "Dienstleister-Inhaber",
+  "admin.changelog.actor.service_provider_rep": "Dienstleister-Team",
+  "admin.changelog.actor.guest": "Besucher",
 };
 
 export default messages;

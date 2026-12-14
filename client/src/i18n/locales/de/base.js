@@ -258,6 +258,7 @@ const messages = {
   "legal.backHome": "Zur Startseite",
   "route.about-us": "Über uns",
   "route.calls": "Anrufe",
+  "route.changelog": "Änderungsprotokoll",
   "route.clients": "Kunden",
   "route.create-new-admin": "Neuen Admin erstellen",
   "route.create-new-service": "Neue Leistung erstellen",

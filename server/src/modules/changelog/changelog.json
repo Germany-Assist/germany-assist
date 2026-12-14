@@ -1,0 +1,266 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "admin-changelog",
+      "date": "2026-12-15",
+      "type": "feature",
+      "title": "See what changed with every deploy",
+      "summary": "Admins and super admins now have a release ledger in the dashboard. Every platform update is written in plain language and points to the pages it changes and the roles it affects.",
+      "highlights": [
+        "The new Changelog page lists platform updates newest first, with a short summary and the key changes in each release.",
+        "Each entry links to the app pages where the change lives, the roles it affects, the people who shipped it, and the matching GitHub commit or source files.",
+        "Update types can be filtered so you can scan features, fixes, improvements and maintenance separately.",
+        "The repository now ships a changelog skill and an eval gate. Every push to main must update the changelog before staging or production can deploy."
+      ],
+      "where": [
+        { "label": "Changelog in the admin dashboard", "to": "/dashboard/changelog" },
+        { "label": "Admin operations guide", "to": "/dashboard/documentation" }
+      ],
+      "actors": ["admin", "super_admin"],
+      "authors": [
+        { "name": "Germany Assist team", "url": "https://github.com/Germany-Assist" }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Changelog page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/changelog/ChangelogPage.jsx"
+        },
+        {
+          "label": "Changelog API",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/changelog/changelog.controller.js"
+        },
+        {
+          "label": "Changelog skill",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/.agents/skills/changelog/SKILL.md"
+        },
+        {
+          "label": "Changelog eval",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/scripts/evals/changelog.eval.mjs"
+        }
+      ]
+    },
+    {
+      "id": "course-registration-deadline-default",
+      "date": "2026-12-12",
+      "type": "feature",
+      "title": "Course registration deadlines default to the day before",
+      "summary": "When a provider creates or edits a scheduled course, the registration deadline now starts one day before the course begins. Providers can still change it before saving.",
+      "highlights": [
+        "Choosing a start date in the service wizard fills in a sensible registration deadline instead of leaving the field empty.",
+        "The same default applies when editing an existing listing, so newly added sessions need less manual setup.",
+        "The deadline remains editable, so custom cut-off dates still work."
+      ],
+      "where": [
+        { "label": "Create a new service", "to": "/dashboard/services/new" },
+        { "label": "Edit an existing service", "to": "/dashboard/services/:serviceId/edit" }
+      ],
+      "actors": ["service_provider"],
+      "authors": [
+        { "name": "Amr Imad", "url": "https://github.com/amr-imad" }
+      ],
+      "commit": "0883a1d",
+      "sourceLinks": [
+        {
+          "label": "Pricing fields",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/service/creation/steps/PricingFields.jsx"
+        },
+        {
+          "label": "Service details step",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/service/creation/steps/StepDetails.jsx"
+        }
+      ]
+    },
+    {
+      "id": "session-calendar-controls",
+      "date": "2026-12-11",
+      "type": "improvement",
+      "title": "Date and time pickers open from the whole field",
+      "summary": "Scheduling a course is less fiddly. Clicking anywhere on a date or time field opens the picker, and the session calendar supports faster bulk edits.",
+      "highlights": [
+        "The whole date and time field is clickable, not just the small calendar icon.",
+        "The session calendar can toggle course days on and off and apply the same times across several days at once.",
+        "Date, time and calendar controls were enlarged so they are easier to hit on smaller screens."
+      ],
+      "where": [
+        { "label": "Create a new service", "to": "/dashboard/services/new" },
+        { "label": "Edit an existing service", "to": "/dashboard/services/:serviceId/edit" }
+      ],
+      "actors": ["service_provider"],
+      "authors": [
+        { "name": "Amr Imad", "url": "https://github.com/amr-imad" }
+      ],
+      "commit": "242b332",
+      "sourceLinks": [
+        {
+          "label": "Date and time picker",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/components/ui/PickerInput.jsx"
+        },
+        {
+          "label": "Session calendar",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/service/creation/steps/SessionCalendar.jsx"
+        }
+      ]
+    },
+    {
+      "id": "exact-course-schedule",
+      "date": "2026-12-10",
+      "type": "feature",
+      "title": "Schedule exact course days and total hours",
+      "summary": "Providers can define the exact sessions of a scheduled course in the service wizard. Clients see the same dates, times and total hours when they open the service.",
+      "highlights": [
+        "A per-listing session calendar lets providers add or remove course days and set start and end times for each one.",
+        "The listing shows the total number of course hours, calculated from the scheduled sessions.",
+        "Clients see the full timetable in the booking panel before they buy.",
+        "The server validates the submitted sessions and stores them with the service."
+      ],
+      "where": [
+        { "label": "Create a new service", "to": "/dashboard/services/new" },
+        { "label": "Public service profile", "to": "/service/:serviceId" }
+      ],
+      "actors": ["service_provider", "client"],
+      "authors": [
+        { "name": "Amr Imad", "url": "https://github.com/amr-imad" }
+      ],
+      "commit": "8c78bf7",
+      "sourceLinks": [
+        {
+          "label": "Session calendar",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/service/creation/steps/SessionCalendar.jsx"
+        },
+        {
+          "label": "Booking sidebar",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/service/serviceProfile/BookingSidebar.jsx"
+        },
+        {
+          "label": "Session time helpers",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/utils/session.util.js"
+        }
+      ]
+    },
+    {
+      "id": "provider-order-visibility",
+      "date": "2026-12-10",
+      "type": "fix",
+      "title": "Provider orders stay visible from request to completion",
+      "summary": "Providers can now find new requests and completed orders in the same list as active work, without orders disappearing between status changes.",
+      "highlights": [
+        "New orders waiting for acceptance and completed orders remain in the provider order list and detail view.",
+        "Order status updates from payments and checkout no longer hide the order from the provider who delivered it.",
+        "The provider orders page and order detail page show the same record before and after completion."
+      ],
+      "where": [
+        { "label": "Provider orders", "to": "/dashboard/orders" },
+        { "label": "Provider order detail", "to": "/dashboard/orders/:orderId" }
+      ],
+      "actors": ["service_provider"],
+      "authors": [
+        { "name": "Amr Imad", "url": "https://github.com/amr-imad" }
+      ],
+      "commit": "82c68f7",
+      "sourceLinks": [
+        {
+          "label": "Order repository",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/order/order.repository.js"
+        },
+        {
+          "label": "Order mapper",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/order/order.mapper.js"
+        }
+      ]
+    },
+    {
+      "id": "service-linked-messages",
+      "date": "2026-12-10",
+      "type": "feature",
+      "title": "Pre-sale questions are linked to the service",
+      "summary": "Clients can message a provider about a specific service before booking, and the conversation keeps that service in context for both sides.",
+      "highlights": [
+        "A question started from a service profile is attached to that listing.",
+        "Providers see which service the enquiry is about and can answer without asking the client to repeat it.",
+        "Existing direct conversations continue to work as before."
+      ],
+      "where": [
+        { "label": "Public service profile", "to": "/service/:serviceId" },
+        { "label": "Provider messages", "to": "/dashboard/messages" }
+      ],
+      "actors": ["client", "service_provider"],
+      "authors": [
+        { "name": "Amr Imad", "url": "https://github.com/amr-imad" }
+      ],
+      "commit": "18e7947",
+      "sourceLinks": [
+        {
+          "label": "Chat service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/chat/chat.services.js"
+        },
+        {
+          "label": "Service profile",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/service/serviceProfile/ServiceProfile.jsx"
+        }
+      ]
+    },
+    {
+      "id": "client-home-current-services",
+      "date": "2026-12-10",
+      "type": "improvement",
+      "title": "The client home page leads with current services",
+      "summary": "Signed-in clients now land on a home page that starts with the services they already booked, followed by the catalogue discovery section.",
+      "highlights": [
+        "Active orders appear in a compact current-services row at the top of the home page.",
+        "Category browsing, spotlights and the service grid follow below, so clients can still find something new.",
+        "Guests keep the public marketing hero and service discovery view."
+      ],
+      "where": [
+        { "label": "Client home", "to": "/" },
+        { "label": "Client dashboard", "to": "/dashboard" }
+      ],
+      "actors": ["client", "guest"],
+      "authors": [
+        { "name": "Amr Imad", "url": "https://github.com/amr-imad" }
+      ],
+      "commit": "e130d9c",
+      "sourceLinks": [
+        {
+          "label": "Current services section",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/home/ClientServicesSection.jsx"
+        },
+        {
+          "label": "Home page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/pages/HomePage.jsx"
+        }
+      ]
+    },
+    {
+      "id": "category-led-discovery",
+      "date": "2026-12-10",
+      "type": "feature",
+      "title": "Find services by category on the home page",
+      "summary": "The home page discovery section now opens with a category rail and spotlights for the latest services, offers and events before the filtered grid.",
+      "highlights": [
+        "Pick a category or Events from the horizontal rail and the grid updates in place, with the choice stored in the URL.",
+        "Spotlight cards surface the newest listing, a service offer and the next live session.",
+        "Filtering keeps pagination on the first page and exposes the active category in the address bar so it can be shared."
+      ],
+      "where": [
+        { "label": "Home discovery", "to": "/" },
+        { "label": "Services catalogue", "to": "/services" }
+      ],
+      "actors": ["guest", "client"],
+      "authors": [
+        { "name": "Amr Imad", "url": "https://github.com/amr-imad" }
+      ],
+      "commit": "62e396b",
+      "sourceLinks": [
+        {
+          "label": "Discovery section",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/home/DiscoverSection.jsx"
+        },
+        {
+          "label": "Category rail",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/home/DiscoverCategoryRail.jsx"
+        }
+      ]
+    }
+  ]
+}

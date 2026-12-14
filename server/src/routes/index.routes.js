@@ -22,6 +22,7 @@ import supportRouter from "../modules/support/support.routes.js";
 import analyticsRouter from "../modules/analytics/analytics.routes.js";
 import mediaRouter from "../modules/media/media.routes.js";
 import docsRouter from "../modules/docs/docs.routes.js";
+import changelogRouter from "../modules/changelog/changelog.routes.js";
 
 const apiRouter = Router();
 apiRouter
@@ -48,6 +49,7 @@ apiRouter
   .use("/analytics", analyticsRouter)
   .use("/reports", supportRouter)
   .use("/media", mediaRouter)
-  .use("/docs", docsRouter);
+  .use("/docs", docsRouter)
+  .use("/changelog", changelogRouter);
 
 export default apiRouter;

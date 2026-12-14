@@ -252,6 +252,7 @@ const messages = {
   "legal.backHome": "Back to home",
   "route.about-us": "About Us",
   "route.calls": "Calls",
+  "route.changelog": "Changelog",
   "route.clients": "Clients",
   "route.create-new-admin": "Create New Admin",
   "route.create-new-service": "Create New Service",

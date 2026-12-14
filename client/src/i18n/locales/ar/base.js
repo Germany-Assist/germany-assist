@@ -245,6 +245,7 @@ const messages = {
   "legal.backHome": "العودة إلى الرئيسية",
   "route.about-us": "من نحن",
   "route.calls": "المكالمات",
+  "route.changelog": "سجل التغييرات",
   "route.clients": "العملاء",
   "route.create-new-admin": "إنشاء مشرف جديد",
   "route.create-new-service": "إنشاء خدمة جديدة",

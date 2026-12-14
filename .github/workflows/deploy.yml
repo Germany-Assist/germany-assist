@@ -14,6 +14,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -27,6 +29,11 @@ jobs:
           set -e
           npm ci --prefix client
           npm run i18n:check --prefix client
+
+      - name: Check platform changelog is updated for this push
+        env:
+          CHANGELOG_BASE_SHA: ${{ github.event.before }}
+        run: npm run eval:changelog
 
       - name: Build and smoke test the staging stack
         run: |
@@ -52,11 +59,12 @@ jobs:
           STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
           STRIPE_PUBLISHABLE_KEY: ${{ vars.STRIPE_PUBLISHABLE_KEY }}
           STRIPE_MODE: test
+          APP_COMMIT_SHA: ${{ github.sha }}
         with:
           host: ${{ vars.SERVER_DOMAIN }}
           username: deploy
           key: ${{ secrets.DEPLOY_KEY }}
-          envs: RESEND_API_KEY,SEND_EMAILS,EMAIL_FROM,STRIPE_SK,STRIPE_WEBHOOK_SECRET,STRIPE_PUBLISHABLE_KEY,STRIPE_MODE
+          envs: RESEND_API_KEY,SEND_EMAILS,EMAIL_FROM,STRIPE_SK,STRIPE_WEBHOOK_SECRET,STRIPE_PUBLISHABLE_KEY,STRIPE_MODE,APP_COMMIT_SHA
           script: |
             set -e
 
@@ -76,10 +84,11 @@ jobs:
             git fetch origin
             git reset --hard origin/${{ github.ref_name }}
 
-            echo "Writing email and payment configuration..."
+            APP_BUILD_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "Writing email, payment and release configuration..."
             touch .env
             tmp_env="$(mktemp)"
-            grep -v -E '^(RESEND_API_KEY|SEND_EMAILS|EMAIL_FROM|STRIPE_SK|STRIPE_WEBHOOK_SECRET|STRIPE_PUBLISHABLE_KEY|STRIPE_MODE)=' .env > "$tmp_env" || true
+            grep -v -E '^(RESEND_API_KEY|SEND_EMAILS|EMAIL_FROM|STRIPE_SK|STRIPE_WEBHOOK_SECRET|STRIPE_PUBLISHABLE_KEY|STRIPE_MODE|APP_COMMIT_SHA|APP_BUILD_TIME)=' .env > "$tmp_env" || true
             printf 'RESEND_API_KEY=%s\n' "$RESEND_API_KEY" >> "$tmp_env"
             printf 'SEND_EMAILS=%s\n' "$SEND_EMAILS" >> "$tmp_env"
             printf 'EMAIL_FROM="%s"\n' "$EMAIL_FROM" >> "$tmp_env"
@@ -87,6 +96,8 @@ jobs:
             printf 'STRIPE_WEBHOOK_SECRET=%s\n' "$STRIPE_WEBHOOK_SECRET" >> "$tmp_env"
             printf 'STRIPE_PUBLISHABLE_KEY=%s\n' "$STRIPE_PUBLISHABLE_KEY" >> "$tmp_env"
             printf 'STRIPE_MODE=%s\n' "$STRIPE_MODE" >> "$tmp_env"
+            printf 'APP_COMMIT_SHA=%s\n' "$APP_COMMIT_SHA" >> "$tmp_env"
+            printf 'APP_BUILD_TIME=%s\n' "$APP_BUILD_TIME" >> "$tmp_env"
             mv "$tmp_env" .env
             chmod 600 .env
 

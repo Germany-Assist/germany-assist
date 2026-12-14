@@ -500,6 +500,64 @@ const messages = {
     "إذا تعذر الدفع، اختر «رفض» واشرح السبب ليعرف المزوّد ما يجب تغييره.",
   "admin.docs.withdrawals.note":
     "الاعتماد لا ينقل المال. «تعليم كمدفوع» هو الخطوة التي تسجّل الدفع.",
+
+  "admin.docs.changelog.title": "اقرأ سجل التغييرات",
+  "admin.docs.changelog.summary":
+    "تسجّل صفحة سجل التغييرات كل إصدار للمنصة بلغة واضحة، مع روابط للصفحات والأدوار والكود المتأثر.",
+  "admin.docs.changelog.s1Title": "افتح سجل التغييرات.",
+  "admin.docs.changelog.s1Text":
+    "اختر سجل التغييرات من الشريط الجانبي. تظهر الإصدارات من الأحدث إلى الأقدم مع التاريخ والنوع وملخص قصير والتغييرات المحددة في كل إصدار. استخدم مرشحات النوع لعرض كل التغييرات أو ميزة جديدة أو إصلاح أو تحسين أو صيانة.",
+  "admin.docs.changelog.s2Title": "انتقل من التغيير إلى صفحاته.",
+  "admin.docs.changelog.s2Text":
+    "يربط «أين تجده» بلوحات التحكم أو الصفحات العامة المتأثرة بالإصدار؛ أما أنماط المسارات ذات المعاملات فتفتح من سجل محدد. يذكر «من يتأثر به» الأدوار المعنية، ويربط أسفل البطاقة المؤلفين والالتزام على GitHub وملفات المصدر.",
+  "admin.docs.changelog.s3Title": "تحقق من الإصدار المباشر.",
+  "admin.docs.changelog.s3Text":
+    "تعرض البطاقة في الأعلى الالتزام ووقت النشر للإصدار العامل حاليًا عندما يوفرهما الخادم، مع روابط للالتزام والمستودع على GitHub. وإذا لم تتوفر بيانات النشر في البيئة، توضّح البطاقة ذلك.",
+  "admin.docs.changelog.note":
+    "الصفحة ظاهرة للمشرفين والمشرفين العامين فقط. يجب أن يضيف كل دفع إلى main إدخالًا إلى سجل التغييرات قبل نشر بيئة الاختبار أو الإنتاج؛ وتمنع بوّابة CI النشر إذا كان الإدخال مفقودًا.",
+
+  "admin.changelog.eyebrow": "سجل التغييرات",
+  "admin.changelog.title": "كل تغيير في المنصة بلغة واضحة",
+  "admin.changelog.summary":
+    "ما الذي تم إصداره، ومن يتأثر به، وأين تجده. يُضاف كل إصدار يصل إلى main هنا قبل نشره.",
+  "admin.changelog.releaseCount": "عدد الإصدارات: {count}",
+  "admin.changelog.liveRelease": "الإصدار المباشر",
+  "admin.changelog.deployedAt": "نُشر في {date}",
+  "admin.changelog.deploymentUnknown": "بيانات النشر غير متاحة في هذه البيئة.",
+  "admin.changelog.repoLink": "فتح المستودع",
+  "admin.changelog.externalHint": "يفتح في تبويب جديد",
+  "admin.changelog.loading": "جارٍ تحميل تغييرات المنصة…",
+  "admin.changelog.errorTitle": "تعذر تحميل التغييرات",
+  "admin.changelog.errorBody":
+    "سجل التغييرات غير متاح الآن. تحقق من اتصالك وحاول مرة أخرى.",
+  "admin.changelog.emptyTitle": "لم تُسجَّل تغييرات بعد",
+  "admin.changelog.emptyBody":
+    "ستظهر إصدارات المنصة الجديدة هنا بعد توثيقها ونشرها.",
+  "admin.changelog.emptyFilteredTitle": "لا توجد تغييرات تطابق هذا المرشح",
+  "admin.changelog.emptyFilteredBody":
+    "اختر نوع تغيير آخر لرؤية إصدارات إضافية.",
+  "admin.changelog.showAll": "عرض كل الإصدارات",
+  "admin.changelog.all": "كل التغييرات",
+  "admin.changelog.filterLabel": "تصفية حسب نوع التغيير",
+  "admin.changelog.resultCount": "عرض {shown} من {total} إصدار",
+  "admin.changelog.highlights": "ما الذي تغيّر",
+  "admin.changelog.where": "أين تجده",
+  "admin.changelog.actors": "من يتأثر به",
+  "admin.changelog.shippedBy": "نشره",
+  "admin.changelog.sources": "الكود والمصادر",
+  "admin.changelog.commit": "الالتزام {sha}",
+  "admin.changelog.latest": "أحدث إصدار",
+  "admin.changelog.type.feature": "ميزة جديدة",
+  "admin.changelog.type.fix": "إصلاح",
+  "admin.changelog.type.improvement": "تحسين",
+  "admin.changelog.type.maintenance": "صيانة",
+  "admin.changelog.actor.admin": "المشرفون",
+  "admin.changelog.actor.super_admin": "المشرفون العامون",
+  "admin.changelog.actor.client": "العملاء",
+  "admin.changelog.actor.service_provider": "مزوّدو الخدمة",
+  "admin.changelog.actor.service_provider_root": "مالكو مزوّدي الخدمة",
+  "admin.changelog.actor.service_provider_rep": "فريق مزوّد الخدمة",
+  "admin.changelog.actor.guest": "الزوار",
 };
 
 export default messages;

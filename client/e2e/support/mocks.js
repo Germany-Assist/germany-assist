@@ -653,6 +653,104 @@ export const adminVerificationRequests = [
   },
 ];
 
+export const changelogPayload = {
+  entries: [
+    {
+      id: "admin-changelog",
+      date: "2026-12-14",
+      type: "feature",
+      title: "See what changed with every deploy",
+      summary:
+        "Admins and super admins now have a release ledger in the dashboard.",
+      highlights: [
+        "The new Changelog page lists platform updates newest first.",
+        "Every entry links to affected pages, roles and source files.",
+      ],
+      where: [
+        { label: "Changelog in the admin dashboard", to: "/dashboard/changelog" },
+      ],
+      actors: ["admin", "super_admin"],
+      authors: [{ name: "Germany Assist team", url: "https://github.com/Germany-Assist" }],
+      sourceLinks: [
+        {
+          label: "Changelog page",
+          href: "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/changelog/ChangelogPage.jsx",
+        },
+      ],
+    },
+    {
+      id: "course-registration-deadline-default",
+      date: "2026-12-12",
+      type: "feature",
+      title: "Course registration deadlines default to the day before",
+      summary:
+        "Registration deadlines start one day before a scheduled course begins.",
+      highlights: [
+        "Choosing a start date fills in a sensible registration deadline.",
+      ],
+      where: [
+        { label: "Create a new service", to: "/dashboard/services/new" },
+        { label: "Edit an existing service", to: "/dashboard/services/:serviceId/edit" },
+      ],
+      actors: ["service_provider"],
+      authors: [{ name: "Amr Imad", url: "https://github.com/amr-imad" }],
+      commit: "0883a1d",
+      sourceLinks: [
+        {
+          label: "Pricing fields",
+          href: "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/service/creation/steps/PricingFields.jsx",
+        },
+      ],
+    },
+    {
+      id: "session-calendar-controls",
+      date: "2026-12-11",
+      type: "improvement",
+      title: "Date and time pickers open from the whole field",
+      summary: "Scheduling a course is faster with clickable fields and bulk edits.",
+      highlights: ["The whole date and time field is clickable."],
+      where: [
+        { label: "Public service profile", to: "/service/:serviceId" },
+      ],
+      actors: ["service_provider", "client"],
+      authors: [{ name: "Amr Imad", url: "https://github.com/amr-imad" }],
+      commit: "242b332",
+      sourceLinks: [
+        {
+          label: "Date and time picker",
+          href: "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/components/ui/PickerInput.jsx",
+        },
+      ],
+    },
+    {
+      id: "provider-order-visibility",
+      date: "2026-12-10",
+      type: "fix",
+      title: "Provider orders stay visible from request to completion",
+      summary: "Completed and pending orders remain in the provider order list.",
+      highlights: ["Orders no longer disappear between status changes."],
+      where: [
+        { label: "Provider orders", to: "/dashboard/orders" },
+        { label: "Provider order detail", to: "/dashboard/orders/:orderId" },
+      ],
+      actors: ["service_provider"],
+      authors: [{ name: "Amr Imad", url: "https://github.com/amr-imad" }],
+      commit: "82c68f7",
+      sourceLinks: [
+        {
+          label: "Order repository",
+          href: "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/order/order.repository.js",
+        },
+      ],
+    },
+  ],
+  repoUrl: "https://github.com/Germany-Assist/germany-assist",
+  deployed: {
+    commit: "abcdef1234567890abcdef1234567890abcdef12",
+    deployedAt: "2026-12-14T10:00:00.000Z",
+  },
+};
+
 export const settings = {
   language: "en",
   timezone: "Europe/Berlin",
@@ -1090,6 +1188,14 @@ export async function installApiMocks(page, options = {}) {
       });
     }
     if (path.startsWith("/notification/")) return json(route, { success: true });
+
+    // Admin changelog
+    if (path === "/changelog" || path === "/changelog/") {
+      if (!["admin", "super_admin"].includes(role)) {
+        return json(route, { success: false, message: "Improper Role" }, 403);
+      }
+      return json(route, { success: true, data: changelogPayload });
+    }
 
     // Admin overview
     if (path === "/dashboard/admin/services") {
