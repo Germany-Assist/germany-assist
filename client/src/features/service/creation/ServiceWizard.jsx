@@ -143,8 +143,8 @@ const ServiceWizard = ({
         variants: (initialData.variants || []).map((v) => ({
           id: v.id,
           label: v.label || "",
-          price: v.price || 0,
-          deliveryTime: v.deliveryTime || "",
+          price: v.price ?? "",
+          deliveryTime: v.deliveryTime ?? "",
         })),
         // Archived cohorts are hidden from the editor so saving the service
         // cannot resurrect them or trip the purchase lock at the API.
@@ -153,7 +153,7 @@ const ServiceWizard = ({
           .map((t) => ({
             id: t.id,
             label: t.label || "",
-            price: t.price || 0,
+            price: t.price ?? "",
             maxParticipants: t.maxParticipants || t.limit || 1,
             // API dates arrive as ISO timestamps; date inputs need YYYY-MM-DD.
             startDate: String(t.startDate || "").slice(0, 10),

@@ -155,9 +155,7 @@ const PricingFields = ({ data, onUpdate, priceLocked = false }) => {
                     disabled={priceLocked}
                     value={item.price}
                     onChange={(e) =>
-                      updateItem(index, {
-                        price: parseFloat(e.target.value) || 0,
-                      })
+                      updateItem(index, { price: e.target.value })
                     }
                   />
                 </div>
@@ -173,9 +171,7 @@ const PricingFields = ({ data, onUpdate, priceLocked = false }) => {
                     placeholder={t("service.create.details.deadlinePlaceholder")}
                     value={item.deliveryTime}
                     onChange={(e) =>
-                      updateItem(index, {
-                        deliveryTime: parseFloat(e.target.value) || 0,
-                      })
+                      updateItem(index, { deliveryTime: e.target.value })
                     }
                   />
                 </div>
@@ -210,7 +206,7 @@ const PricingFields = ({ data, onUpdate, priceLocked = false }) => {
                     value={item.maxParticipants}
                     onChange={(e) =>
                       updateItem(index, {
-                        maxParticipants: parseInt(e.target.value) || 0,
+                        maxParticipants: e.target.value,
                       })
                     }
                   />
@@ -227,9 +223,7 @@ const PricingFields = ({ data, onUpdate, priceLocked = false }) => {
                     disabled={priceLocked}
                     value={item.price}
                     onChange={(e) =>
-                      updateItem(index, {
-                        price: parseFloat(e.target.value) || 0,
-                      })
+                      updateItem(index, { price: e.target.value })
                     }
                   />
                 </div>

@@ -257,6 +257,21 @@ test("event ownership hides invalid edit actions and allows status/field updates
   expect(status.postDataJSON()).toEqual({ action: "cancel" });
 });
 
+test("service variant price can be cleared before typing a new amount", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "provider" });
+  await page.goto("/dashboard/services/srv_1/edit");
+
+  const priceInput = page
+    .locator('input[type="number"][placeholder="€ 0"]')
+    .first();
+  await priceInput.fill("");
+  await expect(priceInput).toHaveValue("");
+  await priceInput.fill("79");
+  await expect(priceInput).toHaveValue("79");
+});
+
 test("editing a live listing explains save vs review and locks purchased prices", async ({
   page,
 }) => {
