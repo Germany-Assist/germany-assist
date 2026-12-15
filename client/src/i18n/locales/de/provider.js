@@ -1053,7 +1053,7 @@ const messages = {
     "Du kannst eine Kategorieanfrage einreichen, bevor deine Identität genehmigt ist – beides kann zusammen gesendet werden. Wähle für die Kategorie den Nachweis, den du einreichst. Eine Prüfperson genehmigt zuerst deine Identitätsanfrage, daher wartet die Kategorie in der Prüfung. Jede Kategorieanfrage ist eine Hauptkategorie; eine Nebenkategorie gibt es nicht.",
   "provider.docs.verification.s3Title": "Einreichen und verfolgen.",
   "provider.docs.verification.s3Text":
-    "Reiche zur Prüfung ein. Während eine Anfrage in Prüfung oder bestätigt ist, kann sie nicht erneut gesendet werden; nach einer Ablehnung kannst du eine neue Anfrage senden, und bei einer Änderungsbitte lädst du einen Ersatz hoch. Status und Prüfnotiz erscheinen an der Anfrage, und Entscheidungen melden wir in der App und per E-Mail.",
+    "Reiche zur Prüfung ein. Während eine Anfrage in Prüfung oder bestätigt ist, kann sie nicht erneut gesendet werden; nach einer Ablehnung füllt Erneut einreichen einen neuen Antrag für genau diesen Nachweis vor, und bei einer Änderungsbitte aktualisiert Ersatz hochladen genau diesen Nachweis-Antrag. Jeder Nachweis erscheint mit eigenem Status, Dokumenten und Prüfnotiz. Frühere Anträge für denselben Nachweis bleiben im Bereich Frühere Anträge verfügbar.",
   "provider.docs.verification.note":
     "Badges werden automatisch vergeben, wenn der passende Nachweis freigegeben ist; du kannst kein Badge separat beantragen.",
 
@@ -1625,7 +1625,7 @@ const messages = {
 
   "provider.docs.timeline.s4Title": "Mitglieder sehen und den Kohorten-Chat öffnen.",
   "provider.docs.timeline.s4Text":
-    "Der Tab Mitglieder listet eingeschriebene Kunden mit Status, Zahlung und Links zum Nachrichten oder Öffnen ihrer Bestellung. Kohorten-Chat öffnet in Nachrichten die gemeinsame Unterhaltung für alle, die in dieser Timeline eingeschrieben sind.",
+    "Der Tab Mitglieder listet eingeschriebene Kunden mit Status, Zahlung sowie Links zum Anschreiben oder Öffnen der Bestellung. Das Öffnen des Tabs Kohorten-Chat prüft nur, ob das Kohortengespräch bereits existiert; wähle Kohorten-Chat starten, um es anzulegen, danach öffnet Kohorten-Chat öffnen den Thread in Nachrichten.",
 
   "provider.docs.finance.s4Title": "Wissen, welche Geldaktionen nur dem Inhaber zustehen.",
   "provider.docs.finance.s4Text":
@@ -1685,6 +1685,26 @@ const messages = {
   "provider.settings.timezoneHint": "Wird für Zeitpläne und Fristen verwendet. Profil und Einstellungen nutzen diese gespeicherte Zeitzone gemeinsam.",
   "provider.docs.events.s4Title": "Lies deine Veranstaltungszahlen.",
   "provider.docs.events.s4Text": "Die Veranstaltungsseite trennt Deine Veranstaltungen (aktiv, abgeschlossen und Anmeldungen für Sitzungen deiner Praxis) von Plattform-Veranstaltungen (dieselben Summen für Germany-Assist-Sitzungen, für die du dich anmelden kannst). Die beiden Bereiche werden nie vermischt.",
+
+  // Portal core improvements
+  "provider.verification.statusCount": "{status}: {count}",
+  "provider.verification.credentialsOnRecord": "{count} Nachweis(e) aus {requests} Antrag/Anträgen",
+  "provider.verification.earlierRequests": "Frühere Anträge ({count})",
+  "provider.verification.replaceThis": "Ersatz hochladen",
+  "provider.verification.resubmitThis": "Erneut einreichen",
+  "provider.timeline.attachmentTypeError": "{name} wird nicht unterstützt. Verwende PNG, JPG, WebP, MP4, WebM, MOV oder PDF.",
+  "provider.timeline.attachmentEmptyError": "{name} ist leer und kann nicht angehängt werden.",
+  "provider.timeline.attachmentSizeError": "{name} ist zu groß. Das Limit für diesen Dateityp liegt bei {limit} MB.",
+  "provider.timeline.attachmentCountError": "Du kannst bis zu {count} {kind} anhängen.",
+  "provider.timeline.attachmentKind.image": "Bilder",
+  "provider.timeline.attachmentKind.video": "Videos",
+  "provider.timeline.attachmentKind.document": "PDF-Dokumente",
+  "provider.docs.verification.s4Title": "Kategorie-Übersichten lesen.",
+  "provider.docs.verification.s4Text": "Eine Kategorie mit mehreren Nachweisen zeigt eine Anzahl je Status (z. B. genehmigt und in Prüfung), statt sie zu einem Status zusammenzufassen. Das Upload-Formular listet die Nachweisoptionen aus dem aktuellen Server-Katalog für die gewählte Kategorie, sodass nur gültige Nachweise gewählt werden können.",
+  "provider.docs.messages.s5Title": "Folge Live-Aktualisierungen.",
+  "provider.docs.messages.s5Text": "Offene Gespräche aktualisieren sich live, wenn eine neue Nachricht ankommt, ungelesene Zähler werden beim geöffneten Thread geleert, und Gesehen an deinen eigenen Nachrichten aktualisiert sich, wenn der andere Teilnehmer den Thread liest. Fällt die Live-Verbindung aus, aktualisiert die Seite regelmäßig. Kohorten-Chats zeigen Name und Avatar des Absenders bei anderen Mitgliedern; Einzelchats behalten die Teilnehmerkopfzeile.",
+  "provider.docs.timeline.s5Title": "Prüfe die Anhangsregeln.",
+  "provider.docs.timeline.s5Text": "Updates akzeptieren bis zu 6 PNG/JPG/WebP-Bilder (je 3 MB), 2 MP4/WebM/MOV-Videos (je 15 MB) und 3 PDF-Dokumente (je 3 MB). Kommentare akzeptieren bis zu 4 Bilder (je 3 MB), 1 Video (15 MB) und 2 PDFs (je 3 MB). Ungültige oder überzählige Dateien werden vor dem Senden direkt neben dem Eingabefeld abgelehnt. Das Löschen eines Kommentars entfernt auch alle verschachtelten Antworten darunter.",
 };
 
 export default messages;

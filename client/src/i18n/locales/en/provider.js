@@ -1027,7 +1027,7 @@ const messages = {
     "You can submit a category request before your identity is approved — both can be sent together. For a category, choose the credential you are submitting. An admin approves your identity request before the category, so the category waits in review. Every category request is a main category; there is no secondary category.",
   "provider.docs.verification.s3Title": "Submit and track.",
   "provider.docs.verification.s3Text":
-    "Submit for review. While a request is pending or approved it cannot be submitted again; after a rejection you can send a fresh request, and a reviewer request for changes lets you upload a replacement. The status and any reviewer note appear on the request, and decisions notify you in-app and by email.",
+    "Submit for review. While a request is pending or approved it cannot be submitted again; after a rejection, Submit again pre-fills a fresh request for that exact credential, and when a reviewer requests a new document, Upload replacement updates that credential request. Each credential appears with its own status, documents and reviewer note. Earlier requests for the same credential stay available in the Earlier requests disclosure.",
   "provider.docs.verification.note":
     "Badges are awarded automatically when the matching credential is approved; you cannot request a badge separately.",
 
@@ -1595,7 +1595,7 @@ const messages = {
 
   "provider.docs.timeline.s4Title": "See members and open the cohort chat.",
   "provider.docs.timeline.s4Text":
-    "The Members tab lists enrolled clients with status, payment and links to message them or open their order. Cohort chat opens the shared conversation for everyone enrolled in that timeline in Messages.",
+    "The Members tab lists enrolled clients with status, payment and links to message them or open their order. Opening the Cohort chat tab only checks whether the cohort conversation already exists; select Start cohort chat to create it, after which Open cohort chat opens the thread in Messages.",
 
   "provider.docs.finance.s4Title": "Know which money actions are owner-only.",
   "provider.docs.finance.s4Text":
@@ -1655,6 +1655,26 @@ const messages = {
   "provider.settings.timezoneHint": "Used for schedules and deadlines. Profile and Settings share this saved timezone.",
   "provider.docs.events.s4Title": "Read your event stats.",
   "provider.docs.events.s4Text": "The Events page separates Your events (active, completed and registrations for sessions your practice created) from Platform events (the same totals for Germany Assist sessions you can register for). The two scopes never mix.",
+
+  // Portal core improvements
+  "provider.verification.statusCount": "{status}: {count}",
+  "provider.verification.credentialsOnRecord": "{count} credential(s) across {requests} request(s)",
+  "provider.verification.earlierRequests": "Earlier requests ({count})",
+  "provider.verification.replaceThis": "Upload replacement",
+  "provider.verification.resubmitThis": "Submit again",
+  "provider.timeline.attachmentTypeError": "{name} is not supported. Use PNG, JPG, WebP, MP4, WebM, MOV or PDF.",
+  "provider.timeline.attachmentEmptyError": "{name} is empty and cannot be attached.",
+  "provider.timeline.attachmentSizeError": "{name} is too large. The limit for this file type is {limit} MB.",
+  "provider.timeline.attachmentCountError": "You can attach up to {count} {kind}.",
+  "provider.timeline.attachmentKind.image": "images",
+  "provider.timeline.attachmentKind.video": "videos",
+  "provider.timeline.attachmentKind.document": "PDF documents",
+  "provider.docs.verification.s4Title": "Read category summaries.",
+  "provider.docs.verification.s4Text": "A category with several credentials shows a count per status (for example approved and under review) instead of collapsing them into one status. The upload form lists the credential options from the server's current catalogue for the selected category, so only valid credentials can be chosen.",
+  "provider.docs.messages.s5Title": "Follow live updates.",
+  "provider.docs.messages.s5Text": "Open conversations update live when a new message arrives, unread counters clear when the thread is open, and Seen on your own messages updates when the other participant reads the thread. If the live connection drops the page refreshes periodically. Cohort chats show the sender's name and avatar for other members; one-to-one chats keep the participant header.",
+  "provider.docs.timeline.s5Title": "Check attachment rules.",
+  "provider.docs.timeline.s5Text": "Updates accept up to 6 PNG/JPG/WebP images (3 MB each), 2 MP4/WebM/MOV videos (15 MB each) and 3 PDF documents (3 MB each). Comments accept up to 4 images (3 MB each), 1 video (15 MB) and 2 PDFs (3 MB each). Invalid or excess files are rejected inline next to the composer before posting. Deleting a comment also removes all nested replies beneath it.",
 };
 
 export default messages;

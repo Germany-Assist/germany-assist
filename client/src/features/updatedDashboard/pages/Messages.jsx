@@ -243,15 +243,13 @@ function ServiceContextCard({ service, order, t, compact = false }) {
           </div>
           {!compact && (
             <div>
-              <Link to={`/dashboard/messages?order=${order.orderId}`}>
-                <Button
+              <Button to={`/dashboard/messages?order=${order.orderId}`}
                   variant="secondary"
                   icon={ExternalLink}
                   style={{ padding: "5px 9px", fontSize: "11px" }}
                 >
                   {t("provider.messages.openOrderThread")}
                 </Button>
-              </Link>
             </div>
           )}
         </>
@@ -1318,15 +1316,13 @@ export default function Messages() {
                   }}
                 >
                   {active.order && (
-                    <Link to={`/dashboard/orders/${active.order.orderId}`}>
-                      <Button
+                    <Button to={`/dashboard/orders/${active.order.orderId}`}
                         variant="secondary"
                         icon={ExternalLink}
                         style={{ padding: "5px 9px", fontSize: "11px" }}
                       >
                         {t("provider.messages.viewOrder")}
                       </Button>
-                    </Link>
                   )}
                   {active.order && (
                     <span

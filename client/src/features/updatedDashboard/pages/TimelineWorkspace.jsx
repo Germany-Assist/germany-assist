@@ -395,11 +395,9 @@ export default function TimelineWorkspace() {
           title={t("provider.timeline.notFoundTitle")}
           text={t("provider.timeline.notFoundText")}
           action={
-            <Link to={`/dashboard/services/${serviceId}`}>
-              <Button variant="secondary" icon={ArrowLeft}>
+            <Button to={`/dashboard/services/${serviceId}`} variant="secondary" icon={ArrowLeft}>
                 {t("provider.timeline.backToService")}
               </Button>
-            </Link>
           }
         />
       </Card>
@@ -424,11 +422,9 @@ export default function TimelineWorkspace() {
           title={t("provider.timeline.notFoundTitle")}
           text={t("provider.timeline.missingTier")}
           action={
-            <Link to={`/dashboard/services/${serviceId}`}>
-              <Button variant="secondary" icon={ArrowLeft}>
+            <Button to={`/dashboard/services/${serviceId}`} variant="secondary" icon={ArrowLeft}>
                 {t("provider.timeline.backToService")}
               </Button>
-            </Link>
           }
         />
       </Card>
@@ -475,11 +471,9 @@ export default function TimelineWorkspace() {
         actions={
           <>
             {service.status === "approved" && !service.isPaused && (
-              <Link to={`/service/${service.id}`}>
-                <Button variant="ghost" icon={ExternalLink}>
+              <Button to={`/service/${service.id}`} variant="ghost" icon={ExternalLink}>
                   {t("provider.workspace.viewPublic")}
                 </Button>
-              </Link>
             )}
             <Button
               variant="secondary"
@@ -788,16 +782,12 @@ export default function TimelineWorkspace() {
                     )}
                   </p>
                   <div className="flex flex-wrap items-center gap-2">
-                    <Link
-                      to={`/dashboard/messages?conversation=${encodeURIComponent(cohort.id)}`}
-                    >
-                      <Button icon={MessageSquare}>
+                    <Button to={`/dashboard/messages?conversation=${encodeURIComponent(cohort.id)}`} icon={MessageSquare}>
                         {t(
                           "provider.timeline.openCohortChat",
                           "Open cohort chat",
                         )}
                       </Button>
-                    </Link>
                     <span className="text-[11px] text-ink-500">
                       {t(
                         "provider.timeline.cohortChatNote",
