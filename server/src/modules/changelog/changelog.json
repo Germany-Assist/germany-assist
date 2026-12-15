@@ -2,6 +2,47 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "provider-payout-billing-deep-link",
+      "date": "2026-12-15",
+      "type": "fix",
+      "title": "Providers without payout details now land directly on Payment & Billing",
+      "summary": "When a provider without a saved IBAN clicks the payout reminder in Finance, Settings now opens on the Payment & Billing tab instead of the general Account tab.",
+      "highlights": [
+        "The Finance payout reminder and withdrawal destination reminder link straight to Settings → Payment & Billing.",
+        "Settings accepts a section in the URL, so refreshing or sharing a tab link keeps that tab selected.",
+        "Unknown or missing section values still fall back to the Account tab."
+      ],
+      "where": [
+        {
+          "label": "Finance",
+          "to": "/dashboard/finance"
+        },
+        {
+          "label": "Settings",
+          "to": "/dashboard/settings"
+        }
+      ],
+      "actors": [
+        "service_provider_root"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Finance payout reminders",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/Finance.jsx"
+        },
+        {
+          "label": "Settings tab routing",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/Settings.jsx"
+        }
+      ]
+    },
+    {
       "id": "provider-team-invitations-and-finance-access",
       "date": "2026-12-15",
       "type": "feature",

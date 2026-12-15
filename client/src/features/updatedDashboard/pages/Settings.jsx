@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   UserCog,
   Bell,
@@ -57,6 +58,7 @@ const SECTIONS = [
   { value: "region", labelKey: "provider.settings.region", icon: Globe2 },
   { value: "report", labelKey: "support.report.title", icon: Flag },
 ];
+const SECTION_VALUES = new Set(SECTIONS.map((item) => item.value));
 
 const PREFERENCE_ROWS = [
   {
@@ -105,7 +107,19 @@ export default function Settings() {
   const { profile } = useProfile();
   const { language, setLanguage } = useLanguage();
   const { snack, showSnack } = useSnack();
-  const [section, setSection] = useState("account");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedSection =
+    searchParams.get("section") || searchParams.get("tab");
+  const section = SECTION_VALUES.has(requestedSection)
+    ? requestedSection
+    : "account";
+  const setSection = (nextSection) => {
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete("tab");
+    if (nextSection === "account") nextParams.delete("section");
+    else nextParams.set("section", nextSection);
+    setSearchParams(nextParams, { replace: true });
+  };
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");

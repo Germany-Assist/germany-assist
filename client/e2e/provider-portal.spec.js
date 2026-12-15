@@ -276,6 +276,13 @@ test("finance does not show a fabricated bank account", async ({ page }) => {
   await expect(page.getByText(/1\.200,00\s*€/).first()).toBeVisible();
   await expect(page.getByText(/Deutsche Bank ···4821/i)).toHaveCount(0);
   await expect(page.getByText(/no payout account is saved/i)).toBeVisible();
+
+  await page
+    .getByRole("link", { name: /settings.*payment & billing/i })
+    .click();
+  await expect(page).toHaveURL(/\/dashboard\/settings\?section=billing$/);
+  await expect(page.getByText(/payout details/i).first()).toBeVisible();
+  await expect(page.getByPlaceholder("DE89 3704 0044 0532 0130 00")).toBeVisible();
 });
 
 test("provider service console shows enrollees and a way to reach them", async ({

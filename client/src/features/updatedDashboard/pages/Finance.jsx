@@ -647,7 +647,7 @@ export default function Finance() {
           <div style={{ flex: 1, lineHeight: 1.55 }}>
             {t("provider.finance.noPayoutPrefix")}{" "}
             <Link
-              to="/dashboard/settings"
+              to="/dashboard/settings?section=billing"
               style={{ color: C.warn, fontWeight: 700 }}
             >
               {t("provider.nav.settings")} → {t("provider.settings.billing")}
@@ -1577,7 +1577,7 @@ export default function Finance() {
               >
                 {t("provider.finance.noPayoutInlinePrefix")}{" "}
                 <Link
-                  to="/dashboard/settings"
+                  to="/dashboard/settings?section=billing"
                   style={{ color: C.warn, fontWeight: 700 }}
                 >
                   {t("provider.nav.settings")}
