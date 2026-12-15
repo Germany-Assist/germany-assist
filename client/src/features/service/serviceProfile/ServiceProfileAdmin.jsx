@@ -49,6 +49,7 @@ const ServiceProfileAdmin = () => {
         onClose={() => navigate(-1)}
         type={"error"}
         message={error}
+        buttonText={t("common.close")}
       />
     );
   }
@@ -109,20 +110,27 @@ const ServiceProfileAdmin = () => {
           <div className="flex flex-wrap items-center gap-6">
             <div className="flex items-center gap-3">
               <div className="h-8 w-8 rounded-full bg-ink-900/20 flex items-center justify-center text-ink-900 font-bold text-xs">
-                {data.ServiceProvider?.name?.charAt(0)}
+                {(data.serviceProvider?.name || data.ServiceProvider?.name)
+                  ?.charAt(0)
+                  ?.toUpperCase() || "—"}
               </div>
               <span className="text-ink-500 font-bold uppercase text-[10px] tracking-[0.2em]">
                 {t("service.profile.by")}{" "}
                 <span className="text-ink-950 ">
-                  {data.ServiceProvider?.name}
+                  {data.serviceProvider?.name ||
+                    data.ServiceProvider?.name ||
+                    t("admin.services.unknownProvider")}
                 </span>
               </span>
             </div>
-            <div className="flex items-center gap-4 text-ink-500 border-l border-ink-200 pl-6">
-              <div className="flex items-center gap-2 text-[10px] font-semibold uppercase">
-                <Mail size={12} /> {data.ServiceProvider?.email}
+            {(data.serviceProvider?.email || data.ServiceProvider?.email) && (
+              <div className="flex items-center gap-4 text-ink-500 border-l border-ink-200 pl-6">
+                <div className="flex items-center gap-2 text-[10px] font-semibold uppercase">
+                  <Mail size={12} />{" "}
+                  {data.serviceProvider?.email || data.ServiceProvider?.email}
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
 

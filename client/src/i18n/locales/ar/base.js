@@ -299,6 +299,7 @@ const messages = {
   "route.verification": "التحقق",
   "route.verification-centre": "مركز التحقق",
   "route.verification-requests": "طلبات التحقق",
+  "route.withdrawals": "عمليات السحب",
   "meta.title": "Germany Assist — سوق الانتقال إلى ألمانيا",
   "meta.description":
     "تربطك Germany Assist بمتخصصين موثّقين للتأشيرات والسكن والوظائف والحياة اليومية في ألمانيا.",

@@ -679,7 +679,490 @@ export const adminVerificationRequests = [
     adminNote: "Document expired",
     assets: [],
   },
+  {
+    id: "req_pending_badge",
+    type: "badge",
+    status: "pending",
+    ...adminVerificationSubmitter,
+    identityApproved: true,
+    credentialKey: "teaching_certificate",
+    adminNote: null,
+    assets: [],
+  },
 ];
+
+export const adminUsers = [
+  {
+    id: "usr_client_registry",
+    firstName: "Carla",
+    lastName: "Client",
+    email: "client@example.com",
+    phoneNumber: "+49 151 11111111",
+    role: "client",
+    relatedId: null,
+    relatedType: "client",
+    isVerified: true,
+    identityVerified: true,
+    createdAt: "2026-10-01T09:00:00.000Z",
+    image: null,
+  },
+  {
+    id: "usr_unverified_provider",
+    firstName: "Pia",
+    lastName: "Provider",
+    email: "provider@example.com",
+    phoneNumber: "+49 151 22222222",
+    role: "service_provider_root",
+    relatedId: 7,
+    relatedType: "ServiceProvider",
+    isVerified: false,
+    identityVerified: false,
+    createdAt: "2026-10-12T09:00:00.000Z",
+    image: null,
+  },
+  {
+    id: "usr_admin_registry",
+    firstName: "Ada",
+    lastName: "Admin",
+    email: "admin@example.com",
+    phoneNumber: null,
+    role: "admin",
+    relatedId: null,
+    relatedType: "admin",
+    isVerified: true,
+    identityVerified: false,
+    createdAt: "2026-09-15T09:00:00.000Z",
+    image: null,
+  },
+];
+
+export const adminProviders = [
+  {
+    id: 7,
+    name: "Pia Provider",
+    about: "Verified relocation specialist with ten years of experience.",
+    image: null,
+    isVerified: true,
+    totalReviews: 12,
+    rating: 4.8,
+    type: "company",
+    city: "Berlin",
+    country: "DE",
+  },
+  {
+    id: 12,
+    name: "New Ecole",
+    about: "Language school preparing newcomers for German exams.",
+    image: null,
+    isVerified: false,
+    totalReviews: 0,
+    rating: 0,
+    type: "school",
+    city: "Munich",
+    country: "DE",
+  },
+];
+
+export const adminServices = [
+  {
+    id: "srv_admin_pending",
+    title: "Pending Visa Sprint",
+    description: "A fast-track visa consultation waiting for admin approval.",
+    type: "oneTime",
+    status: "pending",
+    isPaused: false,
+    rejectionReason: null,
+    serviceProvider: "Pia Provider",
+    categoryLabel: "Visa & Immigration",
+    views: 12,
+    rating: 0,
+    totalReviews: 0,
+    variants: {
+      variants: [
+        { id: "var_a1", label: "Basic", price: 79, deliveryTime: 5 },
+        { id: "var_a2", label: "Premium", price: 149, deliveryTime: 2 },
+      ],
+      minPrice: 79,
+      maxPrice: 149,
+    },
+    timelines: undefined,
+  },
+  {
+    id: "srv_admin_approved",
+    title: "Approved Relocation Package",
+    description: "Live relocation support package with sessions.",
+    type: "timeline",
+    status: "approved",
+    isPaused: false,
+    rejectionReason: null,
+    serviceProvider: "Pia Provider",
+    categoryLabel: "Relocation",
+    views: 120,
+    rating: 4.8,
+    totalReviews: 12,
+    timelines: {
+      timelines: [
+        {
+          id: "tl_admin_1",
+          label: "Spring Cohort",
+          price: 199,
+          startDate: "2027-03-01T10:00:00.000Z",
+          endDate: "2027-03-29T10:00:00.000Z",
+        },
+      ],
+      minPrice: 199,
+      maxPrice: 199,
+    },
+  },
+  {
+    id: "srv_admin_archived",
+    title: "Archived Career Clinic",
+    description: "Old career clinic kept for audit and restore testing.",
+    type: "oneTime",
+    status: "archived",
+    isPaused: false,
+    rejectionReason: "Superseded listing",
+    serviceProvider: "New Ecole",
+    categoryLabel: "Career Coaching",
+    views: 5,
+    rating: 0,
+    totalReviews: 0,
+    variants: {
+      variants: [{ id: "var_a3", label: "Clinic", price: 39, deliveryTime: 7 }],
+      minPrice: 39,
+      maxPrice: 39,
+    },
+  },
+];
+
+export const adminServiceDetail = {
+  id: "srv_admin_pending",
+  title: "Pending Visa Sprint",
+  description:
+    "A fast-track visa consultation waiting for admin approval, covering documents, appointments and next steps.",
+  type: "oneTime",
+  status: "pending",
+  views: 12,
+  rating: 4.5,
+  totalReviews: 3,
+  isPaused: false,
+  rejectionReason: null,
+  category: { id: "cat_2", title: "visa", label: "Visa" },
+  subCategory: { id: "sub_2", title: "visa", label: "Visa" },
+  serviceProvider: {
+    id: 7,
+    name: "Pia Provider",
+    email: "provider@example.com",
+    phoneNumber: "+49 151 22222222",
+    isVerified: true,
+    type: "company",
+    badges: [],
+  },
+  variants: [
+    { id: "var_a1", label: "Basic", price: 79, deliveryTime: 5 },
+    { id: "var_a2", label: "Premium", price: 149, deliveryTime: 2 },
+  ],
+  timelines: [],
+  assets: [
+    { url: mockImage("e7e7e7"), mediaType: "image" },
+  ],
+  reviews: [],
+};
+
+export const adminEvents = [
+  {
+    id: "evt_admin_active",
+    title: "Blue Card Live Q&A",
+    description:
+      "A free live session walking through the Blue Card process, required documents, and common questions from international candidates preparing to move to Germany.",
+    thumbnail: null,
+    eventDate: "2027-01-20",
+    startTime: "18:00",
+    timezone: "Europe/Berlin",
+    registrationDeadline: "2027-01-18",
+    eventLink: "https://meet.google.com/abc-defg-hij",
+    capacity: 100,
+    registeredCount: 12,
+    spotsLeft: 88,
+    registrationOpen: true,
+    notes: "Bring your questions.",
+    price: 0,
+    isRecorded: true,
+    recordingUrl: null,
+    status: "active",
+    hostName: "Germany Assists",
+    createdAt: now,
+    updatedAt: now,
+  },
+  {
+    id: "evt_admin_completed",
+    title: "Anmeldung Workshop",
+    description:
+      "A practical recorded workshop covering the Anmeldung appointment, required forms, and how to register your address after arriving in Germany.",
+    thumbnail: null,
+    eventDate: "2026-11-10",
+    startTime: "17:00",
+    timezone: "Europe/Berlin",
+    registrationDeadline: "2026-11-09",
+    eventLink: "https://meet.google.com/completed-room",
+    capacity: 60,
+    registeredCount: 55,
+    spotsLeft: 5,
+    registrationOpen: false,
+    notes: null,
+    price: 0,
+    isRecorded: true,
+    recordingUrl: null,
+    status: "completed",
+    hostName: "Germany Assists",
+    createdAt: "2026-11-01T09:00:00.000Z",
+    updatedAt: "2026-11-11T09:00:00.000Z",
+  },
+  {
+    id: "evt_admin_archived",
+    title: "Archived Housing Session",
+    description:
+      "An older session about housing search that has been archived and can be restored by admins to reopen registration for future attendees.",
+    thumbnail: null,
+    eventDate: "2026-09-10",
+    startTime: "19:00",
+    timezone: "Europe/Berlin",
+    registrationDeadline: "2026-09-09",
+    eventLink: "https://meet.google.com/archived-room",
+    capacity: 40,
+    registeredCount: 20,
+    spotsLeft: 20,
+    registrationOpen: false,
+    notes: null,
+    price: 0,
+    isRecorded: true,
+    recordingUrl: "https://example.com/recording.mp4",
+    status: "archived",
+    hostName: "Germany Assists",
+    createdAt: "2026-09-01T09:00:00.000Z",
+    updatedAt: "2026-09-11T09:00:00.000Z",
+  },
+];
+
+export const adminOrders = [
+  providerOrder,
+  {
+    ...providerOrder,
+    orderId: "ord_timeline_admin",
+    serviceId: "srv_timeline",
+    serviceType: "timeline",
+    relatedId: "tl_1",
+    serviceTitle: "Scholarship Application Sprint",
+    amount: 149,
+    status: "completed",
+  },
+  {
+    ...providerOrder,
+    orderId: "ord_disputed_admin",
+    serviceId: "srv_2",
+    serviceTitle: "Visa consultation",
+    amount: 89,
+    status: "pending_completion",
+    createdAt: "2026-11-22T10:00:00.000Z",
+    dispute: { id: "dsp_1", status: "open" },
+  },
+];
+
+export const analyticsMockData = {
+  overview: {
+    northStar: { value: 42, previous: 38, change: 10.5 },
+    cards: [
+      { key: "visitors", labelKey: "analytics.overview.cards.visitors", value: 1234, previous: 1000, change: 23.4, format: "number" },
+      { key: "registrations", labelKey: "analytics.overview.cards.registrations", value: 80, previous: 70, change: 14.3, format: "number" },
+      { key: "activatedUsers", labelKey: "analytics.overview.cards.activated", value: 55, previous: 50, change: 10, format: "number" },
+      { key: "paidOrders", labelKey: "analytics.overview.cards.paidOrders", value: 25, previous: 20, change: 25, format: "number" },
+      { key: "gmv", labelKey: "analytics.overview.cards.gmv", value: 2400, previous: 2100, change: 14.3, format: "money" },
+      { key: "netRevenue", labelKey: "analytics.overview.cards.netRevenue", value: 360, previous: 320, change: 12.5, format: "money" },
+      { key: "disputeRate", labelKey: "analytics.overview.cards.disputeRate", value: 2.5, previous: 3, change: -16.7, format: "percent", invertDelta: true },
+      { key: "verificationBacklog", labelKey: "analytics.overview.cards.backlog", value: 4, previous: 6, change: -33.3, format: "number", invertDelta: true },
+    ],
+    guardrails: {
+      disputeRate: 2.5,
+      refundRate: 1.1,
+      paymentFailureRate: 0.8,
+      medianResponseHours: 3.2,
+      backlogAgeHours: 12,
+      top10ProviderShare: 48.5,
+    },
+    deltas: [
+      { key: "visitors", labelKey: "analytics.overview.cards.visitors", change: 23.4 },
+      { key: "paidOrders", labelKey: "analytics.overview.cards.paidOrders", change: 25 },
+    ],
+    series: [
+      { date: "2026-11-01", visitors: 100, registrations: 5, paidOrders: 2, gmv: 120 },
+      { date: "2026-11-02", visitors: 140, registrations: 8, paidOrders: 3, gmv: 260 },
+    ],
+  },
+  traffic: {
+    series: [
+      { date: "2026-11-01", visitors: 100, sessions: 120, pageviews: 300 },
+      { date: "2026-11-02", visitors: 140, sessions: 160, pageviews: 420 },
+    ],
+    channels: [
+      { channel: "organic", visitors: 800, sessions: 920 },
+      { channel: "direct", visitors: 434, sessions: 500 },
+    ],
+    countries: [
+      { country: "de", visitors: 500, sessions: 600, share: 40.5 },
+      { country: "in", visitors: 300, sessions: 350, share: 24.3 },
+    ],
+    landingPages: [{ path: "/services", visitors: 300 }],
+    devices: [{ device: "mobile", visitors: 700, share: 56.7 }],
+    languages: [{ locale: "en", visitors: 900, share: 72.9 }],
+  },
+  geography: {
+    countries: [
+      { country: "de", visitors: 500, registrations: 10, paidOrders: 4, gmv: 400 },
+    ],
+    corridors: [
+      { nationality: "in", countryOfResidence: "de", registrations: 15, activated: 8, paidOrders: 3, gmv: 250, conversion: 20 },
+    ],
+  },
+  registrations: {
+    totalChange: 8.2,
+    series: [
+      { date: "2026-11-01", count: 4 },
+      { date: "2026-11-02", count: 6 },
+    ],
+    byRole: [
+      { role: "client", count: 60 },
+      { role: "service_provider_root", count: 20 },
+    ],
+    byCountry: [
+      { country: "de", count: 30 },
+      { country: "in", count: 25 },
+    ],
+    byNationality: [
+      { nationality: "in", count: 28 },
+      { nationality: "eg", count: 12 },
+    ],
+    funnel: {
+      signupStarted: 100,
+      signupSubmitted: 80,
+      emailVerified: 70,
+      profileCompleted: 60,
+      firstAction: 40,
+      firstOrder: 25,
+    },
+    cohorts: [
+      { cohort: "2026-11", size: 20, d7: 40, d30: 25, d90: 10 },
+    ],
+    timeToValue: { medianHours: 12, p90Hours: 48, medianHoursChange: -5 },
+    quality: {
+      verifiedPct: 80,
+      profileCompletePct: 75,
+      duplicateEmails: 1,
+      providerRejectionRate: 5,
+    },
+  },
+  marketplace: {
+    providers: { total: 12, active: 9, new: 2, churned: 1 },
+    listings: { total: 30, live: 20, pending: 6, rejected: 4 },
+    approval: { medianHours: 5 },
+    acceptance: { rate: 82 },
+    fill: { rate: 76 },
+    response: { medianHours: 2.5 },
+    concentration: [
+      { providerId: 7, name: "Pia Provider", share: 45 },
+      { providerId: 12, name: "New Ecole", share: 20 },
+    ],
+    byCategory: [
+      { category: "relocation", services: 5, orders: 12, gmv: 600 },
+    ],
+    byCountry: [{ country: "de", providers: 7, services: 15 }],
+  },
+  revenue: {
+    totals: {
+      gmv: 12000,
+      netRevenue: 1800,
+      takeRate: 15,
+      aov: 80,
+      paidOrders: 150,
+      refunds: 2,
+      refundAmount: 120,
+      failedPayments: 3,
+      escrow: 900,
+      payouts: 1500,
+    },
+    series: [
+      { date: "2026-11-01", gmv: 400, orders: 5 },
+      { date: "2026-11-02", gmv: 520, orders: 6 },
+    ],
+    byCategory: [
+      { category: "relocation", gmv: 800, orders: 10 },
+    ],
+    byCountry: [{ country: "de", gmv: 900, orders: 12 }],
+    failures: [{ reason: "card_declined", count: 2 }],
+  },
+  retention: {
+    cohorts: [
+      {
+        cohort: "2026-11",
+        size: 20,
+        periods: [
+          { offset: 7, retained: 12, pct: 60 },
+          { offset: 30, retained: 8, pct: 40 },
+          { offset: 90, retained: 4, pct: 20 },
+        ],
+      },
+    ],
+    providerRetention: [
+      {
+        cohort: "2026-11",
+        size: 10,
+        periods: [{ offset: 30, retained: 7, pct: 70 }],
+      },
+    ],
+    repeatRate: 32,
+    repeatGmvShare: 40,
+  },
+  operations: {
+    verification: {
+      pending: 4,
+      approved: 20,
+      rejected: 2,
+      avgAgeHours: 10,
+      passRate: 90.9,
+    },
+    disputes: {
+      open: 2,
+      inReview: 1,
+      resolved: 12,
+      avgResolutionHours: 24,
+      refundRate: 8.3,
+    },
+    reviews: { count: 45, avgRating: 4.7, lowRatings: 2 },
+    support: { open: 0, resolved: 0, avgResponseHours: 0 },
+  },
+  paths: {
+    starts: 120,
+    completed: 45,
+    completionRate: 37.5,
+    byPath: [
+      { pathId: "nurse-germany-de", starts: 30, completed: 15, completionRate: 50 },
+    ],
+    steps: [{ stepId: "recognize", completed: 25, dropOff: 5 }],
+    byCountry: [{ country: "de", starts: 10, completed: 5 }],
+  },
+  alerts: {
+    alerts: [
+      {
+        id: "verification_backlog",
+        severity: "warning",
+        title: "Verification backlog",
+        detail: "5 verification requests have been pending for more than 48h.",
+        value: 5,
+        threshold: 5,
+        createdAt: now,
+      },
+    ],
+  },
+};
 
 export const changelogPayload = {
   entries: [
@@ -820,7 +1303,7 @@ const json = (route, body, status = 200) =>
 export async function installApiMocks(page, options = {}) {
   const role = options.role || "guest";
   const twoFactor = Boolean(options.twoFactor);
-  const profile = profileForRole(role);
+  const profile = { ...profileForRole(role) };
   const isProvider = role === "provider" || role === "provider_rep";
   const notificationItems = [
     {
@@ -853,6 +1336,17 @@ export async function installApiMocks(page, options = {}) {
     ...comment,
   }));
 
+  const clone = (value) => JSON.parse(JSON.stringify(value));
+  const adminUsersData = clone(adminUsers);
+  const adminProvidersData = clone(adminProviders);
+  const adminServicesData = clone(adminServices);
+  const adminEventsData = clone(adminEvents);
+  const adminOrdersData = clone(adminOrders);
+  const adminWithdrawalsData = [clone(adminWithdrawal)];
+  const adminDisputesData = [clone(dispute)];
+  const verificationData = clone(adminVerificationRequests);
+  let adminCreatedCounter = 1;
+
   await page.route("**/api/**", async (route) => {
     const request = route.request();
     const url = new URL(request.url());
@@ -883,6 +1377,269 @@ export async function installApiMocks(page, options = {}) {
       return json(route, { user: profile, accessToken: mockToken });
     }
     if (path === "/auth/logout") return json(route, { success: true });
+
+    // Admin user registry, verification and profile image
+    if (path === "/user/profile/image" && method === "POST") {
+      const url = mockImage("a1b2c3");
+      profile.image = url;
+      return json(route, { success: true, publicUrls: [{ url }] });
+    }
+    if (path === "/user/admin/all" && method === "GET") {
+      const hasParams = ["page", "limit", "search", "isVerified", "role"].some(
+        (key) => url.searchParams.get(key),
+      );
+      const search = (url.searchParams.get("search") || "").toLowerCase();
+      const verified = url.searchParams.get("isVerified");
+      const roleFilter = url.searchParams.get("role");
+      let rows = adminUsersData.filter((user) => {
+        if (verified === "true" && !user.isVerified) return false;
+        if (verified === "false" && user.isVerified) return false;
+        if (roleFilter && user.role !== roleFilter) return false;
+        if (!search) return true;
+        return [user.firstName, user.lastName, user.email]
+          .filter(Boolean)
+          .some((value) => String(value).toLowerCase().includes(search));
+      });
+      if (!hasParams) return json(route, rows);
+      const page = Number(url.searchParams.get("page")) || 1;
+      const limit = Number(url.searchParams.get("limit")) || 10;
+      const start = (page - 1) * limit;
+      const data = rows.slice(start, start + limit);
+      return json(route, {
+        data,
+        page,
+        limit,
+        total: rows.length,
+        totalPages: Math.max(Math.ceil(rows.length / limit), 1),
+      });
+    }
+    if (/^\/auth\/admin\/verify\/[^/]+$/.test(path) && method === "GET") {
+      const id = decodeURIComponent(path.split("/").pop());
+      const target = adminUsersData.find((user) => user.id === id);
+      if (target) target.isVerified = true;
+      return json(route, "OK");
+    }
+    if (path === "/user/admin" && method === "POST") {
+      if (!["super_admin"].includes(role)) {
+        return json(route, { message: "Improper Role" }, 403);
+      }
+      const payload = request.postDataJSON() || {};
+      if (adminUsersData.some((user) => user.email === payload.email)) {
+        return json(route, { message: "Email already in use" }, 409);
+      }
+      const created = {
+        id: `usr_created_${adminCreatedCounter++}`,
+        firstName: payload.firstName,
+        lastName: payload.lastName,
+        email: payload.email,
+        phoneNumber: payload.phone || null,
+        role: "admin",
+        isVerified: false,
+        identityVerified: false,
+        createdAt: now,
+      };
+      adminUsersData.unshift(created);
+      return json(route, { user: created }, 201);
+    }
+
+    // Service provider registry (admin)
+    if (path === "/serviceProvider" && method === "GET") {
+      return json(route, adminProvidersData);
+    }
+    if (path === "/serviceProvider" && method === "POST") {
+      if (!["admin", "super_admin"].includes(role)) {
+        return json(route, { message: "Improper Role" }, 403);
+      }
+      const payload = request.postDataJSON() || {};
+      if (!payload.name || !payload.email) {
+        return json(route, { message: "name and email are required" }, 422);
+      }
+      if (adminProvidersData.some((provider) => provider.name === payload.name)) {
+        return json(route, { message: "Provider already exists" }, 409);
+      }
+      const created = {
+        id: 20 + adminCreatedCounter++,
+        name: payload.name,
+        about: payload.about || "",
+        description: payload.description || "",
+        email: payload.email,
+        isVerified: false,
+        totalReviews: 0,
+        rating: 0,
+        type: payload.type || "company",
+        city: null,
+        country: null,
+      };
+      adminProvidersData.unshift(created);
+      return json(route, { serviceProvider: created }, 201);
+    }
+    if (/^\/serviceProvider\/\d+$/.test(path) && method === "DELETE") {
+      if (!["admin", "super_admin"].includes(role)) {
+        return json(route, { message: "Improper Role" }, 403);
+      }
+      const id = Number(path.split("/").pop());
+      const index = adminProvidersData.findIndex((item) => item.id === id);
+      if (index >= 0) adminProvidersData.splice(index, 1);
+      return json(route, { message: "success" });
+    }
+
+    // Admin service console
+    if (path === "/service/admin/services" && method === "GET") {
+      if (!["admin", "super_admin"].includes(role)) {
+        return json(route, { message: "Improper Role" }, 403);
+      }
+      const status = url.searchParams.get("status");
+      const paused = url.searchParams.get("isPaused");
+      const title = (url.searchParams.get("title") || "").toLowerCase();
+      let rows = adminServicesData.filter((service) => {
+        if (status && service.status !== status) return false;
+        if (paused === "true" && !service.isPaused) return false;
+        if (paused === "false" && service.isPaused) return false;
+        if (title && !String(service.title || "").toLowerCase().includes(title))
+          return false;
+        return true;
+      });
+      const page = Number(url.searchParams.get("page")) || 1;
+      const limit = Number(url.searchParams.get("limit")) || 10;
+      const start = (page - 1) * limit;
+      return json(route, {
+        data: rows.slice(start, start + limit),
+        page,
+        limit,
+        total: rows.length,
+        totalPages: Math.max(Math.ceil(rows.length / limit), 1),
+      });
+    }
+    if (
+      /^\/service\/admin\/services\/status\/[^/]+$/.test(path) &&
+      method === "PUT"
+    ) {
+      if (!["admin", "super_admin"].includes(role)) {
+        return json(route, { message: "Improper Role" }, 403);
+      }
+      const id = decodeURIComponent(path.split("/").pop());
+      const payload = request.postDataJSON() || {};
+      const target = adminServicesData.find((service) => service.id === id);
+      if (!target) return json(route, { message: "failed to find service" }, 400);
+      if (payload.status === "rejected" && !String(payload.rejectionReason || "").trim()) {
+        return json(route, { message: "rejection reason is required" }, 400);
+      }
+      if (payload.status) {
+        target.status = payload.status;
+        target.rejectionReason =
+          payload.status === "approved"
+            ? null
+            : payload.rejectionReason || target.rejectionReason;
+        if (payload.status === "rejected") target.isPaused = false;
+      }
+      if (typeof payload.isPaused === "boolean") {
+        if (target.status !== "approved") {
+          return json(
+            route,
+            { message: "Only approved services can be paused or resumed" },
+            400,
+          );
+        }
+        target.isPaused = payload.isPaused;
+      }
+      return json(route, "OK");
+    }
+    if (
+      /^\/service\/admin\/services\/[^/]+\/restore$/.test(path) &&
+      method === "POST"
+    ) {
+      const id = decodeURIComponent(path.split("/")[4]);
+      const target = adminServicesData.find((service) => service.id === id);
+      if (target) target.status = "approved";
+      return json(route, { success: true, message: "Service Restored Successfully" });
+    }
+    if (/^\/service\/admin\/services\/[^/]+$/.test(path) && method === "GET") {
+      const id = decodeURIComponent(path.split("/").pop());
+      const target = adminServicesData.find((service) => service.id === id);
+      return json(route, {
+        ...clone(adminServiceDetail),
+        id,
+        title: target?.title || adminServiceDetail.title,
+        description: target?.description || adminServiceDetail.description,
+        status: target?.status || adminServiceDetail.status,
+        type: target?.type || adminServiceDetail.type,
+        serviceProvider: {
+          ...adminServiceDetail.serviceProvider,
+          name: target?.serviceProvider || adminServiceDetail.serviceProvider.name,
+        },
+        variants:
+          target?.variants?.variants?.map((variant) => ({ ...variant })) ||
+          adminServiceDetail.variants,
+        timelines: target?.timelines?.timelines || [],
+      });
+    }
+    if (path === "/dashboard/admin/services") {
+      if (!["admin", "super_admin"].includes(role)) {
+        return json(route, { message: "Improper Role" }, 403);
+      }
+      return json(route, {
+        success: true,
+        data: {
+          totalServices: adminServicesData.length,
+          totalLiveServices: adminServicesData.filter(
+            (service) => service.status === "approved" && !service.isPaused,
+          ).length,
+          totalPendingServices: adminServicesData.filter(
+            (service) => service.status === "pending",
+          ).length,
+          totalRejectedServices: adminServicesData.filter(
+            (service) => service.status === "rejected",
+          ).length,
+        },
+      });
+    }
+    if (path === "/dashboard/admin/finance") {
+      if (!["admin", "super_admin"].includes(role)) {
+        return json(route, { message: "Improper Role" }, 403);
+      }
+      return json(route, {
+        success: true,
+        data: { grossTotal: 1200, escrow: 340, disputes: 1 },
+      });
+    }
+
+    // Admin analytics (super admin only)
+    if (path.startsWith("/analytics/")) {
+      const key = path.slice("/analytics/".length);
+      if (key === "path-progress" || key.startsWith("paths/")) {
+        return json(route, { success: true, data: [] });
+      }
+      if (key === "config") {
+        return json(route, {
+          success: true,
+          data: { enabled: true, consentRequired: true, sampleRate: 1 },
+        });
+      }
+      if (!["super_admin"].includes(role)) {
+        return json(route, { success: false, message: "Improper Role" }, 403);
+      }
+      if (key === "export") {
+        return route.fulfill({
+          status: 200,
+          contentType: "text/csv; charset=utf-8",
+          headers: {
+            "content-disposition": 'attachment; filename="analytics-overview.csv"',
+          },
+          body: "date,visitors,registrations,paidOrders,gmv\r\n2026-11-01,100,5,2,120\r\n",
+        });
+      }
+      const data = analyticsMockData[key];
+      if (!data) return json(route, { success: true, data: {} });
+      return json(route, {
+        success: true,
+        data,
+        meta: {
+          from: "2026-11-01T00:00:00.000Z",
+          to: "2026-11-30T23:59:59.999Z",
+          generatedAt: now,
+        },
+      });
+    }
 
     // Metadata / categories
     if (path === "/meta" || path === "/meta/") {
@@ -918,6 +1675,105 @@ export async function installApiMocks(page, options = {}) {
 
     // Events
     if (path === "/events") return routeList(route, [event]);
+    if (path === "/events/admin" && method === "GET") {
+      if (!["admin", "super_admin"].includes(role)) {
+        return json(route, { message: "Improper Role" }, 403);
+      }
+      const status = url.searchParams.get("status");
+      const search = (url.searchParams.get("search") || "").toLowerCase();
+      const rows = adminEventsData.filter((item) => {
+        if (status && status !== "all" && item.status !== status) return false;
+        if (search && !String(item.title || "").toLowerCase().includes(search))
+          return false;
+        return true;
+      });
+      const allCounts = adminEventsData.reduce(
+        (acc, item) => {
+          acc[item.status] = (acc[item.status] || 0) + 1;
+          return acc;
+        },
+        { active: 0, completed: 0, cancelled: 0, archived: 0 },
+      );
+      return json(route, {
+        data: rows,
+        stats: {
+          active: allCounts.active,
+          completed: allCounts.completed,
+          totalRegistrations: adminEventsData.reduce(
+            (sum, item) => sum + Number(item.registeredCount || 0),
+            0,
+          ),
+        },
+        meta: {
+          page: 1,
+          limit: 100,
+          total: rows.length,
+          totalPages: 1,
+          counts: {
+            all: adminEventsData.length,
+            ...allCounts,
+          },
+        },
+      });
+    }
+    if (path === "/events/admin" && method === "POST") {
+      if (!["admin", "super_admin"].includes(role)) {
+        return json(route, { message: "Improper Role" }, 403);
+      }
+      const payload = request.postDataJSON() || {};
+      const created = {
+        id: `evt_admin_new_${adminCreatedCounter++}`,
+        ...payload,
+        status: "active",
+        price: 0,
+        isRecorded: true,
+        registeredCount: 0,
+        spotsLeft: Number(payload.capacity) || 0,
+        registrationOpen: true,
+        hostName: "Germany Assists",
+        host: {
+          id: null,
+          name: "Germany Assists",
+          image: null,
+          isVerified: true,
+          type: "platform",
+        },
+        createdAt: now,
+        updatedAt: now,
+      };
+      adminEventsData.unshift(created);
+      return json(route, created, 201);
+    }
+    if (/^\/events\/admin\/[^/]+$/.test(path) && method === "PUT") {
+      const id = decodeURIComponent(path.split("/").pop());
+      const payload = request.postDataJSON() || {};
+      const target = adminEventsData.find((item) => item.id === id);
+      if (!target) return json(route, { message: "Event not found" }, 404);
+      Object.assign(target, payload, { updatedAt: now });
+      return json(route, target);
+    }
+    if (/^\/events\/admin\/[^/]+\/status$/.test(path) && method === "PATCH") {
+      const id = decodeURIComponent(path.split("/")[3]);
+      const payload = request.postDataJSON() || {};
+      const statuses = {
+        cancel: "cancelled",
+        archive: "archived",
+        complete: "completed",
+        activate: "active",
+      };
+      const target = adminEventsData.find((item) => item.id === id);
+      if (!target) return json(route, { message: "Event not found" }, 404);
+      target.status = statuses[payload.action] || target.status;
+      target.registrationOpen = target.status === "active";
+      target.updatedAt = now;
+      return json(route, target);
+    }
+    if (/^\/events\/admin\/[^/]+$/.test(path) && method === "GET") {
+      const id = decodeURIComponent(path.split("/").pop());
+      const target = adminEventsData.find((item) => item.id === id);
+      if (!target) return json(route, { message: "Event not found" }, 404);
+      return json(route, target);
+    }
     if (path === "/events/provider/mine") {
       const statusFilter = url.searchParams.get("status");
       const past = url.searchParams.get("past");
@@ -1002,10 +1858,24 @@ export async function installApiMocks(page, options = {}) {
     if (path === "/order/client/ord_1") return json(route, orderDetail);
     if (path === "/dispute" && method === "GET") {
       const statusFilter = url.searchParams.get("status");
+      const isAdmin = ["admin", "super_admin"].includes(role);
+      const source = isAdmin ? adminDisputesData : [dispute];
       const rows =
         statusFilter && statusFilter !== "all"
-          ? [dispute].filter((item) => item.status === statusFilter)
-          : [dispute];
+          ? source.filter((item) => item.status === statusFilter)
+          : source;
+      const counts = source.reduce(
+        (acc, item) => {
+          acc.all += 1;
+          if (item.status === "resolved" && item.resolution === "cancelled") {
+            acc.cancelled += 1;
+          } else if (Object.prototype.hasOwnProperty.call(acc, item.status)) {
+            acc[item.status] += 1;
+          }
+          return acc;
+        },
+        { all: 0, open: 0, in_review: 0, resolved: 0, cancelled: 0 },
+      );
       return json(route, {
         data: rows,
         meta: {
@@ -1013,7 +1883,7 @@ export async function installApiMocks(page, options = {}) {
           limit: 20,
           total: rows.length,
           totalPages: 1,
-          counts: { all: 1, open: 1, in_review: 0, resolved: 0, cancelled: 0 },
+          counts,
         },
       });
     }
@@ -1022,13 +1892,31 @@ export async function installApiMocks(page, options = {}) {
       return json(route, { success: true });
     }
     if (path.startsWith("/dispute/") && path.endsWith("/in-review")) {
+      const id = path.split("/")[2];
+      const target = adminDisputesData.find((item) => item.id === id);
+      if (target) target.status = "in_review";
       return json(route, { success: true });
     }
     if (path.startsWith("/dispute/") && path.endsWith("/resolve")) {
+      const id = path.split("/")[2];
+      const payload = request.postDataJSON() || {};
+      const target = adminDisputesData.find((item) => item.id === id);
+      if (target) {
+        target.status = "resolved";
+        target.resolution = payload.resolution || "buyer_won";
+        target.resolutionNote = payload.note || null;
+        if (payload.resolution === "provider_won") {
+          target.orderStatus = "completed";
+        }
+      }
       return json(route, {
         success: true,
-        refundId: "re_test_123",
-        payoutId: null,
+        refundId:
+          (payload.resolution || "buyer_won") === "buyer_won"
+            ? "re_test_123"
+            : null,
+        payoutId:
+          payload.resolution === "provider_won" ? "po_test_456" : null,
       });
     }
 
@@ -1449,14 +2337,33 @@ export async function installApiMocks(page, options = {}) {
       return json(route, isProvider ? conversationForProvider : conversationForClient, 201);
     }
     if (path === "/chat/admin/calls" && method === "GET") {
+      if (!["admin", "super_admin"].includes(role)) {
+        return json(route, { message: "Improper Role" }, 403);
+      }
+      const statusFilter = url.searchParams.get("status");
+      const hasRecording = url.searchParams.get("hasRecording");
+      const search = (url.searchParams.get("search") || "").toLowerCase();
+      const calls = [adminCall].filter((call) => {
+        if (statusFilter && call.status !== statusFilter) return false;
+        if (hasRecording === "true" && !(call.recordings || []).length) return false;
+        if (!search) return true;
+        return (call.participants || []).some((participant) =>
+          [participant.name, participant.email]
+            .filter(Boolean)
+            .some((value) => String(value).toLowerCase().includes(search)),
+        );
+      });
       return json(route, {
-        data: [adminCall],
-        total: 1,
+        data: calls,
+        total: calls.length,
         stats: {
-          total: 1,
-          recorded: 1,
-          totalDurationSeconds: 154,
-          missed: 0,
+          total: calls.length,
+          recorded: calls.filter((call) => (call.recordings || []).length).length,
+          totalDurationSeconds: calls.reduce(
+            (sum, call) => sum + Number(call.durationSeconds || 0),
+            0,
+          ),
+          missed: calls.filter((call) => call.status === "missed").length,
         },
       });
     }
@@ -1536,45 +2443,89 @@ export async function installApiMocks(page, options = {}) {
       return json(route, { success: true, data: changelogPayload });
     }
 
-    // Admin overview
-    if (path === "/dashboard/admin/services") {
-      return json(route, { totalServices: 4, pendingServices: 1, approvedServices: 3 });
+    // Admin overview and order registry
+    if (path === "/order/admin" && method === "GET") {
+      if (!["admin", "super_admin"].includes(role)) {
+        return json(route, { message: "Improper Role" }, 403);
+      }
+      const statusFilter = url.searchParams.get("status");
+      const typeFilter = url.searchParams.get("type");
+      const onlyDisputed = url.searchParams.get("onlyDisputed") === "true";
+      let rows = adminOrdersData.filter((order) => {
+        if (statusFilter && order.status !== statusFilter) return false;
+        if (typeFilter && order.serviceType !== typeFilter) return false;
+        if (onlyDisputed && !order.dispute) return false;
+        return true;
+      });
+      const page = Number(url.searchParams.get("page")) || 1;
+      const limit = Number(url.searchParams.get("limit")) || 20;
+      const start = (page - 1) * limit;
+      const data = rows.slice(start, start + limit);
+      return json(route, {
+        data,
+        meta: {
+          page,
+          limit,
+          total: rows.length,
+          totalPages: Math.max(Math.ceil(rows.length / limit), 1),
+        },
+      });
     }
-    if (path === "/dashboard/admin/finance") {
-      return json(route, { totalRevenue: 1200, escrow: 340, payouts: 800 });
+    if (/^\/order\/admin\/[^/]+$/.test(path) && method === "GET") {
+      const id = decodeURIComponent(path.split("/").pop());
+      const order = adminOrdersData.find((item) => item.orderId === id);
+      if (!order) return json(route, { message: "Order not found" }, 404);
+      return json(route, order);
     }
-    if (path === "/order/admin") return routeList(route, [providerOrder]);
     if (path === "/payouts/admin/withdrawals" && method === "GET") {
+      if (!["admin", "super_admin"].includes(role)) {
+        return json(route, { message: "Improper Role" }, 403);
+      }
+      const statusFilter = url.searchParams.get("status");
+      const rows = adminWithdrawalsData.filter(
+        (row) => !statusFilter || row.status === statusFilter,
+      );
       return json(route, {
-        data: [adminWithdrawal],
-        meta: { page: 1, totalPages: 1, total: 1 },
+        data: rows,
+        meta: { page: 1, totalPages: 1, total: rows.length },
       });
     }
-    if (path.startsWith("/payouts/admin/withdrawals/")) {
-      return json(route, {
-        ...adminWithdrawal,
-        status: path.endsWith("/pay")
-          ? "paid"
-          : path.endsWith("/reject")
-            ? "failed"
-            : "processing",
-      });
+    if (
+      /^\/payouts\/admin\/withdrawals\/[^/]+\/(approve|pay|reject)$/.test(path) &&
+      method === "PATCH"
+    ) {
+      const [, , , , id, action] = path.split("/");
+      const payload = request.postDataJSON() || {};
+      const target =
+        adminWithdrawalsData.find((row) => row.id === id) ||
+        adminWithdrawalsData[0];
+      if (action === "approve") target.status = "processing";
+      if (action === "pay") {
+        target.status = "paid";
+        if (payload.reference) target.payoutReference = payload.reference;
+      }
+      if (action === "reject") target.status = "failed";
+      if (payload.adminNote !== undefined) target.adminNote = payload.adminNote || null;
+      target.updatedAt = now;
+      return json(route, target);
     }
-    if (path === "/user/admin/all") return routeList(route, [clientProfile]);
     if (
       path === "/requests/admin" ||
       path === "/verification-requests/admin"
     ) {
+      if (!["admin", "super_admin"].includes(role)) {
+        return json(route, { message: "Improper Role" }, 403);
+      }
       const status = url.searchParams.get("status");
       const type = url.searchParams.get("type");
-      const counts = adminVerificationRequests.reduce(
+      const counts = verificationData.reduce(
         (acc, item) => {
           acc[item.status] += 1;
           return acc;
         },
         { pending: 0, approved: 0, adminRequest: 0, rejected: 0 },
       );
-      const matching = adminVerificationRequests.filter(
+      const matching = verificationData.filter(
         (item) =>
           (!status || item.status === status) &&
           (!type || item.type === type),
@@ -1589,6 +2540,45 @@ export async function installApiMocks(page, options = {}) {
           totalPages: 1,
           counts,
         },
+      });
+    }
+    if (
+      /^\/requests\/admin\/[^/]+$/.test(path) &&
+      method === "PUT"
+    ) {
+      if (!["admin", "super_admin"].includes(role)) {
+        return json(route, { message: "Improper Role" }, 403);
+      }
+      const id = decodeURIComponent(path.split("/").pop());
+      const payload = request.postDataJSON() || {};
+      const target = verificationData.find((item) => item.id === id);
+      if (!target) return json(route, { message: "failed to update request" }, 404);
+      if (
+        payload.status === "approved" &&
+        target.type === "category" &&
+        target.identityApproved === false
+      ) {
+        return json(
+          route,
+          {
+            message:
+              "Identity verification must be approved before the category request can be approved",
+          },
+          409,
+        );
+      }
+      target.status = payload.status || target.status;
+      target.adminNote = payload.adminNote ?? target.adminNote;
+      if (payload.status === "approved" && target.type === "identity") {
+        verificationData
+          .filter((item) => item.serviceProviderId === target.serviceProviderId)
+          .forEach((item) => {
+            if (item.type !== "identity") item.identityApproved = true;
+          });
+      }
+      return json(route, {
+        success: true,
+        message: "Successfully updated the request",
       });
     }
     if (

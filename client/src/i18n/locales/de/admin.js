@@ -92,7 +92,11 @@ const messages = {
   "admin.events.validation.link":
     "Gib einen gültigen Veranstaltungslink ein (https://…).",
   "admin.events.validation.capacity":
-    "Die Teilnehmerzahl muss mindestens 1 betragen.",
+    "Die Teilnehmerzahl muss eine ganze Zahl zwischen 1 und 1000 sein.",
+  "admin.events.validation.thumbnail":
+    "Das Vorschaubild muss eine gültige http://- oder https://-URL sein.",
+  "admin.events.validation.recording":
+    "Der Aufnahmelink muss eine gültige http://- oder https://-URL sein.",
   "admin.events.updated": "Veranstaltung aktualisiert.",
   "admin.events.published": "Veranstaltung veröffentlicht.",
   "admin.events.markedCancelled": "Veranstaltung als storniert markiert.",
@@ -145,6 +149,9 @@ const messages = {
     "Optional · Bild-URL im Format 4:3.",
   "admin.events.fields.notes": "Hinweise für Teilnehmende",
   "admin.events.fields.notesHint": "{count}/500 Zeichen",
+  "admin.events.fields.recordingUrl": "Aufnahme-URL",
+  "admin.events.fields.recordingUrlHint":
+    "Optional · veröffentliche die Aufnahme der Session für Teilnehmende nach dem Ende.",
   "admin.events.fields.notesPlaceholder":
     "Was Teilnehmende vorbereiten sollten",
   "admin.events.publish": "Veranstaltung veröffentlichen",
@@ -177,6 +184,20 @@ const messages = {
 
   "admin.orders.viewService": "Leistung ansehen",
   "admin.orders.viewTimeline": "Zeitplan ansehen",
+  "admin.orders.subtitle":
+    "Alle Bestellungen, Käufer, Anbieter und Streitfallstatus der Plattform.",
+  "admin.orders.type": "Bestelltyp",
+  "admin.orders.count": "{count} Bestellung(en)",
+  "admin.orders.clearFilters": "Filter zurücksetzen",
+  "admin.orders.emptyTitle": "Keine Bestellungen für diese Ansicht",
+  "admin.orders.emptyDescription":
+    "Passe Status-, Typ- oder Streitfallfilter an, um mehr Bestellungen zu sehen.",
+  "admin.orders.table.order": "Bestellung",
+  "admin.orders.table.service": "Leistung",
+  "admin.orders.table.buyer": "Käufer",
+  "admin.orders.table.amount": "Betrag",
+  "admin.orders.table.dispute": "Streitfall",
+  "admin.orders.untitled": "Unbenannte Leistung",
 
   "admin.services.title": "Admin-Konsole für Leistungen",
   "admin.services.auditSubtitle": "Leistungen prüfen",
@@ -199,6 +220,14 @@ const messages = {
   "admin.services.approve": "Freigeben",
   "admin.services.reject": "Ablehnen",
   "admin.services.history": "Verlauf",
+  "admin.services.pause": "Pausieren",
+  "admin.services.resume": "Fortsetzen",
+  "admin.services.confirmPause": "Pause bestätigen",
+  "admin.services.confirmResume": "Fortsetzen bestätigen",
+  "admin.services.restored": "Leistung wiederhergestellt.",
+  "admin.services.restore": "Wiederherstellen",
+  "admin.services.restorePrompt":
+    "Diese archivierte Leistung wiederherstellen, damit sie Kunden wieder zur Verfügung steht?",
   "admin.services.metrics.total": "Leistungen gesamt",
   "admin.services.metrics.live": "Live-Leistungen",
   "admin.services.searchPlaceholder":
@@ -216,6 +245,65 @@ const messages = {
   "admin.users.verify": "Verifizieren",
   "admin.users.allUsers": "Alle Nutzer",
   "admin.users.searchPlaceholder": "Nutzer suchen…",
+  "admin.users.loadError": "Nutzer konnten nicht geladen werden.",
+  "admin.users.verifiedNotice": "{name} ist jetzt verifiziert.",
+  "admin.users.verifyError": "Das Konto konnte nicht verifiziert werden.",
+  "admin.users.detailsTitle": "Nutzerdetails",
+  "admin.users.identityVerified": "Identität verifiziert",
+  "admin.users.role": "Rolle",
+
+  "admin.createAdmin.title": "Neuen Admin erstellen",
+  "admin.createAdmin.subtitle":
+    "Lege ein Admin-Konto an, das Dienste, Nutzer, Bestellungen, Streitfälle und Auszahlungen prüfen kann.",
+  "admin.createAdmin.formTitle": "Kontodaten des Admins",
+  "admin.createAdmin.formHint":
+    "Der Admin meldet sich mit dieser E-Mail und diesem Passwort an. Eine Bestätigungs-E-Mail wird sofort gesendet.",
+  "admin.createAdmin.phoneHint": "Optionale Kontaktnummer für den Admin-Datensatz.",
+  "admin.createAdmin.passwordHint":
+    "Mindestens 8 Zeichen mit Großbuchstabe, Kleinbuchstabe, Zahl und Sonderzeichen.",
+  "admin.createAdmin.submit": "Admin erstellen",
+  "admin.createAdmin.success": "Admin-Konto für {email} erstellt.",
+  "admin.createAdmin.successHint":
+    "Teile das Passwort sicher. Der Admin muss seine E-Mail bestätigen, bevor die Dashboard-APIs das Konto freischalten.",
+  "admin.createAdmin.backToUsers": "Zurück zu den Nutzern",
+  "admin.createAdmin.createAnother": "Weiteren Admin erstellen",
+  "admin.createAdmin.securityNote":
+    "Nur Super-Admins können Admin-Konten erstellen. Admins können keine weiteren Admins erstellen.",
+  "admin.createAdmin.errorTitle": "Admin konnte nicht erstellt werden",
+  "admin.createAdmin.error": "Das Admin-Konto konnte nicht erstellt werden.",
+  "admin.createAdmin.validation.firstName":
+    "Gib einen Vornamen mit mindestens 2 Zeichen ein.",
+  "admin.createAdmin.validation.lastName":
+    "Gib einen Nachnamen mit mindestens 2 Zeichen ein.",
+  "admin.createAdmin.validation.email": "Gib eine gültige E-Mail-Adresse ein.",
+  "admin.createAdmin.validation.passwordLength":
+    "Das Passwort muss mindestens 8 Zeichen lang sein.",
+  "admin.createAdmin.validation.passwordStrength":
+    "Das Passwort braucht Groß- und Kleinbuchstaben, eine Zahl und ein Sonderzeichen.",
+
+  "admin.providers.subtitle":
+    "Alle Dienstleisterprofile der Plattform mit Verifizierungsstatus und öffentlichem Profil.",
+  "admin.providers.new": "Neuer Dienstleister",
+  "admin.providers.searchPlaceholder":
+    "Dienstleister nach Name, Typ oder Ort suchen…",
+  "admin.providers.filterLabel": "Dienstleister nach Verifizierung filtern",
+  "admin.providers.filter.all": "Alle Dienstleister",
+  "admin.providers.filter.verified": "Verifiziert",
+  "admin.providers.filter.unverified": "Unverifiziert",
+  "admin.providers.emptyTitle": "Keine Dienstleister passen zur Suche",
+  "admin.providers.emptyDescription":
+    "Passe Suche oder Filter an oder erstelle einen neuen Dienstleister.",
+  "admin.providers.table.provider": "Dienstleister",
+  "admin.providers.table.type": "Typ",
+  "admin.providers.table.location": "Ort",
+  "admin.providers.table.rating": "Bewertung",
+  "admin.providers.deleted": "{name} wurde gelöscht.",
+  "admin.providers.deleteError": "Der Dienstleister konnte nicht gelöscht werden.",
+  "admin.providers.deleteTitle": "Dienstleister löschen",
+  "admin.providers.deleteWarning":
+    "{name} löschen? Das Profil wird aus dem öffentlichen Katalog und den Admin-Listen entfernt.",
+  "admin.providers.confirmDelete": "Dienstleister löschen",
+  "admin.providers.count": "{shown} von {total} Dienstleistern angezeigt",
 
   "admin.verification.title": "Verifizierungszentrum",
   "admin.verification.subtitle":
@@ -273,10 +361,22 @@ const messages = {
   "admin.provider.disclaimer":
     "Mit dem Speichern dieses Profils gewährst du der Organisation Zugang zum Dienstleister-Dashboard. Stelle sicher, dass alle Zugangsdaten sicher sind.",
   "admin.provider.created": "Dienstleister erfolgreich erstellt.",
+  "admin.provider.validation.name":
+    "Gib einen Organisationsnamen mit mindestens 3 Zeichen ein.",
+  "admin.provider.validation.email": "Gib eine gültige E-Mail-Adresse ein.",
+  "admin.provider.validation.passwordLength":
+    "Das Passwort muss mindestens 8 Zeichen lang sein.",
+  "admin.provider.validation.passwordStrength":
+    "Das Passwort braucht Groß- und Kleinbuchstaben, eine Zahl und ein Sonderzeichen.",
 
   "admin.profile.avatarAlt": "Profilbild",
   "admin.profile.details": "Profildetails",
   "admin.profile.dob": "Geburtsdatum",
+  "admin.profile.changeAvatar": "Profilbild ändern",
+  "admin.profile.imageUpdated": "Profilbild aktualisiert.",
+  "admin.profile.imageUploadError": "Das Profilbild konnte nicht hochgeladen werden.",
+  "admin.profile.imageTypeError": "Wähle eine Bilddatei.",
+  "admin.profile.imageSizeError": "Das Bild darf höchstens 5 MB groß sein.",
 
   "admin.withdrawals.title": "Auszahlungen",
   "admin.withdrawals.subtitle":
@@ -381,10 +481,13 @@ const messages = {
     "Gib Name oder E-Mail in Nutzer suchen ein und grenze mit Alle Nutzer, Nicht verifiziert oder Verifiziert ein.",
   "admin.docs.users.s2Title": "Lies die ganze Zeile.",
   "admin.docs.users.s2Text":
-    "Identität, Kontaktdaten, Beitrittsdatum und Verifizierungsstatus stehen in einer Zeile. Ansehen öffnet den vollständigen Datensatz in einem neuen Tab.",
+    "Identität, Kontaktdaten, Beitrittsdatum und Verifizierungsstatus stehen in einer Zeile. Ansehen öffnet die vollständigen Kontodetails mit Rolle, Telefonnummer und Verifizierungsstatus.",
   "admin.docs.users.s3Title": "Verifiziere das Konto.",
   "admin.docs.users.s3Text":
     "Wähle Verifizieren bei einer nicht verifizierten Zeile. Die Prüfung wird sofort gesetzt – stelle sicher, dass du die richtige Person erwischt hast.",
+  "admin.docs.users.s4Title": "Admin-Konto erstellen.",
+  "admin.docs.users.s4Text":
+    "Super-Admins können Neuen Admin erstellen öffnen und Name, E-Mail, optionale Telefonnummer und ein starkes Passwort eingeben. Der neue Admin erhält eine Bestätigungs-E-Mail; normale Admins können keine Admin-Konten erstellen.",
   "admin.docs.users.note":
     "Das markiert das Konto als verifiziert. Dokumente von Dienstleistern prüfst du separat unter Verifizierungsanfragen.",
 
@@ -404,14 +507,14 @@ const messages = {
   "admin.docs.providers.s4Text":
     "Wähle Profil speichern. Das neue Konto kann sich mit diesen Zugangsdaten im Dienstleister-Dashboard anmelden.",
   "admin.docs.providers.note":
-    "Das Formular öffnet mit Beispielwerten; ersetze jedes Feld vor dem Speichern.",
+    "Das Formular öffnet leer. In der Liste Dienstleister kannst du suchen, nach Verifizierungsstatus filtern, das öffentliche Profil öffnen oder einen Dienstleister löschen.",
 
   "admin.docs.verification.title": "Verifizierungsanfragen prüfen",
   "admin.docs.verification.summary":
     "Prüfe die Dokumente hinter Identitäts-, Kategorie- und Badge-Anfragen und halte die Entscheidung fest.",
   "admin.docs.verification.s1Title": "Filtere die Warteschlange.",
   "admin.docs.verification.s1Text":
-    "Öffne Verifizierungsanfragen und wechsle über die Status-Tabs – Ausstehend öffnet zuerst – zwischen Ausstehend, Freigegeben, Änderungen durch Admin angefordert und Abgelehnt. Wähle zusätzlich den Verifizierungstyp, um die Liste einzugrenzen.",
+    "Öffne Verifizierungsanfragen und wechsle über die Status-Tabs – Ausstehend öffnet zuerst – zwischen Ausstehend, Freigegeben, Änderungen durch Admin angefordert und Abgelehnt. Wähle zusätzlich den Verifizierungstyp (Identität, Kategorie oder altes Badge), um die Liste einzugrenzen.",
   "admin.docs.verification.s2Title": "Öffne jeden Anhang.",
   "admin.docs.verification.s2Text":
     "Die Spalte Anfrage nennt das Konto, das die Anfrage gestellt hat; Profil ansehen öffnet die öffentliche Dienstleisterseite. Wähle einen Anhang, um ihn herunterzuladen, und gib nur frei, was du sehen und dem Dienstleister zuordnen kannst.",
@@ -436,6 +539,9 @@ const messages = {
   "admin.docs.services.s4Title": "Oder lehne sie mit Grund ab.",
   "admin.docs.services.s4Text":
     "Wähle Ablehnen und schreibe, was der Dienstleister korrigieren muss. Der Grund bleibt unter Verlauf für die nächste Prüfung.",
+  "admin.docs.services.s5Title": "Pausieren, fortsetzen oder wiederherstellen.",
+  "admin.docs.services.s5Text":
+    "Pausieren verbirgt eine freigegebene Leistung vor Kunden, ohne sie zu löschen; Fortsetzen macht sie wieder live. Archivierte Leistungen lassen sich im selben Aktionsmenü wiederherstellen.",
   "admin.docs.services.note":
     "Entwürfe sind nicht in der Freigabeliste; nur eingereichte Leistungen warten auf eine Entscheidung.",
 
@@ -451,6 +557,9 @@ const messages = {
   "admin.docs.orders.s3Title": "Geld bewegst du woanders.",
   "admin.docs.orders.s3Text":
     "Rückerstattungen und Treuhand entscheidest du unter Streitfälle. Auszahlungen an Dienstleister laufen über Auszahlungen.",
+  "admin.docs.orders.s4Title": "Liste filtern.",
+  "admin.docs.orders.s4Text":
+    "Grenze die Tabelle nach Status, Bestelltyp oder Nur strittige ein. Zeitpläne zeigen Zeitplan ansehen neben Leistung ansehen; einmalige Bestellungen öffnen nur die Leistung.",
 
   "admin.docs.events.title": "Plattform-Event veröffentlichen",
   "admin.docs.events.summary":
@@ -466,7 +575,10 @@ const messages = {
     "Füge den Meeting-Link ein, lege die Teilnehmerzahl (1-1000) fest und ergänze optional ein Vorschaubild und Hinweise für Teilnehmende. Optionale Felder dürfen leer bleiben und blockieren die Veröffentlichung nicht.",
   "admin.docs.events.s4Title": "Veröffentlichen und verwalten.",
   "admin.docs.events.s4Text":
-    "Event veröffentlichen macht es sofort sichtbar. Als abgeschlossen markieren, absagen, archivieren oder reaktivieren geht aus derselben Zeile.",
+    "Event veröffentlichen macht es sofort sichtbar. Öffne Ansehen, um es als abgeschlossen zu markieren, abzusagen, zu archivieren oder zu reaktivieren.",
+  "admin.docs.events.s5Title": "Aufnahme veröffentlichen.",
+  "admin.docs.events.s5Text":
+    "Bearbeite eine Veranstaltung und füge nach der Session die Aufnahme-URL hinzu, damit Teilnehmende sie später ansehen können. Archivierte Veranstaltungen lassen sich im Detaildialog reaktivieren.",
   "admin.docs.events.note":
     "Der Preis ist fest auf KOSTENLOS — 0,00 € gesetzt; Events können über dieses Formular nicht verkauft werden. Pflichtfelder liefern eine feldgenaue Meldung, daher müssen ein fehlender Link oder ein fehlendes Datum vor dem Veröffentlichen korrigiert werden.",
 

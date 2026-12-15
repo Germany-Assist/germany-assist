@@ -1,9 +1,11 @@
 // src/api/adminApi.js
 import { api } from "./client";
 
-// Get all admin users
-export const getAllUsers = async () => {
-  const res = await api.get("/user/admin/all");
+// Get all admin users (optionally paginated/filtered)
+export const getAllUsers = async (params = undefined) => {
+  const res = await api.get("/user/admin/all", {
+    ...(params ? { params } : {}),
+  });
   return res.data;
 };
 
@@ -148,8 +150,23 @@ export const resolveAdminDispute = async (id, payload = {}) => {
   return res.data;
 };
 /* ---------------------- service provider ---------------------- */
+export const getAllServiceProviders = async () => {
+  const res = await api.get("/serviceProvider");
+  return res.data;
+};
+
 export const createServiceProvider = async (payload = {}) => {
   const res = await api.post("/serviceProvider", payload);
+  return res.data;
+};
+
+export const deleteServiceProvider = async (id) => {
+  const res = await api.delete(`/serviceProvider/${id}`);
+  return res.data;
+};
+
+export const restoreServiceProvider = async (id) => {
+  const res = await api.get(`/serviceProvider/restore/${id}`);
   return res.data;
 };
 
@@ -201,6 +218,9 @@ const adminApis = {
   verifyUser,
   createAdmin,
   getAllUsers,
+  getAllServiceProviders,
   createServiceProvider,
+  deleteServiceProvider,
+  restoreServiceProvider,
 };
 export default adminApis;

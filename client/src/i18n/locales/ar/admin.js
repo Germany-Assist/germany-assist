@@ -91,7 +91,11 @@ const messages = {
   "admin.events.validation.link":
     "أدخل رابط فعالية صالحًا (https://…).",
   "admin.events.validation.capacity":
-    "يجب أن تكون السعة مشاركًا واحدًا على الأقل.",
+    "يجب أن تكون السعة عددًا صحيحًا بين 1 و1000.",
+  "admin.events.validation.thumbnail":
+    "يجب أن تكون الصورة المصغرة رابط http:// أو https:// صالحًا.",
+  "admin.events.validation.recording":
+    "يجب أن يكون رابط التسجيل رابط http:// أو https:// صالحًا.",
   "admin.events.updated": "تم تحديث الفعالية.",
   "admin.events.published": "تم نشر الفعالية.",
   "admin.events.markedCancelled": "تم وضع الفعالية كملغاة.",
@@ -142,6 +146,9 @@ const messages = {
     "اختياري · رابط صورة بنسبة 4:3.",
   "admin.events.fields.notes": "ملاحظات للمشاركين",
   "admin.events.fields.notesHint": "{count}/500 حرفًا",
+  "admin.events.fields.recordingUrl": "رابط التسجيل",
+  "admin.events.fields.recordingUrlHint":
+    "اختياري · انشر تسجيل الجلسة للمشاركين بعد انتهائها.",
   "admin.events.fields.notesPlaceholder":
     "أي شيء على المشاركين تجهيزه",
   "admin.events.publish": "نشر الفعالية",
@@ -174,6 +181,20 @@ const messages = {
 
   "admin.orders.viewService": "عرض الخدمة",
   "admin.orders.viewTimeline": "عرض الجدول الزمني",
+  "admin.orders.subtitle":
+    "كل الطلبات والمشترين والمزوّدين وحالات النزاع على المنصة.",
+  "admin.orders.type": "نوع الطلب",
+  "admin.orders.count": "{count} طلب",
+  "admin.orders.clearFilters": "مسح التصفية",
+  "admin.orders.emptyTitle": "لا توجد طلبات في هذا العرض",
+  "admin.orders.emptyDescription":
+    "عدّل تصفية الحالة أو النوع أو النزاع لرؤية المزيد من الطلبات.",
+  "admin.orders.table.order": "الطلب",
+  "admin.orders.table.service": "الخدمة",
+  "admin.orders.table.buyer": "المشتري",
+  "admin.orders.table.amount": "المبلغ",
+  "admin.orders.table.dispute": "النزاع",
+  "admin.orders.untitled": "خدمة بلا عنوان",
 
   "admin.services.title": "لوحة إدارة الخدمات",
   "admin.services.auditSubtitle": "تدقيق الخدمات",
@@ -196,6 +217,14 @@ const messages = {
   "admin.services.approve": "اعتماد",
   "admin.services.reject": "رفض",
   "admin.services.history": "السجل",
+  "admin.services.pause": "إيقاف مؤقت",
+  "admin.services.resume": "استئناف",
+  "admin.services.confirmPause": "تأكيد الإيقاف",
+  "admin.services.confirmResume": "تأكيد الاستئناف",
+  "admin.services.restored": "تمت استعادة الخدمة.",
+  "admin.services.restore": "استعادة",
+  "admin.services.restorePrompt":
+    "استعادة هذه الخدمة المؤرشفة لتكون متاحة للعملاء مجددًا؟",
   "admin.services.metrics.total": "إجمالي الخدمات",
   "admin.services.metrics.live": "الخدمات المنشورة",
   "admin.services.searchPlaceholder":
@@ -213,6 +242,64 @@ const messages = {
   "admin.users.verify": "تحقق",
   "admin.users.allUsers": "كل المستخدمين",
   "admin.users.searchPlaceholder": "ابحث عن المستخدمين…",
+  "admin.users.loadError": "تعذّر تحميل المستخدمين.",
+  "admin.users.verifiedNotice": "تم التحقق من {name}.",
+  "admin.users.verifyError": "تعذّر التحقق من الحساب.",
+  "admin.users.detailsTitle": "تفاصيل المستخدم",
+  "admin.users.identityVerified": "الهوية موثّقة",
+  "admin.users.role": "الدور",
+
+  "admin.createAdmin.title": "إنشاء مشرف جديد",
+  "admin.createAdmin.subtitle":
+    "أضف حساب مشرف يمكنه مراجعة الخدمات والمستخدمين والطلبات والنزاعات والمدفوعات.",
+  "admin.createAdmin.formTitle": "بيانات حساب المشرف",
+  "admin.createAdmin.formHint":
+    "يسجّل المشرف الدخول بهذا البريد وكلمة المرور. تُرسل رسالة تحقق فورًا.",
+  "admin.createAdmin.phoneHint": "رقم تواصل اختياري لسجل المشرف.",
+  "admin.createAdmin.passwordHint":
+    "8 أحرف على الأقل مع حرف كبير وحرف صغير ورقم ورمز.",
+  "admin.createAdmin.submit": "إنشاء المشرف",
+  "admin.createAdmin.success": "تم إنشاء حساب المشرف لـ {email}.",
+  "admin.createAdmin.successHint":
+    "شارك كلمة المرور بأمان. يجب على المشرف تأكيد بريده الإلكتروني قبل أن تفتح واجهات لوحة التحكم الحساب.",
+  "admin.createAdmin.backToUsers": "العودة إلى المستخدمين",
+  "admin.createAdmin.createAnother": "إنشاء مشرف آخر",
+  "admin.createAdmin.securityNote":
+    "المشرفون العامون وحدهم يمكنهم إنشاء حسابات المشرفين. لا يستطيع المشرف إنشاء مشرفين آخرين.",
+  "admin.createAdmin.errorTitle": "تعذّر إنشاء المشرف",
+  "admin.createAdmin.error": "تعذّر إنشاء حساب المشرف.",
+  "admin.createAdmin.validation.firstName":
+    "أدخل الاسم الأول بحد أدنى حرفين.",
+  "admin.createAdmin.validation.lastName":
+    "أدخل اسم العائلة بحد أدنى حرفين.",
+  "admin.createAdmin.validation.email": "أدخل بريدًا إلكترونيًا صالحًا.",
+  "admin.createAdmin.validation.passwordLength":
+    "يجب ألا تقل كلمة المرور عن 8 أحرف.",
+  "admin.createAdmin.validation.passwordStrength":
+    "تحتاج كلمة المرور إلى أحرف كبيرة وصغيرة ورقم ورمز.",
+
+  "admin.providers.subtitle":
+    "جميع ملفات مزوّدي الخدمة على المنصة مع حالة التحقق والملف العام.",
+  "admin.providers.new": "مزوّد خدمة جديد",
+  "admin.providers.searchPlaceholder": "ابحث عن مزوّد بالاسم أو النوع أو الموقع…",
+  "admin.providers.filterLabel": "تصفية المزوّدين حسب التحقق",
+  "admin.providers.filter.all": "كل المزوّدين",
+  "admin.providers.filter.verified": "موثّق",
+  "admin.providers.filter.unverified": "غير موثّق",
+  "admin.providers.emptyTitle": "لا يوجد مزوّدون مطابقون",
+  "admin.providers.emptyDescription":
+    "عدّل البحث أو التصفية، أو أنشئ مزوّد خدمة جديدًا.",
+  "admin.providers.table.provider": "المزوّد",
+  "admin.providers.table.type": "النوع",
+  "admin.providers.table.location": "الموقع",
+  "admin.providers.table.rating": "التقييم",
+  "admin.providers.deleted": "تم حذف {name}.",
+  "admin.providers.deleteError": "تعذّر حذف مزوّد الخدمة.",
+  "admin.providers.deleteTitle": "حذف مزوّد الخدمة",
+  "admin.providers.deleteWarning":
+    "حذف {name}؟ سيُزال الملف من الكتالوج العام وقوائم المشرفين.",
+  "admin.providers.confirmDelete": "حذف المزوّد",
+  "admin.providers.count": "عرض {shown} من {total} مزوّد",
 
   "admin.verification.title": "مركز التحقق",
   "admin.verification.subtitle":
@@ -268,10 +355,21 @@ const messages = {
   "admin.provider.disclaimer":
     "بحفظ هذا الملف، تمنح المؤسسة حق الوصول إلى لوحة تحكم مزوّد الخدمة. تأكد من أمان جميع بيانات الدخول.",
   "admin.provider.created": "تم إنشاء مزوّد الخدمة بنجاح.",
+  "admin.provider.validation.name": "أدخل اسم المؤسسة بحد أدنى 3 أحرف.",
+  "admin.provider.validation.email": "أدخل بريدًا إلكترونيًا صالحًا.",
+  "admin.provider.validation.passwordLength":
+    "يجب ألا تقل كلمة المرور عن 8 أحرف.",
+  "admin.provider.validation.passwordStrength":
+    "تحتاج كلمة المرور إلى أحرف كبيرة وصغيرة ورقم ورمز.",
 
   "admin.profile.avatarAlt": "صورة الملف الشخصي",
   "admin.profile.details": "تفاصيل الملف الشخصي",
   "admin.profile.dob": "تاريخ الميلاد",
+  "admin.profile.changeAvatar": "تغيير صورة الملف",
+  "admin.profile.imageUpdated": "تم تحديث صورة الملف.",
+  "admin.profile.imageUploadError": "تعذّر رفع صورة الملف.",
+  "admin.profile.imageTypeError": "اختر ملف صورة.",
+  "admin.profile.imageSizeError": "يجب ألا يزيد حجم الصورة عن 5 ميغابايت.",
 
   "admin.withdrawals.title": "عمليات السحب",
   "admin.withdrawals.subtitle":
@@ -376,10 +474,13 @@ const messages = {
     "أدخل اسمًا أو بريدًا إلكترونيًا في البحث عن المستخدمين، ثم ضيّق القائمة عبر كل المستخدمين أو غير موثّق أو موثّق.",
   "admin.docs.users.s2Title": "اقرأ الصف كاملًا.",
   "admin.docs.users.s2Text":
-    "تظهر الهوية وبيانات التواصل وتاريخ الانضمام وحالة التوثيق في صف واحد. «عرض» يفتح سجل المستخدم الكامل في تبويب جديد.",
+    "تظهر الهوية وبيانات التواصل وتاريخ الانضمام وحالة التوثيق في صف واحد. «عرض» يفتح تفاصيل الحساب الكاملة مع الدور ورقم الهاتف وحالة التوثيق.",
   "admin.docs.users.s3Title": "وثّق الحساب.",
   "admin.docs.users.s3Text":
     "اختر «توثيق» في صف غير موثّق. يُطبَّق التحقق فورًا، لذا تأكد من اختيار الشخص الصحيح.",
+  "admin.docs.users.s4Title": "أنشئ حساب مشرف.",
+  "admin.docs.users.s4Text":
+    "يمكن للمشرفين العامين فتح «إنشاء مشرف جديد» وإدخال الاسم والبريد ورقم الهاتف الاختياري وكلمة مرور قوية. يتلقى المشرف الجديد رسالة تحقق؛ ولا يستطيع المشرف العادي إنشاء حسابات مشرفين.",
   "admin.docs.users.note":
     "هذا يضع علامة توثيق على الحساب. تُراجع مستندات مزوّدي الخدمة بشكل منفصل ضمن طلبات التوثيق.",
 
@@ -399,14 +500,14 @@ const messages = {
   "admin.docs.providers.s4Text":
     "اختر «حفظ الملف». يمكن للحساب الجديد تسجيل الدخول إلى لوحة المزوّد بهذه البيانات.",
   "admin.docs.providers.note":
-    "يفتح النموذج بقيم تجريبية؛ استبدل كل حقل قبل الحفظ.",
+    "يفتح النموذج فارغًا. تتيح قائمة مزوّدي الخدمة البحث والتصفية حسب حالة التوثيق وفتح الملف العام أو حذف مزوّد.",
 
   "admin.docs.verification.title": "راجع طلبات التوثيق",
   "admin.docs.verification.summary":
     "افحص المستندات خلف طلبات الهوية والفئة والشارات، ثم سجّل القرار.",
   "admin.docs.verification.s1Title": "صفِّ القائمة.",
   "admin.docs.verification.s1Text":
-    "افتح طلبات التوثيق واستخدم تبويبات الحالة — يفتح «قيد الانتظار» أولًا — للتنقل بين قيد الانتظار ومعتمد وطلبت الإدارة تغييرات ومرفوض. اختر نوع التوثيق لتضييق القائمة.",
+    "افتح طلبات التوثيق واستخدم تبويبات الحالة — يفتح «قيد الانتظار» أولًا — للتنقل بين قيد الانتظار ومعتمد وطلبت الإدارة تغييرات ومرفوض. اختر نوع التوثيق (هوية أو فئة أو شارة قديمة) لتضييق القائمة.",
   "admin.docs.verification.s2Title": "افتح كل مرفق.",
   "admin.docs.verification.s2Text":
     "يعرض عمود الطلب الحساب الذي قدّم الطلب، ويفتح «عرض الملف الشخصي» الصفحة العامة للمزوّد. اختر مرفقًا لتنزيله، ثم اعتمد فقط ما تراه ويمكن ربطه بالمزوّد.",
@@ -431,6 +532,9 @@ const messages = {
   "admin.docs.services.s4Title": "أو ارفضها بسبب.",
   "admin.docs.services.s4Text":
     "اختر «رفض» واكتب ما يجب على المزوّد إصلاحه. يبقى السبب في السجل للمراجعة التالية.",
+  "admin.docs.services.s5Title": "إيقاف مؤقت أو استئناف أو استعادة.",
+  "admin.docs.services.s5Text":
+    "الإيقاف المؤقت يخفي الخدمة المعتمدة عن العملاء دون حذفها، والاستئناف يعيدها للنشر. يمكن استعادة الخدمات المؤرشفة من قائمة الإجراءات نفسها.",
   "admin.docs.services.note":
     "المسودات ليست في قائمة الاعتماد؛ الخدمات المرسلة فقط تنتظر القرار.",
 
@@ -446,6 +550,9 @@ const messages = {
   "admin.docs.orders.s3Title": "حرّك المال في مكان آخر.",
   "admin.docs.orders.s3Text":
     "تُقرَّر المبالغ المستردة والضمان في النزاعات. وتُعالَج مدفوعات المزوّدين في عمليات السحب.",
+  "admin.docs.orders.s4Title": "صفِّ القائمة.",
+  "admin.docs.orders.s4Text":
+    "ضيِّق الجدول حسب الحالة أو نوع الطلب أو المتنازع عليها فقط. تعرض الجداول الزمنية «عرض الجدول الزمني» بجانب «عرض الخدمة»، أما الطلبات لمرة واحدة فتفتح الخدمة فقط.",
 
   "admin.docs.events.title": "انشر فعالية للمنصة",
   "admin.docs.events.summary":
@@ -461,7 +568,10 @@ const messages = {
     "الصق رابط الاجتماع، وحدد سعة المشاركين (1-1000)، وأضف اختياريًا رابط صورة مصغرة وملاحظات للحضور. يمكن ترك الحقول الاختيارية فارغة دون منع النشر.",
   "admin.docs.events.s4Title": "انشر وأدر.",
   "admin.docs.events.s4Text":
-    "«نشر الفعالية» يجعلها ظاهرة فورًا. يمكنك تعليمها مكتملة أو إلغاءها أو أرشفتها أو إعادة تنشيطها من الصف نفسه.",
+    "«نشر الفعالية» يجعلها ظاهرة فورًا. افتح «عرض» لتعليمها مكتملة أو إلغاءها أو أرشفتها أو إعادة تنشيطها.",
+  "admin.docs.events.s5Title": "انشر التسجيل.",
+  "admin.docs.events.s5Text":
+    "عدّل الفعالية وأضف رابط التسجيل بعد الجلسة ليشاهده المشاركون لاحقًا. يمكن إعادة تنشيط الفعاليات المؤرشفة من نافذة التفاصيل.",
   "admin.docs.events.note":
     "السعر ثابت مجانًا — 0.00 €؛ ولا يمكن بيع الأحداث من هذا النموذج. تُرجع الحقول المطلوبة رسالة خاصة بكل حقل، لذا يجب تصحيح الرابط أو التاريخ الفارغ قبل النشر.",
 

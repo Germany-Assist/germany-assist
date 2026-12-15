@@ -212,7 +212,7 @@ export default function NotificationsPage({ role = "client" }) {
               icon={MailCheck}
               loading={markingAll}
               onClick={handleMarkAll}
-              disabled={unreadCount === 0}
+              disabled={unreadCount === 0 && currentFilterUnread === 0}
             >
               {t("client.notifications.markAll")}
             </Button>

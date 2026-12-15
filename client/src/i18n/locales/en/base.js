@@ -307,6 +307,7 @@ const messages = {
   "route.verification": "Verification",
   "route.verification-centre": "Verification Centre",
   "route.verification-requests": "Verification Requests",
+  "route.withdrawals": "Withdrawals",
   "meta.title": "Germany Assist — Relocation marketplace",
   "meta.description":
     "Germany Assist connects you with verified specialists for visas, housing, jobs, and everyday life in Germany.",

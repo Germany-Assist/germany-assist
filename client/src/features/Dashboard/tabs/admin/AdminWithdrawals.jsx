@@ -314,7 +314,13 @@ export default function AdminWithdrawals() {
                 if (action.type === "reject") reject(action.row);
               }}
             >
-              {t(`admin.withdrawals.${action?.type || "approve"}`)}
+              {t(
+                `admin.withdrawals.${
+                  action?.type === "pay"
+                    ? "markPaid"
+                    : action?.type || "approve"
+                }`,
+              )}
             </Button>
           </div>
         </div>

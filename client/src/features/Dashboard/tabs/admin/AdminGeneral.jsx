@@ -57,7 +57,7 @@ export default function AdminGeneral() {
       getAllServicesStatistical(),
       getAllFinanceStatistical(),
       getAllOrders({ page: 1, limit: 1 }),
-      getAllUsers(),
+      getAllUsers({ page: 1, limit: 1 }),
       getAllRequests({ page: 1, limit: 1, status: "pending" }),
     ]);
 
@@ -83,7 +83,15 @@ export default function AdminGeneral() {
     } else nextErrors.orders = true;
 
     if (usersResult.status === "fulfilled") {
-      setUsers(Array.isArray(usersResult.value) ? usersResult.value : []);
+      const value = usersResult.value;
+      setUsers(
+        Array.isArray(value)
+          ? { total: value.length, data: value }
+          : {
+              total: Number(value?.total ?? value?.data?.length ?? 0),
+              data: Array.isArray(value?.data) ? value.data : [],
+            },
+      );
     } else nextErrors.users = true;
 
     if (verificationResult.status === "fulfilled") {
@@ -133,7 +141,7 @@ export default function AdminGeneral() {
       },
       {
         label: t("home.users"),
-        value: errors.users ? "—" : (users?.length ?? 0),
+        value: errors.users ? "—" : (users?.total ?? users?.data?.length ?? 0),
         hint: t("admin.general.usersHint"),
         icon: Users,
         tone: "green",

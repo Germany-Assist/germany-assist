@@ -127,6 +127,9 @@ const AdminOrders = lazy(
 const AdminUsers = lazy(
   () => import("../features/Dashboard/tabs/admin/AdminUsers"),
 );
+const AdminCreate = lazy(
+  () => import("../features/Dashboard/tabs/admin/AdminCreate"),
+);
 const AdminServiceProviders = lazy(
   () => import("../features/Dashboard/tabs/admin/AdminServiceProviders"),
 );
@@ -382,8 +385,9 @@ export const routesConfig = [
         children: [
           {
             path: "create",
-            element: AdminGeneral,
+            element: AdminCreate,
             handle: { label: "Create New Admin" },
+            roles: ["super_admin"],
           },
         ],
       },
@@ -457,7 +461,7 @@ export const routesConfig = [
         path: "notifications",
         element: AdminNotifications,
         handle: { label: "Notifications", icon: MessageSquare },
-        roles: ["super_admin"],
+        roles: ["admin", "super_admin"],
       },
       {
         path: "documentation",

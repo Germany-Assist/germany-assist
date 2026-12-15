@@ -1183,27 +1183,65 @@ async function updateService(serviceId, req, transaction) {
 
 /* ---------------- Status & Logic ---------------- */
 
-async function alterServiceStatus({ id, status, rejectionReason }) {
+async function restoreService(id) {
+  const service = await db.Service.findOne({
+    where: { id },
+    paranoid: false,
+  });
+  if (!service) throw new AppError(404, "Service not found", true, "Service not found");
+  if (service.deletedAt) await service.restore();
+  if (
+    service.status === SERVICES_STATUS.archived ||
+    service.status === SERVICES_STATUS.rejected
+  ) {
+    service.status = SERVICES_STATUS.approved;
+    service.isPaused = false;
+    await service.save();
+  }
+  return service;
+}
+
+async function alterServiceStatus({ id, status, rejectionReason, isPaused }) {
   const service = await serviceRepository.findByPk(id);
   if (!service) throw new AppError(400, "failed to find service");
   if (service.status === SERVICES_STATUS.draft)
     throw new AppError(400, "service is in draft");
+  const hasStatus =
+    status === SERVICES_STATUS.approved || status === SERVICES_STATUS.rejected;
+  const hasPause = typeof isPaused === "boolean";
+  if (!hasStatus && !hasPause)
+    throw new AppError(400, "failed to process request");
+
+  let event = null;
   if (status === SERVICES_STATUS.approved) {
     service.status = SERVICES_STATUS.approved;
+    event = NOTIFICATION_EVENTS.SERVICE.APPROVED;
   } else if (status === SERVICES_STATUS.rejected) {
     if (!rejectionReason?.trim())
       throw new AppError(400, "rejection reason is required");
     service.status = SERVICES_STATUS.rejected;
+    service.isPaused = false;
     service.rejectionReason = rejectionReason;
-  } else {
+    event = NOTIFICATION_EVENTS.SERVICE.REJECTED;
+  } else if (status !== undefined && status !== null && status !== "") {
     throw new AppError(400, "failed to process request");
   }
+
+  if (hasPause) {
+    if (service.status !== SERVICES_STATUS.approved) {
+      throw new AppError(
+        400,
+        "Only approved services can be paused or resumed",
+      );
+    }
+    service.isPaused = isPaused;
+    event = isPaused
+      ? NOTIFICATION_EVENTS.SERVICE.PAUSED
+      : NOTIFICATION_EVENTS.SERVICE.RESUMED;
+  }
+
   await service.save();
-  const event =
-    status === "approved"
-      ? NOTIFICATION_EVENTS.SERVICE.APPROVED
-      : NOTIFICATION_EVENTS.SERVICE.REJECTED;
-  notificationQueue.add(event, { serviceId: id });
+  if (event) notificationQueue.add(event, { serviceId: id });
   return;
 }
 async function pauseResumeService(id, action, auth) {
@@ -1291,6 +1329,7 @@ async function alterFavorite(serviceId, userId, status) {
 }
 const serviceServices = {
   requestApproval,
+  restoreService,
   createService,
   getAllServices,
   pauseResumeService,

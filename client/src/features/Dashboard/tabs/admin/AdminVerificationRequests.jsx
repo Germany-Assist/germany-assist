@@ -522,6 +522,9 @@ export default function AdminVerificationManager() {
             <option value="category">
               {t("admin.verification.type.category")}
             </option>
+            <option value="badge">
+              {t("admin.verification.type.badge")}
+            </option>
           </select>
         </div>
       </div>

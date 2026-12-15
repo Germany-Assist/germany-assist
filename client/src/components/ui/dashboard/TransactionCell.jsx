@@ -4,6 +4,7 @@ const TransactionCell = ({
   icon: IconComponent = History, // Default icon
   variant = "default", // "default", "danger", "success"
   title,
+  id,
 }) => {
   const variants = {
     default: "bg-zinc-100 text-zinc-400",
@@ -18,7 +19,7 @@ const TransactionCell = ({
       </div>
 
       <div>
-        <p className="font-black text-lg tracking-tight">{title}</p>
+        <p className="font-black text-lg tracking-tight">{title ?? id}</p>
         <p className="text-[9px] font-bold text-zinc-400  tracking-tighter">
           {subtext}
         </p>

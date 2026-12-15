@@ -1,5 +1,8 @@
 import { Router } from "express";
-import { createUserValidators } from "./user.validators.js";
+import {
+  createAdminValidators,
+  createUserValidators,
+} from "./user.validators.js";
 import { validateExpress } from "../../middlewares/expressValidator.js";
 import userControllers from "./user.controller.js";
 import jwt from "../../middlewares/jwt.middleware.js";
@@ -23,7 +26,7 @@ userRouter.post(
 userRouter.post(
   "/admin",
   jwt.authenticateJwt,
-  createUserValidators,
+  createAdminValidators,
   validateExpress,
   userControllers.createAdminController,
 );

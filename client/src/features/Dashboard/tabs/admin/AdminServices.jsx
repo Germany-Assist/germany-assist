@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useMemo } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import {
   LayoutGrid,
   ShieldCheck,
@@ -10,6 +10,8 @@ import {
   XCircle,
   Search,
   PauseCircle,
+  PlayCircle,
+  RotateCcw,
   FileEdit,
 } from "lucide-react";
 import MultiUseTable from "../../../../components/ui/dashboard/MultiUseTable";
@@ -95,16 +97,18 @@ export default function AdminServices() {
     isPaused: undefined,
   });
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const metricsRes = await getAllServicesStatistical();
-        setMetrics(metricsRes.data);
-      } catch (err) {
-        console.error("Metrics Fetch Error:", err);
-      }
-    })();
+  const refreshMetrics = useCallback(async () => {
+    try {
+      const metricsRes = await getAllServicesStatistical();
+      if (metricsRes?.data) setMetrics(metricsRes.data);
+    } catch (err) {
+      console.error("Metrics Fetch Error:", err);
+    }
   }, []);
+
+  useEffect(() => {
+    refreshMetrics();
+  }, [refreshMetrics]);
 
   const fetchServices = useCallback(async () => {
     setLoading(true);
@@ -136,9 +140,12 @@ export default function AdminServices() {
     id,
     status,
     rejectionReason = undefined,
+    isPaused = undefined,
   ) => {
     try {
-      await adminApis.updateServiceStatus(id, { status, rejectionReason });
+      const payload = { status, rejectionReason };
+      if (typeof isPaused === "boolean") payload.isPaused = isPaused;
+      await adminApis.updateServiceStatus(id, payload);
 
       // OPTIMISTIC STATE PATCH
       setServices((prev) =>
@@ -146,21 +153,31 @@ export default function AdminServices() {
           s.id === id
             ? {
                 ...s,
-                status,
+                ...(status ? { status } : {}),
+                ...(typeof isPaused === "boolean" ? { isPaused } : {}),
+                ...(status && typeof isPaused !== "boolean"
+                  ? { isPaused: false }
+                  : {}),
                 rejectionReason:
                   status === "approved"
                     ? null
-                    : rejectionReason || s.rejectionReason,
+                    : status === "rejected"
+                      ? rejectionReason || s.rejectionReason
+                      : s.rejectionReason,
               }
             : s,
         ),
       );
+      await refreshMetrics();
 
       setStatusModalCon({
         isOpen: true,
         type: "success",
         message: t("admin.services.statusUpdated", undefined, {
-          status: getServiceStatus({ status }, t).label,
+          status: getServiceStatus(
+            { status: status || "approved", isPaused: Boolean(isPaused) },
+            t,
+          ).label,
         }),
         buttonText: t("common.close"),
         onClose: () => setStatusModalCon(null),
@@ -175,6 +192,66 @@ export default function AdminServices() {
         onClose: () => setStatusModalCon(null),
       });
     }
+  };
+
+  const executeRestore = async (id) => {
+    try {
+      await adminApis.restoreService(id);
+      await refreshMetrics();
+      setStatusModalCon({
+        isOpen: true,
+        type: "success",
+        message: t("admin.services.restored"),
+        buttonText: t("common.close"),
+        onClose: () => setStatusModalCon(null),
+      });
+      fetchServices();
+    } catch (err) {
+      setStatusModalCon({
+        isOpen: true,
+        type: "error",
+        title: t("admin.services.updateFailed"),
+        message: err?.response?.data?.message || t("admin.common.serverError"),
+        buttonText: t("common.close"),
+        onClose: () => setStatusModalCon(null),
+      });
+    }
+  };
+
+  const handlePauseToggle = (service) => {
+    const nextPaused = !service.isPaused;
+    const label = nextPaused
+      ? t("admin.services.pause")
+      : t("admin.services.resume");
+    setStatusModalCon({
+      isOpen: true,
+      type: "operation",
+      message: t("admin.services.confirmStatus", undefined, {
+        status: nextPaused
+          ? t("admin.status.paused")
+          : t("admin.status.approved"),
+      }),
+      buttonText: nextPaused
+        ? t("admin.services.confirmPause")
+        : t("admin.services.confirmResume"),
+      secondaryButtonText: t("common.cancel"),
+      onConfirm: () =>
+        executeStatusUpdate(service.id, undefined, undefined, nextPaused),
+      onClose: () => setStatusModalCon(null),
+      title: label,
+    });
+  };
+
+  const handleRestoreClick = (service) => {
+    setStatusModalCon({
+      isOpen: true,
+      type: "operation",
+      message: t("admin.services.restorePrompt"),
+      buttonText: t("admin.services.restore"),
+      secondaryButtonText: t("common.cancel"),
+      onConfirm: () => executeRestore(service.id),
+      onClose: () => setStatusModalCon(null),
+    });
   };
 
   const handleViewRejection = (reason) => {
@@ -219,8 +296,7 @@ export default function AdminServices() {
     });
   };
 
-  const adminColumns = useMemo(
-    () => [
+  const adminColumns = [
       {
         header: t("admin.services.table.serviceProvider"),
         render: (service) => (
@@ -323,6 +399,19 @@ export default function AdminServices() {
                 variant: "emerald",
               },
               {
+                label: service.isPaused
+                  ? t("admin.services.resume")
+                  : t("admin.services.pause"),
+                show: service.status === "approved",
+                onClick: () => handlePauseToggle(service),
+                variant: "outline",
+                icon: service.isPaused ? (
+                  <PlayCircle size={12} />
+                ) : (
+                  <PauseCircle size={12} />
+                ),
+              },
+              {
                 label: t("admin.services.reject"),
                 show: service.status !== "draft",
                 onClick: () => handleServiceRejection(service.id),
@@ -335,6 +424,13 @@ export default function AdminServices() {
                 variant: "outline",
               },
               {
+                label: t("admin.services.restore"),
+                show: service.status === "archived",
+                onClick: () => handleRestoreClick(service),
+                variant: "emerald",
+                icon: <RotateCcw size={12} />,
+              },
+              {
                 label: t("admin.common.view"),
                 show: true,
                 onClick: () =>
@@ -345,9 +441,7 @@ export default function AdminServices() {
           />
         ),
       },
-    ],
-    [services, t],
-  );
+  ];
 
   return (
     <div className="max-w-7xl mx-auto space-y-6 p-6">

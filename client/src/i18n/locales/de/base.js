@@ -313,6 +313,7 @@ const messages = {
   "route.verification": "Verifizierung",
   "route.verification-centre": "Verifizierungszentrum",
   "route.verification-requests": "Verifizierungsanfragen",
+  "route.withdrawals": "Auszahlungen",
   "meta.title": "Germany Assist — Marktplatz für deinen Umzug",
   "meta.description":
     "Germany Assist verbindet dich mit verifizierten Spezialisten für Visum, Wohnen, Jobs und den Alltag in Deutschland.",

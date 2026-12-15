@@ -25,7 +25,7 @@ export function Panel({
 }) {
   const t = useT();
   return (
-    <Card className={className}>
+    <Card className={`min-w-0 ${className}`}>
       {(title || actions) && (
         <CardHeader title={title} description={description} actions={actions} />
       )}

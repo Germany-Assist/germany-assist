@@ -201,7 +201,13 @@ export default function AdminDisputes() {
                       icon={CheckCircle2}
                       onClick={() => {
                         setTarget(row);
-                        setResolution("buyer_won");
+                        setResolution(
+                          row.refundable === false
+                            ? row.orderStatus === "pending_completion"
+                              ? "provider_won"
+                              : "cancelled"
+                            : "buyer_won",
+                        );
                         setNote(row.resolutionNote || "");
                       }}
                     >

@@ -166,6 +166,15 @@ export async function registerRep(body, auth) {
     if (!permission) throw new AppError(403, "forbidden", true, "forbidden");
     const { role, relatedType } = userDomain.setRoleAndTypeRep(auth.role);
     const { firstName, lastName, email, dob, image } = body;
+    const existingUser = await userRepository.getUserByEmail(email, t);
+    if (existingUser) {
+      throw new AppError(
+        409,
+        "User already exists",
+        false,
+        "Email already in use",
+      );
+    }
     const password = bcryptUtil.hashPassword(body.password);
     const user = await userRepository.createUser(
       {
@@ -208,6 +217,16 @@ export async function registerAdmin(body, auth) {
       "create",
     );
     const { firstName, lastName, email, dob, image } = body;
+    const phoneNumber = body.phone || body.phoneNumber || null;
+    const existingUser = await userRepository.getUserByEmail(email, t);
+    if (existingUser) {
+      throw new AppError(
+        409,
+        "User already exists",
+        false,
+        "Email already in use",
+      );
+    }
     const password = bcryptUtil.hashPassword(body.password);
     const user = await userRepository.createUser(
       {
@@ -222,6 +241,9 @@ export async function registerAdmin(body, auth) {
           role: "admin",
           relatedType: "admin",
           relatedId: null,
+        },
+        UserProfile: {
+          phoneNumber,
         },
       },
       t,
@@ -239,7 +261,7 @@ export async function registerAdmin(body, auth) {
   }
 }
 
-export async function getAllUsers(auth) {
+export async function getAllUsers(auth, query = {}) {
   await authUtil.checkRoleAndPermission(
     auth,
     ["admin", "super_admin"],
@@ -247,12 +269,39 @@ export async function getAllUsers(auth) {
     "user",
     "read",
   );
-  const users = await userRepository.getAllUsers();
-  const sanitizedUsers = users.map(async (e) => {
-    const user = await userMapper.sanitizeUser(e);
-    return user;
+  const hasListParams = ["page", "limit", "search", "isVerified", "role"].some(
+    (key) => query?.[key] !== undefined && query?.[key] !== "",
+  );
+  if (!hasListParams) {
+    const users = await userRepository.getAllUsers();
+    return await Promise.all(users.map((e) => userMapper.sanitizeUser(e)));
+  }
+
+  const page = Math.max(parseInt(query.page, 10) || 1, 1);
+  const limit = Math.min(Math.max(parseInt(query.limit, 10) || 10, 1), 100);
+  const isVerified =
+    query.isVerified === "true" || query.isVerified === true
+      ? true
+      : query.isVerified === "false" || query.isVerified === false
+        ? false
+        : undefined;
+  const { rows, count } = await userRepository.adminListUsers({
+    limit,
+    offset: (page - 1) * limit,
+    search: query.search,
+    isVerified,
+    role: query.role,
   });
-  return await Promise.all(sanitizedUsers);
+  const data = await Promise.all(
+    rows.map((row) => userMapper.sanitizeUser(row)),
+  );
+  return {
+    data,
+    page,
+    limit,
+    total: count,
+    totalPages: Math.max(Math.ceil(count / limit), 1),
+  };
 }
 export async function getReps(auth) {  await authUtil.checkRoleAndPermission(
     auth,

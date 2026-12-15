@@ -81,6 +81,7 @@ const emptyForm = {
   eventLink: "",
   capacity: 100,
   notes: "",
+  recordingUrl: "",
 };
 
 export default function AdminEvents() {
@@ -164,6 +165,7 @@ export default function AdminEvents() {
       ...emptyForm,
       eventDate: dateFromNow(14),
       registrationDeadline: dateFromNow(12),
+      recordingUrl: "",
     });
     setFormError("");
     setFormOpen(true);
@@ -182,6 +184,7 @@ export default function AdminEvents() {
       eventLink: event.eventLink,
       capacity: event.capacity,
       notes: event.notes || "",
+      recordingUrl: event.recordingUrl || "",
     });
     setFormError("");
     setFormOpen(true);
@@ -200,7 +203,18 @@ export default function AdminEvents() {
       return t("admin.events.validation.deadlineAfterDate");
     if (!/^https?:\/\/.+\..+/.test(form.eventLink))
       return t("admin.events.validation.link");
-    if (Number(form.capacity) < 1) return t("admin.events.validation.capacity");
+    if (!Number.isInteger(Number(form.capacity)) || Number(form.capacity) < 1 || Number(form.capacity) > 1000)
+      return t("admin.events.validation.capacity");
+    if (
+      form.thumbnail?.trim() &&
+      !/^https?:\/\/.+\..+/.test(form.thumbnail.trim())
+    )
+      return t("admin.events.validation.thumbnail");
+    if (
+      form.recordingUrl?.trim() &&
+      !/^https?:\/\/.+\..+/.test(form.recordingUrl.trim())
+    )
+      return t("admin.events.validation.recording");
     return "";
   };
 
@@ -216,7 +230,9 @@ export default function AdminEvents() {
       const payload = {
         ...form,
         capacity: Number(form.capacity),
-        thumbnail: form.thumbnail || null,
+        thumbnail: form.thumbnail?.trim() || null,
+        notes: form.notes?.trim() || null,
+        recordingUrl: form.recordingUrl?.trim() || null,
       };
       if (editing) {
         await updateAdminEvent(editing.id, payload);
@@ -495,6 +511,7 @@ export default function AdminEvents() {
           >
             <Textarea
               maxLength={2000}
+              required
               value={form.description}
               onChange={(event) => update("description", event.target.value)}
               placeholder={t("admin.events.fields.descriptionPlaceholder")}
@@ -549,6 +566,7 @@ export default function AdminEvents() {
               <Input
                 type="number"
                 min={1}
+                max={1000}
                 value={form.capacity}
                 onChange={(event) => update("capacity", event.target.value)}
               />
@@ -592,6 +610,16 @@ export default function AdminEvents() {
               value={form.notes}
               onChange={(event) => update("notes", event.target.value)}
               placeholder={t("admin.events.fields.notesPlaceholder")}
+            />
+          </Field>
+          <Field
+            label={t("admin.events.fields.recordingUrl")}
+            hint={t("admin.events.fields.recordingUrlHint")}
+          >
+            <Input
+              value={form.recordingUrl}
+              onChange={(event) => update("recordingUrl", event.target.value)}
+              placeholder="https://…"
             />
           </Field>
         </div>
@@ -666,6 +694,12 @@ export default function AdminEvents() {
                   value={detail.notes}
                 />
               )}
+              {detail.recordingUrl && (
+                <SummaryRow
+                  label={t("admin.events.fields.recordingUrl")}
+                  value={detail.recordingUrl}
+                />
+              )}
             </div>
             <div
               style={{
@@ -711,7 +745,7 @@ export default function AdminEvents() {
                   {t("admin.events.archive")}
                 </Button>
               )}
-              {detail.status === "cancelled" && (
+              {["cancelled", "archived"].includes(detail.status) && (
                 <Button
                   variant="success"
                   icon={CalendarPlus}

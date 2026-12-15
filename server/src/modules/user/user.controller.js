@@ -34,7 +34,7 @@ export async function createAdminController(req, res, next) {
 
 export async function getAllUsers(req, res, next) {
   try {
-    const users = await userServices.getAllUsers(req.auth);
+    const users = await userServices.getAllUsers(req.auth, req.query);
     res.send(users);
   } catch (error) {
     next(error);

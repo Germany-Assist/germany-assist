@@ -78,12 +78,50 @@ export const alterUserVerification = async (id, status, t) => {
   return await user.update({ isVerified: status }, { transaction: t });
 };
 
+const USER_LIST_INCLUDE = (whereRole = null) => [
+  { model: db.UserRole, ...(whereRole ? { where: whereRole } : {}) },
+  { model: db.UserProfile, required: false },
+];
+
 export const getAllUsers = async () => {
   const users = await db.User.findAll({
     attributes: { exclude: ["password"] },
-    include: { model: db.UserRole },
+    include: USER_LIST_INCLUDE(),
+    order: [["createdAt", "DESC"]],
   });
   return users;
+};
+
+export const adminListUsers = async ({
+  limit = 10,
+  offset = 0,
+  search = "",
+  isVerified,
+  role,
+} = {}) => {
+  const where = {};
+  const needle = String(search || "").trim();
+  if (needle) {
+    where[Op.or] = [
+      { firstName: { [Op.iLike]: `%${needle}%` } },
+      { lastName: { [Op.iLike]: `%${needle}%` } },
+      { email: { [Op.iLike]: `%${needle}%` } },
+    ];
+  }
+  if (isVerified === true || isVerified === false) {
+    where.isVerified = isVerified;
+  }
+  const roleFilter = role ? { role } : null;
+  const { rows, count } = await db.User.findAndCountAll({
+    where,
+    attributes: { exclude: ["password"] },
+    include: USER_LIST_INCLUDE(roleFilter),
+    distinct: true,
+    order: [["createdAt", "DESC"]],
+    limit,
+    offset,
+  });
+  return { rows, count };
 };
 export const getBusinessReps = async (relatedId) => {
   const reps = await db.User.findAll({
@@ -143,6 +181,7 @@ const userRepository = {
   updateUser,
   userExists,
   getAllUsers,
+  adminListUsers,
   loginUserId,
   getBusinessReps,
 };

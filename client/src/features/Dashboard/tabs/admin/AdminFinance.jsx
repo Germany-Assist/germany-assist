@@ -182,6 +182,7 @@ const AdminFinance = () => {
               size={14}
             />
             <select
+              aria-label={t("admin.common.status")}
               value={filters.status}
               onChange={(e) => handleFilterChange("status", e.target.value)}
               className="w-full bg-white border border-zinc-200 pl-10 pr-4 py-3 rounded-2xl text-[10px] font-semibold uppercase tracking-widest appearance-none focus:ring-2 ring-blue-500/20 transition-all outline-none"
@@ -201,6 +202,7 @@ const AdminFinance = () => {
               size={14}
             />
             <select
+              aria-label={t("admin.orders.type")}
               value={filters.type}
               onChange={(e) => handleFilterChange("type", e.target.value)}
               className="w-full bg-white border border-zinc-200 pl-10 pr-4 py-3 rounded-2xl text-[10px] font-semibold uppercase tracking-widest appearance-none outline-none"

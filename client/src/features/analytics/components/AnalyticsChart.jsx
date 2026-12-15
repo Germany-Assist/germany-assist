@@ -144,7 +144,7 @@ export function LineChart({
     return <ChartEmpty height={height} />;
   }
   return (
-    <div style={{ height }}>
+    <div className="relative min-w-0 w-full" style={{ height }}>
       <Line
         data={{
           labels,
@@ -170,7 +170,7 @@ export function BarChart({
     return <ChartEmpty height={height} />;
   }
   return (
-    <div style={{ height }}>
+    <div className="relative min-w-0 w-full" style={{ height }}>
       <Bar
         data={{
           labels,
@@ -190,7 +190,7 @@ export function DoughnutChart({ labels = [], values = [], height = 240 }) {
     return <ChartEmpty height={height} />;
   }
   return (
-    <div style={{ height }}>
+    <div className="relative min-w-0 w-full" style={{ height }}>
       <Doughnut
         data={{
           labels,
@@ -237,7 +237,7 @@ export function Sparkline({ values = [], color, height = 40 }) {
   if (!values.length) return null;
   const stroke = color || colors.palette[1];
   return (
-    <div style={{ height }}>
+    <div className="relative min-w-0 w-full" style={{ height }}>
       <Line
         data={{
           labels: values.map((_, index) => index),

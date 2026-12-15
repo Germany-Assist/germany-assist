@@ -179,12 +179,13 @@ export async function alterServiceStatus(req, res, next) {
       ["admin", "super_admin"],
       false,
     );
-    const { status, rejectionReason } = req.body;
+    const { status, rejectionReason, isPaused } = req.body;
     const { id } = req.params;
     await serviceServices.alterServiceStatus({
       id: hashIdUtil.hashIdDecode(id),
       status,
       rejectionReason,
+      isPaused,
     });
 
     res.sendStatus(200);

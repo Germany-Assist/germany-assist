@@ -2,6 +2,82 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "admin-console-end-to-end-fixes",
+      "date": "2026-12-15",
+      "type": "fix",
+      "title": "Every admin console workflow now works end to end",
+      "summary": "The admin and super admin console was reviewed page by page. Broken filters, missing actions and incorrect data views are fixed, and complete browser and API scenarios now cover the whole console.",
+      "highlights": [
+        "Users can be searched, filtered by verification state and paginated; View opens full account details, Verify updates the registry, and super admins get a working Create New Admin form with validation.",
+        "Service Providers is now a real provider registry with search, verification filters, public profile links, deletion and an empty create form; the admin service preview shows the provider name, email and pricing correctly.",
+        "Services can be paused, resumed and restored in addition to approve, reject and history; orders and finance have working filters, and withdrawal pay buttons use translated labels.",
+        "Events can save a recording URL and reactivate archived sessions; verification filters include legacy badge requests, analytics charts fit small screens, and admins regain access to their notifications feed."
+      ],
+      "where": [
+        { "label": "Admin overview", "to": "/dashboard" },
+        { "label": "Users", "to": "/dashboard/users" },
+        { "label": "Create new admin", "to": "/dashboard/users/create" },
+        { "label": "Service Providers", "to": "/dashboard/service-providers" },
+        { "label": "New Service Provider", "to": "/dashboard/service-providers/new" },
+        { "label": "Verification Requests", "to": "/dashboard/service-providers/verification" },
+        { "label": "Services", "to": "/dashboard/services" },
+        { "label": "Orders", "to": "/dashboard/orders" },
+        { "label": "Finance", "to": "/dashboard/finance" },
+        { "label": "Withdrawals", "to": "/dashboard/withdrawals" },
+        { "label": "Disputes", "to": "/dashboard/disputes" },
+        { "label": "Events", "to": "/dashboard/events" },
+        { "label": "Calls", "to": "/dashboard/calls" },
+        { "label": "Notifications", "to": "/dashboard/notifications" },
+        { "label": "Analytics", "to": "/dashboard/analytics" },
+        { "label": "Profile", "to": "/dashboard/profile" }
+      ],
+      "actors": ["admin", "super_admin"],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Admin console browser scenarios",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/e2e/admin-console.spec.js"
+        },
+        {
+          "label": "Admin console API scenarios",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/tests/routes/adminConsole.e2e.test.js"
+        },
+        {
+          "label": "User registry",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/admin/AdminUsers.jsx"
+        },
+        {
+          "label": "Create admin form",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/admin/AdminCreate.jsx"
+        },
+        {
+          "label": "Provider registry",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/admin/AdminServiceProviders.jsx"
+        },
+        {
+          "label": "Service moderation",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/admin/AdminServices.jsx"
+        },
+        {
+          "label": "Admin events",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/admin/AdminEvents.jsx"
+        },
+        {
+          "label": "User service query support",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/user/user.services.js"
+        },
+        {
+          "label": "Service restore and pause support",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/service/service.services.js"
+        }
+      ]
+    },
+    {
       "id": "portal-polish-pagination-a11y",
       "date": "2026-12-15",
       "type": "fix",

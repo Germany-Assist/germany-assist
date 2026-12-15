@@ -88,7 +88,11 @@ const messages = {
   "admin.events.validation.link":
     "Enter a valid event link (https://…).",
   "admin.events.validation.capacity":
-    "Capacity must be at least 1 participant.",
+    "Capacity must be a whole number between 1 and 1000.",
+  "admin.events.validation.thumbnail":
+    "Thumbnail must be a valid http:// or https:// URL.",
+  "admin.events.validation.recording":
+    "Recording link must be a valid http:// or https:// URL.",
   "admin.events.updated": "Event updated.",
   "admin.events.published": "Event published.",
   "admin.events.markedCancelled": "Event marked cancelled.",
@@ -137,6 +141,9 @@ const messages = {
   "admin.events.fields.thumbnailHint": "Optional · 4:3 image URL.",
   "admin.events.fields.notes": "Notes for attendees",
   "admin.events.fields.notesHint": "{count}/500 characters",
+  "admin.events.fields.recordingUrl": "Recording URL",
+  "admin.events.fields.recordingUrlHint":
+    "Optional · publish the session recording for attendees after it ends.",
   "admin.events.fields.notesPlaceholder":
     "Anything attendees should prepare",
   "admin.events.publish": "Publish event",
@@ -169,6 +176,20 @@ const messages = {
 
   "admin.orders.viewService": "View Service",
   "admin.orders.viewTimeline": "View Timeline",
+  "admin.orders.subtitle":
+    "Every order, buyer, provider and dispute status across the platform.",
+  "admin.orders.type": "Order type",
+  "admin.orders.count": "{count} order(s)",
+  "admin.orders.clearFilters": "Clear filters",
+  "admin.orders.emptyTitle": "No orders match this view",
+  "admin.orders.emptyDescription":
+    "Adjust the status, type or disputed filter to see more orders.",
+  "admin.orders.table.order": "Order",
+  "admin.orders.table.service": "Service",
+  "admin.orders.table.buyer": "Buyer",
+  "admin.orders.table.amount": "Amount",
+  "admin.orders.table.dispute": "Dispute",
+  "admin.orders.untitled": "Untitled service",
 
   "admin.services.title": "Admin Services Console",
   "admin.services.auditSubtitle": "Audit Service",
@@ -190,6 +211,14 @@ const messages = {
   "admin.services.approve": "Approve",
   "admin.services.reject": "Reject",
   "admin.services.history": "History",
+  "admin.services.pause": "Pause",
+  "admin.services.resume": "Resume",
+  "admin.services.confirmPause": "Confirm pause",
+  "admin.services.confirmResume": "Confirm resume",
+  "admin.services.restored": "Service restored.",
+  "admin.services.restore": "Restore",
+  "admin.services.restorePrompt":
+    "Restore this archived service so it is available to clients again?",
   "admin.services.metrics.total": "Total Services",
   "admin.services.metrics.live": "Live Services",
   "admin.services.searchPlaceholder": "Search services by title…",
@@ -205,6 +234,62 @@ const messages = {
   "admin.users.verify": "Verify",
   "admin.users.allUsers": "All Users",
   "admin.users.searchPlaceholder": "Search users…",
+  "admin.users.loadError": "Users could not be loaded.",
+  "admin.users.verifiedNotice": "{name} is now verified.",
+  "admin.users.verifyError": "The account could not be verified.",
+  "admin.users.detailsTitle": "User details",
+  "admin.users.identityVerified": "Identity verified",
+  "admin.users.role": "Role",
+
+  "admin.createAdmin.title": "Create a new admin",
+  "admin.createAdmin.subtitle":
+    "Add an admin account that can review services, users, orders, disputes and payouts.",
+  "admin.createAdmin.formTitle": "Admin account details",
+  "admin.createAdmin.formHint":
+    "The admin signs in with this email and password. A verification email is sent immediately.",
+  "admin.createAdmin.phoneHint": "Optional contact number for the admin record.",
+  "admin.createAdmin.passwordHint":
+    "At least 8 characters with uppercase, lowercase, a number and a symbol.",
+  "admin.createAdmin.submit": "Create admin",
+  "admin.createAdmin.success": "Admin account created for {email}.",
+  "admin.createAdmin.successHint":
+    "Share the password securely. The admin must verify their email address before the dashboard APIs unlock the account.",
+  "admin.createAdmin.backToUsers": "Back to Users",
+  "admin.createAdmin.createAnother": "Create another admin",
+  "admin.createAdmin.securityNote":
+    "Only super admins can create admin accounts. Admin accounts cannot create other admins.",
+  "admin.createAdmin.errorTitle": "Admin could not be created",
+  "admin.createAdmin.error": "The admin account could not be created.",
+  "admin.createAdmin.validation.firstName": "Enter a first name with at least 2 characters.",
+  "admin.createAdmin.validation.lastName": "Enter a last name with at least 2 characters.",
+  "admin.createAdmin.validation.email": "Enter a valid email address.",
+  "admin.createAdmin.validation.passwordLength":
+    "The password must be at least 8 characters long.",
+  "admin.createAdmin.validation.passwordStrength":
+    "The password needs uppercase, lowercase, a number and a symbol.",
+
+  "admin.providers.subtitle":
+    "Every service provider profile on the platform, with their verification state and public profile.",
+  "admin.providers.new": "New service provider",
+  "admin.providers.searchPlaceholder": "Search providers by name, type or location…",
+  "admin.providers.filterLabel": "Filter providers by verification",
+  "admin.providers.filter.all": "All providers",
+  "admin.providers.filter.verified": "Verified",
+  "admin.providers.filter.unverified": "Unverified",
+  "admin.providers.emptyTitle": "No service providers match",
+  "admin.providers.emptyDescription":
+    "Adjust the search or filter, or create a new service provider.",
+  "admin.providers.table.provider": "Provider",
+  "admin.providers.table.type": "Type",
+  "admin.providers.table.location": "Location",
+  "admin.providers.table.rating": "Rating",
+  "admin.providers.deleted": "{name} was deleted.",
+  "admin.providers.deleteError": "The service provider could not be deleted.",
+  "admin.providers.deleteTitle": "Delete service provider",
+  "admin.providers.deleteWarning":
+    "Delete {name}? The provider profile is removed from the public catalogue and admin lists.",
+  "admin.providers.confirmDelete": "Delete provider",
+  "admin.providers.count": "{shown} of {total} providers shown",
 
   "admin.verification.title": "Verification Center",
   "admin.verification.subtitle":
@@ -260,10 +345,22 @@ const messages = {
   "admin.provider.disclaimer":
     "By saving this profile, you grant the organization access to the service provider dashboard. Ensure all credentials are secure.",
   "admin.provider.created": "Service provider created successfully.",
+  "admin.provider.validation.name":
+    "Enter an organisation name with at least 3 characters.",
+  "admin.provider.validation.email": "Enter a valid email address.",
+  "admin.provider.validation.passwordLength":
+    "The password must be at least 8 characters long.",
+  "admin.provider.validation.passwordStrength":
+    "The password needs uppercase, lowercase, a number and a symbol.",
 
   "admin.profile.avatarAlt": "Profile",
   "admin.profile.details": "Profile Details",
   "admin.profile.dob": "Date of Birth",
+  "admin.profile.changeAvatar": "Change profile photo",
+  "admin.profile.imageUpdated": "Profile photo updated.",
+  "admin.profile.imageUploadError": "The profile photo could not be uploaded.",
+  "admin.profile.imageTypeError": "Choose an image file.",
+  "admin.profile.imageSizeError": "The image must be 5 MB or smaller.",
 
   "admin.withdrawals.title": "Withdrawals",
   "admin.withdrawals.subtitle":
@@ -372,6 +469,9 @@ const messages = {
   "admin.docs.users.s3Title": "Verify the account.",
   "admin.docs.users.s3Text":
     "Select Verify on an unverified row. The check is applied immediately, so confirm you picked the right person.",
+  "admin.docs.users.s4Title": "Create an admin account.",
+  "admin.docs.users.s4Text":
+    "Super admins can open Create New Admin, enter the name, email, optional phone and a strong password. The new admin receives a verification email; regular admins cannot create admin accounts.",
   "admin.docs.users.note":
     "This marks the account as verified. Provider documents are reviewed separately under Verification Requests.",
 
@@ -391,14 +491,14 @@ const messages = {
   "admin.docs.providers.s4Text":
     "Select Save Profile. The new account can sign in to the provider dashboard with those credentials.",
   "admin.docs.providers.note":
-    "The form opens with sample values; replace every field before saving.",
+    "The form opens empty. The Service Providers list lets you search, filter by verification state, open the public profile or delete a provider.",
 
   "admin.docs.verification.title": "Review verification requests",
   "admin.docs.verification.summary":
     "Check the documents behind identity, category and badge requests, then record a decision.",
   "admin.docs.verification.s1Title": "Filter the queue.",
   "admin.docs.verification.s1Text":
-    "Open Verification Requests and use the status tabs — Pending opens first — to move between Pending, Approved, Admin requested changes and Rejected. Choose a verification type to narrow the list.",
+    "Open Verification Requests and use the status tabs — Pending opens first — to move between Pending, Approved, Admin requested changes and Rejected. Choose a verification type (identity, category or legacy badge) to narrow the list.",
   "admin.docs.verification.s2Title": "Open every attachment.",
   "admin.docs.verification.s2Text":
     "The Request column names the account that submitted the request; View profile opens the provider's public page. Select an attachment to download it, then approve only what you can see and match to the provider.",
@@ -423,6 +523,9 @@ const messages = {
   "admin.docs.services.s4Title": "Or reject it with a reason.",
   "admin.docs.services.s4Text":
     "Select Reject and write what the provider must fix. The reason stays in History for the next review.",
+  "admin.docs.services.s5Title": "Pause, resume or restore.",
+  "admin.docs.services.s5Text":
+    "Pause hides an approved listing from clients without deleting it; Resume puts it back live. Archived services can be restored from the same action menu.",
   "admin.docs.services.note":
     "Drafts are not in the approval queue; only submitted listings wait for a decision.",
 
@@ -438,6 +541,9 @@ const messages = {
   "admin.docs.orders.s3Title": "Move money elsewhere.",
   "admin.docs.orders.s3Text":
     "Refunds and escrow decisions live in Disputes. Provider payouts are handled in Withdrawals.",
+  "admin.docs.orders.s4Title": "Filter the queue.",
+  "admin.docs.orders.s4Text":
+    "Narrow the table by status, order type or Only disputed. Timelines show View Timeline next to View Service; one-time orders only open the service.",
 
   "admin.docs.events.title": "Publish a platform event",
   "admin.docs.events.summary":
@@ -453,7 +559,10 @@ const messages = {
     "Paste the meeting link, set the participant cap (1-1000) and optionally add a thumbnail URL and attendee notes. Optional fields may stay empty and do not block publishing.",
   "admin.docs.events.s4Title": "Publish and manage.",
   "admin.docs.events.s4Text":
-    "Publish event makes it visible immediately. Mark completed, cancel, archive or reactivate it from the same row.",
+    "Publish event makes it visible immediately. Open View to mark it completed, cancel, archive or reactivate it.",
+  "admin.docs.events.s5Title": "Publish the recording.",
+  "admin.docs.events.s5Text":
+    "Edit an event and add the recording URL after the session so attendees can watch it later. Archived events can be reactivated from the detail dialog.",
   "admin.docs.events.note":
     "Pricing is fixed at FREE — €0.00; events cannot be sold from this form. Required fields return a field-specific message, so a blank link or date must be corrected before publishing.",
 
