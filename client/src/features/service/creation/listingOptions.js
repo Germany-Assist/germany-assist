@@ -55,5 +55,8 @@ export const isVideoAsset = (asset = {}) =>
     .includes("video") ||
   /\.(mp4|webm|mov|m4v)(\?|$)/i.test(asset.url || "");
 
-export const hasCoverImage = (assets = []) =>
-  (assets || []).some((asset) => !isVideoAsset(asset) && asset.url);
+export const getCoverAsset = (assets = []) =>
+  (assets || []).find((asset) => asset && !isVideoAsset(asset) && asset.url) ||
+  null;
+
+export const hasCoverImage = (assets = []) => Boolean(getCoverAsset(assets));

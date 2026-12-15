@@ -2,6 +2,7 @@ import { CalendarDays, Globe } from "lucide-react";
 import ServiceCard from "../../ServiceCard";
 import { useT } from "../../../../i18n/index.jsx";
 import { scheduleSummaryLabel, summarizeSessions } from "../../sessions";
+import { getCoverAsset } from "../listingOptions";
 
 const LivePreview = ({ data }) => {
   const t = useT();
@@ -10,9 +11,7 @@ const LivePreview = ({ data }) => {
       ? (data.timelines || []).flatMap((timeline) => timeline.sessions || [])
       : [],
   );
-  const profileImg = data.assets?.find(
-    (a) => a.key === "serviceProfileImage",
-  )?.url;
+  const profileImg = getCoverAsset(data.assets)?.url;
 
   return (
     <div className="w-full">

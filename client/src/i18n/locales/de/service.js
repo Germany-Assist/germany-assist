@@ -255,9 +255,6 @@ const messages = {
     "z. B. Gescannte Passkopie",
   "service.create.stepBasics.addRequirement": "Anforderung hinzufügen",
   "service.create.stepBasics.removeRequirement": "Anforderung entfernen",
-  "service.create.stepBasics.pauseLimit": "Globales Pausenlimit",
-  "service.create.stepBasics.pauseLimitHint":
-    "Die Leistung pausiert automatisch nach so vielen aktiven Bestellungen (auf null setzen, um sie zu deaktivieren).",
   "service.create.stepBasics.next": "Weiter: Preise",
   "service.create.pricing.title": "Preise & Struktur",
   "service.create.pricing.subtitle":
@@ -412,7 +409,6 @@ const messages = {
   "service.create.details.requirementsLabel":
     "Benötigte Dateien / Dokumente der Kunden",
   "service.create.details.optional": "optional",
-  "service.create.details.advanced": "Erweitert",
   "service.create.details.next": "Weiter zur Prüfung",
 
   "service.create.review.summaryTitle": "Prüfe dein Angebot",

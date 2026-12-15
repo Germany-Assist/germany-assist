@@ -253,9 +253,6 @@ const messages = {
     "e.g. Scanned Passport Copy",
   "service.create.stepBasics.addRequirement": "Add Requirement",
   "service.create.stepBasics.removeRequirement": "Remove requirement",
-  "service.create.stepBasics.pauseLimit": "Global Pause Limit",
-  "service.create.stepBasics.pauseLimitHint":
-    "Service will auto-pause after this many active orders (set to zero to disable).",
   "service.create.stepBasics.next": "Next: Pricing",
   "service.create.pricing.title": "Pricing & Structure",
   "service.create.pricing.subtitle":
@@ -406,7 +403,6 @@ const messages = {
   "service.create.details.requirementsLabel":
     "Required client files / documents",
   "service.create.details.optional": "optional",
-  "service.create.details.advanced": "Advanced",
   "service.create.details.next": "Continue to review",
 
   "service.create.review.summaryTitle": "Review your listing",

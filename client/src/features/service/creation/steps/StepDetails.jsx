@@ -489,33 +489,6 @@ const StepDetails = ({
         </div>
       </section>
 
-      <section className="space-y-3 border-t border-paper-line pt-6">
-        <h3 className="text-[13px] font-medium text-ink-950">
-          {t("service.create.details.advanced")}
-        </h3>
-        <div>
-          <label
-            htmlFor="service-pause-limit"
-            className="mb-1 block text-[12.5px] font-medium text-ink-900"
-          >
-            {t("service.create.stepBasics.pauseLimit")}
-          </label>
-          <p className="mb-2 text-[12px] text-ink-500">
-            {t("service.create.stepBasics.pauseLimitHint")}
-          </p>
-          <input
-            id="service-pause-limit"
-            type="number"
-            className="field"
-            value={data.limitToPause}
-            min="0"
-            onChange={(e) =>
-              onUpdate({ limitToPause: parseInt(e.target.value) || 0 })
-            }
-          />
-        </div>
-      </section>
-
       <div className="flex gap-3 border-t border-paper-line pt-6">
         <button
           type="button"

@@ -196,6 +196,31 @@ await check("one-time wizard does not render the course session calendar", async
   assert.ok(/<SessionCalendar/.test(pricingFields));
 });
 
+await check("service wizard omits pause limit and previews uploaded cover", async () => {
+  const stepDetails = fs.readFileSync(
+    path.join(
+      repoRoot,
+      "client/src/features/service/creation/steps/StepDetails.jsx",
+    ),
+    "utf8",
+  );
+  const wizard = fs.readFileSync(
+    path.join(repoRoot, "client/src/features/service/creation/ServiceWizard.jsx"),
+    "utf8",
+  );
+  const livePreview = fs.readFileSync(
+    path.join(
+      repoRoot,
+      "client/src/features/service/creation/steps/LivePreview.jsx",
+    ),
+    "utf8",
+  );
+  assert.ok(!/pauseLimit|limitToPause|service-pause-limit/.test(stepDetails));
+  assert.ok(!/limitToPause/.test(wizard));
+  assert.ok(/getCoverAsset\(data\.assets\)/.test(livePreview));
+  assert.ok(!/serviceProfileImage/.test(livePreview));
+});
+
 await check("course creation ignores leftover blank package", async () => {
   const errors = await validate(courseBody());
   assert.deepEqual(errors, []);

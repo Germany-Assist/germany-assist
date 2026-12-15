@@ -75,6 +75,13 @@ async function fillOneTimeServiceWizard(page) {
       ),
     });
 
+  await expect(page.locator("aside img").first()).toHaveAttribute(
+    "src",
+    /^blob:/,
+  );
+  await expect(page.getByText(/global pause limit/i)).toHaveCount(0);
+  await expect(page.locator("#service-pause-limit")).toHaveCount(0);
+
   await page.locator("#listing-title").fill("Relocation kickoff call");
   await page.getByRole("button", { name: /^category$/i }).click();
   await page.getByRole("button", { name: /^relocation$/i }).click();

@@ -246,9 +246,6 @@ const messages = {
     "مثال: نسخة ممسوحة من جواز السفر",
   "service.create.stepBasics.addRequirement": "إضافة متطلب",
   "service.create.stepBasics.removeRequirement": "إزالة المتطلب",
-  "service.create.stepBasics.pauseLimit": "حد الإيقاف العام",
-  "service.create.stepBasics.pauseLimitHint":
-    "تتوقف الخدمة تلقائيًا بعد هذا العدد من الطلبات النشطة (اضبطه على صفر للتعطيل).",
   "service.create.stepBasics.next": "التالي: التسعير",
   "service.create.pricing.title": "التسعير والهيكل",
   "service.create.pricing.subtitle": "حدّد طريقة تقديم هذه الخدمة وسعتك.",
@@ -393,7 +390,6 @@ const messages = {
   "service.create.details.requirementsLabel":
     "ملفات / مستندات مطلوبة من العميل",
   "service.create.details.optional": "اختياري",
-  "service.create.details.advanced": "متقدم",
   "service.create.details.next": "المتابعة إلى المراجعة",
 
   "service.create.review.summaryTitle": "راجع عرضك",
