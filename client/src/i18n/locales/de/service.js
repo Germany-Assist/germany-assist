@@ -386,6 +386,12 @@ const messages = {
   "service.create.details.cohortsHint":
     "Füge den ersten Durchgang hinzu und wähle seine Unterrichtstage im Kalender. Weitere Durchgänge kannst du nach der Freigabe ergänzen.",
   "service.create.details.variantName": "Name der Variante",
+  "service.create.details.variantNameRequired":
+    "Der Paketname ist erforderlich.",
+  "service.create.details.variantNameLength":
+    "Der Paketname muss 3–100 Zeichen lang sein.",
+  "service.create.details.variantNameUnique":
+    "Paketnamen müssen innerhalb der Leistung eindeutig sein.",
   "service.create.details.cohortName": "Name des Zeitplans",
   "service.create.details.price": "Preis (€)",
   "service.create.details.deadline": "Lieferfrist (Tage)",

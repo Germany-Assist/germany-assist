@@ -382,6 +382,11 @@ const messages = {
   "service.create.details.cohortsHint":
     "Add the first cohort, then pick its teaching days in the calendar. You can add more cohorts after the listing is approved.",
   "service.create.details.variantName": "Variant name",
+  "service.create.details.variantNameRequired": "Package name is required.",
+  "service.create.details.variantNameLength":
+    "Package name must be 3-100 characters.",
+  "service.create.details.variantNameUnique":
+    "Package names must be unique within the service.",
   "service.create.details.cohortName": "Timeline name",
   "service.create.details.price": "Price (€)",
   "service.create.details.deadline": "Delivery deadline (days)",

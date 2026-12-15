@@ -1,3 +1,4 @@
+import { Buffer } from "node:buffer";
 import { test, expect } from "@playwright/test";
 import { installApiMocks } from "./support/mocks.js";
 
@@ -155,6 +156,107 @@ test("provider creates a one-time service end to end without stray cohort errors
   expect(variants[0].label).toBe("Standard call");
   expect(Number(variants[0].price)).toBe(89);
   expect(Number(variants[0].deliveryTime)).toBe(3);
+});
+
+test("provider wizard blocks continue on missing or duplicate package names", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "provider" });
+  await mockProviderCreationPrerequisites(page);
+
+  await page.goto("/dashboard/services/new");
+  await page.getByRole("button", { name: /^service/i }).first().click();
+  await page.getByRole("button", { name: /^continue/i }).first().click();
+
+  await page
+    .locator('input[type="file"][accept="image/*"]')
+    .first()
+    .setInputFiles({
+      name: "cover.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Z8ZkAAAAASUVORK5CYII=",
+        "base64",
+      ),
+    });
+
+  await page.locator("#listing-title").fill("Relocation kickoff call");
+  await page.getByRole("button", { name: /^category$/i }).click();
+  await page.getByRole("button", { name: /^relocation$/i }).click();
+  await page.getByRole("button", { name: /^subcategory$/i }).click();
+  await page
+    .getByRole("button", { name: /^relocation coaching$/i })
+    .click();
+  await page.getByRole("button", { name: /^online$/i }).click();
+
+  const variantNames = page.getByPlaceholder(/variant name/i);
+  const firstVariantName = variantNames.first();
+  await expect(firstVariantName).toHaveAttribute("aria-required", "true");
+  await expect(page.locator('label[for="variant-label-0"]')).toContainText("*");
+
+  const priceInputs = page.locator('input[type="number"][placeholder="€ 0"]');
+  const deadlineInputs = page.getByPlaceholder(/e\.g\. 3/i);
+  await priceInputs.first().fill("89");
+  await deadlineInputs.first().fill("3");
+  await page
+    .locator("#listing-description")
+    .fill(
+      "A focused relocation kickoff call with a written action plan, checklist and follow-up resources for your move to Germany.",
+    );
+
+  await page.getByRole("button", { name: /continue to review/i }).click();
+  await expect(
+    page.getByRole("heading", { name: /review your listing/i }),
+  ).toHaveCount(0);
+  await expect(page.getByText(/package name is required/i)).toBeVisible();
+  await expect(firstVariantName).toHaveAttribute("aria-invalid", "true");
+  await expect(firstVariantName).toHaveAttribute(
+    "aria-describedby",
+    "variant-label-0-error",
+  );
+  await expect(page.locator("#variant-label-0-error")).toHaveText(
+    /package name is required/i,
+  );
+  await expect(
+    page.getByRole("alert").filter({ hasText: /fix the highlighted fields/i }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: /add variant/i }).click();
+  await expect(variantNames).toHaveCount(2);
+  await firstVariantName.fill("Basic");
+  await variantNames.nth(1).fill(" basic ");
+  await priceInputs.nth(1).fill("99");
+  await deadlineInputs.nth(1).fill("2");
+
+  await page.getByRole("button", { name: /continue to review/i }).click();
+  await expect(
+    page.getByRole("heading", { name: /review your listing/i }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByText(/package names must be unique within the service/i),
+  ).toBeVisible();
+  await expect(variantNames.nth(1)).toHaveAttribute("aria-invalid", "true");
+  await expect(variantNames.nth(1)).toHaveAttribute(
+    "aria-describedby",
+    "variant-label-1-error",
+  );
+  await expect(page.locator("#variant-label-1-error")).toHaveText(
+    /package names must be unique within the service/i,
+  );
+  await expect(firstVariantName).not.toHaveAttribute("aria-invalid", "true");
+
+  await variantNames.nth(1).fill("Premium");
+  await expect(
+    page.getByText(/package names must be unique within the service/i),
+  ).toHaveCount(0);
+  await expect(variantNames.nth(1)).not.toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  await page.getByRole("button", { name: /continue to review/i }).click();
+  await expect(
+    page.getByRole("heading", { name: /review your listing/i }),
+  ).toBeVisible();
 });
 
 test("service validation errors show inline on review instead of a System Error dialog", async ({

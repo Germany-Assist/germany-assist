@@ -990,7 +990,7 @@ const messages = {
     "Select Add service, then choose Service for a one-time offer or Course for dated cohorts.",
   "provider.docs.services.s2Title": "Describe the offer.",
   "provider.docs.services.s2Text":
-    "Add media, title, category, price, scope and delivery time. A cover image is required; you can add up to five gallery images and one short video. Only categories with an approved verification can be selected.",
+    "Add media, title, category, price, scope and delivery time. A cover image is required; you can add up to five gallery images and one short video. Only categories with an approved verification can be selected. For a one-time service, every package needs a name of 3-100 characters that is unique within the service, a price and a delivery deadline.",
   "provider.docs.services.s3Title": "Schedule the course sessions.",
   "provider.docs.services.s3Text":
     "The session calendar belongs to courses only. For every cohort, click dates in the calendar to schedule one session per day, then set its start and end time. Click the selected date again to remove it, or use the same-time row to apply one time range to every scheduled day before adjusting individual days. The cohort start and end dates follow the timetable. The registration deadline is filled in automatically one day before the start date; you can change it, but it must stay before the course starts. The review step shows the hours per cohort and the total across all cohorts. One-time services are package based with a delivery deadline and have no session calendar.",

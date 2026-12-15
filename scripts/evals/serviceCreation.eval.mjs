@@ -58,12 +58,16 @@ const blankCohort = {
 };
 const blankPackage = { label: "", price: "", deliveryTime: "" };
 
-async function validate(body) {
+async function validateRequest(body) {
   const req = { body: { ...body } };
   for (const rule of createServiceValidator) {
     if (rule && typeof rule.run === "function") await rule.run(req);
   }
-  return validationResult(req).array();
+  return { req, errors: validationResult(req).array() };
+}
+
+async function validate(body) {
+  return (await validateRequest(body)).errors;
 }
 
 const oneTimeBody = (overrides = {}) => ({
@@ -164,6 +168,58 @@ await check("one-time service requires at least one package", async () => {
   assert.ok(errors.every((error) => !error.path.startsWith("timelines")));
 });
 
+await check("one-time service requires a package name", async () => {
+  const errors = await validate(
+    oneTimeBody({
+      variants: JSON.stringify([
+        { label: "   ", price: 89, deliveryTime: 3 },
+      ]),
+    }),
+  );
+  const labelErrors = errors.filter(
+    (error) => error.path === "variants[0].label",
+  );
+  assert.equal(labelErrors.length, 1, JSON.stringify(errors));
+  assert.match(labelErrors[0].msg, /package name is required/i);
+  assert.ok(errors.every((error) => !error.path.startsWith("timelines")));
+});
+
+await check(
+  "one-time service rejects duplicate package names ignoring case and whitespace",
+  async () => {
+    const errors = await validate(
+      oneTimeBody({
+        variants: JSON.stringify([
+          { label: "Basic", price: 89, deliveryTime: 3 },
+          { label: " basic ", price: 99, deliveryTime: 2 },
+        ]),
+      }),
+    );
+    assert.deepEqual(
+      errors.map((error) => error.path),
+      ["variants[1].label"],
+      JSON.stringify(errors),
+    );
+    assert.match(errors[0].msg, /package names must be unique/i);
+  },
+);
+
+await check("one-time service accepts unique package names and trims them", async () => {
+  const { req, errors } = await validateRequest(
+    oneTimeBody({
+      variants: JSON.stringify([
+        { label: "  Basic  ", price: 89, deliveryTime: 3 },
+        { label: "Premium", price: 149, deliveryTime: 1 },
+      ]),
+    }),
+  );
+  assert.deepEqual(errors, []);
+  assert.deepEqual(
+    req.body.variants.map((variant) => variant.label),
+    ["Basic", "Premium"],
+  );
+});
+
 await check("one-time service ignores session calendar and meeting-link fields", async () => {
   const errors = await validate(
     oneTimeBody({
@@ -221,10 +277,37 @@ await check("service wizard omits pause limit and previews uploaded cover", asyn
   assert.ok(!/serviceProfileImage/.test(livePreview));
 });
 
+await check("one-time service ignores leftover duplicate cohorts", async () => {
+  const errors = await validate(
+    oneTimeBody({
+      timelines: JSON.stringify([
+        { ...blankCohort, label: "Spring cohort" },
+        { ...blankCohort, label: " spring cohort " },
+      ]),
+    }),
+  );
+  assert.deepEqual(errors, []);
+});
+
 await check("course creation ignores leftover blank package", async () => {
   const errors = await validate(courseBody());
   assert.deepEqual(errors, []);
 });
+
+await check(
+  "course creation ignores leftover duplicate package names",
+  async () => {
+    const errors = await validate(
+      courseBody({
+        variants: JSON.stringify([
+          { label: "Basic", price: 89, deliveryTime: 3 },
+          { label: " basic ", price: 99, deliveryTime: 2 },
+        ]),
+      }),
+    );
+    assert.deepEqual(errors, []);
+  },
+);
 
 await check("course creation reports only cohort errors", async () => {
   const errors = await validate(

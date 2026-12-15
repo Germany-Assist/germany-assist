@@ -26,6 +26,14 @@ async function createNewVariant(data) {
   const newVariant = await db.Variant.create(data);
   return newVariant;
 }
+async function findActiveVariantLabels(serviceId) {
+  const variants = await db.Variant.findAll({
+    where: { serviceId, isArchived: false },
+    attributes: ["label"],
+    raw: true,
+  });
+  return variants.map((variant) => variant.label);
+}
 async function deleteVariants(options) {
   return await db.Variant.destroy(options);
 }
@@ -36,6 +44,7 @@ const VariantRepository = {
   deleteVariants,
   archiveVariant,
   createNewVariant,
+  findActiveVariantLabels,
   bulkCreateVariants,
   authorizeVariantCreation,
 };

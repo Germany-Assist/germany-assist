@@ -13,6 +13,7 @@ import DropdownMenu from "../DropdownMenu";
 import MediaPicker from "./MediaPicker";
 import PricingFields from "./PricingFields";
 import { isSessionValid } from "../../sessions";
+import { getVariantNameErrorCodes } from "../variantNames";
 import { useT } from "../../../../i18n/index.jsx";
 import {
   DELIVERY_MODES,
@@ -49,6 +50,22 @@ const StepDetails = ({
   const requirements = data.requirements || [""];
   const descriptionLength = (data.description || "").length;
 
+  const variantNameErrors = useMemo(() => {
+    if (!isService) return {};
+    const messageKeys = {
+      required: "service.create.details.variantNameRequired",
+      length: "service.create.details.variantNameLength",
+      duplicate: "service.create.details.variantNameUnique",
+    };
+    const codes = getVariantNameErrorCodes(data.variants);
+    return Object.fromEntries(
+      Object.entries(codes).map(([index, code]) => [
+        index,
+        t(messageKeys[code]),
+      ]),
+    );
+  }, [isService, data.variants, t]);
+
   const errors = useMemo(() => {
     const next = {};
 
@@ -75,6 +92,7 @@ const StepDetails = ({
       if (!variants.length) {
         next.pricing = t("service.create.details.packageRequired");
       } else if (
+        Object.keys(variantNameErrors).length > 0 ||
         variants.some((variant) => {
           const label = String(variant.label || "").trim();
           const price = Number(variant.price);
@@ -166,6 +184,7 @@ const StepDetails = ({
     data.timelines,
     descriptionLength,
     isService,
+    variantNameErrors,
     t,
   ]);
 
@@ -393,6 +412,8 @@ const StepDetails = ({
           data={data}
           onUpdate={onUpdate}
           priceLocked={priceLocked}
+          variantNameErrors={variantNameErrors}
+          showVariantNameErrors={attempted}
         />
         {showError("pricing") && (
           <p className="text-[11.5px] text-red-600">{errors.pricing}</p>

@@ -1,9 +1,17 @@
 import { body } from "express-validator";
 
+const normalizeLabel = (value) =>
+  String(value ?? "")
+    .trim()
+    .toLowerCase();
+
 export const variantValidator = [
   body("serviceId").trim().notEmpty().withMessage("Service ID is required"),
   body("label")
     .trim()
+    .notEmpty()
+    .withMessage("Package name is required")
+    .bail()
     .isLength({ min: 3, max: 100 })
     .withMessage("Package name must be 3-100 characters"),
   body("price").isFloat({ min: 1 }).withMessage("Min price is 1"),
@@ -30,14 +38,22 @@ export const buildVariantsValidator = (condition = null) => {
     field("variants")
       .customSanitizer((value) => {
         if (value === "" || value === null) return undefined;
-        if (typeof value === "string") {
+        let parsed = value;
+        if (typeof parsed === "string") {
           try {
-            return JSON.parse(value);
+            parsed = JSON.parse(parsed);
           } catch {
             return null;
           }
         }
-        return value;
+        if (!Array.isArray(parsed)) return parsed;
+        // Normalise package names once so validation, uniqueness checks and
+        // persistence all see the same trimmed label.
+        return parsed.map((variant) => {
+          if (!variant || typeof variant !== "object") return variant;
+          if (typeof variant.label !== "string") return variant;
+          return { ...variant, label: variant.label.trim() };
+        });
       })
       .custom((value) => {
         if (value === undefined) {
@@ -57,8 +73,27 @@ export const buildVariantsValidator = (condition = null) => {
 
     field("variants.*.label")
       .trim()
+      .notEmpty()
+      .withMessage("Package name is required")
+      .bail()
       .isLength({ min: 3, max: 100 })
-      .withMessage("Package name must be 3-100 characters"),
+      .withMessage("Package name must be 3-100 characters")
+      .bail()
+      .custom((value, { req, path }) => {
+        const index = Number(String(path).match(/\[(\d+)\]/)?.[1]);
+        if (!Number.isInteger(index)) return true;
+        const variants = Array.isArray(req.body.variants)
+          ? req.body.variants
+          : [];
+        const normalized = normalizeLabel(value);
+        const duplicate = variants
+          .slice(0, index)
+          .some((variant) => normalizeLabel(variant?.label) === normalized);
+        if (duplicate) {
+          throw new Error("Package names must be unique");
+        }
+        return true;
+      }),
 
     field("variants.*.price")
       .isFloat({ min: 1 })

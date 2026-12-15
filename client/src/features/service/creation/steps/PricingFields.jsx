@@ -28,7 +28,49 @@ const shiftDateKey = (key, days) => {
  * Service (oneTime) gets packages with a price and a delivery deadline.
  * Course (timeline) gets cohorts with dates and a participant cap.
  */
-const PricingFields = ({ data, onUpdate, priceLocked = false }) => {
+const VariantNameField = ({ index, value, error = "", onChange }) => {
+  const t = useT();
+  const inputId = `variant-label-${index}`;
+  const errorId = `${inputId}-error`;
+
+  return (
+    <div>
+      <label
+        htmlFor={inputId}
+        className="mb-1 block font-mono text-[9.5px] uppercase tracking-[0.08em] text-ink-500"
+      >
+        {t("service.create.details.variantName")}{" "}
+        <span className="text-red-500" aria-hidden="true">
+          *
+        </span>
+      </label>
+      <input
+        id={inputId}
+        type="text"
+        className={`field text-[14px] ${error ? "border-red-400" : ""}`}
+        placeholder={t("service.create.pricing.variantName")}
+        value={value}
+        aria-required="true"
+        aria-invalid={error ? "true" : undefined}
+        aria-describedby={error ? errorId : undefined}
+        onChange={onChange}
+      />
+      {error && (
+        <p id={errorId} className="mt-1 text-[11.5px] text-red-600">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+};
+
+const PricingFields = ({
+  data,
+  onUpdate,
+  priceLocked = false,
+  variantNameErrors = {},
+  showVariantNameErrors = false,
+}) => {
   const t = useT();
   const isService = data.type === "oneTime";
   const items = isService ? data.variants || [] : data.timelines || [];
@@ -130,18 +172,14 @@ const PricingFields = ({ data, onUpdate, priceLocked = false }) => {
         >
           {isService ? (
             <>
-              <div>
-                <label className="mb-1 block font-mono text-[9.5px] uppercase tracking-[0.08em] text-ink-500">
-                  {t("service.create.details.variantName")}
-                </label>
-                <input
-                  type="text"
-                  className="field text-[14px]"
-                  placeholder={t("service.create.pricing.variantName")}
-                  value={item.label}
-                  onChange={(e) => updateItem(index, { label: e.target.value })}
-                />
-              </div>
+              <VariantNameField
+                index={index}
+                value={item.label}
+                error={
+                  showVariantNameErrors ? variantNameErrors[index] || "" : ""
+                }
+                onChange={(e) => updateItem(index, { label: e.target.value })}
+              />
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 flex items-center gap-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-ink-500">

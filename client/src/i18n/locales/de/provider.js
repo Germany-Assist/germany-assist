@@ -1012,7 +1012,7 @@ const messages = {
     "Wähle Leistung hinzufügen und dann Leistung für ein einmaliges Angebot oder Kurs für Termin-Kohorten.",
   "provider.docs.services.s2Title": "Beschreibe das Angebot.",
   "provider.docs.services.s2Text":
-    "Füge Medien, Titel, Kategorie, Preis, Umfang und Lieferzeit hinzu. Ein Titelbild ist erforderlich; zusätzlich sind bis zu fünf Galeriebilder und ein kurzes Video möglich. Wählbar sind nur Kategorien mit freigegebener Verifizierung.",
+    "Füge Medien, Titel, Kategorie, Preis, Umfang und Lieferzeit hinzu. Ein Titelbild ist erforderlich; zusätzlich sind bis zu fünf Galeriebilder und ein kurzes Video möglich. Wählbar sind nur Kategorien mit freigegebener Verifizierung. Bei einer einmaligen Leistung braucht jedes Paket einen Namen mit 3–100 Zeichen, der innerhalb der Leistung eindeutig ist, sowie einen Preis und eine Lieferfrist.",
   "provider.docs.services.s3Title": "Plane die Kurssitzungen.",
   "provider.docs.services.s3Text":
     "Der Sitzungskalender gehört nur zu Kursen. Für jeden Durchgang klickst du im Kalender auf Daten und planst eine Sitzung pro Tag, dann legst du Beginn und Ende fest. Klicke das ausgewählte Datum erneut an, um die Sitzung zu entfernen, oder übernimm mit der Zeile „Gleiche Zeit an jedem Tag“ einen Zeitraum für alle geplanten Tage und passe danach einzelne Tage an. Start- und Enddatum des Durchgangs folgen dem Zeitplan. Die Anmeldefrist wird automatisch einen Tag vor dem Startdatum eingetragen; du kannst sie ändern, sie muss aber vor Kursbeginn liegen. Die Prüfansicht zeigt die Stunden pro Durchgang und die Gesamtsumme über alle Durchgänge. Einmalige Leistungen basieren auf Paketen mit einer Lieferfrist und haben keinen Sitzungskalender.",

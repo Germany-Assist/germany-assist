@@ -229,6 +229,134 @@ describe("E2E: one-time service creation", () => {
     assert.match(byPath["variants[0].deliveryTime"], /0 or more days/);
   });
 
+  it("rejects a one-time service with a missing package name", async () => {
+    const provider = await createProvider({ email: "missing-name@e2e.test" });
+    const subcategory = await firstSubcategory();
+    await approveCategory(provider, subcategory);
+
+    const res = await request(app)
+      .post("/api/service/provider")
+      .set("Authorization", `Bearer ${provider.token}`)
+      .field(
+        oneTimeForm(subcategory, {
+          variants: JSON.stringify([
+            { label: "   ", price: 89, deliveryTime: 3 },
+          ]),
+        }),
+      );
+
+    assert.equal(res.status, 422, JSON.stringify(res.body));
+    const errors = fieldErrors(res);
+    const labelErrors = errors.filter(
+      (error) => error.path === "variants[0].label",
+    );
+    assert.equal(labelErrors.length, 1, JSON.stringify(errors));
+    assert.match(labelErrors[0].msg, /package name is required/i);
+    assert.ok(errors.every((error) => !error.path.startsWith("timelines")));
+  });
+
+  it("rejects duplicate package names ignoring case and whitespace", async () => {
+    const provider = await createProvider({ email: "duplicate-names@e2e.test" });
+    const subcategory = await firstSubcategory();
+    await approveCategory(provider, subcategory);
+
+    const res = await request(app)
+      .post("/api/service/provider")
+      .set("Authorization", `Bearer ${provider.token}`)
+      .field(
+        oneTimeForm(subcategory, {
+          variants: JSON.stringify([
+            { label: "Basic call", price: 89, deliveryTime: 3 },
+            { label: " basic CALL ", price: 99, deliveryTime: 2 },
+          ]),
+        }),
+      );
+
+    assert.equal(res.status, 422, JSON.stringify(res.body));
+    const errors = fieldErrors(res);
+    assert.equal(errors.length, 1, JSON.stringify(errors));
+    assert.equal(errors[0].path, "variants[1].label");
+    assert.match(errors[0].msg, /package names must be unique/i);
+  });
+
+  it("trims stored package names when creating a one-time service", async () => {
+    const provider = await createProvider({ email: "trimmed-names@e2e.test" });
+    const subcategory = await firstSubcategory();
+    await approveCategory(provider, subcategory);
+
+    const res = await request(app)
+      .post("/api/service/provider")
+      .set("Authorization", `Bearer ${provider.token}`)
+      .field(
+        oneTimeForm(subcategory, {
+          variants: JSON.stringify([
+            { label: "  Basic call  ", price: 89, deliveryTime: 3 },
+            { label: "Premium call", price: 129, deliveryTime: 1 },
+          ]),
+        }),
+      );
+
+    assert.equal(res.status, 201, JSON.stringify(res.body));
+    const serviceId = hashIdUtil.hashIdDecode(res.body.data.id);
+    const variants = await db.Variant.findAll({
+      where: { serviceId },
+      order: [["id", "ASC"]],
+    });
+    assert.deepEqual(
+      variants.map((variant) => variant.label),
+      ["Basic call", "Premium call"],
+    );
+  });
+
+  it("rejects blank and duplicate package names when editing a one-time service", async () => {
+    const provider = await createProvider({
+      email: "update-invalid-names@e2e.test",
+    });
+    const subcategory = await firstSubcategory();
+    await approveCategory(provider, subcategory);
+
+    const created = await request(app)
+      .post("/api/service/provider")
+      .set("Authorization", `Bearer ${provider.token}`)
+      .field(oneTimeForm(subcategory, { status: "draft" }));
+    assert.equal(created.status, 201, JSON.stringify(created.body));
+
+    const blankRes = await request(app)
+      .put(`/api/service/provider/services/update/${created.body.data.id}`)
+      .set("Authorization", `Bearer ${provider.token}`)
+      .field(
+        oneTimeForm(subcategory, {
+          variants: JSON.stringify([
+            { label: "   ", price: 89, deliveryTime: 3 },
+          ]),
+        }),
+      );
+
+    assert.equal(blankRes.status, 422, JSON.stringify(blankRes.body));
+    const blankErrors = fieldErrors(blankRes);
+    assert.equal(blankErrors.length, 1, JSON.stringify(blankErrors));
+    assert.equal(blankErrors[0].path, "variants[0].label");
+    assert.match(blankErrors[0].msg, /package name is required/i);
+
+    const duplicateRes = await request(app)
+      .put(`/api/service/provider/services/update/${created.body.data.id}`)
+      .set("Authorization", `Bearer ${provider.token}`)
+      .field(
+        oneTimeForm(subcategory, {
+          variants: JSON.stringify([
+            { label: "Premium call", price: 129, deliveryTime: 1 },
+            { label: " premium CALL ", price: 89, deliveryTime: 3 },
+          ]),
+        }),
+      );
+
+    assert.equal(duplicateRes.status, 422, JSON.stringify(duplicateRes.body));
+    const duplicateErrors = fieldErrors(duplicateRes);
+    assert.equal(duplicateErrors.length, 1, JSON.stringify(duplicateErrors));
+    assert.equal(duplicateErrors[0].path, "variants[1].label");
+    assert.match(duplicateErrors[0].msg, /package names must be unique/i);
+  });
+
   it("requires at least one package for a one-time service", async () => {
     const provider = await createProvider({ email: "empty-variants@e2e.test" });
     const subcategory = await firstSubcategory();
@@ -301,7 +429,7 @@ describe("E2E: one-time service creation", () => {
         oneTimeForm(subcategory, {
           title: "Updated relocation kickoff call",
           variants: JSON.stringify([
-            { label: "Premium call", price: 129, deliveryTime: 1 },
+            { label: "  Premium call  ", price: 129, deliveryTime: 1 },
             { label: "Standard call", price: 89, deliveryTime: 3 },
           ]),
           sessions: JSON.stringify([
@@ -326,6 +454,66 @@ describe("E2E: one-time service creation", () => {
       ["Premium call", "Standard call"],
     );
     assert.equal(await db.Timeline.count({ where: { serviceId } }), 0);
+  });
+});
+
+describe("E2E: standalone variant creation on a one-time service", () => {
+  it("requires a trimmed unique package name against active variants", async () => {
+    const provider = await createProvider({
+      email: "variant-create@e2e.test",
+    });
+    const subcategory = await firstSubcategory();
+    await approveCategory(provider, subcategory);
+
+    const created = await request(app)
+      .post("/api/service/provider")
+      .set("Authorization", `Bearer ${provider.token}`)
+      .field(oneTimeForm(subcategory, { status: "draft" }));
+    assert.equal(created.status, 201, JSON.stringify(created.body));
+
+    const serviceId = created.body.data.id;
+    const payload = {
+      serviceId,
+      label: "  Standard CALL ",
+      price: 99,
+      deliveryTime: 2,
+    };
+
+    const duplicate = await request(app)
+      .post("/api/service/variant/provider/createNewVariant")
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send(payload);
+    assert.equal(duplicate.status, 422, JSON.stringify(duplicate.body));
+    assert.match(
+      String(duplicate.body.message),
+      /package names must be unique/i,
+    );
+
+    const invalid = await request(app)
+      .post("/api/service/variant/provider/createNewVariant")
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({ ...payload, label: "   " });
+    assert.equal(invalid.status, 422, JSON.stringify(invalid.body));
+    assert.ok(
+      fieldErrors(invalid).some(
+        (error) => error.path === "label" && /required/i.test(error.msg),
+      ),
+      JSON.stringify(invalid.body),
+    );
+
+    const valid = await request(app)
+      .post("/api/service/variant/provider/createNewVariant")
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({ ...payload, label: " Premium call " });
+    assert.equal(valid.status, 201, JSON.stringify(valid.body));
+
+    const variant = await db.Variant.findOne({
+      where: {
+        serviceId: hashIdUtil.hashIdDecode(serviceId),
+        label: "Premium call",
+      },
+    });
+    assert.ok(variant);
   });
 });
 

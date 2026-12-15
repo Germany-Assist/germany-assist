@@ -28,7 +28,16 @@ async function archiveVariant(providerId, variantId) {
   return result;
 }
 async function createNewVariant(providerId, body) {
-  const { deliveryTime, label, price } = body;
+  const { deliveryTime, price } = body;
+  const label = String(body.label ?? "").trim();
+  if (!label) {
+    throw new AppError(
+      422,
+      "Package name is required",
+      true,
+      "Package name is required",
+    );
+  }
   const serviceId = hashIdUtil.hashIdDecode(body.serviceId);
   const data = {
     deliveryTime,
@@ -87,6 +96,24 @@ async function createNewVariant(providerId, body) {
       "Packages cannot be added after a purchase",
       true,
       "Packages cannot be added after a purchase",
+    );
+  }
+  const existingLabels =
+    await variantRepository.findActiveVariantLabels(serviceId);
+  const normalizedLabel = label.toLowerCase();
+  if (
+    existingLabels.some(
+      (existingLabel) =>
+        String(existingLabel ?? "")
+          .trim()
+          .toLowerCase() === normalizedLabel,
+    )
+  ) {
+    throw new AppError(
+      422,
+      "Package names must be unique",
+      true,
+      "Package names must be unique",
     );
   }
   const result = await variantRepository.createNewVariant(data);

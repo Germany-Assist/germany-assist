@@ -370,6 +370,11 @@ const messages = {
   "service.create.details.cohortsHint":
     "أضف الدفعة الأولى ثم اختر أيام التدريس في التقويم. يمكنك إضافة دفعات أخرى بعد اعتماد العرض.",
   "service.create.details.variantName": "اسم الخيار",
+  "service.create.details.variantNameRequired": "اسم الباقة مطلوب.",
+  "service.create.details.variantNameLength":
+    "يجب أن يتكون اسم الباقة من 3 إلى 100 حرف.",
+  "service.create.details.variantNameUnique":
+    "يجب أن تكون أسماء الباقات فريدة ضمن الخدمة.",
   "service.create.details.cohortName": "اسم الجدول الزمني",
   "service.create.details.price": "السعر (€)",
   "service.create.details.deadline": "مدة التسليم (أيام)",
