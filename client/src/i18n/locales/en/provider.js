@@ -196,7 +196,8 @@ const messages = {
   "provider.messages.loadingThread": "Loading messages…",
   "provider.messages.emptyThread":
     "No messages yet. Say hello to set expectations early.",
-  "provider.messages.seen": " · seen",
+  "provider.messages.sent": "Sent",
+  "provider.messages.seen": "Seen",
   "provider.messages.placeholder": "Write a message…",
   "provider.messages.orderLinked": "Order linked",
   "provider.messages.generalEnquiry": "General enquiry",
@@ -1078,10 +1079,10 @@ const messages = {
     "Order and service context, files and calls stay in one conversation.",
   "provider.docs.messages.s1Title": "Open the right thread.",
   "provider.docs.messages.s1Text":
-    "Search clients or open a conversation from an order, a timeline or a service page. The order or service badge and its card keep the context visible.",
+    "Search clients or open a conversation from an order, a timeline or a service page. The order or service badge and its card keep the context visible; select the linked order number or View order to open that order.",
   "provider.docs.messages.s2Title": "Reply with files.",
   "provider.docs.messages.s2Text":
-    "Write up to 1000 characters, attach up to five files, then send. Enter sends the message.",
+    "Write up to 1000 characters, attach up to five files, then send. Enter sends the message. Attachments download from the message bubble, and your messages show Sent until the other participant reads them, then Seen.",
   "provider.docs.messages.s3Title": "Call from the thread.",
   "provider.docs.messages.s3Text":
     "The phone button starts an in-browser call, and the call is logged in the same conversation.",
@@ -1675,7 +1676,7 @@ const messages = {
   "provider.docs.verification.s4Title": "Read category summaries.",
   "provider.docs.verification.s4Text": "A category with several credentials shows a count per status (for example approved and under review) instead of collapsing them into one status. The upload form lists the credential options from the server's current catalogue for the selected category, so only valid credentials can be chosen.",
   "provider.docs.messages.s5Title": "Follow live updates.",
-  "provider.docs.messages.s5Text": "Open conversations update live when a new message arrives, unread counters clear when the thread is open, and Seen on your own messages updates when the other participant reads the thread. If the live connection drops the page refreshes periodically. Cohort chats show the sender's name and avatar for other members; one-to-one chats keep the participant header.",
+  "provider.docs.messages.s5Text": "Your own messages align on the right and client replies on the left. Open conversations update live when a new message arrives, unread counters clear when the thread is open, and your own messages show Sent until the other participant reads the thread, then Seen. If the live connection drops the page refreshes periodically. Cohort chats show the sender's name and avatar for other members; one-to-one chats keep the participant header.",
   "provider.docs.timeline.s5Title": "Check attachment rules.",
   "provider.docs.timeline.s5Text": "Updates accept up to 6 PNG/JPG/WebP images (3 MB each), 2 MP4/WebM/MOV videos (15 MB each) and 3 PDF documents (3 MB each). Comments accept up to 4 images (3 MB each), 1 video (15 MB) and 2 PDFs (3 MB each). Invalid or excess files are rejected inline next to the composer before posting. Deleting a comment also removes all nested replies beneath it.",
 };

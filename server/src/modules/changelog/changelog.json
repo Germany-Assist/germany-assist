@@ -2,6 +2,62 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "provider-client-chat-fixes",
+      "date": "2026-12-15",
+      "type": "fix",
+      "title": "Fix provider and client chat messages, downloads and order links",
+      "summary": "Service provider chats now separate your own messages from client replies like the client dashboard, show delivery state, download attachments reliably and open the linked order.",
+      "highlights": [
+        "Your own chat messages align on the right and client replies on the left in provider order conversations.",
+        "Outgoing messages show Sent until the other participant reads them, then Seen.",
+        "Uploaded chat documents download through a signed link from both the provider and client dashboards.",
+        "The linked order number and View order action open the order detail page."
+      ],
+      "where": [
+        {
+          "label": "Messages",
+          "to": "/dashboard/messages"
+        },
+        {
+          "label": "Order detail",
+          "to": "/dashboard/orders/:orderId"
+        }
+      ],
+      "actors": [
+        "client",
+        "service_provider_root",
+        "service_provider_rep"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Provider messages page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/Messages.jsx"
+        },
+        {
+          "label": "Client messages page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/client/ClientMessages.jsx"
+        },
+        {
+          "label": "Chat attachment signing",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/utils/attachment.util.js"
+        },
+        {
+          "label": "Signed media downloads",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/media/media.controller.js"
+        },
+        {
+          "label": "Chat provider and client E2E tests",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/e2e/chat-provider-client.spec.js"
+        }
+      ]
+    },
+    {
       "id": "review-request-on-order-completion",
       "date": "2026-12-15",
       "type": "feature",

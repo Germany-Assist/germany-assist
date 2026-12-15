@@ -1,7 +1,8 @@
 import path from "node:path";
 import { v4 as uuidv4 } from "uuid";
 import { AppError } from "./error.class.js";
-import s3Utils, { generateDownloadUrl } from "../configs/s3Configs.js";
+import s3Utils from "../configs/s3Configs.js";
+import { createAttachmentToken } from "./mediaToken.util.js";
 
 /**
  * Shared attachment helpers for features that let users upload files
@@ -153,10 +154,20 @@ export async function uploadAttachments(prefix, files) {
 
 export async function serializeAttachment(attachment) {
   if (!attachment) return attachment;
-  if (attachment.url) return attachment;
-  if (!attachment.key) return { ...attachment, url: null };
+  if (!attachment.key) {
+    return attachment.url ? attachment : { ...attachment, url: null };
+  }
   try {
-    return { ...attachment, url: await generateDownloadUrl(attachment.key) };
+    const token = createAttachmentToken({
+      key: attachment.key,
+      name: attachment.name,
+      mimeType: attachment.mimeType,
+      mediaType: attachment.mediaType,
+    });
+    return {
+      ...attachment,
+      url: `/api/media/attachment/${encodeURIComponent(token)}`,
+    };
   } catch {
     return { ...attachment, url: null };
   }

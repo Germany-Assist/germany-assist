@@ -9,6 +9,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { jwtDecode } from "jwt-decode";
 import {
   Send,
+  CheckCheck,
   RefreshCw,
   Search,
   Inbox,
@@ -108,13 +109,27 @@ function OrderContextCard({ order, compact = false, t }) {
           flexWrap: "wrap",
         }}
       >
-        <ShoppingBag size={compact ? 11 : 13} color={C.blue} />
-        <strong style={{ color: C.text }}>#{order.orderId}</strong>
-        <span style={{ color: C.text, fontWeight: 600 }}>
-          {order.serviceTitle ||
-            t?.("provider.messages.orderContext.service", "Service") ||
-            "Service"}
-        </span>
+        <Link
+          to={`/dashboard/orders/${order.orderId}`}
+          className="hover:underline"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "6px",
+            color: C.text,
+            textDecoration: "none",
+            minWidth: 0,
+          }}
+        >
+          <ShoppingBag size={compact ? 11 : 13} color={C.blue} />
+          <strong>#{order.orderId}</strong>
+          <span style={{ fontWeight: 600 }}>
+            {order.serviceTitle ||
+              t?.("provider.messages.orderContext.service", "Service") ||
+              "Service"}
+          </span>
+          <ExternalLink size={11} style={{ flexShrink: 0, opacity: 0.7 }} />
+        </Link>
         {order.optionLabel && (
           <span style={{ color: C.muted }}>· {order.optionLabel}</span>
         )}
@@ -225,12 +240,21 @@ function ServiceContextCard({ service, order, t, compact = false }) {
               alignItems: "center",
             }}
           >
-            <span
-              style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}
+            <Link
+              to={`/dashboard/orders/${order.orderId}`}
+              className="hover:underline"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "4px",
+                color: C.text,
+                textDecoration: "none",
+              }}
             >
               <ShoppingBag size={compact ? 10 : 12} />
-              <strong style={{ color: C.text }}>#{order.orderId}</strong>
-            </span>
+              <strong>#{order.orderId}</strong>
+              <ExternalLink size={10} style={{ opacity: 0.7 }} />
+            </Link>
             <span
               style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}
             >
@@ -309,7 +333,7 @@ function AttachmentList({ attachments, mine, t }) {
               key={attachment.id || attachment.key || attachment.name}
               href={attachment.url}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               title={attachment.name}
               style={{ display: "block", lineHeight: 0 }}
             >
@@ -332,8 +356,8 @@ function AttachmentList({ attachments, mine, t }) {
           <a
             key={attachment.id || attachment.key || attachment.name}
             href={attachment.url || undefined}
-            target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
+            download={attachment.name || undefined}
             style={{
               display: "flex",
               alignItems: "center",
@@ -451,13 +475,21 @@ export default function Messages() {
   const currentUserIdRef = useRef(null);
 
   const currentUserId = useMemo(() => {
-    if (profile?.id != null) return profile.id;
-    if (!accessToken) return null;
-    try {
-      return jwtDecode(accessToken)?.id ?? null;
-    } catch {
-      return null;
+    // The profile id is hash-encoded for display, while message senderIds are
+    // numeric user ids from the token. Always prefer the numeric token id so
+    // the current user's own messages render on the sent side.
+    if (accessToken) {
+      try {
+        const tokenId = jwtDecode(accessToken)?.id;
+        if (tokenId != null) return tokenId;
+      } catch {
+        // Fall through to a numeric profile id when the token is unreadable.
+      }
     }
+    if (profile?.id != null && /^\d+$/.test(String(profile.id))) {
+      return profile.id;
+    }
+    return null;
   }, [accessToken, profile?.id]);
 
   useEffect(() => {
@@ -902,7 +934,10 @@ export default function Messages() {
       : activeParticipant?.name ||
         activeParticipant?.email ||
         t("provider.messages.conversation");
-  const messages = active?.conversation || [];
+  const messages = useMemo(() => {
+    const list = active?.conversation || [];
+    return [...list].sort((a, b) => Number(a.timestamp) - Number(b.timestamp));
+  }, [active]);
   const showSenderIdentity =
     active?.context === "timeline" || (active?.participants || []).length > 1;
 
@@ -1398,6 +1433,9 @@ export default function Messages() {
                         return (
                           <div
                             key={message.id}
+                            data-testid="chat-message"
+                            data-message-id={message.id}
+                            data-mine={mine ? "true" : "false"}
                             style={{
                               display: "flex",
                               gap: "7px",
@@ -1481,8 +1519,12 @@ export default function Messages() {
                                 />
                                 <div
                                   style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "flex-end",
+                                    gap: "4px",
                                     fontSize: "9.5px",
-                                    opacity: 0.7,
+                                    opacity: 0.75,
                                     marginTop: "4px",
                                     textAlign: "right",
                                   }}
@@ -1495,9 +1537,23 @@ export default function Messages() {
                                         minute: "2-digit",
                                       })
                                     : ""}
-                                  {mine && message.seen
-                                    ? t("provider.messages.seen")
-                                    : ""}
+                                  {mine && (
+                                    <span
+                                      style={{
+                                        display: "inline-flex",
+                                        alignItems: "center",
+                                        gap: "2px",
+                                      }}
+                                    >
+                                      <CheckCheck
+                                        size={12}
+                                        aria-hidden="true"
+                                      />
+                                      {message.seen
+                                        ? t("provider.messages.seen")
+                                        : t("provider.messages.sent")}
+                                    </span>
+                                  )}
                                 </div>
                               </div>
                             </div>

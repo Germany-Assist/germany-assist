@@ -4,14 +4,14 @@ const mockImage = (fill) =>
   `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Crect width='1200' height='800' fill='%23${fill}'/%3E%3C/svg%3E`;
 
 // jwt-decode only reads the payload; the signature is irrelevant for tests.
-const mockToken = (() => {
+const buildMockToken = (id = 1) => {
   const header = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" }))
     .toString("base64url");
   const payload = Buffer.from(
-    JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 60 * 60, id: 1 }),
+    JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 60 * 60, id }),
   ).toString("base64url");
   return `${header}.${payload}.test-signature`;
-})();
+};
 
 export const clientProfile = {
   id: 2,
@@ -1308,6 +1308,7 @@ export async function installApiMocks(page, options = {}) {
   const role = options.role || "guest";
   const twoFactor = Boolean(options.twoFactor);
   const profile = { ...profileForRole(role) };
+  const sessionToken = buildMockToken(profile.id);
   const isProvider = role === "provider" || role === "provider_rep";
   const notificationItems = options.notifications
     ? options.notifications.map((item) => ({ ...item }))
@@ -1365,7 +1366,7 @@ export async function installApiMocks(page, options = {}) {
       const guest = role === "guest" || options.authenticated === false;
       return guest
         ? json(route, { message: "no session" }, 401)
-        : json(route, { accessToken: mockToken });
+        : json(route, { accessToken: sessionToken });
     }
     if (path === "/auth/profile") {
       return role === "guest" ? json(route, { message: "no session" }, 401) : json(route, profile);
@@ -1378,10 +1379,10 @@ export async function installApiMocks(page, options = {}) {
           email: profile.email,
         });
       }
-      return json(route, { user: profile, accessToken: mockToken });
+      return json(route, { user: profile, accessToken: sessionToken });
     }
     if (path === "/auth/login/2fa" && method === "POST") {
-      return json(route, { user: profile, accessToken: mockToken });
+      return json(route, { user: profile, accessToken: sessionToken });
     }
     if (path === "/auth/logout") return json(route, { success: true });
 

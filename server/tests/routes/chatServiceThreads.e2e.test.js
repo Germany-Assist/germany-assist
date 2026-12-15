@@ -1,8 +1,10 @@
 import { describe, it, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
 import request from "supertest";
+import sinon from "sinon";
 
 import { app } from "../../src/app.js";
+import s3Utils, { s3 } from "../../src/configs/s3Configs.js";
 import { initDatabase } from "../../src/database/migrateAndSeed.js";
 import db from "../../src/database/index.js";
 import { sequelize } from "../../src/configs/database.js";
@@ -344,6 +346,101 @@ describe("E2E: service-linked pre-sale enquiries", () => {
 });
 
 describe("E2E: purchase-gated order threads", () => {
+  it("serves uploaded chat documents through signed attachment links and tracks seen state", async () => {
+    const provider = await createProvider({ email: "file-provider@e2e.test" });
+    const client = await createClient({ email: "file-client@e2e.test" });
+    const { service, option } = await createService({
+      provider,
+      title: "One-time document service",
+    });
+    const order = await createOrder({ provider, client, service, option });
+    const orderHash = hashIdUtil.hashIdEncode(order.id);
+
+    const started = await request(app)
+      .post(`/api/chat/conversations/order/${orderHash}`)
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(started.status, 201);
+
+    const uploadStub = sinon.stub(s3Utils, "uploadFilesToS3").resolves();
+    const fixturePdf = "%PDF-1.4 fixture";
+    const sendStub = sinon.stub(s3, "send").resolves({
+      ContentType: "application/pdf",
+      ContentLength: Buffer.byteLength(fixturePdf),
+      AcceptRanges: "bytes",
+      Body: {
+        transformToByteArray: async () => Buffer.from(fixturePdf),
+      },
+    });
+    try {
+      const sent = await request(app)
+        .post(`/api/chat/conversations/${started.body.id}/messages`)
+        .set("Authorization", `Bearer ${client.token}`)
+        .field("body", "Checklist attached")
+        .attach("files", Buffer.from("%PDF-1.4 fixture"), {
+          filename: "checklist.pdf",
+          contentType: "application/pdf",
+        });
+      assert.equal(sent.status, 201, JSON.stringify(sent.body));
+      assert.equal(sent.body.senderId, client.user.id);
+      assert.equal(sent.body.attachments.length, 1);
+      const attachment = sent.body.attachments[0];
+      assert.equal(attachment.name, "checklist.pdf");
+      assert.equal(attachment.mediaType, "document");
+      assert.match(attachment.url, /^\/api\/media\/attachment\//);
+
+      const providerView = await request(app)
+        .get(`/api/chat/conversations/${started.body.id}`)
+        .set("Authorization", `Bearer ${provider.token}`);
+      assert.equal(providerView.status, 200);
+      const providerMessage = providerView.body.conversation.find(
+        (message) => message.id === sent.body.id,
+      );
+      assert.ok(providerMessage);
+      assert.equal(providerMessage.senderId, client.user.id);
+      assert.equal(providerMessage.sender.name, "Cora Client");
+      assert.equal(providerMessage.attachments[0].url, attachment.url);
+
+      const download = await request(app).get(attachment.url);
+      assert.equal(download.status, 200);
+      assert.match(download.headers["content-type"], /application\/pdf/);
+      assert.match(
+        download.headers["content-disposition"],
+        /attachment; filename="checklist\.pdf"/,
+      );
+
+      const invalidToken = await request(app).get(
+        "/api/media/attachment/not-a-token",
+      );
+      assert.equal(invalidToken.status, 403);
+
+      const reply = await request(app)
+        .post(`/api/chat/conversations/${started.body.id}/messages`)
+        .set("Authorization", `Bearer ${provider.token}`)
+        .send({ body: "Checklist received" });
+      assert.equal(reply.status, 201);
+      assert.equal(reply.body.senderId, provider.user.id);
+      assert.equal(reply.body.seen, false);
+
+      const seen = await request(app)
+        .post(`/api/chat/conversations/${started.body.id}/seen`)
+        .set("Authorization", `Bearer ${client.token}`);
+      assert.equal(seen.status, 200);
+
+      const providerAfter = await request(app)
+        .get(`/api/chat/conversations/${started.body.id}`)
+        .set("Authorization", `Bearer ${provider.token}`);
+      assert.equal(providerAfter.status, 200);
+      const providerReply = providerAfter.body.conversation.find(
+        (message) => message.id === reply.body.id,
+      );
+      assert.ok(providerReply);
+      assert.equal(providerReply.seen, true);
+    } finally {
+      uploadStub.restore();
+      sendStub.restore();
+    }
+  });
+
   it("keeps order threads limited to the buyer and the selling provider", async () => {
     const provider = await createProvider({ email: "order-provider@e2e.test" });
     const otherProvider = await createProvider({

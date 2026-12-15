@@ -201,7 +201,8 @@ const messages = {
   "provider.messages.loadingThread": "Nachrichten werden geladen…",
   "provider.messages.emptyThread":
     "Noch keine Nachrichten. Sag Hallo, um Erwartungen früh zu klären.",
-  "provider.messages.seen": " · gesehen",
+  "provider.messages.sent": "Gesendet",
+  "provider.messages.seen": "Gesehen",
   "provider.messages.placeholder": "Nachricht schreiben…",
   "provider.messages.orderLinked": "Bestellung verknüpft",
   "provider.messages.generalEnquiry": "Allgemeine Anfrage",
@@ -1104,10 +1105,10 @@ const messages = {
     "Bestell- und Servicekontext, Dateien und Anrufe bleiben in einem Gespräch.",
   "provider.docs.messages.s1Title": "Öffne den richtigen Thread.",
   "provider.docs.messages.s1Text":
-    "Suche Kunden oder öffne ein Gespräch aus einer Bestellung, einem Zeitplan oder einer Leistungsseite. Bestell- oder Service-Badge und die zugehörige Karte halten den Kontext sichtbar.",
+    "Suche Kunden oder öffne ein Gespräch aus einer Bestellung, einem Zeitplan oder einer Leistungsseite. Bestell- oder Service-Badge und die zugehörige Karte halten den Kontext sichtbar; wähle die verknüpfte Bestellnummer oder Bestellung ansehen, um die Bestellung zu öffnen.",
   "provider.docs.messages.s2Title": "Antworte mit Dateien.",
   "provider.docs.messages.s2Text":
-    "Schreibe bis zu 1000 Zeichen, hänge bis zu fünf Dateien an und sende. Enter sendet die Nachricht.",
+    "Schreibe bis zu 1000 Zeichen, hänge bis zu fünf Dateien an und sende. Enter sendet die Nachricht. Anhänge lassen sich aus der Nachricht herunterladen, und deine Nachrichten zeigen Gesendet, bis der andere Teilnehmer sie liest, danach Gesehen.",
   "provider.docs.messages.s3Title": "Rufe aus dem Thread an.",
   "provider.docs.messages.s3Text":
     "Die Telefontaste startet einen Anruf im Browser; der Anruf wird im selben Gespräch protokolliert.",
@@ -1705,7 +1706,7 @@ const messages = {
   "provider.docs.verification.s4Title": "Kategorie-Übersichten lesen.",
   "provider.docs.verification.s4Text": "Eine Kategorie mit mehreren Nachweisen zeigt eine Anzahl je Status (z. B. genehmigt und in Prüfung), statt sie zu einem Status zusammenzufassen. Das Upload-Formular listet die Nachweisoptionen aus dem aktuellen Server-Katalog für die gewählte Kategorie, sodass nur gültige Nachweise gewählt werden können.",
   "provider.docs.messages.s5Title": "Folge Live-Aktualisierungen.",
-  "provider.docs.messages.s5Text": "Offene Gespräche aktualisieren sich live, wenn eine neue Nachricht ankommt, ungelesene Zähler werden beim geöffneten Thread geleert, und Gesehen an deinen eigenen Nachrichten aktualisiert sich, wenn der andere Teilnehmer den Thread liest. Fällt die Live-Verbindung aus, aktualisiert die Seite regelmäßig. Kohorten-Chats zeigen Name und Avatar des Absenders bei anderen Mitgliedern; Einzelchats behalten die Teilnehmerkopfzeile.",
+  "provider.docs.messages.s5Text": "Deine eigenen Nachrichten stehen rechts, Antworten des Kunden links. Offene Gespräche aktualisieren sich live, wenn eine neue Nachricht ankommt, ungelesene Zähler werden beim geöffneten Thread geleert, und deine eigenen Nachrichten zeigen Gesendet, bis der andere Teilnehmer den Thread liest, danach Gesehen. Fällt die Live-Verbindung aus, aktualisiert die Seite regelmäßig. Kohorten-Chats zeigen Name und Avatar des Absenders bei anderen Mitgliedern; Einzelchats behalten die Teilnehmerkopfzeile.",
   "provider.docs.timeline.s5Title": "Prüfe die Anhangsregeln.",
   "provider.docs.timeline.s5Text": "Updates akzeptieren bis zu 6 PNG/JPG/WebP-Bilder (je 3 MB), 2 MP4/WebM/MOV-Videos (je 15 MB) und 3 PDF-Dokumente (je 3 MB). Kommentare akzeptieren bis zu 4 Bilder (je 3 MB), 1 Video (15 MB) und 2 PDFs (je 3 MB). Ungültige oder überzählige Dateien werden vor dem Senden direkt neben dem Eingabefeld abgelehnt. Das Löschen eines Kommentars entfernt auch alle verschachtelten Antworten darunter.",
 };

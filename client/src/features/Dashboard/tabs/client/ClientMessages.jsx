@@ -82,7 +82,7 @@ function MessageAttachments({ attachments, own, t }) {
               key={attachment.id || attachment.key || attachment.name}
               href={attachment.url}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="block"
               title={attachment.name}
             >
@@ -98,8 +98,8 @@ function MessageAttachments({ attachments, own, t }) {
           <a
             key={attachment.id || attachment.key || attachment.name}
             href={attachment.url || undefined}
-            target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
+            download={attachment.name || undefined}
             className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs ${
               own
                 ? "border-white/20 bg-white/10 text-white"
@@ -777,6 +777,9 @@ export default function ClientMessages() {
                               message.id ||
                               `${message.timestamp}-${message.body}`
                             }
+                            data-testid="chat-message"
+                            data-message-id={message.id}
+                            data-mine={own ? "true" : "false"}
                             className={`flex ${own ? "justify-end" : "justify-start"}`}
                           >
                             <div
