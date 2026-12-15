@@ -957,6 +957,12 @@
   visibility: visible;
   transform: translate(-50%, 0);
 }
+.ga-action-tip.is-dismissed:hover .ga-action-tip__bubble,
+.ga-action-tip.is-dismissed:focus-within .ga-action-tip__bubble {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -4px);
+}
 @media (hover: none) {
   .ga-action-tip:hover .ga-action-tip__bubble {
     opacity: 0;

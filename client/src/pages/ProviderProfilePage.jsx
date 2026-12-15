@@ -239,11 +239,9 @@ export default function ProviderProfilePage() {
                       {t("common.retry")}
                     </Button>
                   )}
-                  <Link to="/services">
-                    <Button variant="secondary" icon={ArrowLeft}>
-                      {t("public.provider.backToServices", "Back to services")}
-                    </Button>
-                  </Link>
+                  <Button to="/services" variant="secondary" icon={ArrowLeft}>
+                    {t("public.provider.backToServices", "Back to services")}
+                  </Button>
                 </div>
               }
             />

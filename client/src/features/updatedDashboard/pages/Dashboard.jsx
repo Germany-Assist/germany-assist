@@ -147,6 +147,7 @@ export default function Dashboard() {
   const [events, setEvents] = useState(null);
   const [badges, setBadges] = useState([]);
   const [actionTipOpen, setActionTipOpen] = useState(false);
+  const [actionTipDismissed, setActionTipDismissed] = useState(false);
   const actionTipRef = useRef(null);
   const loadRequestRef = useRef(0);
 
@@ -154,6 +155,7 @@ export default function Dashboard() {
     if (!actionTipOpen) return undefined;
     const close = () => {
       setActionTipOpen(false);
+      setActionTipDismissed(true);
       if (
         actionTipRef.current?.contains(document.activeElement) &&
         typeof document.activeElement.blur === "function"
@@ -604,8 +606,9 @@ export default function Dashboard() {
               >
                 {t("provider.dashboard.actionNeeded")}
                 <span
-                  className={`ga-action-tip${actionTipOpen ? " is-open" : ""}`}
+                  className={`ga-action-tip${actionTipOpen ? " is-open" : ""}${actionTipDismissed ? " is-dismissed" : ""}`}
                   ref={actionTipRef}
+                  onPointerLeave={() => setActionTipDismissed(false)}
                 >
                   <button
                     type="button"
@@ -618,8 +621,10 @@ export default function Dashboard() {
                     onClick={() => {
                       if (actionTipOpen) {
                         setActionTipOpen(false);
+                        setActionTipDismissed(true);
                         document.activeElement?.blur?.();
                       } else {
+                        setActionTipDismissed(false);
                         setActionTipOpen(true);
                       }
                     }}
