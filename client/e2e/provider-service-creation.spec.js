@@ -60,6 +60,9 @@ async function fillOneTimeServiceWizard(page) {
   await page.getByRole("button", { name: /^service/i }).first().click();
   await page.getByRole("button", { name: /^continue/i }).first().click();
 
+  await expect(page.getByText(/session calendar/i)).toHaveCount(0);
+  await expect(page.getByPlaceholder(/meet\.example\.com/i)).toHaveCount(0);
+
   await page
     .locator('input[type="file"][accept="image/*"]')
     .first()
@@ -84,17 +87,6 @@ async function fillOneTimeServiceWizard(page) {
   await page.getByPlaceholder(/variant name/i).fill("Standard call");
   await page.locator('input[type="number"][placeholder="€ 0"]').first().fill("89");
   await page.getByPlaceholder(/e\.g\. 3/i).fill("3");
-
-  const calendar = page
-    .getByRole("group", { name: /session calendar/i })
-    .first();
-  await calendar.locator("[data-date]").first().click();
-  await expect(
-    page.getByText(/1 session · 1 h total/i).first(),
-  ).toBeVisible();
-  await page
-    .getByPlaceholder(/meet\.example\.com/i)
-    .fill("https://meet.example.com/kickoff");
 
   await page
     .locator("#listing-description")
@@ -136,6 +128,8 @@ test("provider creates a one-time service end to end without stray cohort errors
 
   await expect(page.getByText(/relocation kickoff call/i).first()).toBeVisible();
   await expect(page.getByText(/€89/).first()).toBeVisible();
+  await expect(page.getByText(/^session calendar$/i)).toHaveCount(0);
+  await expect(page.getByText(/^meeting link$/i)).toHaveCount(0);
 
   await page.getByRole("button", { name: /request publish/i }).click();
 
@@ -146,17 +140,14 @@ test("provider creates a one-time service end to end without stray cohort errors
   expect(fields.type).toBe("oneTime");
   expect(fields.status).toBe("review");
   expect(fields.subcategoryId).toBe("sub_relocation");
-  expect(fields.meetingLink).toBe("https://meet.example.com/kickoff");
+  expect(fields.meetingLink).toBeUndefined();
+  expect(fields.sessions).toBeUndefined();
   expect(JSON.parse(fields.timelines)).toEqual([]);
   const variants = JSON.parse(fields.variants);
   expect(variants).toHaveLength(1);
   expect(variants[0].label).toBe("Standard call");
   expect(Number(variants[0].price)).toBe(89);
   expect(Number(variants[0].deliveryTime)).toBe(3);
-  const sessions = JSON.parse(fields.sessions);
-  expect(sessions).toHaveLength(1);
-  expect(sessions[0].start).toBe("09:00");
-  expect(sessions[0].end).toBe("10:00");
 });
 
 test("service validation errors show inline on review instead of a System Error dialog", async ({

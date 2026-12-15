@@ -8,7 +8,6 @@ import {
   Check,
   CheckCircle2,
   AlertCircle,
-  Video,
 } from "lucide-react";
 import React, { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
@@ -36,12 +35,9 @@ const BookingSidebar = ({
   showMobileBar = false,
   bookingError,
   onRetryBooking,
-  sessions = [],
-  meetingLink = "",
 }) => {
   const t = useT();
   const { language } = useLanguage();
-  const schedule = useMemo(() => summarizeSessions(sessions), [sessions]);
   const [selectedId, setSelectedId] = useState(null);
 
   useEffect(() => {
@@ -58,8 +54,7 @@ const BookingSidebar = ({
     () => summarizeSessions(selectedOption?.sessions || []),
     [selectedOption?.sessions],
   );
-  const activeSchedule =
-    serviceType === "timeline" ? timelineSchedule : schedule;
+  const activeSchedule = timelineSchedule;
   const activeSessions = useMemo(
     () =>
       [...activeSchedule.sessions].sort(
@@ -259,7 +254,7 @@ const BookingSidebar = ({
         )}
       </div>
 
-      {activeSchedule.sessionCount > 0 && (
+      {serviceType === "timeline" && activeSchedule.sessionCount > 0 && (
         <div className="mb-8 rounded-lg border border-paper-line bg-paper-subtle p-4">
           <div className="flex items-baseline justify-between gap-2">
             <span className="meta">{t("service.booking.scheduleTitle")}</span>
@@ -285,17 +280,6 @@ const BookingSidebar = ({
               </li>
             ))}
           </ul>
-          {meetingLink && (
-            <a
-              href={meetingLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-3 inline-flex min-h-9 items-center gap-1.5 text-[11.5px] font-medium text-brand-800 underline decoration-brand-700/40 underline-offset-4 hover:decoration-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
-            >
-              <Video size={13} strokeWidth={1.5} aria-hidden="true" />
-              {t("service.booking.meetingLink")}
-            </a>
-          )}
         </div>
       )}
 

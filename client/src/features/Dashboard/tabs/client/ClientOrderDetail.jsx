@@ -447,7 +447,7 @@ export default function ClientOrderDetail() {
         </div>
       </Card>
 
-      {schedule.sessionCount > 0 && (
+      {order.serviceType === "timeline" && schedule.sessionCount > 0 && (
         <Card>
           <CardHeader
             title={t("client.orderDetail.scheduleTitle")}

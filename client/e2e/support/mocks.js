@@ -475,6 +475,10 @@ export const providerTimelineService = {
       maxParticipants: 10,
       participantCount: 2,
       isArchived: false,
+      sessions: [
+        { date: "2027-01-12", start: "09:00", end: "10:30" },
+        { date: "2027-01-19", start: "09:00", end: "10:30" },
+      ],
     },
     {
       id: "tl_2",

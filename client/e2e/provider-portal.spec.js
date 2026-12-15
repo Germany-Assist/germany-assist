@@ -12,7 +12,7 @@ test("provider dashboard is live and honest", async ({ page }) => {
   await expect(page.getByText(/escrow/i).first()).toBeVisible();
 });
 
-test("provider can schedule individual sessions and sees the total hours", async ({
+test("provider creating a one-time service does not see the session calendar", async ({
   page,
 }) => {
   await installApiMocks(page, { role: "provider" });
@@ -20,6 +20,27 @@ test("provider can schedule individual sessions and sees the total hours", async
 
   await page
     .getByRole("button", { name: /^service/i })
+    .first()
+    .click();
+  await page
+    .getByRole("button", { name: /^continue/i })
+    .first()
+    .click();
+
+  await expect(page.getByText(/packages and pricing/i).first()).toBeVisible();
+  await expect(page.getByText(/session calendar/i)).toHaveCount(0);
+  await expect(page.getByText(/no sessions scheduled/i)).toHaveCount(0);
+  await expect(page.getByPlaceholder(/meet\.example\.com/i)).toHaveCount(0);
+});
+
+test("provider can schedule course sessions and sees the total hours", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "provider" });
+  await page.goto("/dashboard/services/new");
+
+  await page
+    .getByRole("button", { name: /^course/i })
     .first()
     .click();
   await page
@@ -51,13 +72,6 @@ test("provider can schedule individual sessions and sees the total hours", async
   await expect(
     page.getByText(/1 session · 1 h total/i).first(),
   ).toBeVisible();
-
-  await page
-    .getByPlaceholder(/meet\.example\.com/i)
-    .fill("https://meet.example.com/relocation-room");
-  await expect(
-    page.getByPlaceholder(/meet\.example\.com/i),
-  ).toHaveValue("https://meet.example.com/relocation-room");
 });
 
 test("provider can apply one time range to every scheduled day", async ({
@@ -67,7 +81,7 @@ test("provider can apply one time range to every scheduled day", async ({
   await page.goto("/dashboard/services/new");
 
   await page
-    .getByRole("button", { name: /^service/i })
+    .getByRole("button", { name: /^course/i })
     .first()
     .click();
   await page
@@ -88,23 +102,23 @@ test("provider can apply one time range to every scheduled day", async ({
     page.getByText(/3 sessions · 3 h total/i).first(),
   ).toBeVisible();
 
-  await page.locator("#service-bulk-start").fill("08:15");
-  await page.locator("#service-bulk-end").fill("09:45");
+  await page.locator("#cohort-0-bulk-start").fill("08:15");
+  await page.locator("#cohort-0-bulk-end").fill("09:45");
   await page.getByRole("button", { name: /apply to all days/i }).click();
 
   await expect(
     page.getByText(/applied 08:15 – 09:45 to 3 days/i).first(),
   ).toBeVisible();
-  await expect(page.locator("#service-bulk-start")).toHaveValue("08:15");
+  await expect(page.locator("#cohort-0-bulk-start")).toHaveValue("08:15");
   await expect(
-    page.locator('input[id^="service-session-start-"]'),
+    page.locator('input[id^="cohort-0-session-start-"]'),
   ).toHaveValue("08:15");
 
   // Selecting another day keeps its single session; clicking it again removes
   // that day without touching the others.
   await days.nth(0).click();
   await expect(
-    page.locator('input[id^="service-session-start-"]'),
+    page.locator('input[id^="cohort-0-session-start-"]'),
   ).toHaveValue("08:15");
   await days.nth(0).click();
   await expect(
@@ -122,11 +136,15 @@ test("provider can apply one time range to every scheduled day", async ({
   ).toBeVisible();
 });
 
-test("provider editing a service sees stored days and can remove one by clicking it", async ({
+test("provider editing a one-time service has no calendar and a course keeps its timetable", async ({
   page,
 }) => {
   await installApiMocks(page, { role: "provider" });
   await page.goto("/dashboard/services/srv_1/edit");
+
+  await expect(page.getByText(/session calendar/i)).toHaveCount(0);
+
+  await page.goto("/dashboard/services/srv_timeline/edit");
 
   const calendar = page
     .getByRole("group", { name: /session calendar/i })
@@ -138,7 +156,7 @@ test("provider editing a service sees stored days and can remove one by clicking
   await expect(page.getByText(/january 2027/i).first()).toBeVisible();
 
   await expect(
-    page.locator('input[id^="service-session-start-"]'),
+    page.locator('input[id^="cohort-0-session-start-"]'),
   ).toHaveValue("09:00");
   await expect(
     page.getByRole("button", { name: /apply to all days/i }),
@@ -279,7 +297,7 @@ test("provider service console shows enrollees and a way to reach them", async (
   await expect(page.getByText(/^enrollments$/i)).toBeVisible();
   await expect(page.getByText(/^3$/).first()).toBeVisible();
   await expect(page.getByText(/3 enrolled/i).first()).toBeVisible();
-  await expect(page.getByText(/2 sessions · 3 h total/i).first()).toBeVisible();
+  await expect(page.getByText(/2 sessions · 3 h total/i)).toHaveCount(0);
   await expect(page.locator("table tbody tr")).toHaveCount(3);
 
   await page.getByRole("button", { name: /^completed$/i }).click();

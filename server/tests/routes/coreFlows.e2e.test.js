@@ -246,61 +246,7 @@ describe("E2E: create and publish a service", () => {
     }
   });
 
-  it("stores the individual session calendar, meeting link and total hours", async () => {
-    const provider = await createProvider();
-    const subcategory = await firstSubcategory();
-    const sessions = [
-      { date: "2027-03-04", start: "09:00", end: "10:30" },
-      { date: "2027-03-11", start: "14:00", end: "16:00" },
-    ];
-
-    const res = await createServiceViaApi({
-      provider,
-      subcategory,
-      overrides: {
-        sessions,
-        meetingLink: "https://meet.example.com/relocation-room",
-      },
-    });
-
-    assert.equal(res.status, 201);
-    const serviceId = hashIdUtil.hashIdDecode(res.body.data.id);
-    const service = await db.Service.findByPk(serviceId);
-    assert.deepEqual(service.sessions, sessions);
-    assert.equal(
-      service.meetingLink,
-      "https://meet.example.com/relocation-room",
-    );
-
-    const profile = await request(app)
-      .get(`/api/service/provider/services/${res.body.data.id}`)
-      .set("Authorization", `Bearer ${provider.token}`);
-    assert.equal(profile.status, 200);
-    assert.deepEqual(profile.body.sessions, sessions);
-    assert.equal(profile.body.sessionCount, 2);
-    assert.equal(profile.body.totalHours, 3.5);
-    assert.equal(
-      profile.body.meetingLink,
-      "https://meet.example.com/relocation-room",
-    );
-  });
-
-  it("rejects a session that ends before it starts", async () => {
-    const provider = await createProvider();
-    const subcategory = await firstSubcategory();
-
-    const res = await createServiceViaApi({
-      provider,
-      subcategory,
-      overrides: {
-        sessions: [{ date: "2027-03-04", start: "10:00", end: "09:00" }],
-      },
-    });
-
-    assert.equal(res.status, 422);
-  });
-
-  it("rejects two sessions on the same day", async () => {
+  it("does not store a session calendar or meeting link for a one-time service", async () => {
     const provider = await createProvider();
     const subcategory = await firstSubcategory();
 
@@ -309,31 +255,26 @@ describe("E2E: create and publish a service", () => {
       subcategory,
       overrides: {
         sessions: [
-          { date: "2027-03-04", start: "09:00", end: "10:00" },
-          { date: "2027-03-04", start: "11:00", end: "12:00" },
+          { date: "2027-03-04", start: "09:00", end: "10:30" },
         ],
+        meetingLink: "https://meet.example.com/relocation-room",
       },
     });
 
-    assert.equal(res.status, 422);
-    const error = res.body?.message?.errors?.[0];
-    assert.match(error?.msg ?? "", /only one session/i);
-  });
+    assert.equal(res.status, 201);
+    const serviceId = hashIdUtil.hashIdDecode(res.body.data.id);
+    const service = await db.Service.findByPk(serviceId);
+    assert.deepEqual(service.sessions, []);
+    assert.equal(service.meetingLink, null);
 
-  it("rejects a meeting link without an http(s) protocol", async () => {
-    const provider = await createProvider();
-    const subcategory = await firstSubcategory();
-
-    const res = await createServiceViaApi({
-      provider,
-      subcategory,
-      overrides: {
-        sessions: [{ date: "2027-03-04", start: "09:00", end: "10:00" }],
-        meetingLink: "meet.example.com/room",
-      },
-    });
-
-    assert.equal(res.status, 422);
+    const profile = await request(app)
+      .get(`/api/service/provider/services/${res.body.data.id}`)
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(profile.status, 200);
+    assert.deepEqual(profile.body.sessions, []);
+    assert.equal(profile.body.sessionCount, 0);
+    assert.equal(profile.body.totalHours, 0);
+    assert.equal(profile.body.meetingLink, null);
   });
 
   it("creates a timeline service and links timelines to the service", async () => {

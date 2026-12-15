@@ -107,10 +107,6 @@ const oneTimeForm = (subcategory, overrides = {}) => ({
   // Simulates a provider who selected Course first and then switched to
   // Service: the leftover blank cohort must not be validated or stored.
   timelines: JSON.stringify([blankCohort]),
-  sessions: JSON.stringify([
-    { date: "2027-04-10", start: "09:00", end: "10:00" },
-  ]),
-  meetingLink: "https://meet.example.com/kickoff",
   ...overrides,
 });
 
@@ -177,10 +173,8 @@ describe("E2E: one-time service creation", () => {
     assert.equal(service.status, "pending");
     assert.equal(service.deliveryMode, "online");
     assert.deepEqual(service.requirements, ["CV", "Current address"]);
-    assert.deepEqual(service.sessions, [
-      { date: "2027-04-10", start: "09:00", end: "10:00" },
-    ]);
-    assert.equal(service.meetingLink, "https://meet.example.com/kickoff");
+    assert.deepEqual(service.sessions, []);
+    assert.equal(service.meetingLink, null);
 
     const variants = await db.Variant.findAll({ where: { serviceId } });
     assert.equal(variants.length, 1);
@@ -196,10 +190,10 @@ describe("E2E: one-time service creation", () => {
     assert.equal(profile.status, 200, JSON.stringify(profile.body));
     assert.equal(profile.body.variants.length, 1);
     assert.equal(profile.body.variants[0].label, "Standard call");
-    assert.deepEqual(profile.body.sessions, service.sessions);
-    assert.equal(profile.body.meetingLink, service.meetingLink);
-    assert.equal(profile.body.sessionCount, 1);
-    assert.equal(profile.body.totalHours, 1);
+    assert.deepEqual(profile.body.sessions, []);
+    assert.equal(profile.body.meetingLink, null);
+    assert.equal(profile.body.sessionCount, 0);
+    assert.equal(profile.body.totalHours, 0);
   });
 
   it("reports only package errors when a one-time service has invalid variants", async () => {
@@ -257,8 +251,8 @@ describe("E2E: one-time service creation", () => {
     );
   });
 
-  it("returns specific session and meeting-link errors for one-time services", async () => {
-    const provider = await createProvider({ email: "bad-sessions@e2e.test" });
+  it("ignores session calendar and meeting-link fields on one-time services", async () => {
+    const provider = await createProvider({ email: "no-sessions@e2e.test" });
     const subcategory = await firstSubcategory();
     await approveCategory(provider, subcategory);
 
@@ -274,23 +268,19 @@ describe("E2E: one-time service creation", () => {
         }),
       );
 
-    assert.equal(res.status, 422, JSON.stringify(res.body));
-    const errors = fieldErrors(res);
-    assert.ok(
-      errors.some((error) => /Session 1 must use a valid date/.test(error.msg)),
-      JSON.stringify(errors),
-    );
-    assert.ok(
-      errors.some(
-        (error) =>
-          error.path === "meetingLink" && /http:\/\/ or https:\/\//.test(error.msg),
-      ),
-      JSON.stringify(errors),
-    );
-    assert.ok(
-      errors.every((error) => !error.path.startsWith("timelines")),
-      JSON.stringify(errors),
-    );
+    assert.equal(res.status, 201, JSON.stringify(res.body));
+    const serviceId = hashIdUtil.hashIdDecode(res.body.data.id);
+    const service = await db.Service.findByPk(serviceId);
+    assert.deepEqual(service.sessions, []);
+    assert.equal(service.meetingLink, null);
+
+    const profile = await request(app)
+      .get(`/api/service/provider/services/${res.body.data.id}`)
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(profile.status, 200, JSON.stringify(profile.body));
+    assert.deepEqual(profile.body.sessions, []);
+    assert.equal(profile.body.meetingLink, null);
+    assert.equal(profile.body.sessionCount, 0);
   });
 
   it("updates a one-time service without validating leftover cohort data", async () => {
@@ -317,6 +307,7 @@ describe("E2E: one-time service creation", () => {
           sessions: JSON.stringify([
             { date: "2027-04-12", start: "11:00", end: "12:30" },
           ]),
+          meetingLink: "https://meet.example.com/stale",
         }),
       );
 
@@ -324,9 +315,8 @@ describe("E2E: one-time service creation", () => {
     const serviceId = hashIdUtil.hashIdDecode(created.body.data.id);
     const service = await db.Service.findByPk(serviceId);
     assert.equal(service.title, "Updated relocation kickoff call");
-    assert.deepEqual(service.sessions, [
-      { date: "2027-04-12", start: "11:00", end: "12:30" },
-    ]);
+    assert.deepEqual(service.sessions, []);
+    assert.equal(service.meetingLink, null);
     const variants = await db.Variant.findAll({
       where: { serviceId },
       order: [["id", "ASC"]],

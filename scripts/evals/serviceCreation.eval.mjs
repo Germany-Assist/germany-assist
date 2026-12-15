@@ -15,6 +15,7 @@
  * Run from the repo root: npm run eval:services
  */
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
@@ -163,7 +164,7 @@ await check("one-time service requires at least one package", async () => {
   assert.ok(errors.every((error) => !error.path.startsWith("timelines")));
 });
 
-await check("one-time service validates sessions and meeting link", async () => {
+await check("one-time service ignores session calendar and meeting-link fields", async () => {
   const errors = await validate(
     oneTimeBody({
       sessions: JSON.stringify([
@@ -172,17 +173,27 @@ await check("one-time service validates sessions and meeting link", async () => 
       meetingLink: "meet.example.com/room",
     }),
   );
-  assert.ok(
-    errors.some((error) => /Session 1 must use a valid date/.test(error.msg)),
-    JSON.stringify(errors),
-  );
-  assert.ok(
-    errors.some(
-      (error) =>
-        error.path === "meetingLink" && /http:\/\/ or https:\/\//.test(error.msg),
+  assert.deepEqual(errors, []);
+});
+
+await check("one-time wizard does not render the course session calendar", async () => {
+  const stepDetails = fs.readFileSync(
+    path.join(
+      repoRoot,
+      "client/src/features/service/creation/steps/StepDetails.jsx",
     ),
-    JSON.stringify(errors),
+    "utf8",
   );
+  const pricingFields = fs.readFileSync(
+    path.join(
+      repoRoot,
+      "client/src/features/service/creation/steps/PricingFields.jsx",
+    ),
+    "utf8",
+  );
+  assert.ok(!/SessionCalendar/.test(stepDetails));
+  assert.ok(!/meetingLink/.test(stepDetails));
+  assert.ok(/<SessionCalendar/.test(pricingFields));
 });
 
 await check("course creation ignores leftover blank package", async () => {

@@ -2,6 +2,69 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "remove-one-time-session-calendar",
+      "date": "2026-12-15",
+      "type": "improvement",
+      "title": "Session calendar now lives only on courses",
+      "summary": "The session calendar and meeting link have been removed from one-time services because they only apply to scheduled courses. One-time services stay package based, while every course cohort keeps its timetable.",
+      "highlights": [
+        "The one-time service wizard no longer shows the session calendar or static meeting link, and the review and completion steps no longer list sessions for one-time services.",
+        "Course creation keeps the full session calendar on every cohort, including per-day times, the same-time row, total hours and the timetable in review.",
+        "One-time services ignore session and meeting-link fields on create and edit, and the session schedule is hidden on one-time service profiles, workspaces and order pages.",
+        "The provider guide now explains that session calendars belong to course cohorts only."
+      ],
+      "where": [
+        {
+          "label": "New Service",
+          "to": "/dashboard/services/new"
+        },
+        {
+          "label": "Edit Service",
+          "to": "/dashboard/services/:serviceId/edit"
+        },
+        {
+          "label": "Provider guide",
+          "to": "/dashboard/guide"
+        }
+      ],
+      "actors": [
+        "service_provider_root",
+        "service_provider_rep"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Service wizard",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/service/creation/ServiceWizard.jsx"
+        },
+        {
+          "label": "Service details step",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/service/creation/steps/StepDetails.jsx"
+        },
+        {
+          "label": "Course pricing and calendar",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/service/creation/steps/PricingFields.jsx"
+        },
+        {
+          "label": "Service creation validation",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/service/services.validators.js"
+        },
+        {
+          "label": "Service create and update logic",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/service/service.services.js"
+        },
+        {
+          "label": "Service creation E2E tests",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/tests/routes/serviceCreation.e2e.test.js"
+        }
+      ]
+    },
+    {
       "id": "one-time-service-creation-fix",
       "date": "2026-12-15",
       "type": "fix",

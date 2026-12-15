@@ -1066,9 +1066,9 @@ const messages = {
   "provider.docs.services.s2Title": "Beschreibe das Angebot.",
   "provider.docs.services.s2Text":
     "Füge Medien, Titel, Kategorie, Preis, Umfang und Lieferzeit hinzu. Ein Titelbild ist erforderlich; zusätzlich sind bis zu fünf Galeriebilder und ein kurzes Video möglich. Wählbar sind nur Kategorien mit freigegebener Verifizierung.",
-  "provider.docs.services.s3Title": "Plane die Sitzungen.",
+  "provider.docs.services.s3Title": "Plane die Kurssitzungen.",
   "provider.docs.services.s3Text":
-    "Bei einer einmaligen Leistung klickst du im Sitzungskalender auf Daten und planst eine Sitzung pro Tag, dann legst du Beginn und Ende fest. Klicke das ausgewählte Datum erneut an, um die Sitzung zu entfernen, oder übernimm mit der Zeile „Gleiche Zeit an jedem Tag“ einen Zeitraum für alle geplanten Tage und passe danach einzelne Tage an. Füge einen statischen Meeting-Link hinzu, der für alle Sitzungen gilt. Bei einem Kurs hat jeder Durchgang einen eigenen Kalender: Trage die genauen Unterrichtstage und -zeiten ein, und Start- und Enddatum des Durchgangs folgen dem Zeitplan. Die Anmeldefrist wird automatisch einen Tag vor dem Startdatum eingetragen; du kannst sie ändern, sie muss aber vor Kursbeginn liegen. Die Prüfansicht zeigt die Stunden pro Durchgang und die Gesamtsumme über alle Durchgänge.",
+    "Der Sitzungskalender gehört nur zu Kursen. Für jeden Durchgang klickst du im Kalender auf Daten und planst eine Sitzung pro Tag, dann legst du Beginn und Ende fest. Klicke das ausgewählte Datum erneut an, um die Sitzung zu entfernen, oder übernimm mit der Zeile „Gleiche Zeit an jedem Tag“ einen Zeitraum für alle geplanten Tage und passe danach einzelne Tage an. Start- und Enddatum des Durchgangs folgen dem Zeitplan. Die Anmeldefrist wird automatisch einen Tag vor dem Startdatum eingetragen; du kannst sie ändern, sie muss aber vor Kursbeginn liegen. Die Prüfansicht zeigt die Stunden pro Durchgang und die Gesamtsumme über alle Durchgänge. Einmalige Leistungen basieren auf Paketen mit einer Lieferfrist und haben keinen Sitzungskalender.",
   "provider.docs.services.s4Title": "Beantrage die Veröffentlichung.",
   "provider.docs.services.s4Text":
     "Sende die Leistung im letzten Schritt zur Prüfung. Das Germany-Assist-Team prüft sie, bevor sie in der Suche erscheint. Schlägt die Validierung fehl, listet der Prüfschritt jeden Punkt auf, den du korrigieren musst, damit du zurückgehen und ihn beheben kannst.",
@@ -1076,7 +1076,7 @@ const messages = {
   "provider.docs.services.s5Text":
     "In Meine Services kannst du Leistungen durchsuchen und seitenweise anzeigen, bearbeiten und teilen; nur das Inhaberkonto kann sie pausieren und fortsetzen. Archivierte Leistungen sind schreibgeschützt, und bei einer abgelehnten Leistung wird der Grund zur Korrektur angezeigt.",
   "provider.docs.services.note":
-    "Das erste Bild ist das Titelbild, und Medienänderungen werden beim Absenden gespeichert. Der Meeting-Link gilt für einmalige Leistungen; Kursdurchgänge haben eigene Zeitpläne.",
+    "Das erste Bild ist das Titelbild, und Medienänderungen werden beim Absenden gespeichert. Sitzungskalender gelten nur für Kursdurchgänge; einmalige Leistungen basieren auf Paketen.",
 
   "provider.docs.orders.title": "Bestellung annehmen und liefern",
   "provider.docs.orders.summary":

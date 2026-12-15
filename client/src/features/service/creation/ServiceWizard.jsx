@@ -103,8 +103,6 @@ const ServiceWizard = ({
     assets: [],
     variants: [],
     timelines: [],
-    sessions: [],
-    meetingLink: "",
     deliveryMode: "",
     type: "",
   });
@@ -165,8 +163,6 @@ const ServiceWizard = ({
             deadlineDate: String(t.deadlineDate || "").slice(0, 10),
             sessions: normalizeSessions(t.sessions),
           })),
-        sessions: normalizeSessions(initialData.sessions),
-        meetingLink: initialData.meetingLink || "",
         assets: (initialData.assets || [])
           .filter((asset) => !asset.thumb)
           .map((asset) => ({
@@ -203,10 +199,12 @@ const ServiceWizard = ({
     setFormData((prev) => ({ ...prev, ...newData }));
   };
 
-  const scheduleSummary = useMemo(
-    () => summarizeSessions(formData.sessions),
-    [formData.sessions],
-  );
+  const scheduleSummary = useMemo(() => {
+    if (formData.type !== "timeline") return null;
+    return summarizeSessions(
+      (formData.timelines || []).flatMap((timeline) => timeline.sessions || []),
+    );
+  }, [formData.type, formData.timelines]);
 
   const trackDeletedAsset = (name) => {
     if (name) setDeletedAssets((prev) => [...prev, name]);
@@ -248,17 +246,6 @@ const ServiceWizard = ({
       "timelines",
       JSON.stringify(formData.type === "timeline" ? formData.timelines : []),
     );
-    sendData.append(
-      "sessions",
-      JSON.stringify(
-        formData.type === "oneTime" ? formData.sessions || [] : [],
-      ),
-    );
-    sendData.append(
-      "meetingLink",
-      formData.type === "oneTime" ? formData.meetingLink || "" : "",
-    );
-
     if (isEditMode && deletedAssets.length > 0) {
       sendData.append("deletedAssets", JSON.stringify(deletedAssets));
     }

@@ -629,7 +629,7 @@ export default function OrderDetail() {
             </div>
           </Card>
 
-          {schedule.sessionCount > 0 && (
+          {order.serviceType === "timeline" && schedule.sessionCount > 0 && (
             <Card>
               <CardHeader
                 title={t("provider.orderDetail.scheduleTitle")}
@@ -672,7 +672,7 @@ export default function OrderDetail() {
             </Card>
           )}
 
-          {order.meetingLink && (
+          {order.serviceType === "timeline" && order.meetingLink && (
             <Card>
               <CardHeader
                 title={t("provider.orderDetail.meetingLink")}

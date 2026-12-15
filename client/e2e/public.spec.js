@@ -108,12 +108,12 @@ test("service profile keeps the gallery compact and booking reachable", async ({
     page.getByRole("button", { name: /^book now$/i }).filter({ visible: true }).first(),
   ).toBeVisible();
 
-  // The individual session calendar is visible to clients before booking.
-  await expect(page.getByText(/^2 sessions$/i)).toBeVisible();
-  await expect(page.getByText(/^3 h total$/i)).toBeVisible();
+  // One-time services are package based; a legacy session calendar is hidden.
+  await expect(page.getByText(/^2 sessions$/i)).toHaveCount(0);
+  await expect(page.getByText(/^3 h total$/i)).toHaveCount(0);
   await expect(
-    page.getByRole("link", { name: /open meeting link/i }).first(),
-  ).toBeVisible();
+    page.getByRole("link", { name: /open meeting link/i }),
+  ).toHaveCount(0);
 });
 
 test("service profile explains the provider's badges on hover", async ({

@@ -17,7 +17,6 @@ import timelineRepository from "../timeline/timeline.repository.js";
 import VariantRepository from "../variant/variant.repository.js";
 import qualityGateService from "../../services/qualityGate.service.js";
 import badgeService from "../../services/badge.service.js";
-import { normalizeSessions } from "../../utils/session.util.js";
 import { startOfUtcDay } from "../../utils/date.util.js";
 
 function parseRequirements(value) {
@@ -149,46 +148,6 @@ const DELIVERY_MODES = ["online", "inPerson", "hybrid"];
 
 function normalizeDeliveryMode(value) {
   return DELIVERY_MODES.includes(value) ? value : "online";
-}
-
-/**
- * Sessions arrive as a JSON string in the multipart create/edit form and as an
- * array in the JSON API. Store only the three fields the calendar owns.
- */
-function parseSessions(value) {
-  if (value === undefined || value === null || value === "") return [];
-  let parsed = value;
-  if (typeof value === "string") {
-    try {
-      parsed = JSON.parse(value);
-    } catch {
-      parsed = null;
-    }
-  }
-  if (!Array.isArray(parsed)) {
-    throw new AppError(
-      422,
-      "Sessions must be an array",
-      false,
-      "Sessions must be an array",
-    );
-  }
-  return normalizeSessions(parsed);
-}
-
-function normalizeMeetingLink(value) {
-  if (typeof value !== "string") return null;
-  const link = value.trim();
-  if (!link) return null;
-  if (!/^https?:\/\//i.test(link)) {
-    throw new AppError(
-      422,
-      "Meeting link must be a full http:// or https:// URL",
-      false,
-      "Meeting link must be a full http:// or https:// URL",
-    );
-  }
-  return link;
 }
 
 /**
@@ -412,14 +371,10 @@ async function createService(req, transaction) {
     subcategoryId,
     deliveryMode: normalizeDeliveryMode(req.body.deliveryMode),
     requirements: parseRequirements(req.body.requirements),
-    sessions:
-      req.body.type === SERVICE_TYPES.oneTime
-        ? parseSessions(req.body.sessions)
-        : [],
-    meetingLink:
-      req.body.type === SERVICE_TYPES.oneTime
-        ? normalizeMeetingLink(req.body.meetingLink)
-        : null,
+    // The session calendar belongs to course cohorts only; one-time services
+    // do not store top-level sessions or a meeting link.
+    sessions: [],
+    meetingLink: null,
     status:
       requestedStatus === "review"
         ? SERVICES_STATUS.pending
@@ -949,19 +904,6 @@ async function updateService(serviceId, req, transaction) {
   }
 
   const nextType = req.body.type || service.type;
-  const nextSessions =
-    nextType === SERVICE_TYPES.oneTime
-      ? req.body.sessions === undefined
-        ? normalizeSessions(service.sessions)
-        : parseSessions(req.body.sessions)
-      : [];
-  const nextMeetingLink =
-    nextType === SERVICE_TYPES.oneTime
-      ? req.body.meetingLink === undefined
-        ? service.meetingLink || null
-        : normalizeMeetingLink(req.body.meetingLink)
-      : null;
-
   let updateData = {
     title: req.body.title,
     description: req.body.description,
@@ -975,8 +917,8 @@ async function updateService(serviceId, req, transaction) {
       req.body.requirements === undefined
         ? service.requirements
         : parseRequirements(req.body.requirements),
-    sessions: nextSessions,
-    meetingLink: nextMeetingLink,
+    sessions: [],
+    meetingLink: null,
     status: nextStatus,
   };
 

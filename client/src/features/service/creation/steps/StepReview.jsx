@@ -7,21 +7,9 @@ import {
   formatHours,
   formatSessionDate,
   formatSessionTimeRange,
-  normalizeSessions,
   sessionCountLabel,
   summarizeSessions,
 } from "../../sessions";
-
-const meetingLinkLabel = (link) => {
-  if (!link) return "";
-  try {
-    const url = new URL(link);
-    const path = url.pathname && url.pathname !== "/" ? url.pathname : "";
-    return `${url.hostname}${path}`;
-  } catch {
-    return link;
-  }
-};
 
 const formatEuro = (value) => {
   const amount = Number(value);
@@ -119,31 +107,6 @@ const StepReview = ({
         : "—",
     });
 
-    const sessions = normalizeSessions(data.sessions);
-    const schedule = summarizeSessions(sessions);
-    rows.push({
-      label: t("service.create.review.sessionsRow"),
-      value: schedule.sessionCount
-        ? t("service.create.review.sessionsValue", {
-            sessions: sessionCountLabel(schedule.sessionCount, t),
-            hours: formatHours(schedule.totalMinutes),
-          })
-        : t("service.create.review.sessionsNone"),
-    });
-    if (schedule.sessionCount > 0) {
-      rows.push({
-        label: t("service.create.review.firstSessionRow"),
-        value: `${formatSessionDate(schedule.sessions[0].date, language, {
-          year: "numeric",
-        })} · ${formatSessionTimeRange(schedule.sessions[0])}`,
-      });
-    }
-    rows.push({
-      label: t("service.create.review.meetingLinkRow"),
-      value: data.meetingLink
-        ? meetingLinkLabel(data.meetingLink)
-        : t("service.create.review.none"),
-    });
   } else {
     const cohort = pricing[0];
     rows.push({

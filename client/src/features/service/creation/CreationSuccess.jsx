@@ -67,7 +67,7 @@ const CreationSuccess = ({ serviceId, isEditMode, status, schedule = null }) => 
         <div className="mt-7 w-full max-w-sm rounded-xl border border-paper-line bg-paper-subtle p-4 text-left">
           <p className="m-0 flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.1em] text-ink-500">
             <CalendarDays size={12} strokeWidth={1.5} aria-hidden="true" />
-            {t("service.schedule.label")}
+            {t("service.create.review.courseSessionsRow")}
           </p>
           <div className="mt-2 flex items-baseline justify-between gap-3">
             <p className="m-0 text-[13.5px] font-medium text-ink-950">

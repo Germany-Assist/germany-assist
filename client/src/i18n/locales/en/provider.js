@@ -1040,9 +1040,9 @@ const messages = {
   "provider.docs.services.s2Title": "Describe the offer.",
   "provider.docs.services.s2Text":
     "Add media, title, category, price, scope and delivery time. A cover image is required; you can add up to five gallery images and one short video. Only categories with an approved verification can be selected.",
-  "provider.docs.services.s3Title": "Schedule the sessions.",
+  "provider.docs.services.s3Title": "Schedule the course sessions.",
   "provider.docs.services.s3Text":
-    "For a one-time service, click dates in the session calendar to schedule one session per day, then set its start and end time. Click the selected date again to remove it, or use the same-time row to apply one time range to every scheduled day before adjusting individual days. Add one static meeting link that applies to every session. For a course, every cohort has its own calendar: add the exact teaching days and times, and the cohort start and end dates follow the timetable. The registration deadline is filled in automatically one day before the start date; you can change it, but it must stay before the course starts. The review step shows the hours per cohort and the total across all cohorts.",
+    "The session calendar belongs to courses only. For every cohort, click dates in the calendar to schedule one session per day, then set its start and end time. Click the selected date again to remove it, or use the same-time row to apply one time range to every scheduled day before adjusting individual days. The cohort start and end dates follow the timetable. The registration deadline is filled in automatically one day before the start date; you can change it, but it must stay before the course starts. The review step shows the hours per cohort and the total across all cohorts. One-time services are package based with a delivery deadline and have no session calendar.",
   "provider.docs.services.s4Title": "Request publish.",
   "provider.docs.services.s4Text":
     "Send the listing for review from the final step. The Germany Assist team checks it before it appears in search. If validation fails, the review step lists each item that needs fixing so you can go back and correct it.",
@@ -1050,7 +1050,7 @@ const messages = {
   "provider.docs.services.s5Text":
     "From My Services you can search and page through listings, edit and share a listing; the owner account can also pause and resume it. Archived listings are read-only, and a rejected listing shows the reason to fix.",
   "provider.docs.services.note":
-    "The first image is the cover, and media changes are saved when you submit. The meeting link applies to one-time services; course cohorts carry their own timetables.",
+    "The first image is the cover, and media changes are saved when you submit. Session calendars apply to course cohorts only; one-time services are package based.",
 
   "provider.docs.orders.title": "Accept and deliver an order",
   "provider.docs.orders.summary":
