@@ -1,4 +1,5 @@
 import React from "react";
+import ModalPortal from "../../components/ui/ModalPortal";
 import {
   AlertTriangle,
   Loader2,
@@ -101,13 +102,14 @@ export default function CallOverlay({ voice, t }) {
   const errorMessage = error ? errorKey(error) || error : "";
 
   return (
-    <div
-      className="fixed inset-0 z-[120] flex items-center justify-center bg-ink-950/60 p-4 backdrop-blur-sm"
-      role="dialog"
-      aria-modal="true"
-      aria-label={t("calls.dialogLabel")}
-    >
-      <div className="w-full max-w-sm overflow-hidden rounded-3xl bg-white shadow-2xl">
+    <ModalPortal>
+      <div
+        className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto overscroll-contain bg-ink-950/60 p-4 backdrop-blur-sm"
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("calls.dialogLabel")}
+      >
+        <div className="max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto overscroll-contain rounded-3xl bg-white shadow-2xl">
         <div className="relative bg-solid-strong px-6 pb-7 pt-8 text-center text-white">
           <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/20">
             {subject?.image ? (
@@ -289,6 +291,7 @@ export default function CallOverlay({ voice, t }) {
 
         <audio ref={remoteAudioRef} autoPlay playsInline className="hidden" />
       </div>
-    </div>
+      </div>
+    </ModalPortal>
   );
 }

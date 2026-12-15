@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import { loadStripe } from "@stripe/stripe-js";
+import ModalPortal from "../ModalPortal";
 import {
   Elements,
   CardElement,
@@ -294,7 +295,8 @@ const PaymentModal = ({
       );
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+    <ModalPortal>
+      <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto overscroll-contain p-4">
       <button
         type="button"
         tabIndex={-1}
@@ -309,7 +311,7 @@ const PaymentModal = ({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={step === "success" ? descriptionId : undefined}
-        className="relative z-10 w-full max-w-md bg-white rounded-2xl overflow-hidden shadow-[0_32px_64px_-15px_rgba(0,0,0,0.3)] ring-1 ring-black/5 animate-in zoom-in-95 max-h-[90vh] overflow-y-auto"
+        className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-x-hidden overflow-y-auto overscroll-contain rounded-2xl bg-white shadow-[0_32px_64px_-15px_rgba(0,0,0,0.3)] ring-1 ring-black/5 animate-in zoom-in-95"
       >
         <button
           type="button"
@@ -426,7 +428,8 @@ const PaymentModal = ({
           </div>
         )}
       </div>
-    </div>
+      </div>
+    </ModalPortal>
   );
 };
 

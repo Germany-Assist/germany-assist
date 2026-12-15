@@ -290,7 +290,7 @@ export default function Dashboard() {
     finance?.openDisputes ?? orders.filter(hasOpenDispute).length;
 
   return (
-    <div style={{ animation: "fadeUp 0.3s ease both" }}>
+    <div className="ga-page-enter">
       <PageHeader
         title={
           firstName

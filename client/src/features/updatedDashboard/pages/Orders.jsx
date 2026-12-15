@@ -527,7 +527,7 @@ export default function Orders() {
   if (detailMatch) return <Outlet />;
 
   return (
-    <div style={{ animation: "fadeUp 0.3s ease both" }}>
+    <div className="ga-page-enter">
       {snack}
       <PageHeader
         title={t("home.orders")}

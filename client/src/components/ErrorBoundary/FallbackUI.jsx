@@ -5,7 +5,7 @@ import { useT } from "../../i18n";
 function FallbackUI({ error, onRetry }) {
   const t = useT();
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain p-4">
       {/* Backdrop with heavy blur to isolate the error */}
       <div
         className="absolute inset-0 bg-ink-950/40 backdrop-blur-md"
@@ -18,7 +18,7 @@ function FallbackUI({ error, onRetry }) {
         aria-modal="true"
         aria-labelledby="error-boundary-title"
         aria-describedby="error-boundary-description"
-        className="relative z-10 w-full max-w-md rounded-3xl bg-white shadow-2xl p-6 animate-in zoom-in-95 duration-200 border border-ink-100 "
+        className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-3xl border border-ink-100 bg-white p-6 shadow-2xl animate-in zoom-in-95 duration-200"
       >
         {/* Decorative Close (Optional based on your logic) */}
         <button

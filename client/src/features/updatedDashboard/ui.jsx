@@ -9,6 +9,7 @@ import { Link } from "react-router-dom";
 // This module intentionally exports design tokens and helpers next to components.
 /* eslint-disable react-refresh/only-export-components */
 import { AlertCircle, CheckCircle2, Info, Loader2, X } from "lucide-react";
+import ModalPortal from "../../components/ui/ModalPortal";
 import { useDialogA11y } from "../../components/ui/useDialogA11y";
 import { useT } from "../../i18n";
 
@@ -619,83 +620,95 @@ export function Modal({
 
   if (!open) return null;
   return (
-    <div
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 200,
-        background: "rgba(10,15,30,0.42)",
-        display: "flex",
-        alignItems: "flex-start",
-        justifyContent: "center",
-        padding: "24px 14px",
-        overflowY: "auto",
-      }}
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) requestClose();
-      }}
-    >
+    <ModalPortal>
       <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={title ? titleId : undefined}
-        tabIndex={-1}
-        className="ga-card"
+        className="ga-modal-overlay"
         style={{
-          width: "100%",
-          maxWidth: `${width}px`,
-          boxShadow: "0 24px 60px rgba(10,15,30,0.22)",
-          overflow: "hidden",
-          outline: "none",
+          position: "fixed",
+          inset: 0,
+          zIndex: 200,
+          background: "rgba(10,15,30,0.42)",
+          display: "flex",
+          alignItems: "flex-start",
+          justifyContent: "center",
+          padding: "24px 14px",
+          overflowY: "auto",
+        }}
+        onMouseDown={(event) => {
+          if (event.target === event.currentTarget) requestClose();
         }}
       >
         <div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={title ? titleId : undefined}
+          tabIndex={-1}
+          className="ga-card ga-modal-dialog"
           style={{
-            display: "flex",
-            gap: "10px",
-            alignItems: "flex-start",
-            padding: "16px 18px",
-            borderBottom: `1px solid ${C.border}`,
+            width: "100%",
+            maxWidth: `${width}px`,
+            boxShadow: "0 24px 60px rgba(10,15,30,0.22)",
+            outline: "none",
           }}
         >
-          <div style={{ flex: 1 }}>
-            <div id={titleId} style={{ fontSize: "15px", fontWeight: 700 }}>
-              {title}
-            </div>
-            {subtitle && (
-              <div
-                style={{ fontSize: "11.5px", color: C.muted, marginTop: "2px" }}
-              >
-                {subtitle}
-              </div>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={requestClose}
-            disabled={preventClose}
-            aria-label={t("provider.ui.closeDialog")}
+          <div
             style={{
-              border: "none",
-              background: C.soft,
-              borderRadius: "7px",
-              width: "44px",
-              height: "44px",
               display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              cursor: preventClose ? "not-allowed" : "pointer",
-              opacity: preventClose ? 0.45 : 1,
-              color: C.muted,
+              gap: "10px",
+              alignItems: "flex-start",
+              padding: "16px 18px",
+              borderBottom: `1px solid ${C.border}`,
+              flexShrink: 0,
             }}
           >
-            <X size={15} />
-          </button>
+            <div style={{ flex: 1 }}>
+              <div id={titleId} style={{ fontSize: "15px", fontWeight: 700 }}>
+                {title}
+              </div>
+              {subtitle && (
+                <div
+                  style={{
+                    fontSize: "11.5px",
+                    color: C.muted,
+                    marginTop: "2px",
+                  }}
+                >
+                  {subtitle}
+                </div>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={requestClose}
+              disabled={preventClose}
+              aria-label={t("provider.ui.closeDialog")}
+              style={{
+                border: "none",
+                background: C.soft,
+                borderRadius: "7px",
+                width: "44px",
+                height: "44px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: preventClose ? "not-allowed" : "pointer",
+                opacity: preventClose ? 0.45 : 1,
+                color: C.muted,
+              }}
+            >
+              <X size={15} />
+            </button>
+          </div>
+          <div
+            className="ga-modal-body"
+            style={{ padding: "16px 18px 20px" }}
+          >
+            {children}
+          </div>
         </div>
-        <div style={{ padding: "16px 18px 20px" }}>{children}</div>
       </div>
-    </div>
+    </ModalPortal>
   );
 }
 
@@ -795,36 +808,38 @@ export function useSnack() {
   }, [snack]);
 
   const node = snack ? (
-    <div
-      role="status"
-      aria-live="polite"
-      style={{
-        position: "fixed",
-        bottom: "22px",
-        left: "50%",
-        transform: "translateX(-50%)",
-        background: "rgb(var(--ink-900))",
-        color: "rgb(var(--on-solid))",
-        padding: "9px 16px",
-        borderRadius: "8px",
-        fontSize: "12px",
-        fontWeight: 500,
-        zIndex: 400,
-        boxShadow: "0 8px 24px rgba(10,15,30,0.3)",
-        display: "flex",
-        alignItems: "center",
-        gap: "7px",
-        animation: "fadeUp 0.2s ease both",
-        maxWidth: "90vw",
-      }}
-    >
-      {snack.tone === "error" ? (
-        <AlertCircle size={14} color={C.red} />
-      ) : (
-        <CheckCircle2 size={14} color={C.green} />
-      )}
-      {snack.message}
-    </div>
+    <ModalPortal>
+      <div
+        role="status"
+        aria-live="polite"
+        style={{
+          position: "fixed",
+          bottom: "22px",
+          left: "50%",
+          transform: "translateX(-50%)",
+          background: "rgb(var(--ink-900))",
+          color: "rgb(var(--on-solid))",
+          padding: "9px 16px",
+          borderRadius: "8px",
+          fontSize: "12px",
+          fontWeight: 500,
+          zIndex: 400,
+          boxShadow: "0 8px 24px rgba(10,15,30,0.3)",
+          display: "flex",
+          alignItems: "center",
+          gap: "7px",
+          animation: "fadeIn 0.2s ease",
+          maxWidth: "90vw",
+        }}
+      >
+        {snack.tone === "error" ? (
+          <AlertCircle size={14} color={C.red} />
+        ) : (
+          <CheckCircle2 size={14} color={C.green} />
+        )}
+        {snack.message}
+      </div>
+    </ModalPortal>
   ) : null;
 
   return { snack: node, showSnack };

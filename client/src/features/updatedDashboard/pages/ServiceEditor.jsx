@@ -50,7 +50,7 @@ export default function ServiceEditor() {
   }, [load]);
 
   return (
-    <div style={{ animation: "fadeUp 0.3s ease both" }}>
+    <div className="ga-page-enter">
       <PageHeader
         title={isEditMode
           ? t("provider.topbar.editService")

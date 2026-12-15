@@ -9,6 +9,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { useT } from "../../../i18n/index.jsx";
+import ModalPortal from "../ModalPortal";
 
 function VariantsCreationModal({ isOpen, onClose, onSubmit }) {
   const t = useT();
@@ -64,13 +65,14 @@ function VariantsCreationModal({ isOpen, onClose, onSubmit }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <ModalPortal>
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain p-4">
       <div
         className="absolute inset-0 bg-black/60 backdrop-blur-md animate-in fade-in duration-300"
         onClick={onClose}
       />
 
-      <div className="relative z-10 w-full max-w-lg rounded-[32px] bg-white shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
+      <div className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-[32px] bg-white shadow-2xl animate-in zoom-in-95 duration-300">
         <button
           type="button"
           onClick={onClose}
@@ -185,6 +187,7 @@ function VariantsCreationModal({ isOpen, onClose, onSubmit }) {
         </form>
       </div>
     </div>
+    </ModalPortal>
   );
 }
 

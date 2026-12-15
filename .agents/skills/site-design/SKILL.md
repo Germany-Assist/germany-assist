@@ -222,7 +222,8 @@ dark; both are loaded before the app mounts.
   - `btn`, `btn-primary`, `btn-secondary`, `btn-ghost`, `btn-danger`,
     `btn-square`
   - `link-underline`, `surface`, `surface-quiet`, `field`, `meta`, `rule`
-  - `spinner`, `custom-scrollbar`, `no-scrollbar`
+  - `spinner`, `custom-scrollbar`, `no-scrollbar`, `ga-page-enter`,
+    `ga-modal-dialog`, `ga-modal-body`
 - Do not add raw hex values in new components. The remaining `#024CEE`-era
   values are migration debt; the `sky-*`/`slate-*` scales are no longer the
   brand. Use `ink-*` and `paper-*` for new work, and migrate legacy classes in
@@ -565,9 +566,17 @@ Rules for new pages:
   for navigation — the service card currently does and should be fixed when
   touched (wrap the card in a `Link`, keep the favorite button outside the
   link or stop propagation).
-- **Modals:** use `react-modal` with `ariaHideApp`, a labelled title, focus
-  trap, Escape to close, and focus returned to the trigger. Do not nest a
-  second modal inside a modal; use a step or a separate page.
+- **Modals:** render dialogs through `components/ui/ModalPortal.jsx` (portal to
+  `document.body`) so `position: fixed` always anchors to the viewport, with a
+  labelled title, focus trap, Escape to close, and focus returned to the
+  trigger. Lock background scroll, constrain the dialog to the viewport
+  (`max-height: calc(100dvh - …)`), and make its body scroll internally; never
+  rely on the page scrolling. Do not nest a second modal inside a modal; use a
+  step or a separate page.
+- **Motion:** page entrance animations (`ga-page-enter`, `animate-fade-up`, …)
+  must not keep a final `transform` (avoid `animation-fill-mode: both` on page
+  wrappers). A retained transform becomes the containing block for fixed
+  children and breaks dialogs and overlays.
 - **Feedback:** inline `role="status"`/`role="alert"` for forms; toasts for
   background confirmations only; never toast an error the user must act on.
 - **Motion:** CSS transitions by default, `framer-motion` only for genuinely

@@ -23,6 +23,7 @@ import {
   requestOrderCancellation,
 } from "../../../../api/clientUserApis";
 import DisputeModal from "../../../../components/ui/dashboard/DisputeModal";
+import ModalPortal from "../../../../components/ui/ModalPortal";
 import { useDialogA11y } from "../../../../components/ui/useDialogA11y";
 import { useLanguage, useT } from "../../../../i18n/index.jsx";
 import {
@@ -293,7 +294,8 @@ export default function ClientOrderDetail() {
       />
 
       {confirmOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <ModalPortal>
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain p-4">
           <div
             className="absolute inset-0 bg-ink-950/60 backdrop-blur-sm"
             onClick={() => !confirming && setConfirmOpen(false)}
@@ -305,7 +307,7 @@ export default function ClientOrderDetail() {
             aria-modal="true"
             aria-labelledby="confirm-delivery-title"
             tabIndex={-1}
-            className="relative z-10 w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl outline-none"
+            className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl bg-white p-6 shadow-2xl outline-none"
           >
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
               <CheckCircle2 size={24} aria-hidden="true" />
@@ -345,6 +347,7 @@ export default function ClientOrderDetail() {
             </div>
           </div>
         </div>
+        </ModalPortal>
       )}
 
       <Link

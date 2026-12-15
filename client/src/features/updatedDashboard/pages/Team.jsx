@@ -178,7 +178,7 @@ export default function Team() {
       ? t("provider.team.freelancerText")
       : t("provider.team.ownerOnlyText");
     return (
-      <div style={{ animation: "fadeUp 0.3s ease both" }}>
+      <div className="ga-page-enter">
         <PageHeader
           title={t("provider.nav.team")}
           subtitle={t("provider.team.subtitle")}
@@ -408,7 +408,7 @@ export default function Team() {
   const confirmText = confirmState ? confirmCopy() : null;
 
   return (
-    <div style={{ animation: "fadeUp 0.3s ease both" }}>
+    <div className="ga-page-enter">
       {snack}
       <PageHeader
         title={t("provider.nav.team")}

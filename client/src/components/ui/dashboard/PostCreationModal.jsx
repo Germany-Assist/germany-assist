@@ -1,6 +1,7 @@
 import { X, Send, Pin, Layout, AlignLeft, Globe } from "lucide-react";
 import React, { useState } from "react";
 import { useT } from "../../../i18n/index.jsx";
+import ModalPortal from "../ModalPortal";
 
 function PostCreationModal({ isOpen, onClose, onSubmit }) {
   const t = useT();
@@ -21,7 +22,8 @@ function PostCreationModal({ isOpen, onClose, onSubmit }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <ModalPortal>
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain p-4">
       {/* Backdrop */}
       <div
         className="absolute inset-0 bg-black/60 backdrop-blur-md animate-in fade-in duration-500"
@@ -31,7 +33,7 @@ function PostCreationModal({ isOpen, onClose, onSubmit }) {
       {/* Modal Container */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative z-10 w-full max-w-lg rounded-[32px] bg-white shadow-2xl overflow-hidden animate-in zoom-in-95 slide-in-from-bottom-4 duration-300"
+        className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-[32px] bg-white shadow-2xl animate-in zoom-in-95 slide-in-from-bottom-4 duration-300"
       >
         {/* Close Button */}
         <button
@@ -127,6 +129,7 @@ function PostCreationModal({ isOpen, onClose, onSubmit }) {
         </form>
       </div>
     </div>
+    </ModalPortal>
   );
 }
 

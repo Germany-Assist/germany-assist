@@ -198,6 +198,21 @@ test("client dispute dialog keeps the description when submission fails", async 
   await page.goto("/dashboard/orders");
   await page.getByRole("button", { name: /open dispute/i }).first().click();
   const dialog = page.getByRole("dialog", { name: /open a dispute/i });
+  const layout = await dialog.evaluate((element) => {
+    const overlay = element.parentElement;
+    const overlayRect = overlay?.getBoundingClientRect();
+    return {
+      portaledToBody: overlay?.parentElement === document.body,
+      overlayFillsViewport:
+        Boolean(overlayRect) &&
+        Math.abs(overlayRect.height - window.innerHeight) <= 2,
+      fitsViewport:
+        element.getBoundingClientRect().bottom <= window.innerHeight + 1,
+    };
+  });
+  expect(layout.portaledToBody).toBe(true);
+  expect(layout.overlayFillsViewport).toBe(true);
+  expect(layout.fitsViewport).toBe(true);
   await dialog.getByLabel(/primary reason/i).selectOption("poor_quality");
   await dialog
     .getByLabel(/detailed description/i)

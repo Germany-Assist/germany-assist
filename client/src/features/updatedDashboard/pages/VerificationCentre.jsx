@@ -488,7 +488,7 @@ export default function VerificationCentre() {
   };
 
   return (
-    <div style={{ animation: "fadeUp 0.3s ease both" }}>
+    <div className="ga-page-enter">
       <PageHeader
         title={t("provider.nav.verificationCentre")}
         subtitle={t("provider.verification.subtitle")}

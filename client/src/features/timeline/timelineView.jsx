@@ -24,6 +24,7 @@ import {
   setTimelineCommentPinned,
   setTimelinePostPinned,
 } from "../../api/serviceProviderApis";
+import ModalPortal from "../../components/ui/ModalPortal";
 import { useDialogA11y } from "../../components/ui/useDialogA11y";
 import { useT } from "../../i18n";
 import {
@@ -220,8 +221,9 @@ function ConfirmDialog({
   if (!open) return null;
 
   return (
+    <ModalPortal>
     <div
-      className="fixed inset-0 z-[200] flex items-center justify-center bg-ink-950/45 p-4"
+      className="fixed inset-0 z-[200] flex items-center justify-center overflow-y-auto overscroll-contain bg-ink-950/45 p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onCancel();
       }}
@@ -232,7 +234,7 @@ function ConfirmDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="w-full max-w-md rounded-2xl border border-paper-line bg-white p-5 shadow-[0_24px_60px_rgba(10,15,30,0.22)] outline-none"
+        className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-paper-line bg-white p-5 shadow-[0_24px_60px_rgba(10,15,30,0.22)] outline-none"
       >
         <div className="flex items-start gap-3">
           <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-rose-50 text-rose-600">
@@ -271,6 +273,7 @@ function ConfirmDialog({
         </div>
       </div>
     </div>
+    </ModalPortal>
   );
 }
 

@@ -307,7 +307,7 @@ export default function Profile() {
 
   if (!provider && error) {
     return (
-      <div style={{ animation: "fadeUp 0.3s ease both" }}>
+      <div className="ga-page-enter">
         {snack}
         <PageHeader
           title={t("provider.profile.title")}
@@ -369,7 +369,7 @@ export default function Profile() {
   const canManageProfile = profile?.role === "service_provider_root";
 
   return (
-    <div style={{ animation: "fadeUp 0.3s ease both" }}>
+    <div className="ga-page-enter">
       {snack}
       <PageHeader
         title={t("provider.profile.title")}

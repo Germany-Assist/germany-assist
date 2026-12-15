@@ -10,6 +10,7 @@ import {
   Timer,
 } from "lucide-react";
 import { useT } from "../../../i18n/index.jsx";
+import ModalPortal from "../ModalPortal";
 
 function TimelineModal({ isOpen, onClose, onSubmit }) {
   const t = useT();
@@ -84,7 +85,8 @@ function TimelineModal({ isOpen, onClose, onSubmit }) {
     "text-[10px] font-bold text-red-500 mt-1 animate-in fade-in slide-in-from-top-1";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <ModalPortal>
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain p-4">
       {/* Backdrop */}
       <div
         className="absolute inset-0 bg-white/60 backdrop-blur-md animate-in fade-in duration-500"
@@ -94,7 +96,7 @@ function TimelineModal({ isOpen, onClose, onSubmit }) {
       {/* Modal Container */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative z-10 w-full max-w-lg rounded-[32px] bg-white border border-zinc-100 shadow-2xl overflow-hidden animate-in zoom-in-95 slide-in-from-bottom-4 duration-300"
+        className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-[32px] border border-zinc-100 bg-white shadow-2xl animate-in zoom-in-95 slide-in-from-bottom-4 duration-300"
       >
         <button
           type="button"
@@ -250,6 +252,7 @@ function TimelineModal({ isOpen, onClose, onSubmit }) {
         </form>
       </div>
     </div>
+    </ModalPortal>
   );
 }
 

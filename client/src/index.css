@@ -103,6 +103,13 @@
   animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Page-level entrance for dashboard routes. Never use fill-mode `both` here:
+   a retained transform turns the page wrapper into a containing block for
+   fixed-position dialogs and breaks their scrolling. */
+.ga-page-enter {
+  animation: fadeUp 0.3s ease;
+}
+
 .animate-fade-in {
   animation: fadeIn 0.4s ease both;
 }
@@ -361,6 +368,24 @@
   background: rgb(var(--paper));
   border: 1px solid rgb(var(--paper-line));
   border-radius: 12px;
+}
+/* Dialogs stay inside the viewport and scroll their own body content. */
+.ga-modal-overlay {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.ga-modal-dialog {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 48px);
+  max-height: calc(100dvh - 48px);
+  overflow: hidden;
+}
+.ga-modal-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 .ga-btn {
   display: inline-flex;
@@ -1022,6 +1047,7 @@
 
   .animate-fade-up,
   .animate-fade-in,
+  .ga-page-enter,
   .animate-slide-in-left,
   .animate-shake,
   .animate-alert-in,

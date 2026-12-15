@@ -661,7 +661,7 @@ export default function Finance() {
 
   if (!canAccessFinance) {
     return (
-      <div style={{ animation: "fadeUp 0.3s ease both" }}>
+      <div className="ga-page-enter">
         <PageHeader
           title={t("home.finance")}
           subtitle={t("provider.finance.noAccessTitle")}
@@ -682,7 +682,7 @@ export default function Finance() {
   }
 
   return (
-    <div style={{ animation: "fadeUp 0.3s ease both" }}>
+    <div className="ga-page-enter">
       {snack}
       <PageHeader
         title={t("home.finance")}

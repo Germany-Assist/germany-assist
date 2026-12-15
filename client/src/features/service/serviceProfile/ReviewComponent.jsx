@@ -16,6 +16,7 @@ import {
   updateExistingReviewApi,
 } from "../../../api/profile";
 import { useT } from "../../../i18n/index.jsx";
+import ModalPortal from "../../../components/ui/ModalPortal";
 
 const MAX_BODY_LENGTH = 500;
 
@@ -316,7 +317,8 @@ const ReviewsSection = ({
       />
 
       {isModalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <ModalPortal>
+          <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto overscroll-contain p-4">
           <button
             type="button"
             tabIndex={-1}
@@ -331,7 +333,7 @@ const ReviewsSection = ({
             aria-modal="true"
             aria-labelledby={titleId}
             aria-describedby={descriptionId}
-            className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-paper-line bg-white p-6 sm:p-8"
+            className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-2xl border border-paper-line bg-white p-6 sm:p-8"
           >
             <div className="flex justify-between items-center mb-10">
               <h3
@@ -477,7 +479,8 @@ const ReviewsSection = ({
               </button>
             </form>
           </div>
-        </div>
+          </div>
+        </ModalPortal>
       )}
     </div>
   );

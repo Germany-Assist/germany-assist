@@ -331,7 +331,7 @@ export default function OrderDetail() {
 
   if (!order && !notFound) {
     return (
-      <div style={{ animation: "fadeUp 0.3s ease both" }}>
+      <div className="ga-page-enter">
         <PageHeader title={t("provider.orderDetail.loadErrorTitle")} />
         <ErrorBox>
           {error || t("provider.orderDetail.loadErrorText")}
@@ -350,7 +350,7 @@ export default function OrderDetail() {
 
   if (notFound) {
     return (
-      <div style={{ animation: "fadeUp 0.3s ease both" }}>
+      <div className="ga-page-enter">
         <PageHeader title={t("provider.orderDetail.notFoundTitle")} />
         <Card>
           <EmptyState
@@ -391,7 +391,7 @@ export default function OrderDetail() {
   );
 
   return (
-    <div style={{ animation: "fadeUp 0.3s ease both" }}>
+    <div className="ga-page-enter">
       {snack}
       <PageHeader
         title={t("provider.orderDetail.title", { orderId: order.orderId })}

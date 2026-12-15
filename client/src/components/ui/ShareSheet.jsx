@@ -11,6 +11,7 @@ import {
   Linkedin,
 } from "lucide-react";
 import { useT } from "../../i18n";
+import ModalPortal from "./ModalPortal";
 
 const X_ICON_PATH = "M4 4l11.7 16H16l-11.7-16z M4 20l6.7-9.1M13.3 9l6.7-9";
 
@@ -245,7 +246,8 @@ const ShareSheet = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+    <ModalPortal>
+      <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto overscroll-contain p-4">
       {/* Backdrop */}
       <button
         type="button"
@@ -261,7 +263,7 @@ const ShareSheet = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative z-10 w-full max-w-sm overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/5 animate-in zoom-in-95 duration-200 motion-reduce:animate-none"
+        className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto overscroll-contain rounded-2xl bg-white shadow-2xl ring-1 ring-black/5 animate-in zoom-in-95 duration-200 motion-reduce:animate-none"
       >
         {/* Close Button */}
         <button
@@ -428,7 +430,8 @@ const ShareSheet = ({
           </p>
         </div>
       </div>
-    </div>
+      </div>
+    </ModalPortal>
   );
 };
 

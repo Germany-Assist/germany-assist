@@ -277,7 +277,7 @@ export default function ServiceWorkspace() {
 
   if (loading) {
     return (
-      <div style={{ animation: "fadeUp 0.3s ease both" }}>
+      <div className="ga-page-enter">
         <Loading label={t("provider.workspace.loading")} />
       </div>
     );
@@ -301,7 +301,7 @@ export default function ServiceWorkspace() {
 
   if (error || !service) {
     return (
-      <div style={{ animation: "fadeUp 0.3s ease both" }}>
+      <div className="ga-page-enter">
         <ErrorBox>{error || t("provider.workspace.loadError")}</ErrorBox>
         <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
           <Link
@@ -346,10 +346,7 @@ export default function ServiceWorkspace() {
   const views = Number(service.views) || 0;
 
   return (
-    <div
-      style={{ animation: "fadeUp 0.3s ease both" }}
-      className="flex flex-col gap-3 text-start"
-    >
+    <div className="ga-page-enter flex flex-col gap-3 text-start">
       {snack}
 
       <Link

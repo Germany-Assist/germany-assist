@@ -410,7 +410,7 @@ export default function MyEvents() {
   };
 
   return (
-    <div style={{ animation: "fadeUp 0.3s ease both" }}>
+    <div className="ga-page-enter">
       {snack}
       <PageHeader
         title={t("home.events")}

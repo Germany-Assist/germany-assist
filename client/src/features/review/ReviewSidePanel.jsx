@@ -3,6 +3,7 @@ import ReviewCard from "./ReviewCard";
 import { fetchAllReviewsApi } from "../../api/profile";
 import { X, Loader2, AlertCircle, RefreshCw } from "lucide-react";
 import { useT } from "../../i18n/index.jsx";
+import ModalPortal from "../../components/ui/ModalPortal";
 
 function usePanelFocus(isOpen, onClose) {
   const panelRef = useRef(null);
@@ -81,6 +82,7 @@ function ReviewSidePanel({ isSidePanelOpen, setIsSidePanelOpen, serviceId }) {
   }, [serviceId, isSidePanelOpen, reloadKey, t]);
 
   return (
+    <ModalPortal>
     <div
       className={`fixed inset-0 z-[60] transition-opacity duration-500 motion-reduce:transition-none ${
         isSidePanelOpen ? "opacity-100 visible" : "opacity-0 invisible"
@@ -188,6 +190,7 @@ function ReviewSidePanel({ isSidePanelOpen, setIsSidePanelOpen, serviceId }) {
         </div>
       </div>
     </div>
+    </ModalPortal>
   );
 }
 

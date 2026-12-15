@@ -1,17 +1,16 @@
 import React, { useEffect } from "react";
 import { Check } from "lucide-react";
 import { useT } from "../../../i18n";
+import ModalPortal from "../../../components/ui/ModalPortal";
 
 const GuideModal = ({ isOpen, onClose, data }) => {
   const t = useT();
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
+    if (!isOpen) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = "unset";
+      document.body.style.overflow = previousOverflow;
     };
   }, [isOpen]);
 
@@ -29,18 +28,19 @@ const GuideModal = ({ isOpen, onClose, data }) => {
   const { Icon, title, desc, benefits } = data;
 
   return (
-    <div
-      className="fixed inset-0 z-[500] flex items-center justify-center bg-ink-950/60 p-4 backdrop-blur-sm"
-      onClick={onClose}
-      role="presentation"
-    >
+    <ModalPortal>
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="guide-title"
-        className="relative w-full max-w-md overflow-hidden rounded-2xl border border-paper-line bg-white shadow-lift"
-        onClick={(e) => e.stopPropagation()}
+        className="fixed inset-0 z-[500] flex items-center justify-center overflow-y-auto overscroll-contain bg-ink-950/60 p-4 backdrop-blur-sm"
+        onClick={onClose}
+        role="presentation"
       >
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="guide-title"
+          className="relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-paper-line bg-white shadow-lift"
+          onClick={(e) => e.stopPropagation()}
+        >
         <div className="p-7 sm:p-8">
           <div className="mb-6">
             {Icon && (
@@ -91,7 +91,8 @@ const GuideModal = ({ isOpen, onClose, data }) => {
           </div>
         </div>
       </div>
-    </div>
+      </div>
+    </ModalPortal>
   );
 };
 

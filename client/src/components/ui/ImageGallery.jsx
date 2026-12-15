@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
 import PLACEHOLDER from "../../assets/placeholders/placeholder.png";
 import { useT } from "../../i18n";
+import ModalPortal from "./ModalPortal";
 
 const isVideoAsset = (asset = {}) =>
   asset.mediaType === "video" ||
@@ -44,9 +45,11 @@ const ImageGallery = ({ assets = [], title, showEmpty = false }) => {
 
   // Body scroll lock + keyboard navigation
   useEffect(() => {
-    document.body.style.overflow = isLightboxOpen ? "hidden" : "auto";
+    if (!isLightboxOpen) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = "auto";
+      document.body.style.overflow = previousOverflow;
     };
   }, [isLightboxOpen]);
 
@@ -193,6 +196,7 @@ const ImageGallery = ({ assets = [], title, showEmpty = false }) => {
 
       {/* Lightbox */}
       {isLightboxOpen && (
+        <ModalPortal>
         <div
           role="dialog"
           aria-modal="true"
@@ -201,7 +205,7 @@ const ImageGallery = ({ assets = [], title, showEmpty = false }) => {
             "Image gallery, image {index} of {total}",
             { index: activePhotoIdx + 1, total: mainImages.length },
           )}
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black/95 p-4"
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-y-auto overscroll-contain bg-black/95 p-4"
         >
           <button
             type="button"
@@ -255,6 +259,7 @@ const ImageGallery = ({ assets = [], title, showEmpty = false }) => {
             <ChevronRight size={48} aria-hidden="true" />
           </button>
         </div>
+        </ModalPortal>
       )}
     </>
   );

@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import React, { useRef, useState } from "react";
 import { useT } from "../../../i18n/index.jsx";
+import ModalPortal from "../ModalPortal";
 import { useDialogA11y } from "../useDialogA11y.js";
 import { errorText } from "../../../features/Dashboard/clientUi.jsx";
 // These values match the dispute reason enum accepted by the API.
@@ -72,7 +73,8 @@ function DisputeModal({ isOpen, onClose, onSubmit, itemName }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <ModalPortal>
+      <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain p-4">
       {/* Backdrop */}
       <div
         className="absolute inset-0 bg-ink-950/60 backdrop-blur-sm"
@@ -88,7 +90,7 @@ function DisputeModal({ isOpen, onClose, onSubmit, itemName }) {
         aria-labelledby="dispute-modal-title"
         aria-describedby="dispute-modal-description"
         tabIndex={-1}
-        className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white shadow-2xl outline-none"
+        className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-3xl bg-white shadow-2xl outline-none"
       >
         {/* Header Section */}
         <div className="bg-amber-50 p-8 pb-12">
@@ -225,7 +227,8 @@ function DisputeModal({ isOpen, onClose, onSubmit, itemName }) {
           </div>
         </form>
       </div>
-    </div>
+      </div>
+    </ModalPortal>
   );
 }
 

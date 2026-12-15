@@ -285,7 +285,7 @@ export default function ServiceTimelines() {
 
   if (error || !service) {
     return (
-      <div style={{ animation: "fadeUp 0.3s ease both" }}>
+      <div className="ga-page-enter">
         <ErrorBox>{error || t("provider.timeline.loadError")}</ErrorBox>
         <Button variant="secondary" icon={RefreshCw} onClick={load}>
           {t("provider.common.refresh")}
@@ -295,10 +295,7 @@ export default function ServiceTimelines() {
   }
 
   return (
-    <div
-      className="flex flex-col gap-3 text-start"
-      style={{ animation: "fadeUp 0.3s ease both" }}
-    >
+    <div className="ga-page-enter flex flex-col gap-3 text-start">
       {snack}
       <Link
         to={`/dashboard/services/${service.id}`}

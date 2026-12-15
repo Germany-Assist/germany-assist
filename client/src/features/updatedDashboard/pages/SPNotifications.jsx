@@ -798,7 +798,7 @@ export default function SPNotifications() {
   ];
 
   return (
-    <div style={{ animation: "fadeUp 0.3s ease both", textAlign: "left" }}>
+    <div className="ga-page-enter" style={{ textAlign: "left" }}>
       {snack}
       <PageHeader
         title={t("provider.nav.notifications")}

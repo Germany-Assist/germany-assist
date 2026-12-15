@@ -2,6 +2,65 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "modal-viewport-scroll-fix",
+      "date": "2026-12-16",
+      "type": "fix",
+      "title": "Dashboard dialogs stay on screen and scroll to their actions",
+      "summary": "Long dialogs such as Create event no longer get clipped at the top of the page. Every dialog now anchors to the viewport and scrolls its own content so fields and action buttons stay reachable on desktop and mobile.",
+      "highlights": [
+        "Create event and Edit event in My Events now show the full dialog within the screen and scroll to Publish event and Save.",
+        "Dialogs across the provider, client and admin dashboards open above the page layout, so page entrance animations no longer break modal positioning.",
+        "Dialog content scrolls inside the viewport with contained scrolling, keeping close buttons and page content stable.",
+        "Browser tests verify the Create event modal fits the viewport and scrolls to its publish action on desktop and mobile."
+      ],
+      "where": [
+        {
+          "label": "My Events",
+          "to": "/dashboard/events"
+        },
+        {
+          "label": "Services",
+          "to": "/services"
+        }
+      ],
+      "actors": [
+        "admin",
+        "super_admin",
+        "client",
+        "service_provider",
+        "service_provider_root",
+        "service_provider_rep"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Shared dialog component",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/ui.jsx"
+        },
+        {
+          "label": "Dialog portal helper",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/components/ui/ModalPortal.jsx"
+        },
+        {
+          "label": "My Events page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/MyEvents.jsx"
+        },
+        {
+          "label": "Global styles",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/index.css"
+        },
+        {
+          "label": "Provider event browser tests",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/e2e/provider-events.spec.js"
+        }
+      ]
+    },
+    {
       "id": "admin-provider-types-and-contact-details",
       "date": "2026-12-15",
       "type": "feature",

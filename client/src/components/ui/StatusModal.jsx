@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import React, { useEffect, useId, useRef, useState } from "react";
 import { useT } from "../../i18n";
+import ModalPortal from "./ModalPortal";
 
 const STYLES = {
   success: {
@@ -175,7 +176,8 @@ function StatusModal({
   const heading = title || t(currentStyle.titleKey, currentStyle.titleFallback);
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+    <ModalPortal>
+      <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto overscroll-contain p-4">
       <button
         type="button"
         tabIndex={-1}
@@ -190,7 +192,7 @@ function StatusModal({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={message ? descriptionId : undefined}
-        className="relative z-10 w-full max-w-md rounded-2xl bg-white shadow-2xl p-8 animate-in zoom-in-95 duration-200 border border-zinc-100 motion-reduce:animate-none"
+        className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-zinc-100 bg-white p-8 shadow-2xl animate-in zoom-in-95 duration-200 motion-reduce:animate-none"
       >
         <button
           type="button"
@@ -267,7 +269,8 @@ function StatusModal({
           </div>
         </div>
       </div>
-    </div>
+      </div>
+    </ModalPortal>
   );
 }
 
