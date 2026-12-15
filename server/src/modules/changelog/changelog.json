@@ -2,6 +2,64 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "admin-provider-types-and-contact-details",
+      "date": "2026-12-15",
+      "type": "feature",
+      "title": "Admins see provider types in the user registry and contact details on provider profiles",
+      "summary": "The User Registry now labels service provider accounts as freelancer, company or school providers, and opening a provider profile as an admin or super admin shows the provider's private email address and phone number.",
+      "highlights": [
+        "Each user row has a Provider type column: provider accounts show Freelancer provider, Company provider or School provider, and the user details dialog repeats the same label.",
+        "Opening a provider profile while signed in as an admin or super admin shows a Provider contact details panel with the private email address, phone number and provider type.",
+        "Private provider contact details stay hidden from guests, clients and provider accounts."
+      ],
+      "where": [
+        {
+          "label": "User Registry",
+          "to": "/dashboard/users"
+        },
+        {
+          "label": "Service Providers",
+          "to": "/dashboard/service-providers"
+        },
+        {
+          "label": "Provider profile",
+          "to": "/service-provider/:providerId"
+        }
+      ],
+      "actors": [
+        "admin",
+        "super_admin"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Admin users list",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/admin/AdminUsers.jsx"
+        },
+        {
+          "label": "Provider profile page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/pages/ProviderProfilePage.jsx"
+        },
+        {
+          "label": "Admin user query",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/user/user.repository.js"
+        },
+        {
+          "label": "Provider profile controller",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/serviceProvider/serviceProvider.controller.js"
+        },
+        {
+          "label": "Provider profile service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/serviceProvider/serviceProvider.services.js"
+        }
+      ]
+    },
+    {
       "id": "order-deadline-visibility-and-reminders",
       "date": "2026-12-15",
       "type": "feature",

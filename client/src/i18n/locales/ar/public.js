@@ -230,6 +230,12 @@ const messages = {
   "public.provider.copyError": "تعذّر نسخ رابط الملف.",
   "public.provider.about": "نبذة",
   "public.provider.noBio": "لم يضف مزوّد الخدمة نبذة بعد.",
+  "public.provider.adminContactEyebrow": "عرض المشرف",
+  "public.provider.adminContactTitle": "بيانات تواصل مزوّد الخدمة",
+  "public.provider.adminContactHint":
+    "البريد الإلكتروني ورقم الهاتف خاصان. يظهران للمشرفين والمشرفين الأعلى فقط.",
+  "public.provider.providerTypeLabel": "نوع مزوّد الخدمة",
+  "public.provider.noPhoneNumber": "غير متوفر",
   "public.provider.whyTitle": "لماذا الحجز هنا؟",
   "public.provider.whyBody":
     "يُدفع مقابل كل طلب عبر Germany Assist. راجع الخدمة، وراسل مزوّد الخدمة بأسئلتك، وأبقِ المحادثة في مكان واحد.",

@@ -235,6 +235,12 @@ const messages = {
   "public.provider.copyError": "Could not copy the profile link.",
   "public.provider.about": "About",
   "public.provider.noBio": "This provider has not added a bio yet.",
+  "public.provider.adminContactEyebrow": "Admin view",
+  "public.provider.adminContactTitle": "Provider contact details",
+  "public.provider.adminContactHint":
+    "Private email and phone number. Visible only to admins and super admins.",
+  "public.provider.providerTypeLabel": "Provider type",
+  "public.provider.noPhoneNumber": "Not provided",
   "public.provider.whyTitle": "Why book here?",
   "public.provider.whyBody":
     "Every order is paid through Germany Assist. Review the service, message the provider with questions, and keep the conversation in one place.",

@@ -79,7 +79,18 @@ export const alterUserVerification = async (id, status, t) => {
 };
 
 const USER_LIST_INCLUDE = (whereRole = null) => [
-  { model: db.UserRole, ...(whereRole ? { where: whereRole } : {}) },
+  {
+    model: db.UserRole,
+    ...(whereRole ? { where: whereRole } : {}),
+    include: [
+      {
+        model: db.ServiceProvider,
+        as: "serviceProvider",
+        attributes: ["id", "type"],
+        required: false,
+      },
+    ],
+  },
   { model: db.UserProfile, required: false },
 ];
 

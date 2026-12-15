@@ -11,6 +11,9 @@ import {
   MapPin,
   Globe2,
   RefreshCw,
+  Mail,
+  Phone,
+  Building2,
 } from "lucide-react";
 import NavigationBar from "../components/ui/NavigationBar";
 import FooterSection from "../components/ui/FooterSection";
@@ -48,6 +51,8 @@ export default function ProviderProfilePage() {
   const { providerId } = useParams();
   const navigate = useNavigate();
   const { isAuthenticated, user } = useAuth();
+  const isAdminViewer =
+    user?.role === "admin" || user?.role === "super_admin";
   const [provider, setProvider] = useState(null);
   const [badges, setBadges] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -529,33 +534,233 @@ export default function ProviderProfilePage() {
                 </div>
               </Card>
 
-              <Card>
-                <div
-                  style={{ padding: "16px 18px", display: "grid", gap: "10px" }}
-                >
-                  <div style={{ fontSize: "13px", fontWeight: 700 }}>
-                    {t("public.provider.whyTitle", "Why book here?")}
-                  </div>
+              <div style={{ display: "grid", gap: "14px" }}>
+                {isAdminViewer && (
+                  <Card>
+                    <section
+                      aria-labelledby="provider-admin-contact-title"
+                      style={{
+                        padding: "16px 18px",
+                        display: "grid",
+                        gap: "12px",
+                      }}
+                    >
+                      <div>
+                        <div
+                          style={{
+                            fontSize: "10px",
+                            fontWeight: 700,
+                            letterSpacing: "0.07em",
+                            textTransform: "uppercase",
+                            color: C.muted,
+                            marginBottom: "4px",
+                          }}
+                        >
+                          {t("public.provider.adminContactEyebrow", "Admin view")}
+                        </div>
+                        <h2
+                          id="provider-admin-contact-title"
+                          style={{
+                            margin: 0,
+                            fontSize: "15px",
+                            fontWeight: 700,
+                            color: C.text,
+                          }}
+                        >
+                          {t(
+                            "public.provider.adminContactTitle",
+                            "Provider contact details",
+                          )}
+                        </h2>
+                        <p
+                          style={{
+                            margin: "4px 0 0",
+                            fontSize: "11.5px",
+                            lineHeight: 1.5,
+                            color: C.muted,
+                          }}
+                        >
+                          {t(
+                            "public.provider.adminContactHint",
+                            "Private email and phone number. Visible only to admins and super admins.",
+                          )}
+                        </p>
+                      </div>
+                      <dl
+                        style={{
+                          margin: 0,
+                          display: "grid",
+                          gap: "8px",
+                        }}
+                      >
+                        <div
+                          style={{
+                            borderRadius: "10px",
+                            border: `1px solid ${C.border}`,
+                            background: C.light,
+                            padding: "9px 12px",
+                          }}
+                        >
+                          <dt
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "5px",
+                              fontSize: "10px",
+                              fontWeight: 700,
+                              letterSpacing: "0.06em",
+                              textTransform: "uppercase",
+                              color: C.muted,
+                            }}
+                          >
+                            <Mail size={12} aria-hidden="true" />
+                            {t("common.email", "Email")}
+                          </dt>
+                          <dd
+                            style={{
+                              margin: "3px 0 0",
+                              fontSize: "13px",
+                              fontWeight: 600,
+                              color: C.text,
+                              overflowWrap: "anywhere",
+                            }}
+                          >
+                            {provider.email ? (
+                              <a
+                                href={`mailto:${provider.email}`}
+                                style={{
+                                  color: "rgb(var(--brand-700))",
+                                  textDecoration: "underline",
+                                  textUnderlineOffset: "2px",
+                                }}
+                              >
+                                {provider.email}
+                              </a>
+                            ) : (
+                              "—"
+                            )}
+                          </dd>
+                        </div>
+                        <div
+                          style={{
+                            borderRadius: "10px",
+                            border: `1px solid ${C.border}`,
+                            background: C.light,
+                            padding: "9px 12px",
+                          }}
+                        >
+                          <dt
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "5px",
+                              fontSize: "10px",
+                              fontWeight: 700,
+                              letterSpacing: "0.06em",
+                              textTransform: "uppercase",
+                              color: C.muted,
+                            }}
+                          >
+                            <Phone size={12} aria-hidden="true" />
+                            {t("common.phone", "Phone")}
+                          </dt>
+                          <dd
+                            style={{
+                              margin: "3px 0 0",
+                              fontSize: "13px",
+                              fontWeight: 600,
+                              color: C.text,
+                              overflowWrap: "anywhere",
+                            }}
+                          >
+                            {provider.phoneNumber ? (
+                              <a
+                                href={`tel:${provider.phoneNumber}`}
+                                style={{
+                                  color: "rgb(var(--brand-700))",
+                                  textDecoration: "underline",
+                                  textUnderlineOffset: "2px",
+                                }}
+                              >
+                                {provider.phoneNumber}
+                              </a>
+                            ) : (
+                              t(
+                                "public.provider.noPhoneNumber",
+                                "Not provided",
+                              )
+                            )}
+                          </dd>
+                        </div>
+                        <div
+                          style={{
+                            borderRadius: "10px",
+                            border: `1px solid ${C.border}`,
+                            background: C.light,
+                            padding: "9px 12px",
+                          }}
+                        >
+                          <dt
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "5px",
+                              fontSize: "10px",
+                              fontWeight: 700,
+                              letterSpacing: "0.06em",
+                              textTransform: "uppercase",
+                              color: C.muted,
+                            }}
+                          >
+                            <Building2 size={12} aria-hidden="true" />
+                            {t(
+                              "public.provider.providerTypeLabel",
+                              "Provider type",
+                            )}
+                          </dt>
+                          <dd
+                            style={{
+                              margin: "3px 0 0",
+                              fontSize: "13px",
+                              fontWeight: 600,
+                              color: C.text,
+                            }}
+                          >
+                            {typeLabel || "—"}
+                          </dd>
+                        </div>
+                      </dl>
+                    </section>
+                  </Card>
+                )}
+                <Card>
                   <div
-                    style={{
-                      fontSize: "12px",
-                      color: C.muted,
-                      lineHeight: 1.6,
-                    }}
+                    style={{ padding: "16px 18px", display: "grid", gap: "10px" }}
                   >
-                    {t(
-                      "public.provider.whyBody",
-                      "Every order is paid through Germany Assist. Review the service, message the provider with questions, and keep the conversation in one place.",
-                    )}
+                    <div style={{ fontSize: "13px", fontWeight: 700 }}>
+                      {t("public.provider.whyTitle", "Why book here?")}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: "12px",
+                        color: C.muted,
+                        lineHeight: 1.6,
+                      }}
+                    >
+                      {t(
+                        "public.provider.whyBody",
+                        "Every order is paid through Germany Assist. Review the service, message the provider with questions, and keep the conversation in one place.",
+                      )}
+                    </div>
+                    <div style={{ fontSize: "11px", color: C.muted }}>
+                      {t(
+                        "public.provider.pricesEur",
+                        "Prices are shown in EUR (€).",
+                      )}
+                    </div>
                   </div>
-                  <div style={{ fontSize: "11px", color: C.muted }}>
-                    {t(
-                      "public.provider.pricesEur",
-                      "Prices are shown in EUR (€).",
-                    )}
-                  </div>
-                </div>
-              </Card>
+                </Card>
+              </div>
             </div>
 
             <div style={{ marginTop: "20px" }}>

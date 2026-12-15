@@ -294,6 +294,7 @@ const messages = {
   "admin.users.title": "User Registry",
   "admin.users.subtitle": "Manage Credentials & Verification Status",
   "admin.users.table.identity": "Identity",
+  "admin.users.table.providerType": "Provider type",
   "admin.users.table.contact": "Contact",
   "admin.users.table.joined": "Joined",
   "admin.users.anonymous": "Anonymous User",
@@ -307,6 +308,9 @@ const messages = {
   "admin.users.detailsTitle": "User details",
   "admin.users.identityVerified": "Identity verified",
   "admin.users.role": "Role",
+  "admin.users.providerType.freelancer": "Freelancer provider",
+  "admin.users.providerType.company": "Company provider",
+  "admin.users.providerType.school": "School provider",
 
   "admin.createAdmin.title": "Create a new admin",
   "admin.createAdmin.subtitle":
@@ -532,7 +536,7 @@ const messages = {
     "Enter a name or email in Search users, then narrow the list with All Users, Unverified or Verified.",
   "admin.docs.users.s2Title": "Read the whole row.",
   "admin.docs.users.s2Text":
-    "Identity, contact details, join date and verification state sit in one row. View opens the full user record in a new tab.",
+    "Identity, provider type, contact details, join date and verification state sit in one row. Provider accounts are labelled Freelancer, Company or School; View opens the full user record and repeats the provider type.",
   "admin.docs.users.s3Title": "Verify the account.",
   "admin.docs.users.s3Text":
     "Select Verify on an unverified row. The check is applied immediately, so confirm you picked the right person.",
@@ -558,7 +562,7 @@ const messages = {
   "admin.docs.providers.s4Text":
     "Select Save Profile. The new account can sign in to the provider dashboard with those credentials.",
   "admin.docs.providers.note":
-    "The form opens empty. The Service Providers list lets you search, filter by verification state, open the public profile or delete a provider.",
+    "The form opens empty. The Service Providers list lets you search, filter by verification state, open the public profile or delete a provider. Opening a provider profile while signed in as an admin or super admin shows the provider's private email address and phone number; visitors and clients never see them.",
 
   "admin.docs.verification.title": "Review verification requests",
   "admin.docs.verification.summary":

@@ -24,14 +24,17 @@ function tokenFor(user, { role, relatedType = null, relatedId = null }) {
   });
 }
 
-async function createProvider({ email = "provider@admin-console.test" } = {}) {
+async function createProvider({
+  email = "provider@admin-console.test",
+  type = "company",
+} = {}) {
   const provider = await db.ServiceProvider.create({
     name: "Admin Console Provider",
     about: "A provider used by the admin console tests.",
     description: "A provider used by the admin console tests.",
     phoneNumber: "+4915112345678",
     email,
-    type: "company",
+    type,
     isVerified: true,
   });
   const user = await db.User.create(
@@ -206,6 +209,14 @@ describe("E2E: admin user registry", () => {
       email: "unverified@user-registry.test",
       isVerified: false,
     });
+    const companyProvider = await createProvider({
+      email: "company@user-registry.test",
+      type: "company",
+    });
+    const freelancerProvider = await createProvider({
+      email: "freelancer@user-registry.test",
+      type: "freelancer",
+    });
 
     const filtered = await request(app)
       .get("/api/user/admin/all")
@@ -228,6 +239,18 @@ describe("E2E: admin user registry", () => {
     const verifiedRow = all.body.find((user) => user.email === client.user.email);
     assert.ok(verifiedRow, "verified client should be listed");
     assert.equal(verifiedRow.phoneNumber, "+491511111111");
+    assert.equal(verifiedRow.providerType, null);
+    const companyRow = all.body.find(
+      (user) => user.email === companyProvider.user.email,
+    );
+    assert.ok(companyRow, "company provider should be listed");
+    assert.equal(companyRow.role, "service_provider_root");
+    assert.equal(companyRow.providerType, "company");
+    const freelancerRow = all.body.find(
+      (user) => user.email === freelancerProvider.user.email,
+    );
+    assert.ok(freelancerRow, "freelancer provider should be listed");
+    assert.equal(freelancerRow.providerType, "freelancer");
 
     const verify = await request(app)
       .get(`/api/auth/admin/verify/${hashIdUtil.hashIdEncode(unverified.user.id)}`)
@@ -602,6 +625,47 @@ describe("E2E: admin service console", () => {
 });
 
 describe("E2E: service provider registry", () => {
+  it("shows provider contact details only to admins and super admins", async () => {
+    const admin = await createAdmin();
+    const superAdmin = await createAdmin({
+      email: "super.provider.view@admin-console.test",
+      role: "super_admin",
+    });
+    const provider = await createProvider();
+    const client = await createClient();
+    const url = `/api/serviceProvider/${provider.provider.id}`;
+
+    const guestView = await request(app).get(url);
+    assert.equal(guestView.status, 200);
+    assert.equal(guestView.body.type, "company");
+    assert.equal(Object.hasOwn(guestView.body, "email"), false);
+    assert.equal(Object.hasOwn(guestView.body, "phoneNumber"), false);
+
+    const clientView = await request(app)
+      .get(url)
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(clientView.status, 200);
+    assert.equal(Object.hasOwn(clientView.body, "email"), false);
+    assert.equal(Object.hasOwn(clientView.body, "phoneNumber"), false);
+
+    const providerView = await request(app)
+      .get(url)
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(providerView.status, 200);
+    assert.equal(Object.hasOwn(providerView.body, "email"), false);
+    assert.equal(Object.hasOwn(providerView.body, "phoneNumber"), false);
+
+    for (const account of [admin, superAdmin]) {
+      const adminView = await request(app)
+        .get(url)
+        .set("Authorization", `Bearer ${account.token}`);
+      assert.equal(adminView.status, 200);
+      assert.equal(adminView.body.email, provider.provider.email);
+      assert.equal(adminView.body.phoneNumber, provider.provider.phoneNumber);
+      assert.equal(adminView.body.type, "company");
+    }
+  });
+
   it("creates, lists, deletes and restores service providers", async () => {
     const admin = await createAdmin();
     const email = "registry.provider@admin-console.test";

@@ -65,6 +65,34 @@ test.describe("admin overview and users", () => {
     await expect(dialog).toHaveCount(0);
   });
 
+  test("admin user registry shows provider types in the list and details", async ({
+    page,
+  }) => {
+    await installApiMocks(page, { role: "admin" });
+    await page.goto("/dashboard/users");
+
+    await expect(
+      page.getByRole("columnheader", { name: /provider type/i }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/^company provider$/i).first(),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/^freelancer provider$/i).first(),
+    ).toBeVisible();
+
+    const providerRow = page
+      .getByRole("row")
+      .filter({ hasText: "Pia Provider" });
+    await providerRow.getByRole("button", { name: /^view$/i }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByText(/provider type/i)).toBeVisible();
+    await expect(
+      dialog.getByText(/^company provider$/i),
+    ).toBeVisible();
+    await dialog.getByRole("button", { name: /^close$/i }).click();
+  });
+
   test("only super admin can create an admin account", async ({ page }) => {
     await installApiMocks(page, { role: "admin" });
     await page.goto("/dashboard/users");
@@ -117,6 +145,64 @@ test.describe("admin overview and users", () => {
 });
 
 test.describe("service provider registry", () => {
+  test("admin sees provider contact details on the provider profile", async ({
+    page,
+  }) => {
+    await installApiMocks(page, { role: "admin" });
+    await page.goto("/service-provider/7");
+
+    await expect(
+      page.getByRole("heading", { level: 1, name: /pia provider/i }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /provider contact details/i }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "provider@example.com" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "+49 30 1234567" }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/visible only to admins and super admins/i),
+    ).toBeVisible();
+  });
+
+  test("super admin sees provider contact details at 320px", async ({
+    page,
+  }) => {
+    await installApiMocks(page, { role: "super_admin" });
+    await page.setViewportSize({ width: 320, height: 760 });
+    await page.goto("/service-provider/7");
+
+    await expect(
+      page.getByRole("heading", { name: /provider contact details/i }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "provider@example.com" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "+49 30 1234567" }),
+    ).toBeVisible();
+    await expectNoHorizontalScroll(page);
+  });
+
+  test("client does not see private provider contact details", async ({
+    page,
+  }) => {
+    await installApiMocks(page, { role: "client" });
+    await page.goto("/service-provider/7");
+
+    await expect(
+      page.getByRole("heading", { level: 1, name: /pia provider/i }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /provider contact details/i }),
+    ).toHaveCount(0);
+    await expect(page.getByText("provider@example.com")).toHaveCount(0);
+    await expect(page.getByText("+49 30 1234567")).toHaveCount(0);
+  });
+
   test("admin filters, views and deletes providers", async ({ page }) => {
     await installApiMocks(page, { role: "admin" });
     await page.goto("/dashboard/service-providers");

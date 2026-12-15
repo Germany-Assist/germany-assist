@@ -75,6 +75,10 @@ const sanitizeUser = async (user) => {
     onboardingCompletedAt: user.onboardingCompletedAt || null,
     createdAt: user.createdAt || null,
     role: user.UserRole.role,
+    providerType:
+      user.UserRole.relatedType === "ServiceProvider"
+        ? user.UserRole.serviceProvider?.type || null
+        : null,
     relatedType: user.UserRole.relatedType,
     relatedId: user.UserRole.relatedId,
     favorites,

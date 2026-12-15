@@ -857,6 +857,7 @@ export const adminUsers = [
     email: "client@example.com",
     phoneNumber: "+49 151 11111111",
     role: "client",
+    providerType: null,
     relatedId: null,
     relatedType: "client",
     isVerified: true,
@@ -871,11 +872,27 @@ export const adminUsers = [
     email: "provider@example.com",
     phoneNumber: "+49 151 22222222",
     role: "service_provider_root",
+    providerType: "company",
     relatedId: 7,
     relatedType: "ServiceProvider",
     isVerified: false,
     identityVerified: false,
     createdAt: "2026-10-12T09:00:00.000Z",
+    image: null,
+  },
+  {
+    id: "usr_freelancer_provider",
+    firstName: "Liam",
+    lastName: "Freelancer",
+    email: "freelancer@example.com",
+    phoneNumber: "+49 151 33333333",
+    role: "service_provider_root",
+    providerType: "freelancer",
+    relatedId: 8,
+    relatedType: "ServiceProvider",
+    isVerified: true,
+    identityVerified: true,
+    createdAt: "2026-10-10T09:00:00.000Z",
     image: null,
   },
   {
@@ -885,6 +902,7 @@ export const adminUsers = [
     email: "admin@example.com",
     phoneNumber: null,
     role: "admin",
+    providerType: null,
     relatedId: null,
     relatedType: "admin",
     isVerified: true,
@@ -1965,6 +1983,7 @@ export async function installApiMocks(page, options = {}) {
         email: payload.email,
         phoneNumber: payload.phone || null,
         role: "admin",
+        providerType: null,
         isVerified: false,
         identityVerified: false,
         createdAt: now,
@@ -2228,9 +2247,19 @@ export async function installApiMocks(page, options = {}) {
     if (path === "/serviceProvider/me/badges") {
       return json(route, { data: [] });
     }
-    if (path === "/serviceProvider/7") return json(route, providerPublic);
+    const isAdminViewer = ["admin", "super_admin"].includes(role);
+    const providerProfileResponse = isAdminViewer
+      ? {
+          ...providerPublic,
+          email: "provider@example.com",
+          phoneNumber: "+49 30 1234567",
+        }
+      : providerPublic;
+    if (path === "/serviceProvider/7") {
+      return json(route, providerProfileResponse);
+    }
     if (path.startsWith("/serviceProvider/")) {
-      return json(route, providerPublic);
+      return json(route, providerProfileResponse);
     }
     if (path === "/service/srv_1" || path === "/service/1") {
       return json(route, serviceDetail);

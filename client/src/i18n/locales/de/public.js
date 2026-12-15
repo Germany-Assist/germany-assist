@@ -244,6 +244,12 @@ const messages = {
   "public.provider.about": "Über",
   "public.provider.noBio":
     "Dieser Dienstleister hat noch keine Beschreibung hinzugefügt.",
+  "public.provider.adminContactEyebrow": "Admin-Ansicht",
+  "public.provider.adminContactTitle": "Kontaktdaten des Dienstleisters",
+  "public.provider.adminContactHint":
+    "Private E-Mail-Adresse und Telefonnummer. Nur für Admins und Super-Admins sichtbar.",
+  "public.provider.providerTypeLabel": "Dienstleistertyp",
+  "public.provider.noPhoneNumber": "Nicht angegeben",
   "public.provider.whyTitle": "Warum hier buchen?",
   "public.provider.whyBody":
     "Jede Bestellung wird über Germany Assist bezahlt. Prüfe die Leistung, schreibe dem Dienstleister bei Fragen und halte die Unterhaltung an einem Ort.",

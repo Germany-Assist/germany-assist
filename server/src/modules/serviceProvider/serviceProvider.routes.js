@@ -66,6 +66,7 @@ serviceProviderRouter.get(
 );
 serviceProviderRouter.get(
   "/:id",
+  jwt.optionalAuthenticateJwt,
   idIntParamValidator,
   validateExpress,
   serviceProviderController.getServiceProviderById,

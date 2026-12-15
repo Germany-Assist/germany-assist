@@ -55,8 +55,10 @@ export async function getAllServiceProvider(req, res, next) {
 }
 export async function getServiceProviderById(req, res, next) {
   try {
+    const isAdminViewer = ["admin", "super_admin"].includes(req.auth?.role);
     const profile = await serviceProviderServices.getServiceProviderById(
       req.params.id,
+      { includeContact: isAdminViewer },
     );
     const sanitizedSPProfile = {
       ...profile,

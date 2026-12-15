@@ -544,22 +544,28 @@ export const getMyProviderProfile = async (id) => {
   return data;
 };
 
-export const getServiceProviderById = async (id) => {
+export const getServiceProviderById = async (
+  id,
+  { includeContact = false } = {},
+) => {
+  const publicAttributes = [
+    "id",
+    "name",
+    "about",
+    "image",
+    "isVerified",
+    "totalReviews",
+    "rating",
+    "type",
+    "city",
+    "country",
+    "timezone",
+    "legalName",
+  ];
   const profile = await db.ServiceProvider.findByPk(id, {
-    attributes: [
-      "id",
-      "name",
-      "about",
-      "image",
-      "isVerified",
-      "totalReviews",
-      "rating",
-      "type",
-      "city",
-      "country",
-      "timezone",
-      "legalName",
-    ],
+    attributes: includeContact
+      ? [...publicAttributes, "email", "phoneNumber"]
+      : publicAttributes,
     include: [
       {
         model: db.Service,

@@ -8,6 +8,8 @@ import {
   ExternalLink,
   UserPlus,
   Phone,
+  Building2,
+  GraduationCap,
 } from "lucide-react";
 import MultiUseTable from "../../../../components/ui/dashboard/MultiUseTable";
 import TransactionCell from "../../../../components/ui/dashboard/TransactionCell";
@@ -18,11 +20,24 @@ import { getErrorMessage } from "../../../../api/errorMessages";
 import { useT } from "../../../../i18n";
 import { useProfile } from "../../../../contexts/ProfileContext";
 import {
+  Badge,
   formatDateTime,
   roleLabel,
   statusLabel,
 } from "../../clientUi";
 import { Modal } from "../../../updatedDashboard/ui";
+
+const PROVIDER_TYPE_KEYS = {
+  freelancer: "admin.users.providerType.freelancer",
+  company: "admin.users.providerType.company",
+  school: "admin.users.providerType.school",
+};
+
+function ProviderTypeIcon({ type }) {
+  if (type === "company") return <Building2 size={11} aria-hidden="true" />;
+  if (type === "school") return <GraduationCap size={11} aria-hidden="true" />;
+  return <User size={11} aria-hidden="true" />;
+}
 
 export default function AdminUsers() {
   const t = useT();
@@ -125,6 +140,21 @@ export default function AdminUsers() {
           icon={User}
         />
       ),
+    },
+    {
+      header: t("admin.users.table.providerType"),
+      render: (user) => {
+        const key = PROVIDER_TYPE_KEYS[user.providerType];
+        if (!key) {
+          return <span className="text-xs text-ink-400">—</span>;
+        }
+        return (
+          <Badge tone="slate">
+            <ProviderTypeIcon type={user.providerType} />
+            {t(key)}
+          </Badge>
+        );
+      },
     },
     {
       header: t("admin.users.table.contact"),
@@ -328,6 +358,13 @@ export default function AdminUsers() {
                 label={t("admin.users.role")}
                 value={roleLabel(selectedUser.role, t)}
               />
+              {PROVIDER_TYPE_KEYS[selectedUser.providerType] && (
+                <UserDetailRow
+                  icon={Building2}
+                  label={t("admin.users.table.providerType")}
+                  value={t(PROVIDER_TYPE_KEYS[selectedUser.providerType])}
+                />
+              )}
             </div>
             <p className="break-all font-mono text-xs text-ink-500">
               UID: {selectedUser.id}

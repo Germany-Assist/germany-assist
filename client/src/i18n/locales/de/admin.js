@@ -311,6 +311,7 @@ const messages = {
   "admin.users.subtitle":
     "Zugangsdaten & Verifizierungsstatus verwalten",
   "admin.users.table.identity": "Identität",
+  "admin.users.table.providerType": "Dienstleistertyp",
   "admin.users.table.contact": "Kontakt",
   "admin.users.table.joined": "Beigetreten",
   "admin.users.anonymous": "Anonymer Nutzer",
@@ -324,6 +325,9 @@ const messages = {
   "admin.users.detailsTitle": "Nutzerdetails",
   "admin.users.identityVerified": "Identität verifiziert",
   "admin.users.role": "Rolle",
+  "admin.users.providerType.freelancer": "Freiberuflicher Dienstleister",
+  "admin.users.providerType.company": "Dienstleister (Unternehmen)",
+  "admin.users.providerType.school": "Dienstleister (Schule)",
 
   "admin.createAdmin.title": "Neuen Admin erstellen",
   "admin.createAdmin.subtitle":
@@ -554,7 +558,7 @@ const messages = {
     "Gib Name oder E-Mail in Nutzer suchen ein und grenze mit Alle Nutzer, Nicht verifiziert oder Verifiziert ein.",
   "admin.docs.users.s2Title": "Lies die ganze Zeile.",
   "admin.docs.users.s2Text":
-    "Identität, Kontaktdaten, Beitrittsdatum und Verifizierungsstatus stehen in einer Zeile. Ansehen öffnet die vollständigen Kontodetails mit Rolle, Telefonnummer und Verifizierungsstatus.",
+    "Identität, Dienstleistertyp, Kontaktdaten, Beitrittsdatum und Verifizierungsstatus stehen in einer Zeile. Dienstleisterkonten sind als Freiberuflich, Unternehmen oder Schule gekennzeichnet; Ansehen öffnet die vollständigen Kontodetails mit Rolle, Telefonnummer und Verifizierungsstatus.",
   "admin.docs.users.s3Title": "Verifiziere das Konto.",
   "admin.docs.users.s3Text":
     "Wähle Verifizieren bei einer nicht verifizierten Zeile. Die Prüfung wird sofort gesetzt – stelle sicher, dass du die richtige Person erwischt hast.",
@@ -580,7 +584,7 @@ const messages = {
   "admin.docs.providers.s4Text":
     "Wähle Profil speichern. Das neue Konto kann sich mit diesen Zugangsdaten im Dienstleister-Dashboard anmelden.",
   "admin.docs.providers.note":
-    "Das Formular öffnet leer. In der Liste Dienstleister kannst du suchen, nach Verifizierungsstatus filtern, das öffentliche Profil öffnen oder einen Dienstleister löschen.",
+    "Das Formular öffnet leer. In der Liste Dienstleister kannst du suchen, nach Verifizierungsstatus filtern, das öffentliche Profil öffnen oder einen Dienstleister löschen. Öffnest du ein Dienstleisterprofil als Admin oder Super-Admin, siehst du die private E-Mail-Adresse und Telefonnummer; Besucher und Kunden sehen sie nie.",
 
   "admin.docs.verification.title": "Verifizierungsanfragen prüfen",
   "admin.docs.verification.summary":
