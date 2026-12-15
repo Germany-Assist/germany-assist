@@ -676,8 +676,8 @@ const messages = {
 
   // Events
   "provider.events.subtitle":
-    "Free live sessions from Germany Assist and your own events. Recordings appear in your event library when published.",
-  "provider.events.library": "Event library",
+    "Free live sessions from Germany Assist and your own events. Manage schedules, registrations and published recordings in one place.",
+  "provider.events.library": "Past sessions",
   "provider.events.created": "Event published successfully.",
   "provider.events.create": "Create event",
   "provider.events.createSubtitle": "Publish a free live session. Attendees register through Germany Assist.",
@@ -703,7 +703,7 @@ const messages = {
   "provider.events.info":
     "Platform sessions are managed by Germany Assist. Events marked Your event can be edited and managed by you.",
   "provider.events.openRegistration": "Open for registration",
-  "provider.events.recordingsAvailable": "Recordings available",
+  "provider.events.recordingsAvailable": "Completed sessions",
   "provider.events.loading": "Loading events…",
   "provider.events.emptyTitle": "No events in this view",
   "provider.events.emptyText":
@@ -712,7 +712,7 @@ const messages = {
   "provider.events.liveSoon": "Live soon",
   "provider.events.closed": "Closed",
   "provider.events.register": "Register",
-  "provider.events.alwaysRecorded": "Always recorded",
+  "provider.events.alwaysRecorded": "Recording included",
   "provider.events.host": "Host",
   "provider.events.deadline": "Registration deadline",
   "provider.events.capacity": "Capacity",
@@ -724,18 +724,18 @@ const messages = {
 
   // Event library
   "provider.eventLibrary.subtitle":
-    "Past Germany Assist sessions. A recording link is shown only when the events API publishes one.",
+    "Past sessions from Germany Assist and your practice. Published recordings stay here.",
   "provider.eventLibrary.upcoming": "Upcoming events",
   "provider.eventLibrary.loading": "Loading past events…",
   "provider.eventLibrary.emptyTitle": "No past events yet",
   "provider.eventLibrary.emptyText":
-    "When a session finishes it will appear here. Recordings are listed only after the events API publishes a recording link.",
-  "provider.eventLibrary.recorded": "Recorded session",
+    "When a session finishes it will appear here. Recordings stay available once a recording link is published.",
+  "provider.eventLibrary.recorded": "Recording available",
   "provider.eventLibrary.past": "Past event",
   "provider.eventLibrary.host": "Host: {host}",
-  "provider.eventLibrary.openRecording": "Open recording",
+  "provider.eventLibrary.openRecording": "Watch recording",
   "provider.eventLibrary.recordingPending":
-    "Recording details will appear here once published.",
+    "The recording will appear here once it is published.",
 
   // Profile
   "provider.profile.title": "My Profile",
@@ -1392,8 +1392,8 @@ const messages = {
   "provider.events.recordingUrlHint":
     "Publish the recording link here after the session. Attendees only see it once it is set.",
   "provider.events.recordingLocked":
-    "Every session is recorded. Recording cannot be turned off.",
-  "provider.events.recordingRequired": "Recording is required for every session",
+    "Sessions are recorded. Publish the recording URL after the session to make it available.",
+  "provider.events.recordingRequired": "No recording yet. Add the recording URL from Edit so attendees can watch it.",
   "provider.events.updated": "Event updated.",
   "provider.eventLibrary.recordingPendingBadge": "Recording pending",
   "provider.timeline.cohortChat": "Cohort chat",
@@ -1452,12 +1452,12 @@ const messages = {
   "provider.docs.events.title": "Create and manage events",
   "provider.docs.events.summary": "Publish free live sessions and manage the ones your practice created.",
   "provider.docs.events.s1Title": "Create an event.",
-  "provider.docs.events.s1Text": "Select Create event, add the title, description, date, time, registration deadline, capacity and join link, then Publish event.",
+  "provider.docs.events.s1Text": "Select Create event, add the title, description, date, start and end time, timezone, registration deadline, capacity and join link, then Publish event.",
   "provider.docs.events.s2Title": "Edit your events.",
-  "provider.docs.events.s2Text": "Platform sessions are read-only. On events marked Your event, Edit lets you update the join link, thumbnail, notes, recording URL and schedule details.",
+  "provider.docs.events.s2Text": "Platform sessions are read-only. On events marked Your event, Edit lets you update the join link, thumbnail, notes, recording URL and schedule details. Changing the schedule or join link emails confirmed registrants; publishing a recording URL emails them when the recording is available. Filter the list with All hosts, My events or Platform.",
   "provider.docs.events.s3Title": "Manage status.",
-  "provider.docs.events.s3Text": "Active events can be marked completed or cancelled. Completed and cancelled events can be archived. Archived events are read-only for providers; contact Germany Assist if an archived event needs to be reactivated. Only admins can reopen an event.",
-  "provider.docs.events.note": "Registrations are handled by Germany Assist; you can also register for platform sessions from Events.",
+  "provider.docs.events.s3Text": "Active events can be marked completed or cancelled. Cancelling hides the event and emails confirmed registrants. Completed and cancelled events can be archived. Archived events are read-only for providers; only admins can reactivate an event. Reminder emails go out 24 hours and 1 hour before the start.",
+  "provider.docs.events.note": "Open Details on your event to view registrants, cancel a seat, export CSV and moderate comments. Past sessions live in the Past sessions tab of Events, not a separate section.",
   "provider.docs.timeline.title": "Run course timelines",
   "provider.docs.timeline.summary": "Create cohorts, open the member workspace and archive finished timelines.",
   "provider.docs.timeline.s1Title": "Create a timeline.",
@@ -1563,20 +1563,20 @@ const messages = {
   "provider.docs.serviceConsole.note":
     "Paused or archived listings are not visible to clients; archived listings are read-only in the editor.",
 
-  "provider.docs.eventLibrary.title": "Browse the Event Library",
+  "provider.docs.eventLibrary.title": "Browse past sessions",
   "provider.docs.eventLibrary.summary":
-    "Past sessions stay available in one library so you can revisit recordings and check what is still pending.",
+    "Find finished sessions and published recordings from the same Events page.",
   "provider.docs.eventLibrary.s1Title": "Open past sessions.",
   "provider.docs.eventLibrary.s1Text":
-    "Event Library lists past events with their date, host, description and recording status. Use the page controls to move through older sessions.",
+    "Open Events and select the Past sessions tab. Use the search box and filters for recording status and host to narrow the list.",
   "provider.docs.eventLibrary.s2Title": "Watch a published recording.",
   "provider.docs.eventLibrary.s2Text":
-    "When a recording link has been published, Open recording opens it in a new tab. Until then the card shows Recording pending.",
-  "provider.docs.eventLibrary.s3Title": "Go back to upcoming events.",
+    "A Recording available badge means the host published a recording; select Watch recording to open it. Recording pending means no link has been published yet.",
+  "provider.docs.eventLibrary.s3Title": "Go back to managed events.",
   "provider.docs.eventLibrary.s3Text":
-    "Upcoming events returns to My Events. Select Refresh to reload the current page after a recording is published.",
+    "Select My events next to Past sessions to go back to upcoming and managed events. Both views live under the same Events navigation item.",
   "provider.docs.eventLibrary.note":
-    "To publish a recording for your own event, open My Events, edit the event and add the Recording URL; cancelled and archived events cannot be edited.",
+    "Cancelled and archived sessions are excluded from Past sessions. Published recordings also appear on their public event pages.",
 
   "provider.docs.report.title": "Report a problem",
   "provider.docs.report.summary":
@@ -1658,7 +1658,7 @@ const messages = {
   "provider.settings.loginEmailHint": "Use this email to sign in. It is managed by your account and cannot be edited here; your public business email is edited on the Profile page.",
   "provider.settings.timezoneHint": "Used for schedules and deadlines. Profile and Settings share this saved timezone.",
   "provider.docs.events.s4Title": "Read your event stats.",
-  "provider.docs.events.s4Text": "The Events page separates Your events (active, completed and registrations for sessions your practice created) from Platform events (the same totals for Germany Assist sessions you can register for). The two scopes never mix.",
+  "provider.docs.events.s4Text": "The Events page separates Your events from Platform events and shows counts for the selected scope. Open Details to see the schedule, registrations, comments and recording actions.",
 
   // Portal core improvements
   "provider.verification.statusCount": "{status}: {count}",
@@ -1679,6 +1679,66 @@ const messages = {
   "provider.docs.messages.s5Text": "Your own messages align on the right and client replies on the left. Open conversations update live when a new message arrives, unread counters clear when the thread is open, and your own messages show Sent until the other participant reads the thread, then Seen. If the live connection drops the page refreshes periodically. Cohort chats show the sender's name and avatar for other members; one-to-one chats keep the participant header.",
   "provider.docs.timeline.s5Title": "Check attachment rules.",
   "provider.docs.timeline.s5Text": "Updates accept up to 6 PNG/JPG/WebP images (3 MB each), 2 MP4/WebM/MOV videos (15 MB each) and 3 PDF documents (3 MB each). Comments accept up to 4 images (3 MB each), 1 video (15 MB) and 2 PDFs (3 MB each). Invalid or excess files are rejected inline next to the composer before posting. Deleting a comment also removes all nested replies beneath it.",
+
+  // Events unification and lifecycle
+  "provider.events.tabEvents": "Events",
+  "provider.events.tabPast": "Past sessions",
+  "provider.events.scopeLabel": "Show",
+  "provider.events.scopeAll": "All hosts",
+  "provider.events.scopeOwn": "My events",
+  "provider.events.scopePlatform": "Platform",
+  "provider.events.upcomingBadge": "Upcoming",
+  "provider.events.soldOut": "Sold out",
+  "provider.events.completedSessions": "Completed sessions",
+  "provider.events.statusConfirmCancelBody": "Cancel {title}? It disappears from public listings and confirmed registrants are notified by email.",
+  "provider.events.statusConfirmCompleteBody": "Mark {title} as completed? Registration closes and you can publish the recording afterwards.",
+  "provider.events.statusConfirmArchiveBody": "Archive {title}? It becomes read-only.",
+  "provider.events.recordingAvailableBadge": "Recording available",
+  "provider.events.openJoinLink": "Open join link",
+  "provider.events.openRecording": "Open recording",
+  "provider.events.viewPublicPage": "View public page",
+  "provider.events.titleHint": "{count}/80 characters",
+  "provider.events.thumbnailPreview": "Event thumbnail preview",
+  "provider.events.recordingOptionalHint": "Optional · add the recording link after the session.",
+  "provider.events.endLabel": "End time",
+  "provider.eventLibrary.title": "Past sessions",
+  "provider.eventLibrary.totalCount": "{count} session(s)",
+  "provider.eventLibrary.searchLabel": "Search past sessions",
+  "provider.eventLibrary.searchPlaceholder": "Search by title or topic",
+  "provider.eventLibrary.filterStatusLabel": "Recording status",
+  "provider.eventLibrary.filterHostLabel": "Host",
+  "provider.eventLibrary.filterAll": "All recordings",
+  "provider.eventLibrary.filterRecorded": "Recorded",
+  "provider.eventLibrary.filterPending": "Pending",
+  "provider.eventLibrary.scopeAll": "All hosts",
+  "provider.eventLibrary.scopeOwn": "My events",
+  "provider.eventLibrary.scopePlatform": "Platform",
+  "provider.eventLibrary.noMatchTitle": "No sessions match these filters",
+  "provider.eventLibrary.noMatchText": "Try a different keyword or clear the filters to see all past sessions.",
+  "provider.eventLibrary.clearFilters": "Clear filters",
+  "provider.eventLibrary.publishedOn": "published {date}",
+  "provider.events.registrations.title": "Registrations",
+  "provider.events.registrations.exportCsv": "Export CSV",
+  "provider.events.registrations.searchLabel": "Search registrations",
+  "provider.events.registrations.searchPlaceholder": "Search name, email or profession",
+  "provider.events.registrations.statusAll": "All",
+  "provider.events.registrations.statusConfirmed": "Confirmed",
+  "provider.events.registrations.statusCancelled": "Cancelled",
+  "provider.events.registrations.loading": "Loading registrations…",
+  "provider.events.registrations.empty": "No registrations yet.",
+  "provider.events.registrations.colName": "Name",
+  "provider.events.registrations.colEmail": "Email",
+  "provider.events.registrations.colProfession": "Profession",
+  "provider.events.registrations.colRegistered": "Registered",
+  "provider.events.registrations.colStatus": "Status",
+  "provider.events.registrations.colAction": "Action",
+  "provider.events.registrations.cancelRegistration": "Cancel registration",
+  "provider.events.registrations.confirmCancel": "Confirm cancel",
+  "provider.events.registrations.cancelling": "Cancelling…",
+  "provider.events.registrations.keep": "Keep",
+  "provider.events.registrations.cancelledNotice": "Registration cancelled and the seat is free again.",
+  "provider.events.registrations.exported": "Registrations exported as CSV.",
+  "provider.common.allTime": "All time",
 };
 
 export default messages;

@@ -20,6 +20,24 @@ eventRouter.post(
   validateExpress,
   eventController.register,
 );
+eventRouter.get(
+  "/:id/calendar.ics",
+  idHashedParamValidator,
+  validateExpress,
+  eventController.getCalendar,
+);
+
+/* Client registrations */
+eventRouter.get(
+  "/client/registrations",
+  jwtUtils.authenticateJwt,
+  eventController.listClientRegistrations,
+);
+eventRouter.patch(
+  "/client/registrations/:registrationId",
+  jwtUtils.authenticateJwt,
+  eventController.cancelClientRegistration,
+);
 
 /* Admin — the only role allowed to create and manage events */
 eventRouter.get(
@@ -57,12 +75,54 @@ eventRouter.patch(
   validateExpress,
   eventController.adminChangeStatus,
 );
+eventRouter.get(
+  "/admin/:id/registrations",
+  jwtUtils.authenticateJwt,
+  idHashedParamValidator,
+  validateExpress,
+  eventController.adminListRegistrations,
+);
+eventRouter.get(
+  "/admin/:id/registrations/export",
+  jwtUtils.authenticateJwt,
+  idHashedParamValidator,
+  validateExpress,
+  eventController.adminExportRegistrations,
+);
+eventRouter.patch(
+  "/admin/:id/registrations/:registrationId",
+  jwtUtils.authenticateJwt,
+  idHashedParamValidator,
+  validateExpress,
+  eventController.adminUpdateRegistration,
+);
 
 /* Providers — publish and manage their own events, plus read platform events */
 eventRouter.get(
   "/provider/mine",
   jwtUtils.authenticateJwt,
   eventController.listForProvider,
+);
+eventRouter.get(
+  "/provider/:id/registrations",
+  jwtUtils.authenticateJwt,
+  idHashedParamValidator,
+  validateExpress,
+  eventController.providerListRegistrations,
+);
+eventRouter.get(
+  "/provider/:id/registrations/export",
+  jwtUtils.authenticateJwt,
+  idHashedParamValidator,
+  validateExpress,
+  eventController.providerExportRegistrations,
+);
+eventRouter.patch(
+  "/provider/:id/registrations/:registrationId",
+  jwtUtils.authenticateJwt,
+  idHashedParamValidator,
+  validateExpress,
+  eventController.providerUpdateRegistration,
 );
 eventRouter.post(
   "/provider",

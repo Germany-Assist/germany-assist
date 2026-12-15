@@ -346,7 +346,7 @@ const messages = {
   "client.general.defaultOrder": "طلبك",
 
   "client.events.subtitle":
-    "جلسات مباشرة مجانية من فريق Germany Assist ومزوّدين موثقين. التسجيل مجاني وتُشارك الجلسات المسجلة مع المشاركين.",
+    "جلسات مباشرة مجانية من Germany Assist ومزوّدي خدمة موثّقين. سجّل وأدِر مقاعدك وشاهد التسجيلات المنشورة في مكان واحد.",
   "client.events.loading": "جارٍ تحميل الفعاليات…",
   "client.events.emptyTitle": "لا توجد فعاليات قادمة",
   "client.events.emptyBody":
@@ -356,7 +356,7 @@ const messages = {
   "client.events.details": "التفاصيل",
   "client.events.closed": "مغلق",
   "client.events.register": "التسجيل",
-  "client.events.alwaysRecorded": "يُسجَّل دائمًا",
+  "client.events.alwaysRecorded": "يتضمن تسجيلًا",
   "client.events.host": "المضيف",
   "client.events.registrationDeadline": "موعد التسجيل النهائي",
   "client.events.capacity": "السعة",
@@ -696,6 +696,24 @@ const messages = {
   "client.disputeModal.submitting": "جارٍ فتح النزاع…",
   "client.finance.kind.adjustment": "التسويات",
   "client.finance.entry.adjustment": "تسوية",
+
+  // Events unification and lifecycle
+  "client.events.myRegistrations": "تسجيلاتي",
+  "client.events.pastSessions": "الجلسات السابقة والتسجيلات",
+  "client.events.registrationsEmptyTitle": "لا توجد تسجيلات بعد",
+  "client.events.registrationsEmptyBody": "سجّل في جلسة قادمة وستظهر هنا مع حالة مقعدك.",
+  "client.events.registrationCancelled": "ملغى",
+  "client.events.registrationConfirmed": "مؤكد",
+  "client.events.registrationDate": "سُجّلت في {date}",
+  "client.events.eventCancelledNote": "تم إلغاء هذه الجلسة. لا يلزمك القيام بأي إجراء.",
+  "client.events.joinLinkNote": "يُرسل رابط الانضمام إلى الجلسة إلى البريد الإلكتروني لحسابك. يمكنك إضافة الجلسة إلى تقويمك في أي وقت.",
+  "client.events.cancelRegistration": "إلغاء التسجيل",
+  "client.events.cancelConfirmTitle": "إلغاء تسجيلك؟",
+  "client.events.cancelConfirmBody": "إلغاء مقعدك في {title}؟ سيصبح مقعدك متاحًا لشخص آخر.",
+  "client.events.keepRegistration": "الإبقاء على التسجيل",
+  "client.events.cancelledToast": "أُلغي التسجيل. المقعد متاح مجددًا.",
+  "client.events.pastEmptyTitle": "لا توجد جلسات مسجّلة بعد",
+  "client.events.pastEmptyBody": "ستظهر التسجيلات المنشورة للجلسات السابقة هنا.",
 };
 
 export default messages;

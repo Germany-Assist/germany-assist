@@ -79,7 +79,7 @@ const messages = {
 
   "admin.events.create": "Veranstaltung erstellen",
   "admin.events.subtitle":
-    "Erstelle und verwalte die kostenlosen, immer aufgezeichneten Sessions für Dienstleister und Kunden.",
+    "Erstelle und verwalte die kostenlosen Live-Sitzungen für Anbieter und Kunden.",
   "admin.events.validation.title":
     "Füge einen Veranstaltungstitel hinzu.",
   "admin.events.validation.description":
@@ -108,7 +108,7 @@ const messages = {
   "admin.events.stats.activeHint": "Anmeldung offen",
   "admin.events.stats.registrations": "Anmeldungen gesamt",
   "admin.events.stats.allTime": "Insgesamt",
-  "admin.events.stats.recordings": "Aufzeichnungen verfügbar",
+  "admin.events.stats.recordings": "Abgeschlossene Sitzungen",
   "admin.events.count": "Veranstaltungen: {count}",
   "admin.events.adminOnly":
     "Nur Admins können Plattform-Veranstaltungen veröffentlichen oder bearbeiten.",
@@ -143,7 +143,7 @@ const messages = {
   "admin.events.fields.freeValue": "KOSTENLOS — 0,00 €",
   "admin.events.fields.link": "Veranstaltungslink",
   "admin.events.fields.linkHint":
-    "Google-Meet-, Zoom- oder Teams-Link.",
+    "Zoom-, Teams- oder anderer Sitzungslink.",
   "admin.events.fields.thumbnail": "Vorschaubild-URL",
   "admin.events.fields.thumbnailHint":
     "Optional · Bild-URL im Format 4:3.",
@@ -156,7 +156,7 @@ const messages = {
     "Was Teilnehmende vorbereiten sollten",
   "admin.events.publish": "Veranstaltung veröffentlichen",
   "admin.events.freeBadge": "KOSTENLOS",
-  "admin.events.alwaysRecorded": "Immer aufgezeichnet",
+  "admin.events.alwaysRecorded": "Aufzeichnung inklusive",
   "admin.events.host": "Gastgeber",
   "admin.events.notes": "Hinweise",
   "admin.events.registeredOf": "{registered} / {capacity} angemeldet",
@@ -566,21 +566,21 @@ const messages = {
     "Events sind kostenlose, aufgezeichnete Sessions für Kunden und Dienstleister.",
   "admin.docs.events.s1Title": "Lege die Session an.",
   "admin.docs.events.s1Text":
-    "Wähle Event erstellen und gib einen Titel mit bis zu 80 Zeichen sowie eine Beschreibung mit mindestens 100 Zeichen ein.",
+    "Wähle Veranstaltung erstellen und gib einen Titel mit bis zu 80 Zeichen sowie eine Beschreibung mit mindestens 100 Zeichen ein.",
   "admin.docs.events.s2Title": "Setze den Zeitplan.",
   "admin.docs.events.s2Text":
-    "Wähle Datum, Startzeit, Zeitzone und Anmeldeschluss. Der Anmeldeschluss muss am oder vor dem Eventdatum liegen.",
+    "Wähle Datum, Start- und Endzeit, IANA-Zeitzone und Anmeldefrist. Die Frist muss am oder vor dem Veranstaltungstag liegen; die Anmeldung schließt um 23:59 in der Zeitzone der Veranstaltung.",
   "admin.docs.events.s3Title": "Füge den Raum hinzu.",
   "admin.docs.events.s3Text":
-    "Füge den Meeting-Link ein, lege die Teilnehmerzahl (1-1000) fest und ergänze optional ein Vorschaubild und Hinweise für Teilnehmende. Optionale Felder dürfen leer bleiben und blockieren die Veröffentlichung nicht.",
+    "Füge den Sitzungslink ein, setze die Teilnehmergrenze (1–1000) und ergänze optional Bild-URL und Hinweise. Optionale Felder dürfen leer bleiben.",
   "admin.docs.events.s4Title": "Veröffentlichen und verwalten.",
   "admin.docs.events.s4Text":
-    "Event veröffentlichen macht es sofort sichtbar. Öffne Ansehen, um es als abgeschlossen zu markieren, abzusagen, zu archivieren oder zu reaktivieren.",
+    "Die Liste ist paginiert und nach Titel oder Beschreibung durchsuchbar; Status-Tabs zeigen die Server-Gesamtzahlen. Öffne Ansehen für Anmeldungen, Kommentarmoderation oder eine bestätigte Statusänderung.",
   "admin.docs.events.s5Title": "Aufnahme veröffentlichen.",
   "admin.docs.events.s5Text":
-    "Bearbeite eine Veranstaltung und füge nach der Session die Aufnahme-URL hinzu, damit Teilnehmende sie später ansehen können. Archivierte Veranstaltungen lassen sich im Detaildialog reaktivieren.",
+    "Beim Bearbeiten einer Veranstaltung wird eine neu hinzugefügte oder geänderte Aufzeichnungs-URL veröffentlicht und bestätigte Teilnehmende per E-Mail benachrichtigt. Änderungen an Zeitplan oder Link senden aktualisierte Details, eine Absage informiert per E-Mail. Erinnerungen gehen 24 Stunden und 1 Stunde vor Beginn raus.",
   "admin.docs.events.note":
-    "Der Preis ist fest auf KOSTENLOS — 0,00 € gesetzt; Events können über dieses Formular nicht verkauft werden. Pflichtfelder liefern eine feldgenaue Meldung, daher müssen ein fehlender Link oder ein fehlendes Datum vor dem Veröffentlichen korrigiert werden.",
+    "Statusänderungen (absolvieren, absagen, archivieren, reaktivieren) fragen zuerst nach einer Bestätigung. Admins sehen unter Ansehen Anmeldungen, können einen Platz stornieren und CSV exportieren. Der Preis ist fest auf FREE — €0.00.",
 
   "admin.docs.disputes.title": "Streitfall lösen",
   "admin.docs.disputes.summary":
@@ -676,6 +676,46 @@ const messages = {
   "admin.changelog.actor.service_provider_root": "Dienstleister-Inhaber",
   "admin.changelog.actor.service_provider_rep": "Dienstleister-Team",
   "admin.changelog.actor.guest": "Besucher",
+
+  // Events unification and lifecycle
+  "admin.events.validation.endTime": "Die Endzeit muss nach der Startzeit liegen.",
+  "admin.events.validation.datePast": "Wähle für eine neue Veranstaltung ein Datum ab heute.",
+  "admin.events.statusConfirmTitle": "{action}?",
+  "admin.events.statusConfirmAction": "Bestätigen",
+  "admin.events.statusConfirmCancelBody": "„{title}“ absagen? Die Sitzung verschwindet aus öffentlichen Listen und bestätigte Teilnehmende werden per E-Mail benachrichtigt.",
+  "admin.events.statusConfirmArchiveBody": "„{title}“ archivieren? Die Sitzung wird schreibgeschützt.",
+  "admin.events.statusConfirmCompleteBody": "„{title}“ als abgeschlossen markieren? Die Anmeldung wird geschlossen und du kannst die Aufzeichnung anschließend veröffentlichen.",
+  "admin.events.statusConfirmActivateBody": "„{title}“ reaktivieren? Die Sitzung wird aktiv und bei kommendem Termin öffentlich sichtbar.",
+  "admin.events.stats.completedSessions": "Abgeschlossene Sitzungen",
+  "admin.events.searchLabel": "Veranstaltungen suchen",
+  "admin.events.searchPlaceholder": "Nach Titel oder Beschreibung suchen",
+  "admin.events.recordingAvailableBadge": "Aufzeichnung verfügbar",
+  "admin.events.recordingPendingBadge": "Aufzeichnung ausstehend",
+  "admin.events.recordingMissing": "Für diese abgeschlossene Veranstaltung fehlt noch eine Aufzeichnungs-URL. Füge sie unter Bearbeiten hinzu.",
+  "admin.events.openRecording": "Aufzeichnung öffnen",
+  "admin.events.viewPublicPage": "Öffentliche Seite ansehen",
+  "admin.events.fields.endTime": "Endzeit",
+  "admin.events.registrations.title": "Anmeldungen",
+  "admin.events.registrations.exportCsv": "CSV exportieren",
+  "admin.events.registrations.searchLabel": "Anmeldungen suchen",
+  "admin.events.registrations.searchPlaceholder": "Name, E-Mail oder Beruf suchen",
+  "admin.events.registrations.statusAll": "Alle",
+  "admin.events.registrations.statusConfirmed": "Bestätigt",
+  "admin.events.registrations.statusCancelled": "Abgesagt",
+  "admin.events.registrations.loading": "Anmeldungen werden geladen…",
+  "admin.events.registrations.empty": "Noch keine Anmeldungen.",
+  "admin.events.registrations.colName": "Name",
+  "admin.events.registrations.colEmail": "E-Mail",
+  "admin.events.registrations.colProfession": "Beruf",
+  "admin.events.registrations.colRegistered": "Angemeldet",
+  "admin.events.registrations.colStatus": "Status",
+  "admin.events.registrations.colAction": "Aktion",
+  "admin.events.registrations.cancelRegistration": "Anmeldung stornieren",
+  "admin.events.registrations.confirmCancel": "Stornierung bestätigen",
+  "admin.events.registrations.cancelling": "Wird storniert…",
+  "admin.events.registrations.keep": "Behalten",
+  "admin.events.registrations.cancelledNotice": "Anmeldung storniert und der Platz ist wieder frei.",
+  "admin.events.registrations.exported": "Anmeldungen als CSV exportiert.",
 };
 
 export default messages;

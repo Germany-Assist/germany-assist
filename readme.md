@@ -172,13 +172,18 @@ also printed by the seed script.
 
 ### 2.3 Register for an event
 
-1. Open **Events** (`/events`).
-2. Pick a session and press **Register**.
-3. Enter your full name, profession and email.
-4. Submit; the confirmation email contains the join link.
+1. Open **Events** (`/events`), search if needed and switch between
+   **Upcoming events** and **Past sessions**.
+2. Open a session page (`/events/:id`) or press **Register free** on a card.
+3. Enter your full name, profession and email (signed-in users register with
+   their account details).
+4. Submit; the confirmation email contains the session join link and an
+   `.ics` calendar link. Reminder emails are sent 24 hours and 1 hour before
+   the start.
 5. Join links are not exposed publicly — registration is required.
-6. The host publishes the recording link after the session; it is shown in the
-   provider event library. Client-side recording playback is not built yet.
+6. The host publishes the recording link after the session; it then appears on
+   the session page and under **Past sessions**. Each session page also has
+   comments and a share action.
 
 ### 2.4 Provider profile
 
@@ -296,7 +301,10 @@ also printed by the seed script.
 
 ### 3.11 Events, favourites and reports
 
-- **Events** (`/dashboard/events`): the same free sessions as the public page.
+- **Events** (`/dashboard/events`): one unified Events hub with three tabs —
+  **Upcoming**, **My registrations** and **Past & recordings**. Register or
+  cancel a seat, add sessions to your calendar, open session pages and rewatch
+  published recordings. Client-side recording playback is not built yet.
 - **Favourites** (`/dashboard/favorite`): saved services.
 - **Report a problem** (`/dashboard/report`): send a support report.
 - **Notifications** (`/dashboard/notifications`): in-app feed.
@@ -399,14 +407,22 @@ also printed by the seed script.
 
 ### 4.9 Events and recordings
 
-1. Open **My Events** (`/dashboard/events`).
-2. Create a free session with date, time, timezone, deadline, capacity (max
-   1,000) and join link.
+1. Open **Events** (`/dashboard/events`). The page is one hub with two tabs:
+   **My events** (manage sessions) and **Past sessions** (published recordings).
+2. Create a free session with date, start and end time, IANA timezone,
+   deadline, capacity (max 1,000) and join link.
 3. Every session is recorded; recording cannot be disabled.
-4. After the session, press **Edit** and add the **Recording URL**.
-5. The recording appears in **Event Library** and on the public event once
-   published.
-6. Attendees interact through comments only — there is no event chat.
+4. After the session, press **Edit** and add the **Recording URL**. Publishing a
+   new recording emails confirmed registrants.
+5. The recording appears under **Past sessions** in the same Events page and on
+   the public event page once published. Use the search box and recording/host
+   filters to find past sessions.
+6. Open **Details** on your own event to view registrants, cancel a seat,
+   export CSV and moderate comments. Delete or archive cancelled/archived
+   sessions as needed.
+7. Cancelling an event hides it from public listings and emails confirmed
+   registrants. Changing the schedule or join link emails updated details.
+   Attendees interact through comments only — there is no event chat.
 
 ### 4.10 Finance and withdrawals
 
@@ -488,8 +504,10 @@ Sign in as `admin@germanyassist.dev` and open `/dashboard`.
 
 ### 5.6 Events and calls
 
-1. **Events:** create platform-wide free sessions; manage registrations,
-   capacity, join links and recordings.
+1. **Events:** create platform-wide free sessions; search and paginate the
+   list, view registrations, cancel seats, export CSV, moderate comments and
+   confirm status changes before they apply. Recording status is shown in the
+   detail dialog.
 2. **Calls:** review recorded client/provider voice calls and play them back.
 
 ### 5.7 Analytics (super admin)
@@ -621,17 +639,25 @@ Evaluated daily from real order and chat data:
 
 ## 8. Events
 
-- Always **free**.
-- Capacity is capped at **1,000**.
+- Always **free**; capacity is capped at **1,000**.
+- Every session has a date, start and end time, IANA timezone and a
+  registration deadline that closes at **23:59 in the event timezone**.
 - Registration is **auto-accepted** and requires name, profession and email.
-- A registration deadline is enforced server-side.
 - Join links are only sent by email, never returned by public APIs.
-- Every session is **recorded**; hosts publish the recording URL afterwards.
-- Interaction is **comments only** — there is no live event chat.
-- Providers can publish their own events; admins can publish platform-wide ones.
+- Every session is **recorded**; hosts publish the recording URL afterwards,
+  which emails confirmed registrants and exposes it on the event page.
+- Lifecycle emails: confirmation (with `.ics` calendar link), cancellation,
+  schedule/link update, recording available and 24h/1h reminders.
+- Interaction is **comments only** — there is no live event chat. Comments
+  are available on active and recorded public sessions.
+- Providers can publish their own events; admins can publish platform-wide
+  ones. Events and Past sessions live under the same **Events** hub.
+- Signed-in clients can cancel their own registration from **My registrations**
+  and see **Past & recordings** in the same Events tab.
 
-**Steps:** Events → choose a session → Register → receive the join email → after
-the session, find the recording in the event library.
+**Steps:** Events → choose a session page → Register → receive the join email →
+after the session, find the recording on the session page or under Past
+sessions.
 
 ---
 
@@ -895,7 +921,7 @@ unless the route is public. Provider routes accept both
 | Orders | `/order` | pay, accept, decline, deliver, confirm, cancel, wallet, ledger, invoice |
 | Disputes | `/dispute` | open, respond with evidence, admin resolve |
 | Payouts | `/payouts` | provider summary, transactions, withdrawals, admin transitions |
-| Events | `/events` | public list/detail/register/comments, provider and admin CRUD |
+| Events | `/events` | public upcoming/past list, event detail, calendar `.ics`, register/cancel, comments, registrants and provider/admin CRUD |
 | Chat | `/chat` | conversations, messages, seen, general/order/timeline start |
 | Verification | `/verification-requests` | provider and client submissions, admin review |
 | Notifications | `/notification` | list, read, preferences |

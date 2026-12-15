@@ -19,6 +19,15 @@ export async function applyProviderEventMigrations() {
     `CREATE INDEX IF NOT EXISTS provider_events_created_by_user_id
        ON provider_events (created_by_user_id)`,
   );
+  await sequelize.query(
+    `ALTER TABLE IF EXISTS provider_events
+       ADD COLUMN IF NOT EXISTS end_time VARCHAR(5)`,
+  );
+  await sequelize.query(
+    `ALTER TABLE IF EXISTS event_registrations
+       ADD COLUMN IF NOT EXISTS reminder_24_sent_at TIMESTAMPTZ,
+       ADD COLUMN IF NOT EXISTS reminder_1_sent_at TIMESTAMPTZ`,
+  );
 }
 
 export default applyProviderEventMigrations;

@@ -362,7 +362,7 @@ const messages = {
   "client.general.defaultOrder": "Your order",
 
   "client.events.subtitle":
-    "Free live sessions from the Germany Assist team and verified providers. Registration is free and recorded sessions are shared with attendees.",
+    "Free live sessions from Germany Assist and verified providers. Register, manage your seats and rewatch published recordings in one place.",
   "client.events.loading": "Loading events…",
   "client.events.emptyTitle": "No upcoming events",
   "client.events.emptyBody":
@@ -372,7 +372,7 @@ const messages = {
   "client.events.details": "Details",
   "client.events.closed": "Closed",
   "client.events.register": "Register",
-  "client.events.alwaysRecorded": "Always recorded",
+  "client.events.alwaysRecorded": "Recording included",
   "client.events.host": "Host",
   "client.events.registrationDeadline": "Registration deadline",
   "client.events.capacity": "Capacity",
@@ -717,6 +717,24 @@ const messages = {
   "client.disputeModal.submitting": "Opening dispute…",
   "client.finance.kind.adjustment": "Adjustments",
   "client.finance.entry.adjustment": "Adjustment",
+
+  // Events unification and lifecycle
+  "client.events.myRegistrations": "My registrations",
+  "client.events.pastSessions": "Past & recordings",
+  "client.events.registrationsEmptyTitle": "No registrations yet",
+  "client.events.registrationsEmptyBody": "Register for an upcoming session and it will appear here with your seat status.",
+  "client.events.registrationCancelled": "Cancelled",
+  "client.events.registrationConfirmed": "Confirmed",
+  "client.events.registrationDate": "Registered {date}",
+  "client.events.eventCancelledNote": "This session was cancelled. No action is needed from you.",
+  "client.events.joinLinkNote": "The session join link is sent to your account email. You can add the session to your calendar anytime.",
+  "client.events.cancelRegistration": "Cancel registration",
+  "client.events.cancelConfirmTitle": "Cancel your registration?",
+  "client.events.cancelConfirmBody": "Cancel your seat for {title}? Your spot becomes available to someone else.",
+  "client.events.keepRegistration": "Keep registration",
+  "client.events.cancelledToast": "Registration cancelled. The seat is free again.",
+  "client.events.pastEmptyTitle": "No recorded sessions yet",
+  "client.events.pastEmptyBody": "Published recordings from past sessions will appear here.",
 };
 
 export default messages;

@@ -609,10 +609,26 @@ const activeLocale = () => {
   return language === "ar" ? "ar-DE" : language === "de" ? "de-DE" : "en-GB";
 };
 
+const DATE_ONLY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+function parseCalendarDate(value) {
+  if (typeof value === "string" && DATE_ONLY_PATTERN.test(value.trim())) {
+    const match = DATE_ONLY_PATTERN.exec(value.trim());
+    const date = new Date(
+      Number(match[1]),
+      Number(match[2]) - 1,
+      Number(match[3]),
+    );
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
 export function formatDate(value, fallback = "—") {
   if (!value) return fallback;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return fallback;
+  const date = parseCalendarDate(value);
+  if (!date) return fallback;
   return date.toLocaleDateString(activeLocale(), {
     day: "2-digit",
     month: "short",
@@ -622,8 +638,8 @@ export function formatDate(value, fallback = "—") {
 
 export function formatDateTime(value, fallback = "—") {
   if (!value) return fallback;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return fallback;
+  const date = parseCalendarDate(value);
+  if (!date) return fallback;
   return date.toLocaleString(activeLocale(), {
     day: "2-digit",
     month: "short",

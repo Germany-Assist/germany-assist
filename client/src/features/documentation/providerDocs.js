@@ -304,7 +304,7 @@ export const providerDocsConfig = {
               "provider.docs.eventLibrary.s3Text",
             ),
           ],
-          link: { to: "/dashboard/event-library" },
+          link: { to: "/dashboard/events?view=library" },
           noteKey: "provider.docs.eventLibrary.note",
         },
         {

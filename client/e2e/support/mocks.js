@@ -358,14 +358,29 @@ export const event = {
   id: "evt_1",
   title: "Blue Card Q&A",
   description: "A free live session about the Blue Card process.",
-  eventDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+  eventDate: "2027-01-20",
   startTime: "18:00",
+  endTime: "19:00",
   timezone: "Europe/Berlin",
+  registrationDeadline: "2027-01-18",
   registeredCount: 12,
   capacity: 100,
+  spotsLeft: 88,
   registrationOpen: true,
+  registrationClosedReason: null,
+  eventStartAt: "2027-01-20T17:00:00.000Z",
+  eventEndAt: "2027-01-20T18:00:00.000Z",
   isRecorded: true,
+  recordingUrl: null,
+  recordingAvailable: false,
   hostName: "Germany Assist",
+  host: {
+    id: null,
+    name: "Germany Assist",
+    image: null,
+    isVerified: true,
+    type: "platform",
+  },
   status: "active",
   isOwner: false,
   canManage: false,
@@ -378,12 +393,51 @@ export const providerOwnedEvent = {
   description:
     "A provider-hosted clinic covering CV feedback, interview practice and salary negotiation questions for newcomers.",
   hostName: "Pia Provider",
+  host: {
+    id: "prov_7",
+    name: "Pia Provider",
+    image: null,
+    isVerified: true,
+    type: "company",
+  },
   eventLink: "https://meet.example.com/provider-clinic",
   thumbnail: "https://example.com/thumb.png",
   notes: "Bring your CV.",
   recordingUrl: null,
   isOwner: true,
   canManage: true,
+};
+
+export const pastRecordingEvent = {
+  id: "evt_recorded",
+  title: "Anmeldung Workshop Recording",
+  description:
+    "A practical workshop covering the Anmeldung appointment, required forms and how to register your address in Germany.",
+  eventDate: "2026-11-10",
+  startTime: "17:00",
+  endTime: "18:00",
+  timezone: "Europe/Berlin",
+  registrationDeadline: "2026-11-09",
+  registeredCount: 55,
+  capacity: 60,
+  spotsLeft: 5,
+  registrationOpen: false,
+  registrationClosedReason: "completed",
+  isRecorded: true,
+  recordingUrl: "https://example.com/recordings/anmeldung.mp4",
+  recordingPublishedAt: "2026-11-11T09:00:00.000Z",
+  recordingAvailable: true,
+  hostName: "Germany Assist",
+  host: {
+    id: null,
+    name: "Germany Assist",
+    image: null,
+    isVerified: true,
+    type: "platform",
+  },
+  status: "completed",
+  isOwner: false,
+  canManage: false,
 };
 
 export const providerService = {
@@ -882,6 +936,7 @@ export const adminEvents = [
     thumbnail: null,
     eventDate: "2027-01-20",
     startTime: "18:00",
+    endTime: "19:00",
     timezone: "Europe/Berlin",
     registrationDeadline: "2027-01-18",
     eventLink: "https://meet.google.com/abc-defg-hij",
@@ -894,7 +949,7 @@ export const adminEvents = [
     isRecorded: true,
     recordingUrl: null,
     status: "active",
-    hostName: "Germany Assists",
+    hostName: "Germany Assist",
     createdAt: now,
     updatedAt: now,
   },
@@ -906,6 +961,7 @@ export const adminEvents = [
     thumbnail: null,
     eventDate: "2026-11-10",
     startTime: "17:00",
+    endTime: "18:00",
     timezone: "Europe/Berlin",
     registrationDeadline: "2026-11-09",
     eventLink: "https://meet.google.com/completed-room",
@@ -918,7 +974,7 @@ export const adminEvents = [
     isRecorded: true,
     recordingUrl: null,
     status: "completed",
-    hostName: "Germany Assists",
+    hostName: "Germany Assist",
     createdAt: "2026-11-01T09:00:00.000Z",
     updatedAt: "2026-11-11T09:00:00.000Z",
   },
@@ -930,6 +986,7 @@ export const adminEvents = [
     thumbnail: null,
     eventDate: "2026-09-10",
     startTime: "19:00",
+    endTime: "20:00",
     timezone: "Europe/Berlin",
     registrationDeadline: "2026-09-09",
     eventLink: "https://meet.google.com/archived-room",
@@ -942,7 +999,7 @@ export const adminEvents = [
     isRecorded: true,
     recordingUrl: "https://example.com/recording.mp4",
     status: "archived",
-    hostName: "Germany Assists",
+    hostName: "Germany Assist",
     createdAt: "2026-09-01T09:00:00.000Z",
     updatedAt: "2026-09-11T09:00:00.000Z",
   },
@@ -1348,6 +1405,32 @@ export async function installApiMocks(page, options = {}) {
   const adminProvidersData = clone(adminProviders);
   const adminServicesData = clone(adminServices);
   const adminEventsData = clone(adminEvents);
+  const pastRecordingsData = [clone(pastRecordingEvent)];
+  const eventCommentsState = {};
+  const registrationsState = {};
+  const clientRegistrationsState = [];
+  const defaultRegistrations = (eventId) => [
+    {
+      id: `reg_${eventId}_1`,
+      eventId,
+      name: "Carla Client",
+      email: "client@example.com",
+      profession: "Student",
+      status: "confirmed",
+      createdAt: "2026-12-01T10:00:00.000Z",
+      confirmationSentAt: "2026-12-01T10:01:00.000Z",
+    },
+    {
+      id: `reg_${eventId}_2`,
+      eventId,
+      name: "Omar Haddad",
+      email: "omar@example.com",
+      profession: "Engineer",
+      status: "confirmed",
+      createdAt: "2026-12-02T10:00:00.000Z",
+      confirmationSentAt: "2026-12-02T10:01:00.000Z",
+    },
+  ];
   const adminOrdersData = clone(adminOrders);
   const adminWithdrawalsData = [clone(adminWithdrawal)];
   const adminDisputesData = [clone(dispute)];
@@ -1702,43 +1785,63 @@ export async function installApiMocks(page, options = {}) {
     }
 
     // Events
-    if (path === "/events") return routeList(route, [event]);
+    if (path === "/events" && method === "GET") {
+      const past = url.searchParams.get("past") === "true";
+      const search = (url.searchParams.get("search") || "").toLowerCase();
+      let rows = past ? clone(pastRecordingsData) : [clone(event)];
+      if (search) {
+        rows = rows.filter(
+          (item) =>
+            String(item.title || "").toLowerCase().includes(search) ||
+            String(item.description || "").toLowerCase().includes(search),
+        );
+      }
+      return routeList(route, rows);
+    }
     if (path === "/events/admin" && method === "GET") {
       if (!["admin", "super_admin"].includes(role)) {
         return json(route, { message: "Improper Role" }, 403);
       }
       const status = url.searchParams.get("status");
       const search = (url.searchParams.get("search") || "").toLowerCase();
-      const rows = adminEventsData.filter((item) => {
+      const page = Math.max(Number(url.searchParams.get("page") || 1), 1);
+      const limit = Math.max(Number(url.searchParams.get("limit") || 20), 1);
+      const searched = adminEventsData.filter((item) => {
+        if (!search) return true;
+        return (
+          String(item.title || "").toLowerCase().includes(search) ||
+          String(item.description || "").toLowerCase().includes(search)
+        );
+      });
+      const rows = searched.filter((item) => {
         if (status && status !== "all" && item.status !== status) return false;
-        if (search && !String(item.title || "").toLowerCase().includes(search))
-          return false;
         return true;
       });
-      const allCounts = adminEventsData.reduce(
+      const allCounts = searched.reduce(
         (acc, item) => {
           acc[item.status] = (acc[item.status] || 0) + 1;
           return acc;
         },
         { active: 0, completed: 0, cancelled: 0, archived: 0 },
       );
+      const pageRows = rows.slice((page - 1) * limit, page * limit);
       return json(route, {
-        data: rows,
+        data: pageRows,
         stats: {
-          active: allCounts.active,
-          completed: allCounts.completed,
+          active: adminEventsData.filter((item) => item.status === "active").length,
+          completed: adminEventsData.filter((item) => item.status === "completed").length,
           totalRegistrations: adminEventsData.reduce(
             (sum, item) => sum + Number(item.registeredCount || 0),
             0,
           ),
         },
         meta: {
-          page: 1,
-          limit: 100,
+          page,
+          limit,
           total: rows.length,
-          totalPages: 1,
+          totalPages: Math.ceil(rows.length / limit) || 1,
           counts: {
-            all: adminEventsData.length,
+            all: searched.length,
             ...allCounts,
           },
         },
@@ -1758,10 +1861,10 @@ export async function installApiMocks(page, options = {}) {
         registeredCount: 0,
         spotsLeft: Number(payload.capacity) || 0,
         registrationOpen: true,
-        hostName: "Germany Assists",
+        hostName: "Germany Assist",
         host: {
           id: null,
-          name: "Germany Assists",
+          name: "Germany Assist",
           image: null,
           isVerified: true,
           type: "platform",
@@ -1802,35 +1905,59 @@ export async function installApiMocks(page, options = {}) {
       if (!target) return json(route, { message: "Event not found" }, 404);
       return json(route, target);
     }
-    if (path === "/events/provider/mine") {
+    if (path === "/events/provider/mine" && method === "GET") {
       const statusFilter = url.searchParams.get("status");
       const past = url.searchParams.get("past");
+      const search = (url.searchParams.get("search") || "").toLowerCase();
+      const scope = url.searchParams.get("scope");
+      const recorded = url.searchParams.get("recorded");
       const today = new Date().toISOString().slice(0, 10);
-      let rows = [event, providerOwnedEvent];
+      let rows = [clone(event), clone(providerOwnedEvent), clone(pastRecordingEvent)];
       if (past === "true") {
         rows = rows.filter(
           (item) =>
-            item.status === "completed" ||
-            (item.eventDate && String(item.eventDate).slice(0, 10) < today),
+            !["cancelled", "archived"].includes(item.status) &&
+            (item.status === "completed" ||
+              (item.eventDate && String(item.eventDate).slice(0, 10) < today)),
+        );
+      }
+      if (scope === "own") rows = rows.filter((item) => item.isOwner);
+      if (scope === "platform") rows = rows.filter((item) => !item.isOwner);
+      if (recorded === "true") rows = rows.filter((item) => item.recordingUrl);
+      if (recorded === "false") rows = rows.filter((item) => !item.recordingUrl);
+      if (search) {
+        rows = rows.filter(
+          (item) =>
+            String(item.title || "").toLowerCase().includes(search) ||
+            String(item.description || "").toLowerCase().includes(search),
         );
       }
       if (statusFilter && statusFilter !== "all") {
         rows = rows.filter((item) => item.status === statusFilter);
       }
+      const page = Math.max(Number(url.searchParams.get("page") || 1), 1);
+      const limit = Math.max(Number(url.searchParams.get("limit") || 12), 1);
+      const pageRows = rows.slice((page - 1) * limit, page * limit);
       return json(route, {
-        data: rows,
-        stats: { active: 2, completed: 0, totalRegistrations: 24 },
+        data: pageRows,
+        stats: {
+          active: 2,
+          completed: 1,
+          totalRegistrations: 24,
+          own: { active: 1, completed: 0, totalRegistrations: 12, total: 1 },
+          platform: { active: 1, completed: 1, totalRegistrations: 12, total: 2 },
+        },
         meta: {
-          page: 1,
-          limit: 12,
+          page,
+          limit,
           total: rows.length,
-          totalPages: 1,
+          totalPages: Math.ceil(rows.length / limit) || 1,
           counts: {
-            all: 2,
-            active: 2,
-            completed: 0,
-            cancelled: 0,
-            archived: 0,
+            all: rows.length,
+            active: rows.filter((item) => item.status === "active").length,
+            completed: rows.filter((item) => item.status === "completed").length,
+            cancelled: rows.filter((item) => item.status === "cancelled").length,
+            archived: rows.filter((item) => item.status === "archived").length,
           },
         },
       });
@@ -1852,8 +1979,132 @@ export async function installApiMocks(page, options = {}) {
         status: statuses[payload.action] || providerOwnedEvent.status,
       });
     }
+
+    // Event registrations (provider and admin)
+    const registrationMatch = path.match(
+      /^\/events\/(provider|admin)\/([^/]+)\/registrations(?:\/(export|[^/]+))?$/,
+    );
+    if (registrationMatch) {
+      const [, , eventId, suffix] = registrationMatch;
+      if (!registrationsState[eventId]) {
+        registrationsState[eventId] = defaultRegistrations(eventId);
+      }
+      const allRows = registrationsState[eventId];
+      if (suffix === "export" && method === "GET") {
+        const header = "Name,Email,Profession,Status,Registered at,Confirmation sent at";
+        const lines = allRows.map((row) =>
+          [row.name, row.email, row.profession, row.status, row.createdAt, row.confirmationSentAt || ""]
+            .map((value) => `"${String(value ?? "").replace(/"/g, '""')}"`)
+            .join(","),
+        );
+        return route.fulfill({
+          status: 200,
+          contentType: "text/csv; charset=utf-8",
+          body: [header, ...lines].join("\r\n"),
+        });
+      }
+      if (!suffix && method === "GET") {
+        const search = (url.searchParams.get("search") || "").toLowerCase();
+        const status = url.searchParams.get("status");
+        const page = Math.max(Number(url.searchParams.get("page") || 1), 1);
+        const limit = Math.max(Number(url.searchParams.get("limit") || 10), 1);
+        let rows = allRows.filter((row) => {
+          if (status && status !== "all" && row.status !== status) return false;
+          if (!search) return true;
+          return [row.name, row.email, row.profession].some((value) =>
+            String(value || "").toLowerCase().includes(search),
+          );
+        });
+        return json(route, {
+          data: rows.slice((page - 1) * limit, page * limit),
+          meta: {
+            page,
+            limit,
+            total: rows.length,
+            totalPages: Math.ceil(rows.length / limit) || 1,
+          },
+        });
+      }
+      if (suffix && method === "PATCH") {
+        const row = allRows.find((item) => item.id === suffix);
+        if (!row) return json(route, { message: "Registration not found" }, 404);
+        row.status = request.postDataJSON()?.action === "restore" ? "confirmed" : "cancelled";
+        return json(route, row);
+      }
+    }
+
+    // Client registrations
+    if (path === "/events/client/registrations" && method === "GET") {
+      return json(route, { data: clone(clientRegistrationsState) });
+    }
+    if (/^\/events\/client\/registrations\/[^/]+$/.test(path) && method === "PATCH") {
+      const id = decodeURIComponent(path.split("/").pop());
+      const row = clientRegistrationsState.find((item) => item.id === id);
+      if (row) row.status = "cancelled";
+      return json(route, { id, status: "cancelled" });
+    }
+
+    // Event comments
+    const commentListMatch = path.match(/^\/events\/([^/]+)\/comments$/);
+    if (commentListMatch && method === "GET") {
+      const eventId = commentListMatch[1];
+      const rows = eventCommentsState[eventId] || [];
+      return json(route, {
+        data: rows,
+        meta: { page: 1, limit: 20, total: rows.length, totalPages: 1 },
+      });
+    }
+    if (commentListMatch && method === "POST") {
+      const eventId = commentListMatch[1];
+      const payload = request.postDataJSON() || {};
+      const comment = {
+        id: `cmt_${Date.now()}`,
+        body: payload.commentBody || payload.body || "",
+        createdAt: now,
+        author: {
+          id: profile.id || 2,
+          name: [profile.firstName, profile.lastName].filter(Boolean).join(" ") || profile.name || "Attendee",
+        },
+      };
+      eventCommentsState[eventId] = [...(eventCommentsState[eventId] || []), comment];
+      return json(route, { message: "Comment added", data: comment }, 201);
+    }
+    const commentDeleteMatch = path.match(/^\/events\/([^/]+)\/comments\/([^/]+)$/);
+    if (commentDeleteMatch && method === "DELETE") {
+      const [, eventId, commentId] = commentDeleteMatch;
+      eventCommentsState[eventId] = (eventCommentsState[eventId] || []).filter(
+        (item) => item.id !== commentId,
+      );
+      return json(route, { success: true });
+    }
+
+    // Event calendar invite
+    if (/^\/events\/[^/]+\/calendar\.ics$/.test(path) && method === "GET") {
+      return route.fulfill({
+        status: 200,
+        contentType: "text/calendar; charset=utf-8",
+        body: "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n",
+      });
+    }
+
+    // Public event detail
+    if (/^\/events\/[^/]+$/.test(path) && method === "GET") {
+      const id = decodeURIComponent(path.split("/").pop());
+      const target = [event, providerOwnedEvent, pastRecordingEvent, ...adminEventsData].find(
+        (item) => item.id === id,
+      );
+      if (!target) return json(route, { message: "Event not found" }, 404);
+      const { eventLink, ...publicEvent } = target;
+      return json(route, publicEvent);
+    }
     if (path.startsWith("/events/") && path.endsWith("/register")) {
-      return json(route, { success: true, alreadyRegistered: false, email: profile.email });
+      return json(route, {
+        success: true,
+        alreadyRegistered: false,
+        email: profile.email,
+        emailAttempted: true,
+        emailQueued: true,
+      });
     }
 
     // Client orders and disputes

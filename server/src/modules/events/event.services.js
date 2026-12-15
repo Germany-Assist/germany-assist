@@ -3,10 +3,21 @@ import { AppError } from "../../utils/error.class.js";
 import hashIdUtil from "../../utils/hashId.util.js";
 import { Op, fn, col } from "sequelize";
 import { sequelize } from "../../configs/database.js";
-import { NODE_ENV } from "../../configs/serverConfig.js";
 import { errorLogger } from "../../utils/loggers.js";
-import emailQueue from "../../jobs/queues/email.queue.js";
-import eventRegistrationTemplate from "../../services/email/templates/eventRegistrationTemplate.js";
+import eventEmailService from "./eventEmail.service.js";
+import {
+  DEFAULT_EVENT_TIMEZONE,
+  PLATFORM_HOST_NAME,
+  defaultEndTime,
+  eventEndUtc,
+  eventStartUtc,
+  isDeadlinePassed,
+  isValidTimeZone,
+  isValidTimeRange,
+  registrationDeadlineUtc,
+  resolveTimeZone,
+  todayInTimeZone,
+} from "./eventTime.util.js";
 
 const EDITABLE_FIELDS = [
   "title",
@@ -14,6 +25,7 @@ const EDITABLE_FIELDS = [
   "thumbnail",
   "eventDate",
   "startTime",
+  "endTime",
   "timezone",
   "registrationDeadline",
   "eventLink",
@@ -31,19 +43,50 @@ const CLEARABLE_OPTIONAL_FIELDS = new Set([
   "recordingUrl",
 ]);
 
+const UPDATE_NOTIFICATION_FIELDS = [
+  "eventDate",
+  "startTime",
+  "endTime",
+  "timezone",
+  "eventLink",
+  "notes",
+];
+
 const PROVIDER_INCLUDE = {
   model: db.ServiceProvider,
   attributes: ["id", "name", "image", "isVerified", "type"],
   required: false,
 };
 
-function serialize(
+function validateTimeZone(timeZone) {
+  if (!isValidTimeZone(timeZone)) {
+    throw new AppError(
+      422,
+      "Timezone must be a valid IANA timezone (for example Europe/Berlin)",
+      true,
+      "Invalid timezone",
+    );
+  }
+}
+
+function validateEndTime(startTime, endTime) {
+  if (endTime && !isValidTimeRange(startTime, endTime)) {
+    throw new AppError(
+      422,
+      "End time must be after the start time",
+      true,
+      "End time must be after the start time",
+    );
+  }
+}
+
+export function serializeEvent(
   event,
   { includeLink = false, viewerProviderId = null, canManage = null } = {},
 ) {
   const plain = event.toJSON ? event.toJSON() : event;
   const provider = plain.ServiceProvider;
-  const hostName = provider?.name || "Germany Assists";
+  const hostName = provider?.name || PLATFORM_HOST_NAME;
   const isOwner =
     viewerProviderId !== null &&
     viewerProviderId !== undefined &&
@@ -51,12 +94,28 @@ function serialize(
     plain.serviceProviderId !== undefined &&
     Number(plain.serviceProviderId) === Number(viewerProviderId);
   const manageable = canManage === null ? isOwner : Boolean(canManage);
-  const deadlinePassed =
-    new Date(`${plain.registrationDeadline}T23:59:59Z`).getTime() < Date.now();
+  const endTime = plain.endTime || defaultEndTime(plain.startTime);
+  const timezone = plain.timezone || DEFAULT_EVENT_TIMEZONE;
+  const deadlineUtc = registrationDeadlineUtc({ ...plain, timezone });
+  const deadlinePassed = deadlineUtc
+    ? deadlineUtc.getTime() < Date.now()
+    : true;
   const spotsLeft = Math.max(
     Number(plain.capacity) - Number(plain.registeredCount),
     0,
   );
+  const startUtc = eventStartUtc({ ...plain, timezone, endTime });
+  const endUtc = eventEndUtc({ ...plain, timezone, endTime });
+  const recordingAvailable = Boolean(
+    plain.recordingPublishedAt && plain.recordingUrl,
+  );
+  const registrationOpen =
+    plain.status === "active" && !deadlinePassed && spotsLeft > 0;
+  let registrationClosedReason = null;
+  if (plain.status !== "active") registrationClosedReason = plain.status;
+  else if (deadlinePassed) registrationClosedReason = "deadline";
+  else if (spotsLeft <= 0) registrationClosedReason = "full";
+
   return {
     id: hashIdUtil.hashIdEncode(plain.id),
     title: plain.title,
@@ -64,16 +123,21 @@ function serialize(
     thumbnail: plain.thumbnail,
     eventDate: plain.eventDate,
     startTime: plain.startTime,
-    timezone: plain.timezone,
+    endTime,
+    timezone,
     registrationDeadline: plain.registrationDeadline,
     ...(includeLink || isOwner ? { eventLink: plain.eventLink } : {}),
-    recordingUrl: plain.recordingPublishedAt ? plain.recordingUrl : null,
+    recordingUrl: recordingAvailable ? plain.recordingUrl : null,
     recordingPublishedAt: plain.recordingPublishedAt || null,
+    recordingAvailable,
     capacity: plain.capacity,
     registeredCount: plain.registeredCount,
     spotsLeft,
-    registrationOpen:
-      plain.status === "active" && !deadlinePassed && spotsLeft > 0,
+    registrationOpen,
+    registrationClosedReason,
+    registrationClosesAt: deadlineUtc ? deadlineUtc.toISOString() : null,
+    eventStartAt: startUtc ? startUtc.toISOString() : null,
+    eventEndAt: endUtc ? endUtc.toISOString() : null,
     notes: plain.notes,
     price: 0,
     isRecorded: plain.isRecorded,
@@ -91,7 +155,7 @@ function serialize(
         }
       : {
           id: null,
-          name: "Germany Assists",
+          name: PLATFORM_HOST_NAME,
           image: null,
           isVerified: true,
           type: "platform",
@@ -131,6 +195,9 @@ export async function createEvent(
   serviceProviderId = null,
 ) {
   validateDates(payload);
+  const timezone = payload.timezone || DEFAULT_EVENT_TIMEZONE;
+  validateTimeZone(timezone);
+  validateEndTime(payload.startTime, payload.endTime);
   if (serviceProviderId) {
     const provider = await db.ServiceProvider.findByPk(serviceProviderId, {
       attributes: ["id"],
@@ -152,7 +219,8 @@ export async function createEvent(
     thumbnail: payload.thumbnail || null,
     eventDate: payload.eventDate,
     startTime: payload.startTime,
-    timezone: payload.timezone || "Europe/Berlin",
+    endTime: payload.endTime || null,
+    timezone,
     registrationDeadline: payload.registrationDeadline,
     eventLink: payload.eventLink,
     capacity: payload.capacity,
@@ -168,173 +236,194 @@ export async function createEvent(
   });
 }
 
+function searchCondition(search) {
+  return {
+    [Op.or]: [
+      { title: { [Op.iLike]: `%${search}%` } },
+      { description: { [Op.iLike]: `%${search}%` } },
+    ],
+  };
+}
+
+function scopeCondition(filters, target) {
+  const providerId = filters.serviceProviderId;
+  const hasProvider = providerId !== null && providerId !== undefined;
+  if (filters.scope === "own" && hasProvider) {
+    target.serviceProviderId = providerId;
+  } else if (filters.scope === "platform") {
+    target.serviceProviderId = null;
+  } else if (hasProvider) {
+    target[Op.or] = [
+      { serviceProviderId: providerId },
+      { serviceProviderId: null },
+    ];
+  }
+  return target;
+}
+
 export async function listEvents(filters = {}, options = {}) {
   const page = Math.max(Number(filters.page) || 1, 1);
-  const limit = Math.min(Number(filters.limit) || 20, 100);
-  const where = {};
+  const limit = Math.min(Math.max(Number(filters.limit) || 20, 1), 100);
+  const includeStats = String(filters.includeStats) !== "false";
+  const search = String(filters.search || "").trim();
+  const where = scopeCondition(filters, {});
+  const and = [];
 
   if (filters.status && filters.status !== "all") {
     where.status = filters.status;
   }
-  if (filters.search) {
-    where.title = { [Op.iLike]: `%${filters.search}%` };
-  }
-  if (filters.serviceProviderId) {
-    where[Op.or] = [
-      { serviceProviderId: filters.serviceProviderId },
-      { serviceProviderId: null },
-    ];
+  if (search) and.push(searchCondition(search));
+  if (filters.recorded === "true") {
+    and.push(
+      { recordingUrl: { [Op.ne]: null } },
+      { recordingPublishedAt: { [Op.ne]: null } },
+    );
+  } else if (filters.recorded === "false") {
+    and.push({
+      [Op.or]: [{ recordingUrl: null }, { recordingPublishedAt: null }],
+    });
   }
   if (filters.past === "true") {
     const today = new Date().toISOString().slice(0, 10);
-    where[Op.and] = [
-      ...(where[Op.and] || []),
-      {
-        [Op.or]: [
-          { status: "completed" },
-          { eventDate: { [Op.lt]: today } },
-        ],
-      },
-    ];
+    const explicitStatus =
+      filters.status && filters.status !== "all" ? filters.status : null;
+    if (!explicitStatus) {
+      where.status = { [Op.notIn]: ["cancelled", "archived"] };
+    }
+    and.push({
+      [Op.or]: [{ status: "completed" }, { eventDate: { [Op.lt]: today } }],
+    });
   }
+  if (and.length) where[Op.and] = and;
 
   const { rows, count } = await db.ProviderEvent.findAndCountAll({
     where,
     include: [PROVIDER_INCLUDE],
-    order: [["eventDate", "DESC"]],
+    order: [
+      ["eventDate", "DESC"],
+      ["startTime", "DESC"],
+    ],
     limit,
     offset: (page - 1) * limit,
   });
 
-  const baseWhere = {};
-  if (filters.serviceProviderId) {
-    baseWhere[Op.or] = [
-      { serviceProviderId: filters.serviceProviderId },
-      { serviceProviderId: null },
-    ];
-  }
-  if (filters.search) {
-    baseWhere.title = { [Op.iLike]: `%${filters.search}%` };
-  }
-  const statusRows = await db.ProviderEvent.findAll({
-    attributes: ["status", [fn("COUNT", col("id")), "count"]],
-    where: baseWhere,
-    group: ["status"],
-    raw: true,
-  });
-  const counts = {
-    all: 0,
-    active: 0,
-    completed: 0,
-    cancelled: 0,
-    archived: 0,
-  };
-  statusRows.forEach((row) => {
-    const total = Number(row.count) || 0;
-    counts.all += total;
-    if (Object.prototype.hasOwnProperty.call(counts, row.status)) {
-      counts[row.status] = total;
-    }
-  });
-
-  const providerScope = filters.serviceProviderId || null;
-  const statsWhere = providerScope
-    ? {
-        [Op.or]: [
-          { serviceProviderId: providerScope },
-          { serviceProviderId: null },
-        ],
-      }
-    : {};
-
-  const summarizeScope = async (scopeWhere) => {
-    const [scopeStatusRows, registrations] = await Promise.all([
-      db.ProviderEvent.findAll({
-        attributes: ["status", [fn("COUNT", col("id")), "count"]],
-        where: scopeWhere,
-        group: ["status"],
-        raw: true,
-      }),
-      db.ProviderEvent.sum("registeredCount", { where: scopeWhere }),
-    ]);
-    const result = {
+  let counts;
+  let stats = null;
+  if (includeStats) {
+    const baseWhere = scopeCondition(filters, {});
+    if (search) baseWhere[Op.and] = [searchCondition(search)];
+    const statusRows = await db.ProviderEvent.findAll({
+      attributes: ["status", [fn("COUNT", col("id")), "count"]],
+      where: baseWhere,
+      group: ["status"],
+      raw: true,
+    });
+    counts = {
+      all: 0,
       active: 0,
       completed: 0,
       cancelled: 0,
       archived: 0,
-      total: 0,
-      totalRegistrations: Number(registrations) || 0,
     };
-    scopeStatusRows.forEach((row) => {
+    statusRows.forEach((row) => {
       const total = Number(row.count) || 0;
-      result.total += total;
-      if (Object.prototype.hasOwnProperty.call(result, row.status)) {
-        result[row.status] = total;
+      counts.all += total;
+      if (Object.prototype.hasOwnProperty.call(counts, row.status)) {
+        counts[row.status] = total;
       }
     });
-    return result;
-  };
 
-  const [active, completed, totalRegistrations, ownStats, platformStats] =
-    await Promise.all([
-      db.ProviderEvent.count({ where: { ...statsWhere, status: "active" } }),
-      db.ProviderEvent.count({ where: { ...statsWhere, status: "completed" } }),
-      db.ProviderEvent.sum("registeredCount", { where: statsWhere }),
-      providerScope
-        ? summarizeScope({ serviceProviderId: providerScope })
-        : Promise.resolve(null),
-      providerScope
-        ? summarizeScope({ serviceProviderId: null })
-        : Promise.resolve(null),
-    ]);
+    const providerId = filters.serviceProviderId;
+    const hasProvider = providerId !== null && providerId !== undefined;
+    const statsWhere =
+      filters.scope === "own" && hasProvider
+        ? { serviceProviderId: providerId }
+        : filters.scope === "platform"
+          ? { serviceProviderId: null }
+          : hasProvider
+            ? {
+                [Op.or]: [
+                  { serviceProviderId: providerId },
+                  { serviceProviderId: null },
+                ],
+              }
+            : {};
 
-  const stats = {
-    active,
-    completed,
-    totalRegistrations: totalRegistrations || 0,
-  };
-  if (providerScope) {
-    // Backwards-compatible combined totals above; provider listings also get
-    // an explicit own/platform breakdown so the portal never shows platform
-    // registrations as if they belonged to the provider's own events.
-    stats.own = ownStats;
-    stats.platform = platformStats;
+    const summarizeScope = async (scopeWhere) => {
+      const [scopeStatusRows, registrations] = await Promise.all([
+        db.ProviderEvent.findAll({
+          attributes: ["status", [fn("COUNT", col("id")), "count"]],
+          where: scopeWhere,
+          group: ["status"],
+          raw: true,
+        }),
+        db.ProviderEvent.sum("registeredCount", { where: scopeWhere }),
+      ]);
+      const result = {
+        active: 0,
+        completed: 0,
+        cancelled: 0,
+        archived: 0,
+        total: 0,
+        totalRegistrations: Number(registrations) || 0,
+      };
+      scopeStatusRows.forEach((row) => {
+        const total = Number(row.count) || 0;
+        result.total += total;
+        if (Object.prototype.hasOwnProperty.call(result, row.status)) {
+          result[row.status] = total;
+        }
+      });
+      return result;
+    };
+
+    const [active, completed, totalRegistrations, ownStats, platformStats] =
+      await Promise.all([
+        db.ProviderEvent.count({
+          where: { ...statsWhere, status: "active" },
+        }),
+        db.ProviderEvent.count({
+          where: { ...statsWhere, status: "completed" },
+        }),
+        db.ProviderEvent.sum("registeredCount", { where: statsWhere }),
+        hasProvider
+          ? summarizeScope({ serviceProviderId: providerId })
+          : Promise.resolve(null),
+        hasProvider
+          ? summarizeScope({ serviceProviderId: null })
+          : Promise.resolve(null),
+      ]);
+
+    stats = {
+      active,
+      completed,
+      totalRegistrations: totalRegistrations || 0,
+    };
+    if (hasProvider) {
+      // Backwards-compatible combined totals above; provider listings also get
+      // an explicit own/platform breakdown so the portal never shows platform
+      // registrations as if they belonged to the provider's own events.
+      stats.own = ownStats;
+      stats.platform = platformStats;
+    }
   }
 
   return {
-    data: rows.map((row) => {
-      const plain = row.toJSON ? row.toJSON() : row;
-      const isOwner =
-        options.viewerProviderId !== null &&
-        options.viewerProviderId !== undefined &&
-        plain.serviceProviderId !== null &&
-        plain.serviceProviderId !== undefined &&
-        Number(plain.serviceProviderId) === Number(options.viewerProviderId);
-      return serialize(row, {
-        ...options,
-        includeLink:
-          Boolean(options.includeLink) ||
-          (options.viewerProviderId !== null &&
-            options.viewerProviderId !== undefined &&
-            isOwner),
-      });
-    }),
+    data: rows.map((row) => serializeEvent(row, options)),
     stats,
     meta: {
       page,
       limit,
       total: count,
       totalPages: Math.ceil(count / limit) || 1,
-      counts,
+      ...(includeStats ? { counts } : {}),
     },
   };
 }
 
 export async function listProviderEvents(filters = {}, serviceProviderId = null) {
   return listEvents(
-    serviceProviderId
-      ? { ...filters, serviceProviderId }
-      : filters,
+    serviceProviderId ? { ...filters, serviceProviderId } : filters,
     serviceProviderId ? { viewerProviderId: serviceProviderId } : {},
   );
 }
@@ -346,7 +435,19 @@ export async function getEvent(eventId, options = {}) {
   if (!event) {
     throw new AppError(404, "Event not found", true, "Event not found");
   }
-  return serialize(event, options);
+  return serializeEvent(event, options);
+}
+
+async function notifyConfirmedRegistrations(event, notifier) {
+  try {
+    const registrations = await db.EventRegistration.findAll({
+      where: { eventId: event.id, status: "confirmed" },
+    });
+    if (registrations.length === 0) return;
+    await notifier(event, registrations);
+  } catch (error) {
+    errorLogger(error);
+  }
 }
 
 export async function updateEvent(
@@ -373,6 +474,7 @@ export async function updateEvent(
     );
   }
 
+  const before = event.toJSON();
   const updates = {};
   EDITABLE_FIELDS.forEach((field) => {
     if (payload[field] === undefined) return;
@@ -384,12 +486,26 @@ export async function updateEvent(
       else return;
     }
     if (field === "timezone" && value === null) return;
-    updates[field] = value;
+    updates[field] = typeof value === "string" ? value.trim() : value;
   });
-  if (updates.recordingUrl) {
-    updates.recordingPublishedAt = new Date();
-  } else if ("recordingUrl" in updates && !updates.recordingUrl) {
-    updates.recordingPublishedAt = null;
+
+  if (updates.timezone !== undefined) validateTimeZone(updates.timezone);
+  const nextStartTime = updates.startTime ?? event.startTime;
+  const nextEndTime =
+    updates.endTime !== undefined
+      ? updates.endTime
+      : event.endTime || defaultEndTime(nextStartTime);
+  if (updates.startTime !== undefined || updates.endTime !== undefined) {
+    validateEndTime(nextStartTime, nextEndTime);
+  }
+  if (updates.recordingUrl !== undefined) {
+    const nextRecording = updates.recordingUrl || null;
+    if (nextRecording !== (event.recordingUrl || null)) {
+      updates.recordingUrl = nextRecording;
+      updates.recordingPublishedAt = nextRecording ? new Date() : null;
+    } else {
+      delete updates.recordingUrl;
+    }
   }
   if (updates.isRecorded === false) {
     throw new AppError(
@@ -406,6 +522,34 @@ export async function updateEvent(
   });
 
   await event.update(updates);
+  const after = event.toJSON();
+
+  const recordingChanged =
+    (after.recordingUrl || null) !== (before.recordingUrl || null);
+  const recordingPublished =
+    recordingChanged && Boolean(after.recordingUrl) && Boolean(after.recordingPublishedAt);
+  const scheduleChanged = UPDATE_NOTIFICATION_FIELDS.some((field) => {
+    const previous =
+      field === "endTime"
+        ? before.endTime || defaultEndTime(before.startTime)
+        : before[field] ?? null;
+    const next =
+      field === "endTime"
+        ? after.endTime || defaultEndTime(after.startTime)
+        : after[field] ?? null;
+    return previous !== next;
+  });
+
+  if (recordingPublished) {
+    await notifyConfirmedRegistrations(event, (target, registrations) =>
+      eventEmailService.notifyRecordingPublished(target, registrations),
+    );
+  } else if (scheduleChanged) {
+    await notifyConfirmedRegistrations(event, (target, registrations) =>
+      eventEmailService.notifyEventUpdated(target, registrations),
+    );
+  }
+
   return getEvent(eventId, {
     includeLink: true,
     viewerProviderId: serviceProviderId,
@@ -472,7 +616,13 @@ export async function changeEventStatus(
     );
   }
 
+  const previousStatus = event.status;
   await event.update({ status: nextStatus });
+  if (nextStatus === "cancelled" && previousStatus !== "cancelled") {
+    await notifyConfirmedRegistrations(event, (target, registrations) =>
+      eventEmailService.notifyEventCancelled(target, registrations),
+    );
+  }
   return getEvent(eventId, {
     includeLink: true,
     viewerProviderId: serviceProviderId,
@@ -481,56 +631,71 @@ export async function changeEventStatus(
 }
 
 export async function listPublicEvents(filters = {}) {
-  const today = new Date().toISOString().slice(0, 10);
+  const limit = Math.min(Math.max(Number(filters.limit) || 50, 1), 100);
+  const search = String(filters.search || "").trim();
+  if (filters.past === "true") {
+    const where = {
+      status: "completed",
+      recordingPublishedAt: { [Op.ne]: null },
+      recordingUrl: { [Op.ne]: null },
+    };
+    if (search) where[Op.and] = [searchCondition(search)];
+    const events = await db.ProviderEvent.findAll({
+      where,
+      include: [PROVIDER_INCLUDE],
+      order: [
+        ["eventDate", "DESC"],
+        ["startTime", "DESC"],
+      ],
+      limit,
+    });
+    return events.map((event) => serializeEvent(event));
+  }
+
+  const where = { status: "active" };
+  if (search) where[Op.or] = searchCondition(search)[Op.or];
+  // Fetch a day either side of UTC today and filter with each event's own
+  // calendar date so timezone offsets do not drop today's sessions.
+  where.eventDate = {
+    [Op.gte]: new Date(Date.now() - 24 * 60 * 60 * 1000)
+      .toISOString()
+      .slice(0, 10),
+  };
   const events = await db.ProviderEvent.findAll({
-    where: {
-      status: "active",
-      eventDate: { [Op.gte]: today },
-    },
+    where,
     include: [PROVIDER_INCLUDE],
-    order: [["eventDate", "ASC"]],
-    limit: Math.min(Number(filters.limit) || 50, 100),
+    order: [
+      ["eventDate", "ASC"],
+      ["startTime", "ASC"],
+    ],
+    limit: Math.min(limit * 2, 200),
   });
-  return events.map(serialize);
+  const now = new Date();
+  return events
+    .filter(
+      (event) =>
+        event.eventDate >=
+        todayInTimeZone(resolveTimeZone(event.timezone), now),
+    )
+    .slice(0, limit)
+    .map((event) => serializeEvent(event));
 }
 
 export async function getPublicEvent(eventId) {
-  const event = await db.ProviderEvent.findOne({
-    where: { id: eventId, status: "active" },
+  const event = await db.ProviderEvent.findByPk(eventId, {
     include: [PROVIDER_INCLUDE],
   });
   if (!event) {
     throw new AppError(404, "Event not found", true, "Event not found");
   }
-  return serialize(event);
-}
-
-async function sendRegistrationConfirmation(event, registration) {
-  if (NODE_ENV === "test") return false;
-  try {
-    const html = eventRegistrationTemplate({
-      name: registration.name,
-      eventTitle: event.title,
-      eventDate: new Date(`${event.eventDate}T00:00:00Z`).toLocaleDateString(
-        "en-GB",
-        { day: "2-digit", month: "long", year: "numeric", timeZone: "UTC" },
-      ),
-      startTime: event.startTime,
-      timezone: event.timezone,
-      eventLink: event.eventLink,
-      notes: event.notes,
-    });
-    await emailQueue.add("sendEmail", {
-      to: registration.email,
-      subject: `You're registered: ${event.title}`,
-      html,
-    });
-    await registration.update({ confirmationSentAt: new Date() });
-    return true;
-  } catch (error) {
-    errorLogger(error);
-    return false;
+  const publiclyVisible =
+    event.status === "active" ||
+    (event.status === "completed" &&
+      Boolean(event.recordingPublishedAt && event.recordingUrl));
+  if (!publiclyVisible) {
+    throw new AppError(404, "Event not found", true, "Event not found");
   }
+  return serializeEvent(event);
 }
 
 export async function registerForEvent(eventId, payload = {}, authUser = null) {
@@ -551,8 +716,7 @@ export async function registerForEvent(eventId, payload = {}, authUser = null) {
         "Registration is closed for this event",
       );
     }
-    const deadlineEnd = new Date(`${event.registrationDeadline}T23:59:59Z`);
-    if (deadlineEnd.getTime() < Date.now()) {
+    if (isDeadlinePassed(event)) {
       throw new AppError(
         409,
         "The registration deadline has passed",
@@ -625,9 +789,53 @@ export async function registerForEvent(eventId, payload = {}, authUser = null) {
       transaction,
     });
     if (existing) {
+      if (existing.status === "cancelled") {
+        if (Number(event.registeredCount) >= Number(event.capacity)) {
+          throw new AppError(409, "This event is full", true, "This event is full");
+        }
+        await existing.update(
+          {
+            name,
+            userId: existing.userId || userId,
+            profession: profession || existing.profession,
+            status: "confirmed",
+            confirmationSentAt: null,
+            reminder24SentAt: null,
+            reminder1SentAt: null,
+          },
+          { transaction },
+        );
+        await event.update(
+          { registeredCount: Number(event.registeredCount) + 1 },
+          { transaction },
+        );
+        await transaction.commit();
+        const emailQueued =
+          await eventEmailService.sendRegistrationConfirmation(event, existing);
+        return {
+          success: true,
+          alreadyRegistered: false,
+          reRegistered: true,
+          email,
+          emailAttempted: true,
+          emailQueued,
+          registration: {
+            id: hashIdUtil.hashIdEncode(existing.id),
+            name: existing.name,
+            email: existing.email,
+            profession: existing.profession,
+          },
+        };
+      }
       await transaction.commit();
+      let emailQueued = false;
+      let emailAttempted = false;
       if (!existing.confirmationSentAt) {
-        await sendRegistrationConfirmation(event, existing);
+        emailAttempted = true;
+        emailQueued = await eventEmailService.sendRegistrationConfirmation(
+          event,
+          existing,
+        );
       }
       // Never echo the stored registrant's personal details back to a
       // caller who only supplied the email address.
@@ -635,6 +843,8 @@ export async function registerForEvent(eventId, payload = {}, authUser = null) {
         success: true,
         alreadyRegistered: true,
         email,
+        emailAttempted,
+        emailQueued,
       };
     }
 
@@ -659,11 +869,15 @@ export async function registerForEvent(eventId, payload = {}, authUser = null) {
     );
     await transaction.commit();
 
-    const emailQueued = await sendRegistrationConfirmation(event, registration);
+    const emailQueued = await eventEmailService.sendRegistrationConfirmation(
+      event,
+      registration,
+    );
     return {
       success: true,
       alreadyRegistered: false,
       email,
+      emailAttempted: true,
       emailQueued,
       registration: {
         id: hashIdUtil.hashIdEncode(registration.id),
@@ -688,6 +902,7 @@ const eventService = {
   listPublicEvents,
   getPublicEvent,
   registerForEvent,
+  serializeEvent,
 };
 
 export default eventService;

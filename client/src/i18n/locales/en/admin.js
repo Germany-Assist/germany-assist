@@ -76,7 +76,7 @@ const messages = {
 
   "admin.events.create": "Create event",
   "admin.events.subtitle":
-    "Create and manage the free, always-recorded sessions shown to providers and clients.",
+    "Create and manage the free live sessions shown to providers and clients.",
   "admin.events.validation.title": "Add an event title.",
   "admin.events.validation.description":
     "Description must be at least 100 characters.",
@@ -103,7 +103,7 @@ const messages = {
   "admin.events.stats.activeHint": "Open for registration",
   "admin.events.stats.registrations": "Total registrations",
   "admin.events.stats.allTime": "All time",
-  "admin.events.stats.recordings": "Recordings available",
+  "admin.events.stats.recordings": "Completed sessions",
   "admin.events.count": "{count} event(s)",
   "admin.events.adminOnly":
     "Only admins can publish or edit platform events.",
@@ -136,7 +136,7 @@ const messages = {
   "admin.events.fields.pricingHint": "All events are free.",
   "admin.events.fields.freeValue": "FREE — €0.00",
   "admin.events.fields.link": "Event link",
-  "admin.events.fields.linkHint": "Google Meet, Zoom or Teams link.",
+  "admin.events.fields.linkHint": "Zoom, Teams or another session link.",
   "admin.events.fields.thumbnail": "Thumbnail URL",
   "admin.events.fields.thumbnailHint": "Optional · 4:3 image URL.",
   "admin.events.fields.notes": "Notes for attendees",
@@ -148,7 +148,7 @@ const messages = {
     "Anything attendees should prepare",
   "admin.events.publish": "Publish event",
   "admin.events.freeBadge": "FREE",
-  "admin.events.alwaysRecorded": "Always recorded",
+  "admin.events.alwaysRecorded": "Recording included",
   "admin.events.host": "Host",
   "admin.events.notes": "Notes",
   "admin.events.registeredOf": "{registered} / {capacity} registered",
@@ -553,18 +553,18 @@ const messages = {
     "Select Create event and give it a title of up to 80 characters and a description of at least 100.",
   "admin.docs.events.s2Title": "Set the schedule.",
   "admin.docs.events.s2Text":
-    "Choose the date, start time, timezone and registration deadline. The deadline must fall on or before the event date.",
+    "Choose the date, start and end time, IANA timezone and registration deadline. The deadline must fall on or before the event date and registration closes at 23:59 in the event timezone.",
   "admin.docs.events.s3Title": "Add the room.",
   "admin.docs.events.s3Text":
-    "Paste the meeting link, set the participant cap (1-1000) and optionally add a thumbnail URL and attendee notes. Optional fields may stay empty and do not block publishing.",
+    "Paste the session link, set the participant cap (1-1000) and optionally add a thumbnail URL and attendee notes. Optional fields may stay empty and do not block publishing.",
   "admin.docs.events.s4Title": "Publish and manage.",
   "admin.docs.events.s4Text":
-    "Publish event makes it visible immediately. Open View to mark it completed, cancel, archive or reactivate it.",
+    "The list is paginated and can be searched by title or description; status tabs show server totals. Open View to see registrations, moderate comments or confirm a status change.",
   "admin.docs.events.s5Title": "Publish the recording.",
   "admin.docs.events.s5Text":
-    "Edit an event and add the recording URL after the session so attendees can watch it later. Archived events can be reactivated from the detail dialog.",
+    "Editing an event and adding or changing the recording URL publishes it and emails confirmed registrants. Changing the schedule or join link emails registrants the updated details; cancelling emails them that the session was cancelled. Reminders are sent 24 hours and 1 hour before the start.",
   "admin.docs.events.note":
-    "Pricing is fixed at FREE — €0.00; events cannot be sold from this form. Required fields return a field-specific message, so a blank link or date must be corrected before publishing.",
+    "Status changes (complete, cancel, archive, reactivate) ask for confirmation first. Admins can view registrations, cancel a seat and export CSV from View. Pricing is fixed at FREE — €0.00.",
 
   "admin.docs.disputes.title": "Resolve a dispute",
   "admin.docs.disputes.summary":
@@ -660,6 +660,46 @@ const messages = {
   "admin.changelog.actor.service_provider_root": "Provider owners",
   "admin.changelog.actor.service_provider_rep": "Provider team",
   "admin.changelog.actor.guest": "Visitors",
+
+  // Events unification and lifecycle
+  "admin.events.validation.endTime": "End time must be after the start time.",
+  "admin.events.validation.datePast": "Choose today or a future date for a new event.",
+  "admin.events.statusConfirmTitle": "{action}?",
+  "admin.events.statusConfirmAction": "Confirm",
+  "admin.events.statusConfirmCancelBody": "Cancel {title}? It disappears from public listings and confirmed registrants are notified by email.",
+  "admin.events.statusConfirmArchiveBody": "Archive {title}? It becomes read-only.",
+  "admin.events.statusConfirmCompleteBody": "Mark {title} as completed? Registration closes and you can publish the recording afterwards.",
+  "admin.events.statusConfirmActivateBody": "Reactivate {title}? It becomes active and visible publicly if it is upcoming.",
+  "admin.events.stats.completedSessions": "Completed sessions",
+  "admin.events.searchLabel": "Search events",
+  "admin.events.searchPlaceholder": "Search by title or description",
+  "admin.events.recordingAvailableBadge": "Recording available",
+  "admin.events.recordingPendingBadge": "Recording pending",
+  "admin.events.recordingMissing": "This completed event has no recording URL yet. Add it from Edit.",
+  "admin.events.openRecording": "Open recording",
+  "admin.events.viewPublicPage": "View public page",
+  "admin.events.fields.endTime": "End time",
+  "admin.events.registrations.title": "Registrations",
+  "admin.events.registrations.exportCsv": "Export CSV",
+  "admin.events.registrations.searchLabel": "Search registrations",
+  "admin.events.registrations.searchPlaceholder": "Search name, email or profession",
+  "admin.events.registrations.statusAll": "All",
+  "admin.events.registrations.statusConfirmed": "Confirmed",
+  "admin.events.registrations.statusCancelled": "Cancelled",
+  "admin.events.registrations.loading": "Loading registrations…",
+  "admin.events.registrations.empty": "No registrations yet.",
+  "admin.events.registrations.colName": "Name",
+  "admin.events.registrations.colEmail": "Email",
+  "admin.events.registrations.colProfession": "Profession",
+  "admin.events.registrations.colRegistered": "Registered",
+  "admin.events.registrations.colStatus": "Status",
+  "admin.events.registrations.colAction": "Action",
+  "admin.events.registrations.cancelRegistration": "Cancel registration",
+  "admin.events.registrations.confirmCancel": "Confirm cancel",
+  "admin.events.registrations.cancelling": "Cancelling…",
+  "admin.events.registrations.keep": "Keep",
+  "admin.events.registrations.cancelledNotice": "Registration cancelled and the seat is free again.",
+  "admin.events.registrations.exported": "Registrations exported as CSV.",
 };
 
 export default messages;

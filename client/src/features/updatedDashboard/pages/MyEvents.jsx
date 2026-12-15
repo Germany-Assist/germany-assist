@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import {
   Calendar,
   Clock,
@@ -23,6 +23,11 @@ import {
   changeProviderEventStatus,
 } from "../../../api/providerPortalApi";
 import EventRegistrationModal from "../../events/EventRegistrationModal";
+import EventFormFields from "../../events/EventFormFields";
+import EventRegistrationsPanel from "../../events/EventRegistrationsPanel";
+import EventComments from "../../events/EventComments";
+import EventThumbnail from "../../events/EventThumbnail";
+import PastSessionsPanel from "../../events/PastSessionsPanel";
 import { useT } from "../../../i18n";
 import {
   PageHeader,
@@ -36,14 +41,24 @@ import {
   ErrorBox,
   Modal,
   Pagination,
-  Field,
-  Input,
-  Textarea,
   useSnack,
   formatDate,
   errorText,
   C,
 } from "../ui";
+import {
+  eventClosedReason,
+  eventHostName,
+  eventTimeLabel,
+  isLiveSoon,
+  todayDateString,
+} from "../../events/eventUtils";
+import {
+  emptyEventForm,
+  eventToForm,
+  eventToPayload,
+  extractFieldErrors,
+} from "../../events/eventFormUtils";
 
 const TABS = [
   { value: "all", labelKey: "provider.common.all" },
@@ -51,6 +66,17 @@ const TABS = [
   { value: "completed", labelKey: "provider.status.completed" },
   { value: "cancelled", labelKey: "provider.status.cancelled" },
   { value: "archived", labelKey: "provider.status.archived" },
+];
+
+const VIEW_TABS = [
+  { value: "events", key: "provider.events.tabEvents", fallback: "My events" },
+  { value: "library", key: "provider.events.tabPast", fallback: "Past sessions" },
+];
+
+const SCOPE_FILTERS = [
+  { value: "all", key: "provider.events.scopeAll", fallback: "All hosts" },
+  { value: "own", key: "provider.events.scopeOwn", fallback: "My events" },
+  { value: "platform", key: "provider.events.scopePlatform", fallback: "Platform" },
 ];
 
 const statusKey = (status) =>
@@ -68,82 +94,26 @@ const statusTone = {
   archived: "gray",
 };
 
-const EMPTY_EVENT_FORM = {
-  title: "",
-  description: "",
-  thumbnail: "",
-  eventDate: "",
-  startTime: "18:00",
-  timezone: "Europe/Berlin",
-  registrationDeadline: "",
-  eventLink: "",
-  capacity: 50,
-  notes: "",
-  isRecorded: true,
-  recordingUrl: "",
-};
-
-const OPTIONAL_EVENT_FIELDS = [
-  "thumbnail",
-  "notes",
-  "recordingUrl",
-  "timezone",
-];
-
-/* Never post untouched optional inputs as empty strings: the API stores null
- * for a cleared file/link and keeps the existing value otherwise. */
-function eventToPayload(form, { isEdit = false } = {}) {
-  const payload = {
-    title: String(form.title || "").trim(),
-    description: String(form.description || "").trim(),
-    eventDate: form.eventDate,
-    startTime: form.startTime,
-    registrationDeadline: form.registrationDeadline,
-    capacity: Number(form.capacity) || 1,
-  };
-  if (isEdit) {
-    payload.eventLink = String(form.eventLink || "").trim();
-    payload.thumbnail = String(form.thumbnail || "").trim() || null;
-    payload.notes = String(form.notes || "").trim() || null;
-    payload.recordingUrl = String(form.recordingUrl || "").trim() || null;
-    payload.timezone = String(form.timezone || "").trim() || "Europe/Berlin";
-    return payload;
-  }
-  payload.eventLink = String(form.eventLink || "").trim();
-  OPTIONAL_EVENT_FIELDS.forEach((field) => {
-    const value = String(form[field] || "").trim();
-    if (value) payload[field] = value;
-  });
-  return payload;
-}
-
 function isPastEvent(event) {
   if (!event) return false;
   if (event.status === "completed") return true;
   if (!event.eventDate) return false;
-  const date = new Date(`${event.eventDate}T23:59:59`);
-  return !Number.isNaN(date.getTime()) && date.getTime() < Date.now();
+  return event.eventDate < todayDateString();
 }
 
-function eventToForm(event) {
-  return {
-    title: event.title || "",
-    description: event.description || "",
-    thumbnail: event.thumbnail || "",
-    eventDate: event.eventDate || "",
-    startTime: event.startTime || "18:00",
-    timezone: event.timezone || "Europe/Berlin",
-    registrationDeadline: event.registrationDeadline || "",
-    eventLink: event.eventLink || "",
-    capacity: event.capacity || 1,
-    notes: event.notes || "",
-    recordingUrl: event.recordingUrl || "",
-  };
+function recordingWarningEligible(event) {
+  return (
+    isPastEvent(event) &&
+    !event?.recordingUrl &&
+    !["cancelled", "archived"].includes(event?.status)
+  );
 }
 
 export default function MyEvents() {
   const t = useT();
   const { snack, showSnack } = useSnack();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const view = searchParams.get("view") === "library" ? "library" : "events";
   const [events, setEvents] = useState([]);
   const [meta, setMeta] = useState({
     page: 1,
@@ -152,34 +122,40 @@ export default function MyEvents() {
     counts: null,
   });
   const [page, setPage] = useState(1);
+  const [tab, setTab] = useState("all");
+  const [scope, setScope] = useState("all");
   const [createOpen, setCreateOpen] = useState(false);
-  const [eventForm, setEventForm] = useState(EMPTY_EVENT_FORM);
+  const [eventForm, setEventForm] = useState(emptyEventForm);
+  const [eventErrors, setEventErrors] = useState({});
+  const [eventFormError, setEventFormError] = useState("");
   const [savingEvent, setSavingEvent] = useState(false);
   const [stats, setStats] = useState({
     active: 0,
     completed: 0,
     totalRegistrations: 0,
   });
-  const [tab, setTab] = useState("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [detail, setDetail] = useState(null);
   const [registerEvent, setRegisterEvent] = useState(null);
   const [editTarget, setEditTarget] = useState(null);
-  const [editForm, setEditForm] = useState(EMPTY_EVENT_FORM);
+  const [editForm, setEditForm] = useState(emptyEventForm);
+  const [editErrors, setEditErrors] = useState({});
+  const [editFormError, setEditFormError] = useState("");
   const [savingEdit, setSavingEdit] = useState(false);
   const [statusTarget, setStatusTarget] = useState(null);
   const [statusWorking, setStatusWorking] = useState(false);
   const loadRequestRef = useRef(0);
 
   const load = useCallback(
-    async (targetPage = 1, status = "all") => {
+    async (targetPage = 1, status = "all", scopeValue = "all") => {
       const requestId = ++loadRequestRef.current;
       setLoading(true);
       setError("");
       try {
         const params = { page: targetPage, limit: 12 };
         if (status !== "all") params.status = status;
+        if (scopeValue !== "all") params.scope = scopeValue;
         const data = await getMyEvents(params);
         if (requestId !== loadRequestRef.current) return;
         setEvents(data.data || []);
@@ -205,8 +181,9 @@ export default function MyEvents() {
   );
 
   useEffect(() => {
-    load(page, tab);
-  }, [load, page, tab]);
+    if (view === "library") return;
+    load(page, tab, scope);
+  }, [load, page, tab, scope, view]);
 
   const filtered = events;
 
@@ -218,35 +195,72 @@ export default function MyEvents() {
     archived: events.filter((event) => event.status === "archived").length,
   };
 
-  const updateEventForm = (key, value) =>
+  const setView = (nextView) => {
+    if (nextView === "library") setSearchParams({ view: "library" });
+    else setSearchParams({});
+  };
+
+  const updateEventForm = (key, value) => {
     setEventForm((current) => ({ ...current, [key]: value }));
+    setEventErrors((current) => {
+      if (!current[key]) return current;
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+  };
 
   const createEvent = async () => {
     setSavingEvent(true);
+    setEventErrors({});
+    setEventFormError("");
     try {
       await createProviderEvent(eventToPayload(eventForm));
       showSnack(t("provider.events.created", "Event published successfully."));
       setCreateOpen(false);
-      setEventForm(EMPTY_EVENT_FORM);
-      await load(page, tab);
+      setEventForm(emptyEventForm());
+      await load(page, tab, scope);
     } catch (err) {
+      const fieldErrors = extractFieldErrors(err);
+      setEventErrors(fieldErrors);
+      if (Object.keys(fieldErrors).length === 0) {
+        setEventFormError(errorText(err, t));
+      }
       showSnack(errorText(err, t), "error");
     } finally {
       setSavingEvent(false);
     }
   };
 
+  const openCreate = () => {
+    setEventForm(emptyEventForm());
+    setEventErrors({});
+    setEventFormError("");
+    setCreateOpen(true);
+  };
+
   const startEdit = (event) => {
     setEditTarget(event);
     setEditForm(eventToForm(event));
+    setEditErrors({});
+    setEditFormError("");
   };
 
-  const updateEditForm = (key, value) =>
+  const updateEditForm = (key, value) => {
     setEditForm((current) => ({ ...current, [key]: value }));
+    setEditErrors((current) => {
+      if (!current[key]) return current;
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+  };
 
   const saveEdit = async () => {
     if (!editTarget) return;
     setSavingEdit(true);
+    setEditErrors({});
+    setEditFormError("");
     try {
       const payload = eventToPayload(editForm, { isEdit: true });
       // The server rejects isRecorded:false; every session is recorded.
@@ -254,8 +268,13 @@ export default function MyEvents() {
       await updateProviderEvent(editTarget.id, payload);
       showSnack(t("provider.events.updated", "Event updated."));
       setEditTarget(null);
-      await load(page, tab);
+      await load(page, tab, scope);
     } catch (err) {
+      const fieldErrors = extractFieldErrors(err);
+      setEditErrors(fieldErrors);
+      if (Object.keys(fieldErrors).length === 0) {
+        setEditFormError(errorText(err, t));
+      }
       showSnack(errorText(err, t), "error");
     } finally {
       setSavingEdit(false);
@@ -275,7 +294,7 @@ export default function MyEvents() {
       );
       setStatusTarget(null);
       setDetail(null);
-      await load(page, tab);
+      await load(page, tab, scope);
     } catch (err) {
       showSnack(errorText(err, t), "error");
     } finally {
@@ -323,6 +342,37 @@ export default function MyEvents() {
       archive: t("provider.events.archiveEvent", "Archive"),
     })[action] || action;
 
+  const statusConfirmBody = (target) => {
+    if (!target) return "";
+    const title = target.event?.title || "";
+    if (target.action === "cancel") {
+      return t(
+        "provider.events.statusConfirmCancelBody",
+        "Cancel {title}? It disappears from public listings and confirmed registrants are notified by email.",
+        { title },
+      );
+    }
+    if (target.action === "complete") {
+      return t(
+        "provider.events.statusConfirmCompleteBody",
+        "Mark {title} as completed? Registration closes and you can publish the recording afterwards.",
+        { title },
+      );
+    }
+    if (target.action === "archive") {
+      return t(
+        "provider.events.statusConfirmArchiveBody",
+        "Archive {title}? It becomes read-only.",
+        { title },
+      );
+    }
+    return t(
+      "provider.events.statusConfirmBodyImmediate",
+      "Update the status of {title}? This takes effect immediately.",
+      { title },
+    );
+  };
+
   const ownStats = stats?.own || {
     active: stats?.active || 0,
     completed: stats?.completed || 0,
@@ -342,392 +392,495 @@ export default function MyEvents() {
         subtitle={t("provider.events.subtitle")}
         actions={
           <>
-            <Button to="/dashboard/event-library" variant="secondary" icon={Video}>
-                {t("provider.events.library")}
-              </Button>
-            <Button icon={Plus} onClick={() => setCreateOpen(true)}>
+            <Button icon={Plus} onClick={openCreate}>
               {t("provider.events.create", "Create event")}
             </Button>
-            <Button
-              variant="secondary"
-              icon={RefreshCw}
-              loading={loading}
-              onClick={() => load(page, tab)}
-            >
-              {t("provider.common.refresh")}
-            </Button>
+            {view === "events" && (
+              <Button
+                variant="secondary"
+                icon={RefreshCw}
+                loading={loading}
+                onClick={() => load(page, tab, scope)}
+              >
+                {t("provider.common.refresh")}
+              </Button>
+            )}
           </>
         }
       />
 
-      <ErrorBox>{error}</ErrorBox>
-
-      <div
-        style={{
-          display: "flex",
-          gap: "8px",
-          alignItems: "flex-start",
-          background: "rgb(var(--ink-900) / 0.05)",
-          border: `1px solid ${C.border}`,
-          borderRadius: "9px",
-          padding: "10px 13px",
-          marginBottom: "14px",
-          fontSize: "11.5px",
-          color: C.muted,
-        }}
-      >
-        <Info
-          size={14}
-          color={C.blue}
-          style={{ flexShrink: 0, marginTop: "1px" }}
-        />
-        {t("provider.events.info")}
-      </div>
-
-      <div
-        style={{
-          display: "flex",
-          alignItems: "baseline",
-          justifyContent: "space-between",
-          gap: "8px",
-          flexWrap: "wrap",
-          marginBottom: "6px",
-        }}
-      >
-        <div
-          style={{
-            fontSize: "10px",
-            fontWeight: 700,
-            letterSpacing: "0.07em",
-            textTransform: "uppercase",
-            color: C.muted,
-          }}
-        >
-          {t("provider.events.ownStatsTitle", "Your events")}
-        </div>
-      </div>
-      <div
-        className="ga-grid-3"
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-          gap: "10px",
-          marginBottom: "14px",
-        }}
-      >
-        <StatCard
-          label={t("provider.events.ownActive", "Your active events")}
-          value={ownStats.active}
-          hint={t("provider.events.openRegistration")}
-          icon={Calendar}
-          tone={C.green}
-        />
-        <StatCard
-          label={t(
-            "provider.events.ownRegistrations",
-            "Registrations for your events",
-          )}
-          value={ownStats.totalRegistrations}
-          hint={t("provider.clients.allTime")}
-          icon={Users}
-          tone={C.blue}
-        />
-        <StatCard
-          label={t("provider.events.ownCompleted", "Your completed events")}
-          value={ownStats.completed}
-          hint={t("provider.events.recordingsAvailable")}
-          icon={Video}
-          tone={C.sky}
-        />
-      </div>
-      <div
-        style={{
-          display: "flex",
-          alignItems: "baseline",
-          justifyContent: "space-between",
-          gap: "8px",
-          flexWrap: "wrap",
-          marginBottom: "6px",
-        }}
-      >
-        <div
-          style={{
-            fontSize: "10px",
-            fontWeight: 700,
-            letterSpacing: "0.07em",
-            textTransform: "uppercase",
-            color: C.muted,
-          }}
-        >
-          {t("provider.events.platformStatsTitle", "Platform events")}
-        </div>
-      </div>
-      <div
-        className="ga-grid-3"
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-          gap: "10px",
-          marginBottom: "16px",
-        }}
-      >
-        <StatCard
-          label={t(
-            "provider.events.platformActive",
-            "Platform active events",
-          )}
-          value={platformStats.active}
-          hint={t("provider.events.openRegistration")}
-          icon={Calendar}
-          tone={C.green}
-        />
-        <StatCard
-          label={t(
-            "provider.events.platformRegistrations",
-            "Platform registrations",
-          )}
-          value={platformStats.totalRegistrations}
-          hint={t("provider.clients.allTime")}
-          icon={Users}
-          tone={C.blue}
-        />
-        <StatCard
-          label={t(
-            "provider.events.platformCompleted",
-            "Platform completed events",
-          )}
-          value={platformStats.completed}
-          hint={t("provider.events.recordingsAvailable")}
-          icon={Video}
-          tone={C.sky}
-        />
-      </div>
-
       <Tabs
-        items={TABS.map((item) => ({
-          ...item,
-          label: t(item.labelKey),
-          count: counts[item.value],
+        items={VIEW_TABS.map((item) => ({
+          value: item.value,
+          label: t(item.key, item.fallback),
         }))}
-        value={tab}
-        onChange={(nextTab) => {
-          setTab(nextTab);
-          setPage(1);
-        }}
+        value={view}
+        onChange={setView}
       />
 
-      {loading ? (
-        <Loading label={t("provider.events.loading")} />
-      ) : filtered.length === 0 ? (
-        <Card>
-          <EmptyState
-            title={t("provider.events.emptyTitle")}
-            text={t("provider.events.emptyText")}
-          />
-        </Card>
+      {view === "library" ? (
+        <PastSessionsPanel />
       ) : (
         <>
-        <div
-          className="ga-grid-2"
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-            gap: "12px",
-          }}
-        >
-          {filtered.map((event) => (
-            <Card key={event.id} style={{ overflow: "hidden" }}>
+          <ErrorBox>{error}</ErrorBox>
+
+          <div
+            style={{
+              display: "flex",
+              gap: "8px",
+              alignItems: "flex-start",
+              background: "rgb(var(--ink-900) / 0.05)",
+              border: `1px solid ${C.border}`,
+              borderRadius: "9px",
+              padding: "10px 13px",
+              marginBottom: "14px",
+              fontSize: "12px",
+              color: C.muted,
+            }}
+          >
+            <Info
+              size={14}
+              color={C.blue}
+              style={{ flexShrink: 0, marginTop: "1px" }}
+              aria-hidden="true"
+            />
+            {t("provider.events.info")}
+          </div>
+
+          <div
+            style={{
+              display: "flex",
+              alignItems: "baseline",
+              justifyContent: "space-between",
+              gap: "8px",
+              flexWrap: "wrap",
+              marginBottom: "6px",
+            }}
+          >
+            <div
+              style={{
+                fontSize: "10px",
+                fontWeight: 700,
+                letterSpacing: "0.07em",
+                textTransform: "uppercase",
+                color: C.muted,
+              }}
+            >
+              {t("provider.events.ownStatsTitle", "Your events")}
+            </div>
+          </div>
+          <div
+            className="ga-grid-3"
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+              gap: "10px",
+              marginBottom: "14px",
+            }}
+          >
+            <StatCard
+              label={t("provider.events.ownActive", "Your active events")}
+              value={ownStats.active}
+              hint={t("provider.events.openRegistration")}
+              icon={Calendar}
+              tone={C.green}
+            />
+            <StatCard
+              label={t(
+                "provider.events.ownRegistrations",
+                "Registrations for your events",
+              )}
+              value={ownStats.totalRegistrations}
+              hint={t("provider.common.allTime")}
+              icon={Users}
+              tone={C.blue}
+            />
+            <StatCard
+              label={t("provider.events.ownCompleted", "Your completed events")}
+              value={ownStats.completed}
+              hint={t("provider.events.completedSessions", "Completed sessions")}
+              icon={Video}
+              tone={C.sky}
+            />
+          </div>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "baseline",
+              justifyContent: "space-between",
+              gap: "8px",
+              flexWrap: "wrap",
+              marginBottom: "6px",
+            }}
+          >
+            <div
+              style={{
+                fontSize: "10px",
+                fontWeight: 700,
+                letterSpacing: "0.07em",
+                textTransform: "uppercase",
+                color: C.muted,
+              }}
+            >
+              {t("provider.events.platformStatsTitle", "Platform events")}
+            </div>
+          </div>
+          <div
+            className="ga-grid-3"
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+              gap: "10px",
+              marginBottom: "16px",
+            }}
+          >
+            <StatCard
+              label={t(
+                "provider.events.platformActive",
+                "Platform active events",
+              )}
+              value={platformStats.active}
+              hint={t("provider.events.openRegistration")}
+              icon={Calendar}
+              tone={C.green}
+            />
+            <StatCard
+              label={t(
+                "provider.events.platformRegistrations",
+                "Platform registrations",
+              )}
+              value={platformStats.totalRegistrations}
+              hint={t("provider.common.allTime")}
+              icon={Users}
+              tone={C.blue}
+            />
+            <StatCard
+              label={t(
+                "provider.events.platformCompleted",
+                "Platform completed events",
+              )}
+              value={platformStats.completed}
+              hint={t("provider.events.completedSessions", "Completed sessions")}
+              icon={Video}
+              tone={C.sky}
+            />
+          </div>
+
+          <div style={{ marginBottom: "12px" }}>
+            <p
+              style={{
+                margin: "0 0 6px",
+                fontSize: "11px",
+                fontWeight: 600,
+                color: C.muted,
+              }}
+            >
+              {t("provider.events.scopeLabel", "Show")}
+            </p>
+            <div
+              role="group"
+              aria-label={t("provider.events.scopeLabel", "Show")}
+              style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}
+            >
+              {SCOPE_FILTERS.map((item) => (
+                <button
+                  key={item.value}
+                  type="button"
+                  aria-pressed={scope === item.value}
+                  className={`ga-tab ${scope === item.value ? "active" : ""}`}
+                  onClick={() => {
+                    setScope(item.value);
+                    setPage(1);
+                  }}
+                >
+                  {t(item.key, item.fallback)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <Tabs
+            items={TABS.map((item) => ({
+              ...item,
+              label: t(item.labelKey),
+              count: counts[item.value],
+            }))}
+            value={tab}
+            onChange={(nextTab) => {
+              setTab(nextTab);
+              setPage(1);
+            }}
+          />
+
+          {error ? null : loading ? (
+            <Loading label={t("provider.events.loading")} />
+          ) : filtered.length === 0 ? (
+            <Card>
+              <EmptyState
+                title={t("provider.events.emptyTitle")}
+                text={t("provider.events.emptyText")}
+                action={
+                  <Button icon={Plus} onClick={openCreate}>
+                    {t("provider.events.create", "Create event")}
+                  </Button>
+                }
+              />
+            </Card>
+          ) : (
+            <>
               <div
+                className="ga-grid-2"
                 style={{
-                  height: "96px",
-                  background: event.thumbnail
-                    ? `url(${event.thumbnail}) center/cover`
-                    : "linear-gradient(120deg, rgb(var(--ink-900) / 0.12), rgb(var(--ink-400) / 0.18))",
-                  position: "relative",
+                  display: "grid",
+                  gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                  gap: "12px",
                 }}
               >
-                <div
-                  style={{
-                    position: "absolute",
-                    top: "9px",
-                    left: "9px",
-                    display: "flex",
-                    gap: "5px",
-                  }}
-                >
-                  <Badge tone={statusTone[event.status] || "gray"}>
-                    {t(statusKey(event.status))}
-                  </Badge>
-                  <Badge tone="sky">{t("provider.events.freeBadge")}</Badge>
-                  <Badge tone={event.canManage ? "green" : "gray"}>
-                    {event.canManage
-                      ? t("provider.events.ownedBadge", "Your event")
-                      : t("provider.events.platformBadge", "Platform")}
-                  </Badge>
-                </div>
-                {event.status === "active" && (
-                  <div
-                    style={{ position: "absolute", top: "9px", right: "9px" }}
-                  >
-                    <Badge tone="red">
-                      <Radio size={9} /> {t("provider.events.liveSoon")}
-                    </Badge>
-                  </div>
-                )}
+                {filtered.map((event) => {
+                  const live = isLiveSoon(event);
+                  const closedReason = eventClosedReason(event);
+                  return (
+                    <Card key={event.id} style={{ overflow: "hidden" }}>
+                      <div style={{ position: "relative" }}>
+                        <EventThumbnail
+                          event={event}
+                          height={96}
+                          style={{ borderBottom: `1px solid ${C.border}` }}
+                        />
+                        <div
+                          style={{
+                            position: "absolute",
+                            top: "9px",
+                            left: "9px",
+                            display: "flex",
+                            gap: "5px",
+                            flexWrap: "wrap",
+                          }}
+                        >
+                          <Badge tone={statusTone[event.status] || "gray"}>
+                            {t(statusKey(event.status))}
+                          </Badge>
+                          <Badge tone="sky">
+                            {t("provider.events.freeBadge")}
+                          </Badge>
+                          <Badge tone={event.canManage ? "green" : "gray"}>
+                            {event.canManage
+                              ? t("provider.events.ownedBadge", "Your event")
+                              : t(
+                                  "provider.events.platformBadge",
+                                  "Platform",
+                                )}
+                          </Badge>
+                        </div>
+                        {event.status === "active" && (
+                          <div
+                            style={{
+                              position: "absolute",
+                              top: "9px",
+                              right: "9px",
+                            }}
+                          >
+                            <Badge tone={live ? "red" : "blue"}>
+                              {live ? (
+                                <>
+                                  <Radio size={9} />{" "}
+                                  {t("provider.events.liveSoon")}
+                                </>
+                              ) : (
+                                t("provider.events.upcomingBadge", "Upcoming")
+                              )}
+                            </Badge>
+                          </div>
+                        )}
+                      </div>
+                      <div style={{ padding: "13px 15px" }}>
+                        <div
+                          style={{
+                            fontSize: "13.5px",
+                            fontWeight: 600,
+                            color: C.text,
+                          }}
+                        >
+                          {event.title}
+                        </div>
+                        <div
+                          style={{
+                            fontSize: "12px",
+                            color: C.muted,
+                            marginTop: "4px",
+                            lineHeight: 1.5,
+                            display: "-webkit-box",
+                            WebkitLineClamp: 2,
+                            WebkitBoxOrient: "vertical",
+                            overflow: "hidden",
+                          }}
+                        >
+                          {event.description}
+                        </div>
+                        <div
+                          style={{
+                            display: "flex",
+                            flexWrap: "wrap",
+                            gap: "10px",
+                            marginTop: "9px",
+                            fontSize: "12px",
+                            color: C.muted,
+                          }}
+                        >
+                          <span
+                            style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: "4px",
+                            }}
+                          >
+                            <Calendar size={12} aria-hidden="true" />{" "}
+                            {formatDate(event.eventDate)}
+                          </span>
+                          <span
+                            style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: "4px",
+                            }}
+                          >
+                            <Clock size={12} aria-hidden="true" />{" "}
+                            {eventTimeLabel(event)}
+                          </span>
+                          <span
+                            style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: "4px",
+                            }}
+                          >
+                            <Users size={12} aria-hidden="true" />{" "}
+                            {event.registeredCount}/{event.capacity}
+                          </span>
+                        </div>
+                        <div
+                          style={{
+                            marginTop: "4px",
+                            fontSize: "12px",
+                            color: C.muted,
+                          }}
+                        >
+                          {t("provider.events.host")}:{" "}
+                          {eventHostName(event)}
+                        </div>
+                        {recordingWarningEligible(event) && (
+                          <div
+                            style={{
+                              display: "flex",
+                              gap: "6px",
+                              alignItems: "flex-start",
+                              marginTop: "9px",
+                              background: "rgb(var(--c-amber-600) / 0.07)",
+                              border:
+                                "1px solid rgb(var(--c-amber-600) / 0.18)",
+                              borderRadius: "8px",
+                              padding: "7px 9px",
+                              fontSize: "12px",
+                              color: C.warn,
+                              lineHeight: 1.5,
+                            }}
+                          >
+                            <AlertTriangle
+                              size={12}
+                              style={{ flexShrink: 0, marginTop: "1px" }}
+                              aria-hidden="true"
+                            />
+                            {t(
+                              "provider.events.recordingRequired",
+                              "Recording is required for every session",
+                            )}
+                          </div>
+                        )}
+                        <div
+                          style={{
+                            display: "flex",
+                            gap: "6px",
+                            marginTop: "12px",
+                            flexWrap: "wrap",
+                          }}
+                        >
+                          <Button
+                            variant="secondary"
+                            onClick={() => setDetail(event)}
+                            style={{ padding: "5px 10px", fontSize: "12px" }}
+                          >
+                            {t("provider.common.details")}
+                          </Button>
+                          {event.canManage &&
+                            !["cancelled", "archived"].includes(
+                              event.status,
+                            ) && (
+                              <Button
+                                variant="secondary"
+                                icon={Pencil}
+                                onClick={() => startEdit(event)}
+                                style={{ padding: "5px 10px", fontSize: "12px" }}
+                              >
+                                {t("provider.events.edit", "Edit")}
+                              </Button>
+                            )}
+                          {!event.canManage && (
+                            <Button
+                              variant="ghost"
+                              icon={ExternalLink}
+                              onClick={() => setRegisterEvent(event)}
+                              disabled={Boolean(closedReason)}
+                              style={{ padding: "5px 10px", fontSize: "12px" }}
+                            >
+                              {closedReason
+                                ? closedReason === "full"
+                                  ? t("provider.events.soldOut", "Sold out")
+                                  : t("provider.events.closed")
+                                : t("provider.events.register")}
+                            </Button>
+                          )}
+                          {statusActionsFor(event).map((item) => {
+                            const Icon = item.icon;
+                            return (
+                              <Button
+                                key={item.action}
+                                variant={item.variant}
+                                icon={Icon}
+                                onClick={() =>
+                                  setStatusTarget({
+                                    event,
+                                    action: item.action,
+                                  })
+                                }
+                                style={{ padding: "5px 10px", fontSize: "12px" }}
+                              >
+                                {item.label}
+                              </Button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </Card>
+                  );
+                })}
               </div>
-              <div style={{ padding: "13px 15px" }}>
-                <div
-                  style={{ fontSize: "13.5px", fontWeight: 600, color: C.text }}
-                >
-                  {event.title}
-                </div>
-                <div
-                  style={{
-                    fontSize: "11.5px",
-                    color: C.muted,
-                    marginTop: "4px",
-                    lineHeight: 1.5,
-                    display: "-webkit-box",
-                    WebkitLineClamp: 2,
-                    WebkitBoxOrient: "vertical",
-                    overflow: "hidden",
-                  }}
-                >
-                  {event.description}
-                </div>
-                <div
-                  style={{
-                    display: "flex",
-                    flexWrap: "wrap",
-                    gap: "10px",
-                    marginTop: "9px",
-                    fontSize: "11px",
-                    color: C.muted,
-                  }}
-                >
-                  <span
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: "4px",
-                    }}
-                  >
-                    <Calendar size={12} /> {formatDate(event.eventDate)}
-                  </span>
-                  <span
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: "4px",
-                    }}
-                  >
-                    <Clock size={12} /> {event.startTime} · {event.timezone}
-                  </span>
-                  <span
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: "4px",
-                    }}
-                  >
-                    <Users size={12} /> {event.registeredCount}/{event.capacity}
-                  </span>
-                </div>
-                {isPastEvent(event) && !event.recordingUrl && (
-                  <div
-                    style={{
-                      display: "flex",
-                      gap: "6px",
-                      alignItems: "flex-start",
-                      marginTop: "9px",
-                      background: "rgb(var(--c-amber-600) / 0.07)",
-                      border: "1px solid rgb(var(--c-amber-600) / 0.18)",
-                      borderRadius: "8px",
-                      padding: "7px 9px",
-                      fontSize: "11px",
-                      color: C.warn,
-                      lineHeight: 1.5,
-                    }}
-                  >
-                    <AlertTriangle
-                      size={12}
-                      style={{ flexShrink: 0, marginTop: "1px" }}
-                      aria-hidden="true"
-                    />
-                    {t(
-                      "provider.events.recordingRequired",
-                      "Recording is required for every session",
-                    )}
-                  </div>
-                )}
-                <div style={{ display: "flex", gap: "6px", marginTop: "12px", flexWrap: "wrap" }}>
-                  <Button
-                    variant="secondary"
-                    onClick={() => setDetail(event)}
-                    style={{ padding: "5px 10px", fontSize: "11px" }}
-                  >
-                    {t("provider.common.details")}
-                  </Button>
-                  {event.canManage &&
-                    !["cancelled", "archived"].includes(event.status) && (
-                      <Button
-                        variant="secondary"
-                        icon={Pencil}
-                        onClick={() => startEdit(event)}
-                        style={{ padding: "5px 10px", fontSize: "11px" }}
-                      >
-                        {t("provider.events.edit", "Edit")}
-                      </Button>
-                    )}
-                  {!event.canManage && (
-                    <Button
-                      variant="ghost"
-                      icon={ExternalLink}
-                      onClick={() => setRegisterEvent(event)}
-                      disabled={event.registrationOpen === false}
-                      style={{ padding: "5px 10px", fontSize: "11px" }}
-                    >
-                      {event.registrationOpen === false
-                        ? t("provider.events.closed")
-                        : t("provider.events.register")}
-                    </Button>
-                  )}
-                  {statusActionsFor(event).map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <Button
-                        key={item.action}
-                        variant={item.variant}
-                        icon={Icon}
-                        onClick={() =>
-                          setStatusTarget({ event, action: item.action })
-                        }
-                        style={{ padding: "5px 10px", fontSize: "11px" }}
-                      >
-                        {item.label}
-                      </Button>
-                    );
-                  })}
-                </div>
-              </div>
-            </Card>
-          ))}
-        </div>
-        <Pagination
-          page={meta.page || page}
-          pages={meta.totalPages || 1}
-          loading={loading}
-          onPrevious={() =>
-            setPage(Math.max((meta.page || page) - 1, 1))
-          }
-          onNext={() => setPage((meta.page || page) + 1)}
-          style={{
-            marginTop: "12px",
-            border: `1px solid ${C.border}`,
-            borderRadius: "9px",
-            background: "rgb(var(--paper))",
-          }}
-        />
+              <Pagination
+                page={meta.page || page}
+                pages={meta.totalPages || 1}
+                loading={loading}
+                onPrevious={() =>
+                  setPage(Math.max((meta.page || page) - 1, 1))
+                }
+                onNext={() => setPage((meta.page || page) + 1)}
+                style={{
+                  marginTop: "12px",
+                  border: `1px solid ${C.border}`,
+                  borderRadius: "9px",
+                  background: "rgb(var(--paper))",
+                }}
+              />
+            </>
+          )}
         </>
       )}
 
@@ -735,12 +888,12 @@ export default function MyEvents() {
         open={Boolean(detail)}
         onClose={() => setDetail(null)}
         title={detail?.title}
-        subtitle={`${formatDate(detail?.eventDate)} · ${detail?.startTime} ${detail?.timezone || ""}`}
-        width={560}
+        subtitle={`${formatDate(detail?.eventDate)} · ${eventTimeLabel(detail)}`}
+        width={640}
       >
         {detail && (
           <div>
-            <div style={{ display: "flex", gap: "6px", marginBottom: "10px" }}>
+            <div style={{ display: "flex", gap: "6px", marginBottom: "10px", flexWrap: "wrap" }}>
               <Badge tone={statusTone[detail.status] || "gray"}>
                 {t(statusKey(detail.status))}
               </Badge>
@@ -750,9 +903,18 @@ export default function MyEvents() {
                   ? t("provider.events.ownedBadge", "Your event")
                   : t("provider.events.platformBadge", "Platform")}
               </Badge>
-              {detail.isRecorded && (
-                <Badge tone="blue">{t("provider.events.alwaysRecorded")}</Badge>
-              )}
+              {detail.recordingUrl ? (
+                <Badge tone="green">
+                  {t("provider.events.recordingAvailableBadge", "Recording available")}
+                </Badge>
+              ) : recordingWarningEligible(detail) ? (
+                <Badge tone="warn">
+                  {t(
+                    "provider.eventLibrary.recordingPendingBadge",
+                    "Recording pending",
+                  )}
+                </Badge>
+              ) : null}
             </div>
             <p
               style={{
@@ -767,7 +929,7 @@ export default function MyEvents() {
             <div style={{ display: "grid", gap: "7px", fontSize: "12px" }}>
               <SummaryRow
                 label={t("provider.events.host")}
-                value={detail.hostName}
+                value={eventHostName(detail)}
               />
               <SummaryRow
                 label={t("provider.events.deadline")}
@@ -787,7 +949,46 @@ export default function MyEvents() {
                 />
               )}
             </div>
-            {isPastEvent(detail) && !detail.recordingUrl && (
+            <div
+              style={{
+                display: "flex",
+                gap: "6px",
+                flexWrap: "wrap",
+                marginTop: "10px",
+              }}
+            >
+              {detail.canManage && detail.eventLink && (
+                <a
+                  href={detail.eventLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ga-btn ga-btn-secondary"
+                >
+                  <ExternalLink size={14} aria-hidden="true" />
+                  {t("provider.events.openJoinLink", "Open join link")}
+                </a>
+              )}
+              {detail.recordingUrl && (
+                <a
+                  href={detail.recordingUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ga-btn ga-btn-secondary"
+                >
+                  <ExternalLink size={14} aria-hidden="true" />
+                  {t("provider.events.openRecording", "Open recording")}
+                </a>
+              )}
+              {(detail.status === "active" || detail.recordingUrl) && (
+                <a
+                  href={`/events/${detail.id}`}
+                  className="ga-btn ga-btn-ghost"
+                >
+                  {t("provider.events.viewPublicPage", "View public page")}
+                </a>
+              )}
+            </div>
+            {recordingWarningEligible(detail) && (
               <div
                 style={{
                   display: "flex",
@@ -798,7 +999,7 @@ export default function MyEvents() {
                   border: "1px solid rgb(var(--c-amber-600) / 0.18)",
                   borderRadius: "8px",
                   padding: "8px 10px",
-                  fontSize: "11.5px",
+                  fontSize: "12px",
                   color: C.warn,
                   lineHeight: 1.5,
                 }}
@@ -814,6 +1015,31 @@ export default function MyEvents() {
                 )}
               </div>
             )}
+
+            {detail.canManage && (
+              <EventRegistrationsPanel
+                scope="provider"
+                eventId={detail.id}
+                namespace="provider"
+                onChanged={() => load(page, tab, scope)}
+              />
+            )}
+
+            {(detail.status === "active" || detail.recordingUrl) && (
+              <div
+                style={{
+                  marginTop: "18px",
+                  borderTop: `1px solid ${C.border}`,
+                  paddingTop: "14px",
+                }}
+              >
+                <EventComments
+                  eventId={detail.id}
+                  canModerate={Boolean(detail.canManage)}
+                />
+              </div>
+            )}
+
             <div
               style={{
                 display: "flex",
@@ -859,10 +1085,12 @@ export default function MyEvents() {
                     setRegisterEvent(detail);
                     setDetail(null);
                   }}
-                  disabled={detail.registrationOpen === false}
+                  disabled={Boolean(eventClosedReason(detail))}
                 >
-                  {detail.registrationOpen === false
-                    ? t("provider.events.registrationClosed")
+                  {eventClosedReason(detail)
+                    ? eventClosedReason(detail) === "full"
+                      ? t("provider.events.soldOut", "Sold out")
+                      : t("provider.events.registrationClosed")
                     : t("provider.events.registerEvent")}
                 </Button>
               )}
@@ -882,138 +1110,14 @@ export default function MyEvents() {
         )}
         width={640}
       >
-        <div style={{ display: "grid", gap: "10px" }}>
-          <Field label={t("provider.events.titleLabel", "Title")} required>
-            <Input
-              value={eventForm.title}
-              maxLength={80}
-              onChange={(event) => updateEventForm("title", event.target.value)}
-            />
-          </Field>
-          <Field
-            label={t("provider.events.descriptionLabel", "Description")}
-            required
-            hint={t(
-              "provider.events.descriptionHint",
-              "At least 100 characters so attendees know what to expect.",
-            )}
-          >
-            <Textarea
-              rows={4}
-              value={eventForm.description}
-              maxLength={2000}
-              onChange={(event) =>
-                updateEventForm("description", event.target.value)
-              }
-            />
-          </Field>
-          <Field
-            label={t("provider.events.thumbnailLabel", "Thumbnail URL")}
-            hint={t(
-              "provider.events.thumbnailHint",
-              "Shown in the event catalogue and in social previews.",
-            )}
-          >
-            <Input
-              value={eventForm.thumbnail}
-              placeholder="https://…"
-              onChange={(event) =>
-                updateEventForm("thumbnail", event.target.value)
-              }
-            />
-          </Field>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
-              gap: "10px",
-            }}
-          >
-            <Field
-              label={t("provider.events.dateLabel", "Event date")}
-              required
-            >
-              <Input
-                type="date"
-                value={eventForm.eventDate}
-                onChange={(event) =>
-                  updateEventForm("eventDate", event.target.value)
-                }
-              />
-            </Field>
-            <Field
-              label={t("provider.events.startLabel", "Start time")}
-              required
-            >
-              <Input
-                type="time"
-                value={eventForm.startTime}
-                onChange={(event) =>
-                  updateEventForm("startTime", event.target.value)
-                }
-              />
-            </Field>
-            <Field
-              label={t(
-                "provider.events.deadlineLabel",
-                "Registration deadline",
-              )}
-              required
-            >
-              <Input
-                type="date"
-                value={eventForm.registrationDeadline}
-                onChange={(event) =>
-                  updateEventForm("registrationDeadline", event.target.value)
-                }
-              />
-            </Field>
-            <Field
-              label={t("provider.events.capacityLabel", "Capacity")}
-              required
-            >
-              <Input
-                type="number"
-                min={1}
-                value={eventForm.capacity}
-                onChange={(event) =>
-                  updateEventForm("capacity", event.target.value)
-                }
-              />
-            </Field>
-          </div>
-          <Field
-            label={t("provider.events.linkLabel", "Join link")}
-            required
-            hint={t(
-              "provider.events.linkHint",
-              "The link is only sent to registered attendees.",
-            )}
-          >
-            <Input
-              value={eventForm.eventLink}
-              placeholder="https://meet.google.com/…"
-              onChange={(event) =>
-                updateEventForm("eventLink", event.target.value)
-              }
-            />
-          </Field>
-          <Field label={t("provider.events.timezoneLabel", "Timezone")}>
-            <Input
-              value={eventForm.timezone}
-              onChange={(event) =>
-                updateEventForm("timezone", event.target.value)
-              }
-            />
-          </Field>
-          <Field label={t("provider.events.notesLabel", "Notes for attendees")}>
-            <Input
-              value={eventForm.notes}
-              maxLength={500}
-              onChange={(event) => updateEventForm("notes", event.target.value)}
-            />
-          </Field>
-        </div>
+        {eventFormError && <ErrorBox>{eventFormError}</ErrorBox>}
+        <EventFormFields
+          form={eventForm}
+          onChange={updateEventForm}
+          variant="provider"
+          mode="create"
+          errors={eventErrors}
+        />
         <div
           style={{
             display: "flex",
@@ -1043,177 +1147,14 @@ export default function MyEvents() {
         )}
         width={640}
       >
-        <div style={{ display: "grid", gap: "10px" }}>
-          <Field label={t("provider.events.titleLabel", "Title")} required>
-            <Input
-              value={editForm.title}
-              maxLength={80}
-              onChange={(event) =>
-                updateEditForm("title", event.target.value)
-              }
-            />
-          </Field>
-          <Field
-            label={t("provider.events.descriptionLabel", "Description")}
-            required
-            hint={t(
-              "provider.events.descriptionHint",
-              "At least 100 characters so attendees know what to expect.",
-            )}
-          >
-            <Textarea
-              rows={4}
-              value={editForm.description}
-              maxLength={2000}
-              onChange={(event) =>
-                updateEditForm("description", event.target.value)
-              }
-            />
-          </Field>
-          <Field
-            label={t("provider.events.thumbnailLabel", "Thumbnail URL")}
-            hint={t(
-              "provider.events.thumbnailHint",
-              "Shown in the event catalogue and in social previews.",
-            )}
-          >
-            <Input
-              value={editForm.thumbnail}
-              placeholder="https://…"
-              onChange={(event) =>
-                updateEditForm("thumbnail", event.target.value)
-              }
-            />
-          </Field>
-          <Field
-            label={t("provider.events.linkLabel", "Join link")}
-            required
-            hint={t(
-              "provider.events.linkHint",
-              "The link is only sent to registered attendees.",
-            )}
-          >
-            <Input
-              value={editForm.eventLink}
-              placeholder="https://meet.google.com/…"
-              onChange={(event) =>
-                updateEditForm("eventLink", event.target.value)
-              }
-            />
-          </Field>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
-              gap: "10px",
-            }}
-          >
-            <Field
-              label={t("provider.events.dateLabel", "Event date")}
-              required
-            >
-              <Input
-                type="date"
-                value={editForm.eventDate}
-                onChange={(event) =>
-                  updateEditForm("eventDate", event.target.value)
-                }
-              />
-            </Field>
-            <Field
-              label={t("provider.events.startLabel", "Start time")}
-              required
-            >
-              <Input
-                type="time"
-                value={editForm.startTime}
-                onChange={(event) =>
-                  updateEditForm("startTime", event.target.value)
-                }
-              />
-            </Field>
-            <Field
-              label={t(
-                "provider.events.deadlineLabel",
-                "Registration deadline",
-              )}
-              required
-            >
-              <Input
-                type="date"
-                value={editForm.registrationDeadline}
-                onChange={(event) =>
-                  updateEditForm("registrationDeadline", event.target.value)
-                }
-              />
-            </Field>
-            <Field
-              label={t("provider.events.capacityLabel", "Capacity")}
-              required
-            >
-              <Input
-                type="number"
-                min={1}
-                value={editForm.capacity}
-                onChange={(event) =>
-                  updateEditForm("capacity", event.target.value)
-                }
-              />
-            </Field>
-          </div>
-          <Field
-            label={t("provider.events.recordingUrlLabel", "Recording URL")}
-            hint={t(
-              "provider.events.recordingUrlHint",
-              "Publish the recording link here after the session. Attendees only see it once it is set.",
-            )}
-          >
-            <Input
-              value={editForm.recordingUrl}
-              placeholder="https://…"
-              onChange={(event) =>
-                updateEditForm("recordingUrl", event.target.value)
-              }
-            />
-          </Field>
-          <div
-            style={{
-              display: "flex",
-              gap: "6px",
-              alignItems: "flex-start",
-              background: C.light,
-              border: `1px solid ${C.border}`,
-              borderRadius: "8px",
-              padding: "8px 10px",
-              fontSize: "11px",
-              color: C.muted,
-              lineHeight: 1.5,
-            }}
-          >
-            <Info size={12} style={{ flexShrink: 0, marginTop: "1px" }} />
-            {t(
-              "provider.events.recordingLocked",
-              "Every session is recorded. Recording cannot be turned off.",
-            )}
-          </div>
-          <Field label={t("provider.events.timezoneLabel", "Timezone")}>
-            <Input
-              value={editForm.timezone}
-              onChange={(event) =>
-                updateEditForm("timezone", event.target.value)
-              }
-            />
-          </Field>
-          <Field label={t("provider.events.notesLabel", "Notes for attendees")}>
-            <Input
-              value={editForm.notes}
-              maxLength={500}
-              onChange={(event) =>
-                updateEditForm("notes", event.target.value)
-              }
-            />
-          </Field>
-        </div>
+        {editFormError && <ErrorBox>{editFormError}</ErrorBox>}
+        <EventFormFields
+          form={editForm}
+          onChange={updateEditForm}
+          variant="provider"
+          mode="edit"
+          errors={editErrors}
+        />
         <div
           style={{
             display: "flex",
@@ -1241,12 +1182,15 @@ export default function MyEvents() {
         })}
         width={440}
       >
-        <p style={{ margin: 0, fontSize: "12.5px", lineHeight: 1.6, color: C.muted }}>
-          {t(
-            "provider.events.statusConfirmBodyImmediate",
-            "Update the status of {title}? This takes effect immediately.",
-            { title: statusTarget?.event?.title || "" },
-          )}
+        <p
+          style={{
+            margin: 0,
+            fontSize: "12.5px",
+            lineHeight: 1.6,
+            color: C.muted,
+          }}
+        >
+          {statusConfirmBody(statusTarget)}
         </p>
         <div
           style={{
@@ -1274,7 +1218,7 @@ export default function MyEvents() {
         event={registerEvent}
         open={Boolean(registerEvent)}
         onClose={() => setRegisterEvent(null)}
-        onRegistered={() => load(page, tab)}
+        onRegistered={() => load(page, tab, scope)}
       />
     </div>
   );

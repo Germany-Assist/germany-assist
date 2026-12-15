@@ -700,8 +700,8 @@ const messages = {
 
   // Events
   "provider.events.subtitle":
-    "Kostenlose Live-Sitzungen von Germany Assist und deine eigenen Veranstaltungen. Aufzeichnungen erscheinen im Veranstaltungsarchiv, sobald sie veröffentlicht sind.",
-  "provider.events.library": "Veranstaltungsarchiv",
+    "Kostenlose Live-Sitzungen von Germany Assist und deine eigenen Veranstaltungen. Verwalte Zeitpläne, Anmeldungen und veröffentlichte Aufzeichnungen an einem Ort.",
+  "provider.events.library": "Vergangene Sitzungen",
   "provider.events.created": "Veranstaltung erfolgreich veröffentlicht.",
   "provider.events.create": "Veranstaltung erstellen",
   "provider.events.createSubtitle": "Veröffentliche eine kostenlose Live-Sitzung. Teilnehmende registrieren sich über Germany Assist.",
@@ -727,7 +727,7 @@ const messages = {
   "provider.events.info":
     "Plattform-Sitzungen werden von Germany Assist verwaltet. Mit „Deine Veranstaltung“ markierte Events kannst du selbst bearbeiten und verwalten.",
   "provider.events.openRegistration": "Offen für Anmeldungen",
-  "provider.events.recordingsAvailable": "Aufzeichnungen verfügbar",
+  "provider.events.recordingsAvailable": "Abgeschlossene Sitzungen",
   "provider.events.loading": "Veranstaltungen werden geladen…",
   "provider.events.emptyTitle": "Keine Veranstaltungen in dieser Ansicht",
   "provider.events.emptyText":
@@ -736,7 +736,7 @@ const messages = {
   "provider.events.liveSoon": "Live in Kürze",
   "provider.events.closed": "Geschlossen",
   "provider.events.register": "Anmelden",
-  "provider.events.alwaysRecorded": "Immer aufgezeichnet",
+  "provider.events.alwaysRecorded": "Aufzeichnung inklusive",
   "provider.events.host": "Gastgeber",
   "provider.events.deadline": "Anmeldeschluss",
   "provider.events.capacity": "Kapazität",
@@ -747,18 +747,18 @@ const messages = {
 
   // Event library
   "provider.eventLibrary.subtitle":
-    "Vergangene Germany-Assist-Sitzungen. Ein Aufzeichnungslink wird nur angezeigt, wenn die Veranstaltungs-API einen veröffentlicht.",
+    "Vergangene Sitzungen von Germany Assist und deiner Praxis. Veröffentlichte Aufzeichnungen bleiben hier.",
   "provider.eventLibrary.upcoming": "Kommende Veranstaltungen",
   "provider.eventLibrary.loading": "Vergangene Veranstaltungen werden geladen…",
   "provider.eventLibrary.emptyTitle": "Noch keine vergangenen Veranstaltungen",
   "provider.eventLibrary.emptyText":
-    "Wenn eine Sitzung endet, erscheint sie hier. Aufzeichnungen werden erst aufgeführt, nachdem die Veranstaltungs-API einen Aufzeichnungslink veröffentlicht.",
-  "provider.eventLibrary.recorded": "Aufgezeichnete Sitzung",
+    "Sobald eine Sitzung endet, erscheint sie hier. Aufzeichnungen bleiben verfügbar, sobald ein Aufzeichnungslink veröffentlicht ist.",
+  "provider.eventLibrary.recorded": "Aufzeichnung verfügbar",
   "provider.eventLibrary.past": "Vergangene Veranstaltung",
   "provider.eventLibrary.host": "Gastgeber: {host}",
-  "provider.eventLibrary.openRecording": "Aufzeichnung öffnen",
+  "provider.eventLibrary.openRecording": "Aufzeichnung ansehen",
   "provider.eventLibrary.recordingPending":
-    "Aufzeichnungsdetails erscheinen hier, sobald sie veröffentlicht sind.",
+    "Die Aufzeichnung erscheint hier, sobald sie veröffentlicht ist.",
 
   // Profile
   "provider.profile.title": "Mein Profil",
@@ -1422,8 +1422,8 @@ const messages = {
   "provider.events.recordingUrlHint":
     "Veröffentliche den Link nach der Session. Teilnehmende sehen ihn erst, wenn er gesetzt ist.",
   "provider.events.recordingLocked":
-    "Jede Session wird aufgezeichnet. Die Aufzeichnung kann nicht deaktiviert werden.",
-  "provider.events.recordingRequired": "Für jede Session ist eine Aufzeichnung Pflicht",
+    "Sitzungen werden aufgezeichnet. Veröffentliche die Aufzeichnungs-URL nach der Sitzung, um sie verfügbar zu machen.",
+  "provider.events.recordingRequired": "Noch keine Aufzeichnung. Füge die Aufzeichnungs-URL unter Bearbeiten hinzu, damit Teilnehmende sie ansehen können.",
   "provider.events.updated": "Event aktualisiert.",
   "provider.eventLibrary.recordingPendingBadge": "Aufzeichnung ausstehend",
   "provider.timeline.cohortChat": "Kohorten-Chat",
@@ -1482,12 +1482,12 @@ const messages = {
   "provider.docs.events.title": "Veranstaltungen erstellen und verwalten",
   "provider.docs.events.summary": "Veröffentliche kostenlose Live-Sitzungen und verwalte die, die deine Praxis erstellt hat.",
   "provider.docs.events.s1Title": "Veranstaltung erstellen.",
-  "provider.docs.events.s1Text": "Wähle Veranstaltung erstellen, ergänze Titel, Beschreibung, Datum, Uhrzeit, Anmeldeschluss, Kapazität und Teilnahmelink und wähle Veranstaltung veröffentlichen.",
+  "provider.docs.events.s1Text": "Wähle Veranstaltung erstellen, gib Titel, Beschreibung, Datum, Start- und Endzeit, Zeitzone, Anmeldefrist, Kapazität und Teilnahme-Link ein und wähle Veranstaltung veröffentlichen.",
   "provider.docs.events.s2Title": "Eigene Veranstaltungen bearbeiten.",
-  "provider.docs.events.s2Text": "Plattform-Sitzungen sind schreibgeschützt. Bei Veranstaltungen mit der Markierung „Deine Veranstaltung“ kannst du über Bearbeiten Teilnahmelink, Vorschaubild, Hinweise, Aufzeichnungslink und Zeitplan ändern.",
+  "provider.docs.events.s2Text": "Plattform-Sitzungen sind schreibgeschützt. Bei Veranstaltungen mit der Kennzeichnung Deine Veranstaltung kannst du unter Bearbeiten Teilnahme-Link, Bild, Notizen, Aufzeichnungs-URL und Zeitplan ändern. Änderungen an Zeitplan oder Link benachrichtigen bestätigte Teilnehmende per E-Mail; das Veröffentlichen einer Aufzeichnungs-URL sendet ihnen eine E-Mail, sobald die Aufzeichnung verfügbar ist. Filtere die Liste nach Alle Gastgeber, Meine Veranstaltungen oder Plattform.",
   "provider.docs.events.s3Title": "Status verwalten.",
-  "provider.docs.events.s3Text": "Aktive Veranstaltungen können als abgeschlossen markiert oder abgesagt werden. Abgeschlossene und abgesagte Veranstaltungen können archiviert werden. Archivierte Veranstaltungen sind für Anbieter schreibgeschützt; kontaktiere Germany Assist, wenn eine archivierte Veranstaltung reaktiviert werden soll. Nur Admins können eine Veranstaltung wieder öffnen.",
-  "provider.docs.events.note": "Anmeldungen werden von Germany Assist verwaltet; du kannst dich auch über Veranstaltungen für Plattform-Sitzungen anmelden.",
+  "provider.docs.events.s3Text": "Aktive Veranstaltungen können als abgeschlossen markiert oder abgesagt werden. Eine Absage blendet die Veranstaltung aus und benachrichtigt bestätigte Teilnehmende per E-Mail. Abgeschlossene und abgesagte Veranstaltungen können archiviert werden. Archivierte Veranstaltungen sind für Anbieter schreibgeschützt; nur Admins können sie reaktivieren. Erinnerungs-E-Mails werden 24 Stunden und 1 Stunde vor Beginn gesendet.",
+  "provider.docs.events.note": "Öffne Details bei deiner Veranstaltung, um Anmeldungen zu sehen, einen Platz zu stornieren, CSV zu exportieren und Kommentare zu moderieren. Vergangene Sitzungen liegen im Tab Vergangene Sitzungen der Veranstaltungen, nicht in einem eigenen Bereich.",
   "provider.docs.timeline.title": "Kurs-Timelines verwalten",
   "provider.docs.timeline.summary": "Erstelle Kohorten, öffne den Mitgliederbereich und archiviere abgeschlossene Timelines.",
   "provider.docs.timeline.s1Title": "Timeline erstellen.",
@@ -1593,20 +1593,20 @@ const messages = {
   "provider.docs.serviceConsole.note":
     "Pausierte oder archivierte Angebote sind für Kunden nicht sichtbar; archivierte Angebote sind im Editor schreibgeschützt.",
 
-  "provider.docs.eventLibrary.title": "Die Event-Bibliothek durchsuchen",
+  "provider.docs.eventLibrary.title": "Vergangene Sitzungen ansehen",
   "provider.docs.eventLibrary.summary":
-    "Vergangene Sitzungen bleiben in einer Bibliothek verfügbar, damit du Aufnahmen ansehen und ausstehende prüfen kannst.",
+    "Finde beendete Sitzungen und veröffentlichte Aufzeichnungen auf derselben Veranstaltungsseite.",
   "provider.docs.eventLibrary.s1Title": "Vergangene Sitzungen öffnen.",
   "provider.docs.eventLibrary.s1Text":
-    "Die Event-Bibliothek listet vergangene Events mit Datum, Host, Beschreibung und Aufnahmestatus. Mit den Seitensteuerungen kommst du zu älteren Sitzungen.",
-  "provider.docs.eventLibrary.s2Title": "Eine veröffentlichte Aufnahme ansehen.",
+    "Öffne Veranstaltungen und wähle den Tab Vergangene Sitzungen. Nutze das Suchfeld und die Filter für Aufzeichnungsstatus und Gastgeber.",
+  "provider.docs.eventLibrary.s2Title": "Veröffentlichte Aufzeichnung ansehen.",
   "provider.docs.eventLibrary.s2Text":
-    "Sobald ein Aufnahmelink veröffentlicht ist, öffnet Aufnahme öffnen ihn in einem neuen Tab. Bis dahin zeigt die Karte Aufnahme ausstehend.",
-  "provider.docs.eventLibrary.s3Title": "Zurück zu kommenden Events.",
+    "Die Kennzeichnung Aufzeichnung verfügbar bedeutet, dass der Gastgeber eine Aufzeichnung veröffentlicht hat; wähle Aufzeichnung ansehen, um sie zu öffnen. Aufzeichnung ausstehend bedeutet, dass noch kein Link veröffentlicht wurde.",
+  "provider.docs.eventLibrary.s3Title": "Zurück zu verwalteten Veranstaltungen.",
   "provider.docs.eventLibrary.s3Text":
-    "Kommende Events führt zurück zu Meine Events. Wähle Aktualisieren, um die aktuelle Seite neu zu laden, nachdem eine Aufnahme veröffentlicht wurde.",
+    "Wähle Meine Veranstaltungen neben Vergangene Sitzungen, um zu kommenden und verwalteten Veranstaltungen zurückzukehren. Beide Ansichten liegen unter demselben Navigationseintrag Veranstaltungen.",
   "provider.docs.eventLibrary.note":
-    "Um eine Aufnahme für dein eigenes Event zu veröffentlichen, öffne Meine Events, bearbeite das Event und füge die Aufnahme-URL hinzu; stornierte und archivierte Events können nicht bearbeitet werden.",
+    "Abgesagte und archivierte Sitzungen sind nicht in Vergangene Sitzungen enthalten. Veröffentlichte Aufzeichnungen erscheinen auch auf den öffentlichen Veranstaltungsseiten.",
 
   "provider.docs.report.title": "Ein Problem melden",
   "provider.docs.report.summary":
@@ -1688,7 +1688,7 @@ const messages = {
   "provider.settings.loginEmailHint": "Mit dieser E-Mail meldest du dich an. Sie wird von deinem Konto verwaltet und kann hier nicht bearbeitet werden; deine öffentliche geschäftliche E-Mail bearbeitest du auf der Profilseite.",
   "provider.settings.timezoneHint": "Wird für Zeitpläne und Fristen verwendet. Profil und Einstellungen nutzen diese gespeicherte Zeitzone gemeinsam.",
   "provider.docs.events.s4Title": "Lies deine Veranstaltungszahlen.",
-  "provider.docs.events.s4Text": "Die Veranstaltungsseite trennt Deine Veranstaltungen (aktiv, abgeschlossen und Anmeldungen für Sitzungen deiner Praxis) von Plattform-Veranstaltungen (dieselben Summen für Germany-Assist-Sitzungen, für die du dich anmelden kannst). Die beiden Bereiche werden nie vermischt.",
+  "provider.docs.events.s4Text": "Die Seite Veranstaltungen trennt Deine Veranstaltungen von Plattform-Veranstaltungen und zeigt Zahlen für den gewählten Bereich. Öffne Details für Zeitplan, Anmeldungen, Kommentare und Aufzeichnungsaktionen.",
 
   // Portal core improvements
   "provider.verification.statusCount": "{status}: {count}",
@@ -1709,6 +1709,66 @@ const messages = {
   "provider.docs.messages.s5Text": "Deine eigenen Nachrichten stehen rechts, Antworten des Kunden links. Offene Gespräche aktualisieren sich live, wenn eine neue Nachricht ankommt, ungelesene Zähler werden beim geöffneten Thread geleert, und deine eigenen Nachrichten zeigen Gesendet, bis der andere Teilnehmer den Thread liest, danach Gesehen. Fällt die Live-Verbindung aus, aktualisiert die Seite regelmäßig. Kohorten-Chats zeigen Name und Avatar des Absenders bei anderen Mitgliedern; Einzelchats behalten die Teilnehmerkopfzeile.",
   "provider.docs.timeline.s5Title": "Prüfe die Anhangsregeln.",
   "provider.docs.timeline.s5Text": "Updates akzeptieren bis zu 6 PNG/JPG/WebP-Bilder (je 3 MB), 2 MP4/WebM/MOV-Videos (je 15 MB) und 3 PDF-Dokumente (je 3 MB). Kommentare akzeptieren bis zu 4 Bilder (je 3 MB), 1 Video (15 MB) und 2 PDFs (je 3 MB). Ungültige oder überzählige Dateien werden vor dem Senden direkt neben dem Eingabefeld abgelehnt. Das Löschen eines Kommentars entfernt auch alle verschachtelten Antworten darunter.",
+
+  // Events unification and lifecycle
+  "provider.events.tabEvents": "Veranstaltungen",
+  "provider.events.tabPast": "Vergangene Sitzungen",
+  "provider.events.scopeLabel": "Anzeigen",
+  "provider.events.scopeAll": "Alle Gastgeber",
+  "provider.events.scopeOwn": "Meine Veranstaltungen",
+  "provider.events.scopePlatform": "Plattform",
+  "provider.events.upcomingBadge": "Kommend",
+  "provider.events.soldOut": "Ausgebucht",
+  "provider.events.completedSessions": "Abgeschlossene Sitzungen",
+  "provider.events.statusConfirmCancelBody": "„{title}“ absagen? Die Sitzung verschwindet aus öffentlichen Listen und bestätigte Teilnehmende werden per E-Mail benachrichtigt.",
+  "provider.events.statusConfirmCompleteBody": "„{title}“ als abgeschlossen markieren? Die Anmeldung wird geschlossen und du kannst die Aufzeichnung anschließend veröffentlichen.",
+  "provider.events.statusConfirmArchiveBody": "„{title}“ archivieren? Die Sitzung wird schreibgeschützt.",
+  "provider.events.recordingAvailableBadge": "Aufzeichnung verfügbar",
+  "provider.events.openJoinLink": "Teilnahme-Link öffnen",
+  "provider.events.openRecording": "Aufzeichnung öffnen",
+  "provider.events.viewPublicPage": "Öffentliche Seite ansehen",
+  "provider.events.titleHint": "{count}/80 Zeichen",
+  "provider.events.thumbnailPreview": "Vorschau des Veranstaltungsbilds",
+  "provider.events.recordingOptionalHint": "Optional · füge den Aufzeichnungslink nach der Sitzung hinzu.",
+  "provider.events.endLabel": "Endzeit",
+  "provider.eventLibrary.title": "Vergangene Sitzungen",
+  "provider.eventLibrary.totalCount": "{count} Sitzung(en)",
+  "provider.eventLibrary.searchLabel": "Vergangene Sitzungen suchen",
+  "provider.eventLibrary.searchPlaceholder": "Nach Titel oder Thema suchen",
+  "provider.eventLibrary.filterStatusLabel": "Aufzeichnungsstatus",
+  "provider.eventLibrary.filterHostLabel": "Gastgeber",
+  "provider.eventLibrary.filterAll": "Alle Aufzeichnungen",
+  "provider.eventLibrary.filterRecorded": "Aufgezeichnet",
+  "provider.eventLibrary.filterPending": "Ausstehend",
+  "provider.eventLibrary.scopeAll": "Alle Gastgeber",
+  "provider.eventLibrary.scopeOwn": "Meine Veranstaltungen",
+  "provider.eventLibrary.scopePlatform": "Plattform",
+  "provider.eventLibrary.noMatchTitle": "Keine Sitzungen gefunden",
+  "provider.eventLibrary.noMatchText": "Versuche einen anderen Suchbegriff oder lösche die Filter, um alle vergangenen Sitzungen zu sehen.",
+  "provider.eventLibrary.clearFilters": "Filter löschen",
+  "provider.eventLibrary.publishedOn": "veröffentlicht am {date}",
+  "provider.events.registrations.title": "Anmeldungen",
+  "provider.events.registrations.exportCsv": "CSV exportieren",
+  "provider.events.registrations.searchLabel": "Anmeldungen suchen",
+  "provider.events.registrations.searchPlaceholder": "Name, E-Mail oder Beruf suchen",
+  "provider.events.registrations.statusAll": "Alle",
+  "provider.events.registrations.statusConfirmed": "Bestätigt",
+  "provider.events.registrations.statusCancelled": "Abgesagt",
+  "provider.events.registrations.loading": "Anmeldungen werden geladen…",
+  "provider.events.registrations.empty": "Noch keine Anmeldungen.",
+  "provider.events.registrations.colName": "Name",
+  "provider.events.registrations.colEmail": "E-Mail",
+  "provider.events.registrations.colProfession": "Beruf",
+  "provider.events.registrations.colRegistered": "Angemeldet",
+  "provider.events.registrations.colStatus": "Status",
+  "provider.events.registrations.colAction": "Aktion",
+  "provider.events.registrations.cancelRegistration": "Anmeldung stornieren",
+  "provider.events.registrations.confirmCancel": "Stornierung bestätigen",
+  "provider.events.registrations.cancelling": "Wird storniert…",
+  "provider.events.registrations.keep": "Behalten",
+  "provider.events.registrations.cancelledNotice": "Anmeldung storniert und der Platz ist wieder frei.",
+  "provider.events.registrations.exported": "Anmeldungen als CSV exportiert.",
+  "provider.common.allTime": "Insgesamt",
 };
 
 export default messages;

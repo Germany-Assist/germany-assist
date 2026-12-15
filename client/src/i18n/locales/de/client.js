@@ -387,7 +387,7 @@ const messages = {
   "client.general.defaultOrder": "Deine Bestellung",
 
   "client.events.subtitle":
-    "Kostenlose Live-Sitzungen des Germany Assist Teams und verifizierter Anbieter. Die Anmeldung ist kostenlos und aufgezeichnete Sitzungen werden mit Teilnehmenden geteilt.",
+    "Kostenlose Live-Sitzungen von Germany Assist und geprüften Anbietern. Melde dich an, verwalte deine Plätze und sieh dir veröffentlichte Aufzeichnungen an einem Ort an.",
   "client.events.loading": "Events werden geladen…",
   "client.events.emptyTitle": "Keine kommenden Events",
   "client.events.emptyBody":
@@ -397,7 +397,7 @@ const messages = {
   "client.events.details": "Details",
   "client.events.closed": "Geschlossen",
   "client.events.register": "Anmelden",
-  "client.events.alwaysRecorded": "Immer aufgezeichnet",
+  "client.events.alwaysRecorded": "Aufzeichnung inklusive",
   "client.events.host": "Gastgeber",
   "client.events.registrationDeadline": "Anmeldefrist",
   "client.events.capacity": "Kapazität",
@@ -744,6 +744,24 @@ const messages = {
   "client.disputeModal.submitting": "Streitfall wird geöffnet…",
   "client.finance.kind.adjustment": "Korrekturen",
   "client.finance.entry.adjustment": "Korrektur",
+
+  // Events unification and lifecycle
+  "client.events.myRegistrations": "Meine Anmeldungen",
+  "client.events.pastSessions": "Vergangene Sitzungen & Aufzeichnungen",
+  "client.events.registrationsEmptyTitle": "Noch keine Anmeldungen",
+  "client.events.registrationsEmptyBody": "Melde dich für eine kommende Sitzung an; sie erscheint dann hier mit deinem Platzstatus.",
+  "client.events.registrationCancelled": "Storniert",
+  "client.events.registrationConfirmed": "Bestätigt",
+  "client.events.registrationDate": "Angemeldet am {date}",
+  "client.events.eventCancelledNote": "Diese Sitzung wurde abgesagt. Von deiner Seite ist nichts zu tun.",
+  "client.events.joinLinkNote": "Der Teilnahme-Link für die Sitzung wird an die E-Mail-Adresse deines Kontos gesendet. Du kannst die Sitzung jederzeit zu deinem Kalender hinzufügen.",
+  "client.events.cancelRegistration": "Anmeldung stornieren",
+  "client.events.cancelConfirmTitle": "Anmeldung stornieren?",
+  "client.events.cancelConfirmBody": "Deinen Platz für {title} stornieren? Dein Platz wird für jemand anderen frei.",
+  "client.events.keepRegistration": "Anmeldung behalten",
+  "client.events.cancelledToast": "Anmeldung storniert. Der Platz ist wieder frei.",
+  "client.events.pastEmptyTitle": "Noch keine aufgezeichneten Sitzungen",
+  "client.events.pastEmptyBody": "Veröffentlichte Aufzeichnungen vergangener Sitzungen erscheinen hier.",
 };
 
 export default messages;

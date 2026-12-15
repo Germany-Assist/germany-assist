@@ -68,7 +68,9 @@ export const formatEventDate = (value) => {
 };
 
 export const eventHostName = (event) => {
-  const name = event?.hostName;
-  if (!name || name === "Germany Assist") return "Germany Assist";
+  const name = event?.hostName || event?.host?.name;
+  if (!name || /^Germany Assists?$/i.test(String(name).trim())) {
+    return "Germany Assist";
+  }
   return name;
 };

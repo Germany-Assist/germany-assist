@@ -1,7 +1,8 @@
 import { api } from "./client";
 
 /* ----------------------------- Events ----------------------------- */
-export const getMyEvents = async (params = {}) => {  const res = await api.get("/events/provider/mine", { params });
+export const getMyEvents = async (params = {}) => {
+  const res = await api.get("/events/provider/mine", { params });
   return res.data;
 };
 export const createProviderEvent = async (payload) => {
@@ -20,8 +21,24 @@ export const getPublicEvents = async (params = {}) => {
   const res = await api.get("/events", { params });
   return res.data;
 };
+export const getPublicEvent = async (id) => {
+  const res = await api.get(`/events/${id}`);
+  return res.data;
+};
 export const registerForEvent = async (id, payload = {}) => {
   const res = await api.post(`/events/${id}/register`, payload);
+  return res.data;
+};
+
+/* Client registrations */
+export const getClientRegistrations = async () => {
+  const res = await api.get("/events/client/registrations");
+  return res.data;
+};
+export const cancelClientRegistration = async (id) => {
+  const res = await api.patch(`/events/client/registrations/${id}`, {
+    action: "cancel",
+  });
   return res.data;
 };
 
@@ -40,6 +57,44 @@ export const updateAdminEvent = async (id, payload) => {
 };
 export const changeAdminEventStatus = async (id, action) => {
   const res = await api.patch(`/events/admin/${id}/status`, { action });
+  return res.data;
+};
+
+/* Event registrations (provider & admin) */
+const registrationBase = (scope, eventId) =>
+  scope === "admin"
+    ? `/events/admin/${eventId}/registrations`
+    : `/events/provider/${eventId}/registrations`;
+
+export const getEventRegistrations = async (
+  scope,
+  eventId,
+  params = {},
+) => {
+  const res = await api.get(registrationBase(scope, eventId), { params });
+  return res.data;
+};
+export const updateEventRegistration = async (
+  scope,
+  eventId,
+  registrationId,
+  action,
+) => {
+  const res = await api.patch(
+    `${registrationBase(scope, eventId)}/${registrationId}`,
+    { action },
+  );
+  return res.data;
+};
+export const exportEventRegistrations = async (
+  scope,
+  eventId,
+  params = {},
+) => {
+  const res = await api.get(`${registrationBase(scope, eventId)}/export`, {
+    params,
+    responseType: "text",
+  });
   return res.data;
 };
 
@@ -292,8 +347,8 @@ export const getProviderBadges = async (providerId) => {
 };
 
 /* ------------------------- Event comments ------------------------- */
-export const getEventComments = async (eventId) => {
-  const res = await api.get(`/events/${eventId}/comments`);
+export const getEventComments = async (eventId, params = {}) => {
+  const res = await api.get(`/events/${eventId}/comments`, { params });
   return res.data;
 };
 export const addEventComment = async (eventId, payload) => {

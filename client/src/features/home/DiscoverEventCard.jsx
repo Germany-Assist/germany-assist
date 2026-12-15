@@ -9,8 +9,8 @@ export default function DiscoverEventCard({ event }) {
 
   return (
     <Link
-      to="/events"
-      aria-label={t("public.discover.openEventAria", "Open {title} on the events page", {
+      to={event?.id ? `/events/${event.id}` : "/events"}
+      aria-label={t("public.discover.openEventAria", "Open {title}", {
         title: event.title,
       })}
       className="group flex h-full flex-col overflow-hidden rounded-2xl border border-paper-line bg-white transition-colors hover:border-ink-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"

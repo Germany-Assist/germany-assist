@@ -1,11 +1,34 @@
 import eventService from "./event.services.js";
 import eventCommentService from "./eventComment.service.js";
+import eventRegistrationService from "./eventRegistration.service.js";
+import calendarService from "./calendar.service.js";
 import authUtil from "../../utils/authorize.util.js";
 import hashIdUtil from "../../utils/hashId.util.js";
 import { AppError } from "../../utils/error.class.js";
 
 const PROVIDER_ROLES = ["service_provider_root", "service_provider_rep"];
 const ADMIN_ROLES = ["admin", "super_admin"];
+
+function adminAccess() {
+  return { isAdmin: true };
+}
+
+function providerAccess(req) {
+  return { isAdmin: false, serviceProviderId: req.auth.relatedId };
+}
+
+function requireRegistrationId(req) {
+  const id = hashIdUtil.hashIdDecode(req.params.registrationId);
+  if (!id) {
+    throw new AppError(
+      404,
+      "Registration not found",
+      true,
+      "Registration not found",
+    );
+  }
+  return id;
+}
 
 /* ------------------------------ Admin ------------------------------ */
 
@@ -72,6 +95,56 @@ export async function adminChangeStatus(req, res, next) {
           req.body.action,
         ),
       );
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function adminListRegistrations(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, ADMIN_ROLES);
+    res.status(200).json(
+      await eventRegistrationService.listEventRegistrations(
+        hashIdUtil.hashIdDecode(req.params.id),
+        req.query,
+        adminAccess(),
+      ),
+    );
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function adminUpdateRegistration(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, ADMIN_ROLES);
+    res.status(200).json(
+      await eventRegistrationService.updateEventRegistration(
+        hashIdUtil.hashIdDecode(req.params.id),
+        requireRegistrationId(req),
+        req.body?.action,
+        adminAccess(),
+      ),
+    );
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function adminExportRegistrations(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, ADMIN_ROLES);
+    const csv = await eventRegistrationService.exportEventRegistrationsCsv(
+      hashIdUtil.hashIdDecode(req.params.id),
+      req.query,
+      adminAccess(),
+    );
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="event-${req.params.id}-registrations.csv"`,
+    );
+    res.status(200).send(csv);
   } catch (error) {
     next(error);
   }
@@ -154,6 +227,83 @@ export async function getForProvider(req, res, next) {
   }
 }
 
+export async function providerListRegistrations(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, PROVIDER_ROLES);
+    res.status(200).json(
+      await eventRegistrationService.listEventRegistrations(
+        hashIdUtil.hashIdDecode(req.params.id),
+        req.query,
+        providerAccess(req),
+      ),
+    );
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function providerUpdateRegistration(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, PROVIDER_ROLES);
+    res.status(200).json(
+      await eventRegistrationService.updateEventRegistration(
+        hashIdUtil.hashIdDecode(req.params.id),
+        requireRegistrationId(req),
+        req.body?.action,
+        providerAccess(req),
+      ),
+    );
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function providerExportRegistrations(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, PROVIDER_ROLES);
+    const csv = await eventRegistrationService.exportEventRegistrationsCsv(
+      hashIdUtil.hashIdDecode(req.params.id),
+      req.query,
+      providerAccess(req),
+    );
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="event-${req.params.id}-registrations.csv"`,
+    );
+    res.status(200).send(csv);
+  } catch (error) {
+    next(error);
+  }
+}
+
+/* ----------------------------- Client ----------------------------- */
+
+export async function listClientRegistrations(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, ["client"]);
+    res
+      .status(200)
+      .json({ data: await eventRegistrationService.listClientRegistrations(req.auth) });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function cancelClientRegistration(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, ["client"]);
+    res.status(200).json(
+      await eventRegistrationService.cancelClientRegistration(
+        requireRegistrationId(req),
+        req.auth,
+      ),
+    );
+  } catch (error) {
+    next(error);
+  }
+}
+
 /* ----------------------------- Public ----------------------------- */
 
 export async function register(req, res, next) {
@@ -193,14 +343,33 @@ export async function getPublic(req, res, next) {
   }
 }
 
+export async function getCalendar(req, res, next) {
+  try {
+    const event = await eventService.getPublicEvent(
+      hashIdUtil.hashIdDecode(req.params.id),
+    );
+    const ics = calendarService.buildEventIcs(event);
+    res.setHeader("Content-Type", "text/calendar; charset=utf-8");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="event-${req.params.id}.ics"`,
+    );
+    res.status(200).send(ics);
+  } catch (error) {
+    next(error);
+  }
+}
+
 /* ------------------------------ Comments ------------------------------ */
 
 export async function listComments(req, res, next) {
   try {
     const eventId = hashIdUtil.hashIdDecode(req.params.id);
-    res
-      .status(200)
-      .json({ data: await eventCommentService.listEventComments(eventId) });
+    const result = await eventCommentService.listEventComments(
+      eventId,
+      req.query,
+    );
+    res.status(200).json({ data: result.data, meta: result.meta });
   } catch (error) {
     next(error);
   }
@@ -258,14 +427,23 @@ const eventController = {
   adminGet,
   adminUpdate,
   adminChangeStatus,
+  adminListRegistrations,
+  adminUpdateRegistration,
+  adminExportRegistrations,
   listForProvider,
   createForProvider,
   updateForProvider,
   changeProviderEventStatus,
   getForProvider,
+  providerListRegistrations,
+  providerUpdateRegistration,
+  providerExportRegistrations,
+  listClientRegistrations,
+  cancelClientRegistration,
   register,
   listPublic,
   getPublic,
+  getCalendar,
   listComments,
   createComment,
   deleteComment,

@@ -429,7 +429,8 @@ top-level tab.
   mobile drawer + desktop sidebar, topbar, and grouped nav: Overview, Work,
   Finance, Account, Help. Real features: Dashboard, Messages, Notifications,
   Orders (+ `/orders/:orderId`), My Services (+ `/services/new`,
-  `/services/:id/edit`), Disputes, Events, Event Library, Clients, Finance,
+  `/services/:id/edit`), Disputes, Events (My events and Past sessions tabs),
+  Clients, Finance,
   Profile, Verification Centre, Settings, Guide. `service_provider_root` and
   `service_provider_rep` both have access. The topbar and sidebar footer both
   link to Home (`/`); keep a visible escape hatch from every dashboard shell.

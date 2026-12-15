@@ -2,6 +2,100 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "events-unified-hub-and-lifecycle",
+      "date": "2026-12-15",
+      "type": "feature",
+      "title": "Events and Event Library are now one Events hub with recordings, reminders and registrant tools",
+      "summary": "Events, past sessions and recordings live under one Events page for providers and clients, with a public session page, calendar invites, lifecycle emails, registrant management and truthful recording states.",
+      "highlights": [
+        "Providers manage events and browse past sessions from one Events page; the separate Event Library sidebar entry is gone and /dashboard/event-library redirects to /dashboard/events?view=library.",
+        "Every public session has a shareable /events/:id page with description, host, start and end time in the event timezone, add-to-calendar .ics download, comments and published recording.",
+        "Clients get Upcoming, My registrations and Past & recordings tabs, with registration self-cancel and calendar links.",
+        "Events now capture an end time and validated IANA timezone, and registration closes at 23:59 in the event timezone. Date-only event dates no longer shift a day in western timezones.",
+        "Lifecycle emails cover confirmation with calendar link, cancellation, schedule or join-link updates, recording available, and 24h/1h reminders.",
+        "Providers and admins can search, paginate, filter and export registrations as CSV, cancel or restore seats, moderate comments, and see confirmation prompts before status changes.",
+        "Copy and badges are truthful: platform host is Germany Assist, upcoming events are not labelled Recorded, and Google Meet or event-library claims were replaced with generic session-link copy."
+      ],
+      "where": [
+        {
+          "label": "Events",
+          "to": "/events"
+        },
+        {
+          "label": "Event details",
+          "to": "/events/:id"
+        },
+        {
+          "label": "Events dashboard",
+          "to": "/dashboard/events"
+        },
+        {
+          "label": "Provider guide",
+          "to": "/dashboard/guide"
+        },
+        {
+          "label": "Admin documentation",
+          "to": "/dashboard/documentation"
+        }
+      ],
+      "actors": [
+        "guest",
+        "client",
+        "service_provider_root",
+        "service_provider_rep",
+        "admin",
+        "super_admin"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Event services",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/events/event.services.js"
+        },
+        {
+          "label": "Event calendar and time helpers",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/events/calendar.service.js"
+        },
+        {
+          "label": "Event email lifecycle",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/events/eventEmail.service.js"
+        },
+        {
+          "label": "Event registrations service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/events/eventRegistration.service.js"
+        },
+        {
+          "label": "Public event detail page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/pages/EventDetailPage.jsx"
+        },
+        {
+          "label": "Provider events hub",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/MyEvents.jsx"
+        },
+        {
+          "label": "Admin events",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/admin/AdminEvents.jsx"
+        },
+        {
+          "label": "Client events",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/client/ClientEvents.jsx"
+        },
+        {
+          "label": "Provider guide",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/documentation/providerDocs.js"
+        },
+        {
+          "label": "UX review and backlog",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/docs/events-ux-review.md"
+        }
+      ]
+    },
+    {
       "id": "relocation-plans-nav-by-role",
       "date": "2026-12-15",
       "type": "improvement",

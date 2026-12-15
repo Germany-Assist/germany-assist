@@ -13,7 +13,6 @@ import {
   ShoppingBag,
   UserCircle,
   Users,
-  Video,
   Wallet,
 } from "lucide-react";
 import { routeLabelKey } from "../../utils/routeUtils";
@@ -48,11 +47,6 @@ export const providerNavGroups = [
       labelKey: "provider.nav.disputes",
     },
     { to: "/dashboard/events", icon: Calendar, labelKey: "home.events" },
-    {
-      to: "/dashboard/event-library",
-      icon: Video,
-      labelKey: "provider.nav.eventLibrary",
-    },
     { to: "/dashboard/finance", icon: Wallet, labelKey: "home.finance" },
   ],
   [

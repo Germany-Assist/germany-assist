@@ -1,4 +1,5 @@
 import { body } from "express-validator";
+import { isValidTimeZone } from "./eventTime.util.js";
 
 /**
  * The provider and admin event forms submit every input, including untouched
@@ -9,7 +10,12 @@ import { body } from "express-validator";
 const emptyToUndefined = (value) =>
   typeof value === "string" && value.trim() === "" ? undefined : value;
 
-const optionalField = (field) => body(field).customSanitizer(emptyToUndefined);
+// Optional inputs are clearable: an empty string must reach the service as
+// null so clearing a thumbnail, notes or recording URL removes the stored value.
+const emptyToNull = (value) =>
+  typeof value === "string" && value.trim() === "" ? null : value;
+
+const optionalField = (field) => body(field).customSanitizer(emptyToNull);
 
 const titleValidator = () =>
   body("title")
@@ -32,6 +38,18 @@ const startTimeValidator = () =>
   body("startTime")
     .matches(/^([01]\d|2[0-3]):[0-5]\d$/)
     .withMessage("Start time must be a valid 24-hour time (HH:MM)");
+
+const endTimeValidator = () =>
+  body("endTime")
+    .optional({ nullable: true })
+    .matches(/^([01]\d|2[0-3]):[0-5]\d$/)
+    .withMessage("End time must be a valid 24-hour time (HH:MM)")
+    .bail()
+    .custom((value, { req }) => {
+      if (!value || !req.body?.startTime) return true;
+      return String(value) > String(req.body.startTime);
+    })
+    .withMessage("End time must be after the start time");
 
 const capacityValidator = () =>
   body("capacity")
@@ -75,13 +93,22 @@ const isRecordedValidator = () =>
     .withMessage("Recording preference must be true or false")
     .toBoolean();
 
-const timezoneValidator = (optional) =>
-  textValidator("timezone", {
-    optional,
-    typeMessage: "Timezone must be a text value",
-    max: 64,
-    maxMessage: "Timezone cannot be longer than 64 characters",
-  });
+const timezoneValidator = (optional) => {
+  const chain = optional ? optionalField("timezone") : body("timezone");
+  return (optional ? chain.optional({ nullable: true }) : chain)
+    .isString()
+    .withMessage("Timezone must be a text value")
+    .bail()
+    .isLength({ max: 64 })
+    .withMessage("Timezone cannot be longer than 64 characters")
+    .bail()
+    .custom((value) =>
+      value === undefined || value === null || isValidTimeZone(value),
+    )
+    .withMessage(
+      "Timezone must be a valid IANA timezone (for example Europe/Berlin)",
+    );
+};
 
 const notesValidator = (optional) =>
   textValidator("notes", {
@@ -96,6 +123,7 @@ export const createEventValidator = [
   descriptionValidator(),
   dateValidator("eventDate", "Event date"),
   startTimeValidator(),
+  endTimeValidator(),
   dateValidator("registrationDeadline", "Registration deadline"),
   eventLinkValidator(),
   capacityValidator(),
@@ -129,6 +157,7 @@ export const updateEventValidator = [
     .optional()
     .matches(/^([01]\d|2[0-3]):[0-5]\d$/)
     .withMessage("Start time must be a valid 24-hour time (HH:MM)"),
+  endTimeValidator(),
   body("registrationDeadline")
     .optional()
     .isISO8601({ strict: true })

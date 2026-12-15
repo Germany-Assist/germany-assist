@@ -228,7 +228,7 @@ export default function ClientGeneral() {
               time: event.startTime,
             })
           : formatDate(event.eventDate),
-        to: "/dashboard/events",
+        to: event.id ? `/events/${event.id}` : "/dashboard/events",
         cta: t("home.viewEvents"),
       });
     }

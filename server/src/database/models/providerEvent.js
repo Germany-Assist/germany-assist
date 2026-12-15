@@ -55,6 +55,13 @@ ProviderEvent.init(
       allowNull: false,
       validate: { is: { args: /^([01]\d|2[0-3]):[0-5]\d$/, msg: "Invalid time" } },
     },
+    // Local end time in the event timezone. Legacy rows without an end time
+    // are serialized with a 60-minute default until they are edited.
+    endTime: {
+      type: DataTypes.STRING(5),
+      allowNull: true,
+      validate: { is: { args: /^([01]\d|2[0-3]):[0-5]\d$/, msg: "Invalid time" } },
+    },
     timezone: {
       type: DataTypes.STRING(64),
       allowNull: false,

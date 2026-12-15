@@ -1,0 +1,1044 @@
+import { describe, it, beforeEach, after } from "node:test";
+import assert from "node:assert/strict";
+import request from "supertest";
+
+import { app } from "../../src/app.js";
+import { initDatabase } from "../../src/database/migrateAndSeed.js";
+import db from "../../src/database/index.js";
+import { sequelize } from "../../src/configs/database.js";
+import bcryptUtil from "../../src/utils/bcrypt.util.js";
+import jwtUtils from "../../src/middlewares/jwt.middleware.js";
+import permissionServices from "../../src/modules/permission/permission.services.js";
+import { roleTemplates } from "../../src/database/templates.js";
+import hashIdUtil from "../../src/utils/hashId.util.js";
+import {
+  eventStartUtc,
+  registrationDeadlineUtc,
+  zonedDateTimeToUtc,
+} from "../../src/modules/events/eventTime.util.js";
+import eventEmailService from "../../src/modules/events/eventEmail.service.js";
+import { buildEventIcs } from "../../src/modules/events/calendar.service.js";
+import { runEventReminders } from "../../src/modules/events/eventReminder.service.js";
+
+const PROVIDER_PASSWORD = "Provider@2026";
+const CLIENT_PASSWORD = "Client@2026";
+const ADMIN_PASSWORD = "Admin@2026";
+
+const DESCRIPTIONS =
+  "A complete walkthrough of the process, required documents and the most common questions answered live for attendees moving to Germany.";
+const EVENT_DESCRIPTION =
+  "A complete walkthrough of the student visa process, required documents and common rejection reasons. Bring your questions for the live Q&A.";
+
+function tokenFor(user, { role, relatedType = null, relatedId = null }) {
+  return jwtUtils.generateAccessToken({
+    id: user.id,
+    UserRole: { role, relatedType, relatedId },
+  });
+}
+
+async function createProvider({
+  email = `provider-${Date.now()}-${Math.random()}@e2e.test`,
+  name = "Event Provider",
+  role = "service_provider_root",
+  relatedTo = null,
+} = {}) {
+  let provider = relatedTo;
+  if (!provider) {
+    provider = await db.ServiceProvider.create({
+      name,
+      about: "A provider used by the event tests.",
+      description: "A provider used by the event tests.",
+      phoneNumber: "+4915112345678",
+      email,
+      type: "company",
+      isVerified: true,
+    });
+  }
+  const user = await db.User.create(
+    {
+      firstName: role === "service_provider_rep" ? "Rita" : "Eva",
+      lastName: "Provider",
+      email,
+      password: bcryptUtil.hashPassword(PROVIDER_PASSWORD),
+      isVerified: true,
+      UserRole: {
+        role,
+        relatedType: "ServiceProvider",
+        relatedId: provider.id,
+      },
+    },
+    { include: [db.UserRole] },
+  );
+  if (role === "service_provider_root") {
+    await permissionServices.initPermissions(
+      user.id,
+      roleTemplates.service_provider_root,
+    );
+  }
+  return {
+    provider,
+    user,
+    token: tokenFor(user, {
+      role,
+      relatedType: "ServiceProvider",
+      relatedId: provider.id,
+    }),
+  };
+}
+
+async function createClient({
+  email = `client-${Date.now()}-${Math.random()}@e2e.test`,
+  firstName = "Carla",
+  lastName = "Client",
+} = {}) {
+  const user = await db.User.create(
+    {
+      firstName,
+      lastName,
+      email,
+      password: bcryptUtil.hashPassword(CLIENT_PASSWORD),
+      isVerified: true,
+      UserRole: { role: "client", relatedType: "client", relatedId: null },
+    },
+    { include: [db.UserRole] },
+  );
+  return { user, token: tokenFor(user, { role: "client" }) };
+}
+
+async function createAdmin({
+  email = `admin-${Date.now()}-${Math.random()}@e2e.test`,
+} = {}) {
+  const user = await db.User.create(
+    {
+      firstName: "Ada",
+      lastName: "Admin",
+      email,
+      password: bcryptUtil.hashPassword(ADMIN_PASSWORD),
+      isVerified: true,
+      UserRole: { role: "admin", relatedType: "admin", relatedId: null },
+    },
+    { include: [db.UserRole] },
+  );
+  await permissionServices.initPermissions(user.id, roleTemplates.admin);
+  return { user, token: tokenFor(user, { role: "admin" }) };
+}
+
+const validEvent = {
+  title: "How to apply for a German student visa",
+  description: EVENT_DESCRIPTION,
+  eventDate: "2027-01-20",
+  startTime: "18:00",
+  endTime: "19:00",
+  registrationDeadline: "2027-01-18",
+  eventLink: "https://meet.example.com/secret-room",
+  capacity: 100,
+  timezone: "Europe/Berlin",
+};
+
+async function createProviderEvent(provider, overrides = {}) {
+  const res = await request(app)
+    .post("/api/events/provider")
+    .set("Authorization", `Bearer ${provider.token}`)
+    .send({ ...validEvent, ...overrides });
+  assert.equal(res.status, 201, JSON.stringify(res.body));
+  return res.body;
+}
+
+async function createAdminEvent(admin, overrides = {}) {
+  const res = await request(app)
+    .post("/api/events/admin")
+    .set("Authorization", `Bearer ${admin.token}`)
+    .send({ ...validEvent, ...overrides });
+  assert.equal(res.status, 201, JSON.stringify(res.body));
+  return res.body;
+}
+
+async function register(eventId, payload) {
+  return request(app).post(`/api/events/${eventId}/register`).send(payload);
+}
+
+beforeEach(async () => {
+  await initDatabase(false);
+});
+
+after(async () => {
+  await sequelize.close();
+});
+
+describe("E2E: event schedule, timezone and recordings", () => {
+  it("normalizes the platform host name and derives a default end time", async () => {
+    const admin = await createAdmin();
+    const event = await createAdminEvent(admin, { endTime: undefined });
+    assert.equal(event.hostName, "Germany Assist");
+    assert.equal(event.host.name, "Germany Assist");
+    assert.equal(event.endTime, "19:00");
+    const stored = await db.ProviderEvent.findByPk(
+      hashIdUtil.hashIdDecode(event.id),
+    );
+    assert.equal(stored.endTime, null);
+  });
+
+  it("rejects invalid end times and invalid IANA timezones", async () => {
+    const provider = await createProvider();
+
+    const badEnd = await request(app)
+      .post("/api/events/provider")
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({ ...validEvent, startTime: "18:00", endTime: "17:00" });
+    assert.equal(badEnd.status, 422);
+    const endErrors = badEnd.body?.message?.errors?.map((e) => e.msg) || [];
+    assert.ok(endErrors.includes("End time must be after the start time"));
+
+    const badZone = await request(app)
+      .post("/api/events/provider")
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({ ...validEvent, timezone: "Mars/Olympus" });
+    assert.equal(badZone.status, 422);
+    const zoneErrors = badZone.body?.message?.errors || [];
+    assert.ok(zoneErrors.some((e) => /timezone/i.test(e.msg)));
+
+    const stored = await createProviderEvent(provider, {
+      timezone: "Asia/Tokyo",
+      startTime: "09:00",
+      endTime: "10:30",
+    });
+    assert.equal(stored.timezone, "Asia/Tokyo");
+    assert.equal(stored.endTime, "10:30");
+  });
+
+  it("resolves wall-clock schedules in the event timezone, including DST", () => {
+    const berlin = zonedDateTimeToUtc(
+      "2027-01-20",
+      "18:00:00",
+      "Europe/Berlin",
+    );
+    assert.equal(berlin.toISOString(), "2027-01-20T17:00:00.000Z");
+
+    const newYork = zonedDateTimeToUtc(
+      "2027-01-20",
+      "18:00:00",
+      "America/New_York",
+    );
+    assert.equal(newYork.toISOString(), "2027-01-20T23:00:00.000Z");
+
+    const berlinSummer = zonedDateTimeToUtc(
+      "2027-07-20",
+      "18:00:00",
+      "Europe/Berlin",
+    );
+    assert.equal(berlinSummer.toISOString(), "2027-07-20T16:00:00.000Z");
+
+    const deadlineBerlin = registrationDeadlineUtc({
+      registrationDeadline: "2027-01-18",
+      timezone: "Europe/Berlin",
+    });
+    assert.equal(deadlineBerlin.toISOString(), "2027-01-18T22:59:59.000Z");
+    const deadlineNewYork = registrationDeadlineUtc({
+      registrationDeadline: "2027-01-18",
+      timezone: "America/New_York",
+    });
+    assert.equal(deadlineNewYork.toISOString(), "2027-01-19T04:59:59.000Z");
+
+    const honolulu = eventStartUtc({
+      eventDate: "2027-01-20",
+      startTime: "18:00",
+      timezone: "Pacific/Honolulu",
+    });
+    assert.equal(honolulu.toISOString(), "2027-01-21T04:00:00.000Z");
+  });
+
+  it("closes registration after the deadline in the event timezone", async () => {
+    const admin = await createAdmin();
+    const event = await createAdminEvent(admin, {
+      eventDate: "2020-01-20",
+      registrationDeadline: "2020-01-18",
+      timezone: "America/New_York",
+    });
+    assert.equal(event.registrationOpen, false);
+    assert.equal(event.registrationClosedReason, "deadline");
+
+    const attempt = await register(event.id, {
+      name: "Late Attendee",
+      profession: "Engineer",
+      email: "late@example.com",
+    });
+    assert.equal(attempt.status, 409);
+    assert.match(attempt.body.message, /deadline/i);
+  });
+
+  it("preserves recordingPublishedAt when editing unrelated fields and updates it when the URL changes", async () => {
+    const provider = await createProvider();
+    const created = await createProviderEvent(provider, {
+      recordingUrl: "https://example.com/recordings/first",
+    });
+    assert.ok(created.recordingPublishedAt);
+    const originalPublishedAt = created.recordingPublishedAt;
+
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const editTitle = await request(app)
+      .put(`/api/events/provider/${created.id}`)
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({
+        title: "Updated title for the session",
+        capacity: 120,
+        recordingUrl: "https://example.com/recordings/first",
+      });
+    assert.equal(editTitle.status, 200);
+    assert.equal(editTitle.body.recordingPublishedAt, originalPublishedAt);
+    assert.equal(editTitle.body.capacity, 120);
+
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const editUrl = await request(app)
+      .put(`/api/events/provider/${created.id}`)
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({ recordingUrl: "https://example.com/recordings/second" });
+    assert.equal(editUrl.status, 200);
+    assert.notEqual(editUrl.body.recordingPublishedAt, originalPublishedAt);
+    assert.equal(
+      editUrl.body.recordingUrl,
+      "https://example.com/recordings/second",
+    );
+
+    const clearUrl = await request(app)
+      .put(`/api/events/provider/${created.id}`)
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({ recordingUrl: "" });
+    assert.equal(clearUrl.status, 200);
+    assert.equal(clearUrl.body.recordingUrl, null);
+    assert.equal(clearUrl.body.recordingPublishedAt, null);
+  });
+});
+
+describe("E2E: unified events lists and public detail", () => {
+  it("excludes cancelled and archived events from past sessions and supports search, scope and recording filters", async () => {
+    const provider = await createProvider();
+    const admin = await createAdmin();
+
+    await createProviderEvent(provider, {
+      title: "Own completed session",
+      description: `${DESCRIPTIONS} housing search tips`,
+      eventDate: "2026-01-10",
+      registrationDeadline: "2026-01-08",
+      status: undefined,
+    });
+    const owned = await db.ProviderEvent.findOne({
+      where: { title: "Own completed session" },
+    });
+    await owned.update({
+      status: "completed",
+      recordingUrl: "https://example.com/recordings/own",
+      recordingPublishedAt: new Date(),
+    });
+
+    const cancelled = await createProviderEvent(provider, {
+      title: "Cancelled past session",
+      eventDate: "2026-02-10",
+      registrationDeadline: "2026-02-08",
+    });
+    await db.ProviderEvent.update(
+      { status: "cancelled" },
+      { where: { id: hashIdUtil.hashIdDecode(cancelled.id) } },
+    );
+    const archived = await createProviderEvent(provider, {
+      title: "Archived past session",
+      eventDate: "2026-03-10",
+      registrationDeadline: "2026-03-08",
+    });
+    await db.ProviderEvent.update(
+      { status: "archived" },
+      { where: { id: hashIdUtil.hashIdDecode(archived.id) } },
+    );
+
+    const platform = await createAdminEvent(admin, {
+      title: "Platform past pending",
+      eventDate: "2026-04-10",
+      registrationDeadline: "2026-04-08",
+    });
+    await db.ProviderEvent.update(
+      { status: "completed" },
+      { where: { id: hashIdUtil.hashIdDecode(platform.id) } },
+    );
+
+    const res = await request(app)
+      .get("/api/events/provider/mine?past=true&includeStats=false")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(res.status, 200);
+    const titles = res.body.data.map((event) => event.title);
+    assert.ok(titles.includes("Own completed session"));
+    assert.ok(titles.includes("Platform past pending"));
+    assert.ok(!titles.includes("Cancelled past session"));
+    assert.ok(!titles.includes("Archived past session"));
+    assert.equal(res.body.meta.total, res.body.data.length);
+    assert.equal(res.body.stats, null);
+
+    const search = await request(app)
+      .get(
+        "/api/events/provider/mine?past=true&includeStats=false&search=housing",
+      )
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(search.status, 200);
+    assert.deepEqual(
+      search.body.data.map((event) => event.title),
+      ["Own completed session"],
+    );
+
+    const ownScope = await request(app)
+      .get("/api/events/provider/mine?scope=own")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(ownScope.status, 200);
+    assert.ok(ownScope.body.data.every((event) => event.isOwner));
+    assert.ok(
+      ownScope.body.data.some((event) => event.title === "Own completed session"),
+    );
+
+    const platformScope = await request(app)
+      .get("/api/events/provider/mine?scope=platform")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(platformScope.status, 200);
+    assert.ok(platformScope.body.data.every((event) => !event.isOwner));
+    assert.ok(
+      platformScope.body.data.some(
+        (event) => event.title === "Platform past pending",
+      ),
+    );
+
+    const recorded = await request(app)
+      .get("/api/events/provider/mine?past=true&recorded=true&includeStats=false")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.ok(
+      recorded.body.data.every((event) => event.recordingUrl),
+    );
+    assert.equal(recorded.body.data.length, 1);
+
+    const pending = await request(app)
+      .get("/api/events/provider/mine?past=true&recorded=false&includeStats=false")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.ok(pending.body.data.every((event) => !event.recordingUrl));
+    assert.ok(
+      pending.body.data.some((event) => event.title === "Platform past pending"),
+    );
+  });
+
+  it("serves active and recorded completed event pages, rejects hidden ones, and exposes a safe ICS", async () => {
+    const admin = await createAdmin();
+    const active = await createAdminEvent(admin, {
+      title: "Public active session",
+      endTime: "19:00",
+      timezone: "America/New_York",
+    });
+    assert.equal(active.eventLink, "https://meet.example.com/secret-room");
+
+    const detail = await request(app).get(`/api/events/${active.id}`);
+    assert.equal(detail.status, 200);
+    assert.equal(detail.body.eventLink, undefined);
+    assert.equal(detail.body.endTime, "19:00");
+
+    const ics = await request(app).get(`/api/events/${active.id}/calendar.ics`);
+    assert.equal(ics.status, 200);
+    assert.match(ics.headers["content-type"], /text\/calendar/);
+    assert.match(ics.text, /BEGIN:VCALENDAR/);
+    assert.match(ics.text, /DTSTART:20270120T230000Z/);
+    assert.match(ics.text, /DTEND:20270121T000000Z/);
+    assert.ok(!ics.text.includes("meet.example.com"));
+
+    const completedNoRecording = await createAdminEvent(admin, {
+      title: "Completed without recording",
+      eventDate: "2026-10-10",
+      registrationDeadline: "2026-10-08",
+    });
+    await db.ProviderEvent.update(
+      { status: "completed" },
+      { where: { id: hashIdUtil.hashIdDecode(completedNoRecording.id) } },
+    );
+    assert.equal(
+      (await request(app).get(`/api/events/${completedNoRecording.id}`)).status,
+      404,
+    );
+
+    const completedRecorded = await createAdminEvent(admin, {
+      title: "Completed with recording",
+      eventDate: "2026-10-11",
+      registrationDeadline: "2026-10-09",
+      recordingUrl: "https://example.com/recordings/public",
+    });
+    await db.ProviderEvent.update(
+      { status: "completed" },
+      { where: { id: hashIdUtil.hashIdDecode(completedRecorded.id) } },
+    );
+    const recordedDetail = await request(app).get(
+      `/api/events/${completedRecorded.id}`,
+    );
+    assert.equal(recordedDetail.status, 200);
+    assert.equal(
+      recordedDetail.body.recordingUrl,
+      "https://example.com/recordings/public",
+    );
+    assert.equal(recordedDetail.body.recordingAvailable, true);
+
+    const cancelled = await createAdminEvent(admin, {
+      title: "Cancelled public session",
+    });
+    await request(app)
+      .patch(`/api/events/admin/${cancelled.id}/status`)
+      .set("Authorization", `Bearer ${admin.token}`)
+      .send({ action: "cancel" });
+    assert.equal((await request(app).get(`/api/events/${cancelled.id}`)).status, 404);
+
+    const publicPast = await request(app).get("/api/events?past=true");
+    assert.equal(publicPast.status, 200);
+    assert.deepEqual(
+      publicPast.body.data.map((event) => event.title),
+      ["Completed with recording"],
+    );
+  });
+});
+
+describe("E2E: registration responses, registrants and CSV", () => {
+  it("returns accurate duplicate registration flags", async () => {
+    const admin = await createAdmin();
+    const event = await createAdminEvent(admin, { title: "Duplicate flags event" });
+
+    const first = await register(event.id, {
+      name: "Carla Client",
+      profession: "Student",
+      email: "carla@example.com",
+    });
+    assert.equal(first.status, 201);
+    assert.equal(first.body.emailAttempted, true);
+    assert.equal(first.body.emailQueued, false);
+
+    const stored = await db.EventRegistration.findOne({
+      where: { email: "carla@example.com" },
+    });
+    assert.ok(stored);
+    await stored.update({ confirmationSentAt: new Date() });
+
+    const duplicate = await register(event.id, {
+      name: "Carla Client",
+      profession: "Student",
+      email: "carla@example.com",
+    });
+    assert.equal(duplicate.status, 200);
+    assert.equal(duplicate.body.alreadyRegistered, true);
+    assert.equal(duplicate.body.emailAttempted, false);
+    assert.equal(duplicate.body.emailQueued, false);
+  });
+
+  it("lets providers and admins list, search, cancel, restore and export registrations with strict authorization", async () => {
+    const provider = await createProvider({
+      email: "registrant-owner@e2e.test",
+      name: "Registrant Owner",
+    });
+    const otherProvider = await createProvider({
+      email: "registrant-other@e2e.test",
+      name: "Other Provider",
+    });
+    const admin = await createAdmin();
+    const event = await createProviderEvent(provider, {
+      title: "Registrant management session",
+    });
+
+    for (const attendee of [
+      { name: "Carla Client", profession: "Student", email: "carla@example.com" },
+      { name: "Omar Haddad", profession: "Engineer", email: "omar@example.com" },
+      { name: "=Formula User", profession: "Teacher", email: "formula@example.com" },
+    ]) {
+      const res = await register(event.id, attendee);
+      assert.equal(res.status, 201, JSON.stringify(res.body));
+    }
+
+    const list = await request(app)
+      .get(`/api/events/provider/${event.id}/registrations?limit=2&page=1`)
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(list.status, 200);
+    assert.equal(list.body.data.length, 2);
+    assert.equal(list.body.meta.total, 3);
+    assert.equal(list.body.meta.totalPages, 2);
+    assert.ok(!("userId" in list.body.data[0]));
+
+    const search = await request(app)
+      .get(`/api/events/provider/${event.id}/registrations?search=omar`)
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(search.status, 200);
+    assert.equal(search.body.data.length, 1);
+    assert.equal(search.body.data[0].email, "omar@example.com");
+
+    const forbidden = await request(app)
+      .get(`/api/events/provider/${event.id}/registrations`)
+      .set("Authorization", `Bearer ${otherProvider.token}`);
+    assert.equal(forbidden.status, 403);
+
+    const adminList = await request(app)
+      .get(`/api/events/admin/${event.id}/registrations`)
+      .set("Authorization", `Bearer ${admin.token}`);
+    assert.equal(adminList.status, 200);
+    assert.equal(adminList.body.meta.total, 3);
+
+    const platformEvent = await createAdminEvent(admin, {
+      title: "Platform registrant event",
+    });
+    const platformForbidden = await request(app)
+      .get(`/api/events/provider/${platformEvent.id}/registrations`)
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(platformForbidden.status, 403);
+
+    const target = search.body.data[0];
+    const cancelled = await request(app)
+      .patch(`/api/events/provider/${event.id}/registrations/${target.id}`)
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({ action: "cancel" });
+    assert.equal(cancelled.status, 200);
+    assert.equal(cancelled.body.status, "cancelled");
+
+    const cancelAgain = await request(app)
+      .patch(`/api/events/provider/${event.id}/registrations/${target.id}`)
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({ action: "cancel" });
+    assert.equal(cancelAgain.status, 200);
+    assert.equal(cancelAgain.body.status, "cancelled");
+
+    const storedEvent = await db.ProviderEvent.findByPk(
+      hashIdUtil.hashIdDecode(event.id),
+    );
+    assert.equal(storedEvent.registeredCount, 2);
+
+    const restore = await request(app)
+      .patch(`/api/events/provider/${event.id}/registrations/${target.id}`)
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({ action: "restore" });
+    assert.equal(restore.status, 200);
+    assert.equal(restore.body.status, "confirmed");
+    await storedEvent.reload();
+    assert.equal(storedEvent.registeredCount, 3);
+
+    const csv = await request(app)
+      .get(`/api/events/provider/${event.id}/registrations/export`)
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(csv.status, 200);
+    assert.match(csv.headers["content-type"], /text\/csv/);
+    assert.match(csv.text, /"Name","Email","Profession","Status"/);
+    assert.match(csv.text, /carla@example\.com/);
+    assert.match(csv.text, /"'=Formula User"/);
+  });
+
+  it("lets clients see and cancel only their own registrations", async () => {
+    const admin = await createAdmin();
+    const event = await createAdminEvent(admin, { title: "Client self-service event" });
+    const client = await createClient({ email: "client-self@e2e.test" });
+    const other = await createClient({ email: "client-other@e2e.test" });
+
+    const registered = await request(app)
+      .post(`/api/events/${event.id}/register`)
+      .set("Authorization", `Bearer ${client.token}`)
+      .send({});
+    assert.equal(registered.status, 201);
+
+    // Simulate a legacy anonymous row matched by email after signup.
+    const stored = await db.EventRegistration.findOne({
+      where: { email: "client-self@e2e.test" },
+    });
+    await stored.update({ userId: null });
+
+    const mine = await request(app)
+      .get("/api/events/client/registrations")
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(mine.status, 200);
+    assert.equal(mine.body.data.length, 1);
+    assert.equal(mine.body.data[0].event.id, event.id);
+
+    const otherReg = await register(event.id, {
+      name: "Other Client",
+      profession: "Teacher",
+      email: "client-other@e2e.test",
+    });
+    assert.equal(otherReg.status, 201);
+    const otherRow = await db.EventRegistration.findOne({
+      where: { email: "client-other@e2e.test" },
+    });
+
+    const forbidden = await request(app)
+      .patch(
+        `/api/events/client/registrations/${hashIdUtil.hashIdEncode(otherRow.id)}`,
+      )
+      .set("Authorization", `Bearer ${client.token}`)
+      .send({ action: "cancel" });
+    assert.equal(forbidden.status, 403);
+
+    const firstMine = mine.body.data[0];
+    const cancelled = await request(app)
+      .patch(`/api/events/client/registrations/${firstMine.id}`)
+      .set("Authorization", `Bearer ${client.token}`)
+      .send({ action: "cancel" });
+    assert.equal(cancelled.status, 200);
+    assert.equal(cancelled.body.status, "cancelled");
+
+    const storedEvent = await db.ProviderEvent.findByPk(
+      hashIdUtil.hashIdDecode(event.id),
+    );
+    assert.equal(storedEvent.registeredCount, 1);
+  });
+});
+
+describe("E2E: lifecycle email payloads and reminders", () => {
+  it("builds truthful lifecycle templates and only targets confirmed registrants", async () => {
+    const sent = [];
+    const transport = {
+      add: async (name, payload) => {
+        sent.push({ name, payload });
+      },
+    };
+    const event = {
+      id: 42,
+      title: "Lifecycle Session",
+      description: EVENT_DESCRIPTION,
+      eventDate: "2027-01-20",
+      startTime: "18:00",
+      endTime: "19:00",
+      timezone: "Europe/Berlin",
+      eventLink: "https://meet.example.com/lifecycle",
+      notes: "Bring questions.",
+      recordingUrl: "https://example.com/recordings/lifecycle",
+      status: "active",
+    };
+    const registrations = [
+      { name: "Carla", email: "carla@example.com", status: "confirmed" },
+      { name: "Omar", email: "omar@example.com", status: "confirmed" },
+      { name: "Cancelled", email: "cancelled@example.com", status: "cancelled" },
+    ];
+
+    const cancelled = await eventEmailService.notifyEventCancelled(
+      event,
+      registrations,
+      { transport },
+    );
+    assert.equal(cancelled.recipients, 2);
+    assert.equal(cancelled.queued, 2);
+    const update = await eventEmailService.notifyEventUpdated(
+      event,
+      registrations,
+      { transport },
+    );
+    assert.equal(update.queued, 2);
+    const recording = await eventEmailService.notifyRecordingPublished(
+      event,
+      registrations,
+      { transport },
+    );
+    assert.equal(recording.queued, 2);
+    const reminder = await eventEmailService.sendEventReminder(
+      event,
+      registrations[0],
+      "1h",
+      { transport },
+    );
+    assert.equal(reminder, true);
+
+    assert.equal(sent.length, 7);
+    assert.ok(sent.every((item) => item.payload.to !== "cancelled@example.com"));
+    assert.ok(sent.every((item) => !/Google Meet/i.test(item.payload.html)));
+    assert.ok(
+      sent
+        .filter((item) => item.payload.subject.startsWith("Updated"))
+        .every((item) => /18:00–19:00|18:00–19:00|18:00/.test(item.payload.html)),
+    );
+    assert.ok(
+      sent
+        .filter((item) => item.payload.subject.startsWith("Recording"))
+        .every((item) =>
+          item.payload.html.includes("https://example.com/recordings/lifecycle"),
+        ),
+    );
+    assert.ok(
+      sent
+        .filter((item) => item.payload.subject.startsWith("You're registered"))
+        .length === 0,
+    );
+  });
+
+  it("confirmation template includes generic join link, calendar and no false library claim", async () => {
+    const sent = [];
+    const event = {
+      id: 43,
+      title: "Confirmation Session",
+      eventDate: "2027-01-20",
+      startTime: "18:00",
+      endTime: "19:00",
+      timezone: "Europe/Berlin",
+      eventLink: "https://zoom.us/j/example",
+      notes: null,
+      status: "active",
+    };
+    const registration = {
+      name: "Carla",
+      email: "carla@example.com",
+      update: async (values) => Object.assign(registration, values),
+    };
+    const sentResult = await eventEmailService.sendRegistrationConfirmation(
+      event,
+      registration,
+      {
+        transport: {
+          add: async (name, payload) => sent.push({ name, payload }),
+        },
+      },
+    );
+    assert.equal(sentResult, true);
+    assert.ok(registration.confirmationSentAt);
+    assert.equal(sent.length, 1);
+    const html = sent[0].payload.html;
+    assert.match(html, /session join link/i);
+    assert.match(html, /calendar\.ics/);
+    assert.ok(!/Google Meet/i.test(html));
+    assert.ok(!/event library/i.test(html));
+  });
+
+  it("sends 24h and 1h reminders once and skips cancelled events", async () => {
+    const now = new Date("2026-12-15T10:00:00.000Z");
+    const target24 = new Date(now.getTime() + 2 * 60 * 60 * 1000);
+    const target1 = new Date(now.getTime() + 30 * 60 * 1000);
+    const dateOnly = (date) => date.toISOString().slice(0, 10);
+    const timeOnly = (date) => date.toISOString().slice(11, 16);
+
+    const event24 = await db.ProviderEvent.create({
+      title: "Reminder 24h event",
+      description: DESCRIPTIONS,
+      eventDate: dateOnly(target24),
+      startTime: timeOnly(target24),
+      endTime: timeOnly(new Date(target24.getTime() + 60 * 60 * 1000)),
+      timezone: "UTC",
+      registrationDeadline: dateOnly(target24),
+      eventLink: "https://meet.example.com/reminder24",
+      capacity: 20,
+      status: "active",
+    });
+    const event1 = await db.ProviderEvent.create({
+      title: "Reminder 1h event",
+      description: DESCRIPTIONS,
+      eventDate: dateOnly(target1),
+      startTime: timeOnly(target1),
+      endTime: timeOnly(new Date(target1.getTime() + 60 * 60 * 1000)),
+      timezone: "UTC",
+      registrationDeadline: dateOnly(target1),
+      eventLink: "https://meet.example.com/reminder1",
+      capacity: 20,
+      status: "active",
+    });
+    const cancelledEvent = await db.ProviderEvent.create({
+      title: "Cancelled reminder event",
+      description: DESCRIPTIONS,
+      eventDate: dateOnly(target24),
+      startTime: timeOnly(target24),
+      endTime: timeOnly(new Date(target24.getTime() + 60 * 60 * 1000)),
+      timezone: "UTC",
+      registrationDeadline: dateOnly(target24),
+      eventLink: "https://meet.example.com/reminder-cancelled",
+      capacity: 20,
+      status: "cancelled",
+    });
+    for (const [event, email] of [
+      [event24, "r24@example.com"],
+      [event1, "r1@example.com"],
+      [cancelledEvent, "rcancelled@example.com"],
+    ]) {
+      await db.EventRegistration.create({
+        eventId: event.id,
+        name: "Reminder Attendee",
+        email,
+        profession: "Engineer",
+        status: "confirmed",
+      });
+    }
+
+    const deliveries = [];
+    const deliver = async (event, registration, windowKind) => {
+      deliveries.push({ eventId: event.id, email: registration.email, windowKind });
+      return true;
+    };
+
+    const first = await runEventReminders({ now, deliver });
+    assert.equal(first.reminders24, 1);
+    assert.equal(first.reminders1, 1);
+    assert.equal(deliveries.length, 2);
+    assert.ok(deliveries.every((item) => item.eventId !== cancelledEvent.id));
+
+    const second = await runEventReminders({ now, deliver });
+    assert.equal(second.reminders24, 0);
+    assert.equal(second.reminders1, 0);
+    assert.equal(deliveries.length, 2);
+  });
+
+  it("triggers update, recording and cancellation notifications from event actions", async () => {
+    const provider = await createProvider({
+      email: "notify-provider@e2e.test",
+      name: "Notify Provider",
+    });
+    const event = await createProviderEvent(provider, {
+      title: "Notification wiring session",
+    });
+    const reg = await register(event.id, {
+      name: "Carla Client",
+      profession: "Student",
+      email: "notify-carla@example.com",
+    });
+    assert.equal(reg.status, 201);
+
+    const calls = [];
+    const originals = {
+      notifyEventUpdated: eventEmailService.notifyEventUpdated,
+      notifyRecordingPublished: eventEmailService.notifyRecordingPublished,
+      notifyEventCancelled: eventEmailService.notifyEventCancelled,
+    };
+    eventEmailService.notifyEventUpdated = async (target, registrations) => {
+      calls.push({ type: "updated", recipients: registrations.length });
+      return { recipients: registrations.length, queued: 0 };
+    };
+    eventEmailService.notifyRecordingPublished = async (
+      target,
+      registrations,
+    ) => {
+      calls.push({ type: "recording", recipients: registrations.length });
+      return { recipients: registrations.length, queued: 0 };
+    };
+    eventEmailService.notifyEventCancelled = async (
+      target,
+      registrations,
+    ) => {
+      calls.push({ type: "cancelled", recipients: registrations.length });
+      return { recipients: registrations.length, queued: 0 };
+    };
+    try {
+      const updated = await request(app)
+        .put(`/api/events/provider/${event.id}`)
+        .set("Authorization", `Bearer ${provider.token}`)
+        .send({ eventLink: "https://meet.example.com/new-room" });
+      assert.equal(updated.status, 200);
+
+      const recording = await request(app)
+        .put(`/api/events/provider/${event.id}`)
+        .set("Authorization", `Bearer ${provider.token}`)
+        .send({ recordingUrl: "https://example.com/recordings/wired" });
+      assert.equal(recording.status, 200);
+
+      const cancelled = await request(app)
+        .patch(`/api/events/provider/${event.id}/status`)
+        .set("Authorization", `Bearer ${provider.token}`)
+        .send({ action: "cancel" });
+      assert.equal(cancelled.status, 200);
+    } finally {
+      Object.assign(eventEmailService, originals);
+    }
+
+    assert.deepEqual(calls, [
+      { type: "updated", recipients: 1 },
+      { type: "recording", recipients: 1 },
+      { type: "cancelled", recipients: 1 },
+    ]);
+  });
+
+  it("creates a valid ICS without the join link for public downloads", () => {
+    const ics = buildEventIcs({
+      id: 55,
+      title: "Calendar Session",
+      description: "A session to test calendar export.",
+      eventDate: "2027-07-20",
+      startTime: "18:00",
+      endTime: "19:30",
+      timezone: "Europe/Berlin",
+      eventLink: "https://meet.example.com/secret",
+    });
+    assert.match(ics, /DTSTART:20270720T160000Z/);
+    assert.match(ics, /DTEND:20270720T173000Z/);
+    assert.match(ics, /UID:event-[^@]+@germany-assist\.com/);
+    assert.ok(!ics.includes("meet.example.com/secret"));
+  });
+});
+
+describe("E2E: comment visibility and pagination", () => {
+  it("paginates comments, enforces event visibility, and allows recorded completed events", async () => {
+    const admin = await createAdmin();
+    const event = await createAdminEvent(admin, { title: "Comment visibility event" });
+    const clientA = await createClient({ email: "commenter-a@e2e.test" });
+    const clientB = await createClient({ email: "commenter-b@e2e.test" });
+
+    for (const [client, body] of [
+      [clientA, "First comment https://example.com and test@example.com"],
+      [clientB, "Second comment"],
+      [clientA, "Third comment"],
+    ]) {
+      const created = await request(app)
+        .post(`/api/events/${event.id}/comments`)
+        .set("Authorization", `Bearer ${client.token}`)
+        .send({ commentBody: body });
+      assert.equal(created.status, 201, JSON.stringify(created.body));
+    }
+
+    const page1 = await request(app).get(
+      `/api/events/${event.id}/comments?limit=2&page=1`,
+    );
+    assert.equal(page1.status, 200);
+    assert.equal(page1.body.data.length, 2);
+    assert.equal(page1.body.meta.total, 3);
+    assert.equal(page1.body.meta.totalPages, 2);
+    assert.ok(!page1.body.data[0].body.includes("test@example.com"));
+
+    const page2 = await request(app).get(
+      `/api/events/${event.id}/comments?limit=2&page=2`,
+    );
+    assert.equal(page2.status, 200);
+    assert.equal(page2.body.data.length, 1);
+
+    const newest = await request(app).get(
+      `/api/events/${event.id}/comments?limit=1&sort=newest`,
+    );
+    assert.equal(newest.status, 200);
+    assert.equal(newest.body.data[0].body, "Third comment");
+
+    const cancelled = await createAdminEvent(admin, {
+      title: "Cancelled comments event",
+    });
+    await request(app)
+      .patch(`/api/events/admin/${cancelled.id}/status`)
+      .set("Authorization", `Bearer ${admin.token}`)
+      .send({ action: "cancel" });
+    assert.equal(
+      (await request(app).get(`/api/events/${cancelled.id}/comments`)).status,
+      404,
+    );
+    const blockedCreate = await request(app)
+      .post(`/api/events/${cancelled.id}/comments`)
+      .set("Authorization", `Bearer ${clientA.token}`)
+      .send({ commentBody: "Should not post" });
+    assert.equal(blockedCreate.status, 409);
+
+    const completedUnrecorded = await createAdminEvent(admin, {
+      title: "Completed comments event",
+      eventDate: "2026-10-01",
+      registrationDeadline: "2026-09-29",
+    });
+    await db.ProviderEvent.update(
+      { status: "completed" },
+      { where: { id: hashIdUtil.hashIdDecode(completedUnrecorded.id) } },
+    );
+    const blockedCompleted = await request(app)
+      .post(`/api/events/${completedUnrecorded.id}/comments`)
+      .set("Authorization", `Bearer ${clientA.token}`)
+      .send({ commentBody: "Not public yet" });
+    assert.equal(blockedCompleted.status, 409);
+
+    const completedRecorded = await createAdminEvent(admin, {
+      title: "Recorded comments event",
+      eventDate: "2026-10-02",
+      registrationDeadline: "2026-09-30",
+      recordingUrl: "https://example.com/recordings/comments",
+    });
+    await db.ProviderEvent.update(
+      { status: "completed" },
+      { where: { id: hashIdUtil.hashIdDecode(completedRecorded.id) } },
+    );
+    const allowed = await request(app)
+      .post(`/api/events/${completedRecorded.id}/comments`)
+      .set("Authorization", `Bearer ${clientA.token}`)
+      .send({ commentBody: "Thanks for the recording" });
+    assert.equal(allowed.status, 201);
+  });
+});

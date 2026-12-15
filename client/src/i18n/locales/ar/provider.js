@@ -679,8 +679,8 @@ const messages = {
 
   // Events
   "provider.events.subtitle":
-    "جلسات مباشرة مجانية من Germany Assist وفعالياتك الخاصة. تظهر التسجيلات في مكتبة فعالياتك عند نشرها.",
-  "provider.events.library": "مكتبة الفعاليات",
+    "جلسات مباشرة مجانية من Germany Assist وفعالياتك الخاصة. أدِر الجداول والتسجيلات والتسجيلات المنشورة في مكان واحد.",
+  "provider.events.library": "الجلسات السابقة",
   "provider.events.created": "تم نشر الفعالية بنجاح.",
   "provider.events.create": "إنشاء فعالية",
   "provider.events.createSubtitle": "انشر جلسة مباشرة مجانية. يسجّل الحضور عبر Germany Assist.",
@@ -706,7 +706,7 @@ const messages = {
   "provider.events.info":
     "تُدار جلسات المنصة من قِبل Germany Assist. الفعاليات المعلّمة بـ «فعاليتك» يمكنك تعديلها وإدارتها بنفسك.",
   "provider.events.openRegistration": "مفتوح للتسجيل",
-  "provider.events.recordingsAvailable": "التسجيلات متاحة",
+  "provider.events.recordingsAvailable": "الجلسات المكتملة",
   "provider.events.loading": "جارٍ تحميل الفعاليات…",
   "provider.events.emptyTitle": "لا توجد فعاليات في هذا العرض",
   "provider.events.emptyText":
@@ -715,7 +715,7 @@ const messages = {
   "provider.events.liveSoon": "مباشر قريبًا",
   "provider.events.closed": "مغلق",
   "provider.events.register": "تسجيل",
-  "provider.events.alwaysRecorded": "يُسجَّل دائمًا",
+  "provider.events.alwaysRecorded": "يتضمن تسجيلًا",
   "provider.events.host": "المضيف",
   "provider.events.deadline": "الموعد النهائي للتسجيل",
   "provider.events.capacity": "السعة",
@@ -727,18 +727,18 @@ const messages = {
 
   // Event library
   "provider.eventLibrary.subtitle":
-    "جلسات Germany Assist السابقة. يظهر رابط التسجيل فقط عندما تنشره واجهة الفعاليات.",
+    "جلسات سابقة من Germany Assist ومن ممارستك. تبقى التسجيلات المنشورة هنا.",
   "provider.eventLibrary.upcoming": "الفعاليات القادمة",
   "provider.eventLibrary.loading": "جارٍ تحميل الفعاليات السابقة…",
   "provider.eventLibrary.emptyTitle": "لا توجد فعاليات سابقة بعد",
   "provider.eventLibrary.emptyText":
-    "عندما تنتهي الجلسة، ستظهر هنا. تُدرج التسجيلات فقط بعد أن تنشر واجهة الفعاليات رابط تسجيل.",
-  "provider.eventLibrary.recorded": "جلسة مسجّلة",
+    "عند انتهاء جلسة ستظهر هنا. تبقى التسجيلات متاحة بعد نشر رابط التسجيل.",
+  "provider.eventLibrary.recorded": "التسجيل متاح",
   "provider.eventLibrary.past": "فعالية سابقة",
   "provider.eventLibrary.host": "المضيف: {host}",
-  "provider.eventLibrary.openRecording": "فتح التسجيل",
+  "provider.eventLibrary.openRecording": "شاهد التسجيل",
   "provider.eventLibrary.recordingPending":
-    "ستظهر تفاصيل التسجيل هنا بمجرد نشرها.",
+    "سيظهر التسجيل هنا بمجرد نشره.",
 
   // Profile
   "provider.profile.title": "ملفي الشخصي",
@@ -1390,8 +1390,8 @@ const messages = {
   "provider.events.recordingUrlLabel": "رابط التسجيل",
   "provider.events.recordingUrlHint":
     "انشر رابط التسجيل بعد الجلسة. لا يراه المشاركون إلا بعد تعيينه.",
-  "provider.events.recordingLocked": "تُسجل كل جلسة. لا يمكن إيقاف التسجيل.",
-  "provider.events.recordingRequired": "التسجيل مطلوب لكل جلسة",
+  "provider.events.recordingLocked": "تُسجَّل الجلسات. انشر رابط التسجيل بعد الجلسة لإتاحته.",
+  "provider.events.recordingRequired": "لا يوجد تسجيل بعد. أضف رابط التسجيل من تعديل لتتمكن من مشاهدة الجلسة.",
   "provider.events.updated": "تم تحديث الفعالية.",
   "provider.eventLibrary.recordingPendingBadge": "التسجيل قيد الانتظار",
   "provider.timeline.cohortChat": "دردشة الدفعة",
@@ -1450,12 +1450,12 @@ const messages = {
   "provider.docs.events.title": "إنشاء الفعاليات وإدارتها",
   "provider.docs.events.summary": "انشر جلسات مباشرة مجانية وأدر الفعاليات التي أنشأها نشاطك.",
   "provider.docs.events.s1Title": "إنشاء فعالية.",
-  "provider.docs.events.s1Text": "اختر إنشاء فعالية، أضف العنوان والوصف والتاريخ والوقت وآخر موعد للتسجيل والسعة ورابط الانضمام ثم اختر نشر الفعالية.",
+  "provider.docs.events.s1Text": "اختر إنشاء فعالية، وأضف العنوان والوصف والتاريخ ووقت البدء والانتهاء والمنطقة الزمنية وموعد إغلاق التسجيل والسعة ورابط الانضمام ثم اختر نشر الفعالية.",
   "provider.docs.events.s2Title": "تعديل فعالياتك.",
-  "provider.docs.events.s2Text": "جلسات المنصة للقراءة فقط. في الفعاليات المعلّمة بـ «فعاليتك»، يتيح تعديل تحديث رابط الانضمام والصورة المصغّرة والملاحظات ورابط التسجيل وتفاصيل الموعد.",
+  "provider.docs.events.s2Text": "جلسات المنصة للقراءة فقط. في الفعاليات الموسومة فعاليتك يتيح لك تعديل تحديث رابط الانضمام والصورة والملاحظات ورابط التسجيل وتفاصيل الجدول. تغيير الجدول أو الرابط يرسل بريدًا إلكترونيًا للمسجّلين المؤكدين، ونشر رابط التسجيل يرسل لهم بريدًا عند توفره. صفِّ القائمة حسب كل المضيفين أو فعالياتي أو المنصة.",
   "provider.docs.events.s3Title": "إدارة الحالة.",
-  "provider.docs.events.s3Text": "يمكن تعليم الفعاليات النشطة كمكتملة أو إلغاؤها. ويمكن أرشفة الفعاليات المكتملة والملغاة. الفعاليات المؤرشفة للقراءة فقط لدى المزودين؛ تواصل مع Germany Assist إذا احتجت إلى إعادة تفعيل فعالية مؤرشفة. إعادة فتح الفعاليات متاحة للمشرفين فقط.",
-  "provider.docs.events.note": "يتولى Germany Assist التسجيلات؛ ويمكنك أيضًا التسجيل في جلسات المنصة من صفحة الفعاليات.",
+  "provider.docs.events.s3Text": "يمكن وضع الفعاليات النشطة كمكتملة أو إلغاؤها. الإلغاء يخفي الفعالية ويرسل بريدًا إلكترونيًا للمسجّلين المؤكدين. يمكن أرشفة الفعاليات المكتملة والملغاة. الفعاليات المؤرشفة للقراءة فقط لدى المزوّدين، ولا يمكن إعادة تنشيطها إلا بواسطة المشرفين. تُرسل تذكيرات بالبريد قبل 24 ساعة وقبل ساعة من البدء.",
+  "provider.docs.events.note": "افتح التفاصيل في فعاليتك لعرض المسجّلين وإلغاء مقعد وتصدير CSV والإشراف على التعليقات. توجد الجلسات السابقة في تبويب الجلسات السابقة داخل الفعاليات وليس في قسم منفصل.",
   "provider.docs.timeline.title": "إدارة الجداول الزمنية للدورات",
   "provider.docs.timeline.summary": "أنشئ دفعات وافتح مساحة الأعضاء وأرشف الجداول المنتهية.",
   "provider.docs.timeline.s1Title": "إنشاء جدول زمني.",
@@ -1561,20 +1561,20 @@ const messages = {
   "provider.docs.serviceConsole.note":
     "العروض الموقوفة أو المؤرشفة غير ظاهرة للعملاء؛ والعروض المؤرشفة للقراءة فقط في المحرر.",
 
-  "provider.docs.eventLibrary.title": "تصفح مكتبة الفعاليات",
+  "provider.docs.eventLibrary.title": "تصفّح الجلسات السابقة",
   "provider.docs.eventLibrary.summary":
-    "تبقى الجلسات الماضية متاحة في مكتبة واحدة لمراجعة التسجيلات ومعرفة ما لا يزال معلقًا.",
-  "provider.docs.eventLibrary.s1Title": "فتح الجلسات الماضية.",
+    "اعثر على الجلسات المنتهية والتسجيلات المنشورة من صفحة الفعاليات نفسها.",
+  "provider.docs.eventLibrary.s1Title": "افتح الجلسات السابقة.",
   "provider.docs.eventLibrary.s1Text":
-    "تسرد مكتبة الفعاليات الفعاليات الماضية بتاريخها ومضيفها ووصفها وحالة التسجيل. استخدم أزرار الصفحات للوصول إلى الجلسات الأقدم.",
-  "provider.docs.eventLibrary.s2Title": "مشاهدة تسجيل منشور.",
+    "افتح الفعاليات واختر تبويب الجلسات السابقة. استخدم مربع البحث والمرشحات حسب حالة التسجيل والمضيف لتضييق القائمة.",
+  "provider.docs.eventLibrary.s2Title": "شاهد تسجيلًا منشورًا.",
   "provider.docs.eventLibrary.s2Text":
-    "عند نشر رابط تسجيل، يفتح فتح التسجيل في تبويب جديد. إلى ذلك الحين تعرض البطاقة التسجيل معلّق.",
-  "provider.docs.eventLibrary.s3Title": "العودة إلى الفعاليات القادمة.",
+    "تعني شارة التسجيل متاح أن المضيف نشر تسجيلًا؛ اختر شاهد التسجيل لفتحه. تعني التسجيل معلّق أنه لم يُنشر أي رابط بعد.",
+  "provider.docs.eventLibrary.s3Title": "العودة إلى الفعاليات المُدارة.",
   "provider.docs.eventLibrary.s3Text":
-    "تعود الفعاليات القادمة إلى فعالياتي. اختر تحديث لإعادة تحميل الصفحة الحالية بعد نشر تسجيل.",
+    "اختر فعالياتي بجانب الجلسات السابقة للعودة إلى الفعاليات القادمة والمديرَة. يقع العرضان تحت عنصر التنقل نفسه الفعاليات.",
   "provider.docs.eventLibrary.note":
-    "لنشر تسجيل لفعاليتك، افتح فعالياتي وعدّل الفعالية وأضف رابط التسجيل؛ لا يمكن تعديل الفعاليات الملغاة أو المؤرشفة.",
+    "تُستبعد الجلسات الملغاة والمؤرشفة من الجلسات السابقة. تظهر التسجيلات المنشورة أيضًا في صفحات الفعاليات العامة.",
 
   "provider.docs.report.title": "الإبلاغ عن مشكلة",
   "provider.docs.report.summary":
@@ -1656,7 +1656,7 @@ const messages = {
   "provider.settings.loginEmailHint": "استخدم هذا البريد لتسجيل الدخول. يديره حسابك ولا يمكن تعديله هنا؛ أما بريد العمل العام فتعديله من صفحة الملف الشخصي.",
   "provider.settings.timezoneHint": "يُستخدم للجداول والمواعيد النهائية. يتشارك الملف الشخصي والإعدادات هذه المنطقة الزمنية المحفوظة.",
   "provider.docs.events.s4Title": "اقرأ إحصاءات فعالياتك.",
-  "provider.docs.events.s4Text": "تفصل صفحة الفعاليات بين فعالياتك (النشطة والمكتملة والتسجيلات في جلسات أنشأها نشاطك) وفعاليات المنصة (المجاميع نفسها لجلسات Germany Assist التي يمكنك التسجيل فيها). لا تختلط المجموعتان أبدًا.",
+  "provider.docs.events.s4Text": "تفصل صفحة الفعاليات بين فعالياتك وفعاليات المنصة وتعرض الأعداد للنطاق المختار. افتح التفاصيل لرؤية الجدول والتسجيلات والتعليقات وإجراءات التسجيل.",
 
   // Portal core improvements
   "provider.verification.statusCount": "{status}: {count}",
@@ -1677,6 +1677,66 @@ const messages = {
   "provider.docs.messages.s5Text": "تظهر رسائلك على اليمين وردود العميل على اليسار. تُحدَّث المحادثات المفتوحة مباشرةً عند وصول رسالة جديدة، وتُصفَّر عدادات غير المقروء عند فتح المحادثة، وتعرض رسائلك «تم الإرسال» حتى يقرأ المشارك الآخر المحادثة ثم «تمت القراءة». إذا انقطع الاتصال المباشر تُحدَّث الصفحة دوريًا. تعرض محادثات الدفعة اسم المرسل وصورته للأعضاء الآخرين؛ أما المحادثات الثنائية فتحتفظ بترويسة المشارك.",
   "provider.docs.timeline.s5Title": "تحقق من قواعد المرفقات.",
   "provider.docs.timeline.s5Text": "تقبل التحديثات حتى 6 صور PNG/JPG/WebP (3 ميغابايت لكل منها)، وفيديوهين MP4/WebM/MOV (15 ميغابايت لكل منهما)، و3 مستندات PDF (3 ميغابايت لكل منها). وتقبل التعليقات حتى 4 صور (3 ميغابايت لكل منها)، وفيديو واحد (15 ميغابايت)، ومستندي PDF (3 ميغابايت لكل منهما). تُرفض الملفات غير الصالحة أو الزائدة مباشرةً بجانب المحرر قبل النشر. يؤدي حذف تعليق أيضًا إلى إزالة جميع الردود المتداخلة تحته.",
+
+  // Events unification and lifecycle
+  "provider.events.tabEvents": "الفعاليات",
+  "provider.events.tabPast": "الجلسات السابقة",
+  "provider.events.scopeLabel": "عرض",
+  "provider.events.scopeAll": "كل المضيفين",
+  "provider.events.scopeOwn": "فعالياتي",
+  "provider.events.scopePlatform": "المنصة",
+  "provider.events.upcomingBadge": "قادمة",
+  "provider.events.soldOut": "مكتملة العدد",
+  "provider.events.completedSessions": "الجلسات المكتملة",
+  "provider.events.statusConfirmCancelBody": "إلغاء {title}؟ ستختفي من القوائم العامة وسيُبلّغ المسجّلون المؤكدون بالبريد الإلكتروني.",
+  "provider.events.statusConfirmCompleteBody": "وضع {title} كمكتملة؟ سيُغلق التسجيل ويمكنك نشر التسجيل بعد ذلك.",
+  "provider.events.statusConfirmArchiveBody": "أرشفة {title}؟ ستصبح للقراءة فقط.",
+  "provider.events.recordingAvailableBadge": "التسجيل متاح",
+  "provider.events.openJoinLink": "افتح رابط الانضمام",
+  "provider.events.openRecording": "افتح التسجيل",
+  "provider.events.viewPublicPage": "عرض الصفحة العامة",
+  "provider.events.titleHint": "{count}/80 حرفًا",
+  "provider.events.thumbnailPreview": "معاينة صورة الفعالية",
+  "provider.events.recordingOptionalHint": "اختياري · أضف رابط التسجيل بعد الجلسة.",
+  "provider.events.endLabel": "وقت الانتهاء",
+  "provider.eventLibrary.title": "الجلسات السابقة",
+  "provider.eventLibrary.totalCount": "{count} جلسة",
+  "provider.eventLibrary.searchLabel": "البحث في الجلسات السابقة",
+  "provider.eventLibrary.searchPlaceholder": "ابحث بالعنوان أو الموضوع",
+  "provider.eventLibrary.filterStatusLabel": "حالة التسجيل",
+  "provider.eventLibrary.filterHostLabel": "المضيف",
+  "provider.eventLibrary.filterAll": "كل التسجيلات",
+  "provider.eventLibrary.filterRecorded": "مسجّلة",
+  "provider.eventLibrary.filterPending": "معلّقة",
+  "provider.eventLibrary.scopeAll": "كل المضيفين",
+  "provider.eventLibrary.scopeOwn": "فعالياتي",
+  "provider.eventLibrary.scopePlatform": "المنصة",
+  "provider.eventLibrary.noMatchTitle": "لا توجد جلسات تطابق هذه المرشحات",
+  "provider.eventLibrary.noMatchText": "جرّب كلمة أخرى أو امسح المرشحات لعرض كل الجلسات السابقة.",
+  "provider.eventLibrary.clearFilters": "مسح المرشحات",
+  "provider.eventLibrary.publishedOn": "نُشر في {date}",
+  "provider.events.registrations.title": "التسجيلات",
+  "provider.events.registrations.exportCsv": "تصدير CSV",
+  "provider.events.registrations.searchLabel": "البحث في التسجيلات",
+  "provider.events.registrations.searchPlaceholder": "ابحث بالاسم أو البريد أو المهنة",
+  "provider.events.registrations.statusAll": "الكل",
+  "provider.events.registrations.statusConfirmed": "مؤكد",
+  "provider.events.registrations.statusCancelled": "ملغى",
+  "provider.events.registrations.loading": "جارٍ تحميل التسجيلات…",
+  "provider.events.registrations.empty": "لا توجد تسجيلات بعد.",
+  "provider.events.registrations.colName": "الاسم",
+  "provider.events.registrations.colEmail": "البريد الإلكتروني",
+  "provider.events.registrations.colProfession": "المهنة",
+  "provider.events.registrations.colRegistered": "تاريخ التسجيل",
+  "provider.events.registrations.colStatus": "الحالة",
+  "provider.events.registrations.colAction": "الإجراء",
+  "provider.events.registrations.cancelRegistration": "إلغاء التسجيل",
+  "provider.events.registrations.confirmCancel": "تأكيد الإلغاء",
+  "provider.events.registrations.cancelling": "جارٍ الإلغاء…",
+  "provider.events.registrations.keep": "إبقاء",
+  "provider.events.registrations.cancelledNotice": "أُلغي التسجيل وأصبح المقعد متاحًا مجددًا.",
+  "provider.events.registrations.exported": "تم تصدير التسجيلات بصيغة CSV.",
+  "provider.common.allTime": "الإجمالي",
 };
 
 export default messages;

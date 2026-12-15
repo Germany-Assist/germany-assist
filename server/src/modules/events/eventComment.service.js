@@ -4,8 +4,11 @@ import hashIdUtil from "../../utils/hashId.util.js";
 import { maskContactInfo } from "../../utils/contactMask.util.js";
 
 /**
- * Events are comments-only: no live chat, no DMs. A single threaded comment
- * stream per event, available to everyone who can see the event.
+ * Events are comments-only: no live chat, no DMs. A threaded comment stream is
+ * available only while an event is publicly visible: active sessions and
+ * completed sessions with a published recording. Cancelled, archived and
+ * unrecorded completed sessions are closed to new comments and hidden from the
+ * public comment listing.
  */
 
 const authorInclude = {
@@ -41,24 +44,79 @@ function serialize(row) {
   };
 }
 
-export async function listEventComments(eventId) {
+function isPubliclyCommentable(event) {
+  if (!event) return false;
+  if (event.status === "active") return true;
+  return Boolean(
+    event.status === "completed" &&
+      event.recordingPublishedAt &&
+      event.recordingUrl,
+  );
+}
+
+async function loadCommentableEvent(eventId, { forCreate = false } = {}) {
   const event = await db.ProviderEvent.findByPk(eventId, {
-    attributes: ["id"],
+    attributes: [
+      "id",
+      "status",
+      "recordingPublishedAt",
+      "recordingUrl",
+    ],
   });
-  if (!event) throw new AppError(404, "Event not found", true, "Event not found");
-  const rows = await db.Comment.findAll({
+  if (!event) {
+    throw new AppError(404, "Event not found", true, "Event not found");
+  }
+  if (!isPubliclyCommentable(event)) {
+    if (forCreate) {
+      throw new AppError(
+        409,
+        "Comments are closed for this event",
+        true,
+        "Comments are closed for this event",
+      );
+    }
+    throw new AppError(404, "Event not found", true, "Event not found");
+  }
+  return event;
+}
+
+export async function listEventComments(
+  eventId,
+  { page = 1, limit = 20, sort = "oldest" } = {},
+) {
+  await loadCommentableEvent(eventId);
+  const safePage = Math.max(Number(page) || 1, 1);
+  const safeLimit = Math.min(Math.max(Number(limit) || 20, 1), 100);
+  const order =
+    sort === "newest"
+      ? [
+          ["createdAt", "DESC"],
+          ["id", "DESC"],
+        ]
+      : [
+          ["createdAt", "ASC"],
+          ["id", "ASC"],
+        ];
+  const { rows, count } = await db.Comment.findAndCountAll({
     where: { eventId },
     include: [authorInclude],
-    order: [["createdAt", "ASC"]],
+    order,
+    limit: safeLimit,
+    offset: (safePage - 1) * safeLimit,
   });
-  return rows.map(serialize);
+  return {
+    data: rows.map(serialize),
+    meta: {
+      page: safePage,
+      limit: safeLimit,
+      total: count,
+      totalPages: Math.ceil(count / safeLimit) || 1,
+    },
+  };
 }
 
 export async function createEventComment(eventId, auth, body) {
-  const event = await db.ProviderEvent.findByPk(eventId, {
-    attributes: ["id"],
-  });
-  if (!event) throw new AppError(404, "Event not found", true, "Event not found");
+  await loadCommentableEvent(eventId, { forCreate: true });
   const text = String(body?.commentBody || body?.body || "").trim();
   if (text.length < 2) {
     throw new AppError(422, "Comment is too short", true, "Comment too short");

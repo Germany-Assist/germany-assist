@@ -72,10 +72,46 @@ export function disputeResolutionLabel(value, t) {
   return t ? t(entry.key, entry.fallback) : entry.fallback;
 }
 
+const DATE_ONLY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** Parse a YYYY-MM-DD calendar date without converting it through UTC. */
+export function parseDateOnly(value) {
+  if (typeof value !== "string") return null;
+  const match = DATE_ONLY_PATTERN.exec(value.trim());
+  if (!match) return null;
+  const date = new Date(
+    Number(match[1]),
+    Number(match[2]) - 1,
+    Number(match[3]),
+  );
+  if (
+    date.getFullYear() !== Number(match[1]) ||
+    date.getMonth() !== Number(match[2]) - 1 ||
+    date.getDate() !== Number(match[3])
+  ) {
+    return null;
+  }
+  return date;
+}
+
+export function formatDateOnly(value, fallback = "—") {
+  if (!value) return fallback;
+  const date = parseDateOnly(value) || new Date(value);
+  if (Number.isNaN(date.getTime())) return fallback;
+  return date.toLocaleDateString(activeLocale(), {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
 export function formatDate(value, fallback = "—") {
   if (!value) return fallback;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return fallback;
+  const date =
+    typeof value === "string" && DATE_ONLY_PATTERN.test(value.trim())
+      ? parseDateOnly(value)
+      : new Date(value);
+  if (!date || Number.isNaN(date.getTime())) return fallback;
   return date.toLocaleDateString(activeLocale(), {
     day: "2-digit",
     month: "short",
@@ -85,8 +121,11 @@ export function formatDate(value, fallback = "—") {
 
 export function formatDateTime(value, fallback = "—") {
   if (!value) return fallback;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return fallback;
+  const date =
+    typeof value === "string" && DATE_ONLY_PATTERN.test(value.trim())
+      ? parseDateOnly(value)
+      : new Date(value);
+  if (!date || Number.isNaN(date.getTime())) return fallback;
   return date.toLocaleString(activeLocale(), {
     day: "2-digit",
     month: "short",
@@ -436,9 +475,11 @@ export function Tabs({ items, value, onChange }) {
 
 const FieldContext = React.createContext(null);
 
-export function Field({ label, hint, required, children, style }) {
+export function Field({ label, hint, error, required, children, style }) {
   const controlId = useId();
   const hintId = hint ? `${controlId}-hint` : undefined;
+  const errorId = error ? `${controlId}-error` : undefined;
+  const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
   return (
     <div
       style={{ display: "flex", flexDirection: "column", gap: "5px", ...style }}
@@ -460,15 +501,25 @@ export function Field({ label, hint, required, children, style }) {
         value={{
           id: controlId,
           "aria-required": required || undefined,
-          "aria-describedby": hintId,
+          "aria-invalid": error ? true : undefined,
+          "aria-describedby": describedBy,
           ...(required ? { required: true } : {}),
         }}
       >
         {children}
       </FieldContext.Provider>
       {hint && (
-        <span id={hintId} style={{ fontSize: "10.5px", color: C.muted }}>
+        <span id={hintId} style={{ fontSize: "11.5px", color: C.muted }}>
           {hint}
+        </span>
+      )}
+      {error && (
+        <span
+          id={errorId}
+          role="alert"
+          style={{ fontSize: "11.5px", color: C.red, fontWeight: 500 }}
+        >
+          {error}
         </span>
       )}
     </div>

@@ -52,7 +52,7 @@ test.describe("provider guide", () => {
     for (const heading of [
       /track notifications/i,
       /run a service workspace/i,
-      /browse the event library/i,
+      /browse past sessions/i,
       /report a problem/i,
     ]) {
       await expect(

@@ -79,7 +79,7 @@ const messages = {
 
   "admin.events.create": "إنشاء فعالية",
   "admin.events.subtitle":
-    "أنشئ وأدر الجلسات المجانية التي تُسجَّل دائمًا والمتاحة لمزوّدي الخدمة والعملاء.",
+    "أنشئ الجلسات المباشرة المجانية المعروضة على المزوّدين والعملاء وأدِرها.",
   "admin.events.validation.title": "أضف عنوانًا للفعالية.",
   "admin.events.validation.description":
     "يجب ألا يقل الوصف عن 100 حرف.",
@@ -106,7 +106,7 @@ const messages = {
   "admin.events.stats.activeHint": "التسجيل مفتوح",
   "admin.events.stats.registrations": "إجمالي التسجيلات",
   "admin.events.stats.allTime": "منذ البداية",
-  "admin.events.stats.recordings": "التسجيلات متاحة",
+  "admin.events.stats.recordings": "الجلسات المكتملة",
   "admin.events.count": "الفعاليات: {count}",
   "admin.events.adminOnly":
     "يمكن للمشرفين فقط نشر فعاليات المنصة أو تعديلها.",
@@ -140,7 +140,7 @@ const messages = {
   "admin.events.fields.freeValue": "مجاني — 0.00 €",
   "admin.events.fields.link": "رابط الفعالية",
   "admin.events.fields.linkHint":
-    "رابط Google Meet أو Zoom أو Teams.",
+    "رابط Zoom أو Teams أو رابط جلسة آخر.",
   "admin.events.fields.thumbnail": "رابط الصورة المصغّرة",
   "admin.events.fields.thumbnailHint":
     "اختياري · رابط صورة بنسبة 4:3.",
@@ -153,7 +153,7 @@ const messages = {
     "أي شيء على المشاركين تجهيزه",
   "admin.events.publish": "نشر الفعالية",
   "admin.events.freeBadge": "مجاني",
-  "admin.events.alwaysRecorded": "تُسجَّل دائمًا",
+  "admin.events.alwaysRecorded": "يتضمن تسجيلًا",
   "admin.events.host": "المضيف",
   "admin.events.notes": "ملاحظات",
   "admin.events.registeredOf": "{registered} / {capacity} مسجّل",
@@ -559,21 +559,21 @@ const messages = {
     "الفعاليات جلسات مجانية مسجّلة تظهر للعملاء والمزوّدين.",
   "admin.docs.events.s1Title": "أنشئ الجلسة.",
   "admin.docs.events.s1Text":
-    "اختر «إنشاء فعالية» وأدخل عنوانًا حتى 80 حرفًا ووصفًا لا يقل عن 100 حرف.",
+    "اختر إنشاء فعالية وأضف عنوانًا حتى 80 حرفًا ووصفًا لا يقل عن 100 حرف.",
   "admin.docs.events.s2Title": "حدّد الجدول.",
   "admin.docs.events.s2Text":
-    "اختر التاريخ ووقت البدء والمنطقة الزمنية وموعد إغلاق التسجيل. يجب أن يكون الإغلاق في تاريخ الفعالية أو قبله.",
+    "اختر التاريخ ووقت البدء والانتهاء والمنطقة الزمنية بنظام IANA وموعد إغلاق التسجيل. يجب أن يكون الموعد في يوم الفعالية أو قبله، ويُغلق التسجيل عند الساعة 23:59 في المنطقة الزمنية للفعالية.",
   "admin.docs.events.s3Title": "أضف الغرفة.",
   "admin.docs.events.s3Text":
-    "الصق رابط الاجتماع، وحدد سعة المشاركين (1-1000)، وأضف اختياريًا رابط صورة مصغرة وملاحظات للحضور. يمكن ترك الحقول الاختيارية فارغة دون منع النشر.",
+    "ألصق رابط الجلسة وحدد سعة المشاركين (1–1000) وأضف اختياريًا رابط صورة وملاحظات للحضور. يمكن ترك الحقول الاختيارية فارغة.",
   "admin.docs.events.s4Title": "انشر وأدر.",
   "admin.docs.events.s4Text":
-    "«نشر الفعالية» يجعلها ظاهرة فورًا. افتح «عرض» لتعليمها مكتملة أو إلغاءها أو أرشفتها أو إعادة تنشيطها.",
+    "القائمة مقسّمة إلى صفحات ويمكن البحث فيها بالعنوان أو الوصف؛ وتعرض تبويبات الحالة الإجماليات من الخادم. افتح عرض لرؤية التسجيلات والإشراف على التعليقات أو تأكيد تغيير الحالة.",
   "admin.docs.events.s5Title": "انشر التسجيل.",
   "admin.docs.events.s5Text":
-    "عدّل الفعالية وأضف رابط التسجيل بعد الجلسة ليشاهده المشاركون لاحقًا. يمكن إعادة تنشيط الفعاليات المؤرشفة من نافذة التفاصيل.",
+    "عند تعديل فعالية وإضافة رابط تسجيل أو تغييره يُنشر التسجيل ويُرسل بريد إلكتروني للمسجّلين المؤكدين. تغيير الجدول أو الرابط يرسل التفاصيل المحدثة، والإلغاء يرسل إشعارًا بالبريد. تُرسل التذكيرات قبل 24 ساعة وقبل ساعة من البدء.",
   "admin.docs.events.note":
-    "السعر ثابت مجانًا — 0.00 €؛ ولا يمكن بيع الأحداث من هذا النموذج. تُرجع الحقول المطلوبة رسالة خاصة بكل حقل، لذا يجب تصحيح الرابط أو التاريخ الفارغ قبل النشر.",
+    "تغييرات الحالة (إكمال، إلغاء، أرشفة، إعادة تنشيط) تطلب تأكيدًا أولًا. يمكن للمشرفين عرض التسجيلات وإلغاء مقعد وتصدير CSV من عرض. السعر ثابت FREE — €0.00.",
 
   "admin.docs.disputes.title": "حلّ نزاعًا",
   "admin.docs.disputes.summary":
@@ -668,6 +668,46 @@ const messages = {
   "admin.changelog.actor.service_provider_root": "مالكو مزوّدي الخدمة",
   "admin.changelog.actor.service_provider_rep": "فريق مزوّد الخدمة",
   "admin.changelog.actor.guest": "الزوار",
+
+  // Events unification and lifecycle
+  "admin.events.validation.endTime": "يجب أن يكون وقت الانتهاء بعد وقت البدء.",
+  "admin.events.validation.datePast": "اختر تاريخ اليوم أو تاريخًا لاحقًا لفعالية جديدة.",
+  "admin.events.statusConfirmTitle": "{action}؟",
+  "admin.events.statusConfirmAction": "تأكيد",
+  "admin.events.statusConfirmCancelBody": "إلغاء {title}؟ ستختفي من القوائم العامة وسيُبلّغ المسجّلون المؤكدون بالبريد الإلكتروني.",
+  "admin.events.statusConfirmArchiveBody": "أرشفة {title}؟ ستصبح للقراءة فقط.",
+  "admin.events.statusConfirmCompleteBody": "وضع {title} كمكتملة؟ سيُغلق التسجيل ويمكنك نشر التسجيل بعد ذلك.",
+  "admin.events.statusConfirmActivateBody": "إعادة تنشيط {title}؟ ستصبح نشطة ومرئية للعموم إذا كان موعدها قادمًا.",
+  "admin.events.stats.completedSessions": "الجلسات المكتملة",
+  "admin.events.searchLabel": "البحث في الفعاليات",
+  "admin.events.searchPlaceholder": "ابحث بالعنوان أو الوصف",
+  "admin.events.recordingAvailableBadge": "التسجيل متاح",
+  "admin.events.recordingPendingBadge": "التسجيل معلّق",
+  "admin.events.recordingMissing": "لا يوجد رابط تسجيل لهذه الفعالية المكتملة بعد. أضفه من تعديل.",
+  "admin.events.openRecording": "افتح التسجيل",
+  "admin.events.viewPublicPage": "عرض الصفحة العامة",
+  "admin.events.fields.endTime": "وقت الانتهاء",
+  "admin.events.registrations.title": "التسجيلات",
+  "admin.events.registrations.exportCsv": "تصدير CSV",
+  "admin.events.registrations.searchLabel": "البحث في التسجيلات",
+  "admin.events.registrations.searchPlaceholder": "ابحث بالاسم أو البريد أو المهنة",
+  "admin.events.registrations.statusAll": "الكل",
+  "admin.events.registrations.statusConfirmed": "مؤكد",
+  "admin.events.registrations.statusCancelled": "ملغى",
+  "admin.events.registrations.loading": "جارٍ تحميل التسجيلات…",
+  "admin.events.registrations.empty": "لا توجد تسجيلات بعد.",
+  "admin.events.registrations.colName": "الاسم",
+  "admin.events.registrations.colEmail": "البريد الإلكتروني",
+  "admin.events.registrations.colProfession": "المهنة",
+  "admin.events.registrations.colRegistered": "تاريخ التسجيل",
+  "admin.events.registrations.colStatus": "الحالة",
+  "admin.events.registrations.colAction": "الإجراء",
+  "admin.events.registrations.cancelRegistration": "إلغاء التسجيل",
+  "admin.events.registrations.confirmCancel": "تأكيد الإلغاء",
+  "admin.events.registrations.cancelling": "جارٍ الإلغاء…",
+  "admin.events.registrations.keep": "إبقاء",
+  "admin.events.registrations.cancelledNotice": "أُلغي التسجيل وأصبح المقعد متاحًا مجددًا.",
+  "admin.events.registrations.exported": "تم تصدير التسجيلات بصيغة CSV.",
 };
 
 export default messages;

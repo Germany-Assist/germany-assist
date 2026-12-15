@@ -1584,7 +1584,7 @@ describe("E2E: platform events (admin-managed)", () => {
     assert.equal(createRes.status, 201);
     assert.ok(createRes.body.id);
     assert.equal(createRes.body.price, 0);
-    assert.equal(createRes.body.hostName, "Germany Assists");
+    assert.equal(createRes.body.hostName, "Germany Assist");
 
     const providerCreate = await request(app)
       .post("/api/events/provider")

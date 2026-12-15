@@ -30,7 +30,7 @@ test("event library pagination loads the next page from the server", async ({
           isRecorded: true,
           recordingUrl:
             pageNumber === 1 ? "https://example.com/recording-1.mp4" : null,
-          hostName: "Germany Assists",
+          hostName: "Germany Assist",
           canManage: false,
         },
       ],

@@ -80,6 +80,7 @@ const ServicesPage = lazy(() => import("../pages/ServicesPage"));
 const PathsPage = lazy(() => import("../pages/PathsPage"));
 const PathDetailPage = lazy(() => import("../pages/PathDetailPage"));
 const EventsPage = lazy(() => import("../pages/EventsPage"));
+const EventDetailPage = lazy(() => import("../pages/EventDetailPage"));
 const ServiceProfile = lazy(
   () => import("../features/service/serviceProfile/ServiceProfile"),
 );
@@ -264,6 +265,11 @@ export const routesConfig = [
     path: "/events",
     element: EventsPage,
     handle: { label: "Events", icon: Calendar },
+  },
+  {
+    path: "/events/:id",
+    element: EventDetailPage,
+    handle: { label: "Event Details", icon: Calendar },
   },
   {
     path: "/service/:serviceId",

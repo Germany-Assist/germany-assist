@@ -625,18 +625,24 @@ test.describe("admin events", () => {
     dialog = page.getByRole("dialog");
     await expect(dialog.getByText(/https:\/\/example\.com\/recording\.mp4/)).toBeVisible();
     await dialog.getByRole("button", { name: /mark completed/i }).click();
+    dialog = page.getByRole("dialog");
+    await dialog.getByRole("button", { name: /^confirm$/i }).click();
     await expect(page.getByText(/event marked completed/i).first()).toBeVisible();
     await expect(activeRow.getByText(/^completed$/i)).toBeVisible();
 
     await activeRow.getByRole("button", { name: /^view$/i }).click();
     dialog = page.getByRole("dialog");
     await dialog.getByRole("button", { name: /^archive$/i }).click();
+    dialog = page.getByRole("dialog");
+    await dialog.getByRole("button", { name: /^confirm$/i }).click();
     await expect(page.getByText(/event marked archived/i).first()).toBeVisible();
     await expect(activeRow.getByText(/^archived$/i)).toBeVisible();
 
     await activeRow.getByRole("button", { name: /^view$/i }).click();
     dialog = page.getByRole("dialog");
     await dialog.getByRole("button", { name: /reactivate/i }).click();
+    dialog = page.getByRole("dialog");
+    await dialog.getByRole("button", { name: /^confirm$/i }).click();
     await expect(page.getByText(/event marked active/i).first()).toBeVisible();
     await expect(activeRow.getByText(/^active$/i)).toBeVisible();
   });

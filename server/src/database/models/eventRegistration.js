@@ -48,6 +48,14 @@ EventRegistration.init(
       type: DataTypes.DATE,
       allowNull: true,
     },
+    reminder24SentAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+    reminder1SentAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
   },
   {
     sequelize,

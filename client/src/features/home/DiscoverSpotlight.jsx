@@ -167,7 +167,7 @@ export function OfferSpotlight({ service, t }) {
 export function EventSpotlight({ event, t }) {
   return (
     <Link
-      to="/events"
+      to={event?.id ? `/events/${event.id}` : "/events"}
       className="group flex h-full min-h-[196px] flex-col justify-between rounded-2xl bg-fixed-brand p-4 text-fixed-white transition-opacity hover:opacity-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 sm:min-h-[210px] sm:p-5"
     >
       <div className="flex items-center justify-between gap-3">
