@@ -346,7 +346,7 @@ const messages = {
   "client.general.defaultOrder": "طلبك",
 
   "client.events.subtitle":
-    "جلسات مباشرة مجانية من فريق Germany Assist. اعثر على الجلسات السابقة في مكتبة الفعاليات.",
+    "جلسات مباشرة مجانية من فريق Germany Assist ومزوّدين موثقين. التسجيل مجاني وتُشارك الجلسات المسجلة مع المشاركين.",
   "client.events.loading": "جارٍ تحميل الفعاليات…",
   "client.events.emptyTitle": "لا توجد فعاليات قادمة",
   "client.events.emptyBody":
@@ -677,6 +677,25 @@ const messages = {
   "client.orderDetail.scheduleDescription":
     "التواريخ والأوقات الدقيقة المشمولة في هذا الطلب.",
   "client.orderDetail.meetingLink": "فتح رابط الاجتماع",
+  "client.messages.attach": "إرفاق ملفات",
+  "client.messages.removeAttachment": "إزالة {name}",
+  "client.messages.tooManyFiles": "يمكنك إرفاق حتى {count} ملفات.",
+  "client.messages.fileTooLarge": "حجم {name} أكبر من 10 ميغابايت.",
+  "client.messages.orderContext.service": "خدمة",
+  "client.messages.orderContext.provider": "المزوّد: {name}",
+  "client.messages.orderContext.client": "العميل: {name}",
+  "client.messages.viewOrder": "عرض الطلب",
+  "client.timelineModal.errorDeadline": "اختر آخر موعد للتسجيل",
+  "client.verification.downloadError": "تعذر تنزيل هذا المستند. حاول مرة أخرى.",
+  "client.verification.refreshAfterSubmitError": "أُرسلت مستنداتك، لكن تعذر تحديث الحالة. أعد تحميل الصفحة لرؤية أحدث حالة.",
+  "client.orderDetail.optionLabel": "الحزمة / الدفعة",
+  "client.orderDetail.cohortDates": "تواريخ الدفعة",
+  "client.orderDetail.loadErrorTitle": "تعذر تحميل هذا الطلب",
+  "client.orderDetail.loadErrorDescription": "تحقق من اتصالك وحاول مرة أخرى.",
+  "client.disputeModal.submitError": "تعذر فتح النزاع. تحقق من اتصالك وحاول مرة أخرى.",
+  "client.disputeModal.submitting": "جارٍ فتح النزاع…",
+  "client.finance.kind.adjustment": "التسويات",
+  "client.finance.entry.adjustment": "تسوية",
 };
 
 export default messages;

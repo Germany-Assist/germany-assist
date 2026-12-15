@@ -222,11 +222,11 @@ const messages = {
   "provider.messages.attachmentPreviewMany": "{count} Anhänge",
   "provider.messages.attach": "Datei anhängen",
   "provider.messages.attachHint":
-    "Bis zu {count} Dateien, je 10 MB. Bilder, PDFs und Dokumente werden unterstützt.",
+    "Bis zu {count} Dateien, je 5 MB. Bilder, PDFs und Dokumente werden unterstützt.",
   "provider.messages.removeAttachment": "{name} entfernen",
   "provider.messages.tooManyFiles":
     "Du kannst bis zu {count} Dateien anhängen.",
-  "provider.messages.fileTooLarge": "{name} ist größer als 10 MB.",
+  "provider.messages.fileTooLarge": "{name} ist größer als 5 MB.",
 
   // Notifications
   "provider.notifications.subtitle":
@@ -307,9 +307,9 @@ const messages = {
     "Ablauf von Dokumenten und Aufforderungen zum erneuten Hochladen.",
   "provider.pref.clientMessages": "Kundennachrichten",
   "provider.pref.clientMessagesHint": "Neue Nachrichten von deinen Kunden.",
-  "provider.pref.performanceReports": "Leistungsberichte",
+  "provider.pref.performanceReports": "Badge-Updates",
   "provider.pref.performanceReportsHint":
-    "Wöchentliche Zusammenfassung deiner Leistungsdaten.",
+    "Wenn dein Profil ein Qualitäts-Badge erhält.",
 
   // Orders
   "provider.orders.subtitle":
@@ -333,7 +333,7 @@ const messages = {
     "Du markierst {service} für {client} als geliefert.",
   "provider.orders.noteLabel": "Lieferhinweis (optional)",
   "provider.orders.noteHint":
-    "Wenn eine Unterhaltung mit diesem Kunden existiert, wird der Hinweis als Chatnachricht gesendet, bevor die Bestellung als geliefert markiert wird.",
+    "Die Notiz wird vor dem Abschluss der Bestellung in der Bestellunterhaltung gepostet.",
   "provider.orders.notePlaceholder":
     "Was hast du geliefert? Füge Links oder nächste Schritte für den Kunden hinzu.",
   "provider.orders.confirmDelivery": "Lieferung bestätigen",
@@ -687,10 +687,10 @@ const messages = {
   "provider.disputes.sendResponse": "Antwort senden",
   "provider.disputes.attachmentsLabel": "Belege (optional)",
   "provider.disputes.attachmentsHint":
-    "Hänge bis zu {count} Bilder, Videos oder Dokumente an (max. 10 MB pro Datei).",
+    "Hänge bis zu {count} Bilder, Videos oder Dokumente an (max. 5 MB pro Datei).",
   "provider.disputes.attach": "Medium anhängen",
   "provider.disputes.removeAttachment": "{name} entfernen",
-  "provider.disputes.fileTooLarge": "{name} ist größer als 10 MB.",
+  "provider.disputes.fileTooLarge": "{name} ist größer als 5 MB.",
   "provider.disputes.tooManyFiles":
     "Du kannst höchstens {count} Dateien anhängen.",
   "provider.disputes.attachmentFallback": "Anhang",
@@ -1107,7 +1107,7 @@ const messages = {
     "Du kannst eine Kategorieanfrage einreichen, bevor deine Identität genehmigt ist – beides kann zusammen gesendet werden. Wähle für die Kategorie den Nachweis, den du einreichst. Eine Prüfperson genehmigt zuerst deine Identitätsanfrage, daher wartet die Kategorie in der Prüfung. Jede Kategorieanfrage ist eine Hauptkategorie; eine Nebenkategorie gibt es nicht.",
   "provider.docs.verification.s3Title": "Einreichen und verfolgen.",
   "provider.docs.verification.s3Text":
-    "Reiche zur Prüfung ein. Status und Prüfnotiz erscheinen an der Anfrage; bei Änderungswünschen lädst du einen Ersatz hoch. Bei jeder Entscheidung erhältst du zusätzlich eine In-App-Benachrichtigung und eine E-Mail.",
+    "Reiche zur Prüfung ein. Während eine Anfrage in Prüfung oder bestätigt ist, kann sie nicht erneut gesendet werden; nach einer Ablehnung kannst du eine neue Anfrage senden, und bei einer Änderungsbitte lädst du einen Ersatz hoch. Status und Prüfnotiz erscheinen an der Anfrage, und Entscheidungen melden wir in der App und per E-Mail.",
   "provider.docs.verification.note":
     "Badges werden automatisch vergeben, wenn der passende Nachweis freigegeben ist; du kannst kein Badge separat beantragen.",
 
@@ -1128,7 +1128,7 @@ const messages = {
     "Sende die Leistung im letzten Schritt zur Prüfung. Das Germany-Assist-Team prüft sie, bevor sie in der Suche erscheint. Schlägt die Validierung fehl, zeigt der Editor die Meldung des Servers.",
   "provider.docs.services.s5Title": "Verwalte sie im Alltag.",
   "provider.docs.services.s5Text":
-    "In Meine Services kannst du eine Leistung bearbeiten, pausieren, fortsetzen oder teilen. Archivierte Leistungen sind schreibgeschützt; bei einer abgelehnten Leistung wird der Grund zur Korrektur angezeigt.",
+    "In Meine Services kannst du eine Leistung bearbeiten und teilen; nur das Inhaberkonto kann sie pausieren und fortsetzen. Archivierte Leistungen sind schreibgeschützt, und bei einer abgelehnten Leistung wird der Grund zur Korrektur angezeigt.",
   "provider.docs.services.note":
     "Das erste Bild ist das Titelbild, und Medienänderungen werden beim Absenden gespeichert. Der Meeting-Link gilt für einmalige Leistungen; Kursdurchgänge haben eigene Zeitpläne.",
 
@@ -1206,7 +1206,7 @@ const messages = {
     "Kunden sehen diese Seite vor der Buchung – halte die Geschäftsdaten aktuell.",
   "provider.docs.profile.s1Title": "Bearbeite das Wesentliche.",
   "provider.docs.profile.s1Text":
-    "Wähle Profil bearbeiten, füge ein Profilfoto hinzu oder ändere es, und aktualisiere Anzeigename, Bio, E-Mail, Telefon und Anbietertyp.",
+    "Wähle Profil bearbeiten, füge ein Profilfoto hinzu oder ändere es, und aktualisiere Anzeigename, Bio, E-Mail, Telefon und Anbietertyp. Leerst du ein optionales Feld, wird es aus deinem öffentlichen Profil entfernt.",
   "provider.docs.profile.s2Title": "Vervollständige die Rechtseinheit.",
   "provider.docs.profile.s2Text":
     "Ergänze eingetragenen Firmennamen, Registernummer, USt-IdNr., Stadt, Land, Zeitzone und eingetragene Adresse.",
@@ -1224,7 +1224,7 @@ const messages = {
     "Richte die Authenticator-App ein, gib den sechsstelligen Code ein und verwahre die Wiederherstellungscodes.",
   "provider.docs.settings.s2Title": "Wähle deine Hinweise.",
   "provider.docs.settings.s2Text":
-    "Sechs Schalter steuern Streitfälle, Bestellungen, Auszahlungen, Verifizierung, Nachrichten und Leistung. Jede Änderung wird sofort gespeichert.",
+    "Sechs Schalter filtern deine Anbieter-Hinweise: Streitfälle, Bestellungen, Auszahlungen, Verifizierung, Kundennachrichten und Badge-Updates. Ist ein Typ aus, erhältst du dazu keine neuen Hinweise und E-Mails; bereits erhaltene bleiben im Feed.",
   "provider.docs.settings.s3Title": "Setze Auszahlung und Region.",
   "provider.docs.settings.s3Text":
     "Speichere Kontoinhaber, Bank und IBAN unter Zahlung & Abrechnung; lege Sprache und Zeitzone unter Sprache & Region fest.",
@@ -1528,7 +1528,7 @@ const messages = {
   "provider.docs.clients.s2Text": "Kopiere jeden persönlichen Link aus dem Ergebnisdialog und sende ihn selbst an den Kunden. Für alle anderen kannst du deinen allgemeinen Registrierungslink oder QR-Code teilen.",
   "provider.docs.clients.s3Title": "Anmeldungen verfolgen.",
   "provider.docs.clients.s3Text": "Die Tabelle zeigt, welche Links erstellt wurden, welche Kunden sich registriert haben und welche Einladungen widerrufen wurden. Für ausstehende Einladungen kannst du einen neuen Code erstellen.",
-  "provider.docs.clients.note": "Nur angenommene Einladungen zählen als Kunden. Widerrufene Links funktionieren nicht mehr.",
+  "provider.docs.clients.note": "Nur angenommene Einladungen zählen als Kunden. Widerrufene Links funktionieren nicht mehr, und eine E-Mail-Einladung kann nur mit einem Konto derselben E-Mail-Adresse angenommen werden.",
   "provider.docs.events.title": "Veranstaltungen erstellen und verwalten",
   "provider.docs.events.summary": "Veröffentliche kostenlose Live-Sitzungen und verwalte die, die deine Praxis erstellt hat.",
   "provider.docs.events.s1Title": "Veranstaltung erstellen.",
@@ -1547,6 +1547,26 @@ const messages = {
   "provider.docs.timeline.s3Title": "Timeline archivieren.",
   "provider.docs.timeline.s3Text": "Nutze Archivieren auf einer Timeline-Karte, um sie zu Vergangen zu verschieben. Eingeschriebene Mitglieder behalten Zugriff auf Updates und Kohorten-Chat.",
   "provider.docs.timeline.note": "Kohortendaten werden im Timeline-Dialog festgelegt; bearbeite das Kursangebot selbst unter Meine Services.",
+  "provider.dashboard.totalOrders": "Bestellungen gesamt",
+  "provider.orderDetail.loadErrorTitle": "Wir konnten diese Bestellung nicht laden",
+  "provider.orderDetail.loadErrorText": "Prüfe deine Verbindung und versuche es erneut.",
+  "provider.orderDetail.optionLabel": "Paket / Kohorte",
+  "provider.orderDetail.cohortDates": "Kohortendaten",
+  "provider.verification.alreadyApproved": "Diese Verifizierung ist bereits bestätigt. Du musst sie nicht erneut einreichen.",
+  "provider.verification.alreadyPending": "Diese Verifizierung wird bereits geprüft. Warte auf die Prüfung, bevor du sie erneut sendest.",
+  "provider.profile.loadErrorTitle": "Profil nicht verfügbar",
+  "provider.profile.emailInvalid": "Gib eine gültige E-Mail-Adresse ein.",
+  "provider.profile.bioLength": "Die Bio muss zwischen 10 und 600 Zeichen lang sein.",
+  "provider.messages.cohortChat": "Kohorten-Chat",
+  "provider.messages.cohortChatHint": "Dies ist der gemeinsame Chat einer eingeschriebenen Kurskohorte. Alle Eingeschriebenen können hier lesen und schreiben.",
+  "provider.messages.orderContext.service": "Service",
+  "provider.messages.orderContext.timeline": "Timeline",
+  "provider.messages.orderContext.oneTime": "Einmalig",
+  "provider.messages.orderContext.provider": "Anbieter: {name}",
+  "provider.messages.orderContext.client": "Kunde: {name}",
+  "provider.settings.codeOrRecoveryInvalid": "Gib den 6-stelligen Authenticator-Code oder einen Wiederherstellungscode wie ABCDE-12345 ein.",
+  "provider.settings.twoFactorOwnerOnly": "Nur das Inhaberkonto des Anbieters kann die Zwei-Faktor-Authentifizierung für dieses Team einrichten oder deaktivieren.",
+  "provider.settings.payoutOwnerOnly": "Nur das Inhaberkonto des Anbieters kann Auszahlungsdaten sehen oder ändern.",
 };
 
 export default messages;

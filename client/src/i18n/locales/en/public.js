@@ -663,6 +663,8 @@ const messages = {
   "public.provider.badgesAria": "Verified badges",
   "public.provider.qualificationBadge": "Qualification",
   "public.provider.performanceBadge": "Performance",
+  "public.events.savedNoEmail": "Your registration is saved for {email}, but we could not send the confirmation email. Contact support if you need the join link.",
+  "public.provider.loadErrorTitle": "Profile unavailable",
 };
 
 export default messages;

@@ -362,7 +362,7 @@ const messages = {
   "client.general.defaultOrder": "Your order",
 
   "client.events.subtitle":
-    "Free live sessions from the Germany Assist team. Find past sessions in your event library.",
+    "Free live sessions from the Germany Assist team and verified providers. Registration is free and recorded sessions are shared with attendees.",
   "client.events.loading": "Loading events…",
   "client.events.emptyTitle": "No upcoming events",
   "client.events.emptyBody":
@@ -698,6 +698,25 @@ const messages = {
   "client.orderDetail.scheduleDescription":
     "The exact dates and times included in this booking.",
   "client.orderDetail.meetingLink": "Open meeting link",
+  "client.messages.attach": "Attach files",
+  "client.messages.removeAttachment": "Remove {name}",
+  "client.messages.tooManyFiles": "You can attach up to {count} files.",
+  "client.messages.fileTooLarge": "{name} is larger than 5 MB.",
+  "client.messages.orderContext.service": "Service",
+  "client.messages.orderContext.provider": "Provider: {name}",
+  "client.messages.orderContext.client": "Client: {name}",
+  "client.messages.viewOrder": "View order",
+  "client.timelineModal.errorDeadline": "Choose a registration deadline",
+  "client.verification.downloadError": "We could not download that document. Try again.",
+  "client.verification.refreshAfterSubmitError": "Your documents were sent, but the status could not be refreshed. Reload the page to see the latest status.",
+  "client.orderDetail.optionLabel": "Package / cohort",
+  "client.orderDetail.cohortDates": "Cohort dates",
+  "client.orderDetail.loadErrorTitle": "We could not load this order",
+  "client.orderDetail.loadErrorDescription": "Check your connection and try again.",
+  "client.disputeModal.submitError": "We could not open the dispute. Check your connection and try again.",
+  "client.disputeModal.submitting": "Opening dispute…",
+  "client.finance.kind.adjustment": "Adjustments",
+  "client.finance.entry.adjustment": "Adjustment",
 };
 
 export default messages;

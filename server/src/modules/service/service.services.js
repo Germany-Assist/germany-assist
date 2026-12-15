@@ -649,7 +649,7 @@ async function getServiceByIdPublic(id) {
       },
       {
         model: db.ServiceProvider,
-        attributes: ["id", "name", "email", "phoneNumber", "isVerified", "type"],
+        attributes: ["id", "name", "isVerified", "type"],
       },
     ],
   });

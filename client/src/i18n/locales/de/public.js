@@ -678,6 +678,8 @@ const messages = {
   "public.provider.badgesAria": "Verifizierte Badges",
   "public.provider.qualificationBadge": "Qualifikation",
   "public.provider.performanceBadge": "Leistung",
+  "public.events.savedNoEmail": "Deine Anmeldung für {email} wurde gespeichert, aber die Bestätigungs-E-Mail konnte nicht gesendet werden. Kontaktiere den Support, wenn du den Teilnahmelink brauchst.",
+  "public.provider.loadErrorTitle": "Profil nicht verfügbar",
 };
 
 export default messages;

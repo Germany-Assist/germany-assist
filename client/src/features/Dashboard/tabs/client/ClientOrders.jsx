@@ -40,7 +40,7 @@ import {
 
 export default function ClientOrders() {
   const t = useT();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { pathname } = useLocation();
   const isOrderDetail = /^\/dashboard\/orders\/[^/]+/.test(pathname);
   const [orders, setOrders] = useState([]);
@@ -51,6 +51,7 @@ export default function ClientOrders() {
   const [noticeTone, setNoticeTone] = useState("success");
   const [disputeOrder, setDisputeOrder] = useState(null);
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
   const [filters, setFilters] = useState({
     page: 1,
@@ -59,6 +60,55 @@ export default function ClientOrders() {
     type: "",
     onlyDisputed: searchParams.get("disputed") === "true",
   });
+
+  useEffect(() => {
+    const timer = window.setTimeout(
+      () => setDebouncedSearch(search.trim()),
+      300,
+    );
+    return () => window.clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
+    setFilters((current) =>
+      current.page === 1 ? current : { ...current, page: 1 },
+    );
+  }, [debouncedSearch]);
+
+  // Keep the URL filter in sync when the sidebar link changes the query string.
+  const urlQuery = searchParams.toString();
+  useEffect(() => {
+    const nextStatus = searchParams.get("status") || "";
+    const nextDisputed = searchParams.get("disputed") === "true";
+    setFilters((current) => {
+      if (
+        current.status === nextStatus &&
+        current.onlyDisputed === nextDisputed
+      ) {
+        return current;
+      }
+      return {
+        ...current,
+        status: nextStatus,
+        onlyDisputed: nextDisputed,
+        page: 1,
+      };
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [urlQuery]);
+
+  const clearAllFilters = () => {
+    setSearch("");
+    setDebouncedSearch("");
+    setFilters({
+      page: 1,
+      limit: 20,
+      status: "",
+      type: "",
+      onlyDisputed: false,
+    });
+    if (urlQuery) setSearchParams({}, { replace: true });
+  };
 
   const loadOrders = useCallback(async () => {
     setLoading(true);
@@ -70,6 +120,7 @@ export default function ClientOrders() {
         ...(filters.status && { status: filters.status }),
         ...(filters.type && { type: filters.type }),
         ...(filters.onlyDisputed && { onlyDisputed: true }),
+        ...(debouncedSearch && { search: debouncedSearch }),
       };
       const response = await fetchClientOrders(params);
       setOrders(response?.data || []);
@@ -79,7 +130,7 @@ export default function ClientOrders() {
     } finally {
       setLoading(false);
     }
-  }, [filters, t]);
+  }, [filters, debouncedSearch, t]);
 
   useEffect(() => {
     if (isOrderDetail) return;
@@ -90,8 +141,9 @@ export default function ClientOrders() {
     setFilters((current) => ({ ...current, [key]: value, page: 1 }));
   };
 
+  // Fallback so results still narrow if an older server ignores `search`.
   const visibleOrders = useMemo(() => {
-    const needle = search.trim().toLowerCase();
+    const needle = debouncedSearch.toLowerCase();
     if (!needle) return orders;
     return orders.filter((order) =>
       [
@@ -105,7 +157,7 @@ export default function ClientOrders() {
         .filter(Boolean)
         .some((value) => String(value).toLowerCase().includes(needle)),
     );
-  }, [orders, search]);
+  }, [orders, debouncedSearch]);
 
   const handleDispute = async (data) => {
     if (!disputeOrder) return;
@@ -122,12 +174,12 @@ export default function ClientOrders() {
     } catch (err) {
       setNoticeTone("error");
       setNotice(errorText(err, t("client.orders.disputeOpenError"), t));
+      throw err;
     }
   };
 
   const hasFilters =
     Boolean(filters.status) || Boolean(filters.type) || filters.onlyDisputed;
-  const shownCount = visibleOrders.length;
 
   if (isOrderDetail) return <Outlet />;
 
@@ -253,16 +305,7 @@ export default function ClientOrders() {
           {hasFilters && (
             <Button
               variant="ghost"
-              onClick={() => {
-                setSearch("");
-                setFilters({
-                  page: 1,
-                  limit: 20,
-                  status: "",
-                  type: "",
-                  onlyDisputed: false,
-                });
-              }}
+              onClick={clearAllFilters}
             >
               {t("client.orders.clearFilters")}
             </Button>
@@ -272,7 +315,10 @@ export default function ClientOrders() {
             {loading
               ? t("client.orders.updating")
               : t("client.orders.shownTotal", null, {
-                  shown: shownCount,
+                  shown:
+                    debouncedSearch && orders.length !== visibleOrders.length
+                      ? visibleOrders.length
+                      : meta.total ?? orders.length,
                   total: meta.total ?? orders.length,
                 })}
           </span>
@@ -311,16 +357,7 @@ export default function ClientOrders() {
               ) : (
                 <Button
                   variant="secondary"
-                  onClick={() => {
-                    setSearch("");
-                    setFilters({
-                      page: 1,
-                      limit: 20,
-                      status: "",
-                      type: "",
-                      onlyDisputed: false,
-                    });
-                  }}
+                  onClick={clearAllFilters}
                 >
                   {t("client.orders.clearSearchFilters")}
                 </Button>
@@ -341,12 +378,7 @@ export default function ClientOrders() {
                 !disputed &&
                 (order.status === "active" ||
                   order.status === "pending_completion");
-              const conversationTarget =
-                order.conversationId ||
-                order.serviceProvider?.email ||
-                order.provider?.email ||
-                order.client?.email ||
-                "";
+              const conversationTarget = order.orderId || "";
               return (
                 <li key={order.orderId}>
                   <Card className="flex h-full flex-col">
@@ -452,13 +484,11 @@ export default function ClientOrders() {
                         </Link>
                       )}
 
-                      {order.serviceType === "oneTime" && (
+                      {conversationTarget && (
                         <Link
-                          to={
-                            conversationTarget
-                              ? `/dashboard/messages?order=${encodeURIComponent(order.orderId)}`
-                              : "/dashboard/messages"
-                          }
+                          to={`/dashboard/messages?order=${encodeURIComponent(
+                            conversationTarget,
+                          )}`}
                           className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-ink-300 px-4 py-2.5 text-sm font-semibold text-ink-700 hover:border-ink-500 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                         >
                           <MessageSquare size={15} aria-hidden="true" />

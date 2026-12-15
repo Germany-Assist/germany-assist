@@ -7,20 +7,20 @@ const router = express.Router();
 // -------------------- Service Provider --------------------
 router.post(
   "/provider",
+  jwtUtils.authenticateJwt,
   multerUpload.fields([
     { name: "verificationImage", maxCount: 10 },
     { name: "verificationDocument", maxCount: 10 },
   ]),
-  jwtUtils.authenticateJwt,
   verificationRequestController.createProvider,
 );
 router.put(
   "/provider",
+  jwtUtils.authenticateJwt,
   multerUpload.fields([
     { name: "verificationImage", maxCount: 10 },
     { name: "verificationDocument", maxCount: 10 },
   ]),
-  jwtUtils.authenticateJwt,
   verificationRequestController.updateProvider,
 );
 router.get(
@@ -32,11 +32,11 @@ router.get(
 // -------------------- Client --------------------
 router.post(
   "/client",
+  jwtUtils.authenticateJwt,
   multerUpload.fields([
     { name: "verificationImage", maxCount: 4 },
     { name: "verificationDocument", maxCount: 4 },
   ]),
-  jwtUtils.authenticateJwt,
   verificationRequestController.createClient,
 );
 router.get(

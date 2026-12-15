@@ -103,7 +103,10 @@ export const getUserProfile = async (id) => {
         required: false,
         attributes: ["id"],
         include: [
-          { model: db.Service, attributes: ["title", "rating", "type", "id"] },
+          {
+            model: db.Service,
+            attributes: ["title", "description", "rating", "type", "id"],
+          },
         ],
       },
     ],

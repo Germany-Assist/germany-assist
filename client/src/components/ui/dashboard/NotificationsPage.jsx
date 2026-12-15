@@ -169,6 +169,7 @@ export default function NotificationsPage({ role = "client" }) {
   };
 
   const handleMarkAll = async () => {
+    if (markingAll) return;
     setMarkingAll(true);
     setNotice("");
     setNoticeTone("success");

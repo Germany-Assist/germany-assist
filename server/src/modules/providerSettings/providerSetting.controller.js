@@ -16,7 +16,18 @@ export async function get(req, res, next) {
 
 export async function update(req, res, next) {
   try {
-    await authUtil.checkRoleAndPermission(req.auth, PROVIDER_ROLES);
+    const user = await authUtil.checkRoleAndPermission(
+      req.auth,
+      PROVIDER_ROLES,
+    );
+    if (
+      req.body?.payoutMethod !== undefined &&
+      user.UserRole.role !== "service_provider_root"
+    ) {
+      return res.status(403).json({
+        message: "Only the provider owner can change payout details",
+      });
+    }
     res
       .status(200)
       .json(await settingsService.updateSettings(req.auth.relatedId, req.body));
@@ -38,7 +49,7 @@ export async function updateSecurity(req, res, next) {
 
 export async function setupTwoFactor(req, res, next) {
   try {
-    await authUtil.checkRoleAndPermission(req.auth, PROVIDER_ROLES);
+    await authUtil.checkRoleAndPermission(req.auth, ["service_provider_root"]);
     res
       .status(200)
       .json(await settingsService.setupTwoFactor(req.auth.relatedId));
@@ -49,7 +60,7 @@ export async function setupTwoFactor(req, res, next) {
 
 export async function enableTwoFactor(req, res, next) {
   try {
-    await authUtil.checkRoleAndPermission(req.auth, PROVIDER_ROLES);
+    await authUtil.checkRoleAndPermission(req.auth, ["service_provider_root"]);
     res
       .status(200)
       .json(
@@ -65,7 +76,7 @@ export async function enableTwoFactor(req, res, next) {
 
 export async function disableTwoFactor(req, res, next) {
   try {
-    await authUtil.checkRoleAndPermission(req.auth, PROVIDER_ROLES);
+    await authUtil.checkRoleAndPermission(req.auth, ["service_provider_root"]);
     res
       .status(200)
       .json(

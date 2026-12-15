@@ -54,7 +54,7 @@ function statusKey(status) {
 }
 
 const MAX_RESPONSE_FILES = 5;
-const MAX_RESPONSE_FILE_BYTES = 10 * 1024 * 1024;
+const MAX_RESPONSE_FILE_BYTES = 5 * 1024 * 1024;
 
 function formatBytes(value) {
   const bytes = Number(value) || 0;
@@ -431,17 +431,19 @@ export default function Disputes() {
                         {t("provider.disputes.orderButton")}
                       </Button>
                     </Link>
-                    <Button
-                      variant="primary"
-                      icon={MessageSquare}
-                      onClick={() => openResponse(dispute)}
-                      style={{ padding: "6px 10px", fontSize: "11px" }}
-                    >
-                      {dispute.providerResponse ||
-                      (dispute.providerResponseAttachments || []).length > 0
-                        ? t("provider.disputes.updateResponse")
-                        : t("provider.disputes.respond")}
-                    </Button>
+                    {!["resolved", "cancelled"].includes(dispute.status) && (
+                      <Button
+                        variant="primary"
+                        icon={MessageSquare}
+                        onClick={() => openResponse(dispute)}
+                        style={{ padding: "6px 10px", fontSize: "11px" }}
+                      >
+                        {dispute.providerResponse ||
+                        (dispute.providerResponseAttachments || []).length > 0
+                          ? t("provider.disputes.updateResponse")
+                          : t("provider.disputes.respond")}
+                      </Button>
+                    )}
                   </div>
                 </div>
               </Card>
@@ -496,6 +498,7 @@ export default function Disputes() {
             type="file"
             multiple
             hidden
+            accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
             onChange={pickResponseFiles}
             data-testid="dispute-response-files"
           />

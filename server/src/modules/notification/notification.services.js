@@ -211,9 +211,15 @@ export const getAll = async (id, userType, query) => {
 
   const recipientFilters = {};
   if (userType === "client") recipientFilters.userId = id;
-  if (isProviderRole(userType)) recipientFilters.serviceProviderId = id;
-  if (isAdminRole(userType) && query.isAdmin !== undefined) {
-    recipientFilters.isAdmin = query.isAdmin === "true";
+  else if (isProviderRole(userType)) recipientFilters.serviceProviderId = id;
+  else if (isAdminRole(userType)) recipientFilters.isAdmin = true;
+  else {
+    throw new AppError(
+      403,
+      "Notifications are not available for this role",
+      true,
+      "Forbidden",
+    );
   }
 
   const filters = { ...recipientFilters };
@@ -296,10 +302,18 @@ const buildRecipientFilters = (recipientId, userType) => {
 
   if (userType === "client") {
     filters.userId = recipientId;
-  }
-
-  if (isProviderRole(userType)) {
+  } else if (isProviderRole(userType)) {
     filters.serviceProviderId = recipientId;
+  } else if (isAdminRole(userType)) {
+    // Admin notifications live in a shared inbox; never touch user/provider rows.
+    filters.isAdmin = true;
+  } else {
+    throw new AppError(
+      403,
+      "Notifications are not available for this role",
+      true,
+      "Forbidden",
+    );
   }
 
   return filters;

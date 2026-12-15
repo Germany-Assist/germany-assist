@@ -167,12 +167,74 @@ class AssetService {
   }
 
   /**
+   * Only public HTTPS hosts are fetched server-side. This blocks localhost,
+   * link-local metadata endpoints and private networks from being reached via
+   * a user-supplied profile image URL.
+   */
+  static assertSafeExternalUrl(rawUrl) {
+    let parsed;
+    try {
+      parsed = new URL(String(rawUrl));
+    } catch {
+      throw new AppError(422, "Invalid profile image URL", true);
+    }
+    if (parsed.protocol !== "https:") {
+      throw new AppError(422, "Profile image URL must use https", true);
+    }
+    if (parsed.username || parsed.password) {
+      throw new AppError(422, "Invalid profile image URL", true);
+    }
+    const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+    const blockedHostnames = [
+      "localhost",
+      "metadata.google.internal",
+      "metadata",
+    ];
+    if (
+      blockedHostnames.includes(host) ||
+      host.endsWith(".local") ||
+      host.endsWith(".internal")
+    ) {
+      throw new AppError(422, "This image host is not allowed", true);
+    }
+    const isIpv4 = /^\d{1,3}(\.\d{1,3}){3}$/.test(host);
+    if (isIpv4) {
+      const parts = host.split(".").map(Number);
+      const [a, b] = parts;
+      const blocked =
+        parts.some((part) => part < 0 || part > 255) ||
+        a === 0 ||
+        a === 10 ||
+        a === 127 ||
+        (a === 100 && b >= 64 && b <= 127) ||
+        (a === 169 && b === 254) ||
+        (a === 172 && b >= 16 && b <= 31) ||
+        (a === 192 && b === 168) ||
+        (a === 198 && (b === 18 || b === 19)) ||
+        a >= 224;
+      if (blocked) {
+        throw new AppError(422, "This image host is not allowed", true);
+      }
+    }
+    if (
+      host === "::1" ||
+      host.startsWith("fc") ||
+      host.startsWith("fd") ||
+      host.startsWith("fe80:")
+    ) {
+      throw new AppError(422, "This image host is not allowed", true);
+    }
+    return parsed;
+  }
+
+  /**
    * Create asset from external URL (e.g., Google profile image)
    * Downloads the image and uploads to S3
    */
   static async createAssetFromUrl({ url, ownerId, typeKey, userId, transaction }) {
     if (!transaction) throw new AppError(400, "Transaction is required");
     if (!url) throw new AppError(400, "URL is required");
+    const safeUrl = this.assertSafeExternalUrl(url);
 
     // Get constraints from AssetTypes table
     const constraints = await AssetRepository.extractConstrains(typeKey);
@@ -185,13 +247,32 @@ class AssetService {
       throw new AppError(400, `Maximum ${constraints.maxCount} assets allowed for ${typeKey}`);
     }
 
-    // Download image from URL
-    const response = await fetch(url);
-    if (!response.ok) {
+    // Download image from URL without following redirects or hanging forever.
+    const maxBytes = 5 * 1024 * 1024;
+    let response;
+    try {
+      response = await fetch(safeUrl, {
+        redirect: "manual",
+        signal: AbortSignal.timeout(8000),
+      });
+    } catch {
+      throw new AppError(422, "Failed to download image from URL", true);
+    }
+    if (!response.ok || (response.status >= 300 && response.status < 400)) {
       throw new AppError(400, "Failed to download image from URL");
     }
-    const buffer = await response.arrayBuffer();
+    const declared = Number(response.headers.get("content-length"));
+    if (Number.isFinite(declared) && declared > maxBytes) {
+      throw new AppError(413, "Profile image is too large", true);
+    }
     const contentType = response.headers.get("content-type") || "image/jpeg";
+    if (!String(contentType).toLowerCase().startsWith("image/")) {
+      throw new AppError(422, "Profile image URL must return an image", true);
+    }
+    const buffer = await response.arrayBuffer();
+    if (buffer.byteLength > maxBytes) {
+      throw new AppError(413, "Profile image is too large", true);
+    }
     
     // Create a file-like object
     const filename = `external-${Date.now()}.${contentType.split("/")[1] || "jpg"}`;

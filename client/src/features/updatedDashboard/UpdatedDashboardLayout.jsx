@@ -57,7 +57,16 @@ export default function UpdatedDashboardLayout() {
         helpTo="/dashboard/guide"
       />
 
+      <a
+        href="#provider-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-ink-900 focus:shadow-lg"
+      >
+        {t("client.dashboard.skipToContent")}
+      </a>
+
       <main
+        id="provider-main"
+        tabIndex={-1}
         className="ga-portal-main isolate min-w-0 flex-1 overflow-x-clip bg-paper-subtle"
       >
         <UpdatedDashboardTopbar

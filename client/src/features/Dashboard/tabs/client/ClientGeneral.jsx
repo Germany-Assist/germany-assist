@@ -134,8 +134,13 @@ export default function ClientGeneral() {
     [orders],
   );
 
-  const disputedOrders = useMemo(
-    () => orders.filter((order) => Boolean(order.dispute)),
+  const openDisputeOrders = useMemo(
+    () =>
+      orders.filter(
+        (order) =>
+          order.dispute &&
+          OPEN_DISPUTE_STATUSES.has(String(order.dispute.status || "")),
+      ),
     [orders],
   );
 
@@ -379,9 +384,9 @@ export default function ClientGeneral() {
           label={t("home.openDisputes")}
           value={errors.disputes ? "—" : openDisputes.length}
           hint={
-            disputedOrders.length
+            openDisputeOrders.length
               ? t("client.general.affected", null, {
-                  count: disputedOrders.length,
+                  count: openDisputeOrders.length,
                 })
               : t("client.general.noAffected")
           }
@@ -460,7 +465,7 @@ export default function ClientGeneral() {
                   {t("client.general.emailStatus")}
                 </dt>
                 <dd>
-                  {profile?.identityVerified ? (
+                  {profile?.isVerified ? (
                     <Badge tone="green">{t("home.verified")}</Badge>
                   ) : (
                     <Badge tone="amber">
@@ -628,10 +633,22 @@ export default function ClientGeneral() {
 }
 
 function notificationLink(notification) {
-  if (notification.url) return notification.url;
+  const safe = (value) => {
+    if (typeof value !== "string" || !value.trim()) return null;
+    if (value.startsWith("/") && !value.startsWith("//")) return value;
+    return /^https?:\/\//i.test(value) ? value : null;
+  };
+  // The server returns a normalized dashboard link; fall back to safe legacy
+  // URLs/metadata only when it is absent.
+  if (safe(notification.link)) return notification.link;
   const orderId = notification.metadata?.orderId;
   if (orderId) return `/dashboard/orders/${orderId}`;
+  if (notification.metadata?.disputeId) return "/dashboard/disputes";
   const serviceId = notification.metadata?.serviceId;
   if (serviceId) return `/service/${serviceId}`;
+  if (notification.url && !String(notification.url).startsWith("/")) {
+    const legacy = safe(notification.url);
+    if (legacy) return legacy;
+  }
   return null;
 }

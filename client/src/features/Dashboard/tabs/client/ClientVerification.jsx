@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Clock3,
+  Download,
   FileText,
+  Loader2,
   RefreshCw,
   ShieldAlert,
   ShieldCheck,
@@ -12,6 +14,8 @@ import {
   fetchClientVerification,
   submitClientVerification,
 } from "../../../../api/clientUserApis";
+import { downloadVerificationAsset } from "../../../../api/providerPortalApi";
+import { downloadBlob } from "../../../../utils/downloadBlob";
 import { useT } from "../../../../i18n/index.jsx";
 import {
   Badge,
@@ -223,6 +227,35 @@ export default function ClientVerification() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [success, setSuccess] = useState("");
+  const [downloadingAssetId, setDownloadingAssetId] = useState(null);
+  const [downloadError, setDownloadError] = useState("");
+
+  const handleAssetDownload = async (requestId, asset) => {
+    if (!asset?.id) return;
+    setDownloadingAssetId(asset.id);
+    setDownloadError("");
+    try {
+      const blob = await downloadVerificationAsset(requestId, asset.id);
+      downloadBlob(
+        blob,
+        asset.label ||
+          t("client.verification.documentFallback", "Document"),
+      );
+    } catch (err) {
+      setDownloadError(
+        errorText(
+          err,
+          t(
+            "client.verification.downloadError",
+            "We could not download that document. Try again.",
+          ),
+          t,
+        ),
+      );
+    } finally {
+      setDownloadingAssetId(null);
+    }
+  };
 
   const load = useCallback(
     async (silent = false) => {
@@ -339,13 +372,22 @@ export default function ClientVerification() {
       await submitClientVerification(formData);
       setFiles({ verificationDocument: null, verificationImage: null });
       setFileErrors({ verificationDocument: "", verificationImage: "" });
-      setSuccess(
-        t(
-          "client.verification.submitSuccess",
-          "Documents sent. Check this page for the review status.",
-        ),
-      );
-      await load(true);
+      const refreshed = await load(true);
+      if (refreshed) {
+        setSuccess(
+          t(
+            "client.verification.submitSuccess",
+            "Documents sent. Check this page for the review status.",
+          ),
+        );
+      } else {
+        setSubmitError(
+          t(
+            "client.verification.refreshAfterSubmitError",
+            "Your documents were sent, but the status could not be refreshed. Reload the page to see the latest status.",
+          ),
+        );
+      }
     } catch (err) {
       setSubmitError(
         errorText(
@@ -458,18 +500,26 @@ export default function ClientVerification() {
                   </p>
                   <ul className="mt-2 flex flex-wrap gap-2">
                     {request.assets.map((asset, index) => (
-                      <li key={`${asset.url}-${index}`}>
-                        <a
-                          href={asset.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex max-w-full min-h-11 items-center gap-2 rounded-lg border border-paper-line bg-white px-3 text-[12.5px] text-ink-700 hover:border-ink-300 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                      <li key={`${asset.id || asset.url}-${index}`}>
+                        <button
+                          type="button"
+                          onClick={() => handleAssetDownload(request.id, asset)}
+                          disabled={downloadingAssetId === asset.id}
+                          className="inline-flex max-w-full min-h-11 items-center gap-2 rounded-lg border border-paper-line bg-white px-3 text-[12.5px] text-ink-700 hover:border-ink-300 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:opacity-60"
                         >
-                          <FileText
-                            size={14}
-                            aria-hidden="true"
-                            className="shrink-0 text-ink-500"
-                          />
+                          {downloadingAssetId === asset.id ? (
+                            <Loader2
+                              size={14}
+                              className="shrink-0 animate-spin"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <Download
+                              size={14}
+                              aria-hidden="true"
+                              className="shrink-0 text-ink-500"
+                            />
+                          )}
                           <span className="min-w-0 truncate">
                             {asset.label ||
                               t(
@@ -478,10 +528,15 @@ export default function ClientVerification() {
                                 { number: index + 1 },
                               )}
                           </span>
-                        </a>
+                        </button>
                       </li>
                     ))}
                   </ul>
+                  {downloadError && (
+                    <p role="alert" className="mt-2 text-xs text-rose-700">
+                      {downloadError}
+                    </p>
+                  )}
                 </div>
               )}
 

@@ -102,7 +102,9 @@ export default function ClientDisputes() {
           item.id === dispute.id
             ? {
                 ...item,
-                status: "cancelled",
+                status: "resolved",
+                resolution: "cancelled",
+                resolvedAt: new Date().toISOString(),
                 updatedAt: new Date().toISOString(),
               }
             : item,

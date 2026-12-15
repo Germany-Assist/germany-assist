@@ -159,11 +159,22 @@ function contentDisposition(filename) {
 
 async function downloadAsset(req, res, next) {
   try {
+    const user = await authUtil.checkRoleAndPermission(req.auth, [
+      "client",
+      "service_provider_root",
+      "service_provider_rep",
+      "admin",
+      "super_admin",
+    ]);
     const requestId = hashIdUtil.hashIdDecode(req.params.id);
     const assetId = Number(req.params.assetId);
     const { body, contentType, contentLength, filename } =
       await verificationRequestService.getAssetForDownload({
-        auth: req.auth,
+        auth: {
+          id: user.id,
+          role: user.UserRole.role,
+          relatedId: user.UserRole.relatedId,
+        },
         requestId,
         assetId,
       });

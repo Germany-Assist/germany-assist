@@ -43,6 +43,9 @@ export default function TimelineCreateModal({
     if (!maxParticipants || Number(maxParticipants) < 1) {
       errors.maxParticipants = t("client.timelineModal.errorParticipants");
     }
+    if (!deadlineDate) {
+      errors.deadlineDate = t("client.timelineModal.errorDeadline");
+    }
     if (deadlineDate && startDate && new Date(startDate) <= new Date(deadlineDate)) {
       errors.startDate = t("client.timelineModal.errorStart");
     }
@@ -152,10 +155,15 @@ export default function TimelineCreateModal({
             />
           </Field>
         </div>
-        <Field label={t("client.timelineModal.deadline")} required>
+        <Field
+          label={t("client.timelineModal.deadline")}
+          required
+          hint={validation.errors.deadlineDate}
+        >
           <Input
             type="date"
             value={form.deadlineDate}
+            aria-invalid={Boolean(validation.errors.deadlineDate)}
             onChange={(event) => update("deadlineDate", event.target.value)}
           />
         </Field>
@@ -174,6 +182,7 @@ export default function TimelineCreateModal({
             <Input
               type="date"
               value={form.startDate}
+              aria-invalid={Boolean(validation.errors.startDate)}
               onChange={(event) => update("startDate", event.target.value)}
             />
           </Field>
@@ -185,6 +194,7 @@ export default function TimelineCreateModal({
             <Input
               type="date"
               value={form.endDate}
+              aria-invalid={Boolean(validation.errors.endDate)}
               onChange={(event) => update("endDate", event.target.value)}
             />
           </Field>

@@ -159,7 +159,25 @@ export default function Profile() {
     return () => URL.revokeObjectURL(photoPreview);
   }, [photoPreview]);
 
+  const resetFormFromProvider = () => {
+    setForm({
+      name: provider?.name || "",
+      about: provider?.about || "",
+      phoneNumber: provider?.phoneNumber || "",
+      email: provider?.email || "",
+      type: provider?.type || "freelancer",
+      legalName: provider?.legalName || "",
+      registrationNumber: provider?.registrationNumber || "",
+      vatId: provider?.vatId || "",
+      legalAddress: provider?.legalAddress || "",
+      city: provider?.city || "",
+      country: provider?.country || "",
+      timezone: provider?.timezone || "",
+    });
+  };
+
   const openEdit = () => {
+    resetFormFromProvider();
     setPhotoFile(null);
     setPhotoPreview("");
     setPhotoError("");
@@ -169,6 +187,7 @@ export default function Profile() {
 
   const closeEdit = () => {
     setEditOpen(false);
+    resetFormFromProvider();
     setPhotoFile(null);
     setPhotoPreview("");
     setPhotoError("");
@@ -199,6 +218,26 @@ export default function Profile() {
       setFormError(t("provider.profile.nameRequired"));
       return;
     }
+    const email = String(form.email || "").trim();
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setFormError(
+        t(
+          "provider.profile.emailInvalid",
+          "Enter a valid email address.",
+        ),
+      );
+      return;
+    }
+    const bio = String(form.about || "").trim();
+    if (bio && (bio.length < 10 || bio.length > 600)) {
+      setFormError(
+        t(
+          "provider.profile.bioLength",
+          "Bio must be between 10 and 600 characters.",
+        ),
+      );
+      return;
+    }
     setSaving(true);
     setFormError("");
     try {
@@ -225,14 +264,50 @@ export default function Profile() {
     }
     const url = `${window.location.origin}/service-provider/${profile?.relatedId}`;
     try {
+      if (navigator.share) {
+        await navigator.share({
+          title: provider?.name || t("provider.profile.yourBusiness"),
+          url,
+        });
+        return;
+      }
       await navigator.clipboard.writeText(url);
       showSnack(t("provider.profile.linkCopied"));
-    } catch {
+    } catch (error) {
+      if (error?.name === "AbortError") return;
       showSnack(t("provider.profile.copyFailed"), "error");
     }
   };
 
   if (loading) return <Loading label={t("provider.profile.loading")} />;
+
+  if (!provider && error) {
+    return (
+      <div style={{ animation: "fadeUp 0.3s ease both" }}>
+        {snack}
+        <PageHeader
+          title={t("provider.profile.title")}
+          subtitle={t("provider.profile.subtitle")}
+          actions={
+            <Button variant="secondary" icon={RefreshCw} onClick={load}>
+              {t("provider.common.refresh")}
+            </Button>
+          }
+        />
+        <Card>
+          <EmptyState
+            title={t("provider.profile.loadErrorTitle", "Profile unavailable")}
+            text={error}
+            action={
+              <Button variant="secondary" icon={RefreshCw} onClick={load}>
+                {t("common.retry")}
+              </Button>
+            }
+          />
+        </Card>
+      </div>
+    );
+  }
 
   const initials = (provider?.name || "GA")
     .split(" ")

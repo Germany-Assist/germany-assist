@@ -51,6 +51,16 @@ export const providerProfile = {
   favorites: [],
 };
 
+export const providerRepProfile = {
+  ...providerProfile,
+  id: 8,
+  firstName: "Jonas",
+  lastName: "Rep",
+  email: "provider.rep@example.com",
+  role: "service_provider_rep",
+  name: "Jonas Rep",
+};
+
 export const adminProfile = {
   id: 9,
   firstName: "Ada",
@@ -786,13 +796,15 @@ export const settings = {
 };
 
 const profileForRole = (role) =>
-  role === "provider"
-    ? providerProfile
-    : role === "super_admin"
-      ? superAdminProfile
-      : role === "admin"
-        ? adminProfile
-        : clientProfile;
+  role === "provider_rep"
+    ? providerRepProfile
+    : role === "provider"
+      ? providerProfile
+      : role === "super_admin"
+        ? superAdminProfile
+        : role === "admin"
+          ? adminProfile
+          : clientProfile;
 
 const json = (route, body, status = 200) =>
   route.fulfill({
@@ -809,7 +821,19 @@ export async function installApiMocks(page, options = {}) {
   const role = options.role || "guest";
   const twoFactor = Boolean(options.twoFactor);
   const profile = profileForRole(role);
-  const isProvider = role === "provider";
+  const isProvider = role === "provider" || role === "provider_rep";
+  const notificationItems = [
+    {
+      id: 1,
+      message: "Your order was updated.",
+      type: "order",
+      isRead: false,
+      createdAt: now,
+      url: "",
+      link: "/dashboard/orders/ord_1",
+      linkType: "order",
+    },
+  ];
 
   const routeList = async (route, list, limit = 20) =>
     json(route, {
@@ -923,7 +947,22 @@ export async function installApiMocks(page, options = {}) {
 
     // Client orders and disputes
     if (path === "/order/client/getAll") {
-      return routeList(route, [clientOrder, pendingCompletionOrder]);
+      const search = (url.searchParams.get("search") || "").toLowerCase();
+      const statusFilter = url.searchParams.get("status");
+      let orders = [clientOrder, pendingCompletionOrder];
+      if (statusFilter) {
+        orders = orders.filter((order) => order.status === statusFilter);
+      }
+      if (search) {
+        orders = orders.filter(
+          (order) =>
+            String(order.serviceTitle || "")
+              .toLowerCase()
+              .includes(search) ||
+            String(order.orderId || "").toLowerCase().includes(search),
+        );
+      }
+      return routeList(route, orders);
     }
     if (path === "/order/client/checkIfBought/srv_1") return json(route, []);
     if (/^\/order\/client\/checkIfBought\//.test(path)) return json(route, []);
@@ -1194,7 +1233,80 @@ export async function installApiMocks(page, options = {}) {
           : base,
       );
     }
+    if (path.startsWith("/chat/conversations/order/") && method === "POST") {
+      const orderId = path.split("/").pop();
+      return json(
+        route,
+        {
+          ...(isProvider ? conversationForProvider : conversationForClient),
+          context: "order",
+          orderId,
+          order: {
+            orderId,
+            serviceTitle: "Relocation package",
+            serviceType: "oneTime",
+            amount: 49,
+            currency: "eur",
+            status: "active",
+            client: clientParticipant,
+            provider: providerParticipant,
+          },
+        },
+        201,
+      );
+    }
+    if (path.startsWith("/chat/conversations/timeline/") && method === "POST") {
+      return json(
+        route,
+        {
+          id: "conv_timeline",
+          context: "timeline",
+          participants: isProvider
+            ? [{ ...clientParticipant }]
+            : [providerParticipant],
+          conversation: [],
+          updatedAt: now,
+        },
+        201,
+      );
+    }
+    if ((path === "/chat/conversations/conv_timeline" || /^\/chat\/conversations\/timeline_conv$/.test(path)) && method === "GET") {
+      return json(route, {
+        id: "conv_timeline",
+        context: "timeline",
+        participants: isProvider
+          ? [{ ...clientParticipant }, { id: 9, name: "Omar Haddad", email: "omar@example.com", role: "client" }]
+          : [providerParticipant],
+        conversation: [],
+        updatedAt: now,
+      });
+    }
     if (/^\/chat\/conversations\/[^/]+\/messages$/.test(path) && method === "POST") {
+      const contentType = request.headers()["content-type"] || "";
+      if (contentType.includes("multipart/form-data")) {
+        const raw = request.postData() || "";
+        const filenames = [...raw.matchAll(/filename="([^"]+)"/g)].map(
+          (match) => match[1],
+        );
+        const bodyMatch = raw.match(/name="body"\r\n\r\n([\s\S]*?)\r\n--/);
+        return json(route, {
+          id: `msg_${Date.now()}`,
+          body: bodyMatch?.[1] || "",
+          senderId: profile.id,
+          timestamp: String(Date.now()),
+          seen: false,
+          attachments: filenames.map((name, index) => ({
+            id: `att_${index}`,
+            name,
+            size: 2048,
+            mediaType: name.toLowerCase().endsWith(".png") ? "image" : "document",
+            url:
+              name.toLowerCase().endsWith(".png")
+                ? "data:image/png;base64,iVBORw0KGgo="
+                : "data:application/pdf;base64,AA==",
+          })),
+        });
+      }
       const payload = request.postDataJSON() || {};
       return json(route, {
         id: `msg_${Date.now()}`,
@@ -1259,21 +1371,34 @@ export async function installApiMocks(page, options = {}) {
 
     // Notifications
     if (path === "/notification") {
+      const isRead = url.searchParams.get("isRead");
+      const list =
+        isRead === "false"
+          ? notificationItems.filter((item) => !item.isRead)
+          : notificationItems;
       return json(route, {
-        notifications: [
-          {
-            id: 1,
-            message: "Your order was updated.",
-            type: "order",
-            isRead: false,
-            createdAt: now,
-            url: "",
-            link: "/dashboard/orders/ord_1",
-            linkType: "order",
-          },
-        ],
-        meta: { total: 1, pages: 1 },
+        notifications: list,
+        meta: {
+          total: list.length,
+          pages: 1,
+          unread: notificationItems.filter((item) => !item.isRead).length,
+        },
       });
+    }
+    if (path === "/notification/markAllAsRead" && method === "PUT") {
+      notificationItems.forEach((item) => {
+        item.isRead = true;
+      });
+      return json(route, { success: true });
+    }
+    if (path === "/notification/updateRead" && method === "PUT") {
+      const payload = request.postDataJSON() || {};
+      const ids = (payload.notificationIds || []).map(String);
+      const markAs = payload.markAs === "unread" ? false : true;
+      notificationItems.forEach((item) => {
+        if (ids.includes(String(item.id))) item.isRead = markAs;
+      });
+      return json(route, { success: true });
     }
     if (path.startsWith("/notification/")) return json(route, { success: true });
 

@@ -269,7 +269,7 @@ export default function Dashboard() {
           tone={C.blue}
         />
         <StatCard
-          label={t("home.activeOrders")}
+          label={t("provider.dashboard.totalOrders", "Total orders")}
           value={finance?.totalOrders ?? activeOrders}
           hint={t("provider.stat.inProgress", { count: activeOrders })}
           icon={ShoppingBag}
@@ -423,7 +423,7 @@ export default function Dashboard() {
               return (
                 <Link
                   key={service.id}
-                  to={`/dashboard/services/${service.id}/edit`}
+                  to={`/dashboard/services/${service.id}`}
                   className="ga-row ga-service-row"
                   style={{
                     display: "flex",
@@ -667,7 +667,11 @@ export default function Dashboard() {
                       {formatDate(order.createdAt)}
                     </div>
                   </div>
-                  <Badge tone={statusTone(order.status)}>
+                  <Badge
+                    tone={
+                      hasOpenDispute(order) ? "red" : statusTone(order.status)
+                    }
+                  >
                     {t(statusLabel(order))}
                   </Badge>
                   <div

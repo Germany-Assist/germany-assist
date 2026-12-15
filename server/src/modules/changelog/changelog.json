@@ -2,6 +2,213 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "portal-workflow-review",
+      "date": "2026-12-15",
+      "type": "fix",
+      "title": "Client and provider portal workflows work end to end",
+      "summary": "A full review of the client and provider portals fixed broken conversation links, dialogs that lost errors or input, missing order details, notification state and role-aware controls.",
+      "highlights": [
+        "Order conversations reopen the real order thread from order lists and order details; the mobile Back button closes it without reopening, and orders search now queries the server across all pages.",
+        "Client messages support up to five PDF/JPG/PNG/WebP attachments (5 MB each), client verification downloads documents through the authenticated API, disputes keep cancelled resolution filters and can be reopened from order details, and failed dispute or delivery dialogs keep the user's input and show the error in place.",
+        "Provider order details show a retry state instead of crashing, delivery notes are posted in the order conversation, cancelled and refunded order tabs plus cancellation reasons are visible, and timelines can be created and archived by provider representatives.",
+        "Provider verification blocks duplicate submissions while pending or approved and lets rejected or admin-requested requests be resubmitted; 2FA can be disabled with either a TOTP or recovery code, while only the owner can manage 2FA and payout details.",
+        "Provider notification switches now filter order, dispute, verification, payout, client-message and badge alerts; marking notifications read updates the global unread badge; profile edit clears optional fields and discarded edits reset on close."
+      ],
+      "where": [
+        {
+          "label": "Client orders",
+          "to": "/dashboard/orders"
+        },
+        {
+          "label": "Order detail",
+          "to": "/dashboard/orders/:orderId"
+        },
+        {
+          "label": "Messages",
+          "to": "/dashboard/messages"
+        },
+        {
+          "label": "Client disputes",
+          "to": "/dashboard/disputes"
+        },
+        {
+          "label": "Client finance",
+          "to": "/dashboard/finance"
+        },
+        {
+          "label": "Client verification",
+          "to": "/dashboard/verification"
+        },
+        {
+          "label": "Provider orders",
+          "to": "/dashboard/orders"
+        },
+        {
+          "label": "Provider services",
+          "to": "/dashboard/services"
+        },
+        {
+          "label": "Service workspace",
+          "to": "/dashboard/services/:serviceId"
+        },
+        {
+          "label": "Provider verification",
+          "to": "/dashboard/verification"
+        },
+        {
+          "label": "Provider notifications",
+          "to": "/dashboard/notifications"
+        },
+        {
+          "label": "Provider settings",
+          "to": "/dashboard/settings"
+        },
+        {
+          "label": "Provider profile",
+          "to": "/dashboard/profile"
+        }
+      ],
+      "actors": [
+        "client",
+        "service_provider",
+        "service_provider_root",
+        "service_provider_rep"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Client messages",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/client/ClientMessages.jsx"
+        },
+        {
+          "label": "Client order detail",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/client/ClientOrderDetail.jsx"
+        },
+        {
+          "label": "Client verification",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/client/ClientVerification.jsx"
+        },
+        {
+          "label": "Provider order detail",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/OrderDetail.jsx"
+        },
+        {
+          "label": "Provider verification centre",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/VerificationCentre.jsx"
+        },
+        {
+          "label": "Provider settings",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/Settings.jsx"
+        },
+        {
+          "label": "Provider guide copy",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/i18n/locales/en/provider.js"
+        },
+        {
+          "label": "Portal E2E coverage",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/e2e/portal-review.spec.js"
+        }
+      ]
+    },
+    {
+      "id": "portal-scoping-and-refunds",
+      "date": "2026-12-15",
+      "type": "fix",
+      "title": "Portal data is scoped correctly and partial-credit refunds are accurate",
+      "summary": "Provider and client APIs now enforce recipient, team, invite and upload boundaries, and refunds return both the card charge and the account credit used at checkout.",
+      "highlights": [
+        "Notifications are scoped per client, provider team or admin inbox so marking all read cannot touch other accounts; provider team members share order and enquiry conversations while departed members lose cohort chat access, and concurrent chat updates no longer overwrite messages.",
+        "Invite links are bound to their invited email address, duplicate event registration no longer reveals stored attendee details, public provider and service responses no longer expose private email or phone fields, and uploads authenticate before accepting files.",
+        "Declines, cancellations and dispute refunds refund only the card portion charged to Stripe and restore any account credit used, legacy orders still refund in full, and payments clamp negative credit balances instead of overcharging cards.",
+        "Reviews are publicly readable and duplicate submissions are rejected cleanly; verification documents download with role checks; rejected identity requests can be resubmitted; provider 2FA setup cannot reset an already-enabled factor; provider profile updates validate and clear optional fields.",
+        "Timeline creation enforces course services and safe pagination, dispute filters handle cancelled resolutions, notification preferences are stored in one shared source, and order search works for clients as well as providers."
+      ],
+      "where": [
+        {
+          "label": "Client notifications",
+          "to": "/dashboard/notifications"
+        },
+        {
+          "label": "Provider notifications",
+          "to": "/dashboard/notifications"
+        },
+        {
+          "label": "Provider messages",
+          "to": "/dashboard/messages"
+        },
+        {
+          "label": "Provider finance",
+          "to": "/dashboard/finance"
+        },
+        {
+          "label": "Provider profile",
+          "to": "/dashboard/profile"
+        },
+        {
+          "label": "Provider verification",
+          "to": "/dashboard/verification"
+        },
+        {
+          "label": "Public service profile",
+          "to": "/service/:serviceId"
+        }
+      ],
+      "actors": [
+        "client",
+        "service_provider",
+        "service_provider_root",
+        "service_provider_rep",
+        "admin",
+        "super_admin",
+        "guest"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Notification service scoping",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/notification/notification.services.js"
+        },
+        {
+          "label": "Provider preferences helper",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/utils/providerPreferences.util.js"
+        },
+        {
+          "label": "Notification handlers",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/jobs/processors/notification.handlers/order/order.active.js"
+        },
+        {
+          "label": "Chat services",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/chat/chat.services.js"
+        },
+        {
+          "label": "Order refund logic",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/order/order.services.js"
+        },
+        {
+          "label": "Ledger breakdown",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/services/ledger.service.js"
+        },
+        {
+          "label": "Verification service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/verificationRequests/verificationRequest.services.js"
+        },
+        {
+          "label": "API regression tests",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/tests/routes/portalReview.e2e.test.js"
+        }
+      ]
+    },
+    {
       "id": "provider-portal-mobile-ready",
       "date": "2026-12-15",
       "type": "fix",
@@ -13,15 +220,37 @@
         "Dashboard action rows no longer clip on narrow screens, and the leftover centered-text rule that affected headings and forms is gone."
       ],
       "where": [
-        { "label": "Provider dashboard", "to": "/dashboard" },
-        { "label": "Orders", "to": "/dashboard/orders" },
-        { "label": "My Services", "to": "/dashboard/services" },
-        { "label": "Finance", "to": "/dashboard/finance" },
-        { "label": "Messages", "to": "/dashboard/messages" }
+        {
+          "label": "Provider dashboard",
+          "to": "/dashboard"
+        },
+        {
+          "label": "Orders",
+          "to": "/dashboard/orders"
+        },
+        {
+          "label": "My Services",
+          "to": "/dashboard/services"
+        },
+        {
+          "label": "Finance",
+          "to": "/dashboard/finance"
+        },
+        {
+          "label": "Messages",
+          "to": "/dashboard/messages"
+        }
       ],
-      "actors": ["service_provider", "service_provider_root", "service_provider_rep"],
+      "actors": [
+        "service_provider",
+        "service_provider_root",
+        "service_provider_rep"
+      ],
       "authors": [
-        { "name": "Germany Assist team", "url": "https://github.com/Germany-Assist" }
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
       ],
       "commit": "8671893",
       "sourceLinks": [
@@ -66,18 +295,49 @@
         "After publishing or editing a service, Go to Dashboard returns to the provider dashboard instead of a 404 page, and service editor load errors show a retry state instead of an empty wizard."
       ],
       "where": [
-        { "label": "My Services", "to": "/dashboard/services" },
-        { "label": "Service workspace", "to": "/dashboard/services/:serviceId" },
-        { "label": "Edit service", "to": "/dashboard/services/:serviceId/edit" },
-        { "label": "Service timelines", "to": "/dashboard/services/:serviceId/timelines" },
-        { "label": "Finance", "to": "/dashboard/finance" },
-        { "label": "Settings", "to": "/dashboard/settings" },
-        { "label": "Events", "to": "/dashboard/events" },
-        { "label": "Provider guide", "to": "/dashboard/guide" }
+        {
+          "label": "My Services",
+          "to": "/dashboard/services"
+        },
+        {
+          "label": "Service workspace",
+          "to": "/dashboard/services/:serviceId"
+        },
+        {
+          "label": "Edit service",
+          "to": "/dashboard/services/:serviceId/edit"
+        },
+        {
+          "label": "Service timelines",
+          "to": "/dashboard/services/:serviceId/timelines"
+        },
+        {
+          "label": "Finance",
+          "to": "/dashboard/finance"
+        },
+        {
+          "label": "Settings",
+          "to": "/dashboard/settings"
+        },
+        {
+          "label": "Events",
+          "to": "/dashboard/events"
+        },
+        {
+          "label": "Provider guide",
+          "to": "/dashboard/guide"
+        }
       ],
-      "actors": ["service_provider", "service_provider_root", "service_provider_rep"],
+      "actors": [
+        "service_provider",
+        "service_provider_root",
+        "service_provider_rep"
+      ],
       "authors": [
-        { "name": "Germany Assist team", "url": "https://github.com/Germany-Assist" }
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
       ],
       "commit": "8671893",
       "sourceLinks": [
@@ -127,12 +387,25 @@
         "The server returns created and existing counts per request, so the confirmation reflects what actually happened."
       ],
       "where": [
-        { "label": "Clients", "to": "/dashboard/clients" },
-        { "label": "Provider guide", "to": "/dashboard/guide" }
+        {
+          "label": "Clients",
+          "to": "/dashboard/clients"
+        },
+        {
+          "label": "Provider guide",
+          "to": "/dashboard/guide"
+        }
       ],
-      "actors": ["service_provider", "service_provider_root", "service_provider_rep"],
+      "actors": [
+        "service_provider",
+        "service_provider_root",
+        "service_provider_rep"
+      ],
       "authors": [
-        { "name": "Germany Assist team", "url": "https://github.com/Germany-Assist" }
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
       ],
       "commit": "8671893",
       "sourceLinks": [
@@ -163,12 +436,24 @@
         "The repository now ships a changelog skill and an eval gate. Every push to main must update the changelog before staging or production can deploy."
       ],
       "where": [
-        { "label": "Changelog in the admin dashboard", "to": "/dashboard/changelog" },
-        { "label": "Admin operations guide", "to": "/dashboard/documentation" }
+        {
+          "label": "Changelog in the admin dashboard",
+          "to": "/dashboard/changelog"
+        },
+        {
+          "label": "Admin operations guide",
+          "to": "/dashboard/documentation"
+        }
       ],
-      "actors": ["admin", "super_admin"],
+      "actors": [
+        "admin",
+        "super_admin"
+      ],
       "authors": [
-        { "name": "Germany Assist team", "url": "https://github.com/Germany-Assist" }
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
       ],
       "sourceLinks": [
         {
@@ -201,12 +486,23 @@
         "The deadline remains editable, so custom cut-off dates still work."
       ],
       "where": [
-        { "label": "Create a new service", "to": "/dashboard/services/new" },
-        { "label": "Edit an existing service", "to": "/dashboard/services/:serviceId/edit" }
+        {
+          "label": "Create a new service",
+          "to": "/dashboard/services/new"
+        },
+        {
+          "label": "Edit an existing service",
+          "to": "/dashboard/services/:serviceId/edit"
+        }
       ],
-      "actors": ["service_provider"],
+      "actors": [
+        "service_provider"
+      ],
       "authors": [
-        { "name": "Amr Imad", "url": "https://github.com/amr-imad" }
+        {
+          "name": "Amr Imad",
+          "url": "https://github.com/amr-imad"
+        }
       ],
       "commit": "0883a1d",
       "sourceLinks": [
@@ -232,12 +528,23 @@
         "Date, time and calendar controls were enlarged so they are easier to hit on smaller screens."
       ],
       "where": [
-        { "label": "Create a new service", "to": "/dashboard/services/new" },
-        { "label": "Edit an existing service", "to": "/dashboard/services/:serviceId/edit" }
+        {
+          "label": "Create a new service",
+          "to": "/dashboard/services/new"
+        },
+        {
+          "label": "Edit an existing service",
+          "to": "/dashboard/services/:serviceId/edit"
+        }
       ],
-      "actors": ["service_provider"],
+      "actors": [
+        "service_provider"
+      ],
       "authors": [
-        { "name": "Amr Imad", "url": "https://github.com/amr-imad" }
+        {
+          "name": "Amr Imad",
+          "url": "https://github.com/amr-imad"
+        }
       ],
       "commit": "242b332",
       "sourceLinks": [
@@ -264,12 +571,24 @@
         "The server validates the submitted sessions and stores them with the service."
       ],
       "where": [
-        { "label": "Create a new service", "to": "/dashboard/services/new" },
-        { "label": "Public service profile", "to": "/service/:serviceId" }
+        {
+          "label": "Create a new service",
+          "to": "/dashboard/services/new"
+        },
+        {
+          "label": "Public service profile",
+          "to": "/service/:serviceId"
+        }
       ],
-      "actors": ["service_provider", "client"],
+      "actors": [
+        "service_provider",
+        "client"
+      ],
       "authors": [
-        { "name": "Amr Imad", "url": "https://github.com/amr-imad" }
+        {
+          "name": "Amr Imad",
+          "url": "https://github.com/amr-imad"
+        }
       ],
       "commit": "8c78bf7",
       "sourceLinks": [
@@ -299,12 +618,23 @@
         "The provider orders page and order detail page show the same record before and after completion."
       ],
       "where": [
-        { "label": "Provider orders", "to": "/dashboard/orders" },
-        { "label": "Provider order detail", "to": "/dashboard/orders/:orderId" }
+        {
+          "label": "Provider orders",
+          "to": "/dashboard/orders"
+        },
+        {
+          "label": "Provider order detail",
+          "to": "/dashboard/orders/:orderId"
+        }
       ],
-      "actors": ["service_provider"],
+      "actors": [
+        "service_provider"
+      ],
       "authors": [
-        { "name": "Amr Imad", "url": "https://github.com/amr-imad" }
+        {
+          "name": "Amr Imad",
+          "url": "https://github.com/amr-imad"
+        }
       ],
       "commit": "82c68f7",
       "sourceLinks": [
@@ -330,12 +660,24 @@
         "Existing direct conversations continue to work as before."
       ],
       "where": [
-        { "label": "Public service profile", "to": "/service/:serviceId" },
-        { "label": "Provider messages", "to": "/dashboard/messages" }
+        {
+          "label": "Public service profile",
+          "to": "/service/:serviceId"
+        },
+        {
+          "label": "Provider messages",
+          "to": "/dashboard/messages"
+        }
       ],
-      "actors": ["client", "service_provider"],
+      "actors": [
+        "client",
+        "service_provider"
+      ],
       "authors": [
-        { "name": "Amr Imad", "url": "https://github.com/amr-imad" }
+        {
+          "name": "Amr Imad",
+          "url": "https://github.com/amr-imad"
+        }
       ],
       "commit": "18e7947",
       "sourceLinks": [
@@ -361,12 +703,24 @@
         "Guests keep the public marketing hero and service discovery view."
       ],
       "where": [
-        { "label": "Client home", "to": "/" },
-        { "label": "Client dashboard", "to": "/dashboard" }
+        {
+          "label": "Client home",
+          "to": "/"
+        },
+        {
+          "label": "Client dashboard",
+          "to": "/dashboard"
+        }
       ],
-      "actors": ["client", "guest"],
+      "actors": [
+        "client",
+        "guest"
+      ],
       "authors": [
-        { "name": "Amr Imad", "url": "https://github.com/amr-imad" }
+        {
+          "name": "Amr Imad",
+          "url": "https://github.com/amr-imad"
+        }
       ],
       "commit": "e130d9c",
       "sourceLinks": [
@@ -392,12 +746,24 @@
         "Filtering keeps pagination on the first page and exposes the active category in the address bar so it can be shared."
       ],
       "where": [
-        { "label": "Home discovery", "to": "/" },
-        { "label": "Services catalogue", "to": "/services" }
+        {
+          "label": "Home discovery",
+          "to": "/"
+        },
+        {
+          "label": "Services catalogue",
+          "to": "/services"
+        }
       ],
-      "actors": ["guest", "client"],
+      "actors": [
+        "guest",
+        "client"
+      ],
       "authors": [
-        { "name": "Amr Imad", "url": "https://github.com/amr-imad" }
+        {
+          "name": "Amr Imad",
+          "url": "https://github.com/amr-imad"
+        }
       ],
       "commit": "62e396b",
       "sourceLinks": [

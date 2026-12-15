@@ -5,6 +5,7 @@ import hashIdUtil from "../../../../utils/hashId.util.js";
 import { errorLogger } from "../../../../utils/loggers.js";
 import { orderStatusEmail } from "../../../../services/email/templates/orderStatusEmail.js";
 import emailQueue from "../../../../jobs/queues/email.queue.js";
+import { isProviderNotificationEnabled } from "../../../../utils/providerPreferences.util.js";
 
 // triggered only by worker to complete the order after the escrow
 
@@ -26,6 +27,10 @@ async function handleOrderCompleted({ orderId }) {
   }
 
   const hashedOrderId = hashIdUtil.hashIdEncode(orderId);
+  const notifyProvider = await isProviderNotificationEnabled(
+    order.ServiceProvider.id,
+    "orderUpdates",
+  );
 
   const providerMessage = `Successfully completed order ${hashedOrderId} of service "${order.Service.title}". Your money will be available to checkout shortly`;
 
@@ -68,22 +73,24 @@ async function handleOrderCompleted({ orderId }) {
       { transaction },
     );
 
-    const providerNotification = await db.Notification.create(
-      {
-        message: providerMessage,
-        url: "",
-        type: "info",
-        category: "orders",
-        title: "Order completed",
-        serviceProviderId: order.ServiceProvider.id,
-        metadata: {
-          serviceProviderId: order.ServiceProvider.id,
-          serviceId: order.Service.id,
-          orderId,
-        },
-      },
-      { transaction },
-    );
+    const providerNotification = notifyProvider
+      ? await db.Notification.create(
+          {
+            message: providerMessage,
+            url: "",
+            type: "info",
+            category: "orders",
+            title: "Order completed",
+            serviceProviderId: order.ServiceProvider.id,
+            metadata: {
+              serviceProviderId: order.ServiceProvider.id,
+              serviceId: order.Service.id,
+              orderId,
+            },
+          },
+          { transaction },
+        )
+      : null;
 
     await transaction.commit();
 
@@ -92,27 +99,34 @@ async function handleOrderCompleted({ orderId }) {
       message: userMessage,
     });
 
-    socketNotificationServices.sendSocketNotificationToProvider(
-      order.ServiceProvider.id,
-      {
-        id: hashIdUtil.hashIdEncode(providerNotification.id),
-        message: providerMessage,
-      },
-    );
+    if (providerNotification) {
+      socketNotificationServices.sendSocketNotificationToProvider(
+        order.ServiceProvider.id,
+        {
+          id: hashIdUtil.hashIdEncode(providerNotification.id),
+          message: providerMessage,
+        },
+      );
+    }
 
     // Queue emails
-    await Promise.all([
-      emailQueue.add("sendEmail", {
-        to: order.ServiceProvider.email,
-        subject: "Order Successfully Completed - Germany Assist",
-        html: providerEmailHtml,
-      }),
+    const emails = [
       emailQueue.add("sendEmail", {
         to: order.User.email,
         subject: "Your Order Has Been Completed - Germany Assist",
         html: userEmailHtml,
       }),
-    ]);
+    ];
+    if (notifyProvider && order.ServiceProvider.email) {
+      emails.push(
+        emailQueue.add("sendEmail", {
+          to: order.ServiceProvider.email,
+          subject: "Order Successfully Completed - Germany Assist",
+          html: providerEmailHtml,
+        }),
+      );
+    }
+    await Promise.all(emails);
     } catch (externalError) {
     if (transaction && !transaction.finished) {
       await transaction.rollback();

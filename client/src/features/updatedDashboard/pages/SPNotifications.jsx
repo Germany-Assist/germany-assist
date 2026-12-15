@@ -32,6 +32,7 @@ import {
   updateProviderSettings,
 } from "../../../api/providerPortalApi";
 import { useT } from "../../../i18n";
+import { useProfile } from "../../../contexts/ProfileContext";
 import {
   PageHeader,
   Card,
@@ -454,6 +455,7 @@ function NotificationCard({
 export default function SPNotifications() {
   const t = useT();
   const navigate = useNavigate();
+  const { setProfile } = useProfile();
   const { snack, showSnack } = useSnack();
   const [notifications, setNotifications] = useState([]);
   const [meta, setMeta] = useState({ total: 0, pages: 1 });
@@ -581,9 +583,24 @@ export default function SPNotifications() {
     return items;
   }, [readFilter, categories, period, t]);
 
+  const adjustProfileUnread = (delta) => {
+    setProfile((current) =>
+      current
+        ? {
+            ...current,
+            unReadNotifications: Math.max(
+              0,
+              (Number(current.unReadNotifications) || 0) + delta,
+            ),
+          }
+        : current,
+    );
+  };
+
   const markAll = async () => {
     try {
       await markAllNotificationsAsRead();
+      adjustProfileUnread(-(Number(unread) || 0));
       await load();
       showSnack(t("provider.notifications.allRead"));
     } catch (err) {
@@ -610,6 +627,7 @@ export default function SPNotifications() {
           unread: Math.max(0, current.unread + (isRead ? -1 : 1)),
         };
       });
+      adjustProfileUnread(isRead ? -1 : 1);
       return true;
     } catch (err) {
       showSnack(errorText(err, t), "error");

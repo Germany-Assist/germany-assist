@@ -1,15 +1,7 @@
 import db from "../../database/index.js";
 import { AppError } from "../../utils/error.class.js";
 import totpUtil from "../../utils/totp.util.js";
-
-const DEFAULT_PREFERENCES = {
-  disputeAlerts: true,
-  orderUpdates: true,
-  payoutNotifications: true,
-  verificationReminders: true,
-  clientMessages: true,
-  performanceReports: false,
-};
+import { DEFAULT_PROVIDER_PREFERENCES as DEFAULT_PREFERENCES } from "../../utils/providerPreferences.util.js";
 
 async function getOrCreate(serviceProviderId) {
   let setting = await db.ProviderSetting.findOne({
@@ -107,6 +99,14 @@ export async function updateSecurity(serviceProviderId, _payload = {}) {
 
 export async function setupTwoFactor(serviceProviderId) {
   const setting = await getOrCreate(serviceProviderId);
+  if (setting.twoFactorEnabled) {
+    throw new AppError(
+      409,
+      "Two-factor authentication is already enabled. Disable it with a current code before setting it up again.",
+      true,
+      "Two-factor authentication is already enabled",
+    );
+  }
   const provider = await db.ServiceProvider.findByPk(serviceProviderId, {
     attributes: ["id", "email", "name"],
   });

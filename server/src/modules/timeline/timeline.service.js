@@ -95,6 +95,14 @@ async function createNewTimeline(providerId, body) {
       false,
       "unauthorized attempt",
     );
+  if (authorize.type !== "timeline") {
+    throw new AppError(
+      409,
+      "Only course services can have timelines",
+      true,
+      "Only course services can have timelines",
+    );
+  }
 
   const result = await timelineRepository.createNewTimeline(data);
 

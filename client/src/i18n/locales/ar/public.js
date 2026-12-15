@@ -641,6 +641,8 @@ const messages = {
   "public.provider.badgesAria": "الشارات الموثقة",
   "public.provider.qualificationBadge": "مؤهل",
   "public.provider.performanceBadge": "أداء",
+  "public.events.savedNoEmail": "تم حفظ تسجيلك للبريد {email}، لكن تعذر إرسال بريد التأكيد. تواصل مع الدعم إذا كنت بحاجة إلى رابط الانضمام.",
+  "public.provider.loadErrorTitle": "الملف غير متاح",
 };
 
 export default messages;

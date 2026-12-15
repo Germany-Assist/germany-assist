@@ -25,6 +25,7 @@ import {
   serviceProviderGetAllOrders,
 } from "../../../api/serviceProviderApis";
 import ShareSheet from "../../../components/ui/ShareSheet";
+import { useProfile } from "../../../contexts/ProfileContext";
 import TimelineCreateModal from "../TimelineCreateModal";
 import PLACEHOLDER from "../../../assets/placeholders/placeholder.png";
 import { useLanguage, useT } from "../../../i18n";
@@ -110,6 +111,7 @@ const orderStatus = (order) => {
 
 export default function ServiceWorkspace() {
   const t = useT();
+  const { profile } = useProfile();
   const { language } = useLanguage();
   const { serviceId } = useParams();
   const { snack, showSnack } = useSnack();
@@ -397,18 +399,19 @@ export default function ServiceWorkspace() {
                 </Button>
               </Link>
             )}
-            {service.status === "approved" && (
-              <Button
-                variant="ghost"
-                icon={service.isPaused ? PlayCircle : PauseCircle}
-                loading={busy === "pause"}
-                onClick={togglePause}
-              >
-                {service.isPaused
-                  ? t("provider.workspace.resume")
-                  : t("provider.workspace.pause")}
-              </Button>
-            )}
+            {service.status === "approved" &&
+              profile?.role === "service_provider_root" && (
+                <Button
+                  variant="ghost"
+                  icon={service.isPaused ? PlayCircle : PauseCircle}
+                  loading={busy === "pause"}
+                  onClick={togglePause}
+                >
+                  {service.isPaused
+                    ? t("provider.workspace.resume")
+                    : t("provider.workspace.pause")}
+                </Button>
+              )}
           </>
         }
       />

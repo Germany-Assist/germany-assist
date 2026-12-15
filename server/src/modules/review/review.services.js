@@ -1,9 +1,14 @@
+import { Op } from "sequelize";
 import db from "../../database/index.js";
 import { AppError } from "../../utils/error.class.js";
 
 export async function canReview(userId, serviceId) {
   const can = await db.Order.findOne({
-    where: { userId: userId, serviceId: serviceId },
+    where: {
+      userId,
+      serviceId,
+      status: { [Op.in]: ["active", "pending_completion", "completed"] },
+    },
   });
   if (!can)
     throw new AppError(
@@ -35,6 +40,18 @@ export const getReviewForUser = async (serviceId, userId) => {
 };
 export const createReview = async (data, t) => {
   const { body, rating, serviceId, userId } = data;
+  const existing = await db.Review.findOne({
+    where: { userId, serviceId },
+    transaction: t,
+  });
+  if (existing) {
+    throw new AppError(
+      409,
+      "You have already reviewed this service",
+      true,
+      "You can only review a service once. Edit your existing review instead."
+    );
+  }
   return await db.Review.create(
     {
       body,

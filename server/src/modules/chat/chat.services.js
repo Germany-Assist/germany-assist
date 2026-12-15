@@ -1,4 +1,5 @@
 import db from "../../database/index.js";
+import { sequelize } from "../../configs/database.js";
 import { AppError } from "../../utils/error.class.js";
 import { v4 as uuidv4 } from "uuid";
 import { Op } from "sequelize";
@@ -11,6 +12,9 @@ import {
 } from "../../utils/attachment.util.js";
 import { maskContactInfo } from "../../utils/contactMask.util.js";
 import { SERVICES_STATUS } from "../../configs/constants.js";
+import socketNotificationServices from "../../sockets/services/notificationService.js";
+import { isProviderNotificationEnabled } from "../../utils/providerPreferences.util.js";
+import { errorLogger } from "../../utils/loggers.js";
 
 const PROVIDER_ROLES = ["service_provider_root", "service_provider_rep"];
 
@@ -336,6 +340,9 @@ export async function getConversation(conversationId, userId) {
   }
   if (chat.context === "timeline") {
     await syncTimelineParticipants(chat);
+    if (!isParticipant(chat, userId)) {
+      throw new AppError(403, "Forbidden", true, "Forbidden");
+    }
   }
   const plain = chat.toJSON();
   const others = await participantsWithProfiles(plain, userId);
@@ -371,6 +378,35 @@ export async function getConversation(conversationId, userId) {
   };
 }
 
+async function resolveProviderUserIds(serviceProviderId) {
+  if (!serviceProviderId) return [];
+  const rows = await db.UserRole.findAll({
+    where: {
+      relatedId: serviceProviderId,
+      role: { [Op.in]: PROVIDER_ROLES },
+    },
+    attributes: ["userId", "role"],
+    order: [["role", "ASC"]],
+  });
+  return [
+    ...new Set(
+      rows
+        .map((row) => Number(row.userId))
+        .filter((id) => Number.isInteger(id) && id > 0),
+    ),
+  ];
+}
+
+function participantMap(ids) {
+  const now = Date.now().toString();
+  return Object.fromEntries(
+    [...new Set(ids.map(Number).filter(Boolean))].map((id) => [
+      id,
+      { lastFetch: now, lastUpdated: now },
+    ]),
+  );
+}
+
 export async function startConversation(userId, otherUserId) {
   if (!otherUserId || Number(otherUserId) === Number(userId)) {
     throw new AppError(422, "Invalid participant", true, "Invalid participant");
@@ -391,6 +427,8 @@ export async function startConversation(userId, otherUserId) {
       "Invalid conversation target",
     );
   }
+  const providerUserIds = await resolveProviderUserIds(targetRole.relatedId);
+  const expectedParticipants = participantMap([userId, ...providerUserIds]);
   // Keep the bare provider DM separate from service-linked enquiries: a
   // service thread carries serviceId and must never be reused as a generic DM.
   let chat = await db.Chat.findOne({
@@ -407,17 +445,19 @@ export async function startConversation(userId, otherUserId) {
   if (!chat) {
     chat = await db.Chat.create({
       conversation: [],
-      participants: {
-        [userId]: {
-          lastFetch: Date.now().toString(),
-          lastUpdated: Date.now().toString(),
-        },
-        [otherUserId]: {
-          lastFetch: Date.now().toString(),
-          lastUpdated: Date.now().toString(),
-        },
-      },
+      participants: expectedParticipants,
     });
+  } else {
+    const participants = { ...(chat.participants || {}) };
+    const now = Date.now().toString();
+    let changed = false;
+    Object.keys(expectedParticipants).forEach((id) => {
+      if (!participants[id]) {
+        participants[id] = { lastFetch: now, lastUpdated: now };
+        changed = true;
+      }
+    });
+    if (changed) await chat.update({ participants });
   }
   return getConversation(chat.id, userId);
 }
@@ -460,8 +500,10 @@ export async function startServiceConversation(userId, serviceId) {
     );
   }
 
-  const providerUserId = await resolveProviderRoot(service.serviceProviderId);
-  if (!providerUserId) {
+  const providerUserIds = await resolveProviderUserIds(
+    service.serviceProviderId,
+  );
+  if (providerUserIds.length === 0) {
     throw new AppError(
       404,
       "The provider is not available for this service",
@@ -470,7 +512,7 @@ export async function startServiceConversation(userId, serviceId) {
     );
   }
   // A provider can never be a client of its own service enquiry.
-  if (Number(providerUserId) === Number(userId)) {
+  if (providerUserIds.includes(Number(userId))) {
     throw new AppError(
       403,
       "Providers cannot start an enquiry about their own service",
@@ -504,45 +546,23 @@ export async function startServiceConversation(userId, serviceId) {
       serviceId: service.id,
       orderId: null,
       conversation: [],
-      participants: {
-        [userId]: {
-          lastFetch: Date.now().toString(),
-          lastUpdated: Date.now().toString(),
-        },
-        [providerUserId]: {
-          lastFetch: Date.now().toString(),
-          lastUpdated: Date.now().toString(),
-        },
-      },
+      participants: participantMap([userId, ...providerUserIds]),
     });
-  } else if (!isParticipant(chat, providerUserId)) {
-    // The provider's root account can change over time. Keep the client's
-    // existing thread but make sure the current root can answer it.
+  } else {
+    // The provider's team can change over time. Keep the client's existing
+    // thread but make sure the whole provider team can answer it.
+    const participants = { ...(chat.participants || {}) };
     const now = Date.now().toString();
-    await chat.update({
-      participants: {
-        ...(chat.participants || {}),
-        [providerUserId]: { lastFetch: now, lastUpdated: now },
-      },
+    let changed = false;
+    providerUserIds.forEach((id) => {
+      if (!participants[String(id)]) {
+        participants[String(id)] = { lastFetch: now, lastUpdated: now };
+        changed = true;
+      }
     });
+    if (changed) await chat.update({ participants });
   }
   return getConversation(chat.id, userId);
-}
-
-async function resolveProviderRoot(serviceProviderId) {
-  const root = await db.UserRole.findOne({
-    where: {
-      relatedId: serviceProviderId,
-      role: { [Op.in]: PROVIDER_ROLES },
-    },
-    order: [["role", "ASC"]],
-    attributes: ["userId"],
-  });
-  return root?.userId || null;
-}
-
-async function resolveProviderContact(order) {
-  return resolveProviderRoot(order.serviceProviderId);
 }
 
 async function userBelongsToProvider(userId, serviceProviderId) {
@@ -571,10 +591,10 @@ export async function startOrderConversation(userId, orderId) {
     throw new AppError(403, "Forbidden", true, "Forbidden");
   }
 
-  const otherUserId = isClient
-    ? await resolveProviderContact(order)
-    : order.userId;
-  if (!otherUserId) {
+  const providerUserIds = await resolveProviderUserIds(
+    order.serviceProviderId,
+  );
+  if (providerUserIds.length === 0) {
     throw new AppError(
       404,
       "The other party is not available for this order",
@@ -582,6 +602,7 @@ export async function startOrderConversation(userId, orderId) {
       "The other party is not available for this order",
     );
   }
+  const expectedIds = [order.userId, ...providerUserIds];
 
   let chat = await db.Chat.findOne({
     where: { orderId: order.id },
@@ -594,30 +615,18 @@ export async function startOrderConversation(userId, orderId) {
       orderId: order.id,
       context: "order",
       conversation: [],
-      participants: {
-        [userId]: {
-          lastFetch: Date.now().toString(),
-          lastUpdated: Date.now().toString(),
-        },
-        [otherUserId]: {
-          lastFetch: Date.now().toString(),
-          lastUpdated: Date.now().toString(),
-        },
-      },
+      participants: participantMap(expectedIds),
     });
-  } else if (!isParticipant(chat, userId) || !isParticipant(chat, otherUserId)) {
-    const participants = {
-      ...(chat.participants || {}),
-      [userId]: {
-        lastFetch: Date.now().toString(),
-        lastUpdated: Date.now().toString(),
-      },
-      [otherUserId]: {
-        lastFetch: Date.now().toString(),
-        lastUpdated: Date.now().toString(),
-      },
-    };
-    await chat.update({ participants, context: "order" });
+  } else {
+    // Keep the buyer and the current provider team in sync; any departed team
+    // member should lose access to the order thread.
+    const participants = participantMap(expectedIds);
+    const currentKeys = Object.keys(chat.participants || {});
+    const expectedKeys = Object.keys(participants);
+    const changed =
+      currentKeys.length !== expectedKeys.length ||
+      expectedKeys.some((key) => !isParticipant(chat, key));
+    if (changed) await chat.update({ participants, context: "order" });
   }
   return getConversation(chat.id, userId);
 }
@@ -658,9 +667,18 @@ async function syncTimelineParticipants(chat) {
     chat.timelineId,
     timeline.Service.serviceProviderId,
   );
-  const participants = { ...(chat.participants || {}) };
+  const allowed = new Set(ids.map(String));
+  const participants = {};
   const now = Date.now().toString();
   let changed = false;
+  for (const [key, value] of Object.entries(chat.participants || {})) {
+    if (allowed.has(String(key))) {
+      participants[key] = value;
+    } else {
+      // Members who left the cohort (cancelled/refunded) lose chat access.
+      changed = true;
+    }
+  }
   for (const id of ids) {
     if (!participants[String(id)]) {
       participants[String(id)] = { lastFetch: now, lastUpdated: now };
@@ -739,6 +757,9 @@ export async function sendMessage(conversationId, userId, body, files = []) {
   if (!chat) {
     throw new AppError(404, "Conversation not found", true, "Conversation not found");
   }
+  if (chat.context === "timeline") {
+    await syncTimelineParticipants(chat);
+  }
   if (!isParticipant(chat, userId)) {
     throw new AppError(403, "Forbidden", true, "Forbidden");
   }
@@ -765,8 +786,33 @@ export async function sendMessage(conversationId, userId, body, files = []) {
     ...(masked.masked ? { masked: true } : {}),
     ...(attachments.length ? { attachments } : {}),
   };
-  const conversation = Array.isArray(chat.conversation) ? chat.conversation : [];
-  await chat.update({ conversation: [...conversation, message] });
+  // Append under a row lock so concurrent sends and read receipts cannot
+  // overwrite each other's JSONB conversation array.
+  const t = await sequelize.transaction();
+  try {
+    const locked = await db.Chat.findByPk(chat.id, {
+      transaction: t,
+      lock: t.LOCK.UPDATE,
+    });
+    const conversation = Array.isArray(locked.conversation)
+      ? locked.conversation
+      : [];
+    await locked.update(
+      { conversation: [...conversation, message] },
+      { transaction: t },
+    );
+    await t.commit();
+  } catch (error) {
+    if (!t.finished) await t.rollback();
+    throw error;
+  }
+
+  await notifyProvidersAboutClientMessage({
+    chat,
+    senderId: userId,
+    body: masked.text,
+    attachments,
+  });
 
   // Track the first provider reply per order for response-time badges.
   if (chat.orderId) {
@@ -783,18 +829,109 @@ export async function sendMessage(conversationId, userId, body, files = []) {
   return serializeMessage(message);
 }
 
+/**
+ * When a client writes in a thread, providers with clientMessages enabled get
+ * an inbox item and a live socket push. Failures are logged and never block
+ * the message itself.
+ */
+async function notifyProvidersAboutClientMessage({
+  chat,
+  senderId,
+  body,
+  attachments = [],
+}) {
+  try {
+    const senderRole = await db.UserRole.findOne({
+      where: { userId: senderId },
+      attributes: ["role"],
+    });
+    if (senderRole?.role !== "client") return;
+
+    const otherIds = Object.keys(chat.participants || {})
+      .map(Number)
+      .filter((id) => id && id !== Number(senderId));
+    if (otherIds.length === 0) return;
+
+    const providerRoles = await db.UserRole.findAll({
+      where: {
+        userId: { [Op.in]: otherIds },
+        role: { [Op.in]: PROVIDER_ROLES },
+      },
+      attributes: ["userId", "relatedId"],
+    });
+    const providerIds = [
+      ...new Set(
+        providerRoles
+          .map((row) => Number(row.relatedId))
+          .filter((id) => Number.isInteger(id) && id > 0),
+      ),
+    ];
+
+    const preview = body
+      ? body.slice(0, 140)
+      : attachments.length === 1
+        ? `Attachment: ${attachments[0].name || "file"}`
+        : `${attachments.length} attachments`;
+    const conversationTitle = chat.context === "order" ? "Order message" : "New message";
+
+    for (const serviceProviderId of providerIds) {
+      const enabled = await isProviderNotificationEnabled(
+        serviceProviderId,
+        "clientMessages",
+      );
+      if (!enabled) continue;
+      const notification = await db.Notification.create({
+        serviceProviderId,
+        title: conversationTitle,
+        message: preview,
+        url: `/dashboard/messages?conversation=${chat.id}`,
+        type: "info",
+        category: "system",
+        tag: "message",
+        metadata: { conversationId: chat.id, chatId: chat.id },
+      });
+      socketNotificationServices.sendSocketNotificationToProvider(
+        serviceProviderId,
+        {
+          id: hashIdUtil.hashIdEncode(notification.id),
+          title: conversationTitle,
+          message: preview,
+        },
+      );
+    }
+  } catch (error) {
+    errorLogger("Failed to notify provider about a client message:", error);
+  }
+}
+
 export async function markSeen(conversationId, userId) {
   const chat = await db.Chat.findOne({ where: { id: conversationId } });
   if (!chat) {
     throw new AppError(404, "Conversation not found", true, "Conversation not found");
   }
+  if (chat.context === "timeline") {
+    await syncTimelineParticipants(chat);
+  }
   if (!isParticipant(chat, userId)) {
     throw new AppError(403, "Forbidden", true, "Forbidden");
   }
-  const conversation = (chat.conversation || []).map((message) =>
-    Number(message.senderId) !== Number(userId) ? { ...message, seen: true } : message,
-  );
-  await chat.update({ conversation });
+  const t = await sequelize.transaction();
+  try {
+    const locked = await db.Chat.findByPk(chat.id, {
+      transaction: t,
+      lock: t.LOCK.UPDATE,
+    });
+    const conversation = (locked.conversation || []).map((message) =>
+      Number(message.senderId) !== Number(userId)
+        ? { ...message, seen: true }
+        : message,
+    );
+    await locked.update({ conversation }, { transaction: t });
+    await t.commit();
+  } catch (error) {
+    if (!t.finished) await t.rollback();
+    throw error;
+  }
   return { success: true };
 }
 

@@ -49,8 +49,8 @@ userRouter.get("/admin/all", jwt.authenticateJwt, userControllers.getAllUsers);
 // update user profile image
 userRouter.post(
   "/profile/image",
-  multerUpload.single("image"),
   jwt.authenticateJwt,
+  multerUpload.single("image"),
   userControllers.updateImage,
 );
 

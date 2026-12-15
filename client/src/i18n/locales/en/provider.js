@@ -216,10 +216,10 @@ const messages = {
   "provider.messages.attachmentPreviewMany": "{count} attachments",
   "provider.messages.attach": "Attach file",
   "provider.messages.attachHint":
-    "Attach up to {count} files, 10 MB each. Images, PDFs and documents are supported.",
+    "Attach up to {count} files, 5 MB each. Images, PDFs and documents are supported.",
   "provider.messages.removeAttachment": "Remove {name}",
   "provider.messages.tooManyFiles": "You can attach up to {count} files.",
-  "provider.messages.fileTooLarge": "{name} is larger than 10 MB.",
+  "provider.messages.fileTooLarge": "{name} is larger than 5 MB.",
 
   // Notifications
   "provider.notifications.subtitle":
@@ -296,9 +296,9 @@ const messages = {
     "Document expiry and re-upload requests.",
   "provider.pref.clientMessages": "Client messages",
   "provider.pref.clientMessagesHint": "New messages from your clients.",
-  "provider.pref.performanceReports": "Performance reports",
+  "provider.pref.performanceReports": "Badge updates",
   "provider.pref.performanceReportsHint":
-    "Weekly summary of your service performance.",
+    "When your profile earns a quality badge.",
 
   // Orders
   "provider.orders.subtitle":
@@ -322,7 +322,7 @@ const messages = {
     "You are about to mark {service} as delivered for {client}.",
   "provider.orders.noteLabel": "Delivery note (optional)",
   "provider.orders.noteHint":
-    "If a conversation with this client exists, the note is sent as a chat message before the order is marked delivered.",
+    "The note is posted in the order conversation before the order is marked delivered.",
   "provider.orders.notePlaceholder":
     "What did you deliver? Add links or next steps for the client.",
   "provider.orders.confirmDelivery": "Confirm delivery",
@@ -665,10 +665,10 @@ const messages = {
   "provider.disputes.sendResponse": "Send response",
   "provider.disputes.attachmentsLabel": "Evidence (optional)",
   "provider.disputes.attachmentsHint":
-    "Attach up to {count} images, videos or documents (max 10 MB each).",
+    "Attach up to {count} images, videos or documents (max 5 MB each).",
   "provider.disputes.attach": "Attach media",
   "provider.disputes.removeAttachment": "Remove {name}",
-  "provider.disputes.fileTooLarge": "{name} is larger than 10 MB.",
+  "provider.disputes.fileTooLarge": "{name} is larger than 5 MB.",
   "provider.disputes.tooManyFiles": "You can attach at most {count} files.",
   "provider.disputes.attachmentFallback": "Attachment",
 
@@ -1082,7 +1082,7 @@ const messages = {
     "You can submit a category request before your identity is approved — both can be sent together. For a category, choose the credential you are submitting. An admin approves your identity request before the category, so the category waits in review. Every category request is a main category; there is no secondary category.",
   "provider.docs.verification.s3Title": "Submit and track.",
   "provider.docs.verification.s3Text":
-    "Submit for review. The status and any reviewer note appear on the request; if changes are requested, upload a replacement. You also receive an in-app notification and an email when a decision is made.",
+    "Submit for review. While a request is pending or approved it cannot be submitted again; after a rejection you can send a fresh request, and a reviewer request for changes lets you upload a replacement. The status and any reviewer note appear on the request, and decisions notify you in-app and by email.",
   "provider.docs.verification.note":
     "Badges are awarded automatically when the matching credential is approved; you cannot request a badge separately.",
 
@@ -1103,7 +1103,7 @@ const messages = {
     "Send the listing for review from the final step. The Germany Assist team checks it before it appears in search. If validation fails, the editor shows the message returned by the server.",
   "provider.docs.services.s5Title": "Run it day to day.",
   "provider.docs.services.s5Text":
-    "From My Services you can edit, pause, resume or share a listing. Archived listings are read-only; a rejected listing shows the reason to fix.",
+    "From My Services you can edit and share a listing; the owner account can also pause and resume it. Archived listings are read-only, and a rejected listing shows the reason to fix.",
   "provider.docs.services.note":
     "The first image is the cover, and media changes are saved when you submit. The meeting link applies to one-time services; course cohorts carry their own timetables.",
 
@@ -1181,7 +1181,7 @@ const messages = {
     "Clients see this page before they book, so keep the business details current.",
   "provider.docs.profile.s1Title": "Edit the essentials.",
   "provider.docs.profile.s1Text":
-    "Select Edit profile, add or change your profile photo, and update display name, bio, email, phone and provider type.",
+    "Select Edit profile, add or change your profile photo, and update display name, bio, email, phone and provider type. Clearing an optional field removes it from your public profile.",
   "provider.docs.profile.s2Title": "Complete the legal entity.",
   "provider.docs.profile.s2Text":
     "Add registered legal name, registration number, VAT ID, city, country, timezone and registered address.",
@@ -1199,7 +1199,7 @@ const messages = {
     "Set up the authenticator app, enter the six-digit code and store the recovery codes.",
   "provider.docs.settings.s2Title": "Choose your alerts.",
   "provider.docs.settings.s2Text":
-    "Six switches cover disputes, orders, payouts, verification, messages and performance. Each change saves immediately.",
+    "Six switches filter your provider alerts: disputes, orders, payouts, verification, client messages and badge updates. Turning a type off stops new provider notifications and emails of that type; existing alerts stay in your feed.",
   "provider.docs.settings.s3Title": "Set payout details and region.",
   "provider.docs.settings.s3Text":
     "Save account holder, bank and IBAN under Payment & Billing; set interface language and timezone under Language & Region.",
@@ -1499,7 +1499,7 @@ const messages = {
   "provider.docs.clients.s2Text": "Copy each personal link from the result dialog and send it to the client yourself. Share your general signup link or QR code for anyone to join.",
   "provider.docs.clients.s3Title": "Track signups.",
   "provider.docs.clients.s3Text": "The table shows which links were created, which clients signed up and which invites were revoked. You can create a new code for a pending invite.",
-  "provider.docs.clients.note": "Only accepted invites count as clients. Revoked links no longer work.",
+  "provider.docs.clients.note": "Only accepted invites count as clients. Revoked links no longer work, and an email invitation can only be accepted by an account using that email address.",
   "provider.docs.events.title": "Create and manage events",
   "provider.docs.events.summary": "Publish free live sessions and manage the ones your practice created.",
   "provider.docs.events.s1Title": "Create an event.",
@@ -1518,6 +1518,26 @@ const messages = {
   "provider.docs.timeline.s3Title": "Archive a timeline.",
   "provider.docs.timeline.s3Text": "Use Archive on a timeline card to move it to Previous. Enrolled members keep access to its updates and cohort chat.",
   "provider.docs.timeline.note": "Cohort dates are set from the timeline dialog; edit the course listing itself from My Services.",
+  "provider.dashboard.totalOrders": "Total orders",
+  "provider.orderDetail.loadErrorTitle": "We could not load this order",
+  "provider.orderDetail.loadErrorText": "Check your connection and try again.",
+  "provider.orderDetail.optionLabel": "Package / cohort",
+  "provider.orderDetail.cohortDates": "Cohort dates",
+  "provider.verification.alreadyApproved": "This verification is already approved. You do not need to submit it again.",
+  "provider.verification.alreadyPending": "This verification is already under review. Wait for the reviewer before sending it again.",
+  "provider.profile.loadErrorTitle": "Profile unavailable",
+  "provider.profile.emailInvalid": "Enter a valid email address.",
+  "provider.profile.bioLength": "Bio must be between 10 and 600 characters.",
+  "provider.messages.cohortChat": "Cohort chat",
+  "provider.messages.cohortChatHint": "This conversation is the shared chat for an enrolled course cohort. Everyone enrolled in the cohort can read and write here.",
+  "provider.messages.orderContext.service": "Service",
+  "provider.messages.orderContext.timeline": "Timeline",
+  "provider.messages.orderContext.oneTime": "One-time",
+  "provider.messages.orderContext.provider": "Provider: {name}",
+  "provider.messages.orderContext.client": "Client: {name}",
+  "provider.settings.codeOrRecoveryInvalid": "Enter the 6-digit authenticator code or a recovery code like ABCDE-12345.",
+  "provider.settings.twoFactorOwnerOnly": "Only the provider owner account can set up or disable two-factor authentication for this team.",
+  "provider.settings.payoutOwnerOnly": "Only the provider owner account can view or change payout details.",
 };
 
 export default messages;

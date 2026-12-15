@@ -6,10 +6,12 @@ import hashIdUtil from "../../../../utils/hashId.util.js";
 import { successfulPaymentEmail } from "../../../../services/email/templates/successfulPayment.js";
 import emailQueue from "../../../../jobs/queues/email.queue.js";
 import { errorLogger } from "../../../../utils/loggers.js";
+import { isProviderNotificationEnabled } from "../../../../utils/providerPreferences.util.js";
 
 // triggered on successful payment
 async function handleOrderActive(data) {
   const {
+    orderId,
     serviceId,
     userId,
     serviceProviderId,
@@ -17,6 +19,10 @@ async function handleOrderActive(data) {
     relatedId,
     amount,
   } = data;
+  const notifyProvider = await isProviderNotificationEnabled(
+    serviceProviderId,
+    "orderUpdates",
+  );
 
   // 1 Fetch data outside transaction
   const [user, service] = await Promise.all([
@@ -50,6 +56,7 @@ async function handleOrderActive(data) {
         title: "Payment confirmed",
         userId: userId,
         metadata: {
+          ...(orderId ? { orderId } : {}),
           serviceProviderId,
           serviceId: service.id,
           relatedId,
@@ -58,22 +65,25 @@ async function handleOrderActive(data) {
       { transaction },
     );
 
-    const providerNotification = await db.Notification.create(
-      {
-        message: providerMessage,
-        url: "",
-        type: "info",
-        category: "orders",
-        title: "Payment confirmed",
-        serviceProviderId: serviceProviderId,
-        metadata: {
-          serviceProviderId,
-          serviceId: service.id,
-          relatedId,
-        },
-      },
-      { transaction },
-    );
+    const providerNotification = notifyProvider
+      ? await db.Notification.create(
+          {
+            message: providerMessage,
+            url: "",
+            type: "info",
+            category: "orders",
+            title: "Payment confirmed",
+            serviceProviderId: serviceProviderId,
+            metadata: {
+              ...(orderId ? { orderId } : {}),
+              serviceProviderId,
+              serviceId: service.id,
+              relatedId,
+            },
+          },
+          { transaction },
+        )
+      : null;
 
     await transaction.commit();
 
@@ -83,13 +93,15 @@ async function handleOrderActive(data) {
       message: userMessage,
     });
 
-    socketNotificationServices.sendSocketNotificationToProvider(
-      serviceProviderId,
-      {
-        id: hashIdUtil.hashIdEncode(providerNotification.id),
-        message: providerMessage,
-      },
-    );
+    if (providerNotification) {
+      socketNotificationServices.sendSocketNotificationToProvider(
+        serviceProviderId,
+        {
+          id: hashIdUtil.hashIdEncode(providerNotification.id),
+          message: providerMessage,
+        },
+      );
+    }
 
     // email template
     const html = successfulPaymentEmail({
@@ -102,18 +114,23 @@ async function handleOrderActive(data) {
     });
 
     // Queue emails in parallel
-    await Promise.all([
-      emailQueue.add("sendEmail", {
-        to: service.ServiceProvider?.email,
-        subject: "Successful Purchase from Germany-Assist",
-        html,
-      }),
+    const emails = [
       emailQueue.add("sendEmail", {
         to: user.email,
         subject: "Successful Purchase from Germany-Assist",
         html,
       }),
-    ]);
+    ];
+    if (notifyProvider && service.ServiceProvider?.email) {
+      emails.push(
+        emailQueue.add("sendEmail", {
+          to: service.ServiceProvider.email,
+          subject: "Successful Purchase from Germany-Assist",
+          html,
+        }),
+      );
+    }
+    await Promise.all(emails);
   } catch (externalError) {
     if (transaction && !transaction.finished) {
       await transaction.rollback();

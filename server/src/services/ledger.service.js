@@ -285,6 +285,43 @@ export async function applyCreditToOrder(order, transaction = null) {
   );
 }
 
+/**
+ * Splits an order's checkout into the cash part charged to the card and the
+ * account credit consumed. Legacy orders without ledger rows fall back to the
+ * full order amount as cash so refunds keep working for old data.
+ */
+export async function getOrderCheckoutBreakdown(
+  order,
+  transaction = null,
+) {
+  if (!order) return { cardEuros: 0, creditEuros: 0, totalEuros: 0 };
+  const entries = await db.LedgerEntry.findAll({
+    where: {
+      orderId: order.id,
+      kind: { [Op.in]: ["order_payment", "credit_applied"] },
+    },
+    attributes: ["kind", "amount"],
+    transaction,
+  });
+  if (entries.length === 0) {
+    // Orders created before the ledger have no checkout rows; order.amount is
+    // stored in cents there, matching the legacy refund behaviour.
+    const legacyEuros = toAmount(Math.round(Number(order.amount) || 0) / 100);
+    return { cardEuros: legacyEuros, creditEuros: 0, totalEuros: legacyEuros };
+  }
+  let cardEuros = 0;
+  let creditEuros = 0;
+  for (const entry of entries) {
+    const value = Math.abs(Number(entry.amount) || 0);
+    if (entry.kind === "order_payment") cardEuros += value;
+    else if (entry.kind === "credit_applied") creditEuros += value;
+  }
+  cardEuros = toAmount(cardEuros);
+  creditEuros = toAmount(creditEuros);
+  const totalEuros = toAmount(cardEuros + creditEuros);
+  return { cardEuros, creditEuros, totalEuros };
+}
+
 export async function recordProviderEarning(
   { order, netCents, reference },
   transaction = null,
@@ -317,6 +354,7 @@ export const ledgerService = {
   recordCardRefund,
   applyCreditToOrder,
   recordProviderEarning,
+  getOrderCheckoutBreakdown,
   CREDIT_KINDS,
 };
 

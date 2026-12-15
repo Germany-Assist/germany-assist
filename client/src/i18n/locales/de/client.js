@@ -387,7 +387,7 @@ const messages = {
   "client.general.defaultOrder": "Deine Bestellung",
 
   "client.events.subtitle":
-    "Kostenlose Live-Sitzungen des Germany Assist Teams. Frühere Sitzungen findest du in deiner Event-Bibliothek.",
+    "Kostenlose Live-Sitzungen des Germany Assist Teams und verifizierter Anbieter. Die Anmeldung ist kostenlos und aufgezeichnete Sitzungen werden mit Teilnehmenden geteilt.",
   "client.events.loading": "Events werden geladen…",
   "client.events.emptyTitle": "Keine kommenden Events",
   "client.events.emptyBody":
@@ -725,6 +725,25 @@ const messages = {
   "client.orderDetail.scheduleDescription":
     "Die genauen Termine und Uhrzeiten dieser Buchung.",
   "client.orderDetail.meetingLink": "Meeting-Link öffnen",
+  "client.messages.attach": "Dateien anhängen",
+  "client.messages.removeAttachment": "{name} entfernen",
+  "client.messages.tooManyFiles": "Du kannst höchstens {count} Dateien anhängen.",
+  "client.messages.fileTooLarge": "{name} ist größer als 5 MB.",
+  "client.messages.orderContext.service": "Service",
+  "client.messages.orderContext.provider": "Anbieter: {name}",
+  "client.messages.orderContext.client": "Kunde: {name}",
+  "client.messages.viewOrder": "Bestellung ansehen",
+  "client.timelineModal.errorDeadline": "Wähle einen Anmeldeschluss",
+  "client.verification.downloadError": "Wir konnten dieses Dokument nicht herunterladen. Versuche es erneut.",
+  "client.verification.refreshAfterSubmitError": "Deine Unterlagen wurden gesendet, aber der Status konnte nicht aktualisiert werden. Lade die Seite neu, um den aktuellen Status zu sehen.",
+  "client.orderDetail.optionLabel": "Paket / Kohorte",
+  "client.orderDetail.cohortDates": "Kohortendaten",
+  "client.orderDetail.loadErrorTitle": "Wir konnten diese Bestellung nicht laden",
+  "client.orderDetail.loadErrorDescription": "Prüfe deine Verbindung und versuche es erneut.",
+  "client.disputeModal.submitError": "Wir konnten den Streitfall nicht öffnen. Prüfe deine Verbindung und versuche es erneut.",
+  "client.disputeModal.submitting": "Streitfall wird geöffnet…",
+  "client.finance.kind.adjustment": "Korrekturen",
+  "client.finance.entry.adjustment": "Korrektur",
 };
 
 export default messages;

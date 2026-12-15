@@ -20,6 +20,8 @@ import {
   ShoppingBag,
   ExternalLink,
   Phone,
+  Paperclip,
+  X,
 } from "lucide-react";
 import { useAuth } from "../../../../contexts/AuthContext";
 import {
@@ -48,6 +50,7 @@ import {
   formatDateTime,
   formatMoney,
   formatTime,
+  statusLabel,
   timeAgo,
 } from "../../clientUi";
 
@@ -62,6 +65,9 @@ function formatBytes(value) {
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
+
+const MAX_FILES = 5;
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 function MessageAttachments({ attachments, own, t }) {
   if (!Array.isArray(attachments) || attachments.length === 0) return null;
@@ -115,7 +121,7 @@ function MessageAttachments({ attachments, own, t }) {
   );
 }
 
-function OrderContext({ order }) {
+function OrderContext({ order, t }) {
   if (!order) return null;
   return (
     <div className="rounded-xl border border-ink-200 bg-ink-50/70 p-3 text-xs text-ink-600">
@@ -125,25 +131,41 @@ function OrderContext({ order }) {
           #{order.orderId}
         </span>
         <span className="font-semibold text-ink-950">
-          {order.serviceTitle || "Service"}
+          {order.serviceTitle ||
+            t("client.messages.orderContext.service", "Service")}
         </span>
         {order.optionLabel && <span>· {order.optionLabel}</span>}
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
         <span>{formatMoney(order.amount, order.currency)}</span>
         <span>
-          {order.serviceType === "timeline" ? "Timeline" : "One-time"}
+          {order.serviceType === "timeline"
+            ? t("client.orders.timelineShort", "Timeline")
+            : t("client.orders.oneTimeShort", "One-time")}
         </span>
-        {order.provider?.name && <span>Provider: {order.provider.name}</span>}
-        {order.client?.name && <span>Client: {order.client.name}</span>}
-        <Badge tone={order.status === "completed" ? "green" : "blue"}>
-          {String(order.status || "").replace(/_/g, " ")}
+        {order.provider?.name && (
+          <span>
+            {t("client.messages.orderContext.provider", "Provider: {name}", {
+              name: order.provider.name,
+            })}
+          </span>
+        )}
+        {order.client?.name && (
+          <span>
+            {t("client.messages.orderContext.client", "Client: {name}", {
+              name: order.client.name,
+            })}
+          </span>
+        )}
+        <Badge tone={order.status === "completed" ? "green" : "slate"}>
+          {statusLabel(order.status, t)}
         </Badge>
         <Link
           to={`/dashboard/orders/${order.orderId}`}
           className="inline-flex items-center gap-1 font-semibold text-ink-900 hover:text-ink-950"
         >
-          View order <ExternalLink size={11} aria-hidden="true" />
+          {t("client.messages.viewOrder", "View order")}{" "}
+          <ExternalLink size={11} aria-hidden="true" />
         </Link>
       </div>
     </div>
@@ -168,13 +190,52 @@ export default function ClientMessages() {
   const [threadLoading, setThreadLoading] = useState(false);
   const [threadError, setThreadError] = useState("");
   const [body, setBody] = useState("");
+  const [files, setFiles] = useState([]);
+  const [fileError, setFileError] = useState("");
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState("");
   const [listReloadKey, setListReloadKey] = useState(0);
   const messagesEndRef = useRef(null);
   const messagesContainerRef = useRef(null);
   const textareaRef = useRef(null);
+  const fileInputRef = useRef(null);
   const orderResolvedRef = useRef("");
+  const threadRequestRef = useRef(0);
+
+  const pickFiles = (event) => {
+    const picked = Array.from(event.target.files || []);
+    event.target.value = "";
+    if (picked.length === 0) return;
+    setFileError("");
+    setFiles((current) => {
+      const next = [...current];
+      for (const file of picked) {
+        if (next.length >= MAX_FILES) {
+          setFileError(t("client.messages.tooManyFiles", { count: MAX_FILES }));
+          break;
+        }
+        if (file.size > MAX_FILE_BYTES) {
+          setFileError(
+            t("client.messages.fileTooLarge", { name: file.name }),
+          );
+          continue;
+        }
+        const duplicate = next.some(
+          (item) =>
+            item.name === file.name &&
+            item.size === file.size &&
+            item.lastModified === file.lastModified,
+        );
+        if (!duplicate) next.push(file);
+      }
+      return next;
+    });
+  };
+
+  const removeFile = (index) => {
+    setFiles((current) => current.filter((_, itemIndex) => itemIndex !== index));
+    setFileError("");
+  };
 
   const currentUserId = useMemo(() => {
     if (!accessToken) return null;
@@ -250,6 +311,7 @@ export default function ClientMessages() {
           setConversations((current) => [conversation, ...current]);
           setSelectedId(conversation.id);
         } catch (err) {
+          orderResolvedRef.current = "";
           setWithNotice(errorText(err, t("client.messages.loadError"), t));
         }
       })();
@@ -266,11 +328,13 @@ export default function ClientMessages() {
 
   const loadThread = useCallback(
     async (conversationId) => {
+      const requestId = ++threadRequestRef.current;
       setThreadLoading(true);
       setThreadError("");
       setSendError("");
       try {
         const response = await getConversation(conversationId);
+        if (requestId !== threadRequestRef.current) return;
         setThread(response);
         setConversations((current) =>
           current.map((item) =>
@@ -283,10 +347,13 @@ export default function ClientMessages() {
           // Reading the thread still works even if the seen update fails.
         }
       } catch (err) {
+        if (requestId !== threadRequestRef.current) return;
         setThread(null);
         setThreadError(errorText(err, t("client.messages.threadError"), t));
       } finally {
-        setThreadLoading(false);
+        if (requestId === threadRequestRef.current) {
+          setThreadLoading(false);
+        }
       }
     },
     [t],
@@ -323,19 +390,25 @@ export default function ClientMessages() {
     setWithNotice("");
     setSendError("");
     setBody("");
+    setFiles([]);
+    setFileError("");
     const next = new URLSearchParams(searchParams);
     next.delete("with");
+    next.delete("order");
     next.set("conversation", String(conversationId));
     setSearchParams(next, { replace: true });
   };
 
   const closeThread = () => {
+    threadRequestRef.current += 1;
     setSelectedId(null);
     setThread(null);
     setSendError("");
+    setThreadLoading(false);
     const next = new URLSearchParams(searchParams);
     next.delete("conversation");
     next.delete("with");
+    next.delete("order");
     setSearchParams(next, { replace: true });
   };
 
@@ -355,14 +428,16 @@ export default function ClientMessages() {
   const handleSend = async (event) => {
     event.preventDefault();
     if (!selectedId) return;
+    const targetId = selectedId;
     const text = body.trim();
-    if (!text || sending) return;
+    if ((!text && files.length === 0) || sending) return;
     setSending(true);
     setSendError("");
+    setFileError("");
     try {
-      const message = await sendChatMessage(selectedId, text);
+      const message = await sendChatMessage(targetId, text, files);
       setThread((current) =>
-        current
+        current && String(current.id) === String(targetId)
           ? {
               ...current,
               conversation: [...(current.conversation || []), message],
@@ -371,16 +446,21 @@ export default function ClientMessages() {
       );
       setConversations((current) =>
         current.map((item) =>
-          item.id === selectedId
+          item.id === targetId
             ? {
                 ...item,
                 lastMessage: message,
                 messageCount: (item.messageCount || 0) + 1,
+                updatedAt: new Date().toISOString(),
               }
             : item,
         ),
       );
-      setBody("");
+      if (String(selectedId) === String(targetId)) {
+        setBody("");
+        setFiles([]);
+        if (fileInputRef.current) fileInputRef.current.value = "";
+      }
       textareaRef.current?.focus();
     } catch (err) {
       setSendError(errorText(err, t("client.messages.sendError"), t));
@@ -645,7 +725,7 @@ export default function ClientMessages() {
 
                 {thread?.order && (
                   <div className="border-b border-ink-100 px-3 py-3 sm:px-4">
-                    <OrderContext order={thread.order} />
+                    <OrderContext order={thread.order} t={t} />
                   </div>
                 )}
 
@@ -751,6 +831,7 @@ export default function ClientMessages() {
                   )}
                 </div>
 
+                {!threadError && (
                 <form
                   onSubmit={handleSend}
                   className="border-t border-ink-100 bg-white p-3"
@@ -758,6 +839,41 @@ export default function ClientMessages() {
                   {sendError && (
                     <div className="mb-2">
                       <InlineNotice tone="error">{sendError}</InlineNotice>
+                    </div>
+                  )}
+                  {fileError && (
+                    <div role="alert" className="mb-2 text-xs text-rose-700">
+                      {fileError}
+                    </div>
+                  )}
+                  {files.length > 0 && (
+                    <div className="mb-2 flex flex-wrap gap-2">
+                      {files.map((file, index) => (
+                        <span
+                          key={`${file.name}-${file.size}-${file.lastModified}`}
+                          className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-ink-200 bg-ink-50 px-2.5 py-1.5 text-xs text-ink-600"
+                        >
+                          <FileText size={13} aria-hidden="true" />
+                          <span className="max-w-[180px] truncate">
+                            {file.name}
+                          </span>
+                          <span className="text-[10px] text-ink-500">
+                            {formatBytes(file.size)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => removeFile(index)}
+                            aria-label={t(
+                              "client.messages.removeAttachment",
+                              "Remove {name}",
+                              { name: file.name },
+                            )}
+                            className="inline-flex h-6 w-6 items-center justify-center rounded text-ink-500 hover:text-ink-950"
+                          >
+                            <X size={12} aria-hidden="true" />
+                          </button>
+                        </span>
+                      ))}
                     </div>
                   )}
                   <label htmlFor="message-body" className="sr-only">
@@ -771,7 +887,7 @@ export default function ClientMessages() {
                     onKeyDown={(event) => {
                       if (event.key === "Enter" && !event.shiftKey) {
                         event.preventDefault();
-                        if (body.trim() && !sending) {
+                        if ((body.trim() || files.length > 0) && !sending) {
                           handleSend(event);
                         }
                       }
@@ -782,21 +898,45 @@ export default function ClientMessages() {
                     className="block w-full resize-none rounded-xl border border-ink-300 px-3.5 py-2.5 text-sm text-ink-950 placeholder:text-ink-400 focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-ink-700/20"
                   />
                   <div className="mt-2 flex items-center justify-between gap-3">
-                    <span className="text-xs text-ink-500">
-                      {t("client.messages.hint", null, {
-                        count: body.length,
-                      })}
-                    </span>
+                    <div className="flex min-w-0 items-center gap-2">
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        multiple
+                        hidden
+                        accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
+                        onChange={pickFiles}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        disabled={sending}
+                        aria-label={t(
+                          "client.messages.attach",
+                          "Attach files",
+                        )}
+                        title={t("client.messages.attach", "Attach files")}
+                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-ink-300 text-ink-600 transition hover:border-ink-500 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:opacity-50"
+                      >
+                        <Paperclip size={16} aria-hidden="true" />
+                      </button>
+                      <span className="truncate text-xs text-ink-500">
+                        {t("client.messages.hint", null, {
+                          count: body.length,
+                        })}
+                      </span>
+                    </div>
                     <Button
                       type="submit"
                       icon={Send}
                       loading={sending}
-                      disabled={!body.trim()}
+                      disabled={!body.trim() && files.length === 0}
                     >
                       {t("client.messages.send")}
                     </Button>
                   </div>
                 </form>
+                )}
               </>
             )}
           </section>

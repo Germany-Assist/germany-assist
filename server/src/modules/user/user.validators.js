@@ -61,10 +61,25 @@ export const createUserValidators = [
     .withMessage("Invalid date format (YYYY-MM-DD)")
     .toDate(),
 
+  body("dob")
+    .optional({ checkFalsy: true })
+    .isISO8601()
+    .withMessage("Invalid date format (YYYY-MM-DD)")
+    .toDate(),
+
   body("image")
     .optional()
     .isURL()
     .withMessage("Image must be a valid URL")
     .matches(/\.(jpg|jpeg|png|gif)$/i)
     .withMessage("Image URL must end with .jpg, .jpeg, .png, or .gif"),
+
+  body("profileImageUrl")
+    .optional({ checkFalsy: true })
+    .isURL({
+      protocols: ["https"],
+      require_protocol: true,
+      require_tld: true,
+    })
+    .withMessage("Profile image URL must be a valid https URL"),
 ];

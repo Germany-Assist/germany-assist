@@ -140,6 +140,14 @@ async function notifyBadgeAward({
 }) {
   if (!serviceProviderId || !badge) return null;
   try {
+    const { isProviderNotificationEnabled } = await import(
+      "../utils/providerPreferences.util.js"
+    );
+    const enabled = await isProviderNotificationEnabled(
+      serviceProviderId,
+      "performanceReports",
+    );
+    if (!enabled) return null;
     return await db.Notification.create(
       {
         serviceProviderId,

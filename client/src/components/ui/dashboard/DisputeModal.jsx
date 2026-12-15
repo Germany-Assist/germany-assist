@@ -5,9 +5,12 @@ import {
   MessageSquare,
   ChevronDown,
   Send,
+  Loader2,
 } from "lucide-react";
-import React, { useEffect, useState } from "react";
+import React, { useRef, useState } from "react";
 import { useT } from "../../../i18n/index.jsx";
+import { useDialogA11y } from "../useDialogA11y.js";
+import { errorText } from "../../../features/Dashboard/clientUi.jsx";
 // These values match the dispute reason enum accepted by the API.
 const DISPUTE_REASONS = [
   {
@@ -26,28 +29,46 @@ function DisputeModal({ isOpen, onClose, onSubmit, itemName }) {
   const t = useT();
   const [reason, setReason] = useState("");
   const [description, setDescription] = useState("");
-
-  useEffect(() => {
-    if (!isOpen) return undefined;
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") onClose?.();
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [isOpen, onClose]);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const dialogRef = useRef(null);
+  useDialogA11y(
+    isOpen,
+    () => {
+      if (!submitting) onClose?.();
+    },
+    dialogRef,
+  );
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    onSubmit({
-      reason,
-      description: description.trim(),
-    });
-    // Reset and close
-    setReason("");
-    setDescription("");
-    onClose();
+    if (submitting) return;
+    setSubmitting(true);
+    setSubmitError("");
+    try {
+      await onSubmit({
+        reason,
+        description: description.trim(),
+      });
+      setReason("");
+      setDescription("");
+      onClose();
+    } catch (err) {
+      setSubmitError(
+        errorText(
+          err,
+          t(
+            "client.disputeModal.submitError",
+            "We could not open the dispute. Check your connection and try again.",
+          ),
+          t,
+        ),
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -55,25 +76,28 @@ function DisputeModal({ isOpen, onClose, onSubmit, itemName }) {
       {/* Backdrop */}
       <div
         className="absolute inset-0 bg-ink-950/60 backdrop-blur-sm"
-        onClick={onClose}
+        onClick={() => !submitting && onClose?.()}
         aria-hidden="true"
       />
 
       {/* Modal Container */}
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="dispute-modal-title"
         aria-describedby="dispute-modal-description"
-        className="relative z-10 w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl"
+        tabIndex={-1}
+        className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white shadow-2xl outline-none"
       >
         {/* Header Section */}
         <div className="bg-amber-50 p-8 pb-12">
           <button
             type="button"
-            onClick={onClose}
+            onClick={() => !submitting && onClose?.()}
+            disabled={submitting}
             aria-label={t("client.disputeModal.close")}
-            className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full text-ink-500 hover:bg-amber-100 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+            className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full text-ink-500 hover:bg-amber-100 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 disabled:opacity-50"
           >
             <X size={20} aria-hidden="true" />
           </button>
@@ -161,21 +185,42 @@ function DisputeModal({ isOpen, onClose, onSubmit, itemName }) {
             </p>
           </div>
 
+          {submitError && (
+            <div
+              role="alert"
+              className="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+            >
+              {submitError}
+            </div>
+          )}
+
           {/* Action Buttons */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <button
               type="button"
-              onClick={onClose}
-              className="min-h-11 rounded-xl px-4 py-3 text-sm font-semibold text-ink-600 transition hover:bg-ink-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-600"
+              onClick={() => !submitting && onClose?.()}
+              disabled={submitting}
+              className="min-h-11 rounded-xl px-4 py-3 text-sm font-semibold text-ink-600 transition hover:bg-ink-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-600 disabled:opacity-50"
             >
               {t("common.cancel")}
             </button>
             <button
               type="submit"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-amber-500/20 transition hover:bg-amber-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 active:scale-[0.98]"
+              disabled={submitting || !reason || !description.trim()}
+              aria-busy={submitting}
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-amber-500/20 transition hover:bg-amber-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {t("client.disputeModal.submit")}{" "}
-              <Send size={16} aria-hidden="true" />
+              {submitting ? (
+                <>
+                  <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+                  {t("client.disputeModal.submitting", "Opening dispute…")}
+                </>
+              ) : (
+                <>
+                  {t("client.disputeModal.submit")}{" "}
+                  <Send size={16} aria-hidden="true" />
+                </>
+              )}
             </button>
           </div>
         </form>

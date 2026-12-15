@@ -51,6 +51,8 @@ const TABS = [
   { value: "delivered", labelKey: "provider.status.delivered" },
   { value: "completed", labelKey: "provider.status.completed" },
   { value: "disputed", labelKey: "home.disputed" },
+  { value: "cancelled", labelKey: "provider.status.cancelled" },
+  { value: "refunded", labelKey: "provider.status.refunded" },
 ];
 
 // Lets other pages deep-link into a filtered view, e.g.
@@ -60,6 +62,8 @@ const TAB_FOR_STATUS = {
   pending_acceptance: "pending",
   pending_completion: "delivered",
   completed: "completed",
+  cancelled: "cancelled",
+  refunded: "refunded",
 };
 
 function useDeadlineNow(active = true) {
@@ -181,6 +185,7 @@ export default function Orders() {
   const [declineError, setDeclineError] = useState("");
   const [cancelTarget, setCancelTarget] = useState(null);
   const [cancelReason, setCancelReason] = useState("");
+  const [cancelError, setCancelError] = useState("");
   const [dialogWorking, setDialogWorking] = useState(false);
 
   useEffect(() => {
@@ -205,6 +210,8 @@ export default function Orders() {
         if (tab === "pending") params.status = "pending_acceptance";
         if (tab === "delivered") params.status = "pending_completion";
         if (tab === "completed") params.status = "completed";
+        if (tab === "cancelled") params.status = "cancelled";
+        if (tab === "refunded") params.status = "refunded";
         if (tab === "disputed") params.onlyDisputed = true;
         if (debouncedSearch) params.search = debouncedSearch;
         const data = await serviceProviderGetAllOrders(params);
@@ -323,6 +330,7 @@ export default function Orders() {
   const submitCancel = async () => {
     if (!cancelTarget) return;
     setDialogWorking(true);
+    setCancelError("");
     try {
       await cancelProviderOrder(
         cancelTarget.orderId,
@@ -335,7 +343,7 @@ export default function Orders() {
       setCancelReason("");
       await load(meta.page);
     } catch (err) {
-      showSnack(errorText(err, t), "error");
+      setCancelError(errorText(err, t));
     } finally {
       setDialogWorking(false);
     }
@@ -383,6 +391,7 @@ export default function Orders() {
             onClick={() => {
               setCancelTarget(order);
               setCancelReason("");
+              setCancelError("");
             }}
             style={{ padding: "5px 9px", fontSize: "11px" }}
           >
@@ -959,6 +968,7 @@ export default function Orders() {
         )}
         width={480}
       >
+        <ErrorBox>{cancelError}</ErrorBox>
         <div style={{ fontSize: "12.5px", color: C.muted, lineHeight: 1.6 }}>
           {t(
             "provider.orders.cancelIntro",

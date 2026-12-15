@@ -105,9 +105,18 @@ export async function updateServiceProvider(req, res, next) {
       "country",
       "timezone",
     ];
+    const requiredFields = new Set(["name", "email", "type"]);
     const updateFields = {};
     allowedFields.forEach((field) => {
-      if (req.body[field]) updateFields[field] = req.body[field];
+      if (req.body[field] === undefined) return;
+      let value = req.body[field];
+      if (typeof value === "string") value = value.trim();
+      // Optional profile fields can be cleared from the edit form; they are
+      // stored as NULL instead of silently keeping the old value.
+      if (!requiredFields.has(field) && field !== "image" && value === "") {
+        value = null;
+      }
+      updateFields[field] = value;
     });
     const isProviderRoot = req.auth.role === "service_provider_root";
     const profile =

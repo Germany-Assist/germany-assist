@@ -197,6 +197,17 @@ export async function getOrdersForClient(userId, filters = {}) {
   if (filters.serviceId) {
     where.serviceId = filters.serviceId;
   }
+  // Free-text search across the service title and hashed order id. The client
+  // only ever sees their own orders, so the userId filter stays in place.
+  const search =
+    typeof filters.search === "string" ? filters.search.trim() : "";
+  if (search) {
+    const like = `%${search}%`;
+    const or = [{ "$Service.title$": { [Op.iLike]: like } }];
+    const decodedOrderId = hashIdUtil.hashIdDecode(search);
+    if (decodedOrderId) or.push({ id: decodedOrderId });
+    where[Op.or] = or;
+  }
   const include = [
     {
       model: db.Dispute,
@@ -206,6 +217,7 @@ export async function getOrdersForClient(userId, filters = {}) {
     {
       model: db.Service,
       attributes: ["title"],
+      required: false,
     },
   ];
   if (filters.onlyDisputed) {
@@ -219,6 +231,8 @@ export async function getOrdersForClient(userId, filters = {}) {
     include,
     limit,
     offset,
+    subQuery: false,
+    distinct: true,
     order: [["createdAt", "DESC"]],
   });
   return {

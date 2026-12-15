@@ -176,6 +176,7 @@ export default function ServiceTimelines() {
   const [notFound, setNotFound] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [archiveTarget, setArchiveTarget] = useState(null);
+  const [archiveError, setArchiveError] = useState("");
   const [archiving, setArchiving] = useState(false);
 
   const load = useCallback(async () => {
@@ -224,16 +225,22 @@ export default function ServiceTimelines() {
     setSearchParams(params, { replace: true });
   };
 
+  const openArchive = (timeline) => {
+    setArchiveTarget(timeline);
+    setArchiveError("");
+  };
+
   const archive = async () => {
     if (!archiveTarget) return;
     setArchiving(true);
+    setArchiveError("");
     try {
       await archiveTimeline(archiveTarget.id);
       setArchiveTarget(null);
       showSnack(t("provider.timeline.archivedToast", "Timeline archived."));
       await load();
     } catch (err) {
-      showSnack(errorText(err, t), "error");
+      setArchiveError(errorText(err, t));
     } finally {
       setArchiving(false);
     }
@@ -373,7 +380,7 @@ export default function ServiceTimelines() {
               timeline={timeline}
               now={now}
               t={t}
-              onArchive={setArchiveTarget}
+              onArchive={openArchive}
             />
           ))}
         </div>
@@ -391,7 +398,7 @@ export default function ServiceTimelines() {
       />
       <Modal
         open={Boolean(archiveTarget)}
-        onClose={() => setArchiveTarget(null)}
+        onClose={() => !archiving && setArchiveTarget(null)}
         title={t("provider.timeline.archiveTitle", "Archive this timeline?")}
         subtitle={t(
           "provider.timeline.archiveSubtitle",
@@ -399,6 +406,7 @@ export default function ServiceTimelines() {
         )}
         width={440}
       >
+        <ErrorBox>{archiveError}</ErrorBox>
         <div style={{ fontSize: "12.5px", color: C.muted, lineHeight: 1.6 }}>
           {t("provider.timeline.archiveBody", {
             label: archiveTarget?.label || "",

@@ -23,8 +23,8 @@ import {
   completeProviderOrder,
   declineProviderOrder,
   getProviderOrderDetail,
-  getConversations,
   sendChatMessage,
+  startOrderConversation,
 } from "../../../api/providerPortalApi";
 import { serviceProviderGetAllOrders } from "../../../api/serviceProviderApis";
 import { useLanguage, useT } from "../../../i18n";
@@ -174,6 +174,7 @@ export default function OrderDetail() {
   const [declineError, setDeclineError] = useState("");
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
+  const [cancelError, setCancelError] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -224,19 +225,10 @@ export default function OrderDetail() {
     try {
       const note = deliveryNote.trim();
       if (note) {
-        const conversationData = await getConversations();
-        const conversations = conversationData?.data || [];
-        const clientEmail = order.client?.email?.toLowerCase();
-        const conversation = conversations.find((item) =>
-          (item.participants || []).some(
-            (participant) =>
-              (clientEmail && participant.email?.toLowerCase() === clientEmail) ||
-              (order.client?.name && participant.name === order.client.name),
-          ),
-        );
-        if (conversation) {
+        try {
+          const conversation = await startOrderConversation(order.orderId);
           await sendChatMessage(conversation.id, `Delivery note: ${note}`);
-        } else {
+        } catch {
           noteSkipped = true;
         }
       }
@@ -300,6 +292,7 @@ export default function OrderDetail() {
   const submitCancel = async () => {
     if (!order) return;
     setWorking(true);
+    setCancelError("");
     try {
       await cancelProviderOrder(
         order.orderId,
@@ -312,13 +305,34 @@ export default function OrderDetail() {
       setCancelReason("");
       await load();
     } catch (err) {
-      showSnack(errorText(err, t), "error");
+      setCancelError(errorText(err, t));
     } finally {
       setWorking(false);
     }
   };
 
   if (loading) return <Loading label={t("provider.orderDetail.loading")} />;
+
+  if (!order && !notFound) {
+    return (
+      <div style={{ animation: "fadeUp 0.3s ease both" }}>
+        <PageHeader title={t("provider.orderDetail.loadErrorTitle")} />
+        <ErrorBox>
+          {error || t("provider.orderDetail.loadErrorText")}
+        </ErrorBox>
+        <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+          <Button variant="secondary" icon={RefreshCw} onClick={load}>
+            {t("common.retry")}
+          </Button>
+          <Link to="/dashboard/orders">
+            <Button variant="secondary" icon={ArrowLeft}>
+              {t("provider.orderDetail.backToOrders")}
+            </Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   if (notFound) {
     return (
@@ -453,6 +467,7 @@ export default function OrderDetail() {
             onClick={() => {
               setCancelOpen(true);
               setCancelReason("");
+              setCancelError("");
             }}
           >
             {t(
@@ -511,6 +526,26 @@ export default function OrderDetail() {
                   ? t("provider.type.timeline")
                   : t("provider.type.oneTime")}
               />
+              {(order.related?.label || order.variant?.label || order.timeline?.label) && (
+                <DetailRow
+                  icon={PackageCheck}
+                  label={t("provider.orderDetail.optionLabel", "Package / cohort")}
+                  value={
+                    order.related?.label ||
+                    order.variant?.label ||
+                    order.timeline?.label
+                  }
+                />
+              )}
+              {order.serviceType === "timeline" && order.related?.startDate && (
+                <DetailRow
+                  icon={CalendarDays}
+                  label={t("provider.orderDetail.cohortDates", "Cohort dates")}
+                  value={`${formatDateTime(order.related.startDate)} — ${formatDateTime(
+                    order.related.endDate,
+                  )}`}
+                />
+              )}
               <DetailRow
                 icon={Wallet}
                 label={t("provider.table.amount")}
@@ -562,7 +597,7 @@ export default function OrderDetail() {
             </div>
           </Card>
 
-          {order.serviceType === "oneTime" && schedule.sessionCount > 0 && (
+          {schedule.sessionCount > 0 && (
             <Card>
               <CardHeader
                 title={t("provider.orderDetail.scheduleTitle")}
@@ -787,6 +822,7 @@ export default function OrderDetail() {
         )}
         width={480}
       >
+        <ErrorBox>{cancelError}</ErrorBox>
         <div style={{ fontSize: "12.5px", color: C.muted, lineHeight: 1.6 }}>
           {t(
             "provider.orders.cancelIntro",

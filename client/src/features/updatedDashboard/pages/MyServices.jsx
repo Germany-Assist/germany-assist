@@ -247,19 +247,20 @@ export default function MyServices() {
           {t("provider.myServices.submit")}
         </Button>
       )}
-      {service.status === "approved" && (
-        <Button
-          variant="ghost"
-          icon={service.isPaused ? PlayCircle : PauseCircle}
-          loading={busyId === service.id}
-          onClick={() => togglePause(service)}
-          style={{ padding: "5px 9px", fontSize: "11px" }}
-        >
-          {service.isPaused
-            ? t("provider.myServices.resume")
-            : t("provider.myServices.pause")}
-        </Button>
-      )}
+      {service.status === "approved" &&
+        profile?.role === "service_provider_root" && (
+          <Button
+            variant="ghost"
+            icon={service.isPaused ? PlayCircle : PauseCircle}
+            loading={busyId === service.id}
+            onClick={() => togglePause(service)}
+            style={{ padding: "5px 9px", fontSize: "11px" }}
+          >
+            {service.isPaused
+              ? t("provider.myServices.resume")
+              : t("provider.myServices.pause")}
+          </Button>
+        )}
     </div>
   );
 
@@ -416,9 +417,20 @@ export default function MyServices() {
             title={t("provider.myServices.emptyTitle")}
             text={t("provider.myServices.emptyText")}
             action={
-              <Link to="/dashboard/services/new">
-                <Button icon={Plus}>{t("provider.myServices.add")}</Button>
-              </Link>
+              needsVerification ? (
+                <Link to="/dashboard/verification">
+                  <Button variant="secondary" icon={ShieldAlert}>
+                    {t(
+                      "provider.myServices.verifyToAdd",
+                      "Verify company to add services",
+                    )}
+                  </Button>
+                </Link>
+              ) : (
+                <Link to="/dashboard/services/new">
+                  <Button icon={Plus}>{t("provider.myServices.add")}</Button>
+                </Link>
+              )
             }
           />
         ) : (

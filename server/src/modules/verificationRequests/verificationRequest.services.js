@@ -9,6 +9,26 @@ import db from "../../database/index.js";
 import { gateForCategoryId, credentialFor } from "../../configs/qualityGates.js";
 import badgeService from "../../services/badge.service.js";
 
+const VERIFICATION_TYPES = ["identity", "category", "badge"];
+const ACTIVE_SERVICE_REQUEST_STATUSES = ["pending", "approved", "adminRequest"];
+
+function assertVerificationType(type) {
+  if (!VERIFICATION_TYPES.includes(type)) {
+    throw new AppError(
+      422,
+      "Verification type must be identity or category",
+      true,
+      "Invalid verification type",
+    );
+  }
+}
+
+function sameRelatedId(left, right) {
+  if (left === null || left === undefined) return right === null || right === undefined;
+  if (right === null || right === undefined) return false;
+  return Number(left) === Number(right);
+}
+
 // Create a new verification request
 async function createProvider({
   auth,
@@ -19,8 +39,17 @@ async function createProvider({
   type,
   credentialKey = null,
 }) {
+  assertVerificationType(type);
   const exist = await verificationRequestRepository.getAllProvider(providerId);
   const unhashedRelatedId = hashIdUtil.hashIdDecode(relatedId);
+  if (type !== "identity" && !unhashedRelatedId) {
+    throw new AppError(
+      422,
+      "Select a valid category for this request",
+      true,
+      "Invalid category",
+    );
+  }
   // Normalise before the duplicate check so the comparison uses the same
   // credential key that will be stored.
   const normalizedCredential = normalizeCredentialKey(
@@ -31,14 +60,20 @@ async function createProvider({
 
   // A provider can hold several credentials for the same category (one badge
   // per credential), so only an exact repeat of the same credential is a
-  // duplicate. Requests that were rejected may be submitted again.
+  // duplicate. Identity requests are one per provider regardless of the
+  // legacy relatedId stored on signup. Requests that were rejected may be
+  // submitted again.
   const duplicate = (exist || []).some((request) => {
-    if (request.relatedId !== unhashedRelatedId) return false;
-    if (!normalizedCredential && !request.credentialKey) return true;
+    if (request.type !== type) return false;
+    if (type !== "identity" && !sameRelatedId(request.relatedId, unhashedRelatedId)) {
+      return false;
+    }
+    const sameCredential = normalizedCredential
+      ? request.credentialKey === normalizedCredential
+      : !request.credentialKey;
     return (
-      Boolean(normalizedCredential) &&
-      request.credentialKey === normalizedCredential &&
-      ["pending", "approved", "adminRequest"].includes(request.status)
+      sameCredential &&
+      ACTIVE_SERVICE_REQUEST_STATUSES.includes(request.status)
     );
   });
   if (duplicate)
@@ -97,7 +132,13 @@ function normalizeCredentialKey(type, categoryId, credentialKey) {
   }
   if (type !== "category") return null;
   const gate = gateForCategoryId(categoryId);
-  if (!gate) return String(credentialKey).slice(0, 64);
+  if (!gate) {
+    const key = String(credentialKey).slice(0, 64);
+    if (!credentialFor(key)) {
+      throw new AppError(422, "Unknown credential", true, "Unknown credential");
+    }
+    return key;
+  }
   if (!gate.credentials.includes(String(credentialKey))) {
     throw new AppError(
       422,
@@ -192,7 +233,16 @@ async function updateProvider({
   t,
   credentialKey = null,
 }) {
+  assertVerificationType(type);
   const unhashedRelatedId = hashIdUtil.hashIdDecode(relatedId);
+  if (type !== "identity" && !unhashedRelatedId) {
+    throw new AppError(
+      422,
+      "Select a valid category for this request",
+      true,
+      "Invalid category",
+    );
+  }
   const filters = { type };
   if (type !== "identity") filters.relatedId = unhashedRelatedId;
 
@@ -201,7 +251,10 @@ async function updateProvider({
     filters,
   );
 
-  if (!exist || !exist[0] || exist[0].status != "adminRequest")
+  const target = (exist || []).find(
+    (item) => item.status === "adminRequest",
+  );
+  if (!target)
     throw new AppError(
       409,
       "You already have a request for verification",
@@ -209,7 +262,7 @@ async function updateProvider({
       "You already have a request for verification",
     );
   const request = await verificationRequestRepository.updateAdmin(
-    exist[0].id,
+    target.id,
     {
       status: "pending",
       credentialKey: normalizeCredentialKey(
@@ -217,6 +270,7 @@ async function updateProvider({
         unhashedRelatedId,
         credentialKey,
       ),
+      adminNote: null,
       isPrimary: true,
     },
     t,
@@ -247,8 +301,11 @@ async function updateProvider({
 // Admin: get all requests with optional filters
 async function getAllAdmin(query) {
   const filters = {};
-  const page = parseInt(query.page) || 1;
-  const limit = parseInt(query.limit) || 10;
+  const page = Math.max(parseInt(query.page, 10) || 1, 1);
+  const limit = Math.min(
+    Math.max(parseInt(query.limit, 10) || 10, 1),
+    100,
+  );
   const offset = (page - 1) * limit;
   if (query.type) filters.type = query.type;
   if (query.status) filters.status = query.status;
@@ -425,6 +482,25 @@ async function updateAdmin(requestId, updates, t) {
     await badgeService.syncQualificationBadges(update.serviceProviderId, {
       transaction: t,
     });
+  }
+
+  if (
+    status === "rejected" &&
+    before.status === "approved" &&
+    update.type === "identity"
+  ) {
+    if (update.serviceProviderId) {
+      await verificationRequestRepository.setProviderVerified(
+        update.serviceProviderId,
+        false,
+        t,
+      );
+    } else if (update.userId) {
+      await db.User.update(
+        { identityVerified: false, identityVerifiedAt: null },
+        { where: { id: update.userId }, transaction: t },
+      );
+    }
   }
 
   if (

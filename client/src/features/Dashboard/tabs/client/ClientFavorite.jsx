@@ -27,7 +27,7 @@ export default function ClientFavorite() {
 
   const handleRemove = async (favorite) => {
     const service = favorite?.service;
-    if (!service?.id) return;
+    if (!service?.id || removingId) return;
     setRemovingId(service.id);
     setNotice("");
     try {
@@ -97,6 +97,11 @@ export default function ClientFavorite() {
         }
       />
 
+      {error && profile && (
+        <InlineNotice tone="error">
+          {errorText(error, t("client.favorites.loadError"), t)}
+        </InlineNotice>
+      )}
       {notice && <InlineNotice tone={noticeTone}>{notice}</InlineNotice>}
 
       {!profile ? (

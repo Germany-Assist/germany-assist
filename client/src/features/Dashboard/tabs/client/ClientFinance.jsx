@@ -64,6 +64,11 @@ const KINDS = [
     labelKey: "client.finance.kind.creditApplied",
     label: "Credit used",
   },
+  {
+    value: "adjustment",
+    labelKey: "client.finance.kind.adjustment",
+    label: "Adjustments",
+  },
 ];
 
 const KIND_BY_VALUE = {
@@ -91,6 +96,11 @@ const KIND_BY_VALUE = {
     labelKey: "client.finance.entry.creditApplied",
     label: "Credit used",
     tone: "indigo",
+  },
+  adjustment: {
+    labelKey: "client.finance.entry.adjustment",
+    label: "Adjustment",
+    tone: "amber",
   },
 };
 
@@ -253,7 +263,11 @@ export default function ClientFinance() {
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_1.15fr]">
         <StatCard
           label={t("client.finance.creditLabel", "Refunds & credit")}
-          value={formatMoney(wallet?.balance || 0, wallet?.currency)}
+          value={
+            walletError
+              ? "—"
+              : formatMoney(wallet?.balance || 0, wallet?.currency)
+          }
           hint={t(
             "client.finance.creditHint",
             "Usable on future orders",
@@ -264,7 +278,11 @@ export default function ClientFinance() {
         />
         <StatCard
           label={t("client.finance.spentLabel", "Total spent")}
-          value={formatMoney(wallet?.totalSpent || 0, wallet?.currency)}
+          value={
+            walletError
+              ? "—"
+              : formatMoney(wallet?.totalSpent || 0, wallet?.currency)
+          }
           hint={t("client.finance.spentHint", "Across all your orders")}
           icon={ShoppingBag}
           tone="sky"

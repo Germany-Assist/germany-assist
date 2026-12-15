@@ -26,6 +26,7 @@ export async function toResponse(dispute) {
     resolution: dispute.resolution,
     resolutionNote: dispute.resolutionNote,
     resolvedAt: dispute.resolvedAt,
+    updatedAt: dispute.updatedAt,
     refundId: dispute.refundId || null,
     refundStatus: dispute.refundStatus || null,
   };

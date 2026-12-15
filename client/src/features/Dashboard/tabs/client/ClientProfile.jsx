@@ -50,7 +50,7 @@ export default function ClientProfile() {
   const handleImageChange = async (event) => {
     const file = event.target.files?.[0];
     event.target.value = "";
-    if (!file) return;
+    if (!file || uploading) return;
     setUploadError("");
 
     if (!file.type.startsWith("image/")) {
@@ -83,7 +83,7 @@ export default function ClientProfile() {
   };
 
   const handleResendVerification = async () => {
-    if (!profile?.email) return;
+    if (!profile?.email || verificationState.loading) return;
     setVerificationState({ loading: true, message: "", tone: "success" });
     try {
       await resendVerificationEmail(profile.email);
@@ -162,7 +162,23 @@ export default function ClientProfile() {
       <PageHeader
         title={t("client.profile.title")}
         description={t("client.profile.description")}
+        actions={
+          <Button
+            variant="secondary"
+            icon={RefreshCw}
+            loading={loading}
+            onClick={fetchProfile}
+          >
+            {t("client.common.refresh")}
+          </Button>
+        }
       />
+
+      {error && (
+        <InlineNotice tone="error">
+          {errorText(error, t("client.profile.loadError"), t)}
+        </InlineNotice>
+      )}
 
       {verificationState.message && (
         <InlineNotice tone={verificationState.tone}>
@@ -185,6 +201,7 @@ export default function ClientProfile() {
                 id="profile-photo"
                 type="file"
                 accept="image/*"
+                disabled={uploading}
                 className="peer sr-only"
                 onChange={handleImageChange}
                 aria-describedby={

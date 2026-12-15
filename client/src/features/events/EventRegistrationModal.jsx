@@ -52,7 +52,7 @@ export default function EventRegistrationModal({
     setForm((current) => ({ ...current, [key]: value }));
 
   const submit = async () => {
-    if (!event) return;
+    if (!event || saving) return;
     if (!isAuthenticated) {
       if (form.name.trim().length < 2) {
         setError(t("public.events.nameRequired", "Please enter your full name."));
@@ -83,7 +83,7 @@ export default function EventRegistrationModal({
       setResult(data);
       onRegistered?.(data);
     } catch (err) {
-      setError(errorText(err));
+      setError(errorText(err, t));
     } finally {
       setSaving(false);
     }
@@ -146,13 +146,19 @@ export default function EventRegistrationModal({
                 maxWidth: "360px",
               }}
             >
-              {withHighlightedEmail(
-                t(
-                  "public.events.sentLink",
-                  "We sent the Google Meet link to {email}. Check your inbox (and spam folder) before the session.",
-                ),
-                result.email,
-              )}
+              {result.emailQueued === false
+                ? t(
+                    "public.events.savedNoEmail",
+                    "Your registration is saved for {email}, but we could not send the confirmation email. Contact support if you need the join link.",
+                    { email: result.email },
+                  )
+                : withHighlightedEmail(
+                    t(
+                      "public.events.sentLink",
+                      "We sent the Google Meet link to {email}. Check your inbox (and spam folder) before the session.",
+                    ),
+                    result.email,
+                  )}
             </div>
             <div
               style={{

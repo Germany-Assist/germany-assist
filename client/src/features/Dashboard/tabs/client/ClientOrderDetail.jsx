@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   AlertTriangle,
@@ -23,6 +23,7 @@ import {
   requestOrderCancellation,
 } from "../../../../api/clientUserApis";
 import DisputeModal from "../../../../components/ui/dashboard/DisputeModal";
+import { useDialogA11y } from "../../../../components/ui/useDialogA11y";
 import { useLanguage, useT } from "../../../../i18n/index.jsx";
 import {
   formatHours,
@@ -71,11 +72,20 @@ export default function ClientOrderDetail() {
   const [disputeOpen, setDisputeOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [confirmError, setConfirmError] = useState("");
   const [cancelling, setCancelling] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [notice, setNotice] = useState("");
   const [noticeTone, setNoticeTone] = useState("success");
   const [reloadKey, setReloadKey] = useState(0);
+  const confirmDialogRef = useRef(null);
+  useDialogA11y(
+    confirmOpen,
+    () => {
+      if (!confirming) setConfirmOpen(false);
+    },
+    confirmDialogRef,
+  );
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -120,10 +130,14 @@ export default function ClientOrderDetail() {
     } catch (err) {
       setNoticeTone("error");
       setNotice(errorText(err, t("client.orders.disputeOpenError"), t));
+      throw err;
     }
   };
 
-  const handleConfirmDelivery = async () => {    setConfirming(true);
+  const handleConfirmDelivery = async () => {
+    if (confirming) return;
+    setConfirming(true);
+    setConfirmError("");
     setNotice("");
     setNoticeTone("success");
     try {
@@ -132,8 +146,9 @@ export default function ClientOrderDetail() {
       setNotice(t("client.orderDetail.deliveryConfirmed"));
       setReloadKey((key) => key + 1);
     } catch (err) {
-      setNoticeTone("error");
-      setNotice(errorText(err, t("client.orderDetail.confirmDeliveryError"), t));
+      setConfirmError(
+        errorText(err, t("client.orderDetail.confirmDeliveryError"), t),
+      );
     } finally {
       setConfirming(false);
     }
@@ -211,19 +226,28 @@ export default function ClientOrderDetail() {
           title={
             status === 403
               ? t("client.orderDetail.deniedTitle")
-              : t("client.orderDetail.notFoundTitle")
+              : status === 404
+                ? t("client.orderDetail.notFoundTitle")
+                : t("client.orderDetail.loadErrorTitle", "We could not load this order")
           }
           description={
             status === 403
               ? t("client.orderDetail.deniedDescription")
-              : t("client.orderDetail.notFoundPageDescription")
+              : status === 404
+                ? t("client.orderDetail.notFoundPageDescription")
+                : t(
+                    "client.orderDetail.loadErrorDescription",
+                    "Check your connection and try again.",
+                  )
           }
         />
         <ErrorState
           title={
             status === 403
               ? t("client.orderDetail.accessDenied")
-              : t("client.orderDetail.unavailable")
+              : status === 404
+                ? t("client.orderDetail.unavailable")
+                : t("client.orderDetail.loadErrorTitle", "We could not load this order")
           }
           message={error}
           onRetry={
@@ -248,8 +272,7 @@ export default function ClientOrderDetail() {
   const provider =
     order.serviceProvider || order.provider || order.ServiceProvider || null;
   const client = order.client || order.user || null;
-  const conversationTarget =
-    order.conversationId || provider?.email || client?.email || "";
+  const conversationTarget = order.orderId || "";
   const schedule = summarizeSessions(order.sessions || []);
   const scheduledSessions = [...schedule.sessions].sort(
     (a, b) =>
@@ -277,10 +300,12 @@ export default function ClientOrderDetail() {
             aria-hidden="true"
           />
           <div
+            ref={confirmDialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="confirm-delivery-title"
-            className="relative z-10 w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+            tabIndex={-1}
+            className="relative z-10 w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl outline-none"
           >
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
               <CheckCircle2 size={24} aria-hidden="true" />
@@ -296,11 +321,21 @@ export default function ClientOrderDetail() {
                 amount: formatMoney(order.amount, order.currency),
               })}
             </p>
+            {confirmError && (
+              <div role="alert" className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">
+                {confirmError}
+              </div>
+            )}
             <div className="mt-6 flex justify-end gap-2">
               <Button
                 variant="secondary"
                 disabled={confirming}
-                onClick={() => setConfirmOpen(false)}
+                onClick={() => {
+                  if (!confirming) {
+                    setConfirmOpen(false);
+                    setConfirmError("");
+                  }
+                }}
               >
                 {t("common.cancel")}
               </Button>
@@ -330,7 +365,10 @@ export default function ClientOrderDetail() {
             {canConfirmDelivery && (
               <Button
                 icon={CheckCircle2}
-                onClick={() => setConfirmOpen(true)}
+                onClick={() => {
+                  setConfirmError("");
+                  setConfirmOpen(true);
+                }}
               >
                 {t("client.orderDetail.confirmDelivery")}
               </Button>
@@ -388,17 +426,17 @@ export default function ClientOrderDetail() {
               {t("client.orderDetail.openTimeline")}
             </Link>
           )}
-          <Link
-            to={
-              conversationTarget
-                ? `/dashboard/messages?order=${encodeURIComponent(order.orderId)}`
-                : "/dashboard/messages"
-            }
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-ink-300 px-4 py-2.5 text-sm font-semibold text-ink-700 hover:border-ink-500 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
-          >
-            <MessageSquare size={16} aria-hidden="true" />
-            {t("client.orderDetail.goConversation")}
-          </Link>
+          {conversationTarget && (
+            <Link
+              to={`/dashboard/messages?order=${encodeURIComponent(
+                conversationTarget,
+              )}`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-ink-300 px-4 py-2.5 text-sm font-semibold text-ink-700 hover:border-ink-500 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+            >
+              <MessageSquare size={16} aria-hidden="true" />
+              {t("client.orderDetail.goConversation")}
+            </Link>
+          )}
           <Link
             to={order.serviceId ? `/service/${order.serviceId}` : "/services"}
             className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-ink-300 px-4 py-2.5 text-sm font-semibold text-ink-700 hover:border-ink-500 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
@@ -409,7 +447,7 @@ export default function ClientOrderDetail() {
         </div>
       </Card>
 
-      {order.serviceType === "oneTime" && schedule.sessionCount > 0 && (
+      {schedule.sessionCount > 0 && (
         <Card>
           <CardHeader
             title={t("client.orderDetail.scheduleTitle")}
@@ -483,6 +521,24 @@ export default function ClientOrderDetail() {
                   : t("client.orders.oneTime")
               }
             />
+            {(order.related?.label || order.variant?.label || order.timeline?.label) && (
+              <Detail
+                label={t("client.orderDetail.optionLabel", "Package / cohort")}
+                value={
+                  order.related?.label ||
+                  order.variant?.label ||
+                  order.timeline?.label
+                }
+              />
+            )}
+            {order.serviceType === "timeline" && order.related?.startDate && (
+              <Detail
+                label={t("client.orderDetail.cohortDates", "Cohort dates")}
+                value={`${formatDateTime(order.related.startDate)} — ${formatDateTime(
+                  order.related.endDate,
+                )}`}
+              />
+            )}
             <Detail
               label={t("client.orderDetail.currency")}
               value={order.currency || "EUR"}
@@ -496,7 +552,7 @@ export default function ClientOrderDetail() {
               label={t("client.orderDetail.lastUpdated")}
               value={formatDateTime(order.updatedAt || order.createdAt)}
             />
-            {order.relatedId && (
+            {order.serviceType === "timeline" && order.relatedId && (
               <Detail
                 label={t("client.orderDetail.timelineRef")}
                 value={order.relatedId}
@@ -508,16 +564,12 @@ export default function ClientOrderDetail() {
         <Card>
           <CardHeader title={t("client.orderDetail.people")} />
           <div className="space-y-4 p-5">
-            {client ? (
+            {client && (
               <PersonCard
                 title={t("client.orderDetail.client")}
                 person={client}
                 icon={UserRound}
               />
-            ) : (
-              <p className="text-sm text-ink-500">
-                {t("client.orderDetail.clientMissing")}
-              </p>
             )}
             {provider ? (
               <PersonCard
@@ -663,12 +715,23 @@ export default function ClientOrderDetail() {
                     })
                   : ""}
               </p>
-              <Link
-                to={`/dashboard/disputes?order=${encodeURIComponent(order.orderId)}`}
-                className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-rose-800 underline underline-offset-2"
-              >
-                {t("client.orderDetail.readDispute")}
-              </Link>
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <Link
+                  to={`/dashboard/disputes?order=${encodeURIComponent(order.orderId)}`}
+                  className="inline-flex min-h-11 items-center text-sm font-semibold text-rose-800 underline underline-offset-2"
+                >
+                  {t("client.orderDetail.readDispute")}
+                </Link>
+                {canDispute && (
+                  <Button
+                    variant="secondary"
+                    icon={AlertTriangle}
+                    onClick={() => setDisputeOpen(true)}
+                  >
+                    {t("home.openDispute")}
+                  </Button>
+                )}
+              </div>
             </div>
           ) : canDispute ? (
             <div className="flex flex-col gap-3 rounded-xl border border-ink-200 bg-ink-50 p-4 sm:flex-row sm:items-center sm:justify-between">

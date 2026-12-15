@@ -57,7 +57,7 @@ import {
 } from "../ui";
 
 const MAX_FILES = 5;
-const MAX_FILE_BYTES = 10 * 1024 * 1024;
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 function formatBytes(value) {
   const bytes = Number(value) || 0;
@@ -67,8 +67,17 @@ function formatBytes(value) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-function OrderContextCard({ order, compact = false }) {
+function OrderContextCard({ order, compact = false, t }) {
   if (!order) return null;
+  const statusText =
+    {
+      active: "provider.status.active",
+      pending_acceptance: "provider.status.pending",
+      pending_completion: "provider.status.delivered",
+      completed: "provider.status.completed",
+      cancelled: "provider.status.cancelled",
+      refunded: "provider.status.refunded",
+    }[order.status] || null;
   return (
     <div
       style={{
@@ -94,7 +103,9 @@ function OrderContextCard({ order, compact = false }) {
         <ShoppingBag size={compact ? 11 : 13} color={C.blue} />
         <strong style={{ color: C.text }}>#{order.orderId}</strong>
         <span style={{ color: C.text, fontWeight: 600 }}>
-          {order.serviceTitle || "Service"}
+          {order.serviceTitle ||
+            t?.("provider.messages.orderContext.service", "Service") ||
+            "Service"}
         </span>
         {order.optionLabel && (
           <span style={{ color: C.muted }}>· {order.optionLabel}</span>
@@ -115,12 +126,28 @@ function OrderContextCard({ order, compact = false }) {
           {money(order.amount, order.currency)}
         </span>
         <span>
-          {order.serviceType === "timeline" ? "Timeline" : "One-time"}
+          {order.serviceType === "timeline"
+            ? t?.("provider.messages.orderContext.timeline", "Timeline") ||
+              "Timeline"
+            : t?.("provider.messages.orderContext.oneTime", "One-time") ||
+              "One-time"}
         </span>
-        {order.provider?.name && <span>Provider: {order.provider.name}</span>}
-        {order.client?.name && <span>Client: {order.client.name}</span>}
+        {order.provider?.name && (
+          <span>
+            {t?.("provider.messages.orderContext.provider", "Provider: {name}", {
+              name: order.provider.name,
+            }) || `Provider: ${order.provider.name}`}
+          </span>
+        )}
+        {order.client?.name && (
+          <span>
+            {t?.("provider.messages.orderContext.client", "Client: {name}", {
+              name: order.client.name,
+            }) || `Client: ${order.client.name}`}
+          </span>
+        )}
         <Badge tone={order.status === "completed" ? "green" : "blue"}>
-          {String(order.status || "").replace(/_/g, " ")}
+          {statusText ? t?.(statusText, order.status) || order.status : String(order.status || "").replace(/_/g, " ")}
         </Badge>
       </div>
     </div>
@@ -390,6 +417,7 @@ export default function Messages() {
   const threadRef = useRef(null);
   const fileInputRef = useRef(null);
   const autoOpenedRef = useRef("");
+  const openRequestRef = useRef(0);
 
   const currentUserId = useMemo(() => {
     if (!accessToken) return null;
@@ -426,6 +454,7 @@ export default function Messages() {
   const open = useCallback(
     async (conversation) => {
       if (!conversation) return;
+      const requestId = ++openRequestRef.current;
       setActiveId(conversation.id);
       setThreadLoading(true);
       setError("");
@@ -434,6 +463,7 @@ export default function Messages() {
       setFileError("");
       try {
         const data = await getConversation(conversation.id);
+        if (requestId !== openRequestRef.current) return;
         setActive(data);
         await markConversationSeen(conversation.id);
         setConversations((rows) =>
@@ -442,9 +472,12 @@ export default function Messages() {
           ),
         );
       } catch (err) {
+        if (requestId !== openRequestRef.current) return;
         setError(errorText(err, t));
       } finally {
-        setThreadLoading(false);
+        if (requestId === openRequestRef.current) {
+          setThreadLoading(false);
+        }
       }
     },
     [t],
@@ -623,9 +656,11 @@ export default function Messages() {
 
   const activeParticipant = otherParticipant(active);
   const activeName =
-    activeParticipant?.name ||
-    activeParticipant?.email ||
-    t("provider.messages.conversation");
+    active?.context === "timeline"
+      ? t("provider.messages.cohortChat", "Cohort chat")
+      : activeParticipant?.name ||
+        activeParticipant?.email ||
+        t("provider.messages.conversation");
   const messages = active?.conversation || [];
 
   return (
@@ -638,7 +673,11 @@ export default function Messages() {
           <Button
             variant="secondary"
             icon={RefreshCw}
-            onClick={loadConversations}
+            loading={loading}
+            onClick={() => {
+              loadConversations();
+              if (active) open(active);
+            }}
           >
             {t("provider.common.refresh")}
           </Button>
@@ -835,6 +874,21 @@ export default function Messages() {
                             {conversation.service.title}
                           </span>
                         </div>
+                      ) : conversation.context === "timeline" ? (
+                        <div
+                          style={{
+                            marginTop: "3px",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "4px",
+                            fontSize: "10px",
+                            color: C.blue,
+                            fontWeight: 600,
+                          }}
+                        >
+                          <Users size={10} style={{ flexShrink: 0 }} />
+                          <span>{t("provider.messages.cohortChat", "Cohort chat")}</span>
+                        </div>
                       ) : (
                         <div
                           style={{
@@ -936,6 +990,11 @@ export default function Messages() {
                         <ShieldCheck size={11} />
                         {t("provider.messages.orderLinked")}
                       </Badge>
+                    ) : active.context === "timeline" ? (
+                      <Badge tone="blue">
+                        <Users size={11} />
+                        {t("provider.messages.cohortChat", "Cohort chat")}
+                      </Badge>
                     ) : active.service ? (
                       <Badge tone="blue">
                         <Tag size={11} />
@@ -956,7 +1015,9 @@ export default function Messages() {
                       whiteSpace: "nowrap",
                     }}
                   >
-                    {activeParticipant?.email || t("home.roleClient")}
+                    {active.context === "timeline"
+                      ? t("provider.messages.cohortChatHint", "")
+                      : activeParticipant?.email || t("home.roleClient")}
                   </div>
                 </div>
                 <Button
@@ -970,14 +1031,32 @@ export default function Messages() {
               </div>
 
               <div style={{ padding: "10px 15px 0" }}>
-                {active.service ? (
+                {active.context === "timeline" ? (
+                  <div
+                    style={{
+                      margin: "0 0 12px",
+                      padding: "10px 13px",
+                      borderRadius: "9px",
+                      border: `1px solid ${C.border}`,
+                      background: C.light,
+                      color: C.text,
+                      fontSize: "11.5px",
+                      lineHeight: 1.55,
+                    }}
+                  >
+                    {t(
+                      "provider.messages.cohortChatHint",
+                      "This conversation is the shared chat for an enrolled course cohort. Everyone enrolled in the cohort can read and write here.",
+                    )}
+                  </div>
+                ) : active.service ? (
                   <ServiceContextCard
                     service={active.service}
                     order={active.order}
                     t={t}
                   />
                 ) : active.order ? (
-                  <OrderContextCard order={active.order} />
+                  <OrderContextCard order={active.order} t={t} />
                 ) : (
                   <NoOrderNotice t={t} />
                 )}
@@ -1231,6 +1310,7 @@ export default function Messages() {
                         type="file"
                         multiple
                         hidden
+                        accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
                         onChange={pickFiles}
                       />
                       <Button

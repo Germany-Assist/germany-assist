@@ -7,7 +7,7 @@ async function getTimelineByIdForClient(req, res, next) {
   try {
     await authUtil.checkRoleAndPermission(req.auth, ["client"]);
     const id = hashIdUtil.hashIdDecode(req.params.id);
-    const page = req.query.page || 0;
+    const page = Math.max(parseInt(req.query.page, 10) || 0, 0);
     const { sanitizedPosts, sanitizedPinnedPosts } =
       await timelineServices.getTimelineForClient(req.auth.id, id, page);
     if (!sanitizedPosts) {
@@ -35,7 +35,7 @@ async function viewTimelineProvider(req, res, next) {
       "service_provider_rep",
     ]);
     const id = hashIdUtil.hashIdDecode(req.params.id);
-    const page = req.query.page || 0;
+    const page = Math.max(parseInt(req.query.page, 10) || 0, 0);
     const { sanitizedPosts, sanitizedPinnedPosts } =
       await timelineServices.viewTimelineProvider(req.auth.relatedId, id, page);
     if (!sanitizedPosts) {
@@ -57,7 +57,10 @@ async function viewTimelineProvider(req, res, next) {
 }
 async function archiveTimeline(req, res, next) {
   try {
-    await authUtil.checkRoleAndPermission(req.auth, ["service_provider_root"]);
+    await authUtil.checkRoleAndPermission(req.auth, [
+      "service_provider_root",
+      "service_provider_rep",
+    ]);
     const id = hashIdUtil.hashIdDecode(req.params.id);
     await timelineServices.archiveTimeline(req.auth.relatedId, id);
     res.send({
@@ -70,7 +73,10 @@ async function archiveTimeline(req, res, next) {
 
 async function createNewTimeline(req, res, next) {
   try {
-    await authUtil.checkRoleAndPermission(req.auth, ["service_provider_root"]);
+    await authUtil.checkRoleAndPermission(req.auth, [
+      "service_provider_root",
+      "service_provider_rep",
+    ]);
     await timelineServices.createNewTimeline(req.auth.relatedId, req.body);
     res.status(201).send({
       success: true,

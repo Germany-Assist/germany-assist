@@ -155,30 +155,40 @@ export async function listDisputes(query, auth) {
     orderId: query.orderId ? hashIdUtil.hashIdDecode(query.orderId) : undefined,
     resolution: query.resolution,
   };
+  // A dispute cancelled by the client is stored as resolved with the
+  // "cancelled" resolution. The UI exposes it as its own filter.
+  if (query.status === "cancelled") {
+    filters.status = "resolved";
+    filters.resolution = "cancelled";
+  }
 
+  const decodeFilterId = (value) => {
+    if (value === undefined || value === null || value === "") return undefined;
+    if (/^\d+$/.test(String(value))) return Number(value);
+    return hashIdUtil.hashIdDecode(String(value));
+  };
   if (role === "client") {
     filters.userId = auth.id;
     if (query.serviceProviderId)
-      filters.serviceProviderId = query.serviceProviderId;
+      filters.serviceProviderId = decodeFilterId(query.serviceProviderId);
   } else if (
     role === "service_provider_root" ||
     role === "service_provider_rep"
   ) {
     filters.serviceProviderId = auth.relatedId;
-    if (query.userId)
-      filters.userId = query.userId
-        ? hashIdUtil.hashIdDecode(query.userId)
-        : undefined;
+    if (query.userId) filters.userId = decodeFilterId(query.userId);
   } else if (role === "admin" || role === "super_admin") {
-    if (query.userId) filters.userId = hashIdUtil.hashIdDecode(query.userId);
+    if (query.userId) filters.userId = decodeFilterId(query.userId);
     if (query.serviceProviderId)
-      filters.serviceProviderId = query.serviceProviderId;
+      filters.serviceProviderId = decodeFilterId(query.serviceProviderId);
   } else {
     throw new AppError(403, "Unauthorized", false, "Unauthorized");
   }
+  const page = Math.max(Number(query.page) || 1, 1);
+  const limit = Math.min(Math.max(Number(query.limit) || 20, 1), 100);
   const result = await disputeRepository.findAll({
-    page: query.page,
-    limit: query.limit,
+    page,
+    limit,
     filters,
   });
 
@@ -268,6 +278,7 @@ export async function resolveDispute(
       );
     }
 
+    let breakdown = null;
     if (resolution === "buyer_won") {
       if (order.status === "refunded") {
         throw new AppError(
@@ -277,8 +288,14 @@ export async function resolveDispute(
           "Order is already refunded",
         );
       }
+      breakdown = await ledgerService.getOrderCheckoutBreakdown(
+        order,
+        transaction,
+      );
+      const cardCents = Math.round(breakdown.cardEuros * 100);
       const paymentIntentId = String(order.stripePaymentIntentId || "");
       const canRefund =
+        cardCents > 0 &&
         stripeUtils.isStripeConfigured() &&
         paymentIntentId.startsWith("pi_") &&
         !/^pi_(dev|test)_/.test(paymentIntentId);
@@ -286,7 +303,7 @@ export async function resolveDispute(
         try {
           refund = await stripeUtils.createRefund({
             paymentIntentId,
-            amount: escrowService.orderAmountCents(order),
+            amount: cardCents,
             metadata: {
               orderId: order.id,
               disputeId: dispute.id,
@@ -326,7 +343,7 @@ export async function resolveDispute(
         await ledgerService.recordCardRefund(
           {
             order,
-            amount: escrowService.orderAmountCents(order) / 100,
+            amount: breakdown.cardEuros,
             reason: note || "Dispute resolved in favour of the client",
             actorType: "admin",
             actorId: adminId,
@@ -334,11 +351,29 @@ export async function resolveDispute(
           },
           transaction,
         );
-      } else {
+        if (breakdown.creditEuros > 0) {
+          await ledgerService.postEntry(
+            {
+              userId: order.userId,
+              orderId: order.id,
+              kind: "refund",
+              amount: breakdown.creditEuros,
+              currency: order.currency || "eur",
+              description:
+                note || "Dispute resolved in favour of the client",
+              reference: `order:${order.id}:refund-credit`,
+              metadata: { stripeRefundId: refund.id },
+              actorType: "admin",
+              actorId: adminId,
+            },
+            transaction,
+          );
+        }
+      } else if (breakdown.totalEuros > 0) {
         await ledgerService.recordRefundCredit(
           {
             order,
-            amount: escrowService.orderAmountCents(order) / 100,
+            amount: breakdown.totalEuros,
             reason: note || "Dispute resolved in favour of the client",
             actorType: "admin",
             actorId: adminId,

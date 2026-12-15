@@ -216,7 +216,10 @@ export async function payOrder(req) {
     userId: req.auth.id,
   });
   const fullPrice = Math.max(Number(option.price) || 0, 0);
-  const balance = await ledgerService.getClientBalance(req.auth.id);
+  const balance = Math.max(
+    Number(await ledgerService.getClientBalance(req.auth.id)) || 0,
+    0,
+  );
   const creditApplied = Math.min(balance, fullPrice);
   const amountDue = Math.max(
     Math.round((fullPrice - creditApplied) * 100) / 100,
@@ -420,9 +423,12 @@ export async function acceptOrder({ orderId, auth, user }) {
 }
 
 async function refundOrderToClient({ order, reason, actorType, actorId, transaction }) {
-  const euros = Math.round(Number(order.amount) || 0) / 100;
+  const { cardEuros, creditEuros, totalEuros } =
+    await ledgerService.getOrderCheckoutBreakdown(order, transaction);
+  const cardCents = Math.round(cardEuros * 100);
   let stripeRefundId = null;
   if (
+    cardCents > 0 &&
     order.stripePaymentIntentId &&
     /^pi_/.test(String(order.stripePaymentIntentId)) &&
     !/^pi_(dev|test)_/.test(String(order.stripePaymentIntentId)) &&
@@ -431,6 +437,7 @@ async function refundOrderToClient({ order, reason, actorType, actorId, transact
     try {
       const refund = await stripeUtils.createRefund({
         paymentIntentId: order.stripePaymentIntentId,
+        amount: cardCents,
         reason: "requested_by_customer",
         metadata: { orderId: order.id, reason },
         idempotencyKey: `order-${order.id}-refund`,
@@ -445,14 +452,32 @@ async function refundOrderToClient({ order, reason, actorType, actorId, transact
   }
   // Card refunds are informational ledger entries (money went back to the
   // card); only internal refunds increase the client's available credit.
+  // Account credit consumed at checkout is always returned as credit.
   if (stripeRefundId) {
     await ledgerService.recordCardRefund(
-      { order, amount: euros, reason, actorType, actorId, stripeRefundId },
+      { order, amount: cardEuros, reason, actorType, actorId, stripeRefundId },
       transaction,
     );
-  } else {
+    if (creditEuros > 0) {
+      await ledgerService.postEntry(
+        {
+          userId: order.userId,
+          orderId: order.id,
+          kind: "refund",
+          amount: creditEuros,
+          currency: order.currency || "eur",
+          description: reason || "Refund to credit",
+          reference: `order:${order.id}:refund-credit`,
+          metadata: { stripeRefundId, reason },
+          actorType,
+          actorId,
+        },
+        transaction,
+      );
+    }
+  } else if (totalEuros > 0) {
     await ledgerService.recordRefundCredit(
-      { order, amount: euros, reason, actorType, actorId, stripeRefundId },
+      { order, amount: totalEuros, reason, actorType, actorId, stripeRefundId },
       transaction,
     );
   }

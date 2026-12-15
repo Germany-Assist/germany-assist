@@ -236,9 +236,9 @@ export function Button({
   return (
     <button
       type="button"
+      {...props}
       className={`ga-btn ga-btn-${variant}`}
       disabled={loading || props.disabled}
-      {...props}
     >
       {loading ? (
         <Loader2 size={14} style={{ animation: "spin 1s linear infinite" }} />

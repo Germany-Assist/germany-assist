@@ -6,6 +6,7 @@ import hashIdUtil from "../../../../utils/hashId.util.js";
 import { errorLogger } from "../../../../utils/loggers.js";
 import { sequelize } from "../../../../configs/database.js";
 import emailQueue from "../../../../jobs/queues/email.queue.js";
+import { isProviderNotificationEnabled } from "../../../../utils/providerPreferences.util.js";
 
 const EMAIL_SUBJECT = "Dispute Raised - Germany Assist";
 
@@ -39,6 +40,10 @@ export default async function handleDisputeRaised({ disputeId }) {
 
     const hashedDisputeId = hashIdUtil.hashIdEncode(dispute.id);
     const hashedOrderId = hashIdUtil.hashIdEncode(dispute.Order.id);
+    const notifyProvider = await isProviderNotificationEnabled(
+      dispute.ServiceProvider.id,
+      "disputeAlerts",
+    );
 
     const message = `A new dispute ${hashedDisputeId} was raised for order "${hashedOrderId}".`;
 
@@ -109,10 +114,12 @@ export default async function handleDisputeRaised({ disputeId }) {
 
     const [providerNotification, adminNotification, userNotification] =
       await Promise.all([
-        createNotification({
-          ...baseNotification,
-          serviceProviderId: dispute.ServiceProvider.id,
-        }),
+        notifyProvider
+          ? createNotification({
+              ...baseNotification,
+              serviceProviderId: dispute.ServiceProvider.id,
+            })
+          : Promise.resolve(null),
         createNotification({
           ...baseNotification,
           isAdmin: true,
@@ -127,13 +134,15 @@ export default async function handleDisputeRaised({ disputeId }) {
     await transaction.commit();
 
     // ✅ Socket notifications
-    socketNotificationServices.sendSocketNotificationToProvider(
-      dispute.ServiceProvider.id,
-      {
-        id: hashIdUtil.hashIdEncode(providerNotification.id),
-        message,
-      },
-    );
+    if (providerNotification) {
+      socketNotificationServices.sendSocketNotificationToProvider(
+        dispute.ServiceProvider.id,
+        {
+          id: hashIdUtil.hashIdEncode(providerNotification.id),
+          message,
+        },
+      );
+    }
 
     socketNotificationServices.sendSocketNotificationAdmin({
       id: hashIdUtil.hashIdEncode(adminNotification.id),
@@ -146,18 +155,23 @@ export default async function handleDisputeRaised({ disputeId }) {
     });
 
     // ✅ Queue emails (async, non-blocking)
-    await Promise.all([
-      emailQueue.add("sendEmail", {
-        to: dispute.ServiceProvider.email,
-        subject: EMAIL_SUBJECT,
-        html: providerEmailHtml,
-      }),
+    const emails = [
       emailQueue.add("sendEmail", {
         to: dispute.User.email,
         subject: EMAIL_SUBJECT,
         html: userEmailHtml,
       }),
-    ]);
+    ];
+    if (notifyProvider && dispute.ServiceProvider.email) {
+      emails.push(
+        emailQueue.add("sendEmail", {
+          to: dispute.ServiceProvider.email,
+          subject: EMAIL_SUBJECT,
+          html: providerEmailHtml,
+        }),
+      );
+    }
+    await Promise.all(emails);
 
     return { success: true };
   } catch (error) {

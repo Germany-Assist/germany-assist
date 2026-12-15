@@ -7,22 +7,26 @@ const NotificationContext = createContext();
 
 export const NotificationProvider = ({ children }) => {
   const socket = useSocket();
-  const { profile, fetchProfile } = useProfile();
-  const { setProfile } = useProfile();
+  const { profile, setProfile } = useProfile();
   const [latestNotification, setLatestNotification] = useState(null);
   const unreadCount = profile?.unReadNotifications || 0;
-  
-  
+
   useEffect(() => {
-    if (!socket) return;
+    if (!socket) return undefined;
 
     const handleNotification = (data) => {
       setLatestNotification(data);
-     
-        setProfile(prev => ({
-        ...prev,
-        unReadNotifications: (prev?.unReadNotifications || 0) + 1
-        }));
+      // Never create a partial profile object from a socket event. If the
+      // profile is still loading, the next profile fetch will include it.
+      setProfile((prev) =>
+        prev
+          ? {
+              ...prev,
+              unReadNotifications:
+                (Number(prev.unReadNotifications) || 0) + 1,
+            }
+          : prev,
+      );
     };
 
     socket.on("notification", handleNotification);
@@ -30,7 +34,7 @@ export const NotificationProvider = ({ children }) => {
     return () => {
       socket.off("notification", handleNotification);
     };
-  }, [socket, fetchProfile]);
+  }, [socket, setProfile]);
 
   return (
     <NotificationContext.Provider

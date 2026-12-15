@@ -357,8 +357,12 @@ export async function changeEventStatus(
 }
 
 export async function listPublicEvents(filters = {}) {
+  const today = new Date().toISOString().slice(0, 10);
   const events = await db.ProviderEvent.findAll({
-    where: { status: "active" },
+    where: {
+      status: "active",
+      eventDate: { [Op.gte]: today },
+    },
     include: [PROVIDER_INCLUDE],
     order: [["eventDate", "ASC"]],
     limit: Math.min(Number(filters.limit) || 50, 100),
@@ -485,16 +489,12 @@ export async function registerForEvent(eventId, payload = {}, authUser = null) {
       if (!existing.confirmationSentAt) {
         await sendRegistrationConfirmation(event, existing);
       }
+      // Never echo the stored registrant's personal details back to a
+      // caller who only supplied the email address.
       return {
         success: true,
         alreadyRegistered: true,
         email,
-        registration: {
-          id: hashIdUtil.hashIdEncode(existing.id),
-          name: existing.name,
-          email: existing.email,
-          profession: existing.profession,
-        },
       };
     }
 

@@ -10,6 +10,7 @@ import {
   AlertCircle,
   MapPin,
   Globe2,
+  RefreshCw,
 } from "lucide-react";
 import NavigationBar from "../components/ui/NavigationBar";
 import FooterSection from "../components/ui/FooterSection";
@@ -134,7 +135,8 @@ export default function ProviderProfilePage() {
       await navigator.clipboard.writeText(url);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
-    } catch {
+    } catch (error) {
+      if (error?.name === "AbortError") return;
       setCtaError(
         t("public.provider.copyError", "Could not copy the profile link."),
       );
@@ -210,18 +212,43 @@ export default function ProviderProfilePage() {
 
         <ErrorBox>{error}</ErrorBox>
 
-        {!provider && !error ? (
+        {!provider ? (
           <Card>
             <EmptyState
               icon={Briefcase}
-              title={t("public.provider.notFoundTitle", "Provider not found")}
-              text={t(
-                "public.provider.notFoundText",
-                "This provider profile does not exist or is no longer available.",
-              )}
+              title={
+                error
+                  ? t("public.provider.loadErrorTitle", "Profile unavailable")
+                  : t("public.provider.notFoundTitle", "Provider not found")
+              }
+              text={
+                error ||
+                t(
+                  "public.provider.notFoundText",
+                  "This provider profile does not exist or is no longer available.",
+                )
+              }
+              action={
+                <div className="flex flex-wrap justify-center gap-2">
+                  {error && (
+                    <Button
+                      variant="secondary"
+                      icon={RefreshCw}
+                      onClick={load}
+                    >
+                      {t("common.retry")}
+                    </Button>
+                  )}
+                  <Link to="/services">
+                    <Button variant="secondary" icon={ArrowLeft}>
+                      {t("public.provider.backToServices", "Back to services")}
+                    </Button>
+                  </Link>
+                </div>
+              }
             />
           </Card>
-        ) : provider ? (
+        ) : (
           <>
             <Card style={{ overflow: "hidden", marginBottom: "16px" }}>
               <div
@@ -652,7 +679,7 @@ export default function ProviderProfilePage() {
               )}
             </div>
           </>
-        ) : null}
+        )}
       </main>
       <FooterSection />
     </div>

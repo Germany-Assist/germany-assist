@@ -4,6 +4,9 @@ import hashIdUtil from "../../utils/hashId.util.js";
 import { Op } from "sequelize";
 import { v4 as uuidv4 } from "uuid";
 import { sequelize } from "../../configs/database.js";
+import socketNotificationServices from "../../sockets/services/notificationService.js";
+import { isProviderNotificationEnabled } from "../../utils/providerPreferences.util.js";
+import { errorLogger } from "../../utils/loggers.js";
 
 function eurosFromCents(value) {
   return Number(((Number(value) || 0) / 100).toFixed(2));
@@ -370,6 +373,63 @@ async function assertWithdrawalFunded(serviceProviderId, withdrawal, transaction
   }
 }
 
+async function notifyWithdrawalUpdated(withdrawal, status) {
+  try {
+    const enabled = await isProviderNotificationEnabled(
+      withdrawal.serviceProviderId,
+      "payoutNotifications",
+    );
+    if (!enabled) return;
+    const copy = {
+      processing: {
+        title: "Withdrawal approved",
+        message: `Your withdrawal ${withdrawal.reference} of €${Number(
+          withdrawal.amount,
+        ).toFixed(2)} is being processed.`,
+        type: "info",
+      },
+      paid: {
+        title: "Withdrawal paid",
+        message: `Your withdrawal ${withdrawal.reference} of €${Number(
+          withdrawal.amount,
+        ).toFixed(2)} was marked as paid.`,
+        type: "info",
+      },
+      failed: {
+        title: "Withdrawal rejected",
+        message: `Your withdrawal ${withdrawal.reference} of €${Number(
+          withdrawal.amount,
+        ).toFixed(2)} was rejected. The amount is available again.`,
+        type: "warning",
+      },
+    }[status];
+    if (!copy) return;
+    const notification = await db.Notification.create({
+      serviceProviderId: withdrawal.serviceProviderId,
+      title: copy.title,
+      message: copy.message,
+      url: "/dashboard/finance",
+      type: copy.type,
+      category: "finance",
+      tag: "payout",
+      metadata: {
+        withdrawalId: hashIdUtil.hashIdEncode(withdrawal.id),
+        status,
+      },
+    });
+    socketNotificationServices.sendSocketNotificationToProvider(
+      withdrawal.serviceProviderId,
+      {
+        id: hashIdUtil.hashIdEncode(notification.id),
+        title: copy.title,
+        message: copy.message,
+      },
+    );
+  } catch (error) {
+    errorLogger("Failed to notify provider about withdrawal:", error);
+  }
+}
+
 async function transitionWithdrawal({
   withdrawalId,
   allowedStatuses,
@@ -379,8 +439,10 @@ async function transitionWithdrawal({
   errorMessage,
 }) {
   const transaction = await sequelize.transaction();
+  let withdrawal;
+  let changed = false;
   try {
-    const withdrawal = await db.Withdrawal.findByPk(withdrawalId, {
+    withdrawal = await db.Withdrawal.findByPk(withdrawalId, {
       transaction,
       lock: transaction.LOCK.UPDATE,
     });
@@ -407,11 +469,13 @@ async function transitionWithdrawal({
       updates.payoutReference = String(reference).trim().slice(0, 64);
     await withdrawal.update(updates, { transaction });
     await transaction.commit();
-    return serializeAdminWithdrawal(withdrawal);
+    changed = true;
   } catch (error) {
     if (!transaction.finished) await transaction.rollback();
     throw error;
   }
+  if (changed) await notifyWithdrawalUpdated(withdrawal, nextStatus);
+  return serializeAdminWithdrawal(withdrawal);
 }
 
 export async function approveWithdrawal(withdrawalId, { adminNote } = {}) {

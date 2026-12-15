@@ -45,6 +45,8 @@ const CLIENT_ROUTES = [
   "/dashboard/events",
   "/dashboard/profile",
   "/dashboard/notifications",
+  "/dashboard/finance",
+  "/dashboard/verification",
   "/dashboard/report",
   "/timeline/tl_1",
 ];

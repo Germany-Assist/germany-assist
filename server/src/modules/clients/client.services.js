@@ -247,9 +247,36 @@ export async function resolveInvite(code) {
 }
 
 export async function acceptInvite(code, userId) {
-  const invite = await db.ClientInvite.findOne({ where: { code } });
+  if (typeof code !== "string" || !code.trim()) {
+    throw new AppError(422, "Invite code is required", true, "Invite code is required");
+  }
+  const invite = await db.ClientInvite.findOne({ where: { code: code.trim() } });
   if (!invite || invite.status === "revoked") {
     throw new AppError(404, "Invite not found", true, "Invite not found");
+  }
+  if (invite.email) {
+    const user = await db.User.findByPk(userId, {
+      attributes: ["id", "email"],
+    });
+    if (
+      !user?.email ||
+      String(user.email).toLowerCase() !== String(invite.email).toLowerCase()
+    ) {
+      throw new AppError(
+        403,
+        "This invite belongs to a different email address",
+        true,
+        "This invite belongs to a different email address",
+      );
+    }
+    if (invite.status === "accepted" && invite.invitedUserId !== userId) {
+      throw new AppError(
+        409,
+        "This invite has already been accepted",
+        true,
+        "This invite has already been accepted",
+      );
+    }
   }
   if (invite.status === "accepted" && invite.invitedUserId === userId) {
     return serialize(invite);

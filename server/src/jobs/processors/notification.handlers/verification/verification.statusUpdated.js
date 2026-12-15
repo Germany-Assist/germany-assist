@@ -5,6 +5,7 @@ import hashIdUtil from "../../../../utils/hashId.util.js";
 import { errorLogger } from "../../../../utils/loggers.js";
 import verificationStatusEmail from "../../../../services/email/templates/verificationStatusEmail.js";
 import emailQueue from "../../../../jobs/queues/email.queue.js";
+import { isProviderNotificationEnabled } from "../../../../utils/providerPreferences.util.js";
 
 const NOTIFIABLE_STATUSES = new Set(["approved", "rejected", "adminRequest"]);
 
@@ -79,6 +80,12 @@ async function handleVerificationStatusUpdated({ requestId }) {
   const note = String(request.adminNote || "").trim();
   const user = request.User;
   const provider = request.ServiceProvider;
+  const notifyProvider = provider?.id
+    ? await isProviderNotificationEnabled(
+        provider.id,
+        "verificationReminders",
+      )
+    : false;
 
   const recipientName =
     [user?.firstName, user?.lastName].filter(Boolean).join(" ") ||
@@ -108,14 +115,14 @@ async function handleVerificationStatusUpdated({ requestId }) {
   const transaction = await sequelize.transaction();
 
   try {
-    if (user?.id) {
+    if (user?.id && !(provider?.id && !notifyProvider)) {
       userNotification = await db.Notification.create(
         { ...notificationPayload, userId: user.id },
         { transaction },
       );
     }
 
-    if (provider?.id) {
+    if (provider?.id && notifyProvider) {
       providerNotification = await db.Notification.create(
         { ...notificationPayload, serviceProviderId: provider.id },
         { transaction },
@@ -151,7 +158,11 @@ async function handleVerificationStatusUpdated({ requestId }) {
     errorLogger("Failed sending verification socket notification", error);
   }
 
-  const recipients = emailRecipients(user?.email, provider?.email);
+  const recipients = provider?.id
+    ? notifyProvider
+      ? emailRecipients(user?.email, provider?.email)
+      : []
+    : emailRecipients(user?.email);
   if (recipients.length) {
     const html = verificationStatusEmail({
       status: request.status,

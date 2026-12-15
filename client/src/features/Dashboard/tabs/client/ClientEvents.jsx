@@ -39,7 +39,7 @@ export default function ClientEvents() {
       const data = await getPublicEvents();
       setEvents(data.data || []);
     } catch (err) {
-      setError(errorText(err, t("common.error"), t));
+      setError(errorText(err, t));
     } finally {
       setLoading(false);
     }

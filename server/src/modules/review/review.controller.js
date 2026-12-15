@@ -20,9 +20,6 @@ export async function createReview(req, res, next) {
       },
       t
     );
-    res.sendStatus(201);
-    //i can create a worker for this
-    // TODO
     await serviceServices.updateServiceRating(
       {
         serviceId: serviceId,
@@ -32,8 +29,9 @@ export async function createReview(req, res, next) {
       t
     );
     await t.commit();
+    res.sendStatus(201);
   } catch (error) {
-    await t.rollback();
+    if (!t.finished) await t.rollback();
     next(error);
   }
 }
@@ -41,6 +39,7 @@ export async function createReview(req, res, next) {
 export async function updateReview(req, res, next) {
   const t = await sequelize.transaction();
   try {
+    await authUtil.checkRoleAndPermission(req.auth, ["client"], false);
     const { body, rating } = req.body;
     const serviceId = hashIdUtil.hashIdDecode(req.body.id);
     const oldRating = await reviewServices.updateReview(
@@ -61,19 +60,20 @@ export async function updateReview(req, res, next) {
       },
       t
     );
-    res.sendStatus(200);
     await t.commit();
+    res.sendStatus(200);
   } catch (error) {
-    await t.rollback();
+    if (!t.finished) await t.rollback();
     next(error);
   }
 }
 //TODO this needs to be updated
 export const getReviewByServiceId = async (req, res, next) => {
   try {
-    await authUtil.checkRoleAndPermission(req.auth, ["client"], false);
     const serviceId = hashIdUtil.hashIdDecode(req.params.serviceId);
-    await reviewServices.canReview(req.auth.id, serviceId);
+    if (!serviceId) {
+      return res.status(404).send({ message: "Service not found" });
+    }
     const reviewMapper = (review) => ({
       ...review,
       user: {

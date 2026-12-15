@@ -24,7 +24,6 @@ reviewRouter.put(
 );
 reviewRouter.get(
   "/service/:serviceId",
-  jwtMiddleware.authenticateJwt,
   reviewController.getReviewByServiceId
 );
 reviewRouter.get(

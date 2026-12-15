@@ -34,6 +34,8 @@ function pageTitle(pathname) {
   if (pathname.endsWith("/timelines")) return "provider.timeline.allTitle";
   if (pathname.endsWith("/edit")) return "provider.topbar.editService";
   if (pathname.endsWith("/services/new")) return "provider.topbar.newService";
+  if (/^\/dashboard\/services\/[^/]+$/.test(pathname))
+    return "provider.myServices.title";
   return "nav.dashboard";
 }
 

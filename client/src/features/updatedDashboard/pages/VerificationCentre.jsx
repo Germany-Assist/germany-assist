@@ -210,7 +210,25 @@ export default function VerificationCentre() {
     (request) => request.type === "category",
   );
 
-  const existingForType = latest[form.type];
+  const matchesFormTarget = (request) => {
+    if (request.type !== form.type) return false;
+    if (form.type === "identity") return true;
+    return (
+      String(request.relatedId || "") === String(form.relatedId || "") &&
+      (!request.credentialKey ||
+        !form.credentialKey ||
+        request.credentialKey === form.credentialKey)
+    );
+  };
+  const blockingRequest = requests.find(
+    (request) =>
+      matchesFormTarget(request) &&
+      ["pending", "approved"].includes(request.status),
+  );
+  const resubmitTarget = requests.find(
+    (request) =>
+      matchesFormTarget(request) && request.status === "adminRequest",
+  );
 
   const selectedCategory = (categories || []).find(
     (category) => category.id === form.relatedId,
@@ -259,6 +277,20 @@ export default function VerificationCentre() {
       );
       return;
     }
+    if (blockingRequest) {
+      setFormError(
+        blockingRequest.status === "approved"
+          ? t(
+              "provider.verification.alreadyApproved",
+              "This verification is already approved. You do not need to submit it again.",
+            )
+          : t(
+              "provider.verification.alreadyPending",
+              "This verification is already under review. Wait for the reviewer before sending it again.",
+            ),
+      );
+      return;
+    }
 
     const body = new FormData();
     files.forEach((file) => {
@@ -273,7 +305,7 @@ export default function VerificationCentre() {
 
     setSubmitting(true);
     try {
-      if (existingForType && existingForType.status === "adminRequest") {
+      if (resubmitTarget) {
         await updateVerification(body);
         setSuccessMessage(t("provider.verification.replacementUploaded"));
       } else {
@@ -458,7 +490,7 @@ export default function VerificationCentre() {
           <Card id="verification-upload" style={{ scrollMarginTop: "76px" }}>
             <CardHeader
               title={
-                existingForType?.status === "adminRequest"
+                resubmitTarget
                   ? t("provider.verification.replacementTitle")
                   : t("provider.verification.uploadTitle")
               }
@@ -474,6 +506,30 @@ export default function VerificationCentre() {
               }}
             >
               <ErrorBox>{formError}</ErrorBox>
+              {blockingRequest && (
+                <div
+                  role="status"
+                  style={{
+                    background: C.light,
+                    border: `1px solid ${C.border}`,
+                    borderRadius: "8px",
+                    padding: "9px 12px",
+                    color: C.muted,
+                    fontSize: "12px",
+                    lineHeight: 1.5,
+                  }}
+                >
+                  {blockingRequest.status === "approved"
+                    ? t(
+                        "provider.verification.alreadyApproved",
+                        "This verification is already approved. You do not need to submit it again.",
+                      )
+                    : t(
+                        "provider.verification.alreadyPending",
+                        "This verification is already under review. Wait for the reviewer before sending it again.",
+                      )}
+                </div>
+              )}
               {successMessage && (
                 <div
                   style={{
@@ -641,8 +697,13 @@ export default function VerificationCentre() {
                 </div>
               )}
               <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-                <Button type="submit" icon={Upload} loading={submitting}>
-                  {existingForType?.status === "adminRequest"
+                <Button
+                  type="submit"
+                  icon={Upload}
+                  loading={submitting}
+                  disabled={Boolean(blockingRequest)}
+                >
+                  {resubmitTarget
                     ? t("provider.verification.uploadReplacement")
                     : t("provider.verification.submit")}
                 </Button>

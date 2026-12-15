@@ -166,16 +166,20 @@ export default function Settings() {
       });
       setSettings(data);
       showSnack(t("provider.settings.regionSaved"));
+      return true;
     } catch (err) {
       showSnack(errorText(err, t), "error");
+      return false;
     } finally {
       setSaving(false);
     }
   };
 
   const changeLanguage = async (code) => {
+    const previous = language;
     setLanguage(code);
-    await saveRegion(code, settings?.timezone);
+    const saved = await saveRegion(code, settings?.timezone);
+    if (!saved) setLanguage(previous);
   };
 
   const savePayout = async () => {
@@ -413,14 +417,33 @@ export default function Settings() {
                 </div>
               </Card>
 
-              <TwoFactorCard
-                settings={settings}
-                onUpdated={(nextSettings) => {
-                  if (nextSettings) setSettings(nextSettings);
-                  else load();
-                }}
-                showSnack={showSnack}
-              />
+              {profile?.role === "service_provider_root" ? (
+                <TwoFactorCard
+                  settings={settings}
+                  onUpdated={(nextSettings) => {
+                    if (nextSettings) setSettings(nextSettings);
+                    else load();
+                  }}
+                  showSnack={showSnack}
+                />
+              ) : (
+                <Card>
+                  <CardHeader title={t("auth.2fa.title")} />
+                  <div
+                    style={{
+                      padding: "14px 16px",
+                      fontSize: "12px",
+                      color: C.muted,
+                      lineHeight: 1.55,
+                    }}
+                  >
+                    {t(
+                      "provider.settings.twoFactorOwnerOnly",
+                      "Only the provider owner account can set up or disable two-factor authentication for this team.",
+                    )}
+                  </div>
+                </Card>
+              )}
 
               <Card>
                 <CardHeader
@@ -594,6 +617,21 @@ export default function Settings() {
                 title={t("provider.settings.payoutTitle")}
                 subtitle={t("provider.settings.payoutHint")}
               />
+              {profile?.role !== "service_provider_root" ? (
+                <div
+                  style={{
+                    padding: "14px 16px",
+                    fontSize: "12px",
+                    color: C.muted,
+                    lineHeight: 1.55,
+                  }}
+                >
+                  {t(
+                    "provider.settings.payoutOwnerOnly",
+                    "Only the provider owner account can view or change payout details.",
+                  )}
+                </div>
+              ) : (
               <div
                 style={{
                   padding: "14px 16px",
@@ -641,6 +679,7 @@ export default function Settings() {
                   {t("provider.settings.payoutNote")}
                 </div>
               </div>
+              )}
             </Card>
           )}
 
@@ -796,14 +835,22 @@ function TwoFactorCard({ settings, onUpdated, showSnack }) {
   };
 
   const confirmDisable = async () => {
-    if (!/^\d{6}$/.test(code.trim())) {
-      setError(t("provider.settings.codeInvalid"));
+    const value = code.trim();
+    const isCode = /^\d{6}$/.test(value);
+    const isRecoveryCode = /^[A-Za-z0-9]{5}-[A-Za-z0-9]{5}$/.test(value);
+    if (!isCode && !isRecoveryCode) {
+      setError(
+        t(
+          "provider.settings.codeOrRecoveryInvalid",
+          "Enter the 6-digit authenticator code or a recovery code like ABCDE-12345.",
+        ),
+      );
       return;
     }
     setBusy(true);
     setError("");
     try {
-      await disableProvider2fa(code.trim());
+      await disableProvider2fa(value);
       setCode("");
       setPhase("idle");
       showSnack?.(t("provider.settings.twoFactorDisabled"));
@@ -890,15 +937,23 @@ function TwoFactorCard({ settings, onUpdated, showSnack }) {
                 <Field
                   label={t("provider.settings.codeLabel")}
                   required
-                  hint={t("provider.settings.codeHintCurrent")}
+                  hint={t(
+                    "provider.settings.codeHintCurrent",
+                    "Enter a 6-digit code from your app, or a recovery code.",
+                  )}
                 >
                   <Input
-                    inputMode="numeric"
+                    inputMode="text"
                     autoComplete="one-time-code"
-                    maxLength={6}
+                    maxLength={20}
                     value={code}
                     onChange={(event) =>
-                      setCode(event.target.value.replace(/\D/g, ""))
+                      setCode(
+                        event.target.value
+                          .toUpperCase()
+                          .replace(/[^A-Z0-9-]/g, "")
+                          .slice(0, 20),
+                      )
                     }
                     data-autofocus
                   />

@@ -37,9 +37,9 @@ export function Button({
   return (
     <button
       type={type}
+      {...props}
       className={buttonClasses(variant, className)}
       disabled={loading || props.disabled}
-      {...props}
     >
       {loading ? (
         <Loader2 size={16} className="animate-spin" aria-hidden="true" />
@@ -140,9 +140,11 @@ export function Badge({ tone = "slate", children, className = "" }) {
 
 export const STATUS_KEYS = {
   active: "client.status.active",
+  pending_acceptance: "client.status.pendingAcceptance",
   pending_completion: "client.status.pendingCompletion",
   completed: "client.status.completed",
   cancelled: "client.status.cancelled",
+  refunded: "client.status.refunded",
   paid: "client.status.paid",
   pending: "client.status.pending",
   in_review: "client.status.inReview",
@@ -156,9 +158,11 @@ export const STATUS_KEYS = {
 
 const STATUS_TONES = {
   active: "sky",
+  pending_acceptance: "amber",
   pending_completion: "amber",
   completed: "green",
   cancelled: "slate",
+  refunded: "red",
   paid: "indigo",
   pending: "amber",
   in_review: "indigo",

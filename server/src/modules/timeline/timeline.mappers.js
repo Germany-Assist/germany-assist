@@ -4,8 +4,10 @@ import { mediaUrlForAsset } from "../../utils/mediaUrl.util.js";
 
 async function formatAsset(asset) {
   const plain = asset?.get ? asset.get({ plain: true }) : asset;
+  // Never ship the internal S3 object key to clients.
+  const { key: _key, thumb: _thumb, ...safe } = plain || {};
   return {
-    ...plain,
+    ...safe,
     url:
       mediaUrlForAsset(plain) ||
       (await generateDownloadUrl(plain.url)),

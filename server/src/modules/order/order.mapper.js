@@ -60,6 +60,8 @@ export function sanitizeOrders(orders) {
       reviewEndsAt: order.reviewEndsAt || null,
       cancellationRequestedAt: order.cancellationRequestedAt || null,
       cancellationRequestedBy: order.cancellationRequestedBy || null,
+      cancellationReason: order.cancellationReason || null,
+      declineReason: order.declineReason || null,
       client: serializeClient(order.User),
       // Backward-compatible flat payout fields plus the nested record.
       payoutId: payout?.id || null,
@@ -94,6 +96,7 @@ function serializeRelated(order, related) {
       endDate: plain.endDate,
       deadlineDate: plain.deadlineDate,
       maxParticipants: plain.maxParticipants,
+      sessions: Array.isArray(plain.sessions) ? plain.sessions : [],
     };
   }
   return {
@@ -112,7 +115,11 @@ export function sanitizeOrderDetail(order, { perspective = "client", related = n
   const provider = plain.ServiceProvider || null;
   const user = plain.User || null;
   const dispute = plain.Dispute || null;
-  const schedule = summarizeSessions(service?.sessions);
+  const schedule = summarizeSessions(
+    plain.relatedType === "timeline"
+      ? related?.sessions || []
+      : service?.sessions,
+  );
 
   const detail = {
     type: "order",

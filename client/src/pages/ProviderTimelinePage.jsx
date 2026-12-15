@@ -20,7 +20,9 @@ const ProviderTimeline = () => {
       try {
         const data = await serviceProviderApis.viewTimeline(timelineId, 0);
         if (!active) return;
-        if (data?.serviceId) setServiceId(data.serviceId);
+        const resolvedServiceId =
+          data?.serviceId || data?.posts?.serviceId || null;
+        if (resolvedServiceId) setServiceId(resolvedServiceId);
         else setFailed(true);
       } catch {
         if (active) setFailed(true);

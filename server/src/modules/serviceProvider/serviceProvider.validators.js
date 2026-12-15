@@ -127,39 +127,70 @@ export const createCompanyValidator = [
 export const updateServiceProviderValidator = [
   body("name")
     .optional()
+    .trim()
     .isLength({ min: 3, max: 200 })
     .withMessage("Name must be between 3 and 200 characters"),
 
-  body("about")
+  body("email")
     .optional()
-    .isLength({ min: 10, max: 5000 })
-    .withMessage("About must be between 10 and 5000 characters"),
+    .trim()
+    .isEmail()
+    .withMessage("Email must be a valid email address"),
+
+  body("about")
+    .optional({ nullable: true, checkFalsy: true })
+    .isLength({ min: 10, max: 600 })
+    .withMessage("About must be between 10 and 600 characters"),
 
   body("description")
-    .optional()
+    .optional({ nullable: true, checkFalsy: true })
     .isLength({ min: 10, max: 5000 })
     .withMessage("Description must be between 10 and 5000 characters"),
 
+  body("phoneNumber")
+    .optional({ nullable: true, checkFalsy: true })
+    .isLength({ min: 7, max: 20 })
+    .withMessage("Phone number must be between 7 and 20 characters")
+    .matches(/^\+?[0-9()\-\s]{7,20}$/)
+    .withMessage("Phone number contains invalid characters"),
+
   body("phone")
-    .optional()
+    .optional({ nullable: true, checkFalsy: true })
     .isLength({ min: 7, max: 20 })
     .withMessage("Phone number must be between 7 and 20 characters")
     .matches(/^\+?[0-9()\-\s]{7,20}$/)
     .withMessage("Phone number contains invalid characters"),
 
   body("image")
-    .optional()
+    .optional({ nullable: true, checkFalsy: true })
     .isURL()
     .withMessage("Image must be a valid URL")
     .matches(/\.(jpg|jpeg|png|gif)$/i)
     .withMessage("Image must end with .jpg, .jpeg, .png, or .gif"),
 
-  body("type").optional().isIn(["freelancer", "company", "school"]),
-  body("legalName").optional({ nullable: true }).isLength({ max: 200 }),
-  body("registrationNumber").optional({ nullable: true }).isLength({ max: 80 }),
-  body("vatId").optional({ nullable: true }).isLength({ max: 40 }),
-  body("legalAddress").optional({ nullable: true }).isLength({ max: 255 }),
-  body("city").optional({ nullable: true }).isLength({ max: 120 }),
-  body("country").optional({ nullable: true }).isLength({ max: 80 }),
-  body("timezone").optional({ nullable: true }).isLength({ max: 64 }),
+  body("type")
+    .optional()
+    .isIn(["freelancer", "company", "school"])
+    .withMessage("Type must be freelancer, company or school"),
+  body("legalName")
+    .optional({ nullable: true, checkFalsy: true })
+    .isLength({ max: 200 }),
+  body("registrationNumber")
+    .optional({ nullable: true, checkFalsy: true })
+    .isLength({ max: 80 }),
+  body("vatId")
+    .optional({ nullable: true, checkFalsy: true })
+    .isLength({ max: 40 }),
+  body("legalAddress")
+    .optional({ nullable: true, checkFalsy: true })
+    .isLength({ max: 255 }),
+  body("city")
+    .optional({ nullable: true, checkFalsy: true })
+    .isLength({ max: 120 }),
+  body("country")
+    .optional({ nullable: true, checkFalsy: true })
+    .isLength({ max: 80 }),
+  body("timezone")
+    .optional({ nullable: true, checkFalsy: true })
+    .isLength({ max: 64 }),
 ];

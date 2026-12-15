@@ -10,7 +10,9 @@ export function findById(id) {
 }
 
 export async function findAll({ page = 1, limit = 20, filters }) {
-  const offset = (page - 1) * limit;
+  const safePage = Math.max(Number(page) || 1, 1);
+  const safeLimit = Math.min(Math.max(Number(limit) || 20, 1), 100);
+  const offset = (safePage - 1) * safeLimit;
   const where = {};
   if (filters.status) where.status = filters.status;
   if (filters.orderId) where.orderId = filters.orderId;
@@ -27,16 +29,17 @@ export async function findAll({ page = 1, limit = 20, filters }) {
         required: false,
       },
     ],
-    limit: Number(limit),
+    limit: safeLimit,
     offset,
     order: [["createdAt", "DESC"]],
   });
   return {
     meta: {
       total: count,
-      page,
-      limit,
-      pages: Math.ceil(count / limit),
+      page: safePage,
+      limit: safeLimit,
+      pages: Math.ceil(count / safeLimit) || 1,
+      totalPages: Math.ceil(count / safeLimit) || 1,
     },
     rows,
   };

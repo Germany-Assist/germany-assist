@@ -2,6 +2,7 @@ import { v4 as uuidv4 } from "uuid";
 import { Op, QueryTypes } from "sequelize";
 import { GetObjectCommand } from "@aws-sdk/client-s3";
 import db from "../../database/index.js";
+import { sequelize } from "../../configs/database.js";
 import { AppError } from "../../utils/error.class.js";
 import s3Utils, {
   generateDownloadUrl,
@@ -356,10 +357,6 @@ export async function endCall(callId, userId, reason = "hangup") {
 /** Append one system message per call to the conversation history. */
 async function appendCallMessage(call) {
   if (!call) return null;
-  const chat = await db.Chat.findOne({ where: { id: call.chatId } });
-  if (!chat) return null;
-  const conversation = Array.isArray(chat.conversation) ? chat.conversation : [];
-  if (conversation.some((message) => message.callId === call.id)) return null;
   const message = {
     id: uuidv4(),
     body: "",
@@ -378,8 +375,31 @@ async function appendCallMessage(call) {
     seen: true,
     delivered: true,
   };
-  await chat.update({ conversation: [...conversation, message] });
-  return message;
+  const t = await sequelize.transaction();
+  try {
+    const chat = await db.Chat.findByPk(call.chatId, {
+      transaction: t,
+      lock: t.LOCK.UPDATE,
+    });
+    if (!chat) {
+      await t.rollback();
+      return null;
+    }
+    const conversation = Array.isArray(chat.conversation) ? chat.conversation : [];
+    if (conversation.some((item) => item.callId === call.id)) {
+      await t.rollback();
+      return null;
+    }
+    await chat.update(
+      { conversation: [...conversation, message] },
+      { transaction: t },
+    );
+    await t.commit();
+    return message;
+  } catch (error) {
+    if (!t.finished) await t.rollback();
+    throw error;
+  }
 }
 
 export async function listConversationCalls(chatId, userId) {
@@ -542,6 +562,25 @@ export async function saveRecording(callId, userId, file, durationMs = 0) {
   const uploaderId = toId(userId);
   const call = await db.Call.findByPk(callId);
   requireParticipant(call, uploaderId);
+  if (call.status !== "ended") {
+    throw new AppError(
+      409,
+      "Recordings can only be uploaded after the call has ended",
+      true,
+      "Call has not ended",
+    );
+  }
+  const missingConsent = participantIds(call).some(
+    (id) => !call.consent?.[id],
+  );
+  if (missingConsent) {
+    throw new AppError(
+      403,
+      "All participants must consent before a recording can be stored",
+      true,
+      "Recording consent missing",
+    );
+  }
   if (!file?.buffer || !file.size) {
     throw new AppError(
       422,
