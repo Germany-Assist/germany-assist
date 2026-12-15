@@ -199,40 +199,6 @@ const ClientOrderDetail = lazy(
   () => import("../features/Dashboard/tabs/client/ClientOrderDetail"),
 );
 
-// Service Provider Tabs
-const ServiceProviderGeneral = lazy(
-  () =>
-    import("../features/Dashboard/tabs/serviceProvider/ServiceProviderGeneral"),
-);
-const ServiceProviderServices = lazy(
-  () =>
-    import("../features/Dashboard/tabs/serviceProvider/ServiceProviderServices"),
-);
-const ServiceProviderFinance = lazy(
-  () =>
-    import("../features/Dashboard/tabs/serviceProvider/ServiceProviderFinance"),
-);
-const SPCreateService = lazy(
-  () => import("../features/Dashboard/tabs/serviceProvider/SPCreateService"),
-);
-const SPManageTimelines = lazy(
-  () => import("../features/Dashboard/tabs/serviceProvider/SPManageTimelines"),
-);
-const ServiceProviderVariants = lazy(
-  () =>
-    import("../features/Dashboard/tabs/serviceProvider/ServiceProviderVariants"),
-);
-const SPDisputes = lazy(
-  () => import("../features/Dashboard/tabs/serviceProvider/SPDisputes"),
-);
-const ProviderVerification = lazy(
-  () =>
-    import("../features/Dashboard/tabs/serviceProvider/ProviderVerification"),
-);
-const SPNotifications = lazy(
-  () => import("../features/Dashboard/tabs/serviceProvider/SPNotifications"),
-);
-
 export const routesConfig = [
   {
     path: "/",
@@ -549,66 +515,6 @@ export const routesConfig = [
         element: ReportProblem,
         handle: { label: "Report a Problem", icon: Flag },
         roles: ["client"],
-      },
-
-      // Service Provider Routes
-      {
-        path: "",
-        element: ServiceProviderGeneral,
-        handle: { label: "General", icon: LayoutDashboard },
-        roles: ["service_provider_root", "service_provider_rep"],
-      },
-      {
-        path: "services",
-        element: ServiceProviderServices,
-        handle: { label: "Services", icon: Briefcase },
-        roles: ["service_provider_root", "service_provider_rep"],
-        children: [
-          {
-            path: "service",
-            element: ServiceProviderServices,
-            handle: { label: "Manage Service" },
-          },
-          {
-            path: "variants",
-            element: ServiceProviderVariants,
-            handle: { label: "Manage Variants" },
-          },
-          {
-            path: "timelines",
-            element: SPManageTimelines,
-            handle: { label: "Manage Timelines" },
-          },
-          {
-            path: "create",
-            element: SPCreateService,
-            handle: { label: "Create New Service" },
-          },
-        ],
-      },
-      {
-        path: "notifications",
-        element: SPNotifications,
-        handle: { label: "Notifications", icon: MessageSquare },
-        roles: ["service_provider_root", "service_provider_rep"],
-      },
-      {
-        path: "finance",
-        element: ServiceProviderFinance,
-        handle: { label: "Finance", icon: Wallet },
-        roles: ["service_provider_root", "service_provider_rep"],
-      },
-      {
-        path: "disputes",
-        element: SPDisputes,
-        handle: { label: "Disputes", icon: AlertCircle },
-        roles: ["service_provider_root", "service_provider_rep"],
-      },
-      {
-        path: "verification",
-        element: ProviderVerification,
-        handle: { label: "Verification", icon: ShieldCheck },
-        roles: ["service_provider_root", "service_provider_rep"],
       },
     ],
   },

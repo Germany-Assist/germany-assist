@@ -5,6 +5,7 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { Link } from "react-router-dom";
 // This module intentionally exports design tokens and helpers next to components.
 /* eslint-disable react-refresh/only-export-components */
 import { AlertCircle, CheckCircle2, Info, Loader2, X } from "lucide-react";
@@ -179,9 +180,16 @@ export function CardHeader({ title, subtitle, actions }) {
       }}
     >
       <div>
-        <div style={{ fontSize: "13.5px", fontWeight: 600, color: C.text }}>
+        <h2
+          style={{
+            margin: 0,
+            fontSize: "13.5px",
+            fontWeight: 600,
+            color: C.text,
+          }}
+        >
           {title}
-        </div>
+        </h2>
         {subtitle && (
           <div style={{ fontSize: "11.5px", color: C.muted, marginTop: "2px" }}>
             {subtitle}
@@ -252,8 +260,32 @@ export function Button({
   children,
   loading = false,
   icon: Icon,
+  to,
   ...props
 }) {
+  const content = (
+    <>
+      {loading ? (
+        <Loader2 size={14} style={{ animation: "spin 1s linear infinite" }} />
+      ) : (
+        Icon && <Icon size={14} aria-hidden="true" />
+      )}
+      {children}
+    </>
+  );
+  if (to) {
+    return (
+      <Link
+        to={to}
+        {...props}
+        className={`ga-btn ga-btn-${variant}`}
+        aria-disabled={loading || props.disabled || undefined}
+        tabIndex={loading || props.disabled ? -1 : props.tabIndex}
+      >
+        {content}
+      </Link>
+    );
+  }
   return (
     <button
       type="button"
@@ -261,12 +293,7 @@ export function Button({
       className={`ga-btn ga-btn-${variant}`}
       disabled={loading || props.disabled}
     >
-      {loading ? (
-        <Loader2 size={14} style={{ animation: "spin 1s linear infinite" }} />
-      ) : (
-        Icon && <Icon size={14} />
-      )}
-      {children}
+      {content}
     </button>
   );
 }
@@ -529,11 +556,15 @@ export function Modal({
   onClose,
   children,
   width = 560,
+  preventClose = false,
 }) {
   const t = useT();
   const dialogRef = useRef(null);
   const titleId = useId();
-  useDialogA11y(open, onClose, dialogRef);
+  const requestClose = useCallback(() => {
+    if (!preventClose) onClose?.();
+  }, [onClose, preventClose]);
+  useDialogA11y(open, requestClose, dialogRef);
 
   if (!open) return null;
   return (
@@ -550,7 +581,7 @@ export function Modal({
         overflowY: "auto",
       }}
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose?.();
+        if (event.target === event.currentTarget) requestClose();
       }}
     >
       <div
@@ -591,7 +622,8 @@ export function Modal({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
+            disabled={preventClose}
             aria-label={t("provider.ui.closeDialog")}
             style={{
               border: "none",
@@ -602,7 +634,8 @@ export function Modal({
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              cursor: "pointer",
+              cursor: preventClose ? "not-allowed" : "pointer",
+              opacity: preventClose ? 0.45 : 1,
               color: C.muted,
             }}
           >

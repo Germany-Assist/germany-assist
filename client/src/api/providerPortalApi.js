@@ -108,10 +108,6 @@ export const updateProviderSettings = async (payload) => {
   const res = await api.put("/settings/provider", payload);
   return res.data;
 };
-export const updateProviderSecurity = async (payload) => {
-  const res = await api.put("/settings/provider/security", payload);
-  return res.data;
-};
 export const setupProvider2fa = async () => {
   const res = await api.post("/settings/provider/2fa/setup");
   return res.data;
@@ -166,20 +162,8 @@ export const getCallIceServers = async () => {
   const res = await api.get("/chat/calls/ice");
   return res.data;
 };
-export const getConversationCalls = async (conversationId) => {
-  const res = await api.get(`/chat/conversations/${conversationId}/calls`);
-  return res.data;
-};
-export const getCall = async (callId) => {
-  const res = await api.get(`/chat/calls/${callId}`);
-  return res.data;
-};
 export const getCallRecordings = async (callId) => {
   const res = await api.get(`/chat/calls/${callId}/recordings`);
-  return res.data;
-};
-export const getRecordingUrl = async (recordingId) => {
-  const res = await api.get(`/chat/recordings/${recordingId}/url`);
   return res.data;
 };
 export const getRecordingAudio = async (recordingId) => {

@@ -146,7 +146,27 @@ export default function Dashboard() {
   const [serviceCounts, setServiceCounts] = useState(null);
   const [events, setEvents] = useState(null);
   const [badges, setBadges] = useState([]);
+  const [actionTipOpen, setActionTipOpen] = useState(false);
+  const actionTipRef = useRef(null);
   const loadRequestRef = useRef(0);
+
+  useEffect(() => {
+    if (!actionTipOpen) return undefined;
+    const closeOnOutside = (event) => {
+      if (!actionTipRef.current?.contains(event.target)) {
+        setActionTipOpen(false);
+      }
+    };
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setActionTipOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOnOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [actionTipOpen]);
 
   const load = useCallback(async () => {
     const requestId = ++loadRequestRef.current;
@@ -580,7 +600,10 @@ export default function Dashboard() {
                 }}
               >
                 {t("provider.dashboard.actionNeeded")}
-                <span className="ga-action-tip">
+                <span
+                  className={`ga-action-tip${actionTipOpen ? " is-open" : ""}`}
+                  ref={actionTipRef}
+                >
                   <button
                     type="button"
                     className="ga-action-tip__trigger"
@@ -588,6 +611,8 @@ export default function Dashboard() {
                       "provider.dashboard.actionNeededTipAria",
                     )}
                     aria-describedby="ga-action-needed-tip"
+                    aria-expanded={actionTipOpen}
+                    onClick={() => setActionTipOpen((open) => !open)}
                   >
                     <Info size={13} aria-hidden="true" />
                   </button>

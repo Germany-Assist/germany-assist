@@ -376,6 +376,11 @@
   cursor: pointer;
   transition: all 0.15s ease;
   white-space: nowrap;
+  text-decoration: none;
+}
+.ga-btn:focus-visible {
+  outline: 2px solid rgb(var(--ink-900));
+  outline-offset: 2px;
 }
 .ga-btn:disabled {
   opacity: 0.45;
@@ -946,10 +951,24 @@
   border-bottom-color: rgb(var(--solid-strong));
 }
 .ga-action-tip:hover .ga-action-tip__bubble,
-.ga-action-tip:focus-within .ga-action-tip__bubble {
+.ga-action-tip:focus-within .ga-action-tip__bubble,
+.ga-action-tip.is-open .ga-action-tip__bubble {
   opacity: 1;
   visibility: visible;
   transform: translate(-50%, 0);
+}
+@media (hover: none) {
+  .ga-action-tip:hover .ga-action-tip__bubble {
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, -4px);
+  }
+  .ga-action-tip.is-open .ga-action-tip__bubble,
+  .ga-action-tip:focus-within .ga-action-tip__bubble {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+  }
 }
 .ga-scroll::-webkit-scrollbar {
   width: 8px;

@@ -102,11 +102,6 @@ ordersRouter.get(
   validateExpress,
   orderController.getProviderOrderDetail,
 );
-ordersRouter.get(
-  "/serviceProvider/close/:orderId",
-  jwtMiddleware.authenticateJwt,
-  orderController.serviceProviderCloseOrder,
-);
 ordersRouter.post(
   "/serviceProvider/close/:orderId",
   jwtMiddleware.authenticateJwt,

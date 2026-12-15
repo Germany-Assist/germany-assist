@@ -22,27 +22,11 @@ export const serviceProfilePageSP = async (serviceId) => {
   const res = await api.get(`/service/provider/services/${serviceId}`);
   return res.data;
 };
-export const serviceProviderCheckout = async (orderId) => {
-  const res = await api.get(`/order/serviceProvider/checkout/${orderId}`);
-  return res.data;
-};
-export const serviceProviderCloseOrder = async (orderId) => {
-  const res = await api.get(`/order/serviceProvider/close/${orderId}`);
-  return res.data;
-};
 export const serviceProviderGetAllOrders = async (params) => {
   const queryString = params
     ? `?${new URLSearchParams(params).toString()}`
     : "";
   const res = await api.get(`/order/serviceProvider/getAll${queryString}`);
-  return res.data;
-};
-export const serviceProviderFinanceInit = async () => {
-  const res = await api.get(`/dashboard/provider/finance`);
-  return res.data;
-};
-export const createNewPost = async (payload) => {
-  const res = await api.post(`/post/createNewPost`, payload);
   return res.data;
 };
 export const archiveTimeline = async (timelineId) => {
@@ -88,27 +72,6 @@ export const setTimelineCommentPinned = async (commentId, isPinned) => {
   const res = await api.put(`/post/comment/${commentId}/pin`, { isPinned });
   return res.data;
 };
-export const archiveVariant = async (variantId) => {
-  const res = await api.put(
-    `/service/variant/provider/archiveVariant/${variantId}`,
-  );
-  return res.data;
-};
-export const createNewVariant = async (payload) => {
-  const res = await api.post(
-    `/service/variant/provider/createNewVariant`,
-    payload,
-  );
-  return res.data;
-};
-export const serviceProviderSubmitVerification = async (payload) => {
-  const res = await api.post(`/requests/provider`, payload);
-  return res.data;
-};
-export const serviceProviderReSubmitVerification = async (payload) => {
-  const res = await api.put(`/requests/provider`, payload);
-  return res.data;
-};
 export const serviceProviderGetVerificationStatus = async () => {
   const res = await api.get(`/requests/provider/profile`);
   return res.data;
@@ -128,8 +91,6 @@ export const updateService = async (id, payload) => {
 const serviceProviderApis = {
   requestApproval,
   serviceProviderGetVerificationStatus,
-  serviceProviderReSubmitVerification,
-  serviceProviderSubmitVerification,
   getAllServices,
   pauseResumeService,
   serviceProfilePageSP,
