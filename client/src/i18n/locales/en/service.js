@@ -473,35 +473,35 @@ const messages = {
   "service.paths.picker.country": "Your nationality",
   "service.paths.picker.goal": "Your goal",
   "service.paths.picker.goalOption": "{goal} — {description}",
-  "service.paths.spotlight.badge": "New: gamified paths",
+  "service.paths.spotlight.badge": "New: relocation plans",
   "service.paths.spotlight.title":
     "Your move is not generic. Your plan should not be either.",
   "service.paths.spotlight.body":
-    "Pick your profession and nationality. Get a step-by-step German relocation path with XP, badges, document checklists, and a link to the official source behind every step.",
+    "Pick your profession and nationality. Get a step-by-step German relocation plan with XP, badges, document checklists, and a link to the official source behind every step.",
   "service.paths.spotlight.meta":
     "{count} steps · {xp} XP · saved to your account or this device",
-  "service.paths.spotlight.cta": "Preview my path",
-  "service.paths.spotlight.sample": "Sample path",
+  "service.paths.spotlight.cta": "Preview my plan",
+  "service.paths.spotlight.sample": "Sample plan",
   "service.paths.spotlight.more": "+{count} more",
-  "service.paths.page.eyebrow": "Relocation paths",
+  "service.paths.page.eyebrow": "Relocation plans",
   "service.paths.page.title":
-    "A relocation path built around your profession, passport, and goal.",
+    "A relocation plan built around your profession, passport, and goal.",
   "service.paths.page.body":
-    "Every path is a checklist, not a promise. It links each step to an official source, shows the documents to prepare, and tracks the progress you make — with XP, levels, and badges for real steps.",
+    "Every plan is a checklist, not a promise. It links each step to an official source, shows the documents to prepare, and tracks the progress you make — with XP, levels, and badges for real steps.",
   "service.paths.page.stepCount": "{count} steps",
   "service.paths.page.totalXp": "{xp} XP total",
   "service.paths.page.reviewed": "Last reviewed {date}",
   "service.paths.page.phaseCount": "{count} steps",
   "service.paths.page.disclaimerTitle": "Before you pay",
-  "service.paths.page.notFoundTitle": "This path is not available",
+  "service.paths.page.notFoundTitle": "This plan is not available",
   "service.paths.page.notFoundBody":
-    "Check the profession, nationality, and goal, or build a new path from the path index.",
-  "service.paths.page.browse": "Browse paths",
-  "service.paths.page.allPaths": "All relocation paths",
+    "Check the profession, nationality, and goal, or build a new plan from the plan index.",
+  "service.paths.page.browse": "Browse plans",
+  "service.paths.page.allPaths": "All relocation plans",
   "service.paths.examples.title": "Start from a real scenario",
   "service.paths.examples.body":
-    "These examples show how different a path looks depending on your profession, passport, and goal.",
-  "service.paths.examples.cta": "Open this path",
+    "These examples show how different a plan looks depending on your profession, passport, and goal.",
+  "service.paths.examples.cta": "Open this plan",
   "service.paths.badges.title": "Badges you can earn",
   "service.paths.badges.body":
     "Badges are calculated from the steps you complete. They do not compare you with anyone else, and they do not unlock anything you have not done yourself.",
@@ -512,7 +512,7 @@ const messages = {
   "service.paths.progress.resetConfirm": "Reset progress",
   "service.paths.progress.keep": "Keep it",
   "service.paths.progress.reset": "Reset",
-  "service.paths.progress.aria": "Path progress: {percent}% complete",
+  "service.paths.progress.aria": "Plan progress: {percent}% complete",
   "service.paths.progress.completed": "{completed} of {total} steps complete",
   "service.paths.progress.toNext": "{xp} XP to {level}",
   "service.paths.progress.topLevel": "Top level reached",
@@ -546,7 +546,7 @@ const messages = {
   "service.paths.badge.landed.description":
     "Prepare for arrival and complete your Anmeldung.",
   "service.paths.badge.settled.label": "Settled",
-  "service.paths.badge.settled.description": "Complete every step on the path.",
+  "service.paths.badge.settled.description": "Complete every step on the plan.",
 
   /* ---------- Gamified paths: engine shell ---------- */
   "service.paths.phase.prepare": "Before you apply",
@@ -554,10 +554,10 @@ const messages = {
   "service.paths.phase.arrive": "Arrive",
   "service.paths.phase.settle": "Settle in",
   "service.paths.disclaimer":
-    "This path is a planning aid, not legal advice. The competent authority, university, employer, or German mission makes the final decision. Check the official source for every step before you pay for anything.",
+    "This relocation plan is a planning aid, not legal advice. The competent authority, university, employer, or German mission makes the final decision. Check the official source for every step before you pay for anything.",
   "service.paths.title": "{profession} from {country}",
   "service.paths.summary":
-    "{summary} This path is tailored for someone starting from {country} with the goal: {goal}.",
+    "{summary} This plan is tailored for someone starting from {country} with the goal: {goal}.",
 
   /* ---------- Gamified paths: professions ---------- */
   "service.paths.profession.software-engineer.label":

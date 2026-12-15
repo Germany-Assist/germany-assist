@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { useProfile } from "../../contexts/ProfileContext";
 import { useT } from "../../i18n";
 import BrandLogo from "./BrandLogo";
 
@@ -25,8 +26,10 @@ const FOOTER_LINKS = [
 ];
 
 function FooterSection() {
+  const { profile } = useProfile();
   const t = useT();
   const currentYear = new Date().getFullYear();
+  const canSeePlans = !profile || profile.role === "client";
 
   return (
     <footer className="w-full border-t border-ink-200 bg-paper-subtle px-4 pb-10 pt-16 text-ink-700 sm:px-6 md:px-8">
@@ -55,21 +58,23 @@ function FooterSection() {
             <div key={group.key} className="md:col-span-3">
               <h2 className="meta">{t(group.key)}</h2>
               <ul className="mt-4 space-y-0.5">
-                {group.links.map((link) => (
-                  <li key={link.key}>
-                    <Link
-                      to={link.to}
-                      className="inline-flex min-h-10 items-center gap-2 rounded text-sm text-ink-600 transition-colors hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
-                    >
-                      {t(link.key, link.fallback)}
-                      {link.noteKey && (
-                        <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-500">
-                          {t(link.noteKey)}
-                        </span>
-                      )}
-                    </Link>
-                  </li>
-                ))}
+                {group.links
+                  .filter((link) => link.to !== "/paths" || canSeePlans)
+                  .map((link) => (
+                    <li key={link.key}>
+                      <Link
+                        to={link.to}
+                        className="inline-flex min-h-10 items-center gap-2 rounded text-sm text-ink-600 transition-colors hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                      >
+                        {t(link.key, link.fallback)}
+                        {link.noteKey && (
+                          <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-500">
+                            {t(link.noteKey)}
+                          </span>
+                        )}
+                      </Link>
+                    </li>
+                  ))}
               </ul>
             </div>
           ))}

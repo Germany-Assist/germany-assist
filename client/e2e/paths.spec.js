@@ -13,7 +13,7 @@ test("paths index previews real scenarios and explains the badges", async ({
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: /relocation path built around your profession/i,
+      name: /relocation plan built around your profession/i,
     }),
   ).toBeVisible();
   await expect(
@@ -23,7 +23,7 @@ test("paths index previews real scenarios and explains the badges", async ({
     page.getByRole("heading", { level: 2, name: /badges you can earn/i }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: /open this path/i }),
+    page.getByRole("link", { name: /open this plan/i }),
   ).toHaveCount(6);
   await expectNoHorizontalScroll(page);
 });
@@ -32,7 +32,7 @@ test("a customer can complete a path step and earn the first badge", async ({
   page,
 }) => {
   await page.goto("/paths");
-  await page.getByRole("link", { name: /open this path/i }).first().click();
+  await page.getByRole("link", { name: /open this plan/i }).first().click();
 
   await expect(page).toHaveURL(/\/paths\/software-engineer\/IN\?goal=work/);
   await expect(

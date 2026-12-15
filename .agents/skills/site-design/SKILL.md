@@ -382,8 +382,9 @@ top-level tab.
   it. Clients land here after sign-in; providers and admins land on
   `/dashboard`. Never show the guest signup CTA to a signed-in user. Signed-in
   header nav drops About and the Jobs placeholder and adds Dashboard.
-- **Signed-in header** — Home, Services, Events and Dashboard only. Guests keep
-  Home, Services, Events, About and the "Soon" Jobs link. Both signed-in
+- **Signed-in header** — Home, Services, Events and Dashboard for providers
+  and admins; clients also get Relocation Plans. Guests keep Home, Services,
+  Relocation Plans, Events, About and the "Soon" Jobs link. Both signed-in
   dashboard shells keep a visible "Home" exit in the topbar and a labelled Home
   row in the sidebar footer.
 - **Services** (`/services`) — the catalog: search, category and rating

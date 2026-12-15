@@ -445,34 +445,34 @@ const messages = {
   "service.paths.picker.country": "جنسيتك",
   "service.paths.picker.goal": "هدفك",
   "service.paths.picker.goalOption": "{goal} — {description}",
-  "service.paths.spotlight.badge": "جديد: مسارات تفاعلية",
+  "service.paths.spotlight.badge": "جديد: خطط انتقال تفاعلية",
   "service.paths.spotlight.title": "انتقالك ليس نمطيًا، فلا تكن خطتك كذلك.",
   "service.paths.spotlight.body":
-    "اختر مهنتك وجنسيتك. احصل على مسار انتقال إلى ألمانيا خطوة بخطوة مع نقاط الخبرة والشارات وقوائم المستندات ورابط إلى المصدر الرسمي لكل خطوة.",
+    "اختر مهنتك وجنسيتك. احصل على خطة انتقال إلى ألمانيا خطوة بخطوة مع نقاط الخبرة والشارات وقوائم المستندات ورابط إلى المصدر الرسمي لكل خطوة.",
   "service.paths.spotlight.meta":
     "{count} خطوات · {xp} XP · تُحفظ في حسابك أو على هذا الجهاز",
-  "service.paths.spotlight.cta": "معاينة مساري",
-  "service.paths.spotlight.sample": "مسار تجريبي",
+  "service.paths.spotlight.cta": "معاينة خطتي",
+  "service.paths.spotlight.sample": "خطة تجريبية",
   "service.paths.spotlight.more": "+{count} أخرى",
-  "service.paths.page.eyebrow": "مسارات الانتقال",
+  "service.paths.page.eyebrow": "خطط الانتقال",
   "service.paths.page.title":
-    "مسار انتقال مبني على مهنتك وجواز سفرك وهدفك.",
+    "خطة انتقال مبنية على مهنتك وجواز سفرك وهدفك.",
   "service.paths.page.body":
-    "كل مسار قائمة تحقق وليس وعدًا. يربط كل خطوة بمصدر رسمي، ويعرض المستندات المطلوبة، ويتابع تقدمك — مع نقاط الخبرة والمستويات والشارات مقابل خطوات حقيقية.",
+    "كل خطة قائمة تحقق وليست وعدًا. يربط كل خطوة بمصدر رسمي، ويعرض المستندات المطلوبة، ويتابع تقدمك — مع نقاط الخبرة والمستويات والشارات مقابل خطوات حقيقية.",
   "service.paths.page.stepCount": "{count} خطوات",
   "service.paths.page.totalXp": "{xp} نقاط خبرة إجمالًا",
   "service.paths.page.reviewed": "آخر مراجعة {date}",
   "service.paths.page.phaseCount": "{count} خطوات",
   "service.paths.page.disclaimerTitle": "قبل أن تدفع",
-  "service.paths.page.notFoundTitle": "هذا المسار غير متاح",
+  "service.paths.page.notFoundTitle": "هذه الخطة غير متاحة",
   "service.paths.page.notFoundBody":
-    "تحقق من المهنة والجنسية والهدف، أو أنشئ مسارًا جديدًا من صفحة المسارات.",
-  "service.paths.page.browse": "تصفح المسارات",
-  "service.paths.page.allPaths": "كل مسارات الانتقال",
+    "تحقق من المهنة والجنسية والهدف، أو أنشئ خطة جديدة من صفحة الخطط.",
+  "service.paths.page.browse": "تصفح الخطط",
+  "service.paths.page.allPaths": "كل خطط الانتقال",
   "service.paths.examples.title": "ابدأ من سيناريو حقيقي",
   "service.paths.examples.body":
-    "توضح هذه الأمثلة كيف يختلف المسار حسب المهنة وجواز السفر والهدف.",
-  "service.paths.examples.cta": "افتح هذا المسار",
+    "توضح هذه الأمثلة كيف تختلف الخطة حسب المهنة وجواز السفر والهدف.",
+  "service.paths.examples.cta": "افتح هذه الخطة",
   "service.paths.badges.title": "شارات يمكنك الحصول عليها",
   "service.paths.badges.body":
     "تُحتسب الشارات من خطواتك المكتملة. لا تقارنك بأحد ولا تفتح ميزة لم تُنجزها بنفسك.",
@@ -483,7 +483,7 @@ const messages = {
   "service.paths.progress.resetConfirm": "إعادة تعيين التقدم",
   "service.paths.progress.keep": "الاحتفاظ به",
   "service.paths.progress.reset": "إعادة تعيين",
-  "service.paths.progress.aria": "تقدم المسار: {percent}% مكتمل",
+  "service.paths.progress.aria": "تقدم الخطة: {percent}% مكتمل",
   "service.paths.progress.completed": "{completed} من {total} خطوة مكتملة",
   "service.paths.progress.toNext": "{xp} XP حتى {level}",
   "service.paths.progress.topLevel": "وصلت إلى أعلى مستوى",
@@ -517,7 +517,7 @@ const messages = {
   "service.paths.badge.landed.description":
     "استعد للوصول وأكمل تسجيل عنوانك (Anmeldung).",
   "service.paths.badge.settled.label": "مستقر",
-  "service.paths.badge.settled.description": "أكمل كل خطوة في المسار.",
+  "service.paths.badge.settled.description": "أكمل كل خطوة في الخطة.",
 
   /* ---------- المسارات التفاعلية: الهيكل العام ---------- */
   "service.paths.phase.prepare": "قبل التقديم",
@@ -525,10 +525,10 @@ const messages = {
   "service.paths.phase.arrive": "الوصول",
   "service.paths.phase.settle": "الاستقرار",
   "service.paths.disclaimer":
-    "هذا المسار أداة تخطيط وليس استشارة قانونية. القرار النهائي للسلطة المختصة أو الجامعة أو صاحب العمل أو البعثة الألمانية. تحقق من المصدر الرسمي لكل خطوة قبل الدفع مقابل أي شيء.",
+    "هذه الخطة أداة تخطيط وليست استشارة قانونية. القرار النهائي للسلطة المختصة أو الجامعة أو صاحب العمل أو البعثة الألمانية. تحقق من المصدر الرسمي لكل خطوة قبل الدفع مقابل أي شيء.",
   "service.paths.title": "{profession} من {country}",
   "service.paths.summary":
-    "{summary} صُمم هذا المسار لمن يبدأ من {country} بهدف: {goal}.",
+    "{summary} صُممت هذه الخطة لمن يبدأ من {country} بهدف: {goal}.",
 
   /* ---------- المسارات التفاعلية: المهن ---------- */
   "service.paths.profession.software-engineer.label":

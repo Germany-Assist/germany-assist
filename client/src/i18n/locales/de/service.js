@@ -465,35 +465,35 @@ const messages = {
   "service.paths.picker.country": "Deine Staatsangehörigkeit",
   "service.paths.picker.goal": "Dein Ziel",
   "service.paths.picker.goalOption": "{goal} — {description}",
-  "service.paths.spotlight.badge": "Neu: Spielerische Wege",
+  "service.paths.spotlight.badge": "Neu: Spielerische Umzugspläne",
   "service.paths.spotlight.title":
     "Dein Umzug ist nicht generisch. Dein Plan sollte es auch nicht sein.",
   "service.paths.spotlight.body":
-    "Wähle Beruf und Staatsangehörigkeit. Du erhältst einen Schritt-für-Schritt-Weg für deinen Deutschlandumzug mit XP, Badges, Dokumenten-Checklisten und einem Link zur offiziellen Quelle hinter jedem Schritt.",
+    "Wähle Beruf und Staatsangehörigkeit. Du erhältst einen Schritt-für-Schritt-Umzugsplan für deinen Deutschlandumzug mit XP, Badges, Dokumenten-Checklisten und einem Link zur offiziellen Quelle hinter jedem Schritt.",
   "service.paths.spotlight.meta":
     "{count} Schritte · {xp} XP · in deinem Konto oder auf diesem Gerät gespeichert",
-  "service.paths.spotlight.cta": "Meinen Weg ansehen",
-  "service.paths.spotlight.sample": "Beispielweg",
+  "service.paths.spotlight.cta": "Meinen Plan ansehen",
+  "service.paths.spotlight.sample": "Beispielplan",
   "service.paths.spotlight.more": "+{count} weitere",
-  "service.paths.page.eyebrow": "Wege nach Deutschland",
+  "service.paths.page.eyebrow": "Umzugspläne",
   "service.paths.page.title":
-    "Ein Weg nach Deutschland, der zu Beruf, Pass und Ziel passt.",
+    "Ein Umzugsplan, der zu Beruf, Pass und Ziel passt.",
   "service.paths.page.body":
-    "Jeder Weg ist eine Checkliste, kein Versprechen. Jeder Schritt verlinkt eine offizielle Quelle, nennt die nötigen Dokumente und zählt deinen Fortschritt — mit XP, Stufen und Badges für echte Schritte.",
+    "Jeder Plan ist eine Checkliste, kein Versprechen. Jeder Schritt verlinkt eine offizielle Quelle, nennt die nötigen Dokumente und zählt deinen Fortschritt — mit XP, Stufen und Badges für echte Schritte.",
   "service.paths.page.stepCount": "{count} Schritte",
   "service.paths.page.totalXp": "{xp} XP insgesamt",
   "service.paths.page.reviewed": "Zuletzt geprüft am {date}",
   "service.paths.page.phaseCount": "{count} Schritte",
   "service.paths.page.disclaimerTitle": "Bevor du zahlst",
-  "service.paths.page.notFoundTitle": "Dieser Weg ist nicht verfügbar",
+  "service.paths.page.notFoundTitle": "Dieser Plan ist nicht verfügbar",
   "service.paths.page.notFoundBody":
-    "Prüfe Beruf, Staatsangehörigkeit und Ziel oder erstelle über die Übersicht einen neuen Weg.",
-  "service.paths.page.browse": "Wege ansehen",
-  "service.paths.page.allPaths": "Alle Wege nach Deutschland",
+    "Prüfe Beruf, Staatsangehörigkeit und Ziel oder erstelle über die Übersicht einen neuen Plan.",
+  "service.paths.page.browse": "Pläne ansehen",
+  "service.paths.page.allPaths": "Alle Umzugspläne",
   "service.paths.examples.title": "Starte mit einem echten Szenario",
   "service.paths.examples.body":
-    "Diese Beispiele zeigen, wie unterschiedlich ein Weg aussieht — je nach Beruf, Pass und Ziel.",
-  "service.paths.examples.cta": "Diesen Weg öffnen",
+    "Diese Beispiele zeigen, wie unterschiedlich ein Plan aussieht — je nach Beruf, Pass und Ziel.",
+  "service.paths.examples.cta": "Diesen Plan öffnen",
   "service.paths.badges.title": "Badges, die du verdienen kannst",
   "service.paths.badges.body":
     "Badges werden aus deinen abgeschlossenen Schritten berechnet. Sie vergleichen dich nicht mit anderen und schalten nichts frei, was du nicht selbst erledigt hast.",
@@ -505,7 +505,7 @@ const messages = {
   "service.paths.progress.keep": "Behalten",
   "service.paths.progress.reset": "Zurücksetzen",
   "service.paths.progress.aria":
-    "Fortschritt des Wegs: {percent} % abgeschlossen",
+    "Fortschritt des Plans: {percent} % abgeschlossen",
   "service.paths.progress.completed":
     "{completed} von {total} Schritten abgeschlossen",
   "service.paths.progress.toNext": "{xp} XP bis {level}",
@@ -543,7 +543,7 @@ const messages = {
     "Bereite die Ankunft vor und schließe deine Anmeldung ab.",
   "service.paths.badge.settled.label": "Angekommen",
   "service.paths.badge.settled.description":
-    "Schließe jeden Schritt auf dem Weg ab.",
+    "Schließe jeden Schritt im Plan ab.",
 
   /* ---------- Spielerische Wege: Grundgerüst ---------- */
   "service.paths.phase.prepare": "Vor der Antragstellung",
@@ -551,10 +551,10 @@ const messages = {
   "service.paths.phase.arrive": "Ankommen",
   "service.paths.phase.settle": "Einleben",
   "service.paths.disclaimer":
-    "Dieser Weg ist eine Planungshilfe, keine Rechtsberatung. Die zuständige Behörde, Hochschule, der Arbeitgeber oder die deutsche Auslandsvertretung entscheidet abschließend. Prüfe vor jeder Zahlung die offizielle Quelle zu jedem Schritt.",
+    "Dieser Umzugsplan ist eine Planungshilfe, keine Rechtsberatung. Die zuständige Behörde, Hochschule, der Arbeitgeber oder die deutsche Auslandsvertretung entscheidet abschließend. Prüfe vor jeder Zahlung die offizielle Quelle zu jedem Schritt.",
   "service.paths.title": "{profession} aus {country}",
   "service.paths.summary":
-    "{summary} Dieser Weg ist für jemanden gedacht, der aus {country} startet mit dem Ziel: {goal}.",
+    "{summary} Dieser Plan ist für jemanden gedacht, der aus {country} startet mit dem Ziel: {goal}.",
 
   /* ---------- Spielerische Wege: Berufe ---------- */
   "service.paths.profession.software-engineer.label":

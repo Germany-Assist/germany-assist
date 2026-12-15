@@ -37,16 +37,16 @@ function PathNotFound() {
         <div className="max-w-2xl rounded-2xl border border-paper-line bg-white p-6 sm:p-8">
           <p className="eyebrow">{t("service.paths.page.eyebrow")}</p>
           <h1 className="display-lg mt-4">
-            {t("service.paths.page.notFoundTitle", "This path is not available")}
+            {t("service.paths.page.notFoundTitle", "This plan is not available")}
           </h1>
           <p className="mt-4 text-[15px] leading-relaxed text-ink-600">
             {t(
               "service.paths.page.notFoundBody",
-              "Check the profession, nationality and goal, or build a new path from the path index.",
+              "Check the profession, nationality and goal, or build a new plan from the plan index.",
             )}
           </p>
           <Link to="/paths" className="btn-primary mt-6">
-            {t("service.paths.page.browse", "Browse paths")}
+            {t("service.paths.page.browse", "Browse plans")}
           </Link>
         </div>
       </main>
@@ -86,7 +86,7 @@ function PathDetail({ path }) {
             className="inline-flex min-h-9 items-center gap-2 text-sm font-medium text-ink-600 transition-colors hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            {t("service.paths.page.allPaths", "All relocation paths")}
+            {t("service.paths.page.allPaths", "All relocation plans")}
           </Link>
 
           <header className="mt-6 border-b border-paper-line pb-8">

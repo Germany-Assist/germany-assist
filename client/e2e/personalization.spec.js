@@ -40,6 +40,9 @@ test.describe("signed-in experience", () => {
     await expect(
       page.getByRole("button", { name: /^all$/i }),
     ).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      page.locator('header a[href="/paths"]').first(),
+    ).toContainText("Relocation Plans");
 
     // The old dashboard-style home panels are gone.
     await expect(page.getByText(/good (morning|afternoon|evening), carla/i)).toHaveCount(
@@ -134,6 +137,10 @@ test.describe("provider dashboard", () => {
     const header = page.locator("header").first();
     await expect(header.locator('a[href="/about"]')).toHaveCount(0);
     await expect(header.locator('a[href="/jobs"]')).toHaveCount(0);
+    await expect(header.locator('a[href="/paths"]')).toHaveCount(0);
+    await expect(
+      page.locator('footer a[href="/paths"]'),
+    ).toHaveCount(0);
     expect(
       await header.locator('a[href="/dashboard"]').count(),
     ).toBeGreaterThan(0);

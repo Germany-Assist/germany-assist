@@ -21,7 +21,7 @@ const GUEST_NAV_ITEMS = [
 
 const MEMBER_NAV_ITEMS = [
   { to: "/services", key: "nav.services" },
-  { to: "/paths", key: "nav.paths" },
+  { to: "/paths", key: "nav.paths", roles: ["client"] },
   { to: "/events", key: "nav.events" },
   { to: "/dashboard", key: "nav.dashboard" },
 ];
@@ -33,7 +33,11 @@ const NavigationBar = () => {
   const headerRef = useRef(null);
   const menuButtonRef = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const navItems = profile ? MEMBER_NAV_ITEMS : GUEST_NAV_ITEMS;
+  const navItems = profile
+    ? MEMBER_NAV_ITEMS.filter(
+        (item) => !item.roles || item.roles.includes(profile.role),
+      )
+    : GUEST_NAV_ITEMS;
 
   const closeMenu = useCallback((restoreFocus = false) => {
     setMenuOpen(false);

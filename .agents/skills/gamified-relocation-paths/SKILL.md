@@ -71,8 +71,9 @@ Wired integration points:
 
 - **Public home** — `PathSpotlight` renders inside the existing service-discovery
   section (`features/home/ServiceGrid.jsx`), not as a fourth guest-home section.
-- **Navigation** — `Paths` appears in `NavigationBar.jsx` (guest and member nav)
-  and in the footer company group.
+- **Navigation** — `Relocation Plans` appears in `NavigationBar.jsx` for
+  guests and signed-in clients only, and in the footer company group for the
+  same audiences. Providers and admins do not see it.
 - **Detail page** — steps grouped by phase, `PathProgressPanel` sticky beside
   them, and the disclaimer plus "last reviewed" date visible on the page.
 - **Service catalog** — each step can carry a `serviceCategory`; the detail
@@ -226,7 +227,7 @@ together.
 
 ## UX review
 
-- One `<h1>` per page. Paths index and path detail both have a single primary
+- One `<h1>` per page. The Relocation Plans index and plan detail both have a single primary
   action; the homepage spotlight CTA is secondary so the hero stays primary.
 - At 320px the picker stacks, the path title wraps, and the progress bar and
   step buttons remain reachable. Tables are not used here.
