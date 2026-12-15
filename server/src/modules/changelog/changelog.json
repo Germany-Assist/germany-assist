@@ -2,6 +2,152 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "one-time-service-creation-fix",
+      "date": "2026-12-15",
+      "type": "fix",
+      "title": "One-time service creation fixed with clear validation errors",
+      "summary": "Creating a one-time service no longer fails with unrelated course-date errors when switching listing types, and validation problems now appear as a clear checklist on the review step instead of a System Error dialog.",
+      "highlights": [
+        "One-time services validate only their own packages, sessions and meeting link, and courses validate only their own cohorts, so leftover half-filled fields from the other listing type never cause misleading errors on create or edit.",
+        "Packages consistently require a 3-100 character name, a price of at least 1 and a whole-number delivery deadline of 0 or more days, and at least one package or cohort must be provided.",
+        "Failed saves on the review step show the exact items to fix in an inline list under \"We couldn't save your service\" and clear the list when you go back to edit, instead of opening a System Error popup.",
+        "Category and subcategory dropdowns stack above each other on mobile, and service titles up to the advertised 80 characters are stored correctly."
+      ],
+      "where": [
+        {
+          "label": "New Service",
+          "to": "/dashboard/services/new"
+        },
+        {
+          "label": "Edit Service",
+          "to": "/dashboard/services/:serviceId/edit"
+        },
+        {
+          "label": "Provider guide",
+          "to": "/dashboard/guide"
+        }
+      ],
+      "actors": [
+        "service_provider_root",
+        "service_provider_rep"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Service validation rules",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/service/services.validators.js"
+        },
+        {
+          "label": "Cohort validation rules",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/timeline/timeline.validator.js"
+        },
+        {
+          "label": "Package validation rules",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/variant/variant.validator.js"
+        },
+        {
+          "label": "Service wizard",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/service/creation/ServiceWizard.jsx"
+        },
+        {
+          "label": "Review step error list",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/service/creation/steps/StepReview.jsx"
+        },
+        {
+          "label": "Client error parser",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/api/errorMessages.js"
+        },
+        {
+          "label": "Service creation E2E tests",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/tests/routes/serviceCreation.e2e.test.js"
+        }
+      ]
+    },
+    {
+      "id": "provider-portal-workflow-improvements",
+      "date": "2026-12-15",
+      "type": "improvement",
+      "title": "Provider portal workflows, messaging, timeline and account fixes",
+      "summary": "The provider portal now keeps order tabs in the URL, blocks late order responses, adds finance filters and safe exports, shows separate event stats, live chat updates, multi-credential verification summaries, safer timeline attachments and one shared timezone/language preference, with retired legacy provider screens removed.",
+      "highlights": [
+        "Orders: tabs mirror the page address with live server counts, provider-initiated cancellation is available for active orders, and expired acceptance deadlines disable accept/decline on desktop and mobile with matching server enforcement.",
+        "Finance: transactions filter by status and date range on screen and in CSV exports, print receipts and CSV cells are safely escaped, withdrawals show payout references and admin notes, and each finance section loads and retries independently.",
+        "Verification Centre: every credential shows its own status and documents, mixed categories show status-count summaries, rescans target the exact credential request, and credential options come from the server catalogue instead of a duplicated client table.",
+        "Messages: open threads receive live message and read-receipt updates over sockets with polling fallback, cohort messages name and picture their sender, and viewing the cohort chat tab no longer creates a conversation until the provider starts it.",
+        "Timelines: post and comment attachments are validated against server types, sizes and counts before submit, and deleting a comment removes all nested replies locally and server-side.",
+        "Events: status transitions are enforced by the server, owning providers can moderate comments on their own events, and My Events separates own-event stats from platform-event stats.",
+        "Account and accessibility: Profile and Settings share one timezone and saved language behaviour, business email is distinguished from the read-only login email, provider modals cannot be dismissed mid-submit, and nested link buttons and the dashboard tooltip were fixed.",
+        "Docs and cleanup: the provider guide documents the new order, finance, event, verification, message, timeline and account behaviour; unused legacy provider tabs/routes, dead API helpers and the unsafe GET order-close route were removed."
+      ],
+      "where": [
+        { "label": "Provider dashboard", "to": "/dashboard" },
+        { "label": "Orders", "to": "/dashboard/orders" },
+        { "label": "Order detail", "to": "/dashboard/orders/:orderId" },
+        { "label": "Finance", "to": "/dashboard/finance" },
+        { "label": "Verification Centre", "to": "/dashboard/verification" },
+        { "label": "Messages", "to": "/dashboard/messages" },
+        { "label": "Service timelines", "to": "/dashboard/services/:serviceId/timelines" },
+        { "label": "Timeline workspace", "to": "/dashboard/services/:serviceId/timelines/:timelineId" },
+        { "label": "Events", "to": "/dashboard/events" },
+        { "label": "Profile", "to": "/dashboard/profile" },
+        { "label": "Settings", "to": "/dashboard/settings" },
+        { "label": "Provider guide", "to": "/dashboard/guide" }
+      ],
+      "actors": [
+        "service_provider_root",
+        "service_provider_rep"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Orders page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/Orders.jsx"
+        },
+        {
+          "label": "Finance page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/Finance.jsx"
+        },
+        {
+          "label": "Verification Centre",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/VerificationCentre.jsx"
+        },
+        {
+          "label": "Messages page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/Messages.jsx"
+        },
+        {
+          "label": "Timeline workspace",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/TimelineWorkspace.jsx"
+        },
+        {
+          "label": "Events page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/MyEvents.jsx"
+        },
+        {
+          "label": "Event services",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/events/event.services.js"
+        },
+        {
+          "label": "Chat realtime service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/sockets/services/chatRealtimeService.js"
+        },
+        {
+          "label": "Provider guide",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/documentation/providerDocs.js"
+        }
+      ]
+    },
+    {
       "id": "service-variant-price-clear-fix",
       "date": "2026-12-15",
       "type": "fix",
