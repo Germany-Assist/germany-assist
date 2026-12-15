@@ -26,6 +26,12 @@ import {
 } from "../../api/serviceProviderApis";
 import { useDialogA11y } from "../../components/ui/useDialogA11y";
 import { useT } from "../../i18n";
+import {
+  TIMELINE_ATTACHMENT_ACCEPT,
+  addTimelineFiles,
+  timelineAttachmentErrorText,
+  validateTimelineFiles,
+} from "./attachmentRules";
 
 const localeFor = () => {
   if (typeof document === "undefined") return "en-GB";
@@ -270,48 +276,70 @@ function ConfirmDialog({
 
 function AttachmentPicker({ files, onChange, t, compact = false }) {
   const inputRef = useRef(null);
+  const [error, setError] = useState("");
   const label = compact
     ? t("service.timeline.attach")
     : t("service.timeline.attachMedia");
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <input
-        ref={inputRef}
-        type="file"
-        multiple
-        accept="image/png,image/jpeg,image/webp,application/pdf"
-        className="sr-only"
-        onChange={(event) => {
-          const picked = Array.from(event.target.files || []);
-          if (picked.length) onChange([...files, ...picked]);
-          event.target.value = "";
-        }}
-      />
-      <button
-        type="button"
-        onClick={() => inputRef.current?.click()}
-        className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-paper-line px-2.5 text-[11px] font-semibold text-ink-600 hover:bg-paper-subtle"
-      >
-        <Paperclip size={12} aria-hidden="true" />
-        {label}
-      </button>
-      {files.map((file, index) => (
-        <span
-          key={`${file.name}-${index}`}
-          className="inline-flex max-w-[220px] items-center gap-1.5 rounded-full bg-paper-subtle px-2.5 py-1 text-[10.5px] text-ink-600"
+    <div className="flex flex-col gap-1.5">
+      <div className="flex flex-wrap items-center gap-2">
+        <input
+          ref={inputRef}
+          type="file"
+          multiple
+          accept={TIMELINE_ATTACHMENT_ACCEPT}
+          className="sr-only"
+          aria-label={label}
+          onChange={(event) => {
+            const picked = Array.from(event.target.files || []);
+            if (picked.length) {
+              const { files: next, error: nextError } = addTimelineFiles(
+                files,
+                picked,
+                "comment",
+              );
+              onChange(next);
+              setError(
+                nextError ? timelineAttachmentErrorText(t, nextError) : "",
+              );
+            }
+            event.target.value = "";
+          }}
+        />
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-paper-line px-2.5 text-[11px] font-semibold text-ink-600 hover:bg-paper-subtle"
         >
-          <span className="truncate">{file.name}</span>
-          <button
-            type="button"
-            aria-label={t("service.timeline.removeAttachment")}
-            onClick={() => onChange(files.filter((_, i) => i !== index))}
-            className="shrink-0 text-ink-500 hover:text-ink-900"
+          <Paperclip size={12} aria-hidden="true" />
+          {label}
+        </button>
+        {files.map((file, index) => (
+          <span
+            key={`${file.name}-${index}`}
+            className="inline-flex max-w-[220px] items-center gap-1.5 rounded-full bg-paper-subtle px-2.5 py-1 text-[10.5px] text-ink-600"
           >
-            <X size={11} />
-          </button>
-        </span>
-      ))}
+            <span className="truncate">{file.name}</span>
+            <button
+              type="button"
+              aria-label={t("service.timeline.removeAttachment")}
+              onClick={() => {
+                onChange(files.filter((_, i) => i !== index));
+                setError("");
+              }}
+              className="shrink-0 text-ink-500 hover:text-ink-900"
+            >
+              <X size={11} />
+            </button>
+          </span>
+        ))}
+      </div>
+      {error && (
+        <p role="alert" className="m-0 text-[11px] text-rose-600">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
@@ -625,6 +653,11 @@ export default function TimelineView({
       const text = (drafts[postId] || "").trim();
       const files = commentFiles[postId] || [];
       if (!text || sendingFor) return;
+      const attachmentProblem = validateTimelineFiles(files, "comment");
+      if (attachmentProblem) {
+        setActionError(timelineAttachmentErrorText(t, attachmentProblem));
+        return;
+      }
       setSendingFor(postId);
       setActionError("");
       try {
@@ -659,7 +692,7 @@ export default function TimelineView({
         setSendingFor(null);
       }
     },
-    [commentFiles, drafts, onCommentAdded, replyTo, sendingFor],
+    [commentFiles, drafts, onCommentAdded, replyTo, sendingFor, t],
   );
 
   const togglePostPin = useCallback(
@@ -713,20 +746,36 @@ export default function TimelineView({
     setActionError("");
     try {
       await deleteTimelineComment(comment.id);
+      const currentItems = threads[postId]?.items || [];
       const removedIds = new Set([comment.id]);
+      let grew = true;
+      while (grew) {
+        grew = false;
+        currentItems.forEach((item) => {
+          if (
+            item.parentId &&
+            removedIds.has(item.parentId) &&
+            !removedIds.has(item.id)
+          ) {
+            removedIds.add(item.id);
+            grew = true;
+          }
+        });
+      }
       setThreads((current) => ({
         ...current,
         [postId]: {
           ...(current[postId] || { items: [] }),
-          items: (current[postId]?.items || []).filter((item) => {
-            if (item.id === comment.id || item.parentId === comment.id) {
-              removedIds.add(item.id);
-              return false;
-            }
-            return true;
-          }),
+          items: (current[postId]?.items || []).filter(
+            (item) => !removedIds.has(item.id),
+          ),
         },
       }));
+      setReplyTo((current) =>
+        current?.postId === postId && removedIds.has(current.comment?.id)
+          ? null
+          : current,
+      );
       onCommentAdded?.(postId, -removedIds.size);
       setDeleteTarget(null);
     } catch (error) {
@@ -735,7 +784,7 @@ export default function TimelineView({
     } finally {
       setDeleting(false);
     }
-  }, [deleteTarget, deleting, onCommentAdded]);
+  }, [deleteTarget, deleting, onCommentAdded, threads]);
 
   if (feed.length === 0) {
     return (

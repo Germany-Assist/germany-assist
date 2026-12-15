@@ -26,6 +26,8 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { useAuth } from "../../../contexts/AuthContext";
+import { useProfile } from "../../../contexts/ProfileContext";
+import { useSocket } from "../../../contexts/SocketContext";
 import { useT } from "../../../i18n";
 import {
   getConversations,
@@ -400,10 +402,30 @@ function otherParticipant(conversation) {
   );
 }
 
+function senderForMessage(message, active) {
+  const participants = active?.participants || [];
+  const fromList = participants.find(
+    (participant) => String(participant.id) === String(message.senderId),
+  );
+  return {
+    id: message.senderId,
+    name:
+      message.sender?.name ||
+      fromList?.name ||
+      fromList?.email ||
+      "",
+    email: message.sender?.email || fromList?.email || "",
+    image: message.sender?.image || fromList?.image || null,
+    role: message.sender?.role || fromList?.role || null,
+  };
+}
+
 export default function Messages() {
   const t = useT();
   const isNarrow = useMediaQuery("(max-width: 899px)");
   const { accessToken } = useAuth();
+  const { profile } = useProfile();
+  const socket = useSocket();
   const { snack, showSnack } = useSnack();
   const [searchParams] = useSearchParams();
   const withEmail = searchParams.get("with");
@@ -425,31 +447,57 @@ export default function Messages() {
   const autoOpenedRef = useRef("");
   const openRequestRef = useRef(0);
   const listRequestRef = useRef(0);
+  const activeIdRef = useRef(null);
+  const activeRef = useRef(null);
+  const conversationsRef = useRef([]);
+  const currentUserIdRef = useRef(null);
 
   const currentUserId = useMemo(() => {
+    if (profile?.id != null) return profile.id;
     if (!accessToken) return null;
     try {
       return jwtDecode(accessToken)?.id ?? null;
     } catch {
       return null;
     }
-  }, [accessToken]);
+  }, [accessToken, profile?.id]);
 
-  const loadConversations = useCallback(async () => {
-    const requestId = ++listRequestRef.current;
-    setLoading(true);
-    setError("");
-    try {
-      const data = await getConversations();
-      if (requestId !== listRequestRef.current) return;
-      setConversations(data.data || []);
-    } catch (err) {
-      if (requestId !== listRequestRef.current) return;
-      setError(errorText(err, t));
-    } finally {
-      if (requestId === listRequestRef.current) setLoading(false);
-    }
-  }, [t]);
+  useEffect(() => {
+    activeIdRef.current = activeId;
+  }, [activeId]);
+  useEffect(() => {
+    activeRef.current = active;
+  }, [active]);
+  useEffect(() => {
+    conversationsRef.current = conversations;
+  }, [conversations]);
+  useEffect(() => {
+    currentUserIdRef.current = currentUserId;
+  }, [currentUserId]);
+
+  const loadConversations = useCallback(
+    async (options = {}) => {
+      const silent = Boolean(options?.silent);
+      const requestId = ++listRequestRef.current;
+      if (!silent) setLoading(true);
+      if (!silent) setError("");
+      try {
+        const data = await getConversations();
+        if (requestId !== listRequestRef.current) return;
+        const rows = data.data || [];
+        setConversations(rows);
+        conversationsRef.current = rows;
+      } catch (err) {
+        if (requestId !== listRequestRef.current) return;
+        if (!silent) setError(errorText(err, t));
+      } finally {
+        if (requestId === listRequestRef.current) {
+          setLoading(false);
+        }
+      }
+    },
+    [t],
+  );
 
   useEffect(() => {
     loadConversations();
@@ -500,6 +548,175 @@ export default function Messages() {
     },
     [t],
   );
+
+  // Live portal chat updates. The server emits `chat:message` and `chat:seen`
+  // only to the authenticated user rooms of the conversation's participants.
+  // All listeners are removed on unmount and the polling interval below keeps
+  // the thread fresh when sockets are unavailable (tests, flaky networks).
+  useEffect(() => {
+    if (!socket || typeof socket.on !== "function") return undefined;
+
+    const handleIncomingMessage = (payload) => {
+      const message = payload?.message;
+      const conversationId = payload?.conversationId ?? message?.conId;
+      if (!conversationId || !message?.id) return;
+      const currentId = currentUserIdRef.current;
+      const senderIsSelf =
+        currentId != null && Number(message.senderId) === Number(currentId);
+      const isActive =
+        String(activeIdRef.current || "") === String(conversationId);
+
+      setActive((current) => {
+        if (!current || String(current.id) !== String(conversationId)) {
+          return current;
+        }
+        const list = Array.isArray(current.conversation)
+          ? current.conversation
+          : [];
+        if (list.some((item) => item.id === message.id)) return current;
+        return { ...current, conversation: [...list, message] };
+      });
+
+      const exists = conversationsRef.current.some(
+        (row) => String(row.id) === String(conversationId),
+      );
+      if (!exists) {
+        loadConversations({ silent: true });
+      } else {
+        setConversations((rows) => {
+          const next = rows.map((row) => {
+            if (String(row.id) !== String(conversationId)) return row;
+            const alreadyLast = row.lastMessage?.id === message.id;
+            const unread =
+              senderIsSelf || isActive
+                ? row.unread || 0
+                : (row.unread || 0) + 1;
+            return {
+              ...row,
+              lastMessage: message,
+              messageCount: alreadyLast
+                ? row.messageCount
+                : (row.messageCount || 0) + 1,
+              updatedAt: new Date().toISOString(),
+              unread,
+            };
+          });
+          return [...next].sort(
+            (a, b) =>
+              new Date(b.updatedAt || 0).getTime() -
+              new Date(a.updatedAt || 0).getTime(),
+          );
+        });
+      }
+
+      if (!senderIsSelf && isActive) {
+        markConversationSeen(conversationId)
+          .then(() => {
+            setConversations((rows) =>
+              rows.map((row) =>
+                String(row.id) === String(conversationId)
+                  ? { ...row, unread: 0 }
+                  : row,
+              ),
+            );
+          })
+          .catch(() => {
+            // The message stays visible even if the receipt update fails.
+          });
+      }
+    };
+
+    const handleSeen = (payload) => {
+      const conversationId = payload?.conversationId;
+      const readerId = payload?.userId;
+      if (!conversationId) return;
+      const currentId = currentUserIdRef.current;
+      const readerIsSelf =
+        currentId != null && Number(readerId) === Number(currentId);
+
+      setConversations((rows) =>
+        rows.map((row) => {
+          if (String(row.id) !== String(conversationId)) return row;
+          const next = { ...row };
+          if (readerIsSelf) next.unread = 0;
+          if (
+            !readerIsSelf &&
+            row.lastMessage &&
+            currentId != null &&
+            Number(row.lastMessage.senderId) === Number(currentId)
+          ) {
+            next.lastMessage = { ...row.lastMessage, seen: true };
+          }
+          return next;
+        }),
+      );
+
+      setActive((current) => {
+        if (!current || String(current.id) !== String(conversationId)) {
+          return current;
+        }
+        return {
+          ...current,
+          conversation: (current.conversation || []).map((message) => {
+            if (currentId == null) return message;
+            const mine = Number(message.senderId) === Number(currentId);
+            if (readerIsSelf && !mine) return { ...message, seen: true };
+            if (!readerIsSelf && mine) return { ...message, seen: true };
+            return message;
+          }),
+        };
+      });
+    };
+
+    socket.on("chat:message", handleIncomingMessage);
+    socket.on("chat:seen", handleSeen);
+    return () => {
+      socket.off("chat:message", handleIncomingMessage);
+      socket.off("chat:seen", handleSeen);
+    };
+  }, [socket, loadConversations]);
+
+  // Polling fallback for environments without a live socket connection.
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      loadConversations({ silent: true });
+      const openId = activeIdRef.current;
+      if (!openId) return;
+      getConversation(openId)
+        .then((data) => {
+          if (String(activeIdRef.current || "") !== String(openId)) return;
+          if (!activeRef.current) return;
+          setActive((current) =>
+            current && String(current.id) === String(openId)
+              ? data
+              : current,
+          );
+          const currentId = currentUserIdRef.current;
+          const hasNewForMe = (data?.conversation || []).some(
+            (message) =>
+              currentId != null &&
+              Number(message.senderId) !== Number(currentId) &&
+              message.seen === false,
+          );
+          if (hasNewForMe) {
+            markConversationSeen(openId)
+              .then(() => {
+                setConversations((rows) =>
+                  rows.map((row) =>
+                    String(row.id) === String(openId)
+                      ? { ...row, unread: 0 }
+                      : row,
+                  ),
+                );
+              })
+              .catch(() => {});
+          }
+        })
+        .catch(() => {});
+    }, 20000);
+    return () => window.clearInterval(interval);
+  }, [loadConversations]);
 
   const handleCallEnded = useCallback(() => {
     if (activeId) open({ id: activeId });
@@ -617,22 +834,26 @@ export default function Messages() {
       const message = await sendChatMessage(targetId, text, files);
       setActive((current) => {
         if (!current || current.id !== targetId) return current;
+        const list = current.conversation || [];
+        if (list.some((item) => item.id === message.id)) return current;
         return {
           ...current,
-          conversation: [...(current.conversation || []), message],
+          conversation: [...list, message],
         };
       });
       setConversations((rows) =>
-        rows.map((row) =>
-          row.id === targetId
-            ? {
-                ...row,
-                lastMessage: message,
-                messageCount: (row.messageCount || 0) + 1,
-                updatedAt: new Date().toISOString(),
-              }
-            : row,
-        ),
+        rows.map((row) => {
+          if (row.id !== targetId) return row;
+          const alreadyLast = row.lastMessage?.id === message.id;
+          return {
+            ...row,
+            lastMessage: message,
+            messageCount: alreadyLast
+              ? row.messageCount
+              : (row.messageCount || 0) + 1,
+            updatedAt: new Date().toISOString(),
+          };
+        }),
       );
       setBody("");
       setFiles([]);
@@ -684,6 +905,8 @@ export default function Messages() {
         activeParticipant?.email ||
         t("provider.messages.conversation");
   const messages = active?.conversation || [];
+  const showSenderIdentity =
+    active?.context === "timeline" || (active?.participants || []).length > 1;
 
   return (
     <div style={{ animation: "fadeUp 0.3s ease both" }}>
@@ -1171,6 +1394,11 @@ export default function Messages() {
                                   Number(participant.id) ===
                                   Number(message.senderId),
                               );
+                        const sender = !mine
+                          ? senderForMessage(message, active)
+                          : null;
+                        const senderName =
+                          sender?.name || sender?.email || activeName;
                         return (
                           <div
                             key={message.id}
@@ -1184,60 +1412,97 @@ export default function Messages() {
                           >
                             {!mine && (
                               <Avatar
-                                src={activeParticipant?.image}
-                                name={activeName}
+                                src={
+                                  showSenderIdentity
+                                    ? sender?.image
+                                    : activeParticipant?.image
+                                }
+                                name={
+                                  showSenderIdentity ? senderName : activeName
+                                }
                                 size={26}
                               />
                             )}
                             <div
                               style={{
                                 maxWidth: "78%",
-                                background: mine ? C.blue : "rgb(var(--paper))",
-                                color: mine ? "rgb(var(--paper))" : C.text,
-                                border: mine ? "none" : `1px solid ${C.border}`,
-                                borderRadius: mine
-                                  ? "12px 12px 3px 12px"
-                                  : "12px 12px 12px 3px",
-                                padding: "8px 11px",
-                                fontSize: "12.5px",
-                                lineHeight: 1.5,
-                                boxShadow: "0 1px 2px rgba(10,15,30,0.04)",
+                                display: "flex",
+                                flexDirection: "column",
+                                alignItems: mine ? "flex-end" : "flex-start",
+                                gap: "3px",
                               }}
                             >
-                              {message.body && (
-                                <div
+                              {!mine && showSenderIdentity && (
+                                <span
                                   style={{
-                                    whiteSpace: "pre-wrap",
-                                    wordBreak: "break-word",
+                                    fontSize: "10px",
+                                    fontWeight: 600,
+                                    color: C.muted,
+                                    maxWidth: "100%",
+                                    overflow: "hidden",
+                                    textOverflow: "ellipsis",
+                                    whiteSpace: "nowrap",
                                   }}
                                 >
-                                  {message.body}
-                                </div>
+                                  {senderName}
+                                </span>
                               )}
-                              <AttachmentList
-                                attachments={message.attachments}
-                                mine={mine}
-                                t={t}
-                              />
                               <div
                                 style={{
-                                  fontSize: "9.5px",
-                                  opacity: 0.7,
-                                  marginTop: "4px",
-                                  textAlign: "right",
+                                  maxWidth: "100%",
+                                  background: mine
+                                    ? C.blue
+                                    : "rgb(var(--paper))",
+                                  color: mine
+                                    ? "rgb(var(--paper))"
+                                    : C.text,
+                                  border: mine
+                                    ? "none"
+                                    : `1px solid ${C.border}`,
+                                  borderRadius: mine
+                                    ? "12px 12px 3px 12px"
+                                    : "12px 12px 12px 3px",
+                                  padding: "8px 11px",
+                                  fontSize: "12.5px",
+                                  lineHeight: 1.5,
+                                  boxShadow: "0 1px 2px rgba(10,15,30,0.04)",
                                 }}
                               >
-                                {message.timestamp
-                                  ? new Date(
-                                      Number(message.timestamp),
-                                    ).toLocaleTimeString("en-GB", {
-                                      hour: "2-digit",
-                                      minute: "2-digit",
-                                    })
-                                  : ""}
-                                {mine && message.seen
-                                  ? t("provider.messages.seen")
-                                  : ""}
+                                {message.body && (
+                                  <div
+                                    style={{
+                                      whiteSpace: "pre-wrap",
+                                      wordBreak: "break-word",
+                                    }}
+                                  >
+                                    {message.body}
+                                  </div>
+                                )}
+                                <AttachmentList
+                                  attachments={message.attachments}
+                                  mine={mine}
+                                  t={t}
+                                />
+                                <div
+                                  style={{
+                                    fontSize: "9.5px",
+                                    opacity: 0.7,
+                                    marginTop: "4px",
+                                    textAlign: "right",
+                                  }}
+                                >
+                                  {message.timestamp
+                                    ? new Date(
+                                        Number(message.timestamp),
+                                      ).toLocaleTimeString("en-GB", {
+                                        hour: "2-digit",
+                                        minute: "2-digit",
+                                      })
+                                    : ""}
+                                  {mine && message.seen
+                                    ? t("provider.messages.seen")
+                                    : ""}
+                                </div>
                               </div>
                             </div>
                           </div>

@@ -19,8 +19,17 @@ import {
   serviceProviderGetAllOrders,
   viewTimeline,
 } from "../../../api/serviceProviderApis";
-import { startTimelineConversation } from "../../../api/providerPortalApi";
+import {
+  getTimelineConversation,
+  startTimelineConversation,
+} from "../../../api/providerPortalApi";
 import TimelineView from "../../timeline/timelineView";
+import {
+  TIMELINE_ATTACHMENT_ACCEPT,
+  addTimelineFiles,
+  timelineAttachmentErrorText,
+  validateTimelineFiles,
+} from "../../timeline/attachmentRules";
 import { useT } from "../../../i18n";
 import {
   PageHeader,
@@ -141,9 +150,11 @@ export default function TimelineWorkspace() {
   const [draft, setDraft] = useState("");
   const [pinPost, setPinPost] = useState(false);
   const [attachments, setAttachments] = useState([]);
+  const [attachmentError, setAttachmentError] = useState("");
   const [posting, setPosting] = useState(false);
   const [cohort, setCohort] = useState(null);
   const [cohortLoading, setCohortLoading] = useState(false);
+  const [cohortChecked, setCohortChecked] = useState(false);
   const [cohortError, setCohortError] = useState("");
   const cohortRequestRef = useRef(false);
   const feedRequestRef = useRef(0);
@@ -254,37 +265,73 @@ export default function TimelineWorkspace() {
     }, 120);
   }, [loading, searchParams]);
 
-  const loadCohort = useCallback(
-    async (force = false) => {
-      if (cohortRequestRef.current) return;
-      if (!force && cohort) return;
-      cohortRequestRef.current = true;
-      setCohortLoading(true);
-      setCohortError("");
-      try {
-        const data = await startTimelineConversation(timelineId);
-        setCohort(data);
-      } catch (err) {
-        setCohortError(errorText(err, t));
-      } finally {
-        cohortRequestRef.current = false;
-        setCohortLoading(false);
-      }
-    },
-    [timelineId, cohort, t],
-  );
+  // Opening the chat tab only reads an existing cohort conversation. The
+  // server conversation is created only when the provider presses the
+  // explicit "Start cohort chat" action.
+  const loadCohort = useCallback(async () => {
+    if (cohortRequestRef.current) return;
+    cohortRequestRef.current = true;
+    setCohortLoading(true);
+    setCohortError("");
+    try {
+      const data = await getTimelineConversation(timelineId);
+      setCohort(data?.conversation || null);
+    } catch (err) {
+      setCohortError(errorText(err, t));
+    } finally {
+      cohortRequestRef.current = false;
+      setCohortLoading(false);
+    }
+  }, [timelineId, t]);
+
+  const startCohort = useCallback(async () => {
+    if (cohortRequestRef.current) return;
+    cohortRequestRef.current = true;
+    setCohortLoading(true);
+    setCohortError("");
+    try {
+      const data = await startTimelineConversation(timelineId);
+      setCohort(data);
+      setCohortChecked(true);
+    } catch (err) {
+      setCohortError(errorText(err, t));
+    } finally {
+      cohortRequestRef.current = false;
+      setCohortLoading(false);
+    }
+  }, [timelineId, t]);
 
   useEffect(() => {
     if (tab !== "chat") return;
-    if (cohort || cohortLoading || cohortError) return;
+    if (cohortChecked || cohortLoading || cohort) return;
+    setCohortChecked(true);
     loadCohort();
-  }, [tab, cohort, cohortLoading, cohortError, loadCohort]);
+  }, [tab, cohort, cohortChecked, cohortLoading, loadCohort]);
+
+  const pickPostAttachments = (event) => {
+    const picked = Array.from(event.target.files || []);
+    event.target.value = "";
+    if (picked.length === 0) return;
+    const { files: next, error } = addTimelineFiles(
+      attachments,
+      picked,
+      "post",
+    );
+    setAttachments(next);
+    setAttachmentError(error ? timelineAttachmentErrorText(t, error) : "");
+  };
 
   const submitPost = async (event) => {
     event?.preventDefault();
     const description = draft.trim();
     if (description.length < 5 || posting) return;
+    const attachmentProblem = validateTimelineFiles(attachments, "post");
+    if (attachmentProblem) {
+      setAttachmentError(timelineAttachmentErrorText(t, attachmentProblem));
+      return;
+    }
     setPosting(true);
+    setAttachmentError("");
     try {
       const payload = { timelineId, description, isPinned: pinPost };
       await createTimelinePost(
@@ -293,6 +340,7 @@ export default function TimelineWorkspace() {
       setDraft("");
       setPinPost(false);
       setAttachments([]);
+      setAttachmentError("");
       showSnack(t("provider.timeline.postedToast"));
       await loadFeed(0, false);
     } catch (err) {
@@ -573,11 +621,12 @@ export default function TimelineWorkspace() {
                       <button
                         type="button"
                         aria-label={t("service.timeline.removeAttachment")}
-                        onClick={() =>
+                        onClick={() => {
                           setAttachments((current) =>
                             current.filter((_, i) => i !== index),
-                          )
-                        }
+                          );
+                          setAttachmentError("");
+                        }}
                         className="shrink-0 text-ink-500 hover:text-ink-900"
                       >
                         <X size={11} />
@@ -586,26 +635,29 @@ export default function TimelineWorkspace() {
                   ))}
                 </div>
               )}
+              {attachmentError && (
+                <p
+                  role="alert"
+                  className="mt-2 mb-0 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px] text-rose-700"
+                >
+                  {attachmentError}
+                </p>
+              )}
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <input
                     ref={attachmentsRef}
                     type="file"
                     multiple
-                    accept="image/png,image/jpeg,image/webp,application/pdf"
+                    accept={TIMELINE_ATTACHMENT_ACCEPT}
                     className="sr-only"
-                    onChange={(event) => {
-                      const picked = Array.from(event.target.files || []);
-                      if (picked.length) {
-                        setAttachments((current) => [...current, ...picked]);
-                      }
-                      event.target.value = "";
-                    }}
+                    aria-label={t("provider.timeline.attachMedia")}
+                    onChange={pickPostAttachments}
                   />
                   <button
                     type="button"
                     onClick={() => attachmentsRef.current?.click()}
-                    className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-paper-line px-2.5 text-[11px] font-semibold text-ink-600 hover:bg-paper-subtle"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-paper-line px-2.5 text-[11px] font-semibold text-ink-600 hover:bg-paper-subtle"
                   >
                     <Paperclip size={12} aria-hidden="true" />
                     {t("provider.timeline.attachMedia")}
@@ -630,7 +682,10 @@ export default function TimelineWorkspace() {
                     type="submit"
                     icon={Send}
                     loading={posting}
-                    disabled={draft.trim().length < 5}
+                    disabled={
+                      draft.trim().length < 5 ||
+                      Boolean(validateTimelineFiles(attachments, "post"))
+                    }
                   >
                     {t("provider.timeline.postUpdate")}
                   </Button>
@@ -703,7 +758,7 @@ export default function TimelineWorkspace() {
                 <Button
                   variant="secondary"
                   icon={RefreshCw}
-                  onClick={() => loadCohort(true)}
+                  onClick={loadCohort}
                   loading={cohortLoading}
                 >
                   {t("provider.common.refresh")}
@@ -766,7 +821,8 @@ export default function TimelineWorkspace() {
                     action={
                       <Button
                         icon={MessageSquare}
-                        onClick={() => loadCohort(true)}
+                        onClick={startCohort}
+                        loading={cohortLoading}
                       >
                         {t(
                           "provider.timeline.startCohortChat",

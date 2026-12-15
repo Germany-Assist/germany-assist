@@ -33,6 +33,22 @@ export async function start(req, res, next) {
   }
 }
 
+export async function getForTimeline(req, res, next) {
+  try {
+    const timelineId = hashIdUtil.hashIdDecode(req.params.timelineId);
+    if (!timelineId) {
+      throw new AppError(404, "Timeline not found", true, "Timeline not found");
+    }
+    const conversation = await chatService.getTimelineConversation(
+      req.auth.id,
+      timelineId,
+    );
+    res.status(200).json({ conversation: conversation || null });
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function startForTimeline(req, res, next) {
   try {
     const timelineId = hashIdUtil.hashIdDecode(req.params.timelineId);
@@ -162,6 +178,7 @@ const chatController = {
   start,
   startForOrder,
   startForService,
+  getForTimeline,
   startForTimeline,
   startWithProvider,
   send,

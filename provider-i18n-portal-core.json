@@ -1,0 +1,44 @@
+{
+  "en": {
+    "provider.verification.statusCount": "{status}: {count}",
+    "provider.verification.credentialsOnRecord": "{count} credential(s) across {requests} request(s)",
+    "provider.verification.earlierRequests": "Earlier requests ({count})",
+    "provider.verification.replaceThis": "Upload replacement",
+    "provider.verification.resubmitThis": "Submit again",
+    "provider.timeline.attachmentTypeError": "{name} is not supported. Use PNG, JPG, WebP, MP4, WebM, MOV or PDF.",
+    "provider.timeline.attachmentEmptyError": "{name} is empty and cannot be attached.",
+    "provider.timeline.attachmentSizeError": "{name} is too large. The limit for this file type is {limit} MB.",
+    "provider.timeline.attachmentCountError": "You can attach up to {count} {kind}.",
+    "provider.timeline.attachmentKind.image": "images",
+    "provider.timeline.attachmentKind.video": "videos",
+    "provider.timeline.attachmentKind.document": "PDF documents"
+  },
+  "de": {
+    "provider.verification.statusCount": "{status}: {count}",
+    "provider.verification.credentialsOnRecord": "{count} Nachweis(e) aus {requests} Antrag/Anträgen",
+    "provider.verification.earlierRequests": "Frühere Anträge ({count})",
+    "provider.verification.replaceThis": "Ersatz hochladen",
+    "provider.verification.resubmitThis": "Erneut einreichen",
+    "provider.timeline.attachmentTypeError": "{name} wird nicht unterstützt. Verwende PNG, JPG, WebP, MP4, WebM, MOV oder PDF.",
+    "provider.timeline.attachmentEmptyError": "{name} ist leer und kann nicht angehängt werden.",
+    "provider.timeline.attachmentSizeError": "{name} ist zu groß. Das Limit für diesen Dateityp liegt bei {limit} MB.",
+    "provider.timeline.attachmentCountError": "Du kannst bis zu {count} {kind} anhängen.",
+    "provider.timeline.attachmentKind.image": "Bilder",
+    "provider.timeline.attachmentKind.video": "Videos",
+    "provider.timeline.attachmentKind.document": "PDF-Dokumente"
+  },
+  "ar": {
+    "provider.verification.statusCount": "{status}: {count}",
+    "provider.verification.credentialsOnRecord": "{count} مستند/مستندات ضمن {requests} طلب/طلبات",
+    "provider.verification.earlierRequests": "الطلبات السابقة ({count})",
+    "provider.verification.replaceThis": "ارفع بديلاً",
+    "provider.verification.resubmitThis": "أعد الإرسال",
+    "provider.timeline.attachmentTypeError": "{name} غير مدعوم. استخدم PNG أو JPG أو WebP أو MP4 أو WebM أو MOV أو PDF.",
+    "provider.timeline.attachmentEmptyError": "{name} فارغ ولا يمكن إرفاقه.",
+    "provider.timeline.attachmentSizeError": "{name} كبير جداً. الحد الأقصى لهذا النوع من الملفات هو {limit} ميغابايت.",
+    "provider.timeline.attachmentCountError": "يمكنك إرفاق ما يصل إلى {count} {kind}.",
+    "provider.timeline.attachmentKind.image": "صور",
+    "provider.timeline.attachmentKind.video": "مقاطع فيديو",
+    "provider.timeline.attachmentKind.document": "مستندات PDF"
+  }
+}

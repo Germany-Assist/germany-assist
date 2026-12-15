@@ -13,6 +13,7 @@ import {
 import { maskContactInfo } from "../../utils/contactMask.util.js";
 import { SERVICES_STATUS } from "../../configs/constants.js";
 import socketNotificationServices from "../../sockets/services/notificationService.js";
+import chatRealtimeService from "../../sockets/services/chatRealtimeService.js";
 import { isProviderNotificationEnabled } from "../../utils/providerPreferences.util.js";
 import { errorLogger } from "../../utils/loggers.js";
 
@@ -55,13 +56,13 @@ export async function publicAssetUrl(asset) {
   }
 }
 
-async function participantsWithProfiles(chat, userId) {
-  const ids = Object.keys(chat.participants || {}).filter(
-    (id) => Number(id) !== Number(userId),
-  );
-  if (ids.length === 0) return [];
+async function fetchUserProfilesByIds(ids = []) {
+  const uniqueIds = [
+    ...new Set(ids.map(Number).filter((id) => Number.isInteger(id) && id > 0)),
+  ];
+  if (uniqueIds.length === 0) return [];
   const users = await db.User.findAll({
-    where: { id: { [Op.in]: ids } },
+    where: { id: { [Op.in]: uniqueIds } },
     attributes: ["id", "firstName", "lastName", "email"],
     include: [
       {
@@ -91,6 +92,19 @@ async function participantsWithProfiles(chat, userId) {
       };
     }),
   );
+}
+
+async function participantsWithProfiles(chat, userId) {
+  const ids = Object.keys(chat.participants || {}).filter(
+    (id) => Number(id) !== Number(userId),
+  );
+  return fetchUserProfilesByIds(ids);
+}
+
+async function fetchUserSummary(userId) {
+  if (!userId) return null;
+  const rows = await fetchUserProfilesByIds([userId]);
+  return rows[0] || null;
 }
 
 /* ---------------------------------------------------------------------------
@@ -262,9 +276,23 @@ async function serializeMessage(message) {
   };
 }
 
-async function summarize(chat, others, order = null, service = null) {
+function withSender(message, senderById) {
+  if (!message) return message;
+  const sender =
+    message.sender || senderById?.get(String(message.senderId)) || null;
+  return sender ? { ...message, sender } : { ...message };
+}
+
+async function summarize(
+  chat,
+  others,
+  order = null,
+  service = null,
+  senderById = new Map(),
+) {
   const messages = Array.isArray(chat.conversation) ? chat.conversation : [];
-  const last = await serializeMessage(messages[messages.length - 1] || null);
+  const rawLast = messages[messages.length - 1] || null;
+  const last = await serializeMessage(withSender(rawLast, senderById));
   return {
     id: chat.id,
     context: chat.context || "general",
@@ -292,11 +320,18 @@ export async function listConversations(userId) {
     fetchServiceContexts(chats.map((chat) => chat.serviceId)),
     fetchServiceOrderContexts(chats.map((chat) => chat.serviceId)),
   ]);
+  const selfSummary = await fetchUserSummary(userId);
   const result = [];
   for (const chat of chats) {
     const plain = chat.toJSON();
     plain._currentUserId = userId;
     const others = await participantsWithProfiles(plain, userId);
+    const senderById = new Map(
+      [...others, ...(selfSummary ? [selfSummary] : [])].map((profile) => [
+        String(profile.id),
+        profile,
+      ]),
+    );
     const order =
       orderMap.get(Number(plain.orderId)) ||
       (plain.serviceId
@@ -310,6 +345,7 @@ export async function listConversations(userId) {
         others,
         order,
         serviceMap.get(Number(plain.serviceId)) || null,
+        senderById,
       ),
     );
   }
@@ -346,6 +382,13 @@ export async function getConversation(conversationId, userId) {
   }
   const plain = chat.toJSON();
   const others = await participantsWithProfiles(plain, userId);
+  const selfSummary = await fetchUserSummary(userId);
+  const senderById = new Map(
+    [...others, ...(selfSummary ? [selfSummary] : [])].map((profile) => [
+      String(profile.id),
+      profile,
+    ]),
+  );
   const [orderMap, serviceMap, serviceOrderMap] = await Promise.all([
     fetchOrderContexts([plain.orderId]),
     fetchServiceContexts([plain.serviceId]),
@@ -371,7 +414,8 @@ export async function getConversation(conversationId, userId) {
     participants: others,
     conversation: await Promise.all(
       (Array.isArray(plain.conversation) ? plain.conversation : []).map(
-        serializeMessage,
+        async (message) =>
+          serializeMessage(withSender(message, senderById)),
       ),
     ),
     updatedAt: plain.updatedAt,
@@ -732,6 +776,40 @@ export async function startTimelineConversation(userId, timelineId) {
   return getConversation(chat.id, userId);
 }
 
+/**
+ * Read the existing cohort thread for a timeline without creating one. Marks
+ * the caller as enrolled/provider-member exactly like the create path.
+ */
+export async function getTimelineConversation(userId, timelineId) {
+  const timeline = await db.Timeline.findByPk(timelineId, {
+    include: [{ model: db.Service, attributes: ["serviceProviderId"] }],
+  });
+  if (!timeline?.Service) {
+    throw new AppError(404, "Timeline not found", true, "Timeline not found");
+  }
+  const memberIds = await timelineMemberIds(
+    timelineId,
+    timeline.Service.serviceProviderId,
+  );
+  if (!memberIds.includes(Number(userId))) {
+    throw new AppError(
+      403,
+      "Only enrolled members can join this timeline chat",
+      true,
+      "Not a timeline member",
+    );
+  }
+  const chat = await db.Chat.findOne({
+    where: { context: "timeline", timelineId },
+  });
+  if (!chat) return null;
+  await syncTimelineParticipants(chat);
+  if (!isParticipant(chat, userId)) {
+    throw new AppError(403, "Forbidden", true, "Forbidden");
+  }
+  return getConversation(chat.id, userId);
+}
+
 export async function sendMessage(conversationId, userId, body, files = []) {
   const text = String(body || "").trim();
   const uploads = Array.isArray(files) ? files : [];
@@ -807,6 +885,10 @@ export async function sendMessage(conversationId, userId, body, files = []) {
     throw error;
   }
 
+  const sender = await fetchUserSummary(userId);
+  const messageWithSender = sender ? { ...message, sender } : message;
+  const serialized = await serializeMessage(messageWithSender);
+
   await notifyProvidersAboutClientMessage({
     chat,
     senderId: userId,
@@ -826,7 +908,9 @@ export async function sendMessage(conversationId, userId, body, files = []) {
     }
   }
 
-  return serializeMessage(message);
+  chatRealtimeService.emitChatMessage(chat, serialized);
+
+  return serialized;
 }
 
 /**
@@ -932,6 +1016,7 @@ export async function markSeen(conversationId, userId) {
     if (!t.finished) await t.rollback();
     throw error;
   }
+  chatRealtimeService.emitChatSeen(chat, { userId, seenAt: Date.now() });
   return { success: true };
 }
 
@@ -946,6 +1031,7 @@ const chatService = {
   startServiceConversation,
   startOrderConversation,
   startTimelineConversation,
+  getTimelineConversation,
   sendMessage,
   markSeen,
 };

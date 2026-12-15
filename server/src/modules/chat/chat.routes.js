@@ -73,6 +73,11 @@ chatRouter.post(
   jwtUtils.authenticateJwt,
   chatController.startForOrder,
 );
+chatRouter.get(
+  "/conversations/timeline/:timelineId",
+  jwtUtils.authenticateJwt,
+  chatController.getForTimeline,
+);
 chatRouter.post(
   "/conversations/timeline/:timelineId",
   jwtUtils.authenticateJwt,

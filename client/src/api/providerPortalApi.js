@@ -152,6 +152,10 @@ export const markConversationSeen = async (id) => {
   const res = await api.post(`/chat/conversations/${id}/seen`);
   return res.data;
 };
+export const getTimelineConversation = async (timelineId) => {
+  const res = await api.get(`/chat/conversations/timeline/${timelineId}`);
+  return res.data;
+};
 export const startOrderConversation = async (orderId) => {
   const res = await api.post(`/chat/conversations/order/${orderId}`);
   return res.data;
@@ -220,6 +224,10 @@ export const respondToDispute = async (disputeId, response, files = []) => {
   const res = await api.post(`/dispute/provider/response/${disputeId}`, {
     response,
   });
+  return res.data;
+};
+export const getVerificationMeta = async () => {
+  const res = await api.get("/verification-requests/provider/meta");
   return res.data;
 };
 export const getVerificationProfile = async () => {  const res = await api.get("/verification-requests/provider/profile");

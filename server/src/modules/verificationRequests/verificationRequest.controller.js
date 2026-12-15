@@ -93,6 +93,19 @@ async function getAllProvider(req, res, next) {
   }
 }
 
+async function getProviderMeta(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, [
+      "service_provider_root",
+      "service_provider_rep",
+    ]);
+    const meta = verificationRequestService.getProviderVerificationMeta();
+    res.status(200).json({ success: true, data: meta });
+  } catch (error) {
+    next(error);
+  }
+}
+
 // ================== Client ==================
 
 async function createClient(req, res, next) {
@@ -237,6 +250,7 @@ const verificationRequestController = {
   updateAdmin,
   createProvider,
   getAllProvider,
+  getProviderMeta,
   updateProvider,
   createClient,
   getAllClient,

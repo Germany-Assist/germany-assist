@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import {
   downloadVerificationAsset,
+  getVerificationMeta,
   getVerificationProfile,
   submitVerification,
   updateVerification,
@@ -72,66 +73,79 @@ const TYPE_ICON = {
   badge: Award,
 };
 
-// Typed credentials accepted by the server quality gates. The keys must match
-// server/src/configs/qualityGates.js.
-const CREDENTIALS = {
-  teaching_certificate: "Teaching certificate (Goethe/TELC/TestDaF)",
-  examiner_certification: "Examiner certification (Goethe/TELC/TestDaF)",
-  germanistics_degree: "Germanistics degree (DaF/DaZ)",
-  exam_center_accreditation: "Exam centre accreditation",
-  coaching_credentials: "ICF/EMCC credential",
-  coaching_case_studies: "Coaching case studies",
-  sworn_translator_appointment: "Court appointment (Bestallungsurkunde)",
-  translation_degree: "Translation degree",
-  recruitment_license: "Recruitment licence",
-  recruitment_track_record: "Placement track record",
-  visa_legal_license: "Legal licence/business registration",
-  visa_success_documents: "Anonymised visa-granted documents",
-  recognition_cases: "Defizitbescheid/Approbation cases",
-  recognition_business_registration: "Business registration",
-  relocation_residency_proof: "Proof of residence in Germany",
-  relocation_experience: "Relocation experience",
-  admission_placements: "Admission placements",
-  admission_language_proof: "C1/TestDaF certificate",
-};
+// The server exposes the credential catalogue and category gates through
+// /verification-requests/provider/meta. This key-only list is a last-resort
+// fallback for an older API or offline mock so the form still works; labels
+// always come from the shared i18n dictionary (or the server catalogue).
+const FALLBACK_CREDENTIAL_KEYS = [
+  "teaching_certificate",
+  "examiner_certification",
+  "germanistics_degree",
+  "exam_center_accreditation",
+  "coaching_credentials",
+  "coaching_case_studies",
+  "sworn_translator_appointment",
+  "translation_degree",
+  "recruitment_license",
+  "recruitment_track_record",
+  "visa_legal_license",
+  "visa_success_documents",
+  "recognition_cases",
+  "recognition_business_registration",
+  "relocation_residency_proof",
+  "relocation_experience",
+  "admission_placements",
+  "admission_language_proof",
+];
 
-const CREDENTIAL_KEYS = Object.keys(CREDENTIALS);
+const STATUS_ORDER = ["approved", "pending", "adminRequest", "rejected"];
 
-function credentialLabel(t, key) {
+function credentialLabel(t, key, serverLabel) {
   if (!key) return "";
   return t(
     `provider.verification.credentialNames.${key}`,
-    CREDENTIALS[key] || key,
+    serverLabel || String(key).replace(/_/g, " "),
   );
 }
 
-const CREDENTIALS_BY_CATEGORY = {
-  "german-language": [
-    "teaching_certificate",
-    "examiner_certification",
-    "germanistics_degree",
-    "exam_center_accreditation",
-  ],
-  "career-coaching": ["coaching_credentials", "coaching_case_studies"],
-  "translation-services": [
-    "sworn_translator_appointment",
-    "translation_degree",
-  ],
-  "recruitment-services": ["recruitment_license", "recruitment_track_record"],
-  "visa-immigration": ["visa_legal_license", "visa_success_documents"],
-  "certificate-recognition": [
-    "recognition_cases",
-    "recognition_business_registration",
-  ],
-  "relocation-services": [
-    "relocation_residency_proof",
-    "relocation_experience",
-  ],
-  "university-student-services": [
-    "admission_placements",
-    "admission_language_proof",
-  ],
-};
+function requestTimestamp(request) {
+  const value = request?.updatedAt || request?.createdAt;
+  const time = value ? new Date(value).getTime() : 0;
+  return Number.isNaN(time) ? 0 : time;
+}
+
+function credentialTargetKey(request) {
+  return `${request?.credentialKey || ""}`;
+}
+
+function latestTargets(requests = []) {
+  const sorted = [...requests].sort(
+    (a, b) => requestTimestamp(b) - requestTimestamp(a),
+  );
+  const latest = new Map();
+  sorted.forEach((request) => {
+    const key = `${request.type}::${request.type === "category" ? String(request.relatedId || "") : ""}::${request.credentialKey || ""}`;
+    if (!latest.has(key)) latest.set(key, request);
+  });
+  return [...latest.values()];
+}
+
+function countStatuses(requests = []) {
+  return requests.reduce((counts, request) => {
+    const status = request?.status || "unknown";
+    counts[status] = (counts[status] || 0) + 1;
+    return counts;
+  }, {});
+}
+
+function normalizeVerificationMeta(raw) {
+  const payload =
+    raw?.data && !Array.isArray(raw.data) ? raw.data : raw || {};
+  return {
+    credentials: Array.isArray(payload.credentials) ? payload.credentials : [],
+    categories: Array.isArray(payload.categories) ? payload.categories : [],
+  };
+}
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
@@ -145,18 +159,14 @@ function statusMeta(status) {
   );
 }
 
-function latestByType(requests) {
-  const map = {};
-  requests.forEach((request) => {
-    if (!map[request.type]) map[request.type] = request;
-  });
-  return map;
-}
-
 export default function VerificationCentre() {
   const t = useT();
   const { categories } = useMeta();
   const [requests, setRequests] = useState([]);
+  const [verificationMeta, setVerificationMeta] = useState({
+    credentials: [],
+    categories: [],
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [form, setForm] = useState({
@@ -176,9 +186,19 @@ export default function VerificationCentre() {
     setLoading(true);
     setError("");
     try {
-      const data = await getVerificationProfile();
+      const [profileResult, metaResult] = await Promise.allSettled([
+        getVerificationProfile(),
+        getVerificationMeta(),
+      ]);
       if (requestId !== loadRequestRef.current) return;
+      if (profileResult.status === "rejected") {
+        throw profileResult.reason;
+      }
+      const data = profileResult.value;
       setRequests(Array.isArray(data?.data) ? data.data : []);
+      if (metaResult.status === "fulfilled") {
+        setVerificationMeta(normalizeVerificationMeta(metaResult.value));
+      }
     } catch (err) {
       if (requestId !== loadRequestRef.current) return;
       setError(errorText(err, t));
@@ -191,16 +211,30 @@ export default function VerificationCentre() {
     load();
   }, [load]);
 
-  const latest = useMemo(() => latestByType(requests), [requests]);
+  const latest = useMemo(() => latestTargets(requests), [requests]);
+  const latestIdentity = useMemo(
+    () => latest.find((request) => request.type === "identity") || null,
+    [latest],
+  );
+  const credentialLabelsByKey = useMemo(
+    () =>
+      new Map(
+        verificationMeta.credentials.map((credential) => [
+          credential.key,
+          credential.label,
+        ]),
+      ),
+    [verificationMeta.credentials],
+  );
 
   const actionNeeded = useMemo(() => {
     if (requests.length === 0) {
       return t("provider.verification.noneSubmitted");
     }
-    if (!latest.identity) {
+    if (!latestIdentity) {
       return t("provider.verification.identityMissing");
     }
-    const flagged = Object.values(latest).filter((request) =>
+    const flagged = latest.filter((request) =>
       ["rejected", "adminRequest"].includes(request.status),
     );
     if (flagged.length > 0) {
@@ -213,13 +247,70 @@ export default function VerificationCentre() {
         : t("provider.verification.reviewerGeneric");
     }
     return "";
-  }, [requests, latest, t]);
+  }, [requests, latest, latestIdentity, t]);
 
-  const identityStatus = latest.identity
-    ? statusMeta(latest.identity.status)
+  const identityStatus = latestIdentity
+    ? statusMeta(latestIdentity.status)
     : null;
-  const categoryRequests = requests.filter(
-    (request) => request.type === "category",
+  const identityRequests = useMemo(
+    () => requests.filter((request) => request.type === "identity"),
+    [requests],
+  );
+  const categoryRequests = useMemo(
+    () => requests.filter((request) => request.type === "category"),
+    [requests],
+  );
+  const badgeRequests = useMemo(
+    () => requests.filter((request) => request.type === "badge"),
+    [requests],
+  );
+
+  const categoryGroups = useMemo(() => {
+    const groups = new Map();
+    const sorted = [...categoryRequests].sort(
+      (a, b) => requestTimestamp(b) - requestTimestamp(a),
+    );
+    sorted.forEach((request) => {
+      const key = String(request.relatedId || "");
+      if (!groups.has(key)) {
+        groups.set(key, {
+          relatedId: request.relatedId,
+          category: (categories || []).find(
+            (category) => String(category.id) === key,
+          ),
+          requests: [],
+          latestByKey: new Map(),
+          latestOrder: [],
+        });
+      }
+      const group = groups.get(key);
+      group.requests.push(request);
+      const credentialKey = credentialTargetKey(request);
+      if (!group.latestByKey.has(credentialKey)) {
+        group.latestByKey.set(credentialKey, request);
+        group.latestOrder.push(credentialKey);
+      }
+    });
+    return [...groups.values()].map((group) => {
+      const latestRows = group.latestOrder.map((key) =>
+        group.latestByKey.get(key),
+      );
+      const latestIds = new Set(latestRows.map((row) => row.id));
+      return {
+        ...group,
+        latestRows,
+        historyRows: group.requests.filter((row) => !latestIds.has(row.id)),
+      };
+    });
+  }, [categoryRequests, categories]);
+
+  const latestCategoryRequests = useMemo(
+    () => categoryGroups.flatMap((group) => group.latestRows),
+    [categoryGroups],
+  );
+  const categoryStatusCounts = useMemo(
+    () => countStatuses(latestCategoryRequests),
+    [latestCategoryRequests],
   );
 
   const matchesFormTarget = (request) => {
@@ -229,30 +320,85 @@ export default function VerificationCentre() {
       return false;
     }
     if (form.credentialKey) {
-      return request.credentialKey === form.credentialKey;
+      return (request.credentialKey || "") === form.credentialKey;
     }
     return !request.credentialKey;
   };
-  const blockingRequest = requests.find(
-    (request) =>
-      matchesFormTarget(request) &&
+  const matchingRequests = useMemo(
+    () =>
+      requests
+        .filter(matchesFormTarget)
+        .sort((a, b) => requestTimestamp(b) - requestTimestamp(a)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [requests, form.type, form.relatedId, form.credentialKey],
+  );
+  const blockingRequest =
+    matchingRequests.find((request) =>
       ["pending", "approved"].includes(request.status),
-  );
-  const resubmitTarget = requests.find(
-    (request) =>
-      matchesFormTarget(request) && request.status === "adminRequest",
-  );
+    ) || null;
+  const legacyAdminRequest =
+    form.type === "category" && form.credentialKey
+      ? requests
+          .filter(
+            (request) =>
+              request.type === "category" &&
+              String(request.relatedId || "") === String(form.relatedId || "") &&
+              !request.credentialKey &&
+              request.status === "adminRequest",
+          )
+          .sort((a, b) => requestTimestamp(b) - requestTimestamp(a))[0] || null
+      : null;
+  const resubmitTarget =
+    matchingRequests.find((request) => request.status === "adminRequest") ||
+    (form.credentialKey && matchingRequests.length === 0
+      ? legacyAdminRequest
+      : null);
 
   const selectedCategory = (categories || []).find(
     (category) => String(category.id) === String(form.relatedId),
   );
+  const selectedGate = useMemo(() => {
+    if (!selectedCategory && !form.relatedId) return null;
+    return (
+      verificationMeta.categories.find(
+        (gate) =>
+          (selectedCategory?.title &&
+            String(gate.title) === String(selectedCategory.title)) ||
+          (form.relatedId && String(gate.categoryId) === String(form.relatedId)),
+      ) || null
+    );
+  }, [verificationMeta.categories, selectedCategory, form.relatedId]);
+  const metaCredentialKeys = useMemo(() => {
+    const keys = verificationMeta.credentials
+      .map((credential) => credential.key)
+      .filter(Boolean);
+    return keys.length > 0 ? keys : FALLBACK_CREDENTIAL_KEYS;
+  }, [verificationMeta.credentials]);
   // Category credentials are the only submission: approving one awards the
   // matching qualification badge automatically, so there is no badge form.
   const credentialOptions =
-    form.type === "category"
-      ? CREDENTIALS_BY_CATEGORY[selectedCategory?.title] ||
-        (selectedCategory ? CREDENTIAL_KEYS : [])
+    form.type === "category" && selectedCategory
+      ? selectedGate?.credentials?.length
+        ? selectedGate.credentials
+        : metaCredentialKeys
       : [];
+
+  const reselectRequest = (request) => {
+    setFormError("");
+    setSuccessMessage("");
+    setForm({
+      type: request.type === "category" ? "category" : "identity",
+      relatedId: request.type === "category" ? request.relatedId || "" : "",
+      credentialKey: request.credentialKey || "",
+      files: [],
+    });
+    setFileKey((value) => value + 1);
+    window.setTimeout(() => {
+      document
+        .getElementById("verification-upload")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 0);
+  };
 
   const submit = async (event) => {
     event.preventDefault();
@@ -422,18 +568,17 @@ export default function VerificationCentre() {
                   icon={Building2}
                   title={t("provider.verification.typeCategory")}
                   value={
-                    categoryRequests.length > 0 ? (
-                      <Badge tone={statusMeta(categoryRequests[0].status).tone}>
-                        {t(statusMeta(categoryRequests[0].status).labelKey)}
-                      </Badge>
+                    latestCategoryRequests.length > 0 ? (
+                      <StatusCounts counts={categoryStatusCounts} t={t} />
                     ) : (
                       <Badge tone="gray">
                         {t("provider.status.notSubmitted")}
                       </Badge>
                     )
                   }
-                  hint={t("provider.verification.requestsOnRecord", {
-                    count: categoryRequests.length,
+                  hint={t("provider.verification.credentialsOnRecord", {
+                    count: latestCategoryRequests.length,
+                    requests: categoryRequests.length,
                   })}
                 />
                 <SummaryCard
@@ -468,9 +613,150 @@ export default function VerificationCentre() {
                   />
                 ) : (
                   <div>
-                    {requests.map((request) => (
-                      <RequestCard key={request.id} request={request} />
-                    ))}
+                    {identityRequests.length > 0 && (
+                      <div>
+                        {identityRequests.map((request) => (
+                          <RequestCard
+                            key={request.id}
+                            request={request}
+                            credentialLabelText={credentialLabel(
+                              t,
+                              request.credentialKey,
+                              credentialLabelsByKey.get(request.credentialKey),
+                            )}
+                            onReselect={reselectRequest}
+                          />
+                        ))}
+                      </div>
+                    )}
+                    {categoryGroups.map((group) => {
+                      const categoryTitle =
+                        group.category?.label ||
+                        group.category?.title ||
+                        t("provider.verification.typeCategory");
+                      const groupCounts = countStatuses(group.latestRows);
+                      return (
+                        <div
+                          key={`category-${group.relatedId || "unknown"}`}
+                          style={{
+                            borderTop:
+                              identityRequests.length > 0
+                                ? `1px solid rgb(var(--ink-900) / 0.06)`
+                                : undefined,
+                          }}
+                        >
+                          <div
+                            style={{
+                              display: "flex",
+                              flexWrap: "wrap",
+                              alignItems: "center",
+                              gap: "8px",
+                              padding: "11px 16px 6px",
+                              background: "rgb(var(--paper-subtle))",
+                            }}
+                          >
+                            <Building2
+                              size={14}
+                              color={C.blue}
+                              aria-hidden="true"
+                            />
+                            <strong
+                              style={{ fontSize: "12px", color: C.text }}
+                            >
+                              {categoryTitle}
+                            </strong>
+                            <StatusCounts counts={groupCounts} t={t} compact />
+                          </div>
+                          {group.latestRows.map((request) => (
+                            <RequestCard
+                              key={request.id}
+                              request={request}
+                              hideCategory
+                              credentialLabelText={credentialLabel(
+                                t,
+                                request.credentialKey,
+                                credentialLabelsByKey.get(
+                                  request.credentialKey,
+                                ),
+                              )}
+                              onReselect={reselectRequest}
+                            />
+                          ))}
+                          {group.historyRows.length > 0 && (
+                            <details
+                              style={{
+                                padding: "0 16px 10px",
+                                fontSize: "11px",
+                                color: C.muted,
+                              }}
+                            >
+                              <summary
+                                style={{
+                                  cursor: "pointer",
+                                  minHeight: "32px",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  fontWeight: 600,
+                                }}
+                              >
+                                {t(
+                                  "provider.verification.earlierRequests",
+                                  "Earlier requests ({count})",
+                                  { count: group.historyRows.length },
+                                )}
+                              </summary>
+                              <div
+                                style={{
+                                  border: `1px solid ${C.border}`,
+                                  borderRadius: "9px",
+                                  overflow: "hidden",
+                                }}
+                              >
+                                {group.historyRows.map((request) => (
+                                  <RequestCard
+                                    key={request.id}
+                                    request={request}
+                                    hideCategory
+                                    credentialLabelText={credentialLabel(
+                                      t,
+                                      request.credentialKey,
+                                      credentialLabelsByKey.get(
+                                        request.credentialKey,
+                                      ),
+                                    )}
+                                    onReselect={reselectRequest}
+                                  />
+                                ))}
+                              </div>
+                            </details>
+                          )}
+                        </div>
+                      );
+                    })}
+                    {badgeRequests.length > 0 && (
+                      <div
+                        style={{
+                          borderTop:
+                            identityRequests.length > 0 ||
+                            categoryGroups.length > 0
+                              ? `1px solid rgb(var(--ink-900) / 0.06)`
+                              : undefined,
+                        }}
+                      >
+                        {badgeRequests.map((request) => (
+                          <RequestCard
+                            key={request.id}
+                            request={request}
+                            credentialLabelText={credentialLabel(
+                              t,
+                              request.credentialKey,
+                              credentialLabelsByKey.get(request.credentialKey),
+                            )}
+                            onReselect={reselectRequest}
+                          />
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
               </Card>
@@ -627,7 +913,13 @@ export default function VerificationCentre() {
                     "Accepted for this category: {credentials}",
                     {
                       credentials: credentialOptions
-                        .map((key) => credentialLabel(t, key))
+                        .map((key) =>
+                          credentialLabel(
+                            t,
+                            key,
+                            credentialLabelsByKey.get(key),
+                          ),
+                        )
                         .join(" · "),
                     },
                   )}
@@ -646,7 +938,11 @@ export default function VerificationCentre() {
                     </option>
                     {credentialOptions.map((key) => (
                       <option key={key} value={key}>
-                        {credentialLabel(t, key)}
+                        {credentialLabel(
+                          t,
+                          key,
+                          credentialLabelsByKey.get(key),
+                        )}
                       </option>
                     ))}
                   </Select>
@@ -747,6 +1043,42 @@ export default function VerificationCentre() {
   );
 }
 
+function StatusCounts({ counts, t, compact = false }) {
+  const entries = STATUS_ORDER.filter((status) => counts[status] > 0);
+  const extra = Object.keys(counts).filter(
+    (status) => !STATUS_ORDER.includes(status) && counts[status] > 0,
+  );
+  const all = [
+    ...entries.map((status) => [status, counts[status]]),
+    ...extra.map((status) => [status, counts[status]]),
+  ];
+  if (all.length === 0) return null;
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        gap: compact ? "5px" : "6px",
+      }}
+    >
+      {all.map(([status, count]) => {
+        const meta = statusMeta(status);
+        const Icon = meta.icon;
+        return (
+          <Badge key={status} tone={meta.tone}>
+            <Icon size={10} aria-hidden="true" />
+            {t(
+              "provider.verification.statusCount",
+              "{status}: {count}",
+              { status: t(meta.labelKey), count },
+            )}
+          </Badge>
+        );
+      })}
+    </div>
+  );
+}
+
 function SummaryCard({ icon, title, value, hint }) {
   const Icon = icon;
   return (
@@ -774,7 +1106,12 @@ function SummaryCard({ icon, title, value, hint }) {
   );
 }
 
-function RequestCard({ request }) {
+function RequestCard({
+  request,
+  credentialLabelText = "",
+  hideCategory = false,
+  onReselect,
+}) {
   const t = useT();
   const { categories } = useMeta();
   const [downloading, setDownloading] = useState(null);
@@ -784,11 +1121,14 @@ function RequestCard({ request }) {
   const TypeIcon = TYPE_ICON[request.type] || FileText;
   const assets = Array.isArray(request.assets) ? request.assets : [];
   const categoryLabel =
-    request.type === "category"
+    request.type === "category" && !hideCategory
       ? (categories || []).find(
           (category) => String(category.id) === String(request.relatedId),
         )?.label
       : null;
+  const canAct =
+    Boolean(onReselect) &&
+    ["adminRequest", "rejected"].includes(request.status);
 
   const handleDownload = async (asset) => {
     if (!asset?.id) return;
@@ -839,7 +1179,8 @@ function RequestCard({ request }) {
           }}
         >
           <span style={{ fontSize: "12.5px", fontWeight: 600 }}>
-            {TYPE_KEY[request.type] ? t(TYPE_KEY[request.type]) : request.type}
+            {credentialLabelText ||
+              (TYPE_KEY[request.type] ? t(TYPE_KEY[request.type]) : request.type)}
           </span>
           {categoryLabel && (
             <span style={{ fontSize: "11px", color: C.muted }}>
@@ -848,9 +1189,9 @@ function RequestCard({ request }) {
               })}
             </span>
           )}
-          {request.credentialKey && (
+          {credentialLabelText && request.type !== "category" && (
             <span style={{ fontSize: "11px", color: C.muted }}>
-              {credentialLabel(t, request.credentialKey)}
+              {TYPE_KEY[request.type] ? t(TYPE_KEY[request.type]) : request.type}
             </span>
           )}
           <Badge tone={meta.tone}>
@@ -952,6 +1293,15 @@ function RequestCard({ request }) {
         {request.status === "adminRequest" && (
           <div style={{ fontSize: "11px", color: C.muted, marginTop: "7px" }}>
             {t("provider.verification.replacementHint")}
+          </div>
+        )}
+        {canAct && (
+          <div style={{ marginTop: "8px" }}>
+            <Button variant="secondary" onClick={() => onReselect(request)}>
+              {request.status === "adminRequest"
+                ? t("provider.verification.replaceThis", "Upload replacement")
+                : t("provider.verification.resubmitThis", "Submit again")}
+            </Button>
           </div>
         )}
       </div>

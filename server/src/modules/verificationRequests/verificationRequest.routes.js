@@ -58,6 +58,11 @@ router.get(
   jwtUtils.authenticateJwt,
   verificationRequestController.getAllProvider,
 ); // List profiles status requests
+router.get(
+  "/provider/meta",
+  jwtUtils.authenticateJwt,
+  verificationRequestController.getProviderMeta,
+); // Credential catalogue and category gates for the upload form
 
 // -------------------- Client --------------------
 router.post(

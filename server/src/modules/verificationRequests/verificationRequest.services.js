@@ -6,7 +6,12 @@ import serviceProviderRepository from "../serviceProvider/serviceProvider.reposi
 import verificationRequestMappers from "./verificationRequest.mapper.js";
 import verificationRequestRepository from "./verificationRequest.repository.js";
 import db from "../../database/index.js";
-import { gateForCategoryId, credentialFor } from "../../configs/qualityGates.js";
+import {
+  gateForCategoryId,
+  credentialFor,
+  CREDENTIALS,
+  QUALITY_GATES,
+} from "../../configs/qualityGates.js";
 import badgeService from "../../services/badge.service.js";
 
 const VERIFICATION_TYPES = ["identity", "category", "badge"];
@@ -153,6 +158,25 @@ function normalizeCredentialKey(type, categoryId, credentialKey) {
   return String(credentialKey).slice(0, 64);
 }
 
+// The provider portal reads the credential catalogue and category gates from
+// the server so the client never keeps a stale parallel copy. Categories are
+// exposed by both their public title and hashed id (the id the API accepts).
+function getProviderVerificationMeta() {
+  return {
+    credentials: Object.entries(CREDENTIALS).map(([key, credential]) => ({
+      key,
+      label: credential.label,
+      badgeKey: credential.badge || null,
+    })),
+    categories: Object.entries(QUALITY_GATES).map(([title, gate]) => ({
+      title,
+      label: gate.label,
+      categoryId: hashIdUtil.hashIdEncode(gate.categoryId),
+      credentials: [...gate.credentials],
+    })),
+  };
+}
+
 async function getAllClient(userId) {
   const rows = await db.VerificationRequest.findAll({
     where: { userId },
@@ -259,12 +283,14 @@ async function updateProvider({
   const adminRequests = (exist || []).filter(
     (item) => item.status === "adminRequest",
   );
+  // Target the exact credential being resubmitted. A legacy adminRequest
+  // without a credential key may be upgraded once, but an unrelated
+  // credential request must never be repurposed silently.
   const target =
     adminRequests.find(
-      (item) => item.credentialKey === normalizedCredential,
+      (item) => (item.credentialKey || null) === normalizedCredential,
     ) ||
-    adminRequests.find((item) => !item.credentialKey) ||
-    adminRequests[0];
+    adminRequests.find((item) => !item.credentialKey);
   if (!target)
     throw new AppError(
       409,
@@ -532,6 +558,7 @@ async function updateAdmin(requestId, updates, t) {
 const verificationRequestService = {
   createProvider,
   createClient,
+  getProviderVerificationMeta,
   getAllProvider,
   getAllClient,
   getAllAdmin,
