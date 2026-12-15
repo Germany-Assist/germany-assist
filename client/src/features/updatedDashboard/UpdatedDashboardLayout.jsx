@@ -1,18 +1,47 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import DashboardSidebar from "../dashboard-shell/DashboardSidebar";
 import { providerNavGroups } from "../dashboard-shell/navConfig";
 import UpdatedDashboardTopbar from "./UpdatedDashboardTopbar";
 import { useMediaQuery } from "./ui";
-import { useT } from "../../i18n";
+import { useLanguage, useT } from "../../i18n";
+import { reconcileProviderLanguage } from "./providerLanguage";
+import { getProviderSettings } from "../../api/providerPortalApi";
 
 export default function UpdatedDashboardLayout() {
   const t = useT();
+  const { language, setLanguage } = useLanguage();
   const { logOut } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const isDesktop = useMediaQuery("(min-width: 1024px)");
   const location = useLocation();
+  const languageRef = useRef(language);
+  const hydratedLanguageRef = useRef(false);
+
+  useEffect(() => {
+    languageRef.current = language;
+  }, [language]);
+
+  useEffect(() => {
+    let cancelled = false;
+    getProviderSettings()
+      .then((settings) => {
+        if (cancelled || hydratedLanguageRef.current) return;
+        hydratedLanguageRef.current = true;
+        reconcileProviderLanguage(
+          settings?.language,
+          languageRef.current,
+          setLanguage,
+        );
+      })
+      .catch(() => {
+        // Profile and Settings still load; language hydration is best-effort.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [setLanguage]);
 
   const toggleSidebar = () => setSidebarOpen((value) => !value);
   const closeSidebar = () => setSidebarOpen(false);

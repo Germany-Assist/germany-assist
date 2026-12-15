@@ -15,7 +15,6 @@ import {
   Archive,
   Ban,
   CheckCircle2,
-  RotateCcw,
 } from "lucide-react";
 import {
   getMyEvents,
@@ -302,24 +301,19 @@ export default function MyEvents() {
         },
       ];
     }
-    if (event.status === "archived") {
+    // Providers can archive finished or cancelled events. Archived events are
+    // read-only for providers; only admins can reactivate them.
+    if (["completed", "cancelled"].includes(event.status)) {
       return [
         {
-          action: "activate",
-          label: t("provider.events.reactivate", "Reactivate"),
-          variant: "secondary",
-          icon: RotateCcw,
+          action: "archive",
+          label: t("provider.events.archiveEvent", "Archive"),
+          variant: "ghost",
+          icon: Archive,
         },
       ];
     }
-    return [
-      {
-        action: "archive",
-        label: t("provider.events.archiveEvent", "Archive"),
-        variant: "ghost",
-        icon: Archive,
-      },
-    ];
+    return [];
   };
 
   const statusActionLabel = (action) =>
@@ -327,8 +321,18 @@ export default function MyEvents() {
       complete: t("provider.events.markCompleted", "Mark completed"),
       cancel: t("provider.events.cancelEvent", "Cancel event"),
       archive: t("provider.events.archiveEvent", "Archive"),
-      activate: t("provider.events.reactivate", "Reactivate"),
     })[action] || action;
+
+  const ownStats = stats?.own || {
+    active: stats?.active || 0,
+    completed: stats?.completed || 0,
+    totalRegistrations: stats?.totalRegistrations || 0,
+  };
+  const platformStats = stats?.platform || {
+    active: 0,
+    completed: 0,
+    totalRegistrations: 0,
+  };
 
   return (
     <div style={{ animation: "fadeUp 0.3s ease both" }}>
@@ -383,6 +387,84 @@ export default function MyEvents() {
       </div>
 
       <div
+        style={{
+          display: "flex",
+          alignItems: "baseline",
+          justifyContent: "space-between",
+          gap: "8px",
+          flexWrap: "wrap",
+          marginBottom: "6px",
+        }}
+      >
+        <div
+          style={{
+            fontSize: "10px",
+            fontWeight: 700,
+            letterSpacing: "0.07em",
+            textTransform: "uppercase",
+            color: C.muted,
+          }}
+        >
+          {t("provider.events.ownStatsTitle", "Your events")}
+        </div>
+      </div>
+      <div
+        className="ga-grid-3"
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+          gap: "10px",
+          marginBottom: "14px",
+        }}
+      >
+        <StatCard
+          label={t("provider.events.ownActive", "Your active events")}
+          value={ownStats.active}
+          hint={t("provider.events.openRegistration")}
+          icon={Calendar}
+          tone={C.green}
+        />
+        <StatCard
+          label={t(
+            "provider.events.ownRegistrations",
+            "Registrations for your events",
+          )}
+          value={ownStats.totalRegistrations}
+          hint={t("provider.clients.allTime")}
+          icon={Users}
+          tone={C.blue}
+        />
+        <StatCard
+          label={t("provider.events.ownCompleted", "Your completed events")}
+          value={ownStats.completed}
+          hint={t("provider.events.recordingsAvailable")}
+          icon={Video}
+          tone={C.sky}
+        />
+      </div>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "baseline",
+          justifyContent: "space-between",
+          gap: "8px",
+          flexWrap: "wrap",
+          marginBottom: "6px",
+        }}
+      >
+        <div
+          style={{
+            fontSize: "10px",
+            fontWeight: 700,
+            letterSpacing: "0.07em",
+            textTransform: "uppercase",
+            color: C.muted,
+          }}
+        >
+          {t("provider.events.platformStatsTitle", "Platform events")}
+        </div>
+      </div>
+      <div
         className="ga-grid-3"
         style={{
           display: "grid",
@@ -392,22 +474,31 @@ export default function MyEvents() {
         }}
       >
         <StatCard
-          label={t("provider.stat.activeEvents")}
-          value={stats.active}
+          label={t(
+            "provider.events.platformActive",
+            "Platform active events",
+          )}
+          value={platformStats.active}
           hint={t("provider.events.openRegistration")}
           icon={Calendar}
           tone={C.green}
         />
         <StatCard
-          label={t("provider.stat.totalRegistrations")}
-          value={stats.totalRegistrations}
+          label={t(
+            "provider.events.platformRegistrations",
+            "Platform registrations",
+          )}
+          value={platformStats.totalRegistrations}
           hint={t("provider.clients.allTime")}
           icon={Users}
           tone={C.blue}
         />
         <StatCard
-          label={t("provider.status.completed")}
-          value={stats.completed}
+          label={t(
+            "provider.events.platformCompleted",
+            "Platform completed events",
+          )}
+          value={platformStats.completed}
           hint={t("provider.events.recordingsAvailable")}
           icon={Video}
           tone={C.sky}
@@ -1150,9 +1241,11 @@ export default function MyEvents() {
         width={440}
       >
         <p style={{ margin: 0, fontSize: "12.5px", lineHeight: 1.6, color: C.muted }}>
-          {t("provider.events.statusConfirmBody", {
-            title: statusTarget?.event?.title || "",
-          })}
+          {t(
+            "provider.events.statusConfirmBodyImmediate",
+            "Update the status of {title}? This takes effect immediately.",
+            { title: statusTarget?.event?.title || "" },
+          )}
         </p>
         <div
           style={{

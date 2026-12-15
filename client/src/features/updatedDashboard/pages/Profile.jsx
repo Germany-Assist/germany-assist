@@ -24,6 +24,7 @@ import { useT } from "../../../i18n";
 import {
   getMyBadges,
   getMyProviderProfile,
+  getProviderSettings,
   getVerificationProfile,
   updateProviderProfile,
 } from "../../../api/providerPortalApi";
@@ -104,19 +105,36 @@ export default function Profile() {
     setLoading(true);
     setError("");
     try {
-      const [providerResult, serviceResult, badgeResult, verificationResult] =
-        await Promise.allSettled([
-          getMyProviderProfile(),
-          getAllServices({ limit: 100, page: 1 }),
-          getMyBadges(),
-          getVerificationProfile(),
-        ]);
+      const [
+        providerResult,
+        settingsResult,
+        serviceResult,
+        badgeResult,
+        verificationResult,
+      ] = await Promise.allSettled([
+        getMyProviderProfile(),
+        getProviderSettings(),
+        getAllServices({ limit: 100, page: 1 }),
+        getMyBadges(),
+        getVerificationProfile(),
+      ]);
       if (requestId !== loadRequestRef.current) return;
       if (providerResult.status !== "fulfilled") {
         throw providerResult.reason;
       }
       const providerData = providerResult.value;
-      setProvider(providerData);
+      // Settings holds the shared timezone preference; fall back to the
+      // profile value when the settings request is unavailable.
+      const sharedTimezone =
+        (settingsResult.status === "fulfilled" &&
+          settingsResult.value?.timezone) ||
+        providerData.timezone ||
+        "";
+      const hydratedProvider = {
+        ...providerData,
+        timezone: sharedTimezone,
+      };
+      setProvider(hydratedProvider);
       setServices(
         serviceResult.status === "fulfilled"
           ? serviceResult.value.data || []
@@ -144,7 +162,7 @@ export default function Profile() {
         legalAddress: providerData.legalAddress || "",
         city: providerData.city || "",
         country: providerData.country || "",
-        timezone: providerData.timezone || "",
+        timezone: sharedTimezone,
       });
     } catch (err) {
       if (requestId !== loadRequestRef.current) return;
@@ -226,8 +244,8 @@ export default function Profile() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setFormError(
         t(
-          "provider.profile.emailInvalid",
-          "Enter a valid email address.",
+          "provider.profile.businessEmailInvalid",
+          "Enter a valid business email address.",
         ),
       );
       return;
@@ -245,7 +263,12 @@ export default function Profile() {
     setSaving(true);
     setFormError("");
     try {
-      const updated = await updateProviderProfile(form, photoFile);
+      const payload = {
+        ...form,
+        email,
+        timezone: String(form.timezone || "").trim(),
+      };
+      const updated = await updateProviderProfile(payload, photoFile);
       closeEdit();
       if (updated?.image) {
         setProfile((current) =>
@@ -471,16 +494,15 @@ export default function Profile() {
                 </span>
               )}
               <span
+                title={t("provider.profile.businessEmail", "Business email")}
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
                   gap: "4px",
                 }}
               >
-                <Mail size={12} /> {profile?.email || provider?.email}
-                {profile?.isVerified
-                  ? ""
-                  : t("provider.profile.notVerifiedSuffix")}
+                <Mail size={12} aria-hidden="true" />{" "}
+                {provider?.email || profile?.email}
               </span>
               {provider?.phoneNumber && (
                 <span
@@ -592,8 +614,8 @@ export default function Profile() {
                   }
                 />
                 <InfoRow
-                  label={t("common.email")}
-                  value={provider?.email || profile?.email}
+                  label={t("provider.profile.businessEmail", "Business email")}
+                  value={provider?.email || "—"}
                 />
                 <InfoRow
                   label={t("provider.profile.phone")}
@@ -1159,7 +1181,14 @@ export default function Profile() {
               gap: "10px",
             }}
           >
-            <Field label={t("common.email")} required>
+            <Field
+              label={t("provider.profile.businessEmail", "Business email")}
+              required
+              hint={t(
+                "provider.profile.businessEmailHint",
+                "Shown on your public profile and used for business contact. This is separate from the email you sign in with.",
+              )}
+            >
               <Input
                 type="email"
                 value={form.email}
@@ -1282,8 +1311,8 @@ export default function Profile() {
               <Field
                 label={t("provider.profile.timezone", "Timezone")}
                 hint={t(
-                  "provider.profile.timezoneHint",
-                  "IANA name, e.g. Europe/Berlin",
+                  "provider.profile.timezoneSharedHint",
+                  "IANA name, e.g. Europe/Berlin. This is the same timezone saved in Settings.",
                 )}
               >
                 <Input

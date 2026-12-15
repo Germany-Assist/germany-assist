@@ -16,6 +16,7 @@ import verificationRequestRepository from "../verificationRequests/verificationR
 import badgeService from "../../services/badge.service.js";
 import { PROVIDER_TYPES } from "../../configs/constants.js";
 import hashIdUtil from "../../utils/hashId.util.js";
+import { resolveProviderTimezone } from "../../utils/providerTimezone.util.js";
 
 const getFile = (files, field) => files?.[field]?.[0] || null;
 
@@ -533,7 +534,11 @@ export const getMyProviderProfile = async (id) => {
       "Service Provider not found",
     );
   }
+  const timezone = await resolveProviderTimezone(profile.id, {
+    provider: profile,
+  });
   const data = profile.toJSON();
+  data.timezone = timezone;
   data.badges = await badgeService.getPublicBadges(profile.id);
   return data;
 };

@@ -237,19 +237,69 @@ export async function listEvents(filters = {}, options = {}) {
     }
   });
 
-  const statsWhere = filters.serviceProviderId
+  const providerScope = filters.serviceProviderId || null;
+  const statsWhere = providerScope
     ? {
         [Op.or]: [
-          { serviceProviderId: filters.serviceProviderId },
+          { serviceProviderId: providerScope },
           { serviceProviderId: null },
         ],
       }
     : {};
-  const [active, completed, totalRegistrations] = await Promise.all([
-    db.ProviderEvent.count({ where: { ...statsWhere, status: "active" } }),
-    db.ProviderEvent.count({ where: { ...statsWhere, status: "completed" } }),
-    db.ProviderEvent.sum("registeredCount", { where: statsWhere }),
-  ]);
+
+  const summarizeScope = async (scopeWhere) => {
+    const [scopeStatusRows, registrations] = await Promise.all([
+      db.ProviderEvent.findAll({
+        attributes: ["status", [fn("COUNT", col("id")), "count"]],
+        where: scopeWhere,
+        group: ["status"],
+        raw: true,
+      }),
+      db.ProviderEvent.sum("registeredCount", { where: scopeWhere }),
+    ]);
+    const result = {
+      active: 0,
+      completed: 0,
+      cancelled: 0,
+      archived: 0,
+      total: 0,
+      totalRegistrations: Number(registrations) || 0,
+    };
+    scopeStatusRows.forEach((row) => {
+      const total = Number(row.count) || 0;
+      result.total += total;
+      if (Object.prototype.hasOwnProperty.call(result, row.status)) {
+        result[row.status] = total;
+      }
+    });
+    return result;
+  };
+
+  const [active, completed, totalRegistrations, ownStats, platformStats] =
+    await Promise.all([
+      db.ProviderEvent.count({ where: { ...statsWhere, status: "active" } }),
+      db.ProviderEvent.count({ where: { ...statsWhere, status: "completed" } }),
+      db.ProviderEvent.sum("registeredCount", { where: statsWhere }),
+      providerScope
+        ? summarizeScope({ serviceProviderId: providerScope })
+        : Promise.resolve(null),
+      providerScope
+        ? summarizeScope({ serviceProviderId: null })
+        : Promise.resolve(null),
+    ]);
+
+  const stats = {
+    active,
+    completed,
+    totalRegistrations: totalRegistrations || 0,
+  };
+  if (providerScope) {
+    // Backwards-compatible combined totals above; provider listings also get
+    // an explicit own/platform breakdown so the portal never shows platform
+    // registrations as if they belonged to the provider's own events.
+    stats.own = ownStats;
+    stats.platform = platformStats;
+  }
 
   return {
     data: rows.map((row) => {
@@ -269,11 +319,7 @@ export async function listEvents(filters = {}, options = {}) {
             isOwner),
       });
     }),
-    stats: {
-      active,
-      completed,
-      totalRegistrations: totalRegistrations || 0,
-    },
+    stats,
     meta: {
       page,
       limit,
@@ -372,13 +418,13 @@ export async function changeEventStatus(
   action,
   { serviceProviderId = null } = {},
 ) {
-  const allowed = {
+  const actionStatus = {
     cancel: "cancelled",
     archive: "archived",
     complete: "completed",
     activate: "active",
   };
-  const nextStatus = allowed[action];
+  const nextStatus = actionStatus[action];
   if (!nextStatus) {
     throw new AppError(422, "Invalid event action", true, "Invalid event action");
   }
@@ -392,6 +438,40 @@ export async function changeEventStatus(
   ) {
     throw new AppError(403, "Forbidden", true, "Forbidden");
   }
+
+  // Providers manage their own events up to completion/archival. Reactivating
+  // an event is an admin-only recovery action; providers cannot reopen events
+  // that are cancelled, completed or archived.
+  const providerTransitions = {
+    active: { complete: "completed", cancel: "cancelled" },
+    completed: { archive: "archived" },
+    cancelled: { archive: "archived" },
+    archived: {},
+  };
+  const adminTransitions = {
+    active: {
+      complete: "completed",
+      cancel: "cancelled",
+      archive: "archived",
+    },
+    completed: { archive: "archived" },
+    cancelled: { archive: "archived", activate: "active" },
+    archived: { activate: "active" },
+  };
+  const isProviderScope = serviceProviderId !== null;
+  const transitions = isProviderScope
+    ? providerTransitions
+    : adminTransitions;
+  const allowedFromCurrent = transitions[event.status] || {};
+  if (allowedFromCurrent[action] !== nextStatus) {
+    throw new AppError(
+      409,
+      `Cannot ${action} an event that is ${event.status}`,
+      true,
+      `Cannot ${action} an event that is ${event.status}`,
+    );
+  }
+
   await event.update({ status: nextStatus });
   return getEvent(eventId, {
     includeLink: true,

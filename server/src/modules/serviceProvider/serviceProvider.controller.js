@@ -4,6 +4,7 @@ import authUtils from "../../utils/authorize.util.js";
 import hashIdUtil from "../../utils/hashId.util.js";
 import authDomain from "../auth/auth.domain.js";
 import badgeService from "../../services/badge.service.js";
+import { syncProviderTimezone } from "../../utils/providerTimezone.util.js";
 
 export async function signupFreelancer(req, res, next) {
   try {
@@ -118,6 +119,11 @@ export async function updateServiceProvider(req, res, next) {
       }
       updateFields[field] = value;
     });
+    // The timezone is shared with provider settings. An empty input must not
+    // wipe a custom saved timezone, so it is ignored instead of stored as NULL.
+    if (updateFields.timezone === null || updateFields.timezone === "") {
+      delete updateFields.timezone;
+    }
     const isProviderRoot = req.auth.role === "service_provider_root";
     const profile =
       req.file && isProviderRoot
@@ -130,6 +136,9 @@ export async function updateServiceProvider(req, res, next) {
             req.auth.relatedId,
             updateFields,
           );
+    if (updateFields.timezone) {
+      await syncProviderTimezone(req.auth.relatedId, updateFields.timezone);
+    }
     res.status(200).json(profile);
   } catch (error) {
     next(error);

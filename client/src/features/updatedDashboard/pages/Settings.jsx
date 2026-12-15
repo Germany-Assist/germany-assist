@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useProfile } from "../../../contexts/ProfileContext";
 import { useLanguage, useT } from "../../../i18n";
+import { reconcileProviderLanguage } from "../providerLanguage";
 import {
   getProviderSettings,
   updateProviderSettings,
@@ -117,6 +118,8 @@ export default function Settings() {
   const [showPassword, setShowPassword] = useState(false);
   const [payout, setPayout] = useState({ bank: "", iban: "", holder: "" });
   const loadRequestRef = useRef(0);
+  const hydratedLanguageRef = useRef(null);
+  const explicitLanguageRef = useRef(false);
 
   const load = useCallback(async () => {
     const requestId = ++loadRequestRef.current;
@@ -142,6 +145,15 @@ export default function Settings() {
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    if (!settings) return;
+    const saved = String(settings.language || "").toLowerCase();
+    if (hydratedLanguageRef.current === saved) return;
+    hydratedLanguageRef.current = saved;
+    if (explicitLanguageRef.current) return;
+    reconcileProviderLanguage(saved, language, setLanguage);
+  }, [settings, language, setLanguage]);
 
   const savePrefs = async (nextPrefs) => {
     setSaving(true);
@@ -180,10 +192,15 @@ export default function Settings() {
   };
 
   const changeLanguage = async (code) => {
+    explicitLanguageRef.current = true;
     const previous = language;
     setLanguage(code);
     const saved = await saveRegion(code, settings?.timezone);
-    if (!saved) setLanguage(previous);
+    if (!saved) {
+      setLanguage(previous);
+      return;
+    }
+    hydratedLanguageRef.current = code;
   };
 
   const savePayout = async () => {
@@ -314,8 +331,11 @@ export default function Settings() {
             <>
               <Card>
                 <CardHeader
-                  title={t("common.email")}
-                  subtitle={t("provider.settings.emailHint")}
+                  title={t("provider.settings.loginEmail", "Login email")}
+                  subtitle={t(
+                    "provider.settings.loginEmailHint",
+                    "Use this email to sign in. It is managed by your account and cannot be edited here; your public business email is edited on the Profile page.",
+                  )}
                 />
                 <div
                   style={{
@@ -332,6 +352,7 @@ export default function Settings() {
                       minWidth: "200px",
                       fontSize: "13px",
                       fontWeight: 500,
+                      wordBreak: "break-word",
                     }}
                   >
                     {profile?.email}
@@ -691,7 +712,13 @@ export default function Settings() {
                     <option value="ar">العربية</option>
                   </Select>
                 </Field>
-                <Field label={t("provider.settings.timezone")}>
+                <Field
+                  label={t("provider.settings.timezone")}
+                  hint={t(
+                    "provider.settings.timezoneHint",
+                    "Used for schedules and deadlines. Profile and Settings share this saved timezone.",
+                  )}
+                >
                   <Select
                     value={settings?.timezone || "Europe/Berlin"}
                     onChange={(event) =>

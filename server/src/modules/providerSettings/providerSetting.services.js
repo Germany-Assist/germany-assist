@@ -2,15 +2,27 @@ import db from "../../database/index.js";
 import { AppError } from "../../utils/error.class.js";
 import totpUtil from "../../utils/totp.util.js";
 import { DEFAULT_PROVIDER_PREFERENCES as DEFAULT_PREFERENCES } from "../../utils/providerPreferences.util.js";
+import {
+  DEFAULT_PROVIDER_TIMEZONE,
+  normalizeProviderTimezone,
+  resolveProviderTimezone,
+  syncProviderTimezone,
+} from "../../utils/providerTimezone.util.js";
 
 async function getOrCreate(serviceProviderId) {
   let setting = await db.ProviderSetting.findOne({
     where: { serviceProviderId },
   });
   if (!setting) {
+    const provider = await db.ServiceProvider.findByPk(serviceProviderId, {
+      attributes: ["id", "timezone"],
+    });
     setting = await db.ProviderSetting.create({
       serviceProviderId,
       notificationPreferences: DEFAULT_PREFERENCES,
+      timezone:
+        normalizeProviderTimezone(provider?.timezone) ||
+        DEFAULT_PROVIDER_TIMEZONE,
     });
   }
   return setting;
@@ -32,7 +44,11 @@ function serialize(setting) {
 }
 
 export async function getSettings(serviceProviderId) {
-  return serialize(await getOrCreate(serviceProviderId));
+  const setting = await getOrCreate(serviceProviderId);
+  // The provider profile and settings share one timezone. Resolve any legacy
+  // mismatch so both pages show the same saved value.
+  const timezone = await resolveProviderTimezone(serviceProviderId, { setting });
+  return { ...serialize(setting), timezone };
 }
 
 export async function updateSettings(serviceProviderId, payload) {
@@ -46,10 +62,14 @@ export async function updateSettings(serviceProviderId, payload) {
     updates.language = payload.language;
   }
   if (payload.timezone !== undefined) {
-    if (typeof payload.timezone !== "string" || payload.timezone.length > 64) {
+    if (typeof payload.timezone !== "string") {
       throw new AppError(422, "Invalid timezone", true, "Invalid timezone");
     }
-    updates.timezone = payload.timezone;
+    const timezone = normalizeProviderTimezone(payload.timezone);
+    if (!timezone || timezone.length > 64) {
+      throw new AppError(422, "Invalid timezone", true, "Invalid timezone");
+    }
+    updates.timezone = timezone;
   }
   if (payload.notificationPreferences !== undefined) {
     const prefs = payload.notificationPreferences;
@@ -83,6 +103,9 @@ export async function updateSettings(serviceProviderId, payload) {
   }
 
   await setting.update(updates);
+  if (updates.timezone !== undefined) {
+    await syncProviderTimezone(serviceProviderId, updates.timezone, { setting });
+  }
   return serialize(setting);
 }
 

@@ -104,7 +104,24 @@ export async function deleteEventComment(eventId, commentId, auth) {
   }
   const isAuthor = Number(comment.userId) === Number(auth.id);
   const isAdmin = ["admin", "super_admin"].includes(auth.role);
-  if (!isAuthor && !isAdmin) {
+  const isProviderRole = [
+    "service_provider_root",
+    "service_provider_rep",
+  ].includes(auth.role);
+  let isEventOwner = false;
+  if (isProviderRole) {
+    const event = await db.ProviderEvent.findByPk(eventId, {
+      attributes: ["id", "serviceProviderId"],
+    });
+    isEventOwner =
+      Boolean(event) &&
+      event.serviceProviderId !== null &&
+      event.serviceProviderId !== undefined &&
+      auth.relatedId !== null &&
+      auth.relatedId !== undefined &&
+      Number(auth.relatedId) === Number(event.serviceProviderId);
+  }
+  if (!isAuthor && !isAdmin && !isEventOwner) {
     throw new AppError(403, "Forbidden", true, "Forbidden");
   }
   await comment.destroy();
