@@ -4,6 +4,7 @@ import hashIdUtil from "../../utils/hashId.util.js";
 import authUtils from "../../utils/authorize.util.js";
 import { sequelize } from "../../configs/database.js";
 import serviceMappers from "./service.mappers.js";
+import { getServiceReviewInsights } from "./service.reviewInsights.js";
 import { AppError } from "../../utils/error.class.js";
 import { NOTIFICATION_EVENTS } from "../../configs/constants.js";
 import notificationQueue from "../../jobs/queues/notification.queue.js";
@@ -86,8 +87,13 @@ export async function getServiceProfileForAdminAndSP(req, res, next) {
     const isProvider = ["service_provider_rep", "service_provider_root"].includes(
       req.auth.role,
     );
+    const isAdmin = ["admin", "super_admin"].includes(req.auth.role);
+    const isAdminServiceRoute = /\/service\/admin\/services\//.test(
+      req.originalUrl || req.path || "",
+    );
+    const serviceId = hashIdUtil.hashIdDecode(req.params.id);
     const service = await serviceServices.getServiceProfileForAdminAndSP(
-      hashIdUtil.hashIdDecode(req.params.id),
+      serviceId,
       isProvider ? req.auth.relatedId : null,
       { includeArchivedTimelines: true },
     );
@@ -95,6 +101,10 @@ export async function getServiceProfileForAdminAndSP(req, res, next) {
       await serviceMappers.sanitizeServiceProfile(service);
     if (isProvider && !(await canSeeProviderRevenue(req.auth))) {
       delete sanitizedServices.revenue;
+    }
+    if (isAdmin && isAdminServiceRoute) {
+      sanitizedServices.reviewInsights =
+        await getServiceReviewInsights(serviceId);
     }
     res.status(200).json(sanitizedServices);
   } catch (error) {

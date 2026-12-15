@@ -1,5 +1,11 @@
 const now = new Date("2026-11-30T10:00:00.000Z").toISOString();
 
+const utcDateDaysAgo = (days) => {
+  const date = new Date();
+  date.setUTCDate(date.getUTCDate() - days);
+  return date.toISOString().slice(0, 10);
+};
+
 const mockImage = (fill) =>
   `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Crect width='1200' height='800' fill='%23${fill}'/%3E%3C/svg%3E`;
 
@@ -996,6 +1002,98 @@ export const adminServiceDetail = {
     { url: mockImage("e7e7e7"), mediaType: "image" },
   ],
   reviews: [],
+  reviewInsights: {
+    service: {
+      id: "srv_admin_pending",
+      totalReviews: 3,
+      averageRating: 4.7,
+      timeline: [
+        { date: utcDateDaysAgo(42), count: 1 },
+        { date: utcDateDaysAgo(18), count: 1 },
+        { date: utcDateDaysAgo(4), count: 1 },
+      ],
+    },
+    provider: {
+      id: 7,
+      totalReviews: 18,
+      totalApprovedServices: 4,
+      totalDisputes: 2,
+      categories: [
+        {
+          categoryId: "cat_2",
+          categoryTitle: "visa",
+          categoryLabel: "Visa",
+          reviewCount: 8,
+        },
+        {
+          categoryId: "cat_1",
+          categoryTitle: "relocation",
+          categoryLabel: "Relocation",
+          reviewCount: 7,
+        },
+        {
+          categoryId: "cat_3",
+          categoryTitle: "career",
+          categoryLabel: "Career",
+          reviewCount: 3,
+        },
+        {
+          categoryId: "cat_4",
+          categoryTitle: "language",
+          categoryLabel: "Language",
+          reviewCount: 0,
+        },
+      ],
+      disputes: [
+        {
+          id: "dsp_admin_1",
+          orderId: "ord_admin_dispute_1",
+          serviceId: "srv_admin_approved",
+          serviceTitle: "Approved Relocation Package",
+          clientName: "Carla Client",
+          reason: "poor_quality",
+          description: "The session did not match the description.",
+          status: "resolved",
+          resolution: "buyer_won",
+          resolutionNote: "Refund issued after review.",
+          createdAt: "2026-11-15T08:00:00.000Z",
+          resolvedAt: "2026-11-25T10:00:00.000Z",
+        },
+        {
+          id: "dsp_admin_2",
+          orderId: "ord_admin_dispute_2",
+          serviceId: "srv_admin_pending",
+          serviceTitle: "Pending Visa Sprint",
+          clientName: "Carla Client",
+          reason: "late_delivery",
+          description: "The delivery was later than agreed.",
+          status: "open",
+          resolution: null,
+          resolutionNote: null,
+          createdAt: "2026-11-28T08:00:00.000Z",
+          resolvedAt: null,
+        },
+      ],
+    },
+  },
+};
+
+export const adminServiceDetailNoReviews = {
+  ...adminServiceDetail,
+  id: "srv_admin_pending_empty",
+  reviewInsights: {
+    service: {
+      id: "srv_admin_pending_empty",
+      totalReviews: 0,
+      averageRating: null,
+      timeline: [],
+    },
+    provider: {
+      ...adminServiceDetail.reviewInsights.provider,
+      totalDisputes: 0,
+      disputes: [],
+    },
+  },
 };
 
 export const adminEvents = [
@@ -1966,24 +2064,35 @@ export async function installApiMocks(page, options = {}) {
     if (/^\/service\/admin\/services\/[^/]+$/.test(path) && method === "GET") {
       const id = decodeURIComponent(path.split("/").pop());
       const target = adminServicesData.find((service) => service.id === id);
+      const baseDetail =
+        id === "srv_admin_pending_empty"
+          ? adminServiceDetailNoReviews
+          : adminServiceDetail;
       return json(route, {
-        ...clone(adminServiceDetail),
+        ...clone(baseDetail),
         id,
-        title: target?.title || adminServiceDetail.title,
-        description: target?.description || adminServiceDetail.description,
-        status: target?.status || adminServiceDetail.status,
-        isPaused: target?.isPaused ?? adminServiceDetail.isPaused,
+        title: target?.title || baseDetail.title,
+        description: target?.description || baseDetail.description,
+        status: target?.status || baseDetail.status,
+        isPaused: target?.isPaused ?? baseDetail.isPaused,
         rejectionReason:
-          target?.rejectionReason ?? adminServiceDetail.rejectionReason,
-        type: target?.type || adminServiceDetail.type,
+          target?.rejectionReason ?? baseDetail.rejectionReason,
+        type: target?.type || baseDetail.type,
         serviceProvider: {
-          ...adminServiceDetail.serviceProvider,
-          name: target?.serviceProvider || adminServiceDetail.serviceProvider.name,
+          ...baseDetail.serviceProvider,
+          name: target?.serviceProvider || baseDetail.serviceProvider.name,
         },
         variants:
           target?.variants?.variants?.map((variant) => ({ ...variant })) ||
-          adminServiceDetail.variants,
+          baseDetail.variants,
         timelines: target?.timelines?.timelines || [],
+        reviewInsights: {
+          ...clone(baseDetail.reviewInsights),
+          service: {
+            ...clone(baseDetail.reviewInsights.service),
+            id,
+          },
+        },
       });
     }
     if (path === "/dashboard/admin/services") {

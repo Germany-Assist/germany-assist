@@ -3,6 +3,7 @@ import {
   CheckCircle2,
   ChevronRight,
   Clock,
+  ExternalLink,
   FileEdit,
   Globe,
   History,
@@ -14,7 +15,7 @@ import {
   ShieldAlert,
   ShieldCheck,
 } from "lucide-react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import adminApis from "../../../api/adminApis";
 import ImageGallery from "../../../components/ui/ImageGallery";
 import NavigationBar from "../../../components/ui/NavigationBar";
@@ -22,6 +23,7 @@ import StatusModal from "../../../components/ui/StatusModal";
 import { formatPrice } from "./formatPrice";
 import { useT } from "../../../i18n/index.jsx";
 import { Button } from "../../Dashboard/clientUi";
+import AdminServiceReviewInsights from "./AdminServiceReviewInsights";
 
 const getServiceStatus = (service, t) => {
   if (service.isPaused) {
@@ -294,6 +296,11 @@ const ServiceProfileAdmin = () => {
 
   const statusMeta = getServiceStatus(data, t);
   const StatusIcon = statusMeta.icon;
+  const providerId = data.serviceProvider?.id ?? data.ServiceProvider?.id;
+  const providerName =
+    data.serviceProvider?.name ||
+    data.ServiceProvider?.name ||
+    t("admin.services.unknownProvider");
 
   return (
     <div className="min-h-screen bg-paper text-ink-950 pb-20 relative transition-colors duration-500">
@@ -340,11 +347,23 @@ const ServiceProfileAdmin = () => {
               </div>
               <span className="text-ink-500 font-bold uppercase text-[10px] tracking-[0.2em]">
                 {t("service.profile.by")}{" "}
-                <span className="text-ink-950 ">
-                  {data.serviceProvider?.name ||
-                    data.ServiceProvider?.name ||
-                    t("admin.services.unknownProvider")}
-                </span>
+                {providerId ? (
+                  <Link
+                    to={`/service-provider/${providerId}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-sm text-ink-950 underline-offset-4 hover:text-brand-700 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                  >
+                    {providerName}
+                    <ExternalLink size={12} aria-hidden="true" />
+                    <span className="sr-only">
+                      {" "}
+                      ({t("admin.serviceReview.providerLinkHint")})
+                    </span>
+                  </Link>
+                ) : (
+                  <span className="text-ink-950">{providerName}</span>
+                )}
               </span>
             </div>
             {(data.serviceProvider?.email || data.ServiceProvider?.email) && (
@@ -473,14 +492,16 @@ const ServiceProfileAdmin = () => {
                     {t("service.adminProfile.avgRating")}
                   </p>
                 </div>
-                <div>
-                  <p className="text-4xl font-semibold">
-                    {data.totalReviews || 0}
-                  </p>
-                  <p className="text-[10px] font-semibold uppercase tracking-widest text-ink-500">
-                    {t("service.adminProfile.totalReviews")}
-                  </p>
-                </div>
+                {data.status !== "pending" && (
+                  <div>
+                    <p className="text-4xl font-semibold">
+                      {data.totalReviews || 0}
+                    </p>
+                    <p className="text-[10px] font-semibold uppercase tracking-widest text-ink-500">
+                      {t("service.adminProfile.totalReviews")}
+                    </p>
+                  </div>
+                )}
               </div>
             </section>
           </div>
@@ -541,6 +562,13 @@ const ServiceProfileAdmin = () => {
             </div>
           </aside>
         </div>
+
+        <AdminServiceReviewInsights
+          insights={data.reviewInsights}
+          serviceStatus={data.status}
+          serviceCategoryId={data.category?.id}
+          serviceTitle={data.title}
+        />
       </main>
 
       <StatusModal

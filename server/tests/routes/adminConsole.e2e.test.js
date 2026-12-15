@@ -130,6 +130,35 @@ async function seedService(provider, overrides = {}) {
   return { service, variant, subcategory };
 }
 
+async function seedCategory(name) {
+  const category = await db.Category.create({
+    title: name.toLowerCase(),
+    label: `${name} Category`,
+  });
+  const subcategory = await db.Subcategory.create({
+    categoryId: category.id,
+    title: `${name.toLowerCase()}-sub`,
+    label: `${name} Subcategory`,
+  });
+  return { category, subcategory };
+}
+
+async function seedReview({ service, user, rating, body, createdAt }) {
+  const review = await db.Review.create({
+    serviceId: service.id,
+    userId: user.id,
+    rating,
+    body,
+  });
+  if (createdAt) {
+    await db.Review.update(
+      { createdAt },
+      { where: { id: review.id }, silent: true },
+    );
+  }
+  return review;
+}
+
 async function seedOrder({
   provider,
   client,
@@ -348,6 +377,200 @@ describe("E2E: admin service console", () => {
       .set("Authorization", `Bearer ${provider.token}`)
       .send({ isPaused: true });
     assert.equal(forbidden.status, 403);
+  });
+
+  it("returns admin-only review insights and dispute history on the service profile", async () => {
+    const admin = await createAdmin();
+    const provider = await createProvider();
+    const firstClient = await createClient({
+      email: "reviewer-one@admin-console.test",
+    });
+    const secondClient = await createClient({
+      email: "reviewer-two@admin-console.test",
+    });
+    const alpha = await seedCategory("Alpha");
+    const beta = await seedCategory("Beta");
+    const gamma = await seedCategory("Gamma");
+
+    const target = await seedService(provider, {
+      title: "Target Review Service",
+      status: "approved",
+      subcategoryId: alpha.subcategory.id,
+    });
+    const pausedApproved = await seedService(provider, {
+      title: "Paused Approved Service",
+      status: "approved",
+      isPaused: true,
+      subcategoryId: alpha.subcategory.id,
+    });
+    const pendingOther = await seedService(provider, {
+      title: "Pending Beta Service",
+      status: "pending",
+      subcategoryId: beta.subcategory.id,
+    });
+    await seedService(provider, {
+      title: "Rejected Gamma Service",
+      status: "rejected",
+      subcategoryId: gamma.subcategory.id,
+    });
+
+    await seedReview({
+      service: target.service,
+      user: firstClient.user,
+      rating: 5,
+      body: "Excellent support",
+      createdAt: "2026-09-10T10:00:00.000Z",
+    });
+    await seedReview({
+      service: target.service,
+      user: secondClient.user,
+      rating: 4,
+      body: "Clear guidance",
+      createdAt: "2026-11-05T16:30:00.000Z",
+    });
+    await seedReview({
+      service: pausedApproved.service,
+      user: firstClient.user,
+      rating: 4,
+      body: "Good follow-up",
+      createdAt: "2026-11-05T09:00:00.000Z",
+    });
+    await seedReview({
+      service: pendingOther.service,
+      user: secondClient.user,
+      rating: 3,
+      body: "Average experience",
+      createdAt: "2026-11-20T12:00:00.000Z",
+    });
+
+    const openOrder = await seedOrder({
+      provider,
+      client: firstClient,
+      service: target.service,
+      variant: target.variant,
+      status: "active",
+    });
+    const resolvedOrder = await seedOrder({
+      provider,
+      client: secondClient,
+      service: pausedApproved.service,
+      variant: pausedApproved.variant,
+      status: "pending_completion",
+    });
+    const olderDispute = await db.Dispute.create({
+      orderId: openOrder.id,
+      userId: firstClient.user.id,
+      serviceProviderId: provider.provider.id,
+      reason: "late_delivery",
+      description: "The delivery was later than agreed.",
+      status: "open",
+      createdAt: "2026-11-01T08:00:00.000Z",
+      updatedAt: "2026-11-01T08:00:00.000Z",
+    });
+    const newerDispute = await db.Dispute.create({
+      orderId: resolvedOrder.id,
+      userId: secondClient.user.id,
+      serviceProviderId: provider.provider.id,
+      reason: "poor_quality",
+      description: "The session did not match the description.",
+      status: "resolved",
+      resolution: "buyer_won",
+      resolutionNote: "Refund issued after review.",
+      resolvedAt: "2026-11-25T10:00:00.000Z",
+      createdAt: "2026-11-15T08:00:00.000Z",
+      updatedAt: "2026-11-25T10:00:00.000Z",
+    });
+
+    const detail = await request(app)
+      .get(`/api/service/admin/services/${hashIdUtil.hashIdEncode(target.service.id)}`)
+      .set("Authorization", `Bearer ${admin.token}`);
+    assert.equal(detail.status, 200);
+    const insights = detail.body.reviewInsights;
+    assert.ok(insights, "admin profile includes reviewInsights");
+
+    assert.equal(insights.service.id, hashIdUtil.hashIdEncode(target.service.id));
+    assert.equal(insights.service.totalReviews, 2);
+    assert.equal(insights.service.averageRating, 4.5);
+    assert.deepEqual(insights.service.timeline, [
+      { date: "2026-09-10", count: 1 },
+      { date: "2026-11-05", count: 1 },
+    ]);
+
+    assert.equal(insights.provider.id, provider.provider.id);
+    assert.equal(insights.provider.totalReviews, 4);
+    assert.equal(insights.provider.totalApprovedServices, 2);
+    assert.equal(insights.provider.totalDisputes, 2);
+    assert.deepEqual(
+      insights.provider.categories.map((category) => ({
+        categoryId: category.categoryId,
+        categoryLabel: category.categoryLabel,
+        reviewCount: category.reviewCount,
+      })),
+      [
+        {
+          categoryId: hashIdUtil.hashIdEncode(alpha.category.id),
+          categoryLabel: "Alpha Category",
+          reviewCount: 3,
+        },
+        {
+          categoryId: hashIdUtil.hashIdEncode(beta.category.id),
+          categoryLabel: "Beta Category",
+          reviewCount: 1,
+        },
+        {
+          categoryId: hashIdUtil.hashIdEncode(gamma.category.id),
+          categoryLabel: "Gamma Category",
+          reviewCount: 0,
+        },
+      ],
+    );
+
+    assert.equal(insights.provider.disputes.length, 2);
+    assert.deepEqual(
+      insights.provider.disputes.map((dispute) => dispute.id),
+      [
+        hashIdUtil.hashIdEncode(newerDispute.id),
+        hashIdUtil.hashIdEncode(olderDispute.id),
+      ],
+    );
+    const [latestDispute, olderDisputeRow] = insights.provider.disputes;
+    assert.equal(
+      latestDispute.orderId,
+      hashIdUtil.hashIdEncode(resolvedOrder.id),
+    );
+    assert.equal(
+      latestDispute.serviceId,
+      hashIdUtil.hashIdEncode(pausedApproved.service.id),
+    );
+    assert.equal(latestDispute.serviceTitle, "Paused Approved Service");
+    assert.equal(latestDispute.clientName, "Cora Client");
+    assert.equal(latestDispute.reason, "poor_quality");
+    assert.equal(
+      latestDispute.description,
+      "The session did not match the description.",
+    );
+    assert.equal(latestDispute.status, "resolved");
+    assert.equal(latestDispute.resolution, "buyer_won");
+    assert.equal(latestDispute.resolutionNote, "Refund issued after review.");
+    assert.ok(latestDispute.createdAt);
+    assert.ok(latestDispute.resolvedAt);
+    assert.equal(olderDisputeRow.status, "open");
+    assert.equal(olderDisputeRow.resolution, null);
+    assert.equal(olderDisputeRow.resolvedAt, null);
+
+    const providerDetail = await request(app)
+      .get(`/api/service/provider/services/${hashIdUtil.hashIdEncode(target.service.id)}`)
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(providerDetail.status, 200);
+    assert.equal(
+      Object.prototype.hasOwnProperty.call(providerDetail.body, "reviewInsights"),
+      false,
+    );
+
+    const missing = await request(app)
+      .get(`/api/service/admin/services/${hashIdUtil.hashIdEncode(999999)}`)
+      .set("Authorization", `Bearer ${admin.token}`);
+    assert.equal(missing.status, 404);
   });
 
   it("serves dashboard statistics and blocks non-admins", async () => {

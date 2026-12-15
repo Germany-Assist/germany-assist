@@ -294,6 +294,145 @@ test.describe("admin services console", () => {
     await expect(page.getByText(/pending review/i).first()).toBeVisible();
   });
 
+  test("admin service profile links provider and shows review insights and disputes", async ({
+    page,
+  }) => {
+    await installApiMocks(page, { role: "admin" });
+    await page.goto("/admin/service/srv_admin_pending");
+
+    await expect(page.locator("h1")).toHaveCount(1);
+    const providerLink = page
+      .getByRole("link", { name: /pia provider/i })
+      .first();
+    await expect(providerLink).toHaveAttribute("href", "/service-provider/7");
+    await expect(providerLink).toHaveAttribute("target", "_blank");
+    await expect(providerLink).toHaveAttribute(
+      "rel",
+      /noopener noreferrer/i,
+    );
+
+    await expect(page.getByText(/service metrics/i)).toBeVisible();
+    await expect(page.getByText(/^Total Reviews$/i)).toHaveCount(0);
+
+    const insights = page.getByRole("region", {
+      name: /review metrics & dispute history/i,
+    });
+    await expect(insights).toBeVisible();
+    await expect(
+      insights.getByRole("heading", { name: /cumulative reviews over time/i }),
+    ).toBeVisible();
+    await expect(insights.getByText("Service reviews")).toBeVisible();
+    await expect(insights.getByText(/includes 1 earlier review/i)).toBeVisible();
+    await expect(insights.getByText(/2 in 30 days/i)).toBeVisible();
+    await expect(
+      insights.getByRole("img", {
+        name: /cumulative review count for pending visa sprint/i,
+      }),
+    ).toBeVisible();
+    await expect(insights.locator("canvas").first()).toBeVisible();
+
+    const allTime = insights.getByRole("button", { name: /^all time$/i });
+    await allTime.click();
+    await expect(allTime).toHaveAttribute("aria-pressed", "true");
+    await expect(insights.getByText(/3 in all time/i)).toBeVisible();
+
+    await expect(
+      insights.getByText(/reviews across all categories/i),
+    ).toBeVisible();
+    await expect(
+      insights.getByText(/reviews across all categories/i).locator(".."),
+    ).toContainText("18");
+    await expect(insights.getByText("Approved services")).toBeVisible();
+    await expect(
+      insights.getByText("Approved services").locator(".."),
+    ).toContainText("4");
+    await expect(insights.getByText("Disputes", { exact: true })).toBeVisible();
+    await expect(
+      insights.getByText("Disputes", { exact: true }).locator(".."),
+    ).toContainText("2");
+
+    await expect(insights.getByText("Reviews by category")).toBeVisible();
+    await expect(insights.getByText("Visa", { exact: true })).toBeVisible();
+    await expect(insights.getByText("Current", { exact: true })).toBeVisible();
+    await expect(insights.getByText(/8 review\(s\)/i)).toBeVisible();
+    await expect(insights.getByText(/4 review\(s\)/i)).toHaveCount(0);
+
+    await expect(
+      insights.getByRole("heading", { name: /^dispute history$/i }),
+    ).toBeVisible();
+    await expect(insights.getByText(/2 dispute\(s\)/i)).toBeVisible();
+    await expect(
+      insights.getByText(/the session did not match the description/i),
+    ).toBeVisible();
+    await expect(
+      insights.getByText("Buyer won", { exact: true }),
+    ).toBeVisible();
+    await expect(insights.getByText("Open", { exact: true })).toBeVisible();
+    await expect(
+      insights.getByText(/order #ord_admin_dispute_1/i),
+    ).toBeVisible();
+    await expect(insights.getByText(/carla client/i).first()).toBeVisible();
+    await expect(
+      insights.getByText(/resolution note: refund issued after review/i),
+    ).toBeVisible();
+  });
+
+  test("pending service without reviews shows honest empty states", async ({
+    page,
+  }) => {
+    await installApiMocks(page, { role: "admin" });
+    await page.goto("/admin/service/srv_admin_pending_empty");
+
+    await expect(
+      page.getByRole("heading", { name: /pending visa sprint/i }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /pia provider/i }).first(),
+    ).toHaveAttribute("href", "/service-provider/7");
+    await expect(page.getByText(/^Total Reviews$/i)).toHaveCount(0);
+
+    const insights = page.getByRole("region", {
+      name: /review metrics & dispute history/i,
+    });
+    await expect(
+      insights.getByRole("heading", { name: /no reviews while in review/i }),
+    ).toBeVisible();
+    await expect(
+      insights.getByText(/clients cannot book or review it yet/i),
+    ).toBeVisible();
+    await expect(insights.getByText("Service reviews")).toHaveCount(0);
+    await expect(
+      insights.getByRole("heading", { name: /no disputes recorded/i }),
+    ).toBeVisible();
+    await expect(insights.getByText("Approved services")).toBeVisible();
+    await expect(
+      insights.getByText("Approved services").locator(".."),
+    ).toContainText("4");
+  });
+
+  test("approved service keeps the Service Metrics review count", async ({
+    page,
+  }) => {
+    await installApiMocks(page, { role: "admin" });
+    await page.goto("/admin/service/srv_admin_approved");
+
+    await expect(
+      page.getByRole("heading", { name: /approved relocation package/i }),
+    ).toBeVisible();
+    await expect(page.getByText(/^Total Reviews$/i)).toBeVisible();
+  });
+
+  test("admin service review insights fit 320px", async ({ page }) => {
+    await installApiMocks(page, { role: "admin" });
+    await page.setViewportSize({ width: 320, height: 760 });
+    await page.goto("/admin/service/srv_admin_pending");
+    await page.waitForLoadState("networkidle");
+    await expect(
+      page.getByRole("heading", { name: /review metrics & dispute history/i }),
+    ).toBeVisible();
+    await expectNoHorizontalScroll(page);
+  });
+
   test("admin reviews a service from its profile page", async ({ page }) => {
     await installApiMocks(page, { role: "admin" });
     await page.goto("/admin/service/srv_admin_pending");

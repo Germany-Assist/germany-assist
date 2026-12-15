@@ -203,6 +203,11 @@ export const adminDocsConfig = {
               "admin.docs.services.s5Title",
               "admin.docs.services.s5Text",
             ),
+            step(
+              "services-6",
+              "admin.docs.services.s6Title",
+              "admin.docs.services.s6Text",
+            ),
           ],
           link: { to: "/dashboard/services" },
           noteKey: "admin.docs.services.note",

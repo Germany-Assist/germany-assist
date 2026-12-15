@@ -234,6 +234,79 @@ const messages = {
     "Leistungen nach Titel suchen…",
   "admin.services.filters.drafts": "Entwürfe",
 
+  "admin.serviceReview.eyebrow": "Leistung im Überblick",
+  "admin.serviceReview.title": "Bewertungskennzahlen & Streitfall-Historie",
+  "admin.serviceReview.subtitle":
+    "Aktuelle Bewertungsaktivität für diese Leistung und die bisherige Bilanz des Dienstleisters.",
+  "admin.serviceReview.unavailableTitle":
+    "Bewertungskennzahlen nicht verfügbar",
+  "admin.serviceReview.unavailableDescription":
+    "Diese Profilantwort enthielt keine Bewertungskennzahlen. Lade die Seite neu oder versuche es später erneut.",
+  "admin.serviceReview.serviceEyebrow": "Diese Leistung",
+  "admin.serviceReview.cumulativeTitle":
+    "Kumulierte Bewertungen im Zeitverlauf",
+  "admin.serviceReview.cumulativeDescription":
+    "Bewertungen für diese Leistung, nach Datum aufsummiert.",
+  "admin.serviceReview.cumulativeLabel": "Kumulierte Bewertungen",
+  "admin.serviceReview.periodLabel": "Zeitraum",
+  "admin.serviceReview.period.30d": "30 Tage",
+  "admin.serviceReview.period.90d": "90 Tage",
+  "admin.serviceReview.period.12m": "12 Monate",
+  "admin.serviceReview.period.all": "Gesamt",
+  "admin.serviceReview.serviceTotalLabel": "Bewertungen der Leistung",
+  "admin.serviceReview.averageRatingLabel": "Ø-Bewertung",
+  "admin.serviceReview.windowReviews": "{count} in {period}",
+  "admin.serviceReview.cumulativeBaseline":
+    "Enthält {count} frühere Bewertung(en) vor diesem Zeitraum.",
+  "admin.serviceReview.noReviewsTitle": "Noch keine Bewertungen",
+  "admin.serviceReview.noReviewsDescription":
+    "Diese Leistung hat noch keine Bewertungen erhalten.",
+  "admin.serviceReview.pendingNoReviewsTitle":
+    "Keine Bewertungen während der Prüfung",
+  "admin.serviceReview.pendingNoReviewsDescription":
+    "Diese Leistung wartet noch auf die Freigabe, daher können Kunden sie noch nicht buchen oder bewerten. Die Gesamtwerte und die Streitfall-Historie des Dienstleisters auf dieser Seite umfassen weiterhin seine anderen Leistungen.",
+  "admin.serviceReview.chartAria":
+    "Kumulierte Bewertungsanzahl für {service} im ausgewählten Zeitraum",
+  "admin.serviceReview.dataTableSummary":
+    "Bewertungsverlauf als Daten anzeigen",
+  "admin.serviceReview.dataTableDate": "Datum",
+  "admin.serviceReview.dataTableCount": "Neu",
+  "admin.serviceReview.dataTableCumulative": "Kumuliert",
+  "admin.serviceReview.baselineRow": "Start ({date})",
+  "admin.serviceReview.providerEyebrow": "Dienstleister-Bilanz",
+  "admin.serviceReview.providerTitle": "Gesamtwerte des Dienstleisters",
+  "admin.serviceReview.providerTotalReviews":
+    "Bewertungen aller Kategorien",
+  "admin.serviceReview.approvedServices": "Freigegebene Leistungen",
+  "admin.serviceReview.totalDisputes": "Streitfälle",
+  "admin.serviceReview.categoriesTitle": "Bewertungen nach Kategorie",
+  "admin.serviceReview.categoriesDescription":
+    "Alle Bewertungen der Leistungen dieses Dienstleisters, nach Kategorie gruppiert.",
+  "admin.serviceReview.currentCategory": "Aktuell",
+  "admin.serviceReview.categoryCount": "{count} Bewertung(en)",
+  "admin.serviceReview.noCategories":
+    "Noch keine Kategorien für diesen Dienstleister.",
+  "admin.serviceReview.disputesEyebrow": "Eskalation",
+  "admin.serviceReview.disputesTitle": "Streitfall-Historie",
+  "admin.serviceReview.disputesDescription":
+    "Von Kunden gegen diesen Dienstleister eröffnete Streitfälle, neueste zuerst.",
+  "admin.serviceReview.disputeCount": "{count} Streitfall/Streitfälle",
+  "admin.serviceReview.disputesEmptyTitle": "Keine Streitfälle erfasst",
+  "admin.serviceReview.disputesEmptyDescription":
+    "Gegen diesen Dienstleister wurden keine Kundenstreitfälle eröffnet.",
+  "admin.serviceReview.disputesCapped":
+    "Es werden die {shown} neuesten von {total} Streitfällen angezeigt.",
+  "admin.serviceReview.disputeService": "Leistung: {service}",
+  "admin.serviceReview.disputeClient": "Kunde: {client}",
+  "admin.serviceReview.disputeOrder": "Bestellung #{order}",
+  "admin.serviceReview.untitledService": "Leistung ohne Titel",
+  "admin.serviceReview.disputeNoDescription":
+    "Keine Beschreibung angegeben.",
+  "admin.serviceReview.disputeResolutionNote": "Lösungsnotiz: {note}",
+  "admin.serviceReview.disputeResolved": "Gelöst am {date}",
+  "admin.serviceReview.providerLinkHint":
+    "öffnet das öffentliche Dienstleisterprofil in einem neuen Tab",
+
   "admin.users.title": "Nutzerregister",
   "admin.users.subtitle":
     "Zugangsdaten & Verifizierungsstatus verwalten",
@@ -526,13 +599,13 @@ const messages = {
 
   "admin.docs.services.title": "Leistung freigeben oder ablehnen",
   "admin.docs.services.summary":
-    "Jede Leistung eines Dienstleisters läuft durch diese Warteschlange, bevor Kunden sie sehen.",
+    "Jede Leistung eines Dienstleisters läuft durch diese Warteschlange, bevor Kunden sie sehen. Das Admin-Profil zeigt außerdem Bewertungskennzahlen und die Streitfall-Historie.",
   "admin.docs.services.s1Title": "Finde die Leistung.",
   "admin.docs.services.s1Text":
     "Filtere Leistung nach Ausstehend oder suche nach Titel, wenn die Liste lang ist.",
   "admin.docs.services.s2Title": "Prüfe vor der Entscheidung.",
   "admin.docs.services.s2Text":
-    "Wähle Ansehen, um das Admin-Profil mit Dienstleister, Preis, Beschreibung und Medien zu öffnen. Freigeben, Ablehnen, Pausieren, Fortsetzen und Wiederherstellen kannst du direkt im Prüfbereich dieser Seite oder über die Aktionen in der Liste.",
+    "Wähle Ansehen, um das Admin-Profil mit Dienstleister, Preis, Beschreibung und Medien zu öffnen. Der Name des Dienstleisters öffnet dessen öffentliches Profil in einem neuen Tab. Freigeben, Ablehnen, Pausieren, Fortsetzen und Wiederherstellen kannst du direkt im Prüfbereich dieser Seite oder über die Aktionen in der Liste.",
   "admin.docs.services.s3Title": "Gib sie frei.",
   "admin.docs.services.s3Text":
     "Wähle Freigeben und dann Freigabe bestätigen. Die Leistung wird für Kunden sichtbar.",
@@ -542,6 +615,9 @@ const messages = {
   "admin.docs.services.s5Title": "Pausieren, fortsetzen oder wiederherstellen.",
   "admin.docs.services.s5Text":
     "Pausieren verbirgt eine freigegebene Leistung vor Kunden, ohne sie zu löschen; Fortsetzen macht sie wieder live. Archivierte Leistungen lassen sich im selben Aktionsmenü wiederherstellen.",
+  "admin.docs.services.s6Title": "Prüfe die Bewertungssignale vor der Entscheidung.",
+  "admin.docs.services.s6Text":
+    "Bewertungskennzahlen & Streitfall-Historie zeigen die kumulierten Bewertungen dieser Leistung mit Zeitraumwahl 30 Tage / 90 Tage / 12 Monate / Gesamt, die Bewertungen des Dienstleisters je Kategorie mit Markierung der aktuellen Kategorie, alle Bewertungen über alle Kategorien, freigegebene Leistungen, die Zahl der Streitfälle und die neuesten Streitfall-Datensätze. Ausstehende Leistungen zeigen in den Leistungskennzahlen keinen Bewertungszähler; eine ausstehende Leistung ohne Bewertungen zeigt eine leere Bewertungs-Zeitleiste statt 0 Bewertungen.",
   "admin.docs.services.note":
     "Entwürfe sind nicht in der Freigabeliste; nur eingereichte Leistungen warten auf eine Entscheidung.",
 

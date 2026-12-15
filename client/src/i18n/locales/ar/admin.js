@@ -231,6 +231,75 @@ const messages = {
     "ابحث عن الخدمات بالعنوان…",
   "admin.services.filters.drafts": "المسودات",
 
+  "admin.serviceReview.eyebrow": "صحة الخدمة",
+  "admin.serviceReview.title": "مقاييس التقييمات وسجل النزاعات",
+  "admin.serviceReview.subtitle":
+    "نشاط التقييمات المباشر لهذه الخدمة وسجل المزوّد الأوسع.",
+  "admin.serviceReview.unavailableTitle": "مقاييس التقييمات غير متاحة",
+  "admin.serviceReview.unavailableDescription":
+    "لم يتضمّن رد الملف هذه المقاييس. أعد تحميل الصفحة أو حاول لاحقًا.",
+  "admin.serviceReview.serviceEyebrow": "هذه الخدمة",
+  "admin.serviceReview.cumulativeTitle": "التقييمات التراكمية عبر الزمن",
+  "admin.serviceReview.cumulativeDescription":
+    "التقييمات المضافة لهذه الخدمة، مجمّعة حسب التاريخ.",
+  "admin.serviceReview.cumulativeLabel": "التقييمات التراكمية",
+  "admin.serviceReview.periodLabel": "الفترة الزمنية",
+  "admin.serviceReview.period.30d": "30 يومًا",
+  "admin.serviceReview.period.90d": "90 يومًا",
+  "admin.serviceReview.period.12m": "12 شهرًا",
+  "admin.serviceReview.period.all": "كل الفترات",
+  "admin.serviceReview.serviceTotalLabel": "تقييمات الخدمة",
+  "admin.serviceReview.averageRatingLabel": "متوسط التقييم",
+  "admin.serviceReview.windowReviews": "{count} خلال {period}",
+  "admin.serviceReview.cumulativeBaseline":
+    "يتضمن {count} تقييمًا سابقًا قبل هذه الفترة.",
+  "admin.serviceReview.noReviewsTitle": "لا توجد تقييمات بعد",
+  "admin.serviceReview.noReviewsDescription":
+    "لم تستلم هذه الخدمة أي تقييمات.",
+  "admin.serviceReview.pendingNoReviewsTitle":
+    "لا تقييمات أثناء المراجعة",
+  "admin.serviceReview.pendingNoReviewsDescription":
+    "لا تزال الخدمة بانتظار الاعتماد، لذا لا يمكن للعملاء حجزها أو تقييمها بعد. لا تزال إجماليات المزوّد وسجل النزاعات في هذه الصفحة تشمل خدماته الأخرى.",
+  "admin.serviceReview.chartAria":
+    "عدد التقييمات التراكمي لخدمة {service} خلال الفترة المحددة",
+  "admin.serviceReview.dataTableSummary":
+    "عرض بيانات الجدول الزمني للتقييمات",
+  "admin.serviceReview.dataTableDate": "التاريخ",
+  "admin.serviceReview.dataTableCount": "جديد",
+  "admin.serviceReview.dataTableCumulative": "تراكمي",
+  "admin.serviceReview.baselineRow": "البداية ({date})",
+  "admin.serviceReview.providerEyebrow": "أثر المزوّد",
+  "admin.serviceReview.providerTitle": "إجماليات المزوّد",
+  "admin.serviceReview.providerTotalReviews":
+    "التقييمات في جميع الفئات",
+  "admin.serviceReview.approvedServices": "الخدمات المعتمدة",
+  "admin.serviceReview.totalDisputes": "النزاعات",
+  "admin.serviceReview.categoriesTitle": "التقييمات حسب الفئة",
+  "admin.serviceReview.categoriesDescription":
+    "جميع تقييمات خدمات هذا المزوّد، مجمّعة حسب الفئة.",
+  "admin.serviceReview.currentCategory": "الحالية",
+  "admin.serviceReview.categoryCount": "{count} تقييم",
+  "admin.serviceReview.noCategories": "لا توجد فئات للمزوّد بعد.",
+  "admin.serviceReview.disputesEyebrow": "تصعيد المزوّد",
+  "admin.serviceReview.disputesTitle": "سجل النزاعات",
+  "admin.serviceReview.disputesDescription":
+    "النزاعات التي فتحها العملاء ضد هذا المزوّد، الأحدث أولًا.",
+  "admin.serviceReview.disputeCount": "{count} نزاع",
+  "admin.serviceReview.disputesEmptyTitle": "لا توجد نزاعات مسجّلة",
+  "admin.serviceReview.disputesEmptyDescription":
+    "لم يفتح أي عميل نزاعًا ضد هذا المزوّد.",
+  "admin.serviceReview.disputesCapped":
+    "يُعرض أحدث {shown} من أصل {total} نزاعًا.",
+  "admin.serviceReview.disputeService": "الخدمة: {service}",
+  "admin.serviceReview.disputeClient": "العميل: {client}",
+  "admin.serviceReview.disputeOrder": "الطلب #{order}",
+  "admin.serviceReview.untitledService": "خدمة بلا عنوان",
+  "admin.serviceReview.disputeNoDescription": "لم يُقدَّم وصف.",
+  "admin.serviceReview.disputeResolutionNote": "ملاحظة الحل: {note}",
+  "admin.serviceReview.disputeResolved": "حُلّ في {date}",
+  "admin.serviceReview.providerLinkHint":
+    "يفتح الملف العام للمزوّد في تبويب جديد",
+
   "admin.users.title": "سجل المستخدمين",
   "admin.users.subtitle":
     "إدارة بيانات الدخول وحالة التحقق",
@@ -519,13 +588,13 @@ const messages = {
 
   "admin.docs.services.title": "اعتمد خدمة أو ارفضها",
   "admin.docs.services.summary":
-    "تمر كل خدمة يقدّمها المزوّد عبر هذه القائمة قبل أن تظهر للعملاء.",
+    "تمر كل خدمة يقدّمها المزوّد عبر هذه القائمة قبل أن تظهر للعملاء. يعرض ملف الإدارة أيضًا مقاييس التقييمات وسجل النزاعات.",
   "admin.docs.services.s1Title": "اعثر على الخدمة.",
   "admin.docs.services.s1Text":
     "صفِّ «الخدمة» بحسب قيد الانتظار أو ابحث بالعنوان إذا طالت القائمة.",
   "admin.docs.services.s2Title": "راجع قبل القرار.",
   "admin.docs.services.s2Text":
-    "اختر «عرض» لفتح ملف الإدارة مع المزوّد والسعر والوصف والوسائط. يمكنك الاعتماد أو الرفض أو الإيقاف المؤقت أو الاستئناف أو الاستعادة من لوحة المراجعة في تلك الصفحة أو من إجراءات القائمة.",
+    "اختر «عرض» لفتح ملف الإدارة مع المزوّد والسعر والوصف والوسائط. يفتح اسم المزوّد ملفه العام في تبويب جديد. يمكنك الاعتماد أو الرفض أو الإيقاف المؤقت أو الاستئناف أو الاستعادة من لوحة المراجعة في تلك الصفحة أو من إجراءات القائمة.",
   "admin.docs.services.s3Title": "اعتمدها.",
   "admin.docs.services.s3Text":
     "اختر «اعتماد» ثم «تأكيد الاعتماد». تصبح الخدمة ظاهرة للعملاء.",
@@ -535,6 +604,9 @@ const messages = {
   "admin.docs.services.s5Title": "إيقاف مؤقت أو استئناف أو استعادة.",
   "admin.docs.services.s5Text":
     "الإيقاف المؤقت يخفي الخدمة المعتمدة عن العملاء دون حذفها، والاستئناف يعيدها للنشر. يمكن استعادة الخدمات المؤرشفة من قائمة الإجراءات نفسها.",
+  "admin.docs.services.s6Title": "اقرأ مؤشرات التقييم قبل القرار.",
+  "admin.docs.services.s6Text":
+    "تعرض «مقاييس التقييمات وسجل النزاعات» التقييمات التراكمية لهذه الخدمة مع اختيار 30 يومًا / 90 يومًا / 12 شهرًا / كل الفترات، وتقييمات المزوّد حسب الفئة مع تمييز الفئة الحالية، وإجمالي التقييمات في جميع الفئات، والخدمات المعتمدة، وعدد النزاعات، وأحدث سجلات النزاعات. الخدمات قيد الانتظار لا تعرض عدد التقييمات في مقاييس الخدمة؛ والخدمة قيد الانتظار دون تقييمات تعرض جدولًا زمنيًا فارغًا للتقييمات بدل 0 تقييم.",
   "admin.docs.services.note":
     "المسودات ليست في قائمة الاعتماد؛ الخدمات المرسلة فقط تنتظر القرار.",
 

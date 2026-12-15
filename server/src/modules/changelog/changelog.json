@@ -2,6 +2,111 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "admin-service-review-metrics-and-dispute-history",
+      "date": "2026-12-15",
+      "type": "feature",
+      "title": "Admin service reviews now show review trends and dispute history",
+      "summary": "Admin service review pages now link to the provider's public profile and show cumulative review trends, provider review totals by category, approved-service counts and the provider's dispute history.",
+      "highlights": [
+        "The provider name on /admin/service/:id opens the public provider profile in a new tab.",
+        "Review metrics & dispute history shows cumulative reviews for the service with a 30 days / 90 days / 12 months / All time selector, total reviews per category, total reviews across all categories, total approved services and total disputes.",
+        "The dispute history lists the provider's newest disputes with status, resolution, order, service, client and resolution note.",
+        "Pending services no longer show a review count in Service Metrics; a pending listing without reviews shows an honest empty review timeline instead of a zero count."
+      ],
+      "where": [
+        {
+          "label": "Admin service review",
+          "to": "/admin/service/:id"
+        },
+        {
+          "label": "Admin services",
+          "to": "/dashboard/services"
+        }
+      ],
+      "actors": [
+        "admin",
+        "super_admin"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Admin service review page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/service/serviceProfile/ServiceProfileAdmin.jsx"
+        },
+        {
+          "label": "Review metrics and dispute history component",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/service/serviceProfile/AdminServiceReviewInsights.jsx"
+        },
+        {
+          "label": "Admin review insights service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/service/service.reviewInsights.js"
+        },
+        {
+          "label": "Admin service profile controller",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/service/service.controller.js"
+        }
+      ]
+    },
+    {
+      "id": "one-time-service-variant-names-required-and-unique",
+      "date": "2026-12-15",
+      "type": "improvement",
+      "title": "One-time service package names are required and must be unique",
+      "summary": "Creating or editing a one-time service now requires every package to have a name, and duplicate package names are rejected in the wizard and by the API.",
+      "highlights": [
+        "Package names are mandatory, trimmed, 3-100 characters and unique within a service, ignoring letter case and surrounding spaces.",
+        "The service wizard explains empty, too-short and duplicate package names inline under the offending field and blocks Continue until fixed.",
+        "Create and edit requests, plus standalone package creation, return a clear validation error instead of saving duplicate or blank names."
+      ],
+      "where": [
+        {
+          "label": "New service",
+          "to": "/dashboard/services/new"
+        },
+        {
+          "label": "Edit service",
+          "to": "/dashboard/services/:serviceId/edit"
+        },
+        {
+          "label": "Provider guide",
+          "to": "/dashboard/guide"
+        }
+      ],
+      "actors": [
+        "service_provider_root",
+        "service_provider_rep"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Service variant validator",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/variant/variant.validator.js"
+        },
+        {
+          "label": "Client variant name rules",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/service/creation/variantNames.js"
+        },
+        {
+          "label": "Service wizard details step",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/service/creation/steps/StepDetails.jsx"
+        },
+        {
+          "label": "Service pricing fields",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/service/creation/steps/PricingFields.jsx"
+        }
+      ]
+    },
+    {
       "id": "event-cover-image-upload",
       "date": "2026-12-15",
       "type": "feature",

@@ -225,6 +225,72 @@ const messages = {
   "admin.services.searchPlaceholder": "Search services by title…",
   "admin.services.filters.drafts": "Drafts",
 
+  "admin.serviceReview.eyebrow": "Service health",
+  "admin.serviceReview.title": "Review metrics & dispute history",
+  "admin.serviceReview.subtitle":
+    "Live review activity for this listing and the provider's wider track record.",
+  "admin.serviceReview.unavailableTitle": "Review insights unavailable",
+  "admin.serviceReview.unavailableDescription":
+    "This profile response did not include review insights. Reload the page or try again later.",
+  "admin.serviceReview.serviceEyebrow": "This service",
+  "admin.serviceReview.cumulativeTitle": "Cumulative reviews over time",
+  "admin.serviceReview.cumulativeDescription":
+    "Reviews left for this listing, accumulated by date.",
+  "admin.serviceReview.cumulativeLabel": "Cumulative reviews",
+  "admin.serviceReview.periodLabel": "Time period",
+  "admin.serviceReview.period.30d": "30 days",
+  "admin.serviceReview.period.90d": "90 days",
+  "admin.serviceReview.period.12m": "12 months",
+  "admin.serviceReview.period.all": "All time",
+  "admin.serviceReview.serviceTotalLabel": "Service reviews",
+  "admin.serviceReview.averageRatingLabel": "Average rating",
+  "admin.serviceReview.windowReviews": "{count} in {period}",
+  "admin.serviceReview.cumulativeBaseline":
+    "Includes {count} earlier review(s) before this period.",
+  "admin.serviceReview.noReviewsTitle": "No reviews yet",
+  "admin.serviceReview.noReviewsDescription":
+    "This listing has not received any reviews.",
+  "admin.serviceReview.pendingNoReviewsTitle": "No reviews while in review",
+  "admin.serviceReview.pendingNoReviewsDescription":
+    "This listing is still pending approval, so clients cannot book or review it yet. The provider's totals and dispute history on this page still cover its other services.",
+  "admin.serviceReview.chartAria":
+    "Cumulative review count for {service} over the selected period",
+  "admin.serviceReview.dataTableSummary": "View review timeline data",
+  "admin.serviceReview.dataTableDate": "Date",
+  "admin.serviceReview.dataTableCount": "New",
+  "admin.serviceReview.dataTableCumulative": "Cumulative",
+  "admin.serviceReview.baselineRow": "Start ({date})",
+  "admin.serviceReview.providerEyebrow": "Provider footprint",
+  "admin.serviceReview.providerTitle": "Provider totals",
+  "admin.serviceReview.providerTotalReviews": "Reviews across all categories",
+  "admin.serviceReview.approvedServices": "Approved services",
+  "admin.serviceReview.totalDisputes": "Disputes",
+  "admin.serviceReview.categoriesTitle": "Reviews by category",
+  "admin.serviceReview.categoriesDescription":
+    "All reviews across this provider's services, grouped by category.",
+  "admin.serviceReview.currentCategory": "Current",
+  "admin.serviceReview.categoryCount": "{count} review(s)",
+  "admin.serviceReview.noCategories": "No provider categories yet.",
+  "admin.serviceReview.disputesEyebrow": "Provider escalation",
+  "admin.serviceReview.disputesTitle": "Dispute history",
+  "admin.serviceReview.disputesDescription":
+    "Disputes raised by clients against this provider, newest first.",
+  "admin.serviceReview.disputeCount": "{count} dispute(s)",
+  "admin.serviceReview.disputesEmptyTitle": "No disputes recorded",
+  "admin.serviceReview.disputesEmptyDescription":
+    "No client disputes have been opened against this provider.",
+  "admin.serviceReview.disputesCapped":
+    "Showing the {shown} most recent of {total} disputes.",
+  "admin.serviceReview.disputeService": "Service: {service}",
+  "admin.serviceReview.disputeClient": "Client: {client}",
+  "admin.serviceReview.disputeOrder": "Order #{order}",
+  "admin.serviceReview.untitledService": "Untitled service",
+  "admin.serviceReview.disputeNoDescription": "No description provided.",
+  "admin.serviceReview.disputeResolutionNote": "Resolution note: {note}",
+  "admin.serviceReview.disputeResolved": "Resolved {date}",
+  "admin.serviceReview.providerLinkHint":
+    "opens the public provider profile in a new tab",
+
   "admin.users.title": "User Registry",
   "admin.users.subtitle": "Manage Credentials & Verification Status",
   "admin.users.table.identity": "Identity",
@@ -511,13 +577,13 @@ const messages = {
 
   "admin.docs.services.title": "Approve or reject a service",
   "admin.docs.services.summary":
-    "Every provider listing passes through this queue before it can appear to clients.",
+    "Every provider listing passes through this queue before it can appear to clients. The admin profile also shows review metrics and dispute history.",
   "admin.docs.services.s1Title": "Find the listing.",
   "admin.docs.services.s1Text":
     "Filter Service by Pending, or search by title when the queue is long.",
   "admin.docs.services.s2Title": "Audit before deciding.",
   "admin.docs.services.s2Text":
-    "Select View to open the admin profile with provider, pricing, description and media. Approve, reject, pause, resume and restore from the review panel on that page, or from the list actions.",
+    "Select View to open the admin profile with provider, pricing, description and media. The provider name opens the public provider profile in a new tab. Approve, reject, pause, resume and restore from the review panel on that page, or from the list actions.",
   "admin.docs.services.s3Title": "Approve it.",
   "admin.docs.services.s3Text":
     "Select Approve, then Confirm Approval. The listing becomes live for clients.",
@@ -527,6 +593,9 @@ const messages = {
   "admin.docs.services.s5Title": "Pause, resume or restore.",
   "admin.docs.services.s5Text":
     "Pause hides an approved listing from clients without deleting it; Resume puts it back live. Archived services can be restored from the same action menu.",
+  "admin.docs.services.s6Title": "Read the review signals before deciding.",
+  "admin.docs.services.s6Text":
+    "Review metrics & dispute history shows this service's cumulative reviews with a 30 days / 90 days / 12 months / All time selector, the provider's reviews by category with the current category marked, total reviews across all categories, approved services, total disputes and the newest dispute records. Pending services do not show a review count in Service metrics; a pending listing with no reviews shows an empty review timeline instead of 0 reviews.",
   "admin.docs.services.note":
     "Drafts are not in the approval queue; only submitted listings wait for a decision.",
 
