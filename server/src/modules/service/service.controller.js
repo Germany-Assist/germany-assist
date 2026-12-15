@@ -72,15 +72,13 @@ export async function getServiceProfileForAdminAndSP(req, res, next) {
       "service_provider_rep",
       "service_provider_root",
     ]);
+    const isProvider = ["service_provider_rep", "service_provider_root"].includes(
+      req.auth.role,
+    );
     const service = await serviceServices.getServiceProfileForAdminAndSP(
       hashIdUtil.hashIdDecode(req.params.id),
-      req.auth.relatedId,
-      {
-        includeArchivedTimelines: [
-          "service_provider_rep",
-          "service_provider_root",
-        ].includes(req.auth.role),
-      },
+      isProvider ? req.auth.relatedId : null,
+      { includeArchivedTimelines: true },
     );
     const sanitizedServices =
       await serviceMappers.sanitizeServiceProfile(service);

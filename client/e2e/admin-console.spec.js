@@ -291,6 +291,87 @@ test.describe("admin services console", () => {
     await expect(page.getByText(/provider@example\.com/i)).toBeVisible();
     await expect(page.getByText(/basic/i)).toBeVisible();
     await expect(page.getByText(/79,00/)).toBeVisible();
+    await expect(page.getByText(/pending review/i).first()).toBeVisible();
+  });
+
+  test("admin reviews a service from its profile page", async ({ page }) => {
+    await installApiMocks(page, { role: "admin" });
+    await page.goto("/admin/service/srv_admin_pending");
+
+    await expect(page.getByText(/pending review/i).first()).toBeVisible();
+
+    await page.getByRole("button", { name: /^approve$/i }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: /confirm approval/i })
+      .click();
+    await expect(
+      page.getByRole("dialog").filter({ hasText: /approved/i }),
+    ).toBeVisible();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: /^close$/i })
+      .click();
+    await expect(page.getByText(/^approved$/i).first()).toBeVisible();
+
+    await page.getByRole("button", { name: /^pause$/i }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: /confirm pause/i })
+      .click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: /^close$/i })
+      .click();
+    await expect(page.getByText(/^paused$/i).first()).toBeVisible();
+
+    await page.getByRole("button", { name: /^resume$/i }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: /confirm resume/i })
+      .click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: /^close$/i })
+      .click();
+    await expect(page.getByText(/^approved$/i).first()).toBeVisible();
+
+    await page.getByRole("button", { name: /^reject$/i }).click();
+    const rejectDialog = page.getByRole("dialog");
+    const confirmReject = rejectDialog.getByRole("button", {
+      name: /reject service/i,
+    });
+    await expect(confirmReject).toBeDisabled();
+    await rejectDialog.locator("textarea").fill("Photos are missing");
+    await confirmReject.click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: /^close$/i })
+      .click();
+    await expect(page.getByText(/^rejected$/i).first()).toBeVisible();
+    await expect(page.getByText(/reason: photos are missing/i)).toBeVisible();
+
+    await page.getByRole("button", { name: /^history$/i }).click();
+    await expect(
+      page.getByRole("dialog").getByText(/photos are missing/i),
+    ).toBeVisible();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: /^close$/i })
+      .click();
+
+    await page.goto("/admin/service/srv_admin_archived");
+    await expect(page.getByText(/^archived$/i).first()).toBeVisible();
+    await page.getByRole("button", { name: /^restore$/i }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: /^restore$/i })
+      .click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: /^close$/i })
+      .click();
+    await expect(page.getByText(/^approved$/i).first()).toBeVisible();
   });
 });
 

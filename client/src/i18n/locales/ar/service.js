@@ -197,6 +197,9 @@ const messages = {
   "service.adminProfile.totalReviews": "إجمالي التقييمات",
   "service.adminProfile.archived": "مؤرشف",
   "service.adminProfile.publicProfile": "ملف الخدمة العام",
+  "service.adminProfile.reviewTitle": "قرار المراجعة",
+  "service.adminProfile.pendingHint":
+    "هذه الخدمة بانتظار قرار. يؤدي اعتمادها إلى نشرها للعملاء.",
 
   /* ---------- معالج إنشاء الخدمة ---------- */
   "service.create.updateRequired": "يلزم التحديث",

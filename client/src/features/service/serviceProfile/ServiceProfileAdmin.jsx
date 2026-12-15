@@ -1,5 +1,19 @@
 import React, { useEffect, useState } from "react";
-import { ChevronRight, Loader2, ShieldCheck, Mail, Globe } from "lucide-react";
+import {
+  CheckCircle2,
+  ChevronRight,
+  Clock,
+  FileEdit,
+  Globe,
+  History,
+  Loader2,
+  Mail,
+  PauseCircle,
+  PlayCircle,
+  RotateCcw,
+  ShieldAlert,
+  ShieldCheck,
+} from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import adminApis from "../../../api/adminApis";
 import ImageGallery from "../../../components/ui/ImageGallery";
@@ -7,6 +21,63 @@ import NavigationBar from "../../../components/ui/NavigationBar";
 import StatusModal from "../../../components/ui/StatusModal";
 import { formatPrice } from "./formatPrice";
 import { useT } from "../../../i18n/index.jsx";
+import { Button } from "../../Dashboard/clientUi";
+
+const getServiceStatus = (service, t) => {
+  if (service.isPaused) {
+    return {
+      label: t("admin.status.paused"),
+      pill: "border-amber-500/30 bg-amber-500/10 text-amber-700",
+      dot: "bg-amber-500",
+      icon: PauseCircle,
+    };
+  }
+
+  switch (service.status) {
+    case "approved":
+      return {
+        label: t("admin.status.approved"),
+        pill: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700",
+        dot: "bg-emerald-500",
+        icon: CheckCircle2,
+      };
+    case "rejected":
+      return {
+        label: t("admin.status.rejected"),
+        pill: "border-rose-500/30 bg-rose-500/10 text-rose-700",
+        dot: "bg-rose-500",
+        icon: ShieldAlert,
+      };
+    case "pending":
+      return {
+        label: t("admin.status.pendingReview"),
+        pill: "border-amber-500/30 bg-amber-500/10 text-amber-700",
+        dot: "bg-amber-500",
+        icon: Clock,
+      };
+    case "draft":
+      return {
+        label: t("admin.status.draft"),
+        pill: "border-ink-300 bg-ink-100 text-ink-600",
+        dot: "bg-ink-400",
+        icon: FileEdit,
+      };
+    case "archived":
+      return {
+        label: t("admin.status.archived"),
+        pill: "border-ink-300 bg-ink-100 text-ink-600",
+        dot: "bg-ink-400",
+        icon: RotateCcw,
+      };
+    default:
+      return {
+        label: service.status || t("admin.status.unknown"),
+        pill: "border-ink-300 bg-ink-100 text-ink-600",
+        dot: "bg-ink-400",
+        icon: Clock,
+      };
+  }
+};
 
 const ServiceProfileAdmin = () => {
   const t = useT();
@@ -15,6 +86,7 @@ const ServiceProfileAdmin = () => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [statusModalCon, setStatusModalCon] = useState(null);
 
   useEffect(() => {
     const loadData = async () => {
@@ -54,6 +126,155 @@ const ServiceProfileAdmin = () => {
     );
   }
 
+  const executeStatusUpdate = async (
+    status,
+    rejectionReason = undefined,
+    isPaused = undefined,
+  ) => {
+    try {
+      const payload = { status, rejectionReason };
+      if (typeof isPaused === "boolean") payload.isPaused = isPaused;
+      await adminApis.updateServiceStatus(id, payload);
+
+      setData((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          ...(status ? { status } : {}),
+          ...(typeof isPaused === "boolean" ? { isPaused } : {}),
+          ...(status && typeof isPaused !== "boolean"
+            ? { isPaused: false }
+            : {}),
+          ...(status === "rejected"
+            ? { rejectionReason: rejectionReason || prev.rejectionReason }
+            : {}),
+        };
+      });
+
+      setStatusModalCon({
+        isOpen: true,
+        type: "success",
+        message: t("admin.services.statusUpdated", undefined, {
+          status: getServiceStatus(
+            { status: status || "approved", isPaused: Boolean(isPaused) },
+            t,
+          ).label,
+        }),
+        buttonText: t("common.close"),
+        onClose: () => setStatusModalCon(null),
+      });
+    } catch (err) {
+      setStatusModalCon({
+        isOpen: true,
+        type: "error",
+        title: t("admin.services.updateFailed"),
+        message: err?.response?.data?.message || t("admin.common.serverError"),
+        buttonText: t("common.close"),
+        onClose: () => setStatusModalCon(null),
+      });
+    }
+  };
+
+  const executeRestore = async () => {
+    try {
+      await adminApis.restoreService(id);
+      setData((prev) =>
+        prev ? { ...prev, status: "approved", isPaused: false } : prev,
+      );
+      setStatusModalCon({
+        isOpen: true,
+        type: "success",
+        message: t("admin.services.restored"),
+        buttonText: t("common.close"),
+        onClose: () => setStatusModalCon(null),
+      });
+    } catch (err) {
+      setStatusModalCon({
+        isOpen: true,
+        type: "error",
+        title: t("admin.services.updateFailed"),
+        message: err?.response?.data?.message || t("admin.common.serverError"),
+        buttonText: t("common.close"),
+        onClose: () => setStatusModalCon(null),
+      });
+    }
+  };
+
+  const handleApproveClick = () => {
+    setStatusModalCon({
+      isOpen: true,
+      type: "operation",
+      message: t("admin.services.confirmStatus", undefined, {
+        status: getServiceStatus({ status: "approved" }, t).label,
+      }),
+      buttonText: t("admin.services.confirmApproval"),
+      secondaryButtonText: t("common.cancel"),
+      onConfirm: () => executeStatusUpdate("approved"),
+      onClose: () => setStatusModalCon(null),
+    });
+  };
+
+  const handleServiceRejection = () => {
+    setStatusModalCon({
+      isOpen: true,
+      type: "operation",
+      message: t("admin.services.rejectPrompt"),
+      showInput: true,
+      inputPlaceholder: t("admin.common.enterReason"),
+      buttonText: t("admin.services.rejectService"),
+      secondaryButtonText: t("common.cancel"),
+      onConfirm: (reason) => executeStatusUpdate("rejected", reason),
+      onClose: () => setStatusModalCon(null),
+    });
+  };
+
+  const handlePauseToggle = () => {
+    const nextPaused = !data.isPaused;
+    setStatusModalCon({
+      isOpen: true,
+      type: "operation",
+      message: t("admin.services.confirmStatus", undefined, {
+        status: getServiceStatus(
+          nextPaused ? { status: "approved", isPaused: true } : { status: "approved" },
+          t,
+        ).label,
+      }),
+      buttonText: nextPaused
+        ? t("admin.services.confirmPause")
+        : t("admin.services.confirmResume"),
+      secondaryButtonText: t("common.cancel"),
+      onConfirm: () => executeStatusUpdate(undefined, undefined, nextPaused),
+      onClose: () => setStatusModalCon(null),
+      title: nextPaused
+        ? t("admin.services.pause")
+        : t("admin.services.resume"),
+    });
+  };
+
+  const handleRestoreClick = () => {
+    setStatusModalCon({
+      isOpen: true,
+      type: "operation",
+      message: t("admin.services.restorePrompt"),
+      buttonText: t("admin.services.restore"),
+      secondaryButtonText: t("common.cancel"),
+      onConfirm: executeRestore,
+      onClose: () => setStatusModalCon(null),
+    });
+  };
+
+  const handleViewRejection = () => {
+    setStatusModalCon({
+      isOpen: true,
+      type: "info",
+      title: t("admin.services.rejectionHistory"),
+      message:
+        data.rejectionReason || t("admin.services.noRejectionReason"),
+      buttonText: t("common.close"),
+      onClose: () => setStatusModalCon(null),
+    });
+  };
+
   /* -------------------- Data Normalization -------------------- */
   // Handle both lowercase 'assets' and uppercase 'Assets' from Sequelize aliases
   const galleryAssets =
@@ -71,11 +292,14 @@ const ServiceProfileAdmin = () => {
       ? data.variants || data.Variants || []
       : data.timelines || data.Timelines || [];
 
+  const statusMeta = getServiceStatus(data, t);
+  const StatusIcon = statusMeta.icon;
+
   return (
     <div className="min-h-screen bg-paper text-ink-950 pb-20 relative transition-colors duration-500">
       <NavigationBar />
 
-      {/* Breadcrumb Header - Read Only */}
+      {/* Breadcrumb Header */}
       <nav className="border-b border-paper-line bg-paper-subtle backdrop-blur-md sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center space-x-3 text-sm">
@@ -133,6 +357,85 @@ const ServiceProfileAdmin = () => {
             )}
           </div>
         </div>
+
+        {/* Review Decision */}
+        <section
+          aria-labelledby="admin-review-heading"
+          className="mb-12 rounded-2xl border border-paper-line bg-white p-6 sm:p-8"
+        >
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="min-w-0 space-y-3">
+              <p className="eyebrow" id="admin-review-heading">
+                {t("service.adminProfile.reviewTitle")}
+              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <span
+                  className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.08em] ${statusMeta.pill}`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${statusMeta.dot}`}
+                    aria-hidden="true"
+                  />
+                  <StatusIcon size={13} aria-hidden="true" />
+                  {statusMeta.label}
+                </span>
+                {data.status === "pending" && (
+                  <span className="text-sm text-ink-500">
+                    {t("service.adminProfile.pendingHint")}
+                  </span>
+                )}
+              </div>
+              {data.status === "rejected" && data.rejectionReason && (
+                <p className="max-w-2xl rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm leading-6 text-rose-800">
+                  {t("admin.services.reason", undefined, {
+                    reason: data.rejectionReason,
+                  })}
+                </p>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+              {data.status === "pending" && (
+                <Button icon={ShieldCheck} onClick={handleApproveClick}>
+                  {t("admin.services.approve")}
+                </Button>
+              )}
+              {data.status === "approved" && (
+                <Button
+                  variant="secondary"
+                  icon={data.isPaused ? PlayCircle : PauseCircle}
+                  onClick={handlePauseToggle}
+                >
+                  {data.isPaused
+                    ? t("admin.services.resume")
+                    : t("admin.services.pause")}
+                </Button>
+              )}
+              {data.status !== "draft" && (
+                <Button
+                  variant="danger-outline"
+                  onClick={handleServiceRejection}
+                >
+                  {t("admin.services.reject")}
+                </Button>
+              )}
+              {data.rejectionReason && (
+                <Button
+                  variant="ghost"
+                  icon={History}
+                  onClick={handleViewRejection}
+                >
+                  {t("admin.services.history")}
+                </Button>
+              )}
+              {data.status === "archived" && (
+                <Button icon={RotateCcw} onClick={handleRestoreClick}>
+                  {t("admin.services.restore")}
+                </Button>
+              )}
+            </div>
+          </div>
+        </section>
 
         {/* Media Section - The Gallery works here now */}
         <div className="rounded-2xl overflow-hidden shadow-2xl border border-paper-line mb-16 aspect-video lg:aspect-auto">
@@ -239,6 +542,11 @@ const ServiceProfileAdmin = () => {
           </aside>
         </div>
       </main>
+
+      <StatusModal
+        {...statusModalCon}
+        onClose={() => setStatusModalCon(null)}
+      />
     </div>
   );
 };

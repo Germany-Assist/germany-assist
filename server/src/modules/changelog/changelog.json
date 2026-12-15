@@ -2,6 +2,52 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "admin-service-review-actions",
+      "date": "2026-12-15",
+      "type": "improvement",
+      "title": "Review services directly from the admin service page",
+      "summary": "Opening a service from a review notification no longer leaves admins read-only. The admin service page now has the same review actions as the services console.",
+      "highlights": [
+        "Admins can approve pending services, pause or resume approved services, reject with a required reason, review rejection history and restore archived services directly on the service page.",
+        "The review panel shows the current status (including paused and archived) and the latest rejection reason.",
+        "Review actions update the page immediately and stay in sync with the services console."
+      ],
+      "where": [
+        {
+          "label": "Admin service page",
+          "to": "/admin/service/:id"
+        },
+        {
+          "label": "Services console",
+          "to": "/dashboard/services"
+        }
+      ],
+      "actors": [
+        "admin",
+        "super_admin"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Admin service profile",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/service/serviceProfile/ServiceProfileAdmin.jsx"
+        },
+        {
+          "label": "Service controller",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/service/service.controller.js"
+        },
+        {
+          "label": "Admin console E2E tests",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/e2e/admin-console.spec.js"
+        }
+      ]
+    },
+    {
       "id": "service-wizard-pause-limit-and-live-preview",
       "date": "2026-12-15",
       "type": "improvement",

@@ -532,7 +532,7 @@ const messages = {
     "Filtere Leistung nach Ausstehend oder suche nach Titel, wenn die Liste lang ist.",
   "admin.docs.services.s2Title": "Prüfe vor der Entscheidung.",
   "admin.docs.services.s2Text":
-    "Wähle Ansehen, um das schreibgeschützte Admin-Profil mit Dienstleister, Preis, Beschreibung und Medien zu öffnen.",
+    "Wähle Ansehen, um das Admin-Profil mit Dienstleister, Preis, Beschreibung und Medien zu öffnen. Freigeben, Ablehnen, Pausieren, Fortsetzen und Wiederherstellen kannst du direkt im Prüfbereich dieser Seite oder über die Aktionen in der Liste.",
   "admin.docs.services.s3Title": "Gib sie frei.",
   "admin.docs.services.s3Text":
     "Wähle Freigeben und dann Freigabe bestätigen. Die Leistung wird für Kunden sichtbar.",

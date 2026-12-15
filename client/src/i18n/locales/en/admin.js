@@ -516,7 +516,7 @@ const messages = {
     "Filter Service by Pending, or search by title when the queue is long.",
   "admin.docs.services.s2Title": "Audit before deciding.",
   "admin.docs.services.s2Text":
-    "Select View to open the read-only admin profile with provider, pricing, description and media.",
+    "Select View to open the admin profile with provider, pricing, description and media. Approve, reject, pause, resume and restore from the review panel on that page, or from the list actions.",
   "admin.docs.services.s3Title": "Approve it.",
   "admin.docs.services.s3Text":
     "Select Approve, then Confirm Approval. The listing becomes live for clients.",

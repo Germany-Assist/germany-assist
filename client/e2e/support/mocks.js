@@ -1567,6 +1567,9 @@ export async function installApiMocks(page, options = {}) {
         title: target?.title || adminServiceDetail.title,
         description: target?.description || adminServiceDetail.description,
         status: target?.status || adminServiceDetail.status,
+        isPaused: target?.isPaused ?? adminServiceDetail.isPaused,
+        rejectionReason:
+          target?.rejectionReason ?? adminServiceDetail.rejectionReason,
         type: target?.type || adminServiceDetail.type,
         serviceProvider: {
           ...adminServiceDetail.serviceProvider,

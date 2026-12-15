@@ -202,6 +202,9 @@ const messages = {
   "service.adminProfile.totalReviews": "Total Reviews",
   "service.adminProfile.archived": "Archived",
   "service.adminProfile.publicProfile": "Public Service Profile",
+  "service.adminProfile.reviewTitle": "Review decision",
+  "service.adminProfile.pendingHint":
+    "This listing is waiting for a decision. Approving it makes it live for clients.",
 
   /* ---------- Service creation wizard ---------- */
   "service.create.updateRequired": "Update Required",

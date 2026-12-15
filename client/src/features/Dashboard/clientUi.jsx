@@ -15,6 +15,8 @@ const BUTTON_VARIANTS = {
     "bg-transparent text-ink-600 border border-transparent hover:bg-ink-100 hover:text-ink-950",
   danger:
     "bg-rose-600 text-white border border-rose-600 hover:bg-rose-700 hover:border-rose-700",
+  "danger-outline":
+    "border border-rose-200 bg-white text-rose-700 hover:border-rose-300 hover:bg-rose-50",
 };
 
 export function buttonClasses(variant = "primary", extra = "") {

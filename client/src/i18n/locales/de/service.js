@@ -204,6 +204,9 @@ const messages = {
   "service.adminProfile.totalReviews": "Bewertungen gesamt",
   "service.adminProfile.archived": "Archiviert",
   "service.adminProfile.publicProfile": "Öffentliches Leistungsprofil",
+  "service.adminProfile.reviewTitle": "Prüfentscheidung",
+  "service.adminProfile.pendingHint":
+    "Diese Leistung wartet auf eine Entscheidung. Mit der Freigabe wird sie für Kunden sichtbar.",
 
   /* ---------- Assistent zum Erstellen einer Leistung ---------- */
   "service.create.updateRequired": "Aktualisierung erforderlich",
