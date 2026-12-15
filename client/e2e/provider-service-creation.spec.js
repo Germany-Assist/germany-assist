@@ -1,0 +1,209 @@
+import { test, expect } from "@playwright/test";
+import { installApiMocks } from "./support/mocks.js";
+
+const json = (route, body, status = 200) =>
+  route.fulfill({
+    status,
+    contentType: "application/json",
+    body: JSON.stringify(body),
+  });
+
+const parseMultipartFields = (body = "") => {
+  const fields = {};
+  const pattern = /name="([^"]+)"\r?\n\r?\n([\s\S]*?)\r?\n--/g;
+  let match;
+  while ((match = pattern.exec(body)) !== null) {
+    fields[match[1]] = match[2];
+  }
+  return fields;
+};
+
+async function mockProviderCreationPrerequisites(page) {
+  await page.route("**/api/meta**", (route) =>
+    json(route, {
+      categories: [
+        {
+          id: "cat_relocation",
+          title: "relocation",
+          label: "Relocation",
+          subcategories: [
+            {
+              id: "sub_relocation",
+              title: "relocation-coaching",
+              label: "Relocation coaching",
+            },
+          ],
+        },
+      ],
+      serviceProviderTypes: ["freelancer", "company"],
+    }),
+  );
+  await page.route("**/api/requests/provider/profile", (route) =>
+    json(route, {
+      success: true,
+      data: [
+        {
+          id: "req_category_1",
+          type: "category",
+          status: "approved",
+          relatedId: "cat_relocation",
+        },
+      ],
+    }),
+  );
+}
+
+async function fillOneTimeServiceWizard(page) {
+  // Reproduce the provider who tapped Course first and then switched to
+  // Service: the leftover blank cohort must not leak into the request.
+  await page.getByRole("button", { name: /^course/i }).first().click();
+  await page.getByRole("button", { name: /^service/i }).first().click();
+  await page.getByRole("button", { name: /^continue/i }).first().click();
+
+  await page
+    .locator('input[type="file"][accept="image/*"]')
+    .first()
+    .setInputFiles({
+      name: "cover.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Z8ZkAAAAASUVORK5CYII=",
+        "base64",
+      ),
+    });
+
+  await page.locator("#listing-title").fill("Relocation kickoff call");
+  await page.getByRole("button", { name: /^category$/i }).click();
+  await page.getByRole("button", { name: /^relocation$/i }).click();
+  await page.getByRole("button", { name: /^subcategory$/i }).click();
+  await page
+    .getByRole("button", { name: /^relocation coaching$/i })
+    .click();
+  await page.getByRole("button", { name: /^online$/i }).click();
+
+  await page.getByPlaceholder(/variant name/i).fill("Standard call");
+  await page.locator('input[type="number"][placeholder="€ 0"]').first().fill("89");
+  await page.getByPlaceholder(/e\.g\. 3/i).fill("3");
+
+  const calendar = page
+    .getByRole("group", { name: /session calendar/i })
+    .first();
+  await calendar.locator("[data-date]").first().click();
+  await expect(
+    page.getByText(/1 session · 1 h total/i).first(),
+  ).toBeVisible();
+  await page
+    .getByPlaceholder(/meet\.example\.com/i)
+    .fill("https://meet.example.com/kickoff");
+
+  await page
+    .locator("#listing-description")
+    .fill(
+      "A focused relocation kickoff call with a written action plan, checklist and follow-up resources for your move to Germany.",
+    );
+  await page.getByRole("button", { name: /continue to review/i }).click();
+  await expect(
+    page.getByRole("heading", { name: /review your listing/i }),
+  ).toBeVisible();
+}
+
+test("provider creates a one-time service end to end without stray cohort errors", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "provider" });
+  await mockProviderCreationPrerequisites(page);
+
+  const fields = {};
+  await page.route("**/api/service/provider", async (route) => {
+    if (route.request().method() !== "POST") return route.fallback();
+    const body =
+      route.request().postDataBuffer()?.toString("utf8") ||
+      route.request().postData() ||
+      "";
+    Object.assign(fields, parseMultipartFields(body));
+    return json(
+      route,
+      {
+        message: "successfully created service",
+        data: { id: "srv_created_1" },
+      },
+      201,
+    );
+  });
+
+  await page.goto("/dashboard/services/new");
+  await fillOneTimeServiceWizard(page);
+
+  await expect(page.getByText(/relocation kickoff call/i).first()).toBeVisible();
+  await expect(page.getByText(/€89/).first()).toBeVisible();
+
+  await page.getByRole("button", { name: /request publish/i }).click();
+
+  await expect(
+    page.getByRole("heading", { name: /under review/i }),
+  ).toBeVisible();
+
+  expect(fields.type).toBe("oneTime");
+  expect(fields.status).toBe("review");
+  expect(fields.subcategoryId).toBe("sub_relocation");
+  expect(fields.meetingLink).toBe("https://meet.example.com/kickoff");
+  expect(JSON.parse(fields.timelines)).toEqual([]);
+  const variants = JSON.parse(fields.variants);
+  expect(variants).toHaveLength(1);
+  expect(variants[0].label).toBe("Standard call");
+  expect(Number(variants[0].price)).toBe(89);
+  expect(Number(variants[0].deliveryTime)).toBe(3);
+  const sessions = JSON.parse(fields.sessions);
+  expect(sessions).toHaveLength(1);
+  expect(sessions[0].start).toBe("09:00");
+  expect(sessions[0].end).toBe("10:00");
+});
+
+test("service validation errors show inline on review instead of a System Error dialog", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "provider" });
+  await mockProviderCreationPrerequisites(page);
+
+  await page.route("**/api/service/provider", async (route) => {
+    if (route.request().method() !== "POST") return route.fallback();
+    return json(
+      route,
+      {
+        success: false,
+        message: {
+          errors: [
+            {
+              type: "field",
+              location: "body",
+              path: "variants[0].price",
+              value: "0",
+              msg: "Package price must be at least 1",
+            },
+          ],
+        },
+      },
+      422,
+    );
+  });
+
+  await page.goto("/dashboard/services/new");
+  await fillOneTimeServiceWizard(page);
+
+  await page.getByRole("button", { name: /request publish/i }).click();
+
+  const alert = page.getByRole("alert");
+  await expect(alert).toBeVisible();
+  await expect(
+    alert.getByText(/we couldn't save your service/i),
+  ).toBeVisible();
+  await expect(alert.getByText(/package price must be at least 1/i)).toBeVisible();
+  await expect(page.getByText(/system error/i)).toHaveCount(0);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  // Going back to fix the issue clears the stale error banner.
+  await page.getByRole("button", { name: /^back$/i }).click();
+  await page.locator("#listing-title").fill("Relocation kickoff call updated");
+  await page.getByRole("button", { name: /continue to review/i }).click();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});

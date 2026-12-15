@@ -13,7 +13,10 @@ import {
 import CreationSuccess from "./CreationSuccess";
 import { useMeta } from "../../../contexts/MetadataContext";
 import StatusModal from "../../../components/ui/StatusModal";
-import { getErrorMessage } from "../../../api/errorMessages";
+import {
+  getErrorMessage,
+  getErrorDetails,
+} from "../../../api/errorMessages";
 import { useT } from "../../../i18n/index.jsx";
 import {
   normalizeSessions,
@@ -34,6 +37,7 @@ const ServiceWizard = ({
   const [successServiceId, setSuccessServiceId] = useState(null);
   const [submittedStatus, setSubmittedStatus] = useState("draft");
   const [statusModalCon, setStatusModalCon] = useState(null);
+  const [submitErrors, setSubmitErrors] = useState([]);
   const [subcategories, setSubcategories] = useState([]);
   const [deletedAssets, setDeletedAssets] = useState([]);
   const [verifiedCategoryIds, setVerifiedCategoryIds] = useState(null);
@@ -195,6 +199,7 @@ const ServiceWizard = ({
   };
 
   const updateFormData = (newData) => {
+    setSubmitErrors([]);
     setFormData((prev) => ({ ...prev, ...newData }));
   };
 
@@ -209,12 +214,16 @@ const ServiceWizard = ({
 
   const nextStep = () =>
     setCurrentStep((prev) => Math.min(prev + 1, TOTAL_STEPS));
-  const prevStep = () => setCurrentStep((prev) => Math.max(prev - 1, 1));
+  const prevStep = () => {
+    setSubmitErrors([]);
+    setCurrentStep((prev) => Math.max(prev - 1, 1));
+  };
 
   const handleSubmit = async (status) => {
     setIsSubmitting(true);
+    setSubmitErrors([]);
     setSubmittedStatus(status);
-    updateFormData({ requestedStatus: status });
+    setFormData((prev) => ({ ...prev, requestedStatus: status }));
 
     const sendData = new FormData();
     sendData.append("title", formData.title);
@@ -229,10 +238,26 @@ const ServiceWizard = ({
       "requirements",
       JSON.stringify(formData.requirements.filter((r) => r.trim() !== "")),
     );
-    sendData.append("variants", JSON.stringify(formData.variants));
-    sendData.append("timelines", JSON.stringify(formData.timelines));
-    sendData.append("sessions", JSON.stringify(formData.sessions || []));
-    sendData.append("meetingLink", formData.meetingLink || "");
+    // Only send the option list that belongs to the chosen listing type so a
+    // half-filled form from the other type can never leak into validation.
+    sendData.append(
+      "variants",
+      JSON.stringify(formData.type === "oneTime" ? formData.variants : []),
+    );
+    sendData.append(
+      "timelines",
+      JSON.stringify(formData.type === "timeline" ? formData.timelines : []),
+    );
+    sendData.append(
+      "sessions",
+      JSON.stringify(
+        formData.type === "oneTime" ? formData.sessions || [] : [],
+      ),
+    );
+    sendData.append(
+      "meetingLink",
+      formData.type === "oneTime" ? formData.meetingLink || "" : "",
+    );
 
     if (isEditMode && deletedAssets.length > 0) {
       sendData.append("deletedAssets", JSON.stringify(deletedAssets));
@@ -262,13 +287,27 @@ const ServiceWizard = ({
         setCurrentStep(SUCCESS_STEP);
       }
     } catch (error) {
-      setStatusModalCon({
-        isOpen: true,
-        type: "error",
-        onClose: () => setStatusModalCon(null),
-        message: getErrorMessage(error),
-        buttonText: t("common.retry"),
-      });
+      const details = getErrorDetails(error);
+      if (details.length > 0) {
+        setSubmitErrors([
+          ...new Set(details.map((detail) => detail.msg)),
+        ]);
+        if (typeof window !== "undefined") {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      } else {
+        setStatusModalCon({
+          isOpen: true,
+          type: "error",
+          title: t("service.create.review.saveFailedTitle"),
+          onClose: () => setStatusModalCon(null),
+          message: getErrorMessage(
+            error,
+            t("service.create.review.saveFailedFallback"),
+          ),
+          buttonText: t("common.retry"),
+        });
+      }
       setIsSubmitting(false);
     }
   };
@@ -358,6 +397,7 @@ const ServiceWizard = ({
               isEditMode={isEditMode}
               currentStatus={initialData?.status || "draft"}
               submitting={isSubmitting}
+              submitErrors={submitErrors}
             />
           )}
           {currentStep === SUCCESS_STEP && (

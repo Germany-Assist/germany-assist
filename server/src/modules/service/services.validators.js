@@ -1,8 +1,8 @@
 import { body, param } from "express-validator";
 import hashIdUtil from "../../utils/hashId.util.js";
 import { SERVICE_TYPES } from "../../configs/constants.js";
-import { timelinesValidator } from "../timeline/timeline.validator.js";
-import { variantsValidator } from "../variant/variant.validator.js";
+import { buildTimelinesValidator } from "../timeline/timeline.validator.js";
+import { buildVariantsValidator } from "../variant/variant.validator.js";
 
 const parseJsonField = (value) => {
   if (typeof value !== "string") return value;
@@ -18,49 +18,74 @@ const parseJsonField = (value) => {
  * { date: "YYYY-MM-DD", start: "HH:mm", end: "HH:mm" } and an optional static
  * meeting link is shared by every session.
  */
-export const sessionsValidator = [
-  body("sessions")
-    .optional({ values: "falsy" })
-    .customSanitizer(parseJsonField)
-    .custom((value) => {
-      if (!Array.isArray(value)) {
-        throw new Error("Sessions must be an array");
-      }
-      if (value.length > 500) {
-        throw new Error("A service can have at most 500 sessions");
-      }
-      const seenDates = new Set();
-      value.forEach((session) => {
-        if (
-          typeof session?.date !== "string" ||
-          !/^\d{4}-\d{2}-\d{2}$/.test(session.date)
-        ) {
-          throw new Error("Session date must use YYYY-MM-DD");
+export const buildSessionsValidator = (condition = null) => {
+  const field = (path) => {
+    const chain = body(path);
+    if (condition) chain.if((value, { req }) => condition(req));
+    return chain;
+  };
+
+  return [
+    field("sessions")
+      .customSanitizer(parseJsonField)
+      .custom((value) => {
+        if (value === undefined || value === null || value === "") return true;
+        if (!Array.isArray(value)) {
+          throw new Error("Sessions must be an array");
         }
-        if (seenDates.has(session.date)) {
-          throw new Error("Only one session can be scheduled per day");
+        if (value.length > 500) {
+          throw new Error("A service can have at most 500 sessions");
         }
-        seenDates.add(session.date);
-        const timePattern = /^([01]\d|2[0-3]):([0-5]\d)$/;
-        if (typeof session.start !== "string" || !timePattern.test(session.start)) {
-          throw new Error("Session start time must use HH:mm");
-        }
-        if (typeof session.end !== "string" || !timePattern.test(session.end)) {
-          throw new Error("Session end time must use HH:mm");
-        }
-        if (session.end <= session.start) {
-          throw new Error("Session end time must be after the start time");
-        }
-      });
-      return true;
-    }),
-  body("meetingLink")
-    .optional({ values: "falsy" })
-    .isString()
-    .withMessage("Meeting link must be a string")
-    .isURL({ protocols: ["http", "https"], require_protocol: true })
-    .withMessage("Meeting link must be a full http:// or https:// URL"),
-];
+        const seenDates = new Set();
+        value.forEach((session, index) => {
+          const label = `Session ${index + 1}`;
+          const parsedDate =
+            typeof session?.date === "string"
+              ? new Date(`${session.date}T00:00:00Z`)
+              : null;
+          if (
+            typeof session?.date !== "string" ||
+            !/^\d{4}-\d{2}-\d{2}$/.test(session.date) ||
+            Number.isNaN(parsedDate?.getTime()) ||
+            parsedDate.toISOString().slice(0, 10) !== session.date
+          ) {
+            throw new Error(`${label} must use a valid date (YYYY-MM-DD)`);
+          }
+          if (seenDates.has(session.date)) {
+            throw new Error(
+              `${label} repeats a date; only one session per day is allowed`,
+            );
+          }
+          seenDates.add(session.date);
+          const timePattern = /^([01]\d|2[0-3]):([0-5]\d)$/;
+          if (
+            typeof session.start !== "string" ||
+            !timePattern.test(session.start)
+          ) {
+            throw new Error(`${label} start time must use HH:mm`);
+          }
+          if (
+            typeof session.end !== "string" ||
+            !timePattern.test(session.end)
+          ) {
+            throw new Error(`${label} end time must use HH:mm`);
+          }
+          if (session.end <= session.start) {
+            throw new Error(`${label} end time must be after the start time`);
+          }
+        });
+        return true;
+      }),
+    field("meetingLink")
+      .optional({ values: "falsy" })
+      .isString()
+      .withMessage("Meeting link must be a string")
+      .isURL({ protocols: ["http", "https"], require_protocol: true })
+      .withMessage("Meeting link must be a full http:// or https:// URL"),
+  ];
+};
+
+export const sessionsValidator = buildSessionsValidator();
 
 // Validation for creating a new service
 export const createServiceValidator = [
@@ -90,9 +115,15 @@ export const createServiceValidator = [
     .optional()
     .isIn(["online", "inPerson", "hybrid"])
     .withMessage("Delivery mode must be online, inPerson or hybrid"),
-  ...timelinesValidator,
-  ...variantsValidator,
-  ...sessionsValidator,
+  ...buildTimelinesValidator(
+    (req) => req.body.type === SERVICE_TYPES.timeline,
+  ),
+  ...buildVariantsValidator(
+    (req) => req.body.type === SERVICE_TYPES.oneTime,
+  ),
+  ...buildSessionsValidator(
+    (req) => req.body.type === SERVICE_TYPES.oneTime,
+  ),
 ];
 
 // Validation for updating a service
@@ -127,8 +158,15 @@ export const updateServiceValidator = [
     .optional()
     .isURL()
     .withMessage("Image must be a valid URL"),
-  ...timelinesValidator,
-  ...sessionsValidator,
+  ...buildTimelinesValidator(
+    (req) => req.body.type === SERVICE_TYPES.timeline,
+  ),
+  ...buildVariantsValidator(
+    (req) => req.body.type === SERVICE_TYPES.oneTime,
+  ),
+  ...buildSessionsValidator(
+    (req) => req.body.type === SERVICE_TYPES.oneTime,
+  ),
 ];
 
 export const createInquiryValidator = [

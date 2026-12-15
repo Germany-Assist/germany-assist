@@ -219,7 +219,7 @@ function StatusModal({
           {message && (
             <p
               id={descriptionId}
-              className="text-ink-500 mb-6 text-sm leading-relaxed"
+              className="whitespace-pre-line text-ink-500 mb-6 text-sm leading-relaxed"
             >
               {message}
             </p>

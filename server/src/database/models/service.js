@@ -11,7 +11,7 @@ Service.init(
       autoIncrement: true,
     },
     title: {
-      type: DataTypes.STRING(50),
+      type: DataTypes.STRING(80),
       allowNull: false,
       validate: {
         notEmpty: { msg: "Title cannot be empty" },

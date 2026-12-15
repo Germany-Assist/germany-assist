@@ -1346,6 +1346,7 @@ export async function installApiMocks(page, options = {}) {
   const adminDisputesData = [clone(dispute)];
   const verificationData = clone(adminVerificationRequests);
   let adminCreatedCounter = 1;
+  let createdServiceCounter = 0;
 
   await page.route("**/api/**", async (route) => {
     const request = route.request();
@@ -1954,6 +1955,17 @@ export async function installApiMocks(page, options = {}) {
     if (path === "/order/provider/ord_1") return json(route, providerOrderDetail);
     if (path.startsWith("/order/serviceProvider/close/")) {
       return json(route, { success: true });
+    }
+    if (path === "/service/provider" && method === "POST") {
+      createdServiceCounter += 1;
+      return json(
+        route,
+        {
+          message: "successfully created service",
+          data: { id: `srv_created_${createdServiceCounter}` },
+        },
+        201,
+      );
     }
     if (path === "/service/provider/services") {
       const statusFilter = url.searchParams.get("status");

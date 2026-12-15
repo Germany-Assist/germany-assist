@@ -80,14 +80,22 @@ const StepDetails = ({
       if (!variants.length) {
         next.pricing = t("service.create.details.packageRequired");
       } else if (
-        variants.some(
-          (variant) =>
-            !String(variant.label || "").trim() ||
-            String(variant.label || "").trim().length < 3 ||
-            Number(variant.price) <= 0 ||
+        variants.some((variant) => {
+          const label = String(variant.label || "").trim();
+          const price = Number(variant.price);
+          const deliveryTime = Number(variant.deliveryTime);
+          return (
+            label.length < 3 ||
+            label.length > 100 ||
+            !Number.isFinite(price) ||
+            price < 1 ||
             variant.deliveryTime === "" ||
-            Number(variant.deliveryTime) < 0,
-        )
+            variant.deliveryTime === null ||
+            variant.deliveryTime === undefined ||
+            !Number.isInteger(deliveryTime) ||
+            deliveryTime < 0
+          );
+        })
       ) {
         next.pricing = t("service.create.details.packageInvalid");
       }
@@ -96,19 +104,36 @@ const StepDetails = ({
       if (!timelines.length) {
         next.pricing = t("service.create.details.cohortRequired");
       } else if (
-        timelines.some(
-          (timeline) =>
-            !String(timeline.label || "").trim() ||
-            String(timeline.label || "").trim().length < 3 ||
-            Number(timeline.price) <= 0 ||
-            Number(timeline.maxParticipants) <= 0 ||
-            !timeline.startDate ||
-            !timeline.endDate ||
-            !timeline.deadlineDate ||
-            (timeline.startDate &&
-              String(timeline.deadlineDate).slice(0, 10) >=
-                String(timeline.startDate).slice(0, 10)) ||
-            new Date(timeline.endDate) <= new Date(timeline.startDate) ||
+        timelines.some((timeline) => {
+          const label = String(timeline.label || "").trim();
+          const price = Number(timeline.price);
+          const seats = Number(timeline.maxParticipants);
+          const start = timeline.startDate
+            ? new Date(`${String(timeline.startDate).slice(0, 10)}T00:00:00Z`)
+            : null;
+          const end = timeline.endDate
+            ? new Date(`${String(timeline.endDate).slice(0, 10)}T00:00:00Z`)
+            : null;
+          const deadline = timeline.deadlineDate
+            ? new Date(
+                `${String(timeline.deadlineDate).slice(0, 10)}T00:00:00Z`,
+              )
+            : null;
+          return (
+            label.length < 3 ||
+            label.length > 100 ||
+            !Number.isFinite(price) ||
+            price < 1 ||
+            !Number.isInteger(seats) ||
+            seats < 1 ||
+            !start ||
+            !end ||
+            !deadline ||
+            Number.isNaN(start.getTime()) ||
+            Number.isNaN(end.getTime()) ||
+            Number.isNaN(deadline.getTime()) ||
+            deadline >= start ||
+            end <= start ||
             (timeline.sessions || []).some(
               (session) =>
                 !isSessionValid(session) ||
@@ -116,8 +141,9 @@ const StepDetails = ({
                   session.date < String(timeline.startDate).slice(0, 10)) ||
                 (timeline.endDate &&
                   session.date > String(timeline.endDate).slice(0, 10)),
-            ),
-        )
+            )
+          );
+        })
       ) {
         next.pricing = t("service.create.details.cohortInvalid");
       }

@@ -1109,6 +1109,12 @@ const messages = {
   "service.create.review.liveReviewBody": "سيؤدي إرسال التغييرات إلى إخفاء {title} أثناء مراجعة فريق Germany Assist له. احفظ التغييرات دون إرسال للإبقاء على العرض منشورًا.",
   "service.create.review.liveReviewConfirm": "إرسال للمراجعة",
   "service.create.review.keepLive": "إبقاؤه منشورًا",
+  "service.create.review.submitErrorTitle": "تعذّر حفظ خدمتك",
+  "service.create.review.submitErrorHint":
+    "يرجى تصحيح هذه النقاط والمحاولة مرة أخرى:",
+  "service.create.review.saveFailedTitle": "تعذّر حفظ الخدمة",
+  "service.create.review.saveFailedFallback":
+    "تعذّر حفظ خدمتك. يرجى المحاولة مرة أخرى.",
 };
 
 export default messages;

@@ -50,7 +50,9 @@ const DropdownMenu = ({
 
   return (
     <div
-      className={`relative z-30 w-full transition-opacity duration-300 ${disabled ? "opacity-50 cursor-not-allowed" : ""}`}
+      className={`relative w-full transition-opacity duration-300 ${
+        isOpen ? "z-50" : "z-30"
+      } ${disabled ? "opacity-50 cursor-not-allowed" : ""}`}
       ref={dropdownRef}
     >
       <button
@@ -77,7 +79,7 @@ const DropdownMenu = ({
       </button>
 
       {isOpen && !disabled && (
-        <div className="absolute z-20 mt-2 w-full overflow-hidden rounded-xl border border-paper-line bg-white shadow-lift">
+        <div className="absolute z-50 mt-2 w-full overflow-hidden rounded-xl border border-paper-line bg-white shadow-lift">
           <div
             ref={scrollRef}
             onScroll={handleScrollDetection}

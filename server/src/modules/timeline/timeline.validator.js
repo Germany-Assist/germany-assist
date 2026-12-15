@@ -90,12 +90,16 @@ const validateSessions = (value, { req, path }) => {
   return true;
 };
 
-const sessionsRules = (path) => [
-  body(path)
-    .optional({ values: "falsy" })
-    .customSanitizer(parseSessionsField)
-    .custom(validateSessions),
-];
+const sessionsRules = (path, condition = null) => {
+  const chain = body(path);
+  if (condition) chain.if((value, { req }) => condition(req));
+  return [
+    chain
+      .optional({ values: "falsy" })
+      .customSanitizer(parseSessionsField)
+      .custom(validateSessions),
+  ];
+};
 
 export const timelineValidator = [
   body("label")
@@ -121,7 +125,14 @@ export const timelineValidator = [
     .custom((startDate, { req }) => {
       const deadline = new Date(req.body.deadlineDate);
 
-      if (startDate <= deadline) {
+      // Do not pile a comparison error on top of an invalid/missing date.
+      const startTime = startDate?.getTime?.();
+      const deadlineTime = deadline?.getTime?.();
+      if (
+        Number.isFinite(startTime) &&
+        Number.isFinite(deadlineTime) &&
+        startTime <= deadlineTime
+      ) {
         throw new Error("Start date must be after the registration deadline");
       }
       return true;
@@ -134,7 +145,13 @@ export const timelineValidator = [
     .custom((endDate, { req }) => {
       const start = new Date(req.body.startDate);
 
-      if (endDate <= start) {
+      const endTime = endDate?.getTime?.();
+      const startTime = start?.getTime?.();
+      if (
+        Number.isFinite(endTime) &&
+        Number.isFinite(startTime) &&
+        endTime <= startTime
+      ) {
         throw new Error("End date must be after the start date");
       }
       return true;
@@ -143,70 +160,107 @@ export const timelineValidator = [
   ...sessionsRules("sessions"),
 ];
 
-export const timelinesValidator = [
-  body("timelines")
-    .customSanitizer((v) => {
-      if (v === "" || v === null) return undefined;
-      try {
-        return typeof v === "string" ? JSON.parse(v) : v;
-      } catch {
-        return null;
-      }
-    })
-    .optional()
-    .isArray()
-    .withMessage("Schedules must be sent as a list"),
+/**
+ * Build the cohort-list rules. When a condition is supplied (for example
+ * "only when the service type is timeline"), every rule is skipped for other
+ * service types so a one-time service is never validated against cohort
+ * fields and vice versa.
+ */
+export const buildTimelinesValidator = (condition = null) => {
+  // `.if()` must be attached before the validators/sanitizers so the whole
+  // chain is skipped for the other service type.
+  const field = (path) => {
+    const chain = body(path);
+    if (condition) chain.if((value, { req }) => condition(req));
+    return chain;
+  };
 
-  // Basic Fields
-  body("timelines.*.label")
-    .trim()
-    .isLength({ min: 3, max: 100 })
-    .withMessage("Label must be 3-100 characters"),
+  return [
+    field("timelines")
+      .customSanitizer((v) => {
+        if (v === "" || v === null) return undefined;
+        try {
+          return typeof v === "string" ? JSON.parse(v) : v;
+        } catch {
+          return null;
+        }
+      })
+      .custom((value) => {
+        if (!Array.isArray(value)) {
+          throw new Error("Add at least one cohort to the course");
+        }
+        if (value.length === 0) {
+          throw new Error("Add at least one cohort to the course");
+        }
+        return true;
+      }),
 
-  body("timelines.*.price")
-    .isFloat({ min: 1 })
-    .withMessage("Price must be at least 1"),
+    // Basic Fields
+    field("timelines.*.label")
+      .trim()
+      .isLength({ min: 3, max: 100 })
+      .withMessage("Cohort name must be 3-100 characters"),
 
-  body("timelines.*.maxParticipants")
-    .isInt({ min: 1 })
-    .withMessage("Must allow at least 1 participant"),
+    field("timelines.*.price")
+      .isFloat({ min: 1 })
+      .withMessage("Cohort price must be at least 1"),
 
-  // 1. Registration Deadline (The earliest date)
-  body("timelines.*.deadlineDate")
-    .isISO8601()
-    .withMessage("Invalid deadline date")
-    .toDate(),
+    field("timelines.*.maxParticipants")
+      .isInt({ min: 1 })
+      .withMessage("Allow at least 1 participant per cohort"),
 
-  // 2. Start Date (Must be AFTER the registration deadline)
-  body("timelines.*.startDate")
-    .isISO8601()
-    .withMessage("Invalid start date")
-    .toDate()
-    .custom((startDate, { req, path }) => {
-      // Extract the index from the path (e.g., "timelines[0].startDate")
-      const index = path.match(/\d+/)[0];
-      const deadline = new Date(req.body.timelines[index].deadlineDate);
+    // 1. Registration Deadline (The earliest date)
+    field("timelines.*.deadlineDate")
+      .isISO8601()
+      .withMessage("Enter a valid registration deadline")
+      .toDate(),
 
-      if (startDate <= deadline) {
-        throw new Error("Start date must be after the registration deadline");
-      }
-      return true;
-    }),
+    // 2. Start Date (Must be AFTER the registration deadline)
+    field("timelines.*.startDate")
+      .isISO8601()
+      .withMessage("Enter a valid cohort start date")
+      .toDate()
+      .custom((startDate, { req, path }) => {
+        const index = Number(String(path).match(/\d+/)?.[0]);
+        const deadline = new Date(req.body.timelines?.[index]?.deadlineDate);
+        const startTime = startDate?.getTime?.();
+        const deadlineTime = deadline?.getTime?.();
 
-  // 3. End Date (Must be AFTER the start date)
-  body("timelines.*.endDate")
-    .isISO8601()
-    .withMessage("Invalid end date")
-    .toDate()
-    .custom((endDate, { req, path }) => {
-      const index = path.match(/\d+/)[0];
-      const start = new Date(req.body.timelines[index].startDate);
+        if (
+          Number.isFinite(startTime) &&
+          Number.isFinite(deadlineTime) &&
+          startTime <= deadlineTime
+        ) {
+          throw new Error(
+            "Cohort start date must be after the registration deadline",
+          );
+        }
+        return true;
+      }),
 
-      if (endDate <= start) {
-        throw new Error("End date must be after the start date");
-      }
-      return true;
-    }),
+    // 3. End Date (Must be AFTER the start date)
+    field("timelines.*.endDate")
+      .isISO8601()
+      .withMessage("Enter a valid cohort end date")
+      .toDate()
+      .custom((endDate, { req, path }) => {
+        const index = Number(String(path).match(/\d+/)?.[0]);
+        const start = new Date(req.body.timelines?.[index]?.startDate);
+        const endTime = endDate?.getTime?.();
+        const startTime = start?.getTime?.();
 
-  ...sessionsRules("timelines.*.sessions"),
-];
+        if (
+          Number.isFinite(endTime) &&
+          Number.isFinite(startTime) &&
+          endTime <= startTime
+        ) {
+          throw new Error("Cohort end date must be after the start date");
+        }
+        return true;
+      }),
+
+    ...sessionsRules("timelines.*.sessions", condition),
+  ];
+};
+
+export const timelinesValidator = buildTimelinesValidator();

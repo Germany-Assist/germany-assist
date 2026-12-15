@@ -13,7 +13,8 @@
     "install-all": "npm install --prefix server && npm install --prefix client",
     "build": "npm run build --prefix client",
     "eval:changelog": "node scripts/evals/changelog.eval.mjs",
-    "eval": "npm run eval:changelog",
+    "eval:services": "node scripts/evals/serviceCreation.eval.mjs",
+    "eval": "npm run eval:changelog && npm run eval:services",
     "dbInit": "node --env-file=server/dev.env  server/src/database/migrateAndSeed.js",
     "start": "npm run start --prefix server"
   },

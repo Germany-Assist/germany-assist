@@ -56,6 +56,7 @@ const StepReview = ({
   isEditMode = false,
   currentStatus = "draft",
   submitting = false,
+  submitErrors = [],
 }) => {
   const t = useT();
   const { language } = useLanguage();
@@ -228,6 +229,26 @@ const StepReview = ({
           )}
         </div>
       </div>
+
+      {submitErrors.length > 0 && (
+        <div
+          role="alert"
+          aria-live="assertive"
+          className="rounded-xl border border-red-200 bg-red-50 p-4 text-red-800"
+        >
+          <p className="m-0 text-[13px] font-semibold">
+            {t("service.create.review.submitErrorTitle")}
+          </p>
+          <p className="mt-1 text-[12px] leading-relaxed text-red-700">
+            {t("service.create.review.submitErrorHint")}
+          </p>
+          <ul className="mt-3 list-disc space-y-1 pl-5 text-[12.5px] leading-relaxed">
+            {submitErrors.map((message) => (
+              <li key={message}>{message}</li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <p className="text-[12.5px] leading-relaxed text-ink-500">
         {t("service.create.review.timingHint")}

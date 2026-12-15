@@ -1177,6 +1177,14 @@ const messages = {
   "service.create.review.liveReviewBody": "Mit dem Einreichen wird {title} offline genommen, während das Germany-Assist-Team es prüft. Speichere die Änderungen ohne Einreichung, damit das Angebot online bleibt.",
   "service.create.review.liveReviewConfirm": "Zur Prüfung einreichen",
   "service.create.review.keepLive": "Online lassen",
+  "service.create.review.submitErrorTitle":
+    "Wir konnten deine Leistung nicht speichern",
+  "service.create.review.submitErrorHint":
+    "Bitte korrigiere diese Punkte und versuche es erneut:",
+  "service.create.review.saveFailedTitle":
+    "Leistung konnte nicht gespeichert werden",
+  "service.create.review.saveFailedFallback":
+    "Wir konnten deine Leistung nicht speichern. Bitte versuche es erneut.",
 };
 
 export default messages;

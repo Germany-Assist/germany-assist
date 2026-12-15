@@ -1158,6 +1158,12 @@ const messages = {
   "service.create.review.liveReviewTitle": "Take this listing offline for review?",
   "service.create.review.liveReviewBody": "Submitting changes takes {title} offline while the Germany Assist team reviews it. Save changes without submitting to keep the listing live.",
   "service.create.review.liveReviewConfirm": "Submit for review",
+  "service.create.review.submitErrorTitle": "We couldn't save your service",
+  "service.create.review.submitErrorHint":
+    "Please fix these items and try again:",
+  "service.create.review.saveFailedTitle": "Could not save service",
+  "service.create.review.saveFailedFallback":
+    "We couldn't save your service. Please try again.",
   "service.create.review.keepLive": "Keep it live",
 };
 
