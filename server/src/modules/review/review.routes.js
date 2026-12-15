@@ -31,5 +31,10 @@ reviewRouter.get(
   jwtMiddleware.authenticateJwt,
   reviewController.getReviewByServiceIdForUser
 );
+reviewRouter.get(
+  "/eligibility/:serviceId",
+  jwtMiddleware.authenticateJwt,
+  reviewController.getReviewEligibility
+);
 
 export default reviewRouter;

@@ -2,6 +2,55 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "review-request-on-order-completion",
+      "date": "2026-12-15",
+      "type": "feature",
+      "title": "Clients are invited to review a service when their order completes",
+      "summary": "Completing an order now sends the client an in-app notification and email with a direct link to the service review section. Reviews are limited to clients whose order for that service was completed, cancelled, or disputed.",
+      "highlights": [
+        "When an order is completed, the client receives a review notification and email that link straight to the service page review section.",
+        "The notification opens the review section automatically and shows the leave-a-review prompt when the client is eligible.",
+        "Clients can only review a service after ordering it with a completed, cancelled, or disputed order; active, pending, and refunded orders without a dispute are blocked with a clear message."
+      ],
+      "where": [
+        {
+          "label": "Service page",
+          "to": "/service/:serviceId"
+        },
+        {
+          "label": "Client notifications",
+          "to": "/dashboard/notifications"
+        }
+      ],
+      "actors": [
+        "client"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Order completion notification handler",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/jobs/processors/notification.handlers/order/order.completed.js"
+        },
+        {
+          "label": "Review eligibility service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/review/review.services.js"
+        },
+        {
+          "label": "Service review section deep link",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/service/serviceProfile/ServiceProfile.jsx"
+        },
+        {
+          "label": "Review request E2E tests",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/tests/routes/reviewRequest.e2e.test.js"
+        }
+      ]
+    },
+    {
       "id": "profile-home-ux-flow",
       "date": "2026-12-15",
       "type": "improvement",

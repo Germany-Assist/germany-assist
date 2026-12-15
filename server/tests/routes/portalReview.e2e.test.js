@@ -587,7 +587,11 @@ describe("Portal review: client workflows", () => {
   it("serves reviews publicly and rejects duplicate reviews", async () => {
     const provider = await createProvider();
     const client = await createClient();
-    const { service, order } = await seedOrder({ provider, client });
+    const { service, order } = await seedOrder({
+      provider,
+      client,
+      status: "completed",
+    });
     assert.ok(order);
 
     const created = await request(app)

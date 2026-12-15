@@ -2,20 +2,35 @@ import { Op } from "sequelize";
 import db from "../../database/index.js";
 import { AppError } from "../../utils/error.class.js";
 
-export async function canReview(userId, serviceId) {
-  const can = await db.Order.findOne({
+// A client may review a service once an order for it has reached a terminal
+// outcome: completed, cancelled, or disputed (any dispute record on the order).
+const REVIEW_ELIGIBLE_ORDER_STATUSES = ["completed", "cancelled"];
+
+export async function canReviewService(userId, serviceId) {
+  if (!userId || !serviceId) return false;
+  const order = await db.Order.findOne({
     where: {
       userId,
       serviceId,
-      status: { [Op.in]: ["active", "pending_completion", "completed"] },
+      [Op.or]: [
+        { status: { [Op.in]: REVIEW_ELIGIBLE_ORDER_STATUSES } },
+        { "$Dispute.id$": { [Op.ne]: null } },
+      ],
     },
+    include: [{ model: db.Dispute, required: false }],
+    subQuery: false,
   });
-  if (!can)
+  return Boolean(order);
+}
+
+export async function canReview(userId, serviceId) {
+  const allowed = await canReviewService(userId, serviceId);
+  if (!allowed)
     throw new AppError(
       403,
-      "cant review without buying the service",
+      "cant review without an eligible order",
       true,
-      "You cannot review a service you have not purchased"
+      "You can only review a service after an order for it is completed, cancelled, or disputed"
     );
 }
 export const getReviews = async (serviceId) => {
@@ -102,6 +117,7 @@ const reviewServices = {
   updateReview,
   createReview,
   canReview,
+  canReviewService,
   getReviewForUser,
 };
 export default reviewServices;

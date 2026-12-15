@@ -9,6 +9,8 @@ export function orderStatusEmail({
   relatedUserEmail,
   relatedProviderName,
   includeSystemLog = false,
+  actionUrl = null,
+  actionLabel = null,
 }) {
   const systemMessage = `Order ${orderId} for service ${serviceTitle}`;
 
@@ -47,6 +49,22 @@ export function orderStatusEmail({
           : ""
       }
     </table>
+
+    ${
+      actionUrl
+        ? `
+      <p style="margin-top:20px;">
+        <a href="${actionUrl}"
+           style="display:inline-block; padding:11px 20px; background:#024CEE; color:#ffffff; text-decoration:none; border-radius:8px; font-weight:600;">
+          ${actionLabel || "Open"}
+        </a>
+      </p>
+      <p style="font-size:12px; color:#6b7280; word-break:break-all;">
+        ${actionUrl}
+      </p>
+    `
+        : ""
+    }
 
     ${
       includeSystemLog

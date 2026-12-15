@@ -22,7 +22,10 @@ import ShareSheet from "../../../components/ui/ShareSheet";
 import PaymentModal from "../../../components/ui/payments/PaymentModal";
 import { useProfile } from "../../../contexts/ProfileContext";
 import { useAuth } from "../../../contexts/AuthContext";
-import { fetchUserReviewForServiceApi } from "../../../api/profile";
+import {
+  fetchReviewEligibilityApi,
+  fetchUserReviewForServiceApi,
+} from "../../../api/profile";
 import StatusModal from "../../../components/ui/StatusModal";
 import { checkIfBoughtClientApi } from "../../../api/clientUserApis";
 import { localizeProviderBadge } from "../../badges/providerBadgeCopy";
@@ -58,6 +61,7 @@ const ServiceProfile = ({ previewData = null }) => {
   const [activeBadgeKey, setActiveBadgeKey] = useState(null);
   const [purchasedItems, setPurchasedItems] = useState([]);
   const [hasReview, setHasReview] = useState(false);
+  const [canReview, setCanReview] = useState(false);
   const [isRefreshingReviews, setIsRefreshingReviews] = useState(false);
   const [paymentConfig, setPaymentConfig] = useState(EMPTY_PAYMENT);
 
@@ -105,10 +109,14 @@ const ServiceProfile = ({ previewData = null }) => {
   const refreshPurchasedState = useCallback(async () => {
     if (previewData || !data?.id || !isAuthenticated) return;
     try {
-      const history = await checkIfBoughtClientApi(data.id);
+      const [history, eligibility] = await Promise.all([
+        checkIfBoughtClientApi(data.id),
+        fetchReviewEligibilityApi(data.id).catch(() => null),
+      ]);
       const ids = Array.isArray(history) ? history : [];
       setPurchasedItems(ids);
-      if (ids.length > 0) {
+      setCanReview(Boolean(eligibility?.canReview));
+      if (ids.length > 0 || eligibility?.canReview) {
         const review = await fetchUserReviewForServiceApi(data.id).catch(
           () => null,
         );
@@ -126,6 +134,7 @@ const ServiceProfile = ({ previewData = null }) => {
     if (!isAuthenticated) {
       setPurchasedItems([]);
       setHasReview(false);
+      setCanReview(false);
       setIsFavorite(false);
       return;
     }
@@ -158,6 +167,24 @@ const ServiceProfile = ({ previewData = null }) => {
       setIsRefreshingReviews(false);
     }
   }, [data?.id, previewData, serviceId]);
+
+  /* -------------------- Review deep link -------------------- */
+  useEffect(() => {
+    if (previewData || loading || !data?.id) return undefined;
+    if (location.hash !== "#reviews") return undefined;
+    const frame = window.requestAnimationFrame(() => {
+      const section = document.getElementById("reviews");
+      if (!section) return;
+      const reduceMotion = window.matchMedia?.(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      section.scrollIntoView({
+        behavior: reduceMotion ? "auto" : "smooth",
+        block: "start",
+      });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [data?.id, loading, location.hash, previewData]);
 
   /* -------------------- Favorites -------------------- */
   const handleFavorite = async () => {
@@ -681,14 +708,14 @@ const ServiceProfile = ({ previewData = null }) => {
               </p>
             </section>
 
-            <section>
+            <section id="reviews" className="scroll-mt-24">
               <ReviewsSection
                 reviews={data.reviews || []}
                 totalReviews={data.totalReviews || 0}
                 rating={data.rating || 0}
                 serviceId={data.id}
                 existingReview={hasReview}
-                canReview={Boolean(purchasedItems.length > 0)}
+                canReview={canReview || Boolean(hasReview)}
                 onReviewSubmitted={refreshReviews}
                 isRefreshing={isRefreshingReviews}
               />

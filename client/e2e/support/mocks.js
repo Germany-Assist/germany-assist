@@ -1309,18 +1309,20 @@ export async function installApiMocks(page, options = {}) {
   const twoFactor = Boolean(options.twoFactor);
   const profile = { ...profileForRole(role) };
   const isProvider = role === "provider" || role === "provider_rep";
-  const notificationItems = [
-    {
-      id: 1,
-      message: "Your order was updated.",
-      type: "order",
-      isRead: false,
-      createdAt: now,
-      url: "",
-      link: "/dashboard/orders/ord_1",
-      linkType: "order",
-    },
-  ];
+  const notificationItems = options.notifications
+    ? options.notifications.map((item) => ({ ...item }))
+    : [
+        {
+          id: 1,
+          message: "Your order was updated.",
+          type: "order",
+          isRead: false,
+          createdAt: now,
+          url: "",
+          link: "/dashboard/orders/ord_1",
+          linkType: "order",
+        },
+      ];
 
   const routeList = async (route, list, limit = 20) =>
     json(route, {
@@ -2635,6 +2637,9 @@ export async function installApiMocks(page, options = {}) {
     }
 
     // Reviews
+    if (path.startsWith("/review/eligibility/")) {
+      return json(route, { canReview: Boolean(options.reviewEligible) });
+    }
     if (path.startsWith("/review/serviceUser/")) return json(route, null);
     if (path.startsWith("/review/service/")) return routeList(route, []);
 

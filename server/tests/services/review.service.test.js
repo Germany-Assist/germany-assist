@@ -40,6 +40,7 @@ describe("testing Review Services", () => {
     const fakeReview = { id: 1, body: "Nice service", rating: 5 };
     const data = { body: "Nice service", rating: 5, serviceId: 2, userId: 1 };
     const t = {};
+    sandbox.stub(db.Review, "findOne").resolves(null);
     const stub = sandbox.stub(db.Review, "create").resolves(fakeReview);
     const result = await reviewServices.createReview(data, t);
     assert.deepEqual(result, fakeReview);

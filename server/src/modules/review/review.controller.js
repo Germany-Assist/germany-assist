@@ -100,10 +100,27 @@ export const getReviewByServiceIdForUser = async (req, res, next) => {
     next(error);
   }
 };
+export const getReviewEligibility = async (req, res, next) => {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, ["client"], false);
+    const serviceId = hashIdUtil.hashIdDecode(req.params.serviceId);
+    if (!serviceId) {
+      return res.status(404).send({ message: "Service not found" });
+    }
+    const canReview = await reviewServices.canReviewService(
+      req.auth.id,
+      serviceId
+    );
+    res.status(200).send({ canReview });
+  } catch (error) {
+    next(error);
+  }
+};
 const reviewController = {
   updateReview,
   createReview,
   getReviewByServiceId,
   getReviewByServiceIdForUser,
+  getReviewEligibility,
 };
 export default reviewController;

@@ -35,6 +35,10 @@ export const fetchUserReviewForServiceApi = async (serviceId) => {
   const res = await api.get(`/review/serviceUser/${serviceId}`);
   return res.data;
 };
+export const fetchReviewEligibilityApi = async (serviceId) => {
+  const res = await api.get(`/review/eligibility/${serviceId}`);
+  return res.data;
+};
 export const createNewReviewApi = async (payload) => {
   const res = await api.post(`/review`, payload);
   return res.data;

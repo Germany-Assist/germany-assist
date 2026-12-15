@@ -6,6 +6,14 @@ import { errorLogger } from "../../../../utils/loggers.js";
 import { orderStatusEmail } from "../../../../services/email/templates/orderStatusEmail.js";
 import emailQueue from "../../../../jobs/queues/email.queue.js";
 import { isProviderNotificationEnabled } from "../../../../utils/providerPreferences.util.js";
+import { FRONTEND_URL } from "../../../../configs/serverConfig.js";
+
+function absoluteFrontendUrl(path) {
+  const base = String(FRONTEND_URL || "").trim().replace(/\/$/, "");
+  if (!base) return path;
+  const origin = /^https?:\/\//i.test(base) ? base : `https://${base}`;
+  return `${origin}${path}`;
+}
 
 // triggered only by worker to complete the order after the escrow
 
@@ -27,6 +35,9 @@ async function handleOrderCompleted({ orderId }) {
   }
 
   const hashedOrderId = hashIdUtil.hashIdEncode(orderId);
+  const hashedServiceId = hashIdUtil.hashIdEncode(order.Service.id);
+  const reviewPath = `/service/${hashedServiceId}#reviews`;
+  const reviewUrl = absoluteFrontendUrl(reviewPath);
   const notifyProvider = await isProviderNotificationEnabled(
     order.ServiceProvider.id,
     "orderUpdates",
@@ -34,7 +45,7 @@ async function handleOrderCompleted({ orderId }) {
 
   const providerMessage = `Successfully completed order ${hashedOrderId} of service "${order.Service.title}". Your money will be available to checkout shortly`;
 
-  const userMessage = `The service provider ${order.ServiceProvider.name} completed your order ${hashedOrderId} for service "${order.Service.title}"`;
+  const userMessage = `Your order ${hashedOrderId} for service "${order.Service.title}" is complete. Leave a review and share your experience with other clients.`;
 
   const transaction = await sequelize.transaction();
 
@@ -48,26 +59,38 @@ async function handleOrderCompleted({ orderId }) {
   });
 
   const userEmailHtml = orderStatusEmail({
-    title: "Order Successfully completed",
+    title: "Order completed — leave a review",
     recipientName: order.User.email,
     mainMessage: userMessage,
     orderId: hashedOrderId,
     serviceTitle: order.Service.title,
+    actionUrl: reviewUrl,
+    actionLabel: "Leave a review",
   });
 
   try {
     const userNotification = await db.Notification.create(
       {
         message: userMessage,
-        url: "",
+        url: reviewPath,
         type: "info",
         category: "orders",
-        title: "Order completed",
+        tag: "review",
+        title: `Leave a review for ${order.Service.title}`,
         userId: order.User.id,
         metadata: {
           serviceProviderId: order.ServiceProvider.id,
           serviceId: order.Service.id,
           orderId,
+          reviewUrl: reviewPath,
+          actions: [
+            {
+              id: "leaveReview",
+              label: "Leave a review",
+              url: reviewPath,
+              tone: "primary",
+            },
+          ],
         },
       },
       { transaction },
@@ -113,7 +136,8 @@ async function handleOrderCompleted({ orderId }) {
     const emails = [
       emailQueue.add("sendEmail", {
         to: order.User.email,
-        subject: "Your Order Has Been Completed - Germany Assist",
+        subject:
+          "Your Order Has Been Completed - Leave a Review - Germany Assist",
         html: userEmailHtml,
       }),
     ];

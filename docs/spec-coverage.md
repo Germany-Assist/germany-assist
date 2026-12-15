@@ -50,6 +50,9 @@ covered by the API or browser suites unless noted.
   kind filter, invoice download.
 - Dashboard topbar KPIs: credit, active orders, total spent.
 - Order detail: acceptance/review deadlines, cancellation request, invoice.
+- Completed orders send the client an in-app notification and email inviting a
+  review, deep-linked to the service page review section. Reviews are allowed
+  only for services ordered with a completed, cancelled or disputed order.
 
 ### Providers
 

@@ -392,3 +392,67 @@ test("client pages remain free of horizontal scroll at 320px", async ({
     await expectNoHorizontalScroll(page);
   }
 });
+
+test("review notification opens the service review section and enables reviewing", async ({
+  page,
+}) => {
+  await installApiMocks(page, {
+    role: "client",
+    reviewEligible: true,
+    notifications: [
+      {
+        id: "notif_review",
+        title: "Leave a review for Relocation package",
+        message:
+          'Your order ord_1 for service "Relocation package" is complete. Leave a review and share your experience with other clients.',
+        type: "info",
+        category: "orders",
+        tag: "review",
+        isRead: false,
+        createdAt: "2026-11-30T10:00:00.000Z",
+        url: "/service/srv_1#reviews",
+        link: "/service/srv_1#reviews",
+        linkType: "service",
+        metadata: { serviceId: "srv_1", orderId: "ord_1" },
+      },
+    ],
+  });
+
+  await page.goto("/dashboard/notifications");
+  await expect(
+    page.getByText("Leave a review for Relocation package"),
+  ).toBeVisible();
+  await page.getByRole("link", { name: /^open$/i }).click();
+
+  await expect(page).toHaveURL(/\/service\/srv_1#reviews$/);
+  await expect(
+    page.getByRole("button", { name: /leave a review/i }),
+  ).toBeVisible();
+  await expect(page.locator("#reviews")).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const section = document.getElementById("reviews");
+        if (!section) return false;
+        const rect = section.getBoundingClientRect();
+        return rect.top < window.innerHeight && rect.bottom > 0;
+      }),
+    )
+    .toBe(true);
+});
+
+test("an active order without an eligible status cannot leave a review", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "client", reviewEligible: false });
+  await page.route("**/api/order/client/checkIfBought/srv_1", (route) =>
+    json(route, ["var_1"]),
+  );
+  await page.goto("/service/srv_1");
+  await expect(
+    page.getByRole("heading", { level: 1, name: /relocation package/i }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /leave a review/i }),
+  ).toHaveCount(0);
+});
