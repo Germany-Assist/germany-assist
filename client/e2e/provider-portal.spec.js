@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { installApiMocks } from "./support/mocks.js";
+import { installApiMocks, expectNoHorizontalScroll } from "./support/mocks.js";
 
 test("provider dashboard is live and honest", async ({ page }) => {
   await installApiMocks(page, { role: "provider" });
@@ -434,6 +434,51 @@ test("provider can update the public profile photo from Edit profile", async ({ 
   await page.getByRole("button", { name: /save changes/i }).click();
 
   await expect(page.getByText(/profile updated/i)).toBeVisible();
+});
+
+test("provider profile links to the public page and separates private details", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "provider" });
+  await page.goto("/dashboard/profile");
+
+  const publicLink = page.getByRole("link", { name: /view public profile/i });
+  await expect(publicLink).toBeVisible();
+  await expect(publicLink).toHaveAttribute("href", "/service-provider/7");
+
+  const aboutCard = page
+    .locator(".ga-card")
+    .filter({ has: page.getByRole("heading", { name: /about you/i }) });
+  await expect(aboutCard).toBeVisible();
+  await expect(
+    aboutCard.getByText(/verified relocation specialist/i),
+  ).toBeVisible();
+  await expect(aboutCard.getByText(/business email/i)).toHaveCount(0);
+  await expect(aboutCard.getByText(/provider@example\.com/i)).toHaveCount(0);
+  await expect(aboutCard.getByText(/hrb 12345/i)).toHaveCount(0);
+  await expect(aboutCard.getByText(/de123456789/i)).toHaveCount(0);
+
+  const privateCard = page
+    .locator(".ga-card")
+    .filter({
+      has: page.getByRole("heading", { name: /private business details/i }),
+    });
+  await expect(privateCard).toBeVisible();
+  await expect(privateCard.getByText(/business email/i)).toBeVisible();
+  await expect(privateCard.getByText("provider@example.com")).toBeVisible();
+  await expect(privateCard.getByText(/\+49 30 1234567/)).toBeVisible();
+  await expect(privateCard.getByText(/pia provider gmbh/i)).toBeVisible();
+  await expect(privateCard.getByText(/hrb 12345/i)).toBeVisible();
+  await expect(privateCard.getByText(/de123456789/i)).toBeVisible();
+  await expect(privateCard.getByText(/musterstraße 1/i)).toBeVisible();
+
+  // The loaded page no longer exposes a low-value refresh action.
+  await expect(page.getByRole("button", { name: /^refresh$/i })).toHaveCount(0);
+
+  // The live-services count stays visible without overflowing at 320px.
+  await page.setViewportSize({ width: 320, height: 800 });
+  await expect(page.getByText("Live services", { exact: true })).toBeVisible();
+  await expectNoHorizontalScroll(page);
 });
 
 test("provider portal has an accessible mobile drawer", async ({ page }) => {

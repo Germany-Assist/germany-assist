@@ -2,8 +2,6 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   UserCircle,
-  Mail,
-  Phone,
   MapPin,
   BadgeCheck,
   Star,
@@ -14,7 +12,6 @@ import {
   ShieldCheck,
   RefreshCw,
   Award,
-  Building2,
   Globe2,
   Camera,
 } from "lucide-react";
@@ -379,9 +376,15 @@ export default function Profile() {
         subtitle={t("provider.profile.subtitle")}
         actions={
           <>
-            <Button variant="secondary" icon={RefreshCw} onClick={load}>
-              {t("provider.common.refresh")}
-            </Button>
+            {profile?.relatedId && (
+              <Button
+                variant="secondary"
+                icon={ExternalLink}
+                to={`/service-provider/${profile.relatedId}`}
+              >
+                {t("provider.profile.viewPublic", "View public profile")}
+              </Button>
+            )}
             <Button variant="secondary" icon={Share2} onClick={share}>
               {t("provider.profile.share")}
             </Button>
@@ -396,115 +399,104 @@ export default function Profile() {
 
       <ErrorBox>{error}</ErrorBox>
 
-      <Card style={{ overflow: "hidden", marginBottom: "14px" }}>
+      <Card style={{ overflow: "hidden", marginBottom: "16px" }}>
         <div
           style={{
-            height: "92px",
+            height: "128px",
             background:
-              "linear-gradient(120deg, rgb(var(--ink-900) / 0.16), rgb(var(--ink-400) / 0.22))",
+              "linear-gradient(120deg, rgb(var(--ink-900) / 0.16), rgb(var(--ink-400) / 0.24))",
           }}
         />
-        <div
-          style={{
-            padding: "0 18px 16px",
-            display: "flex",
-            gap: "14px",
-            alignItems: "flex-end",
-            flexWrap: "wrap",
-          }}
-        >
-          <div
-            style={{
-              width: "74px",
-              height: "74px",
-              borderRadius: "14px",
-              background: provider?.image
-                ? `url(${provider.image}) center/cover`
-                : C.blue,
-              color: "rgb(var(--paper))",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: "24px",
-              fontWeight: 700,
-              border: "4px solid rgb(var(--paper))",
-              marginTop: "-30px",
-              flexShrink: 0,
-            }}
-          >
-            {!provider?.image && initials}
-          </div>
-          <div style={{ flex: 1, minWidth: "200px", paddingBottom: "2px" }}>
+        <div style={{ padding: "0 20px 20px" }}>
+          <div className="flex flex-wrap items-end gap-4">
             <div
+              aria-hidden="true"
               style={{
+                width: "92px",
+                height: "92px",
+                borderRadius: "18px",
+                background: provider?.image
+                  ? `url(${provider.image}) center/cover`
+                  : C.blue,
+                color: "rgb(var(--paper))",
                 display: "flex",
                 alignItems: "center",
-                gap: "7px",
-                flexWrap: "wrap",
+                justifyContent: "center",
+                fontSize: "30px",
+                fontWeight: 700,
+                border: "4px solid rgb(var(--paper))",
+                marginTop: "-42px",
+                flexShrink: 0,
               }}
             >
-              <span
-                style={{ fontSize: "18px", fontWeight: 700, color: C.text }}
+              {!provider?.image && initials}
+            </div>
+            <div className="min-w-0 flex-1 basis-[220px] pb-0.5">
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  flexWrap: "wrap",
+                }}
               >
-                {provider?.name || t("provider.profile.yourBusiness")}
-              </span>
-              {provider?.isVerified && (
-                <Badge tone="green">
-                  <BadgeCheck size={11} /> {t("home.verified")}
+                <span
+                  style={{
+                    fontSize: "25px",
+                    fontWeight: 800,
+                    lineHeight: 1.2,
+                    color: C.text,
+                    overflowWrap: "anywhere",
+                  }}
+                >
+                  {provider?.name || t("provider.profile.yourBusiness")}
+                </span>
+                {provider?.isVerified && (
+                  <Badge tone="green">
+                    <BadgeCheck size={11} /> {t("home.verified")}
+                  </Badge>
+                )}
+                <Badge tone="blue">
+                  {provider?.type === "company"
+                    ? t("provider.profile.registeredCompany", "Company")
+                    : provider?.type === "school"
+                      ? t("provider.profile.school", "School")
+                      : t("provider.profile.freelancer", "Freelance")}
                 </Badge>
-              )}
-              <Badge tone="blue">
-                {provider?.type === "company"
-                  ? t("provider.profile.registeredCompany", "Company")
-                  : provider?.type === "school"
-                    ? t("provider.profile.school", "School")
-                    : t("provider.profile.freelancer", "Freelance")}
-              </Badge>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                gap: "12px",
-                flexWrap: "wrap",
-                marginTop: "5px",
-                fontSize: "11.5px",
-                color: C.muted,
-              }}
-            >
-              {locationLine && (
-                <span
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "4px",
-                  }}
-                >
-                  <MapPin size={12} /> {locationLine}
-                </span>
-              )}
-              {provider?.timezone && (
-                <span
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "4px",
-                  }}
-                >
-                  <Globe2 size={12} /> {provider.timezone}
-                </span>
-              )}
-              <span
-                title={t("provider.profile.businessEmail", "Business email")}
+              </div>
+              <div
                 style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "4px",
+                  display: "flex",
+                  gap: "14px",
+                  flexWrap: "wrap",
+                  marginTop: "6px",
+                  fontSize: "12.5px",
+                  color: C.muted,
                 }}
               >
-                <Mail size={12} aria-hidden="true" />{" "}
-                {provider?.email || profile?.email}
-              </span>
-              {provider?.phoneNumber && (
+                {locationLine && (
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "4px",
+                    }}
+                  >
+                    <MapPin size={13} aria-hidden="true" /> {locationLine}
+                  </span>
+                )}
+                {provider?.timezone && (
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "4px",
+                    }}
+                  >
+                    <Globe2 size={13} aria-hidden="true" />{" "}
+                    {provider.timezone}
+                  </span>
+                )}
                 <span
                   style={{
                     display: "inline-flex",
@@ -512,33 +504,36 @@ export default function Profile() {
                     gap: "4px",
                   }}
                 >
-                  <Phone size={12} /> {provider.phoneNumber}
+                  <Star
+                    size={13}
+                    color="rgb(var(--c-amber-600))"
+                    aria-hidden="true"
+                  />
+                  {provider?.rating
+                    ? Number(provider.rating).toFixed(1)
+                    : "—"}{" "}
+                  (
+                  {t("provider.profile.reviews", {
+                    count: provider?.totalReviews || 0,
+                  })}
+                  )
                 </span>
-              )}
+              </div>
+            </div>
+            <div className="ml-auto flex w-full items-center gap-2 border-t border-paper-line pt-2 sm:w-auto sm:flex-col sm:items-end sm:gap-0 sm:border-t-0 sm:pt-0 sm:pb-0.5 sm:text-right">
               <span
                 style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "4px",
+                  fontSize: "18px",
+                  fontWeight: 700,
+                  lineHeight: 1.2,
+                  color: C.text,
                 }}
               >
-                <Star size={12} color="rgb(var(--c-amber-600))" />
-                {provider?.rating ? Number(provider.rating).toFixed(1) : "—"} (
-                {t("provider.profile.reviews", {
-                  count: provider?.totalReviews || 0,
-                })}
-                )
-              </span>
-            </div>
-          </div>
-          <div style={{ display: "flex", gap: "8px", paddingBottom: "2px" }}>
-            <div style={{ textAlign: "center" }}>
-              <div style={{ fontSize: "18px", fontWeight: 700 }}>
                 {activeServices.length}
-              </div>
-              <div style={{ fontSize: "10.5px", color: C.muted }}>
+              </span>
+              <span style={{ fontSize: "10.5px", color: C.muted }}>
                 {t("provider.profile.liveServices")}
-              </div>
+              </span>
             </div>
           </div>
         </div>
@@ -566,53 +561,100 @@ export default function Profile() {
             gap: "12px",
           }}
         >
-          <Card>
-            <CardHeader
-              title={t("provider.profile.aboutTitle")}
-              subtitle={t("provider.profile.aboutHint")}
-            />
-            <div
-              style={{
-                padding: "14px 16px",
-                display: "grid",
-                gap: "12px",
-                fontSize: "12.5px",
-              }}
-            >
-              <div>
-                <div
-                  style={{
-                    fontSize: "10px",
-                    fontWeight: 700,
-                    color: C.muted,
-                    textTransform: "uppercase",
-                    letterSpacing: "0.06em",
-                    marginBottom: "3px",
-                  }}
-                >
-                  {t("provider.profile.bio")}
-                </div>
-                <div style={{ lineHeight: 1.6, color: C.text }}>
-                  {provider?.about || t("provider.profile.bioPlaceholder")}
-                </div>
-              </div>
+          <div style={{ display: "grid", gap: "12px", alignContent: "start" }}>
+            <Card>
+              <CardHeader
+                title={t("provider.profile.aboutTitle")}
+                subtitle={t("provider.profile.aboutHint")}
+              />
               <div
                 style={{
+                  padding: "14px 16px",
                   display: "grid",
-                  gridTemplateColumns: "1fr 1fr",
-                  gap: "10px",
+                  gap: "12px",
+                  fontSize: "12.5px",
                 }}
               >
-                <InfoRow
-                  label={t("provider.profile.providerType")}
-                  value={
-                    provider?.type === "company"
-                      ? t("provider.profile.registeredCompany", "Company")
-                      : provider?.type === "school"
-                        ? t("provider.profile.school", "School")
-                        : t("provider.profile.freelancer", "Freelance")
-                  }
-                />
+                <div>
+                  <div
+                    style={{
+                      fontSize: "10px",
+                      fontWeight: 700,
+                      color: C.muted,
+                      textTransform: "uppercase",
+                      letterSpacing: "0.06em",
+                      marginBottom: "3px",
+                    }}
+                  >
+                    {t("provider.profile.bio")}
+                  </div>
+                  <div style={{ lineHeight: 1.6, color: C.text }}>
+                    {provider?.about || t("provider.profile.bioPlaceholder")}
+                  </div>
+                </div>
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
+                    gap: "10px",
+                  }}
+                >
+                  <InfoRow
+                    label={t("provider.profile.providerType")}
+                    value={
+                      provider?.type === "company"
+                        ? t("provider.profile.registeredCompany", "Company")
+                        : provider?.type === "school"
+                          ? t("provider.profile.school", "School")
+                          : t("provider.profile.freelancer", "Freelance")
+                    }
+                  />
+                  <InfoRow
+                    label={t("home.verification")}
+                    value={
+                      provider?.isVerified
+                        ? t("home.verified")
+                        : t("provider.profile.notVerified")
+                    }
+                  />
+                  {provider?.city && (
+                    <InfoRow
+                      label={t("provider.profile.city", "City")}
+                      value={provider.city}
+                    />
+                  )}
+                  {provider?.country && (
+                    <InfoRow
+                      label={t("provider.profile.country", "Country")}
+                      value={provider.country}
+                    />
+                  )}
+                  {provider?.timezone && (
+                    <InfoRow
+                      label={t("provider.profile.timezone", "Timezone")}
+                      value={provider.timezone}
+                    />
+                  )}
+                </div>
+              </div>
+            </Card>
+
+            <Card>
+              <CardHeader
+                title={t(
+                  "provider.profile.privateDetails",
+                  "Private business details — not shown publicly",
+                )}
+              />
+              <div
+                style={{
+                  padding: "14px 16px",
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
+                  gap: "10px",
+                  fontSize: "12.5px",
+                }}
+              >
                 <InfoRow
                   label={t("provider.profile.businessEmail", "Business email")}
                   value={provider?.email || "—"}
@@ -623,111 +665,42 @@ export default function Profile() {
                     provider?.phoneNumber || t("provider.common.notProvided")
                   }
                 />
-                <InfoRow
-                  label={t("home.verification")}
-                  value={
-                    provider?.isVerified
-                      ? t("home.verified")
-                      : t("provider.profile.notVerified")
-                  }
-                />
+                {provider?.legalName && (
+                  <InfoRow
+                    label={t(
+                      "provider.profile.legalName",
+                      "Registered legal name",
+                    )}
+                    value={provider.legalName}
+                  />
+                )}
+                {provider?.registrationNumber && (
+                  <InfoRow
+                    label={t(
+                      "provider.profile.registrationNumber",
+                      "Registration number",
+                    )}
+                    value={provider.registrationNumber}
+                  />
+                )}
+                {provider?.vatId && (
+                  <InfoRow
+                    label={t("provider.profile.vatId", "VAT ID")}
+                    value={provider.vatId}
+                  />
+                )}
+                {provider?.legalAddress && (
+                  <InfoRow
+                    label={t(
+                      "provider.profile.legalAddress",
+                      "Registered address",
+                    )}
+                    value={provider.legalAddress}
+                  />
+                )}
               </div>
-              {(provider?.legalName ||
-                provider?.registrationNumber ||
-                provider?.vatId ||
-                provider?.legalAddress ||
-                provider?.city ||
-                provider?.country ||
-                provider?.timezone) && (
-                <div
-                  style={{
-                    borderTop: `1px solid ${C.border}`,
-                    paddingTop: "11px",
-                    display: "grid",
-                    gap: "9px",
-                  }}
-                >
-                  <div
-                    style={{
-                      fontSize: "10px",
-                      fontWeight: 700,
-                      color: C.muted,
-                      textTransform: "uppercase",
-                      letterSpacing: "0.06em",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "5px",
-                    }}
-                  >
-                    <Building2 size={11} aria-hidden="true" />
-                    {t(
-                      "provider.profile.locationLegal",
-                      "Location & legal entity",
-                    )}
-                  </div>
-                  <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "1fr 1fr",
-                      gap: "10px",
-                    }}
-                  >
-                    {provider?.legalName && (
-                      <InfoRow
-                        label={t(
-                          "provider.profile.legalName",
-                          "Registered legal name",
-                        )}
-                        value={provider.legalName}
-                      />
-                    )}
-                    {provider?.registrationNumber && (
-                      <InfoRow
-                        label={t(
-                          "provider.profile.registrationNumber",
-                          "Registration number",
-                        )}
-                        value={provider.registrationNumber}
-                      />
-                    )}
-                    {provider?.vatId && (
-                      <InfoRow
-                        label={t("provider.profile.vatId", "VAT ID")}
-                        value={provider.vatId}
-                      />
-                    )}
-                    {provider?.legalAddress && (
-                      <InfoRow
-                        label={t(
-                          "provider.profile.legalAddress",
-                          "Registered address",
-                        )}
-                        value={provider.legalAddress}
-                      />
-                    )}
-                    {provider?.city && (
-                      <InfoRow
-                        label={t("provider.profile.city", "City")}
-                        value={provider.city}
-                      />
-                    )}
-                    {provider?.country && (
-                      <InfoRow
-                        label={t("provider.profile.country", "Country")}
-                        value={provider.country}
-                      />
-                    )}
-                    {provider?.timezone && (
-                      <InfoRow
-                        label={t("provider.profile.timezone", "Timezone")}
-                        value={provider.timezone}
-                      />
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-          </Card>
+            </Card>
+          </div>
 
           <div style={{ display: "grid", gap: "12px" }}>
             <Card>

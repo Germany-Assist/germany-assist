@@ -349,8 +349,8 @@ true in new work.
   service grid only appears for guests and clients — providers and admins work
   from their own listings.
 - **Every shell has an exit.** Both dashboard shells live under `/dashboard`
-  (role-aware routing) and expose a visible "Back to main site" / home link in
-  the topbar and sidebar footer.
+  (role-aware routing) and expose a visible "Home" link in the topbar and
+  sidebar footer, leading to the role-aware Home (`/`).
 - **Mobile is a first-class layout.** Every page must pass 320px with no
   horizontal scroll; both dashboards use an accessible off-canvas drawer with
   Escape/outside close; auth headers and OTP rows must fit 320px.
@@ -384,8 +384,8 @@ top-level tab.
   header nav drops About and the Jobs placeholder and adds Dashboard.
 - **Signed-in header** — Home, Services, Events and Dashboard only. Guests keep
   Home, Services, Events, About and the "Soon" Jobs link. Both signed-in
-  dashboard shells keep a visible "Main site" exit in the topbar and a labelled
-  Main site row in the sidebar footer.
+  dashboard shells keep a visible "Home" exit in the topbar and a labelled Home
+  row in the sidebar footer.
 - **Services** (`/services`) — the catalog: search, category and rating
   filters, sort, result count, active-filter chips, three-column card grid,
   API-meta pagination, empty/error/skeleton states. Deep links use `?category=`.
@@ -422,7 +422,7 @@ top-level tab.
   live General overview plus users, services, orders, finance, providers,
   verification, notifications, profile. Provider legacy tabs remain for
   compatibility; do not add new provider features here. The topbar always
-  exposes a "Back to main site" link and the sidebar footer repeats it.
+  exposes a "Home" link and the sidebar footer repeats it.
 - `/dashboard` — shared by the client/admin shell and the service-provider
   shell; role-based route filtering picks the correct tree. Providers get the
   mobile drawer + desktop sidebar, topbar, and grouped nav: Overview, Work,
@@ -431,7 +431,7 @@ top-level tab.
   `/services/:id/edit`), Disputes, Events, Event Library, Clients, Finance,
   Profile, Verification Centre, Settings, Guide. `service_provider_root` and
   `service_provider_rep` both have access. The topbar and sidebar footer both
-  link back to `/`; keep a visible escape hatch from every dashboard shell.
+  link to Home (`/`); keep a visible escape hatch from every dashboard shell.
 - `/timeline/:timelineId` — the client timeline feed: provider updates are
   highlighted with a provider badge, sorted newest first, with inline comment
   threads and replies. `/provider/timeline/:id` resolves the owning service and
@@ -515,7 +515,7 @@ Rules for new pages:
   one rail (`features/dashboard-shell/DashboardSidebar.jsx`, rows from
   `navConfig.js`): the signed-in account switcher at the top, icon + label rows
   in unlabelled groups divided by hairlines, the active row a rounded `ink-100`
-  pill, and a quiet icon footer (main site, help, sign out, language). There is
+  pill, and a quiet icon footer (home, help, sign out, language). There is
   no collapse control; the mobile drawer keeps labels, closes on link click,
   Escape and overlay, and the language switcher stays reachable. Tables use
   `MultiUseTable`/`DynamicTable` with a sticky header, a scroll container on

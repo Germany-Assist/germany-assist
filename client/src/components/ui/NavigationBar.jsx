@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { useProfile } from "../../contexts/ProfileContext";
 import { useT } from "../../i18n";
-import ProfileAvatar from "./ProfileAvatar";
+import AccountMenu from "./AccountMenu";
 import BrandLogo from "./BrandLogo";
 import LanguageSwitcher from "./LanguageSwitcher";
 import ThemeToggle from "./ThemeToggle";
@@ -139,10 +139,7 @@ const NavigationBar = () => {
           {profile ? (
             <div className="flex items-center gap-1.5 sm:gap-2">
               <NotificationBell />
-              <ProfileAvatar
-                navDir="/dashboard/profile"
-                className="relative h-11 w-11 max-w-11"
-              />
+              <AccountMenu />
             </div>
           ) : (
             <div className="flex items-center gap-1.5 sm:gap-2">

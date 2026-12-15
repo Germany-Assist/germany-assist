@@ -3,8 +3,8 @@ const messages = {
   "client.dashboard.skipToContent": "Zum Dashboard-Inhalt springen",
   "client.dashboard.openMenu": "Navigationsmenü öffnen",
   "client.dashboard.eyebrow": "Dashboard",
-  "client.dashboard.backToSite": "Zurück zur Hauptseite",
-  "client.dashboard.mainSite": "Hauptseite",
+  "client.dashboard.backToSite": "Startseite",
+  "client.dashboard.mainSite": "Startseite",
   "client.dashboard.openProfile": "Dein Kontoprofil öffnen",
   "client.dashboard.notificationsUnread":
     "Benachrichtigungen, {count} ungelesen",

@@ -6,7 +6,7 @@ const messages = {
   "provider.portal.openNav": "Navigationsmenü öffnen",
   "provider.portal.expandSidebar": "Seitenleiste ausklappen",
   "provider.portal.collapseSidebar": "Seitenleiste einklappen",
-  "provider.portal.mainSite": "Hauptseite",
+  "provider.portal.mainSite": "Startseite",
   "provider.portal.verificationAction": "Verifizierung erforderlich",
 
   "provider.role.serviceProvider": "Dienstleister",
@@ -32,7 +32,7 @@ const messages = {
   "provider.topbar.orderDetails": "Bestelldetails",
   "provider.topbar.editService": "Leistung bearbeiten",
   "provider.topbar.newService": "Neue Leistung",
-  "provider.topbar.backToMain": "Zurück zur Hauptseite",
+  "provider.topbar.backToMain": "Startseite",
   "provider.topbar.openNotifications": "Benachrichtigungen öffnen",
   "provider.topbar.openMessages": "Nachrichten öffnen",
   "provider.topbar.helpGuide": "Hilfe & Leitfaden",
@@ -762,7 +762,10 @@ const messages = {
   // Profile
   "provider.profile.title": "Mein Profil",
   "provider.profile.subtitle":
-    "Das sehen Kunden, bevor sie bestellen. Ein vollständiges Profil schafft Vertrauen.",
+    "Verwalte dein öffentliches Profil und deine privaten Geschäftsdaten. Kunden sehen deinen Namen, deine Bio, Badges und Leistungen.",
+  "provider.profile.viewPublic": "Öffentliches Profil ansehen",
+  "provider.profile.privateDetails":
+    "Private Geschäftsdaten – nicht öffentlich sichtbar",
   "provider.profile.share": "Profil teilen",
   "provider.profile.edit": "Profil bearbeiten",
   "provider.profile.loading": "Dein Profil wird geladen…",
@@ -1147,18 +1150,18 @@ const messages = {
   "provider.docs.finance.note":
     "Guthabenübersicht, Transaktionen, Auszahlungen und Auszahlungseinstellungen laden unabhängig: Fällt ein Bereich aus, bleiben die anderen nutzbar und der fehlerhafte Bereich zeigt seine Meldung mit Wiederholen. Eine Auszahlung lässt sich stornieren, solange ihr Status Angefordert ist; vor dem Stornieren wird eine Bestätigung abgefragt.",
 
-  "provider.docs.profile.title": "Öffentliches Profil vervollständigen",
+  "provider.docs.profile.title": "Vervollständige dein Profil",
   "provider.docs.profile.summary":
-    "Kunden sehen diese Seite vor der Buchung – halte die Geschäftsdaten aktuell.",
+    "Kunden sehen den öffentlichen Teil dieser Seite vor der Buchung – halte Bio und Geschäftsdaten aktuell und nutze „Öffentliches Profil ansehen“ zur Vorschau.",
   "provider.docs.profile.s1Title": "Bearbeite das Wesentliche.",
   "provider.docs.profile.s1Text":
-    "Wähle Profil bearbeiten, füge ein Profilfoto hinzu oder ändere es, und aktualisiere Anzeigename, Bio, geschäftliche E-Mail, Telefon und Anbietertyp. Die geschäftliche E-Mail wird öffentlich für Geschäftskontakte angezeigt und ist nicht die Anmelde-E-Mail; ändere die Anmelde-E-Mail nur über die Kontoeinstellungen. Leerst du ein optionales Feld, wird es aus deinem öffentlichen Profil entfernt.",
+    "Wähle „Profil bearbeiten“, füge ein Profilfoto hinzu oder ändere es und aktualisiere Anzeigename, Bio, Anbietertyp sowie geschäftliche E-Mail und Telefon. Geschäftliche E-Mail und Telefon sind private Geschäftsdaten und werden nicht im öffentlichen Profil angezeigt; die geschäftliche E-Mail ist nicht die Anmelde-E-Mail, die du nur über die Kontoeinstellungen änderst. Leerst du ein optionales öffentliches Feld, wird es aus deinem öffentlichen Profil entfernt.",
   "provider.docs.profile.s2Title": "Vervollständige die Rechtseinheit.",
   "provider.docs.profile.s2Text":
-    "Ergänze eingetragenen Firmennamen, Registernummer, USt-IdNr., Stadt, Land, Zeitzone und eingetragene Adresse. Die Zeitzone ist dieselbe gemeinsame Einstellung wie unter Einstellungen → Sprache & Region; Speichern auf einer Seite aktualisiert beide, und eine eigene IANA-Zeitzone bleibt gewählt, bis du sie änderst.",
-  "provider.docs.profile.s3Title": "Teilen und Vollständigkeit prüfen.",
+    "Ergänze eingetragenen Firmennamen, Registernummer, USt-IdNr., Stadt, Land, Zeitzone und eingetragene Adresse. Die Rechtseinheits-Felder sind private Geschäftsdaten und nicht öffentlich sichtbar; Stadt, Land und Zeitzone erscheinen in deinem öffentlichen Profil. Die Zeitzone ist dieselbe gemeinsame Einstellung wie unter Einstellungen → Sprache & Region; Speichern auf einer Seite aktualisiert beide, und eine eigene IANA-Zeitzone bleibt gewählt, bis du sie änderst.",
+  "provider.docs.profile.s3Title": "Vorschau, teilen und Vollständigkeit prüfen.",
   "provider.docs.profile.s3Text":
-    "Profil teilen kopiert deinen öffentlichen Link. Die Checkliste zeigt, was noch fehlt.",
+    "„Öffentliches Profil ansehen“ öffnet die öffentliche Seite, die Kunden sehen. „Profil teilen“ kopiert deinen öffentlichen Link. Die Checkliste zeigt, was noch fehlt.",
   "provider.docs.profile.note":
     "Nur das Inhaberkonto kann Profiländerungen speichern; Teammitglieder können das Profil ansehen. Das Leeren des Zeitzonenfelds löscht die gespeicherte eigene Zeitzone nicht.",
 
@@ -1173,7 +1176,7 @@ const messages = {
     "Sechs Schalter filtern deine Anbieter-Hinweise: Streitfälle, Bestellungen, Auszahlungen, Verifizierung, Kundennachrichten und Badge-Updates. Ist ein Typ aus, erhältst du dazu keine neuen Hinweise und E-Mails; bereits erhaltene bleiben im Feed.",
   "provider.docs.settings.s3Title": "Setze Auszahlung und Region.",
   "provider.docs.settings.s3Text":
-    "Speichere Kontoinhaber, Bank und IBAN unter Zahlung & Abrechnung; stelle Sprache und Zeitzone unter Sprache & Region ein. Die Zeitzone wird mit deinem Profil geteilt. Auf einem Gerät ohne gespeicherte Sprachwahl wird beim Anmelden die in den Einstellungen gespeicherte Sprache übernommen; eine bewusst im Umschalter gewählte Sprache bleibt erhalten, und Speichern des Regionsformulars speichert die aktuelle Sprache im Konto. Deine Anmelde-E-Mail ist hier schreibgeschützt; die öffentliche geschäftliche E-Mail bearbeitest du im Profil.",
+    "Speichere Kontoinhaber, Bank und IBAN unter Zahlung & Abrechnung; stelle Sprache und Zeitzone unter Sprache & Region ein. Die Zeitzone wird mit deinem Profil geteilt. Auf einem Gerät ohne gespeicherte Sprachwahl wird beim Anmelden die in den Einstellungen gespeicherte Sprache übernommen; eine bewusst im Umschalter gewählte Sprache bleibt erhalten, und Speichern des Regionsformulars speichert die aktuelle Sprache im Konto. Deine Anmelde-E-Mail ist hier schreibgeschützt; die geschäftliche E-Mail bearbeitest du im Profil.",
   // Timelines
   "provider.workspace.timelines": "Timelines",
   "provider.workspace.timelinesHint":

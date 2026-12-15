@@ -1,5 +1,6 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 import Hero from "../features/home/Hero";
 import SignedInHome from "../features/home/SignedInHome";
 import ClientServicesSection from "../features/home/ClientServicesSection";
@@ -87,6 +88,16 @@ const ADMIN_ROLES = ["admin", "super_admin"];
 const HomePage = () => {
   const { profile, error, fetchProfile } = useProfile();
   const { isAuthenticated } = useAuth();
+  const t = useT();
+  const location = useLocation();
+  const rawFrom = location.pathname === "/" ? location.state?.from : null;
+  const backTarget =
+    typeof rawFrom === "string" && rawFrom.startsWith("/dashboard")
+      ? rawFrom
+      : null;
+  const backLabel = backTarget?.startsWith("/dashboard/profile")
+    ? t("home.backToProfile", "Back to profile")
+    : t("home.backToDashboard", "Back to dashboard");
   const memberView = Boolean(profile) || isAuthenticated;
   const isClient = profile?.role === "client";
   // Providers and admins work from their own listings; the public catalogue
@@ -100,6 +111,23 @@ const HomePage = () => {
     <div className="min-h-screen bg-paper text-left selection:bg-ink-200/60">
       <NavigationBar />
       <main id="main-content" className="scroll-mt-16 lg:scroll-mt-20">
+        {backTarget && (
+          <div className="border-b border-paper-line bg-paper-subtle">
+            <div className="mx-auto flex max-w-[1240px] items-center px-4 sm:px-6">
+              <Link
+                to={backTarget}
+                className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-ink-700 transition-colors hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+              >
+                <ArrowLeft
+                  className="h-4 w-4 shrink-0"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                <span>{backLabel}</span>
+              </Link>
+            </div>
+          </div>
+        )}
         {memberView ? (
           profile ? (
             isClient ? (

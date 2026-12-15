@@ -1,12 +1,17 @@
 import React from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Bell, Home, MessageSquare, HelpCircle, Menu } from "lucide-react";
+import { Bell, Home, Menu } from "lucide-react";
 import { useProfile } from "../../contexts/ProfileContext";
 import { useNotifications } from "../../contexts/NotificationContext";
 import LanguageSwitcher from "../../components/ui/LanguageSwitcher";
 import ThemeToggle from "../../components/ui/ThemeToggle";
 import { Avatar } from "./ui";
 import { useT } from "../../i18n";
+import { prefetchHomePage } from "../../utils/routePrefetch";
+
+const warmHome = () => {
+  prefetchHomePage().catch(() => {});
+};
 
 const pageTitles = {
   "/dashboard": "nav.dashboard",
@@ -62,7 +67,7 @@ export default function UpdatedDashboardTopbar({
   const iconButton = {
     width: "44px",
     height: "44px",
-    borderRadius: "10px",
+    borderRadius: "999px",
     border: "1px solid rgb(var(--ink-900) / 0.16)",
     background: "rgb(var(--white))",
     display: "flex",
@@ -92,7 +97,7 @@ export default function UpdatedDashboardTopbar({
     >
       <button
         type="button"
-        className="ga-portal-hamburger"
+        className="ga-portal-hamburger focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
         onClick={onToggleSidebar}
         aria-label={
           sidebarOpen
@@ -103,12 +108,21 @@ export default function UpdatedDashboardTopbar({
         aria-controls="ga-portal-sidebar"
         style={{ ...iconButton, marginRight: "2px" }}
       >
-        <Menu size={18} />
+        <Menu size={18} aria-hidden="true" />
       </button>
 
       <div
         className="tb-title"
-        style={{ fontSize: "14px", fontWeight: 600, color: "rgb(var(--ink-900))" }}
+        style={{
+          fontSize: "14px",
+          fontWeight: 600,
+          color: "rgb(var(--ink-900))",
+          minWidth: 0,
+          flex: "0 1 auto",
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+          whiteSpace: "nowrap",
+        }}
       >
         {t(pageTitle(location.pathname))}
       </div>
@@ -120,27 +134,32 @@ export default function UpdatedDashboardTopbar({
           display: "flex",
           alignItems: "center",
           gap: "6px",
+          flexShrink: 0,
         }}
       >
-        <ThemeToggle compact />
         <LanguageSwitcher compact className="hidden sm:inline-flex" />
+        <ThemeToggle compact />
         <Link
           to="/"
+          state={{ from: `${location.pathname}${location.search}` }}
+          onMouseEnter={warmHome}
+          onFocus={warmHome}
           aria-label={t("provider.topbar.backToMain")}
           title={t("provider.topbar.backToMain")}
-          className="ga-topbar-secondary"
+          className="ga-topbar-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
           style={{
             ...iconButton,
             width: "auto",
+            minWidth: "44px",
             padding: "0 10px",
             gap: "7px",
             color: "rgb(var(--ink-900))",
-            background: "rgb(var(--ink-900) / 0.07)",
+            background: "rgb(var(--ink-900) / 0.06)",
           }}
         >
           <Home size={16} aria-hidden="true" />
           <span
-            className="hidden lg:inline"
+            className="hidden sm:inline"
             style={{
               fontSize: "12.5px",
               fontWeight: 600,
@@ -152,12 +171,12 @@ export default function UpdatedDashboardTopbar({
         </Link>
         <button
           type="button"
-          className="tb-icon-btn"
+          className="tb-icon-btn focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
           aria-label={t("provider.topbar.openNotifications")}
           onClick={() => navigate("/dashboard/notifications")}
           style={{ ...iconButton, position: "relative" }}
         >
-          <Bell size={16} />
+          <Bell size={16} aria-hidden="true" />
           {Number(unreadCount) > 0 && (
             <span
               aria-hidden="true"
@@ -185,35 +204,10 @@ export default function UpdatedDashboardTopbar({
 
         <button
           type="button"
-          className="tb-icon-btn ga-hide-sm"
-          aria-label={t("provider.topbar.openMessages")}
-          onClick={() => navigate("/dashboard/messages")}
-          style={iconButton}
-        >
-          <MessageSquare size={16} />
-        </button>
-
-        <button
-          type="button"
-          className="tb-icon-btn ga-hide-sm"
-          title={t("provider.topbar.helpGuide")}
-          aria-label={t("provider.topbar.openHelpGuide")}
-          onClick={() => navigate("/dashboard/guide")}
-          style={{
-            ...iconButton,
-            borderColor: "rgb(var(--ink-900) / 0.20)",
-            background: "rgb(var(--ink-900) / 0.07)",
-            color: "rgb(var(--ink-900))",
-          }}
-        >
-          <HelpCircle size={17} />
-        </button>
-
-        <button
-          type="button"
           aria-label={t("provider.topbar.openProfile")}
           title={profile?.name || t("provider.topbar.openProfile")}
           onClick={() => navigate("/dashboard/profile")}
+          className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
           style={{
             ...iconButton,
             background: "rgb(var(--solid))",
@@ -233,7 +227,7 @@ export default function UpdatedDashboardTopbar({
               style={{
                 width: "100%",
                 height: "100%",
-                borderRadius: "10px",
+                borderRadius: "999px",
                 background: "rgb(var(--solid))",
                 color: "rgb(var(--on-solid))",
               }}

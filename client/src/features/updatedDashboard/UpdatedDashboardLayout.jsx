@@ -8,6 +8,7 @@ import { useMediaQuery } from "./ui";
 import { useLanguage, useT } from "../../i18n";
 import { reconcileProviderLanguage } from "./providerLanguage";
 import { getProviderSettings } from "../../api/providerPortalApi";
+import { scheduleHomePrefetch } from "../../utils/routePrefetch";
 
 export default function UpdatedDashboardLayout() {
   const t = useT();
@@ -53,6 +54,8 @@ export default function UpdatedDashboardLayout() {
   useEffect(() => {
     setSidebarOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => scheduleHomePrefetch(), []);
 
   return (
     <div

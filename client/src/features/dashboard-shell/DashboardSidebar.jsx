@@ -16,6 +16,11 @@ import ThemeToggle from "../../components/ui/ThemeToggle";
 import { useT } from "../../i18n";
 import { Avatar } from "../updatedDashboard/ui";
 import { findNavItem, navItemLabel } from "./navConfig";
+import { prefetchHomePage } from "../../utils/routePrefetch";
+
+const warmHome = () => {
+  prefetchHomePage().catch(() => {});
+};
 
 const ROLE_KEYS = {
   service_provider_root: "provider.role.serviceProvider",
@@ -46,7 +51,7 @@ function itemIsActive(pathname, item) {
  * The one dashboard rail used by providers, admins and clients.
  *
  * Header: the signed-in account. Body: unlabelled groups of rows separated by
- * hairlines, one rounded active pill. Footer: the quiet exits (main site,
+ * hairlines, one rounded active pill. Footer: the quiet exits (home,
  * help, language, sign out).
  */
 export default function DashboardSidebar({
@@ -180,7 +185,7 @@ export default function DashboardSidebar({
               src={profile?.image}
               name={displayName}
               size={36}
-              style={{ borderRadius: "10px", background: "rgb(var(--solid))", color: "rgb(var(--on-solid))" }}
+              style={{ borderRadius: "999px", background: "rgb(var(--solid))", color: "rgb(var(--on-solid))" }}
             />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-semibold tracking-[-0.01em] text-ink-950">
@@ -342,9 +347,12 @@ export default function DashboardSidebar({
         <div className="border-t border-ink-200 px-3 py-2.5">
           <NavLink
             to="/"
+            state={{ from: `${location.pathname}${location.search}` }}
+            onMouseEnter={warmHome}
+            onFocus={warmHome}
             onClick={onClose}
             aria-label={t("provider.portal.mainSite")}
-            className="flex min-h-10 items-center gap-2.5 rounded-lg px-2 text-[12.5px] font-medium text-ink-600 transition-colors hover:bg-paper-muted hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+            className="flex min-h-11 items-center gap-2.5 rounded-lg px-2 text-[12.5px] font-medium text-ink-600 transition-colors hover:bg-paper-muted hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
           >
             <Home size={17} strokeWidth={1.75} aria-hidden="true" />
             <span className="truncate">{t("provider.portal.mainSite")}</span>
@@ -356,7 +364,7 @@ export default function DashboardSidebar({
                 to={resolvedHelpTo}
                 onClick={onClose}
                 aria-label={t("provider.topbar.helpGuide")}
-                className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-paper-muted hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                className="flex h-11 w-11 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-paper-muted hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
               >
                 <HelpCircle size={17} strokeWidth={1.75} aria-hidden="true" />
               </NavLink>
@@ -370,15 +378,15 @@ export default function DashboardSidebar({
                   onLogOut();
                 }}
                 aria-label={t("client.sidebar.logout")}
-                className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-paper-muted hover:text-rose-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                className="flex h-11 w-11 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-paper-muted hover:text-rose-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
               >
                 <LogOut size={17} strokeWidth={1.75} aria-hidden="true" />
               </button>
             )}
 
             <div className="ms-auto flex items-center gap-0.5">
-              <ThemeToggle compact />
               <LanguageSwitcher compact />
+              <ThemeToggle compact />
             </div>
           </div>
         </div>

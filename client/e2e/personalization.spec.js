@@ -64,13 +64,12 @@ test.describe("signed-in experience", () => {
     await expectNoHorizontalScroll(page);
   });
 
-  test("dashboard has a link back to the main site", async ({ page }) => {
+  test("dashboard has a Home link back to the signed-in home", async ({ page }) => {
     await page.goto("/dashboard");
 
-    await expect(
-      page.getByRole("link", { name: /back to main site/i }).first(),
-    ).toBeVisible();
-    await page.getByRole("link", { name: /back to main site/i }).first().click();
+    const homeLink = page.locator('header a[href="/"]').first();
+    await expect(homeLink).toBeVisible();
+    await homeLink.click();
 
     await expect(page).toHaveURL(/\/$/);
     await expect(
@@ -84,18 +83,34 @@ test.describe("provider dashboard", () => {
     await installApiMocks(page, { role: "provider" });
   });
 
-  test("provider portal has a link back to the main site", async ({ page }) => {
+  test("provider portal has a Home link back to the signed-in home", async ({ page }) => {
     await page.goto("/dashboard");
 
-    const homeLink = page
-      .getByRole("link", { name: /back to main site/i })
-      .first();
+    const homeLink = page.locator('header a[href="/"]').first();
     await expect(homeLink).toBeVisible();
     await homeLink.click();
 
     await expect(page).toHaveURL(/\/$/);
     await expect(
       page.getByRole("heading", { level: 1, name: /pia/i }),
+    ).toBeVisible();
+  });
+
+  test("provider Home from profile opens home with a contextual back link", async ({
+    page,
+  }) => {
+    await page.goto("/dashboard/profile");
+
+    const homeLink = page.locator('header a[href="/"]').first();
+    await expect(homeLink).toBeVisible();
+    await homeLink.click();
+
+    await expect(page).toHaveURL(/\/$/);
+    await expect(
+      page.getByRole("heading", { level: 1, name: /pia/i }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /back to profile/i }),
     ).toBeVisible();
   });
 

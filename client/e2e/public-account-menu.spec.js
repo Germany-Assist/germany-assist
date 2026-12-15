@@ -1,0 +1,216 @@
+import { test, expect } from "@playwright/test";
+import {
+  installApiMocks,
+  expectNoHorizontalScroll,
+} from "./support/mocks.js";
+
+const accountTrigger = (page) =>
+  page.locator('button[aria-haspopup="menu"]').first();
+
+async function openAccountMenu(page) {
+  const trigger = page.getByRole("button", { name: /open account menu/i });
+  await expect(trigger).toBeVisible();
+  await expect(trigger).toHaveAttribute("aria-haspopup", "menu");
+  await trigger.click();
+  const menu = page.getByRole("menu", { name: /account menu/i });
+  await expect(menu).toBeVisible();
+  return menu;
+}
+
+test.describe("public account menu", () => {
+  test.beforeEach(async ({ page }) => {
+    await installApiMocks(page, { role: "client" });
+  });
+
+  test("signed-in client sees explicit account menu with expected actions", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const trigger = accountTrigger(page);
+    await expect(trigger).toHaveAccessibleName(/open account menu/i);
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(
+      page.getByRole("link", { name: /^back to (profile|dashboard)$/i }),
+    ).toHaveCount(0);
+
+    const menu = await openAccountMenu(page);
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+
+    const profileItem = menu.getByRole("menuitem", { name: /^profile$/i });
+    const dashboardItem = menu.getByRole("menuitem", {
+      name: /^dashboard$/i,
+    });
+    const homeItem = menu.getByRole("menuitem", { name: /^home$/i });
+    const signOutItem = menu.getByRole("menuitem", { name: /^sign out$/i });
+
+    await expect(profileItem).toBeVisible();
+    await expect(profileItem).toHaveAttribute("href", "/dashboard/profile");
+    await expect(dashboardItem).toBeVisible();
+    await expect(dashboardItem).toHaveAttribute("href", "/dashboard");
+    await expect(homeItem).toBeVisible();
+    await expect(homeItem).toHaveAttribute("href", "/");
+    await expect(signOutItem).toBeVisible();
+    await expect(profileItem).toBeFocused();
+  });
+
+  test("Escape closes the menu and returns focus to the trigger", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const menu = await openAccountMenu(page);
+    await expect(menu).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await expect(accountTrigger(page)).toBeFocused();
+    await expect(accountTrigger(page)).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+  });
+
+  test("keyboard arrows, Home and End move through menu items", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const menu = await openAccountMenu(page);
+    const items = menu.getByRole("menuitem");
+    await expect(items).toHaveCount(4);
+    await expect(items.nth(0)).toBeFocused();
+
+    await page.keyboard.press("ArrowDown");
+    await expect(items.nth(1)).toBeFocused();
+    await page.keyboard.press("End");
+    await expect(items.nth(3)).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(items.nth(0)).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await expect(items.nth(3)).toBeFocused();
+    await page.keyboard.press("Home");
+    await expect(items.nth(0)).toBeFocused();
+  });
+
+  test("clicking Profile navigates to /dashboard/profile", async ({ page }) => {
+    await page.goto("/");
+
+    const menu = await openAccountMenu(page);
+    await menu.getByRole("menuitem", { name: /^profile$/i }).click();
+    await expect(page).toHaveURL(/\/dashboard\/profile$/);
+  });
+
+  test("outside click closes the menu", async ({ page }) => {
+    await page.goto("/");
+
+    const menu = await openAccountMenu(page);
+    await expect(menu).toBeVisible();
+
+    const viewport = page.viewportSize();
+    await page.mouse.click(8, Math.round((viewport?.height || 720) * 0.75));
+    await expect(menu).toBeHidden();
+    await expect(accountTrigger(page)).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+  });
+
+  test("account menu fits a 320px viewport without horizontal scroll", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.goto("/");
+
+    const menu = await openAccountMenu(page);
+    await expect(menu).toBeVisible();
+    await expectNoHorizontalScroll(page);
+
+    const box = await menu.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(320);
+  });
+
+  test("Sign out clears the session and returns to home", async ({ page }) => {
+    await page.goto("/");
+
+    const menu = await openAccountMenu(page);
+    await menu.getByRole("menuitem", { name: /^sign out$/i }).click();
+
+    await expect(page).toHaveURL(/\/$/);
+    await expect(
+      page.locator('button[aria-haspopup="menu"]'),
+    ).toHaveCount(0);
+  });
+});
+
+test.describe("provider account menu", () => {
+  test.beforeEach(async ({ page }) => {
+    await installApiMocks(page, { role: "provider" });
+  });
+
+  test("provider account menu opens the provider profile", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const menu = await openAccountMenu(page);
+    const profileItem = menu.getByRole("menuitem", { name: /^profile$/i });
+    await expect(profileItem).toHaveAttribute("href", "/dashboard/profile");
+
+    await profileItem.click();
+    await expect(page).toHaveURL(/\/dashboard\/profile$/);
+    await expect(
+      page.getByRole("heading", { name: /my profile/i }),
+    ).toBeVisible();
+  });
+});
+
+test.describe("contextual return link on home", () => {
+  // The portal Home links are owned by the dashboard-shell change and expose
+  // the accessible name "Home" while passing state.from = current path.
+  test.beforeEach(async ({ page }) => {
+    await installApiMocks(page, { role: "provider" });
+  });
+
+  test("portal Home from profile shows Back to profile and returns", async ({
+    page,
+  }) => {
+    await page.goto("/dashboard/profile");
+    await expect(
+      page.getByRole("heading", { name: /my profile/i }),
+    ).toBeVisible();
+
+    const homeLink = page.locator('header a[href="/"]').first();
+    await expect(homeLink).toBeVisible();
+    await homeLink.click();
+
+    await expect(page).toHaveURL(/\/$/);
+    const backLink = page.getByRole("link", { name: /back to profile/i });
+    await expect(backLink).toBeVisible();
+    await expect(backLink).toHaveAttribute("href", "/dashboard/profile");
+    await expectNoHorizontalScroll(page);
+
+    await backLink.click();
+    await expect(page).toHaveURL(/\/dashboard\/profile$/);
+  });
+
+  test("portal Home from dashboard shows Back to dashboard", async ({
+    page,
+  }) => {
+    await page.goto("/dashboard");
+
+    const homeLink = page.locator('header a[href="/"]').first();
+    await expect(homeLink).toBeVisible();
+    await homeLink.click();
+
+    await expect(page).toHaveURL(/\/$/);
+    const backLink = page.getByRole("link", { name: /back to dashboard/i });
+    await expect(backLink).toBeVisible();
+    await expect(backLink).toHaveAttribute("href", "/dashboard");
+
+    await backLink.click();
+    await expect(page).toHaveURL(/\/dashboard$/);
+  });
+});

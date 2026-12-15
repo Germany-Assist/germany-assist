@@ -253,7 +253,7 @@ export default function ProviderProfilePage() {
                 style={{
                   height: "128px",
                   background:
-                    "linear-gradient(120deg, rgb(var(--ink-900) / 0.16), rgba(160, 160, 160,0.24))",
+                    "linear-gradient(120deg, rgb(var(--ink-900) / 0.16), rgb(var(--ink-400) / 0.24))",
                 }}
               />
               <div style={{ padding: "0 20px 20px" }}>

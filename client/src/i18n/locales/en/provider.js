@@ -6,7 +6,7 @@ const messages = {
   "provider.portal.openNav": "Open navigation menu",
   "provider.portal.expandSidebar": "Expand sidebar",
   "provider.portal.collapseSidebar": "Collapse sidebar",
-  "provider.portal.mainSite": "Main site",
+  "provider.portal.mainSite": "Home",
   "provider.portal.verificationAction": "Verification action needed",
 
   "provider.role.serviceProvider": "Service Provider",
@@ -32,7 +32,7 @@ const messages = {
   "provider.topbar.orderDetails": "Order details",
   "provider.topbar.editService": "Edit service",
   "provider.topbar.newService": "New service",
-  "provider.topbar.backToMain": "Back to main site",
+  "provider.topbar.backToMain": "Home",
   "provider.topbar.openNotifications": "Open notifications",
   "provider.topbar.openMessages": "Open messages",
   "provider.topbar.helpGuide": "Help & Guide",
@@ -739,7 +739,10 @@ const messages = {
   // Profile
   "provider.profile.title": "My Profile",
   "provider.profile.subtitle":
-    "This is what clients see before they order. A complete profile builds trust.",
+    "Manage your public profile and private business details. Clients see your name, bio, badges and services.",
+  "provider.profile.viewPublic": "View public profile",
+  "provider.profile.privateDetails":
+    "Private business details — not shown publicly",
   "provider.profile.share": "Share profile",
   "provider.profile.edit": "Edit profile",
   "provider.profile.loading": "Loading your profile…",
@@ -1121,18 +1124,18 @@ const messages = {
   "provider.docs.finance.note":
     "The wallet summary, transactions, withdrawals and payout settings load independently: if one section fails, the others stay usable and the failed section shows its error with a try-again action. A withdrawal can be cancelled while its status is still requested; cancelling asks for confirmation first.",
 
-  "provider.docs.profile.title": "Complete your public profile",
+  "provider.docs.profile.title": "Complete your profile",
   "provider.docs.profile.summary":
-    "Clients see this page before they book, so keep the business details current.",
+    "Clients see the public part of this page before they book, so keep your bio and business details current and use View public profile to preview it.",
   "provider.docs.profile.s1Title": "Edit the essentials.",
   "provider.docs.profile.s1Text":
-    "Select Edit profile, add or change your profile photo, and update display name, bio, business email, phone and provider type. The business email is shown publicly for business contact and is separate from the email you sign in with; change the login email only through account settings. Clearing an optional field removes it from your public profile.",
+    "Select Edit profile, add or change your profile photo, and update display name, bio, provider type, business email and phone. Business email and phone are private business details and are not shown on your public profile; the business email is separate from the email you sign in with, which you can change only through account settings. Clearing an optional public field removes it from your public profile.",
   "provider.docs.profile.s2Title": "Complete the legal entity.",
   "provider.docs.profile.s2Text":
-    "Add registered legal name, registration number, VAT ID, city, country, timezone and registered address. The timezone is the same shared preference used in Settings → Language & Region; saving it on either page updates both, and a custom IANA timezone stays selected until you change it.",
-  "provider.docs.profile.s3Title": "Share and check completeness.",
+    "Add registered legal name, registration number, VAT ID, city, country, timezone and registered address. The legal entity fields are private business details and are not shown publicly; city, country and timezone appear on your public profile. The timezone is the same shared preference used in Settings → Language & Region; saving it on either page updates both, and a custom IANA timezone stays selected until you change it.",
+  "provider.docs.profile.s3Title": "Preview, share and check completeness.",
   "provider.docs.profile.s3Text":
-    "Share profile copies your public link. The completeness checklist shows what is still missing.",
+    "View public profile opens the public page clients see. Share profile copies your public link. The completeness checklist shows what is still missing.",
   "provider.docs.profile.note":
     "Only the owner account can save profile changes; team representatives can view the profile. Clearing the timezone field does not erase the saved custom timezone.",
 
@@ -1147,7 +1150,7 @@ const messages = {
     "Six switches filter your provider alerts: disputes, orders, payouts, verification, client messages and badge updates. Turning a type off stops new provider notifications and emails of that type; existing alerts stay in your feed.",
   "provider.docs.settings.s3Title": "Set payout details and region.",
   "provider.docs.settings.s3Text":
-    "Save account holder, bank and IBAN under Payment & Billing; set interface language and timezone under Language & Region. The timezone is shared with your Profile. On a device with no saved language choice, signing in applies the language saved in Settings; an explicit language chosen in the switcher is kept, and saving the region form stores the current language to your account. Your login email is read-only here; edit the public business email on Profile.",
+    "Save account holder, bank and IBAN under Payment & Billing; set interface language and timezone under Language & Region. The timezone is shared with your Profile. On a device with no saved language choice, signing in applies the language saved in Settings; an explicit language chosen in the switcher is kept, and saving the region form stores the current language to your account. Your login email is read-only here; edit the business email on Profile.",
   // Timelines
   "provider.workspace.timelines": "Timelines",
   "provider.workspace.timelinesHint":

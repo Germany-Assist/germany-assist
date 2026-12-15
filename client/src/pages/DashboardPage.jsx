@@ -15,6 +15,11 @@ import {
   fetchClientOrders,
   fetchClientWallet,
 } from "../api/clientUserApis";
+import { prefetchHomePage } from "../utils/routePrefetch";
+
+const warmHome = () => {
+  prefetchHomePage().catch(() => {});
+};
 
 export default function DashboardPage() {
   const t = useT();
@@ -137,7 +142,7 @@ export default function DashboardPage() {
               aria-label={t("client.dashboard.openMenu")}
               aria-expanded={mobileOpen}
               aria-controls="dashboard-sidebar"
-              className="flex h-11 w-11 items-center justify-center rounded-xl text-ink-600 hover:bg-ink-100 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 lg:hidden"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-600 hover:bg-ink-100 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 lg:hidden"
             >
               <Menu size={22} aria-hidden="true" />
             </button>
@@ -192,17 +197,20 @@ export default function DashboardPage() {
               </div>
             )}
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-1.5">
               <LanguageSwitcher compact className="hidden sm:inline-flex" />
               <ThemeToggle compact />
               <Link
                 to="/"
+                state={{ from: `${location.pathname}${location.search}` }}
+                onMouseEnter={warmHome}
+                onFocus={warmHome}
                 aria-label={t("client.dashboard.backToSite")}
                 title={t("client.dashboard.backToSite")}
-                className="flex min-h-11 items-center gap-2 rounded-xl px-2 text-ink-600 hover:bg-ink-100 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-2 text-ink-600 hover:bg-ink-100 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 sm:justify-start sm:px-3"
               >
                 <Home size={19} aria-hidden="true" />
-                <span className="hidden text-sm font-semibold xl:inline">
+                <span className="hidden text-sm font-semibold sm:inline">
                   {t("client.dashboard.mainSite")}
                 </span>
               </Link>
@@ -216,7 +224,7 @@ export default function DashboardPage() {
                         })
                       : t("client.notifications.title")
                   }
-                  className="relative flex h-11 w-11 items-center justify-center rounded-xl text-ink-500 hover:bg-ink-100 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                  className="relative flex h-11 w-11 items-center justify-center rounded-full text-ink-500 hover:bg-ink-100 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                 >
                   <Bell size={20} aria-hidden="true" />
                   {Number(profile.unReadNotifications) > 0 && (
@@ -232,7 +240,7 @@ export default function DashboardPage() {
                 to={profileRoute}
                 aria-label={t("client.dashboard.openProfile")}
                 className={cx(
-                  "flex min-h-11 items-center gap-2 rounded-xl px-1.5 py-1 text-left hover:bg-ink-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900",
+                  "flex min-h-11 items-center gap-2 rounded-full px-1.5 py-1 text-left hover:bg-ink-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900",
                 )}
               >
                 <Avatar src={profile.image} name={displayName} size="sm" />
