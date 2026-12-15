@@ -37,6 +37,7 @@
           "url": "https://github.com/Germany-Assist"
         }
       ],
+      "commit": "0fc48e1",
       "sourceLinks": [
         {
           "label": "Profile dashboard",
@@ -96,6 +97,7 @@
           "url": "https://github.com/Germany-Assist"
         }
       ],
+      "commit": "0fc48e1",
       "sourceLinks": [
         {
           "label": "Provider topbar",
@@ -162,6 +164,7 @@
           "url": "https://github.com/Germany-Assist"
         }
       ],
+      "commit": "0fc48e1",
       "sourceLinks": [
         {
           "label": "App route fallback, title and focus handling",
