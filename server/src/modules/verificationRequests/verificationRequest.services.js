@@ -250,10 +250,21 @@ async function updateProvider({
     providerId,
     filters,
   );
+  const normalizedCredential = normalizeCredentialKey(
+    type,
+    unhashedRelatedId,
+    credentialKey,
+  );
 
-  const target = (exist || []).find(
+  const adminRequests = (exist || []).filter(
     (item) => item.status === "adminRequest",
   );
+  const target =
+    adminRequests.find(
+      (item) => item.credentialKey === normalizedCredential,
+    ) ||
+    adminRequests.find((item) => !item.credentialKey) ||
+    adminRequests[0];
   if (!target)
     throw new AppError(
       409,
@@ -265,11 +276,7 @@ async function updateProvider({
     target.id,
     {
       status: "pending",
-      credentialKey: normalizeCredentialKey(
-        type,
-        unhashedRelatedId,
-        credentialKey,
-      ),
+      credentialKey: normalizedCredential,
       adminNote: null,
       isPrimary: true,
     },
@@ -293,7 +300,7 @@ async function updateProvider({
       ),
   );
 
-  return { message: "Create request service - not implemented" };
+  return { message: "Verification request updated" };
 }
 
 // ================== Admin ==================

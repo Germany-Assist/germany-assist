@@ -579,27 +579,30 @@ export default function MyEvents() {
                   >
                     {t("provider.common.details")}
                   </Button>
-                  {event.canManage && (
+                  {event.canManage &&
+                    !["cancelled", "archived"].includes(event.status) && (
+                      <Button
+                        variant="secondary"
+                        icon={Pencil}
+                        onClick={() => startEdit(event)}
+                        style={{ padding: "5px 10px", fontSize: "11px" }}
+                      >
+                        {t("provider.events.edit", "Edit")}
+                      </Button>
+                    )}
+                  {!event.canManage && (
                     <Button
-                      variant="secondary"
-                      icon={Pencil}
-                      onClick={() => startEdit(event)}
+                      variant="ghost"
+                      icon={ExternalLink}
+                      onClick={() => setRegisterEvent(event)}
+                      disabled={event.registrationOpen === false}
                       style={{ padding: "5px 10px", fontSize: "11px" }}
                     >
-                      {t("provider.events.edit", "Edit")}
+                      {event.registrationOpen === false
+                        ? t("provider.events.closed")
+                        : t("provider.events.register")}
                     </Button>
                   )}
-                  <Button
-                    variant="ghost"
-                    icon={ExternalLink}
-                    onClick={() => setRegisterEvent(event)}
-                    disabled={event.registrationOpen === false}
-                    style={{ padding: "5px 10px", fontSize: "11px" }}
-                  >
-                    {event.registrationOpen === false
-                      ? t("provider.events.closed")
-                      : t("provider.events.register")}
-                  </Button>
                   {statusActionsFor(event).map((item) => {
                     const Icon = item.icon;
                     return (
@@ -731,18 +734,19 @@ export default function MyEvents() {
                 justifyContent: "flex-end",
               }}
             >
-              {detail.canManage && (
-                <Button
-                  variant="secondary"
-                  icon={Pencil}
-                  onClick={() => {
-                    startEdit(detail);
-                    setDetail(null);
-                  }}
-                >
-                  {t("provider.events.edit", "Edit")}
-                </Button>
-              )}
+              {detail.canManage &&
+                !["cancelled", "archived"].includes(detail.status) && (
+                  <Button
+                    variant="secondary"
+                    icon={Pencil}
+                    onClick={() => {
+                      startEdit(detail);
+                      setDetail(null);
+                    }}
+                  >
+                    {t("provider.events.edit", "Edit")}
+                  </Button>
+                )}
               {statusActionsFor(detail).map((item) => {
                 const Icon = item.icon;
                 return (
@@ -758,19 +762,21 @@ export default function MyEvents() {
                   </Button>
                 );
               })}
-              <Button
-                variant="primary"
-                icon={ExternalLink}
-                onClick={() => {
-                  setRegisterEvent(detail);
-                  setDetail(null);
-                }}
-                disabled={detail.registrationOpen === false}
-              >
-                {detail.registrationOpen === false
-                  ? t("provider.events.registrationClosed")
-                  : t("provider.events.registerEvent")}
-              </Button>
+              {!detail.canManage && (
+                <Button
+                  variant="primary"
+                  icon={ExternalLink}
+                  onClick={() => {
+                    setRegisterEvent(detail);
+                    setDetail(null);
+                  }}
+                  disabled={detail.registrationOpen === false}
+                >
+                  {detail.registrationOpen === false
+                    ? t("provider.events.registrationClosed")
+                    : t("provider.events.registerEvent")}
+                </Button>
+              )}
             </div>
           </div>
         )}
@@ -1174,7 +1180,7 @@ export default function MyEvents() {
         event={registerEvent}
         open={Boolean(registerEvent)}
         onClose={() => setRegisterEvent(null)}
-        onRegistered={load}
+        onRegistered={() => load(page, tab)}
       />
     </div>
   );

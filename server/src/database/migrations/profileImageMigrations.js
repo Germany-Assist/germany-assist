@@ -20,6 +20,16 @@ export async function applyProfileImageMigrations() {
         AND size < 5242880`,
   );
 
+  // Verification uploads advertise 5 MB in the portal; keep both document and
+  // image constraints aligned instead of the legacy 3 MB seed values.
+  await sequelize.query(
+    `UPDATE asset_types
+        SET size = 5242880,
+            updated_at = NOW()
+      WHERE key IN ('verificationDocument', 'verificationImage')
+        AND size < 5242880`,
+  );
+
   await sequelize.query(`
     WITH uploads AS (
       SELECT user_id, name, MAX(id) AS max_id

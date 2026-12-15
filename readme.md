@@ -391,9 +391,11 @@ also printed by the seed script.
 
 1. Open **Clients** (`/dashboard/clients`).
 2. Copy your personal signup link or QR code.
-3. Send an email invitation from the page.
-4. Track invited, accepted and pending clients.
-5. Revoke or regenerate the link at any time.
+3. Select **Create invite links** to create personal links for up to 20 email
+   addresses. Links are not emailed automatically — copy and share them
+   yourself.
+4. Track created, accepted, pending and revoked invites.
+5. Revoke or regenerate a link at any time; a revoked email can be invited again.
 
 ### 4.9 Events and recordings
 
@@ -410,9 +412,11 @@ also printed by the seed script.
 
 1. Open **Finance** (`/dashboard/finance`).
 2. Review available balance, pending earnings and monthly revenue.
-3. Browse transactions and filter by status.
-4. Press **Request withdrawal** (minimum €50, amount cannot exceed available).
-5. Choose the payout destination.
+3. Browse transactions, print a receipt per row or export the history as CSV.
+4. Press **Withdraw Funds** (minimum €50, amount cannot exceed available) from
+   the owner account.
+5. The destination comes from the saved payout account in **Settings → Payment
+   & Billing**.
 6. Track requested, processing, paid and cancelled withdrawals.
 7. Admins mark withdrawals paid after the bank transfer.
 

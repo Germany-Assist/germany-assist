@@ -98,6 +98,8 @@ export default function Finance() {
     const requestId = ++loadRequestRef.current;
     txRequestRef.current += 1;
     withdrawalRequestRef.current += 1;
+    setTxLoading(false);
+    setWithdrawalLoading(false);
     setLoading(true);
     setError("");
     try {
@@ -178,16 +180,18 @@ export default function Finance() {
     }
   };
 
-  const hasPayoutMethod = Boolean(
-    payoutMethod?.holder?.trim() && payoutMethod?.iban?.trim(),
-  );
+  const payoutHolder = String(payoutMethod?.holder ?? "").trim();
+  const payoutIban = String(payoutMethod?.iban ?? "").trim();
+  const hasPayoutMethod = Boolean(payoutHolder && payoutIban);
   const destination = hasPayoutMethod
-    ? `${payoutMethod.holder} · ${payoutMethod.bank || t("provider.common.bank")} · ••••${String(
-        payoutMethod.iban,
-      )
+    ? `${payoutHolder} · ${String(payoutMethod.bank || "").trim() || t("provider.common.bank")} · ••••${payoutIban
         .replace(/\s+/g, "")
         .slice(-4)}`
     : "";
+  const canWithdraw =
+    Boolean(summary?.available) &&
+    Number(summary.available) >= 50 &&
+    hasPayoutMethod;
 
   const validateAmount = (value) => {
     if (!String(value).trim()) return t("provider.finance.amountRequired");
@@ -247,7 +251,12 @@ export default function Finance() {
       await cancelWithdrawal(cancelTarget.id);
       showSnack(t("provider.finance.withdrawalCancelled"));
       setCancelTarget(null);
-      await loadWithdrawalsPage(withdrawalMeta.page);
+      await Promise.all([
+        loadWithdrawalsPage(withdrawalMeta.page),
+        getFinanceSummary()
+          .then((nextSummary) => setSummary(nextSummary))
+          .catch(() => {}),
+      ]);
     } catch (err) {
       setCancelError(errorText(err, t));
     } finally {
@@ -393,7 +402,7 @@ export default function Finance() {
             <Button
               icon={ArrowDownToLine}
               onClick={openWithdraw}
-              disabled={!summary?.available || !hasPayoutMethod}
+              disabled={!canWithdraw}
             >
               {t("provider.finance.withdraw")}
             </Button>
@@ -590,7 +599,7 @@ export default function Finance() {
           {
             value: "withdrawals",
             label: t("provider.finance.withdrawals"),
-            count: withdrawals.length,
+            count: withdrawalMeta.total ?? withdrawals.length,
           },
         ]}
         value={tab}
@@ -724,11 +733,7 @@ export default function Finance() {
                         >
                           <Badge
                             tone={
-                              transaction.status === "paid"
-                                ? "green"
-                                : transaction.status === "processing"
-                                  ? "blue"
-                                  : "warn"
+                              withdrawalTone[transaction.status] || "warn"
                             }
                           >
                             {t(statusKey(transaction.status))}
@@ -780,11 +785,7 @@ export default function Finance() {
                       </div>
                       <Badge
                         tone={
-                          transaction.status === "paid"
-                            ? "green"
-                            : transaction.status === "processing"
-                              ? "blue"
-                              : "warn"
+                          withdrawalTone[transaction.status] || "warn"
                         }
                       >
                         {t(statusKey(transaction.status))}
@@ -1091,7 +1092,9 @@ export default function Finance() {
 
       <Modal
         open={withdrawOpen}
-        onClose={() => setWithdrawOpen(false)}
+        onClose={() => {
+          if (!saving) setWithdrawOpen(false);
+        }}
         title={t("provider.finance.withdrawTitle")}
         subtitle={t("provider.finance.withdrawSubtitle", {
           amount: money(summary?.available),
@@ -1218,7 +1221,7 @@ export default function Finance() {
             icon={ArrowDownToLine}
             loading={saving}
             onClick={submitWithdrawal}
-            disabled={!hasPayoutMethod}
+            disabled={!hasPayoutMethod || saving}
           >
             {t("provider.finance.confirm")}
           </Button>

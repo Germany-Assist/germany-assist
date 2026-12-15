@@ -395,6 +395,7 @@ export function Tabs({ items, value, onChange }) {
         <button
           key={item.value}
           type="button"
+          aria-pressed={value === item.value}
           className={`ga-tab ${value === item.value ? "active" : ""}`}
           onClick={() => onChange(item.value)}
         >
@@ -452,15 +453,15 @@ export function Input(props) {
   return <input className="ga-input" {...field} {...props} />;
 }
 
-export function Textarea(props) {
+export function Textarea({ style, ...props }) {
   const field = React.useContext(FieldContext);
   return (
     <textarea
       className="ga-input"
       rows={4}
-      style={{ resize: "vertical", ...props.style }}
       {...field}
       {...props}
+      style={{ resize: "vertical", ...style }}
     />
   );
 }

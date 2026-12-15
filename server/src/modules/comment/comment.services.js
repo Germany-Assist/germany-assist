@@ -38,7 +38,6 @@ async function canAccessPost(auth, postId) {
     model: db.Timeline,
     attributes: [],
     required: true,
-    where: { isArchived: { [Op.ne]: true } },
     include: [],
   };
 

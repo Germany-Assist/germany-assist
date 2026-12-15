@@ -230,9 +230,19 @@ export default function ServiceWorkspace() {
     const current = [];
     const previous = [];
     options.forEach((timeline) => {
-      const end = timeline.endDate
-        ? new Date(timeline.endDate).getTime()
-        : 0;
+      const endDate = timeline.endDate ? new Date(timeline.endDate) : null;
+      const end =
+        endDate && !Number.isNaN(endDate.getTime())
+          ? Date.UTC(
+              endDate.getUTCFullYear(),
+              endDate.getUTCMonth(),
+              endDate.getUTCDate(),
+              23,
+              59,
+              59,
+              999,
+            )
+          : 0;
       if (timeline.isArchived || (end && end < now)) previous.push(timeline);
       else current.push(timeline);
     });

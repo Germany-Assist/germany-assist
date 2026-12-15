@@ -41,7 +41,9 @@ export async function withdrawals(req, res, next) {
 
 export async function requestWithdrawal(req, res, next) {
   try {
-    await authUtil.checkRoleAndPermission(req.auth, PROVIDER_ROLES);
+    await authUtil.checkRoleAndPermission(req.auth, [
+      "service_provider_root",
+    ]);
     const withdrawal = await payoutService.requestWithdrawal(
       req.auth.relatedId,
       req.body,
@@ -54,7 +56,9 @@ export async function requestWithdrawal(req, res, next) {
 
 export async function cancelWithdrawal(req, res, next) {
   try {
-    await authUtil.checkRoleAndPermission(req.auth, PROVIDER_ROLES);
+    await authUtil.checkRoleAndPermission(req.auth, [
+      "service_provider_root",
+    ]);
     const withdrawal = await payoutService.cancelWithdrawal(
       req.auth.relatedId,
       hashIdUtil.hashIdDecode(req.params.id),

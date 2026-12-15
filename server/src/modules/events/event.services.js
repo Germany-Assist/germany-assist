@@ -487,6 +487,22 @@ export async function registerForEvent(eventId, payload = {}, authUser = null) {
     let userId = null;
 
     if (authUser?.id) {
+      const isProviderRole = [
+        "service_provider_root",
+        "service_provider_rep",
+      ].includes(authUser.role);
+      if (
+        isProviderRole &&
+        event.serviceProviderId &&
+        Number(authUser.relatedId) === Number(event.serviceProviderId)
+      ) {
+        throw new AppError(
+          409,
+          "You cannot register for your own event",
+          true,
+          "You cannot register for your own event",
+        );
+      }
       const user = await db.User.findByPk(authUser.id, { transaction });
       if (!user) {
         throw new AppError(404, "User not found", true, "User not found");

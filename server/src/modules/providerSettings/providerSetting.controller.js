@@ -5,10 +5,15 @@ const PROVIDER_ROLES = ["service_provider_root", "service_provider_rep"];
 
 export async function get(req, res, next) {
   try {
-    await authUtil.checkRoleAndPermission(req.auth, PROVIDER_ROLES);
-    res
-      .status(200)
-      .json(await settingsService.getSettings(req.auth.relatedId));
+    const user = await authUtil.checkRoleAndPermission(
+      req.auth,
+      PROVIDER_ROLES,
+    );
+    const settings = await settingsService.getSettings(req.auth.relatedId);
+    if (user.UserRole.role !== "service_provider_root") {
+      delete settings.payoutMethod;
+    }
+    res.status(200).json(settings);
   } catch (error) {
     next(error);
   }

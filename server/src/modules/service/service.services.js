@@ -18,6 +18,29 @@ import VariantRepository from "../variant/variant.repository.js";
 import qualityGateService from "../../services/qualityGate.service.js";
 import badgeService from "../../services/badge.service.js";
 import { normalizeSessions } from "../../utils/session.util.js";
+import { startOfUtcDay } from "../../utils/date.util.js";
+
+function parseRequirements(value) {
+  if (Array.isArray(value)) {
+    return value
+      .filter((item) => typeof item === "string" && item.trim() !== "")
+      .map((item) => item.trim());
+  }
+  if (typeof value !== "string") return [];
+  const trimmed = value.trim();
+  if (!trimmed) return [];
+  try {
+    const parsed = JSON.parse(trimmed);
+    if (Array.isArray(parsed)) {
+      return parsed
+        .filter((item) => typeof item === "string" && item.trim() !== "")
+        .map((item) => item.trim());
+    }
+  } catch {
+    // Plain text requirement list is stored as a single item.
+  }
+  return [trimmed];
+}
 
 const publicAttributes = [
   "id",
@@ -388,7 +411,7 @@ async function createService(req, transaction) {
     type: req.body.type,
     subcategoryId,
     deliveryMode: normalizeDeliveryMode(req.body.deliveryMode),
-    requirements: req.body.requirements,
+    requirements: parseRequirements(req.body.requirements),
     sessions:
       req.body.type === SERVICE_TYPES.oneTime
         ? parseSessions(req.body.sessions)
@@ -483,7 +506,10 @@ async function getAllServices(filters, authority) {
     if (filters.maxRating) where.rating[Op.lte] = filters.maxRating;
   }
   if (filters.id) where.id = filters.id;
-  if (filters.title) where.title = { [Op.iLike]: `%${filters.title}%` };
+  if (filters.title) {
+    const titleFilter = { [Op.iLike]: `%${filters.title}%` };
+    where[Op.or] = [{ title: titleFilter }, { description: titleFilter }];
+  }
   if (filters.type) where.type = filters.type;
   if (filters.serviceProvider && authority !== "serviceProvider")
     where.serviceProviderId = filters.serviceProvider;
@@ -600,7 +626,7 @@ async function getAllServices(filters, authority) {
   let counts;
   if (authority === "serviceProvider") {
     const countWhere = { serviceProviderId: filters.serviceProvider };
-    if (where.title) countWhere.title = where.title;
+    if (where[Op.or]) countWhere[Op.or] = where[Op.or];
     const countRows = await db.Service.findAll({
       attributes: ["status", "isPaused", [fn("COUNT", col("id")), "count"]],
       where: countWhere,
@@ -662,7 +688,10 @@ async function getServiceByIdPublic(id) {
       },
       {
         model: db.Timeline,
-        where: { isArchived: false, deadlineDate: { [Op.gte]: new Date() } },
+        where: {
+          isArchived: false,
+          deadlineDate: { [Op.gte]: startOfUtcDay(new Date()) },
+        },
         as: "timelines",
         required: false,
       },
@@ -942,7 +971,10 @@ async function updateService(serviceId, req, transaction) {
       req.body.deliveryMode === undefined
         ? service.deliveryMode
         : normalizeDeliveryMode(req.body.deliveryMode),
-    requirements: req.body.requirements,
+    requirements:
+      req.body.requirements === undefined
+        ? service.requirements
+        : parseRequirements(req.body.requirements),
     sessions: nextSessions,
     meetingLink: nextMeetingLink,
     status: nextStatus,
@@ -1250,6 +1282,14 @@ async function pauseResumeService(id, action, auth) {
     where: { id: serviceId, serviceProviderId: auth.relatedId },
   });
   if (!service) throw new AppError(400, "failed to find service");
+  if (service.status !== SERVICES_STATUS.approved) {
+    throw new AppError(
+      409,
+      "Only approved services can be paused or resumed",
+      true,
+      "Only approved services can be paused or resumed",
+    );
+  }
   service.isPaused = action === SERVICE_ACTIONS.PAUSE;
   await service.save();
   const event =

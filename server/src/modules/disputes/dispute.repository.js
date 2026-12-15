@@ -27,6 +27,14 @@ export async function findAll({ page = 1, limit = 20, filters }) {
         model: db.Order,
         attributes: ["id", "status", "stripePaymentIntentId"],
         required: false,
+        include: [
+          { model: db.Service, attributes: ["id", "title"], required: false },
+          {
+            model: db.User,
+            attributes: ["id", "firstName", "lastName", "email"],
+            required: false,
+          },
+        ],
       },
     ],
     limit: safeLimit,

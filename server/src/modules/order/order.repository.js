@@ -89,7 +89,7 @@ export async function getOrdersForSP(SPId, filters = {}) {
     },
   ];
   // filter: only disputed orders
-  if (filters.onlyDisputed) {
+  if (filters.onlyDisputed === true || filters.onlyDisputed === "true") {
     where["$Dispute.id$"] = { [Op.ne]: null };
   }
   // filter: specific dispute status

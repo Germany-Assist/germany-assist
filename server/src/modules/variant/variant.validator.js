@@ -1,6 +1,7 @@
 import { body } from "express-validator";
 
 export const variantValidator = [
+  body("serviceId").trim().notEmpty().withMessage("Service ID is required"),
   body("label").trim().isLength({ min: 3 }).withMessage("Label too short"),
   body("price").isFloat({ min: 1 }).withMessage("Min price is 1"),
   body("deliveryTime")

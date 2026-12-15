@@ -17,6 +17,7 @@ import {
   ESCROW_HOLD_DAYS,
 } from "../../configs/serverConfig.js";
 import { errorLogger } from "../../utils/loggers.js";
+import { endOfUtcDay } from "../../utils/date.util.js";
 
 const LIVE_ORDER_STATUSES = [
   "pending_acceptance",
@@ -127,7 +128,10 @@ export async function assertCanEnroll({
         "Timeline archived",
       );
     }
-    if (option.deadlineDate && new Date(option.deadlineDate) < new Date()) {
+    if (
+      option.deadlineDate &&
+      endOfUtcDay(option.deadlineDate) < new Date()
+    ) {
       throw new AppError(
         409,
         "Registration for this course has closed",
@@ -180,7 +184,7 @@ export async function assertCanEnroll({
 
 function enrollmentDeadline(type, option, purchasedAt = new Date()) {
   if (type === "timeline") {
-    return option.endDate ? new Date(option.endDate) : null;
+    return option.endDate ? endOfUtcDay(option.endDate) : null;
   }
   if (option.deliveryTime === null || option.deliveryTime === undefined) {
     return null;
@@ -367,6 +371,9 @@ export async function serviceProviderCloseOrder({
       status: "pending_completion",
       deliveredAt: now,
       reviewEndsAt: addDays(now, ESCROW_HOLD_DAYS),
+      cancellationRequestedAt: null,
+      cancellationRequestedBy: null,
+      cancellationReason: null,
     },
     { transaction },
   );

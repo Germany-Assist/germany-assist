@@ -223,7 +223,7 @@ export default function Profile() {
       return;
     }
     const email = String(form.email || "").trim();
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setFormError(
         t(
           "provider.profile.emailInvalid",
@@ -1159,10 +1159,11 @@ export default function Profile() {
               gap: "10px",
             }}
           >
-            <Field label={t("common.email")}>
+            <Field label={t("common.email")} required>
               <Input
                 type="email"
                 value={form.email}
+                required
                 onChange={(event) =>
                   setForm({ ...form, email: event.target.value })
                 }

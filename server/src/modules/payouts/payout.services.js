@@ -69,7 +69,7 @@ export async function getSummary(serviceProviderId) {
       where: { serviceProviderId, status: { [Op.in]: ["open", "in_review"] } },
     }),
     db.Service.count({
-      where: { serviceProviderId, status: "approved" },
+      where: { serviceProviderId, status: "approved", isPaused: false },
     }),
     db.Order.count({
       where: {

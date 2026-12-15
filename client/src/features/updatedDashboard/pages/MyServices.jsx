@@ -189,14 +189,14 @@ export default function MyServices() {
       rows = rows.filter((s) => s.status === "approved" && !s.isPaused);
     else if (tab === "paused") rows = rows.filter((s) => s.isPaused);
     else if (tab !== "all") rows = rows.filter((s) => s.status === tab);
-    if (search.trim()) {
-      const needle = search.trim().toLowerCase();
+    if (debouncedSearch) {
+      const needle = debouncedSearch.toLowerCase();
       rows = rows.filter((s) =>
         `${s.title} ${s.description || ""}`.toLowerCase().includes(needle),
       );
     }
     return rows;
-  }, [services, tab, search]);
+  }, [services, tab, debouncedSearch]);
 
   const needsVerification =
     provider?.type === "company" && !provider?.isVerified;

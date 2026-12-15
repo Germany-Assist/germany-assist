@@ -1662,6 +1662,23 @@ export async function installApiMocks(page, options = {}) {
 
     // Public catalogue and profiles
     if (path === "/service" && method === "GET") return routeList(route, serviceList);
+    if (path === "/serviceProvider/me/profile") {
+      return json(route, {
+        ...providerPublic,
+        email: profile.email,
+        phoneNumber: "+49 30 1234567",
+        legalName: "Pia Provider GmbH",
+        registrationNumber: "HRB 12345",
+        vatId: "DE123456789",
+        legalAddress: "Musterstraße 1",
+        city: "Berlin",
+        country: "Germany",
+        timezone: "Europe/Berlin",
+      });
+    }
+    if (path === "/serviceProvider/me/badges") {
+      return json(route, { data: [] });
+    }
     if (path === "/serviceProvider/7") return json(route, providerPublic);
     if (path.startsWith("/serviceProvider/")) {
       return json(route, providerPublic);
@@ -1982,6 +1999,9 @@ export async function installApiMocks(page, options = {}) {
         },
         meta: { page, limit, total: rows.length, totalPages },
       });
+    }
+    if (path === "/service/provider/services/srv_1" && method === "PUT") {
+      return json(route, { success: true, data: { id: "srv_1" } });
     }
     if (path === "/service/provider/services/srv_1") return json(route, providerService);
     if (path === "/service/provider/services/srv_timeline") {

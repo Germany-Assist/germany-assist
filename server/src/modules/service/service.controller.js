@@ -199,7 +199,7 @@ export async function pauseResumeService(req, res, next) {
     const { id } = req.params;
     const user = await authUtils.checkRoleAndPermission(
       req.auth,
-      ["service_provider_rep", "service_provider_root"],
+      ["service_provider_root"],
       true,
       "service",
       action,

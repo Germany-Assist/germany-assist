@@ -222,7 +222,7 @@ const messages = {
   "provider.messages.attachmentPreviewMany": "{count} Anhänge",
   "provider.messages.attach": "Datei anhängen",
   "provider.messages.attachHint":
-    "Bis zu {count} Dateien, je 5 MB. Bilder, PDFs und Dokumente werden unterstützt.",
+    "Bis zu {count} Dateien, je 5 MB. Unterstützt werden PDF, JPG, PNG und WebP.",
   "provider.messages.removeAttachment": "{name} entfernen",
   "provider.messages.tooManyFiles":
     "Du kannst bis zu {count} Dateien anhängen.",
@@ -347,7 +347,7 @@ const messages = {
   "provider.orderDetail.notFoundHeading":
     "Diese Bestellung konnte nicht geladen werden",
   "provider.orderDetail.notFoundText":
-    "Bestellung #{orderId} wurde in deinem Konto nicht gefunden oder der Bestell-Detail-Endpunkt des Dienstleisters ist auf diesem Server nicht verfügbar.",
+    "Bestellung #{orderId} wurde in deinem Konto nicht gefunden. Prüfe den Link oder kehre zu deinen Bestellungen zurück.",
   "provider.orderDetail.backToOrders": "Zurück zu den Bestellungen",
   "provider.orderDetail.title": "Bestellung #{orderId}",
   "provider.orderDetail.summary": "Bestellübersicht",
@@ -538,6 +538,8 @@ const messages = {
     "Ein neuer Einladungslink wurde erstellt. Der alte Link funktioniert nicht mehr.",
   "provider.clients.emailRequired":
     "Füge mindestens eine E-Mail-Adresse hinzu.",
+  "provider.clients.tooManyEmails":
+    "Du kannst gleichzeitig Links für bis zu 20 E-Mail-Adressen erstellen.",
   "provider.clients.invitesCreated":
     "Einladungen für {count} Empfänger erstellt.",
   "provider.clients.revokedToast": "Einladung widerrufen.",
@@ -651,7 +653,7 @@ const messages = {
 
   // Disputes
   "provider.disputes.subtitle":
-    "Echte Streitfälle gegen deine Bestellungen. Die Streitfall-API gibt keinen Kundennamen preis; er wird nur angezeigt, wenn die zugehörige Bestellung verfügbar ist.",
+    "Streitfälle gegen deine Bestellungen. Lies den Anspruch, antworte mit Nachweisen und verfolge die Entscheidung des Admins.",
   "provider.disputes.loading": "Streitfälle werden geladen…",
   "provider.disputes.emptyTitle": "Keine Streitfälle in dieser Ansicht",
   "provider.disputes.emptyText":
@@ -687,7 +689,7 @@ const messages = {
   "provider.disputes.sendResponse": "Antwort senden",
   "provider.disputes.attachmentsLabel": "Belege (optional)",
   "provider.disputes.attachmentsHint":
-    "Hänge bis zu {count} Bilder, Videos oder Dokumente an (max. 5 MB pro Datei).",
+    "Hänge bis zu {count} PDF-, JPG-, PNG- oder WebP-Dateien an (max. 5 MB pro Datei).",
   "provider.disputes.attach": "Medium anhängen",
   "provider.disputes.removeAttachment": "{name} entfernen",
   "provider.disputes.fileTooLarge": "{name} ist größer als 5 MB.",
@@ -849,12 +851,12 @@ const messages = {
   "provider.verification.emptyText":
     "Sobald du ein Identitätsdokument hochlädst, erscheint es hier mit seinem echten Prüfstatus.",
   "provider.verification.formatsInfo":
-    "Akzeptierte Formate: PDF, JPG oder PNG · maximal 5 MB. Die Verifizierungs-API stellt die Dokumentbezeichnung und den Status bereit, aber keinen separaten Dokumenttyp; die unten angezeigte Bezeichnung stammt daher aus dem hochgeladenen Asset.",
+    "Akzeptierte Formate: PDF, JPG oder PNG · maximal 5 MB pro Datei. Pro Antrag kannst du bis zu 10 Bilder und 10 Dokumente hochladen.",
   "provider.verification.replacementTitle": "Ersatzdokument senden",
   "provider.verification.uploadTitle":
     "Verifizierungsdokument einreichen",
   "provider.verification.uploadHint":
-    "Lade Identitäts- oder Kategorie-Dokumente hoch. Dateien werden als Multipart-Formulardaten gesendet.",
+    "Lade Identitäts- oder Kategorie-Dokumente hoch. Der Antragsstatus wird aktualisiert, sobald die Prüfung entschieden ist.",
   "provider.verification.typeLabel": "Verifizierungstyp",
   "provider.verification.relatedId": "Zugehörige Kategorie-ID",
   "provider.verification.relatedIdHint":
@@ -947,7 +949,7 @@ const messages = {
   "provider.settings.notAvailable": "Nicht verfügbar",
   "provider.settings.notEnabled": "Nicht aktiviert",
   "provider.settings.twoFactorUnavailable":
-    "Die Authenticator-Einrichtung ist auf diesem Server noch nicht verfügbar. Die Sicherheits-API des Dienstleisters stellt keine TOTP-Registrierung bereit, daher wird kein Schalter angezeigt. Dein Konto beansprucht keinen 2FA-Schutz.",
+    "Die Authenticator-Einrichtung ist gerade nicht verfügbar. Versuche es später erneut oder kontaktiere den Support.",
   "provider.settings.twoFactorEnabled":
     "Zwei-Faktor-Authentifizierung ist aktiviert ({method}).",
   "provider.settings.twoFactorEnabledNoMethod":
@@ -1606,6 +1608,97 @@ const messages = {
   "provider.disputes.resolution.buyerWon": "Kunde gewonnen",
   "provider.disputes.resolution.providerWon": "Anbieter gewonnen",
   "provider.disputes.resolution.cancelled": "Storniert",
+
+  "provider.docs.notifications.title": "Benachrichtigungen verfolgen",
+  "provider.docs.notifications.summary":
+    "Dein Benachrichtigungsfeed bündelt Bestell-, Streitfall-, Finanz-, Verifizierungs- und Plattformhinweise an einem Ort.",
+  "provider.docs.notifications.s1Title": "Ungelesene Hinweise lesen.",
+  "provider.docs.notifications.s1Text":
+    "Benachrichtigungen öffnet standardmäßig Ungelesen. Mit den Kategorie-Chips oder Filtern kombinierst du Lesestatus, Kategorie und Zeitraum. Der Kopf zeigt die aktuelle Anzahl ungelesener Hinweise.",
+  "provider.docs.notifications.s2Title": "Den zugehörigen Eintrag öffnen.",
+  "provider.docs.notifications.s2Text":
+    "Wähle eine Benachrichtigung, um sie als gelesen zu markieren und zu ihrer Bestellung, ihrem Service, Streitfall, ihrer Nachricht, Finanz- oder Verifizierungsseite zu springen. Klappe Details auf, wenn ein Hinweis weitere Felder enthält.",
+  "provider.docs.notifications.s3Title": "Lesestatus steuern.",
+  "provider.docs.notifications.s3Text":
+    "Mit der Brief-Schaltfläche auf einer Karte wechselt ein Hinweis zwischen gelesen und ungelesen; Alle als gelesen markieren leert alle ungelesenen Hinweise.",
+  "provider.docs.notifications.s4Title": "Wähle, welche Hinweise du erhältst.",
+  "provider.docs.notifications.s4Text":
+    "Einstellungen öffnet dieselben sechs Schalter wie die Einstellungsseite: Streitfälle, Bestellungen, Auszahlungen, Verifizierung, Kundennachrichten und Badge-Updates. Schaltest du einen Typ aus, entstehen keine neuen Hinweise dieses Typs; bestehende bleiben.",
+  "provider.docs.notifications.note":
+    "Das Badge in Sidebar und Topbar zählt ungelesene Hinweise; das Öffnen einer Benachrichtigung markiert sie als gelesen.",
+
+  "provider.docs.serviceConsole.title": "Den Service-Arbeitsbereich nutzen",
+  "provider.docs.serviceConsole.summary":
+    "Jedes Angebot hat eine Konsole mit Kennzahlen, eingeschriebenen Kunden, Optionen, Timelines und Bewertungen.",
+  "provider.docs.serviceConsole.s1Title": "Die Angebotskonsole öffnen.",
+  "provider.docs.serviceConsole.s1Text":
+    "Wähle in Meine Services bei einem Angebot Ansehen. Die Konsole zeigt Status, Vorschaubild, Einschreibungen, aktive Kunden, Umsatz und Bewertung.",
+  "provider.docs.serviceConsole.s2Title": "Mit eingeschriebenen Kunden arbeiten.",
+  "provider.docs.serviceConsole.s2Text":
+    "Suche Teilnehmende nach Name, E-Mail oder Bestellung, filtere nach Bestellstatus und blättere durch die Ergebnisse. Nachricht öffnet die Bestellunterhaltung, Bestellung öffnet die Bestelldetails.",
+  "provider.docs.serviceConsole.s3Title": "Optionen und Timelines verwalten.",
+  "provider.docs.serviceConsole.s3Text":
+    "Das Seitenpanel listet jedes Paket oder jede Kohorte mit der Einschreibungszahl. Kursangebote zeigen zusätzlich aktuelle und frühere Timelines und lassen dich eine Timeline erstellen sowie einen Timeline-Arbeitsbereich oder ein neues Update öffnen.",
+  "provider.docs.serviceConsole.s4Title": "Die Angebotsaktionen nutzen.",
+  "provider.docs.serviceConsole.s4Text":
+    "Bearbeiten aktualisiert das Angebot, Teilen kopiert den öffentlichen Link, Zur Prüfung einreichen schickt Entwürfe oder abgelehnte Angebote zur Prüfung, und das Inhaberkonto kann ein freigegebenes Angebot pausieren oder fortsetzen. Öffentliche Seite öffnet die Live-Seite, wenn sie online ist.",
+  "provider.docs.serviceConsole.note":
+    "Pausierte oder archivierte Angebote sind für Kunden nicht sichtbar; archivierte Angebote sind im Editor schreibgeschützt.",
+
+  "provider.docs.eventLibrary.title": "Die Event-Bibliothek durchsuchen",
+  "provider.docs.eventLibrary.summary":
+    "Vergangene Sitzungen bleiben in einer Bibliothek verfügbar, damit du Aufnahmen ansehen und ausstehende prüfen kannst.",
+  "provider.docs.eventLibrary.s1Title": "Vergangene Sitzungen öffnen.",
+  "provider.docs.eventLibrary.s1Text":
+    "Die Event-Bibliothek listet vergangene Events mit Datum, Host, Beschreibung und Aufnahmestatus. Mit den Seitensteuerungen kommst du zu älteren Sitzungen.",
+  "provider.docs.eventLibrary.s2Title": "Eine veröffentlichte Aufnahme ansehen.",
+  "provider.docs.eventLibrary.s2Text":
+    "Sobald ein Aufnahmelink veröffentlicht ist, öffnet Aufnahme öffnen ihn in einem neuen Tab. Bis dahin zeigt die Karte Aufnahme ausstehend.",
+  "provider.docs.eventLibrary.s3Title": "Zurück zu kommenden Events.",
+  "provider.docs.eventLibrary.s3Text":
+    "Kommende Events führt zurück zu Meine Events. Wähle Aktualisieren, um die aktuelle Seite neu zu laden, nachdem eine Aufnahme veröffentlicht wurde.",
+  "provider.docs.eventLibrary.note":
+    "Um eine Aufnahme für dein eigenes Event zu veröffentlichen, öffne Meine Events, bearbeite das Event und füge die Aufnahme-URL hinzu; stornierte und archivierte Events können nicht bearbeitet werden.",
+
+  "provider.docs.report.title": "Ein Problem melden",
+  "provider.docs.report.summary":
+    "Nutze das Support-Formular, wenn etwas nicht funktioniert oder du Hilfe vom Germany-Assist-Team brauchst.",
+  "provider.docs.report.s1Title": "Das Problem beschreiben.",
+  "provider.docs.report.s1Text":
+    "Öffne Problem melden oder Einstellungen → Problem melden, wähle eine Kategorie, ergänze einen kurzen Betreff und erkläre, was passiert ist.",
+  "provider.docs.report.s2Title": "Den Bericht senden.",
+  "provider.docs.report.s2Text":
+    "Der Bericht enthält automatisch die Seitenadresse, damit der Support den Bildschirm findet. Wähle Bericht senden und behalte die Bestätigung.",
+  "provider.docs.report.s3Title": "Support per E-Mail kontaktieren.",
+  "provider.docs.report.s3Text":
+    "Wenn du das Formular nicht nutzen kannst, listet die Seite die Support-E-Mail-Adressen, an die du direkt schreiben kannst.",
+  "provider.docs.report.note":
+    "Gib niemals Passwörter, Kartennummern oder vollständige Bankdaten in einem Support-Bericht an.",
+
+  "provider.docs.orders.s5Title": "Die Bestelldetailseite nutzen.",
+  "provider.docs.orders.s5Text":
+    "Öffne Details bei einer Bestellung, um Kunde, Paket oder Kohorte, Betrag, Fristen, Sitzungsplan, Meeting-Link und Streitfallstatus zu sehen. Kursbestellungen enthalten einen Link zum Kohorten-Arbeitsbereich; Nachricht öffnet die Bestellunterhaltung.",
+
+  "provider.docs.timeline.s4Title": "Mitglieder sehen und den Kohorten-Chat öffnen.",
+  "provider.docs.timeline.s4Text":
+    "Der Tab Mitglieder listet eingeschriebene Kunden mit Status, Zahlung und Links zum Nachrichten oder Öffnen ihrer Bestellung. Kohorten-Chat öffnet in Nachrichten die gemeinsame Unterhaltung für alle, die in dieser Timeline eingeschrieben sind.",
+
+  "provider.docs.finance.s4Title": "Wissen, welche Geldaktionen nur dem Inhaber zustehen.",
+  "provider.docs.finance.s4Text":
+    "Nur das Inhaberkonto des Dienstleisters kann Auszahlungsdaten ansehen und speichern sowie Auszahlungen anfordern und stornieren. Teammitglieder können weiterhin Finanzübersicht und Transaktionsverlauf ansehen.",
+
+  "provider.docs.profile.s4Title": "Badges und verifizierte Kategorien prüfen.",
+  "provider.docs.profile.s4Text":
+    "Das Profil zeigt deine aktiven Qualifikations- und Leistungs-Badges sowie die im Verifizierungszentrum freigegebenen Kategorien. Qualifikations-Badges werden automatisch vergeben, sobald der passende Nachweis freigegeben ist.",
+
+  "provider.docs.settings.s4Title": "Dein Passwort ändern.",
+  "provider.docs.settings.s4Text":
+    "Gib unter Konto & Sicherheit dein aktuelles Passwort ein, wähle ein neues Passwort mit mindestens 8 Zeichen inklusive Groß- und Kleinbuchstaben, Zahl und Sonderzeichen und bestätige es.",
+  "provider.docs.settings.s5Title": "Ein Problem aus den Einstellungen melden.",
+  "provider.docs.settings.s5Text":
+    "Der Abschnitt Problem melden öffnet dasselbe Support-Formular wie der Sidebar-Link und hängt die aktuelle Seitenadresse an den Bericht an.",
+  "provider.docs.settings.note":
+    "Nur das Inhaberkonto kann die Zwei-Faktor-Authentifizierung einrichten oder deaktivieren und Auszahlungsdaten ansehen oder ändern; Teammitglieder sehen schreibgeschützte Hinweise.",
 
 };
 

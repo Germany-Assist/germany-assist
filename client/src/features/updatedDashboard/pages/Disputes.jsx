@@ -49,7 +49,13 @@ const TABS = [
   { value: "open", labelKey: "provider.status.open" },
   { value: "in_review", labelKey: "provider.status.inReview" },
   { value: "resolved", labelKey: "provider.status.resolved" },
+  { value: "cancelled", labelKey: "provider.status.cancelled" },
 ];
+
+const disputeStatus = (dispute) =>
+  dispute?.status === "resolved" && dispute?.resolution === "cancelled"
+    ? "cancelled"
+    : dispute?.status;
 
 function statusKey(status) {
   return STATUS[status]?.labelKey || status || "provider.status.unknown";
@@ -225,7 +231,14 @@ export default function Disputes() {
     all: disputes.length,
     open: disputes.filter((item) => item.status === "open").length,
     in_review: disputes.filter((item) => item.status === "in_review").length,
-    resolved: disputes.filter((item) => item.status === "resolved").length,
+    resolved: disputes.filter(
+      (item) =>
+        item.status === "resolved" && item.resolution !== "cancelled",
+    ).length,
+    cancelled: disputes.filter(
+      (item) =>
+        item.status === "resolved" && item.resolution === "cancelled",
+    ).length,
   };
 
   const openResponse = (dispute) => {
@@ -348,6 +361,9 @@ export default function Disputes() {
         <div style={{ display: "grid", gap: "10px" }}>
           {filtered.map((dispute) => {
             const order = ordersById[String(dispute.orderId)];
+            const client = order?.client || dispute.client || null;
+            const serviceTitle = order?.serviceTitle || dispute.serviceTitle;
+            const displayStatus = disputeStatus(dispute);
             return (
               <Card key={dispute.id} style={{ padding: "14px 16px" }}>
                 <div style={{ display: "flex", gap: "10px", alignItems: "flex-start", flexWrap: "wrap" }}>
@@ -371,8 +387,8 @@ export default function Disputes() {
                       <span style={{ fontSize: "13px", fontWeight: 700 }}>
                         {dispute.reason || t("provider.disputes.fallback")}
                       </span>
-                      <Badge tone={STATUS[dispute.status]?.tone || "gray"}>
-                        {t(statusKey(dispute.status))}
+                      <Badge tone={STATUS[displayStatus]?.tone || "gray"}>
+                        {t(statusKey(displayStatus))}
                       </Badge>
                     </div>
                     <div style={{ fontSize: "11px", color: C.muted, marginTop: "2px" }}>
@@ -409,18 +425,18 @@ export default function Disputes() {
                       </div>
                       <div>
                         {t("provider.disputes.clientLabel")}{" "}
-                        {order?.client?.name ? (
+                        {client?.name ? (
                           <span style={{ color: C.text }}>
-                            {order.client.name}
-                            {order.client.email ? ` · ${order.client.email}` : ""}
+                            {client.name}
+                            {client.email ? ` · ${client.email}` : ""}
                           </span>
                         ) : (
                           t("provider.disputes.clientUnavailable")
                         )}
                       </div>
-                      {order?.serviceTitle && (
+                      {serviceTitle && (
                         <div>
-                          {t("provider.disputes.serviceLabel")} {order.serviceTitle}
+                          {t("provider.disputes.serviceLabel")} {serviceTitle}
                         </div>
                       )}
                       {dispute.resolution && (
@@ -428,6 +444,13 @@ export default function Disputes() {
                           {t("provider.disputes.resolutionLabel")}{" "}
                           <span style={{ color: C.text }}>
                             {disputeResolutionLabel(dispute.resolution, t)}
+                          </span>
+                        </div>
+                      )}
+                      {dispute.resolutionNote && (
+                        <div>
+                          <span style={{ color: C.text }}>
+                            {dispute.resolutionNote}
                           </span>
                         </div>
                       )}
@@ -466,7 +489,7 @@ export default function Disputes() {
                         {t("provider.disputes.orderButton")}
                       </Button>
                     </Link>
-                    {!["resolved", "cancelled"].includes(dispute.status) && (
+                    {!["resolved", "cancelled"].includes(displayStatus) && (
                       <Button
                         variant="primary"
                         icon={MessageSquare}

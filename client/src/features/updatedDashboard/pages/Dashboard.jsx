@@ -17,6 +17,7 @@ import {
   ChevronRight,
   Info,
   Award,
+  RefreshCw,
 } from "lucide-react";
 import { useProfile } from "../../../contexts/ProfileContext";
 import { useT } from "../../../i18n";
@@ -142,6 +143,7 @@ export default function Dashboard() {
   const [finance, setFinance] = useState(null);
   const [orders, setOrders] = useState([]);
   const [services, setServices] = useState([]);
+  const [serviceCounts, setServiceCounts] = useState(null);
   const [events, setEvents] = useState(null);
   const [badges, setBadges] = useState([]);
   const loadRequestRef = useRef(0);
@@ -162,7 +164,7 @@ export default function Dashboard() {
       getMyBadges(),
     ]);
     if (requestId !== loadRequestRef.current) return;
-    const errors = results.slice(0, 5).filter((r) => r.status === "rejected");
+    const errors = results.filter((r) => r.status === "rejected");
     setFinance(results[0].status === "fulfilled" ? results[0].value : null);
 
     // The default provider order feed excludes pending acceptance requests, so
@@ -180,6 +182,11 @@ export default function Dashboard() {
     setOrders([...orderMap.values()]);
     setServices(
       results[3].status === "fulfilled" ? results[3].value.data || [] : [],
+    );
+    setServiceCounts(
+      results[3].status === "fulfilled"
+        ? results[3].value.counts || null
+        : null,
     );
     setEvents(results[4].status === "fulfilled" ? results[4].value : null);
     setBadges(
@@ -205,11 +212,16 @@ export default function Dashboard() {
       hasOpenDispute(o) ||
       ["pending_acceptance", "active"].includes(o.status),
   );
-  const online = services.filter(
-    (s) => s.status === "approved" && !s.isPaused,
-  ).length;
-  const underReview = services.filter((s) => s.status === "pending").length;
-  const drafts = services.filter((s) => s.status === "draft").length;
+  const online =
+    serviceCounts?.approved ??
+    services.filter((s) => s.status === "approved" && !s.isPaused).length;
+  const underReview =
+    serviceCounts?.pending ??
+    services.filter((s) => s.status === "pending").length;
+  const drafts =
+    serviceCounts?.draft ??
+    services.filter((s) => s.status === "draft").length;
+  const totalServices = serviceCounts?.all ?? services.length;
   const totalActiveStudents =
     finance?.activeStudents ??
     services.reduce(
@@ -231,11 +243,21 @@ export default function Dashboard() {
         }
         subtitle={t("provider.dashboard.subtitle")}
         actions={
-          <Link to="/dashboard/services/new">
-            <Button icon={PlusCircle}>
-              {t("provider.dashboard.addService")}
+          <>
+            <Button
+              variant="secondary"
+              icon={RefreshCw}
+              loading={state.loading}
+              onClick={load}
+            >
+              {t("provider.common.refresh")}
             </Button>
-          </Link>
+            <Link to="/dashboard/services/new">
+              <Button icon={PlusCircle}>
+                {t("provider.dashboard.addService")}
+              </Button>
+            </Link>
+          </>
         }
       />
 
@@ -252,28 +274,28 @@ export default function Dashboard() {
       >
         <StatCard
           label={t("home.availableBalance")}
-          value={money(finance?.available ?? 0)}
+          value={finance ? money(finance.available ?? 0) : "—"}
           hint={t("home.readyToWithdraw")}
           icon={Wallet}
           tone={C.green}
         />
         <StatCard
           label={t("provider.stat.pendingEarnings")}
-          value={money(finance?.escrow ?? 0)}
+          value={finance ? money(finance.escrow ?? 0) : "—"}
           hint={t("provider.stat.inEscrowUntilDelivery")}
           icon={Clock}
           tone={C.warn}
         />
         <StatCard
           label={t("provider.stat.thisMonth")}
-          value={money(finance?.monthRevenue ?? 0)}
+          value={finance ? money(finance.monthRevenue ?? 0) : "—"}
           hint={t("provider.stat.releasedToWallet")}
           icon={TrendingUp}
           tone={C.blue}
         />
         <StatCard
           label={t("provider.dashboard.totalOrders", "Total orders")}
-          value={finance?.totalOrders ?? activeOrders}
+          value={finance?.totalOrders ?? "—"}
           hint={t("provider.stat.inProgress", { count: activeOrders })}
           icon={ShoppingBag}
           tone={C.sky}
@@ -517,7 +539,7 @@ export default function Dashboard() {
                 </Link>
               );
             })}
-            {services.length > 6 && (
+            {totalServices > 6 && (
               <div style={{ padding: "10px 16px", textAlign: "center" }}>
                 <Link
                   to="/dashboard/services"
@@ -529,7 +551,7 @@ export default function Dashboard() {
                   }}
                 >
                   {t("provider.dashboard.viewAllServices", {
-                    count: services.length,
+                    count: totalServices,
                   })}
                 </Link>
               </div>

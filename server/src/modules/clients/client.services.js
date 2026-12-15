@@ -114,6 +114,11 @@ export async function inviteClients(serviceProviderId, emails = []) {
     const existing = await db.ClientInvite.findOne({
       where: { serviceProviderId, email },
     });
+    if (existing && existing.status === "revoked") {
+      await existing.update({ code: newCode(), status: "pending" });
+      invites.push({ invite: existing, isNew: true });
+      continue;
+    }
     if (existing) {
       invites.push({ invite: existing, isNew: false });
       continue;
@@ -162,13 +167,21 @@ export async function listInvites(serviceProviderId, filters = {}) {
 
   const [accepted, pending, thisMonth, revoked, all] = await Promise.all([
     db.ClientInvite.count({
-      where: { serviceProviderId, status: "accepted" },
+      where: {
+        serviceProviderId,
+        status: "accepted",
+        email: { [Op.ne]: null },
+      },
     }),
     db.ClientInvite.count({
       where: { serviceProviderId, status: "pending", email: { [Op.ne]: null } },
     }),
     db.ClientInvite.count({
-      where: { serviceProviderId, createdAt: { [Op.gte]: monthStart } },
+      where: {
+        serviceProviderId,
+        email: { [Op.ne]: null },
+        createdAt: { [Op.gte]: monthStart },
+      },
     }),
     db.ClientInvite.count({
       where: { serviceProviderId, status: "revoked", email: { [Op.ne]: null } },
@@ -181,7 +194,7 @@ export async function listInvites(serviceProviderId, filters = {}) {
   return {
     data: rows.map(serialize),
     stats: {
-      total: accepted,
+      total: all,
       accepted,
       pending,
       thisMonth,
@@ -307,7 +320,9 @@ export async function acceptInviteByEmail(serviceProviderId, email) {
     },
   });
   if (!invite) return null;
-  const user = await db.User.findOne({ where: { email } });
+  const user = await db.User.findOne({
+    where: { email: { [Op.iLike]: String(email) } },
+  });
   await invite.update({
     status: "accepted",
     invitedUserId: user?.id ?? null,

@@ -98,6 +98,8 @@ ordersRouter.post(
 ordersRouter.get(
   "/provider/:orderId",
   jwtMiddleware.authenticateJwt,
+  idHashedOrderIdParamValidator,
+  validateExpress,
   orderController.getProviderOrderDetail,
 );
 ordersRouter.get(

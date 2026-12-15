@@ -449,30 +449,6 @@ export default function Settings() {
                 </Card>
               )}
 
-              <Card>
-                <CardHeader
-                  title={t("provider.settings.sessionsTitle")}
-                  subtitle={t("provider.settings.sessionsHint")}
-                />
-                <div
-                  style={{
-                    padding: "13px 16px",
-                    display: "flex",
-                    gap: "9px",
-                    alignItems: "flex-start",
-                    fontSize: "12px",
-                    color: C.muted,
-                    lineHeight: 1.55,
-                  }}
-                >
-                  <ShieldCheck
-                    size={15}
-                    color={C.blue}
-                    style={{ flexShrink: 0, marginTop: "1px" }}
-                  />
-                  <span>{t("provider.settings.sessionsBody")}</span>
-                </div>
-              </Card>
             </>
           )}
 
@@ -722,7 +698,12 @@ export default function Settings() {
                       setSettings({ ...settings, timezone: event.target.value })
                     }
                   >
-                    {TIMEZONES.map((timezone) => (
+                    {[
+                      ...new Set([
+                        ...TIMEZONES,
+                        ...(settings?.timezone ? [settings.timezone] : []),
+                      ]),
+                    ].map((timezone) => (
                       <option key={timezone} value={timezone}>
                         {timezone}
                       </option>

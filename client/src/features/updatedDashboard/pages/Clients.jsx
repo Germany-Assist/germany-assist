@@ -216,6 +216,10 @@ export default function Clients() {
       showSnack(t("provider.clients.emailRequired"), "error");
       return;
     }
+    if (parsed.length > 20) {
+      showSnack(t("provider.clients.tooManyEmails"), "error");
+      return;
+    }
     setSending(true);
     try {
       const response = await sendClientInvites(parsed);
@@ -513,7 +517,7 @@ export default function Clients() {
                           flexWrap: "wrap",
                         }}
                       >
-                        {invite.status !== "accepted" && (
+                        {!["accepted", "revoked"].includes(invite.status) && (
                           <Button
                             variant="secondary"
                             icon={Copy}

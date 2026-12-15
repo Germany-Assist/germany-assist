@@ -635,7 +635,8 @@ export default function ClientOrderDetail() {
             />
           )}
         </dl>
-        {order.cancellationRequestedBy === "client" ? (
+        {order.cancellationRequestedBy === "client" &&
+        ["pending_acceptance", "active"].includes(order.status) ? (
           <div className="border-t border-paper-line px-5 py-4">
             <InlineNotice tone="warning">
               {t(

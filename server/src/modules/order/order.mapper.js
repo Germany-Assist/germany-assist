@@ -167,6 +167,7 @@ export function sanitizeOrderDetail(order, { perspective = "client", related = n
           description: dispute.description || null,
           status: dispute.status,
           resolution: dispute.resolution || null,
+          resolutionNote: dispute.resolutionNote || null,
           createdAt: dispute.createdAt,
           updatedAt: dispute.updatedAt,
         }

@@ -466,6 +466,9 @@ export default function Messages() {
       if (!conversation) return;
       const requestId = ++openRequestRef.current;
       setActiveId(conversation.id);
+      setActive((current) =>
+        current?.id === conversation.id ? current : null,
+      );
       setThreadLoading(true);
       setError("");
       setBody("");
@@ -1039,14 +1042,17 @@ export default function Messages() {
                       : activeParticipant?.email || t("home.roleClient")}
                   </div>
                 </div>
-                <Button
-                  variant="secondary"
-                  icon={Phone}
-                  onClick={() => voice.startCall(active)}
-                  aria-label={t("calls.startAria")}
-                  title={t("calls.start")}
-                  style={{ padding: "0 11px", flexShrink: 0 }}
-                />
+                {active.context !== "timeline" &&
+                  (active.participants || []).length <= 1 && (
+                    <Button
+                      variant="secondary"
+                      icon={Phone}
+                      onClick={() => voice.startCall(active)}
+                      aria-label={t("calls.startAria")}
+                      title={t("calls.start")}
+                      style={{ padding: "0 11px", flexShrink: 0 }}
+                    />
+                  )}
               </div>
 
               <div style={{ padding: "10px 15px 0" }}>

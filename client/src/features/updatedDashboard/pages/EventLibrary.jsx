@@ -63,8 +63,8 @@ export default function EventLibrary() {
   );
 
   useEffect(() => {
-    load(1);
-  }, [load]);
+    load(page);
+  }, [load, page]);
 
   const pastEvents = events;
 

@@ -10,6 +10,16 @@ export async function toResponse(dispute) {
     serviceProviderId: dispute.serviceProviderId,
     orderId: hashIdUtil.hashIdEncode(dispute.orderId),
     orderStatus: order?.status || null,
+    serviceTitle: order?.Service?.title || null,
+    client: order?.User
+      ? {
+          id: hashIdUtil.hashIdEncode(order.User.id),
+          name: [order.User.firstName, order.User.lastName]
+            .filter(Boolean)
+            .join(" "),
+          email: order.User.email || null,
+        }
+      : null,
     refundable:
       Boolean(order) &&
       order.status !== "refunded" &&

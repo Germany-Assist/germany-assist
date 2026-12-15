@@ -83,8 +83,10 @@ const StepDetails = ({
         variants.some(
           (variant) =>
             !String(variant.label || "").trim() ||
+            String(variant.label || "").trim().length < 3 ||
             Number(variant.price) <= 0 ||
-            Number(variant.deliveryTime) <= 0,
+            variant.deliveryTime === "" ||
+            Number(variant.deliveryTime) < 0,
         )
       ) {
         next.pricing = t("service.create.details.packageInvalid");
@@ -97,6 +99,7 @@ const StepDetails = ({
         timelines.some(
           (timeline) =>
             !String(timeline.label || "").trim() ||
+            String(timeline.label || "").trim().length < 3 ||
             Number(timeline.price) <= 0 ||
             Number(timeline.maxParticipants) <= 0 ||
             !timeline.startDate ||
@@ -105,7 +108,7 @@ const StepDetails = ({
             (timeline.startDate &&
               String(timeline.deadlineDate).slice(0, 10) >=
                 String(timeline.startDate).slice(0, 10)) ||
-            new Date(timeline.endDate) < new Date(timeline.startDate) ||
+            new Date(timeline.endDate) <= new Date(timeline.startDate) ||
             (timeline.sessions || []).some(
               (session) =>
                 !isSessionValid(session) ||

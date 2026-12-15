@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { ShieldAlert } from "lucide-react";
 import WizardProgress from "./WizardProgress";
 import StepListingType from "./steps/StepListingType";
@@ -38,6 +38,7 @@ const ServiceWizard = ({
   const [deletedAssets, setDeletedAssets] = useState([]);
   const [verifiedCategoryIds, setVerifiedCategoryIds] = useState(null);
   const [verificationError, setVerificationError] = useState("");
+  const hydratedServiceIdRef = useRef(null);
   const { categories } = useMeta();
 
   useEffect(() => {
@@ -105,7 +106,11 @@ const ServiceWizard = ({
   });
 
   useEffect(() => {
-    if (isEditMode && initialData) {
+    if (!isEditMode || !initialData) return;
+    const categoryId = initialData.category?.id || "";
+
+    if (hydratedServiceIdRef.current !== initialData.id) {
+      hydratedServiceIdRef.current = initialData.id;
       let requirementsArray = [""];
       try {
         if (typeof initialData.requirements === "string") {
@@ -122,13 +127,7 @@ const ServiceWizard = ({
           : [""];
       }
 
-      const categoryId = initialData.category?.id || "";
       const subcategoryId = initialData.subCategory?.id || "";
-
-      if (categories && categoryId) {
-        const mainCat = categories.find((i) => i.id === categoryId);
-        setSubcategories(mainCat?.subcategories || []);
-      }
 
       setFormData({
         id: initialData.id,
@@ -147,17 +146,21 @@ const ServiceWizard = ({
           price: v.price || 0,
           deliveryTime: v.deliveryTime || "",
         })),
-        timelines: (initialData.timelines || []).map((t) => ({
-          id: t.id,
-          label: t.label || "",
-          price: t.price || 0,
-          maxParticipants: t.maxParticipants || t.limit || 1,
-          // API dates arrive as ISO timestamps; date inputs need YYYY-MM-DD.
-          startDate: String(t.startDate || "").slice(0, 10),
-          endDate: String(t.endDate || "").slice(0, 10),
-          deadlineDate: String(t.deadlineDate || "").slice(0, 10),
-          sessions: normalizeSessions(t.sessions),
-        })),
+        // Archived cohorts are hidden from the editor so saving the service
+        // cannot resurrect them or trip the purchase lock at the API.
+        timelines: (initialData.timelines || [])
+          .filter((t) => !t.isArchived)
+          .map((t) => ({
+            id: t.id,
+            label: t.label || "",
+            price: t.price || 0,
+            maxParticipants: t.maxParticipants || t.limit || 1,
+            // API dates arrive as ISO timestamps; date inputs need YYYY-MM-DD.
+            startDate: String(t.startDate || "").slice(0, 10),
+            endDate: String(t.endDate || "").slice(0, 10),
+            deadlineDate: String(t.deadlineDate || "").slice(0, 10),
+            sessions: normalizeSessions(t.sessions),
+          })),
         sessions: normalizeSessions(initialData.sessions),
         meetingLink: initialData.meetingLink || "",
         assets: (initialData.assets || [])
@@ -173,6 +176,11 @@ const ServiceWizard = ({
             name: asset.name,
           })),
       });
+    }
+
+    if (categories?.length && categoryId) {
+      const mainCat = categories.find((i) => i.id === categoryId);
+      setSubcategories(mainCat?.subcategories || []);
     }
   }, [isEditMode, initialData, categories]);
 

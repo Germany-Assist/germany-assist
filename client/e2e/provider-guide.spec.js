@@ -45,6 +45,22 @@ test.describe("provider guide", () => {
     ).toBeVisible();
   });
 
+  test("guide covers every provider workspace page", async ({ page }) => {
+    await installApiMocks(page, { role: "provider" });
+    await page.goto("/dashboard/guide");
+
+    for (const heading of [
+      /track notifications/i,
+      /run a service workspace/i,
+      /browse the event library/i,
+      /report a problem/i,
+    ]) {
+      await expect(
+        page.getByRole("heading", { level: 2, name: heading }),
+      ).toBeVisible();
+    }
+  });
+
   test("guide fits a 320px screen", async ({ page }) => {
     await installApiMocks(page, { role: "provider" });
     await page.setViewportSize({ width: 320, height: 720 });

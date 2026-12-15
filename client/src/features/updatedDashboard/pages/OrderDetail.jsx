@@ -373,7 +373,7 @@ export default function OrderDetail() {
   const canAccept = order.status === "pending_acceptance";
   const cancellationRequested =
     order.cancellationRequestedBy === "client" &&
-    !["cancelled", "refunded"].includes(order.status);
+    ["pending_acceptance", "active"].includes(order.status);
   const schedule = summarizeSessions(order?.sessions || []);
   const scheduledSessions = [...schedule.sessions].sort(
     (a, b) =>
@@ -411,6 +411,15 @@ export default function OrderDetail() {
                   {t("provider.orders.decline", "Decline")}
                 </Button>
               </>
+            )}
+            {order.serviceType === "timeline" && order.serviceId && (
+              <Link
+                to={`/dashboard/services/${order.serviceId}/timelines/${order.relatedId}`}
+              >
+                <Button variant="secondary" icon={CalendarDays}>
+                  {t("provider.timeline.title")}
+                </Button>
+              </Link>
             )}
             <Link to="/dashboard/orders">
               <Button variant="secondary" icon={ArrowLeft}>
@@ -643,17 +652,26 @@ export default function OrderDetail() {
                     </li>
                   ))}
                 </ul>
-                {order.meetingLink && (
-                  <a
-                    href={order.meetingLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-2 inline-flex min-h-9 items-center gap-1.5 text-[11.5px] font-semibold text-brand-800 underline decoration-brand-700/40 underline-offset-4 hover:decoration-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
-                  >
-                    <Video size={13} strokeWidth={1.5} aria-hidden="true" />
-                    {t("provider.orderDetail.meetingLink")}
-                  </a>
-                )}
+              </div>
+            </Card>
+          )}
+
+          {order.meetingLink && (
+            <Card>
+              <CardHeader
+                title={t("provider.orderDetail.meetingLink")}
+                subtitle={t("provider.orderDetail.scheduleHint")}
+              />
+              <div style={{ padding: "14px 16px" }}>
+                <a
+                  href={order.meetingLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-9 items-center gap-1.5 text-[12px] font-semibold text-brand-800 underline decoration-brand-700/40 underline-offset-4 hover:decoration-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                >
+                  <Video size={13} strokeWidth={1.5} aria-hidden="true" />
+                  {t("provider.orderDetail.meetingLink")}
+                </a>
               </div>
             </Card>
           )}
@@ -708,8 +726,18 @@ export default function OrderDetail() {
                     }[order.dispute.status] || order.dispute.status || "provider.status.open",
                   )} />
                   <DetailRow icon={AlertTriangle} label={t("provider.orderDetail.reason")} value={order.dispute.reason || t("provider.common.notProvided")} />
+                  {order.dispute.description && (
+                    <div style={{ fontSize: "12px", color: C.text, lineHeight: 1.55, whiteSpace: "pre-wrap" }}>
+                      {order.dispute.description}
+                    </div>
+                  )}
                   {order.dispute.resolution && (
                     <DetailRow icon={AlertTriangle} label={t("provider.orderDetail.resolution")} value={disputeResolutionLabel(order.dispute.resolution, t)} />
+                  )}
+                  {order.dispute.resolutionNote && (
+                    <div style={{ fontSize: "11.5px", color: C.muted, lineHeight: 1.55 }}>
+                      {order.dispute.resolutionNote}
+                    </div>
                   )}
                   <Link to="/dashboard/disputes">
                     <Button variant="secondary">{t("home.openDisputes")}</Button>

@@ -388,7 +388,7 @@ export default function Orders() {
         </>
       )}
       {order.cancellationRequestedBy === "client" &&
-        !["cancelled", "refunded"].includes(order.status) && (
+        ["pending_acceptance", "active"].includes(order.status) && (
           <Button
             variant="danger"
             icon={Ban}
@@ -689,7 +689,7 @@ export default function Orders() {
                               </span>
                             )}
                           {order.cancellationRequestedBy === "client" &&
-                            !["cancelled", "refunded"].includes(
+                            ["pending_acceptance", "active"].includes(
                               order.status,
                             ) && (
                               <span
@@ -780,7 +780,9 @@ export default function Orders() {
                         </div>
                       )}
                       {order.cancellationRequestedBy === "client" &&
-                        !["cancelled", "refunded"].includes(order.status) && (
+                        ["pending_acceptance", "active"].includes(
+                          order.status,
+                        ) && (
                           <div style={{ marginTop: "5px", fontSize: "11px", fontWeight: 600, color: C.warn }}>
                             {t(
                               "provider.orders.cancellationRequested",

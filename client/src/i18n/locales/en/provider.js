@@ -216,7 +216,7 @@ const messages = {
   "provider.messages.attachmentPreviewMany": "{count} attachments",
   "provider.messages.attach": "Attach file",
   "provider.messages.attachHint":
-    "Attach up to {count} files, 5 MB each. Images, PDFs and documents are supported.",
+    "Attach up to {count} files, 5 MB each. PDF, JPG, PNG and WebP files are supported.",
   "provider.messages.removeAttachment": "Remove {name}",
   "provider.messages.tooManyFiles": "You can attach up to {count} files.",
   "provider.messages.fileTooLarge": "{name} is larger than 5 MB.",
@@ -335,7 +335,7 @@ const messages = {
   "provider.orderDetail.notFoundTitle": "Order not found",
   "provider.orderDetail.notFoundHeading": "We could not load this order",
   "provider.orderDetail.notFoundText":
-    "Order #{orderId} was not found in your account, or the provider order-detail endpoint is not available on this server.",
+    "Order #{orderId} was not found in your account. Check the order link or return to your orders.",
   "provider.orderDetail.backToOrders": "Back to orders",
   "provider.orderDetail.title": "Order #{orderId}",
   "provider.orderDetail.summary": "Order summary",
@@ -518,6 +518,7 @@ const messages = {
   "provider.clients.linkRegenerated":
     "A new invite link was generated. The old link no longer works.",
   "provider.clients.emailRequired": "Add at least one email address.",
+  "provider.clients.tooManyEmails": "You can create links for up to 20 emails at once.",
   "provider.clients.invitesCreated":
     "Invite(s) created for {count} recipient(s).",
   "provider.clients.revokedToast": "Invite revoked.",
@@ -629,7 +630,7 @@ const messages = {
 
   // Disputes
   "provider.disputes.subtitle":
-    "Real disputes opened against your orders. The dispute API does not expose a client name, so it is shown only when the related order is available.",
+    "Disputes opened against your orders. Read the claim, respond with evidence and follow the admin decision.",
   "provider.disputes.loading": "Loading disputes…",
   "provider.disputes.emptyTitle": "No disputes in this view",
   "provider.disputes.emptyText":
@@ -665,7 +666,7 @@ const messages = {
   "provider.disputes.sendResponse": "Send response",
   "provider.disputes.attachmentsLabel": "Evidence (optional)",
   "provider.disputes.attachmentsHint":
-    "Attach up to {count} images, videos or documents (max 5 MB each).",
+    "Attach up to {count} PDF, JPG, PNG or WebP files (max 5 MB each).",
   "provider.disputes.attach": "Attach media",
   "provider.disputes.removeAttachment": "Remove {name}",
   "provider.disputes.fileTooLarge": "{name} is larger than 5 MB.",
@@ -824,13 +825,13 @@ const messages = {
   "provider.verification.emptyText":
     "Once you upload an identity document it will appear here with its real review status.",
   "provider.verification.formatsInfo":
-    "Accepted formats: PDF, JPG or PNG · maximum 5 MB. The verification API exposes the document label and status but not a separate document type, so the label shown below comes from the uploaded asset.",
+    "Accepted formats: PDF, JPG or PNG · maximum 5 MB per file. You can upload up to 10 images and 10 documents per request.",
   "provider.verification.replacementTitle":
     "Send a replacement document",
   "provider.verification.uploadTitle":
     "Submit a verification document",
   "provider.verification.uploadHint":
-    "Upload identity or category documents. Files are sent as multipart form data.",
+    "Upload identity or category documents. Your request status updates as soon as the reviewer decides.",
   "provider.verification.typeLabel": "Verification type",
   "provider.verification.relatedId": "Related category ID",
   "provider.verification.relatedIdHint":
@@ -922,7 +923,7 @@ const messages = {
   "provider.settings.notAvailable": "Not available",
   "provider.settings.notEnabled": "Not enabled",
   "provider.settings.twoFactorUnavailable":
-    "Authenticator setup is not available on this server yet. The provider security API does not expose TOTP enrolment, so no toggle is shown. Your account is not claiming to be protected by 2FA.",
+    "Authenticator setup is not available right now. Try again later or contact support.",
   "provider.settings.twoFactorEnabled":
     "Two-factor authentication is enabled ({method}).",
   "provider.settings.twoFactorEnabledNoMethod":
@@ -1577,6 +1578,97 @@ const messages = {
   "provider.disputes.resolution.buyerWon": "Client won",
   "provider.disputes.resolution.providerWon": "Provider won",
   "provider.disputes.resolution.cancelled": "Cancelled",
+
+  "provider.docs.notifications.title": "Track notifications",
+  "provider.docs.notifications.summary":
+    "Your notification feed collects order, dispute, finance, verification and platform alerts in one place.",
+  "provider.docs.notifications.s1Title": "Read the unread feed.",
+  "provider.docs.notifications.s1Text":
+    "Notifications opens on Unread. Use the category pills or Filters to combine read state, category and time period. The header shows the current unread count.",
+  "provider.docs.notifications.s2Title": "Open the related record.",
+  "provider.docs.notifications.s2Text":
+    "Select a notification to mark it read and jump to its order, service, dispute, message, finance or verification page. Expand Details when an alert includes extra fields.",
+  "provider.docs.notifications.s3Title": "Control read state.",
+  "provider.docs.notifications.s3Text":
+    "Use the mail button on a card to switch one notification between read and unread, or Mark all read to clear every unread alert.",
+  "provider.docs.notifications.s4Title": "Choose which alerts you receive.",
+  "provider.docs.notifications.s4Text":
+    "Preferences opens the same six switches as Settings: disputes, orders, payouts, verification, client messages and badge updates. Turning a type off stops new alerts of that type; existing alerts stay.",
+  "provider.docs.notifications.note":
+    "The badge in the sidebar and topbar counts unread alerts; opening a notification marks it read.",
+
+  "provider.docs.serviceConsole.title": "Run a service workspace",
+  "provider.docs.serviceConsole.summary":
+    "Every listing has a console with its metrics, enrolled clients, offerings, timelines and reviews.",
+  "provider.docs.serviceConsole.s1Title": "Open the listing console.",
+  "provider.docs.serviceConsole.s1Text":
+    "From My Services select View on a listing. The console shows the status, thumbnail, enrollments, active clients, revenue and rating.",
+  "provider.docs.serviceConsole.s2Title": "Work with enrolled clients.",
+  "provider.docs.serviceConsole.s2Text":
+    "Search participants by name, email or order, filter by order status and page through results. Message opens the order conversation, and Order opens the order detail.",
+  "provider.docs.serviceConsole.s3Title": "Manage offerings and timelines.",
+  "provider.docs.serviceConsole.s3Text":
+    "The side panel lists each package or cohort with its enrollment count. Course services also show Current and Previous timelines, let you create a timeline and open a timeline workspace or start a new update.",
+  "provider.docs.serviceConsole.s4Title": "Use the listing actions.",
+  "provider.docs.serviceConsole.s4Text":
+    "Edit updates the listing, Share copies its public link, Submit for review sends a draft or rejected listing to review, and the owner account can Pause or Resume an approved listing. View public page opens the live page when it is online.",
+  "provider.docs.serviceConsole.note":
+    "Paused or archived listings are not visible to clients; archived listings are read-only in the editor.",
+
+  "provider.docs.eventLibrary.title": "Browse the Event Library",
+  "provider.docs.eventLibrary.summary":
+    "Past sessions stay available in one library so you can revisit recordings and check what is still pending.",
+  "provider.docs.eventLibrary.s1Title": "Open past sessions.",
+  "provider.docs.eventLibrary.s1Text":
+    "Event Library lists past events with their date, host, description and recording status. Use the page controls to move through older sessions.",
+  "provider.docs.eventLibrary.s2Title": "Watch a published recording.",
+  "provider.docs.eventLibrary.s2Text":
+    "When a recording link has been published, Open recording opens it in a new tab. Until then the card shows Recording pending.",
+  "provider.docs.eventLibrary.s3Title": "Go back to upcoming events.",
+  "provider.docs.eventLibrary.s3Text":
+    "Upcoming events returns to My Events. Select Refresh to reload the current page after a recording is published.",
+  "provider.docs.eventLibrary.note":
+    "To publish a recording for your own event, open My Events, edit the event and add the Recording URL; cancelled and archived events cannot be edited.",
+
+  "provider.docs.report.title": "Report a problem",
+  "provider.docs.report.summary":
+    "Use the support form when something is wrong or you need help from the Germany Assist team.",
+  "provider.docs.report.s1Title": "Describe the issue.",
+  "provider.docs.report.s1Text":
+    "Open Report a Problem or Settings → Report a problem, choose a category, add a short subject and explain what happened.",
+  "provider.docs.report.s2Title": "Send the report.",
+  "provider.docs.report.s2Text":
+    "The report includes the page address automatically so support can find the screen you were on. Select Submit report and keep the confirmation.",
+  "provider.docs.report.s3Title": "Contact support by email.",
+  "provider.docs.report.s3Text":
+    "If you cannot use the form, the page lists the support email addresses you can write to directly.",
+  "provider.docs.report.note":
+    "Never include passwords, card numbers or full bank details in a support report.",
+
+  "provider.docs.orders.s5Title": "Use the order detail page.",
+  "provider.docs.orders.s5Text":
+    "Open Details on an order to see the client, package or cohort, amount, deadlines, session schedule, meeting link and dispute status. Course orders include a link to the cohort workspace; Message opens the order conversation.",
+
+  "provider.docs.timeline.s4Title": "See members and open the cohort chat.",
+  "provider.docs.timeline.s4Text":
+    "The Members tab lists enrolled clients with status, payment and links to message them or open their order. Cohort chat opens the shared conversation for everyone enrolled in that timeline in Messages.",
+
+  "provider.docs.finance.s4Title": "Know which money actions are owner-only.",
+  "provider.docs.finance.s4Text":
+    "Only the provider owner account can view and save payout details or request and cancel withdrawals. Team representatives can still view the finance summary and transaction history.",
+
+  "provider.docs.profile.s4Title": "Check badges and verified categories.",
+  "provider.docs.profile.s4Text":
+    "The profile shows your active qualification and performance badges and the categories approved in Verification Centre. Qualification badges are awarded automatically when the matching credential is approved.",
+
+  "provider.docs.settings.s4Title": "Change your password.",
+  "provider.docs.settings.s4Text":
+    "Under Account & Security, enter your current password, choose a new password with at least 8 characters including uppercase, lowercase, a number and a symbol, and confirm it.",
+  "provider.docs.settings.s5Title": "Report a problem from Settings.",
+  "provider.docs.settings.s5Text":
+    "The Report a problem section opens the same support form as the sidebar link and attaches the current page address to the report.",
+  "provider.docs.settings.note":
+    "Only the owner account can set up or disable two-factor authentication and view or change payout details; representatives see read-only notices.",
 
 };
 

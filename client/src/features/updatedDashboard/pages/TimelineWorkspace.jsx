@@ -164,7 +164,7 @@ export default function TimelineWorkspace() {
       try {
         const data = await viewTimeline(timelineId, nextPage);
         if (requestId !== feedRequestRef.current) return;
-        setTimelineMeta(data);
+        setTimelineMeta(data?.posts ?? null);
         const nextPosts = data?.posts?.posts || [];
         if (append) {
           setPosts((current) => [...current, ...nextPosts]);

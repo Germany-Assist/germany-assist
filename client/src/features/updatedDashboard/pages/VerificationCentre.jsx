@@ -225,12 +225,13 @@ export default function VerificationCentre() {
   const matchesFormTarget = (request) => {
     if (request.type !== form.type) return false;
     if (form.type === "identity") return true;
-    return (
-      String(request.relatedId || "") === String(form.relatedId || "") &&
-      (!request.credentialKey ||
-        !form.credentialKey ||
-        request.credentialKey === form.credentialKey)
-    );
+    if (String(request.relatedId || "") !== String(form.relatedId || "")) {
+      return false;
+    }
+    if (form.credentialKey) {
+      return request.credentialKey === form.credentialKey;
+    }
+    return !request.credentialKey;
   };
   const blockingRequest = requests.find(
     (request) =>

@@ -216,10 +216,10 @@ const messages = {
   "provider.messages.attachmentPreviewMany": "{count} مرفقات",
   "provider.messages.attach": "إرفاق ملف",
   "provider.messages.attachHint":
-    "أرفق حتى {count} ملفات، بحجم 10 ميغابايت لكل ملف. الصور وملفات PDF والمستندات مدعومة.",
+    "أرفق حتى {count} ملفات، بحجم 5 ميجابايت لكل ملف. الصيغ المدعومة: PDF وJPG وPNG وWebP.",
   "provider.messages.removeAttachment": "إزالة {name}",
   "provider.messages.tooManyFiles": "يمكنك إرفاق حتى {count} ملفات.",
-  "provider.messages.fileTooLarge": "حجم {name} أكبر من 10 ميغابايت.",
+  "provider.messages.fileTooLarge": "حجم {name} أكبر من 5 ميجابايت.",
 
   // Notifications
   "provider.notifications.subtitle":
@@ -337,7 +337,7 @@ const messages = {
   "provider.orderDetail.notFoundTitle": "الطلب غير موجود",
   "provider.orderDetail.notFoundHeading": "تعذّر تحميل هذا الطلب",
   "provider.orderDetail.notFoundText":
-    "لم يُعثر على الطلب #{orderId} في حسابك، أو أن نقطة نهاية تفاصيل طلب مزوّد الخدمة غير متاحة على هذا الخادم.",
+    "لم يُعثر على الطلب #{orderId} في حسابك. تحقّق من الرابط أو عد إلى طلباتك.",
   "provider.orderDetail.backToOrders": "العودة إلى الطلبات",
   "provider.orderDetail.title": "الطلب #{orderId}",
   "provider.orderDetail.summary": "ملخص الطلب",
@@ -523,6 +523,8 @@ const messages = {
     "تم إنشاء رابط دعوة جديد. الرابط القديم لم يعد يعمل.",
   "provider.clients.emailRequired":
     "أضف عنوان بريد إلكتروني واحدًا على الأقل.",
+  "provider.clients.tooManyEmails":
+    "يمكنك إنشاء روابط لما يصل إلى 20 بريدًا إلكترونيًا في المرة الواحدة.",
   "provider.clients.invitesCreated":
     "تم إنشاء دعوات لـ {count} مستلم.",
   "provider.clients.revokedToast": "تم إلغاء الدعوة.",
@@ -632,7 +634,7 @@ const messages = {
 
   // Disputes
   "provider.disputes.subtitle":
-    "نزاعات حقيقية مفتوحة ضد طلباتك. لا تكشف واجهة النزاعات اسم العميل، لذا يظهر فقط عند توفر الطلب المرتبط.",
+    "النزاعات المفتوحة ضد طلباتك. اقرأ الشكوى وردّ بالأدلة وتابع قرار الإدارة.",
   "provider.disputes.loading": "جارٍ تحميل النزاعات…",
   "provider.disputes.emptyTitle": "لا توجد نزاعات في هذا العرض",
   "provider.disputes.emptyText":
@@ -667,7 +669,7 @@ const messages = {
   "provider.disputes.sendResponse": "إرسال الرد",
   "provider.disputes.attachmentsLabel": "الأدلة (اختياري)",
   "provider.disputes.attachmentsHint":
-    "أرفق حتى {count} صور أو مقاطع فيديو أو مستندات (10 ميغابايت لكل ملف كحد أقصى).",
+    "أرفق حتى {count} ملفات PDF أو JPG أو PNG أو WebP (بحد أقصى 5 ميجابايت لكل ملف).",
   "provider.disputes.attach": "إرفاق وسائط",
   "provider.disputes.removeAttachment": "إزالة {name}",
   "provider.disputes.fileTooLarge": "{name} أكبر من 10 ميغابايت.",
@@ -824,11 +826,11 @@ const messages = {
   "provider.verification.emptyText":
     "بمجرد رفع مستند هوية، سيظهر هنا مع حالة مراجعته الفعلية.",
   "provider.verification.formatsInfo":
-    "الصيغ المقبولة: PDF أو JPG أو PNG · بحد أقصى 5 MB. تعرض واجهة التحقق تسمية المستند وحالته ولكن ليس نوع مستند منفصلًا، لذا تأتي التسمية المعروضة أدناه من الأصل المرفوع.",
+    "الصيغ المقبولة: PDF أو JPG أو PNG · بحد أقصى 5 ميجابايت لكل ملف. يمكنك رفع حتى 10 صور و10 مستندات لكل طلب.",
   "provider.verification.replacementTitle": "إرسال مستند بديل",
   "provider.verification.uploadTitle": "تقديم مستند تحقق",
   "provider.verification.uploadHint":
-    "ارفع مستندات الهوية أو الفئة. تُرسل الملفات كبيانات نموذج متعددة الأجزاء.",
+    "ارفع مستندات الهوية أو الفئة. تتحدث حالة الطلب بمجرد أن يقرر المراجع.",
   "provider.verification.typeLabel": "نوع التحقق",
   "provider.verification.relatedId": "معرّف الفئة المرتبطة",
   "provider.verification.relatedIdHint":
@@ -920,7 +922,7 @@ const messages = {
   "provider.settings.notAvailable": "غير متاح",
   "provider.settings.notEnabled": "غير مفعّل",
   "provider.settings.twoFactorUnavailable":
-    "إعداد تطبيق المصادقة غير متاح على هذا الخادم بعد. لا تكشف واجهة أمان مزوّد الخدمة تسجيل TOTP، لذا لا يظهر أي مفتاح. حسابك لا يدّعي أنه محمي بالمصادقة الثنائية.",
+    "إعداد تطبيق المصادقة غير متاح الآن. أعد المحاولة لاحقًا أو تواصل مع الدعم.",
   "provider.settings.twoFactorEnabled":
     "المصادقة الثنائية مفعّلة ({method}).",
   "provider.settings.twoFactorEnabledNoMethod":
@@ -1574,6 +1576,97 @@ const messages = {
   "provider.disputes.resolution.buyerWon": "فاز العميل",
   "provider.disputes.resolution.providerWon": "فاز المزوّد",
   "provider.disputes.resolution.cancelled": "ملغاة",
+
+  "provider.docs.notifications.title": "متابعة الإشعارات",
+  "provider.docs.notifications.summary":
+    "يجمع موجز الإشعارات تنبيهات الطلبات والنزاعات والمالية والتحقق والمنصة في مكان واحد.",
+  "provider.docs.notifications.s1Title": "قراءة الموجز غير المقروء.",
+  "provider.docs.notifications.s1Text":
+    "يفتح قسم الإشعارات على غير المقروء. استخدم أزرار الفئات أو الفلاتر لدمج حالة القراءة والفئة والفترة الزمنية. يعرض العنوان عدد الإشعارات غير المقروءة الحالي.",
+  "provider.docs.notifications.s2Title": "فتح السجل المرتبط.",
+  "provider.docs.notifications.s2Text":
+    "اختر إشعارًا لتمييزه كمقروء والانتقال إلى الطلب أو الخدمة أو النزاع أو المحادثة أو المالية أو صفحة التحقق المرتبطة به. وسّع التفاصيل عندما يتضمن التنبيه حقولًا إضافية.",
+  "provider.docs.notifications.s3Title": "التحكم في حالة القراءة.",
+  "provider.docs.notifications.s3Text":
+    "استخدم زر البريد على البطاقة لتبديل إشعار واحد بين المقروء وغير المقروء، أو استخدام تمييز الكل كمقروء لمسح جميع التنبيهات غير المقروءة.",
+  "provider.docs.notifications.s4Title": "اختر التنبيهات التي تتلقاها.",
+  "provider.docs.notifications.s4Text":
+    "يفتح خيار التفضيلات المفاتيح الستة نفسها الموجودة في الإعدادات: النزاعات والطلبات والأرباح والتحقق ورسائل العملاء وتحديثات الشارات. إيقاف نوع يوقف التنبيهات الجديدة من هذا النوع؛ وتبقى التنبيهات الحالية.",
+  "provider.docs.notifications.note":
+    "تعد شارة الشريط الجانبي والشريط العلوي التنبيهات غير المقروءة؛ وفتح الإشعار يجعله مقروءًا.",
+
+  "provider.docs.serviceConsole.title": "استخدام مساحة عمل الخدمة",
+  "provider.docs.serviceConsole.summary":
+    "لكل عرض لوحة تضم مؤشراته وعملاءه المسجلين وخياراته وجداوله الزمنية وتقييماته.",
+  "provider.docs.serviceConsole.s1Title": "فتح لوحة العرض.",
+  "provider.docs.serviceConsole.s1Text":
+    "من خدماتي اختر عرض على أحد العروض. تعرض اللوحة الحالة والصورة المصغرة والتسجيلات والعملاء النشطين والإيرادات والتقييم.",
+  "provider.docs.serviceConsole.s2Title": "العمل مع العملاء المسجلين.",
+  "provider.docs.serviceConsole.s2Text":
+    "ابحث عن المشاركين بالاسم أو البريد أو الطلب، وصفِّ بحسب حالة الطلب وتنقّل بين الصفحات. تفتح رسالة محادثة الطلب، ويفتح طلب تفاصيل الطلب.",
+  "provider.docs.serviceConsole.s3Title": "إدارة العروض والجداول الزمنية.",
+  "provider.docs.serviceConsole.s3Text":
+    "تعرض اللوحة الجانبية كل حزمة أو دفعة مع عدد المسجلين. تعرض خدمات الدورات أيضًا الجداول الحالية والسابقة وتتيح إنشاء جدول زمني وفتح مساحة عمله أو بدء تحديث جديد.",
+  "provider.docs.serviceConsole.s4Title": "استخدام إجراءات العرض.",
+  "provider.docs.serviceConsole.s4Text":
+    "يحدّث تعديل العرض، وينسخ مشاركة رابطه العام، ويرسل إرسال للمراجعة العروض المسودة أو المرفوضة للمراجعة، ويمكن لحساب المالك إيقاف أو استئناف عرض معتمد. يفتح عرض الصفحة العامة الصفحة الحية عندما تكون متاحة.",
+  "provider.docs.serviceConsole.note":
+    "العروض الموقوفة أو المؤرشفة غير ظاهرة للعملاء؛ والعروض المؤرشفة للقراءة فقط في المحرر.",
+
+  "provider.docs.eventLibrary.title": "تصفح مكتبة الفعاليات",
+  "provider.docs.eventLibrary.summary":
+    "تبقى الجلسات الماضية متاحة في مكتبة واحدة لمراجعة التسجيلات ومعرفة ما لا يزال معلقًا.",
+  "provider.docs.eventLibrary.s1Title": "فتح الجلسات الماضية.",
+  "provider.docs.eventLibrary.s1Text":
+    "تسرد مكتبة الفعاليات الفعاليات الماضية بتاريخها ومضيفها ووصفها وحالة التسجيل. استخدم أزرار الصفحات للوصول إلى الجلسات الأقدم.",
+  "provider.docs.eventLibrary.s2Title": "مشاهدة تسجيل منشور.",
+  "provider.docs.eventLibrary.s2Text":
+    "عند نشر رابط تسجيل، يفتح فتح التسجيل في تبويب جديد. إلى ذلك الحين تعرض البطاقة التسجيل معلّق.",
+  "provider.docs.eventLibrary.s3Title": "العودة إلى الفعاليات القادمة.",
+  "provider.docs.eventLibrary.s3Text":
+    "تعود الفعاليات القادمة إلى فعالياتي. اختر تحديث لإعادة تحميل الصفحة الحالية بعد نشر تسجيل.",
+  "provider.docs.eventLibrary.note":
+    "لنشر تسجيل لفعاليتك، افتح فعالياتي وعدّل الفعالية وأضف رابط التسجيل؛ لا يمكن تعديل الفعاليات الملغاة أو المؤرشفة.",
+
+  "provider.docs.report.title": "الإبلاغ عن مشكلة",
+  "provider.docs.report.summary":
+    "استخدم نموذج الدعم عندما لا يعمل شيء بشكل صحيح أو تحتاج مساعدة من فريق Germany Assist.",
+  "provider.docs.report.s1Title": "وصف المشكلة.",
+  "provider.docs.report.s1Text":
+    "افتح الإبلاغ عن مشكلة أو الإعدادات ← الإبلاغ عن مشكلة، واختر فئة وأضف عنوانًا قصيرًا واشرح ما حدث.",
+  "provider.docs.report.s2Title": "إرسال البلاغ.",
+  "provider.docs.report.s2Text":
+    "يتضمن البلاغ عنوان الصفحة تلقائيًا ليتمكن الدعم من العثور على الشاشة التي كنت عليها. اختر إرسال البلاغ واحتفظ بالتأكيد.",
+  "provider.docs.report.s3Title": "التواصل مع الدعم بالبريد الإلكتروني.",
+  "provider.docs.report.s3Text":
+    "إذا تعذّر استخدام النموذج، تعرض الصفحة عناوين بريد الدعم التي يمكنك الكتابة إليها مباشرة.",
+  "provider.docs.report.note":
+    "لا تُدرج كلمات المرور أو أرقام البطاقات أو بيانات البنك الكاملة في بلاغ الدعم أبدًا.",
+
+  "provider.docs.orders.s5Title": "استخدام صفحة تفاصيل الطلب.",
+  "provider.docs.orders.s5Text":
+    "افتح تفاصيل على طلب لرؤية العميل والحزمة أو الدفعة والمبلغ والمواعيد النهائية وجدول الجلسات ورابط الاجتماع وحالة النزاع. تتضمن طلبات الدورات رابطًا لمساحة الدفعة؛ وتفتح رسالة محادثة الطلب.",
+
+  "provider.docs.timeline.s4Title": "عرض الأعضاء وفتح محادثة الدفعة.",
+  "provider.docs.timeline.s4Text":
+    "يعرض تبويب الأعضاء العملاء المسجلين مع الحالة والدفع وروابط لمراسلتهم أو فتح طلبهم. تفتح محادثة الدفعة المحادثة المشتركة لكل المسجلين في هذا الجدول الزمني داخل الرسائل.",
+
+  "provider.docs.finance.s4Title": "معرفة إجراءات المال الخاصة بالمالك فقط.",
+  "provider.docs.finance.s4Text":
+    "حساب مالك مزوّد الخدمة فقط يمكنه عرض بيانات الأرباح وحفظها أو طلب السحب وإلغاءه. يمكن لأعضاء الفريق مع ذلك عرض ملخص المالية وسجل المعاملات.",
+
+  "provider.docs.profile.s4Title": "التحقق من الشارات والفئات المعتمدة.",
+  "provider.docs.profile.s4Text":
+    "يعرض الملف شارات المؤهل والأداء النشطة والفئات المعتمدة في مركز التحقق. تُمنح شارات المؤهل تلقائيًا عند اعتماد الشهادة المطابقة.",
+
+  "provider.docs.settings.s4Title": "تغيير كلمة المرور.",
+  "provider.docs.settings.s4Text":
+    "ضمن الحساب والأمان، أدخل كلمة المرور الحالية واختر كلمة مرور جديدة من 8 أحرف على الأقل تتضمن حرفًا كبيرًا وصغيرًا ورقمًا ورمزًا، ثم أكّدها.",
+  "provider.docs.settings.s5Title": "الإبلاغ عن مشكلة من الإعدادات.",
+  "provider.docs.settings.s5Text":
+    "يفتح قسم الإبلاغ عن مشكلة نموذج الدعم نفسه الموجود في رابط الشريط الجانبي ويضيف عنوان الصفحة الحالية إلى البلاغ.",
+  "provider.docs.settings.note":
+    "حساب المالك فقط يمكنه إعداد أو تعطيل المصادقة الثنائية وعرض بيانات الأرباح أو تغييرها؛ ويرى أعضاء الفريق إشعارات للقراءة فقط.",
 
 };
 

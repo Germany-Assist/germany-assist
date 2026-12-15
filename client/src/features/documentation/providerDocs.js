@@ -1,7 +1,9 @@
 import {
   AlertCircle,
+  Bell,
   Briefcase,
   Calendar,
+  Flag,
   Layers,
   LayoutDashboard,
   MessageSquare,
@@ -10,6 +12,7 @@ import {
   ShoppingBag,
   UserCircle,
   Users,
+  Video,
   Wallet,
 } from "lucide-react";
 
@@ -57,6 +60,36 @@ export const providerDocsConfig = {
           ],
           link: { to: "/dashboard" },
           noteKey: "provider.docs.dashboard.note",
+        },
+        {
+          id: "notifications",
+          icon: Bell,
+          titleKey: "provider.docs.notifications.title",
+          summaryKey: "provider.docs.notifications.summary",
+          steps: [
+            step(
+              "notifications-1",
+              "provider.docs.notifications.s1Title",
+              "provider.docs.notifications.s1Text",
+            ),
+            step(
+              "notifications-2",
+              "provider.docs.notifications.s2Title",
+              "provider.docs.notifications.s2Text",
+            ),
+            step(
+              "notifications-3",
+              "provider.docs.notifications.s3Title",
+              "provider.docs.notifications.s3Text",
+            ),
+            step(
+              "notifications-4",
+              "provider.docs.notifications.s4Title",
+              "provider.docs.notifications.s4Text",
+            ),
+          ],
+          link: { to: "/dashboard/notifications" },
+          noteKey: "provider.docs.notifications.note",
         },
         {
           id: "verification",
@@ -118,6 +151,36 @@ export const providerDocsConfig = {
           link: { to: "/dashboard/services" },
           noteKey: "provider.docs.services.note",
         },
+        {
+          id: "service-console",
+          icon: Briefcase,
+          titleKey: "provider.docs.serviceConsole.title",
+          summaryKey: "provider.docs.serviceConsole.summary",
+          steps: [
+            step(
+              "service-console-1",
+              "provider.docs.serviceConsole.s1Title",
+              "provider.docs.serviceConsole.s1Text",
+            ),
+            step(
+              "service-console-2",
+              "provider.docs.serviceConsole.s2Title",
+              "provider.docs.serviceConsole.s2Text",
+            ),
+            step(
+              "service-console-3",
+              "provider.docs.serviceConsole.s3Title",
+              "provider.docs.serviceConsole.s3Text",
+            ),
+            step(
+              "service-console-4",
+              "provider.docs.serviceConsole.s4Title",
+              "provider.docs.serviceConsole.s4Text",
+            ),
+          ],
+          link: { to: "/dashboard/services" },
+          noteKey: "provider.docs.serviceConsole.note",
+        },
       ],
     },
     {
@@ -149,6 +212,11 @@ export const providerDocsConfig = {
               "orders-4",
               "provider.docs.orders.s4Title",
               "provider.docs.orders.s4Text",
+            ),
+            step(
+              "orders-5",
+              "provider.docs.orders.s5Title",
+              "provider.docs.orders.s5Text",
             ),
           ],
           link: { to: "/dashboard/orders" },
@@ -205,6 +273,31 @@ export const providerDocsConfig = {
           noteKey: "provider.docs.events.note",
         },
         {
+          id: "event-library",
+          icon: Video,
+          titleKey: "provider.docs.eventLibrary.title",
+          summaryKey: "provider.docs.eventLibrary.summary",
+          steps: [
+            step(
+              "event-library-1",
+              "provider.docs.eventLibrary.s1Title",
+              "provider.docs.eventLibrary.s1Text",
+            ),
+            step(
+              "event-library-2",
+              "provider.docs.eventLibrary.s2Title",
+              "provider.docs.eventLibrary.s2Text",
+            ),
+            step(
+              "event-library-3",
+              "provider.docs.eventLibrary.s3Title",
+              "provider.docs.eventLibrary.s3Text",
+            ),
+          ],
+          link: { to: "/dashboard/event-library" },
+          noteKey: "provider.docs.eventLibrary.note",
+        },
+        {
           id: "timeline",
           icon: Layers,
           titleKey: "provider.docs.timeline.title",
@@ -224,6 +317,11 @@ export const providerDocsConfig = {
               "timeline-3",
               "provider.docs.timeline.s3Title",
               "provider.docs.timeline.s3Text",
+            ),
+            step(
+              "timeline-4",
+              "provider.docs.timeline.s4Title",
+              "provider.docs.timeline.s4Text",
             ),
           ],
           link: { to: "/dashboard/services" },
@@ -316,6 +414,11 @@ export const providerDocsConfig = {
               "provider.docs.finance.s3Title",
               "provider.docs.finance.s3Text",
             ),
+            step(
+              "finance-4",
+              "provider.docs.finance.s4Title",
+              "provider.docs.finance.s4Text",
+            ),
           ],
           link: { to: "/dashboard/finance" },
           noteKey: "provider.docs.finance.note",
@@ -347,6 +450,11 @@ export const providerDocsConfig = {
               "provider.docs.profile.s3Title",
               "provider.docs.profile.s3Text",
             ),
+            step(
+              "profile-4",
+              "provider.docs.profile.s4Title",
+              "provider.docs.profile.s4Text",
+            ),
           ],
           link: { to: "/dashboard/profile" },
           noteKey: "provider.docs.profile.note",
@@ -372,8 +480,44 @@ export const providerDocsConfig = {
               "provider.docs.settings.s3Title",
               "provider.docs.settings.s3Text",
             ),
+            step(
+              "settings-4",
+              "provider.docs.settings.s4Title",
+              "provider.docs.settings.s4Text",
+            ),
+            step(
+              "settings-5",
+              "provider.docs.settings.s5Title",
+              "provider.docs.settings.s5Text",
+            ),
           ],
           link: { to: "/dashboard/settings" },
+          noteKey: "provider.docs.settings.note",
+        },
+        {
+          id: "report",
+          icon: Flag,
+          titleKey: "provider.docs.report.title",
+          summaryKey: "provider.docs.report.summary",
+          steps: [
+            step(
+              "report-1",
+              "provider.docs.report.s1Title",
+              "provider.docs.report.s1Text",
+            ),
+            step(
+              "report-2",
+              "provider.docs.report.s2Title",
+              "provider.docs.report.s2Text",
+            ),
+            step(
+              "report-3",
+              "provider.docs.report.s3Title",
+              "provider.docs.report.s3Text",
+            ),
+          ],
+          link: { to: "/dashboard/report" },
+          noteKey: "provider.docs.report.note",
         },
       ],
     },

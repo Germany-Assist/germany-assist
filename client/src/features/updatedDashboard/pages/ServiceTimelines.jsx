@@ -35,9 +35,24 @@ import {
   C,
 } from "../ui";
 
+const endOfDayMs = (value) => {
+  if (!value) return 0;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return 0;
+  return Date.UTC(
+    date.getUTCFullYear(),
+    date.getUTCMonth(),
+    date.getUTCDate(),
+    23,
+    59,
+    59,
+    999,
+  );
+};
+
 const isTimelinePrevious = (timeline, now = Date.now()) => {
   if (timeline.isArchived) return true;
-  const end = timeline.endDate ? new Date(timeline.endDate).getTime() : 0;
+  const end = endOfDayMs(timeline.endDate);
   return Boolean(end) && end < now;
 };
 
@@ -48,7 +63,7 @@ const timelineState = (timeline, now, t) => {
   const start = timeline.startDate
     ? new Date(timeline.startDate).getTime()
     : 0;
-  const end = timeline.endDate ? new Date(timeline.endDate).getTime() : 0;
+  const end = endOfDayMs(timeline.endDate);
   if (end && end < now) {
     return { label: t("provider.timeline.ended"), tone: "gray" };
   }

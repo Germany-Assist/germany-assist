@@ -350,8 +350,7 @@ export async function updatePassword({ userId, oldPassword, newPassword }) {
   if (!compare)
     throw new AppError(401, "wrong password", true, "invalid credentials");
   const password = bcryptUtil.hashPassword(newPassword);
-  user.update({ password });
-  await user.save();
+  await user.update({ password });
 }
 export async function passwordReset(email) {
   const t = await sequelize.transaction();

@@ -2,6 +2,98 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "provider-portal-review-fixes",
+      "date": "2026-12-15",
+      "type": "fix",
+      "title": "Provider portal review fixes and complete operations guide",
+      "summary": "A full review of the service provider portal fixed pagination, stale cancellation actions, search, archived-timeline editing, upload limits and money permissions, and expanded the in-app guide to cover every workspace page.",
+      "highlights": [
+        "Event Library pagination now loads each page from the server, provider events hide edit and register actions when the API does not allow them, and event registration refreshes the current tab.",
+        "Service search matches titles and descriptions; archived cohorts are hidden from the editor; provider pause and resume actions are owner-only and only apply to approved listings.",
+        "Disputes include order, client and service context, show cancelled disputes separately and display the admin resolution note; order cancellation actions disappear after delivery; timeline deadlines and cohort end dates remain open through the selected day.",
+        "Finance cancellation refreshes the wallet summary, the withdrawals tab shows the real total and failed transactions use a danger badge; withdrawal request and cancel actions are owner-only and payout details are hidden from representatives.",
+        "Verification documents accept the advertised 5 MB limit and show clear upload errors; client invite stats exclude the personal link, revoked invites can be re-invited and their dead links cannot be copied.",
+        "The provider guide now documents notifications, the service workspace, the Event Library and problem reporting, with extra steps for order details, timeline members, finance permissions, profile badges and settings security."
+      ],
+      "where": [
+        { "label": "Provider dashboard", "to": "/dashboard" },
+        { "label": "Notifications", "to": "/dashboard/notifications" },
+        { "label": "Orders", "to": "/dashboard/orders" },
+        { "label": "Order detail", "to": "/dashboard/orders/:orderId" },
+        { "label": "My Services", "to": "/dashboard/services" },
+        { "label": "Service editor", "to": "/dashboard/services/:serviceId/edit" },
+        { "label": "Service timelines", "to": "/dashboard/services/:serviceId/timelines" },
+        { "label": "Timeline workspace", "to": "/dashboard/services/:serviceId/timelines/:timelineId" },
+        { "label": "Disputes", "to": "/dashboard/disputes" },
+        { "label": "Clients", "to": "/dashboard/clients" },
+        { "label": "Events", "to": "/dashboard/events" },
+        { "label": "Event Library", "to": "/dashboard/event-library" },
+        { "label": "Finance", "to": "/dashboard/finance" },
+        { "label": "Profile", "to": "/dashboard/profile" },
+        { "label": "Verification Centre", "to": "/dashboard/verification" },
+        { "label": "Settings", "to": "/dashboard/settings" },
+        { "label": "Messages", "to": "/dashboard/messages" },
+        { "label": "Provider guide", "to": "/dashboard/guide" }
+      ],
+      "actors": [
+        "service_provider_root",
+        "service_provider_rep",
+        "client"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Provider operations guide",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/documentation/providerDocs.js"
+        },
+        {
+          "label": "Provider review browser scenarios",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/e2e/provider-review.spec.js"
+        },
+        {
+          "label": "Event Library pagination",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/EventLibrary.jsx"
+        },
+        {
+          "label": "Provider events page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/MyEvents.jsx"
+        },
+        {
+          "label": "Service editor",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/service/creation/ServiceWizard.jsx"
+        },
+        {
+          "label": "Disputes",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/Disputes.jsx"
+        },
+        {
+          "label": "Finance",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/Finance.jsx"
+        },
+        {
+          "label": "Service pause and search rules",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/service/service.services.js"
+        },
+        {
+          "label": "Payout permissions",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/payouts/payout.controller.js"
+        },
+        {
+          "label": "Timeline date rules",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/utils/date.util.js"
+        },
+        {
+          "label": "Verification uploads",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/verificationRequests/verificationRequest.routes.js"
+        }
+      ]
+    },
+    {
       "id": "admin-console-end-to-end-fixes",
       "date": "2026-12-15",
       "type": "fix",
