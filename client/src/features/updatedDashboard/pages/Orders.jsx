@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Outlet, useMatch, useSearchParams } from "react-router-dom";
 import {
   Search,
@@ -187,6 +187,7 @@ export default function Orders() {
   const [cancelReason, setCancelReason] = useState("");
   const [cancelError, setCancelError] = useState("");
   const [dialogWorking, setDialogWorking] = useState(false);
+  const loadRequestRef = useRef(0);
 
   useEffect(() => {
     const nextTab = TAB_FOR_STATUS[statusParam];
@@ -202,6 +203,7 @@ export default function Orders() {
 
   const load = useCallback(
     async (page = 1) => {
+      const requestId = ++loadRequestRef.current;
       setLoading(true);
       setError("");
       try {
@@ -215,12 +217,14 @@ export default function Orders() {
         if (tab === "disputed") params.onlyDisputed = true;
         if (debouncedSearch) params.search = debouncedSearch;
         const data = await serviceProviderGetAllOrders(params);
+        if (requestId !== loadRequestRef.current) return;
         setOrders(data.data || []);
         setMeta(data.meta || { page: 1, totalPages: 1, total: 0 });
       } catch (err) {
+        if (requestId !== loadRequestRef.current) return;
         setError(errorText(err, t));
       } finally {
-        setLoading(false);
+        if (requestId === loadRequestRef.current) setLoading(false);
       }
     },
     [tab, debouncedSearch, t],

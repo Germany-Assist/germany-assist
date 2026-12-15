@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -178,23 +178,27 @@ export default function ServiceTimelines() {
   const [archiveTarget, setArchiveTarget] = useState(null);
   const [archiveError, setArchiveError] = useState("");
   const [archiving, setArchiving] = useState(false);
+  const loadRequestRef = useRef(0);
 
   const load = useCallback(async () => {
+    const requestId = ++loadRequestRef.current;
     setLoading(true);
     setError("");
     setNotFound(false);
     try {
       const data = await providerPrivateView(serviceId);
+      if (requestId !== loadRequestRef.current) return;
       if (data?.type !== "timeline") {
         setNotFound(true);
         return;
       }
       setService(data);
     } catch (err) {
+      if (requestId !== loadRequestRef.current) return;
       if (isNotFoundError(err)) setNotFound(true);
       else setError(errorText(err, t));
     } finally {
-      setLoading(false);
+      if (requestId === loadRequestRef.current) setLoading(false);
     }
   }, [serviceId, t]);
 

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Wallet,
@@ -38,6 +38,7 @@ import {
   Loading,
   ErrorBox,
   Modal,
+  Pagination,
   money,
   formatDate,
   useSnack,
@@ -72,6 +73,12 @@ export default function Finance() {
   const [txLoading, setTxLoading] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [withdrawals, setWithdrawals] = useState([]);
+  const [withdrawalMeta, setWithdrawalMeta] = useState({
+    page: 1,
+    totalPages: 1,
+    total: 0,
+  });
+  const [withdrawalLoading, setWithdrawalLoading] = useState(false);
   const [payoutMethod, setPayoutMethod] = useState(null);
   const [tab, setTab] = useState("transactions");
   const [loading, setLoading] = useState(true);
@@ -81,8 +88,16 @@ export default function Finance() {
   const [amountError, setAmountError] = useState("");
   const [saving, setSaving] = useState(false);
   const [busyId, setBusyId] = useState(null);
+  const [cancelTarget, setCancelTarget] = useState(null);
+  const [cancelError, setCancelError] = useState("");
+  const loadRequestRef = useRef(0);
+  const txRequestRef = useRef(0);
+  const withdrawalRequestRef = useRef(0);
 
   const load = useCallback(async () => {
+    const requestId = ++loadRequestRef.current;
+    txRequestRef.current += 1;
+    withdrawalRequestRef.current += 1;
     setLoading(true);
     setError("");
     try {
@@ -90,20 +105,29 @@ export default function Finance() {
         await Promise.all([
           getFinanceSummary(),
           getFinanceTransactions({ page: 1, limit: 50 }),
-          getWithdrawals(),
+          getWithdrawals({ page: 1, limit: 20 }),
           getProviderSettings(),
         ]);
+      if (requestId !== loadRequestRef.current) return;
       setSummary(summaryData);
       setTransactions(txData.data || []);
       setTxMeta(
         txData.meta || { page: 1, totalPages: 1, total: (txData.data || []).length },
       );
       setWithdrawals(withdrawalData.data || []);
+      setWithdrawalMeta(
+        withdrawalData.meta || {
+          page: 1,
+          totalPages: 1,
+          total: (withdrawalData.data || []).length,
+        },
+      );
       setPayoutMethod(settingsData?.payoutMethod || {});
     } catch (err) {
+      if (requestId !== loadRequestRef.current) return;
       setError(errorText(err, t));
     } finally {
-      setLoading(false);
+      if (requestId === loadRequestRef.current) setLoading(false);
     }
   }, [t]);
 
@@ -112,18 +136,45 @@ export default function Finance() {
   }, [load]);
 
   const loadTransactionsPage = async (page) => {
+    const requestId = ++txRequestRef.current;
     setTxLoading(true);
     setError("");
     try {
       const data = await getFinanceTransactions({ page, limit: 50 });
+      if (requestId !== txRequestRef.current) return;
       setTransactions(data.data || []);
       setTxMeta(
         data.meta || { page, totalPages: 1, total: (data.data || []).length },
       );
     } catch (err) {
+      if (requestId !== txRequestRef.current) return;
       showSnack(errorText(err, t), "error");
     } finally {
-      setTxLoading(false);
+      if (requestId === txRequestRef.current) setTxLoading(false);
+    }
+  };
+
+  const loadWithdrawalsPage = async (page) => {
+    const requestId = ++withdrawalRequestRef.current;
+    setWithdrawalLoading(true);
+    try {
+      const data = await getWithdrawals({ page, limit: 20 });
+      if (requestId !== withdrawalRequestRef.current) return;
+      setWithdrawals(data.data || []);
+      setWithdrawalMeta(
+        data.meta || {
+          page,
+          totalPages: 1,
+          total: (data.data || []).length,
+        },
+      );
+    } catch (err) {
+      if (requestId !== withdrawalRequestRef.current) return;
+      showSnack(errorText(err, t), "error");
+    } finally {
+      if (requestId === withdrawalRequestRef.current) {
+        setWithdrawalLoading(false);
+      }
     }
   };
 
@@ -183,14 +234,22 @@ export default function Finance() {
     }
   };
 
-  const cancel = async (withdrawal) => {
-    setBusyId(withdrawal.id);
+  const requestCancel = (withdrawal) => {
+    setCancelError("");
+    setCancelTarget(withdrawal);
+  };
+
+  const confirmCancel = async () => {
+    if (!cancelTarget) return;
+    setBusyId(cancelTarget.id);
+    setCancelError("");
     try {
-      await cancelWithdrawal(withdrawal.id);
+      await cancelWithdrawal(cancelTarget.id);
       showSnack(t("provider.finance.withdrawalCancelled"));
-      load();
+      setCancelTarget(null);
+      await loadWithdrawalsPage(withdrawalMeta.page);
     } catch (err) {
-      showSnack(errorText(err, t), "error");
+      setCancelError(errorText(err, t));
     } finally {
       setBusyId(null);
     }
@@ -916,11 +975,10 @@ export default function Finance() {
                             <Button
                               variant="ghost"
                               icon={Ban}
-                              loading={busyId === withdrawal.id}
-                              onClick={() => cancel(withdrawal)}
+                              onClick={() => requestCancel(withdrawal)}
                               style={{ padding: "5px 9px", fontSize: "11px" }}
                             >
-                              {t("common.cancel")}
+                              {t("provider.finance.cancelWithdrawalConfirm")}
                             </Button>
                           )}
                         </td>
@@ -962,22 +1020,74 @@ export default function Finance() {
                         <Button
                           variant="ghost"
                           icon={Ban}
-                          loading={busyId === withdrawal.id}
-                          onClick={() => cancel(withdrawal)}
+                          onClick={() => requestCancel(withdrawal)}
                           style={{ padding: "5px 9px", fontSize: "11px" }}
                         >
-                          {t("common.cancel")}
+                          {t("provider.finance.cancelWithdrawalConfirm")}
                         </Button>
                       )}
                     </div>
                   </div>
                 ))}
               </div>
+              <Pagination
+                page={withdrawalMeta.page || 1}
+                pages={withdrawalMeta.totalPages || 1}
+                loading={withdrawalLoading}
+                onPrevious={() =>
+                  loadWithdrawalsPage(Math.max((withdrawalMeta.page || 1) - 1, 1))
+                }
+                onNext={() =>
+                  loadWithdrawalsPage((withdrawalMeta.page || 1) + 1)
+                }
+              />
               </>
             )}
           </>
         )}
       </Card>
+
+      <Modal
+        open={Boolean(cancelTarget)}
+        onClose={() => {
+          if (busyId === null) setCancelTarget(null);
+        }}
+        title={t("provider.finance.cancelWithdrawalTitle")}
+        subtitle={t("provider.finance.cancelWithdrawalBody", {
+          amount: money(cancelTarget?.amount),
+          destination: cancelTarget?.destination || "—",
+        })}
+        width={440}
+      >
+        <ErrorBox>{cancelError}</ErrorBox>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            gap: "8px",
+            marginTop: "16px",
+            flexWrap: "wrap",
+          }}
+        >
+          <Button
+            variant="secondary"
+            disabled={busyId !== null}
+            onClick={() => setCancelTarget(null)}
+          >
+            {t("provider.finance.cancelWithdrawalKeep")}
+          </Button>
+          <Button
+            variant="danger"
+            icon={Ban}
+            loading={busyId !== null}
+            onClick={confirmCancel}
+          >
+            {busyId !== null
+              ? t("provider.finance.cancelling")
+              : t("provider.finance.cancelWithdrawalConfirm")}
+          </Button>
+        </div>
+      </Modal>
 
       <Modal
         open={withdrawOpen}

@@ -67,17 +67,23 @@ function formatBytes(value) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+const ORDER_STATUS_KEYS = {
+  active: "provider.status.active",
+  pending_acceptance: "provider.status.pending",
+  pending_completion: "provider.status.delivered",
+  completed: "provider.status.completed",
+  cancelled: "provider.status.cancelled",
+  refunded: "provider.status.refunded",
+};
+
+function orderStatusLabel(order, t) {
+  const key = ORDER_STATUS_KEYS[order?.status];
+  if (key) return t(key);
+  return String(order?.status || "").replace(/_/g, " ");
+}
+
 function OrderContextCard({ order, compact = false, t }) {
   if (!order) return null;
-  const statusText =
-    {
-      active: "provider.status.active",
-      pending_acceptance: "provider.status.pending",
-      pending_completion: "provider.status.delivered",
-      completed: "provider.status.completed",
-      cancelled: "provider.status.cancelled",
-      refunded: "provider.status.refunded",
-    }[order.status] || null;
   return (
     <div
       style={{
@@ -147,7 +153,7 @@ function OrderContextCard({ order, compact = false, t }) {
           </span>
         )}
         <Badge tone={order.status === "completed" ? "green" : "blue"}>
-          {statusText ? t?.(statusText, order.status) || order.status : String(order.status || "").replace(/_/g, " ")}
+          {orderStatusLabel(order, t)}
         </Badge>
       </div>
     </div>
@@ -230,7 +236,7 @@ function ServiceContextCard({ service, order, t, compact = false }) {
               {money(order.amount, order.currency)}
             </span>
             <Badge tone={order.status === "completed" ? "green" : "blue"}>
-              {String(order.status || "").replace(/_/g, " ")}
+              {orderStatusLabel(order, t)}
             </Badge>
           </div>
           {!compact && (
@@ -418,6 +424,7 @@ export default function Messages() {
   const fileInputRef = useRef(null);
   const autoOpenedRef = useRef("");
   const openRequestRef = useRef(0);
+  const listRequestRef = useRef(0);
 
   const currentUserId = useMemo(() => {
     if (!accessToken) return null;
@@ -429,15 +436,18 @@ export default function Messages() {
   }, [accessToken]);
 
   const loadConversations = useCallback(async () => {
+    const requestId = ++listRequestRef.current;
     setLoading(true);
     setError("");
     try {
       const data = await getConversations();
+      if (requestId !== listRequestRef.current) return;
       setConversations(data.data || []);
     } catch (err) {
+      if (requestId !== listRequestRef.current) return;
       setError(errorText(err, t));
     } finally {
-      setLoading(false);
+      if (requestId === listRequestRef.current) setLoading(false);
     }
   }, [t]);
 
@@ -465,12 +475,17 @@ export default function Messages() {
         const data = await getConversation(conversation.id);
         if (requestId !== openRequestRef.current) return;
         setActive(data);
-        await markConversationSeen(conversation.id);
-        setConversations((rows) =>
-          rows.map((row) =>
-            row.id === conversation.id ? { ...row, unread: 0 } : row,
-          ),
-        );
+        try {
+          await markConversationSeen(conversation.id);
+          if (requestId !== openRequestRef.current) return;
+          setConversations((rows) =>
+            rows.map((row) =>
+              row.id === conversation.id ? { ...row, unread: 0 } : row,
+            ),
+          );
+        } catch {
+          // The thread is still readable if the read receipt fails.
+        }
       } catch (err) {
         if (requestId !== openRequestRef.current) return;
         setError(errorText(err, t));
@@ -590,19 +605,23 @@ export default function Messages() {
 
   const send = async () => {
     if (!active || sending) return;
+    const targetId = active.id;
     const text = body.trim();
     if (!text && files.length === 0) return;
     setSending(true);
     setFileError("");
     try {
-      const message = await sendChatMessage(active.id, text, files);
-      setActive((current) => ({
-        ...current,
-        conversation: [...(current.conversation || []), message],
-      }));
+      const message = await sendChatMessage(targetId, text, files);
+      setActive((current) => {
+        if (!current || current.id !== targetId) return current;
+        return {
+          ...current,
+          conversation: [...(current.conversation || []), message],
+        };
+      });
       setConversations((rows) =>
         rows.map((row) =>
-          row.id === active.id
+          row.id === targetId
             ? {
                 ...row,
                 lastMessage: message,
@@ -1091,8 +1110,9 @@ export default function Messages() {
                       }}
                     >
                       <Users size={12} />
-                      {active.order.client?.name || "Client"} ↔{" "}
-                      {active.order.provider?.name || "Provider"}
+                      {active.order.client?.name || t("home.roleClient")} ↔{" "}
+                      {active.order.provider?.name ||
+                        t("provider.role.serviceProvider")}
                     </span>
                   )}
                 </div>
@@ -1324,6 +1344,7 @@ export default function Messages() {
                       />
                       <Input
                         placeholder={t("provider.messages.placeholder")}
+                        aria-label={t("provider.messages.placeholder")}
                         value={body}
                         maxLength={1000}
                         onChange={(event) => setBody(event.target.value)}

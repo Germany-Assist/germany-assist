@@ -676,3 +676,238 @@ describe("Portal review: client workflows", () => {
     assert.equal(ok.body.status, "accepted");
   });
 });
+
+describe("Portal review: provider list pagination and counts", () => {
+  it("paginates provider lists with totals and status counts", async () => {
+    const provider = await createProvider({ email: "page-provider@portal-review.test" });
+    const client = await createClient({ email: "page-client@portal-review.test" });
+
+    /* Services: two statuses, page size one, title search and status filters */
+    const approvedService = await seedService(provider, {
+      title: "Approved Relocation",
+    });
+    const draftService = await seedService(provider, {
+      title: "Draft Visa",
+    });
+    await draftService.service.update({ status: "draft" });
+
+    const services = await request(app)
+      .get("/api/service/provider/services")
+      .query({ page: 1, limit: 1 })
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(services.status, 200);
+    assert.equal(services.body.data.length, 1);
+    assert.equal(services.body.total, 2);
+    assert.equal(services.body.totalPages, 2);
+    assert.deepEqual(services.body.counts, {
+      all: 2,
+      approved: 1,
+      paused: 0,
+      draft: 1,
+      pending: 0,
+      rejected: 0,
+      archived: 0,
+    });
+
+    const draftList = await request(app)
+      .get("/api/service/provider/services")
+      .query({ status: "draft", limit: 10 })
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(draftList.status, 200);
+    assert.equal(draftList.body.data.length, 1);
+    assert.equal(
+      draftList.body.data[0].id,
+      hashIdUtil.hashIdEncode(draftService.service.id),
+    );
+
+    const searchList = await request(app)
+      .get("/api/service/provider/services")
+      .query({ title: "visa", limit: 10 })
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(searchList.status, 200);
+    assert.equal(searchList.body.data.length, 1);
+    assert.equal(
+      searchList.body.data[0].id,
+      hashIdUtil.hashIdEncode(draftService.service.id),
+    );
+    assert.equal(searchList.body.counts.all, 1);
+    assert.ok(approvedService.service.id);
+
+    /* Invites: pagination, status filter and global stats */
+    const sent = await request(app)
+      .post("/api/clients/provider/invites")
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({
+        emails: [
+          "invite-one@portal-review.test",
+          "invite-two@portal-review.test",
+          "invite-three@portal-review.test",
+        ],
+      });
+    assert.equal(sent.status, 201);
+    const revoked = await request(app)
+      .delete(`/api/clients/provider/invites/${sent.body.data[0].id}`)
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(revoked.status, 200);
+
+    const invites = await request(app)
+      .get("/api/clients/provider/invites")
+      .query({ status: "all", page: 1, limit: 2 })
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(invites.status, 200);
+    assert.equal(invites.body.data.length, 2);
+    assert.equal(invites.body.meta.total, 3);
+    assert.equal(invites.body.meta.totalPages, 2);
+    assert.equal(invites.body.stats.all, 3);
+    assert.equal(invites.body.stats.pending, 2);
+    assert.equal(invites.body.stats.revoked, 1);
+
+    const pendingInvites = await request(app)
+      .get("/api/clients/provider/invites")
+      .query({ status: "pending", page: 1, limit: 20 })
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(pendingInvites.status, 200);
+    assert.equal(pendingInvites.body.data.length, 2);
+    assert.ok(
+      pendingInvites.body.data.every((invite) => invite.status === "pending"),
+    );
+
+    /* Disputes: status filter, counts and pagination */
+    const orderA = await seedOrder({
+      provider,
+      client,
+      service: approvedService.service,
+      variant: approvedService.variant,
+    });
+    const orderB = await seedOrder({
+      provider,
+      client,
+      service: approvedService.service,
+      variant: approvedService.variant,
+    });
+    const openDispute = await request(app)
+      .post("/api/dispute")
+      .set("Authorization", `Bearer ${client.token}`)
+      .send({
+        orderId: hashIdUtil.hashIdEncode(orderA.order.id),
+        reason: "poor_quality",
+        description: "The delivered work did not match the service description.",
+      });
+    const cancelledDispute = await request(app)
+      .post("/api/dispute")
+      .set("Authorization", `Bearer ${client.token}`)
+      .send({
+        orderId: hashIdUtil.hashIdEncode(orderB.order.id),
+        reason: "not_delivered",
+        description: "The service was never delivered after the agreed date.",
+      });
+    assert.equal(openDispute.status, 201);
+    assert.equal(cancelledDispute.status, 201);
+    const cancelRow = await db.Dispute.findOne({ where: { orderId: orderB.order.id } });
+    const cancelRes = await request(app)
+      .patch(`/api/dispute/${hashIdUtil.hashIdEncode(cancelRow.id)}/cancel`)
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(cancelRes.status, 200);
+
+    const disputes = await request(app)
+      .get("/api/dispute")
+      .query({ page: 1, limit: 1 })
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(disputes.status, 200);
+    assert.equal(disputes.body.data.length, 1);
+    assert.equal(disputes.body.meta.total, 2);
+    assert.equal(disputes.body.meta.totalPages, 2);
+    assert.equal(disputes.body.meta.counts.all, 2);
+    assert.equal(disputes.body.meta.counts.open, 1);
+    assert.equal(disputes.body.meta.counts.resolved, 1);
+    assert.equal(disputes.body.meta.counts.cancelled, 1);
+
+    const openList = await request(app)
+      .get("/api/dispute")
+      .query({ status: "open", limit: 20 })
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(openList.status, 200);
+    assert.equal(openList.body.data.length, 1);
+    assert.equal(openList.body.data[0].status, "open");
+
+    /* Events: status counts, past filter and pagination */
+    const eventDescription =
+      "A detailed session description that is long enough to satisfy the event validator for provider events in tests.";
+    const activeEvent = await db.ProviderEvent.create({
+      serviceProviderId: provider.provider.id,
+      createdByUserId: provider.user.id,
+      title: "Future Provider Session",
+      description: eventDescription,
+      eventDate: "2027-05-20",
+      startTime: "18:00",
+      timezone: "Europe/Berlin",
+      registrationDeadline: "2027-05-18",
+      eventLink: "https://meet.example.com/future-session",
+      capacity: 20,
+      isRecorded: true,
+      status: "active",
+    });
+    const pastEvent = await db.ProviderEvent.create({
+      serviceProviderId: provider.provider.id,
+      createdByUserId: provider.user.id,
+      title: "Past Provider Session",
+      description: eventDescription,
+      eventDate: "2020-05-20",
+      startTime: "18:00",
+      timezone: "Europe/Berlin",
+      registrationDeadline: "2020-05-18",
+      eventLink: "https://meet.example.com/past-session",
+      capacity: 20,
+      isRecorded: true,
+      status: "completed",
+    });
+
+    const events = await request(app)
+      .get("/api/events/provider/mine")
+      .query({ page: 1, limit: 1 })
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(events.status, 200);
+    assert.equal(events.body.data.length, 1);
+    assert.equal(events.body.meta.total, 2);
+    assert.equal(events.body.meta.totalPages, 2);
+    assert.equal(events.body.meta.counts.all, 2);
+    assert.equal(events.body.meta.counts.active, 1);
+    assert.equal(events.body.meta.counts.completed, 1);
+
+    const pastEvents = await request(app)
+      .get("/api/events/provider/mine")
+      .query({ past: "true", page: 1, limit: 20 })
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(pastEvents.status, 200);
+    assert.equal(pastEvents.body.data.length, 1);
+    assert.equal(
+      pastEvents.body.data[0].id,
+      hashIdUtil.hashIdEncode(pastEvent.id),
+    );
+    assert.ok(activeEvent.id);
+
+    /* Withdrawals: paginated response keeps the data array and adds meta */
+    await db.Withdrawal.create({
+      serviceProviderId: provider.provider.id,
+      amount: 100,
+      destination: "Test Bank · ••••1111",
+      reference: "WD-PAGE-1",
+      status: "requested",
+    });
+    await db.Withdrawal.create({
+      serviceProviderId: provider.provider.id,
+      amount: 50,
+      destination: "Test Bank · ••••1111",
+      reference: "WD-PAGE-2",
+      status: "paid",
+    });
+    const withdrawals = await request(app)
+      .get("/api/payouts/provider/withdrawals")
+      .query({ page: 1, limit: 1 })
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(withdrawals.status, 200);
+    assert.equal(withdrawals.body.data.length, 1);
+    assert.equal(withdrawals.body.meta.total, 2);
+    assert.equal(withdrawals.body.meta.totalPages, 2);
+  });
+});

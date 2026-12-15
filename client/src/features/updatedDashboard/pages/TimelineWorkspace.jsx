@@ -33,6 +33,7 @@ import {
   EmptyState,
   Loading,
   ErrorBox,
+  Pagination,
   Textarea,
   money,
   formatDate,
@@ -41,7 +42,7 @@ import {
   isNotFoundError,
 } from "../ui";
 
-const MEMBER_LIMIT = 100;
+const MEMBER_LIMIT = 20;
 const FEED_PAGE_SIZE = 10;
 
 const orderStatus = (order) => {
@@ -122,6 +123,8 @@ export default function TimelineWorkspace() {
   const [timelineMeta, setTimelineMeta] = useState(null);
   const [members, setMembers] = useState([]);
   const [memberTotal, setMemberTotal] = useState(0);
+  const [memberPage, setMemberPage] = useState(1);
+  const [memberPages, setMemberPages] = useState(1);
   const [pinnedPosts, setPinnedPosts] = useState([]);
   const [posts, setPosts] = useState([]);
   const [page, setPage] = useState(0);
@@ -143,6 +146,9 @@ export default function TimelineWorkspace() {
   const [cohortLoading, setCohortLoading] = useState(false);
   const [cohortError, setCohortError] = useState("");
   const cohortRequestRef = useRef(false);
+  const feedRequestRef = useRef(0);
+  const membersRequestRef = useRef(0);
+  const loadRequestRef = useRef(0);
 
   const timeline = useMemo(() => {
     if (!service) return null;
@@ -152,10 +158,12 @@ export default function TimelineWorkspace() {
 
   const loadFeed = useCallback(
     async (nextPage = 0, append = false) => {
+      const requestId = ++feedRequestRef.current;
       setFeedLoading(true);
       setFeedError("");
       try {
         const data = await viewTimeline(timelineId, nextPage);
+        if (requestId !== feedRequestRef.current) return;
         setTimelineMeta(data);
         const nextPosts = data?.posts?.posts || [];
         if (append) {
@@ -167,57 +175,69 @@ export default function TimelineWorkspace() {
         setPage(nextPage);
         setHasMore(nextPosts.length >= FEED_PAGE_SIZE);
       } catch (err) {
+        if (requestId !== feedRequestRef.current) return;
         setFeedError(errorText(err, t));
       } finally {
-        setFeedLoading(false);
+        if (requestId === feedRequestRef.current) setFeedLoading(false);
       }
     },
     [timelineId, t],
   );
 
-  const loadMembers = useCallback(async () => {
-    setMembersLoading(true);
-    setMembersError("");
-    try {
-      const data = await serviceProviderGetAllOrders({
-        serviceId,
-        relatedId: timelineId,
-        page: 1,
-        limit: MEMBER_LIMIT,
-      });
-      const rows = Array.isArray(data.data) ? data.data : [];
-      const forTier = rows.filter(
-        (order) =>
-          !order.relatedId || String(order.relatedId) === String(timelineId),
-      );
-      setMembers(forTier);
-      setMemberTotal(Number(data.meta?.total ?? data.total ?? forTier.length));
-    } catch (err) {
-      setMembersError(errorText(err, t));
-    } finally {
-      setMembersLoading(false);
-    }
-  }, [serviceId, timelineId, t]);
+  const loadMembers = useCallback(
+    async (targetPage = 1) => {
+      const requestId = ++membersRequestRef.current;
+      setMembersLoading(true);
+      setMembersError("");
+      try {
+        const data = await serviceProviderGetAllOrders({
+          serviceId,
+          relatedId: timelineId,
+          page: targetPage,
+          limit: MEMBER_LIMIT,
+        });
+        if (requestId !== membersRequestRef.current) return;
+        const rows = Array.isArray(data.data) ? data.data : [];
+        const forTier = rows.filter(
+          (order) =>
+            !order.relatedId || String(order.relatedId) === String(timelineId),
+        );
+        setMembers(forTier);
+        setMemberPage(Number(data.meta?.page) || targetPage);
+        setMemberPages(Number(data.meta?.totalPages) || 1);
+        setMemberTotal(Number(data.meta?.total ?? data.total ?? forTier.length));
+      } catch (err) {
+        if (requestId !== membersRequestRef.current) return;
+        setMembersError(errorText(err, t));
+      } finally {
+        if (requestId === membersRequestRef.current) setMembersLoading(false);
+      }
+    },
+    [serviceId, timelineId, t],
+  );
 
   const load = useCallback(async () => {
+    const requestId = ++loadRequestRef.current;
     setLoading(true);
     setError("");
     setNotFound(false);
     try {
       const data = await providerPrivateView(serviceId);
+      if (requestId !== loadRequestRef.current) return;
       if (data?.type !== "timeline") {
         setNotFound(true);
         return;
       }
       setService(data);
     } catch (err) {
+      if (requestId !== loadRequestRef.current) return;
       if (isNotFoundError(err)) setNotFound(true);
       else setError(errorText(err, t));
       return;
     } finally {
-      setLoading(false);
+      if (requestId === loadRequestRef.current) setLoading(false);
     }
-    await Promise.all([loadFeed(0, false), loadMembers()]);
+    await Promise.all([loadFeed(0, false), loadMembers(1)]);
   }, [serviceId, loadFeed, loadMembers, t]);
 
   useEffect(() => {
@@ -418,7 +438,7 @@ export default function TimelineWorkspace() {
               icon={RefreshCw}
               onClick={() => {
                 loadFeed(0, false);
-                loadMembers();
+                loadMembers(memberPage);
               }}
             >
               {t("provider.common.refresh")}
@@ -916,6 +936,15 @@ export default function TimelineWorkspace() {
                   </tbody>
                 </table>
               </div>
+              <Pagination
+                page={memberPage}
+                pages={memberPages}
+                loading={membersLoading}
+                onPrevious={() =>
+                  loadMembers(Math.max(memberPage - 1, 1))
+                }
+                onNext={() => loadMembers(memberPage + 1)}
+              />
             </>
           )}
         </Card>

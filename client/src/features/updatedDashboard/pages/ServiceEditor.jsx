@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Briefcase, RefreshCw } from "lucide-react";
 import ServiceWizard from "../../service/creation/ServiceWizard";
@@ -24,20 +24,24 @@ export default function ServiceEditor() {
   const [loading, setLoading] = useState(isEditMode);
   const [error, setError] = useState("");
   const [notFound, setNotFound] = useState(false);
+  const loadRequestRef = useRef(0);
 
   const load = useCallback(async () => {
     if (!serviceId) return;
+    const requestId = ++loadRequestRef.current;
     setLoading(true);
     setError("");
     setNotFound(false);
     try {
       const data = await providerPrivateView(serviceId);
+      if (requestId !== loadRequestRef.current) return;
       setService(data);
     } catch (err) {
+      if (requestId !== loadRequestRef.current) return;
       if (isNotFoundError(err)) setNotFound(true);
       else setError(errorText(err, t));
     } finally {
-      setLoading(false);
+      if (requestId === loadRequestRef.current) setLoading(false);
     }
   }, [serviceId, t]);
 

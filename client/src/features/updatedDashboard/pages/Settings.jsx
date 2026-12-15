@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   UserCog,
   Bell,
@@ -116,12 +116,15 @@ export default function Settings() {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [payout, setPayout] = useState({ bank: "", iban: "", holder: "" });
+  const loadRequestRef = useRef(0);
 
   const load = useCallback(async () => {
+    const requestId = ++loadRequestRef.current;
     setLoading(true);
     setError("");
     try {
       const data = await getProviderSettings();
+      if (requestId !== loadRequestRef.current) return;
       setSettings(data);
       setPayout({
         bank: data.payoutMethod?.bank || "",
@@ -129,9 +132,10 @@ export default function Settings() {
         holder: data.payoutMethod?.holder || "",
       });
     } catch (err) {
+      if (requestId !== loadRequestRef.current) return;
       setError(errorText(err, t));
     } finally {
-      setLoading(false);
+      if (requestId === loadRequestRef.current) setLoading(false);
     }
   }, [t]);
 

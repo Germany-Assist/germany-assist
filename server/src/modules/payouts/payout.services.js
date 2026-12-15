@@ -181,12 +181,24 @@ export async function getTransactions(serviceProviderId, filters = {}) {
   };
 }
 
-export async function listWithdrawals(serviceProviderId) {
-  const rows = await db.Withdrawal.findAll({
+export async function listWithdrawals(serviceProviderId, filters = {}) {
+  const page = Math.max(Number(filters.page) || 1, 1);
+  const limit = Math.min(Math.max(Number(filters.limit) || 50, 1), 100);
+  const { rows, count } = await db.Withdrawal.findAndCountAll({
     where: { serviceProviderId },
     order: [["createdAt", "DESC"]],
+    limit,
+    offset: (page - 1) * limit,
   });
-  return rows.map(serializeWithdrawal);
+  return {
+    data: rows.map(serializeWithdrawal),
+    meta: {
+      page,
+      limit,
+      total: count,
+      totalPages: Math.ceil(count / limit) || 1,
+    },
+  };
 }
 
 export async function requestWithdrawal(serviceProviderId, payload) {

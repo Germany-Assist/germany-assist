@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   AlertTriangle,
@@ -29,7 +29,9 @@ import {
   Loading,
   ErrorBox,
   Modal,
+  Pagination,
   formatDateTime,
+  disputeResolutionLabel,
   useSnack,
   errorText,
   C,
@@ -154,7 +156,14 @@ export default function Disputes() {
   const { snack, showSnack } = useSnack();
   const [disputes, setDisputes] = useState([]);
   const [ordersById, setOrdersById] = useState({});
+  const [meta, setMeta] = useState({
+    page: 1,
+    totalPages: 1,
+    total: 0,
+    counts: null,
+  });
   const [tab, setTab] = useState("all");
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [target, setTarget] = useState(null);
@@ -163,46 +172,61 @@ export default function Disputes() {
   const [responseError, setResponseError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const responseFileInputRef = useRef(null);
+  const loadRequestRef = useRef(0);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const [disputeData, orderData] = await Promise.all([
-        getProviderDisputes({ limit: 100 }),
-        serviceProviderGetAllOrders({ page: 1, limit: 100 }).catch(() => ({ data: [] })),
-      ]);
-      setDisputes(Array.isArray(disputeData?.data) ? disputeData.data : []);
-      const map = {};
-      (orderData?.data || []).forEach((order) => {
-        map[String(order.orderId)] = order;
-      });
-      setOrdersById(map);
-    } catch (err) {
-      setError(errorText(err, t));
-    } finally {
-      setLoading(false);
-    }
-  }, [t]);
+  const load = useCallback(
+    async (targetPage = 1, status = "all") => {
+      const requestId = ++loadRequestRef.current;
+      setLoading(true);
+      setError("");
+      try {
+        const params = { page: targetPage, limit: 20 };
+        if (status !== "all") params.status = status;
+        const [disputeData, orderData] = await Promise.all([
+          getProviderDisputes(params),
+          serviceProviderGetAllOrders({ page: 1, limit: 100 }).catch(() => ({
+            data: [],
+          })),
+        ]);
+        if (requestId !== loadRequestRef.current) return;
+        setDisputes(Array.isArray(disputeData?.data) ? disputeData.data : []);
+        setMeta(
+          disputeData?.meta || {
+            page: targetPage,
+            totalPages: 1,
+            total: Array.isArray(disputeData?.data)
+              ? disputeData.data.length
+              : 0,
+            counts: null,
+          },
+        );
+        const map = {};
+        (orderData?.data || []).forEach((order) => {
+          map[String(order.orderId)] = order;
+        });
+        setOrdersById(map);
+      } catch (err) {
+        if (requestId !== loadRequestRef.current) return;
+        setError(errorText(err, t));
+      } finally {
+        if (requestId === loadRequestRef.current) setLoading(false);
+      }
+    },
+    [t],
+  );
 
   useEffect(() => {
-    load();
-  }, [load]);
+    load(page, tab);
+  }, [load, page, tab]);
 
-  const filtered = useMemo(
-    () => (tab === "all" ? disputes : disputes.filter((item) => item.status === tab)),
-    [disputes, tab],
-  );
+  const filtered = disputes;
 
-  const counts = useMemo(
-    () => ({
-      all: disputes.length,
-      open: disputes.filter((item) => item.status === "open").length,
-      in_review: disputes.filter((item) => item.status === "in_review").length,
-      resolved: disputes.filter((item) => item.status === "resolved").length,
-    }),
-    [disputes],
-  );
+  const counts = meta.counts || {
+    all: disputes.length,
+    open: disputes.filter((item) => item.status === "open").length,
+    in_review: disputes.filter((item) => item.status === "in_review").length,
+    resolved: disputes.filter((item) => item.status === "resolved").length,
+  };
 
   const openResponse = (dispute) => {
     setTarget(dispute);
@@ -268,7 +292,7 @@ export default function Disputes() {
       setTarget(null);
       setResponse("");
       setResponseFiles([]);
-      await load();
+      await load(page, tab);
     } catch (err) {
       setResponseError(errorText(err, t));
     } finally {
@@ -283,7 +307,12 @@ export default function Disputes() {
         title={t("provider.nav.disputes")}
         subtitle={t("provider.disputes.subtitle")}
         actions={
-          <Button variant="secondary" icon={RefreshCw} onClick={load}>
+          <Button
+            variant="secondary"
+            icon={RefreshCw}
+            loading={loading}
+            onClick={() => load(page, tab)}
+          >
             {t("provider.common.refresh")}
           </Button>
         }
@@ -298,7 +327,10 @@ export default function Disputes() {
           count: counts[item.value],
         }))}
         value={tab}
-        onChange={setTab}
+        onChange={(nextTab) => {
+          setTab(nextTab);
+          setPage(1);
+        }}
       />
 
       {loading ? (
@@ -312,6 +344,7 @@ export default function Disputes() {
           />
         </Card>
       ) : (
+        <>
         <div style={{ display: "grid", gap: "10px" }}>
           {filtered.map((dispute) => {
             const order = ordersById[String(dispute.orderId)];
@@ -393,7 +426,9 @@ export default function Disputes() {
                       {dispute.resolution && (
                         <div>
                           {t("provider.disputes.resolutionLabel")}{" "}
-                          <span style={{ color: C.text }}>{dispute.resolution}</span>
+                          <span style={{ color: C.text }}>
+                            {disputeResolutionLabel(dispute.resolution, t)}
+                          </span>
                         </div>
                       )}
                     </div>
@@ -450,6 +485,17 @@ export default function Disputes() {
             );
           })}
         </div>
+        <Pagination
+          page={meta.page || page}
+          pages={meta.totalPages || 1}
+          loading={loading}
+          onPrevious={() =>
+            setPage(Math.max((meta.page || page) - 1, 1))
+          }
+          onNext={() => setPage((meta.page || page) + 1)}
+          style={{ marginTop: "10px", border: `1px solid ${C.border}`, borderRadius: "9px", background: "rgb(var(--paper))" }}
+        />
+        </>
       )}
 
       <Modal

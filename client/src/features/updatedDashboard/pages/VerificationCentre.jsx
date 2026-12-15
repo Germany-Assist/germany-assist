@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   CheckCircle2,
@@ -97,6 +97,14 @@ const CREDENTIALS = {
 
 const CREDENTIAL_KEYS = Object.keys(CREDENTIALS);
 
+function credentialLabel(t, key) {
+  if (!key) return "";
+  return t(
+    `provider.verification.credentialNames.${key}`,
+    CREDENTIALS[key] || key,
+  );
+}
+
 const CREDENTIALS_BY_CATEGORY = {
   "german-language": [
     "teaching_certificate",
@@ -161,17 +169,21 @@ export default function VerificationCentre() {
   const [submitting, setSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
   const [fileKey, setFileKey] = useState(0);
+  const loadRequestRef = useRef(0);
 
   const load = useCallback(async () => {
+    const requestId = ++loadRequestRef.current;
     setLoading(true);
     setError("");
     try {
       const data = await getVerificationProfile();
+      if (requestId !== loadRequestRef.current) return;
       setRequests(Array.isArray(data?.data) ? data.data : []);
     } catch (err) {
+      if (requestId !== loadRequestRef.current) return;
       setError(errorText(err, t));
     } finally {
-      setLoading(false);
+      if (requestId === loadRequestRef.current) setLoading(false);
     }
   }, [t]);
 
@@ -231,7 +243,7 @@ export default function VerificationCentre() {
   );
 
   const selectedCategory = (categories || []).find(
-    (category) => category.id === form.relatedId,
+    (category) => String(category.id) === String(form.relatedId),
   );
   // Category credentials are the only submission: approving one awards the
   // matching qualification badge automatically, so there is no badge form.
@@ -532,6 +544,7 @@ export default function VerificationCentre() {
               )}
               {successMessage && (
                 <div
+                  role="status"
                   style={{
                     background: "rgb(var(--c-emerald-600) / 0.08)",
                     border: "1px solid rgb(var(--c-emerald-600) / 0.20)",
@@ -613,7 +626,7 @@ export default function VerificationCentre() {
                     "Accepted for this category: {credentials}",
                     {
                       credentials: credentialOptions
-                        .map((key) => CREDENTIALS[key])
+                        .map((key) => credentialLabel(t, key))
                         .join(" · "),
                     },
                   )}
@@ -632,7 +645,7 @@ export default function VerificationCentre() {
                     </option>
                     {credentialOptions.map((key) => (
                       <option key={key} value={key}>
-                        {CREDENTIALS[key]}
+                        {credentialLabel(t, key)}
                       </option>
                     ))}
                   </Select>
@@ -771,8 +784,9 @@ function RequestCard({ request }) {
   const assets = Array.isArray(request.assets) ? request.assets : [];
   const categoryLabel =
     request.type === "category"
-      ? (categories || []).find((category) => category.id === request.relatedId)
-          ?.label
+      ? (categories || []).find(
+          (category) => String(category.id) === String(request.relatedId),
+        )?.label
       : null;
 
   const handleDownload = async (asset) => {
@@ -835,7 +849,7 @@ function RequestCard({ request }) {
           )}
           {request.credentialKey && (
             <span style={{ fontSize: "11px", color: C.muted }}>
-              {CREDENTIALS[request.credentialKey] || request.credentialKey}
+              {credentialLabel(t, request.credentialKey)}
             </span>
           )}
           <Badge tone={meta.tone}>

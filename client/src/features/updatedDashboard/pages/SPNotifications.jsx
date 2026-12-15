@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   AlertTriangle,
@@ -48,6 +48,7 @@ import {
   errorText,
   C,
   Modal,
+  Pagination,
 } from "../ui";
 
 const PREFERENCE_ROWS = [
@@ -458,7 +459,13 @@ export default function SPNotifications() {
   const { setProfile } = useProfile();
   const { snack, showSnack } = useSnack();
   const [notifications, setNotifications] = useState([]);
-  const [meta, setMeta] = useState({ total: 0, pages: 1 });
+  const [meta, setMeta] = useState({
+    total: 0,
+    pages: 1,
+    page: 1,
+    limit: 20,
+  });
+  const [page, setPage] = useState(1);
   const [readFilter, setReadFilter] = useState("unread");
   const [categories, setCategories] = useState([]);
   const [period, setPeriod] = useState("all");
@@ -477,42 +484,52 @@ export default function SPNotifications() {
   });
 
   const categoryParam = categories.join(",");
+  const loadRequestRef = useRef(0);
+  const pageSize = 20;
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const range = periodRange(period);
-      const data = await getNotifications({
-        isRead:
-          readFilter === "all"
-            ? "all"
-            : readFilter === "read"
-              ? "true"
-              : "false",
-        category: categoryParam || undefined,
-        from: range.from,
-        to: range.to,
-        limit: 100,
-      });
-      setNotifications(data.notifications || []);
-      setMeta(data.meta || { total: 0, pages: 1 });
+  const load = useCallback(
+    async (targetPage = 1) => {
+      const requestId = ++loadRequestRef.current;
+      setLoading(true);
+      setError("");
       try {
-        const settings = await getProviderSettings();
-        setPreferences(settings.notificationPreferences);
-      } catch {
-        // Preferences are secondary; the feed still works without them.
+        const range = periodRange(period);
+        const data = await getNotifications({
+          isRead:
+            readFilter === "all"
+              ? "all"
+              : readFilter === "read"
+                ? "true"
+                : "false",
+          category: categoryParam || undefined,
+          from: range.from,
+          to: range.to,
+          page: targetPage,
+          limit: pageSize,
+        });
+        if (requestId !== loadRequestRef.current) return;
+        setNotifications(data.notifications || []);
+        setMeta(data.meta || { total: 0, pages: 1, page: targetPage });
+        try {
+          const settings = await getProviderSettings();
+          if (requestId !== loadRequestRef.current) return;
+          setPreferences(settings.notificationPreferences);
+        } catch {
+          // Preferences are secondary; the feed still works without them.
+        }
+      } catch (err) {
+        if (requestId !== loadRequestRef.current) return;
+        setError(errorText(err, t));
+      } finally {
+        if (requestId === loadRequestRef.current) setLoading(false);
       }
-    } catch (err) {
-      setError(errorText(err, t));
-    } finally {
-      setLoading(false);
-    }
-  }, [readFilter, categoryParam, period, t]);
+    },
+    [readFilter, categoryParam, period, t],
+  );
 
   useEffect(() => {
-    load();
-  }, [load]);
+    load(page);
+  }, [load, page]);
 
   const counts = useMemo(() => {
     if (meta?.categories) return meta.categories;
@@ -557,7 +574,10 @@ export default function SPNotifications() {
       items.push({
         key: "read",
         label: t("provider.notifications.readOnly"),
-        clear: () => setReadFilter("all"),
+        clear: () => {
+          setReadFilter("all");
+          setPage(1);
+        },
       });
     }
     categories.forEach((category) => {
@@ -567,17 +587,22 @@ export default function SPNotifications() {
           category === "urgent"
             ? t("common.notif.urgent")
             : categoryLabel(t, category),
-        clear: () =>
+        clear: () => {
           setCategories((current) =>
             current.filter((item) => item !== category),
-          ),
+          );
+          setPage(1);
+        },
       });
     });
     if (period !== "all") {
       items.push({
         key: "period",
         label: t(`provider.notifications.${period}`),
-        clear: () => setPeriod("all"),
+        clear: () => {
+          setPeriod("all");
+          setPage(1);
+        },
       });
     }
     return items;
@@ -601,7 +626,7 @@ export default function SPNotifications() {
     try {
       await markAllNotificationsAsRead();
       adjustProfileUnread(-(Number(unread) || 0));
-      await load();
+      await load(page);
       showSnack(t("provider.notifications.allRead"));
     } catch (err) {
       showSnack(errorText(err, t), "error");
@@ -612,6 +637,8 @@ export default function SPNotifications() {
     setMarkingId(notification.id);
     try {
       await markNotifications([notification.id], isRead ? "read" : "unread");
+      const removing =
+        readFilter === "unread" && isRead && notifications.length === 1;
       setNotifications((rows) => {
         if (readFilter === "unread" && isRead) {
           return rows.filter((row) => row.id !== notification.id);
@@ -620,6 +647,7 @@ export default function SPNotifications() {
           row.id === notification.id ? { ...row, isRead } : row,
         );
       });
+      if (removing && page > 1) setPage(page - 1);
       setMeta((current) => {
         if (typeof current?.unread !== "number") return current;
         return {
@@ -708,6 +736,7 @@ export default function SPNotifications() {
     setReadFilter(draft.read);
     setCategories(draft.categories);
     setPeriod(draft.period);
+    setPage(1);
     setFilterOpen(false);
   };
 
@@ -719,10 +748,12 @@ export default function SPNotifications() {
     setReadFilter("all");
     setCategories([]);
     setPeriod("all");
+    setPage(1);
   };
 
   const selectQuick = (value) => {
     setCategories(value === "all" ? [] : [value]);
+    setPage(1);
   };
 
   const toggleDraftCategory = (value) => {
@@ -798,7 +829,8 @@ export default function SPNotifications() {
             <Button
               variant="secondary"
               icon={RefreshCw}
-              onClick={load}
+              loading={loading}
+              onClick={() => load(page)}
               aria-label={t("provider.common.refresh")}
               title={t("provider.common.refresh")}
             />
@@ -904,7 +936,10 @@ export default function SPNotifications() {
             { value: "all", label: t("provider.common.all") },
           ]}
           value={readFilter}
-          onChange={setReadFilter}
+          onChange={(next) => {
+            setReadFilter(next);
+            setPage(1);
+          }}
         />
         <span style={{ fontSize: "11.5px", color: C.muted }}>
           {t("provider.notifications.filteredCount", {
@@ -1013,6 +1048,23 @@ export default function SPNotifications() {
           </section>
         ))
       )}
+      <Pagination
+        page={meta.page || page}
+        pages={
+          meta.pages ||
+          meta.totalPages ||
+          Math.max(Math.ceil((meta.total || 0) / pageSize), 1)
+        }
+        loading={loading}
+        onPrevious={() => setPage(Math.max((meta.page || page) - 1, 1))}
+        onNext={() => setPage((meta.page || page) + 1)}
+        style={{
+          marginTop: "12px",
+          border: `1px solid ${C.border}`,
+          borderRadius: "9px",
+          background: "rgb(var(--paper))",
+        }}
+      />
 
       <Modal
         open={filterOpen}

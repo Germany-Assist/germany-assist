@@ -1,7 +1,7 @@
 import db from "../../database/index.js";
 import { AppError } from "../../utils/error.class.js";
 import hashIdUtil from "../../utils/hashId.util.js";
-import { Op } from "sequelize";
+import { Op, fn, col } from "sequelize";
 import { sequelize } from "../../configs/database.js";
 import { NODE_ENV } from "../../configs/serverConfig.js";
 import { errorLogger } from "../../utils/loggers.js";
@@ -185,6 +185,18 @@ export async function listEvents(filters = {}, options = {}) {
       { serviceProviderId: null },
     ];
   }
+  if (filters.past === "true") {
+    const today = new Date().toISOString().slice(0, 10);
+    where[Op.and] = [
+      ...(where[Op.and] || []),
+      {
+        [Op.or]: [
+          { status: "completed" },
+          { eventDate: { [Op.lt]: today } },
+        ],
+      },
+    ];
+  }
 
   const { rows, count } = await db.ProviderEvent.findAndCountAll({
     where,
@@ -192,6 +204,37 @@ export async function listEvents(filters = {}, options = {}) {
     order: [["eventDate", "DESC"]],
     limit,
     offset: (page - 1) * limit,
+  });
+
+  const baseWhere = {};
+  if (filters.serviceProviderId) {
+    baseWhere[Op.or] = [
+      { serviceProviderId: filters.serviceProviderId },
+      { serviceProviderId: null },
+    ];
+  }
+  if (filters.search) {
+    baseWhere.title = { [Op.iLike]: `%${filters.search}%` };
+  }
+  const statusRows = await db.ProviderEvent.findAll({
+    attributes: ["status", [fn("COUNT", col("id")), "count"]],
+    where: baseWhere,
+    group: ["status"],
+    raw: true,
+  });
+  const counts = {
+    all: 0,
+    active: 0,
+    completed: 0,
+    cancelled: 0,
+    archived: 0,
+  };
+  statusRows.forEach((row) => {
+    const total = Number(row.count) || 0;
+    counts.all += total;
+    if (Object.prototype.hasOwnProperty.call(counts, row.status)) {
+      counts[row.status] = total;
+    }
   });
 
   const statsWhere = filters.serviceProviderId
@@ -236,6 +279,7 @@ export async function listEvents(filters = {}, options = {}) {
       limit,
       total: count,
       totalPages: Math.ceil(count / limit) || 1,
+      counts,
     },
   };
 }

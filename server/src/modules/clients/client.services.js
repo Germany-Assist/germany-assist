@@ -160,7 +160,7 @@ export async function listInvites(serviceProviderId, filters = {}) {
   monthStart.setDate(1);
   monthStart.setHours(0, 0, 0, 0);
 
-  const [accepted, pending, thisMonth] = await Promise.all([
+  const [accepted, pending, thisMonth, revoked, all] = await Promise.all([
     db.ClientInvite.count({
       where: { serviceProviderId, status: "accepted" },
     }),
@@ -169,6 +169,12 @@ export async function listInvites(serviceProviderId, filters = {}) {
     }),
     db.ClientInvite.count({
       where: { serviceProviderId, createdAt: { [Op.gte]: monthStart } },
+    }),
+    db.ClientInvite.count({
+      where: { serviceProviderId, status: "revoked", email: { [Op.ne]: null } },
+    }),
+    db.ClientInvite.count({
+      where: { serviceProviderId, email: { [Op.ne]: null } },
     }),
   ]);
 
@@ -179,6 +185,8 @@ export async function listInvites(serviceProviderId, filters = {}) {
       accepted,
       pending,
       thisMonth,
+      revoked,
+      all,
     },
     meta: {
       page,

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Calendar,
@@ -36,6 +36,7 @@ import {
   Loading,
   ErrorBox,
   Modal,
+  Pagination,
   Field,
   Input,
   Textarea,
@@ -145,6 +146,13 @@ export default function MyEvents() {
   const t = useT();
   const { snack, showSnack } = useSnack();
   const [events, setEvents] = useState([]);
+  const [meta, setMeta] = useState({
+    page: 1,
+    totalPages: 1,
+    total: 0,
+    counts: null,
+  });
+  const [page, setPage] = useState(1);
   const [createOpen, setCreateOpen] = useState(false);
   const [eventForm, setEventForm] = useState(EMPTY_EVENT_FORM);
   const [savingEvent, setSavingEvent] = useState(false);
@@ -163,43 +171,53 @@ export default function MyEvents() {
   const [savingEdit, setSavingEdit] = useState(false);
   const [statusTarget, setStatusTarget] = useState(null);
   const [statusWorking, setStatusWorking] = useState(false);
+  const loadRequestRef = useRef(0);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const data = await getMyEvents({ limit: 100 });
-      setEvents(data.data || []);
-      setStats(
-        data.stats || { active: 0, completed: 0, totalRegistrations: 0 },
-      );
-    } catch (err) {
-      setError(errorText(err, t));
-    } finally {
-      setLoading(false);
-    }
-  }, [t]);
+  const load = useCallback(
+    async (targetPage = 1, status = "all") => {
+      const requestId = ++loadRequestRef.current;
+      setLoading(true);
+      setError("");
+      try {
+        const params = { page: targetPage, limit: 12 };
+        if (status !== "all") params.status = status;
+        const data = await getMyEvents(params);
+        if (requestId !== loadRequestRef.current) return;
+        setEvents(data.data || []);
+        setStats(
+          data.stats || { active: 0, completed: 0, totalRegistrations: 0 },
+        );
+        setMeta(
+          data.meta || {
+            page: targetPage,
+            totalPages: 1,
+            total: (data.data || []).length,
+            counts: null,
+          },
+        );
+      } catch (err) {
+        if (requestId !== loadRequestRef.current) return;
+        setError(errorText(err, t));
+      } finally {
+        if (requestId === loadRequestRef.current) setLoading(false);
+      }
+    },
+    [t],
+  );
 
   useEffect(() => {
-    load();
-  }, [load]);
+    load(page, tab);
+  }, [load, page, tab]);
 
-  const filtered = useMemo(
-    () =>
-      tab === "all" ? events : events.filter((event) => event.status === tab),
-    [events, tab],
-  );
+  const filtered = events;
 
-  const counts = useMemo(
-    () => ({
-      all: events.length,
-      active: events.filter((event) => event.status === "active").length,
-      completed: events.filter((event) => event.status === "completed").length,
-      cancelled: events.filter((event) => event.status === "cancelled").length,
-      archived: events.filter((event) => event.status === "archived").length,
-    }),
-    [events],
-  );
+  const counts = meta.counts || {
+    all: events.length,
+    active: events.filter((event) => event.status === "active").length,
+    completed: events.filter((event) => event.status === "completed").length,
+    cancelled: events.filter((event) => event.status === "cancelled").length,
+    archived: events.filter((event) => event.status === "archived").length,
+  };
 
   const updateEventForm = (key, value) =>
     setEventForm((current) => ({ ...current, [key]: value }));
@@ -211,7 +229,7 @@ export default function MyEvents() {
       showSnack(t("provider.events.created", "Event published successfully."));
       setCreateOpen(false);
       setEventForm(EMPTY_EVENT_FORM);
-      load();
+      await load(page, tab);
     } catch (err) {
       showSnack(errorText(err, t), "error");
     } finally {
@@ -237,7 +255,7 @@ export default function MyEvents() {
       await updateProviderEvent(editTarget.id, payload);
       showSnack(t("provider.events.updated", "Event updated."));
       setEditTarget(null);
-      await load();
+      await load(page, tab);
     } catch (err) {
       showSnack(errorText(err, t), "error");
     } finally {
@@ -258,7 +276,7 @@ export default function MyEvents() {
       );
       setStatusTarget(null);
       setDetail(null);
-      await load();
+      await load(page, tab);
     } catch (err) {
       showSnack(errorText(err, t), "error");
     } finally {
@@ -328,7 +346,12 @@ export default function MyEvents() {
             <Button icon={Plus} onClick={() => setCreateOpen(true)}>
               {t("provider.events.create", "Create event")}
             </Button>
-            <Button variant="secondary" icon={RefreshCw} onClick={load}>
+            <Button
+              variant="secondary"
+              icon={RefreshCw}
+              loading={loading}
+              onClick={() => load(page, tab)}
+            >
               {t("provider.common.refresh")}
             </Button>
           </>
@@ -398,7 +421,10 @@ export default function MyEvents() {
           count: counts[item.value],
         }))}
         value={tab}
-        onChange={setTab}
+        onChange={(nextTab) => {
+          setTab(nextTab);
+          setPage(1);
+        }}
       />
 
       {loading ? (
@@ -411,6 +437,7 @@ export default function MyEvents() {
           />
         </Card>
       ) : (
+        <>
         <div
           className="ga-grid-2"
           style={{
@@ -594,6 +621,22 @@ export default function MyEvents() {
             </Card>
           ))}
         </div>
+        <Pagination
+          page={meta.page || page}
+          pages={meta.totalPages || 1}
+          loading={loading}
+          onPrevious={() =>
+            setPage(Math.max((meta.page || page) - 1, 1))
+          }
+          onNext={() => setPage((meta.page || page) + 1)}
+          style={{
+            marginTop: "12px",
+            border: `1px solid ${C.border}`,
+            borderRadius: "9px",
+            background: "rgb(var(--paper))",
+          }}
+        />
+        </>
       )}
 
       <Modal

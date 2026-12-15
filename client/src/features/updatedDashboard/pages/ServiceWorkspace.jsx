@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -130,22 +130,27 @@ export default function ServiceWorkspace() {
   const [meta, setMeta] = useState({ page: 1, totalPages: 1, total: 0 });
   const [ordersLoading, setOrdersLoading] = useState(true);
   const [ordersError, setOrdersError] = useState("");
+  const serviceRequestRef = useRef(0);
+  const ordersRequestRef = useRef(0);
 
   const loadService = useCallback(async () => {
+    const requestId = ++serviceRequestRef.current;
     setLoading(true);
     setError("");
     setNotFound(false);
     try {
       const data = await providerPrivateView(serviceId);
+      if (requestId !== serviceRequestRef.current) return;
       setService(data);
     } catch (err) {
+      if (requestId !== serviceRequestRef.current) return;
       if (isNotFoundError(err)) {
         setNotFound(true);
       } else {
         setError(errorText(err, t));
       }
     } finally {
-      setLoading(false);
+      if (requestId === serviceRequestRef.current) setLoading(false);
     }
   }, [serviceId, t]);
 
@@ -163,6 +168,7 @@ export default function ServiceWorkspace() {
 
   const loadOrders = useCallback(
     async (page = 1) => {
+      const requestId = ++ordersRequestRef.current;
       setOrdersLoading(true);
       setOrdersError("");
       try {
@@ -170,12 +176,14 @@ export default function ServiceWorkspace() {
         if (tab !== "all") params.status = tab;
         if (debouncedSearch) params.search = debouncedSearch;
         const data = await serviceProviderGetAllOrders(params);
+        if (requestId !== ordersRequestRef.current) return;
         setOrders(data.data || []);
         setMeta(data.meta || { page: 1, totalPages: 1, total: 0 });
       } catch (err) {
+        if (requestId !== ordersRequestRef.current) return;
         setOrdersError(errorText(err, t));
       } finally {
-        setOrdersLoading(false);
+        if (requestId === ordersRequestRef.current) setOrdersLoading(false);
       }
     },
     [serviceId, tab, debouncedSearch, t],

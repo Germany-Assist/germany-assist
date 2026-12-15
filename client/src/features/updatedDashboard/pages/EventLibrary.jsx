@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Calendar,
@@ -17,6 +17,7 @@ import {
   EmptyState,
   Loading,
   ErrorBox,
+  Pagination,
   formatDate,
   errorText,
   C,
@@ -25,35 +26,47 @@ import {
 export default function EventLibrary() {
   const t = useT();
   const [events, setEvents] = useState([]);
+  const [meta, setMeta] = useState({ page: 1, totalPages: 1, total: 0 });
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const loadRequestRef = useRef(0);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const data = await getMyEvents({ limit: 100 });
-      setEvents(Array.isArray(data?.data) ? data.data : []);
-    } catch (err) {
-      setError(errorText(err, t));
-    } finally {
-      setLoading(false);
-    }
-  }, [t]);
+  const load = useCallback(
+    async (targetPage = 1) => {
+      const requestId = ++loadRequestRef.current;
+      setLoading(true);
+      setError("");
+      try {
+        const data = await getMyEvents({
+          past: "true",
+          page: targetPage,
+          limit: 12,
+        });
+        if (requestId !== loadRequestRef.current) return;
+        setEvents(Array.isArray(data?.data) ? data.data : []);
+        setMeta(
+          data?.meta || {
+            page: targetPage,
+            totalPages: 1,
+            total: Array.isArray(data?.data) ? data.data.length : 0,
+          },
+        );
+      } catch (err) {
+        if (requestId !== loadRequestRef.current) return;
+        setError(errorText(err, t));
+      } finally {
+        if (requestId === loadRequestRef.current) setLoading(false);
+      }
+    },
+    [t],
+  );
 
   useEffect(() => {
-    load();
+    load(1);
   }, [load]);
 
-  const pastEvents = useMemo(() => {
-    const now = new Date();
-    return events.filter((event) => {
-      if (event.status === "completed") return true;
-      if (!event.eventDate) return false;
-      const date = new Date(`${event.eventDate}T23:59:59`);
-      return !Number.isNaN(date.getTime()) && date.getTime() < now.getTime();
-    });
-  }, [events]);
+  const pastEvents = events;
 
   return (
     <div style={{ animation: "fadeUp 0.3s ease both" }}>
@@ -67,7 +80,12 @@ export default function EventLibrary() {
                 {t("provider.eventLibrary.upcoming")}
               </Button>
             </Link>
-            <Button variant="secondary" icon={RefreshCw} onClick={load}>
+            <Button
+              variant="secondary"
+              icon={RefreshCw}
+              loading={loading}
+              onClick={() => load(page)}
+            >
               {t("provider.common.refresh")}
             </Button>
           </>
@@ -87,6 +105,7 @@ export default function EventLibrary() {
           />
         </Card>
       ) : (
+        <>
         <div style={{ display: "grid", gap: "10px" }}>
           {pastEvents.map((event) => {
             // The API only returns recordingUrl once the recording is published.
@@ -214,6 +233,20 @@ export default function EventLibrary() {
             );
           })}
         </div>
+        <Pagination
+          page={meta.page || page}
+          pages={meta.totalPages || 1}
+          loading={loading}
+          onPrevious={() => setPage(Math.max((meta.page || page) - 1, 1))}
+          onNext={() => setPage((meta.page || page) + 1)}
+          style={{
+            marginTop: "12px",
+            border: `1px solid ${C.border}`,
+            borderRadius: "9px",
+            background: "rgb(var(--paper))",
+          }}
+        />
+        </>
       )}
     </div>
   );

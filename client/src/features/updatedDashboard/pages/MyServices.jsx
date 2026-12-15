@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Outlet, useLocation, useMatch } from "react-router-dom";
 import {
   Briefcase,
@@ -35,6 +35,7 @@ import {
   EmptyState,
   Loading,
   ErrorBox,
+  Pagination,
   money,
   useSnack,
   errorText,
@@ -103,49 +104,84 @@ export default function MyServices() {
   const [services, setServices] = useState([]);
   const [provider, setProvider] = useState(null);
   const [shareService, setShareService] = useState(null);
+  const [meta, setMeta] = useState({
+    page: 1,
+    totalPages: 1,
+    total: 0,
+    counts: null,
+  });
   const [tab, setTab] = useState("all");
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState(null);
+  const loadRequestRef = useRef(0);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const [data, providerData] = await Promise.all([
-        getAllServices({ page: 1, limit: 100 }),
-        profile?.relatedId
-          ? getProviderProfile(profile.relatedId).catch(() => null)
-          : Promise.resolve(null),
-      ]);
-      setServices(data.data || []);
-      setProvider(providerData);
-    } catch (err) {
-      setError(errorText(err, t));
-    } finally {
-      setLoading(false);
-    }
-  }, [t, profile?.relatedId]);
+  const load = useCallback(
+    async (targetPage = 1, status = "all", title = "") => {
+      const requestId = ++loadRequestRef.current;
+      setLoading(true);
+      setError("");
+      try {
+        const params = { page: targetPage, limit: 10 };
+        if (status === "approved") {
+          params.status = "approved";
+          params.isPaused = "false";
+        } else if (status === "paused") {
+          params.isPaused = "true";
+        } else if (status !== "all") {
+          params.status = status;
+        }
+        if (title) params.title = title;
+        const [data, providerData] = await Promise.all([
+          getAllServices(params),
+          profile?.relatedId
+            ? getProviderProfile(profile.relatedId).catch(() => null)
+            : Promise.resolve(null),
+        ]);
+        if (requestId !== loadRequestRef.current) return;
+        setServices(data.data || []);
+        setProvider(providerData);
+        setMeta({
+          page: data.page || targetPage,
+          totalPages: data.totalPages || 1,
+          total: data.total ?? (data.data || []).length,
+          counts: data.counts || null,
+        });
+      } catch (err) {
+        if (requestId !== loadRequestRef.current) return;
+        setError(errorText(err, t));
+      } finally {
+        if (requestId === loadRequestRef.current) setLoading(false);
+      }
+    },
+    [t, profile?.relatedId],
+  );
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedSearch(search.trim());
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [search]);
 
   useEffect(() => {
     if (isChildRoute) return;
-    load();
-  }, [load, isChildRoute]);
+    load(page, tab, debouncedSearch);
+  }, [load, page, tab, debouncedSearch, isChildRoute]);
 
-  const counts = useMemo(
-    () => ({
-      all: services.length,
-      approved: services.filter((s) => s.status === "approved" && !s.isPaused)
-        .length,
-      paused: services.filter((s) => s.isPaused).length,
-      draft: services.filter((s) => s.status === "draft").length,
-      pending: services.filter((s) => s.status === "pending").length,
-      rejected: services.filter((s) => s.status === "rejected").length,
-      archived: services.filter((s) => s.status === "archived").length,
-    }),
-    [services],
-  );
+  const counts = meta.counts || {
+    all: services.length,
+    approved: services.filter((s) => s.status === "approved" && !s.isPaused)
+      .length,
+    paused: services.filter((s) => s.isPaused).length,
+    draft: services.filter((s) => s.status === "draft").length,
+    pending: services.filter((s) => s.status === "pending").length,
+    rejected: services.filter((s) => s.status === "rejected").length,
+    archived: services.filter((s) => s.status === "archived").length,
+  };
 
   const filtered = useMemo(() => {
     let rows = services;
@@ -177,6 +213,18 @@ export default function MyServices() {
           row.id === service.id ? { ...row, isPaused: !row.isPaused } : row,
         ),
       );
+      setMeta((current) => {
+        if (!current.counts) return current;
+        const nextCounts = { ...current.counts };
+        if (service.isPaused) {
+          nextCounts.paused = Math.max((nextCounts.paused || 0) - 1, 0);
+          nextCounts.approved = (nextCounts.approved || 0) + 1;
+        } else {
+          nextCounts.approved = Math.max((nextCounts.approved || 0) - 1, 0);
+          nextCounts.paused = (nextCounts.paused || 0) + 1;
+        }
+        return { ...current, counts: nextCounts };
+      });
       showSnack(
         service.isPaused
           ? t("provider.myServices.liveAgain")
@@ -198,6 +246,16 @@ export default function MyServices() {
           row.id === service.id ? { ...row, status: "pending" } : row,
         ),
       );
+      setMeta((current) => {
+        if (!current.counts) return current;
+        const nextCounts = { ...current.counts };
+        const fromKey = service.status === "draft" ? "draft" : "rejected";
+        if (Object.prototype.hasOwnProperty.call(nextCounts, fromKey)) {
+          nextCounts[fromKey] = Math.max((nextCounts[fromKey] || 0) - 1, 0);
+        }
+        nextCounts.pending = (nextCounts.pending || 0) + 1;
+        return { ...current, counts: nextCounts };
+      });
       showSnack(t("provider.myServices.submitted"));
     } catch (err) {
       showSnack(errorText(err, t), "error");
@@ -274,7 +332,12 @@ export default function MyServices() {
         subtitle={t("provider.myServices.subtitle")}
         actions={
           <>
-            <Button variant="secondary" icon={RefreshCw} onClick={load}>
+            <Button
+              variant="secondary"
+              icon={RefreshCw}
+              loading={loading}
+              onClick={() => load(page, tab, debouncedSearch)}
+            >
               {t("provider.common.refresh")}
             </Button>
             {needsVerification ? (
@@ -378,7 +441,10 @@ export default function MyServices() {
           count: counts[item.value],
         }))}
         value={tab}
-        onChange={setTab}
+        onChange={(nextTab) => {
+          setTab(nextTab);
+          setPage(1);
+        }}
       />
 
       <Card>
@@ -386,7 +452,7 @@ export default function MyServices() {
           title={t("provider.myServices.manage")}
           subtitle={t("provider.myServices.shownOf", {
             shown: filtered.length,
-            total: services.length,
+            total: meta.total ?? services.length,
           })}
           actions={
             <div style={{ position: "relative", minWidth: "220px" }}>
@@ -402,8 +468,12 @@ export default function MyServices() {
               />
               <Input
                 placeholder={t("provider.myServices.searchPlaceholder")}
+                aria-label={t("provider.myServices.searchAria")}
                 value={search}
-                onChange={(event) => setSearch(event.target.value)}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setPage(1);
+                }}
                 style={{ paddingLeft: "29px" }}
               />
             </div>
@@ -686,6 +756,13 @@ export default function MyServices() {
               );
             })}
           </div>
+          <Pagination
+            page={meta.page || page}
+            pages={meta.totalPages || 1}
+            loading={loading}
+            onPrevious={() => setPage(Math.max((meta.page || page) - 1, 1))}
+            onNext={() => setPage((meta.page || page) + 1)}
+          />
           </>
         )}
       </Card>

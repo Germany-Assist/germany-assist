@@ -31,7 +31,9 @@ export async function withdrawals(req, res, next) {
     await authUtil.checkRoleAndPermission(req.auth, PROVIDER_ROLES);
     res
       .status(200)
-      .json({ data: await payoutService.listWithdrawals(req.auth.relatedId) });
+      .json(
+        await payoutService.listWithdrawals(req.auth.relatedId, req.query),
+      );
   } catch (error) {
     next(error);
   }

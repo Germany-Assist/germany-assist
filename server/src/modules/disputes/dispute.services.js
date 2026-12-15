@@ -186,13 +186,50 @@ export async function listDisputes(query, auth) {
   }
   const page = Math.max(Number(query.page) || 1, 1);
   const limit = Math.min(Math.max(Number(query.limit) || 20, 1), 100);
-  const result = await disputeRepository.findAll({
-    page,
-    limit,
-    filters,
-  });
+  const baseFilters = {};
+  if (filters.userId !== undefined && filters.userId !== null) {
+    baseFilters.userId = filters.userId;
+  }
+  if (
+    filters.serviceProviderId !== undefined &&
+    filters.serviceProviderId !== null
+  ) {
+    baseFilters.serviceProviderId = filters.serviceProviderId;
+  }
+  if (filters.orderId !== undefined && filters.orderId !== null) {
+    baseFilters.orderId = filters.orderId;
+  }
+  const [result, open, inReview, resolved, cancelled] = await Promise.all([
+    disputeRepository.findAll({
+      page,
+      limit,
+      filters,
+    }),
+    db.Dispute.count({ where: { ...baseFilters, status: "open" } }),
+    db.Dispute.count({ where: { ...baseFilters, status: "in_review" } }),
+    db.Dispute.count({ where: { ...baseFilters, status: "resolved" } }),
+    db.Dispute.count({
+      where: {
+        ...baseFilters,
+        status: "resolved",
+        resolution: "cancelled",
+      },
+    }),
+  ]);
 
-  return result;
+  return {
+    ...result,
+    meta: {
+      ...result.meta,
+      counts: {
+        all: open + inReview + resolved,
+        open,
+        in_review: inReview,
+        resolved,
+        cancelled,
+      },
+    },
+  };
 }
 
 export async function markInReview(id, user) {

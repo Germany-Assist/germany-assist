@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -36,6 +36,7 @@ import {
   summarizeSessions,
 } from "../../service/sessions";
 import {
+  disputeResolutionLabel,
   PageHeader,
   Card,
   CardHeader,
@@ -175,13 +176,16 @@ export default function OrderDetail() {
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
   const [cancelError, setCancelError] = useState("");
+  const loadRequestRef = useRef(0);
 
   const load = useCallback(async () => {
+    const requestId = ++loadRequestRef.current;
     setLoading(true);
     setError("");
     setNotFound(false);
     try {
       const data = normalizeOrder(await getProviderOrderDetail(orderId));
+      if (requestId !== loadRequestRef.current) return;
       if (!data) {
         setNotFound(true);
         setOrder(null);
@@ -189,11 +193,13 @@ export default function OrderDetail() {
         setOrder(data);
       }
     } catch (err) {
+      if (requestId !== loadRequestRef.current) return;
       if (isNotFoundError(err)) {
         // Some deployments expose the provider order list but not the detail
         // endpoint yet. Fall back to the real list data rather than inventing one.
         try {
           const list = await serviceProviderGetAllOrders({ page: 1, limit: 100 });
+          if (requestId !== loadRequestRef.current) return;
           const match = (list.data || []).find(
             (item) => String(item.orderId) === String(orderId),
           );
@@ -203,13 +209,14 @@ export default function OrderDetail() {
             setNotFound(true);
           }
         } catch (fallbackError) {
+          if (requestId !== loadRequestRef.current) return;
           setError(errorText(fallbackError, t));
         }
       } else {
         setError(errorText(err, t));
       }
     } finally {
-      setLoading(false);
+      if (requestId === loadRequestRef.current) setLoading(false);
     }
   }, [orderId, t]);
 
@@ -702,7 +709,7 @@ export default function OrderDetail() {
                   )} />
                   <DetailRow icon={AlertTriangle} label={t("provider.orderDetail.reason")} value={order.dispute.reason || t("provider.common.notProvided")} />
                   {order.dispute.resolution && (
-                    <DetailRow icon={AlertTriangle} label={t("provider.orderDetail.resolution")} value={order.dispute.resolution} />
+                    <DetailRow icon={AlertTriangle} label={t("provider.orderDetail.resolution")} value={disputeResolutionLabel(order.dispute.resolution, t)} />
                   )}
                   <Link to="/dashboard/disputes">
                     <Button variant="secondary">{t("home.openDisputes")}</Button>

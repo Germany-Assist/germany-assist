@@ -2,6 +2,102 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "portal-polish-pagination-a11y",
+      "date": "2026-12-15",
+      "type": "fix",
+      "title": "Provider portal confirmations, pagination and accessibility polish",
+      "summary": "Destructive provider actions now ask for confirmation, long lists use real server pagination instead of stopping at 100 rows, and provider verification, messages and forms are fully localized and accessible.",
+      "highlights": [
+        "Cancelling a withdrawal and replacing a signup link, generating a new client code or revoking an invite now open a confirmation dialog that names the record and keeps server errors inside the dialog.",
+        "Provider lists \u2014 clients, disputes, events, event library, services, notifications, withdrawal requests and timeline members \u2014 request server pages, keep totals and tab counts accurate, and let providers page through every record.",
+        "Verification category selection now matches category ids correctly and shows the credential picker with translated credential names in English, German and Arabic; message cards localize order statuses and client/provider roles.",
+        "Form labels are associated with their controls even inside wrappers, error boxes announce with role=alert, and overlapping provider requests no longer overwrite newer pages or search results."
+      ],
+      "where": [
+        {
+          "label": "Provider finance",
+          "to": "/dashboard/finance"
+        },
+        {
+          "label": "Provider clients",
+          "to": "/dashboard/clients"
+        },
+        {
+          "label": "Provider disputes",
+          "to": "/dashboard/disputes"
+        },
+        {
+          "label": "Provider events",
+          "to": "/dashboard/events"
+        },
+        {
+          "label": "Event library",
+          "to": "/dashboard/event-library"
+        },
+        {
+          "label": "Provider services",
+          "to": "/dashboard/services"
+        },
+        {
+          "label": "Provider notifications",
+          "to": "/dashboard/notifications"
+        },
+        {
+          "label": "Provider verification",
+          "to": "/dashboard/verification"
+        },
+        {
+          "label": "Provider messages",
+          "to": "/dashboard/messages"
+        },
+        {
+          "label": "Provider settings",
+          "to": "/dashboard/settings"
+        },
+        {
+          "label": "Timeline workspace",
+          "to": "/dashboard/services/:serviceId/timelines/:timelineId"
+        }
+      ],
+      "actors": [
+        "service_provider",
+        "service_provider_root",
+        "service_provider_rep"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Provider finance confirmations",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/Finance.jsx"
+        },
+        {
+          "label": "Provider client confirmations and pagination",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/Clients.jsx"
+        },
+        {
+          "label": "Verification centre credentials",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/VerificationCentre.jsx"
+        },
+        {
+          "label": "Portal UI primitives",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/ui.jsx"
+        },
+        {
+          "label": "Provider service pagination counts",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/service/service.services.js"
+        },
+        {
+          "label": "Provider polish browser tests",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/e2e/provider-polish.spec.js"
+        }
+      ]
+    },
+    {
       "id": "portal-workflow-review",
       "date": "2026-12-15",
       "type": "fix",

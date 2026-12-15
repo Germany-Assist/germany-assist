@@ -1,6 +1,4 @@
 import React, {
-  cloneElement,
-  isValidElement,
   useCallback,
   useEffect,
   useId,
@@ -49,6 +47,29 @@ const activeLocale = () => {
   const language = document.documentElement.lang;
   return language === "ar" ? "ar-DE" : language === "de" ? "de-DE" : "en-GB";
 };
+
+
+const DISPUTE_RESOLUTION_KEYS = {
+  buyer_won: {
+    key: "provider.disputes.resolution.buyerWon",
+    fallback: "Client won",
+  },
+  provider_won: {
+    key: "provider.disputes.resolution.providerWon",
+    fallback: "Provider won",
+  },
+  cancelled: {
+    key: "provider.disputes.resolution.cancelled",
+    fallback: "Cancelled",
+  },
+};
+
+export function disputeResolutionLabel(value, t) {
+  if (!value) return "";
+  const entry = DISPUTE_RESOLUTION_KEYS[String(value)];
+  if (!entry) return String(value).replace(/_/g, " ");
+  return t ? t(entry.key, entry.fallback) : entry.fallback;
+}
 
 export function formatDate(value, fallback = "—") {
   if (!value) return fallback;
@@ -385,18 +406,11 @@ export function Tabs({ items, value, onChange }) {
   );
 }
 
-export function Field({ label, hint, required, children, style }) {
-  const generatedId = useId();
-  const child = isValidElement(children)
-    ? cloneElement(children, {
-        id: children.props.id || generatedId,
-        "aria-required": required || undefined,
-        required: required || children.props.required,
-      })
-    : children;
-  const controlId = isValidElement(child) ? child.props.id : generatedId;
-  const hintId = hint ? `${controlId}-hint` : undefined;
+const FieldContext = React.createContext(null);
 
+export function Field({ label, hint, required, children, style }) {
+  const controlId = useId();
+  const hintId = hint ? `${controlId}-hint` : undefined;
   return (
     <div
       style={{ display: "flex", flexDirection: "column", gap: "5px", ...style }}
@@ -414,11 +428,16 @@ export function Field({ label, hint, required, children, style }) {
         {label}
         {required && <span style={{ color: C.red }}>*</span>}
       </label>
-      {isValidElement(child)
-        ? cloneElement(child, {
-            "aria-describedby": child.props["aria-describedby"] || hintId,
-          })
-        : child}
+      <FieldContext.Provider
+        value={{
+          id: controlId,
+          "aria-required": required || undefined,
+          "aria-describedby": hintId,
+          ...(required ? { required: true } : {}),
+        }}
+      >
+        {children}
+      </FieldContext.Provider>
       {hint && (
         <span id={hintId} style={{ fontSize: "10.5px", color: C.muted }}>
           {hint}
@@ -429,25 +448,76 @@ export function Field({ label, hint, required, children, style }) {
 }
 
 export function Input(props) {
-  return <input className="ga-input" {...props} />;
+  const field = React.useContext(FieldContext);
+  return <input className="ga-input" {...field} {...props} />;
 }
 
 export function Textarea(props) {
+  const field = React.useContext(FieldContext);
   return (
     <textarea
       className="ga-input"
       rows={4}
       style={{ resize: "vertical", ...props.style }}
+      {...field}
       {...props}
     />
   );
 }
 
 export function Select({ children, ...props }) {
+  const field = React.useContext(FieldContext);
   return (
-    <select className="ga-input" {...props}>
+    <select className="ga-input" {...field} {...props}>
       {children}
     </select>
+  );
+}
+
+export function Pagination({
+  page = 1,
+  pages = 1,
+  onPrevious,
+  onNext,
+  loading = false,
+  style,
+}) {
+  const t = useT();
+  if (!pages || pages <= 1) return null;
+  return (
+    <div
+      style={{
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        padding: "10px 14px",
+        borderTop: `1px solid ${C.border}`,
+        fontSize: "11.5px",
+        color: C.muted,
+        gap: "8px",
+        flexWrap: "wrap",
+        ...style,
+      }}
+    >
+      <span>{t("provider.common.pageOf", { page, pages })}</span>
+      <div style={{ display: "flex", gap: "6px" }}>
+        <Button
+          variant="secondary"
+          disabled={loading || page <= 1}
+          onClick={onPrevious}
+        >
+          {t("provider.common.previous")}
+        </Button>
+        <Button
+          variant="secondary"
+          loading={loading}
+          disabled={loading || page >= pages}
+          onClick={onNext}
+        >
+          {t("provider.common.next")}
+        </Button>
+      </div>
+    </div>
   );
 }
 
@@ -606,6 +676,7 @@ export function ErrorBox({ children }) {
   if (!children) return null;
   return (
     <div
+      role="alert"
       style={{
         display: "flex",
         gap: "8px",

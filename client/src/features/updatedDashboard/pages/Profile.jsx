@@ -93,12 +93,14 @@ export default function Profile() {
   const [photoPreview, setPhotoPreview] = useState("");
   const [photoError, setPhotoError] = useState("");
   const photoInputRef = useRef(null);
+  const loadRequestRef = useRef(0);
 
   const load = useCallback(async () => {
     if (!profile?.relatedId) {
       setLoading(false);
       return;
     }
+    const requestId = ++loadRequestRef.current;
     setLoading(true);
     setError("");
     try {
@@ -109,6 +111,7 @@ export default function Profile() {
           getMyBadges(),
           getVerificationProfile(),
         ]);
+      if (requestId !== loadRequestRef.current) return;
       if (providerResult.status !== "fulfilled") {
         throw providerResult.reason;
       }
@@ -144,9 +147,10 @@ export default function Profile() {
         timezone: providerData.timezone || "",
       });
     } catch (err) {
+      if (requestId !== loadRequestRef.current) return;
       setError(errorText(err, t));
     } finally {
-      setLoading(false);
+      if (requestId === loadRequestRef.current) setLoading(false);
     }
   }, [profile?.relatedId, t]);
 

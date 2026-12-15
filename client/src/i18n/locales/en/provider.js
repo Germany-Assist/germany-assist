@@ -1103,7 +1103,7 @@ const messages = {
     "Send the listing for review from the final step. The Germany Assist team checks it before it appears in search. If validation fails, the editor shows the message returned by the server.",
   "provider.docs.services.s5Title": "Run it day to day.",
   "provider.docs.services.s5Text":
-    "From My Services you can edit and share a listing; the owner account can also pause and resume it. Archived listings are read-only, and a rejected listing shows the reason to fix.",
+    "From My Services you can search and page through listings, edit and share a listing; the owner account can also pause and resume it. Archived listings are read-only, and a rejected listing shows the reason to fix.",
   "provider.docs.services.note":
     "The first image is the cover, and media changes are saved when you submit. The meeting link applies to one-time services; course cohorts carry their own timetables.",
 
@@ -1174,7 +1174,7 @@ const messages = {
   "provider.docs.finance.s3Text":
     "Transactions show gross and net amounts, with page controls for longer histories. Print a receipt per row or export all transactions as CSV.",
   "provider.docs.finance.note":
-    "A withdrawal can be cancelled while its status is still requested.",
+    "A withdrawal can be cancelled while its status is still requested; cancelling asks for confirmation first.",
 
   "provider.docs.profile.title": "Complete your public profile",
   "provider.docs.profile.summary":
@@ -1498,7 +1498,7 @@ const messages = {
   "provider.docs.clients.s2Title": "Copy and share.",
   "provider.docs.clients.s2Text": "Copy each personal link from the result dialog and send it to the client yourself. Share your general signup link or QR code for anyone to join.",
   "provider.docs.clients.s3Title": "Track signups.",
-  "provider.docs.clients.s3Text": "The table shows which links were created, which clients signed up and which invites were revoked. You can create a new code for a pending invite.",
+  "provider.docs.clients.s3Text": "The table is paginated and shows which links were created, which clients signed up and which invites were revoked. Creating a new link, generating a new code or revoking an invite asks for confirmation first.",
   "provider.docs.clients.note": "Only accepted invites count as clients. Revoked links no longer work, and an email invitation can only be accepted by an account using that email address.",
   "provider.docs.events.title": "Create and manage events",
   "provider.docs.events.summary": "Publish free live sessions and manage the ones your practice created.",
@@ -1538,6 +1538,46 @@ const messages = {
   "provider.settings.codeOrRecoveryInvalid": "Enter the 6-digit authenticator code or a recovery code like ABCDE-12345.",
   "provider.settings.twoFactorOwnerOnly": "Only the provider owner account can set up or disable two-factor authentication for this team.",
   "provider.settings.payoutOwnerOnly": "Only the provider owner account can view or change payout details.",
+  "provider.verification.credentialNames.teaching_certificate": "Teaching certificate (Goethe/TELC/TestDaF)",
+  "provider.verification.credentialNames.examiner_certification": "Examiner certification (Goethe/TELC/TestDaF)",
+  "provider.verification.credentialNames.germanistics_degree": "Germanistics degree (DaF/DaZ)",
+  "provider.verification.credentialNames.exam_center_accreditation": "Exam centre accreditation",
+  "provider.verification.credentialNames.coaching_credentials": "ICF/EMCC credential",
+  "provider.verification.credentialNames.coaching_case_studies": "Coaching case studies",
+  "provider.verification.credentialNames.sworn_translator_appointment": "Court appointment (Bestallungsurkunde)",
+  "provider.verification.credentialNames.translation_degree": "Translation degree",
+  "provider.verification.credentialNames.recruitment_license": "Recruitment licence",
+  "provider.verification.credentialNames.recruitment_track_record": "Placement track record",
+  "provider.verification.credentialNames.visa_legal_license": "Legal licence/business registration",
+  "provider.verification.credentialNames.visa_success_documents": "Anonymised visa-granted documents",
+  "provider.verification.credentialNames.recognition_cases": "Defizitbescheid/Approbation cases",
+  "provider.verification.credentialNames.recognition_business_registration": "Business registration",
+  "provider.verification.credentialNames.relocation_residency_proof": "Proof of residence in Germany",
+  "provider.verification.credentialNames.relocation_experience": "Relocation experience",
+  "provider.verification.credentialNames.admission_placements": "Admission placements",
+  "provider.verification.credentialNames.admission_language_proof": "C1/TestDaF certificate",
+  "provider.finance.cancelWithdrawalTitle": "Cancel this withdrawal?",
+  "provider.finance.cancelWithdrawalBody": "The {amount} withdrawal to {destination} will be cancelled and the amount returns to your available balance.",
+  "provider.finance.cancelWithdrawalConfirm": "Cancel withdrawal",
+  "provider.finance.cancelWithdrawalKeep": "Keep withdrawal",
+  "provider.finance.cancelling": "Cancelling…",
+  "provider.clients.confirmLinkTitle": "Replace your signup link?",
+  "provider.clients.confirmLinkBody": "The current link and its QR code stop working immediately. Existing invites keep their own links.",
+  "provider.clients.confirmLinkAction": "Replace link",
+  "provider.clients.confirmNewCodeTitle": "Create a new code for {email}?",
+  "provider.clients.confirmNewCodeBody": "The previous link for {email} stops working and a new one is generated.",
+  "provider.clients.confirmNewCodeAction": "Create new code",
+  "provider.clients.confirmRevokeTitle": "Revoke the invite for {email}?",
+  "provider.clients.confirmRevokeBody": "The invite link stops working. The client can still sign up with a new link later.",
+  "provider.clients.confirmRevokeAction": "Revoke invite",
+  "provider.clients.confirmKeep": "Keep it",
+  "provider.clients.working": "Working…",
+  "provider.myServices.searchAria": "Search your services",
+
+  "provider.disputes.resolution.buyerWon": "Client won",
+  "provider.disputes.resolution.providerWon": "Provider won",
+  "provider.disputes.resolution.cancelled": "Cancelled",
+
 };
 
 export default messages;

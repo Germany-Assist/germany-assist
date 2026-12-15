@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Users,
   UserPlus,
@@ -35,6 +35,7 @@ import {
   Loading,
   ErrorBox,
   Modal,
+  Pagination,
   formatDate,
   useSnack,
   errorText,
@@ -48,6 +49,8 @@ const TABS = [
   { value: "revoked", labelKey: "provider.clients.revoked" },
 ];
 
+const PAGE_SIZE = 20;
+
 export default function Clients() {
   const t = useT();
   const { snack, showSnack } = useSnack();
@@ -58,8 +61,12 @@ export default function Clients() {
     accepted: 0,
     pending: 0,
     thisMonth: 0,
+    revoked: 0,
+    all: 0,
   });
+  const [meta, setMeta] = useState({ page: 1, totalPages: 1, total: 0 });
   const [tab, setTab] = useState("all");
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [inviteOpen, setInviteOpen] = useState(false);
@@ -69,49 +76,79 @@ export default function Clients() {
   const [emails, setEmails] = useState("");
   const [sending, setSending] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [busyId, setBusyId] = useState(null);
+  const [confirmTarget, setConfirmTarget] = useState(null);
+  const [confirmError, setConfirmError] = useState("");
+  const [confirmWorking, setConfirmWorking] = useState(false);
+  const loadRequestRef = useRef(0);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const [linkData, inviteData] = await Promise.all([
-        getInviteLink(),
-        getClientInvites({ status: "all", limit: 100 }),
-      ]);
-      setLink(linkData);
-      setInvites(inviteData.data || []);
-      setStats(
-        inviteData.stats || { total: 0, accepted: 0, pending: 0, thisMonth: 0 },
-      );
-    } catch (err) {
-      setError(errorText(err, t));
-    } finally {
-      setLoading(false);
-    }
-  }, [t]);
+  const load = useCallback(
+    async (targetPage = 1, status = "all") => {
+      const requestId = ++loadRequestRef.current;
+      setLoading(true);
+      setError("");
+      try {
+        const [linkData, inviteData] = await Promise.all([
+          getInviteLink(),
+          getClientInvites({
+            status: status === "all" ? "all" : status,
+            page: targetPage,
+            limit: PAGE_SIZE,
+          }),
+        ]);
+        if (requestId !== loadRequestRef.current) return;
+        setLink(linkData);
+        setInvites(inviteData.data || []);
+        const nextStats =
+          inviteData.stats || {
+            total: 0,
+            accepted: 0,
+            pending: 0,
+            thisMonth: 0,
+            revoked: 0,
+            all: 0,
+          };
+        setStats(nextStats);
+        setMeta(
+          inviteData.meta || {
+            page: targetPage,
+            totalPages: 1,
+            total: (inviteData.data || []).length,
+          },
+        );
+      } catch (err) {
+        if (requestId !== loadRequestRef.current) return;
+        setError(errorText(err, t));
+      } finally {
+        if (requestId === loadRequestRef.current) setLoading(false);
+      }
+    },
+    [t],
+  );
 
   useEffect(() => {
-    load();
-  }, [load]);
+    load(page, tab);
+  }, [load, page, tab]);
 
-  const counts = useMemo(
-    () => ({
-      all: invites.length,
-      accepted: invites.filter((invite) => invite.status === "accepted").length,
-      pending: invites.filter((invite) => invite.status === "pending").length,
-      revoked: invites.filter((invite) => invite.status === "revoked").length,
-    }),
-    [invites],
-  );
+  const counts = {
+    all:
+      typeof stats.all === "number"
+        ? stats.all
+        : invites.length,
+    accepted:
+      typeof stats.accepted === "number"
+        ? stats.accepted
+        : invites.filter((invite) => invite.status === "accepted").length,
+    pending:
+      typeof stats.pending === "number"
+        ? stats.pending
+        : invites.filter((invite) => invite.status === "pending").length,
+    revoked:
+      typeof stats.revoked === "number"
+        ? stats.revoked
+        : invites.filter((invite) => invite.status === "revoked").length,
+  };
 
-  const filtered = useMemo(
-    () =>
-      tab === "all"
-        ? invites
-        : invites.filter((invite) => invite.status === tab),
-    [invites, tab],
-  );
+  const filtered = invites;
 
   const copy = async (value) => {
     try {
@@ -124,13 +161,49 @@ export default function Clients() {
     }
   };
 
-  const regenerate = async () => {
+  const openConfirm = (type, invite = null) => {
+    setConfirmError("");
+    setConfirmTarget({ type, invite });
+  };
+
+  const closeConfirm = () => {
+    if (!confirmWorking) setConfirmTarget(null);
+  };
+
+  const refreshAfterChange = async () => {
+    if (page > 1 && invites.length === 1) {
+      setPage(page - 1);
+      return;
+    }
+    await load(page, tab);
+  };
+
+  const runConfirmed = async () => {
+    if (!confirmTarget || confirmWorking) return;
+    setConfirmWorking(true);
+    setConfirmError("");
     try {
-      const data = await regenerateInviteLink();
-      setLink(data);
-      showSnack(t("provider.clients.linkRegenerated"));
+      if (confirmTarget.type === "link") {
+        const data = await regenerateInviteLink();
+        setLink(data);
+        showSnack(t("provider.clients.linkRegenerated"));
+        setConfirmTarget(null);
+        await load(page, tab);
+      } else if (confirmTarget.type === "newCode") {
+        await regenerateClientInvite(confirmTarget.invite.id);
+        showSnack(t("provider.clients.codeRegenerated"));
+        setConfirmTarget(null);
+        await load(page, tab);
+      } else if (confirmTarget.type === "revoke") {
+        await revokeClientInvite(confirmTarget.invite.id);
+        showSnack(t("provider.clients.revokedToast"));
+        setConfirmTarget(null);
+        await refreshAfterChange();
+      }
     } catch (err) {
-      showSnack(errorText(err, t), "error");
+      setConfirmError(errorText(err, t));
+    } finally {
+      setConfirmWorking(false);
     }
   };
 
@@ -163,37 +236,15 @@ export default function Clients() {
           existing: existingCount,
         }),
       );
-      load();
+      if (page !== 1) {
+        setPage(1);
+      } else {
+        await load(1, tab);
+      }
     } catch (err) {
       showSnack(errorText(err, t), "error");
     } finally {
       setSending(false);
-    }
-  };
-
-  const revoke = async (invite) => {
-    setBusyId(invite.id);
-    try {
-      await revokeClientInvite(invite.id);
-      showSnack(t("provider.clients.revokedToast"));
-      load();
-    } catch (err) {
-      showSnack(errorText(err, t), "error");
-    } finally {
-      setBusyId(null);
-    }
-  };
-
-  const resend = async (invite) => {
-    setBusyId(invite.id);
-    try {
-      await regenerateClientInvite(invite.id);
-      showSnack(t("provider.clients.codeRegenerated"));
-      load();
-    } catch (err) {
-      showSnack(errorText(err, t), "error");
-    } finally {
-      setBusyId(null);
     }
   };
 
@@ -205,7 +256,12 @@ export default function Clients() {
         subtitle={t("provider.clients.subtitle")}
         actions={
           <>
-            <Button variant="secondary" icon={RefreshCw} onClick={load}>
+            <Button
+              variant="secondary"
+              icon={RefreshCw}
+              loading={loading}
+              onClick={() => load(page, tab)}
+            >
               {t("provider.common.refresh")}
             </Button>
             <Button icon={UserPlus} onClick={() => setInviteOpen(true)}>
@@ -311,7 +367,11 @@ export default function Clients() {
               >
                 {t("provider.clients.qr")}
               </Button>
-              <Button variant="secondary" icon={RefreshCw} onClick={regenerate}>
+              <Button
+                variant="secondary"
+                icon={RefreshCw}
+                onClick={() => openConfirm("link")}
+              >
                 {t("provider.clients.newLink")}
               </Button>
             </div>
@@ -326,12 +386,17 @@ export default function Clients() {
           count: counts[item.value],
         }))}
         value={tab}
-        onChange={setTab}
+        onChange={(nextTab) => {
+          setTab(nextTab);
+          setPage(1);
+        }}
       />
 
       <Card>
         <CardHeader
-          title={t("provider.clients.count", { count: filtered.length })}
+          title={t("provider.clients.count", {
+            count: meta.total ?? filtered.length,
+          })}
           subtitle={t("provider.clients.tableHint")}
         />
         {loading ? (
@@ -463,17 +528,15 @@ export default function Clients() {
                             <Button
                               variant="ghost"
                               icon={Mail}
-                              loading={busyId === invite.id}
-                              onClick={() => resend(invite)}
+                              onClick={() => openConfirm("newCode", invite)}
                               style={{ padding: "5px 9px", fontSize: "11px" }}
                             >
                               {t("provider.clients.newCode")}
                             </Button>
                             <Button
-                              variant="ghost"
+                              variant="danger"
                               icon={Ban}
-                              loading={busyId === invite.id}
-                              onClick={() => revoke(invite)}
+                              onClick={() => openConfirm("revoke", invite)}
                               style={{ padding: "5px 9px", fontSize: "11px" }}
                             >
                               {t("provider.clients.revoke")}
@@ -488,7 +551,78 @@ export default function Clients() {
             </table>
           </div>
         )}
+        <Pagination
+          page={meta.page || page}
+          pages={meta.totalPages || 1}
+          loading={loading}
+          onPrevious={() =>
+            setPage(Math.max((meta.page || page) - 1, 1))
+          }
+          onNext={() => setPage((meta.page || page) + 1)}
+        />
       </Card>
+
+      <Modal
+        open={Boolean(confirmTarget)}
+        onClose={closeConfirm}
+        title={
+          confirmTarget?.type === "link"
+            ? t("provider.clients.confirmLinkTitle")
+            : confirmTarget?.type === "newCode"
+              ? t("provider.clients.confirmNewCodeTitle", {
+                  email: confirmTarget?.invite?.email || "",
+                })
+              : t("provider.clients.confirmRevokeTitle", {
+                  email:
+                    confirmTarget?.invite?.invitedUser?.email ||
+                    confirmTarget?.invite?.email ||
+                    "",
+                })
+        }
+        subtitle={
+          confirmTarget?.type === "link"
+            ? t("provider.clients.confirmLinkBody")
+            : confirmTarget?.type === "newCode"
+              ? t("provider.clients.confirmNewCodeBody", {
+                  email: confirmTarget?.invite?.email || "",
+                })
+              : t("provider.clients.confirmRevokeBody")
+        }
+        width={440}
+      >
+        <ErrorBox>{confirmError}</ErrorBox>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            gap: "8px",
+            marginTop: "16px",
+            flexWrap: "wrap",
+          }}
+        >
+          <Button
+            variant="secondary"
+            disabled={confirmWorking}
+            onClick={() => setConfirmTarget(null)}
+          >
+            {t("provider.clients.confirmKeep")}
+          </Button>
+          <Button
+            variant="danger"
+            icon={confirmTarget?.type === "revoke" ? Ban : RefreshCw}
+            loading={confirmWorking}
+            onClick={runConfirmed}
+          >
+            {confirmWorking
+              ? t("provider.clients.working")
+              : confirmTarget?.type === "link"
+                ? t("provider.clients.confirmLinkAction")
+                : confirmTarget?.type === "newCode"
+                  ? t("provider.clients.confirmNewCodeAction")
+                  : t("provider.clients.confirmRevokeAction")}
+          </Button>
+        </div>
+      </Modal>
 
       <Modal
         open={inviteOpen}

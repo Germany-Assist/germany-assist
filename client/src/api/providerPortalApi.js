@@ -86,8 +86,8 @@ export const getFinanceTransactions = async (params = {}) => {
   const res = await api.get("/payouts/provider/transactions", { params });
   return res.data;
 };
-export const getWithdrawals = async () => {
-  const res = await api.get("/payouts/provider/withdrawals");
+export const getWithdrawals = async (params = {}) => {
+  const res = await api.get("/payouts/provider/withdrawals", { params });
   return res.data;
 };
 export const requestWithdrawal = async (payload) => {

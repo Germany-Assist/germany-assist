@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Wallet,
@@ -144,8 +144,10 @@ export default function Dashboard() {
   const [services, setServices] = useState([]);
   const [events, setEvents] = useState(null);
   const [badges, setBadges] = useState([]);
+  const loadRequestRef = useRef(0);
 
   const load = useCallback(async () => {
+    const requestId = ++loadRequestRef.current;
     setState({ loading: true, error: "" });
     const results = await Promise.allSettled([
       getFinanceSummary(),
@@ -159,6 +161,7 @@ export default function Dashboard() {
       getMyEvents({ limit: 5 }),
       getMyBadges(),
     ]);
+    if (requestId !== loadRequestRef.current) return;
     const errors = results.slice(0, 5).filter((r) => r.status === "rejected");
     setFinance(results[0].status === "fulfilled" ? results[0].value : null);
 

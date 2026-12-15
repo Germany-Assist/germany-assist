@@ -450,21 +450,28 @@ async function createService(req, transaction) {
 
 // this really important controller basically all services and roles and even timelines and variants uses it
 async function getAllServices(filters, authority) {
-  const page = parseInt(filters.page) || 1;
-  const limit = parseInt(filters.limit) || 10;
+  const page = Math.max(parseInt(filters.page) || 1, 1);
+  const limit = Math.min(Math.max(parseInt(filters.limit) || 10, 1), 100);
   const offset = (page - 1) * limit;
   const where = {};
   const whereCategory = {};
+  const hasPausedFilter =
+    filters.isPaused !== undefined &&
+    filters.isPaused !== null &&
+    filters.isPaused !== "" &&
+    filters.isPaused !== "all";
+  const pausedFilter =
+    filters.isPaused === true || filters.isPaused === "true";
   // this should be replaced with id
   if (filters.category) whereCategory.title = filters.category;
   let order = [["createdAt", "DESC"]];
   if (authority === "admin") {
     if (filters.status) where.status = SERVICES_STATUS[filters.status];
-    if (filters.isPaused) where.isPaused = filters.isPaused;
+    if (hasPausedFilter) where.isPaused = pausedFilter;
   } else if (authority === "serviceProvider") {
     where.serviceProviderId = filters.serviceProvider;
     if (filters.status) where.status = SERVICES_STATUS[filters.status];
-    if (filters.isPaused) where.isPaused = filters.isPaused;
+    if (hasPausedFilter) where.isPaused = pausedFilter;
   } else {
     where.status = SERVICES_STATUS.approved;
     where.isPaused = false;
@@ -590,11 +597,47 @@ async function getAllServices(filters, authority) {
     }
   }
 
+  let counts;
+  if (authority === "serviceProvider") {
+    const countWhere = { serviceProviderId: filters.serviceProvider };
+    if (where.title) countWhere.title = where.title;
+    const countRows = await db.Service.findAll({
+      attributes: ["status", "isPaused", [fn("COUNT", col("id")), "count"]],
+      where: countWhere,
+      group: ["status", "isPaused"],
+      raw: true,
+    });
+    counts = {
+      all: 0,
+      approved: 0,
+      paused: 0,
+      draft: 0,
+      pending: 0,
+      rejected: 0,
+      archived: 0,
+    };
+    countRows.forEach((row) => {
+      const total = Number(row.count) || 0;
+      counts.all += total;
+      const isPaused =
+        row.isPaused === true || row.isPaused === "true" || row.isPaused === 1;
+      if (isPaused) counts.paused += total;
+      else if (row.status === "approved") counts.approved += total;
+      if (
+        row.status !== "approved" &&
+        Object.prototype.hasOwnProperty.call(counts, row.status)
+      ) {
+        counts[row.status] += total;
+      }
+    });
+  }
+
   return {
     page,
     limit,
     total: result.count,
     totalPages: Math.ceil(result.count / limit),
+    ...(counts ? { counts } : {}),
     data: result.rows,
   };
 }

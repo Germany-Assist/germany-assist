@@ -1101,7 +1101,7 @@ const messages = {
     "أرسل الخدمة للمراجعة من الخطوة الأخيرة. يفحصها فريق Germany Assist قبل ظهورها في البحث. إذا فشل التحقق، يعرض المحرر رسالة الخادم.",
   "provider.docs.services.s5Title": "أدرها يوميًا.",
   "provider.docs.services.s5Text":
-    "من خدماتي يمكنك تعديل الخدمة ومشاركتها؛ ويمكن لحساب المالك فقط إيقافها مؤقتًا أو استئنافها. الخدمات المؤرشفة للقراءة فقط، وتظهر الخدمة المرفوضة سبب الرفض لإصلاحه.",
+    "من خدماتي يمكنك البحث في الخدمات وتصفحها صفحة بصفحة وتعديلها ومشاركتها؛ ويمكن لحساب المالك فقط إيقافها مؤقتًا أو استئنافها. الخدمات المؤرشفة للقراءة فقط، وتظهر الخدمة المرفوضة سبب الرفض لإصلاحه.",
   "provider.docs.services.note":
     "الصورة الأولى هي صورة الغلاف، وتُحفظ تغييرات الوسائط عند الإرسال. رابط الاجتماع مخصص للخدمات لمرة واحدة؛ ولدفعات الدورة جداول زمنية خاصة بها.",
 
@@ -1172,7 +1172,7 @@ const messages = {
   "provider.docs.finance.s3Text":
     "تعرض المعاملات المبالغ الإجمالية والصافية، مع أزرار صفحات للسجلات الأطول. اطبع إيصالًا لكل صف أو صدّر جميع المعاملات بصيغة CSV.",
   "provider.docs.finance.note":
-    "يمكن إلغاء السحب ما دامت حالته «مطلوب».",
+    "يمكن إلغاء السحب ما دامت حالته «مطلوب»، وتظهر رسالة تأكيد قبل الإلغاء.",
 
   "provider.docs.profile.title": "أكمل ملفك العام",
   "provider.docs.profile.summary":
@@ -1495,7 +1495,7 @@ const messages = {
   "provider.docs.clients.s2Title": "النسخ والمشاركة.",
   "provider.docs.clients.s2Text": "انسخ كل رابط شخصي من نافذة النتيجة وأرسله إلى العميل بنفسك. شارك رابط التسجيل العام أو رمز QR للسماح للآخرين بالانضمام.",
   "provider.docs.clients.s3Title": "متابعة التسجيلات.",
-  "provider.docs.clients.s3Text": "يعرض الجدول الروابط التي أُنشئت والعملاء الذين سجّلوا والدعوات الملغاة. يمكنك إنشاء رمز جديد لدعوة قيد الانتظار.",
+  "provider.docs.clients.s3Text": "يُعرض الجدول على صفحات ويوضح الروابط التي أُنشئت والعملاء الذين سجّلوا والدعوات الملغاة. إنشاء رابط جديد أو رمز جديد أو إلغاء دعوة يتطلب تأكيدًا أولًا.",
   "provider.docs.clients.note": "تُحتسب الدعوات المقبولة فقط كعملاء. الروابط الملغاة لم تعد تعمل، ولا يمكن قبول دعوة البريد إلا بحساب يستخدم عنوان البريد نفسه.",
   "provider.docs.events.title": "إنشاء الفعاليات وإدارتها",
   "provider.docs.events.summary": "انشر جلسات مباشرة مجانية وأدر الفعاليات التي أنشأها نشاطك.",
@@ -1535,6 +1535,46 @@ const messages = {
   "provider.settings.codeOrRecoveryInvalid": "أدخل رمز المصادقة المكوّن من 6 أرقام أو رمز استرداد مثل ABCDE-12345.",
   "provider.settings.twoFactorOwnerOnly": "يمكن لحساب مالك المزوّد فقط إعداد المصادقة الثنائية أو تعطيلها لهذا الفريق.",
   "provider.settings.payoutOwnerOnly": "يمكن لحساب مالك المزوّد فقط عرض تفاصيل الدفع أو تغييرها.",
+  "provider.verification.credentialNames.teaching_certificate": "شهادة تدريس (Goethe/TELC/TestDaF)",
+  "provider.verification.credentialNames.examiner_certification": "اعتماد ممتحن (Goethe/TELC/TestDaF)",
+  "provider.verification.credentialNames.germanistics_degree": "شهادة في الدراسات الألمانية (DaF/DaZ)",
+  "provider.verification.credentialNames.exam_center_accreditation": "اعتماد مركز امتحانات",
+  "provider.verification.credentialNames.coaching_credentials": "اعتماد ICF/EMCC للتدريب",
+  "provider.verification.credentialNames.coaching_case_studies": "دراسات حالة للتدريب",
+  "provider.verification.credentialNames.sworn_translator_appointment": "التعيين القضائي (Bestallungsurkunde)",
+  "provider.verification.credentialNames.translation_degree": "شهادة في الترجمة",
+  "provider.verification.credentialNames.recruitment_license": "ترخيص التوظيف",
+  "provider.verification.credentialNames.recruitment_track_record": "سجل نجاحات التوظيف",
+  "provider.verification.credentialNames.visa_legal_license": "ترخيص قانوني/سجل تجاري",
+  "provider.verification.credentialNames.visa_success_documents": "مستندات تأشيرات ممنوحة مجهولة الهوية",
+  "provider.verification.credentialNames.recognition_cases": "حالات Defizitbescheid/Approbation",
+  "provider.verification.credentialNames.recognition_business_registration": "سجل تجاري",
+  "provider.verification.credentialNames.relocation_residency_proof": "إثبات الإقامة في ألمانيا",
+  "provider.verification.credentialNames.relocation_experience": "خبرة في الانتقال",
+  "provider.verification.credentialNames.admission_placements": "حالات القبول الجامعي",
+  "provider.verification.credentialNames.admission_language_proof": "شهادة C1/TestDaF",
+  "provider.finance.cancelWithdrawalTitle": "إلغاء طلب السحب هذا؟",
+  "provider.finance.cancelWithdrawalBody": "سيتم إلغاء سحب مبلغ {amount} إلى {destination} وسيعود المبلغ إلى رصيدك المتاح.",
+  "provider.finance.cancelWithdrawalConfirm": "إلغاء السحب",
+  "provider.finance.cancelWithdrawalKeep": "الإبقاء على السحب",
+  "provider.finance.cancelling": "جارٍ الإلغاء…",
+  "provider.clients.confirmLinkTitle": "استبدال رابط التسجيل؟",
+  "provider.clients.confirmLinkBody": "سيتوقف الرابط الحالي ورمز QR الخاص به عن العمل فورًا. تحتفظ الدعوات الحالية بروابطها الخاصة.",
+  "provider.clients.confirmLinkAction": "استبدال الرابط",
+  "provider.clients.confirmNewCodeTitle": "إنشاء رمز جديد لـ {email}؟",
+  "provider.clients.confirmNewCodeBody": "سيتوقف الرابط السابق الخاص بـ {email} عن العمل وسيتم إنشاء رابط جديد.",
+  "provider.clients.confirmNewCodeAction": "إنشاء رمز جديد",
+  "provider.clients.confirmRevokeTitle": "إلغاء دعوة {email}؟",
+  "provider.clients.confirmRevokeBody": "سيتوقف رابط الدعوة عن العمل. يمكن للشخص التسجيل لاحقًا برابط جديد.",
+  "provider.clients.confirmRevokeAction": "إلغاء الدعوة",
+  "provider.clients.confirmKeep": "الإبقاء",
+  "provider.clients.working": "جارٍ التنفيذ…",
+  "provider.myServices.searchAria": "البحث في خدماتك",
+
+  "provider.disputes.resolution.buyerWon": "فاز العميل",
+  "provider.disputes.resolution.providerWon": "فاز المزوّد",
+  "provider.disputes.resolution.cancelled": "ملغاة",
+
 };
 
 export default messages;

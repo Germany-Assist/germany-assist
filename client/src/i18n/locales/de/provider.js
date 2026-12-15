@@ -1128,7 +1128,7 @@ const messages = {
     "Sende die Leistung im letzten Schritt zur Prüfung. Das Germany-Assist-Team prüft sie, bevor sie in der Suche erscheint. Schlägt die Validierung fehl, zeigt der Editor die Meldung des Servers.",
   "provider.docs.services.s5Title": "Verwalte sie im Alltag.",
   "provider.docs.services.s5Text":
-    "In Meine Services kannst du eine Leistung bearbeiten und teilen; nur das Inhaberkonto kann sie pausieren und fortsetzen. Archivierte Leistungen sind schreibgeschützt, und bei einer abgelehnten Leistung wird der Grund zur Korrektur angezeigt.",
+    "In Meine Services kannst du Leistungen durchsuchen und seitenweise anzeigen, bearbeiten und teilen; nur das Inhaberkonto kann sie pausieren und fortsetzen. Archivierte Leistungen sind schreibgeschützt, und bei einer abgelehnten Leistung wird der Grund zur Korrektur angezeigt.",
   "provider.docs.services.note":
     "Das erste Bild ist das Titelbild, und Medienänderungen werden beim Absenden gespeichert. Der Meeting-Link gilt für einmalige Leistungen; Kursdurchgänge haben eigene Zeitpläne.",
 
@@ -1199,7 +1199,7 @@ const messages = {
   "provider.docs.finance.s3Text":
     "Transaktionen zeigen Brutto- und Nettobeträge, mit Seitensteuerung für längere Verläufe. Drucke eine Quittung pro Zeile oder exportiere alle Transaktionen als CSV.",
   "provider.docs.finance.note":
-    "Eine Auszahlung lässt sich stornieren, solange ihr Status Angefordert ist.",
+    "Eine Auszahlung lässt sich stornieren, solange ihr Status Angefordert ist; vor dem Stornieren wird eine Bestätigung abgefragt.",
 
   "provider.docs.profile.title": "Öffentliches Profil vervollständigen",
   "provider.docs.profile.summary":
@@ -1527,7 +1527,7 @@ const messages = {
   "provider.docs.clients.s2Title": "Kopieren und teilen.",
   "provider.docs.clients.s2Text": "Kopiere jeden persönlichen Link aus dem Ergebnisdialog und sende ihn selbst an den Kunden. Für alle anderen kannst du deinen allgemeinen Registrierungslink oder QR-Code teilen.",
   "provider.docs.clients.s3Title": "Anmeldungen verfolgen.",
-  "provider.docs.clients.s3Text": "Die Tabelle zeigt, welche Links erstellt wurden, welche Kunden sich registriert haben und welche Einladungen widerrufen wurden. Für ausstehende Einladungen kannst du einen neuen Code erstellen.",
+  "provider.docs.clients.s3Text": "Die Tabelle ist seitenweise aufgebaut und zeigt, welche Links erstellt wurden, welche Kunden sich registriert haben und welche Einladungen widerrufen wurden. Für einen neuen Link, einen neuen Code oder das Widerrufen einer Einladung wird zuerst eine Bestätigung abgefragt.",
   "provider.docs.clients.note": "Nur angenommene Einladungen zählen als Kunden. Widerrufene Links funktionieren nicht mehr, und eine E-Mail-Einladung kann nur mit einem Konto derselben E-Mail-Adresse angenommen werden.",
   "provider.docs.events.title": "Veranstaltungen erstellen und verwalten",
   "provider.docs.events.summary": "Veröffentliche kostenlose Live-Sitzungen und verwalte die, die deine Praxis erstellt hat.",
@@ -1567,6 +1567,46 @@ const messages = {
   "provider.settings.codeOrRecoveryInvalid": "Gib den 6-stelligen Authenticator-Code oder einen Wiederherstellungscode wie ABCDE-12345 ein.",
   "provider.settings.twoFactorOwnerOnly": "Nur das Inhaberkonto des Anbieters kann die Zwei-Faktor-Authentifizierung für dieses Team einrichten oder deaktivieren.",
   "provider.settings.payoutOwnerOnly": "Nur das Inhaberkonto des Anbieters kann Auszahlungsdaten sehen oder ändern.",
+  "provider.verification.credentialNames.teaching_certificate": "Lehrzertifikat (Goethe/TELC/TestDaF)",
+  "provider.verification.credentialNames.examiner_certification": "Prüferzertifizierung (Goethe/TELC/TestDaF)",
+  "provider.verification.credentialNames.germanistics_degree": "Germanistikabschluss (DaF/DaZ)",
+  "provider.verification.credentialNames.exam_center_accreditation": "Akkreditierung als Prüfungszentrum",
+  "provider.verification.credentialNames.coaching_credentials": "ICF-/EMCC-Zertifizierung",
+  "provider.verification.credentialNames.coaching_case_studies": "Coaching-Fallbeispiele",
+  "provider.verification.credentialNames.sworn_translator_appointment": "Gerichtliche Bestellung (Bestallungsurkunde)",
+  "provider.verification.credentialNames.translation_degree": "Übersetzungsabschluss",
+  "provider.verification.credentialNames.recruitment_license": "Vermittlungslizenz",
+  "provider.verification.credentialNames.recruitment_track_record": "Vermittlungsnachweise",
+  "provider.verification.credentialNames.visa_legal_license": "Rechtslizenz/Gewerbeanmeldung",
+  "provider.verification.credentialNames.visa_success_documents": "Anonymisierte Visumerteilungen",
+  "provider.verification.credentialNames.recognition_cases": "Defizitbescheid-/Approbationsfälle",
+  "provider.verification.credentialNames.recognition_business_registration": "Gewerbeanmeldung",
+  "provider.verification.credentialNames.relocation_residency_proof": "Wohnsitznachweis in Deutschland",
+  "provider.verification.credentialNames.relocation_experience": "Umzugserfahrung",
+  "provider.verification.credentialNames.admission_placements": "Studienplatzvermittlungen",
+  "provider.verification.credentialNames.admission_language_proof": "C1-/TestDaF-Zertifikat",
+  "provider.finance.cancelWithdrawalTitle": "Diese Auszahlung stornieren?",
+  "provider.finance.cancelWithdrawalBody": "Die Auszahlung über {amount} an {destination} wird storniert und der Betrag steht wieder als verfügbares Guthaben zur Verfügung.",
+  "provider.finance.cancelWithdrawalConfirm": "Auszahlung stornieren",
+  "provider.finance.cancelWithdrawalKeep": "Auszahlung behalten",
+  "provider.finance.cancelling": "Wird storniert…",
+  "provider.clients.confirmLinkTitle": "Registrierungslink ersetzen?",
+  "provider.clients.confirmLinkBody": "Der aktuelle Link und sein QR-Code funktionieren sofort nicht mehr. Bestehende Einladungen behalten ihre eigenen Links.",
+  "provider.clients.confirmLinkAction": "Link ersetzen",
+  "provider.clients.confirmNewCodeTitle": "Neuen Code für {email} erstellen?",
+  "provider.clients.confirmNewCodeBody": "Der bisherige Link für {email} wird ungültig und ein neuer wird erzeugt.",
+  "provider.clients.confirmNewCodeAction": "Neuen Code erstellen",
+  "provider.clients.confirmRevokeTitle": "Einladung für {email} widerrufen?",
+  "provider.clients.confirmRevokeBody": "Der Einladungslink funktioniert nicht mehr. Die Person kann sich später mit einem neuen Link registrieren.",
+  "provider.clients.confirmRevokeAction": "Einladung widerrufen",
+  "provider.clients.confirmKeep": "Behalten",
+  "provider.clients.working": "Wird verarbeitet…",
+  "provider.myServices.searchAria": "Deine Services durchsuchen",
+
+  "provider.disputes.resolution.buyerWon": "Kunde gewonnen",
+  "provider.disputes.resolution.providerWon": "Anbieter gewonnen",
+  "provider.disputes.resolution.cancelled": "Storniert",
+
 };
 
 export default messages;

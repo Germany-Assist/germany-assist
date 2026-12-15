@@ -919,9 +919,36 @@ export async function installApiMocks(page, options = {}) {
     // Events
     if (path === "/events") return routeList(route, [event]);
     if (path === "/events/provider/mine") {
+      const statusFilter = url.searchParams.get("status");
+      const past = url.searchParams.get("past");
+      const today = new Date().toISOString().slice(0, 10);
+      let rows = [event, providerOwnedEvent];
+      if (past === "true") {
+        rows = rows.filter(
+          (item) =>
+            item.status === "completed" ||
+            (item.eventDate && String(item.eventDate).slice(0, 10) < today),
+        );
+      }
+      if (statusFilter && statusFilter !== "all") {
+        rows = rows.filter((item) => item.status === statusFilter);
+      }
       return json(route, {
-        data: [event, providerOwnedEvent],
+        data: rows,
         stats: { active: 2, completed: 0, totalRegistrations: 24 },
+        meta: {
+          page: 1,
+          limit: 12,
+          total: rows.length,
+          totalPages: 1,
+          counts: {
+            all: 2,
+            active: 2,
+            completed: 0,
+            cancelled: 0,
+            archived: 0,
+          },
+        },
       });
     }
     if (/^\/events\/provider\/[^/]+$/.test(path) && method === "PUT") {
@@ -974,7 +1001,21 @@ export async function installApiMocks(page, options = {}) {
     }
     if (path === "/order/client/ord_1") return json(route, orderDetail);
     if (path === "/dispute" && method === "GET") {
-      return json(route, { data: [dispute], meta: { page: 1, totalPages: 1, total: 1 } });
+      const statusFilter = url.searchParams.get("status");
+      const rows =
+        statusFilter && statusFilter !== "all"
+          ? [dispute].filter((item) => item.status === statusFilter)
+          : [dispute];
+      return json(route, {
+        data: rows,
+        meta: {
+          page: 1,
+          limit: 20,
+          total: rows.length,
+          totalPages: 1,
+          counts: { all: 1, open: 1, in_review: 0, resolved: 0, cancelled: 0 },
+        },
+      });
     }
     if (path === "/dispute" && method === "POST") return json(route, { success: true });
     if (path.startsWith("/dispute/") && path.endsWith("/cancel")) {
@@ -1010,7 +1051,49 @@ export async function installApiMocks(page, options = {}) {
       return json(route, { success: true });
     }
     if (path === "/service/provider/services") {
-      return routeList(route, [providerService]);
+      const statusFilter = url.searchParams.get("status");
+      const pausedFilter = url.searchParams.get("isPaused");
+      const titleFilter = (url.searchParams.get("title") || "").toLowerCase();
+      let rows = [providerService];
+      if (statusFilter && statusFilter !== "all") {
+        rows = rows.filter((item) => item.status === statusFilter);
+      }
+      if (pausedFilter === "true") {
+        rows = rows.filter((item) => item.isPaused);
+      } else if (pausedFilter === "false") {
+        rows = rows.filter((item) => !item.isPaused);
+      }
+      if (titleFilter) {
+        rows = rows.filter(
+          (item) =>
+            String(item.title || "")
+              .toLowerCase()
+              .includes(titleFilter) ||
+            String(item.description || "")
+              .toLowerCase()
+              .includes(titleFilter),
+        );
+      }
+      const page = Number(url.searchParams.get("page")) || 1;
+      const limit = Number(url.searchParams.get("limit")) || 10;
+      const totalPages = Math.max(Math.ceil(rows.length / limit), 1);
+      return json(route, {
+        data: rows,
+        page,
+        limit,
+        total: rows.length,
+        totalPages,
+        counts: {
+          all: 1,
+          approved: 1,
+          paused: 0,
+          draft: 0,
+          pending: 0,
+          rejected: 0,
+          archived: 0,
+        },
+        meta: { page, limit, total: rows.length, totalPages },
+      });
     }
     if (path === "/service/provider/services/srv_1") return json(route, providerService);
     if (path === "/service/provider/services/srv_timeline") {
@@ -1134,12 +1217,55 @@ export async function installApiMocks(page, options = {}) {
         link: "https://germany-assist.com/join/personalcode",
       });
     }
-    if (path === "/clients/provider/invites" && method === "GET") {
+    if (path === "/clients/provider/link/regenerate" && method === "POST") {
       return json(route, {
-        data: [],
-        stats: { total: 0, accepted: 0, pending: 0, thisMonth: 0 },
-        meta: { page: 1, totalPages: 1, total: 0 },
+        id: "inv_personal",
+        code: "personalcode2",
+        link: "https://germany-assist.com/join/personalcode2",
       });
+    }
+    if (path === "/clients/provider/invites" && method === "GET") {
+      const statusFilter = url.searchParams.get("status");
+      const inviteRows = [
+        {
+          id: "cinv_1",
+          email: "pending.client@example.com",
+          status: "pending",
+          link: "https://germany-assist.com/join/pendingcode",
+          createdAt: now,
+        },
+      ];
+      const rows =
+        statusFilter && statusFilter !== "all"
+          ? inviteRows.filter((item) => item.status === statusFilter)
+          : inviteRows;
+      return json(route, {
+        data: rows,
+        stats: {
+          total: 0,
+          accepted: 0,
+          pending: 1,
+          thisMonth: 1,
+          revoked: 0,
+          all: 1,
+        },
+        meta: { page: 1, limit: 20, total: rows.length, totalPages: 1 },
+      });
+    }
+    if (
+      /^\/clients\/provider\/invites\/[^/]+\/regenerate$/.test(path) &&
+      method === "POST"
+    ) {
+      return json(route, {
+        id: "cinv_1",
+        email: "pending.client@example.com",
+        status: "pending",
+        link: "https://germany-assist.com/join/newcode",
+        createdAt: now,
+      });
+    }
+    if (/^\/clients\/provider\/invites\/[^/]+$/.test(path) && method === "DELETE") {
+      return json(route, { success: true });
     }
     if (path === "/clients/provider/invites" && method === "POST") {
       const payload = request.postDataJSON() || {};
