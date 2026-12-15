@@ -603,7 +603,7 @@ test.describe("admin events", () => {
     await dialog.getByLabel(/max participants/i).fill("2000");
     await dialog.getByLabel(/event link/i).fill("https://meet.google.com/abc-defg-hij");
     await dialog.getByRole("button", { name: /publish event/i }).click();
-    await expect(dialog.getByText(/between 1 and 1000/i)).toBeVisible();
+    await expect(dialog.getByText(/between 1 and 500/i)).toBeVisible();
 
     await dialog.getByLabel(/max participants/i).fill("40");
     await dialog.getByRole("button", { name: /publish event/i }).click();

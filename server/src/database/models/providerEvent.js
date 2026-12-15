@@ -1,5 +1,6 @@
 import { DataTypes, Model } from "sequelize";
 import { sequelize } from "../../configs/database.js";
+import { MAX_EVENT_ATTENDEES } from "../../modules/events/event.constants.js";
 
 /**
  * Platform events (free webinars / live sessions) published by admins.
@@ -79,7 +80,13 @@ ProviderEvent.init(
     capacity: {
       type: DataTypes.INTEGER,
       allowNull: false,
-      validate: { min: { args: [1], msg: "Capacity must be at least 1" }, max: { args: [1000], msg: "Capacity cannot exceed 1000" } },
+      validate: {
+        min: { args: [1], msg: "Capacity must be at least 1" },
+        max: {
+          args: [MAX_EVENT_ATTENDEES],
+          msg: `Capacity cannot exceed ${MAX_EVENT_ATTENDEES}`,
+        },
+      },
     },
     registeredCount: {
       type: DataTypes.INTEGER,

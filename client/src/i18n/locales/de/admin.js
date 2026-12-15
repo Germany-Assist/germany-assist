@@ -92,9 +92,9 @@ const messages = {
   "admin.events.validation.link":
     "Gib einen gültigen Veranstaltungslink ein (https://…).",
   "admin.events.validation.capacity":
-    "Die Teilnehmerzahl muss eine ganze Zahl zwischen 1 und 1000 sein.",
+    "Die Teilnehmerzahl muss eine ganze Zahl zwischen 1 und 500 sein.",
   "admin.events.validation.thumbnail":
-    "Das Vorschaubild muss eine gültige http://- oder https://-URL sein.",
+    "Lade ein JPG-, PNG- oder WebP-Bild hoch (max. 5 MB).",
   "admin.events.validation.recording":
     "Der Aufnahmelink muss eine gültige http://- oder https://-URL sein.",
   "admin.events.updated": "Veranstaltung aktualisiert.",
@@ -144,9 +144,9 @@ const messages = {
   "admin.events.fields.link": "Veranstaltungslink",
   "admin.events.fields.linkHint":
     "Zoom-, Teams- oder anderer Sitzungslink.",
-  "admin.events.fields.thumbnail": "Vorschaubild-URL",
+  "admin.events.fields.thumbnail": "Veranstaltungsbild",
   "admin.events.fields.thumbnailHint":
-    "Optional · Bild-URL im Format 4:3.",
+    "Optional · lade ein JPG-, PNG- oder WebP-Bild hoch (max. 5 MB, 4:3 wirkt am besten).",
   "admin.events.fields.notes": "Hinweise für Teilnehmende",
   "admin.events.fields.notesHint": "{count}/500 Zeichen",
   "admin.events.fields.recordingUrl": "Aufnahme-URL",
@@ -569,10 +569,10 @@ const messages = {
     "Wähle Veranstaltung erstellen und gib einen Titel mit bis zu 80 Zeichen sowie eine Beschreibung mit mindestens 100 Zeichen ein.",
   "admin.docs.events.s2Title": "Setze den Zeitplan.",
   "admin.docs.events.s2Text":
-    "Wähle Datum, Start- und Endzeit, IANA-Zeitzone und Anmeldefrist. Die Frist muss am oder vor dem Veranstaltungstag liegen; die Anmeldung schließt um 23:59 in der Zeitzone der Veranstaltung.",
+    "Wähle Datum, Start- und Endzeit, IANA-Zeitzone und Anmeldefrist. Start und Ende müssen am selben Tag liegen und die Endzeit muss nach der Startzeit kommen, damit eine Sitzung nie über Mitternacht läuft. Die Frist muss am oder vor dem Veranstaltungstag liegen; die Anmeldung schließt um 23:59 in der Zeitzone der Veranstaltung.",
   "admin.docs.events.s3Title": "Füge den Raum hinzu.",
   "admin.docs.events.s3Text":
-    "Füge den Sitzungslink ein, setze die Teilnehmergrenze (1–1000) und ergänze optional Bild-URL und Hinweise. Optionale Felder dürfen leer bleiben.",
+    "Füge den Sitzungslink ein, setze die Teilnehmergrenze (1–500) und ergänze optional ein Veranstaltungsbild (JPG, PNG oder WebP, max. 5 MB) und Hinweise. Optionale Felder dürfen leer bleiben.",
   "admin.docs.events.s4Title": "Veröffentlichen und verwalten.",
   "admin.docs.events.s4Text":
     "Die Liste ist paginiert und nach Titel oder Beschreibung durchsuchbar; Status-Tabs zeigen die Server-Gesamtzahlen. Öffne Ansehen für Anmeldungen, Kommentarmoderation oder eine bestätigte Statusänderung.",
@@ -580,7 +580,7 @@ const messages = {
   "admin.docs.events.s5Text":
     "Beim Bearbeiten einer Veranstaltung wird eine neu hinzugefügte oder geänderte Aufzeichnungs-URL veröffentlicht und bestätigte Teilnehmende per E-Mail benachrichtigt. Änderungen an Zeitplan oder Link senden aktualisierte Details, eine Absage informiert per E-Mail. Erinnerungen gehen 24 Stunden und 1 Stunde vor Beginn raus.",
   "admin.docs.events.note":
-    "Statusänderungen (absolvieren, absagen, archivieren, reaktivieren) fragen zuerst nach einer Bestätigung. Admins sehen unter Ansehen Anmeldungen, können einen Platz stornieren und CSV exportieren. Der Preis ist fest auf FREE — €0.00.",
+    "Statusänderungen (absolvieren, absagen, archivieren, reaktivieren) fragen zuerst nach einer Bestätigung. Admins sehen unter Ansehen Anmeldungen, können einen Platz stornieren und CSV exportieren. Die Anmeldung stoppt bei 500 Teilnehmenden, auch bei älteren Veranstaltungen mit höherem gespeichertem Limit. Der Preis ist fest auf FREE — €0.00.",
 
   "admin.docs.disputes.title": "Streitfall lösen",
   "admin.docs.disputes.summary":
@@ -678,7 +678,7 @@ const messages = {
   "admin.changelog.actor.guest": "Besucher",
 
   // Events unification and lifecycle
-  "admin.events.validation.endTime": "Die Endzeit muss nach der Startzeit liegen.",
+  "admin.events.validation.endTime": "Die Endzeit muss nach der Startzeit liegen und darf nicht über Mitternacht hinausgehen.",
   "admin.events.validation.datePast": "Wähle für eine neue Veranstaltung ein Datum ab heute.",
   "admin.events.statusConfirmTitle": "{action}?",
   "admin.events.statusConfirmAction": "Bestätigen",

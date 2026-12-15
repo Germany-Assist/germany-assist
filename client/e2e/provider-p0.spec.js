@@ -252,7 +252,7 @@ test("event ownership hides invalid edit actions and allows status/field updates
   await editDialog
     .getByLabel(/^join link/i)
     .fill("https://meet.example.com/updated-clinic");
-  await editDialog.getByLabel(/thumbnail url/i).fill("");
+  await editDialog.getByRole("button", { name: /remove image/i }).click();
   const updateRequest = page.waitForRequest(
     (request) =>
       request.url().endsWith("/events/provider/evt_own") &&

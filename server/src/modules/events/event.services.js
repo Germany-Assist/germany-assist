@@ -4,7 +4,16 @@ import hashIdUtil from "../../utils/hashId.util.js";
 import { Op, fn, col } from "sequelize";
 import { sequelize } from "../../configs/database.js";
 import { errorLogger } from "../../utils/loggers.js";
+import { v4 as uuid } from "uuid";
+import sharp from "sharp";
+import s3Utils from "../../configs/s3Configs.js";
 import eventEmailService from "./eventEmail.service.js";
+import {
+  EVENT_THUMBNAIL_MAX_BYTES,
+  EVENT_THUMBNAIL_PREFIX,
+  MAX_EVENT_ATTENDEES,
+  effectiveEventCapacity,
+} from "./event.constants.js";
 import {
   DEFAULT_EVENT_TIMEZONE,
   PLATFORM_HOST_NAME,
@@ -70,14 +79,66 @@ function validateTimeZone(timeZone) {
 }
 
 function validateEndTime(startTime, endTime) {
-  if (endTime && !isValidTimeRange(startTime, endTime)) {
+  const effectiveEndTime = endTime || defaultEndTime(startTime);
+  if (!isValidTimeRange(startTime, effectiveEndTime)) {
     throw new AppError(
       422,
-      "End time must be after the start time",
+      "End time must be after the start time and cannot cross midnight",
       true,
-      "End time must be after the start time",
+      "End time must be after the start time and cannot cross midnight",
     );
   }
+}
+
+const ALLOWED_THUMBNAIL_TYPES = new Set(["jpeg", "png", "webp"]);
+
+export async function uploadEventThumbnail(file) {
+  if (!file?.buffer?.length) {
+    throw new AppError(422, "Choose an image to upload", true, "Choose an image to upload");
+  }
+  if (file.buffer.length > EVENT_THUMBNAIL_MAX_BYTES) {
+    throw new AppError(
+      413,
+      "Event image must be 5 MB or smaller",
+      true,
+      "Event image must be 5 MB or smaller",
+    );
+  }
+  if (!/^image\/(jpeg|png|webp)$/i.test(String(file.mimetype || ""))) {
+    throw new AppError(
+      422,
+      "Event image must be a JPG, PNG or WebP image",
+      true,
+      "Event image must be a JPG, PNG or WebP image",
+    );
+  }
+
+  let imageBuffer;
+  try {
+    const image = sharp(file.buffer, { failOn: "error" });
+    const metadata = await image.metadata();
+    if (!ALLOWED_THUMBNAIL_TYPES.has(String(metadata.format || ""))) {
+      throw new Error("Unsupported image format");
+    }
+    imageBuffer = await image
+      .rotate()
+      .resize(1200, 900, { fit: "cover", withoutEnlargement: true })
+      .webp({ quality: 82 })
+      .toBuffer();
+  } catch {
+    throw new AppError(
+      422,
+      "Event image must be a valid JPG, PNG or WebP image",
+      true,
+      "Event image must be a valid JPG, PNG or WebP image",
+    );
+  }
+
+  const key = `${EVENT_THUMBNAIL_PREFIX}/${uuid()}.webp`;
+  await s3Utils.uploadFilesToS3([
+    { key, buffer: imageBuffer, contentType: "image/webp" },
+  ]);
+  return { url: s3Utils.publicMediaUrl(key), key };
 }
 
 export function serializeEvent(
@@ -100,8 +161,9 @@ export function serializeEvent(
   const deadlinePassed = deadlineUtc
     ? deadlineUtc.getTime() < Date.now()
     : true;
+  const capacity = effectiveEventCapacity(plain.capacity);
   const spotsLeft = Math.max(
-    Number(plain.capacity) - Number(plain.registeredCount),
+    capacity - Number(plain.registeredCount),
     0,
   );
   const startUtc = eventStartUtc({ ...plain, timezone, endTime });
@@ -130,7 +192,7 @@ export function serializeEvent(
     recordingUrl: recordingAvailable ? plain.recordingUrl : null,
     recordingPublishedAt: plain.recordingPublishedAt || null,
     recordingAvailable,
-    capacity: plain.capacity,
+    capacity,
     registeredCount: plain.registeredCount,
     spotsLeft,
     registrationOpen,
@@ -198,6 +260,19 @@ export async function createEvent(
   const timezone = payload.timezone || DEFAULT_EVENT_TIMEZONE;
   validateTimeZone(timezone);
   validateEndTime(payload.startTime, payload.endTime);
+  const capacity = Number(payload.capacity);
+  if (
+    !Number.isInteger(capacity) ||
+    capacity < 1 ||
+    capacity > MAX_EVENT_ATTENDEES
+  ) {
+    throw new AppError(
+      422,
+      `Capacity must be a whole number between 1 and ${MAX_EVENT_ATTENDEES}`,
+      true,
+      `Capacity must be a whole number between 1 and ${MAX_EVENT_ATTENDEES}`,
+    );
+  }
   if (serviceProviderId) {
     const provider = await db.ServiceProvider.findByPk(serviceProviderId, {
       attributes: ["id"],
@@ -490,6 +565,21 @@ export async function updateEvent(
   });
 
   if (updates.timezone !== undefined) validateTimeZone(updates.timezone);
+  if (updates.capacity !== undefined) {
+    const capacity = Number(updates.capacity);
+    if (
+      !Number.isInteger(capacity) ||
+      capacity < 1 ||
+      capacity > MAX_EVENT_ATTENDEES
+    ) {
+      throw new AppError(
+        422,
+        `Capacity must be a whole number between 1 and ${MAX_EVENT_ATTENDEES}`,
+        true,
+        `Capacity must be a whole number between 1 and ${MAX_EVENT_ATTENDEES}`,
+      );
+    }
+  }
   const nextStartTime = updates.startTime ?? event.startTime;
   const nextEndTime =
     updates.endTime !== undefined
@@ -788,9 +878,10 @@ export async function registerForEvent(eventId, payload = {}, authUser = null) {
       where: { eventId, email },
       transaction,
     });
+    const attendeeLimit = effectiveEventCapacity(event.capacity);
     if (existing) {
       if (existing.status === "cancelled") {
-        if (Number(event.registeredCount) >= Number(event.capacity)) {
+        if (Number(event.registeredCount) >= attendeeLimit) {
           throw new AppError(409, "This event is full", true, "This event is full");
         }
         await existing.update(
@@ -848,7 +939,7 @@ export async function registerForEvent(eventId, payload = {}, authUser = null) {
       };
     }
 
-    if (Number(event.registeredCount) >= Number(event.capacity)) {
+    if (Number(event.registeredCount) >= attendeeLimit) {
       throw new AppError(409, "This event is full", true, "This event is full");
     }
 
@@ -894,6 +985,7 @@ export async function registerForEvent(eventId, payload = {}, authUser = null) {
 
 const eventService = {
   createEvent,
+  uploadEventThumbnail,
   listEvents,
   listProviderEvents,
   getEvent,

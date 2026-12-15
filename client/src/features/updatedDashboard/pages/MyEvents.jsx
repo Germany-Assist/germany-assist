@@ -58,6 +58,7 @@ import {
   eventToForm,
   eventToPayload,
   extractFieldErrors,
+  validateEventScheduleAndCapacity,
 } from "../../events/eventFormUtils";
 
 const TABS = [
@@ -210,7 +211,25 @@ export default function MyEvents() {
     });
   };
 
+  const scheduleValidation = (form) =>
+    validateEventScheduleAndCapacity(form, {
+      endTime: t(
+        "provider.events.validation.endTime",
+        "End time must be after the start time and cannot cross midnight.",
+      ),
+      capacity: t(
+        "provider.events.validation.capacity",
+        "Capacity must be a whole number between 1 and 500.",
+      ),
+    });
+
   const createEvent = async () => {
+    const localErrors = scheduleValidation(eventForm);
+    if (Object.keys(localErrors).length > 0) {
+      setEventErrors(localErrors);
+      setEventFormError("");
+      return;
+    }
     setSavingEvent(true);
     setEventErrors({});
     setEventFormError("");
@@ -258,6 +277,12 @@ export default function MyEvents() {
 
   const saveEdit = async () => {
     if (!editTarget) return;
+    const localErrors = scheduleValidation(editForm);
+    if (Object.keys(localErrors).length > 0) {
+      setEditErrors(localErrors);
+      setEditFormError("");
+      return;
+    }
     setSavingEdit(true);
     setEditErrors({});
     setEditFormError("");

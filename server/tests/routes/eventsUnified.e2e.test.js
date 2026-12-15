@@ -187,7 +187,11 @@ describe("E2E: event schedule, timezone and recordings", () => {
       .send({ ...validEvent, startTime: "18:00", endTime: "17:00" });
     assert.equal(badEnd.status, 422);
     const endErrors = badEnd.body?.message?.errors?.map((e) => e.msg) || [];
-    assert.ok(endErrors.includes("End time must be after the start time"));
+    assert.ok(
+      endErrors.some((message) =>
+        message.includes("End time must be after the start time"),
+      ),
+    );
 
     const badZone = await request(app)
       .post("/api/events/provider")
@@ -204,6 +208,71 @@ describe("E2E: event schedule, timezone and recordings", () => {
     });
     assert.equal(stored.timezone, "Asia/Tokyo");
     assert.equal(stored.endTime, "10:30");
+  });
+
+  it("rejects overnight ranges and zero-length defaults so events stay on one day", async () => {
+    const provider = await createProvider();
+
+    for (const times of [
+      { startTime: "23:30", endTime: "00:30" },
+      { startTime: "18:00", endTime: "18:00" },
+      { startTime: "23:59", endTime: undefined },
+    ]) {
+      const res = await request(app)
+        .post("/api/events/provider")
+        .set("Authorization", `Bearer ${provider.token}`)
+        .send({ ...validEvent, ...times });
+      assert.equal(res.status, 422, JSON.stringify(times));
+      const errors = res.body?.message?.errors || [];
+      assert.ok(
+        errors.some((error) => error.path === "endTime"),
+        `expected an endTime error for ${JSON.stringify(times)}`,
+      );
+    }
+
+    const created = await createProviderEvent(provider, {
+      startTime: "18:00",
+      endTime: "19:00",
+    });
+    const overnightUpdate = await request(app)
+      .put(`/api/events/provider/${created.id}`)
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({ startTime: "23:15", endTime: "00:15" });
+    assert.equal(overnightUpdate.status, 422);
+  });
+
+  it("caps capacity at 500 on create and update", async () => {
+    const provider = await createProvider();
+
+    const createTooHigh = await request(app)
+      .post("/api/events/provider")
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({ ...validEvent, capacity: 501 });
+    assert.equal(createTooHigh.status, 422);
+    const createErrors = createTooHigh.body?.message?.errors || [];
+    assert.ok(
+      createErrors.some(
+        (error) =>
+          error.path === "capacity" && /between 1 and 500/.test(error.msg),
+      ),
+    );
+
+    const created = await createProviderEvent(provider, { capacity: 500 });
+    assert.equal(created.capacity, 500);
+    assert.equal(created.spotsLeft, 500);
+
+    const updateTooHigh = await request(app)
+      .put(`/api/events/provider/${created.id}`)
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({ capacity: 501 });
+    assert.equal(updateTooHigh.status, 422);
+    const updateErrors = updateTooHigh.body?.message?.errors || [];
+    assert.ok(
+      updateErrors.some(
+        (error) =>
+          error.path === "capacity" && /between 1 and 500/.test(error.msg),
+      ),
+    );
   });
 
   it("resolves wall-clock schedules in the event timezone, including DST", () => {
@@ -494,6 +563,48 @@ describe("E2E: unified events lists and public detail", () => {
 });
 
 describe("E2E: registration responses, registrants and CSV", () => {
+  it("blocks registration once 500 attendees have joined even if a legacy capacity is higher", async () => {
+    const admin = await createAdmin();
+    const event = await createAdminEvent(admin, {
+      title: "Hard attendee cap event",
+      capacity: 500,
+    });
+    const stored = await db.ProviderEvent.findByPk(
+      hashIdUtil.hashIdDecode(event.id),
+    );
+    // Simulate a legacy row saved before the 500 limit existed.
+    await stored.update(
+      { capacity: 1000, registeredCount: 499 },
+      { validate: false },
+    );
+
+    const lastSpot = await register(event.id, {
+      name: "Five Hundredth",
+      profession: "Engineer",
+      email: "attendee-500@example.com",
+    });
+    assert.equal(lastSpot.status, 201, JSON.stringify(lastSpot.body));
+    await stored.reload();
+    assert.equal(stored.registeredCount, 500);
+
+    const fullDetail = await request(app).get(`/api/events/${event.id}`);
+    assert.equal(fullDetail.status, 200);
+    assert.equal(fullDetail.body.capacity, 500);
+    assert.equal(fullDetail.body.spotsLeft, 0);
+    assert.equal(fullDetail.body.registrationOpen, false);
+    assert.equal(fullDetail.body.registrationClosedReason, "full");
+
+    const blocked = await register(event.id, {
+      name: "Five Hundred First",
+      profession: "Teacher",
+      email: "attendee-501@example.com",
+    });
+    assert.equal(blocked.status, 409);
+    assert.match(blocked.body.message, /full/i);
+    await stored.reload();
+    assert.equal(stored.registeredCount, 500);
+  });
+
   it("returns accurate duplicate registration flags", async () => {
     const admin = await createAdmin();
     const event = await createAdminEvent(admin, { title: "Duplicate flags event" });

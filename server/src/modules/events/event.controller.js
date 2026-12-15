@@ -17,6 +17,22 @@ function providerAccess(req) {
   return { isAdmin: false, serviceProviderId: req.auth.relatedId };
 }
 
+export async function uploadThumbnail(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, [
+      ...ADMIN_ROLES,
+      ...PROVIDER_ROLES,
+    ]);
+    if (!req.file) {
+      throw new AppError(422, "Choose an image to upload", true, "Choose an image to upload");
+    }
+    const uploaded = await eventService.uploadEventThumbnail(req.file);
+    res.status(201).json(uploaded);
+  } catch (error) {
+    next(error);
+  }
+}
+
 function requireRegistrationId(req) {
   const id = hashIdUtil.hashIdDecode(req.params.registrationId);
   if (!id) {
@@ -422,6 +438,7 @@ export async function deleteComment(req, res, next) {
 }
 
 const eventController = {
+  uploadThumbnail,
   adminList,
   adminCreate,
   adminGet,

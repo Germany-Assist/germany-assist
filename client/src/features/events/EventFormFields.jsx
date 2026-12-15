@@ -1,11 +1,23 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
+import { ImagePlus, Trash2, Upload } from "lucide-react";
 import { useT } from "../../i18n";
-import { Field, Input, Textarea } from "../updatedDashboard/ui";
+import {
+  Button,
+  C,
+  Field,
+  Input,
+  Textarea,
+  errorText,
+} from "../updatedDashboard/ui";
+import { uploadEventThumbnail } from "../../api/providerPortalApi";
 import TimezoneSelect from "./TimezoneSelect";
 import {
   defaultEndTime,
   todayDateString,
 } from "./eventUtils";
+
+const MAX_THUMBNAIL_BYTES = 5 * 1024 * 1024;
+const ALLOWED_THUMBNAIL_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 function ThumbnailPreview({ url }) {
   const t = useT();
@@ -15,19 +27,169 @@ function ThumbnailPreview({ url }) {
   }, [url]);
   if (!url || failed) return null;
   return (
-    <div style={{ marginBottom: "2px" }}>
-      <img
-        src={url}
-        alt={t("provider.events.thumbnailPreview", "Event thumbnail preview")}
-        onError={() => setFailed(true)}
+    <img
+      src={url}
+      alt={t("provider.events.thumbnailPreview", "Event thumbnail preview")}
+      onError={() => setFailed(true)}
+      style={{
+        width: "100%",
+        maxHeight: "150px",
+        objectFit: "cover",
+        borderRadius: "9px",
+        border: `1px solid ${C.border}`,
+        display: "block",
+      }}
+    />
+  );
+}
+
+function EventImageUpload({ label, hint, error, value, onChange }) {
+  const t = useT();
+  const inputId = useId();
+  const inputRef = useRef(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState("");
+  const url = String(value || "").trim();
+  const displayError = error || uploadError;
+
+  const handleFile = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file || uploading) return;
+    setUploadError("");
+    if (!ALLOWED_THUMBNAIL_TYPES.includes(file.type)) {
+      setUploadError(
+        t(
+          "provider.events.thumbnailTypeError",
+          "Choose a JPG, PNG or WebP image.",
+        ),
+      );
+      return;
+    }
+    if (file.size > MAX_THUMBNAIL_BYTES) {
+      setUploadError(
+        t(
+          "provider.events.thumbnailSizeError",
+          "The image must be 5 MB or smaller.",
+        ),
+      );
+      return;
+    }
+    setUploading(true);
+    try {
+      const uploaded = await uploadEventThumbnail(file);
+      if (!uploaded?.url) {
+        throw new Error(
+          t(
+            "provider.events.thumbnailUploadError",
+            "Could not upload the image. Try again.",
+          ),
+        );
+      }
+      onChange("thumbnail", uploaded.url);
+    } catch (err) {
+      setUploadError(errorText(err, t));
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const openPicker = () => inputRef.current?.click();
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
+      <label
+        htmlFor={inputId}
         style={{
-          width: "100%",
-          maxHeight: "140px",
-          objectFit: "cover",
-          borderRadius: "9px",
-          border: "1px solid rgb(var(--ink-900) / 0.10)",
+          fontSize: "11.5px",
+          fontWeight: 600,
+          color: C.text,
+          display: "flex",
+          gap: "3px",
+        }}
+      >
+        {label}
+      </label>
+      <input
+        id={inputId}
+        ref={inputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        onChange={handleFile}
+        disabled={uploading}
+        tabIndex={-1}
+        aria-invalid={displayError ? "true" : undefined}
+        aria-describedby={displayError ? `${inputId}-error` : undefined}
+        style={{
+          position: "absolute",
+          width: "1px",
+          height: "1px",
+          padding: 0,
+          margin: "-1px",
+          overflow: "hidden",
+          clip: "rect(0, 0, 0, 0)",
+          whiteSpace: "nowrap",
+          border: 0,
         }}
       />
+      <div
+        style={{
+          display: "grid",
+          gap: "10px",
+          padding: "12px",
+          borderRadius: "10px",
+          border: `1px dashed ${displayError ? C.red : C.border}`,
+          background: "rgb(var(--paper-subtle))",
+        }}
+      >
+        <ThumbnailPreview url={url} />
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+            flexWrap: "wrap",
+          }}
+        >
+          <Button
+            variant="secondary"
+            icon={url ? Upload : ImagePlus}
+            loading={uploading}
+            onClick={openPicker}
+            disabled={uploading}
+          >
+            {uploading
+              ? t("provider.events.thumbnailUploading", "Uploading…")
+              : url
+                ? t("provider.events.thumbnailChange", "Replace image")
+                : t("provider.events.thumbnailUpload", "Upload image")}
+          </Button>
+          {url && !uploading && (
+            <Button
+              variant="ghost"
+              icon={Trash2}
+              onClick={() => {
+                setUploadError("");
+                onChange("thumbnail", "");
+              }}
+            >
+              {t("provider.events.thumbnailRemove", "Remove image")}
+            </Button>
+          )}
+        </div>
+      </div>
+      {hint && (
+        <span style={{ fontSize: "11.5px", color: C.muted }}>{hint}</span>
+      )}
+      {displayError && (
+        <span
+          id={`${inputId}-error`}
+          role="alert"
+          style={{ fontSize: "11.5px", color: C.red, fontWeight: 500 }}
+        >
+          {displayError}
+        </span>
+      )}
     </div>
   );
 }
@@ -124,27 +286,25 @@ export default function EventFormFields({
         />
       </Field>
 
-      <Field
+      <EventImageUpload
         label={label(
           "provider.events.thumbnailLabel",
-          "Thumbnail URL",
+          "Event image",
           "admin.events.fields.thumbnail",
-          "Thumbnail URL",
+          "Event image",
         )}
         hint={
           isAdmin
             ? t("admin.events.fields.thumbnailHint")
-            : t("provider.events.thumbnailHint", "Shown in the event catalogue and in social previews.")
+            : t(
+                "provider.events.thumbnailHint",
+                "JPG, PNG or WebP · max 5 MB. Shown in the event catalogue and social previews.",
+              )
         }
         error={errors.thumbnail}
-      >
-        <Input
-          value={form.thumbnail}
-          placeholder="https://…"
-          onChange={(event) => onChange("thumbnail", event.target.value)}
-        />
-      </Field>
-      <ThumbnailPreview url={String(form.thumbnail || "").trim()} />
+        value={form.thumbnail}
+        onChange={onChange}
+      />
 
       <div
         style={{
@@ -249,7 +409,7 @@ export default function EventFormFields({
           <Input
             type="number"
             min={1}
-            max={1000}
+            max={500}
             value={form.capacity}
             onChange={(event) => onChange("capacity", event.target.value)}
           />

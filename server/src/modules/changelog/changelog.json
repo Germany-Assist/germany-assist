@@ -2,6 +2,104 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "event-cover-image-upload",
+      "date": "2026-12-15",
+      "type": "feature",
+      "title": "Event covers are uploaded directly instead of pasting an image URL",
+      "summary": "Admins and providers can now upload a JPG, PNG or WebP event cover from the event form. The image is resized and stored in the platform media bucket, then replaces the old thumbnail URL field.",
+      "highlights": [
+        "The event creation and edit forms now offer Upload image, Replace image and Remove image controls with an inline preview instead of a Thumbnail URL input.",
+        "Uploads are limited to JPG, PNG or WebP images up to 5 MB and are stored under the public events media path.",
+        "Only admins and provider accounts can upload event covers; clients and visitors receive a permission error."
+      ],
+      "where": [
+        {
+          "label": "Events",
+          "to": "/dashboard/events"
+        }
+      ],
+      "actors": [
+        "admin",
+        "super_admin",
+        "service_provider_root",
+        "service_provider_rep"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Event form image upload",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/events/EventFormFields.jsx"
+        },
+        {
+          "label": "Event upload API route",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/events/event.routes.js"
+        },
+        {
+          "label": "Event upload service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/events/event.services.js"
+        }
+      ]
+    },
+    {
+      "id": "event-same-day-schedule-and-500-attendee-limit",
+      "date": "2026-12-15",
+      "type": "improvement",
+      "title": "Events stay within one day and registration stops at 500 attendees",
+      "summary": "Event schedules now reject end times that are not after the start time, so sessions cannot cross midnight. Capacity is capped at 500 and registration is blocked once 500 attendees have joined.",
+      "highlights": [
+        "Start and end times must belong to the same day: end times equal to or earlier than the start time are rejected on create and edit in the form and API.",
+        "The capacity field now accepts 1 to 500 participants, with clear validation in the admin and provider event forms.",
+        "The API enforces a hard 500-attendee registration ceiling even for older events that still have a higher stored capacity, and marks those events as full once 500 join."
+      ],
+      "where": [
+        {
+          "label": "Events",
+          "to": "/dashboard/events"
+        },
+        {
+          "label": "Public events",
+          "to": "/events"
+        }
+      ],
+      "actors": [
+        "admin",
+        "super_admin",
+        "service_provider_root",
+        "service_provider_rep",
+        "client",
+        "guest"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Event validators",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/events/event.validator.js"
+        },
+        {
+          "label": "Event registration limits",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/events/event.services.js"
+        },
+        {
+          "label": "Event constants",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/events/event.constants.js"
+        },
+        {
+          "label": "Event form validation",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/events/eventFormUtils.js"
+        }
+      ]
+    },
+    {
       "id": "provider-payout-billing-deep-link",
       "date": "2026-12-15",
       "type": "fix",

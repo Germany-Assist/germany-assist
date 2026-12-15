@@ -2106,6 +2106,23 @@ export async function installApiMocks(page, options = {}) {
     }
 
     // Events
+    if (path === "/events/thumbnail" && method === "POST") {
+      if (
+        ![
+          "admin",
+          "super_admin",
+          "service_provider_root",
+          "service_provider_rep",
+        ].includes(role)
+      ) {
+        return json(route, { message: "Improper Role" }, 403);
+      }
+      return json(
+        route,
+        { url: "https://example.com/events/uploaded-cover.webp" },
+        201,
+      );
+    }
     if (path === "/events" && method === "GET") {
       const past = url.searchParams.get("past") === "true";
       const search = (url.searchParams.get("search") || "").toLowerCase();

@@ -9,6 +9,12 @@ export const createProviderEvent = async (payload) => {
   const res = await api.post("/events/provider", payload);
   return res.data;
 };
+export const uploadEventThumbnail = async (file) => {
+  const formData = new FormData();
+  formData.append("image", file);
+  const res = await api.post("/events/thumbnail", formData);
+  return res.data;
+};
 export const updateProviderEvent = async (id, payload) => {
   const res = await api.put(`/events/provider/${id}`, payload);
   return res.data;

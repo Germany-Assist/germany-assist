@@ -4,6 +4,7 @@ import { AppError } from "../../utils/error.class.js";
 import hashIdUtil from "../../utils/hashId.util.js";
 import { sequelize } from "../../configs/database.js";
 import { serializeEvent } from "./event.services.js";
+import { effectiveEventCapacity } from "./event.constants.js";
 
 const PROVIDER_INCLUDE = {
   model: db.ServiceProvider,
@@ -131,7 +132,9 @@ export async function updateEventRegistration(
         );
       }
     } else if (registration.status === "cancelled") {
-      if (Number(event.registeredCount) >= Number(event.capacity)) {
+      if (
+        Number(event.registeredCount) >= effectiveEventCapacity(event.capacity)
+      ) {
         throw new AppError(409, "This event is full", true, "This event is full");
       }
       await registration.update(

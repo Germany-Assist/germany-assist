@@ -9,6 +9,7 @@ import {
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 export const S3_BUCKET_NAME = process.env.S3_BUCKET_NAME;
+export const APP_DOMAIN = process.env.APP_DOMAIN;
 export const AWS_REGION = process.env.AWS_REGION;
 export const AWS_ACCESS_KEY_ID = process.env.AWS_ACCESS_KEY_ID;
 export const AWS_SECRET_ACCESS_KEY = process.env.AWS_SECRET_ACCESS_KEY;
@@ -92,6 +93,18 @@ export async function generateDownloadUrl(objectUrl, expireTime) {
 }
 
 /**
+ * Stable public URL for objects stored under the public `images/` prefix.
+ * Staging rewrites `/media/<bucket>/<key>` through the app so the browser never
+ * needs to resolve the compose-internal LocalStack hostname.
+ */
+export function publicMediaUrl(key) {
+  const base = String(
+    S3_EXTERNAL_ENDPOINT || `${APP_DOMAIN || "http://127.0.0.1:3000"}/media`,
+  ).replace(/\/+$/, "");
+  return `${base}/${S3_BUCKET_NAME}/${key}`;
+}
+
+/**
  * Fetch an object from the internal S3 endpoint so the API can stream it to a
  * signed-in user. Browsers cannot resolve the compose-internal `localstack`
  * host, and presigned URLs expire, so sensitive documents are proxied instead
@@ -136,6 +149,7 @@ export default {
   generateDownloadUrl,
   getObjectFromS3,
   objectKeyFromUrl,
+  publicMediaUrl,
   listS3Assets,
   deleteFromS3,
   S3_BUCKET_NAME,

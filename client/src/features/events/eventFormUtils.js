@@ -1,5 +1,30 @@
 import { addMinutesTime, defaultEndTime } from "./eventUtils";
 
+export const MAX_EVENT_CAPACITY = 500;
+
+export function validateEventScheduleAndCapacity(
+  form,
+  { endTime, capacity } = {},
+) {
+  const errors = {};
+  if (
+    form?.startTime &&
+    form?.endTime &&
+    String(form.endTime) <= String(form.startTime)
+  ) {
+    errors.endTime = endTime;
+  }
+  const capacityValue = Number(form?.capacity);
+  if (
+    !Number.isInteger(capacityValue) ||
+    capacityValue < 1 ||
+    capacityValue > MAX_EVENT_CAPACITY
+  ) {
+    errors.capacity = capacity;
+  }
+  return errors;
+}
+
 export function emptyEventForm() {
   return {
     title: "",

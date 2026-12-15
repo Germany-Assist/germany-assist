@@ -51,6 +51,7 @@ import {
   eventToForm,
   eventToPayload,
   extractFieldErrors,
+  validateEventScheduleAndCapacity,
 } from "../../../events/eventFormUtils";
 
 const TABS = [
@@ -228,12 +229,16 @@ export default function AdminEvents() {
     if (!form.startTime) {
       errors.startTime = t("admin.events.validation.startTime");
     }
-    if (form.endTime && form.startTime && form.endTime <= form.startTime) {
-      errors.endTime = t(
-        "admin.events.validation.endTime",
-        "End time must be after the start time.",
-      );
-    }
+    Object.assign(
+      errors,
+      validateEventScheduleAndCapacity(form, {
+        endTime: t(
+          "admin.events.validation.endTime",
+          "End time must be after the start time and cannot cross midnight.",
+        ),
+        capacity: t("admin.events.validation.capacity"),
+      }),
+    );
     if (!form.registrationDeadline) {
       errors.registrationDeadline = t("admin.events.validation.deadline");
     } else if (form.registrationDeadline > form.eventDate) {
@@ -243,13 +248,6 @@ export default function AdminEvents() {
     }
     if (!/^https?:\/\/.+\..+/.test(String(form.eventLink || ""))) {
       errors.eventLink = t("admin.events.validation.link");
-    }
-    if (
-      !Number.isInteger(Number(form.capacity)) ||
-      Number(form.capacity) < 1 ||
-      Number(form.capacity) > 1000
-    ) {
-      errors.capacity = t("admin.events.validation.capacity");
     }
     if (
       form.thumbnail?.trim() &&

@@ -88,9 +88,9 @@ const messages = {
   "admin.events.validation.link":
     "Enter a valid event link (https://…).",
   "admin.events.validation.capacity":
-    "Capacity must be a whole number between 1 and 1000.",
+    "Capacity must be a whole number between 1 and 500.",
   "admin.events.validation.thumbnail":
-    "Thumbnail must be a valid http:// or https:// URL.",
+    "Upload a JPG, PNG or WebP image (max 5 MB).",
   "admin.events.validation.recording":
     "Recording link must be a valid http:// or https:// URL.",
   "admin.events.updated": "Event updated.",
@@ -137,8 +137,9 @@ const messages = {
   "admin.events.fields.freeValue": "FREE — €0.00",
   "admin.events.fields.link": "Event link",
   "admin.events.fields.linkHint": "Zoom, Teams or another session link.",
-  "admin.events.fields.thumbnail": "Thumbnail URL",
-  "admin.events.fields.thumbnailHint": "Optional · 4:3 image URL.",
+  "admin.events.fields.thumbnail": "Event image",
+  "admin.events.fields.thumbnailHint":
+    "Optional · upload a JPG, PNG or WebP image (max 5 MB, 4:3 looks best).",
   "admin.events.fields.notes": "Notes for attendees",
   "admin.events.fields.notesHint": "{count}/500 characters",
   "admin.events.fields.recordingUrl": "Recording URL",
@@ -553,10 +554,10 @@ const messages = {
     "Select Create event and give it a title of up to 80 characters and a description of at least 100.",
   "admin.docs.events.s2Title": "Set the schedule.",
   "admin.docs.events.s2Text":
-    "Choose the date, start and end time, IANA timezone and registration deadline. The deadline must fall on or before the event date and registration closes at 23:59 in the event timezone.",
+    "Choose the date, start and end time, IANA timezone and registration deadline. Start and end must fall on the same day with the end time after the start time, so a session can never cross midnight. The deadline must fall on or before the event date and registration closes at 23:59 in the event timezone.",
   "admin.docs.events.s3Title": "Add the room.",
   "admin.docs.events.s3Text":
-    "Paste the session link, set the participant cap (1-1000) and optionally add a thumbnail URL and attendee notes. Optional fields may stay empty and do not block publishing.",
+    "Paste the session link, set the participant cap (1-500) and optionally upload an event image (JPG, PNG or WebP, max 5 MB) and attendee notes. Optional fields may stay empty and do not block publishing.",
   "admin.docs.events.s4Title": "Publish and manage.",
   "admin.docs.events.s4Text":
     "The list is paginated and can be searched by title or description; status tabs show server totals. Open View to see registrations, moderate comments or confirm a status change.",
@@ -564,7 +565,7 @@ const messages = {
   "admin.docs.events.s5Text":
     "Editing an event and adding or changing the recording URL publishes it and emails confirmed registrants. Changing the schedule or join link emails registrants the updated details; cancelling emails them that the session was cancelled. Reminders are sent 24 hours and 1 hour before the start.",
   "admin.docs.events.note":
-    "Status changes (complete, cancel, archive, reactivate) ask for confirmation first. Admins can view registrations, cancel a seat and export CSV from View. Pricing is fixed at FREE — €0.00.",
+    "Status changes (complete, cancel, archive, reactivate) ask for confirmation first. Admins can view registrations, cancel a seat and export CSV from View. Registration stops once 500 attendees join, even on older events with a higher stored cap. Pricing is fixed at FREE — €0.00.",
 
   "admin.docs.disputes.title": "Resolve a dispute",
   "admin.docs.disputes.summary":
@@ -662,7 +663,7 @@ const messages = {
   "admin.changelog.actor.guest": "Visitors",
 
   // Events unification and lifecycle
-  "admin.events.validation.endTime": "End time must be after the start time.",
+  "admin.events.validation.endTime": "End time must be after the start time and cannot cross midnight.",
   "admin.events.validation.datePast": "Choose today or a future date for a new event.",
   "admin.events.statusConfirmTitle": "{action}?",
   "admin.events.statusConfirmAction": "Confirm",

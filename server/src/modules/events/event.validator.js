@@ -1,5 +1,13 @@
 import { body } from "express-validator";
-import { isValidTimeZone } from "./eventTime.util.js";
+import {
+  defaultEndTime,
+  isValidTimeRange,
+  isValidTimeZone,
+} from "./eventTime.util.js";
+import { MAX_EVENT_ATTENDEES } from "./event.constants.js";
+
+const END_TIME_RANGE_MESSAGE =
+  "End time must be after the start time and cannot cross midnight";
 
 /**
  * The provider and admin event forms submit every input, including untouched
@@ -41,20 +49,31 @@ const startTimeValidator = () =>
 
 const endTimeValidator = () =>
   body("endTime")
-    .optional({ nullable: true })
-    .matches(/^([01]\d|2[0-3]):[0-5]\d$/)
+    .custom((value) => {
+      if (value === undefined || value === null || value === "") return true;
+      return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(value));
+    })
     .withMessage("End time must be a valid 24-hour time (HH:MM)")
     .bail()
     .custom((value, { req }) => {
-      if (!value || !req.body?.startTime) return true;
-      return String(value) > String(req.body.startTime);
+      const startTime = req.body?.startTime;
+      if (!startTime) return true;
+      // An omitted end time derives start + 60 minutes; it still has to stay
+      // inside the same day, so 23:59 cannot silently become a zero-length or
+      // next-day session.
+      const endTime = value || defaultEndTime(startTime);
+      return isValidTimeRange(startTime, endTime);
     })
-    .withMessage("End time must be after the start time");
+    .withMessage(END_TIME_RANGE_MESSAGE);
 
-const capacityValidator = () =>
-  body("capacity")
-    .isInt({ min: 1, max: 1000 })
-    .withMessage("Capacity must be a whole number between 1 and 1000");
+const capacityValidator = (optional = false) => {
+  const chain = body("capacity");
+  return (optional ? chain.optional() : chain)
+    .isInt({ min: 1, max: MAX_EVENT_ATTENDEES })
+    .withMessage(
+      `Capacity must be a whole number between 1 and ${MAX_EVENT_ATTENDEES}`,
+    );
+};
 
 const urlValidator = (field, message, { optional = false } = {}) => {
   const chain = optional ? optionalField(field) : body(field);
@@ -171,10 +190,7 @@ export const updateEventValidator = [
     .withMessage(
       "Join link must be a valid URL starting with http:// or https://",
     ),
-  body("capacity")
-    .optional()
-    .isInt({ min: 1, max: 1000 })
-    .withMessage("Capacity must be a whole number between 1 and 1000"),
+  capacityValidator(true),
   timezoneValidator(true),
   notesValidator(true),
   urlValidator("thumbnail", "Thumbnail must be a valid URL", {
