@@ -268,6 +268,11 @@ export const providerDocsConfig = {
               "provider.docs.events.s3Title",
               "provider.docs.events.s3Text",
             ),
+            step(
+              "events-4",
+              "provider.docs.events.s4Title",
+              "provider.docs.events.s4Text",
+            ),
           ],
           link: { to: "/dashboard/events" },
           noteKey: "provider.docs.events.note",

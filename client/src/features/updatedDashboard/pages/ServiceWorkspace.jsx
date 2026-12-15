@@ -307,11 +307,9 @@ export default function ServiceWorkspace() {
           title={t("provider.workspace.notFoundTitle")}
           text={t("provider.workspace.notFoundText")}
           action={
-            <Link to="/dashboard/services">
-              <Button variant="secondary" icon={ArrowLeft}>
+            <Button to="/dashboard/services" variant="secondary" icon={ArrowLeft}>
                 {t("provider.workspace.backToServices")}
               </Button>
-            </Link>
           }
         />
       </Card>
@@ -387,11 +385,9 @@ export default function ServiceWorkspace() {
         actions={
           <>
             {editable && (
-              <Link to={`/dashboard/services/${service.id}/edit`}>
-                <Button variant="primary" icon={Pencil}>
+              <Button to={`/dashboard/services/${service.id}/edit`} variant="primary" icon={Pencil}>
                   {t("provider.workspace.edit")}
                 </Button>
-              </Link>
             )}
             {canSubmit && (
               <Button
@@ -411,11 +407,9 @@ export default function ServiceWorkspace() {
               {t("provider.workspace.share")}
             </Button>
             {service.status === "approved" && !service.isPaused && (
-              <Link to={`/service/${service.id}`}>
-                <Button variant="ghost" icon={ExternalLink}>
+              <Button to={`/service/${service.id}`} variant="ghost" icon={ExternalLink}>
                   {t("provider.workspace.viewPublic")}
                 </Button>
-              </Link>
             )}
             {service.status === "approved" &&
               profile?.role === "service_provider_root" && (
@@ -908,13 +902,9 @@ export default function ServiceWorkspace() {
                 action={
                   service.type === "timeline" ? (
                     options.length > 0 ? (
-                      <Link
-                        to={`/dashboard/services/${service.id}/timelines?view=previous`}
-                      >
-                        <Button variant="secondary" icon={History}>
+                      <Button to={`/dashboard/services/${service.id}/timelines?view=previous`} variant="secondary" icon={History}>
                           {t("provider.timeline.previousTimelines")}
                         </Button>
-                      </Link>
                     ) : (
                       <Button
                         variant="secondary"

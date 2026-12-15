@@ -1071,7 +1071,7 @@ const messages = {
     "Bei einer einmaligen Leistung klickst du im Sitzungskalender auf Daten und planst eine Sitzung pro Tag, dann legst du Beginn und Ende fest. Klicke das ausgewählte Datum erneut an, um die Sitzung zu entfernen, oder übernimm mit der Zeile „Gleiche Zeit an jedem Tag“ einen Zeitraum für alle geplanten Tage und passe danach einzelne Tage an. Füge einen statischen Meeting-Link hinzu, der für alle Sitzungen gilt. Bei einem Kurs hat jeder Durchgang einen eigenen Kalender: Trage die genauen Unterrichtstage und -zeiten ein, und Start- und Enddatum des Durchgangs folgen dem Zeitplan. Die Anmeldefrist wird automatisch einen Tag vor dem Startdatum eingetragen; du kannst sie ändern, sie muss aber vor Kursbeginn liegen. Die Prüfansicht zeigt die Stunden pro Durchgang und die Gesamtsumme über alle Durchgänge.",
   "provider.docs.services.s4Title": "Beantrage die Veröffentlichung.",
   "provider.docs.services.s4Text":
-    "Sende die Leistung im letzten Schritt zur Prüfung. Das Germany-Assist-Team prüft sie, bevor sie in der Suche erscheint. Schlägt die Validierung fehl, zeigt der Editor die Meldung des Servers.",
+    "Sende die Leistung im letzten Schritt zur Prüfung. Das Germany-Assist-Team prüft sie, bevor sie in der Suche erscheint. Schlägt die Validierung fehl, listet der Prüfschritt jeden Punkt auf, den du korrigieren musst, damit du zurückgehen und ihn beheben kannst.",
   "provider.docs.services.s5Title": "Verwalte sie im Alltag.",
   "provider.docs.services.s5Text":
     "In Meine Services kannst du Leistungen durchsuchen und seitenweise anzeigen, bearbeiten und teilen; nur das Inhaberkonto kann sie pausieren und fortsetzen. Archivierte Leistungen sind schreibgeschützt, und bei einer abgelehnten Leistung wird der Grund zur Korrektur angezeigt.",
@@ -1083,18 +1083,18 @@ const messages = {
     "Bei jeder Bestellung liegen zwei Entscheidungen bei dir: annehmen und dann liefern.",
   "provider.docs.orders.s1Title": "Annehmen oder ablehnen.",
   "provider.docs.orders.s1Text":
-    "Neue Bestellungen stehen unter Ausstehend. Bestellung annehmen startet die Arbeit; Ablehnen verlangt einen Grund und erstattet den Kunden.",
+    "Neue Bestellungen stehen unter Ausstehend mit einem Annahme-Countdown. Bestellung annehmen startet die Arbeit; Ablehnen verlangt einen Grund und erstattet den Kunden. Nach Ablauf der Frist sind Annehmen und Ablehnen nicht mehr verfügbar, und der Server lehnt verspätete Antworten ab.",
   "provider.docs.orders.s2Title": "Mit Kontext liefern.",
   "provider.docs.orders.s2Text":
     "Wähle bei einer aktiven Bestellung Liefern, ergänze eine Liefernotiz und bestätige. Die Notiz wird im Bestellchat gepostet.",
   "provider.docs.orders.s3Title": "Stornierung bearbeiten.",
   "provider.docs.orders.s3Text":
-    "Wenn der Kunde storniert, kannst du mit optionaler Notiz zustimmen und erstatten oder die Bestellung behalten.",
+    "Wenn der Kunde storniert, kannst du mit optionaler Notiz zustimmen und erstatten oder die Bestellung behalten. Bei einer aktiven Bestellung kannst du sie auch selbst über Auftrag stornieren abbrechen; die Bestätigung erstattet den Kunden und schließt die Bestellung.",
   "provider.docs.orders.s4Title": "Abgeschlossene Bestellungen verfolgen.",
   "provider.docs.orders.s4Text":
     "Eine abgeschlossene Bestellung behält Titel und Status Abgeschlossen in dieser Liste. Die Bestätigung des Kunden gibt die Netto-Auszahlung frei, die in Finanzen erscheint.",
   "provider.docs.orders.note":
-    "Zeitplan-Bestellungen verlinken aus derselben Zeile direkt in den Kohorten-Arbeitsbereich.",
+    "Die Bestell-Tabs spiegeln die Seitenadresse (?status=…) und zeigen Live-Zahlen vom Server, sodass Neuladen, Zurück/Vor und geteilte Links die gewählte Ansicht behalten. Fristen, Countdowns und Aktionen sind auf Desktop und Mobil gleich. Zeitplan-Bestellungen verlinken aus derselben Zeile direkt in den Kohorten-Arbeitsbereich.",
 
   "provider.docs.messages.title": "Mit Kunden sprechen",
   "provider.docs.messages.summary":
@@ -1140,27 +1140,27 @@ const messages = {
     "Trage Kontoinhaber, Bankname und IBAN vor der ersten Auszahlung unter Einstellungen → Zahlung & Abrechnung ein.",
   "provider.docs.finance.s2Title": "Beantrage eine Auszahlung.",
   "provider.docs.finance.s2Text":
-    "Wähle Geld auszahlen, gib einen Betrag bis zu deinem verfügbaren Guthaben ein und bestätige. Minimum 50 €, ohne Gebühr.",
+    "Wähle Geld auszahlen, gib einen Betrag bis zu deinem verfügbaren Guthaben ein und bestätige. Minimum 50 €, ohne Gebühr. Jede Auszahlung zeigt ihre Referenz und nach Bearbeitung durch einen Admin auch die Auszahlungsreferenz und eine Admin-Notiz – auf Desktop und Mobil.",
   "provider.docs.finance.s3Title": "Behalte den Nachweis.",
   "provider.docs.finance.s3Text":
-    "Transaktionen zeigen Brutto- und Nettobeträge, mit Seitensteuerung für längere Verläufe. Drucke eine Quittung pro Zeile oder exportiere alle Transaktionen als CSV.",
+    "Transaktionen lassen sich nach Status und Zeitraum (Von/Bis) filtern; eine Filteränderung springt auf Seite 1, Filter zurücksetzen leert die Auswahl. Transaktionen zeigen Brutto- und Nettobeträge, mit Seitensteuerung für längere Verläufe. Drucke eine Quittung pro Zeile oder exportiere die gefilterten Transaktionen als CSV.",
   "provider.docs.finance.note":
-    "Eine Auszahlung lässt sich stornieren, solange ihr Status Angefordert ist; vor dem Stornieren wird eine Bestätigung abgefragt.",
+    "Guthabenübersicht, Transaktionen, Auszahlungen und Auszahlungseinstellungen laden unabhängig: Fällt ein Bereich aus, bleiben die anderen nutzbar und der fehlerhafte Bereich zeigt seine Meldung mit Wiederholen. Eine Auszahlung lässt sich stornieren, solange ihr Status Angefordert ist; vor dem Stornieren wird eine Bestätigung abgefragt.",
 
   "provider.docs.profile.title": "Öffentliches Profil vervollständigen",
   "provider.docs.profile.summary":
     "Kunden sehen diese Seite vor der Buchung – halte die Geschäftsdaten aktuell.",
   "provider.docs.profile.s1Title": "Bearbeite das Wesentliche.",
   "provider.docs.profile.s1Text":
-    "Wähle Profil bearbeiten, füge ein Profilfoto hinzu oder ändere es, und aktualisiere Anzeigename, Bio, E-Mail, Telefon und Anbietertyp. Leerst du ein optionales Feld, wird es aus deinem öffentlichen Profil entfernt.",
+    "Wähle Profil bearbeiten, füge ein Profilfoto hinzu oder ändere es, und aktualisiere Anzeigename, Bio, geschäftliche E-Mail, Telefon und Anbietertyp. Die geschäftliche E-Mail wird öffentlich für Geschäftskontakte angezeigt und ist nicht die Anmelde-E-Mail; ändere die Anmelde-E-Mail nur über die Kontoeinstellungen. Leerst du ein optionales Feld, wird es aus deinem öffentlichen Profil entfernt.",
   "provider.docs.profile.s2Title": "Vervollständige die Rechtseinheit.",
   "provider.docs.profile.s2Text":
-    "Ergänze eingetragenen Firmennamen, Registernummer, USt-IdNr., Stadt, Land, Zeitzone und eingetragene Adresse.",
+    "Ergänze eingetragenen Firmennamen, Registernummer, USt-IdNr., Stadt, Land, Zeitzone und eingetragene Adresse. Die Zeitzone ist dieselbe gemeinsame Einstellung wie unter Einstellungen → Sprache & Region; Speichern auf einer Seite aktualisiert beide, und eine eigene IANA-Zeitzone bleibt gewählt, bis du sie änderst.",
   "provider.docs.profile.s3Title": "Teilen und Vollständigkeit prüfen.",
   "provider.docs.profile.s3Text":
     "Profil teilen kopiert deinen öffentlichen Link. Die Checkliste zeigt, was noch fehlt.",
   "provider.docs.profile.note":
-    "Nur das Inhaberkonto kann Profiländerungen speichern; Teammitglieder können das Profil ansehen.",
+    "Nur das Inhaberkonto kann Profiländerungen speichern; Teammitglieder können das Profil ansehen. Das Leeren des Zeitzonenfelds löscht die gespeicherte eigene Zeitzone nicht.",
 
   "provider.docs.settings.title": "Konto sichern und einrichten",
   "provider.docs.settings.summary":
@@ -1173,7 +1173,7 @@ const messages = {
     "Sechs Schalter filtern deine Anbieter-Hinweise: Streitfälle, Bestellungen, Auszahlungen, Verifizierung, Kundennachrichten und Badge-Updates. Ist ein Typ aus, erhältst du dazu keine neuen Hinweise und E-Mails; bereits erhaltene bleiben im Feed.",
   "provider.docs.settings.s3Title": "Setze Auszahlung und Region.",
   "provider.docs.settings.s3Text":
-    "Speichere Kontoinhaber, Bank und IBAN unter Zahlung & Abrechnung; lege Sprache und Zeitzone unter Sprache & Region fest.",
+    "Speichere Kontoinhaber, Bank und IBAN unter Zahlung & Abrechnung; stelle Sprache und Zeitzone unter Sprache & Region ein. Die Zeitzone wird mit deinem Profil geteilt. Auf einem Gerät ohne gespeicherte Sprachwahl wird beim Anmelden die in den Einstellungen gespeicherte Sprache übernommen; eine bewusst im Umschalter gewählte Sprache bleibt erhalten, und Speichern des Regionsformulars speichert die aktuelle Sprache im Konto. Deine Anmelde-E-Mail ist hier schreibgeschützt; die öffentliche geschäftliche E-Mail bearbeitest du im Profil.",
   // Timelines
   "provider.workspace.timelines": "Timelines",
   "provider.workspace.timelinesHint":
@@ -1482,7 +1482,7 @@ const messages = {
   "provider.docs.events.s2Title": "Eigene Veranstaltungen bearbeiten.",
   "provider.docs.events.s2Text": "Plattform-Sitzungen sind schreibgeschützt. Bei Veranstaltungen mit der Markierung „Deine Veranstaltung“ kannst du über Bearbeiten Teilnahmelink, Vorschaubild, Hinweise, Aufzeichnungslink und Zeitplan ändern.",
   "provider.docs.events.s3Title": "Status verwalten.",
-  "provider.docs.events.s3Text": "Aktive Veranstaltungen können als abgeschlossen markiert oder abgesagt werden. Abgeschlossene und abgesagte Veranstaltungen können archiviert und archivierte Veranstaltungen reaktiviert werden.",
+  "provider.docs.events.s3Text": "Aktive Veranstaltungen können als abgeschlossen markiert oder abgesagt werden. Abgeschlossene und abgesagte Veranstaltungen können archiviert werden. Archivierte Veranstaltungen sind für Anbieter schreibgeschützt; kontaktiere Germany Assist, wenn eine archivierte Veranstaltung reaktiviert werden soll. Nur Admins können eine Veranstaltung wieder öffnen.",
   "provider.docs.events.note": "Anmeldungen werden von Germany Assist verwaltet; du kannst dich auch über Veranstaltungen für Plattform-Sitzungen anmelden.",
   "provider.docs.timeline.title": "Kurs-Timelines verwalten",
   "provider.docs.timeline.summary": "Erstelle Kohorten, öffne den Mitgliederbereich und archiviere abgeschlossene Timelines.",
@@ -1642,8 +1642,49 @@ const messages = {
   "provider.docs.settings.s5Text":
     "Der Abschnitt Problem melden öffnet dasselbe Support-Formular wie der Sidebar-Link und hängt die aktuelle Seitenadresse an den Bericht an.",
   "provider.docs.settings.note":
-    "Nur das Inhaberkonto kann die Zwei-Faktor-Authentifizierung einrichten oder deaktivieren und Auszahlungsdaten ansehen oder ändern; Teammitglieder sehen schreibgeschützte Hinweise.",
+    "Nur das Inhaberkonto kann die Zwei-Faktor-Authentifizierung einrichten oder deaktivieren und Auszahlungsdaten ansehen oder ändern; Teammitglieder sehen schreibgeschützte Hinweise. Die Anmelde-E-Mail für die Anmeldung kann nicht in den Einstellungen geändert werden.",
 
+
+  // Portal improvements
+  "provider.orders.acceptExpiredCopy": "Das Annahmefenster ist abgelaufen — dieser Auftrag kann weder angenommen noch abgelehnt werden.",
+  "provider.orders.acceptExpiredAction": "Annahmefenster abgelaufen",
+  "provider.orders.cancelOrder": "Auftrag stornieren",
+  "provider.orders.cancelOwnTitle": "Diesen Auftrag stornieren?",
+  "provider.orders.cancelOwnSubtitle": "Der Kunde erhält eine vollständige Rückerstattung. Erkläre den Grund mit einer Notiz für die Akten.",
+  "provider.orders.cancelOwnIntro": "Mit dem Stornieren von {service} für {client} wird der Auftrag geschlossen und das Treuhandgeld an den Kunden zurückgegeben.",
+  "provider.orders.cancelOwnConfirm": "Auftrag stornieren und erstatten",
+  "provider.finance.filterAria": "Transaktionen filtern",
+  "provider.finance.filterStatus": "Status",
+  "provider.finance.filterAllStatuses": "Alle Status",
+  "provider.finance.filterFrom": "Von",
+  "provider.finance.filterTo": "Bis",
+  "provider.finance.clearFilters": "Filter zurücksetzen",
+  "provider.finance.loadingTransactions": "Transaktionen werden geladen…",
+  "provider.finance.noFilteredTransactions": "Keine Transaktionen entsprechen diesen Filtern",
+  "provider.finance.noFilteredTransactionsText": "Versuche einen anderen Status oder Zeitraum oder setze die Filter zurück.",
+  "provider.finance.loadingWithdrawals": "Auszahlungen werden geladen…",
+  "provider.finance.payoutReference": "Auszahlungsreferenz",
+  "provider.finance.adminNote": "Admin-Notiz",
+  "provider.finance.payoutSettingsError": "Deine Auszahlungseinstellungen konnten nicht geladen werden: {message}",
+  "provider.finance.loadingSettings": "Auszahlungseinstellungen werden geladen…",
+  "provider.events.ownStatsTitle": "Deine Events",
+  "provider.events.platformStatsTitle": "Plattform-Events",
+  "provider.events.ownActive": "Deine aktiven Events",
+  "provider.events.ownRegistrations": "Anmeldungen für deine Events",
+  "provider.events.ownCompleted": "Deine abgeschlossenen Events",
+  "provider.events.platformActive": "Aktive Plattform-Events",
+  "provider.events.platformRegistrations": "Anmeldungen auf der Plattform",
+  "provider.events.platformCompleted": "Abgeschlossene Plattform-Events",
+  "provider.events.statusConfirmBodyImmediate": "Status von {title} aktualisieren? Die Änderung wird sofort wirksam.",
+  "provider.profile.businessEmail": "Geschäftliche E-Mail",
+  "provider.profile.businessEmailHint": "Wird in deinem öffentlichen Profil angezeigt und für geschäftliche Anfragen genutzt. Dies ist nicht die E-Mail, mit der du dich anmeldest.",
+  "provider.profile.businessEmailInvalid": "Gib eine gültige geschäftliche E-Mail-Adresse ein.",
+  "provider.profile.timezoneSharedHint": "IANA-Name, z. B. Europe/Berlin. Dies ist dieselbe Zeitzone, die in den Einstellungen gespeichert ist.",
+  "provider.settings.loginEmail": "Anmelde-E-Mail",
+  "provider.settings.loginEmailHint": "Mit dieser E-Mail meldest du dich an. Sie wird von deinem Konto verwaltet und kann hier nicht bearbeitet werden; deine öffentliche geschäftliche E-Mail bearbeitest du auf der Profilseite.",
+  "provider.settings.timezoneHint": "Wird für Zeitpläne und Fristen verwendet. Profil und Einstellungen nutzen diese gespeicherte Zeitzone gemeinsam.",
+  "provider.docs.events.s4Title": "Lies deine Veranstaltungszahlen.",
+  "provider.docs.events.s4Text": "Die Veranstaltungsseite trennt Deine Veranstaltungen (aktiv, abgeschlossen und Anmeldungen für Sitzungen deiner Praxis) von Plattform-Veranstaltungen (dieselben Summen für Germany-Assist-Sitzungen, für die du dich anmelden kannst). Die beiden Bereiche werden nie vermischt.",
 };
 
 export default messages;

@@ -1046,15 +1046,13 @@ export default function Profile() {
                   >
                     {t(serviceStatusKey(service.status))}
                   </Badge>
-                  <Link to={`/dashboard/services/${service.id}`}>
-                    <Button
+                  <Button to={`/dashboard/services/${service.id}`}
                       variant="ghost"
                       icon={ExternalLink}
                       style={{ padding: "5px 8px", fontSize: "11px" }}
                     >
                       {t("provider.common.view")}
                     </Button>
-                  </Link>
                 </div>
               ))}
             </div>
@@ -1065,6 +1063,7 @@ export default function Profile() {
       <Modal
         open={editOpen}
         onClose={closeEdit}
+        preventClose={saving}
         title={t("provider.profile.edit")}
         subtitle={t("provider.profile.editHint")}
         width={520}

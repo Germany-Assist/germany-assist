@@ -1397,6 +1397,7 @@ export default function Finance() {
         onClose={() => {
           if (busyId === null) setCancelTarget(null);
         }}
+        preventClose={busyId !== null}
         title={t("provider.finance.cancelWithdrawalTitle")}
         subtitle={t("provider.finance.cancelWithdrawalBody", {
           amount: money(cancelTarget?.amount),
@@ -1439,6 +1440,7 @@ export default function Finance() {
         onClose={() => {
           if (!saving) setWithdrawOpen(false);
         }}
+        preventClose={saving}
         title={t("provider.finance.withdrawTitle")}
         subtitle={t("provider.finance.withdrawSubtitle", {
           amount: money(summary?.available),

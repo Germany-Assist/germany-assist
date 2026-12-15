@@ -1045,7 +1045,7 @@ const messages = {
     "For a one-time service, click dates in the session calendar to schedule one session per day, then set its start and end time. Click the selected date again to remove it, or use the same-time row to apply one time range to every scheduled day before adjusting individual days. Add one static meeting link that applies to every session. For a course, every cohort has its own calendar: add the exact teaching days and times, and the cohort start and end dates follow the timetable. The registration deadline is filled in automatically one day before the start date; you can change it, but it must stay before the course starts. The review step shows the hours per cohort and the total across all cohorts.",
   "provider.docs.services.s4Title": "Request publish.",
   "provider.docs.services.s4Text":
-    "Send the listing for review from the final step. The Germany Assist team checks it before it appears in search. If validation fails, the editor shows the message returned by the server.",
+    "Send the listing for review from the final step. The Germany Assist team checks it before it appears in search. If validation fails, the review step lists each item that needs fixing so you can go back and correct it.",
   "provider.docs.services.s5Title": "Run it day to day.",
   "provider.docs.services.s5Text":
     "From My Services you can search and page through listings, edit and share a listing; the owner account can also pause and resume it. Archived listings are read-only, and a rejected listing shows the reason to fix.",
@@ -1057,18 +1057,18 @@ const messages = {
     "Two decisions are yours on every order: accept the work, then deliver it.",
   "provider.docs.orders.s1Title": "Accept or decline.",
   "provider.docs.orders.s1Text":
-    "New orders sit under Pending. Accept order starts the work; Decline needs a reason and refunds the client.",
+    "New orders sit under Pending with an acceptance countdown. Accept order starts the work; Decline needs a reason and refunds the client. Once the deadline passes, Accept and Decline are unavailable and the server rejects late responses.",
   "provider.docs.orders.s2Title": "Deliver with context.",
   "provider.docs.orders.s2Text":
     "On an active order select Deliver, add a delivery note and confirm. The note is posted in the order chat.",
   "provider.docs.orders.s3Title": "Handle a cancellation.",
   "provider.docs.orders.s3Text":
-    "If the client requests cancellation, agree to cancel and refund or keep the order, with an optional note.",
+    "If the client requests cancellation, agree to cancel and refund or keep the order, with an optional note. On an active order you can also cancel it yourself with Cancel order; confirming refunds the client and closes the order.",
   "provider.docs.orders.s4Title": "Track completed orders.",
   "provider.docs.orders.s4Text":
     "A completed order keeps its title and Completed status in this list. The client's confirmation releases the net payout, which appears in Finance.",
   "provider.docs.orders.note":
-    "Timeline orders link straight to their cohort workspace from the same row.",
+    "The order tabs mirror the page address (?status=…) and show live counts from the server, so reloading, back/forward and shared links keep the selected view. Deadlines, countdowns and actions match on desktop and mobile. Timeline orders link straight to their cohort workspace from the same row.",
 
   "provider.docs.messages.title": "Talk to clients",
   "provider.docs.messages.summary":
@@ -1114,27 +1114,27 @@ const messages = {
     "Add account holder, bank name and IBAN under Settings → Payment & Billing before your first withdrawal.",
   "provider.docs.finance.s2Title": "Request a withdrawal.",
   "provider.docs.finance.s2Text":
-    "Select Withdraw Funds, enter an amount up to your available balance and confirm. The minimum is €50 and no fee is added.",
+    "Select Withdraw Funds, enter an amount up to your available balance and confirm. The minimum is €50 and no fee is added. Each withdrawal shows its reference, and once an admin has processed it also shows the payout reference and any admin note on desktop and mobile.",
   "provider.docs.finance.s3Title": "Keep the record.",
   "provider.docs.finance.s3Text":
-    "Transactions show gross and net amounts, with page controls for longer histories. Print a receipt per row or export all transactions as CSV.",
+    "Transactions can be filtered by status and a from/to date range; changing a filter returns to page 1 and Clear filters resets the view. Transactions show gross and net amounts, with page controls for longer histories. Print a receipt per row or export the filtered transactions as CSV.",
   "provider.docs.finance.note":
-    "A withdrawal can be cancelled while its status is still requested; cancelling asks for confirmation first.",
+    "The wallet summary, transactions, withdrawals and payout settings load independently: if one section fails, the others stay usable and the failed section shows its error with a try-again action. A withdrawal can be cancelled while its status is still requested; cancelling asks for confirmation first.",
 
   "provider.docs.profile.title": "Complete your public profile",
   "provider.docs.profile.summary":
     "Clients see this page before they book, so keep the business details current.",
   "provider.docs.profile.s1Title": "Edit the essentials.",
   "provider.docs.profile.s1Text":
-    "Select Edit profile, add or change your profile photo, and update display name, bio, email, phone and provider type. Clearing an optional field removes it from your public profile.",
+    "Select Edit profile, add or change your profile photo, and update display name, bio, business email, phone and provider type. The business email is shown publicly for business contact and is separate from the email you sign in with; change the login email only through account settings. Clearing an optional field removes it from your public profile.",
   "provider.docs.profile.s2Title": "Complete the legal entity.",
   "provider.docs.profile.s2Text":
-    "Add registered legal name, registration number, VAT ID, city, country, timezone and registered address.",
+    "Add registered legal name, registration number, VAT ID, city, country, timezone and registered address. The timezone is the same shared preference used in Settings → Language & Region; saving it on either page updates both, and a custom IANA timezone stays selected until you change it.",
   "provider.docs.profile.s3Title": "Share and check completeness.",
   "provider.docs.profile.s3Text":
     "Share profile copies your public link. The completeness checklist shows what is still missing.",
   "provider.docs.profile.note":
-    "Only the owner account can save profile changes; team representatives can view the profile.",
+    "Only the owner account can save profile changes; team representatives can view the profile. Clearing the timezone field does not erase the saved custom timezone.",
 
   "provider.docs.settings.title": "Secure and configure your account",
   "provider.docs.settings.summary":
@@ -1147,7 +1147,7 @@ const messages = {
     "Six switches filter your provider alerts: disputes, orders, payouts, verification, client messages and badge updates. Turning a type off stops new provider notifications and emails of that type; existing alerts stay in your feed.",
   "provider.docs.settings.s3Title": "Set payout details and region.",
   "provider.docs.settings.s3Text":
-    "Save account holder, bank and IBAN under Payment & Billing; set interface language and timezone under Language & Region.",
+    "Save account holder, bank and IBAN under Payment & Billing; set interface language and timezone under Language & Region. The timezone is shared with your Profile. On a device with no saved language choice, signing in applies the language saved in Settings; an explicit language chosen in the switcher is kept, and saving the region form stores the current language to your account. Your login email is read-only here; edit the public business email on Profile.",
   // Timelines
   "provider.workspace.timelines": "Timelines",
   "provider.workspace.timelinesHint":
@@ -1452,7 +1452,7 @@ const messages = {
   "provider.docs.events.s2Title": "Edit your events.",
   "provider.docs.events.s2Text": "Platform sessions are read-only. On events marked Your event, Edit lets you update the join link, thumbnail, notes, recording URL and schedule details.",
   "provider.docs.events.s3Title": "Manage status.",
-  "provider.docs.events.s3Text": "Active events can be marked completed or cancelled. Completed and cancelled events can be archived, and archived events can be reactivated.",
+  "provider.docs.events.s3Text": "Active events can be marked completed or cancelled. Completed and cancelled events can be archived. Archived events are read-only for providers; contact Germany Assist if an archived event needs to be reactivated. Only admins can reopen an event.",
   "provider.docs.events.note": "Registrations are handled by Germany Assist; you can also register for platform sessions from Events.",
   "provider.docs.timeline.title": "Run course timelines",
   "provider.docs.timeline.summary": "Create cohorts, open the member workspace and archive finished timelines.",
@@ -1612,8 +1612,49 @@ const messages = {
   "provider.docs.settings.s5Text":
     "The Report a problem section opens the same support form as the sidebar link and attaches the current page address to the report.",
   "provider.docs.settings.note":
-    "Only the owner account can set up or disable two-factor authentication and view or change payout details; representatives see read-only notices.",
+    "Only the owner account can set up or disable two-factor authentication and view or change payout details; representatives see read-only notices. The login email used to sign in cannot be edited from Settings.",
 
+
+  // Portal improvements
+  "provider.orders.acceptExpiredCopy": "The acceptance window has passed — this order can no longer be accepted or declined.",
+  "provider.orders.acceptExpiredAction": "Acceptance window expired",
+  "provider.orders.cancelOrder": "Cancel order",
+  "provider.orders.cancelOwnTitle": "Cancel this order?",
+  "provider.orders.cancelOwnSubtitle": "The client is refunded in full. Tell them why by adding a note for the record.",
+  "provider.orders.cancelOwnIntro": "Cancelling {service} for {client} closes the order and returns the escrow to the client.",
+  "provider.orders.cancelOwnConfirm": "Cancel order and refund",
+  "provider.finance.filterAria": "Filter transactions",
+  "provider.finance.filterStatus": "Status",
+  "provider.finance.filterAllStatuses": "All statuses",
+  "provider.finance.filterFrom": "From",
+  "provider.finance.filterTo": "To",
+  "provider.finance.clearFilters": "Clear filters",
+  "provider.finance.loadingTransactions": "Loading transactions…",
+  "provider.finance.noFilteredTransactions": "No transactions match these filters",
+  "provider.finance.noFilteredTransactionsText": "Try a different status or date range, or clear the filters.",
+  "provider.finance.loadingWithdrawals": "Loading withdrawals…",
+  "provider.finance.payoutReference": "Payout reference",
+  "provider.finance.adminNote": "Admin note",
+  "provider.finance.payoutSettingsError": "Could not load your payout settings: {message}",
+  "provider.finance.loadingSettings": "Loading payout settings…",
+  "provider.events.ownStatsTitle": "Your events",
+  "provider.events.platformStatsTitle": "Platform events",
+  "provider.events.ownActive": "Your active events",
+  "provider.events.ownRegistrations": "Registrations for your events",
+  "provider.events.ownCompleted": "Your completed events",
+  "provider.events.platformActive": "Platform active events",
+  "provider.events.platformRegistrations": "Platform registrations",
+  "provider.events.platformCompleted": "Platform completed events",
+  "provider.events.statusConfirmBodyImmediate": "Update the status of {title}? This takes effect immediately.",
+  "provider.profile.businessEmail": "Business email",
+  "provider.profile.businessEmailHint": "Shown on your public profile and used for business contact. This is separate from the email you sign in with.",
+  "provider.profile.businessEmailInvalid": "Enter a valid business email address.",
+  "provider.profile.timezoneSharedHint": "IANA name, e.g. Europe/Berlin. This is the same timezone saved in Settings.",
+  "provider.settings.loginEmail": "Login email",
+  "provider.settings.loginEmailHint": "Use this email to sign in. It is managed by your account and cannot be edited here; your public business email is edited on the Profile page.",
+  "provider.settings.timezoneHint": "Used for schedules and deadlines. Profile and Settings share this saved timezone.",
+  "provider.docs.events.s4Title": "Read your event stats.",
+  "provider.docs.events.s4Text": "The Events page separates Your events (active, completed and registrations for sessions your practice created) from Platform events (the same totals for Germany Assist sessions you can register for). The two scopes never mix.",
 };
 
 export default messages;

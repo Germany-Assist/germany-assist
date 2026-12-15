@@ -480,15 +480,13 @@ export default function Disputes() {
                     ) : null}
                   </div>
                   <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-                    <Link to={`/dashboard/orders/${dispute.orderId}`}>
-                      <Button
+                    <Button to={`/dashboard/orders/${dispute.orderId}`}
                         variant="secondary"
                         icon={ExternalLink}
                         style={{ padding: "6px 10px", fontSize: "11px" }}
                       >
                         {t("provider.disputes.orderButton")}
                       </Button>
-                    </Link>
                     {!["resolved", "cancelled"].includes(displayStatus) && (
                       <Button
                         variant="primary"
@@ -524,6 +522,7 @@ export default function Disputes() {
       <Modal
         open={Boolean(target)}
         onClose={() => setTarget(null)}
+        preventClose={submitting}
         title={t("provider.disputes.respondTitle")}
         subtitle={
           target

@@ -342,11 +342,9 @@ export default function MyEvents() {
         subtitle={t("provider.events.subtitle")}
         actions={
           <>
-            <Link to="/dashboard/event-library">
-              <Button variant="secondary" icon={Video}>
+            <Button to="/dashboard/event-library" variant="secondary" icon={Video}>
                 {t("provider.events.library")}
               </Button>
-            </Link>
             <Button icon={Plus} onClick={() => setCreateOpen(true)}>
               {t("provider.events.create", "Create event")}
             </Button>
@@ -876,6 +874,7 @@ export default function MyEvents() {
       <Modal
         open={createOpen}
         onClose={() => setCreateOpen(false)}
+        preventClose={savingEvent}
         title={t("provider.events.create", "Create event")}
         subtitle={t(
           "provider.events.createSubtitle",
@@ -1036,6 +1035,7 @@ export default function MyEvents() {
       <Modal
         open={Boolean(editTarget)}
         onClose={() => setEditTarget(null)}
+        preventClose={savingEdit}
         title={t("provider.events.editTitle", "Edit event")}
         subtitle={t(
           "provider.events.editSubtitle",
@@ -1235,6 +1235,7 @@ export default function MyEvents() {
       <Modal
         open={Boolean(statusTarget)}
         onClose={() => !statusWorking && setStatusTarget(null)}
+        preventClose={statusWorking}
         title={t("provider.events.statusConfirmTitle", {
           action: statusTarget ? statusActionLabel(statusTarget.action) : "",
         })}

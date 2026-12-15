@@ -274,11 +274,9 @@ export default function ServiceTimelines() {
           title={t("provider.workspace.notFoundTitle")}
           text={t("provider.workspace.notFoundText")}
           action={
-            <Link to="/dashboard/services">
-              <Button variant="secondary" icon={ArrowLeft}>
+            <Button to="/dashboard/services" variant="secondary" icon={ArrowLeft}>
                 {t("provider.workspace.backToServices")}
               </Button>
-            </Link>
           }
         />
       </Card>
@@ -418,6 +416,7 @@ export default function ServiceTimelines() {
       <Modal
         open={Boolean(archiveTarget)}
         onClose={() => !archiving && setArchiveTarget(null)}
+        preventClose={archiving}
         title={t("provider.timeline.archiveTitle", "Archive this timeline?")}
         subtitle={t(
           "provider.timeline.archiveSubtitle",

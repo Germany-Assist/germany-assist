@@ -337,11 +337,9 @@ export default function OrderDetail() {
           <Button variant="secondary" icon={RefreshCw} onClick={load}>
             {t("common.retry")}
           </Button>
-          <Link to="/dashboard/orders">
-            <Button variant="secondary" icon={ArrowLeft}>
+          <Button to="/dashboard/orders" variant="secondary" icon={ArrowLeft}>
               {t("provider.orderDetail.backToOrders")}
             </Button>
-          </Link>
         </div>
       </div>
     );
@@ -357,11 +355,9 @@ export default function OrderDetail() {
             title={t("provider.orderDetail.notFoundHeading")}
             text={t("provider.orderDetail.notFoundText", { orderId })}
             action={
-              <Link to="/dashboard/orders">
-                <Button variant="secondary" icon={ArrowLeft}>
+              <Button to="/dashboard/orders" variant="secondary" icon={ArrowLeft}>
                   {t("provider.orderDetail.backToOrders")}
                 </Button>
-              </Link>
             }
           />
         </Card>
@@ -436,19 +432,13 @@ export default function OrderDetail() {
               </Button>
             )}
             {order.serviceType === "timeline" && order.serviceId && (
-              <Link
-                to={`/dashboard/services/${order.serviceId}/timelines/${order.relatedId}`}
-              >
-                <Button variant="secondary" icon={CalendarDays}>
+              <Button to={`/dashboard/services/${order.serviceId}/timelines/${order.relatedId}`} variant="secondary" icon={CalendarDays}>
                   {t("provider.timeline.title")}
                 </Button>
-              </Link>
             )}
-            <Link to="/dashboard/orders">
-              <Button variant="secondary" icon={ArrowLeft}>
+            <Button to="/dashboard/orders" variant="secondary" icon={ArrowLeft}>
                 {t("common.back")}
               </Button>
-            </Link>
             <Button variant="secondary" icon={RefreshCw} onClick={load}>
               {t("provider.common.refresh")}
             </Button>
@@ -708,11 +698,9 @@ export default function OrderDetail() {
               <DetailRow icon={User} label={t("provider.common.name")} value={order.client?.name || t("provider.common.notProvided")} />
               <DetailRow icon={MessageSquare} label={t("common.email")} value={order.client?.email || t("provider.common.notProvided")} />
               <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-                <Link to={chatHref}>
-                  <Button variant="secondary" icon={MessageSquare}>
+                <Button to={chatHref} variant="secondary" icon={MessageSquare}>
                     {t("provider.orderDetail.messageClient")}
                   </Button>
-                </Link>
                 {canDeliver && (
                   <Button variant="success" onClick={() => setDeliverOpen(true)}>
                     {t("provider.orderDetail.deliverOrder")}
@@ -765,9 +753,7 @@ export default function OrderDetail() {
                       {order.dispute.resolutionNote}
                     </div>
                   )}
-                  <Link to="/dashboard/disputes">
-                    <Button variant="secondary">{t("home.openDisputes")}</Button>
-                  </Link>
+                  <Button to="/dashboard/disputes" variant="secondary">{t("home.openDisputes")}</Button>
                 </>
               ) : (
                 <div style={{ color: C.muted }}>
@@ -782,6 +768,7 @@ export default function OrderDetail() {
       <Modal
         open={deliverOpen}
         onClose={() => setDeliverOpen(false)}
+        preventClose={working}
         title={t("provider.orders.deliverTitle")}
         subtitle={t("provider.orders.deliverSubtitle")}
         width={480}
@@ -824,6 +811,7 @@ export default function OrderDetail() {
       <Modal
         open={declineOpen}
         onClose={() => setDeclineOpen(false)}
+        preventClose={working}
         title={t("provider.orders.declineTitle", "Decline this order?")}
         subtitle={t(
           "provider.orders.declineSubtitle",
@@ -876,6 +864,7 @@ export default function OrderDetail() {
       <Modal
         open={cancelOpen}
         onClose={() => setCancelOpen(false)}
+        preventClose={working}
         title={
           cancellationRequested
             ? t("provider.orders.cancelTitle", "Agree to cancel this order?")

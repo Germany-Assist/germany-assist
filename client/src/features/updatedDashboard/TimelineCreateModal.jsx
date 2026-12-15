@@ -101,6 +101,7 @@ export default function TimelineCreateModal({
     <Modal
       open={open}
       onClose={close}
+      preventClose={saving}
       title={t("client.timelineModal.title")}
       subtitle={t("client.timelineModal.subtitle")}
       width={520}

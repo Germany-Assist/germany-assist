@@ -569,6 +569,7 @@ export default function Clients() {
       <Modal
         open={Boolean(confirmTarget)}
         onClose={closeConfirm}
+        preventClose={confirmWorking}
         title={
           confirmTarget?.type === "link"
             ? t("provider.clients.confirmLinkTitle")
@@ -631,6 +632,7 @@ export default function Clients() {
       <Modal
         open={inviteOpen}
         onClose={() => setInviteOpen(false)}
+        preventClose={sending}
         title={t("provider.clients.inviteTitle")}
         subtitle={t("provider.clients.inviteSubtitle")}
         width={480}

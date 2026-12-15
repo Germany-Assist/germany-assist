@@ -266,25 +266,21 @@ export default function MyServices() {
 
   const renderServiceActions = (service) => (
     <div style={{ display: "flex", gap: "5px", flexWrap: "wrap" }}>
-      <Link to={`/dashboard/services/${service.id}`}>
-        <Button
+      <Button to={`/dashboard/services/${service.id}`}
           variant="secondary"
           icon={ExternalLink}
           style={{ padding: "5px 9px", fontSize: "11px" }}
         >
           {t("provider.common.view")}
         </Button>
-      </Link>
       {!["pending", "archived"].includes(service.status) && (
-        <Link to={`/dashboard/services/${service.id}/edit`}>
-          <Button
+        <Button to={`/dashboard/services/${service.id}/edit`}
             variant="secondary"
             icon={Pencil}
             style={{ padding: "5px 9px", fontSize: "11px" }}
           >
             {t("provider.common.edit")}
           </Button>
-        </Link>
       )}
       <Button
         variant="ghost"
@@ -341,18 +337,14 @@ export default function MyServices() {
               {t("provider.common.refresh")}
             </Button>
             {needsVerification ? (
-              <Link to="/dashboard/verification">
-                <Button variant="secondary" icon={ShieldAlert}>
+              <Button to="/dashboard/verification" variant="secondary" icon={ShieldAlert}>
                   {t(
                     "provider.myServices.verifyToAdd",
                     "Verify company to add services",
                   )}
                 </Button>
-              </Link>
             ) : (
-              <Link to="/dashboard/services/new">
-                <Button icon={Plus}>{t("provider.myServices.add")}</Button>
-              </Link>
+              <Button to="/dashboard/services/new" icon={Plus}>{t("provider.myServices.add")}</Button>
             )}
           </>
         }
@@ -488,18 +480,14 @@ export default function MyServices() {
             text={t("provider.myServices.emptyText")}
             action={
               needsVerification ? (
-                <Link to="/dashboard/verification">
-                  <Button variant="secondary" icon={ShieldAlert}>
+                <Button to="/dashboard/verification" variant="secondary" icon={ShieldAlert}>
                     {t(
                       "provider.myServices.verifyToAdd",
                       "Verify company to add services",
                     )}
                   </Button>
-                </Link>
               ) : (
-                <Link to="/dashboard/services/new">
-                  <Button icon={Plus}>{t("provider.myServices.add")}</Button>
-                </Link>
+                <Button to="/dashboard/services/new" icon={Plus}>{t("provider.myServices.add")}</Button>
               )
             }
           />

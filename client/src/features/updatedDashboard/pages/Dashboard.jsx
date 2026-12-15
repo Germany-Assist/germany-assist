@@ -152,13 +152,20 @@ export default function Dashboard() {
 
   useEffect(() => {
     if (!actionTipOpen) return undefined;
-    const closeOnOutside = (event) => {
-      if (!actionTipRef.current?.contains(event.target)) {
-        setActionTipOpen(false);
+    const close = () => {
+      setActionTipOpen(false);
+      if (
+        actionTipRef.current?.contains(document.activeElement) &&
+        typeof document.activeElement.blur === "function"
+      ) {
+        document.activeElement.blur();
       }
     };
+    const closeOnOutside = (event) => {
+      if (!actionTipRef.current?.contains(event.target)) close();
+    };
     const closeOnEscape = (event) => {
-      if (event.key === "Escape") setActionTipOpen(false);
+      if (event.key === "Escape") close();
     };
     document.addEventListener("pointerdown", closeOnOutside);
     document.addEventListener("keydown", closeOnEscape);
@@ -272,11 +279,9 @@ export default function Dashboard() {
             >
               {t("provider.common.refresh")}
             </Button>
-            <Link to="/dashboard/services/new">
-              <Button icon={PlusCircle}>
+            <Button to="/dashboard/services/new" icon={PlusCircle}>
                 {t("provider.dashboard.addService")}
               </Button>
-            </Link>
           </>
         }
       />
@@ -453,11 +458,9 @@ export default function Dashboard() {
             title={t("provider.dashboard.noServices")}
             text={t("provider.dashboard.noServicesText")}
             action={
-              <Link to="/dashboard/services/new">
-                <Button icon={PlusCircle}>
+              <Button to="/dashboard/services/new" icon={PlusCircle}>
                   {t("provider.dashboard.addService")}
                 </Button>
-              </Link>
             }
           />
         ) : (
@@ -612,7 +615,14 @@ export default function Dashboard() {
                     )}
                     aria-describedby="ga-action-needed-tip"
                     aria-expanded={actionTipOpen}
-                    onClick={() => setActionTipOpen((open) => !open)}
+                    onClick={() => {
+                      if (actionTipOpen) {
+                        setActionTipOpen(false);
+                        document.activeElement?.blur?.();
+                      } else {
+                        setActionTipOpen(true);
+                      }
+                    }}
                   >
                     <Info size={13} aria-hidden="true" />
                   </button>

@@ -497,36 +497,28 @@ export default function Orders() {
         </Button>
       )}
       {order.serviceType === "timeline" && (
-        <Link
-          to={`/dashboard/services/${order.serviceId}/timelines/${order.relatedId}`}
-        >
-          <Button
+        <Button to={`/dashboard/services/${order.serviceId}/timelines/${order.relatedId}`}
             variant="ghost"
             icon={Calendar}
             style={{ padding: "5px 9px", fontSize: "11px" }}
           >
             {t("provider.timeline.title")}
           </Button>
-        </Link>
       )}
-      <Link to={`/dashboard/orders/${order.orderId}`}>
-        <Button
+      <Button to={`/dashboard/orders/${order.orderId}`}
           variant="secondary"
           icon={ExternalLink}
           style={{ padding: "5px 9px", fontSize: "11px" }}
         >
           {t("provider.common.details")}
         </Button>
-      </Link>
-      <Link to={chatHrefFor(order)}>
-        <Button
+      <Button to={chatHrefFor(order)}
           variant="ghost"
           icon={MessageSquare}
           style={{ padding: "5px 9px", fontSize: "11px" }}
         >
           {t("provider.common.chat")}
         </Button>
-      </Link>
       </div>
     );
   };
@@ -956,6 +948,7 @@ export default function Orders() {
       <Modal
         open={Boolean(actionOrder)}
         onClose={() => setActionOrder(null)}
+        preventClose={working}
         title={t("provider.orders.deliverTitle")}
         subtitle={t("provider.orders.deliverSubtitle")}
         width={480}
@@ -1012,6 +1005,7 @@ export default function Orders() {
       <Modal
         open={Boolean(declineTarget)}
         onClose={() => setDeclineTarget(null)}
+        preventClose={dialogWorking}
         title={t("provider.orders.declineTitle", "Decline this order?")}
         subtitle={t(
           "provider.orders.declineSubtitle",
@@ -1078,6 +1072,7 @@ export default function Orders() {
       <Modal
         open={Boolean(cancelTarget)}
         onClose={() => setCancelTarget(null)}
+        preventClose={dialogWorking}
         title={
           cancelTarget?.cancellationRequestedBy === "client"
             ? t("provider.orders.cancelTitle", "Agree to cancel this order?")
