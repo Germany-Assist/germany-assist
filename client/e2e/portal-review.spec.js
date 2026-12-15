@@ -309,7 +309,7 @@ test("provider representative gets read-only team controls", async ({ page }) =>
     page.getByRole("heading", { name: /my services/i }).first(),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: /^pause$/i })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /^edit$/i }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /^edit$/i }).first()).toBeVisible();
 
   await page.goto("/dashboard/services/srv_1");
   await expect(
