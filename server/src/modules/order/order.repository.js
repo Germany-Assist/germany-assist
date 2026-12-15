@@ -4,27 +4,17 @@ import { AppError } from "../../utils/error.class.js";
 import hashIdUtil from "../../utils/hashId.util.js";
 import { Op } from "sequelize";
 
-export async function getOrdersForSP(SPId, filters = {}) {
-  // pagination (safe & predictable)
-  const page = Math.max(Number(filters.page) || 1, 1);
-  const limit = Math.min(Number(filters.limit) || 20, 100);
-  const offset = (page - 1) * limit;
-  // base order filters
+const PROVIDER_LIVE_ORDER_STATUSES = [
+  "active",
+  "pending_acceptance",
+  "pending_completion",
+  "completed",
+];
+
+function buildProviderOrderWhere(SPId, filters = {}) {
   const where = {
     serviceProviderId: SPId,
   };
-  // order status filter
-  if (filters.status) {
-    where.status = filters.status;
-  } else {
-    where.status = [
-      "active",
-      "pending_acceptance",
-      "pending_completion",
-      "completed",
-    ];
-  }
-  // optional order filters
   if (filters.type) {
     where.relatedType = filters.type;
   }
@@ -65,8 +55,11 @@ export async function getOrdersForSP(SPId, filters = {}) {
     if (decodedOrderId) or.push({ id: decodedOrderId });
     where[Op.or] = or;
   }
-  // ALWAYS include dispute info (1-to-1)
-  const include = [
+  return where;
+}
+
+function providerOrderInclude() {
+  return [
     {
       model: db.Dispute,
       attributes: ["id", "status"],
@@ -88,6 +81,21 @@ export async function getOrdersForSP(SPId, filters = {}) {
       required: false,
     },
   ];
+}
+
+export async function getOrdersForSP(SPId, filters = {}) {
+  // pagination (safe & predictable)
+  const page = Math.max(Number(filters.page) || 1, 1);
+  const limit = Math.min(Number(filters.limit) || 20, 100);
+  const offset = (page - 1) * limit;
+  const baseWhere = buildProviderOrderWhere(SPId, filters);
+  const where = { ...baseWhere };
+  // order status filter
+  if (filters.status) {
+    where.status = filters.status;
+  } else {
+    where.status = [...PROVIDER_LIVE_ORDER_STATUSES];
+  }
   // filter: only disputed orders
   if (filters.onlyDisputed === true || filters.onlyDisputed === "true") {
     where["$Dispute.id$"] = { [Op.ne]: null };
@@ -98,13 +106,44 @@ export async function getOrdersForSP(SPId, filters = {}) {
   }
   const { rows, count } = await db.Order.findAndCountAll({
     where,
-    include,
+    include: providerOrderInclude(),
     limit,
     offset,
     subQuery: false,
     distinct: true,
     order: [["createdAt", "DESC"]],
   });
+
+  // Tab counts use the same provider/search/type scope as the list so the
+  // numbers always agree with what each tab will load.
+  const countFor = (status, extra = {}) =>
+    db.Order.count({
+      where: {
+        ...baseWhere,
+        ...(status
+          ? {
+              status: Array.isArray(status)
+                ? { [Op.in]: status }
+                : status,
+              ...extra,
+            }
+          : extra),
+      },
+      include: providerOrderInclude(),
+      distinct: true,
+      col: "id",
+    });
+  const [allCount, activeCount, pendingCount, deliveredCount, completedCount, cancelledCount, refundedCount, disputedCount] =
+    await Promise.all([
+      countFor(PROVIDER_LIVE_ORDER_STATUSES),
+      countFor("active"),
+      countFor("pending_acceptance"),
+      countFor("pending_completion"),
+      countFor("completed"),
+      countFor("cancelled"),
+      countFor("refunded"),
+      countFor(PROVIDER_LIVE_ORDER_STATUSES, { "$Dispute.id$": { [Op.ne]: null } }),
+    ]);
 
   return {
     data: rows,
@@ -113,6 +152,16 @@ export async function getOrdersForSP(SPId, filters = {}) {
       limit,
       total: count,
       totalPages: Math.ceil(count / limit),
+      counts: {
+        all: allCount,
+        active: activeCount,
+        pending: pendingCount,
+        delivered: deliveredCount,
+        completed: completedCount,
+        disputed: disputedCount,
+        cancelled: cancelledCount,
+        refunded: refundedCount,
+      },
     },
   };
 }

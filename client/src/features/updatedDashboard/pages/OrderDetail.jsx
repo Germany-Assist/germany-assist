@@ -96,6 +96,12 @@ function useDeadlineNow(active = true) {
   return now;
 }
 
+function isDeadlineExpired(deadline, now) {
+  if (!deadline) return false;
+  const time = new Date(deadline).getTime();
+  return !Number.isNaN(time) && time <= now;
+}
+
 function acceptanceCountdown(deadline, t, now) {
   if (!deadline) return "";
   const time = new Date(deadline).getTime();
@@ -103,8 +109,8 @@ function acceptanceCountdown(deadline, t, now) {
   const ms = time - now;
   if (ms <= 0) {
     return t(
-      "provider.orders.acceptExpired",
-      "The acceptance window has passed — the order may be cancelled automatically.",
+      "provider.orders.acceptExpiredCopy",
+      "The acceptance window has passed — this order can no longer be accepted or declined.",
     );
   }
   const totalMinutes = Math.floor(ms / 60000);
@@ -133,12 +139,11 @@ function acceptanceCountdown(deadline, t, now) {
   });
 }
 
-function Countdown({ deadline }) {
+function Countdown({ deadline, now }) {
   const t = useT();
-  const now = useDeadlineNow(Boolean(deadline));
   const text = acceptanceCountdown(deadline, t, now);
   if (!text) return null;
-  const expired = new Date(deadline).getTime() <= now;
+  const expired = isDeadlineExpired(deadline, now);
   return (
     <span
       style={{
@@ -177,6 +182,7 @@ export default function OrderDetail() {
   const [cancelReason, setCancelReason] = useState("");
   const [cancelError, setCancelError] = useState("");
   const loadRequestRef = useRef(0);
+  const now = useDeadlineNow(order?.status === "pending_acceptance");
 
   const load = useCallback(async () => {
     const requestId = ++loadRequestRef.current;
@@ -370,10 +376,14 @@ export default function OrderDetail() {
       ? `/dashboard/messages?with=${encodeURIComponent(order.client.email)}`
       : "/dashboard/messages";
   const canDeliver = order.status === "active";
-  const canAccept = order.status === "pending_acceptance";
+  const acceptanceExpired =
+    order.status === "pending_acceptance" &&
+    isDeadlineExpired(order.acceptanceDeadline, now);
+  const canAccept = order.status === "pending_acceptance" && !acceptanceExpired;
   const cancellationRequested =
     order.cancellationRequestedBy === "client" &&
     ["pending_acceptance", "active"].includes(order.status);
+  const canCancelProactively = order.status === "active" && !cancellationRequested;
   const schedule = summarizeSessions(order?.sessions || []);
   const scheduledSessions = [...schedule.sessions].sort(
     (a, b) =>
@@ -411,6 +421,19 @@ export default function OrderDetail() {
                   {t("provider.orders.decline", "Decline")}
                 </Button>
               </>
+            )}
+            {canCancelProactively && (
+              <Button
+                variant="danger"
+                icon={Ban}
+                onClick={() => {
+                  setCancelOpen(true);
+                  setCancelReason("");
+                  setCancelError("");
+                }}
+              >
+                {t("provider.orders.cancelOrder", "Cancel order")}
+              </Button>
             )}
             {order.serviceType === "timeline" && order.serviceId && (
               <Link
@@ -494,8 +517,9 @@ export default function OrderDetail() {
         </div>
       )}
 
-      {canAccept && (
+      {order.status === "pending_acceptance" && (
         <div
+          role={acceptanceExpired ? "status" : undefined}
           style={{
             display: "flex",
             alignItems: "center",
@@ -508,13 +532,15 @@ export default function OrderDetail() {
             marginBottom: "12px",
           }}
         >
-          <Countdown deadline={order.acceptanceDeadline} />
-          <span style={{ fontSize: "12px", color: C.muted }}>
-            {t(
-              "provider.orders.acceptHint",
-              "Accept to start work. If you decline, the client is refunded and the order closes.",
-            )}
-          </span>
+          <Countdown deadline={order.acceptanceDeadline} now={now} />
+          {!acceptanceExpired && (
+            <span style={{ fontSize: "12px", color: C.muted }}>
+              {t(
+                "provider.orders.acceptHint",
+                "Accept to start work. If you decline, the client is refunded and the order closes.",
+              )}
+            </span>
+          )}
         </div>
       )}
 
@@ -850,23 +876,43 @@ export default function OrderDetail() {
       <Modal
         open={cancelOpen}
         onClose={() => setCancelOpen(false)}
-        title={t("provider.orders.cancelTitle", "Agree to cancel this order?")}
-        subtitle={t(
-          "provider.orders.cancelSubtitle",
-          "The client asked to cancel. Confirming refunds the escrow and closes the order.",
-        )}
+        title={
+          cancellationRequested
+            ? t("provider.orders.cancelTitle", "Agree to cancel this order?")
+            : t("provider.orders.cancelOwnTitle", "Cancel this order?")
+        }
+        subtitle={
+          cancellationRequested
+            ? t(
+                "provider.orders.cancelSubtitle",
+                "The client asked to cancel. Confirming refunds the escrow and closes the order.",
+              )
+            : t(
+                "provider.orders.cancelOwnSubtitle",
+                "The client is refunded in full. Tell them why by adding a note for the record.",
+              )
+        }
         width={480}
       >
         <ErrorBox>{cancelError}</ErrorBox>
         <div style={{ fontSize: "12.5px", color: C.muted, lineHeight: 1.6 }}>
-          {t(
-            "provider.orders.cancelIntro",
-            "{client} asked to cancel {service}. You can add a short note for the record.",
-            {
-              service: order.serviceTitle || t("provider.common.service"),
-              client: order.client?.name || t("provider.common.theClient"),
-            },
-          )}
+          {cancellationRequested
+            ? t(
+                "provider.orders.cancelIntro",
+                "{client} asked to cancel {service}. You can add a short note for the record.",
+                {
+                  service: order.serviceTitle || t("provider.common.service"),
+                  client: order.client?.name || t("provider.common.theClient"),
+                },
+              )
+            : t(
+                "provider.orders.cancelOwnIntro",
+                "Cancelling {service} for {client} closes the order and returns the escrow to the client.",
+                {
+                  service: order.serviceTitle || t("provider.common.service"),
+                  client: order.client?.name || t("provider.common.theClient"),
+                },
+              )}
         </div>
         {order.cancellationReason && (
           <div
@@ -906,10 +952,12 @@ export default function OrderDetail() {
             loading={working}
             onClick={submitCancel}
           >
-            {t(
-              "provider.orders.agreeCancelRefund",
-              "Agree to cancel and refund",
-            )}
+            {cancellationRequested
+              ? t(
+                  "provider.orders.agreeCancelRefund",
+                  "Agree to cancel and refund",
+                )
+              : t("provider.orders.cancelOwnConfirm", "Cancel order and refund")}
           </Button>
         </div>
       </Modal>

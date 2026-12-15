@@ -7,6 +7,7 @@ import { sequelize } from "../../configs/database.js";
 import socketNotificationServices from "../../sockets/services/notificationService.js";
 import { isProviderNotificationEnabled } from "../../utils/providerPreferences.util.js";
 import { errorLogger } from "../../utils/loggers.js";
+import { endOfUtcDay } from "../../utils/date.util.js";
 
 function eurosFromCents(value) {
   return Number(((Number(value) || 0) / 100).toFixed(2));
@@ -122,10 +123,29 @@ export async function getTransactions(serviceProviderId, filters = {}) {
   if (filters.status && filters.status !== "all") {
     where.status = filters.status;
   }
-  if (filters.from || filters.to) {
+  const rawFrom = typeof filters.from === "string" ? filters.from.trim() : "";
+  const rawTo = typeof filters.to === "string" ? filters.to.trim() : "";
+  const parseBound = (value, endOfDay = false) => {
+    if (!value) return null;
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return null;
+    if (endOfDay && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      return endOfUtcDay(date);
+    }
+    return date;
+  };
+  const fromDate = parseBound(rawFrom);
+  const toDate = parseBound(rawTo, true);
+  if (fromDate && toDate && fromDate.getTime() > toDate.getTime()) {
+    return {
+      data: [],
+      meta: { page, limit, total: 0, totalPages: 1 },
+    };
+  }
+  if (fromDate || toDate) {
     where.createdAt = {};
-    if (filters.from) where.createdAt[Op.gte] = new Date(filters.from);
-    if (filters.to) where.createdAt[Op.lte] = new Date(filters.to);
+    if (fromDate) where.createdAt[Op.gte] = fromDate;
+    if (toDate) where.createdAt[Op.lte] = toDate;
   }
 
   const { rows, count } = await db.Payout.findAndCountAll({

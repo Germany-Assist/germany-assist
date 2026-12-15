@@ -14,6 +14,7 @@ import {
   FileDown,
   Printer,
   Settings2,
+  X,
 } from "lucide-react";
 import {
   getFinanceSummary,
@@ -31,6 +32,7 @@ import {
   Badge,
   Button,
   Input,
+  Select,
   Field,
   Tabs,
   StatCard,
@@ -64,13 +66,126 @@ const statusKey = (status) =>
     pending: "provider.status.pending",
   })[status] || status;
 
+const TRANSACTION_STATUSES = ["pending", "processing", "paid", "failed"];
+
+function transactionFilterParams(filters = {}) {
+  const params = {};
+  if (filters.status) params.status = filters.status;
+  if (filters.from) params.from = filters.from;
+  if (filters.to) params.to = filters.to;
+  return params;
+}
+
+function csvCell(value, { guardFormula = true } = {}) {
+  let text = String(value ?? "");
+  if (guardFormula && /^[=+\-@\t\r]/.test(text)) {
+    text = `'${text}`;
+  }
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
+function renderReceiptDocument(popup, { title, subtitle, rows, footer }) {
+  const doc = popup.document;
+  const root = doc.documentElement || doc.appendChild(doc.createElement("html"));
+  const head = doc.head || root.appendChild(doc.createElement("head"));
+  const body = doc.body || root.appendChild(doc.createElement("body"));
+  while (head.firstChild) head.removeChild(head.firstChild);
+  while (body.firstChild) body.removeChild(body.firstChild);
+
+  const charset = doc.createElement("meta");
+  charset.setAttribute("charset", "utf-8");
+  head.appendChild(charset);
+  const titleEl = doc.createElement("title");
+  titleEl.textContent = String(title ?? "");
+  head.appendChild(titleEl);
+  const style = doc.createElement("style");
+  style.textContent = `
+    body { font-family: Arial, sans-serif; color: #0a0a0a; background: #ffffff; padding: 40px; }
+    h1 { font-size: 22px; margin: 0 0 4px; }
+    .muted { color: #6c6c6c; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 26px; }
+    td { padding: 10px 0; border-bottom: 1px solid #ebeced; font-size: 13px; }
+    td:last-child { text-align: right; font-weight: 600; }
+    .footer { margin-top: 30px; font-size: 11px; color: #6c6c6c; }
+  `;
+  head.appendChild(style);
+
+  const heading = doc.createElement("h1");
+  heading.textContent = "Germany Assist";
+  body.appendChild(heading);
+  const sub = doc.createElement("div");
+  sub.className = "muted";
+  sub.textContent = String(subtitle ?? "");
+  body.appendChild(sub);
+
+  const table = doc.createElement("table");
+  rows.forEach(([label, value]) => {
+    const row = doc.createElement("tr");
+    const labelCell = doc.createElement("td");
+    labelCell.textContent = String(label ?? "");
+    const valueCell = doc.createElement("td");
+    valueCell.textContent = String(value ?? "");
+    row.appendChild(labelCell);
+    row.appendChild(valueCell);
+    table.appendChild(row);
+  });
+  body.appendChild(table);
+
+  const footerEl = doc.createElement("p");
+  footerEl.className = "footer";
+  footerEl.textContent = String(footer ?? "");
+  body.appendChild(footerEl);
+}
+
+function InlineSectionError({ message, onRetry }) {
+  const t = useT();
+  return (
+    <div
+      role="alert"
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: "9px",
+        flexWrap: "wrap",
+        background: "rgb(var(--c-red-600) / 0.06)",
+        border: "1px solid rgb(var(--c-red-600) / 0.18)",
+        color: C.red,
+        borderRadius: "8px",
+        padding: "9px 12px",
+        fontSize: "12px",
+        marginBottom: "12px",
+        lineHeight: 1.5,
+      }}
+    >
+      <AlertTriangle size={14} aria-hidden="true" style={{ flexShrink: 0 }} />
+      <span style={{ flex: "1 1 160px", minWidth: 0, overflowWrap: "anywhere" }}>
+        {message}
+      </span>
+      {onRetry && (
+        <Button
+          variant="secondary"
+          icon={RefreshCw}
+          onClick={onRetry}
+          style={{ padding: "5px 10px", fontSize: "11px" }}
+        >
+          {t("common.retry", "Try again")}
+        </Button>
+      )}
+    </div>
+  );
+}
+
 export default function Finance() {
   const t = useT();
   const { snack, showSnack } = useSnack();
   const [summary, setSummary] = useState(null);
+  const [summaryLoading, setSummaryLoading] = useState(true);
+  const [summaryError, setSummaryError] = useState("");
   const [transactions, setTransactions] = useState([]);
   const [txMeta, setTxMeta] = useState({ page: 1, totalPages: 1, total: 0 });
-  const [txLoading, setTxLoading] = useState(false);
+  const [txLoading, setTxLoading] = useState(true);
+  const [txError, setTxError] = useState("");
+  const [txFilters, setTxFilters] = useState({ status: "", from: "", to: "" });
   const [exporting, setExporting] = useState(false);
   const [withdrawals, setWithdrawals] = useState([]);
   const [withdrawalMeta, setWithdrawalMeta] = useState({
@@ -78,11 +193,12 @@ export default function Finance() {
     totalPages: 1,
     total: 0,
   });
-  const [withdrawalLoading, setWithdrawalLoading] = useState(false);
+  const [withdrawalLoading, setWithdrawalLoading] = useState(true);
+  const [withdrawalError, setWithdrawalError] = useState("");
   const [payoutMethod, setPayoutMethod] = useState(null);
+  const [settingsLoading, setSettingsLoading] = useState(true);
+  const [settingsError, setSettingsError] = useState("");
   const [tab, setTab] = useState("transactions");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [withdrawOpen, setWithdrawOpen] = useState(false);
   const [amount, setAmount] = useState("");
   const [amountError, setAmountError] = useState("");
@@ -90,95 +206,131 @@ export default function Finance() {
   const [busyId, setBusyId] = useState(null);
   const [cancelTarget, setCancelTarget] = useState(null);
   const [cancelError, setCancelError] = useState("");
-  const loadRequestRef = useRef(0);
+  const summaryRequestRef = useRef(0);
   const txRequestRef = useRef(0);
   const withdrawalRequestRef = useRef(0);
+  const settingsRequestRef = useRef(0);
 
-  const load = useCallback(async () => {
-    const requestId = ++loadRequestRef.current;
-    txRequestRef.current += 1;
-    withdrawalRequestRef.current += 1;
-    setTxLoading(false);
-    setWithdrawalLoading(false);
-    setLoading(true);
-    setError("");
+  const loadSummary = useCallback(async () => {
+    const requestId = ++summaryRequestRef.current;
+    setSummaryLoading(true);
+    setSummaryError("");
     try {
-      const [summaryData, txData, withdrawalData, settingsData] =
-        await Promise.all([
-          getFinanceSummary(),
-          getFinanceTransactions({ page: 1, limit: 50 }),
-          getWithdrawals({ page: 1, limit: 20 }),
-          getProviderSettings(),
-        ]);
-      if (requestId !== loadRequestRef.current) return;
-      setSummary(summaryData);
-      setTransactions(txData.data || []);
-      setTxMeta(
-        txData.meta || { page: 1, totalPages: 1, total: (txData.data || []).length },
-      );
-      setWithdrawals(withdrawalData.data || []);
-      setWithdrawalMeta(
-        withdrawalData.meta || {
-          page: 1,
-          totalPages: 1,
-          total: (withdrawalData.data || []).length,
-        },
-      );
-      setPayoutMethod(settingsData?.payoutMethod || {});
+      const data = await getFinanceSummary();
+      if (requestId !== summaryRequestRef.current) return;
+      setSummary(data);
     } catch (err) {
-      if (requestId !== loadRequestRef.current) return;
-      setError(errorText(err, t));
+      if (requestId !== summaryRequestRef.current) return;
+      setSummaryError(errorText(err, t));
     } finally {
-      if (requestId === loadRequestRef.current) setLoading(false);
+      if (requestId === summaryRequestRef.current) setSummaryLoading(false);
     }
   }, [t]);
 
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  const loadTransactionsPage = async (page) => {
-    const requestId = ++txRequestRef.current;
-    setTxLoading(true);
-    setError("");
+  const loadSettings = useCallback(async () => {
+    const requestId = ++settingsRequestRef.current;
+    setSettingsLoading(true);
+    setSettingsError("");
     try {
-      const data = await getFinanceTransactions({ page, limit: 50 });
-      if (requestId !== txRequestRef.current) return;
-      setTransactions(data.data || []);
-      setTxMeta(
-        data.meta || { page, totalPages: 1, total: (data.data || []).length },
-      );
+      const data = await getProviderSettings();
+      if (requestId !== settingsRequestRef.current) return;
+      setPayoutMethod(data?.payoutMethod || {});
     } catch (err) {
-      if (requestId !== txRequestRef.current) return;
-      showSnack(errorText(err, t), "error");
+      if (requestId !== settingsRequestRef.current) return;
+      setSettingsError(errorText(err, t));
     } finally {
-      if (requestId === txRequestRef.current) setTxLoading(false);
+      if (requestId === settingsRequestRef.current) setSettingsLoading(false);
     }
-  };
+  }, [t]);
 
-  const loadWithdrawalsPage = async (page) => {
-    const requestId = ++withdrawalRequestRef.current;
-    setWithdrawalLoading(true);
-    try {
-      const data = await getWithdrawals({ page, limit: 20 });
-      if (requestId !== withdrawalRequestRef.current) return;
-      setWithdrawals(data.data || []);
-      setWithdrawalMeta(
-        data.meta || {
-          page,
-          totalPages: 1,
-          total: (data.data || []).length,
-        },
-      );
-    } catch (err) {
-      if (requestId !== withdrawalRequestRef.current) return;
-      showSnack(errorText(err, t), "error");
-    } finally {
-      if (requestId === withdrawalRequestRef.current) {
-        setWithdrawalLoading(false);
+  const loadTransactions = useCallback(
+    async (page = 1, filters = { status: "", from: "", to: "" }, { clear = false } = {}) => {
+      const requestId = ++txRequestRef.current;
+      setTxLoading(true);
+      setTxError("");
+      if (clear) {
+        setTransactions([]);
+        setTxMeta({ page: 1, totalPages: 1, total: 0 });
       }
-    }
+      try {
+        const data = await getFinanceTransactions({
+          page,
+          limit: 50,
+          ...transactionFilterParams(filters),
+        });
+        if (requestId !== txRequestRef.current) return;
+        setTransactions(data.data || []);
+        setTxMeta(
+          data.meta || { page, totalPages: 1, total: (data.data || []).length },
+        );
+      } catch (err) {
+        if (requestId !== txRequestRef.current) return;
+        setTxError(errorText(err, t));
+      } finally {
+        if (requestId === txRequestRef.current) setTxLoading(false);
+      }
+    },
+    [t],
+  );
+
+  const loadWithdrawals = useCallback(
+    async (page = 1) => {
+      const requestId = ++withdrawalRequestRef.current;
+      setWithdrawalLoading(true);
+      setWithdrawalError("");
+      try {
+        const data = await getWithdrawals({ page, limit: 20 });
+        if (requestId !== withdrawalRequestRef.current) return;
+        setWithdrawals(data.data || []);
+        setWithdrawalMeta(
+          data.meta || {
+            page,
+            totalPages: 1,
+            total: (data.data || []).length,
+          },
+        );
+      } catch (err) {
+        if (requestId !== withdrawalRequestRef.current) return;
+        setWithdrawalError(errorText(err, t));
+      } finally {
+        if (requestId === withdrawalRequestRef.current) {
+          setWithdrawalLoading(false);
+        }
+      }
+    },
+    [t],
+  );
+
+  useEffect(() => {
+    loadSummary();
+    loadSettings();
+    loadWithdrawals(1);
+  }, [loadSummary, loadSettings, loadWithdrawals]);
+
+  useEffect(() => {
+    loadTransactions(1, txFilters, { clear: true });
+  }, [txFilters, loadTransactions]);
+
+  const refreshAll = () => {
+    loadSummary();
+    loadSettings();
+    loadWithdrawals(1);
+    loadTransactions(1, txFilters, { clear: true });
   };
+
+  const updateTxFilter = (key, value) => {
+    setTxFilters((prev) =>
+      prev[key] === value ? prev : { ...prev, [key]: value },
+    );
+  };
+
+  const clearTxFilters = () => {
+    setTxFilters({ status: "", from: "", to: "" });
+  };
+
+  const hasActiveTxFilters = Boolean(
+    txFilters.status || txFilters.from || txFilters.to,
+  );
 
   const payoutHolder = String(payoutMethod?.holder ?? "").trim();
   const payoutIban = String(payoutMethod?.iban ?? "").trim();
@@ -228,7 +380,7 @@ export default function Finance() {
       setWithdrawOpen(false);
       setAmount("");
       showSnack(t("provider.finance.withdrawRequested"));
-      load();
+      refreshAll();
     } catch (err) {
       const message = errorText(err, t);
       setAmountError(message);
@@ -252,10 +404,8 @@ export default function Finance() {
       showSnack(t("provider.finance.withdrawalCancelled"));
       setCancelTarget(null);
       await Promise.all([
-        loadWithdrawalsPage(withdrawalMeta.page),
-        getFinanceSummary()
-          .then((nextSummary) => setSummary(nextSummary))
-          .catch(() => {}),
+        loadWithdrawals(withdrawalMeta.page || 1),
+        loadSummary(),
       ]);
     } catch (err) {
       setCancelError(errorText(err, t));
@@ -275,7 +425,11 @@ export default function Finance() {
       let page = 1;
       let totalPages = 1;
       do {
-        const data = await getFinanceTransactions({ page, limit: 100 });
+        const data = await getFinanceTransactions({
+          page,
+          limit: 100,
+          ...transactionFilterParams(txFilters),
+        });
         all.push(...(data.data || []));
         totalPages = Number(data.meta?.totalPages) || 1;
         page += 1;
@@ -284,7 +438,6 @@ export default function Finance() {
         showSnack(t("provider.finance.noExportData"), "error");
         return;
       }
-      const escape = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
       const header = [
         t("provider.table.date"),
         t("provider.table.order"),
@@ -295,16 +448,23 @@ export default function Finance() {
         t("provider.table.status"),
       ];
       const rows = all.map((transaction) => [
-        formatDate(transaction.date),
-        transaction.orderId || "",
-        transaction.service?.title || "",
-        transaction.client?.name || "",
-        Number(transaction.gross || 0).toFixed(2),
-        Number(transaction.net || 0).toFixed(2),
-        transaction.status || "",
+        csvCell(formatDate(transaction.date)),
+        csvCell(transaction.orderId || ""),
+        csvCell(transaction.service?.title || ""),
+        csvCell(transaction.client?.name || ""),
+        csvCell(Number(transaction.gross || 0).toFixed(2), {
+          guardFormula: false,
+        }),
+        csvCell(Number(transaction.net || 0).toFixed(2), {
+          guardFormula: false,
+        }),
+        csvCell(transaction.status || ""),
       ]);
-      const csv = [header, ...rows]
-        .map((row) => row.map(escape).join(","))
+      const csv = [
+        header.map((value) => csvCell(value)),
+        ...rows,
+      ]
+        .map((row) => row.join(","))
         .join("\r\n");
       const blob = new Blob([`\uFEFF${csv}`], {
         type: "text/csv;charset=utf-8;",
@@ -354,39 +514,18 @@ export default function Finance() {
       [t("provider.finance.netToProvider"), money(transaction.net)],
       [t("provider.table.status"), t(statusKey(transaction.status)) || "—"],
     ];
-    popup.document
-      .write(`<!doctype html><html><head><title>${t("provider.finance.receiptTitle")}</title>
- <style>
- body { font-family: Arial, sans-serif; color: #0a0a0a; background: #ffffff; padding: 40px; }
- h1 { font-size: 22px; margin: 0 0 4px; }
- .muted { color: #6c6c6c; font-size: 12px; }
- table { width: 100%; border-collapse: collapse; margin-top: 26px; }
- td { padding: 10px 0; border-bottom: 1px solid #ebeced; font-size: 13px; }
- td:last-child { text-align: right; font-weight: 600; }
- .total { font-size: 18px; font-weight: 700; }
- .footer { margin-top: 30px; font-size: 11px; color: #6c6c6c; }
- </style></head><body>
- <h1>Germany Assist</h1>
- <div class="muted">${t("provider.finance.receiptSubtitle")}</div>
- <table>${rows
-   .map(
-     ([label, value]) =>
-       `<tr><td>${label}</td><td>${String(value)
-         .replace(/&/g, "&amp;")
-         .replace(/</g, "&lt;")}</td></tr>`,
-   )
-   .join("")}</table>
- <p class="footer">${t("provider.finance.receiptFooter", {
-   date: new Date().toLocaleString("en-GB"),
- })}</p>
- </body></html>`);
-    popup.document.close();
+    const footer = t("provider.finance.receiptFooter", {
+      date: new Date().toLocaleString("en-GB"),
+    });
+    renderReceiptDocument(popup, {
+      title: t("provider.finance.receiptTitle"),
+      subtitle: t("provider.finance.receiptSubtitle"),
+      rows,
+      footer,
+    });
     popup.focus();
     popup.print();
   };
-
-  if (loading && !summary)
-    return <Loading label={t("provider.finance.loading")} />;
 
   return (
     <div style={{ animation: "fadeUp 0.3s ease both" }}>
@@ -396,7 +535,7 @@ export default function Finance() {
         subtitle={t("provider.finance.subtitle")}
         actions={
           <>
-            <Button variant="secondary" icon={RefreshCw} onClick={load}>
+            <Button variant="secondary" icon={RefreshCw} onClick={refreshAll}>
               {t("provider.common.refresh")}
             </Button>
             <Button
@@ -410,9 +549,23 @@ export default function Finance() {
         }
       />
 
-      <ErrorBox>{error}</ErrorBox>
-
-      {!hasPayoutMethod && (
+      {settingsError ? (
+        <InlineSectionError
+          message={t(
+            "provider.finance.payoutSettingsError",
+            "Could not load your payout settings: {message}",
+            { message: settingsError },
+          )}
+          onRetry={loadSettings}
+        />
+      ) : payoutMethod === null && settingsLoading ? (
+        <div
+          role="status"
+          style={{ fontSize: "12px", color: C.muted, marginBottom: "12px" }}
+        >
+          {t("provider.finance.loadingSettings", "Loading payout settings…")}
+        </div>
+      ) : !hasPayoutMethod ? (
         <div
           style={{
             display: "flex",
@@ -439,6 +592,18 @@ export default function Finance() {
             {t("provider.finance.noPayoutSuffix")}
           </div>
         </div>
+      ) : null}
+
+      {summaryError && (
+        <InlineSectionError message={summaryError} onRetry={loadSummary} />
+      )}
+      {summaryLoading && !summary && (
+        <div
+          role="status"
+          style={{ fontSize: "12px", color: C.muted, marginBottom: "10px" }}
+        >
+          {t("provider.finance.loading", "Loading your wallet…")}
+        </div>
       )}
 
       <div
@@ -452,28 +617,36 @@ export default function Finance() {
       >
         <StatCard
           label={t("home.availableBalance")}
-          value={money(summary?.available)}
+          value={summary ? money(summary.available) : summaryLoading ? "…" : "—"}
           hint={t("provider.finance.availableHint")}
           icon={Wallet}
           tone={C.green}
         />
         <StatCard
           label={t("provider.stat.pendingEarnings")}
-          value={money(summary?.escrow)}
+          value={summary ? money(summary.escrow) : summaryLoading ? "…" : "—"}
           hint={t("provider.finance.escrowHint")}
           icon={Clock}
           tone={C.warn}
         />
         <StatCard
           label={t("provider.finance.monthRevenue")}
-          value={money(summary?.monthRevenue)}
+          value={
+            summary ? money(summary.monthRevenue) : summaryLoading ? "…" : "—"
+          }
           hint={t("provider.stat.releasedToWallet")}
           icon={TrendingUp}
           tone={C.blue}
         />
         <StatCard
           label={t("provider.finance.activeServices")}
-          value={summary?.activeServices ?? 0}
+          value={
+            summary
+              ? summary.activeServices ?? 0
+              : summaryLoading
+                ? "…"
+                : "—"
+          }
           hint={t("provider.finance.liveListings")}
           icon={Briefcase}
           tone={C.sky}
@@ -553,7 +726,9 @@ export default function Finance() {
                 }}
               >
                 <span style={{ color: C.muted }}>{t(row.labelKey)}</span>
-                <span style={{ fontWeight: 700 }}>{money(row.value)}</span>
+                <span style={{ fontWeight: 700 }}>
+                  {summary ? money(row.value) : "—"}
+                </span>
               </div>
             ))}
           </div>
@@ -625,11 +800,120 @@ export default function Finance() {
                 </Button>
               }
             />
+            <div
+              role="search"
+              aria-label={t(
+                "provider.finance.filterAria",
+                "Filter transactions",
+              )}
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "flex-end",
+                gap: "10px",
+                padding: "12px 14px",
+                borderBottom: `1px solid ${C.border}`,
+              }}
+            >
+              <Field
+                label={t("provider.finance.filterStatus", "Status")}
+                style={{ flex: "1 1 150px", minWidth: 0 }}
+              >
+                <Select
+                  value={txFilters.status}
+                  onChange={(event) =>
+                    updateTxFilter("status", event.target.value)
+                  }
+                >
+                  <option value="">
+                    {t("provider.finance.filterAllStatuses", "All statuses")}
+                  </option>
+                  {TRANSACTION_STATUSES.map((status) => (
+                    <option key={status} value={status}>
+                      {t(statusKey(status))}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field
+                label={t("provider.finance.filterFrom", "From")}
+                style={{ flex: "1 1 145px", minWidth: 0 }}
+              >
+                <Input
+                  type="date"
+                  value={txFilters.from}
+                  max={txFilters.to || undefined}
+                  onChange={(event) =>
+                    updateTxFilter("from", event.target.value)
+                  }
+                />
+              </Field>
+              <Field
+                label={t("provider.finance.filterTo", "To")}
+                style={{ flex: "1 1 145px", minWidth: 0 }}
+              >
+                <Input
+                  type="date"
+                  value={txFilters.to}
+                  min={txFilters.from || undefined}
+                  onChange={(event) =>
+                    updateTxFilter("to", event.target.value)
+                  }
+                />
+              </Field>
+              <Button
+                variant="secondary"
+                icon={X}
+                disabled={!hasActiveTxFilters}
+                onClick={clearTxFilters}
+              >
+                {t("provider.finance.clearFilters", "Clear filters")}
+              </Button>
+            </div>
+            {txError && (
+              <div style={{ padding: "12px 14px 0" }}>
+                <InlineSectionError
+                  message={txError}
+                  onRetry={() =>
+                    loadTransactions(txMeta.page || 1, txFilters)
+                  }
+                />
+              </div>
+            )}
             {transactions.length === 0 ? (
-              <EmptyState
-                title={t("provider.finance.noTransactions")}
-                text={t("provider.finance.noTransactionsText")}
-              />
+              txLoading ? (
+                <Loading label={t("provider.finance.loadingTransactions", "Loading transactions…")} />
+              ) : txError ? null : (
+                <EmptyState
+                  title={
+                    hasActiveTxFilters
+                      ? t(
+                          "provider.finance.noFilteredTransactions",
+                          "No transactions match these filters",
+                        )
+                      : t("provider.finance.noTransactions")
+                  }
+                  text={
+                    hasActiveTxFilters
+                      ? t(
+                          "provider.finance.noFilteredTransactionsText",
+                          "Try a different status or date range, or clear the filters.",
+                        )
+                      : t("provider.finance.noTransactionsText")
+                  }
+                  action={
+                    hasActiveTxFilters ? (
+                      <Button
+                        variant="secondary"
+                        icon={X}
+                        onClick={clearTxFilters}
+                      >
+                        {t("provider.finance.clearFilters", "Clear filters")}
+                      </Button>
+                    ) : undefined
+                  }
+                />
+              )
             ) : (
               <div style={{ overflowX: "auto" }} className="ga-scroll hidden lg:block">
                 <table
@@ -843,7 +1127,9 @@ export default function Finance() {
                   <Button
                     variant="secondary"
                     disabled={txLoading || txMeta.page <= 1}
-                    onClick={() => loadTransactionsPage(txMeta.page - 1)}
+                    onClick={() =>
+                      loadTransactions(txMeta.page - 1, txFilters)
+                    }
                   >
                     {t("provider.common.previous")}
                   </Button>
@@ -851,7 +1137,9 @@ export default function Finance() {
                     variant="secondary"
                     loading={txLoading}
                     disabled={txMeta.page >= txMeta.totalPages}
-                    onClick={() => loadTransactionsPage(txMeta.page + 1)}
+                    onClick={() =>
+                      loadTransactions(txMeta.page + 1, txFilters)
+                    }
                   >
                     {t("provider.common.next")}
                   </Button>
@@ -865,20 +1153,34 @@ export default function Finance() {
               title={t("provider.finance.withdrawalsTitle")}
               subtitle={t("provider.finance.withdrawalsHint")}
             />
+            {withdrawalError && (
+              <div style={{ padding: "12px 14px 0" }}>
+                <InlineSectionError
+                  message={withdrawalError}
+                  onRetry={() =>
+                    loadWithdrawals(withdrawalMeta.page || 1)
+                  }
+                />
+              </div>
+            )}
             {withdrawals.length === 0 ? (
-              <EmptyState
-                title={t("provider.finance.noWithdrawals")}
-                text={t("provider.finance.noWithdrawalsText")}
-                action={
-                  <Button
-                    icon={ArrowDownToLine}
-                    disabled={!summary?.available || !hasPayoutMethod}
-                    onClick={openWithdraw}
-                  >
-                    {t("provider.finance.withdraw")}
-                  </Button>
-                }
-              />
+              withdrawalLoading ? (
+                <Loading label={t("provider.finance.loadingWithdrawals", "Loading withdrawals…")} />
+              ) : withdrawalError ? null : (
+                <EmptyState
+                  title={t("provider.finance.noWithdrawals")}
+                  text={t("provider.finance.noWithdrawalsText")}
+                  action={
+                    <Button
+                      icon={ArrowDownToLine}
+                      disabled={!canWithdraw}
+                      onClick={openWithdraw}
+                    >
+                      {t("provider.finance.withdraw")}
+                    </Button>
+                  }
+                />
+              )
             ) : (
               <>
               <div style={{ overflowX: "auto" }} className="ga-scroll hidden lg:block">
@@ -925,9 +1227,31 @@ export default function Finance() {
                             borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                             fontFamily: "monospace",
                             fontSize: "11px",
+                            maxWidth: "260px",
+                            overflowWrap: "anywhere",
                           }}
                         >
-                          {withdrawal.reference || "—"}
+                          <div>{withdrawal.reference || "—"}</div>
+                          {withdrawal.payoutReference && (
+                            <div style={{ color: C.muted, marginTop: "4px", fontFamily: "inherit" }}>
+                              <span style={{ fontWeight: 600 }}>
+                                {t(
+                                  "provider.finance.payoutReference",
+                                  "Payout reference",
+                                )}
+                                :
+                              </span>{" "}
+                              {withdrawal.payoutReference}
+                            </div>
+                          )}
+                          {withdrawal.adminNote && (
+                            <div style={{ color: C.muted, marginTop: "4px", fontFamily: "inherit", whiteSpace: "pre-wrap" }}>
+                              <span style={{ fontWeight: 600 }}>
+                                {t("provider.finance.adminNote", "Admin note")}:
+                              </span>{" "}
+                              {withdrawal.adminNote}
+                            </div>
+                          )}
                         </td>
                         <td
                           style={{
@@ -1005,6 +1329,26 @@ export default function Finance() {
                         <div style={{ fontSize: "11.5px", color: C.muted, marginTop: "3px", wordBreak: "break-word" }}>
                           {withdrawal.destination}
                         </div>
+                        {withdrawal.payoutReference && (
+                          <div style={{ fontSize: "11px", color: C.muted, marginTop: "4px", overflowWrap: "anywhere" }}>
+                            <span style={{ fontWeight: 600 }}>
+                              {t(
+                                "provider.finance.payoutReference",
+                                "Payout reference",
+                              )}
+                              :
+                            </span>{" "}
+                            {withdrawal.payoutReference}
+                          </div>
+                        )}
+                        {withdrawal.adminNote && (
+                          <div style={{ fontSize: "11px", color: C.muted, marginTop: "4px", overflowWrap: "anywhere", whiteSpace: "pre-wrap" }}>
+                            <span style={{ fontWeight: 600 }}>
+                              {t("provider.finance.adminNote", "Admin note")}:
+                            </span>{" "}
+                            {withdrawal.adminNote}
+                          </div>
+                        )}
                       </div>
                       <Badge tone={withdrawalTone[withdrawal.status] || "gray"}>
                         {t(statusKey(withdrawal.status))}
@@ -1036,10 +1380,10 @@ export default function Finance() {
                 pages={withdrawalMeta.totalPages || 1}
                 loading={withdrawalLoading}
                 onPrevious={() =>
-                  loadWithdrawalsPage(Math.max((withdrawalMeta.page || 1) - 1, 1))
+                  loadWithdrawals(Math.max((withdrawalMeta.page || 1) - 1, 1))
                 }
                 onNext={() =>
-                  loadWithdrawalsPage((withdrawalMeta.page || 1) + 1)
+                  loadWithdrawals((withdrawalMeta.page || 1) + 1)
                 }
               />
               </>

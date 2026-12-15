@@ -55,13 +55,29 @@ const TABS = [
   { value: "refunded", labelKey: "provider.status.refunded" },
 ];
 
-// Lets other pages deep-link into a filtered view, e.g.
-// /dashboard/orders?status=pending_acceptance.
+// The selected tab and the URL query stay in two-way sync. Existing deep
+// links such as /dashboard/orders?status=pending_acceptance still work, and
+// tab changes write the same status values back to the URL.
 const TAB_FOR_STATUS = {
+  all: "all",
   active: "active",
   pending_acceptance: "pending",
+  pending: "pending",
   pending_completion: "delivered",
+  delivered: "delivered",
   completed: "completed",
+  disputed: "disputed",
+  cancelled: "cancelled",
+  refunded: "refunded",
+};
+
+const STATUS_FOR_TAB = {
+  all: "",
+  active: "active",
+  pending: "pending_acceptance",
+  delivered: "pending_completion",
+  completed: "completed",
+  disputed: "disputed",
   cancelled: "cancelled",
   refunded: "refunded",
 };
@@ -76,6 +92,12 @@ function useDeadlineNow(active = true) {
   return now;
 }
 
+function isDeadlineExpired(deadline, now) {
+  if (!deadline) return false;
+  const time = new Date(deadline).getTime();
+  return !Number.isNaN(time) && time <= now;
+}
+
 function acceptanceCountdown(deadline, t, now) {
   if (!deadline) return "";
   const time = new Date(deadline).getTime();
@@ -83,8 +105,8 @@ function acceptanceCountdown(deadline, t, now) {
   const ms = time - now;
   if (ms <= 0) {
     return t(
-      "provider.orders.acceptExpired",
-      "The acceptance window has passed — the order may be cancelled automatically.",
+      "provider.orders.acceptExpiredCopy",
+      "The acceptance window has passed — this order can no longer be accepted or declined.",
     );
   }
   const totalMinutes = Math.floor(ms / 60000);
@@ -113,12 +135,11 @@ function acceptanceCountdown(deadline, t, now) {
   });
 }
 
-function Countdown({ deadline }) {
+function Countdown({ deadline, now }) {
   const t = useT();
-  const now = useDeadlineNow(Boolean(deadline));
   const text = acceptanceCountdown(deadline, t, now);
   if (!text) return null;
-  const expired = new Date(deadline).getTime() <= now;
+  const expired = isDeadlineExpired(deadline, now);
   return (
     <span
       style={{
@@ -166,13 +187,20 @@ export default function Orders() {
   const t = useT();
   const { snack, showSnack } = useSnack();
   const detailMatch = useMatch("/dashboard/orders/:orderId");
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const statusParam = searchParams.get("status") || "";
-  const [tab, setTab] = useState(() => TAB_FOR_STATUS[statusParam] || "all");
+  const tab = TAB_FOR_STATUS[statusParam] || "all";
+  const now = useDeadlineNow(true);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [orders, setOrders] = useState([]);
-  const [meta, setMeta] = useState({ page: 1, totalPages: 1, total: 0 });
+  const [meta, setMeta] = useState({
+    page: 1,
+    totalPages: 1,
+    total: 0,
+    counts: null,
+  });
+  const [counts, setCounts] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [actionOrder, setActionOrder] = useState(null);
@@ -189,10 +217,21 @@ export default function Orders() {
   const [dialogWorking, setDialogWorking] = useState(false);
   const loadRequestRef = useRef(0);
 
-  useEffect(() => {
-    const nextTab = TAB_FOR_STATUS[statusParam];
-    if (nextTab) setTab(nextTab);
-  }, [statusParam]);
+  const changeTab = useCallback(
+    (nextTab) => {
+      const nextStatus = STATUS_FOR_TAB[nextTab] || "";
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          if (nextStatus) next.set("status", nextStatus);
+          else next.delete("status");
+          return next;
+        },
+        { replace: false },
+      );
+    },
+    [setSearchParams],
+  );
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -219,7 +258,15 @@ export default function Orders() {
         const data = await serviceProviderGetAllOrders(params);
         if (requestId !== loadRequestRef.current) return;
         setOrders(data.data || []);
-        setMeta(data.meta || { page: 1, totalPages: 1, total: 0 });
+        setMeta(
+          data.meta || {
+            page: 1,
+            totalPages: 1,
+            total: 0,
+            counts: null,
+          },
+        );
+        setCounts(data.meta?.counts || data.counts || null);
       } catch (err) {
         if (requestId !== loadRequestRef.current) return;
         setError(errorText(err, t));
@@ -360,35 +407,59 @@ export default function Orders() {
         ? `/dashboard/messages?with=${encodeURIComponent(order.client.email)}`
         : "/dashboard/messages";
 
-  const renderOrderActions = (order) => (
-    <div style={{ display: "flex", gap: "5px", flexWrap: "wrap" }}>
-      {order.status === "pending_acceptance" && (
-        <>
-          <Button
-            variant="primary"
-            icon={Check}
-            loading={busyId === order.orderId}
-            onClick={() => acceptOrder(order)}
-            style={{ padding: "5px 9px", fontSize: "11px" }}
-          >
-            {t("provider.orders.accept", "Accept order")}
-          </Button>
-          <Button
-            variant="danger"
-            icon={XCircle}
-            onClick={() => {
-              setDeclineTarget(order);
-              setDeclineReason("");
-              setDeclineError("");
-            }}
-            style={{ padding: "5px 9px", fontSize: "11px" }}
-          >
-            {t("provider.orders.decline", "Decline")}
-          </Button>
-        </>
-      )}
-      {order.cancellationRequestedBy === "client" &&
-        ["pending_acceptance", "active"].includes(order.status) && (
+  const renderOrderActions = (order) => {
+    const cancellationRequestedByClient =
+      order.cancellationRequestedBy === "client" &&
+      ["pending_acceptance", "active"].includes(order.status);
+    const acceptanceExpired =
+      order.status === "pending_acceptance" &&
+      isDeadlineExpired(order.acceptanceDeadline, now);
+    const canCancelProactively =
+      order.status === "active" && !cancellationRequestedByClient;
+    return (
+      <div style={{ display: "flex", gap: "5px", flexWrap: "wrap" }}>
+        {order.status === "pending_acceptance" &&
+          (acceptanceExpired ? (
+            <span
+              role="status"
+              style={{
+                fontSize: "11px",
+                fontWeight: 600,
+                color: C.red,
+                lineHeight: 1.45,
+              }}
+            >
+              {t(
+                "provider.orders.acceptExpiredAction",
+                "Acceptance window expired",
+              )}
+            </span>
+          ) : (
+            <>
+              <Button
+                variant="primary"
+                icon={Check}
+                loading={busyId === order.orderId}
+                onClick={() => acceptOrder(order)}
+                style={{ padding: "5px 9px", fontSize: "11px" }}
+              >
+                {t("provider.orders.accept", "Accept order")}
+              </Button>
+              <Button
+                variant="danger"
+                icon={XCircle}
+                onClick={() => {
+                  setDeclineTarget(order);
+                  setDeclineReason("");
+                  setDeclineError("");
+                }}
+                style={{ padding: "5px 9px", fontSize: "11px" }}
+              >
+                {t("provider.orders.decline", "Decline")}
+              </Button>
+            </>
+          ))}
+        {cancellationRequestedByClient && (
           <Button
             variant="danger"
             icon={Ban}
@@ -400,6 +471,20 @@ export default function Orders() {
             style={{ padding: "5px 9px", fontSize: "11px" }}
           >
             {t("provider.orders.agreeCancel", "Agree to cancel")}
+          </Button>
+        )}
+        {canCancelProactively && (
+          <Button
+            variant="danger"
+            icon={Ban}
+            onClick={() => {
+              setCancelTarget(order);
+              setCancelReason("");
+              setCancelError("");
+            }}
+            style={{ padding: "5px 9px", fontSize: "11px" }}
+          >
+            {t("provider.orders.cancelOrder", "Cancel order")}
           </Button>
         )}
       {order.status === "active" && (
@@ -442,8 +527,9 @@ export default function Orders() {
           {t("provider.common.chat")}
         </Button>
       </Link>
-    </div>
-  );
+      </div>
+    );
+  };
 
   if (detailMatch) return <Outlet />;
 
@@ -467,9 +553,16 @@ export default function Orders() {
       <ErrorBox>{error}</ErrorBox>
 
       <Tabs
-        items={TABS.map((item) => ({ ...item, label: t(item.labelKey) }))}
+        items={TABS.map((item) => ({
+          ...item,
+          label: t(item.labelKey),
+          count:
+            counts && counts[item.value] !== undefined
+              ? counts[item.value]
+              : undefined,
+        }))}
         value={tab}
-        onChange={setTab}
+        onChange={changeTab}
       />
 
       <Card>
@@ -663,7 +756,7 @@ export default function Orders() {
                         >
                           <Badge tone={st.tone}>{t(st.labelKey)}</Badge>
                           {order.status === "pending_acceptance" && (
-                            <Countdown deadline={order.acceptanceDeadline} />
+                            <Countdown deadline={order.acceptanceDeadline} now={now} />
                           )}
                           {order.status === "active" && order.dueAt && (
                             <span
@@ -776,7 +869,25 @@ export default function Orders() {
                       </div>
                       {order.status === "pending_acceptance" && (
                         <div style={{ marginTop: "5px" }}>
-                          <Countdown deadline={order.acceptanceDeadline} />
+                          <Countdown deadline={order.acceptanceDeadline} now={now} />
+                        </div>
+                      )}
+                      {order.status === "active" && order.dueAt && (
+                        <div style={{ marginTop: "5px", fontSize: "11px", color: C.muted }}>
+                          {t(
+                            "provider.orders.completeBy",
+                            "Complete by {date}",
+                            { date: formatDate(order.dueAt) },
+                          )}
+                        </div>
+                      )}
+                      {order.status === "pending_completion" && order.reviewEndsAt && (
+                        <div style={{ marginTop: "5px", fontSize: "11px", color: C.muted }}>
+                          {t(
+                            "provider.orders.reviewEnds",
+                            "Client review ends {date}",
+                            { date: formatDate(order.reviewEndsAt) },
+                          )}
                         </div>
                       )}
                       {order.cancellationRequestedBy === "client" &&
@@ -967,24 +1078,47 @@ export default function Orders() {
       <Modal
         open={Boolean(cancelTarget)}
         onClose={() => setCancelTarget(null)}
-        title={t("provider.orders.cancelTitle", "Agree to cancel this order?")}
-        subtitle={t(
-          "provider.orders.cancelSubtitle",
-          "The client asked to cancel. Confirming refunds the escrow and closes the order.",
-        )}
+        title={
+          cancelTarget?.cancellationRequestedBy === "client"
+            ? t("provider.orders.cancelTitle", "Agree to cancel this order?")
+            : t("provider.orders.cancelOwnTitle", "Cancel this order?")
+        }
+        subtitle={
+          cancelTarget?.cancellationRequestedBy === "client"
+            ? t(
+                "provider.orders.cancelSubtitle",
+                "The client asked to cancel. Confirming refunds the escrow and closes the order.",
+              )
+            : t(
+                "provider.orders.cancelOwnSubtitle",
+                "The client is refunded in full. Tell them why by adding a note for the record.",
+              )
+        }
         width={480}
       >
         <ErrorBox>{cancelError}</ErrorBox>
         <div style={{ fontSize: "12.5px", color: C.muted, lineHeight: 1.6 }}>
-          {t(
-            "provider.orders.cancelIntro",
-            "{client} asked to cancel {service}. You can add a short note for the record.",
-            {
-              service:
-                cancelTarget?.serviceTitle || t("provider.common.service"),
-              client: cancelTarget?.client?.name || t("provider.common.theClient"),
-            },
-          )}
+          {cancelTarget?.cancellationRequestedBy === "client"
+            ? t(
+                "provider.orders.cancelIntro",
+                "{client} asked to cancel {service}. You can add a short note for the record.",
+                {
+                  service:
+                    cancelTarget?.serviceTitle || t("provider.common.service"),
+                  client:
+                    cancelTarget?.client?.name || t("provider.common.theClient"),
+                },
+              )
+            : t(
+                "provider.orders.cancelOwnIntro",
+                "Cancelling {service} for {client} closes the order and returns the escrow to the client.",
+                {
+                  service:
+                    cancelTarget?.serviceTitle || t("provider.common.service"),
+                  client:
+                    cancelTarget?.client?.name || t("provider.common.theClient"),
+                },
+              )}
         </div>
         {cancelTarget?.cancellationReason && (
           <div
@@ -1034,10 +1168,12 @@ export default function Orders() {
             loading={dialogWorking}
             onClick={submitCancel}
           >
-            {t(
-              "provider.orders.agreeCancelRefund",
-              "Agree to cancel and refund",
-            )}
+            {cancelTarget?.cancellationRequestedBy === "client"
+              ? t(
+                  "provider.orders.agreeCancelRefund",
+                  "Agree to cancel and refund",
+                )
+              : t("provider.orders.cancelOwnConfirm", "Cancel order and refund")}
           </Button>
         </div>
       </Modal>

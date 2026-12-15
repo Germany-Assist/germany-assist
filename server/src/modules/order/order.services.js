@@ -34,6 +34,34 @@ function acceptanceDeadline(now = new Date()) {
   return addDays(now, ACCEPTANCE_WINDOW_DAYS);
 }
 
+export function isAcceptanceWindowExpired(order, now = new Date()) {
+  if (!order) return false;
+  const deadline = order.acceptanceDeadline
+    ? new Date(order.acceptanceDeadline)
+    : null;
+  if (deadline && !Number.isNaN(deadline.getTime())) {
+    return deadline.getTime() <= now.getTime();
+  }
+  // Legacy rows created before acceptanceDeadline existed follow the same
+  // 3-day window used by the expiry cron.
+  if (order.createdAt) {
+    const legacyDeadline = addDays(order.createdAt, ACCEPTANCE_WINDOW_DAYS);
+    return legacyDeadline.getTime() <= now.getTime();
+  }
+  return false;
+}
+
+function assertAcceptanceWindowOpen(order) {
+  if (isAcceptanceWindowExpired(order)) {
+    throw new AppError(
+      409,
+      "The acceptance window for this order has passed",
+      true,
+      "Acceptance deadline passed",
+    );
+  }
+}
+
 /**
  * Webhook orders queue this event from the Stripe processor. Free and fully
  * credit-funded orders never reach Stripe, so they must queue it here or the
@@ -404,6 +432,7 @@ export async function acceptOrder({ orderId, auth, user }) {
         "Order not pending acceptance",
       );
     }
+    assertAcceptanceWindowOpen(order);
     const oldValue = order.toJSON();
     await order.update(
       { status: "active", acceptedAt: new Date() },
@@ -514,6 +543,7 @@ export async function declineOrder({ orderId, auth, user, reason }) {
         "Order not pending acceptance",
       );
     }
+    assertAcceptanceWindowOpen(order);
     const oldValue = order.toJSON();
     await order.update(
       {
