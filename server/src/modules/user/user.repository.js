@@ -126,7 +126,16 @@ export const adminListUsers = async ({
 export const getBusinessReps = async (relatedId) => {
   const reps = await db.User.findAll({
     attributes: { exclude: ["password"] },
-    include: { model: db.UserRole, where: { relatedId } },
+    include: {
+      model: db.UserRole,
+      required: true,
+      where: {
+        relatedId,
+        relatedType: "ServiceProvider",
+        role: "service_provider_rep",
+        isActive: true,
+      },
+    },
   });
   return reps;
 };

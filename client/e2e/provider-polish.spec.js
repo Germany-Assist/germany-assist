@@ -85,124 +85,182 @@ test("provider withdrawal cancellation requires confirmation and keeps errors in
   await expect(errorDialog).toBeVisible();
 });
 
-test("provider client link, code and revoke actions require confirmation", async ({
+test("provider team regenerate, revoke and remove actions require confirmation", async ({
   page,
 }) => {
   await installApiMocks(page, { role: "provider" });
   const calls = [];
   let failRevoke = false;
-  await page.route("**/api/clients/provider/**", (route) => {
+  await page.route("**/api/team/**", (route) => {
     const request = route.request();
     const url = new URL(request.url());
     const path = url.pathname;
-    if (path.endsWith("/link/regenerate") && request.method() === "POST") {
-      calls.push("link");
+    if (
+      path.endsWith("/invites/inv_pending_1/regenerate") &&
+      request.method() === "POST"
+    ) {
+      calls.push("regenerate");
       return json(route, {
-        id: "inv_personal",
-        code: "newcode",
-        link: "https://germany-assist.com/join/newcode",
+        data: {
+          id: "inv_pending_1",
+          email: "pending.staff@example.com",
+          accessLevel: "operations",
+          status: "pending",
+          link: "https://germany-assist.com/join/team/newtoken",
+        },
+        link: "https://germany-assist.com/join/team/newtoken",
       });
     }
     if (
-      /\/invites\/[^/]+\/regenerate$/.test(path) &&
-      request.method() === "POST"
+      path.endsWith("/invites/inv_pending_1") &&
+      request.method() === "DELETE"
     ) {
-      calls.push("newCode");
-      return json(route, {
-        id: "cinv_1",
-        email: "pending.client@example.com",
-        status: "pending",
-        link: "https://germany-assist.com/join/newcode",
-        createdAt: new Date().toISOString(),
-      });
-    }
-    if (/\/invites\/[^/]+$/.test(path) && request.method() === "DELETE") {
       calls.push("revoke");
       if (failRevoke) {
         return json(route, { message: "Invite service unavailable" }, 500);
       }
-      return json(route, { success: true });
+      return route.fallback();
+    }
+    if (path.endsWith("/members/mem_jonas") && request.method() === "DELETE") {
+      calls.push("remove");
+      return route.fallback();
     }
     return route.fallback();
   });
 
-  await page.goto("/dashboard/clients");
+  await page.goto("/dashboard/team");
+  await page.getByRole("button", { name: /^invitations \(/i }).click();
+  await expect(page.getByText("pending.staff@example.com")).toBeVisible();
 
-  await page.getByRole("button", { name: /new link/i }).click();
+  await page.getByRole("button", { name: /^new link$/i }).click();
   let dialog = page.getByRole("dialog");
-  await expect(dialog.getByText(/replace your signup link/i)).toBeVisible();
-  await dialog.getByRole("button", { name: /keep it/i }).click();
+  await expect(
+    dialog.getByText(/generate a new link for pending\.staff@example\.com/i),
+  ).toBeVisible();
+  await dialog.getByRole("button", { name: /^keep$/i }).click();
+  await expect(dialog).toHaveCount(0);
   expect(calls).toEqual([]);
 
-  await page.getByRole("button", { name: /new link/i }).click();
+  await page.getByRole("button", { name: /^new link$/i }).click();
   dialog = page.getByRole("dialog");
-  await dialog.getByRole("button", { name: /replace link/i }).click();
-  await expect.poll(() => calls).toContain("link");
-
-  await page.getByRole("button", { name: /^new code$/i }).click();
-  dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: /send new link/i }).click();
+  await expect.poll(() => calls).toContain("regenerate");
+  const resultDialog = page.getByRole("dialog");
+  await expect(resultDialog.getByText(/invitation sent/i)).toBeVisible();
   await expect(
-    dialog.getByText(/create a new code for pending\.client@example\.com/i),
-  ).toBeVisible();
-  await dialog.getByRole("button", { name: /create new code/i }).click();
-  await expect.poll(() => calls).toContain("newCode");
-
-  await page.getByRole("button", { name: /^revoke$/i }).click();
-  dialog = page.getByRole("dialog");
-  await expect(dialog.getByText(/revoke the invite/i)).toBeVisible();
-  await dialog.getByRole("button", { name: /revoke invite/i }).click();
-  await expect.poll(() => calls).toContain("revoke");
+    resultDialog.getByLabel(/one-time invitation link/i),
+  ).toHaveValue("https://germany-assist.com/join/team/newtoken");
+  await resultDialog.getByRole("button", { name: /^done$/i }).click();
+  await expect(resultDialog).toHaveCount(0);
 
   failRevoke = true;
   await page.getByRole("button", { name: /^revoke$/i }).click();
   dialog = page.getByRole("dialog");
-  await dialog.getByRole("button", { name: /revoke invite/i }).click();
+  await expect(
+    dialog.getByText(/revoke the invitation for pending\.staff@example\.com/i),
+  ).toBeVisible();
+  await dialog.getByRole("button", { name: /revoke invitation/i }).click();
   await expect(dialog.getByRole("alert")).toContainText(
     /invite service unavailable/i,
   );
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: /^keep$/i }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(calls.filter((call) => call === "revoke")).toHaveLength(1);
+
+  failRevoke = false;
+  await page.getByRole("button", { name: /^revoke$/i }).click();
+  dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: /revoke invitation/i }).click();
+  await expect.poll(() => calls.filter((call) => call === "revoke")).toHaveLength(2);
+  await expect(page.getByText(/^revoked$/i)).toBeVisible();
+  await expect(page.getByRole("button", { name: /^revoke$/i })).toHaveCount(0);
+
+  await page.getByRole("button", { name: /^members \(/i }).click();
+  const removeButton = page.getByRole("button", { name: /^remove$/i });
+  await expect(removeButton).toHaveCount(1);
+  await removeButton.click();
+  dialog = page.getByRole("dialog");
+  await expect(dialog.getByText(/remove jonas rep\?/i)).toBeVisible();
+  await expect(dialog.getByText(/jonas\.rep@example\.com/i)).toBeVisible();
+  await dialog.getByRole("button", { name: /^keep$/i }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(calls).not.toContain("remove");
+
+  await removeButton.click();
+  dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: /remove member/i }).click();
+  await expect.poll(() => calls).toContain("remove");
+  await expect(page.getByText("Jonas Rep", { exact: true })).toHaveCount(0);
 });
 
 test("provider lists request server pages and search filters", async ({
   page,
 }) => {
   await installApiMocks(page, { role: "provider" });
-  const clientPages = [];
+  const teamPages = [];
   const serviceQueries = [];
   let eventPage = "1";
   let notificationPage = "1";
 
-  await page.route("**/api/clients/provider/invites**", (route) => {
-    const url = new URL(route.request().url());
+  await page.route("**/api/team**", (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (request.method() !== "GET" || url.pathname !== "/api/team") {
+      return route.fallback();
+    }
     const requested = Number(url.searchParams.get("page")) || 1;
-    clientPages.push(requested);
+    teamPages.push(requested);
     return json(route, {
-      data: [
+      provider: {
+        id: 7,
+        name: "Pia Provider",
+        type: "company",
+        isVerified: true,
+      },
+      canInviteTeam: true,
+      members: [
         {
-          id: `cinv_${requested}`,
-          email: `page${requested}@example.com`,
-          status: "pending",
-          link: `https://germany-assist.com/join/page${requested}`,
-          createdAt: new Date().toISOString(),
+          id: "mem_owner",
+          firstName: "Pia",
+          lastName: "Provider",
+          name: "Pia Provider",
+          email: "provider@example.com",
+          role: "service_provider_root",
+          isOwner: true,
+          isActive: true,
+          accessLevel: "owner",
+          financeAccess: true,
+          joinedAt: "2026-01-15T09:00:00.000Z",
+          deactivatedAt: null,
         },
       ],
-      stats: {
-        total: 0,
-        accepted: 0,
-        pending: 2,
-        thisMonth: 2,
-        revoked: 0,
-        all: 2,
-      },
+      invites: [
+        {
+          id: `inv_page_${requested}`,
+          email: `page${requested}@example.com`,
+          accessLevel: "operations",
+          status: "pending",
+          expiresAt: new Date(Date.now() + 5 * 864e5).toISOString(),
+          lastSentAt: new Date().toISOString(),
+          createdAt: new Date().toISOString(),
+          acceptedAt: null,
+          invitedBy: { name: "Pia Provider", email: "provider@example.com" },
+          acceptedBy: null,
+        },
+      ],
       meta: { page: requested, limit: 20, total: 2, totalPages: 2 },
+      stats: { members: 0, pendingInvites: 2, financeMembers: 0 },
     });
   });
 
-  await page.goto("/dashboard/clients");
+  await page.goto("/dashboard/team");
+  await page.getByRole("button", { name: /^invitations \(/i }).click();
   await expect(page.getByText("page1@example.com").first()).toBeVisible();
   await page.getByRole("button", { name: /^next$/i }).click();
   await expect(page.getByText("page2@example.com").first()).toBeVisible();
   await expect(page.getByText(/page 2 of 2/i)).toBeVisible();
-  expect(clientPages).toContain(2);
+  expect(teamPages).toContain(2);
 
   await page.route("**/api/service/provider/services**", (route) => {
     const request = route.request();

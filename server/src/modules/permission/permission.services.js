@@ -25,36 +25,50 @@ const userAndPermission = async (id, resource, action) => {
   return false;
 };
 
-const adjustPermission = async (userId, action, resource, effect) => {
+const adjustPermission = async (userId, action, resource, effect, t) => {
+  const options = t ? { transaction: t } : {};
   const permission = await db.Permission.findOne({
     where: { action, resource },
+    ...options,
   });
   if (!permission)
     throw new AppError(404, "no permission found", true, "not found");
   if (effect === "revoke") {
-    const revokePermission = await db.UserPermission.destroy({
+    await db.UserPermission.destroy({
       where: {
         userId: userId,
         permissionId: permission.id,
       },
+      ...options,
     });
   } else if (effect === "assign") {
-    const assignPermission = await db.UserPermission.create({
-      userId: userId,
-      permissionId: permission.id,
+    await db.UserPermission.findOrCreate({
+      where: {
+        userId: userId,
+        permissionId: permission.id,
+      },
+      ...options,
     });
   }
+  return permission;
 };
 
-const initPermissions = async (userId, template, t) => {
+const resolvePermissionRows = async (template, t) => {
+  const extra = template || [];
+  if (extra.length < 1) {
+    throw new AppError(
+      500,
+      "failed to find permissions",
+      false,
+      "failed to find permissions",
+    );
+  }
   const permissionsIds = await db.Permission.findAll({
     where: {
-      [Op.or]: template,
+      [Op.or]: extra,
     },
     attributes: ["id"],
-  });
-  const permissions = permissionsIds.map((i) => {
-    return { userId: userId, permissionId: i.id };
+    transaction: t,
   });
   if (!permissionsIds || permissionsIds.length < 1)
     throw new AppError(
@@ -63,6 +77,14 @@ const initPermissions = async (userId, template, t) => {
       false,
       "failed to find permissions",
     );
+  return permissionsIds;
+};
+
+const initPermissions = async (userId, template, t) => {
+  const permissionsIds = await resolvePermissionRows(template, t);
+  const permissions = permissionsIds.map((i) => {
+    return { userId: userId, permissionId: i.id };
+  });
   const rules = await db.UserPermission.bulkCreate(permissions, {
     transaction: t,
   });
@@ -73,6 +95,26 @@ const initPermissions = async (userId, template, t) => {
       false,
       "failed to create permissions",
     );
+  return true;
+};
+
+/**
+ * Replace a user's permissions with a role template plus optional extras.
+ * Used when a team member is created, reactivated or re-invited so old grants
+ * (for example finance access from a previous invitation) never linger.
+ */
+const replacePermissions = async (userId, template, t, { extras = [] } = {}) => {
+  await db.UserPermission.destroy({
+    where: { userId },
+    transaction: t,
+  });
+  const combined = [...(template || []), ...(extras || [])];
+  const permissionRows = await resolvePermissionRows(combined, t);
+  const uniqueIds = [...new Set(permissionRows.map((row) => row.id))];
+  await db.UserPermission.bulkCreate(
+    uniqueIds.map((permissionId) => ({ userId, permissionId })),
+    { transaction: t },
+  );
   return true;
 };
 async function getUserPermissions(id) {
@@ -92,6 +134,7 @@ async function getUserPermissions(id) {
 }
 const permissionServices = {
   initPermissions,
+  replacePermissions,
   adjustPermission,
   userAndPermission,
   getUserPermissions,

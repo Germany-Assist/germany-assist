@@ -2,6 +2,7 @@ import { sequelize } from "../../configs/database.js";
 import db from "../index.js";
 import bcryptUtil from "../../utils/bcrypt.util.js";
 import { v4 as uuidv4 } from "uuid";
+import crypto from "crypto";
 import { Op } from "sequelize";
 import { roleTemplates } from "../templates.js";
 
@@ -1598,47 +1599,67 @@ export default async function seedDevAccounts() {
     else await db.ProviderEvent.create(values);
   }
 
-  // Personal signup link, a pending email invite and an accepted client invite.
-  const inviteDefs = [
+  // Provider team: the Berlin account is a company with an active operations
+  // representative (provider.rep@germanyassist.dev) and one pending staff
+  // invitation for manual join-page testing. The raw demo token is intentionally
+  // documented only in development seeds; production creates random tokens.
+  const demoTeamToken = "d".repeat(64);
+  const demoTeamTokenHash = crypto
+    .createHash("sha256")
+    .update(demoTeamToken)
+    .digest("hex");
+  const teamInviteDefs = [
     {
-      email: null,
-      code: "devlink01",
+      email: "new.staff@germanyassist.dev",
+      accessLevel: "operations",
+      tokenHash: demoTeamTokenHash,
       status: "pending",
-      invitedUserId: null,
-      acceptedAt: null,
     },
     {
-      email: "invited.client@example.com",
-      code: "devinvite1",
+      email: "finance.staff@germanyassist.dev",
+      accessLevel: "operations_finance",
+      tokenHash: crypto
+        .createHash("sha256")
+        .update("d".repeat(63) + "f")
+        .digest("hex"),
       status: "pending",
-      invitedUserId: null,
-      acceptedAt: null,
-    },
-    {
-      email: client.email,
-      code: "devaccepted1",
-      status: "accepted",
-      invitedUserId: client.id,
-      acceptedAt: new Date(Date.now() - 5 * DAY),
-    },
-    {
-      email: accounts.student.email,
-      code: "devaccepted2",
-      status: "accepted",
-      invitedUserId: accounts.student.id,
-      acceptedAt: new Date(Date.now() - 3 * DAY),
     },
   ];
-  for (const def of inviteDefs) {
-    const [invite] = await db.ClientInvite.findOrCreate({
-      where: { serviceProviderId: provider.id, email: def.email },
-      defaults: { serviceProviderId: provider.id, ...def },
+  for (const def of teamInviteDefs) {
+    const [invite, created] = await db.ProviderTeamInvite.findOrCreate({
+      where: {
+        serviceProviderId: provider.id,
+        email: def.email,
+        status: "pending",
+      },
+      defaults: {
+        serviceProviderId: provider.id,
+        invitedByUserId: providerUser.id,
+        expiresAt: daysFromNow(7),
+        lastSentAt: new Date(Date.now() - 10 * 60 * 1000),
+        ...def,
+      },
     });
-    await invite.update({
-      code: def.code,
-      status: def.status,
-      invitedUserId: def.invitedUserId,
-      acceptedAt: def.acceptedAt,
+    if (!created) {
+      await invite.update({
+        accessLevel: def.accessLevel,
+        tokenHash: def.tokenHash,
+        status: def.status,
+        expiresAt: daysFromNow(7),
+      });
+    }
+  }
+  // The demo rep must stay operations-only; remove any finance permission that
+  // an earlier manual test granted to this deterministic demo account.
+  const financePermission = await db.Permission.findOne({
+    where: { action: "access", resource: "financial" },
+  });
+  if (financePermission) {
+    await db.UserPermission.destroy({
+      where: {
+        userId: accounts.providerRep.id,
+        permissionId: financePermission.id,
+      },
     });
   }
 
@@ -2133,18 +2154,23 @@ export default async function seedDevAccounts() {
     if (!existing) await db.Notification.create(def);
   }
 
-  const [eventCount, inviteCount, withdrawalCount, settingCount] =
+  const [eventCount, teamInviteCount, withdrawalCount, settingCount] =
     await Promise.all([
       db.ProviderEvent.count({
         where: { createdByUserId: accounts.admin.id },
       }),
-      db.ClientInvite.count({ where: { serviceProviderId: provider.id } }),
+      db.ProviderTeamInvite.count({
+        where: { serviceProviderId: provider.id },
+      }),
       db.Withdrawal.count({ where: { serviceProviderId: provider.id } }),
       db.ProviderSetting.count(),
     ]);
   console.log(
-    `   Portal seeds: ${eventCount} events, ${inviteCount} client invites, ` +
+    `   Portal seeds: ${eventCount} events, ${teamInviteCount} team invites, ` +
       `${withdrawalCount} withdrawals, ${settingCount} settings`,
+  );
+  console.log(
+    `   Team join demo link: /join/team/${demoTeamToken} (new.staff@germanyassist.dev)`,
   );
   console.log(
     `   Marketplace seeds: ${serviceByTitle.size} services, ` +

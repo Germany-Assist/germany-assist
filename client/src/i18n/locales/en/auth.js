@@ -76,7 +76,7 @@ const messages = {
   "auth.quick.freelancerTitle": "Independent Freelancer",
   "auth.quick.freelancerDesc":
     "I am a self-employed professional providing services directly to clients. Whether I am a tutor, translator, or consultant, I rely on my personal expertise and certifications to deliver high-quality support.",
-  "auth.quick.companyTitle": "Registered Company",
+  "auth.quick.companyTitle": "Company, school or organisation",
   "auth.quick.companyDesc":
     "We are an official business or a licensed organization. We operate as a professional team with a registered trade license to provide various services at a corporate or agency level.",
   "auth.quick.match": "Perfect match found",
@@ -90,7 +90,7 @@ const messages = {
     "Earn verified professional badges, reach thousands of motivated candidates, and grow your solo practice on the platform.",
   "auth.quick.companyRole": "Service Provider - Company",
   "auth.quick.companyRoleDesc":
-    "Register your organisation, upload your credentials, and connect with clients looking for certified agencies and language schools.",
+    "Register your organisation or language school, upload your credentials, invite your team from the Team page, and connect with clients looking for certified agencies and schools.",
   "auth.quick.tagVisa": "Visa Help",
   "auth.quick.tagLanguage": "Language Course",
   "auth.quick.tagRecognition": "Recognition",

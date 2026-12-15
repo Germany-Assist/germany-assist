@@ -1,4 +1,5 @@
 import serviceServices from "./service.services.js";
+import { getProviderAccess } from "../providerTeam/team.access.js";
 import hashIdUtil from "../../utils/hashId.util.js";
 import authUtils from "../../utils/authorize.util.js";
 import { sequelize } from "../../configs/database.js";
@@ -64,6 +65,16 @@ export async function getServiceProfile(req, res, next) {
     next(error);
   }
 }
+async function canSeeProviderRevenue(auth) {
+  if (
+    !["service_provider_root", "service_provider_rep"].includes(auth.role)
+  ) {
+    return true;
+  }
+  const access = await getProviderAccess(auth.id);
+  return Boolean(access?.flags?.canAccessFinance);
+}
+
 export async function getServiceProfileForAdminAndSP(req, res, next) {
   try {
     await authUtils.checkRoleAndPermission(req.auth, [
@@ -82,6 +93,9 @@ export async function getServiceProfileForAdminAndSP(req, res, next) {
     );
     const sanitizedServices =
       await serviceMappers.sanitizeServiceProfile(service);
+    if (isProvider && !(await canSeeProviderRevenue(req.auth))) {
+      delete sanitizedServices.revenue;
+    }
     res.status(200).json(sanitizedServices);
   } catch (error) {
     next(error);
@@ -113,6 +127,11 @@ export async function getAllServicesSP(req, res, next) {
     const sanitizedServices = await serviceMappers.sanitizeServices(
       services.data,
     );
+    if (!(await canSeeProviderRevenue(req.auth))) {
+      sanitizedServices.forEach((item) => {
+        delete item.revenue;
+      });
+    }
     res.status(200).json({ ...services, data: sanitizedServices });
   } catch (error) {
     next(error);

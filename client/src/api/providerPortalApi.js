@@ -98,40 +98,6 @@ export const exportEventRegistrations = async (
   return res.data;
 };
 
-/* ----------------------------- Clients ---------------------------- */
-export const getInviteLink = async () => {
-  const res = await api.get("/clients/provider/link");
-  return res.data;
-};
-export const regenerateInviteLink = async () => {
-  const res = await api.post("/clients/provider/link/regenerate");
-  return res.data;
-};
-export const getClientInvites = async (params = {}) => {
-  const res = await api.get("/clients/provider/invites", { params });
-  return res.data;
-};
-export const sendClientInvites = async (emails) => {
-  const res = await api.post("/clients/provider/invites", { emails });
-  return res.data;
-};
-export const revokeClientInvite = async (id) => {
-  const res = await api.delete(`/clients/provider/invites/${id}`);
-  return res.data;
-};
-export const regenerateClientInvite = async (id) => {
-  const res = await api.post(`/clients/provider/invites/${id}/regenerate`);
-  return res.data;
-};
-export const resolveInvite = async (code) => {
-  const res = await api.get(`/clients/join/${code}`);
-  return res.data;
-};
-export const acceptInvite = async (code) => {
-  const res = await api.post("/clients/accept", { code });
-  return res.data;
-};
-
 /* ----------------------------- Finance ---------------------------- */
 export const getFinanceSummary = async () => {
   const res = await api.get("/payouts/provider/summary");

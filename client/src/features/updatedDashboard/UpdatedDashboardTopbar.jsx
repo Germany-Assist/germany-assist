@@ -20,7 +20,7 @@ const pageTitles = {
   "/dashboard/orders": "home.orders",
   "/dashboard/services": "provider.myServices.title",
   "/dashboard/events": "home.events",
-  "/dashboard/clients": "provider.nav.clients",
+  "/dashboard/team": "provider.nav.team",
   "/dashboard/finance": "home.finance",
   "/dashboard/disputes": "provider.nav.disputes",
   "/dashboard/profile": "provider.nav.profile",

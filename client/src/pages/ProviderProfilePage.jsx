@@ -127,7 +127,7 @@ export default function ProviderProfilePage() {
         await navigator.share({
           title:
             provider?.name ||
-            t("public.join.providerFallback", "Germany Assist provider"),
+            t("public.provider.fallbackName", "Provider"),
           url,
         });
         return;

@@ -46,7 +46,7 @@ daily/weekly digests plus threshold alerts rather than a noisy real-time feed.
 | Finance/service stats | `server/src/modules/dashboard/*` with `analytics:view` permission on finance | Only totals; no funnel, cohort, or geography |
 | Permission | `analytics:view` is already seeded (`permission_seed.js`) | No analytics module uses it |
 | Identity data | `UserProfile.nationality`, `UserProfile.countryOfResidence`, `User.dob`, `UserProfile.dob` | No ISO normalisation, no visitor geography |
-| Attribution | `ClientInvite` / `/join/:code` attributes provider invites | No UTM, referrer, first-touch, or landing-page capture |
+| Attribution | Legacy `ClientInvite` / `/join/:code` attribution was retired with the provider client-invite feature | No UTM, referrer, first-touch, or landing-page capture |
 | Product behaviour | Service `views` counter incremented somewhere in service module | No pageviews, sessions, search, or scroll/dwell |
 | Guided paths | Progress stored in `localStorage` only (`features/paths/pathProgress.js`) | Not measurable server-side; guests and users are invisible |
 | Notifications | `Notification` model supports `isAdmin`, `type`, `metadata`; Resend email + BullMQ + cron exist | No scheduled digest or threshold alerting |
@@ -213,10 +213,11 @@ Track registrations as a flow, not a count:
 4. **Cohorts** — signup month × country (and × channel), with D7/D30/D90
    activation and retention. This is the single most useful table for judging
    whether growth is real.
-5. **Attribution** — first-touch and last-touch UTM, referrer, landing page,
-   provider invite code (`ClientInvite`), and path hand-off
-   (`ga:pending-path`). Store the winning attribution on the user record at
-   signup and keep the raw touch in events.
+5. **Attribution** — first-touch and last-touch UTM, referrer, landing page
+   and path hand-off (`ga:pending-path`). Store the winning attribution on the
+   user record at signup and keep the raw touch in events. Provider staff
+   invitations use `/join/team/:token`; provider–client referral attribution
+   (`ClientInvite`) is retired and historical rows remain read-only.
 6. **Time-to-value** — median time from signup to profile complete, to first
    order, and to first completed order, by country and role.
 

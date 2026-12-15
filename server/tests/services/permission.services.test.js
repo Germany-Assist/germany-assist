@@ -52,14 +52,18 @@ describe("testing Permission services", () => {
   test("adjustPermission() should assign permission successfully", async () => {
     const fakePermission = { id: 10 };
     sandbox.stub(db.Permission, "findOne").resolves(fakePermission);
-    const createStub = sandbox.stub(db.UserPermission, "create").resolves({});
+    const createStub = sandbox
+      .stub(db.UserPermission, "findOrCreate")
+      .resolves([{}, false]);
 
     await permissionServices.adjustPermission(1, "create", "order", "assign");
 
     assert.ok(
       createStub.calledOnceWithExactly({
-        userId: 1,
-        permissionId: 10,
+        where: {
+          userId: 1,
+          permissionId: 10,
+        },
       })
     );
   });

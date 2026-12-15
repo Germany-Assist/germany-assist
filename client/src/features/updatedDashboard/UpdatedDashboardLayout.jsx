@@ -1,8 +1,10 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
+import { useProfile } from "../../contexts/ProfileContext";
 import DashboardSidebar from "../dashboard-shell/DashboardSidebar";
-import { providerNavGroups } from "../dashboard-shell/navConfig";
+import { getProviderNavGroups } from "../dashboard-shell/navConfig";
+import { providerFlags } from "../../utils/providerAccess";
 import UpdatedDashboardTopbar from "./UpdatedDashboardTopbar";
 import { useMediaQuery } from "./ui";
 import { useLanguage, useT } from "../../i18n";
@@ -14,6 +16,11 @@ export default function UpdatedDashboardLayout() {
   const t = useT();
   const { language, setLanguage } = useLanguage();
   const { logOut } = useAuth();
+  const { profile } = useProfile();
+  const navGroups = useMemo(
+    () => getProviderNavGroups(providerFlags(profile)),
+    [profile],
+  );
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const isDesktop = useMediaQuery("(min-width: 1024px)");
   const location = useLocation();
@@ -78,7 +85,7 @@ export default function UpdatedDashboardLayout() {
  `}</style>
 
       <DashboardSidebar
-        groups={providerNavGroups}
+        groups={navGroups}
         id="ga-portal-sidebar"
         navLabel={t("provider.portal.navAria")}
         sectionsLabel={t("client.sidebar.sections")}

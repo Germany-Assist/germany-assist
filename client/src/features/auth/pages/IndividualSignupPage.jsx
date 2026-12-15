@@ -95,10 +95,6 @@ const IndividualSignupPage = () => {
 
       fd.set("role", "individual");
       fd.set("subRole", "");
-      const referralCode =
-        new URLSearchParams(window.location.search).get("ref") ||
-        localStorage.getItem("ga_referral_code");
-      if (referralCode) fd.set("referralCode", referralCode);
 
       const userEmail = fd.get("email");
       setEmail(userEmail);

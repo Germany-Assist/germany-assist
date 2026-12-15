@@ -118,27 +118,50 @@ test("provider can create and archive a course timeline", async ({ page }) => {
   await expect(page.getByText(/timeline archived/i).first()).toBeVisible();
 });
 
-test("provider client invites are link creation, not email sending", async ({ page }) => {
+test("provider team invite sends an email with a one-time join link", async ({
+  page,
+}) => {
   await installApiMocks(page, { role: "provider" });
   await page.goto("/dashboard/clients");
+  await expect(page).toHaveURL(/\/dashboard\/team$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: /^team$/i }),
+  ).toBeVisible();
 
-  await page.getByRole("button", { name: /create invite links/i }).first().click();
+  await page.getByRole("button", { name: /invite team member/i }).first().click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByLabel(/recipient emails/i).fill(
-    "new@example.com existing@example.com",
+  await expect(dialog.getByText(/invite a team member/i)).toBeVisible();
+  await dialog.getByLabel(/work email/i).fill("new.staff@example.com");
+  await expect(
+    dialog.locator('input[type="radio"][value="operations"]'),
+  ).toBeChecked();
+  const inviteRequest = page.waitForRequest(
+    (request) =>
+      request.url().endsWith("/api/team/invites") &&
+      request.method() === "POST",
   );
-  await dialog.getByRole("button", { name: /^create links$/i }).click();
+  await dialog.getByRole("button", { name: /send invitation/i }).click();
+  const request = await inviteRequest;
+  expect(request.postDataJSON()).toEqual({
+    email: "new.staff@example.com",
+    accessLevel: "operations",
+  });
 
   const result = page.getByRole("dialog");
+  await expect(result.getByText(/invitation sent/i)).toBeVisible();
   await expect(
-    result.getByText(/invite links ready/i),
+    result.getByText(
+      /we sent an invitation to new\.staff@example\.com\. access: team member/i,
+    ),
   ).toBeVisible();
-  await expect(result.getByText(/no email is sent automatically/i)).toBeVisible();
-  await expect(result.getByText("new@example.com")).toBeVisible();
-  await expect(result.getByText("existing@example.com")).toBeVisible();
-  await expect(result.getByText(/^new link$/i)).toBeVisible();
-  await expect(result.getByText(/^already existed$/i)).toBeVisible();
-  await expect(page.getByText(/send invites/i)).toHaveCount(0);
+  await expect(
+    result.getByLabel(/one-time invitation link/i),
+  ).toHaveValue(/https:\/\/germany-assist\.com\/join\/team\//);
+  await expect(
+    result.getByRole("button", { name: /copy link/i }),
+  ).toBeVisible();
+  await result.getByRole("button", { name: /^done$/i }).click();
+  await expect(result).toHaveCount(0);
 });
 
 test("settings load failure blocks payout editing", async ({ page }) => {

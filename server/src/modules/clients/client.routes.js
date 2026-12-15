@@ -1,55 +1,19 @@
 import { Router } from "express";
-import jwtUtils from "../../middlewares/jwt.middleware.js";
-import { validateExpress } from "../../middlewares/expressValidator.js";
-import { idHashedParamValidator } from "../../validators/general.validators.js";
-import clientController from "./client.controller.js";
 
 const clientRouter = Router();
 
-/* Provider */
-clientRouter.get(
-  "/provider/link",
-  jwtUtils.authenticateJwt,
-  clientController.getLink,
-);
-clientRouter.post(
-  "/provider/link/regenerate",
-  jwtUtils.authenticateJwt,
-  clientController.regenerateLink,
-);
-clientRouter.get(
-  "/provider/invites",
-  jwtUtils.authenticateJwt,
-  clientController.listInvites,
-);
-clientRouter.post(
-  "/provider/invites",
-  jwtUtils.authenticateJwt,
-  clientController.createInvites,
-);
-clientRouter.post(
-  "/provider/invites/:id/regenerate",
-  jwtUtils.authenticateJwt,
-  idHashedParamValidator,
-  validateExpress,
-  clientController.regenerate,
-);
-clientRouter.delete(
-  "/provider/invites/:id",
-  jwtUtils.authenticateJwt,
-  idHashedParamValidator,
-  validateExpress,
-  clientController.revoke,
-);
-
-/* Client */
-clientRouter.post(
-  "/accept",
-  jwtUtils.authenticateJwt,
-  clientController.accept,
-);
-
-/* Public */
-clientRouter.get("/join/:code", clientController.resolve);
+/**
+ * The provider client-referral links and client invite funnel were retired.
+ * Existing URLs return a truthful 410 instead of reading or writing the
+ * legacy client_invites table. That table is kept read-only for a later data
+ * cleanup after confirming no historical links are needed.
+ */
+clientRouter.use((req, res) => {
+  res.status(410).json({
+    success: false,
+    message:
+      "Client referral links are no longer available. Provider team invitations are managed from Team.",
+  });
+});
 
 export default clientRouter;

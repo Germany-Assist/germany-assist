@@ -55,7 +55,7 @@ export async function assignPermission(req, res, next) {
       targetUserId,
       action,
       resource,
-      "assign"
+      "assign",
     );
     res.status(200).json({
       success: true,
@@ -87,7 +87,7 @@ export async function revokePermission(req, res, next) {
       targetUserId,
       action,
       resource,
-      "revoke"
+      "revoke",
     );
     res.status(200).json({
       success: true,

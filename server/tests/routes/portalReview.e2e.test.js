@@ -655,29 +655,18 @@ describe("Portal review: client workflows", () => {
     assert.equal(repeat.body.registration, undefined);
   });
 
-  it("enforces the invited email address when accepting an invite", async () => {
+  it("returns gone for the retired client invite endpoints", async () => {
     const provider = await createProvider();
-    const invited = await createClient({ email: "invited-ok@portal-review.test" });
-    const stranger = await createClient({ email: "invited-no@portal-review.test" });
     const invites = await request(app)
       .post("/api/clients/provider/invites")
       .set("Authorization", `Bearer ${provider.token}`)
       .send({ emails: ["invited-ok@portal-review.test"] });
-    assert.equal(invites.status, 201);
-    const code = invites.body.data[0].code;
-
-    const wrong = await request(app)
+    assert.equal(invites.status, 410);
+    const accept = await request(app)
       .post("/api/clients/accept")
-      .set("Authorization", `Bearer ${stranger.token}`)
-      .send({ code });
-    assert.equal(wrong.status, 403);
-
-    const ok = await request(app)
-      .post("/api/clients/accept")
-      .set("Authorization", `Bearer ${invited.token}`)
-      .send({ code });
-    assert.equal(ok.status, 200);
-    assert.equal(ok.body.status, "accepted");
+      .set("Authorization", `Bearer ${provider.token}`)
+      .send({ code: "anything" });
+    assert.equal(accept.status, 410);
   });
 });
 
@@ -737,43 +726,43 @@ describe("Portal review: provider list pagination and counts", () => {
     assert.equal(searchList.body.counts.all, 1);
     assert.ok(approvedService.service.id);
 
-    /* Invites: pagination, status filter and global stats */
-    const sent = await request(app)
-      .post("/api/clients/provider/invites")
-      .set("Authorization", `Bearer ${provider.token}`)
-      .send({
-        emails: [
-          "invite-one@portal-review.test",
-          "invite-two@portal-review.test",
-          "invite-three@portal-review.test",
-        ],
-      });
-    assert.equal(sent.status, 201);
+    /* Team invites: pagination, status filter and global stats */
+    const sent = [];
+    for (const email of [
+      "invite-one@portal-review.test",
+      "invite-two@portal-review.test",
+      "invite-three@portal-review.test",
+    ]) {
+      const res = await request(app)
+        .post("/api/team/invites")
+        .set("Authorization", `Bearer ${provider.token}`)
+        .send({ email, accessLevel: "operations" });
+      assert.equal(res.status, 201);
+      sent.push(res.body.data);
+    }
     const revoked = await request(app)
-      .delete(`/api/clients/provider/invites/${sent.body.data[0].id}`)
+      .delete(`/api/team/invites/${sent[0].id}`)
       .set("Authorization", `Bearer ${provider.token}`);
     assert.equal(revoked.status, 200);
 
-    const invites = await request(app)
-      .get("/api/clients/provider/invites")
+    const team = await request(app)
+      .get("/api/team")
       .query({ status: "all", page: 1, limit: 2 })
       .set("Authorization", `Bearer ${provider.token}`);
-    assert.equal(invites.status, 200);
-    assert.equal(invites.body.data.length, 2);
-    assert.equal(invites.body.meta.total, 3);
-    assert.equal(invites.body.meta.totalPages, 2);
-    assert.equal(invites.body.stats.all, 3);
-    assert.equal(invites.body.stats.pending, 2);
-    assert.equal(invites.body.stats.revoked, 1);
+    assert.equal(team.status, 200);
+    assert.equal(team.body.invites.length, 2);
+    assert.equal(team.body.meta.total, 3);
+    assert.equal(team.body.meta.totalPages, 2);
+    assert.equal(team.body.stats.pendingInvites, 2);
 
     const pendingInvites = await request(app)
-      .get("/api/clients/provider/invites")
+      .get("/api/team")
       .query({ status: "pending", page: 1, limit: 20 })
       .set("Authorization", `Bearer ${provider.token}`);
     assert.equal(pendingInvites.status, 200);
-    assert.equal(pendingInvites.body.data.length, 2);
+    assert.equal(pendingInvites.body.invites.length, 2);
     assert.ok(
-      pendingInvites.body.data.every((invite) => invite.status === "pending"),
+      pendingInvites.body.invites.every((invite) => invite.status === "pending"),
     );
 
     /* Disputes: status filter, counts and pagination */

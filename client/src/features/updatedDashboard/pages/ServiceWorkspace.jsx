@@ -26,6 +26,7 @@ import {
 } from "../../../api/serviceProviderApis";
 import ShareSheet from "../../../components/ui/ShareSheet";
 import { useProfile } from "../../../contexts/ProfileContext";
+import { providerFlags } from "../../../utils/providerAccess";
 import TimelineCreateModal from "../TimelineCreateModal";
 import PLACEHOLDER from "../../../assets/placeholders/placeholder.png";
 import { useT } from "../../../i18n";
@@ -105,6 +106,7 @@ const orderStatus = (order) => {
 export default function ServiceWorkspace() {
   const t = useT();
   const { profile } = useProfile();
+  const { canAccessFinance } = providerFlags(profile);
   const { serviceId } = useParams();
   const { snack, showSnack } = useSnack();
   const [service, setService] = useState(null);
@@ -507,13 +509,15 @@ export default function ServiceWorkspace() {
           icon={PackageCheck}
           tone={C.warn}
         />
-        <StatCard
-          label={t("provider.workspace.metricRevenue")}
-          value={money(revenue)}
-          hint={t("provider.workspace.metricRevenueHint")}
-          icon={Briefcase}
-          tone={C.green}
-        />
+        {canAccessFinance && (
+          <StatCard
+            label={t("provider.workspace.metricRevenue")}
+            value={money(revenue)}
+            hint={t("provider.workspace.metricRevenueHint")}
+            icon={Briefcase}
+            tone={C.green}
+          />
+        )}
         <StatCard
           label={t("provider.workspace.metricRating")}
           value={rating ? rating.toFixed(1) : "—"}

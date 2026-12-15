@@ -1,4 +1,5 @@
-import { lazy } from "react";
+import { createElement, lazy } from "react";
+import { Navigate } from "react-router-dom";
 import {
   LayoutDashboard,
   Users,
@@ -34,7 +35,7 @@ const UpdatedNotifications = lazy(() => import("../features/updatedDashboard/pag
 const UpdatedOrders = lazy(() => import("../features/updatedDashboard/pages/Orders"));
 const UpdatedMyServices = lazy(() => import("../features/updatedDashboard/pages/MyServices"));
 const UpdatedMyEvents = lazy(() => import("../features/updatedDashboard/pages/MyEvents"));
-const UpdatedClients = lazy(() => import("../features/updatedDashboard/pages/Clients"));
+const UpdatedTeam = lazy(() => import("../features/updatedDashboard/pages/Team"));
 const UpdatedFinance = lazy(() => import("../features/updatedDashboard/pages/Finance"));
 const UpdatedProfile = lazy(() => import("../features/updatedDashboard/pages/Profile"));
 const UpdatedVerification = lazy(() => import("../features/updatedDashboard/pages/VerificationCentre"));
@@ -101,6 +102,9 @@ const ForgotPasswordPage = lazy(
 );
 const NotFoundPage = lazy(() => import("../pages/NotFoundPage"));
 const JoinPage = lazy(() => import("../pages/JoinPage"));
+const TeamJoinPage = lazy(() => import("../pages/TeamJoinPage"));
+const TeamRedirect = () =>
+  createElement(Navigate, { to: "/dashboard/team", replace: true });
 const ProviderProfilePage = lazy(
   () => import("../pages/ProviderProfilePage"),
 );
@@ -242,9 +246,14 @@ export const routesConfig = [
     handle: { label: "Forgot Password", icon: Key },
   },
   {
+    path: "/join/team/:token",
+    element: TeamJoinPage,
+    handle: { label: "Team Invite" },
+  },
+  {
     path: "/join/:code",
     element: JoinPage,
-    handle: { label: "Provider Invite" },
+    handle: { label: "Invite" },
   },
   {
     path: "/services",
@@ -612,9 +621,14 @@ export const routesConfig = [
         handle: { label: "My Events", icon: Calendar },
       },
       {
+        path: "team",
+        element: UpdatedTeam,
+        handle: { label: "Team", icon: Users },
+      },
+      {
         path: "clients",
-        element: UpdatedClients,
-        handle: { label: "Clients", icon: Users },
+        element: TeamRedirect,
+        handle: { label: "Team", icon: Users },
       },
       {
         path: "finance",

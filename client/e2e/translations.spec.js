@@ -69,7 +69,7 @@ const PROVIDER_ROUTES = [
   "/dashboard/guide",
   "/dashboard/events",
   "/dashboard/event-library",
-  "/dashboard/clients",
+  "/dashboard/team",
   "/dashboard/notifications",
   "/dashboard/report",
 ];

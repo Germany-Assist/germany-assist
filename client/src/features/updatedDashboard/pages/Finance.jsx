@@ -25,6 +25,8 @@ import {
   getProviderSettings,
 } from "../../../api/providerPortalApi";
 import { useT } from "../../../i18n";
+import { useProfile } from "../../../contexts/ProfileContext";
+import { providerFlags } from "../../../utils/providerAccess";
 import {
   PageHeader,
   Card,
@@ -177,6 +179,9 @@ function InlineSectionError({ message, onRetry }) {
 
 export default function Finance() {
   const t = useT();
+  const { profile } = useProfile();
+  const flags = providerFlags(profile);
+  const { canAccessFinance, isOwner } = flags;
   const { snack, showSnack } = useSnack();
   const [summary, setSummary] = useState(null);
   const [summaryLoading, setSummaryLoading] = useState(true);
@@ -302,18 +307,29 @@ export default function Finance() {
   );
 
   useEffect(() => {
+    if (!canAccessFinance) return undefined;
     loadSummary();
-    loadSettings();
+    if (isOwner) loadSettings();
     loadWithdrawals(1);
-  }, [loadSummary, loadSettings, loadWithdrawals]);
+    return undefined;
+  }, [
+    canAccessFinance,
+    isOwner,
+    loadSummary,
+    loadSettings,
+    loadWithdrawals,
+  ]);
 
   useEffect(() => {
+    if (!canAccessFinance) return undefined;
     loadTransactions(1, txFilters, { clear: true });
-  }, [txFilters, loadTransactions]);
+    return undefined;
+  }, [canAccessFinance, txFilters, loadTransactions]);
 
   const refreshAll = () => {
+    if (!canAccessFinance) return;
     loadSummary();
-    loadSettings();
+    if (isOwner) loadSettings();
     loadWithdrawals(1);
     loadTransactions(1, txFilters, { clear: true });
   };
@@ -341,6 +357,8 @@ export default function Finance() {
         .slice(-4)}`
     : "";
   const canWithdraw =
+    canAccessFinance &&
+    isOwner &&
     Boolean(summary?.available) &&
     Number(summary.available) >= 50 &&
     hasPayoutMethod;
@@ -391,6 +409,7 @@ export default function Finance() {
   };
 
   const requestCancel = (withdrawal) => {
+    if (!isOwner) return;
     setCancelError("");
     setCancelTarget(withdrawal);
   };
@@ -527,6 +546,28 @@ export default function Finance() {
     popup.print();
   };
 
+  if (!canAccessFinance) {
+    return (
+      <div style={{ animation: "fadeUp 0.3s ease both" }}>
+        <PageHeader
+          title={t("home.finance")}
+          subtitle={t("provider.finance.noAccessTitle")}
+        />
+        <Card>
+          <EmptyState
+            title={t("provider.finance.noAccessTitle")}
+            text={t("provider.finance.noAccessText")}
+            action={
+              <Button to="/dashboard" variant="secondary">
+                {t("provider.finance.backToDashboard")}
+              </Button>
+            }
+          />
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div style={{ animation: "fadeUp 0.3s ease both" }}>
       {snack}
@@ -538,18 +579,40 @@ export default function Finance() {
             <Button variant="secondary" icon={RefreshCw} onClick={refreshAll}>
               {t("provider.common.refresh")}
             </Button>
-            <Button
-              icon={ArrowDownToLine}
-              onClick={openWithdraw}
-              disabled={!canWithdraw}
-            >
-              {t("provider.finance.withdraw")}
-            </Button>
+            {isOwner && (
+              <Button
+                icon={ArrowDownToLine}
+                onClick={openWithdraw}
+                disabled={!canWithdraw}
+              >
+                {t("provider.finance.withdraw")}
+              </Button>
+            )}
           </>
         }
       />
 
-      {settingsError ? (
+      {!isOwner ? (
+        <div
+          style={{
+            display: "flex",
+            gap: "9px",
+            alignItems: "flex-start",
+            background: C.light,
+            border: `1px solid ${C.border}`,
+            borderRadius: "9px",
+            padding: "10px 13px",
+            marginBottom: "14px",
+            fontSize: "12px",
+            color: C.muted,
+          }}
+        >
+          <Settings2 size={15} style={{ flexShrink: 0, marginTop: "1px" }} />
+          <div style={{ flex: 1, lineHeight: 1.55 }}>
+            {t("provider.finance.readOnlyNotice")}
+          </div>
+        </div>
+      ) : settingsError ? (
         <InlineSectionError
           message={t(
             "provider.finance.payoutSettingsError",
@@ -1171,13 +1234,15 @@ export default function Finance() {
                   title={t("provider.finance.noWithdrawals")}
                   text={t("provider.finance.noWithdrawalsText")}
                   action={
-                    <Button
-                      icon={ArrowDownToLine}
-                      disabled={!canWithdraw}
-                      onClick={openWithdraw}
-                    >
-                      {t("provider.finance.withdraw")}
-                    </Button>
+                    isOwner ? (
+                      <Button
+                        icon={ArrowDownToLine}
+                        disabled={!canWithdraw}
+                        onClick={openWithdraw}
+                      >
+                        {t("provider.finance.withdraw")}
+                      </Button>
+                    ) : undefined
                   }
                 />
               )
@@ -1296,7 +1361,7 @@ export default function Finance() {
                             borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                           }}
                         >
-                          {withdrawal.status === "requested" && (
+                          {isOwner && withdrawal.status === "requested" && (
                             <Button
                               variant="ghost"
                               icon={Ban}
@@ -1361,7 +1426,7 @@ export default function Finance() {
                       <span style={{ fontSize: "11px", color: C.muted }}>
                         {formatDate(withdrawal.createdAt)}
                       </span>
-                      {withdrawal.status === "requested" && (
+                      {isOwner && withdrawal.status === "requested" && (
                         <Button
                           variant="ghost"
                           icon={Ban}

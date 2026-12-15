@@ -39,10 +39,28 @@ paths:
     $ref: "../modules/user/user.swagger.yaml#/~1user"
   /user/admin:
     $ref: "../modules/user/user.swagger.yaml#/~1user~1admin"
-  /user/rep:
-    $ref: "../modules/user/user.swagger.yaml#/~1user~1rep"
-  /user/root/rep:
-    $ref: "../modules/user/user.swagger.yaml#/~1user~1root~1rep"
+  /team:
+    $ref: "../modules/providerTeam/team.swagger.yaml#/~1team"
+  /team/access:
+    $ref: "../modules/providerTeam/team.swagger.yaml#/~1team~1access"
+  /team/invites:
+    $ref: "../modules/providerTeam/team.swagger.yaml#/~1team~1invites"
+  /team/invites/{id}/resend:
+    $ref: "../modules/providerTeam/team.swagger.yaml#/~1team~1invites~1{id}~1resend"
+  /team/invites/{id}/regenerate:
+    $ref: "../modules/providerTeam/team.swagger.yaml#/~1team~1invites~1{id}~1regenerate"
+  /team/invites/{id}:
+    $ref: "../modules/providerTeam/team.swagger.yaml#/~1team~1invites~1{id}"
+  /team/members/{id}/access:
+    $ref: "../modules/providerTeam/team.swagger.yaml#/~1team~1members~1{id}~1access"
+  /team/members/{id}:
+    $ref: "../modules/providerTeam/team.swagger.yaml#/~1team~1members~1{id}"
+  /team/join/{token}:
+    $ref: "../modules/providerTeam/team.swagger.yaml#/~1team~1join~1{token}"
+  /team/join/{token}/register:
+    $ref: "../modules/providerTeam/team.swagger.yaml#/~1team~1join~1{token}~1register"
+  /team/accept:
+    $ref: "../modules/providerTeam/team.swagger.yaml#/~1team~1accept"
   /user/admin/all:
     $ref: "../modules/user/user.swagger.yaml#/~1user~1admin~1all"
   /user/profile/image:

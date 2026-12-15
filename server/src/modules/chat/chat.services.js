@@ -428,6 +428,7 @@ async function resolveProviderUserIds(serviceProviderId) {
     where: {
       relatedId: serviceProviderId,
       role: { [Op.in]: PROVIDER_ROLES },
+      isActive: true,
     },
     attributes: ["userId", "role"],
     order: [["role", "ASC"]],
@@ -460,7 +461,11 @@ export async function startConversation(userId, otherUserId) {
   // General enquiries are client -> provider only. Without this check any
   // authenticated user could open a thread with any other user by id.
   const targetRole = await db.UserRole.findOne({
-    where: { userId: otherUserId, role: { [Op.in]: PROVIDER_ROLES } },
+    where: {
+      userId: otherUserId,
+      role: { [Op.in]: PROVIDER_ROLES },
+      isActive: true,
+    },
     attributes: ["role", "relatedId"],
   });
   if (!targetRole) {
@@ -615,6 +620,7 @@ async function userBelongsToProvider(userId, serviceProviderId) {
       userId,
       relatedId: serviceProviderId,
       role: { [Op.in]: PROVIDER_ROLES },
+      isActive: true,
     },
     attributes: ["id"],
   });
@@ -681,6 +687,7 @@ async function timelineMemberIds(timelineId, serviceProviderId) {
       where: {
         relatedId: serviceProviderId,
         role: { [Op.in]: PROVIDER_ROLES },
+        isActive: true,
       },
       attributes: ["userId"],
     }),
@@ -940,6 +947,7 @@ async function notifyProvidersAboutClientMessage({
       where: {
         userId: { [Op.in]: otherIds },
         role: { [Op.in]: PROVIDER_ROLES },
+        isActive: true,
       },
       attributes: ["userId", "relatedId"],
     });

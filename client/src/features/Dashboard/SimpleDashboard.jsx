@@ -62,7 +62,7 @@ const navItems = [
     label: "client.simple.myEvents",
     path: "/dashboard/events",
   },
-  { icon: Users, label: "client.simple.clients", path: "/dashboard/clients" },
+  { icon: Users, label: "provider.nav.team", path: "/dashboard/team" },
   { icon: Wallet, label: "home.finance", path: "/dashboard/finance" },
   { icon: HelpCircle, label: "client.simple.guide", path: "/guide" },
 ];

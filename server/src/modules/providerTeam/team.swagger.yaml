@@ -1,0 +1,170 @@
+/team:
+  get:
+    tags: [Provider Team]
+    summary: List provider team members and staff invitations
+    security:
+      - bearerAuth: []
+    parameters:
+      - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+      - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      - { name: status, in: query, schema: { type: string, enum: [all, pending, accepted, revoked, expired] } }
+    responses:
+      200:
+        description: Owner, active representatives, invitations, stats and canInviteTeam.
+      403:
+        description: Not an organisation owner (freelancers and representatives are rejected).
+
+/team/access:
+  get:
+    tags: [Provider Team]
+    summary: Provider account role, permissions and UI access flags
+    security:
+      - bearerAuth: []
+    responses:
+      200:
+        description: Provider summary plus flags canInviteTeam, canAccessFinance and isOwner.
+
+/team/invites:
+  post:
+    tags: [Provider Team]
+    summary: Invite a staff member to a company or school provider account
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [email]
+            properties:
+              email: { type: string, format: email }
+              accessLevel: { type: string, enum: [operations, operations_finance], default: operations }
+    responses:
+      201:
+        description: Invitation stored hashed, emailed, and returned with a one-time link.
+      403:
+        description: Freelancer or representative.
+      409:
+        description: Already a member or the email belongs to another account type.
+
+/team/invites/{id}/resend:
+  post:
+    tags: [Provider Team]
+    summary: Rotate the token and resend a staff invitation
+    security:
+      - bearerAuth: []
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    responses:
+      200: { description: Invitation resent with a new one-time link. }
+      409: { description: Invitation already accepted or revoked. }
+
+/team/invites/{id}/regenerate:
+  post:
+    tags: [Provider Team]
+    summary: Regenerate a staff invitation link (same semantics as resend)
+    security:
+      - bearerAuth: []
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    responses:
+      200: { description: Invitation regenerated with a new one-time link. }
+
+/team/invites/{id}:
+  delete:
+    tags: [Provider Team]
+    summary: Revoke a pending staff invitation
+    security:
+      - bearerAuth: []
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    responses:
+      200: { description: Invitation revoked. }
+      409: { description: Accepted invitations cannot be revoked. }
+
+/team/members/{id}/access:
+  patch:
+    tags: [Provider Team]
+    summary: Grant or revoke a team member's finance access
+    security:
+      - bearerAuth: []
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [accessLevel]
+            properties:
+              accessLevel: { type: string, enum: [operations, operations_finance] }
+    responses:
+      200: { description: Member access updated. }
+      404: { description: Member not found for this provider. }
+
+/team/members/{id}:
+  delete:
+    tags: [Provider Team]
+    summary: Remove a team member and deactivate access immediately
+    security:
+      - bearerAuth: []
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    responses:
+      200: { description: Team membership deactivated. }
+      404: { description: Member not found for this provider. }
+
+/team/join/{token}:
+  get:
+    tags: [Provider Team]
+    summary: Resolve a staff invitation for the public join page
+    parameters:
+      - { name: token, in: path, required: true, schema: { type: string } }
+    responses:
+      200: { description: Invitation, provider public profile and account state hint. }
+      404: { description: Unknown token. }
+      410: { description: Invitation expired, revoked, accepted or unavailable. }
+
+/team/join/{token}/register:
+  post:
+    tags: [Provider Team]
+    summary: Create or reactivate the invited staff account and accept the invitation
+    parameters:
+      - { name: token, in: path, required: true, schema: { type: string } }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [firstName, lastName, password]
+            properties:
+              firstName: { type: string }
+              lastName: { type: string }
+              password: { type: string, format: password }
+    responses:
+      201: { description: Account created or reactivated; verification email sent if needed. }
+      409: { description: Account role conflict or already a member. }
+      410: { description: Invitation expired, revoked or already used. }
+
+/team/accept:
+  post:
+    tags: [Provider Team]
+    summary: Accept an invitation while signed in with the invited email
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [token]
+            properties:
+              token: { type: string }
+    responses:
+      200: { description: Invitation accepted and permissions applied. }
+      403: { description: Signed-in email does not match invitation. }
+      409: { description: Email belongs to another account type. }

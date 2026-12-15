@@ -1,3 +1,4 @@
+import { Op } from "sequelize";
 import { sequelize } from "../../configs/database.js";
 import db from "../../database/index.js";
 import bcryptUtil from "../../utils/bcrypt.util.js";
@@ -583,6 +584,47 @@ export const getServiceProviderById = async (id) => {
   return data;
 };
 
+export const assertCanChangeProviderType = async (id, nextType) => {
+  if (nextType !== PROVIDER_TYPES.freelancer) return;
+  const provider = await db.ServiceProvider.findByPk(id, {
+    attributes: ["id", "type"],
+  });
+  if (!provider) {
+    throw new AppError(
+      404,
+      "Service Provider not found",
+      true,
+      "Service Provider not found",
+    );
+  }
+  if (provider.type === PROVIDER_TYPES.freelancer) return;
+  const [activeReps, pendingInvites] = await Promise.all([
+    db.UserRole.count({
+      where: {
+        relatedId: id,
+        relatedType: "ServiceProvider",
+        role: "service_provider_rep",
+        isActive: true,
+      },
+    }),
+    db.ProviderTeamInvite.count({
+      where: {
+        serviceProviderId: id,
+        status: "pending",
+        expiresAt: { [Op.gt]: new Date() },
+      },
+    }),
+  ]);
+  if (activeReps > 0 || pendingInvites > 0) {
+    throw new AppError(
+      409,
+      "TEAM_EXISTS",
+      true,
+      "Remove all team members and pending invitations before switching to an individual account.",
+    );
+  }
+};
+
 export const updateServiceProvider = async (id, updateData) => {
   const [count, [profile]] = await db.ServiceProvider.update(updateData, {
     where: { id },
@@ -703,6 +745,7 @@ const serviceProviderService = {
   createServiceProvider,
   getServiceProviderById,
   getMyProviderProfile,
+  assertCanChangeProviderType,
   updateServiceProvider,
   updateServiceProviderWithImage,
   deleteServiceProvider,

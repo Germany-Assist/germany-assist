@@ -6,7 +6,13 @@ const PROVIDER_ROLES = ["service_provider_root", "service_provider_rep"];
 
 export async function summary(req, res, next) {
   try {
-    await authUtil.checkRoleAndPermission(req.auth, PROVIDER_ROLES);
+    await authUtil.checkRoleAndPermission(
+      req.auth,
+      PROVIDER_ROLES,
+      true,
+      "financial",
+      "access",
+    );
     res.status(200).json(await payoutService.getSummary(req.auth.relatedId));
   } catch (error) {
     next(error);
@@ -15,7 +21,13 @@ export async function summary(req, res, next) {
 
 export async function transactions(req, res, next) {
   try {
-    await authUtil.checkRoleAndPermission(req.auth, PROVIDER_ROLES);
+    await authUtil.checkRoleAndPermission(
+      req.auth,
+      PROVIDER_ROLES,
+      true,
+      "financial",
+      "access",
+    );
     res
       .status(200)
       .json(
@@ -28,7 +40,13 @@ export async function transactions(req, res, next) {
 
 export async function withdrawals(req, res, next) {
   try {
-    await authUtil.checkRoleAndPermission(req.auth, PROVIDER_ROLES);
+    await authUtil.checkRoleAndPermission(
+      req.auth,
+      PROVIDER_ROLES,
+      true,
+      "financial",
+      "access",
+    );
     res
       .status(200)
       .json(

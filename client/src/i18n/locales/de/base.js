@@ -268,7 +268,6 @@ const messages = {
   "route.about-us": "Über uns",
   "route.calls": "Anrufe",
   "route.changelog": "Änderungsprotokoll",
-  "route.clients": "Kunden",
   "route.create-new-admin": "Neuen Admin erstellen",
   "route.create-new-service": "Neue Leistung erstellen",
   "route.dashboard": "Dashboard",
@@ -302,7 +301,6 @@ const messages = {
   "route.orders": "Bestellungen",
   "route.privacy-policy": "Datenschutz",
   "route.profile": "Profil",
-  "route.provider-invite": "Dienstleister-Einladung",
   "route.provider-profile": "Dienstleisterprofil",
   "route.provider-sign-up": "Registrierung als Dienstleister",
   "route.provider-timeline": "Dienstleister-Zeitplan",
@@ -404,6 +402,10 @@ const messages = {
   "timeline.berlinAlt": "Berliner Architektur",
   "timeline.activeBranch": "Aktiver Zweig",
   "timeline.loadErrorTitle": "Zeitplan konnte nicht geladen werden",
+  // Routes
+  "route.team": "Team",
+  "route.team-invite": "Teameinladung",
+  "route.invite": "Einladung",
 };
 
 export default messages;

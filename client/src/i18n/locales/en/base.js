@@ -262,7 +262,6 @@ const messages = {
   "route.about-us": "About Us",
   "route.calls": "Calls",
   "route.changelog": "Changelog",
-  "route.clients": "Clients",
   "route.create-new-admin": "Create New Admin",
   "route.create-new-service": "Create New Service",
   "route.dashboard": "Dashboard",
@@ -296,7 +295,6 @@ const messages = {
   "route.orders": "Orders",
   "route.privacy-policy": "Privacy Policy",
   "route.profile": "Profile",
-  "route.provider-invite": "Provider Invite",
   "route.provider-profile": "Provider Profile",
   "route.provider-sign-up": "Provider Sign Up",
   "route.provider-timeline": "Provider Timeline",
@@ -398,6 +396,10 @@ const messages = {
   "timeline.berlinAlt": "Berlin architecture",
   "timeline.activeBranch": "Active branch",
   "timeline.loadErrorTitle": "Could not load the timeline",
+  // Routes
+  "route.team": "Team",
+  "route.team-invite": "Team Invite",
+  "route.invite": "Invite",
 };
 
 export default messages;

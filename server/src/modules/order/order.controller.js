@@ -8,6 +8,7 @@ import { AppError } from "../../utils/error.class.js";
 import db from "../../database/index.js";
 import ledgerService from "../../services/ledger.service.js";
 import invoiceService from "../../services/invoice.service.js";
+import { getProviderAccess } from "../providerTeam/team.access.js";
 export async function payOrder(req, res, next) {
   try {
     await authUtil.checkRoleAndPermission(req.auth, ["client"], false);
@@ -31,6 +32,15 @@ export async function getOrdersSP(req, res, next) {
       req.auth.relatedId,
       req.query,
     );
+    const access = await getProviderAccess(req.auth.id);
+    if (!access?.flags?.canAccessFinance) {
+      (orders?.data || []).forEach((order) => {
+        delete order.payoutId;
+        delete order.payoutStatus;
+        delete order.amountToPay;
+        delete order.payout;
+      });
+    }
     res.send(orders);
   } catch (err) {
     next(err);

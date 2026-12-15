@@ -35,6 +35,7 @@ import VerificationRequest from "./models/verificationRequest.js";
 import ProviderEvent from "./models/providerEvent.js";
 import EventRegistration from "./models/eventRegistration.js";
 import ClientInvite from "./models/clientInvite.js";
+import ProviderTeamInvite from "./models/providerTeamInvite.js";
 import Withdrawal from "./models/withdrawal.js";
 import ProviderSetting from "./models/providerSetting.js";
 import UserProfile from "./models/userProfile.js";
@@ -338,6 +339,22 @@ export const defineConstrains = () => {
     foreignKey: "invitedUserId",
     as: "invitedUser",
   });
+  ServiceProvider.hasMany(ProviderTeamInvite, {
+    foreignKey: "serviceProviderId",
+    as: "teamInvites",
+  });
+  ProviderTeamInvite.belongsTo(ServiceProvider, {
+    foreignKey: "serviceProviderId",
+    as: "serviceProvider",
+  });
+  ProviderTeamInvite.belongsTo(User, {
+    foreignKey: "invitedByUserId",
+    as: "invitedBy",
+  });
+  ProviderTeamInvite.belongsTo(User, {
+    foreignKey: "acceptedByUserId",
+    as: "acceptedBy",
+  });
   ServiceProvider.hasMany(Withdrawal, {
     foreignKey: "serviceProviderId",
     as: "withdrawals",
@@ -486,6 +503,7 @@ const db = {
   ProviderEvent,
   EventRegistration,
   ClientInvite,
+  ProviderTeamInvite,
   Withdrawal,
   ProviderSetting,
   PostAsset,

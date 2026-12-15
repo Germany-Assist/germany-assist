@@ -62,8 +62,8 @@ also printed by the seed script.
 | --- | --- | --- | --- |
 | Client | `client@germanyassist.dev` | `Client@2026` | Onboarding, booking, wallet, disputes |
 | Client (student) | `student@germanyassist.dev` | `Student@2026` | Timeline enrollment, cohort chat |
-| Provider (root) | `provider@germanyassist.dev` | `Provider@2026` | Accepting orders, services, finance, badges |
-| Provider (rep) | `provider.rep@germanyassist.dev` | `ProviderRep@2026` | Shared provider inbox and orders |
+| Provider (root) | `provider@germanyassist.dev` | `Provider@2026` | Team invitations, orders, services, finance, badges |
+| Provider (rep, operations) | `provider.rep@germanyassist.dev` | `ProviderRep@2026` | Shared provider inbox, orders and services; no Team or Finance access |
 | Second provider | `provider2@germanyassist.dev` | `Provider2@2026` | Public catalogue, competing provider |
 | Admin | `admin@germanyassist.dev` | `Admin@2026` | Verification, services, orders, disputes |
 | Super admin | `druid@germanyassist.dev` | `Druid@2026` | Analytics and all admin tools |
@@ -104,7 +104,7 @@ also printed by the seed script.
 - Register for a free event (name, profession, email).
 - Read the legal pages (terms, privacy, imprint).
 - Start sign-up as a client or a provider.
-- Open a provider invitation link (`/join/:code`).
+- Open a provider staff invitation link (`/join/team/:token`). Legacy client referral links (`/join/:code`) now explain that they are no longer active.
 
 ### Clients
 
@@ -192,11 +192,12 @@ also printed by the seed script.
    services and reviews.
 3. Signed-in clients can press **Message provider**.
 
-### 2.5 Invitation links
+### 2.5 Provider staff invitations
 
-1. A provider shares `/join/:code`.
-2. The page attributes the sign-up to that provider.
-3. Signed-in clients can accept the invitation directly.
+1. A company or school provider owner opens **Team** (`/dashboard/team`) and invites a staff email with either **Team member** or **Team member with finance access** access.
+2. The invitee opens `/join/team/:token`, confirms their name and password, and verifies their email. Existing client, admin or different-provider accounts with that email are rejected with a clear conflict message.
+3. Team members operate services, timelines, messages, orders and disputes. Only members granted finance access can view Finance; payout details, withdrawals and 2FA stay owner-only.
+4. Freelancer accounts are solo and cannot invite staff. Legacy client referral links (`/join/:code`) and `/api/clients/provider/*` are retired and return an unavailable/410 response.
 
 ---
 
@@ -395,15 +396,13 @@ also printed by the seed script.
 - **Dispute:** open **Disputes**, read the claim, write a response and attach up
   to five evidence files. An admin decides.
 
-### 4.8 Clients and invitations
+### 4.8 Team and staff access
 
-1. Open **Clients** (`/dashboard/clients`).
-2. Copy your personal signup link or QR code.
-3. Select **Create invite links** to create personal links for up to 20 email
-   addresses. Links are not emailed automatically — copy and share them
-   yourself.
-4. Track created, accepted, pending and revoked invites.
-5. Revoke or regenerate a link at any time; a revoked email can be invited again.
+1. Open **Team** (`/dashboard/team`) as the owner of a company or school account. (`/dashboard/clients` redirects here; freelancers do not see Team and team members cannot open it.)
+2. Select **Invite team member**, enter the staff email and choose **Team member** or **Team member with finance access**. Germany Assist emails a 7-day invitation link and also shows the one-time link after sending so you can copy it.
+3. Track accepted, pending, expired and revoked invitations. Pending or expired invites can get a new link (invalidating the previous one) or be revoked.
+4. Grant or remove finance access on an active team member row, or remove the member. Removing access takes effect immediately on existing sessions.
+5. Team members manage services, timelines, messages, orders and disputes. Finance access (viewing balances, transactions and withdrawal history) is view-only; payouts, withdrawals and 2FA remain owner-only. Switching to a freelancer account is blocked while team members or pending invites exist.
 
 ### 4.9 Events and recordings
 
@@ -915,7 +914,8 @@ unless the route is public. Provider routes accept both
 | Area | Base | Highlights |
 | --- | --- | --- |
 | Auth | `/auth` | login, TOTP 2FA, Google, refresh, profile, password |
-| Users | `/user` | signup, reps, onboarding, profile image |
+| Users | `/user` | signup, onboarding, profile image (direct rep creation removed) |
+| Team | `/team` | provider team overview, staff invites, member access, join/register, access flags |
 | Providers | `/serviceProvider` | signup, public profile, own profile, badges |
 | Services | `/service` | create, edit, publish, timelines, media |
 | Orders | `/order` | pay, accept, decline, deliver, confirm, cancel, wallet, ledger, invoice |
@@ -926,7 +926,7 @@ unless the route is public. Provider routes accept both
 | Verification | `/verification-requests` | provider and client submissions, admin review |
 | Notifications | `/notification` | list, read, preferences |
 | Settings | `/settings` | provider region, notifications, payout, 2FA |
-| Clients | `/clients` | personal link, invitations, join/accept |
+| Clients | `/clients` | retired; returns `410` for legacy client referral requests |
 | Analytics | `/analytics` | super-admin dashboards and path progress |
 | Media | `/media` | signed, ranged media streaming |
 | Reports | `/reports` | support reports |

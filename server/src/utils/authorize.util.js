@@ -29,6 +29,14 @@ async function checkRoleAndPermission(
       requirePermission ? action : null,
     );
     if (!user) throw new AppError(404, "Invalid User", false, "Unauthorized");
+    if (user.UserRole?.isActive === false) {
+      throw new AppError(
+        403,
+        "Team membership is inactive",
+        true,
+        "Your access to this team has been removed",
+      );
+    }
     if (requirePermission) {
       hasPermission = Boolean(user.userToPermission?.length);
     }
@@ -83,7 +91,21 @@ export async function checkOwnership(targetId, ownerId, resourceName) {
         paranoid: false,
         include: { model: db.UserRole },
       });
-      if (subject) actualOwner = subject.UserRole.relatedId;
+      if (subject) {
+        const role = subject.UserRole;
+        // Provider permission management may only target provider accounts;
+        // another role with a coincidentally equal numeric relatedId must not
+        // be treated as part of the same business.
+        if (
+          role &&
+          role.relatedType === "ServiceProvider" &&
+          ["service_provider_root", "service_provider_rep"].includes(
+            role.role,
+          )
+        ) {
+          actualOwner = role.relatedId;
+        }
+      }
     } else {
       subject = await db[resource].findByPk(decodedTargetId, {
         paranoid: false,

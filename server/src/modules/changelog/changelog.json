@@ -2,6 +2,75 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "provider-team-invitations-and-finance-access",
+      "date": "2026-12-15",
+      "type": "feature",
+      "title": "Providers now invite staff to a Team page with separate finance access",
+      "summary": "Provider owners of company and school accounts can invite staff by email to help run services, timelines, messages and orders, with optional view-only finance access. The old client referral Clients page is replaced by Team and /dashboard/clients redirects to /dashboard/team.",
+      "highlights": [
+        "Team replaces Clients at /dashboard/team, with member and invitation tabs, email invitations, resend/regenerate, revoke, remove member and finance-access toggles.",
+        "Company and school owners can invite staff; freelancer accounts are solo. Public join links at /join/team/:token let invitees set a password and verify their email.",
+        "Team members without finance access no longer see Finance or its API data. Members granted finance access can view balances, transactions and withdrawal history, while payout details, withdrawals and two-factor authentication stay owner-only.",
+        "Removing a team member ends access immediately, including for existing sessions; switching an organisation to a freelancer account is blocked while team members or pending invitations exist.",
+        "Old client referral links and /api/clients/provider endpoints are retired, and the provider Guide now documents Team access in the Team section."
+      ],
+      "where": [
+        {
+          "label": "Team",
+          "to": "/dashboard/team"
+        },
+        {
+          "label": "Finance",
+          "to": "/dashboard/finance"
+        },
+        {
+          "label": "Team invitation",
+          "to": "/join/team/:token"
+        },
+        {
+          "label": "Provider guide",
+          "to": "/dashboard/guide"
+        }
+      ],
+      "actors": [
+        "service_provider_root",
+        "service_provider_rep",
+        "guest"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Provider team backend",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/providerTeam/team.services.js"
+        },
+        {
+          "label": "Provider team invitations model",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/database/models/providerTeamInvite.js"
+        },
+        {
+          "label": "Team page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/Team.jsx"
+        },
+        {
+          "label": "Team join page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/pages/TeamJoinPage.jsx"
+        },
+        {
+          "label": "Finance permission checks",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/payouts/payout.controller.js"
+        },
+        {
+          "label": "Provider guide",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/documentation/providerDocs.js"
+        }
+      ]
+    },
+    {
       "id": "events-unified-hub-and-lifecycle",
       "date": "2026-12-15",
       "type": "feature",
@@ -1037,8 +1106,8 @@
           "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/Finance.jsx"
         },
         {
-          "label": "Provider client confirmations and pagination",
-          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/Clients.jsx"
+          "label": "Provider team confirmations and pagination",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/Team.jsx"
         },
         {
           "label": "Verification centre credentials",
@@ -1469,8 +1538,8 @@
       "commit": "8671893",
       "sourceLinks": [
         {
-          "label": "Clients page",
-          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/Clients.jsx"
+          "label": "Provider team page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/Team.jsx"
         },
         {
           "label": "Client invite service",

@@ -40,14 +40,24 @@ export const providerNavGroups = [
   [
     { to: "/dashboard/orders", icon: ShoppingBag, labelKey: "home.orders" },
     { to: "/dashboard/services", icon: Briefcase, labelKey: "home.myServices" },
-    { to: "/dashboard/clients", icon: Users, labelKey: "provider.nav.clients" },
+    {
+      to: "/dashboard/team",
+      icon: Users,
+      labelKey: "provider.nav.team",
+      providerAccess: "team",
+    },
     {
       to: "/dashboard/disputes",
       icon: AlertCircle,
       labelKey: "provider.nav.disputes",
     },
     { to: "/dashboard/events", icon: Calendar, labelKey: "home.events" },
-    { to: "/dashboard/finance", icon: Wallet, labelKey: "home.finance" },
+    {
+      to: "/dashboard/finance",
+      icon: Wallet,
+      labelKey: "home.finance",
+      providerAccess: "finance",
+    },
   ],
   [
     { to: "/dashboard/profile", icon: UserCircle, labelKey: "provider.nav.profile" },
@@ -81,6 +91,20 @@ const PROVIDER_ROLES = ["service_provider_root", "service_provider_rep"];
 
 export function isProviderRole(role) {
   return PROVIDER_ROLES.includes(role);
+}
+
+export function getProviderNavGroups(flags = {}) {
+  return providerNavGroups
+    .map((group) =>
+      group.filter((item) => {
+        if (item.providerAccess === "team") return Boolean(flags.canInviteTeam);
+        if (item.providerAccess === "finance") {
+          return Boolean(flags.canAccessFinance);
+        }
+        return true;
+      }),
+    )
+    .filter((group) => group.length > 0);
 }
 
 function childItems(route, label) {

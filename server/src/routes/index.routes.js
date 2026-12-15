@@ -15,6 +15,7 @@ import verificationRequestRouter from "../modules/verificationRequests/verificat
 import notificationRouter from "../modules/notification/notification.routes.js";
 import eventRouter from "../modules/events/event.routes.js";
 import clientRouter from "../modules/clients/client.routes.js";
+import teamRouter from "../modules/providerTeam/team.routes.js";
 import payoutRouter from "../modules/payouts/payout.routes.js";
 import settingsRouter from "../modules/providerSettings/providerSetting.routes.js";
 import chatRouter from "../modules/chat/chat.routes.js";
@@ -43,6 +44,7 @@ apiRouter
   .use("/notification", notificationRouter)
   .use("/events", eventRouter)
   .use("/clients", clientRouter)
+  .use("/team", teamRouter)
   .use("/payouts", payoutRouter)
   .use("/settings", settingsRouter)
   .use("/chat", chatRouter)

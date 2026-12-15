@@ -49,6 +49,27 @@ export const providerProfile = {
   isVerified: true,
   unReadNotifications: 1,
   favorites: [],
+  providerAccess: {
+    provider: {
+      id: 7,
+      name: "Pia Provider",
+      type: "company",
+      isVerified: true,
+    },
+    role: "service_provider_root",
+    permissions: [
+      { action: "access", resource: "financial" },
+      { action: "create", resource: "service" },
+      { action: "update", resource: "service" },
+    ],
+    flags: {
+      isActive: true,
+      isOwner: true,
+      isOrganization: true,
+      canInviteTeam: true,
+      canAccessFinance: true,
+    },
+  },
 };
 
 export const providerRepProfile = {
@@ -59,6 +80,56 @@ export const providerRepProfile = {
   email: "provider.rep@example.com",
   role: "service_provider_rep",
   name: "Jonas Rep",
+  providerAccess: {
+    provider: {
+      id: 7,
+      name: "Pia Provider",
+      type: "company",
+      isVerified: true,
+    },
+    role: "service_provider_rep",
+    permissions: [
+      { action: "create", resource: "service" },
+      { action: "update", resource: "service" },
+    ],
+    flags: {
+      isActive: true,
+      isOwner: false,
+      isOrganization: true,
+      canInviteTeam: false,
+      canAccessFinance: false,
+    },
+  },
+};
+
+export const providerFinanceRepProfile = {
+  ...providerRepProfile,
+  id: 11,
+  firstName: "Fiona",
+  lastName: "Finance",
+  email: "provider.finance@example.com",
+  name: "Fiona Finance",
+  providerAccess: {
+    provider: {
+      id: 7,
+      name: "Pia Provider",
+      type: "company",
+      isVerified: true,
+    },
+    role: "service_provider_rep",
+    permissions: [
+      { action: "access", resource: "financial" },
+      { action: "create", resource: "service" },
+      { action: "update", resource: "service" },
+    ],
+    flags: {
+      isActive: true,
+      isOwner: false,
+      isOrganization: true,
+      canInviteTeam: false,
+      canAccessFinance: true,
+    },
+  },
 };
 
 export const adminProfile = {
@@ -1342,13 +1413,27 @@ export const settings = {
 const profileForRole = (role) =>
   role === "provider_rep"
     ? providerRepProfile
-    : role === "provider"
-      ? providerProfile
-      : role === "super_admin"
-        ? superAdminProfile
-        : role === "admin"
-          ? adminProfile
-          : clientProfile;
+    : role === "provider_finance"
+      ? providerFinanceRepProfile
+      : role === "provider"
+        ? providerProfile
+        : role === "super_admin"
+          ? superAdminProfile
+          : role === "admin"
+            ? adminProfile
+            : clientProfile;
+
+const TEAM_ROLE_ALIASES = {
+  provider: "provider",
+  owner: "provider",
+  service_provider_root: "provider",
+  provider_rep: "provider_rep",
+  operations: "provider_rep",
+  service_provider_rep: "provider_rep",
+  provider_finance: "provider_finance",
+  finance: "provider_finance",
+  operations_finance: "provider_finance",
+};
 
 const json = (route, body, status = 200) =>
   route.fulfill({
@@ -1362,11 +1447,56 @@ const json = (route, body, status = 200) =>
  * envelope so no test ever touches the real backend.
  */
 export async function installApiMocks(page, options = {}) {
-  const role = options.role || "guest";
+  const clone = (value) => JSON.parse(JSON.stringify(value));
+  const role = options.teamRole
+    ? TEAM_ROLE_ALIASES[options.teamRole] || options.role || "guest"
+    : options.role || "guest";
   const twoFactor = Boolean(options.twoFactor);
-  const profile = { ...profileForRole(role) };
+  const profile = clone(profileForRole(role));
+  const isProvider = ["provider", "provider_rep", "provider_finance"].includes(
+    role,
+  );
+  if (isProvider && profile.providerAccess) {
+    const providerType =
+      options.providerType ||
+      profile.providerAccess.provider?.type ||
+      "company";
+    profile.providerAccess.provider.type = providerType;
+    if (providerType === "freelancer") {
+      profile.providerAccess.flags.isOrganization = false;
+      profile.providerAccess.flags.canInviteTeam = false;
+    }
+    if (options.providerAccess) {
+      const override = options.providerAccess;
+      const directFlags = {};
+      [
+        "isActive",
+        "isOwner",
+        "isOrganization",
+        "canInviteTeam",
+        "canAccessFinance",
+      ].forEach((key) => {
+        if (typeof override[key] === "boolean") directFlags[key] = override[key];
+      });
+      profile.providerAccess = {
+        ...profile.providerAccess,
+        ...(override.role ? { role: override.role } : {}),
+        ...(override.permissions
+          ? { permissions: clone(override.permissions) }
+          : {}),
+        provider: {
+          ...profile.providerAccess.provider,
+          ...(override.provider ? clone(override.provider) : {}),
+        },
+        flags: {
+          ...profile.providerAccess.flags,
+          ...directFlags,
+          ...(override.flags ? clone(override.flags) : {}),
+        },
+      };
+    }
+  }
   const sessionToken = buildMockToken(profile.id);
-  const isProvider = role === "provider" || role === "provider_rep";
   const notificationItems = options.notifications
     ? options.notifications.map((item) => ({ ...item }))
     : [
@@ -1400,7 +1530,6 @@ export async function installApiMocks(page, options = {}) {
     ...comment,
   }));
 
-  const clone = (value) => JSON.parse(JSON.stringify(value));
   const adminUsersData = clone(adminUsers);
   const adminProvidersData = clone(adminProviders);
   const adminServicesData = clone(adminServices);
@@ -1437,6 +1566,196 @@ export async function installApiMocks(page, options = {}) {
   const verificationData = clone(adminVerificationRequests);
   let adminCreatedCounter = 1;
   let createdServiceCounter = 0;
+
+  // In-memory provider team state so invite/access/remove flows behave
+  // deterministically across reloads inside one test.
+  const futureIso = (days = 5) =>
+    new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+  const accessProvider = profile.providerAccess?.provider || {};
+  const teamProvider = {
+    id: accessProvider.id || profile.relatedId || 7,
+    name: accessProvider.name || profile.name || "Pia Provider",
+    type: accessProvider.type || options.providerType || "company",
+    isVerified: accessProvider.isVerified !== false,
+  };
+  const isCurrentOwner =
+    profile.role === "service_provider_root" ||
+    profile.providerAccess?.flags?.isOwner;
+  const ownerFirstName = isCurrentOwner ? profile.firstName : "Pia";
+  const ownerLastName = isCurrentOwner ? profile.lastName : "Provider";
+  const ownerName =
+    (isCurrentOwner && profile.name) ||
+    [ownerFirstName, ownerLastName].filter(Boolean).join(" ") ||
+    "Pia Provider";
+  const ownerEmail = isCurrentOwner
+    ? profile.email
+    : "provider@example.com";
+  const ownerMember = {
+    id: "mem_owner",
+    firstName: ownerFirstName,
+    lastName: ownerLastName,
+    name: ownerName,
+    email: ownerEmail,
+    role: "service_provider_root",
+    isOwner: true,
+    isActive: true,
+    accessLevel: "owner",
+    financeAccess: true,
+    joinedAt: "2026-01-15T09:00:00.000Z",
+    deactivatedAt: null,
+  };
+  const teamMembers = [
+    ownerMember,
+    {
+      id: "mem_jonas",
+      firstName: "Jonas",
+      lastName: "Rep",
+      name: "Jonas Rep",
+      email: "jonas.rep@example.com",
+      role: "service_provider_rep",
+      isOwner: false,
+      isActive: true,
+      accessLevel: "operations",
+      financeAccess: false,
+      joinedAt: "2026-09-01T09:00:00.000Z",
+      deactivatedAt: null,
+    },
+  ];
+  let teamCounter = 1;
+  const teamJoinBase = "https://germany-assist.com/join/team/";
+  const teamJoinLink = (token) => `${teamJoinBase}${token}`;
+  const publicTeamInvite = (invite, { withLink = false } = {}) => {
+    const { _token, ...rest } = invite;
+    return withLink ? { ...rest, link: teamJoinLink(_token) } : { ...rest };
+  };
+  const teamInvites = [
+    {
+      id: "inv_pending_1",
+      email: "pending.staff@example.com",
+      accessLevel: "operations",
+      status: "pending",
+      expiresAt: futureIso(5),
+      lastSentAt: now,
+      createdAt: now,
+      acceptedAt: null,
+      invitedBy: { name: ownerName, email: ownerEmail },
+      acceptedBy: null,
+      _token: "pendingtoken",
+    },
+  ];
+  const expireTeamInvites = () => {
+    const timestamp = Date.now();
+    teamInvites.forEach((invite) => {
+      if (
+        invite.status === "pending" &&
+        new Date(invite.expiresAt).getTime() <= timestamp
+      ) {
+        invite.status = "expired";
+      }
+    });
+  };
+  const nextTeamInvite = ({ email, accessLevel, existing = null }) => {
+    const counter = teamCounter++;
+    const invite = existing || {
+      id: `inv_${counter}`,
+      createdAt: now,
+      acceptedAt: null,
+      invitedBy: { name: ownerName, email: ownerEmail },
+      acceptedBy: null,
+    };
+    return Object.assign(invite, {
+      email,
+      accessLevel,
+      status: "pending",
+      expiresAt: futureIso(7),
+      lastSentAt: now,
+      _token: `teamtoken_${counter}`,
+    });
+  };
+  const publicJoinProvider = {
+    id: teamProvider.id,
+    name: teamProvider.name,
+    image: null,
+    type: teamProvider.type,
+    isVerified: Boolean(teamProvider.isVerified),
+  };
+  const baseJoinInvites = {
+    validtoken: {
+      email: "new.staff@example.com",
+      accessLevel: "operations",
+      expiresAt: futureIso(5),
+      provider: { ...publicJoinProvider },
+      inviter: { name: ownerName },
+      accountExists: false,
+      accountState: "new",
+    },
+    inactivetoken: {
+      email: "returning.staff@example.com",
+      accessLevel: "operations_finance",
+      expiresAt: futureIso(5),
+      provider: { ...publicJoinProvider },
+      inviter: { name: ownerName },
+      accountExists: true,
+      accountState: "inactive_member",
+    },
+    conflicttoken: {
+      email: "existing.client@example.com",
+      accessLevel: "operations",
+      expiresAt: futureIso(5),
+      provider: { ...publicJoinProvider },
+      inviter: { name: ownerName },
+      accountExists: true,
+      accountState: "conflict",
+    },
+    membertoken: {
+      email: "provider.rep@example.com",
+      accessLevel: "operations",
+      expiresAt: futureIso(5),
+      provider: { ...publicJoinProvider },
+      inviter: { name: ownerName },
+      accountExists: true,
+      accountState: "already_member",
+    },
+  };
+  const resolveJoinInvite = (token) => {
+    if (token === "expiredtoken") {
+      return {
+        status: 410,
+        body: { success: false, message: "This invitation has expired" },
+      };
+    }
+    const base = baseJoinInvites[token];
+    if (!base) {
+      return {
+        status: 404,
+        body: { success: false, message: "This invitation is not valid" },
+      };
+    }
+    let invite = clone(base);
+    const override = options.joinInvite;
+    if (override && typeof override === "object") {
+      const hasInviteFields = [
+        "email",
+        "accessLevel",
+        "expiresAt",
+        "provider",
+        "inviter",
+        "accountState",
+        "accountExists",
+      ].some((key) => override[key] !== undefined);
+      const selected = override[token] || (hasInviteFields ? override : null);
+      if (selected && typeof selected === "object") {
+        const { provider, inviter, ...rest } = selected;
+        invite = {
+          ...invite,
+          ...clone(rest),
+          provider: { ...invite.provider, ...(provider ? clone(provider) : {}) },
+          inviter: inviter ? { ...invite.inviter, ...clone(inviter) } : invite.inviter,
+        };
+      }
+    }
+    return { status: 200, body: invite };
+  };
 
   await page.route("**/api/**", async (route) => {
     const request = route.request();
@@ -1759,6 +2078,8 @@ export async function installApiMocks(page, options = {}) {
     if (path === "/serviceProvider/me/profile") {
       return json(route, {
         ...providerPublic,
+        type: teamProvider.type,
+        name: teamProvider.name,
         email: profile.email,
         phoneNumber: "+49 30 1234567",
         legalName: "Pia Provider GmbH",
@@ -2391,83 +2712,238 @@ export async function installApiMocks(page, options = {}) {
         },
       ]);
     }
-    if (path === "/clients/provider/link" && method === "GET") {
-      return json(route, {
-        id: "inv_personal",
-        code: "personalcode",
-        link: "https://germany-assist.com/join/personalcode",
-      });
-    }
-    if (path === "/clients/provider/link/regenerate" && method === "POST") {
-      return json(route, {
-        id: "inv_personal",
-        code: "personalcode2",
-        link: "https://germany-assist.com/join/personalcode2",
-      });
-    }
-    if (path === "/clients/provider/invites" && method === "GET") {
-      const statusFilter = url.searchParams.get("status");
-      const inviteRows = [
-        {
-          id: "cinv_1",
-          email: "pending.client@example.com",
-          status: "pending",
-          link: "https://germany-assist.com/join/pendingcode",
-          createdAt: now,
-        },
-      ];
-      const rows =
+    // Provider team access and staff invitations
+    if (path === "/team" && method === "GET") {
+      if (!profile.providerAccess?.flags?.canInviteTeam) {
+        return json(
+          route,
+          { message: "Only the owner can manage the team" },
+          403,
+        );
+      }
+      expireTeamInvites();
+      const statusFilter = url.searchParams.get("status") || "all";
+      const inviteRows =
         statusFilter && statusFilter !== "all"
-          ? inviteRows.filter((item) => item.status === statusFilter)
-          : inviteRows;
+          ? teamInvites.filter((invite) => invite.status === statusFilter)
+          : teamInvites;
+      const pageNumber = Math.max(
+        Number(url.searchParams.get("page")) || 1,
+        1,
+      );
+      const limit = Math.min(
+        Math.max(Number(url.searchParams.get("limit")) || 20, 1),
+        100,
+      );
+      const start = (pageNumber - 1) * limit;
+      const activeReps = teamMembers.filter((member) => !member.isOwner);
       return json(route, {
-        data: rows,
-        stats: {
-          total: 0,
-          accepted: 0,
-          pending: 1,
-          thisMonth: 1,
-          revoked: 0,
-          all: 1,
+        provider: { ...teamProvider },
+        canInviteTeam: Boolean(profile.providerAccess?.flags?.canInviteTeam),
+        members: clone(teamMembers),
+        invites: inviteRows
+          .slice(start, start + limit)
+          .map((invite) => publicTeamInvite(invite)),
+        meta: {
+          page: pageNumber,
+          limit,
+          total: inviteRows.length,
+          totalPages: Math.max(Math.ceil(inviteRows.length / limit), 1),
         },
-        meta: { page: 1, limit: 20, total: rows.length, totalPages: 1 },
+        stats: {
+          members: activeReps.length,
+          pendingInvites: teamInvites.filter(
+            (invite) => invite.status === "pending",
+          ).length,
+          financeMembers: activeReps.filter((member) => member.financeAccess)
+            .length,
+        },
       });
+    }
+    if (path === "/team/invites" && method === "POST") {
+      if (!profile.providerAccess?.flags?.canInviteTeam) {
+        return json(
+          route,
+          { message: "Only the owner can manage the team" },
+          403,
+        );
+      }
+      const payload = request.postDataJSON() || {};
+      const email = String(payload.email || "").trim().toLowerCase();
+      const accessLevel = payload.accessLevel || "operations";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return json(route, { message: "Enter a valid email address" }, 422);
+      }
+      if (!["operations", "operations_finance"].includes(accessLevel)) {
+        return json(route, { message: "Choose a valid access level" }, 422);
+      }
+      if (
+        teamMembers.some((member) => member.email.toLowerCase() === email)
+      ) {
+        return json(
+          route,
+          { message: "This person is already a member of your team" },
+          409,
+        );
+      }
+      if (email === "conflict@example.com") {
+        return json(
+          route,
+          {
+            message:
+              "This email already belongs to another Germany Assist account. Use a different email address or contact support.",
+          },
+          409,
+        );
+      }
+      let invite = teamInvites.find(
+        (item) =>
+          item.email.toLowerCase() === email && item.status === "pending",
+      );
+      invite = nextTeamInvite({
+        email,
+        accessLevel,
+        existing: invite || null,
+      });
+      if (!teamInvites.includes(invite)) teamInvites.unshift(invite);
+      const data = publicTeamInvite(invite, { withLink: true });
+      return json(route, { data, link: data.link }, 201);
     }
     if (
-      /^\/clients\/provider\/invites\/[^/]+\/regenerate$/.test(path) &&
+      /^\/team\/invites\/[^/]+\/(resend|regenerate)$/.test(path) &&
       method === "POST"
     ) {
-      return json(route, {
-        id: "cinv_1",
-        email: "pending.client@example.com",
-        status: "pending",
-        link: "https://germany-assist.com/join/newcode",
-        createdAt: now,
+      if (!profile.providerAccess?.flags?.canInviteTeam) {
+        return json(
+          route,
+          { message: "Only the owner can manage the team" },
+          403,
+        );
+      }
+      const id = decodeURIComponent(path.split("/")[3]);
+      const invite = teamInvites.find((item) => item.id === id);
+      if (!invite) return json(route, { message: "Invitation not found" }, 404);
+      if (invite.status === "revoked") {
+        return json(route, { message: "This invitation was revoked" }, 410);
+      }
+      nextTeamInvite({
+        email: invite.email,
+        accessLevel: invite.accessLevel,
+        existing: invite,
       });
+      const data = publicTeamInvite(invite, { withLink: true });
+      return json(route, { data, link: data.link });
     }
-    if (/^\/clients\/provider\/invites\/[^/]+$/.test(path) && method === "DELETE") {
-      return json(route, { success: true });
+    if (/^\/team\/invites\/[^/]+$/.test(path) && method === "DELETE") {
+      if (!profile.providerAccess?.flags?.canInviteTeam) {
+        return json(
+          route,
+          { message: "Only the owner can manage the team" },
+          403,
+        );
+      }
+      const id = decodeURIComponent(path.split("/").pop());
+      const invite = teamInvites.find((item) => item.id === id);
+      if (!invite) return json(route, { message: "Invitation not found" }, 404);
+      invite.status = "revoked";
+      return json(route, { data: publicTeamInvite(invite) });
     }
-    if (path === "/clients/provider/invites" && method === "POST") {
+    if (/^\/team\/members\/[^/]+\/access$/.test(path) && method === "PATCH") {
+      if (!profile.providerAccess?.flags?.canInviteTeam) {
+        return json(
+          route,
+          { message: "Only the owner can manage the team" },
+          403,
+        );
+      }
+      const id = decodeURIComponent(path.split("/")[3]);
+      const member = teamMembers.find((item) => item.id === id);
+      if (!member) return json(route, { message: "Team member not found" }, 404);
+      if (member.isOwner) {
+        return json(
+          route,
+          { message: "The owner's access cannot be changed" },
+          400,
+        );
+      }
       const payload = request.postDataJSON() || {};
-      const emails = Array.isArray(payload.emails) ? payload.emails : [];
-      const data = emails.map((email, index) => ({
-        id: `inv_${index}`,
-        email,
-        status: "pending",
-        link: `https://germany-assist.com/join/code${index}`,
-        isNew: !String(email).startsWith("existing"),
-        createdAt: now,
-      }));
-      const createdCount = data.filter((item) => item.isNew).length;
+      if (!["operations", "operations_finance"].includes(payload.accessLevel)) {
+        return json(route, { message: "Choose a valid access level" }, 422);
+      }
+      member.accessLevel = payload.accessLevel;
+      member.financeAccess = payload.accessLevel === "operations_finance";
+      return json(route, { data: clone(member) });
+    }
+    if (/^\/team\/members\/[^/]+$/.test(path) && method === "DELETE") {
+      if (!profile.providerAccess?.flags?.canInviteTeam) {
+        return json(
+          route,
+          { message: "Only the owner can manage the team" },
+          403,
+        );
+      }
+      const id = decodeURIComponent(path.split("/").pop());
+      const index = teamMembers.findIndex((item) => item.id === id);
+      if (index < 0) {
+        return json(route, { message: "Team member not found" }, 404);
+      }
+      if (teamMembers[index].isOwner) {
+        return json(route, { message: "The owner cannot be removed" }, 400);
+      }
+      teamMembers.splice(index, 1);
+      return json(route, { success: true, id, status: "removed" });
+    }
+    if (/^\/team\/join\/[^/]+$/.test(path) && method === "GET") {
+      const token = decodeURIComponent(path.split("/")[3]);
+      const result = resolveJoinInvite(token);
+      return json(route, result.body, result.status);
+    }
+    if (/^\/team\/join\/[^/]+\/register$/.test(path) && method === "POST") {
+      const token = decodeURIComponent(path.split("/")[3]);
+      const result = resolveJoinInvite(token);
+      if (result.status !== 200) return json(route, result.body, result.status);
+      const invite = result.body;
+      if (invite.accountState === "conflict") {
+        return json(
+          route,
+          {
+            success: false,
+            message:
+              "This email already belongs to another Germany Assist account.",
+          },
+          409,
+        );
+      }
+      if (invite.accountState === "already_member") {
+        return json(
+          route,
+          {
+            success: false,
+            message: "This person is already a member of your team",
+          },
+          409,
+        );
+      }
+      const payload = request.postDataJSON() || {};
+      const reactivated = invite.accountState === "inactive_member";
       return json(
         route,
         {
-          data,
-          meta: {
-            createdCount,
-            existingCount: data.length - createdCount,
+          user: {
+            id: reactivated ? 8 : 20,
+            firstName: payload.firstName || "",
+            lastName: payload.lastName || "",
+            name: [payload.firstName, payload.lastName]
+              .filter(Boolean)
+              .join(" "),
+            email: invite.email,
+            role: "service_provider_rep",
+            relatedId: teamProvider.id,
+            relatedType: "ServiceProvider",
+            isVerified: reactivated,
           },
+          requiresVerification: !reactivated,
+          accountReactivated: reactivated,
         },
         201,
       );

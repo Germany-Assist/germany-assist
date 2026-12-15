@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { useProfile } from "../../../contexts/ProfileContext";
 import { useT } from "../../../i18n";
+import { providerFlags } from "../../../utils/providerAccess";
 import {
   getFinanceSummary,
   getMyBadges,
@@ -109,7 +110,7 @@ const listingStatus = (service) => {
   }
 };
 
-const quickActions = [
+const baseQuickActions = [
   {
     to: "/dashboard/services/new",
     icon: PlusCircle,
@@ -122,23 +123,43 @@ const quickActions = [
     titleKey: "provider.quick.browseEventsTitle",
     textKey: "provider.quick.browseEventsText",
   },
-  {
-    to: "/dashboard/clients",
-    icon: UserPlus,
-    titleKey: "provider.quick.inviteClientTitle",
-    textKey: "provider.quick.inviteClientText",
-  },
-  {
-    to: "/dashboard/finance",
-    icon: Wallet,
-    titleKey: "home.withdraw",
-    textKey: "provider.quick.withdrawText",
-  },
 ];
 
 export default function Dashboard() {
   const t = useT();
   const { profile } = useProfile();
+  const flags = providerFlags(profile);
+  const { canAccessFinance, canInviteTeam, isOwner } = flags;
+  const quickActions = [
+    ...baseQuickActions,
+    ...(canInviteTeam
+      ? [
+          {
+            to: "/dashboard/team",
+            icon: UserPlus,
+            titleKey: "provider.quick.inviteTeamTitle",
+            textKey: "provider.quick.inviteTeamText",
+          },
+        ]
+      : []),
+    ...(canAccessFinance
+      ? [
+          isOwner
+            ? {
+                to: "/dashboard/finance",
+                icon: Wallet,
+                titleKey: "home.withdraw",
+                textKey: "provider.quick.withdrawText",
+              }
+            : {
+                to: "/dashboard/finance",
+                icon: Wallet,
+                titleKey: "provider.quick.viewFinanceTitle",
+                textKey: "provider.quick.viewFinanceText",
+              },
+        ]
+      : []),
+  ];
   const [state, setState] = useState({ loading: true, error: "" });
   const [finance, setFinance] = useState(null);
   const [orders, setOrders] = useState([]);
@@ -181,7 +202,7 @@ export default function Dashboard() {
     const requestId = ++loadRequestRef.current;
     setState({ loading: true, error: "" });
     const results = await Promise.allSettled([
-      getFinanceSummary(),
+      canAccessFinance ? getFinanceSummary() : Promise.resolve(null),
       serviceProviderGetAllOrders({ limit: 12, page: 1 }),
       serviceProviderGetAllOrders({
         status: "pending_acceptance",
@@ -227,7 +248,7 @@ export default function Dashboard() {
       loading: false,
       error: errors.length ? errorText(errors[0].reason, t) : "",
     });
-  }, [t]);
+  }, [canAccessFinance, t]);
 
   useEffect(() => {
     load();
@@ -261,6 +282,8 @@ export default function Dashboard() {
   const pendingAcceptanceCount = orders.filter(
     (order) => order.status === "pending_acceptance",
   ).length;
+  const openDisputesCount =
+    finance?.openDisputes ?? orders.filter(hasOpenDispute).length;
 
   return (
     <div style={{ animation: "fadeUp 0.3s ease both" }}>
@@ -299,34 +322,67 @@ export default function Dashboard() {
           marginBottom: "16px",
         }}
       >
-        <StatCard
-          label={t("home.availableBalance")}
-          value={finance ? money(finance.available ?? 0) : "—"}
-          hint={t("home.readyToWithdraw")}
-          icon={Wallet}
-          tone={C.green}
-        />
-        <StatCard
-          label={t("provider.stat.pendingEarnings")}
-          value={finance ? money(finance.escrow ?? 0) : "—"}
-          hint={t("provider.stat.inEscrowUntilDelivery")}
-          icon={Clock}
-          tone={C.warn}
-        />
-        <StatCard
-          label={t("provider.stat.thisMonth")}
-          value={finance ? money(finance.monthRevenue ?? 0) : "—"}
-          hint={t("provider.stat.releasedToWallet")}
-          icon={TrendingUp}
-          tone={C.blue}
-        />
-        <StatCard
-          label={t("provider.dashboard.totalOrders", "Total orders")}
-          value={finance?.totalOrders ?? "—"}
-          hint={t("provider.stat.inProgress", { count: activeOrders })}
-          icon={ShoppingBag}
-          tone={C.sky}
-        />
+        {canAccessFinance ? (
+          <>
+            <StatCard
+              label={t("home.availableBalance")}
+              value={finance ? money(finance.available ?? 0) : "—"}
+              hint={t("home.readyToWithdraw")}
+              icon={Wallet}
+              tone={C.green}
+            />
+            <StatCard
+              label={t("provider.stat.pendingEarnings")}
+              value={finance ? money(finance.escrow ?? 0) : "—"}
+              hint={t("provider.stat.inEscrowUntilDelivery")}
+              icon={Clock}
+              tone={C.warn}
+            />
+            <StatCard
+              label={t("provider.stat.thisMonth")}
+              value={finance ? money(finance.monthRevenue ?? 0) : "—"}
+              hint={t("provider.stat.releasedToWallet")}
+              icon={TrendingUp}
+              tone={C.blue}
+            />
+            <StatCard
+              label={t("provider.dashboard.totalOrders", "Total orders")}
+              value={finance?.totalOrders ?? "—"}
+              hint={t("provider.stat.inProgress", { count: activeOrders })}
+              icon={ShoppingBag}
+              tone={C.sky}
+            />
+          </>
+        ) : (
+          <>
+            <StatCard
+              label={t("home.activeOrders")}
+              value={activeOrders}
+              hint={t("provider.stat.inProgress", { count: activeOrders })}
+              icon={ShoppingBag}
+              tone={C.blue}
+            />
+            <StatCard
+              label={t("home.ordersToAccept")}
+              value={pendingAcceptanceCount}
+              icon={Clock}
+              tone={C.warn}
+            />
+            <StatCard
+              label={t("provider.status.online")}
+              value={online}
+              hint={t("provider.finance.liveListings")}
+              icon={Briefcase}
+              tone={C.green}
+            />
+            <StatCard
+              label={t("home.listedServices")}
+              value={totalServices}
+              icon={TrendingUp}
+              tone={C.sky}
+            />
+          </>
+        )}
       </div>
 
       <Card style={{ marginBottom: "16px", padding: "11px 16px" }}>
@@ -846,7 +902,7 @@ export default function Dashboard() {
                 label={t("provider.stat.totalRegistrations")}
                 value={events?.stats?.totalRegistrations ?? 0}
               />
-              {finance?.openDisputes > 0 ? (
+              {openDisputesCount > 0 ? (
                 <div
                   style={{
                     display: "flex",
@@ -859,7 +915,7 @@ export default function Dashboard() {
                 >
                   <AlertTriangle size={13} />
                   {t("provider.dashboard.disputesUnderReview", {
-                    count: finance.openDisputes,
+                    count: openDisputesCount,
                   })}
                 </div>
               ) : (

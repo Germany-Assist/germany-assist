@@ -30,14 +30,8 @@ userRouter.post(
   validateExpress,
   userControllers.createAdminController,
 );
-userRouter.post(
-  "/rep",
-  jwt.authenticateJwt,
-  createUserValidators,
-  validateExpress,
-  userControllers.createRepController,
-);
-userRouter.get("/root/rep", jwt.authenticateJwt, userControllers.getReps);
+// Direct representative creation and unfiltered rep listing were retired in
+// favour of scoped team invitations (/api/team) with email verification.
 userRouter.get(
   "/onboarding",
   jwt.authenticateJwt,

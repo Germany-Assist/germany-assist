@@ -77,7 +77,7 @@ const messages = {
   "auth.quick.freelancerTitle": "Freiberuflich tätig",
   "auth.quick.freelancerDesc":
     "Ich bin selbstständig und biete Leistungen direkt für Kunden an. Ob als Lehrkraft, Übersetzer oder Berater — ich setze auf meine persönliche Expertise und meine Zertifikate, um qualitativ hochwertige Unterstützung zu leisten.",
-  "auth.quick.companyTitle": "Eingetragenes Unternehmen",
+  "auth.quick.companyTitle": "Unternehmen, Schule oder Organisation",
   "auth.quick.companyDesc":
     "Wir sind ein offizielles Unternehmen oder eine lizenzierte Organisation. Als professionelles Team mit eingetragener Gewerbelizenz bieten wir verschiedene Leistungen auf Unternehmens- oder Agenturebene an.",
   "auth.quick.match": "Perfekte Übereinstimmung gefunden",
@@ -91,7 +91,7 @@ const messages = {
     "Erhalte verifizierte Fachabzeichen, erreiche Tausende motivierte Kandidaten und baue deine selbstständige Praxis auf der Plattform aus.",
   "auth.quick.companyRole": "Dienstleister – Unternehmen",
   "auth.quick.companyRoleDesc":
-    "Registriere deine Organisation, lade deine Nachweise hoch und vernetze dich mit Kunden, die zertifizierte Agenturen und Sprachschulen suchen.",
+    "Registriere deine Organisation oder Sprachschule, lade deine Nachweise hoch, lade dein Team über die Team-Seite ein und vernetze dich mit Kunden, die zertifizierte Agenturen und Sprachschulen suchen.",
   "auth.quick.tagVisa": "Visahilfe",
   "auth.quick.tagLanguage": "Sprachkurs",
   "auth.quick.tagRecognition": "Anerkennung",

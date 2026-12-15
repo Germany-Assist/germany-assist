@@ -304,6 +304,49 @@ test("provider notifications mark all updates the global unread badge", async ({
 
 test("provider representative gets read-only team controls", async ({ page }) => {
   await installApiMocks(page, { role: "provider_rep" });
+  const apiPaths = [];
+  page.on("request", (request) => {
+    try {
+      apiPaths.push(new URL(request.url()).pathname);
+    } catch {
+      // Ignore non-HTTP requests.
+    }
+  });
+
+  await page.goto("/dashboard");
+  await expect(
+    page.getByRole("heading", { name: /welcome back, jonas/i }),
+  ).toBeVisible();
+  const sidebar = page.locator("#ga-portal-sidebar");
+  await expect(sidebar.getByRole("link", { name: /^team$/i })).toHaveCount(0);
+  await expect(sidebar.getByRole("link", { name: /^finance$/i })).toHaveCount(0);
+  expect(
+    apiPaths.filter((path) => path.startsWith("/api/payouts/provider")),
+  ).toEqual([]);
+
+  await page.goto("/dashboard/team");
+  await expect(
+    page.getByRole("heading", { level: 1, name: /^team$/i }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/only the owner can manage the team/i).first(),
+  ).toBeVisible();
+  expect(apiPaths).not.toContain("/api/team");
+
+  await page.goto("/dashboard/finance");
+  await expect(
+    page.getByRole("heading", { level: 1, name: /^finance$/i }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/you don't have finance access/i).first(),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /withdraw funds/i }),
+  ).toHaveCount(0);
+  expect(
+    apiPaths.filter((path) => path.startsWith("/api/payouts/provider")),
+  ).toEqual([]);
+
   await page.goto("/dashboard/services");
   await expect(
     page.getByRole("heading", { name: /my services/i }).first(),

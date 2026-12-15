@@ -7,6 +7,9 @@ import {
 } from "../configs/serverConfig.js";
 import jwt from "jsonwebtoken";
 import { AppError } from "../utils/error.class.js";
+import db from "../database/index.js";
+
+const PROVIDER_ROLES = ["service_provider_root", "service_provider_rep"];
 
 const getBearerToken = (req) => {
   if (
@@ -34,6 +37,35 @@ const rejectTwoFactorChallenge = (req, res, next) => {
   return next();
 };
 
+/**
+ * A removed provider team member keeps a valid JWT until it expires. Check
+ * membership state from the database on every authenticated request so
+ * revocation takes effect immediately on every route, not only the ones that
+ * call checkRoleAndPermission individually.
+ */
+const requireActiveProviderMembership = async (req, res, next) => {
+  if (!req.auth || !PROVIDER_ROLES.includes(req.auth.role)) return next();
+  try {
+    const role = await db.UserRole.findOne({
+      where: { userId: req.auth.id },
+      attributes: ["id", "isActive", "role"],
+    });
+    if (!role || role.isActive === false) {
+      return next(
+        new AppError(
+          403,
+          "Team membership is inactive",
+          true,
+          "Your access to this team has been removed",
+        ),
+      );
+    }
+    return next();
+  } catch (error) {
+    return next(error);
+  }
+};
+
 const authenticateJwt = [
   expressjwt({
     secret: ACCESS_TOKEN_SECRET,
@@ -41,6 +73,7 @@ const authenticateJwt = [
     getToken: getBearerToken,
   }),
   rejectTwoFactorChallenge,
+  requireActiveProviderMembership,
 ];
 
 // Used by public endpoints that behave differently for signed-in users
@@ -53,6 +86,7 @@ const optionalAuthenticateJwt = [
     getToken: getBearerToken,
   }),
   rejectTwoFactorChallenge,
+  requireActiveProviderMembership,
 ];
 
 function verifyRefreshToken(token) {

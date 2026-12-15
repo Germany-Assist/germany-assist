@@ -69,7 +69,7 @@
       - bearerAuth: []
     responses:
       200:
-        description: Returns the full user profile (mapped)
+        description: Returns the full user profile (mapped). Provider roles also include providerAccess with provider summary, permissions and flags canInviteTeam, canAccessFinance, isOwner, isOrganization and isActive.
 
 /auth/refresh-token:
   post:

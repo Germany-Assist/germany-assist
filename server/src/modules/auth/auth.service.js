@@ -21,6 +21,7 @@ import emailQueue from "../../jobs/queues/email.queue.js";
 import db from "../../database/index.js";
 import { TOKENS_CONSTANTS } from "../../configs/constants.js";
 import providerSettingServices from "../providerSettings/providerSetting.services.js";
+import { getProviderAccess } from "../providerTeam/team.access.js";
 const client = new OAuth2Client(googleOAuthConfig.clientId);
 const generateNumericCode = (length = 5) => {
   return Math.floor(
@@ -28,6 +29,25 @@ const generateNumericCode = (length = 5) => {
       Math.random() * (Math.pow(10, length) - Math.pow(10, length - 1)),
   ).toString();
 };
+
+const PROVIDER_ROLES = ["service_provider_root", "service_provider_rep"];
+const REMOVED_MEMBERSHIP_MESSAGE =
+  "Your access to this team has been removed. Contact the account owner.";
+
+function assertMembershipActive(user) {
+  const role = user?.UserRole?.role;
+  if (
+    PROVIDER_ROLES.includes(role) &&
+    user.UserRole.isActive === false
+  ) {
+    throw new AppError(
+      403,
+      "Team membership is inactive",
+      true,
+      REMOVED_MEMBERSHIP_MESSAGE,
+    );
+  }
+}
 
 const generateSecureToken = () => crypto.randomBytes(4).toString("hex");
 const generateToken = (x = 32) => crypto.randomBytes(x).toString("hex");
@@ -81,6 +101,7 @@ export async function googleAuthSignin(body) {
     if (!user) {
       throw new AppError(404, "User not found", true, "User not found");
     }
+    assertMembershipActive(user);
     const { accessToken, refreshToken } = jwtUtils.generateTokens(user);
     const sanitizedUser = await userMapper.sanitizeUser(user);
     await t.commit();
@@ -261,11 +282,10 @@ export async function verifyAccountConfirm(token, email) {
 export async function refreshUserToken(refreshToken) {
   const { id } = jwtUtils.verifyRefreshToken(refreshToken);
   const user = await userRepository.getUserById(id);
+  assertMembershipActive(user);
   const accessToken = jwtUtils.generateAccessToken(user);
   return accessToken;
 }
-
-const PROVIDER_ROLES = ["service_provider_root", "service_provider_rep"];
 
 async function providerRequiresTwoFactor(user) {
   const role = user.UserRole?.role;
@@ -284,6 +304,7 @@ export const loginUser = async (body) => {
   const compare = bcryptUtil.hashCompare(password, user.password);
   if (!compare)
     throw new AppError(401, "wrong password", true, "invalid credentials");
+  assertMembershipActive(user);
 
   if (await providerRequiresTwoFactor(user)) {
     return {
@@ -311,6 +332,7 @@ export async function loginWith2fa({ challengeToken, code }) {
   if (!user || !PROVIDER_ROLES.includes(user.UserRole?.role)) {
     throw new AppError(401, "Invalid challenge token", true, "Invalid challenge token");
   }
+  assertMembershipActive(user);
 
   const valid = await providerSettingServices.verifySecondFactor(
     user.UserRole.relatedId,
@@ -332,6 +354,7 @@ export async function loginWith2fa({ challengeToken, code }) {
 }
 export async function loginToken(auth) {
   const user = await userRepository.getUserById(auth.id);
+  assertMembershipActive(user);
   const sanitizedUser = await userMapper.sanitizeUser(user);
   return sanitizedUser;
 }
@@ -341,8 +364,16 @@ export async function verifyUserManual(hashedId) {
 }
 export async function getUserProfile(id) {
   const { user, notifications } = await userRepository.getUserProfile(id);
+  assertMembershipActive(user);
   const sanitizedUser = await userMapper.sanitizeUser(user.toJSON());
-  return { ...sanitizedUser, unReadNotifications: notifications };
+  const providerAccess = PROVIDER_ROLES.includes(user.UserRole?.role)
+    ? await getProviderAccess(id)
+    : null;
+  return {
+    ...sanitizedUser,
+    unReadNotifications: notifications,
+    ...(providerAccess ? { providerAccess } : {}),
+  };
 }
 export async function updatePassword({ userId, oldPassword, newPassword }) {
   const user = await userRepository.loginUserId(userId);

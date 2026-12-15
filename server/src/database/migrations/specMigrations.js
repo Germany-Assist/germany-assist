@@ -124,6 +124,34 @@ export async function applySpecMigrations() {
        ON ledger_entries (reference)
        WHERE reference IS NOT NULL`,
   );
+
+  // Provider team membership state and invitation hashing.
+  await sequelize.query(
+    `ALTER TABLE IF EXISTS "UserRoles"
+       ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT true,
+       ADD COLUMN IF NOT EXISTS deactivated_at TIMESTAMPTZ`,
+  );
+  await sequelize.query(
+    `ALTER TABLE IF EXISTS provider_team_invites
+       ADD COLUMN IF NOT EXISTS token_hash VARCHAR(64),
+       ADD COLUMN IF NOT EXISTS access_level VARCHAR(32) NOT NULL DEFAULT 'operations',
+       ADD COLUMN IF NOT EXISTS status VARCHAR(32) NOT NULL DEFAULT 'pending',
+       ADD COLUMN IF NOT EXISTS invited_by_user_id INTEGER,
+       ADD COLUMN IF NOT EXISTS accepted_by_user_id INTEGER,
+       ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ,
+       ADD COLUMN IF NOT EXISTS last_sent_at TIMESTAMPTZ,
+       ADD COLUMN IF NOT EXISTS accepted_at TIMESTAMPTZ`,
+  );
+  await sequelize.query(`
+    DO $$
+    BEGIN
+      IF to_regclass('public.provider_team_invites') IS NOT NULL THEN
+        CREATE UNIQUE INDEX IF NOT EXISTS provider_team_invites_pending_email_unique
+          ON provider_team_invites (service_provider_id, lower(email))
+          WHERE status = 'pending' AND deleted_at IS NULL;
+      END IF;
+    END $$;
+  `);
 }
 
 export default applySpecMigrations;

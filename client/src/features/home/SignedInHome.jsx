@@ -14,10 +14,12 @@ import {
   ShoppingBag,
   Sparkles,
   UserCircle,
+  Users,
   Wallet,
 } from "lucide-react";
 import { useProfile } from "../../contexts/ProfileContext";
 import { useT } from "../../i18n";
+import { providerFlags } from "../../utils/providerAccess";
 import {
   fetchClientOrders,
   fetchClientDisputes,
@@ -161,6 +163,10 @@ export default function SignedInHome() {
   const role = profile?.role || "client";
   const isProvider = PROVIDER_ROLES.includes(role);
   const isAdmin = ADMIN_ROLES.includes(role);
+  const flags = providerFlags(profile);
+  const canAccessFinance = isProvider && flags.canAccessFinance;
+  const canInviteTeam = isProvider && flags.canInviteTeam;
+  const isProviderOwner = isProvider && flags.isOwner;
   const dashboardHref = "/dashboard";
   const ordersHref = "/dashboard/orders";
 
@@ -190,7 +196,7 @@ export default function SignedInHome() {
       : isProvider
         ? await Promise.allSettled([
             serviceProviderGetAllOrders({ page: 1, limit: 5 }),
-            getFinanceSummary(),
+            canAccessFinance ? getFinanceSummary() : Promise.resolve(null),
             getAllServices({ page: 1, limit: 100 }),
             getConversations(),
           ])
@@ -267,7 +273,7 @@ export default function SignedInHome() {
       finance: null,
       admin: null,
     });
-  }, [isAdmin, isProvider]);
+  }, [canAccessFinance, isAdmin, isProvider]);
 
   useEffect(() => {
     load().finally(() => setLoading(false));
@@ -364,7 +370,7 @@ export default function SignedInHome() {
     }
 
     if (isProvider) {
-      return [
+      const items = [
         {
           icon: MessageSquare,
           label: t("home.unreadMessages", "Unread messages"),
@@ -384,20 +390,25 @@ export default function SignedInHome() {
           value: activeOrders.length,
           to: ordersHref,
         },
-        {
+      ];
+      if (canAccessFinance) {
+        items.push({
           icon: Wallet,
           label: t("home.availableBalance", "Available balance"),
           value: data.finance ? money(data.finance.available ?? 0) : "—",
-          hint: t("home.readyToWithdraw", "Ready to withdraw"),
+          hint: isProviderOwner
+            ? t("home.readyToWithdraw", "Ready to withdraw")
+            : t("provider.finance.readOnlyBadge", "View only"),
           to: "/dashboard/finance",
-        },
-        {
-          icon: Briefcase,
-          label: t("home.listedServices", "Listed services"),
-          value: listedServices,
-          to: "/dashboard/services",
-        },
-      ];
+        });
+      }
+      items.push({
+        icon: Briefcase,
+        label: t("home.listedServices", "Listed services"),
+        value: listedServices,
+        to: "/dashboard/services",
+      });
+      return items;
     }
 
     return [
@@ -435,11 +446,13 @@ export default function SignedInHome() {
     ];
   }, [
     activeOrders.length,
+    canAccessFinance,
     data.admin,
     data.finance,
     favoritesCount,
     isAdmin,
     isProvider,
+    isProviderOwner,
     listedServices,
     openDisputes.length,
     ordersHref,
@@ -541,7 +554,11 @@ export default function SignedInHome() {
           cta: t("home.reviewServices", "Review services"),
         });
       }
-      if (Number(data.finance?.available ?? 0) > 0) {
+      if (
+        canAccessFinance &&
+        isProviderOwner &&
+        Number(data.finance?.available ?? 0) > 0
+      ) {
         list.push({
           icon: Wallet,
           title: t("home.withdrawFunds", "Withdraw your available balance"),
@@ -637,8 +654,10 @@ export default function SignedInHome() {
     return list.slice(0, 4);
   }, [
     data,
+    canAccessFinance,
     isAdmin,
     isProvider,
+    isProviderOwner,
     openDisputes,
     t,
     unreadConversations,
@@ -685,11 +704,24 @@ export default function SignedInHome() {
             label: t("home.myServices", "My services"),
             to: "/dashboard/services",
           },
-          {
-            icon: Wallet,
-            label: t("home.finance", "Finance"),
-            to: "/dashboard/finance",
-          },
+          ...(canInviteTeam
+            ? [
+                {
+                  icon: Users,
+                  label: t("provider.nav.team", "Team"),
+                  to: "/dashboard/team",
+                },
+              ]
+            : []),
+          ...(canAccessFinance
+            ? [
+                {
+                  icon: Wallet,
+                  label: t("home.finance", "Finance"),
+                  to: "/dashboard/finance",
+                },
+              ]
+            : []),
           {
             icon: MessageSquare,
             label: t("home.messages", "Messages"),

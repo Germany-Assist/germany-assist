@@ -124,6 +124,12 @@ export async function updateServiceProvider(req, res, next) {
     if (updateFields.timezone === null || updateFields.timezone === "") {
       delete updateFields.timezone;
     }
+    if (updateFields.type !== undefined) {
+      await serviceProviderServices.assertCanChangeProviderType(
+        req.auth.relatedId,
+        updateFields.type,
+      );
+    }
     const isProviderRoot = req.auth.role === "service_provider_root";
     const profile =
       req.file && isProviderRoot

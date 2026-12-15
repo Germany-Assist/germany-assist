@@ -1804,67 +1804,36 @@ describe("E2E: platform events (admin-managed)", () => {
   });
 });
 
-describe("E2E: provider client invites", () => {
-  it("creates a personal link, invites clients and accepts an invite", async () => {
-    const provider = await createProvider({ email: "clients@e2e.test" });
-    const client = await createClient({ email: "invited@e2e.test" });
-
-    const linkRes = await request(app)
-      .get("/api/clients/provider/link")
-      .set("Authorization", `Bearer ${provider.token}`);
-    assert.equal(linkRes.status, 200);
-    assert.match(linkRes.body.link, /\/join\//);
+describe("E2E: provider team invitations", () => {
+  it("invites staff, exposes the team overview and revokes a pending invite", async () => {
+    const provider = await createProvider({ email: "team-owner@e2e.test" });
 
     const inviteRes = await request(app)
-      .post("/api/clients/provider/invites")
+      .post("/api/team/invites")
       .set("Authorization", `Bearer ${provider.token}`)
-      .send({ emails: ["invited@e2e.test", "second@e2e.test"] });
+      .send({ email: "staff@e2e.test", accessLevel: "operations" });
     assert.equal(inviteRes.status, 201);
-    assert.equal(inviteRes.body.data.length, 2);
-    assert.equal(inviteRes.body.data[0].isNew, true);
-    assert.equal(inviteRes.body.meta.createdCount, 2);
-    assert.equal(inviteRes.body.meta.existingCount, 0);
+    assert.match(inviteRes.body.data.link, /\/join\/team\//);
+    assert.equal(inviteRes.body.data.accessLevel, "operations");
 
-    const repeatInviteRes = await request(app)
-      .post("/api/clients/provider/invites")
-      .set("Authorization", `Bearer ${provider.token}`)
-      .send({ emails: ["invited@e2e.test"] });
-    assert.equal(repeatInviteRes.status, 201);
-    assert.equal(repeatInviteRes.body.data[0].isNew, false);
-    assert.equal(repeatInviteRes.body.meta.createdCount, 0);
-    assert.equal(repeatInviteRes.body.meta.existingCount, 1);
-
-    const resolveRes = await request(app).get(
-      `/api/clients/join/${inviteRes.body.data[0].code}`,
-    );
-    assert.equal(resolveRes.status, 200);
-    assert.equal(resolveRes.body.provider.name, provider.provider.name);
-
-    const listRes = await request(app)
-      .get("/api/clients/provider/invites")
+    const teamRes = await request(app)
+      .get("/api/team")
       .set("Authorization", `Bearer ${provider.token}`);
-    assert.equal(listRes.status, 200);
-    assert.equal(listRes.body.data.length, 2);
-    assert.equal(listRes.body.stats.pending, 2);
-
-    const acceptRes = await request(app)
-      .post("/api/clients/accept")
-      .set("Authorization", `Bearer ${client.token}`)
-      .send({ code: inviteRes.body.data[0].code });
-    assert.equal(acceptRes.status, 200);
-    assert.equal(acceptRes.body.status, "accepted");
-
-    const afterRes = await request(app)
-      .get("/api/clients/provider/invites?status=accepted")
-      .set("Authorization", `Bearer ${provider.token}`);
-    assert.equal(afterRes.status, 200);
-    assert.equal(afterRes.body.data.length, 1);
+    assert.equal(teamRes.status, 200);
+    assert.equal(teamRes.body.canInviteTeam, true);
+    assert.equal(teamRes.body.invites.length, 1);
+    assert.equal(teamRes.body.stats.pendingInvites, 1);
 
     const revokeRes = await request(app)
-      .delete(`/api/clients/provider/invites/${inviteRes.body.data[1].id}`)
+      .delete(`/api/team/invites/${inviteRes.body.data.id}`)
       .set("Authorization", `Bearer ${provider.token}`);
     assert.equal(revokeRes.status, 200);
-    assert.equal(revokeRes.body.status, "revoked");
+    assert.equal(revokeRes.body.data.status, "revoked");
+
+    const retiredRes = await request(app)
+      .get("/api/clients/provider/link")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(retiredRes.status, 410);
   });
 });
 

@@ -255,7 +255,6 @@ const messages = {
   "route.about-us": "من نحن",
   "route.calls": "المكالمات",
   "route.changelog": "سجل التغييرات",
-  "route.clients": "العملاء",
   "route.create-new-admin": "إنشاء مشرف جديد",
   "route.create-new-service": "إنشاء خدمة جديدة",
   "route.dashboard": "لوحة التحكم",
@@ -288,7 +287,6 @@ const messages = {
   "route.orders": "الطلبات",
   "route.privacy-policy": "سياسة الخصوصية",
   "route.profile": "الملف الشخصي",
-  "route.provider-invite": "دعوة مزوّد خدمة",
   "route.provider-profile": "ملف مزوّد الخدمة",
   "route.provider-sign-up": "تسجيل مزوّد خدمة",
   "route.provider-timeline": "الجدول الزمني لمزوّد الخدمة",
@@ -390,6 +388,10 @@ const messages = {
   "timeline.berlinAlt": "عمارة برلين",
   "timeline.activeBranch": "الفرع النشط",
   "timeline.loadErrorTitle": "تعذّر تحميل الجدول الزمني",
+  // Routes
+  "route.team": "الفريق",
+  "route.team-invite": "دعوة فريق",
+  "route.invite": "دعوة",
 };
 
 export default messages;

@@ -474,7 +474,18 @@ describe("Provider finance: transaction filters, withdrawals and permissions", (
     const repSummary = await request(app)
       .get("/api/payouts/provider/summary")
       .set("Authorization", `Bearer ${rep.token}`);
-    assert.equal(repSummary.status, 200);
+    assert.equal(repSummary.status, 403);
+
+    await permissionServices.adjustPermission(
+      rep.user.id,
+      "access",
+      "financial",
+      "assign",
+    );
+    const financeRepSummary = await request(app)
+      .get("/api/payouts/provider/summary")
+      .set("Authorization", `Bearer ${rep.token}`);
+    assert.equal(financeRepSummary.status, 200);
 
     const repWithdraw = await request(app)
       .post("/api/payouts/provider/withdrawals")
