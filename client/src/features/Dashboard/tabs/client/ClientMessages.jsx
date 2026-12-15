@@ -22,6 +22,7 @@ import {
   Phone,
   Paperclip,
   X,
+  Clock,
 } from "lucide-react";
 import { useAuth } from "../../../../contexts/AuthContext";
 import {
@@ -168,6 +169,34 @@ function OrderContext({ order, t }) {
           <ExternalLink size={11} aria-hidden="true" />
         </Link>
       </div>
+      {(order.acceptanceDeadline || order.dueAt || order.reviewEndsAt) && (
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink-500">
+          {order.status === "pending_acceptance" && order.acceptanceDeadline && (
+            <span className="inline-flex items-center gap-1">
+              <Clock size={11} aria-hidden="true" />
+              {t("order.deadline.acceptance", "Accept by {date}", {
+                date: formatDateTime(order.acceptanceDeadline),
+              })}
+            </span>
+          )}
+          {order.dueAt && order.status !== "cancelled" && order.status !== "refunded" && (
+            <span className="inline-flex items-center gap-1">
+              <Clock size={11} aria-hidden="true" />
+              {t("order.deadline.completion", "Complete by {date}", {
+                date: formatDateTime(order.dueAt),
+              })}
+            </span>
+          )}
+          {order.status === "pending_completion" && order.reviewEndsAt && (
+            <span className="inline-flex items-center gap-1">
+              <Clock size={11} aria-hidden="true" />
+              {t("order.deadline.review", "Review ends {date}", {
+                date: formatDateTime(order.reviewEndsAt),
+              })}
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 }

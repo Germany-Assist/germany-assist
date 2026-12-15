@@ -212,6 +212,15 @@ const messages = {
   "service.create.progressLabel": "تقدم إنشاء الخدمة",
   "service.create.stepBasics.eyebrow": "الأساسيات",
   "service.create.pricing.eyebrow": "التسعير",
+  "service.create.pricing.commissionTitle": "عمولة Germany Assist: {percent}%",
+  "service.create.pricing.commissionHint":
+    "تحتفظ Germany Assist بنسبة {percent}% من كل طلب، ويُدفع لك المتبقي {netPercent}%.",
+  "service.create.pricing.netReceipt":
+    "ستحصل على {net} بعد رسوم المنصة البالغة {percent}%.",
+  "service.create.review.commissionRow": "عمولة المنصة",
+  "service.create.review.commissionValue": "{percent}% — تستلم {netPercent}%",
+  "service.create.review.commissionValueWithNet":
+    "{percent}% — تستلم {net} من عملية بيع بقيمة {gross}",
   "service.create.media.eyebrow": "الوسائط",
   "service.create.review.eyebrow": "النشر",
   "service.create.success.eyebrow": "مكتمل",

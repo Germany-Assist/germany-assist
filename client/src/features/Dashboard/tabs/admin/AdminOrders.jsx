@@ -26,6 +26,7 @@ import {
   formatMoney,
 } from "../../../Dashboard/clientUi";
 import TransactionCell from "../../../../components/ui/dashboard/TransactionCell";
+import { getOrderDeadlines } from "../../../../utils/orderDeadline";
 
 const STATUSES = [
   "",
@@ -210,6 +211,7 @@ export default function AdminOrders() {
                   <th className="px-4 py-3">{t("admin.orders.table.buyer")}</th>
                   <th className="px-4 py-3">{t("admin.orders.table.amount")}</th>
                   <th className="px-4 py-3">{t("admin.common.status")}</th>
+                  <th className="px-4 py-3">{t("order.deadline.label")}</th>
                   <th className="px-4 py-3">{t("admin.orders.table.dispute")}</th>
                   <th className="px-4 py-3 text-right">{t("admin.common.action")}</th>
                 </tr>
@@ -250,6 +252,25 @@ export default function AdminOrders() {
                     </td>
                     <td className="px-4 py-3">
                       <StatusBadge status={order.status} />
+                    </td>
+                    <td className="px-4 py-3 text-xs text-ink-600">
+                      {(() => {
+                        const deadlines = getOrderDeadlines(order);
+                        if (deadlines.length === 0) {
+                          return <span className="text-ink-400">—</span>;
+                        }
+                        return (
+                          <div className="space-y-1">
+                            {deadlines.map((deadline) => (
+                              <div key={deadline.kind}>
+                                {t(deadline.labelKey, {
+                                  date: formatDateTime(deadline.date),
+                                })}
+                              </div>
+                            ))}
+                          </div>
+                        );
+                      })()}
                     </td>
                     <td className="px-4 py-3">
                       {order.dispute ? (

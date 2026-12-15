@@ -267,6 +267,8 @@ export const providerPublic = {
   ],
 };
 
+const futureDeadline = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString();
+
 export const clientOrder = {
   orderId: "ord_1",
   serviceId: "srv_1",
@@ -278,6 +280,7 @@ export const clientOrder = {
   status: "active",
   createdAt: now,
   updatedAt: now,
+  dueAt: futureDeadline,
   client: null,
   dispute: null,
 };
@@ -332,6 +335,7 @@ export const orderDetail = {
   status: "active",
   createdAt: now,
   updatedAt: now,
+  dueAt: futureDeadline,
   provider: { id: 7, name: "Pia Provider", image: null },
   client: null,
   dispute: null,
@@ -679,10 +683,29 @@ export const providerTimelineComments = [
 export const financeSummary = {
   available: 1200,
   escrow: 340,
+  escrowGross: 425,
   monthRevenue: 500,
-  totalOrders: 3,
+  totalOrders: 6,
   activeServices: 2,
-  openDisputes: 0,
+  openDisputes: 1,
+  platformFeeRate: 0.2,
+  platformFeePercent: 20,
+  pendingEarnings: { count: 2, gross: 425, fee: 85, net: 340 },
+  orderBreakdown: {
+    all: { count: 9, gross: 2800, fee: 560, net: 2240 },
+    pendingEarnings: { count: 2, gross: 425, fee: 85, net: 340 },
+    disputedEarnings: { count: 1, gross: 150, fee: 30, net: 120 },
+    totalEarnings: { count: 3, gross: 625, fee: 125, net: 500 },
+    otherStates: { count: 3, gross: 1200, fee: 240, net: 960 },
+    byState: {
+      pending_acceptance: { count: 1, gross: 200, fee: 40, net: 160 },
+      active: { count: 1, gross: 300, fee: 60, net: 240 },
+      pending_completion: { count: 1, gross: 125, fee: 25, net: 100 },
+      completed: { count: 3, gross: 625, fee: 125, net: 500 },
+      cancelled: { count: 1, gross: 500, fee: 100, net: 400 },
+      refunded: { count: 1, gross: 500, fee: 100, net: 400 },
+    },
+  },
   withdrawals: { requested: 0, processing: 0, paid: 0 },
 };
 
@@ -2171,6 +2194,8 @@ export async function installApiMocks(page, options = {}) {
           { id: 2, title: "visa", label: "Visa", subcategories: [] },
         ],
         serviceProviderTypes: ["freelancer", "company"],
+        platformFeeRate: 0.2,
+        platformFeePercent: 20,
       });
     }
     if (path === "/category") {

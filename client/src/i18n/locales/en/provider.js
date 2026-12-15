@@ -481,6 +481,30 @@ const messages = {
   // Finance
   "provider.finance.subtitle":
     "Manage your earnings, request withdrawals and track every transaction from your GA Wallet.",
+  "provider.finance.pendingEarningsTile": "Pending earnings (net)",
+  "provider.finance.pendingNetHint": "Net after {percent}% Germany Assist fee · in escrow until completion",
+  "provider.finance.disputedEarnings": "Disputed earnings",
+  "provider.finance.disputedEarningsHint": "Orders with an open or in-review dispute",
+  "provider.finance.totalEarnings": "Total earnings",
+  "provider.finance.totalEarningsHint": "Released from completed orders, net of fees",
+  "provider.finance.otherOrders": "Other states",
+  "provider.finance.otherStatesHint": "Awaiting acceptance, cancelled or refunded",
+  "provider.finance.breakdownTitle": "Orders by state",
+  "provider.finance.breakdownHint": "Order counts and amounts across every state. Earnings are shown net after the {percent}% Germany Assist commission.",
+  "provider.finance.commissionBadge": "Commission {percent}%",
+  "provider.finance.commissionRow": "Platform commission",
+  "provider.finance.orderCount": "{count} order(s)",
+  "provider.finance.breakdownTableAria": "Order breakdown by state",
+  "provider.finance.stateColumn": "State",
+  "provider.finance.ordersColumn": "Orders",
+  "provider.finance.grossColumn": "Gross",
+  "provider.finance.netColumn": "Net to you",
+  "provider.finance.state.pending_acceptance": "Awaiting acceptance",
+  "provider.finance.state.active": "In progress",
+  "provider.finance.state.pending_completion": "Delivered — awaiting review",
+  "provider.finance.state.completed": "Completed",
+  "provider.finance.state.cancelled": "Cancelled",
+  "provider.finance.state.refunded": "Refunded",
   "provider.finance.withdraw": "Withdraw Funds",
   "provider.finance.noPayoutPrefix":
     "No payout account is saved. Add your account holder and IBAN in",
@@ -496,7 +520,7 @@ const messages = {
   "provider.finance.walletTitle": "Wallet at a glance",
   "provider.finance.walletHint":
     "How your money moves through escrow",
-  "provider.finance.rowEscrow": "Pending earnings (escrow)",
+  "provider.finance.rowEscrow": "Pending earnings (net)",
   "provider.finance.rowAvailable": "Available to withdraw",
   "provider.finance.rowProcessing": "Requested / processing",
   "provider.finance.rowPaid": "Paid out to date",
@@ -990,7 +1014,7 @@ const messages = {
     "Select Add service, then choose Service for a one-time offer or Course for dated cohorts.",
   "provider.docs.services.s2Title": "Describe the offer.",
   "provider.docs.services.s2Text":
-    "Add media, title, category, price, scope and delivery time. A cover image is required; you can add up to five gallery images and one short video. Only categories with an approved verification can be selected. For a one-time service, every package needs a name of 3-100 characters that is unique within the service, a price and a delivery deadline.",
+    "Add media, title, category, price, scope and delivery time. A cover image is required; you can add up to five gallery images and one short video. Only categories with an approved verification can be selected. For a one-time service, every package needs a name of 3-100 characters that is unique within the service, a price and a delivery deadline. The pricing step shows the Germany Assist commission percentage and the net amount you receive for each package or cohort.",
   "provider.docs.services.s3Title": "Schedule the course sessions.",
   "provider.docs.services.s3Text":
     "The session calendar belongs to courses only. For every cohort, click dates in the calendar to schedule one session per day, then set its start and end time. Click the selected date again to remove it, or use the same-time row to apply one time range to every scheduled day before adjusting individual days. The cohort start and end dates follow the timetable. The registration deadline is filled in automatically one day before the start date; you can change it, but it must stay before the course starts. The review step shows the hours per cohort and the total across all cohorts. One-time services are package based with a delivery deadline and have no session calendar.",
@@ -1008,7 +1032,7 @@ const messages = {
     "Two decisions are yours on every order: accept the work, then deliver it.",
   "provider.docs.orders.s1Title": "Accept or decline.",
   "provider.docs.orders.s1Text":
-    "New orders sit under Pending with an acceptance countdown. Accept order starts the work; Decline needs a reason and refunds the client. Once the deadline passes, Accept and Decline are unavailable and the server rejects late responses.",
+    "New orders sit under Pending with an acceptance countdown. Accept order starts the work; Decline needs a reason and refunds the client. Once the deadline passes, Accept and Decline are unavailable and the server rejects late responses. The delivery deadline and acceptance deadline are shown on every order view, including chat, and the provider receives an email and a notifications-centre alert 24 hours before either deadline.",
   "provider.docs.orders.s2Title": "Deliver with context.",
   "provider.docs.orders.s2Text":
     "On an active order select Deliver, add a delivery note and confirm. The note is posted in the order chat.",
@@ -1026,7 +1050,7 @@ const messages = {
     "Order and service context, files and calls stay in one conversation.",
   "provider.docs.messages.s1Title": "Open the right thread.",
   "provider.docs.messages.s1Text":
-    "Search clients or open a conversation from an order, a timeline or a service page. The order or service badge and its card keep the context visible; select the linked order number or View order to open that order.",
+    "Search clients or open a conversation from an order, a timeline or a service page. The order or service badge and its card keep the context visible, including the order deadline; select the linked order number or View order to open that order.",
   "provider.docs.messages.s2Title": "Reply with files.",
   "provider.docs.messages.s2Text":
     "Write up to 1000 characters, attach up to five files, then send. Enter sends the message. Attachments download from the message bubble, and your messages show Sent until the other participant reads them, then Seen.",
@@ -1240,6 +1264,7 @@ const messages = {
   "provider.orders.cancelNoteLabel": "Note (optional)",
   "provider.orderDetail.acceptedAt": "Accepted",
   "provider.orderDetail.deliveredAt": "Delivered",
+  "provider.orderDetail.completionDeadline": "Completion deadline",
   "provider.orderDetail.acceptanceDeadline": "Accept by",
   "provider.dashboard.noBadges":
     "No badges yet — complete verification to earn qualification badges",
@@ -1517,7 +1542,7 @@ const messages = {
 
   "provider.docs.orders.s5Title": "Use the order detail page.",
   "provider.docs.orders.s5Text":
-    "Open Details on an order to see the client, package or cohort, amount, deadlines, session schedule, meeting link and dispute status. Course orders include a link to the cohort workspace; Message opens the order conversation.",
+    "Open Details on an order to see the client, package or cohort, amount, deadlines, session schedule, meeting link and dispute status. Course orders include a link to the cohort workspace; Message opens the order conversation. The completion deadline is also highlighted with an overdue or due-soon state.",
 
   "provider.docs.timeline.s4Title": "See members and open the cohort chat.",
   "provider.docs.timeline.s4Text":
@@ -1526,6 +1551,9 @@ const messages = {
   "provider.docs.finance.s4Title": "Know which money actions are owner-only.",
   "provider.docs.finance.s4Text": "Finance access is permission-based. Team members without finance access cannot open Finance; those with finance access can view balances, transactions and withdrawal history. Only the owner can view or save payout details, request or cancel withdrawals, or change two-factor authentication.",
 
+  "provider.docs.finance.s5Title": "See where every order stands.",
+  "provider.docs.finance.s5Text":
+    "Orders by state shows the count and amounts for pending earnings, disputed earnings, total earnings and every other order state. Pending earnings are shown net of the Germany Assist commission; the commission percentage displayed during service creation is the same rate applied here.",
   "provider.docs.profile.s4Title": "Check badges and verified categories.",
   "provider.docs.profile.s4Text":
     "The profile shows your active qualification and performance badges and the categories approved in Verification Centre. Qualification badges are awarded automatically when the matching credential is approved.",

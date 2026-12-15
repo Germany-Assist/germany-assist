@@ -96,6 +96,11 @@ async function fillOneTimeServiceWizard(page) {
   await page.locator('input[type="number"][placeholder="€ 0"]').first().fill("89");
   await page.getByPlaceholder(/e\.g\. 3/i).fill("3");
 
+  await expect(
+    page.getByText(/germany assist commission: 20%/i).first(),
+  ).toBeVisible();
+  await expect(page.getByText(/you receive .*71,20/i).first()).toBeVisible();
+
   await page
     .locator("#listing-description")
     .fill(
@@ -136,6 +141,8 @@ test("provider creates a one-time service end to end without stray cohort errors
 
   await expect(page.getByText(/relocation kickoff call/i).first()).toBeVisible();
   await expect(page.getByText(/€89/).first()).toBeVisible();
+  await expect(page.getByText(/platform commission/i).first()).toBeVisible();
+  await expect(page.getByText(/20% — you receive/i).first()).toBeVisible();
   await expect(page.getByText(/^session calendar$/i)).toHaveCount(0);
   await expect(page.getByText(/^meeting link$/i)).toHaveCount(0);
 

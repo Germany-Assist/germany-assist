@@ -3,6 +3,7 @@ import { Plus, Trash2, Users, Clock, Banknote } from "lucide-react";
 import SessionCalendar from "./SessionCalendar";
 import PickerInput from "../../../../components/ui/PickerInput";
 import { useT } from "../../../../i18n/index.jsx";
+import { useMeta } from "../../../../contexts/MetadataContext";
 import {
   dateFromKey,
   formatHours,
@@ -28,6 +29,15 @@ const shiftDateKey = (key, days) => {
  * Service (oneTime) gets packages with a price and a delivery deadline.
  * Course (timeline) gets cohorts with dates and a participant cap.
  */
+const formatEuro = (value) => {
+  const amount = Number(value);
+  if (!Number.isFinite(amount)) return "—";
+  return new Intl.NumberFormat("de-DE", {
+    style: "currency",
+    currency: "EUR",
+  }).format(amount);
+};
+
 const VariantNameField = ({ index, value, error = "", onChange }) => {
   const t = useT();
   const inputId = `variant-label-${index}`;
@@ -72,8 +82,31 @@ const PricingFields = ({
   showVariantNameErrors = false,
 }) => {
   const t = useT();
+  const { meta } = useMeta();
   const isService = data.type === "oneTime";
   const items = isService ? data.variants || [] : data.timelines || [];
+  const rawFeeRate = Number(meta?.platformFeeRate);
+  const feeRate =
+    meta?.platformFeeRate !== undefined &&
+    Number.isFinite(rawFeeRate) &&
+    rawFeeRate >= 0 &&
+    rawFeeRate <= 1
+      ? rawFeeRate
+      : 0.2;
+  const feePercent = Number(
+    (
+      Number.isFinite(Number(meta?.platformFeePercent)) &&
+      meta?.platformFeePercent !== undefined
+        ? Number(meta.platformFeePercent)
+        : feeRate * 100
+    ).toFixed(2),
+  );
+  const netPercent = Number((100 - feePercent).toFixed(2));
+  const netForPrice = (price) => {
+    const gross = Number(price);
+    if (!Number.isFinite(gross) || gross <= 0) return null;
+    return gross * (1 - feeRate);
+  };
 
   const addItem = () => {
     if (isService) {
@@ -165,6 +198,23 @@ const PricingFields = ({
           : t("service.create.details.cohortsHint")}
       </p>
 
+      <div
+        role="note"
+        className="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-[12.5px] leading-relaxed text-brand-900"
+      >
+        <p className="font-semibold">
+          {t("service.create.pricing.commissionTitle", {
+            percent: feePercent,
+          })}
+        </p>
+        <p className="mt-1 text-brand-800">
+          {t("service.create.pricing.commissionHint", {
+            percent: feePercent,
+            netPercent,
+          })}
+        </p>
+      </div>
+
       {items.map((item, index) => (
         <div
           key={index}
@@ -214,6 +264,14 @@ const PricingFields = ({
                   />
                 </div>
               </div>
+              {netForPrice(item.price) !== null && (
+                <p className="rounded-lg border border-paper-line bg-white px-3 py-2 text-[11.5px] text-ink-600">
+                  {t("service.create.pricing.netReceipt", {
+                    net: formatEuro(netForPrice(item.price)),
+                    percent: feePercent,
+                  })}
+                </p>
+              )}
             </>
           ) : (
             <>
@@ -266,6 +324,15 @@ const PricingFields = ({
                   />
                 </div>
               </div>
+
+              {netForPrice(item.price) !== null && (
+                <p className="rounded-lg border border-paper-line bg-white px-3 py-2 text-[11.5px] text-ink-600">
+                  {t("service.create.pricing.netReceipt", {
+                    net: formatEuro(netForPrice(item.price)),
+                    percent: feePercent,
+                  })}
+                </p>
+              )}
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>

@@ -6,6 +6,7 @@ export function orderStatusEmail({
   mainMessage,
   orderId,
   serviceTitle,
+  deadline = null,
   relatedUserEmail,
   relatedProviderName,
   includeSystemLog = false,
@@ -28,6 +29,16 @@ export function orderStatusEmail({
         <td><strong>Service:</strong></td>
         <td>${serviceTitle}</td>
       </tr>
+      ${
+        deadline
+          ? `
+        <tr>
+          <td><strong>Deadline:</strong></td>
+          <td>${deadline}</td>
+        </tr>
+      `
+          : ""
+      }
       ${
         relatedUserEmail
           ? `

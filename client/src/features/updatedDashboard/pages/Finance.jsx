@@ -15,6 +15,8 @@ import {
   Printer,
   Settings2,
   X,
+  Percent,
+  Layers,
 } from "lucide-react";
 import {
   getFinanceSummary,
@@ -69,6 +71,22 @@ const statusKey = (status) =>
   })[status] || status;
 
 const TRANSACTION_STATUSES = ["pending", "processing", "paid", "failed"];
+
+const thStyle = {
+  padding: "8px 10px",
+  fontSize: "10px",
+  fontWeight: 700,
+  textTransform: "uppercase",
+  letterSpacing: "0.06em",
+  borderBottom: "1px solid rgb(var(--ink-900) / 0.10)",
+  whiteSpace: "nowrap",
+};
+
+const tdStyle = {
+  padding: "9px 10px",
+  borderBottom: "1px solid rgb(var(--ink-900) / 0.06)",
+  whiteSpace: "nowrap",
+};
 
 function transactionFilterParams(filters = {}) {
   const params = {};
@@ -362,6 +380,101 @@ export default function Finance() {
     Boolean(summary?.available) &&
     Number(summary.available) >= 50 &&
     hasPayoutMethod;
+
+  const feePercent = (() => {
+    const fromPercent = Number(summary?.platformFeePercent);
+    if (summary?.platformFeePercent !== undefined && Number.isFinite(fromPercent)) {
+      return fromPercent;
+    }
+    const fromRate = Number(summary?.platformFeeRate);
+    if (summary?.platformFeeRate !== undefined && Number.isFinite(fromRate)) {
+      return Number((fromRate * 100).toFixed(2));
+    }
+    return 20;
+  })();
+  const breakdown = summary?.orderBreakdown || null;
+  const pendingEarnings =
+    breakdown?.pendingEarnings ||
+    summary?.pendingEarnings || {
+      count: null,
+      gross: summary?.escrowGross ?? null,
+      fee: null,
+      net: summary?.escrow ?? null,
+    };
+  const disputedEarnings = breakdown?.disputedEarnings || null;
+  const totalEarnings = breakdown?.totalEarnings || null;
+  const otherStates = breakdown?.otherStates || null;
+  const byState = breakdown?.byState || null;
+  const ORDER_STATE_KEYS = [
+    "pending_acceptance",
+    "active",
+    "pending_completion",
+    "completed",
+    "cancelled",
+    "refunded",
+  ];
+  const orderStateLabel = (state) =>
+    t(
+      `provider.finance.state.${state}`,
+      state.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase()),
+    );
+  const stateLink = (state) =>
+    state === "pending_acceptance"
+      ? "/dashboard/orders?status=pending_acceptance"
+      : state === "pending_completion"
+        ? "/dashboard/orders?status=pending_completion"
+        : `/dashboard/orders?status=${state}`;
+  const summaryTiles = [
+    {
+      key: "pending",
+      label: t("provider.finance.pendingEarningsTile", "Pending earnings (net)"),
+      count: pendingEarnings?.count,
+      net: pendingEarnings?.net,
+      sub: t(
+        "provider.finance.pendingNetHint",
+        "Net after {percent}% Germany Assist fee",
+        { percent: feePercent },
+      ),
+      tone: C.warn,
+      icon: Clock,
+    },
+    {
+      key: "disputed",
+      label: t("provider.finance.disputedEarnings", "Disputed earnings"),
+      count: disputedEarnings?.count,
+      net: disputedEarnings?.net,
+      sub: t(
+        "provider.finance.disputedEarningsHint",
+        "Orders with an open or in-review dispute",
+      ),
+      tone: C.red,
+      icon: AlertTriangle,
+    },
+    {
+      key: "total",
+      label: t("provider.finance.totalEarnings", "Total earnings"),
+      count: totalEarnings?.count,
+      net: totalEarnings?.net,
+      sub: t(
+        "provider.finance.totalEarningsHint",
+        "Released from completed orders, net of fees",
+      ),
+      tone: C.green,
+      icon: TrendingUp,
+    },
+    {
+      key: "other",
+      label: t("provider.finance.otherOrders", "Other states"),
+      count: otherStates?.count,
+      net: otherStates?.net,
+      sub: t(
+        "provider.finance.otherStatesHint",
+        "Awaiting acceptance, cancelled or refunded",
+      ),
+      tone: C.sky,
+      icon: Layers,
+    },
+  ];
 
   const validateAmount = (value) => {
     if (!String(value).trim()) return t("provider.finance.amountRequired");
@@ -687,8 +800,18 @@ export default function Finance() {
         />
         <StatCard
           label={t("provider.stat.pendingEarnings")}
-          value={summary ? money(summary.escrow) : summaryLoading ? "…" : "—"}
-          hint={t("provider.finance.escrowHint")}
+          value={
+            summary
+              ? money(pendingEarnings?.net ?? summary.escrow ?? 0)
+              : summaryLoading
+                ? "…"
+                : "—"
+          }
+          hint={t(
+            "provider.finance.pendingNetHint",
+            "Net after {percent}% Germany Assist fee",
+            { percent: feePercent },
+          )}
           icon={Clock}
           tone={C.warn}
         />
@@ -715,6 +838,136 @@ export default function Finance() {
           tone={C.sky}
         />
       </div>
+
+      <Card style={{ marginBottom: "14px" }}>
+        <CardHeader
+          title={t("provider.finance.breakdownTitle", "Orders by state")}
+          subtitle={t(
+            "provider.finance.breakdownHint",
+            "Order counts and amounts across every state. Earnings are shown net after the {percent}% Germany Assist commission.",
+            { percent: feePercent },
+          )}
+          actions={
+            <Badge tone="green">
+              <Percent size={11} aria-hidden="true" />
+              {t("provider.finance.commissionBadge", "Commission {percent}%", {
+                percent: feePercent,
+              })}
+            </Badge>
+          }
+        />
+        <div style={{ padding: "14px 16px", display: "grid", gap: "14px" }}>
+          <div
+            className="ga-grid-4"
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+              gap: "10px",
+            }}
+          >
+            {summaryTiles.map((tile) => {
+              const Icon = tile.icon;
+              return (
+                <div
+                  key={tile.key}
+                  style={{
+                    border: `1px solid ${C.border}`,
+                    borderRadius: "10px",
+                    padding: "12px",
+                    background: C.light,
+                    minWidth: 0,
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "6px",
+                      fontSize: "10.5px",
+                      fontWeight: 700,
+                      textTransform: "uppercase",
+                      letterSpacing: "0.06em",
+                      color: C.muted,
+                    }}
+                  >
+                    <Icon size={13} color={tile.tone} aria-hidden="true" />
+                    {tile.label}
+                  </div>
+                  <div
+                    style={{
+                      fontSize: "19px",
+                      fontWeight: 700,
+                      color: C.text,
+                      marginTop: "6px",
+                      overflowWrap: "anywhere",
+                    }}
+                  >
+                    {summary
+                      ? money(tile.net ?? 0)
+                      : summaryLoading
+                        ? "…"
+                        : "—"}
+                  </div>
+                  <div style={{ fontSize: "11px", color: C.muted, marginTop: "4px" }}>
+                    {summary
+                      ? tile.count === null || tile.count === undefined
+                        ? "—"
+                        : t("provider.finance.orderCount", "{count} order(s)", {
+                            count: tile.count,
+                          })
+                      : "—"}
+                  </div>
+                  <div style={{ fontSize: "10.5px", color: C.muted, marginTop: "2px" }}>
+                    {tile.sub}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {summary ? (
+            <div
+              style={{ overflowX: "auto" }}
+              className="ga-scroll"
+              role="region"
+              aria-label={t("provider.finance.breakdownTableAria", "Order breakdown by state")}
+            >
+              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12px" }}>
+                <thead>
+                  <tr style={{ color: C.muted, textAlign: "left" }}>
+                    <th style={thStyle}>{t("provider.finance.stateColumn", "State")}</th>
+                    <th style={thStyle}>{t("provider.finance.ordersColumn", "Orders")}</th>
+                    <th style={thStyle}>{t("provider.finance.grossColumn", "Gross")}</th>
+                    <th style={thStyle}>{t("provider.finance.netColumn", "Net to you")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ORDER_STATE_KEYS.map((state) => {
+                    const row = byState?.[state];
+                    return (
+                      <tr key={state} className="ga-row">
+                        <td style={tdStyle}>
+                          <Link
+                            to={stateLink(state)}
+                            style={{ color: C.blue, fontWeight: 600, textDecoration: "none" }}
+                          >
+                            {orderStateLabel(state)}
+                          </Link>
+                        </td>
+                        <td style={tdStyle}>{row ? row.count : "—"}</td>
+                        <td style={tdStyle}>{row ? money(row.gross) : "—"}</td>
+                        <td style={{ ...tdStyle, fontWeight: 700, color: C.green }}>
+                          {row ? money(row.net) : "—"}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : null}
+        </div>
+      </Card>
 
       {summary?.openDisputes > 0 && (
         <div
@@ -758,7 +1011,7 @@ export default function Finance() {
             {[
               {
                 labelKey: "provider.finance.rowEscrow",
-                value: summary?.escrow,
+                value: pendingEarnings?.net ?? summary?.escrow,
                 tone: "warn",
               },
               {
@@ -794,6 +1047,22 @@ export default function Finance() {
                 </span>
               </div>
             ))}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                fontSize: "12.5px",
+                borderTop: `1px solid ${C.border}`,
+                marginTop: "2px",
+                paddingTop: "10px",
+              }}
+            >
+              <span style={{ color: C.muted }}>
+                {t("provider.finance.commissionRow", "Platform commission")}
+              </span>
+              <span style={{ fontWeight: 700 }}>{feePercent}%</span>
+            </div>
           </div>
         </Card>
 

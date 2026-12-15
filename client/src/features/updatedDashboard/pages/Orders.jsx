@@ -23,6 +23,7 @@ import {
   startOrderConversation,
 } from "../../../api/providerPortalApi";
 import { useT } from "../../../i18n";
+import { deadlineStatus } from "../../../utils/orderDeadline";
 import {
   PageHeader,
   Card,
@@ -748,17 +749,43 @@ export default function Orders() {
                         >
                           <Badge tone={st.tone}>{t(st.labelKey)}</Badge>
                           {order.status === "pending_acceptance" && (
-                            <Countdown deadline={order.acceptanceDeadline} now={now} />
+                            <>
+                              <Countdown deadline={order.acceptanceDeadline} now={now} />
+                              {order.acceptanceDeadline && (
+                                <span style={{ fontSize: "10.5px", color: C.muted }}>
+                                  {t(
+                                    "order.deadline.acceptance",
+                                    "Accept by {date}",
+                                    { date: formatDate(order.acceptanceDeadline) },
+                                  )}
+                                </span>
+                              )}
+                            </>
                           )}
-                          {order.status === "active" && order.dueAt && (
+                          {order.dueAt && !["cancelled", "refunded"].includes(order.status) && (
                             <span
-                              style={{ fontSize: "10.5px", color: C.muted }}
+                              style={{
+                                fontSize: "10.5px",
+                                fontWeight:
+                                  deadlineStatus(order.dueAt, now) === "overdue"
+                                    ? 600
+                                    : 400,
+                                color:
+                                  deadlineStatus(order.dueAt, now) === "overdue"
+                                    ? C.red
+                                    : deadlineStatus(order.dueAt, now) === "soon"
+                                      ? C.warn
+                                      : C.muted,
+                              }}
                             >
                               {t(
                                 "provider.orders.completeBy",
                                 "Complete by {date}",
                                 { date: formatDate(order.dueAt) },
                               )}
+                              {deadlineStatus(order.dueAt, now) === "overdue"
+                                ? ` · ${t("order.deadline.overdue", "Overdue")}`
+                                : ""}
                             </span>
                           )}
                           {order.status === "pending_completion" &&
@@ -860,14 +887,38 @@ export default function Orders() {
                         </Link>
                       </div>
                       {order.status === "pending_acceptance" && (
-                        <div style={{ marginTop: "5px" }}>
+                        <div style={{ marginTop: "5px", display: "grid", gap: "2px" }}>
                           <Countdown deadline={order.acceptanceDeadline} now={now} />
+                          {order.acceptanceDeadline && (
+                            <span style={{ fontSize: "10.5px", color: C.muted }}>
+                              {t(
+                                "order.deadline.acceptance",
+                                "Accept by {date}",
+                                { date: formatDate(order.acceptanceDeadline) },
+                              )}
+                            </span>
+                          )}
                         </div>
                       )}
-                      {order.status === "active" && order.dueAt && (
-                        <div style={{ marginTop: "5px", fontSize: "11px", color: C.muted }}>
+                      {order.dueAt && !["cancelled", "refunded"].includes(order.status) && (
+                        <div
+                          style={{
+                            marginTop: "5px",
+                            fontSize: "11px",
+                            fontWeight:
+                              deadlineStatus(order.dueAt, now) === "overdue"
+                                ? 600
+                                : 400,
+                            color:
+                              deadlineStatus(order.dueAt, now) === "overdue"
+                                ? C.red
+                                : deadlineStatus(order.dueAt, now) === "soon"
+                                  ? C.warn
+                                  : C.muted,
+                          }}
+                        >
                           {t(
-                            "provider.orders.completeBy",
+                            "order.deadline.completion",
                             "Complete by {date}",
                             { date: formatDate(order.dueAt) },
                           )}

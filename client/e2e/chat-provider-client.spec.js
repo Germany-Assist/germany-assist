@@ -21,6 +21,7 @@ const orderContext = {
   amount: 49,
   currency: "eur",
   status: "active",
+  dueAt: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(),
   provider: { id: 7, name: "Pia Provider" },
   client: { id: "usr_2", name: "Carla Client", email: "client@example.com" },
 };
@@ -194,6 +195,7 @@ test("provider order chat separates sent and received messages, shows sent/seen,
     .getByRole("main")
     .getByRole("link", { name: /#ord_1/i })
     .first();
+  await expect(page.getByText(/complete by/i).first()).toBeVisible();
   await expect(orderLink).toHaveAttribute("href", "/dashboard/orders/ord_1");
   await orderLink.click();
   await expect(page).toHaveURL(/\/dashboard\/orders\/ord_1$/);

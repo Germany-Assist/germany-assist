@@ -23,6 +23,7 @@ import {
   getPublicEvents,
 } from "../../../../api/providerPortalApi";
 import { useT } from "../../../../i18n/index.jsx";
+import { getOrderDeadlines } from "../../../../utils/orderDeadline";
 import {
   Badge,
   Card,
@@ -188,6 +189,8 @@ export default function ClientGeneral() {
       .filter((order) => order.status === "pending_completion")
       .slice(0, 2)
       .forEach((order) => {
+        const deadlines = getOrderDeadlines(order);
+        const deadline = deadlines.find((item) => item.kind === "review") || deadlines[0];
         actions.push({
           id: `order-${order.orderId}`,
           icon: Package,
@@ -195,7 +198,11 @@ export default function ClientGeneral() {
           title: t("client.general.awaitingCompletion", null, {
             service: order.serviceTitle || t("client.general.defaultOrder"),
           }),
-          description: t("home.reviewDelivery"),
+          description: deadline
+            ? `${t("home.reviewDelivery")} ${t(deadline.labelKey, null, {
+                date: formatDate(deadline.date),
+              })}`
+            : t("home.reviewDelivery"),
           to: `/dashboard/orders/${order.orderId}`,
           cta: t("home.reviewOrder"),
         });

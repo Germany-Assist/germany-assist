@@ -40,6 +40,7 @@ import {
   getAllServicesStatistical,
 } from "../../api/adminApis";
 import { money, formatDate } from "../updatedDashboard/ui";
+import { primaryOrderDeadline } from "../../utils/orderDeadline";
 
 const PROVIDER_ROLES = ["service_provider_root", "service_provider_rep"];
 const ADMIN_ROLES = ["admin", "super_admin"];
@@ -1013,6 +1014,17 @@ export default function SignedInHome() {
                         <span className="block text-xs text-ink-500">
                           {formatDate(order.createdAt)}
                         </span>
+                        {(() => {
+                          const deadline = primaryOrderDeadline(order);
+                          if (!deadline) return null;
+                          return (
+                            <span className="block text-xs text-ink-500">
+                              {t(deadline.labelKey, {
+                                date: formatDate(deadline.date),
+                              })}
+                            </span>
+                          );
+                        })()}
                       </span>
                       <span className="text-sm font-bold text-ink-950">
                         {money(order.amount ?? 0, order.currency)}

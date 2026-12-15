@@ -8,6 +8,8 @@ import socketNotificationServices from "../../sockets/services/notificationServi
 import { isProviderNotificationEnabled } from "../../utils/providerPreferences.util.js";
 import { errorLogger } from "../../utils/loggers.js";
 import { endOfUtcDay } from "../../utils/date.util.js";
+import { orderAmountCents, splitPayout } from "../../utils/money.util.js";
+import { PLATFORM_FEE_RATE } from "../../configs/serverConfig.js";
 
 function eurosFromCents(value) {
   return Number(((Number(value) || 0) / 100).toFixed(2));
@@ -36,6 +38,104 @@ async function sumWithdrawals(serviceProviderId, statuses) {
   return Number(value) || 0;
 }
 
+const ORDER_STATES = [
+  "pending_acceptance",
+  "active",
+  "pending_completion",
+  "completed",
+  "cancelled",
+  "refunded",
+];
+const OPEN_DISPUTE_STATUSES = ["open", "in_review"];
+
+function emptyMoneyBucket() {
+  return { count: 0, grossCents: 0, feeCents: 0, netCents: 0 };
+}
+
+function addToBucket(bucket, count = 1, grossCents = 0, feeCents = 0, netCents = 0) {
+  bucket.count += count;
+  bucket.grossCents += grossCents;
+  bucket.feeCents += feeCents;
+  bucket.netCents += netCents;
+}
+
+function serializeBucket(bucket) {
+  return {
+    count: bucket.count,
+    gross: eurosFromCents(bucket.grossCents),
+    fee: eurosFromCents(bucket.feeCents),
+    net: eurosFromCents(bucket.netCents),
+  };
+}
+
+/**
+ * Aggregates provider orders into finance buckets. Legacy fixtures store
+ * order amounts in euros while real Stripe orders store cents, so every row
+ * goes through orderAmountCents() and splitPayout() instead of SQL SUM().
+ */
+function buildOrderBreakdown(orders) {
+  const byStateRaw = Object.fromEntries(
+    ORDER_STATES.map((state) => [state, emptyMoneyBucket()]),
+  );
+  const pending = {
+    ...emptyMoneyBucket(),
+    statuses: ["active", "pending_completion"],
+  };
+  const disputed = {
+    ...emptyMoneyBucket(),
+    statuses: [],
+  };
+  const totalEarnings = {
+    ...emptyMoneyBucket(),
+    statuses: ["completed"],
+  };
+  const otherStates = {
+    ...emptyMoneyBucket(),
+    statuses: ["pending_acceptance", "cancelled", "refunded"],
+  };
+  const all = emptyMoneyBucket();
+
+  for (const order of orders) {
+    const grossCents = orderAmountCents(order);
+    const { fee, net } = splitPayout(grossCents);
+
+    addToBucket(all, 1, grossCents, fee, net);
+
+    const stateBucket = byStateRaw[order.status];
+    if (stateBucket) addToBucket(stateBucket, 1, grossCents, fee, net);
+
+    const disputeOpen =
+      Boolean(order.Dispute) &&
+      OPEN_DISPUTE_STATUSES.includes(String(order.Dispute.status || ""));
+    if (disputeOpen) {
+      if (!disputed.statuses.includes(order.status)) {
+        disputed.statuses.push(order.status);
+      }
+      addToBucket(disputed, 1, grossCents, fee, net);
+      continue;
+    }
+
+    if (["active", "pending_completion"].includes(order.status)) {
+      addToBucket(pending, 1, grossCents, fee, net);
+    } else if (order.status === "completed") {
+      addToBucket(totalEarnings, 1, grossCents, fee, net);
+    } else {
+      addToBucket(otherStates, 1, grossCents, fee, net);
+    }
+  }
+
+  return {
+    all: serializeBucket(all),
+    pendingEarnings: serializeBucket(pending),
+    disputedEarnings: serializeBucket(disputed),
+    totalEarnings: serializeBucket(totalEarnings),
+    otherStates: serializeBucket(otherStates),
+    byState: Object.fromEntries(
+      ORDER_STATES.map((state) => [state, serializeBucket(byStateRaw[state])]),
+    ),
+  };
+}
+
 export async function getSummary(serviceProviderId) {
   const monthStart = new Date();
   monthStart.setDate(1);
@@ -43,7 +143,6 @@ export async function getSummary(serviceProviderId) {
 
   const [
     balanceCents,
-    escrowCents,
     monthCents,
     openDisputes,
     activeServices,
@@ -52,12 +151,10 @@ export async function getSummary(serviceProviderId) {
     pendingWithdrawals,
     processingWithdrawals,
     paidWithdrawals,
+    orders,
   ] = await Promise.all([
     db.Payout.sum("amountToPay", {
       where: { serviceProviderId, status: "pending" },
-    }),
-    db.Order.sum("amount", {
-      where: { serviceProviderId, status: "pending_completion" },
     }),
     db.Payout.sum("amountToPay", {
       where: {
@@ -67,7 +164,7 @@ export async function getSummary(serviceProviderId) {
       },
     }),
     db.Dispute.count({
-      where: { serviceProviderId, status: { [Op.in]: ["open", "in_review"] } },
+      where: { serviceProviderId, status: { [Op.in]: OPEN_DISPUTE_STATUSES } },
     }),
     db.Service.count({
       where: { serviceProviderId, status: "approved", isPaused: false },
@@ -89,6 +186,25 @@ export async function getSummary(serviceProviderId) {
     sumWithdrawals(serviceProviderId, ["requested"]),
     sumWithdrawals(serviceProviderId, ["processing"]),
     sumWithdrawals(serviceProviderId, ["paid"]),
+    db.Order.findAll({
+      where: { serviceProviderId },
+      attributes: [
+        "id",
+        "status",
+        "amount",
+        "stripePaymentIntentId",
+        "dueAt",
+        "acceptanceDeadline",
+        "createdAt",
+      ],
+      include: [
+        {
+          model: db.Dispute,
+          attributes: ["id", "status"],
+          required: false,
+        },
+      ],
+    }),
   ]);
 
   const balance = eurosFromCents(balanceCents);
@@ -97,16 +213,28 @@ export async function getSummary(serviceProviderId) {
   const reserved =
     pendingWithdrawals + processingWithdrawals + paidWithdrawals;
   const available = Math.max(Number((balance - reserved).toFixed(2)), 0);
+  const orderBreakdown = buildOrderBreakdown(orders);
+  const platformFeeRate = Number.isFinite(Number(PLATFORM_FEE_RATE))
+    ? Math.min(Math.max(Number(PLATFORM_FEE_RATE), 0), 1)
+    : 0.2;
+  const platformFeePercent = Number((platformFeeRate * 100).toFixed(2));
 
   return {
     balance,
     available,
-    escrow: eurosFromCents(escrowCents),
+    // Pending earnings are shown net of the platform commission so the
+    // provider only sees the amount they will actually receive.
+    escrow: orderBreakdown.pendingEarnings.net,
+    escrowGross: orderBreakdown.pendingEarnings.gross,
     monthRevenue: eurosFromCents(monthCents),
     openDisputes,
     activeServices,
     totalOrders,
     activeStudents,
+    platformFeeRate,
+    platformFeePercent,
+    pendingEarnings: orderBreakdown.pendingEarnings,
+    orderBreakdown,
     withdrawals: {
       requested: pendingWithdrawals,
       processing: processingWithdrawals,

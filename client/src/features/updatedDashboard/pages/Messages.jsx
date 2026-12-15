@@ -25,6 +25,7 @@ import {
   Phone,
   Tag,
   ArrowLeft,
+  Clock,
 } from "lucide-react";
 import { useAuth } from "../../../contexts/AuthContext";
 import { useProfile } from "../../../contexts/ProfileContext";
@@ -55,6 +56,7 @@ import {
   useSnack,
   errorText,
   money,
+  formatDateTime,
   useMediaQuery,
   C,
 } from "../ui";
@@ -173,6 +175,43 @@ function OrderContextCard({ order, compact = false, t }) {
           {orderStatusLabel(order, t)}
         </Badge>
       </div>
+      {(order.acceptanceDeadline || order.dueAt || order.reviewEndsAt) && (
+        <div
+          style={{
+            display: "flex",
+            gap: "10px",
+            flexWrap: "wrap",
+            alignItems: "center",
+            fontSize: compact ? "10px" : "11px",
+            color: C.muted,
+          }}
+        >
+          {order.status === "pending_acceptance" && order.acceptanceDeadline && (
+            <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+              <Clock size={compact ? 10 : 12} aria-hidden="true" />
+              {t("order.deadline.acceptance", "Accept by {date}", {
+                date: formatDateTime(order.acceptanceDeadline),
+              })}
+            </span>
+          )}
+          {order.dueAt && order.status !== "cancelled" && order.status !== "refunded" && (
+            <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+              <Clock size={compact ? 10 : 12} aria-hidden="true" />
+              {t("order.deadline.completion", "Complete by {date}", {
+                date: formatDateTime(order.dueAt),
+              })}
+            </span>
+          )}
+          {order.status === "pending_completion" && order.reviewEndsAt && (
+            <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+              <Clock size={compact ? 10 : 12} aria-hidden="true" />
+              {t("order.deadline.review", "Review ends {date}", {
+                date: formatDateTime(order.reviewEndsAt),
+              })}
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -265,6 +304,14 @@ function ServiceContextCard({ service, order, t, compact = false }) {
               {orderStatusLabel(order, t)}
             </Badge>
           </div>
+          {order.dueAt && (
+            <div style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+              <Clock size={compact ? 10 : 12} aria-hidden="true" />
+              {t("order.deadline.completion", "Complete by {date}", {
+                date: formatDateTime(order.dueAt),
+              })}
+            </div>
+          )}
           {!compact && (
             <div>
               <Button to={`/dashboard/messages?order=${order.orderId}`}

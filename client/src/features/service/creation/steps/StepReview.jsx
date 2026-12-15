@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { ChevronLeft, FileText, Image as ImageIcon, Send } from "lucide-react";
 import { useLanguage, useT } from "../../../../i18n/index.jsx";
+import { useMeta } from "../../../../contexts/MetadataContext";
 import { Modal } from "../../../updatedDashboard/ui";
 import { hasCoverImage, isVideoAsset } from "../listingOptions";
 import {
@@ -48,6 +49,7 @@ const StepReview = ({
 }) => {
   const t = useT();
   const { language } = useLanguage();
+  const { meta } = useMeta();
   const [confirmLiveReview, setConfirmLiveReview] = useState(false);
   const isService = data.type === "oneTime";
   const isLive = isEditMode && currentStatus === "approved";
@@ -62,6 +64,23 @@ const StepReview = ({
     .map((item) => Number(item.price))
     .filter((price) => Number.isFinite(price) && price > 0);
   const lowestPrice = prices.length ? Math.min(...prices) : null;
+  const rawFeeRate = Number(meta?.platformFeeRate);
+  const feeRate =
+    meta?.platformFeeRate !== undefined &&
+    Number.isFinite(rawFeeRate) &&
+    rawFeeRate >= 0 &&
+    rawFeeRate <= 1
+      ? rawFeeRate
+      : 0.2;
+  const feePercent = Number(
+    (
+      Number.isFinite(Number(meta?.platformFeePercent)) &&
+      meta?.platformFeePercent !== undefined
+        ? Number(meta.platformFeePercent)
+        : feeRate * 100
+    ).toFixed(2),
+  );
+  const netPercent = Number((100 - feePercent).toFixed(2));
 
   const cover = (data.assets || []).find((asset) => !isVideoAsset(asset));
 
@@ -89,6 +108,20 @@ const StepReview = ({
                 ? t("service.create.review.perService")
                 : t("service.create.review.perCourse")
             }`,
+    },
+    {
+      label: t("service.create.review.commissionRow"),
+      value:
+        lowestPrice === null
+          ? t("service.create.review.commissionValue", {
+              percent: feePercent,
+              netPercent,
+            })
+          : t("service.create.review.commissionValueWithNet", {
+              percent: feePercent,
+              net: formatEuro(lowestPrice * (1 - feeRate)),
+              gross: formatEuro(lowestPrice),
+            }),
     },
     {
       label: t("service.create.review.modeRow"),

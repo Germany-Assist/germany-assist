@@ -2,6 +2,181 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "order-deadline-visibility-and-reminders",
+      "date": "2026-12-15",
+      "type": "feature",
+      "title": "Order deadlines are visible across every order view and approaching deadlines alert providers",
+      "summary": "Orders now show their acceptance, completion and review deadlines in the provider, client and admin views, including the order chat. Providers receive an email and a notifications-centre alert when an acceptance or delivery deadline is approaching.",
+      "highlights": [
+        "The order deadline is displayed in the provider order list and detail, dashboard action list, service and timeline participant tables, client order cards, client home current services, admin orders table and both order chat cards.",
+        "Overdue and due-soon states are highlighted for the provider, and the order detail page calls out an approaching completion deadline.",
+        "A scheduled check runs every 10 minutes and sends the provider one notification-centre alert plus one email when an acceptance or delivery deadline is within 24 hours, marking the order so a reminder is never duplicated.",
+        "Deadline reminders respect the provider's order-update notification preference and are stored in the notifications centre with order, service and deadline details."
+      ],
+      "where": [
+        {
+          "label": "Provider orders",
+          "to": "/dashboard/orders"
+        },
+        {
+          "label": "Order detail",
+          "to": "/dashboard/orders/:orderId"
+        },
+        {
+          "label": "Messages",
+          "to": "/dashboard/messages"
+        },
+        {
+          "label": "Client orders",
+          "to": "/dashboard/orders"
+        },
+        {
+          "label": "Admin orders",
+          "to": "/dashboard/orders"
+        }
+      ],
+      "actors": [
+        "service_provider_root",
+        "service_provider_rep",
+        "client",
+        "admin",
+        "super_admin"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Order deadline reminder service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/order/orderDeadline.service.js"
+        },
+        {
+          "label": "Order deadline cron",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/cron/orderDeadline.cron.js"
+        },
+        {
+          "label": "Order deadline fields",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/database/models/order.js"
+        },
+        {
+          "label": "Chat order deadline context",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/chat/chat.services.js"
+        },
+        {
+          "label": "Shared order deadline helper",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/utils/orderDeadline.js"
+        },
+        {
+          "label": "Provider order views",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/Orders.jsx"
+        },
+        {
+          "label": "Provider order chat",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/Messages.jsx"
+        }
+      ]
+    },
+    {
+      "id": "provider-finance-order-breakdown-and-net-pending",
+      "date": "2026-12-15",
+      "type": "feature",
+      "title": "Provider Finance breaks down orders by state and shows net pending earnings",
+      "summary": "The provider Finance centre now shows order counts and amounts for pending earnings, disputed earnings, total earnings and other states. Pending earnings are displayed net of the Germany Assist commission, and the commission percentage is shown alongside the breakdown.",
+      "highlights": [
+        "A new Orders by state section shows four summary tiles for pending earnings, disputed earnings, total earnings and other states, each with its order count.",
+        "A state-by-state table lists awaiting acceptance, in progress, delivered — awaiting review, completed, cancelled and refunded orders with order counts, gross amounts and net amounts, linking each state to the filtered order list.",
+        "Pending earnings are calculated net of the platform commission on the pending-earnings card, wallet summary, dashboard hint and Finance breakdown; the commission percentage is shown on the page and in the wallet.",
+        "Open or in-review disputes are separated into disputed earnings instead of being counted as pending earnings."
+      ],
+      "where": [
+        {
+          "label": "Provider Finance",
+          "to": "/dashboard/finance"
+        },
+        {
+          "label": "Provider orders",
+          "to": "/dashboard/orders"
+        }
+      ],
+      "actors": [
+        "service_provider_root",
+        "service_provider_rep"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Provider finance summary breakdown",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/payouts/payout.services.js"
+        },
+        {
+          "label": "Provider Finance page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/Finance.jsx"
+        },
+        {
+          "label": "Provider dashboard pending earnings hint",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/Dashboard.jsx"
+        },
+        {
+          "label": "Provider finance API tests",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/tests/routes/providerOrdersFinance.e2e.test.js"
+        }
+      ]
+    },
+    {
+      "id": "service-creation-commission-and-net-payout",
+      "date": "2026-12-15",
+      "type": "improvement",
+      "title": "Service creation shows the Germany Assist commission and net payout",
+      "summary": "While creating or editing a listing, providers now see the platform commission percentage and the net amount they receive for each package or cohort.",
+      "highlights": [
+        "The pricing step shows the Germany Assist commission rate loaded from platform settings and explains how much the provider keeps.",
+        "Each package or cohort price shows the net receipt after the commission as soon as a price is entered.",
+        "The review step adds a platform commission row showing the commission percentage and net payout for the lowest listed price."
+      ],
+      "where": [
+        {
+          "label": "Create a service",
+          "to": "/dashboard/services/new"
+        },
+        {
+          "label": "Edit a service",
+          "to": "/dashboard/services/:serviceId/edit"
+        }
+      ],
+      "actors": [
+        "service_provider_root",
+        "service_provider_rep"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Pricing fields commission note",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/service/creation/steps/PricingFields.jsx"
+        },
+        {
+          "label": "Review step commission row",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/service/creation/steps/StepReview.jsx"
+        },
+        {
+          "label": "Public commission metadata",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/meta/meta.services.js"
+        }
+      ]
+    },
+    {
       "id": "admin-service-review-metrics-and-dispute-history",
       "date": "2026-12-15",
       "type": "feature",

@@ -217,6 +217,15 @@ const messages = {
   "service.create.progressLabel": "Service creation progress",
   "service.create.stepBasics.eyebrow": "Basics",
   "service.create.pricing.eyebrow": "Pricing",
+  "service.create.pricing.commissionTitle": "Germany Assist commission: {percent}%",
+  "service.create.pricing.commissionHint":
+    "Germany Assist keeps {percent}% of each order. The remaining {netPercent}% is paid to you.",
+  "service.create.pricing.netReceipt":
+    "You receive {net} after the {percent}% platform fee.",
+  "service.create.review.commissionRow": "Platform commission",
+  "service.create.review.commissionValue": "{percent}% — you receive {netPercent}%",
+  "service.create.review.commissionValueWithNet":
+    "{percent}% — you receive {net} on a {gross} sale",
   "service.create.media.eyebrow": "Media",
   "service.create.review.eyebrow": "Publish",
   "service.create.success.eyebrow": "Complete",

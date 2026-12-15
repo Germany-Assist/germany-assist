@@ -39,6 +39,9 @@ Order.init(
     declineReason: { type: DataTypes.TEXT, allowNull: true },
     // Completion deadline derived from the purchased variant/timeline.
     dueAt: { type: DataTypes.DATE, allowNull: true },
+    // Cron flags so each approaching-deadline reminder is sent once.
+    acceptanceReminderSentAt: { type: DataTypes.DATE, allowNull: true },
+    deadlineReminderSentAt: { type: DataTypes.DATE, allowNull: true },
     deliveredAt: { type: DataTypes.DATE, allowNull: true },
     // End of the client review window (deliveredAt + ESCROW_HOLD_DAYS).
     reviewEndsAt: { type: DataTypes.DATE, allowNull: true },

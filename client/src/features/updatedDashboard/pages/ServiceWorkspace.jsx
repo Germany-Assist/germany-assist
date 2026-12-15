@@ -30,6 +30,7 @@ import { providerFlags } from "../../../utils/providerAccess";
 import TimelineCreateModal from "../TimelineCreateModal";
 import PLACEHOLDER from "../../../assets/placeholders/placeholder.png";
 import { useT } from "../../../i18n";
+import { primaryOrderDeadline } from "../../../utils/orderDeadline";
 import {
   PageHeader,
   Card,
@@ -675,6 +676,17 @@ export default function ServiceWorkspace() {
                             {money(order.amount, order.currency)}
                           </span>
                         </div>
+                        {(() => {
+                          const deadline = primaryOrderDeadline(order);
+                          if (!deadline) return null;
+                          return (
+                            <div className="mt-1 text-[11px] text-ink-500">
+                              {t(deadline.labelKey, {
+                                date: formatDate(deadline.date),
+                              })}
+                            </div>
+                          );
+                        })()}
                         <div className="mt-2 flex flex-wrap gap-1.5">
                           <Link
                             to={chatHref}
@@ -770,6 +782,17 @@ export default function ServiceWorkspace() {
                             <Badge tone={status.tone}>
                               {t(status.labelKey)}
                             </Badge>
+                            {(() => {
+                              const deadline = primaryOrderDeadline(order);
+                              if (!deadline) return null;
+                              return (
+                                <div className="mt-1 text-[10.5px] text-ink-500">
+                                  {t(deadline.labelKey, {
+                                    date: formatDate(deadline.date),
+                                  })}
+                                </div>
+                              );
+                            })()}
                           </td>
                           <td className="border-b border-ink-950/5 px-3.5 py-2.5">
                             <div className="flex flex-wrap gap-1.5">

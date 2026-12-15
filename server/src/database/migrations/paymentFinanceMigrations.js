@@ -38,6 +38,14 @@ export async function applyPaymentFinanceMigrations() {
   await sequelize.query(
     `CREATE UNIQUE INDEX IF NOT EXISTS disputes_order_id_key ON disputes (order_id)`,
   );
+  await sequelize.query(
+    `ALTER TABLE IF EXISTS orders
+       ADD COLUMN IF NOT EXISTS acceptance_reminder_sent_at TIMESTAMP WITH TIME ZONE`,
+  );
+  await sequelize.query(
+    `ALTER TABLE IF EXISTS orders
+       ADD COLUMN IF NOT EXISTS deadline_reminder_sent_at TIMESTAMP WITH TIME ZONE`,
+  );
 }
 
 export default applyPaymentFinanceMigrations;

@@ -28,6 +28,7 @@ import {
 } from "../../../api/providerPortalApi";
 import { serviceProviderGetAllOrders } from "../../../api/serviceProviderApis";
 import { useLanguage, useT } from "../../../i18n";
+import { deadlineStatus } from "../../../utils/orderDeadline";
 import {
   formatHours,
   formatSessionDate,
@@ -182,7 +183,9 @@ export default function OrderDetail() {
   const [cancelReason, setCancelReason] = useState("");
   const [cancelError, setCancelError] = useState("");
   const loadRequestRef = useRef(0);
-  const now = useDeadlineNow(order?.status === "pending_acceptance");
+  const now = useDeadlineNow(
+    order?.status === "pending_acceptance" || order?.status === "active",
+  );
 
   const load = useCallback(async () => {
     const requestId = ++loadRequestRef.current;
@@ -534,6 +537,43 @@ export default function OrderDetail() {
         </div>
       )}
 
+      {order.dueAt && !["cancelled", "refunded", "completed"].includes(order.status) && (
+        <div
+          role="status"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+            flexWrap: "wrap",
+            background:
+              deadlineStatus(order.dueAt, now) === "overdue"
+                ? "rgb(var(--c-red-600) / 0.06)"
+                : "rgb(var(--c-amber-600) / 0.07)",
+            border:
+              deadlineStatus(order.dueAt, now) === "overdue"
+                ? "1px solid rgb(var(--c-red-600) / 0.18)"
+                : "1px solid rgb(var(--c-amber-600) / 0.22)",
+            borderRadius: "9px",
+            padding: "9px 12px",
+            marginBottom: "12px",
+            fontSize: "12px",
+            color:
+              deadlineStatus(order.dueAt, now) === "overdue" ? C.red : C.warn,
+            fontWeight: 600,
+          }}
+        >
+          <Clock size={14} aria-hidden="true" />
+          {t("order.deadline.completion", "Complete by {date}", {
+            date: formatDateTime(order.dueAt),
+          })}
+          {deadlineStatus(order.dueAt, now) === "overdue"
+            ? ` · ${t("order.deadline.overdue", "Overdue")}`
+            : deadlineStatus(order.dueAt, now) === "soon"
+              ? ` · ${t("order.deadline.soon", "Due soon")}`
+              : ""}
+        </div>
+      )}
+
       <div
         className="ga-grid-2"
         style={{
@@ -595,7 +635,10 @@ export default function OrderDetail() {
               {order.dueAt && (
                 <DetailRow
                   icon={Clock}
-                  label={t("provider.orders.completeBy", "Complete by")}
+                  label={t(
+                    "provider.orderDetail.completionDeadline",
+                    "Completion deadline",
+                  )}
                   value={formatDateTime(order.dueAt)}
                 />
               )}

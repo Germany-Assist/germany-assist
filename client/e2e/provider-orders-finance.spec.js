@@ -539,6 +539,31 @@ test("finance sections load independently and failed sections retry in place", a
   await expect(page.getByText(/no payout account is saved/i)).toBeVisible();
 });
 
+test("finance shows commission, net pending earnings and the order breakdown by state", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "provider" });
+  await page.goto("/dashboard/finance");
+
+  await expect(
+    page.getByRole("heading", { name: /orders by state/i }),
+  ).toBeVisible();
+  await expect(page.getByText(/commission 20%/i).first()).toBeVisible();
+  await expect(page.getByText(/net after 20% germany assist fee/i).first()).toBeVisible();
+  await expect(page.getByText(/pending earnings \(net\)/i).first()).toBeVisible();
+  await expect(page.getByText(/disputed earnings/i).first()).toBeVisible();
+  await expect(page.getByText(/total earnings/i).first()).toBeVisible();
+  await expect(page.getByText(/other states/i).first()).toBeVisible();
+  await expect(page.getByText(/2 order\(s\)/i).first()).toBeVisible();
+  await expect(page.getByText(/awaiting acceptance/i).first()).toBeVisible();
+  await expect(page.getByText(/delivered — awaiting review/i).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /completed$/i }).first()).toHaveAttribute(
+    "href",
+    "/dashboard/orders?status=completed",
+  );
+  await expect(page.getByText(/net to you/i).first()).toBeVisible();
+});
+
 test("print receipt renders user data as text instead of HTML", async ({ page }) => {
   await installApiMocks(page, { role: "provider" });
   await page.context().addInitScript(() => {

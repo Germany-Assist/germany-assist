@@ -626,7 +626,7 @@ const messages = {
     "Die Bestelltabelle zeigt, was gekauft wurde, von wem und zu welchem Ablauf sie gehört.",
   "admin.docs.orders.s1Title": "Sortiere die Tabelle.",
   "admin.docs.orders.s1Text":
-    "Wähle eine Spaltenüberschrift zum Sortieren. Die Zeile zeigt Leistung, Käufer, Dienstleister, Betrag und Status.",
+    "Wähle eine Spaltenüberschrift zum Sortieren. Die Zeile zeigt Leistung, Käufer, Dienstleister, Betrag, Status und die Bestellfrist.",
   "admin.docs.orders.s2Title": "Öffne den Kontext.",
   "admin.docs.orders.s2Text":
     "Nutze das Zeilenmenü, um Leistung ansehen oder Zeitplan ansehen in einem neuen Tab zu öffnen.",

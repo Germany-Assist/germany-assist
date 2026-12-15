@@ -1,4 +1,5 @@
 import hashIdUtil from "../../utils/hashId.util.js";
+import { PLATFORM_FEE_RATE } from "../../configs/serverConfig.js";
 import categoryRepository from "../category/category.repository.js";
 import metaRepository from "./meta.repository.js";
 
@@ -16,7 +17,11 @@ export const initCall = async () => {
         id: hashIdUtil.hashIdEncode(sc.id),
       })),
   }));
-  return { categories };
+  return {
+    categories,
+    platformFeeRate: PLATFORM_FEE_RATE,
+    platformFeePercent: Number((PLATFORM_FEE_RATE * 100).toFixed(2)),
+  };
 };
 export const metaCategoriesForRegister = async () => {
   const allCat = await categoryRepository.getCategoriesForRegister();

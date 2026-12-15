@@ -1,6 +1,7 @@
 import { describe, it, beforeEach, afterEach, after } from "node:test";
 import assert from "node:assert/strict";
 import request from "supertest";
+import sinon from "sinon";
 
 import { app } from "../../src/app.js";
 import { initDatabase } from "../../src/database/migrateAndSeed.js";
@@ -11,6 +12,8 @@ import bcryptUtil from "../../src/utils/bcrypt.util.js";
 import jwtUtils from "../../src/middlewares/jwt.middleware.js";
 import permissionServices from "../../src/modules/permission/permission.services.js";
 import { roleTemplates } from "../../src/database/templates.js";
+import emailQueue from "../../src/jobs/queues/email.queue.js";
+import { runOrderDeadlineReminders } from "../../src/modules/order/orderDeadline.service.js";
 
 const PROVIDER_PASSWORD = "Provider@2026";
 const CLIENT_PASSWORD = "Client@2026";
@@ -109,6 +112,9 @@ async function createOrder({
   variant,
   status = "active",
   acceptanceDeadline = null,
+  dueAt = null,
+  deadlineReminderSentAt = null,
+  acceptanceReminderSentAt = null,
   amount = 2500,
   createdAt = null,
 }) {
@@ -124,6 +130,9 @@ async function createOrder({
     currency: "eur",
     stripePaymentIntentId: `pi_test_orders_finance_${orderCounter}_${Date.now()}`,
     acceptanceDeadline,
+    dueAt,
+    deadlineReminderSentAt,
+    acceptanceReminderSentAt,
     ...(createdAt ? { createdAt, updatedAt: createdAt } : {}),
   });
 }
@@ -133,7 +142,9 @@ beforeEach(async () => {
   await initDatabase(false);
 });
 
-afterEach(() => {});
+afterEach(() => {
+  sinon.restore();
+});
 
 after(async () => {
   await sequelize.close();
@@ -512,5 +523,288 @@ describe("Provider finance: transaction filters, withdrawals and permissions", (
       .get("/api/payouts/provider/withdrawals")
       .set("Authorization", `Bearer ${client.token}`);
     assert.equal(clientWithdrawals.status, 403);
+  });
+});
+
+describe("Provider finance: order breakdown and net pending earnings", () => {
+  it("groups orders by state, counts them and nets pending earnings after commission", async () => {
+    const provider = await createProvider({ email: "breakdown@orders-finance.test" });
+    const client = await createClient({ email: "breakdown-client@orders-finance.test" });
+    const { service, variant } = await seedService(provider);
+
+    const active = await createOrder({
+      provider,
+      client,
+      service,
+      variant,
+      status: "active",
+      amount: 100,
+    });
+    await createOrder({
+      provider,
+      client,
+      service,
+      variant,
+      status: "pending_completion",
+      amount: 50,
+    });
+    const disputed = await createOrder({
+      provider,
+      client,
+      service,
+      variant,
+      status: "active",
+      amount: 200,
+    });
+    await db.Dispute.create({
+      userId: client.user.id,
+      serviceProviderId: provider.provider.id,
+      orderId: disputed.id,
+      reason: "not_delivered",
+      status: "open",
+    });
+    await createOrder({
+      provider,
+      client,
+      service,
+      variant,
+      status: "completed",
+      amount: 300,
+    });
+    await createOrder({
+      provider,
+      client,
+      service,
+      variant,
+      status: "pending_acceptance",
+      amount: 10,
+    });
+    await createOrder({
+      provider,
+      client,
+      service,
+      variant,
+      status: "cancelled",
+      amount: 20,
+    });
+    await createOrder({
+      provider,
+      client,
+      service,
+      variant,
+      status: "refunded",
+      amount: 30,
+    });
+
+    const res = await request(app)
+      .get("/api/payouts/provider/summary")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(res.status, 200);
+    assert.equal(res.body.platformFeeRate, 0.2);
+    assert.equal(res.body.platformFeePercent, 20);
+    // 20% commission: 100 + 50 gross -> 80 + 40 net pending.
+    assert.equal(res.body.escrow, 120);
+    assert.deepEqual(res.body.pendingEarnings, {
+      count: 2,
+      gross: 150,
+      fee: 30,
+      net: 120,
+    });
+    assert.equal(res.body.orderBreakdown.pendingEarnings.count, 2);
+    assert.equal(res.body.orderBreakdown.pendingEarnings.net, 120);
+    assert.equal(res.body.orderBreakdown.disputedEarnings.count, 1);
+    assert.equal(res.body.orderBreakdown.disputedEarnings.net, 160);
+    assert.equal(res.body.orderBreakdown.totalEarnings.count, 1);
+    assert.equal(res.body.orderBreakdown.totalEarnings.net, 240);
+    assert.equal(res.body.orderBreakdown.otherStates.count, 3);
+    assert.equal(res.body.orderBreakdown.otherStates.net, 48);
+    assert.equal(res.body.orderBreakdown.byState.pending_acceptance.count, 1);
+    assert.equal(res.body.orderBreakdown.byState.active.count, 2);
+    assert.equal(res.body.orderBreakdown.byState.pending_completion.count, 1);
+    assert.equal(res.body.orderBreakdown.byState.completed.count, 1);
+    assert.equal(res.body.orderBreakdown.byState.cancelled.count, 1);
+    assert.equal(res.body.orderBreakdown.byState.refunded.count, 1);
+    assert.ok(active.id);
+  });
+
+  it("exposes the platform commission through the public meta endpoint", async () => {
+    const res = await request(app).get("/api/meta/");
+    assert.equal(res.status, 200);
+    assert.equal(res.body.platformFeeRate, 0.2);
+    assert.equal(res.body.platformFeePercent, 20);
+  });
+});
+
+describe("Provider orders: deadline visibility in detail and chat", () => {
+  it("serializes the completion deadline in order detail, list and chat context", async () => {
+    const provider = await createProvider({ email: "deadlines@orders-finance.test" });
+    const client = await createClient({ email: "deadlines-client@orders-finance.test" });
+    const { service, variant } = await seedService(provider, {
+      title: "Deadline Service",
+    });
+    const dueAt = new Date(Date.now() + 36 * 60 * 60 * 1000);
+    const acceptanceDeadline = new Date(Date.now() + 48 * 60 * 60 * 1000);
+    const order = await createOrder({
+      provider,
+      client,
+      service,
+      variant,
+      status: "active",
+      dueAt,
+      acceptanceDeadline,
+      amount: 100,
+    });
+    const encoded = hashIdUtil.hashIdEncode(order.id);
+
+    const detail = await request(app)
+      .get(`/api/order/provider/${encoded}`)
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(detail.status, 200);
+    assert.equal(detail.body.dueAt, dueAt.toISOString());
+    assert.equal(detail.body.acceptanceDeadline, acceptanceDeadline.toISOString());
+
+    const clientList = await request(app)
+      .get("/api/order/client/getAll")
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(clientList.status, 200);
+    assert.equal(clientList.body.data[0].dueAt, dueAt.toISOString());
+
+    const conversation = await request(app)
+      .post(`/api/chat/conversations/order/${encoded}`)
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(conversation.status, 201);
+    assert.equal(conversation.body.order.dueAt, dueAt.toISOString());
+    assert.equal(
+      conversation.body.order.acceptanceDeadline,
+      acceptanceDeadline.toISOString(),
+    );
+  });
+});
+
+describe("Provider orders: approaching deadline reminders", () => {
+  it("emails and notifies the provider once per approaching deadline", async () => {
+    const provider = await createProvider({ email: "reminders@orders-finance.test" });
+    const client = await createClient({ email: "reminders-client@orders-finance.test" });
+    const { service, variant } = await seedService(provider, {
+      title: "Reminder Service",
+    });
+    const now = new Date("2026-12-15T10:00:00.000Z");
+    const dueSoon = await createOrder({
+      provider,
+      client,
+      service,
+      variant,
+      status: "active",
+      dueAt: new Date(now.getTime() + 12 * 60 * 60 * 1000),
+      amount: 100,
+    });
+    await createOrder({
+      provider,
+      client,
+      service,
+      variant,
+      status: "active",
+      dueAt: new Date(now.getTime() + 48 * 60 * 60 * 1000),
+      amount: 100,
+    });
+    await createOrder({
+      provider,
+      client,
+      service,
+      variant,
+      status: "active",
+      dueAt: new Date(now.getTime() + 6 * 60 * 60 * 1000),
+      deadlineReminderSentAt: now,
+      amount: 100,
+    });
+    const acceptanceSoon = await createOrder({
+      provider,
+      client,
+      service,
+      variant,
+      status: "pending_acceptance",
+      acceptanceDeadline: new Date(now.getTime() + 10 * 60 * 60 * 1000),
+      amount: 100,
+    });
+
+    const emailSpy = sinon.spy(emailQueue, "add");
+    const first = await runOrderDeadlineReminders({ now, windowHours: 24 });
+    assert.deepEqual(first, {
+      remindersCompletion: 1,
+      remindersAcceptance: 1,
+      failures: 0,
+    });
+    assert.equal(emailSpy.callCount, 2);
+    assert.ok(emailSpy.calledWith("sendEmail"));
+    const subjects = emailSpy.getCalls().map((call) => call.args[1].subject);
+    assert.ok(subjects.some((subject) => /order deadline approaching/i.test(subject)));
+    assert.ok(
+      subjects.some((subject) =>
+        /order acceptance deadline approaching/i.test(subject),
+      ),
+    );
+    const recipients = emailSpy.getCalls().map((call) => call.args[1].to);
+    assert.deepEqual(recipients, [
+      provider.provider.email,
+      provider.provider.email,
+    ]);
+
+    const notifications = await db.Notification.findAll({
+      where: { serviceProviderId: provider.provider.id },
+    });
+    assert.equal(notifications.length, 2);
+    assert.ok(notifications.every((item) => item.category === "orders"));
+    assert.ok(notifications.every((item) => item.tag === "deadline"));
+    assert.ok(notifications.every((item) => item.isUrgent === true));
+    assert.ok(
+      notifications.some((item) => item.metadata.orderId === dueSoon.id),
+    );
+    assert.ok(
+      notifications.some((item) => item.metadata.orderId === acceptanceSoon.id),
+    );
+
+    await dueSoon.reload();
+    await acceptanceSoon.reload();
+    assert.ok(dueSoon.deadlineReminderSentAt);
+    assert.ok(acceptanceSoon.acceptanceReminderSentAt);
+
+    const second = await runOrderDeadlineReminders({ now, windowHours: 24 });
+    assert.deepEqual(second, {
+      remindersCompletion: 0,
+      remindersAcceptance: 0,
+      failures: 0,
+    });
+    assert.equal(emailSpy.callCount, 2);
+  });
+
+  it("does not send deadline reminders when the provider disabled order updates", async () => {
+    const provider = await createProvider({ email: "quiet@orders-finance.test" });
+    const client = await createClient({ email: "quiet-client@orders-finance.test" });
+    const { service, variant } = await seedService(provider);
+    await db.ProviderSetting.create({
+      serviceProviderId: provider.provider.id,
+      notificationPreferences: { orderUpdates: false },
+    });
+    const now = new Date("2026-12-15T10:00:00.000Z");
+    const order = await createOrder({
+      provider,
+      client,
+      service,
+      variant,
+      status: "active",
+      dueAt: new Date(now.getTime() + 6 * 60 * 60 * 1000),
+      amount: 100,
+    });
+    const emailSpy = sinon.spy(emailQueue, "add");
+    const summary = await runOrderDeadlineReminders({ now, windowHours: 24 });
+    assert.equal(summary.remindersCompletion, 0);
+    assert.equal(summary.failures, 0);
+    assert.equal(emailSpy.callCount, 0);
+    const count = await db.Notification.count({
+      where: { serviceProviderId: provider.provider.id },
+    });
+    assert.equal(count, 0);
+    await order.reload();
+    assert.equal(order.deadlineReminderSentAt, null);
   });
 });

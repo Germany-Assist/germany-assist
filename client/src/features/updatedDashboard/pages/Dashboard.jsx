@@ -23,6 +23,10 @@ import { useProfile } from "../../../contexts/ProfileContext";
 import { useT } from "../../../i18n";
 import { providerFlags } from "../../../utils/providerAccess";
 import {
+  deadlineStatus,
+  primaryOrderDeadline,
+} from "../../../utils/orderDeadline";
+import {
   getFinanceSummary,
   getMyBadges,
   getMyEvents,
@@ -334,7 +338,15 @@ export default function Dashboard() {
             <StatCard
               label={t("provider.stat.pendingEarnings")}
               value={finance ? money(finance.escrow ?? 0) : "—"}
-              hint={t("provider.stat.inEscrowUntilDelivery")}
+              hint={
+                finance?.platformFeePercent !== undefined
+                  ? t(
+                      "provider.finance.pendingNetHint",
+                      "Net after {percent}% Germany Assist fee",
+                      { percent: finance.platformFeePercent },
+                    )
+                  : t("provider.stat.inEscrowUntilDelivery")
+              }
               icon={Clock}
               tone={C.warn}
             />
@@ -787,6 +799,35 @@ export default function Dashboard() {
                       {order.client?.name || t("home.roleClient")} ·{" "}
                       {formatDate(order.createdAt)}
                     </div>
+                    {(() => {
+                      const deadline = primaryOrderDeadline(order);
+                      if (!deadline) return null;
+                      const state = deadlineStatus(deadline.date);
+                      return (
+                        <div
+                          style={{
+                            fontSize: "10.5px",
+                            marginTop: "2px",
+                            color:
+                              state === "overdue"
+                                ? C.red
+                                : state === "soon"
+                                  ? C.warn
+                                  : C.muted,
+                            fontWeight: state === "overdue" ? 600 : 400,
+                          }}
+                        >
+                          {t(deadline.labelKey, {
+                            date: formatDate(deadline.date),
+                          })}
+                          {state === "overdue"
+                            ? ` · ${t("order.deadline.overdue", "Overdue")}`
+                            : state === "soon"
+                              ? ` · ${t("order.deadline.soon", "Due soon")}`
+                              : ""}
+                        </div>
+                      );
+                    })()}
                   </div>
                   <Badge
                     tone={

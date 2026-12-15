@@ -19,6 +19,10 @@ import {
 import DisputeModal from "../../../../components/ui/dashboard/DisputeModal";
 import { useT } from "../../../../i18n/index.jsx";
 import {
+  deadlineStatus,
+  getOrderDeadlines,
+} from "../../../../utils/orderDeadline";
+import {
   Badge,
   Button,
   Card,
@@ -379,6 +383,7 @@ export default function ClientOrders() {
                 (order.status === "active" ||
                   order.status === "pending_completion");
               const conversationTarget = order.orderId || "";
+              const deadlines = getOrderDeadlines(order);
               return (
                 <li key={order.orderId}>
                   <Card className="flex h-full flex-col">
@@ -440,6 +445,44 @@ export default function ClientOrders() {
                             {formatDate(order.updatedAt || order.createdAt)}
                           </dd>
                         </div>
+                        {deadlines.length > 0 && (
+                          <div className="col-span-2">
+                            <dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">
+                              {t("order.deadline.label", "Deadline")}
+                            </dt>
+                            <dd className="mt-0.5 flex flex-wrap gap-x-3 gap-y-1 text-ink-700">
+                              {deadlines.map((deadline) => {
+                                const state = deadlineStatus(deadline.date);
+                                return (
+                                  <span
+                                    key={deadline.kind}
+                                    className={`inline-flex items-center gap-1.5 ${
+                                      state === "overdue"
+                                        ? "font-semibold text-rose-700"
+                                        : state === "soon"
+                                          ? "font-semibold text-amber-700"
+                                          : ""
+                                    }`}
+                                  >
+                                    <CalendarClock
+                                      size={14}
+                                      className="text-ink-500"
+                                      aria-hidden="true"
+                                    />
+                                    {t(deadline.labelKey, {
+                                      date: formatDate(deadline.date),
+                                    })}
+                                    {state === "overdue"
+                                      ? ` · ${t("order.deadline.overdue", "Overdue")}`
+                                      : state === "soon"
+                                        ? ` · ${t("order.deadline.soon", "Due soon")}`
+                                        : ""}
+                                  </span>
+                                );
+                              })}
+                            </dd>
+                          </div>
+                        )}
                       </dl>
 
                       {order.dispute && (

@@ -449,6 +449,11 @@ export const providerDocsConfig = {
               "provider.docs.finance.s4Title",
               "provider.docs.finance.s4Text",
             ),
+            step(
+              "finance-5",
+              "provider.docs.finance.s5Title",
+              "provider.docs.finance.s5Text",
+            ),
           ],
           link: { to: "/dashboard/finance" },
           noteKey: "provider.docs.finance.note",

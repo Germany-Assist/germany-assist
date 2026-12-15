@@ -135,6 +135,10 @@ function serializeOrderContext(order) {
     currency: String(plain.currency || "eur").toLowerCase(),
     status: plain.status,
     createdAt: plain.createdAt,
+    acceptanceDeadline: plain.acceptanceDeadline || null,
+    dueAt: plain.dueAt || null,
+    deliveredAt: plain.deliveredAt || null,
+    reviewEndsAt: plain.reviewEndsAt || null,
     provider: provider
       ? {
           id: provider.id,

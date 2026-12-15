@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, Package, RefreshCw } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Clock, Package, RefreshCw } from "lucide-react";
 import { fetchClientOrders } from "../../api/clientUserApis";
 import formatPrice from "../service/serviceProfile/formatPrice";
 import { formatEventDate } from "./discoveryUtils";
 import { useT } from "../../i18n";
+import { deadlineStatus, getOrderDeadlines } from "../../utils/orderDeadline";
 
 const ACTIVE_STATUSES = new Set([
   "pending_acceptance",
@@ -177,6 +178,7 @@ export default function ClientServicesSection() {
               const title =
                 order.serviceTitle ||
                 t("public.clientServices.untitled", "Service");
+              const deadlines = getOrderDeadlines(order);
               return (
                 <Link
                   key={order.orderId}
@@ -225,6 +227,30 @@ export default function ClientServicesSection() {
                         </span>
                       )}
                     </span>
+                    {deadlines.length > 0 && (
+                      <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+                        {deadlines.map((deadline) => {
+                          const state = deadlineStatus(deadline.date);
+                          return (
+                            <span
+                              key={deadline.kind}
+                              className={`inline-flex items-center gap-1 font-mono text-[10px] ${
+                                state === "overdue"
+                                  ? "font-semibold text-rose-700"
+                                  : state === "soon"
+                                    ? "font-semibold text-amber-700"
+                                    : "text-ink-500"
+                              }`}
+                            >
+                              <Clock className="h-3 w-3" aria-hidden="true" />
+                              {t(deadline.labelKey, {
+                                date: formatEventDate(deadline.date),
+                              })}
+                            </span>
+                          );
+                        })}
+                      </span>
+                    )}
                   </span>
                   <ArrowUpRight
                     className="h-4 w-4 shrink-0 text-ink-300 transition-colors group-hover:text-ink-900"

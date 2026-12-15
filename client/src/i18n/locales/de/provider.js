@@ -498,6 +498,30 @@ const messages = {
   // Finance
   "provider.finance.subtitle":
     "Verwalte deine Einnahmen, fordere Auszahlungen an und verfolge jede Transaktion in deinem GA-Guthaben.",
+  "provider.finance.pendingEarningsTile": "Ausstehende Einnahmen (netto)",
+  "provider.finance.pendingNetHint": "Netto nach {percent} % Germany-Assist-Gebühr · im Treuhandkonto bis zum Abschluss",
+  "provider.finance.disputedEarnings": "Strittige Einnahmen",
+  "provider.finance.disputedEarningsHint": "Bestellungen mit offenem oder geprüftem Streitfall",
+  "provider.finance.totalEarnings": "Gesamteinnahmen",
+  "provider.finance.totalEarningsHint": "Aus abgeschlossenen Bestellungen freigegeben, netto nach Gebühren",
+  "provider.finance.otherOrders": "Weitere Status",
+  "provider.finance.otherStatesHint": "Wartet auf Annahme, storniert oder erstattet",
+  "provider.finance.breakdownTitle": "Bestellungen nach Status",
+  "provider.finance.breakdownHint": "Bestellzahlen und Beträge je Status. Einnahmen sind netto nach {percent} % Germany-Assist-Provision.",
+  "provider.finance.commissionBadge": "Provision {percent} %",
+  "provider.finance.commissionRow": "Plattformprovision",
+  "provider.finance.orderCount": "{count} Bestellung(en)",
+  "provider.finance.breakdownTableAria": "Bestellaufschlüsselung nach Status",
+  "provider.finance.stateColumn": "Status",
+  "provider.finance.ordersColumn": "Bestellungen",
+  "provider.finance.grossColumn": "Brutto",
+  "provider.finance.netColumn": "Netto für dich",
+  "provider.finance.state.pending_acceptance": "Wartet auf Annahme",
+  "provider.finance.state.active": "In Bearbeitung",
+  "provider.finance.state.pending_completion": "Geliefert — wartet auf Prüfung",
+  "provider.finance.state.completed": "Abgeschlossen",
+  "provider.finance.state.cancelled": "Storniert",
+  "provider.finance.state.refunded": "Erstattet",
   "provider.finance.withdraw": "Guthaben auszahlen",
   "provider.finance.noPayoutPrefix":
     "Kein Auszahlungskonto gespeichert. Füge Kontoinhaber und IBAN unter",
@@ -513,7 +537,7 @@ const messages = {
     "Streitfälle in Prüfung: {count}. Treuhandgelder bleiben geschützt, bis die Lösung endgültig ist.",
   "provider.finance.walletTitle": "Guthaben auf einen Blick",
   "provider.finance.walletHint": "So fließt dein Geld durch die Treuhand",
-  "provider.finance.rowEscrow": "Ausstehende Einnahmen (Treuhand)",
+  "provider.finance.rowEscrow": "Ausstehende Einnahmen (netto)",
   "provider.finance.rowAvailable": "Verfügbar zur Auszahlung",
   "provider.finance.rowProcessing": "Angefordert / in Bearbeitung",
   "provider.finance.rowPaid": "Bisher ausgezahlt",
@@ -1012,7 +1036,7 @@ const messages = {
     "Wähle Leistung hinzufügen und dann Leistung für ein einmaliges Angebot oder Kurs für Termin-Kohorten.",
   "provider.docs.services.s2Title": "Beschreibe das Angebot.",
   "provider.docs.services.s2Text":
-    "Füge Medien, Titel, Kategorie, Preis, Umfang und Lieferzeit hinzu. Ein Titelbild ist erforderlich; zusätzlich sind bis zu fünf Galeriebilder und ein kurzes Video möglich. Wählbar sind nur Kategorien mit freigegebener Verifizierung. Bei einer einmaligen Leistung braucht jedes Paket einen Namen mit 3–100 Zeichen, der innerhalb der Leistung eindeutig ist, sowie einen Preis und eine Lieferfrist.",
+    "Füge Medien, Titel, Kategorie, Preis, Umfang und Lieferzeit hinzu. Ein Titelbild ist erforderlich; zusätzlich sind bis zu fünf Galeriebilder und ein kurzes Video möglich. Wählbar sind nur Kategorien mit freigegebener Verifizierung. Bei einer einmaligen Leistung braucht jedes Paket einen Namen mit 3–100 Zeichen, der innerhalb der Leistung eindeutig ist, sowie einen Preis und eine Lieferfrist. Der Preisschritt zeigt den Prozentsatz der Germany-Assist-Provision und den Nettobetrag, den du für jedes Paket oder jede Kohorte erhältst.",
   "provider.docs.services.s3Title": "Plane die Kurssitzungen.",
   "provider.docs.services.s3Text":
     "Der Sitzungskalender gehört nur zu Kursen. Für jeden Durchgang klickst du im Kalender auf Daten und planst eine Sitzung pro Tag, dann legst du Beginn und Ende fest. Klicke das ausgewählte Datum erneut an, um die Sitzung zu entfernen, oder übernimm mit der Zeile „Gleiche Zeit an jedem Tag“ einen Zeitraum für alle geplanten Tage und passe danach einzelne Tage an. Start- und Enddatum des Durchgangs folgen dem Zeitplan. Die Anmeldefrist wird automatisch einen Tag vor dem Startdatum eingetragen; du kannst sie ändern, sie muss aber vor Kursbeginn liegen. Die Prüfansicht zeigt die Stunden pro Durchgang und die Gesamtsumme über alle Durchgänge. Einmalige Leistungen basieren auf Paketen mit einer Lieferfrist und haben keinen Sitzungskalender.",
@@ -1030,7 +1054,7 @@ const messages = {
     "Bei jeder Bestellung liegen zwei Entscheidungen bei dir: annehmen und dann liefern.",
   "provider.docs.orders.s1Title": "Annehmen oder ablehnen.",
   "provider.docs.orders.s1Text":
-    "Neue Bestellungen stehen unter Ausstehend mit einem Annahme-Countdown. Bestellung annehmen startet die Arbeit; Ablehnen verlangt einen Grund und erstattet den Kunden. Nach Ablauf der Frist sind Annehmen und Ablehnen nicht mehr verfügbar, und der Server lehnt verspätete Antworten ab.",
+    "Neue Bestellungen stehen unter Ausstehend mit einem Annahme-Countdown. Bestellung annehmen startet die Arbeit; Ablehnen verlangt einen Grund und erstattet den Kunden. Nach Ablauf der Frist sind Annehmen und Ablehnen nicht mehr verfügbar, und der Server lehnt verspätete Antworten ab. Die Liefer- und Annahmefrist wird in jeder Bestellansicht inklusive Chat angezeigt, und 24 Stunden vor jeder Frist erhältst du eine E-Mail und einen Hinweis im Benachrichtigungszentrum.",
   "provider.docs.orders.s2Title": "Mit Kontext liefern.",
   "provider.docs.orders.s2Text":
     "Wähle bei einer aktiven Bestellung Liefern, ergänze eine Liefernotiz und bestätige. Die Notiz wird im Bestellchat gepostet.",
@@ -1048,7 +1072,7 @@ const messages = {
     "Bestell- und Servicekontext, Dateien und Anrufe bleiben in einem Gespräch.",
   "provider.docs.messages.s1Title": "Öffne den richtigen Thread.",
   "provider.docs.messages.s1Text":
-    "Suche Kunden oder öffne ein Gespräch aus einer Bestellung, einem Zeitplan oder einer Leistungsseite. Bestell- oder Service-Badge und die zugehörige Karte halten den Kontext sichtbar; wähle die verknüpfte Bestellnummer oder Bestellung ansehen, um die Bestellung zu öffnen.",
+    "Suche Kunden oder öffne ein Gespräch aus einer Bestellung, einem Zeitplan oder einer Leistungsseite. Bestell- oder Service-Badge und die zugehörige Karte halten den Kontext sichtbar, inklusive Bestellfrist; wähle die verknüpfte Bestellnummer oder Bestellung ansehen, um die Bestellung zu öffnen.",
   "provider.docs.messages.s2Title": "Antworte mit Dateien.",
   "provider.docs.messages.s2Text":
     "Schreibe bis zu 1000 Zeichen, hänge bis zu fünf Dateien an und sende. Enter sendet die Nachricht. Anhänge lassen sich aus der Nachricht herunterladen, und deine Nachrichten zeigen Gesendet, bis der andere Teilnehmer sie liest, danach Gesehen.",
@@ -1266,6 +1290,7 @@ const messages = {
   "provider.orders.cancelNoteLabel": "Notiz (optional)",
   "provider.orderDetail.acceptedAt": "Angenommen",
   "provider.orderDetail.deliveredAt": "Geliefert",
+  "provider.orderDetail.completionDeadline": "Fertigstellungsfrist",
   "provider.orderDetail.acceptanceDeadline": "Annehmen bis",
   "provider.dashboard.noBadges":
     "Noch keine Badges — schließe die Verifizierung ab, um Qualifikations-Badges zu erhalten",
@@ -1543,7 +1568,7 @@ const messages = {
 
   "provider.docs.orders.s5Title": "Die Bestelldetailseite nutzen.",
   "provider.docs.orders.s5Text":
-    "Öffne Details bei einer Bestellung, um Kunde, Paket oder Kohorte, Betrag, Fristen, Sitzungsplan, Meeting-Link und Streitfallstatus zu sehen. Kursbestellungen enthalten einen Link zum Kohorten-Arbeitsbereich; Nachricht öffnet die Bestellunterhaltung.",
+    "Öffne Details bei einer Bestellung, um Kunde, Paket oder Kohorte, Betrag, Fristen, Sitzungsplan, Meeting-Link und Streitfallstatus zu sehen. Kursbestellungen enthalten einen Link zum Kohorten-Arbeitsbereich; Nachricht öffnet die Bestellunterhaltung. Die Fertigstellungsfrist wird mit Status Überfällig oder Bald fällig hervorgehoben.",
 
   "provider.docs.timeline.s4Title": "Mitglieder sehen und den Kohorten-Chat öffnen.",
   "provider.docs.timeline.s4Text":
@@ -1552,6 +1577,9 @@ const messages = {
   "provider.docs.finance.s4Title": "Wissen, welche Geldaktionen nur dem Inhaber zustehen.",
   "provider.docs.finance.s4Text": "Finanzzugriff ist berechtigungsbasiert. Teammitglieder ohne Finanzzugriff können Finanzen nicht öffnen; mit Finanzzugriff können sie Guthaben, Transaktionen und Auszahlungsverlauf ansehen. Nur der Inhaber kann Auszahlungsdaten anzeigen oder speichern, Auszahlungen anfordern oder stornieren und die Zwei-Faktor-Authentifizierung ändern.",
 
+  "provider.docs.finance.s5Title": "Sieh, wo jede Bestellung steht.",
+  "provider.docs.finance.s5Text":
+    "Bestellungen nach Status zeigt Anzahl und Beträge für ausstehende Einnahmen, strittige Einnahmen, Gesamteinnahmen und jeden weiteren Bestellstatus. Ausstehende Einnahmen werden netto nach der Germany-Assist-Provision angezeigt; der beim Erstellen einer Leistung angezeigte Provisionssatz gilt auch hier.",
   "provider.docs.profile.s4Title": "Badges und verifizierte Kategorien prüfen.",
   "provider.docs.profile.s4Text":
     "Das Profil zeigt deine aktiven Qualifikations- und Leistungs-Badges sowie die im Verifizierungszentrum freigegebenen Kategorien. Qualifikations-Badges werden automatisch vergeben, sobald der passende Nachweis freigegeben ist.",
