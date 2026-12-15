@@ -74,7 +74,8 @@
     {
       "id": "events-unified-hub-and-lifecycle",
       "date": "2026-12-15",
-      "type": "feature",
+            "commit": "271ac61",
+"type": "feature",
       "title": "Events and Event Library are now one Events hub with recordings, reminders and registrant tools",
       "summary": "Events, past sessions and recordings live under one Events page for providers and clients, with a public session page, calendar invites, lifecycle emails, registrant management and truthful recording states.",
       "highlights": [
