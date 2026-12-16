@@ -35,18 +35,37 @@ or changelog links.
 
 ## Deployment flow
 
-`.github/workflows/deploy.yml` runs on pushes to `main`, pull requests and
-manual `workflow_dispatch`:
+`main` is the **staging** deploy branch. New changes are committed and pushed
+to `main`, which deploys staging only. Production is opt-in: it deploys only
+from a manual `workflow_dispatch` that explicitly sets `deploy_production=true`,
+and only when the user explicitly requested a production deployment or
+promotion in the current task. Never merge, push, trigger or deploy a
+production branch as part of routine add/fix/delete work.
 
-1. `verify` — i18n parity, client lint, changelog eval on pushes, and a Docker
-   smoke test of the staging stack with LocalStack.
-2. `deploy-staging` — GitHub environment `staging`, SSH to
-   `/var/www/germany-assist-staging`, runs `scripts/ops/deploy-stack.sh`, then
-   checks `https://staging.germany-assist.com/ready` and `/health`.
-3. `deploy-production` — depends on staging, GitHub environment `production`,
-   runs the same script in `/var/www/germany-assist` after taking a pre-deploy
-   Postgres dump into `/home/deploy/backups/germany-assist-production`, then
-   checks `https://germany-assist.com/ready` and `/health`.
+`.github/workflows/deploy.yml` runs on pushes to `main`, pull requests and
+manual `workflow_dispatch` (input `deploy_production`, default `false`):
+
+1. `verify` — secret scan, dependency audit, i18n parity, client lint,
+   changelog eval on pushes, and a Docker smoke test of the staging stack with
+   LocalStack.
+2. `deploy-staging` — runs on pushes to `main` and dispatched runs on `main`;
+   GitHub environment `staging`, SSH to `/var/www/germany-assist-staging`, runs
+   `scripts/ops/deploy-stack.sh`, then checks
+   `https://staging.germany-assist.com/ready` and `/health`.
+3. `deploy-production` — **manual promotion only**: runs only for
+   `workflow_dispatch` on `main` with `deploy_production=true`. It depends on
+   staging, uses GitHub environment `production`, runs the same script in
+   `/var/www/germany-assist` after taking a pre-deploy Postgres dump into
+   `/home/deploy/backups/germany-assist-production`, then checks
+   `https://germany-assist.com/ready` and `/health`.
+
+```bash
+# Routine change: push to main -> verify + staging only
+git push origin main
+
+# Explicit production promotion (only when the user asked for production)
+gh workflow run deploy.yml --ref main -f deploy_production=true
+```
 
 The script writes the gitignored `.env` from per-environment GitHub
 variables/secrets, resets to the exact pushed commit, and rebuilds with

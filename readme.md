@@ -900,14 +900,19 @@ node --test tests/services/contactMask.test.js
 
 ## 13. Deployment
 
-`main` is the deploy branch. Pushing runs
+`main` is the staging deploy branch. Pushing runs
 [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
 
 1. **verify** — scans tracked files for secrets, installs the client, checks
-   EN/DE/AR parity, builds the Docker Compose stack, waits for `/health`.
-2. **deploy-staging / deploy-production** — SSH action pinned to a reviewed
-   commit SHA; resets to `main`, writes runtime secrets, rebuilds and restarts
-   the stack. `S3_MODE` defaults to real AWS S3 (`s3`).
+   EN/DE/AR parity, runs the changelog eval, builds the Docker Compose stack,
+   waits for `/health`.
+2. **deploy-staging** — SSH action pinned to a reviewed commit SHA; resets to
+   `main`, writes runtime secrets, rebuilds and restarts the staging stack.
+   `S3_MODE` defaults to real AWS S3 (`s3`).
+3. **deploy-production** — manual promotion only, via `workflow_dispatch` on
+   `main` with `deploy_production=true`. It runs after staging succeeds and is
+   never triggered by a push. Only promote when the owner explicitly requests a
+   production deployment.
 
 ```bash
 git push origin main
@@ -915,9 +920,17 @@ gh run list --branch main --limit 1
 gh run watch <run-id>
 ```
 
-Production checks:
+Staging checks:
 
 ```bash
+curl -fsS https://staging.germany-assist.com/health
+curl -fsS https://staging.germany-assist.com/
+```
+
+Production promotion (explicit request only) and checks:
+
+```bash
+gh workflow run deploy.yml --ref main -f deploy_production=true
 curl -fsS https://germany-assist.com/health
 curl -fsS https://germany-assist.com/
 ```

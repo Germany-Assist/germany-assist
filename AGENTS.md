@@ -109,10 +109,23 @@ session.
 Do not ship a dashboard, API, copy or workflow change without the matching
 changelog entry, even when the user does not mention the changelog.
 
-## Delivery policy — always commit, push and deploy
+## Delivery policy — ship to staging; promote production only when asked
 
 Every code change in this repository is finished only when it is verified,
-committed, pushed to `main`, and the production deployment has succeeded.
+committed, pushed to `main`, and the **staging** deployment has succeeded.
+
+**Production is opt-in.** `main` is the staging deploy branch. A push to `main`
+runs `verify` and `deploy-staging` only; it never deploys production. Production
+is updated only when the user explicitly asks for a production deployment or
+promotion in the current request (for example "deploy this to production").
+Words like "ship", "deploy", "push" or "finish" without an explicit mention of
+production mean staging only.
+
+Agents must not merge, push to, trigger or deploy a production branch, and must
+not trigger `deploy-production` (including
+`gh workflow run deploy.yml -f deploy_production=true`), as part of adding,
+fixing, deleting, refactoring or documenting something unless the user
+explicitly requested production in that same task.
 
 After making changes:
 
@@ -133,15 +146,16 @@ After making changes:
      agent produced changes, review them and include them in the delivery or
      explicitly report them as blocked.
 
-3. **Push to `main`**
+3. **Push to `main` (staging)**
    ```bash
    git push origin main
    ```
-   `main` is the deploy branch. Do not deploy from another branch.
+   `main` is the staging deploy branch. Do not deploy production from a push.
 
-4. **Deploy and monitor**
-   - Pushing to `main` triggers `.github/workflows/deploy.yml`.
-   - Watch the workflow until both `staging` and `deploy-droplet` succeed:
+4. **Deploy and monitor staging**
+   - Pushing to `main` triggers `.github/workflows/deploy.yml` (`verify` →
+     `deploy-staging`).
+   - Watch the workflow until both `verify` and `deploy-staging` succeed:
      ```bash
      gh run list --branch main --limit 3
      gh run watch <run-id>
@@ -149,13 +163,28 @@ After making changes:
    - If CI fails, fix the problem, commit, push again, and keep watching. Do not
      claim a deployment succeeded until the workflow is green.
 
-5. **Verify production**
-   - Confirm `https://germany-assist.com/` and the affected page load.
-   - Confirm `https://germany-assist.com/health` responds.
-   - For provider changes, sign in with the provider demo account and walk the
-     affected route.
+5. **Verify staging**
+   - Confirm `https://staging.germany-assist.com/` and the affected page load.
+   - Confirm `https://staging.germany-assist.com/health` responds.
+   - For provider changes, sign in with the provider staging account (or local
+     test account) and walk the affected route.
+   - Do not verify or touch production unless a production promotion was
+     explicitly requested.
 
-6. **Report documentation coverage**
+6. **Production promotion — only when explicitly requested**
+   - After the commit is verified on staging, dispatch the manual production
+     workflow from `main`:
+     ```bash
+     gh workflow run deploy.yml --ref main -f deploy_production=true
+     gh run list --branch main --limit 3
+     gh run watch <run-id>
+     ```
+   - The `deploy-production` job depends on `deploy-staging` and the `production`
+     GitHub environment. Wait for it to succeed.
+   - Confirm `https://germany-assist.com/` and the affected page load, and
+     `https://germany-assist.com/health` responds.
+
+7. **Report documentation coverage**
    - State which guide/section under `client/src/features/documentation/` was
      updated, or why no guide change was needed.
 

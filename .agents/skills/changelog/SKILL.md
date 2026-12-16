@@ -24,11 +24,12 @@ and super admins only.
 
 ## Non-negotiables
 
-1. **Every push to `main` updates the changelog.** The staging CI job runs the
-   eval before it builds, and the deploy waits on staging. If the push range
-   does not touch `server/src/modules/changelog/changelog.json`, or the newest
-   entry does not represent the pushed head (by commit SHA or release date),
-   the pipeline fails and nothing is deployed.
+1. **Every push to `main` updates the changelog.** `main` deploys staging only;
+   production is a separate manual promotion. The staging CI job runs the eval
+   before it builds, and the deploy waits on staging. If the push range does not
+   touch `server/src/modules/changelog/changelog.json`, or the newest entry does
+   not represent the pushed head (by commit SHA or release date), the pipeline
+   fails and nothing is deployed.
 2. **Write for a busy admin.** The title says what changed in plain language.
    The summary explains the outcome in one or two sentences. Highlights are
    concrete, user-visible facts — no internal jargon, no invented metrics, no
@@ -117,7 +118,9 @@ and super admins only.
    A Conventional Commit such as `feat(admin): add platform changelog` is a
    good fit.
 7. Push to `main`. The deploy workflow runs the eval again before building
-   staging; if it fails, fix the changelog, commit and push again.
+   staging; if it fails, fix the changelog, commit and push again. The push
+   updates staging only; never trigger production promotion unless the user
+   explicitly requested it.
 
 ## Fixing a failed eval
 

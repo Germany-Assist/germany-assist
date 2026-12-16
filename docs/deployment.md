@@ -23,11 +23,26 @@
 | S3 bucket | `germany-assist-prod-media` | `germany-assist-staging-media` |
 | GitHub environment | `production` | `staging` |
 
-Pushing `main` runs `.github/workflows/deploy.yml`: `verify` → `deploy-staging`
-→ `deploy-production`. The script `scripts/ops/deploy-stack.sh` writes the
-server `.env` from GitHub environment values, pins the commit, backs up the
-production DB before rebuilding, and checks `/ready` locally. The workflow then
-checks `/ready` and `/health` over HTTPS.
+`main` is the staging deploy branch. Pushing `main` runs
+`.github/workflows/deploy.yml`: `verify` → `deploy-staging` only. Production is
+**never** deployed by a push or merge; it is an explicit manual promotion via
+`workflow_dispatch` on `main` with `deploy_production=true`, which runs
+`deploy-production` after staging succeeds. Agents must not trigger or deploy
+production as part of routine add/fix/delete changes unless the user explicitly
+requests production.
+
+```bash
+# Routine changes go to staging
+git push origin main
+
+# Explicit production promotion only when requested
+gh workflow run deploy.yml --ref main -f deploy_production=true
+```
+
+The script `scripts/ops/deploy-stack.sh` writes the server `.env` from GitHub
+environment values, pins the commit, backs up the production DB before
+rebuilding, and checks `/ready` locally. The workflow then checks `/ready` and
+`/health` over HTTPS.
 
 ## Runtime endpoints
 
