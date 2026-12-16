@@ -762,4 +762,6 @@ Stop and report to the owner if any of these occur:
 - [x] Rate limiting, CSP/upload hardening and admin 2FA verified (API tests,
       Profile UI E2E, production active-admin audit).
 - [ ] Old buckets/volumes cleaned after approval; docs/changelog current.
-- [ ] Latest `main` deploy workflow green for staging and production.
+- [x] Latest `main` deploy workflow green for staging and production
+      (`b3d2188`, verified 2026-12-16: `/health` + `/ready` green, 10 migrations
+      applied in both environments, production row counts unchanged).
