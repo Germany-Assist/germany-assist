@@ -11,6 +11,12 @@ const messages = {
   "service.catalogue.removeAria": "Remove {title} from favourites",
   "service.catalogue.save": "Save to favourites",
   "service.catalogue.remove": "Remove from favourites",
+  "service.catalogue.verified": "Verified",
+  "service.catalogue.favoriteError":
+    "We couldn't update your favourites. Please try again.",
+  "service.catalogue.ratingAria":
+    "Rated {rating} out of 5 from {count} reviews",
+  "service.catalogue.imageAlt": "{title} by {provider}",
 
   /* ---------- Shared marketplace words ---------- */
   "service.common.new": "New",
@@ -19,6 +25,18 @@ const messages = {
   "service.common.session": "Session",
   "service.common.category": "Category",
   "service.common.openingChat": "Opening chat…",
+
+  /* ---------- Localized catalogue categories ---------- */
+  "service.category.career-coaching": "Career Coaching",
+  "service.category.certificate-recognition": "Certificate Recognition",
+  "service.category.german-language": "German Language",
+  "service.category.translation-services": "Translation Services",
+  "service.category.visa-immigration": "Visa & Immigration",
+  "service.category.recruitment-services": "Recruitment Services",
+  "service.category.relocation-services": "Relocation Services",
+  "service.category.university-student-services": "University Student Services",
+  "service.category.relocation": "Relocation",
+  "service.category.visa": "Visa",
 
   /* ---------- Filters, search and sort ---------- */
   "service.filters.aria": "{label} filter",
@@ -35,12 +53,20 @@ const messages = {
   "service.filters.minPlaceholder": "Min €",
   "service.filters.maxPlaceholder": "Max €",
   "service.filters.done": "Done",
+  "service.filters.open": "Filters",
+  "service.filters.openWithCount": "Filters, {count} active",
+  "service.filters.sheetTitle": "Filter services",
+  "service.filters.close": "Close filters",
+  "service.filters.allCategories": "All categories",
+  "service.filters.anyRating": "Any rating",
+  "service.filters.showResults": "Show results",
   "service.filters.rating4": "4 stars & up",
   "service.filters.rating45": "4.5 stars & up",
   "service.filters.rating3": "3 stars & up",
   "service.filters.sortAria": "Sort services",
   "service.filters.sortAriaWithValue": "Sort services: {value}",
   "service.filters.sort": "Sort",
+  "service.sort.recommended": "Recommended",
   "service.sort.newest": "Newest",
   "service.sort.topRated": "Top rated",
   "service.sort.mostViewed": "Most viewed",
@@ -48,7 +74,7 @@ const messages = {
   "service.hud.regionAria": "Search and filter services",
   "service.hud.searchLabel": "Search services",
   "service.hud.searchPlaceholder": "Search relocation services…",
-  "service.hud.searchAria": "Search services by title",
+  "service.hud.searchAria": "Search services by title and description",
   "service.pagination.aria": "Services pagination",
   "service.pagination.previous": "Previous",
   "service.pagination.next": "Next",

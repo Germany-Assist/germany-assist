@@ -2,6 +2,54 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "services-catalogue-ux",
+      "date": "2026-12-16",
+      "type": "improvement",
+      "title": "Service catalogue is easier to browse, filter and trust",
+      "summary": "Browsing services now leads with established listings, behaves predictably across filters and pages, and shows clear provider, verification and price information on every card.",
+      "highlights": [
+        "The catalogue defaults to a Recommended order that puts listings with review history first; Top rated now keeps unrated listings at the bottom.",
+        "Cards show the provider name with a Verified badge only when the backend marks the provider verified, use de-DE euro formatting without a duplicate EUR suffix, and fall back to category-specific artwork when a listing has no cover image.",
+        "Mobile search collapses Category and Rating into a filter sheet with a shared Apply action, moving the first result card above the fold.",
+        "Pagination shows the visible result range and numbered pages, scrolls to the new results and moves focus there; filter changes push browser history while typing replaces it.",
+        "Filter menus support arrow-key navigation, active sort is visibly highlighted with a removable chip, rating options are ordered 4.5, 4 and 3, and filter controls meet the 44px target size.",
+        "Category names are localized in English, German and Arabic, search now clearly covers title and description, and favourite actions preserve the catalogue URL and show inline errors and pending feedback."
+      ],
+      "where": [
+        { "label": "Services catalogue", "to": "/services" }
+      ],
+      "actors": [
+        "guest",
+        "client",
+        "service_provider_root",
+        "service_provider_rep"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Services catalogue page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/pages/ServicesPage.jsx"
+        },
+        {
+          "label": "Service card",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/service/ServiceCard.jsx"
+        },
+        {
+          "label": "Catalogue filters",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/service/ServicesPageHUD.jsx"
+        },
+        {
+          "label": "Public services ordering and provider fields",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/service/service.services.js"
+        }
+      ]
+    },
+    {
       "id": "profile-ux-rebuild",
       "date": "2026-12-16",
       "type": "improvement",

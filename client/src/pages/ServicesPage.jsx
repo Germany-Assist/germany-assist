@@ -9,34 +9,36 @@ import { RefreshCw, X } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import ServicesPageHUD from "../features/service/ServicesPageHUD";
 import ServiceGrid from "../features/service/ServiceGrid";
+import ServiceCardSkeleton from "../features/service/ServiceCardSkeleton";
 import ServicesPagePagination from "../features/service/ServicesPagePagination";
+import {
+  ALLOWED_SORTS,
+  DEFAULT_FILTERS,
+  PAGE_LIMIT,
+  SORT_OPTIONS,
+  isDefaultSort,
+} from "../features/service/serviceCatalogUtils";
+import { localizeCategoryLabel } from "../features/service/serviceCategories";
 import NavigationBar from "../components/ui/NavigationBar";
 import FooterSection from "../components/ui/FooterSection";
 import { useMeta } from "../contexts/MetadataContext";
 import { fetchServicesApi } from "../api/publicApis";
 import { useT } from "../i18n";
 
-const PAGE_LIMIT = 9;
-
-const DEFAULT_FILTERS = {
-  category: "",
-  minRating: "",
-  maxRating: "",
-  sort: "createdAt",
-  order: "desc",
-};
-
-const ALLOWED_SORTS = new Set(["createdAt", "rating", "views", "title"]);
-
 const readFiltersFromParams = (params) => {
   const sort = params.get("sort");
   const order = params.get("order");
+  const resolvedSort = ALLOWED_SORTS.has(sort)
+    ? sort
+    : DEFAULT_FILTERS.sort;
+  const defaultOrder = resolvedSort === "title" ? "asc" : DEFAULT_FILTERS.order;
   return {
     category: params.get("category") || "",
     minRating: params.get("minRating") || "",
     maxRating: params.get("maxRating") || "",
-    sort: ALLOWED_SORTS.has(sort) ? sort : DEFAULT_FILTERS.sort,
-    order: order === "asc" || order === "desc" ? order : DEFAULT_FILTERS.order,
+    sort: resolvedSort,
+    order:
+      order === "asc" || order === "desc" ? order : defaultOrder,
   };
 };
 
@@ -67,6 +69,10 @@ const ServicesPage = () => {
   const hasLoadedRef = useRef(false);
   const lastUrlRef = useRef(searchParams.toString());
   const skipUrlWriteRef = useRef(false);
+  const historyModeRef = useRef("replace");
+  const resultsTopRef = useRef(null);
+  const resultsStatusRef = useRef(null);
+  const previousPageRef = useRef(page);
 
   // Accept deep links and external navigations while the page is mounted.
   useEffect(() => {
@@ -94,10 +100,7 @@ const ServicesPage = () => {
     if (filters.category) params.set("category", filters.category);
     if (filters.minRating !== "") params.set("minRating", filters.minRating);
     if (filters.maxRating !== "") params.set("maxRating", filters.maxRating);
-    if (
-      filters.sort !== DEFAULT_FILTERS.sort ||
-      filters.order !== DEFAULT_FILTERS.order
-    ) {
+    if (!isDefaultSort(filters.sort, filters.order)) {
       params.set("sort", filters.sort);
       params.set("order", filters.order);
     }
@@ -106,10 +109,13 @@ const ServicesPage = () => {
     const next = params.toString();
     if (next === searchParams.toString()) {
       lastUrlRef.current = next;
+      historyModeRef.current = "replace";
       return;
     }
+    const replace = historyModeRef.current !== "push";
+    historyModeRef.current = "replace";
     lastUrlRef.current = next;
-    setSearchParams(params, { replace: true });
+    setSearchParams(params, { replace });
   }, [search, filters, page, searchParams, setSearchParams]);
 
   // Single fetch effect for search, filters, pagination, and retries.
@@ -183,7 +189,26 @@ const ServicesPage = () => {
     return () => window.clearTimeout(timer);
   }, [page, search, filters, reloadKey, t]);
 
+  // Taking a page jump returns the visitor to the top of the results and
+  // moves focus there so keyboard and screen-reader users land on new cards.
+  useEffect(() => {
+    if (previousPageRef.current === page) return undefined;
+    previousPageRef.current = page;
+    const frame = window.requestAnimationFrame(() => {
+      const reduceMotion =
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      resultsTopRef.current?.scrollIntoView({
+        behavior: reduceMotion ? "auto" : "smooth",
+        block: "start",
+      });
+      resultsStatusRef.current?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [page]);
+
   const handleUpdate = useCallback((key, value) => {
+    historyModeRef.current = "push";
     setFilters((current) => {
       const next = { ...current, [key]: value };
       if (key === "minRating" && value === "") next.maxRating = "";
@@ -192,12 +217,31 @@ const ServicesPage = () => {
     setPage(1);
   }, []);
 
+  const handleApply = useCallback((updates) => {
+    historyModeRef.current = "push";
+    setFilters((current) => {
+      const next = { ...current, ...updates };
+      if (next.minRating === "") next.maxRating = "";
+      return next;
+    });
+    setPage(1);
+  }, []);
+
   const handleSearchChange = useCallback((value) => {
+    historyModeRef.current = "replace";
     setSearch(value);
     setPage(1);
   }, []);
 
+  const handlePageChange = useCallback((updater) => {
+    historyModeRef.current = "push";
+    setPage((current) =>
+      typeof updater === "function" ? updater(current) : updater,
+    );
+  }, []);
+
   const clearFilters = useCallback(() => {
+    historyModeRef.current = "push";
     setSearch("");
     setFilters({ ...DEFAULT_FILTERS });
     setPage(1);
@@ -208,8 +252,19 @@ const ServicesPage = () => {
     const match = (meta?.categories || []).find(
       (category) => category.title === filters.category,
     );
-    return match?.label || filters.category;
-  }, [filters.category, meta?.categories]);
+    return localizeCategoryLabel(
+      t,
+      match || { title: filters.category, label: filters.category },
+    );
+  }, [filters.category, meta?.categories, t]);
+
+  const sortLabel = useMemo(() => {
+    const match = SORT_OPTIONS.find(
+      (option) =>
+        option.sort === filters.sort && option.order === filters.order,
+    );
+    return match ? t(match.labelKey) : t("service.filters.sort");
+  }, [filters.sort, filters.order, t]);
 
   const activeChips = useMemo(() => {
     const chips = [];
@@ -220,6 +275,7 @@ const ServicesPage = () => {
           query: search.trim(),
         }),
         onRemove: () => {
+          historyModeRef.current = "push";
           setSearch("");
           setPage(1);
         },
@@ -241,6 +297,7 @@ const ServicesPage = () => {
           rating: filters.minRating,
         }),
         onRemove: () => {
+          historyModeRef.current = "push";
           setFilters((current) => ({
             ...current,
             minRating: "",
@@ -250,35 +307,69 @@ const ServicesPage = () => {
         },
       });
     }
+    if (!isDefaultSort(filters.sort, filters.order)) {
+      chips.push({
+        key: "sort",
+        label: t("public.services.sortChip", "Sort: {sort}", {
+          sort: sortLabel,
+        }),
+        onRemove: () => {
+          historyModeRef.current = "push";
+          setFilters((current) => ({
+            ...current,
+            sort: DEFAULT_FILTERS.sort,
+            order: DEFAULT_FILTERS.order,
+          }));
+          setPage(1);
+        },
+      });
+    }
     return chips;
-  }, [search, filters, categoryLabel, handleUpdate, t]);
+  }, [
+    search,
+    filters.category,
+    filters.minRating,
+    filters.sort,
+    filters.order,
+    categoryLabel,
+    sortLabel,
+    handleUpdate,
+    t,
+  ]);
 
-  const hasActiveFilters = activeChips.length > 0;
+  const hasFilterCriteria = activeChips.some((chip) => chip.key !== "sort");
+  const hasRefinements = activeChips.length > 0;
   const showSkeleton = loading || (isSearching && services.length === 0);
   const showError = !showSkeleton && Boolean(error);
   const showEmpty = !showSkeleton && !error && services.length === 0;
+  const resultLimit = resultMeta.limit || PAGE_LIMIT;
+  const rangeFrom =
+    resultMeta.total === 0 ? 0 : (page - 1) * resultLimit + 1;
+  const rangeTo = Math.min(page * resultLimit, resultMeta.total);
+  const rangeLabel =
+    rangeFrom === rangeTo ? String(rangeFrom) : `${rangeFrom}–${rangeTo}`;
   const resultLabel = showSkeleton
     ? t("public.services.loading", "Loading services…")
     : error
       ? t("public.services.unavailable", "Services are unavailable")
-      : hasActiveFilters
+      : hasFilterCriteria
         ? t(
             resultMeta.total === 1
               ? "public.services.resultMatchOne"
               : "public.services.resultMatchMany",
             resultMeta.total === 1
-              ? "{count} service matches your filters"
-              : "{count} services match your filters",
-            { count: resultMeta.total },
+              ? "Showing {from} of {count} service matches your filters"
+              : "Showing {from} of {count} services match your filters",
+            { from: rangeLabel, count: resultMeta.total },
           )
         : t(
             resultMeta.total === 1
               ? "public.services.resultAvailableOne"
               : "public.services.resultAvailableMany",
             resultMeta.total === 1
-              ? "{count} service available"
-              : "{count} services available",
-            { count: resultMeta.total },
+              ? "Showing {from} of {count} service available"
+              : "Showing {from} of {count} services available",
+            { from: rangeLabel, count: resultMeta.total },
           );
 
   return (
@@ -287,166 +378,163 @@ const ServicesPage = () => {
 
       <main
         id="main-content"
-        className="mx-auto max-w-[1240px] scroll-mt-16 px-4 pb-20 pt-12 sm:px-6 sm:pt-16 lg:scroll-mt-20"
+        className="mx-auto max-w-[1240px] scroll-mt-16 px-4 pb-20 pt-8 sm:px-6 sm:pt-14 lg:scroll-mt-20"
       >
-        <header className="border-b border-paper-line pb-10">
+        <header className="border-b border-paper-line pb-6 sm:pb-10">
           <p className="eyebrow">
             {t("public.services.eyebrow", "Service catalogue")}
-            <span className="text-ink-300" aria-hidden="true">
-              /
-            </span>
-            <span className="text-ink-500">
-              {t("public.services.eyebrowMeta", "01 — Browse")}
-            </span>
           </p>
-          <h1 className="display-lg mt-5 max-w-[18ch]">
+          <h1 className="display-lg mt-3 max-w-[18ch] sm:mt-5">
             {t("public.services.title", "Find a service for your move")}
           </h1>
-          <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-ink-500">
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-500 sm:mt-5 sm:text-[15px]">
             {t(
               "public.services.subtitle",
-              "Search approved services from verified providers. Filter by category or rating, then open a service to see the full offer and its prices in euros.",
+              "Search reviewed services by category or rating, then see the full offer and price.",
             )}
           </p>
         </header>
 
-        <div className="mt-8">
+        <div className="mt-4 sm:mt-8">
           <ServicesPageHUD
             search={search}
             setSearch={handleSearchChange}
             filters={filters}
             onUpdate={handleUpdate}
+            onApply={handleApply}
             isSearching={isSearching}
             categories={meta?.categories}
           />
 
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p role="status" aria-live="polite" className="meta">
-              {resultLabel}
-            </p>
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="inline-flex min-h-10 items-center justify-center rounded-full border border-paper-line bg-white px-4 text-sm text-ink-700 transition-colors hover:border-ink-300 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+          <div
+            ref={resultsTopRef}
+            className="mt-4 scroll-mt-24 sm:mt-6"
+            aria-busy={loading || isSearching}
+          >
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p
+                ref={resultsStatusRef}
+                tabIndex={-1}
+                role="status"
+                aria-live="polite"
+                className="meta scroll-mt-24 focus:outline-none"
               >
-                {t("public.services.clear", "Clear filters")}
-              </button>
-            )}
-          </div>
-
-          {activeChips.length > 0 && (
-            <ul
-              className="mt-3 flex flex-wrap gap-2"
-              aria-label={t("public.services.activeFilters", "Active filters")}
-            >
-              {activeChips.map((chip) => (
-                <li key={chip.key}>
-                  <button
-                    type="button"
-                    onClick={chip.onRemove}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-full border border-paper-line bg-white px-3 text-sm text-ink-700 transition-colors hover:border-ink-300 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
-                  >
-                    <span>{chip.label}</span>
-                    <X className="h-4 w-4" aria-hidden="true" />
-                    <span className="sr-only">
-                      {t("public.services.removeFilter", "Remove filter")}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          <div className="mt-8">
-            {showSkeleton ? (
-              <>
-                <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-                  {Array.from({ length: 6 }).map((_, index) => (
-                    <div
-                      key={index}
-                      className="h-[340px] w-full animate-pulse overflow-hidden rounded-2xl border border-paper-line bg-white"
-                    >
-                      <div className="h-36 w-full border-b border-paper-line bg-ink-50" />
-                      <div className="space-y-3 p-4">
-                        <div className="h-4 w-3/4 rounded bg-ink-100" />
-                        <div className="h-3 w-full rounded bg-ink-100" />
-                        <div className="h-3 w-5/6 rounded bg-ink-100" />
-                        <div className="mt-6 h-8 w-1/2 rounded bg-ink-100" />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </>
-            ) : showError ? (
-              <div
-                role="alert"
-                className="rounded-2xl border border-red-200 bg-red-50 p-8 text-left"
-              >
-                <h2 className="text-lg font-medium text-red-800">
-                  {t(
-                    "public.services.loadErrorTitle",
-                    "We couldn't load the catalogue",
-                  )}
-                </h2>
-                <p className="mt-2 max-w-xl text-sm leading-relaxed text-red-700">
-                  {error}
-                </p>
+                {resultLabel}
+              </p>
+              {hasRefinements && (
                 <button
                   type="button"
-                  onClick={() => setReloadKey((key) => key + 1)}
-                  className="btn-secondary mt-5 border-red-200 text-red-800 hover:border-red-300 hover:bg-red-100"
+                  onClick={clearFilters}
+                  className="inline-flex min-h-11 items-center justify-center rounded-full border border-paper-line bg-white px-4 text-sm text-ink-700 transition-colors hover:border-ink-300 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                 >
-                  <RefreshCw className="h-4 w-4" aria-hidden="true" />
-                  {t("common.retry")}
+                  {t("public.services.clear", "Clear filters")}
                 </button>
-              </div>
-            ) : showEmpty ? (
-              <div className="rounded-2xl border border-paper-line bg-paper-subtle p-10 text-center">
-                <h2 className="text-lg font-medium text-ink-900">
-                  {hasActiveFilters
-                    ? t(
-                        "public.services.emptyFilteredTitle",
-                        "No services match these filters",
-                      )
-                    : t(
-                        "public.services.emptyTitle",
-                        "No services are published yet",
-                      )}
-                </h2>
-                <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ink-500">
-                  {hasActiveFilters
-                    ? t(
-                        "public.services.emptyFilteredBody",
-                        "Try a different search term or remove one of the active filters to see more of the catalogue.",
-                      )
-                    : t(
-                        "public.services.emptyBody",
-                        "Approved services will appear here as soon as providers publish them.",
-                      )}
-                </p>
-                {hasActiveFilters && (
+              )}
+            </div>
+
+            {activeChips.length > 0 && (
+              <ul
+                className="mt-3 flex flex-wrap gap-2"
+                aria-label={t("public.services.activeFilters", "Active filters")}
+              >
+                {activeChips.map((chip) => (
+                  <li key={chip.key}>
+                    <button
+                      type="button"
+                      onClick={chip.onRemove}
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-paper-line bg-white px-3 text-sm text-ink-700 transition-colors hover:border-ink-300 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                    >
+                      <span>{chip.label}</span>
+                      <X className="h-4 w-4" aria-hidden="true" />
+                      <span className="sr-only">
+                        {t("public.services.removeFilter", "Remove filter")}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <div className="mt-5 sm:mt-8">
+              {showSkeleton ? (
+                <div
+                  className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3"
+                  aria-hidden="true"
+                >
+                  {Array.from({ length: PAGE_LIMIT }).map((_, index) => (
+                    <ServiceCardSkeleton key={index} />
+                  ))}
+                </div>
+              ) : showError ? (
+                <div
+                  role="alert"
+                  className="rounded-2xl border border-red-200 bg-red-50 p-8 text-left"
+                >
+                  <h2 className="text-lg font-medium text-red-800">
+                    {t(
+                      "public.services.loadErrorTitle",
+                      "We couldn't load the catalogue",
+                    )}
+                  </h2>
+                  <p className="mt-2 max-w-xl text-sm leading-relaxed text-red-700">
+                    {error}
+                  </p>
                   <button
                     type="button"
-                    onClick={clearFilters}
-                    className="btn-primary mt-6"
+                    onClick={() => setReloadKey((key) => key + 1)}
+                    className="btn-secondary mt-5 border-red-200 text-red-800 hover:border-red-300 hover:bg-red-100"
                   >
-                    {t("public.services.clear", "Clear filters")}
+                    <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                    {t("common.retry")}
                   </button>
-                )}
-              </div>
-            ) : (
-              <>
-                <ServiceGrid services={services} isSearching={isSearching} />
-                {resultMeta.totalPages > 1 && (
-                  <ServicesPagePagination
-                    page={page}
-                    setPage={setPage}
-                    totalPages={resultMeta.totalPages}
-                  />
-                )}
-              </>
-            )}
+                </div>
+              ) : showEmpty ? (
+                <div className="rounded-2xl border border-paper-line bg-paper-subtle p-10 text-center">
+                  <h2 className="text-lg font-medium text-ink-900">
+                    {hasFilterCriteria
+                      ? t(
+                          "public.services.emptyFilteredTitle",
+                          "No services match these filters",
+                        )
+                      : t(
+                          "public.services.emptyTitle",
+                          "No services are published yet",
+                        )}
+                  </h2>
+                  <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ink-500">
+                    {hasFilterCriteria
+                      ? t(
+                          "public.services.emptyFilteredBody",
+                          "Try a different search term or remove one of the active filters to see more of the catalogue.",
+                        )
+                      : t(
+                          "public.services.emptyBody",
+                          "Approved services will appear here as soon as providers publish them.",
+                        )}
+                  </p>
+                  {hasRefinements && (
+                    <button
+                      type="button"
+                      onClick={clearFilters}
+                      className="btn-primary mt-6"
+                    >
+                      {t("public.services.clear", "Clear filters")}
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <>
+                  <ServiceGrid services={services} isSearching={isSearching} />
+                  {resultMeta.totalPages > 1 && (
+                    <ServicesPagePagination
+                      page={page}
+                      setPage={handlePageChange}
+                      totalPages={resultMeta.totalPages}
+                    />
+                  )}
+                </>
+              )}
+            </div>
           </div>
         </div>
       </main>

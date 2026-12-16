@@ -13,6 +13,12 @@ const messages = {
     "{title} aus Gespeicherten Leistungen entfernen",
   "service.catalogue.save": "Zu Gespeicherten hinzufügen",
   "service.catalogue.remove": "Aus Gespeicherten entfernen",
+  "service.catalogue.verified": "Verifiziert",
+  "service.catalogue.favoriteError":
+    "Deine gespeicherten Leistungen konnten nicht aktualisiert werden. Bitte versuche es erneut.",
+  "service.catalogue.ratingAria":
+    "Bewertet mit {rating} von 5 aus {count} Bewertungen",
+  "service.catalogue.imageAlt": "{title} von {provider}",
 
   /* ---------- Gemeinsame Begriffe im Katalog ---------- */
   "service.common.new": "Neu",
@@ -21,6 +27,18 @@ const messages = {
   "service.common.session": "Sitzung",
   "service.common.category": "Kategorie",
   "service.common.openingChat": "Chat wird geöffnet…",
+
+  /* ---------- Lokalisierte Katalogkategorien ---------- */
+  "service.category.career-coaching": "Karrierecoaching",
+  "service.category.certificate-recognition": "Berufsanerkennung",
+  "service.category.german-language": "Deutsche Sprache",
+  "service.category.translation-services": "Übersetzungsdienste",
+  "service.category.visa-immigration": "Visum & Einwanderung",
+  "service.category.recruitment-services": "Personalvermittlung",
+  "service.category.relocation-services": "Umzugsservices",
+  "service.category.university-student-services": "Service für Studierende",
+  "service.category.relocation": "Umzug",
+  "service.category.visa": "Visum",
 
   /* ---------- Filter, Suche und Sortierung ---------- */
   "service.filters.aria": "{label}-Filter",
@@ -37,12 +55,20 @@ const messages = {
   "service.filters.minPlaceholder": "Min. €",
   "service.filters.maxPlaceholder": "Max. €",
   "service.filters.done": "Fertig",
+  "service.filters.open": "Filter",
+  "service.filters.openWithCount": "Filter, {count} aktiv",
+  "service.filters.sheetTitle": "Leistungen filtern",
+  "service.filters.close": "Filter schließen",
+  "service.filters.allCategories": "Alle Kategorien",
+  "service.filters.anyRating": "Alle Bewertungen",
+  "service.filters.showResults": "Ergebnisse anzeigen",
   "service.filters.rating4": "4 Sterne & mehr",
   "service.filters.rating45": "4,5 Sterne & mehr",
   "service.filters.rating3": "3 Sterne & mehr",
   "service.filters.sortAria": "Leistungen sortieren",
   "service.filters.sortAriaWithValue": "Leistungen sortieren: {value}",
   "service.filters.sort": "Sortieren",
+  "service.sort.recommended": "Empfohlen",
   "service.sort.newest": "Neueste",
   "service.sort.topRated": "Bestbewertet",
   "service.sort.mostViewed": "Meistgesehen",
@@ -50,7 +76,7 @@ const messages = {
   "service.hud.regionAria": "Leistungen suchen und filtern",
   "service.hud.searchLabel": "Leistungen suchen",
   "service.hud.searchPlaceholder": "Umzugsleistungen suchen…",
-  "service.hud.searchAria": "Leistungen nach Titel suchen",
+  "service.hud.searchAria": "Leistungen nach Titel und Beschreibung suchen",
   "service.pagination.aria": "Seitennavigation der Leistungen",
   "service.pagination.previous": "Zurück",
   "service.pagination.next": "Weiter",

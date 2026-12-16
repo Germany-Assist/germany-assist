@@ -249,14 +249,15 @@ export default function DiscoverSection({ signedIn = false }) {
       );
     }
     if (activeFilter) {
+      const shown = gridServices.length;
       return t(
         servicesTotal === 1
           ? "public.services.resultMatchOne"
           : "public.services.resultMatchMany",
         servicesTotal === 1
-          ? "{count} service matches your filters"
-          : "{count} services match your filters",
-        { count: servicesTotal },
+          ? "Showing {from} of {count} service matches your filters"
+          : "Showing {from} of {count} services match your filters",
+        { from: shown, count: servicesTotal },
       );
     }
     const total = Math.max(servicesTotal, gridServices.length);

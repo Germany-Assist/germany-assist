@@ -22,7 +22,6 @@ const messages = {
   "public.hero.verifiedBadge": "Geprüfter Anbieter",
   "public.serviceGrid.eyebrow": "Katalog",
   "public.serviceGrid.label": "Geprüfte Anbieter",
-  "public.services.eyebrowMeta": "01 — Entdecken",
   "public.about.valuesEyebrow": "Grundsätze",
   "public.about.teamEyebrow": "Team",
   "public.about.startEyebrow": "Nächster Schritt",
@@ -264,17 +263,21 @@ const messages = {
   "public.services.eyebrow": "Leistungskatalog",
   "public.services.title": "Finde eine Leistung für deinen Umzug",
   "public.services.subtitle":
-    "Durchsuche freigegebene Leistungen verifizierter Dienstleister. Filtere nach Kategorie oder Bewertung und öffne dann eine Leistung, um das vollständige Angebot und die Preise in Euro zu sehen.",
+    "Durchsuche geprüfte Leistungen nach Kategorie oder Bewertung und sieh dir das vollständige Angebot und den Preis an.",
   "public.services.searchChip": "Suche: „{query}“",
   "public.services.categoryChip": "Kategorie: {category}",
   "public.services.ratingChip": "Bewertung: {rating} Sterne und mehr",
+  "public.services.sortChip": "Sortierung: {sort}",
   "public.services.loading": "Leistungen werden geladen…",
   "public.services.unavailable": "Leistungen sind nicht verfügbar",
-  "public.services.resultAvailableOne": "{count} Leistung verfügbar",
-  "public.services.resultAvailableMany": "{count} Leistungen verfügbar",
-  "public.services.resultMatchOne": "{count} Leistung passt zu deinen Filtern",
+  "public.services.resultAvailableOne":
+    "{from} von {count} Leistung wird angezeigt",
+  "public.services.resultAvailableMany":
+    "{from} von {count} Leistungen werden angezeigt",
+  "public.services.resultMatchOne":
+    "{from} von {count} Leistung passt zu deinen Filtern",
   "public.services.resultMatchMany":
-    "{count} Leistungen passen zu deinen Filtern",
+    "{from} von {count} Leistungen passen zu deinen Filtern",
   "public.services.clear": "Filter zurücksetzen",
   "public.services.activeFilters": "Aktive Filter",
   "public.services.removeFilter": "Filter entfernen",

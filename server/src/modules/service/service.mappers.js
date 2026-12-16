@@ -112,6 +112,8 @@ export const sanitizeServices = async (services = []) => {
       const orderedAssets = orderAssets(service.assets, service.mediaOrder);
       const highlighted = highlightedImage(orderedAssets);
       const schedule = summarizeSessions(service.sessions);
+      const provider = service.ServiceProvider || {};
+      const providerId = attributeValue(provider, "id");
       return {
         id: encodeId(service.id),
         title: service.title,
@@ -128,7 +130,14 @@ export const sanitizeServices = async (services = []) => {
         categoryLabel: service.Subcategory.Category.label,
         subCategory: hashIdUtil.hashIdEncode(service.Subcategory.id),
         createdAt: service.createdAt,
-        serviceProvider: service.ServiceProvider.name,
+        serviceProvider: attributeValue(provider, "name") ?? null,
+        serviceProviderId:
+          providerId !== undefined && providerId !== null
+            ? encodeId(providerId)
+            : null,
+        serviceProviderVerified:
+          attributeValue(provider, "isVerified") === true,
+        serviceProviderType: attributeValue(provider, "type") || null,
         image: await resolveImageUrl(highlighted?.url),
         mediaOrder: Array.isArray(service.mediaOrder) ? service.mediaOrder : [],
         meetingLink: service.meetingLink || null,

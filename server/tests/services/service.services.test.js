@@ -55,6 +55,58 @@ describe("testing the service services", () => {
     assert.equal(result.limit, 10);
     assert.deepEqual(result.data, fakeResult.rows);
     assert.ok(stub.calledOnce);
+    const options = stub.firstCall.args[0];
+    assert.deepEqual(options.order, [["createdAt", "DESC"]]);
+    const providerInclude = options.include.find(
+      (entry) => entry.model === db.ServiceProvider,
+    );
+    assert.deepEqual(providerInclude.attributes, [
+      "id",
+      "name",
+      "isVerified",
+      "type",
+    ]);
+  });
+
+  test("getAllServices() should order recommended listings by quality signals", async () => {
+    const stub = sandbox
+      .stub(db.Service, "findAndCountAll")
+      .resolves({ rows: [], count: 0 });
+    await serviceServices.getAllServices({ orderBy: "recommended" }, "public");
+    const { order } = stub.firstCall.args[0];
+    assert.equal(order.length, 3);
+    assert.match(
+      order[0][0].val,
+      /"Service"\."totalReviews" DESC NULLS LAST/,
+    );
+    assert.match(order[1][0].val, /"Service"\."rating" DESC NULLS LAST/);
+    assert.deepEqual(order[2], ["createdAt", "DESC"]);
+  });
+
+  test("getAllServices() should put null ratings last for orderBy rating desc", async () => {
+    const stub = sandbox
+      .stub(db.Service, "findAndCountAll")
+      .resolves({ rows: [], count: 0 });
+    await serviceServices.getAllServices(
+      { orderBy: "rating", order: "desc" },
+      "public",
+    );
+    const { order } = stub.firstCall.args[0];
+    assert.equal(order.length, 1);
+    assert.equal(order[0][0].val, '"Service"."rating" DESC NULLS LAST');
+  });
+
+  test("getAllServices() should preserve direction for null-safe rating asc", async () => {
+    const stub = sandbox
+      .stub(db.Service, "findAndCountAll")
+      .resolves({ rows: [], count: 0 });
+    await serviceServices.getAllServices(
+      { orderBy: "rating", order: "asc" },
+      "public",
+    );
+    const { order } = stub.firstCall.args[0];
+    assert.equal(order.length, 1);
+    assert.equal(order[0][0].val, '"Service"."rating" ASC NULLS LAST');
   });
 
   //

@@ -1,29 +1,10 @@
 import React, { createElement } from "react";
-import {
-  BadgeCheck,
-  Briefcase,
-  CalendarDays,
-  Compass,
-  FileText,
-  GraduationCap,
-  Home,
-  Languages,
-  Plane,
-  Sparkles,
-  Users,
-} from "lucide-react";
+import { CalendarDays, Compass } from "lucide-react";
 import { useT } from "../../i18n";
-
-const CATEGORY_ICONS = {
-  "career-coaching": Briefcase,
-  "certificate-recognition": BadgeCheck,
-  "german-language": Languages,
-  "translation-services": FileText,
-  "visa-immigration": Plane,
-  "recruitment-services": Users,
-  "relocation-services": Home,
-  "university-student-services": GraduationCap,
-};
+import {
+  getCategoryIcon,
+  localizeCategoryLabel,
+} from "../service/serviceCategories";
 
 const EVENTS_FILTER = "events";
 
@@ -105,18 +86,15 @@ export default function DiscoverCategoryRail({
           />
         )}
 
-        {visibleCategories.map((category) => {
-          const Icon = CATEGORY_ICONS[category.title] || Sparkles;
-          return (
-            <CategoryButton
-              key={category.title || category.id}
-              active={activeFilter === category.title}
-              label={category.label || category.title}
-              icon={Icon}
-              onClick={() => onSelect(category.title)}
-            />
-          );
-        })}
+        {visibleCategories.map((category) => (
+          <CategoryButton
+            key={category.title || category.id}
+            active={activeFilter === category.title}
+            label={localizeCategoryLabel(t, category)}
+            icon={getCategoryIcon(category.title)}
+            onClick={() => onSelect(category.title)}
+          />
+        ))}
       </div>
     </div>
   );

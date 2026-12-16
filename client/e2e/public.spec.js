@@ -49,7 +49,9 @@ test("guest home discovery filters categories and surfaces new services, offers,
   await expect(
     page.getByRole("button", { name: /^visa$/i }),
   ).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByText(/services match your filters/i)).toBeVisible();
+  await expect(
+    page.getByText(/service(?:s)? match(?:es)? your filters/i),
+  ).toBeVisible();
 
   await page.getByRole("button", { name: /^events$/i }).click();
   await expect(page).toHaveURL(/category=events/);
@@ -161,13 +163,23 @@ test("services catalogue shows counts, filters, and EUR cards", async ({ page })
   ).toBeVisible();
   await expect(page.getByText(/2 services available/i)).toBeVisible();
 
-  await page.getByRole("button", { name: /rating/i }).click();
-  await page.getByRole("button", { name: /4 stars/i }).click();
+  const viewport = page.viewportSize();
+  if (viewport && viewport.width < 640) {
+    await page.getByRole("button", { name: /^filters/i }).click();
+    await page
+      .getByRole("radiogroup", { name: /rating/i })
+      .getByRole("radio", { name: /4 stars & up/i })
+      .check({ force: true });
+    await page.getByRole("button", { name: /show results/i }).click();
+  } else {
+    await page.getByRole("button", { name: /rating filter/i }).click();
+    await page.getByRole("menuitemradio", { name: /4 stars & up/i }).click();
+  }
 
   await expect(page).toHaveURL(/minRating=4/);
   await expect(page.getByText(/rating: 4 stars & up/i)).toBeVisible();
   await expect(page.getByRole("button", { name: /clear filters/i })).toBeVisible();
-  await expect(page.getByText(/€49/)).toBeVisible();
+  await expect(page.getByText(/49,00\s*€/)).toBeVisible();
 });
 
 test("404 page uses the shared shell and recovery links", async ({ page }) => {

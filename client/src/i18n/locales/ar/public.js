@@ -21,7 +21,6 @@ const messages = {
   "public.hero.verifiedBadge": "مزوّد موثّق",
   "public.serviceGrid.eyebrow": "الكتالوج",
   "public.serviceGrid.label": "مزوّدون موثّقون",
-  "public.services.eyebrowMeta": "٠١ — تصفّح",
   "public.about.valuesEyebrow": "المبادئ",
   "public.about.teamEyebrow": "الفريق",
   "public.about.startEyebrow": "الخطوة التالية",
@@ -250,16 +249,20 @@ const messages = {
   "public.services.eyebrow": "كتالوج الخدمات",
   "public.services.title": "اعثر على خدمة لانتقالك",
   "public.services.subtitle":
-    "ابحث في الخدمات المعتمدة من مزوّدي خدمات موثّقين. صفِّ حسب الفئة أو التقييم، ثم افتح خدمة لعرض العرض الكامل وأسعاره باليورو.",
+    "ابحث في الخدمات المراجعة حسب الفئة أو التقييم، ثم اطّلع على العرض الكامل والسعر.",
   "public.services.searchChip": "بحث: «{query}»",
   "public.services.categoryChip": "الفئة: {category}",
   "public.services.ratingChip": "التقييم: {rating} نجوم فأعلى",
+  "public.services.sortChip": "الترتيب: {sort}",
   "public.services.loading": "جارٍ تحميل الخدمات…",
   "public.services.unavailable": "الخدمات غير متاحة",
-  "public.services.resultAvailableOne": "{count} خدمة متاحة",
-  "public.services.resultAvailableMany": "{count} خدمات متاحة",
-  "public.services.resultMatchOne": "{count} خدمة تطابق عوامل التصفية",
-  "public.services.resultMatchMany": "{count} خدمات تطابق عوامل التصفية",
+  "public.services.resultAvailableOne": "عرض {from} من {count} خدمة متاحة",
+  "public.services.resultAvailableMany":
+    "عرض {from} من {count} خدمات متاحة",
+  "public.services.resultMatchOne":
+    "عرض {from} من {count} خدمة تطابق عوامل التصفية",
+  "public.services.resultMatchMany":
+    "عرض {from} من {count} خدمات تطابق عوامل التصفية",
   "public.services.clear": "مسح عوامل التصفية",
   "public.services.activeFilters": "عوامل التصفية النشطة",
   "public.services.removeFilter": "إزالة عامل التصفية",

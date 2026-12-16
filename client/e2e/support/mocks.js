@@ -182,8 +182,12 @@ export const serviceList = [
     description: "End-to-end relocation support with a verified specialist.",
     image: null,
     serviceProvider: "Pia Provider",
+    serviceProviderId: "prov_1",
+    serviceProviderVerified: true,
+    serviceProviderType: "company",
     categoryLabel: "Relocation Services",
     categoryTitle: "relocation-services",
+    deliveryMode: "online",
     createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
     rating: 4.8,
     totalReviews: 12,
@@ -196,8 +200,12 @@ export const serviceList = [
     description: "A focused consultation for your Blue Card application.",
     image: null,
     serviceProvider: "Pia Provider",
+    serviceProviderId: "prov_1",
+    serviceProviderVerified: false,
+    serviceProviderType: "company",
     categoryLabel: "Visa & Immigration",
     categoryTitle: "visa-immigration",
+    deliveryMode: "online",
     createdAt: new Date(Date.now() - 12 * 24 * 60 * 60 * 1000).toISOString(),
     rating: 0,
     totalReviews: 0,
@@ -2236,7 +2244,114 @@ export async function installApiMocks(page, options = {}) {
     }
 
     // Public catalogue and profiles
-    if (path === "/service" && method === "GET") return routeList(route, serviceList);
+    if (path === "/service" && method === "GET") {
+      const source = clone(
+        Array.isArray(options.services) ? options.services : serviceList,
+      );
+      const title = (url.searchParams.get("title") || "").trim().toLowerCase();
+      const category = url.searchParams.get("category") || "";
+      const minRating = url.searchParams.get("minRating");
+      const maxRating = url.searchParams.get("maxRating");
+      const orderBy = url.searchParams.get("orderBy") || "createdAt";
+      const order = url.searchParams.get("order") || "desc";
+      const pageNumber = Math.max(
+        Number(url.searchParams.get("page")) || 1,
+        1,
+      );
+      const limit = Math.min(
+        Math.max(Number(url.searchParams.get("limit")) || 12, 1),
+        100,
+      );
+      const rows = source.filter((service) => {
+        if (
+          title &&
+          !`${service.title || ""} ${service.description || ""}`
+            .toLowerCase()
+            .includes(title)
+        ) {
+          return false;
+        }
+        if (
+          category &&
+          !String(service.categoryTitle || "").includes(category)
+        ) {
+          return false;
+        }
+        const numericRating = Number(service.rating) || 0;
+        if (minRating !== null && numericRating < Number(minRating)) {
+          return false;
+        }
+        if (maxRating !== null && numericRating > Number(maxRating)) {
+          return false;
+        }
+        return true;
+      });
+      const nullsLast = (a, b) => {
+        const aMissing = a === null || a === undefined;
+        const bMissing = b === null || b === undefined;
+        if (aMissing && bMissing) return 0;
+        if (aMissing) return 1;
+        if (bMissing) return -1;
+        return 0;
+      };
+      rows.sort((a, b) => {
+        const direction = order === "asc" ? 1 : -1;
+        if (orderBy === "recommended") {
+          const reviews = (Number(b.totalReviews) || 0) - (Number(a.totalReviews) || 0);
+          if (reviews !== 0) return reviews;
+          const ratingOrder = nullsLast(a.rating, b.rating);
+          if (ratingOrder !== 0) return ratingOrder;
+          const ratingDiff = (Number(b.rating) || 0) - (Number(a.rating) || 0);
+          if (ratingDiff !== 0) return ratingDiff;
+          return (
+            new Date(b.createdAt || 0).getTime() -
+            new Date(a.createdAt || 0).getTime()
+          );
+        }
+        if (orderBy === "rating") {
+          const missingOrder = nullsLast(a.rating, b.rating);
+          if (missingOrder !== 0) return missingOrder;
+          return ((Number(a.rating) || 0) - (Number(b.rating) || 0)) * direction;
+        }
+        if (orderBy === "views") {
+          return ((Number(a.views) || 0) - (Number(b.views) || 0)) * direction;
+        }
+        if (orderBy === "title") {
+          return (
+            String(a.title || "").localeCompare(String(b.title || "")) *
+            direction
+          );
+        }
+        return (
+          (new Date(a.createdAt || 0).getTime() -
+            new Date(b.createdAt || 0).getTime()) *
+          direction
+        );
+      });
+      const total = rows.length;
+      const totalPages = Math.max(Math.ceil(total / limit), 1);
+      const start = (pageNumber - 1) * limit;
+      return json(route, {
+        data: rows.slice(start, start + limit),
+        total,
+        totalPages,
+        limit,
+        page: pageNumber,
+      });
+    }
+    if (/^\/service\/client\/favorite\/[^/]+$/.test(path)) {
+      if (role === "guest") {
+        return json(route, { message: "unauthorized" }, 401);
+      }
+      if (options.favoriteError) {
+        return json(route, { message: "favorite failed" }, 500);
+      }
+      return json(
+        route,
+        { success: true },
+        method === "PUT" ? 201 : 200,
+      );
+    }
     if (path === "/serviceProvider/me/profile") {
       return json(route, {
         ...providerPublic,

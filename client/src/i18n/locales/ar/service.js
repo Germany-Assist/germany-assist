@@ -11,6 +11,12 @@ const messages = {
   "service.catalogue.removeAria": "إزالة {title} من الخدمات المحفوظة",
   "service.catalogue.save": "حفظ في المحفوظات",
   "service.catalogue.remove": "إزالة من المحفوظات",
+  "service.catalogue.verified": "موثّق",
+  "service.catalogue.favoriteError":
+    "تعذّر تحديث خدماتك المحفوظة. يرجى المحاولة مرة أخرى.",
+  "service.catalogue.ratingAria":
+    "التقييم {rating} من 5 بناءً على {count} مراجعة",
+  "service.catalogue.imageAlt": "{title} من {provider}",
 
   /* ---------- مصطلحات مشتركة في الكتالوج ---------- */
   "service.common.new": "جديد",
@@ -19,6 +25,18 @@ const messages = {
   "service.common.session": "جلسة",
   "service.common.category": "الفئة",
   "service.common.openingChat": "جارٍ فتح المحادثة…",
+
+  /* ---------- فئات الكتالوج المترجمة ---------- */
+  "service.category.career-coaching": "التدريب المهني",
+  "service.category.certificate-recognition": "الاعتراف بالشهادات",
+  "service.category.german-language": "اللغة الألمانية",
+  "service.category.translation-services": "خدمات الترجمة",
+  "service.category.visa-immigration": "التأشيرات والهجرة",
+  "service.category.recruitment-services": "خدمات التوظيف",
+  "service.category.relocation-services": "خدمات الانتقال",
+  "service.category.university-student-services": "خدمات طلاب الجامعات",
+  "service.category.relocation": "الانتقال",
+  "service.category.visa": "التأشيرة",
 
   /* ---------- التصفية والبحث والترتيب ---------- */
   "service.filters.aria": "تصفية {label}",
@@ -35,12 +53,20 @@ const messages = {
   "service.filters.minPlaceholder": "الحد الأدنى €",
   "service.filters.maxPlaceholder": "الحد الأعلى €",
   "service.filters.done": "تم",
+  "service.filters.open": "عوامل التصفية",
+  "service.filters.openWithCount": "عوامل التصفية، {count} نشطة",
+  "service.filters.sheetTitle": "تصفية الخدمات",
+  "service.filters.close": "إغلاق عوامل التصفية",
+  "service.filters.allCategories": "كل الفئات",
+  "service.filters.anyRating": "أي تقييم",
+  "service.filters.showResults": "عرض النتائج",
   "service.filters.rating4": "4 نجوم فأكثر",
   "service.filters.rating45": "4.5 نجوم فأكثر",
   "service.filters.rating3": "3 نجوم فأكثر",
   "service.filters.sortAria": "ترتيب الخدمات",
   "service.filters.sortAriaWithValue": "ترتيب الخدمات: {value}",
   "service.filters.sort": "الترتيب",
+  "service.sort.recommended": "موصى به",
   "service.sort.newest": "الأحدث",
   "service.sort.topRated": "الأعلى تقييمًا",
   "service.sort.mostViewed": "الأكثر مشاهدة",
@@ -48,7 +74,7 @@ const messages = {
   "service.hud.regionAria": "البحث في الخدمات وتصفيتها",
   "service.hud.searchLabel": "البحث عن خدمات",
   "service.hud.searchPlaceholder": "ابحث عن خدمات الانتقال…",
-  "service.hud.searchAria": "البحث عن الخدمات حسب العنوان",
+  "service.hud.searchAria": "البحث عن الخدمات حسب العنوان والوصف",
   "service.pagination.aria": "ترقيم صفحات الخدمات",
   "service.pagination.previous": "السابق",
   "service.pagination.next": "التالي",

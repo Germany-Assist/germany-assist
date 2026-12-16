@@ -468,8 +468,31 @@ async function getAllServices(filters, authority) {
   if (filters.type) where.type = filters.type;
   if (filters.serviceProvider && authority !== "serviceProvider")
     where.serviceProviderId = filters.serviceProvider;
-  if (filters.order && filters.orderBy)
-    order = [[filters.orderBy, filters.order]];
+  if (filters.orderBy === "recommended") {
+    // Quality-aware default for the public catalogue: established listings
+    // with reviews and a real rating rank before brand-new/empty listings.
+    order = [
+      [literal('"Service"."totalReviews" DESC NULLS LAST')],
+      [literal('"Service"."rating" DESC NULLS LAST')],
+      ["createdAt", "DESC"],
+    ];
+  } else if (filters.order && filters.orderBy) {
+    const direction =
+      String(filters.order).toUpperCase() === "ASC" ? "ASC" : "DESC";
+    if (filters.orderBy === "rating" || filters.orderBy === "totalReviews") {
+      // Postgres sorts NULL first for DESC unless told otherwise; unrated
+      // services must stay at the bottom in both directions.
+      order = [
+        [
+          literal(
+            `"Service"."${filters.orderBy}" ${direction} NULLS LAST`,
+          ),
+        ],
+      ];
+    } else {
+      order = [[filters.orderBy, filters.order]];
+    }
+  }
 
   const include = [
     {
@@ -501,7 +524,10 @@ async function getAllServices(filters, authority) {
       as: "assets",
       attributes: ["id", "url", "name", "mediaType", "thumb"],
     },
-    { model: db.ServiceProvider, attributes: ["name"] },
+    {
+      model: db.ServiceProvider,
+      attributes: ["id", "name", "isVerified", "type"],
+    },
     {
       model: db.Subcategory,
       attributes: ["title", "id", "label"],

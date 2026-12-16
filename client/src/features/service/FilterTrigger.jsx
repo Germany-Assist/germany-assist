@@ -1,6 +1,7 @@
-import React, { useEffect, useId, useRef, useState } from "react";
+import React, { useId } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { useT } from "../../i18n/index.jsx";
+import useFilterMenu from "./useFilterMenu";
 
 function FilterTrigger({
   label,
@@ -10,35 +11,24 @@ function FilterTrigger({
   align = "left",
 }) {
   const t = useT();
-  const [isOpen, setIsOpen] = useState(false);
-  const menuRef = useRef(null);
-  const triggerRef = useRef(null);
+  const {
+    isOpen,
+    setIsOpen,
+    menuRef,
+    triggerRef,
+    panelRef,
+    handleMenuKeyDown,
+    handleTriggerKeyDown,
+    closeAndFocusTrigger,
+  } = useFilterMenu();
   const panelId = useId();
 
   const activeLabel = options.find((opt) => opt.title === activeValue)?.label;
 
-  useEffect(() => {
-    if (!isOpen) return undefined;
-
-    const handleClickOutside = (event) => {
-      if (menuRef.current && !menuRef.current.contains(event.target)) {
-        setIsOpen(false);
-      }
-    };
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        setIsOpen(false);
-        triggerRef.current?.focus();
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen]);
+  const choose = (value) => {
+    onSelect(value);
+    closeAndFocusTrigger();
+  };
 
   return (
     <div className="relative w-full sm:w-auto" ref={menuRef}>
@@ -46,7 +36,9 @@ function FilterTrigger({
         ref={triggerRef}
         type="button"
         onClick={() => setIsOpen((open) => !open)}
+        onKeyDown={handleTriggerKeyDown}
         aria-expanded={isOpen}
+        aria-haspopup="menu"
         aria-controls={panelId}
         aria-label={
           activeLabel
@@ -73,7 +65,11 @@ function FilterTrigger({
 
       {isOpen && (
         <div
+          ref={panelRef}
           id={panelId}
+          role="menu"
+          aria-label={label}
+          onKeyDown={handleMenuKeyDown}
           className={`absolute top-full z-50 mt-2 min-w-[220px] max-w-[calc(100vw-2rem)] rounded-xl border border-paper-line bg-white p-1.5 shadow-lift ${
             align === "right" ? "right-0" : "left-0"
           }`}
@@ -81,12 +77,9 @@ function FilterTrigger({
           <div className="max-h-64 overflow-y-auto pr-1 custom-scrollbar">
             <button
               type="button"
-              onClick={() => {
-                onSelect("");
-                setIsOpen(false);
-                triggerRef.current?.focus();
-              }}
-              className="flex min-h-11 w-full items-center rounded-lg px-3 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-500 transition-colors hover:bg-ink-50 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+              role="menuitem"
+              onClick={() => choose("")}
+              className="flex min-h-11 w-full items-center rounded-lg px-3 text-left font-mono text-[11px] uppercase tracking-[0.1em] text-ink-500 transition-colors hover:bg-ink-50 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
             >
               {t("service.filters.reset", "Reset {label}", { label })}
             </button>
@@ -99,11 +92,9 @@ function FilterTrigger({
                 <button
                   key={opt.title}
                   type="button"
-                  onClick={() => {
-                    onSelect(opt.title);
-                    setIsOpen(false);
-                    triggerRef.current?.focus();
-                  }}
+                  role="menuitemradio"
+                  aria-checked={isActive}
+                  onClick={() => choose(opt.title)}
                   className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 ${
                     isActive
                       ? "bg-ink-100 font-medium text-ink-900"

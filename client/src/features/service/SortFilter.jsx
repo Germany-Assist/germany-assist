@@ -1,21 +1,23 @@
-import React, { useEffect, useId, useRef, useState } from "react";
+import React, { useId } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { useT } from "../../i18n/index.jsx";
+import useFilterMenu from "./useFilterMenu";
+import { SORT_OPTIONS, isDefaultSort } from "./serviceCatalogUtils";
 
 // The catalogue API can order by Service columns only; prices live on
 // variants and timelines, so price ordering is intentionally not offered.
-const SORT_OPTIONS = [
-  { labelKey: "service.sort.newest", sort: "createdAt", order: "desc" },
-  { labelKey: "service.sort.topRated", sort: "rating", order: "desc" },
-  { labelKey: "service.sort.mostViewed", sort: "views", order: "desc" },
-  { labelKey: "service.sort.titleAZ", sort: "title", order: "asc" },
-];
-
 function SortFilter({ currentSort, currentOrder, onUpdate }) {
   const t = useT();
-  const [isOpen, setIsOpen] = useState(false);
-  const menuRef = useRef(null);
-  const triggerRef = useRef(null);
+  const {
+    isOpen,
+    setIsOpen,
+    menuRef,
+    triggerRef,
+    panelRef,
+    handleMenuKeyDown,
+    handleTriggerKeyDown,
+    closeAndFocusTrigger,
+  } = useFilterMenu();
   const panelId = useId();
 
   const options = SORT_OPTIONS.map((option) => ({
@@ -26,29 +28,13 @@ function SortFilter({ currentSort, currentOrder, onUpdate }) {
   const activeOption = options.find(
     (option) => option.sort === currentSort && option.order === currentOrder,
   );
+  const isActiveSort = !isDefaultSort(currentSort, currentOrder);
 
-  useEffect(() => {
-    if (!isOpen) return undefined;
-
-    const handleClickOutside = (event) => {
-      if (menuRef.current && !menuRef.current.contains(event.target)) {
-        setIsOpen(false);
-      }
-    };
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        setIsOpen(false);
-        triggerRef.current?.focus();
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen]);
+  const choose = (option) => {
+    onUpdate("sort", option.sort);
+    onUpdate("order", option.order);
+    closeAndFocusTrigger();
+  };
 
   return (
     <div className="relative w-full sm:w-auto" ref={menuRef}>
@@ -56,7 +42,9 @@ function SortFilter({ currentSort, currentOrder, onUpdate }) {
         ref={triggerRef}
         type="button"
         onClick={() => setIsOpen((open) => !open)}
+        onKeyDown={handleTriggerKeyDown}
         aria-expanded={isOpen}
+        aria-haspopup="menu"
         aria-controls={panelId}
         aria-label={
           activeOption
@@ -66,7 +54,7 @@ function SortFilter({ currentSort, currentOrder, onUpdate }) {
             : t("service.filters.sortAria")
         }
         className={`inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-full border px-4 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 sm:w-auto sm:max-w-[14rem] sm:justify-start ${
-          isOpen
+          isOpen || isActiveSort
             ? "border-solid bg-solid text-white"
             : "border-paper-line bg-white text-ink-600 hover:border-ink-300 hover:text-ink-900"
         }`}
@@ -84,7 +72,11 @@ function SortFilter({ currentSort, currentOrder, onUpdate }) {
 
       {isOpen && (
         <div
+          ref={panelRef}
           id={panelId}
+          role="menu"
+          aria-label={t("service.filters.sortAria")}
+          onKeyDown={handleMenuKeyDown}
           className="absolute left-0 top-full z-50 mt-2 min-w-[220px] max-w-[calc(100vw-2rem)] rounded-xl border border-paper-line bg-white p-1.5 shadow-lift sm:left-auto sm:right-0"
         >
           {options.map((option) => {
@@ -94,12 +86,9 @@ function SortFilter({ currentSort, currentOrder, onUpdate }) {
               <button
                 key={`${option.sort}-${option.order}`}
                 type="button"
-                onClick={() => {
-                  onUpdate("sort", option.sort);
-                  onUpdate("order", option.order);
-                  setIsOpen(false);
-                  triggerRef.current?.focus();
-                }}
+                role="menuitemradio"
+                aria-checked={isActive}
+                onClick={() => choose(option)}
                 className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 ${
                   isActive
                     ? "bg-ink-100 font-medium text-ink-900"

@@ -21,7 +21,6 @@ const messages = {
   "public.hero.verifiedBadge": "Verified specialist",
   "public.serviceGrid.eyebrow": "Catalogue",
   "public.serviceGrid.label": "Verified providers",
-  "public.services.eyebrowMeta": "01 — Browse",
   "public.about.valuesEyebrow": "Principles",
   "public.about.teamEyebrow": "Team",
   "public.about.startEyebrow": "Next step",
@@ -255,16 +254,21 @@ const messages = {
   "public.services.eyebrow": "Service catalogue",
   "public.services.title": "Find a service for your move",
   "public.services.subtitle":
-    "Search approved services from verified providers. Filter by category or rating, then open a service to see the full offer and its prices in euros.",
+    "Search reviewed services by category or rating, then see the full offer and price.",
   "public.services.searchChip": "Search: “{query}”",
   "public.services.categoryChip": "Category: {category}",
   "public.services.ratingChip": "Rating: {rating} stars & up",
+  "public.services.sortChip": "Sort: {sort}",
   "public.services.loading": "Loading services…",
   "public.services.unavailable": "Services are unavailable",
-  "public.services.resultAvailableOne": "{count} service available",
-  "public.services.resultAvailableMany": "{count} services available",
-  "public.services.resultMatchOne": "{count} service matches your filters",
-  "public.services.resultMatchMany": "{count} services match your filters",
+  "public.services.resultAvailableOne":
+    "Showing {from} of {count} service available",
+  "public.services.resultAvailableMany":
+    "Showing {from} of {count} services available",
+  "public.services.resultMatchOne":
+    "Showing {from} of {count} service matches your filters",
+  "public.services.resultMatchMany":
+    "Showing {from} of {count} services match your filters",
   "public.services.clear": "Clear filters",
   "public.services.activeFilters": "Active filters",
   "public.services.removeFilter": "Remove filter",
