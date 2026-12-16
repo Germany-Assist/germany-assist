@@ -45,7 +45,8 @@
           "label": "Deployment skill",
           "href": "https://github.com/Germany-Assist/germany-assist/blob/main/.agents/skills/deployment/SKILL.md"
         }
-      ]
+      ],
+      "commit": "548d9e7"
     },
     {
       "id": "provider-portal-ux-hardening",
