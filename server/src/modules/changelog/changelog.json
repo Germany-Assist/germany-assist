@@ -104,7 +104,8 @@
           "label": "Auth copy in English",
           "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/i18n/locales/en/auth.js"
         }
-      ]
+      ],
+      "commit": "2e2f72d"
     },
     {
       "id": "service-profile-role-honesty-and-booking-trust",
