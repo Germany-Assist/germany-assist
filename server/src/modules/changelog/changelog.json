@@ -81,7 +81,8 @@
           "label": "Site design playbook",
           "href": "https://github.com/Germany-Assist/germany-assist/blob/main/.agents/skills/site-design/SKILL.md"
         }
-      ]
+      ],
+      "commit": "faf24e1"
     },
     {
       "id": "local-adr-categories-and-routing",
