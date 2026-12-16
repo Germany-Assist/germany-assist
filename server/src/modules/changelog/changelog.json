@@ -25,6 +25,7 @@
           "url": "https://github.com/Germany-Assist"
         }
       ],
+      "commit": "12d9064",
       "sourceLinks": [
         {
           "label": "ADR-0001 staging and production separation",
