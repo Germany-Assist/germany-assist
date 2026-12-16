@@ -166,7 +166,7 @@ test("client orders search is sent to the API", async ({ page }) => {
   await searchRequest;
   await expect(page).toHaveURL(/[?&]q=visa/);
   await expect(
-    page.getByRole("link", { name: /visa consultation/i }),
+    page.getByRole("link", { name: /^visa consultation$/i }),
   ).toBeVisible();
   await expect(
     page.getByRole("link", { name: /^relocation package$/i }),

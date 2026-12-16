@@ -14,7 +14,7 @@ test("client orders group by urgency and show provider, next action and wallet m
   await expect(
     page.getByRole("heading", { name: "Your orders", level: 1 }),
   ).toBeVisible();
-  await expect(page.getByText("5 orders · Newest first")).toBeVisible();
+  await expect(page.getByText("5 orders · Priority first")).toBeVisible();
 
   // Topbar metrics are labelled for customers and include every open order.
   await expect(page.getByText("Account credit")).toBeVisible();
@@ -55,7 +55,7 @@ test("client orders group by urgency and show provider, next action and wallet m
     disputedRow.getByRole("link", { name: /view dispute/i }),
   ).toHaveAttribute("href", "/dashboard/disputes?order=ord_disputed");
   await expect(
-    disputedRow.getByRole("link", { name: /^order details$/i }),
+    disputedRow.getByRole("link", { name: /^order details:/i }),
   ).toHaveAttribute("href", "/dashboard/orders/ord_disputed");
 
   const inProgress = page.getByRole("region", { name: /^in progress$/i });
@@ -110,6 +110,14 @@ test("client orders group by urgency and show provider, next action and wallet m
     page.getByText(/orders are sorted newest first/i),
   ).toHaveCount(0);
   await expect(page.getByText(/^one-time$/i)).toHaveCount(0);
+
+  const linkNames = await page
+    .getByRole("main")
+    .getByRole("link")
+    .evaluateAll((links) =>
+      links.map((link) => link.getAttribute("aria-label") || link.innerText.trim()),
+    );
+  expect(new Set(linkNames).size).toBe(linkNames.length);
 });
 
 test("client order filters sync to the URL and clear search and status together", async ({
@@ -117,7 +125,7 @@ test("client order filters sync to the URL and clear search and status together"
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/dashboard/orders");
-  await expect(page.getByText("5 orders · Newest first")).toBeVisible();
+  await expect(page.getByText("5 orders · Priority first")).toBeVisible();
 
   const disputedRequest = page.waitForRequest(
     (request) =>
@@ -130,7 +138,7 @@ test("client order filters sync to the URL and clear search and status together"
   await expect(
     page.getByRole("button", { name: /active dispute/i }),
   ).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByText("1 matching order · Newest first")).toBeVisible();
+  await expect(page.getByText("1 matching order · Priority first")).toBeVisible();
   await expect(
     page.getByRole("link", { name: /^contract review$/i }),
   ).toBeVisible();
@@ -140,18 +148,18 @@ test("client order filters sync to the URL and clear search and status together"
 
   await page.reload();
   await expect(page).toHaveURL(/[?&]disputed=true/);
-  await expect(page.getByText("1 matching order · Newest first")).toBeVisible();
+  await expect(page.getByText("1 matching order · Priority first")).toBeVisible();
   await expect(
     page.getByRole("button", { name: /active dispute/i }),
   ).toHaveAttribute("aria-pressed", "true");
 
   await page.getByRole("button", { name: /clear filters/i }).click();
   await expect(page).not.toHaveURL(/disputed/);
-  await expect(page.getByText("5 orders · Newest first")).toBeVisible();
+  await expect(page.getByText("5 orders · Priority first")).toBeVisible();
 
   await page.getByLabel(/search orders/i).fill("visa");
   await expect(page).toHaveURL(/[?&]q=visa/);
-  await expect(page.getByText("1 matching order · Newest first")).toBeVisible();
+  await expect(page.getByText("1 matching order · Priority first")).toBeVisible();
   await expect(
     page.getByRole("link", { name: /^visa consultation$/i }),
   ).toBeVisible();
@@ -162,11 +170,11 @@ test("client order filters sync to the URL and clear search and status together"
   await page.getByRole("button", { name: /clear filters/i }).click();
   await expect(page).not.toHaveURL(/[?&]q=/);
   await expect(page.getByLabel(/search orders/i)).toHaveValue("");
-  await expect(page.getByText("5 orders · Newest first")).toBeVisible();
+  await expect(page.getByText("5 orders · Priority first")).toBeVisible();
 
   await page.getByLabel(/^status$/i).selectOption("completed");
   await expect(page).toHaveURL(/[?&]status=completed/);
-  await expect(page.getByText("1 matching order · Newest first")).toBeVisible();
+  await expect(page.getByText("1 matching order · Priority first")).toBeVisible();
   await expect(
     page.getByRole("region", { name: /needs attention/i }),
   ).toHaveCount(0);
@@ -181,7 +189,14 @@ test("client order filters sync to the URL and clear search and status together"
     .getByRole("button", { name: /clear search and filters/i })
     .click();
   await expect(page).not.toHaveURL(/[?&](status|type)=/);
-  await expect(page.getByText("5 orders · Newest first")).toBeVisible();
+  await expect(page.getByText("5 orders · Priority first")).toBeVisible();
+
+  await page.goto("/dashboard/orders?page=99");
+  await expect(page).toHaveURL(/\/dashboard\/orders$/);
+  await expect(page.getByText("5 orders · Priority first")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /^relocation package$/i }),
+  ).toBeVisible();
 });
 
 test("client orders collapse filters on small screens and keep orders above the fold", async ({
@@ -225,7 +240,7 @@ test("client orders collapse filters on small screens and keep orders above the 
   await expect(page.locator("#client-orders-filters")).toBeVisible();
   await expect(page.getByLabel(/search orders/i)).toBeVisible();
   await page.getByLabel(/search orders/i).fill("visa");
-  await expect(page.getByText("1 matching order · Newest first")).toBeVisible();
+  await expect(page.getByText("1 matching order · Priority first")).toBeVisible();
   await expect(
     filtersButton,
   ).toContainText("Filters · 1");

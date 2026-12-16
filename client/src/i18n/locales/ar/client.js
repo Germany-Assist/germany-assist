@@ -84,7 +84,7 @@ const messages = {
   "client.orders.resultCountOne": "طلب واحد",
   "client.orders.resultMatching": "{count} طلبات مطابقة",
   "client.orders.resultMatchingOne": "طلب واحد مطابق",
-  "client.orders.newestFirst": "الأحدث أولًا",
+  "client.orders.sortSummary": "الأولوية أولًا",
   "client.orders.loading": "جارٍ تحميل الطلبات",
   "client.orders.emptyTitle": "لا توجد طلبات بعد",
   "client.orders.emptySearchTitle": "لا توجد طلبات مطابقة لعوامل التصفية",

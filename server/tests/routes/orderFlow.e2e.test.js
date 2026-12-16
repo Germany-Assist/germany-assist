@@ -15,6 +15,7 @@ import { roleTemplates } from "../../src/database/templates.js";
 import stripeProcessor from "../../src/jobs/processors/stripe.processor.js";
 import notificationQueue from "../../src/jobs/queues/notification.queue.js";
 import escrowService from "../../src/services/escrow.service.js";
+import ledgerService from "../../src/services/ledger.service.js";
 import { NOTIFICATION_EVENTS } from "../../src/configs/constants.js";
 
 const PROVIDER_PASSWORD = "Provider@2026";
@@ -425,6 +426,12 @@ describe("E2E: client order list context and wallet totals", () => {
       amount: 2500,
       stripePaymentIntentId: `pi_3ClientListC${stamp}`,
     });
+    await ledgerService.recordCardRefund({
+      order: completed,
+      amount: 5,
+      reason: "Partial refund after review",
+      reference: `test:partial-refund:${stamp}`,
+    });
     const refunded = await db.Order.create({
       ...base,
       status: "refunded",
@@ -502,7 +509,7 @@ describe("E2E: client order list context and wallet totals", () => {
       .set("Authorization", `Bearer ${client.token}`);
     assert.equal(wallet.status, 200);
     assert.equal(wallet.body.balance, 0);
-    assert.equal(wallet.body.totalSpent, 74);
+    assert.equal(wallet.body.totalSpent, 69);
     assert.equal(wallet.body.currency, "eur");
   });
 
@@ -546,5 +553,82 @@ describe("E2E: client order list context and wallet totals", () => {
     assert.equal(row.orderId, hashIdUtil.hashIdEncode(order.id));
     assert.equal(row.relatedLabel, "Spring Cohort");
     assert.equal(row.serviceType, "timeline");
+  });
+
+  it("puts needs-attention orders first across pages and clamps out-of-range pages", async () => {
+    const provider = await createProvider({
+      email: "client-paging@order-flow.test",
+    });
+    const client = await createClient({
+      email: "client-paging-user@order-flow.test",
+    });
+    const { service, variant } = await createService(provider, {
+      title: "Client Paging Service",
+      price: 49,
+    });
+    const base = {
+      userId: client.user.id,
+      serviceId: service.id,
+      serviceProviderId: provider.provider.id,
+      relatedType: "oneTime",
+      relatedId: variant.id,
+      currency: "eur",
+    };
+    const stamp = Date.now();
+    const urgent = await db.Order.create({
+      ...base,
+      status: "pending_completion",
+      amount: 8900,
+      stripePaymentIntentId: `pi_3ClientPagingUrgent${stamp}`,
+      reviewEndsAt: new Date(Date.now() + 12 * 60 * 60 * 1000),
+    });
+    for (let index = 0; index < 20; index += 1) {
+      await db.Order.create({
+        ...base,
+        status: "completed",
+        amount: 4900,
+        stripePaymentIntentId: `pi_3ClientPagingDone${stamp}_${index}`,
+      });
+    }
+
+    const firstPage = await request(app)
+      .get("/api/order/client/getAll?limit=20")
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(firstPage.status, 200);
+    assert.equal(firstPage.body.meta.total, 21);
+    assert.equal(firstPage.body.meta.page, 1);
+    assert.equal(firstPage.body.meta.totalPages, 2);
+    assert.equal(firstPage.body.data.length, 20);
+    assert.equal(
+      firstPage.body.data[0].orderId,
+      hashIdUtil.hashIdEncode(urgent.id),
+    );
+    assert.equal(firstPage.body.data[0].status, "pending_completion");
+
+    const secondPage = await request(app)
+      .get("/api/order/client/getAll?limit=20&page=2")
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(secondPage.status, 200);
+    assert.equal(secondPage.body.meta.page, 2);
+    assert.equal(secondPage.body.data.length, 1);
+
+    const clamped = await request(app)
+      .get("/api/order/client/getAll?limit=20&page=99")
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(clamped.status, 200);
+    assert.equal(clamped.body.meta.page, 2);
+    assert.equal(clamped.body.data.length, 1);
+
+    const allOrders = await request(app)
+      .get("/api/order/client/getAll?limit=100&onlyDisputed=false")
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(allOrders.status, 200);
+    assert.equal(allOrders.body.meta.total, 21);
+
+    const disputedOnly = await request(app)
+      .get("/api/order/client/getAll?limit=100&onlyDisputed=true")
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(disputedOnly.status, 200);
+    assert.equal(disputedOnly.body.meta.total, 0);
   });
 });

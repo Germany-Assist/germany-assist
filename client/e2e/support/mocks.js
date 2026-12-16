@@ -2911,14 +2911,16 @@ export async function installApiMocks(page, options = {}) {
       }
       const page = Math.max(Number(url.searchParams.get("page")) || 1, 1);
       const limit = Math.max(Number(url.searchParams.get("limit")) || 20, 1);
-      const start = (page - 1) * limit;
+      const totalPages = Math.max(Math.ceil(orders.length / limit), 1);
+      const safePage = Math.min(page, totalPages);
+      const start = (safePage - 1) * limit;
       return json(route, {
         data: orders.slice(start, start + limit),
         meta: {
-          page,
+          page: safePage,
           limit,
           total: orders.length,
-          totalPages: Math.max(Math.ceil(orders.length / limit), 1),
+          totalPages,
         },
       });
     }

@@ -88,7 +88,7 @@ const messages = {
   "client.orders.resultCountOne": "1 Bestellung",
   "client.orders.resultMatching": "{count} passende Bestellungen",
   "client.orders.resultMatchingOne": "1 passende Bestellung",
-  "client.orders.newestFirst": "Neueste zuerst",
+  "client.orders.sortSummary": "Priorität zuerst",
   "client.orders.loading": "Bestellungen werden geladen",
   "client.orders.emptyTitle": "Noch keine Bestellungen",
   "client.orders.emptySearchTitle":

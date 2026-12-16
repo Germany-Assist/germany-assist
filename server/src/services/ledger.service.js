@@ -93,21 +93,36 @@ export async function getClientBalance(userId, transaction = null) {
 
 export async function getClientTotalSpent(userId) {
   // Match what the customer sees in their order list: every paid order still
-  // on their account, excluding amounts that were refunded or cancelled.
-  // Ledger entries remain the source for account credit and provider payouts,
-  // but older imported/seeded orders have no historical ledger rows.
+  // on their account, net of partial refunds recorded in the ledger. Fully
+  // refunded and cancelled orders are excluded. Ledger checkout rows remain
+  // the source for account credit and provider payouts, but older
+  // imported/seeded orders have no historical payment rows.
   const orders = await db.Order.findAll({
     where: {
       userId,
       status: { [Op.notIn]: ["refunded", "cancelled"] },
     },
-    attributes: ["amount", "stripePaymentIntentId"],
+    attributes: ["id", "amount", "stripePaymentIntentId"],
   });
-  const totalCents = orders.reduce(
+  const orderIds = orders.map((order) => order.id);
+  const refunds = orderIds.length
+    ? await db.LedgerEntry.findAll({
+        where: {
+          orderId: { [Op.in]: orderIds },
+          kind: { [Op.in]: ["refund", "refund_card"] },
+        },
+        attributes: ["amount"],
+      })
+    : [];
+  const grossCents = orders.reduce(
     (sum, order) => sum + orderAmountCents(order),
     0,
   );
-  return toAmount(totalCents / 100);
+  const refundedCents = refunds.reduce(
+    (sum, entry) => sum + Math.round(Math.abs(Number(entry.amount) || 0) * 100),
+    0,
+  );
+  return toAmount(Math.max(grossCents - refundedCents, 0) / 100);
 }
 
 export async function getClientLedger(userId, filters = {}) {

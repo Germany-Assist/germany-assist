@@ -12,8 +12,8 @@
         "Each order shows the provider name with a verified signal, the purchased variant or cohort label, customer-facing statuses and one clear next step; opening a dispute moved from the list to the order detail page.",
         "Active dispute filtering now returns only open or in-review cases, resolved disputes show their outcome in plain language, and search covers all orders without the old loaded-page caveat.",
         "Search, status, service type, active dispute and page are stored in the URL; Clear filters also appears for search-only results; on phones filters collapse behind a Filters button so orders stay above the fold.",
-        "The topbar's Account credit, Open orders (including pending confirmation) and Total spent now reconcile with non-refunded, non-cancelled orders, and the order skeleton, title targets and single-page pagination wrapper were corrected.",
-        "The admin and provider guides now explain that deadlines appear while work is open, and that a delivered order awaiting confirmation shows the client review window instead."
+        "The topbar's Account credit, Open orders (including pending confirmation) and Total spent now reconcile with non-refunded, non-cancelled orders net of partial refunds; priority ordering spans every page, out-of-range pages clamp to the last page, and the order skeleton, accessible action names, title targets and single-page pagination wrapper were corrected.",
+        "The admin guide now explains that order deadlines appear while work is still open."
       ],
       "where": [
         {

@@ -1028,7 +1028,7 @@ const messages = {
     "Two decisions are yours on every order: accept the work, then deliver it.",
   "provider.docs.orders.s1Title": "Accept or decline.",
   "provider.docs.orders.s1Text":
-    "New orders sit under Pending with an acceptance countdown. Accept order starts the work; Decline needs a reason and refunds the client. Once the deadline passes, Accept and Decline are unavailable and the server rejects late responses. Open order views, including chat, show the acceptance deadline while the provider must respond and the delivery deadline while the work is in progress. Once an order is awaiting confirmation, the client's review window is shown instead. The provider receives an email and a notifications-centre alert 24 hours before each deadline that applies.",
+    "New orders sit under Pending with an acceptance countdown. Accept order starts the work; Decline needs a reason and refunds the client. Once the deadline passes, Accept and Decline are unavailable and the server rejects late responses. The delivery deadline and acceptance deadline are shown on every order view, including chat, and the provider receives an email and a notifications-centre alert 24 hours before either deadline.",
   "provider.docs.orders.s2Title": "Deliver with context.",
   "provider.docs.orders.s2Text":
     "On an active order select Deliver, add a delivery note and confirm. The note is posted in the order chat.",
@@ -1526,7 +1526,7 @@ const messages = {
 
   "provider.docs.orders.s5Title": "Use the order detail page.",
   "provider.docs.orders.s5Text":
-    "Open Details on an order to see the client, package or cohort, amount, deadlines, session schedule, meeting link and dispute status. Course orders include a link to the cohort workspace; Message opens the order conversation. While work is open, the completion deadline is also highlighted with an overdue or due-soon state.",
+    "Open Details on an order to see the client, package or cohort, amount, deadlines, session schedule, meeting link and dispute status. Course orders include a link to the cohort workspace; Message opens the order conversation. The completion deadline is also highlighted with an overdue or due-soon state.",
 
   "provider.docs.timeline.s4Title": "See members and open the cohort chat.",
   "provider.docs.timeline.s4Text":

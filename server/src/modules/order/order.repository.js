@@ -220,10 +220,58 @@ export async function serviceProviderFindOrder({ orderId, SPID, transaction }) {
   });
 }
 
+const SOFT_DEADLINE_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+function clientOrderUrgencyRank(row, nowMs) {
+  const disputeStatus = String(row.Dispute?.status || "");
+  if (
+    ["open", "in_review"].includes(disputeStatus) ||
+    row.status === "pending_completion"
+  ) {
+    return 0;
+  }
+  if (["pending_acceptance", "active"].includes(row.status)) {
+    const deadline =
+      row.status === "pending_acceptance"
+        ? row.acceptanceDeadline
+        : row.dueAt;
+    if (
+      deadline &&
+      new Date(deadline).getTime() <= nowMs + SOFT_DEADLINE_WINDOW_MS
+    ) {
+      return 0;
+    }
+    return 1;
+  }
+  return 2;
+}
+
+function clientOrderIncludes() {
+  return [
+    {
+      model: db.Dispute,
+      attributes: [
+        "id",
+        "status",
+        "reason",
+        "resolution",
+        "resolvedAt",
+        "createdAt",
+        "updatedAt",
+      ],
+      required: false, // LEFT JOIN
+    },
+    {
+      model: db.Service,
+      attributes: ["title"],
+      required: false,
+    },
+  ];
+}
+
 export async function getOrdersForClient(userId, filters = {}) {
-  const page = Math.max(Number(filters.page) || 1, 1);
+  const requestedPage = Math.max(Number(filters.page) || 1, 1);
   const limit = Math.min(Number(filters.limit) || 20, 100);
-  const offset = (page - 1) * limit;
   const where = {
     userId: userId,
   };
@@ -257,47 +305,59 @@ export async function getOrdersForClient(userId, filters = {}) {
     if (decodedOrderId) or.push({ id: decodedOrderId });
     where[Op.or] = or;
   }
-  const include = [
-    {
-      model: db.Dispute,
-      attributes: [
-        "id",
-        "status",
-        "reason",
-        "resolution",
-        "resolvedAt",
-        "createdAt",
-        "updatedAt",
-      ],
-      required: false, // LEFT JOIN
-    },
-    {
-      model: db.Service,
-      attributes: ["title"],
-      required: false,
-    },
-    {
-      model: db.ServiceProvider,
-      attributes: ["name", "image", "isVerified"],
-      required: false,
-    },
-  ];
+  const onlyDisputed =
+    filters.onlyDisputed === true || filters.onlyDisputed === "true";
   if (filters.disputeStatus) {
     where["$Dispute.status$"] = filters.disputeStatus;
-  } else if (filters.onlyDisputed) {
+  } else if (onlyDisputed) {
     // "Disputed" in the client order list means a case that still needs
     // attention. Resolved and refunded disputes stay in the normal history.
     where["$Dispute.status$"] = { [Op.in]: ["open", "in_review"] };
   }
-  const { rows, count } = await db.Order.findAndCountAll({
+
+  // Order across every matching order before paginating so an older order
+  // that needs attention cannot be stranded on a later page behind newer
+  // completed orders. Only ids and urgency fields are loaded in this pass.
+  const priorityRows = await db.Order.findAll({
     where,
-    include,
-    limit,
-    offset,
+    include: clientOrderIncludes(),
+    attributes: ["id", "status", "dueAt", "acceptanceDeadline", "createdAt"],
     subQuery: false,
-    distinct: true,
-    order: [["createdAt", "DESC"]],
   });
+  const nowMs = Date.now();
+  const sorted = [...priorityRows].sort((a, b) => {
+    const rankDiff =
+      clientOrderUrgencyRank(a, nowMs) - clientOrderUrgencyRank(b, nowMs);
+    if (rankDiff) return rankDiff;
+    const createdDiff =
+      new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    if (createdDiff) return createdDiff;
+    return Number(b.id) - Number(a.id);
+  });
+
+  const total = sorted.length;
+  const totalPages = Math.ceil(total / limit);
+  const page = totalPages > 0 ? Math.min(requestedPage, totalPages) : 1;
+  const offset = (page - 1) * limit;
+  const pageIds = sorted.slice(offset, offset + limit).map((row) => row.id);
+
+  let rows = [];
+  if (pageIds.length > 0) {
+    const fullRows = await db.Order.findAll({
+      where: { id: { [Op.in]: pageIds } },
+      include: [
+        ...clientOrderIncludes(),
+        {
+          model: db.ServiceProvider,
+          attributes: ["name", "image", "isVerified"],
+          required: false,
+        },
+      ],
+      subQuery: false,
+    });
+    const byId = new Map(fullRows.map((row) => [Number(row.id), row]));
+    rows = pageIds.map((id) => byId.get(Number(id))).filter(Boolean);
+  }
 
   // Variant / cohort label for the purchased option. Kept as one batched
   // lookup per order type instead of two extra joins on every list query.
@@ -336,8 +396,8 @@ export async function getOrdersForClient(userId, filters = {}) {
     meta: {
       page,
       limit,
-      total: count,
-      totalPages: Math.ceil(count / limit),
+      total,
+      totalPages,
     },
   };
 }

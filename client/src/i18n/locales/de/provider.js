@@ -1050,7 +1050,7 @@ const messages = {
     "Bei jeder Bestellung liegen zwei Entscheidungen bei dir: annehmen und dann liefern.",
   "provider.docs.orders.s1Title": "Annehmen oder ablehnen.",
   "provider.docs.orders.s1Text":
-    "Neue Bestellungen stehen unter Ausstehend mit einem Annahme-Countdown. Bestellung annehmen startet die Arbeit; Ablehnen verlangt einen Grund und erstattet den Kunden. Nach Ablauf der Frist sind Annehmen und Ablehnen nicht mehr verfügbar, und der Server lehnt verspätete Antworten ab. Offene Bestellansichten inklusive Chat zeigen die Annahmefrist, solange der Dienstleister antworten muss, und die Lieferfrist, solange die Arbeit läuft. Wartet eine Bestellung auf die Bestätigung, wird stattdessen das Prüffenster des Kunden angezeigt. Der Dienstleister erhält 24 Stunden vor jeder geltenden Frist eine E-Mail und einen Hinweis im Benachrichtigungszentrum.",
+    "Neue Bestellungen stehen unter Ausstehend mit einem Annahme-Countdown. Bestellung annehmen startet die Arbeit; Ablehnen verlangt einen Grund und erstattet den Kunden. Nach Ablauf der Frist sind Annehmen und Ablehnen nicht mehr verfügbar, und der Server lehnt verspätete Antworten ab. Die Liefer- und Annahmefrist wird in jeder Bestellansicht inklusive Chat angezeigt, und 24 Stunden vor jeder Frist erhältst du eine E-Mail und einen Hinweis im Benachrichtigungszentrum.",
   "provider.docs.orders.s2Title": "Mit Kontext liefern.",
   "provider.docs.orders.s2Text":
     "Wähle bei einer aktiven Bestellung Liefern, ergänze eine Liefernotiz und bestätige. Die Notiz wird im Bestellchat gepostet.",
@@ -1552,7 +1552,7 @@ const messages = {
 
   "provider.docs.orders.s5Title": "Die Bestelldetailseite nutzen.",
   "provider.docs.orders.s5Text":
-    "Öffne Details bei einer Bestellung, um Kunde, Paket oder Kohorte, Betrag, Fristen, Sitzungsplan, Meeting-Link und Streitfallstatus zu sehen. Kursbestellungen enthalten einen Link zum Kohorten-Arbeitsbereich; Nachricht öffnet die Bestellunterhaltung. Solange die Arbeit läuft, wird die Fertigstellungsfrist mit Status Überfällig oder Bald fällig hervorgehoben.",
+    "Öffne Details bei einer Bestellung, um Kunde, Paket oder Kohorte, Betrag, Fristen, Sitzungsplan, Meeting-Link und Streitfallstatus zu sehen. Kursbestellungen enthalten einen Link zum Kohorten-Arbeitsbereich; Nachricht öffnet die Bestellunterhaltung. Die Fertigstellungsfrist wird mit Status Überfällig oder Bald fällig hervorgehoben.",
 
   "provider.docs.timeline.s4Title": "Mitglieder sehen und den Kohorten-Chat öffnen.",
   "provider.docs.timeline.s4Text":

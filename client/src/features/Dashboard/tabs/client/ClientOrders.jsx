@@ -120,12 +120,11 @@ function orderGroupKey(order) {
   return "closed";
 }
 
-function OrdersSkeleton({ label }) {
+function OrdersSkeleton() {
   return (
-    <div role="status" aria-live="polite">
-      <span className="sr-only">{label}</span>
+    <div aria-hidden="true">
       <Card>
-        <ul className="divide-y divide-paper-line" aria-hidden="true">
+        <ul className="divide-y divide-paper-line">
           {Array.from({ length: 4 }).map((_, index) => (
             <li key={index} className="p-4 sm:p-5">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
@@ -195,6 +194,8 @@ function ProviderLine({ order, t }) {
 
 function OrderActions({ order, t }) {
   const orderId = order.orderId || "";
+  const orderTitle =
+    order.serviceTitle || t("client.orders.serviceOrder");
   const detailTo = `/dashboard/orders/${orderId}`;
   const activeDispute = hasActiveDispute(order);
   const awaitingConfirmation = order.status === "pending_completion";
@@ -238,6 +239,7 @@ function OrderActions({ order, t }) {
           to={primaryAction.to}
           variant={primaryAction.variant}
           icon={primaryAction.icon}
+          aria-label={`${primaryAction.label}: ${orderTitle}`}
         >
           {primaryAction.label}
         </LinkButton>
@@ -250,6 +252,7 @@ function OrderActions({ order, t }) {
           {activeDispute && (
             <Link
               to={detailTo}
+              aria-label={`${t("client.orders.orderDetails")}: ${orderTitle}`}
               className="inline-flex min-h-11 items-center gap-1.5 font-medium text-ink-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
             >
               {t("client.orders.orderDetails")}
@@ -258,6 +261,7 @@ function OrderActions({ order, t }) {
           {showMessage && (
             <Link
               to={`/dashboard/messages?order=${encodeURIComponent(orderId)}`}
+              aria-label={`${t("client.orders.messageProvider")}: ${orderTitle}`}
               className="inline-flex min-h-11 items-center gap-1.5 font-medium text-ink-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
             >
               <MessageSquare size={15} aria-hidden="true" />
@@ -267,6 +271,7 @@ function OrderActions({ order, t }) {
           {timelineTarget && (
             <Link
               to={`/timeline/${timelineTarget}`}
+              aria-label={`${t("client.orders.openTimeline")}: ${orderTitle}`}
               className="inline-flex min-h-11 items-center gap-1.5 font-medium text-ink-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
             >
               <Package size={15} aria-hidden="true" />
@@ -276,6 +281,7 @@ function OrderActions({ order, t }) {
           {bookAgainTarget && (
             <Link
               to={bookAgainTarget}
+              aria-label={`${t("client.orders.bookAgain")}: ${orderTitle}`}
               className="inline-flex min-h-11 items-center gap-1.5 font-medium text-ink-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
             >
               {t("client.orders.bookAgain")}
@@ -476,15 +482,23 @@ export default function ClientOrders() {
       if (q) params.search = q;
       const response = await fetchClientOrders(params);
       if (requestSeq.current !== requestId) return;
+      const nextMeta =
+        response?.meta || { page: 1, totalPages: 1, total: 0 };
       setOrders(response?.data || []);
-      setMeta(response?.meta || { page: 1, totalPages: 1, total: 0 });
+      setMeta(nextMeta);
+      if (nextMeta.page && Number(nextMeta.page) !== page) {
+        updateParams(
+          { page: Number(nextMeta.page) > 1 ? nextMeta.page : "" },
+          { resetPage: false },
+        );
+      }
     } catch (err) {
       if (requestSeq.current !== requestId) return;
       setError(errorText(err, t("client.orders.loadError"), t));
     } finally {
       if (requestSeq.current === requestId) setLoading(false);
     }
-  }, [disputed, page, q, status, t, type]);
+  }, [disputed, page, q, status, t, type, updateParams]);
 
   useEffect(() => {
     if (isOrderDetail) return;
@@ -540,7 +554,7 @@ export default function ClientOrders() {
       )
     : error
       ? t("client.orders.loadError")
-      : `${summary} · ${t("client.orders.newestFirst")}`;
+      : `${summary} · ${t("client.orders.sortSummary")}`;
 
   return (
     <div className="space-y-5">
@@ -697,7 +711,7 @@ export default function ClientOrders() {
           onRetry={() => setReloadKey((key) => key + 1)}
         />
       ) : loading && orders.length === 0 ? (
-        <OrdersSkeleton label={t("client.orders.loading")} />
+        <OrdersSkeleton />
       ) : orders.length === 0 ? (
         <Card>
           <EmptyState
