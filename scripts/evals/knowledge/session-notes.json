@@ -1261,12 +1261,12 @@
       "date": "2026-12-16",
       "updatedDate": "2026-12-16",
       "topic": "Session 805b34b074",
-      "fingerprint": "c1d77881813d74ecd007",
+      "fingerprint": "96e17c7f43b268a0fdaf",
       "categories": [
-        "general"
+        "services"
       ],
       "requirements": [],
-      "outcome": null,
+      "outcome": "The service-profile design review has finished.",
       "userMessages": 0
     },
     {
@@ -1274,7 +1274,7 @@
       "date": "2026-12-16",
       "updatedDate": "2026-12-16",
       "topic": "Self-evolving evaluation builder",
-      "fingerprint": "019a66fd5f3733d30379",
+      "fingerprint": "2bfa6d353745c77386fc",
       "categories": [
         "quality",
         "product"
@@ -1283,7 +1283,7 @@
         "Then auto-evolve with every fix or feature added and from session conversations.",
         "Then have set of evals that we run through it before any new feature or fix are added to make sure it meets the standard"
       ],
-      "outcome": "I'll build this as a living standards/eval system: collectors for OpenCode sessions, local ADRs, changelog and git history, a tracked knowledge base with generated digest, an automated standards eval, and CI/pre-push wiring.",
+      "outcome": "The eval builder, knowledge base, checks, CI/pre-push wiring and docs are implemented and npm run eval is green.",
       "userMessages": 1
     },
     {

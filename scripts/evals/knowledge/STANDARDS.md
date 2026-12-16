@@ -15,7 +15,7 @@
 ## Summary
 
 - Active standards: **31** (27 automated, 4 manual)
-- Captured lessons: **68** (0 awaiting triage)
+- Captured lessons: **69** (0 awaiting triage)
 - Session notes: **87**
 
 ## Active standards
@@ -606,10 +606,15 @@
   - Dashboard exits now call the signed-in home Home, the public header has a proper account menu, and returning to the page you came from takes one click.
   - The provider, client and admin dashboard topbars and sidebars label the destination Home, matching the signed-in home header; duplicate Messages and Help topbar buttons were removed and toolbar controls now follow the…
   - The signed-in public header avatar opens an accessible account menu with Profile, Dashboard, Home and Sign out, supporting keyboard arrows, Escape, outside click and a 320px viewport.
+- [dismissed] **adr-design-design-adr-service-profile** — ADR: Public Service Profile UX/UI Review (Guest · Client · Provider) — Proposed service-profile design review backlog; its truthfulness, accessibility and i18n obligations are already covered by product-claims-match-backend, multilingual-theme-accessibility-review and translations-en-de-ar-parity; no new durable rule.
+  - payment-protection-copy-truthful and product-claims-match-backend — no escrow/Treuhand/الضمان custody claims; no invented counts/reviews/actions the role cannot perform; public copy says payment is protected until…
+  - platform-changelog-required, evals-run-before-deploy, eval-knowledge-evolves — changelog entry + eval evolution/triage before push.
+  - deploy-staging-first, production-requires-explicit-request, no-destructive-production-actions — push deploys staging only; never deploy production or mutate production data without an explicit owner request in the…
+  - adrs-local-and-categorized — keep this ADR untracked under docs/adr/design/; never link it from tracked docs or commit it.
 
 ## Session notes
 
-- **2026-12-16** · Session 805b34b074 · _general_
+- **2026-12-16** · Session 805b34b074 · _services_
 - **2026-12-16** · Self-evolving evaluation builder · _quality, product_ — Then auto-evolve with every fix or feature added and from session conversations.; Then have set of evals that we run through it before any new feature or fix are added to make sure it meets the standard
 - **2026-12-16** · Update the relocation plans to only focus on Egypt, Syria, … · _paths_
 - **2026-12-16** · Staging-to-production workflow rules · _deployment_ — Production gets updated only when explicitly mentioned here.; Agents should not merge/deploy on the prod branch when we add/fix/delete stuff unless explicitly mentioned
@@ -700,6 +705,6 @@
 ## Knowledge sources
 
 - Changelog entries indexed: 60
-- Local ADRs indexed: 8
-- Lessons: 68
+- Local ADRs indexed: 9
+- Lessons: 69
 - Session notes: 87

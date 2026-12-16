@@ -1392,6 +1392,29 @@
       ]
     },
     {
+      "id": "adr-design-design-adr-service-profile",
+      "kind": "adr",
+      "category": "product",
+      "statement": "ADR: Public Service Profile UX/UI Review (Guest · Client · Provider)",
+      "details": [
+        "payment-protection-copy-truthful and product-claims-match-backend — no escrow/Treuhand/الضمان custody claims; no invented counts/reviews/actions the role cannot perform; public copy says payment is protected until…",
+        "platform-changelog-required, evals-run-before-deploy, eval-knowledge-evolves — changelog entry + eval evolution/triage before push.",
+        "deploy-staging-first, production-requires-explicit-request, no-destructive-production-actions — push deploys staging only; never deploy production or mutate production data without an explicit owner request in the…",
+        "adrs-local-and-categorized — keep this ADR untracked under docs/adr/design/; never link it from tracked docs or commit it."
+      ],
+      "status": "dismissed",
+      "gated": true,
+      "standard": null,
+      "reason": "Proposed service-profile design review backlog; its truthfulness, accessibility and i18n obligations are already covered by product-claims-match-backend, multilingual-theme-accessibility-review and translations-en-de-ar-parity; no new durable rule.",
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "design/design-adr-service-profile.md",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
       "id": "adr-engineering-0001-staging-production-separation",
       "kind": "adr",
       "category": "deployment",

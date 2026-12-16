@@ -494,6 +494,13 @@
       "date": "2026-12-16",
       "category": "security",
       "baseline": true
+    },
+    "docs/adr/design/design-adr-service-profile.md": {
+      "sha": "5b3fb0e7930a9a01",
+      "title": "Public Service Profile UX/UI Review (Guest · Client · Provider)",
+      "date": "2026-12-16",
+      "category": "product",
+      "baseline": false
     }
   }
 }
