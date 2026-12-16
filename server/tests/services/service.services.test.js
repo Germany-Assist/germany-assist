@@ -75,10 +75,7 @@ describe("testing the service services", () => {
     await serviceServices.getAllServices({ orderBy: "recommended" }, "public");
     const { order } = stub.firstCall.args[0];
     assert.equal(order.length, 3);
-    assert.match(
-      order[0][0].val,
-      /"Service"\."totalReviews" DESC NULLS LAST/,
-    );
+    assert.deepEqual(order[0], ["totalReviews", "DESC"]);
     assert.match(order[1][0].val, /"Service"\."rating" DESC NULLS LAST/);
     assert.deepEqual(order[2], ["createdAt", "DESC"]);
   });

@@ -8,7 +8,7 @@
       "title": "Service catalogue is easier to browse, filter and trust",
       "summary": "Browsing services now leads with established listings, behaves predictably across filters and pages, and shows clear provider, verification and price information on every card.",
       "highlights": [
-        "The catalogue defaults to a Recommended order that puts listings with review history first; Top rated now keeps unrated listings at the bottom.",
+        "The catalogue defaults to a Recommended order that puts listings with review history first, applied inside the paginated catalogue query; Top rated keeps unrated listings at the bottom.",
         "Cards show the provider name with a Verified badge only when the backend marks the provider verified, use de-DE euro formatting without a duplicate EUR suffix, and fall back to category-specific artwork when a listing has no cover image.",
         "Mobile search collapses Category and Rating into a filter sheet with a shared Apply action, moving the first result card above the fold.",
         "Pagination shows the visible result range and numbered pages, scrolls to the new results and moves focus there; filter changes push browser history while typing replaces it.",
@@ -30,7 +30,6 @@
           "url": "https://github.com/Germany-Assist"
         }
       ],
-      "commit": "fc57ace",
       "sourceLinks": [
         {
           "label": "Services catalogue page",

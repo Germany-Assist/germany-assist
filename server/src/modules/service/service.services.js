@@ -471,23 +471,21 @@ async function getAllServices(filters, authority) {
   if (filters.orderBy === "recommended") {
     // Quality-aware default for the public catalogue: established listings
     // with reviews and a real rating rank before brand-new/empty listings.
+    // Use model attributes where possible so Sequelize maps the subquery
+    // aliases correctly; rating shares the same identifier in both layers.
     order = [
-      [literal('"Service"."totalReviews" DESC NULLS LAST')],
+      ["totalReviews", "DESC"],
       [literal('"Service"."rating" DESC NULLS LAST')],
       ["createdAt", "DESC"],
     ];
   } else if (filters.order && filters.orderBy) {
     const direction =
       String(filters.order).toUpperCase() === "ASC" ? "ASC" : "DESC";
-    if (filters.orderBy === "rating" || filters.orderBy === "totalReviews") {
+    if (filters.orderBy === "rating") {
       // Postgres sorts NULL first for DESC unless told otherwise; unrated
       // services must stay at the bottom in both directions.
       order = [
-        [
-          literal(
-            `"Service"."${filters.orderBy}" ${direction} NULLS LAST`,
-          ),
-        ],
+        [literal(`"Service"."rating" ${direction} NULLS LAST`)],
       ];
     } else {
       order = [[filters.orderBy, filters.order]];
