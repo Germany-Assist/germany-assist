@@ -35,6 +35,64 @@ checks `/ready` and `/health` over HTTPS.
   reachable; 503 otherwise. Used by the Docker healthcheck and deploy smoke
   tests.
 
+## Edge and host hardening
+
+- Staging sends `X-Robots-Tag: noindex, nofollow, noarchive` on every HTTPS
+  response and serves a `Disallow: /` `robots.txt`; production is unchanged.
+  A stronger staging access restriction (HTTP Basic Auth or IP allowlist) is
+  intentionally pending the owner's `HUMAN-STAGING-ACCESS` decision.
+- Both nginx HTTPS vhosts apply `limit_req` to `/api/auth/` using the shared
+  zone in `/etc/nginx/conf.d/germany-assist-rate-limit.conf` (10 r/s per IP,
+  burst 20, status 429) as an edge layer in front of the app-level account and
+  IP limits.
+- Host firewall is UFW with only 22/80/443 open. `fail2ban` is installed with
+  the `sshd` jail enabled (`backend = systemd`, 5 retries / 10 min → 1 h ban).
+- `/home/deploy/bin/ga-health-alerts.py` runs every 15 minutes from deploy's
+  crontab and emails through the production Resend configuration when disk
+  (`/` ≥ 85%), memory (≥ 90%), an app/postgres/redis container is unhealthy,
+  a container restarted at least twice between checks, the daily backup is
+  older than 26 h or has a `.last-failure` marker, or a production/staging TLS
+  certificate has fewer than 21 days left. The script throttles repeat alerts
+  for 6 h and supports `--dry-run`.
+- `/home/deploy/bin/ga-backup-db.sh` writes `.last-success` on completion and
+  `.last-failure` on error; the alert script watches both.
+
+## Application security
+
+- **Auth rate limiting:** `server/src/middlewares/authRateLimit.js` uses
+  Redis-backed fixed-window counters (atomic Lua INCR/PEXPIRE) keyed by
+  SHA-256 hashes of client IP and normalized account identifier, with a
+  bounded in-memory fail-safe fallback if Redis is unavailable. Defaults:
+  login 30/15m per IP + 10/15m per account; 2FA 10/15m; refresh 120/15m;
+  password reset/confirm/verify-reset-code/resend 5/15m; check-email 30/15m;
+  verify account 10/15m; Google sign-in 30/15m; signup 10/hour per IP. 429
+  responses include `Retry-After`; all limits are overridable via
+  `AUTH_RL_*` env vars and `AUTH_RATE_LIMIT_ENABLED=false` is the kill switch.
+  nginx adds a 10 r/s per-IP edge limit on `/api/auth/`.
+- **Uploads:** every multipart route has an upload rate limit before multer
+  (general 120/hour per account + 240/hour per IP; call recordings 20/hour per
+  account + 40/hour per IP; `UPLOAD_RATE_LIMIT_ENABLED=false` kill switch) and
+  Multer limit errors map to 413/422 JSON. Recording uploads still use
+  200 MB memory storage (residual OOM risk); the recommended streaming /
+  presigned multipart S3 design is documented in
+  `server/src/configs/multer.config.js` as a follow-up.
+- **CSP/Helmet:** `server/src/configs/securityHeaders.js` removes
+  `'unsafe-eval'` (production bundle and Stripe/Google scripts do not need it),
+  keeps the required Stripe/Google/font origins and `'unsafe-inline'` for the
+  two bootstrap scripts in `client/index.html`, enables
+  `upgrade-insecure-requests` in staging/production, and leaves HSTS to nginx.
+- **Admin 2FA:** admin/super_admin accounts can enroll TOTP from Dashboard →
+  Profile → Two-factor authentication (`/dashboard/profile`). Endpoints
+  `GET /api/auth/admin/2fa/status`, `POST /api/auth/admin/2fa/setup|enable|disable`
+  enforce admin roles; secrets are pending until a valid code enables them,
+  recovery codes are stored hashed and shown once. Password login for enrolled
+  admins returns `{ requires2fa, challengeToken }` with no cookies/access token
+  and completes through `/api/auth/login/2fa`; provider 2FA flow is unchanged.
+  Production active-admin audit (2026-12-16): only
+  `admin@germany-assist.com` has an active `super_admin` role; all other
+  legacy admin/super_admin roles are inactive; no explicit user permissions are
+  assigned to the active super-admin (wildcard role).
+
 ## S3 configuration
 
 Each stack supports two modes through `S3_MODE` (GitHub environment variable):
@@ -89,6 +147,37 @@ in chat. Create separate least-privilege users for production, staging and
 backups using the policies above, update the GitHub environment secrets and
 `/home/deploy/.aws/credentials`, then delete the old access key.
 
+## Database migrations
+
+Schema changes use versioned, tracked migrations in
+`server/src/database/migrations/versions/*.js`, discovered in filename order
+and recorded in the `schema_migrations` table. Both Compose stacks include a
+one-shot `migrate` service (`node src/database/migrations/migrate.js`); `app`
+starts only after it completes successfully (`service_completed_successfully`).
+On production the deploy script still takes the pre-deploy backup before
+`compose up`, so migrations always run after a fresh dump. The app process never
+runs `sequelize.sync({ alter: true })` in staging or production;
+`DB_SYNC_ALTER=true` is ignored there and only available for `dev`/`test`.
+
+```bash
+# inside a running stack container or the deployed app image
+node src/database/migrations/migrate.js --status
+node src/database/migrations/migrate.js --dry-run
+node src/database/migrations/migrate.js
+
+# from a checkout with dev.env
+cd server && npm run migrate -- --status
+```
+
+To add a migration, create the next numbered file under
+`server/src/database/migrations/versions/` exporting
+`{ id, name, async up({ sequelize, queryInterface }) {...} }`. Migrations must
+be idempotent (`IF NOT EXISTS`, guarded updates) so a retry after a partial
+failure is safe. For a fresh empty database, `0001_baseline_schema` creates the
+model schema with `sequelize.sync()` (without `alter`) and the later numbered
+migrations align legacy databases. Do not re-enable boot-time `alter` as a
+substitute for a migration.
+
 ## Database operations
 
 Back up production manually:
@@ -99,6 +188,17 @@ cd /var/www/germany-assist
 docker exec ga-prod-postgres pg_dump -U ga_prod -d germany_assist_prod -Fc -Z 6 \
   > "$HOME/backups/germany-assist-production/manual-$(date -u +%Y%m%dT%H%M%SZ).dump"
 ```
+
+Restore drill (throwaway container, never touches production):
+
+```bash
+# on the server as deploy, or anywhere with Docker
+bash scripts/ops/restore-drill.sh /home/deploy/backups/germany-assist-production/<dump>
+```
+
+The drill from `predeploy-20261216T114613Z.dump` restored in **13 s** with
+`318` users, `486` services, `214` orders, `147` service providers, `838`
+assets and `52` public tables. Re-run it after schema or backup changes.
 
 Staging initial data was created once with (never on production):
 
@@ -120,12 +220,25 @@ Postgres, true for managed Postgres).
 
 ## Remaining operational follow-ups
 
-- Rotate production Stripe from test mode to live keys + live webhook endpoint
-  when ready; keep staging on test keys with its own test webhook endpoint.
-- Replace the shared full-S3-access IAM user with separate least-privilege
-  production, staging and backup users, then rotate the current key.
-- Change the temporary password for `admin@germany-assist.com` after first
-  login (stored root-only in `/root/germany-assist-admin-credentials.txt`).
-- Configure Sentry DSNs and uptime alerting.
-- Add a TURN server for reliable production WebRTC calls and add the staging
-  Google OAuth redirect URI (`https://staging.germany-assist.com/auth/callback`).
+See `docs/adr/0001-staging-production-separation.md` for the full task board
+and owner gates. Current external/human items:
+
+- `HUMAN-IAM` (T1): rotate the shared full-S3-access IAM key to separate
+  least-privilege production, staging and backup users, then delete the old
+  key.
+- `HUMAN-DATA` (T2): choose seeded/demo production data cleanup scope and hand
+  over the real admin account; run the read-only inventory in
+  `scripts/ops/inventory-production-data.sql` first.
+- `HUMAN-STRIPE` (T3): production live keys/webhook when ready; keep staging
+  on its own test keys and test webhook endpoint.
+- `HUMAN-STAGING-ACCESS` (T5): choose public-noindex (current), HTTP Basic
+  Auth, or IP allowlist for staging.
+- `HUMAN-HOST` (T6): provision a dedicated staging host (preferred) or approve
+  same-host resource limits.
+- `HUMAN-SENTRY`, `HUMAN-EMAIL-DNS`, `HUMAN-GOOGLE-OAUTH`, `HUMAN-TURN` (T7):
+  external accounts/DNS/TURN; local fail2ban and production health alerts are
+  active.
+- `HUMAN-CLEANUP` (T9): legacy bucket/volume cleanup after the soak period.
+
+Also change the temporary password for `admin@germany-assist.com` after first
+login (stored root-only in `/root/germany-assist-admin-credentials.txt`).

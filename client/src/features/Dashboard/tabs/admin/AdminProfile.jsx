@@ -31,6 +31,7 @@ import {
   ProfilePhotoButton,
   ProfileSection,
 } from "../../../profile/profileUi";
+import AdminTwoFactorCard from "./AdminTwoFactorCard";
 
 const AdminProfile = () => {
   const t = useT();
@@ -254,6 +255,8 @@ const AdminProfile = () => {
           <p>{t("admin.profile.managedNote")}</p>
         </div>
       </ProfileSection>
+
+      <AdminTwoFactorCard />
     </div>
   );
 };

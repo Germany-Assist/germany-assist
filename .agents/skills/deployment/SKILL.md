@@ -43,6 +43,12 @@ manual `workflow_dispatch`:
 The script writes the gitignored `.env` from per-environment GitHub
 variables/secrets, resets to the exact pushed commit, and rebuilds with
 `docker compose -p germany-assist-<env> -f docker-compose.<env>.yml up --build -d --wait app`.
+Both Compose files define a one-shot `migrate` service
+(`server/src/database/migrations/migrate.js`) that records applied files in
+`schema_migrations`; `app` waits for `migrate` to complete successfully, and on
+production it runs after the pre-deploy backup. Staging/production never run
+`sequelize.sync({ alter: true })`; versioned idempotent files live in
+`server/src/database/migrations/versions/`.
 Rollback: reset to the previous commit and rerun the compose command; restore a
 pre-deploy dump only if a schema/data migration requires it.
 
@@ -126,7 +132,12 @@ the server for backups. Replace it with separate least-privilege IAM users
     default_server catch-all → `127.0.0.1:3002` (production). Do not confuse it
     with the staging domain vhost.
 - Both HTTPS vhosts set `client_max_body_size 250m`, websocket upgrade headers,
-  long proxy timeouts and HSTS.
+  long proxy timeouts and HSTS. Both also apply an nginx `limit_req` zone
+  (`/etc/nginx/conf.d/germany-assist-rate-limit.conf`, 10 r/s per IP, burst 20,
+  status 429) to `location ^~ /api/auth/`.
+- Staging sends `X-Robots-Tag: noindex, nofollow, noarchive` and serves a
+  disallow-all `/robots.txt`. Basic Auth/IP allowlist remains an owner decision
+  (`HUMAN-STAGING-ACCESS`).
 
 ## Server access
 
@@ -142,6 +153,15 @@ the server for backups. Replace it with separate least-privilege IAM users
   `/home/deploy/backups/germany-assist-production`; the daily cron also uploads
   a dump to `s3://germany-assist-backups/prod/db/`. DB/Redis/S3 env credentials
   live only in the GitHub environment and each server `.env` (`chmod 600`).
+  `/home/deploy/bin/ga-backup-db.sh` writes `.last-success` or `.last-failure`
+  markers for monitoring.
+- Restore drill: `bash scripts/ops/restore-drill.sh <dump>` restores into a
+  throwaway `postgres:18-alpine` container, prints elapsed time and sanity
+  counts, then removes the container. Never point it at production.
+- Host monitoring: fail2ban `sshd` jail is active; UFW allows only 22/80/443.
+  `/home/deploy/bin/ga-health-alerts.py` checks disk/memory/container health +
+  restart loops/backup freshness/TLS expiry every 15 min and emails via Resend
+  (6 h per-issue throttle, `--dry-run` supported).
 
 ## Test data and accounts
 
@@ -155,6 +175,20 @@ the server for backups. Replace it with separate least-privilege IAM users
   temporary password is in root-only
   `/root/germany-assist-admin-credentials.txt`. Change it after first login.
 
+## Security hardening
+
+- Auth rate limits (`server/src/middlewares/authRateLimit.js`) are Redis-backed
+  with hashed keys and a bounded memory fallback; defaults cover login, 2FA,
+  refresh, password reset, verification, email check, Google sign-in and
+  signup. `AUTH_RATE_LIMIT_ENABLED=false` disables them in an emergency.
+- Upload routes are rate-limited before multer (`uploadRateLimit.js`); the
+  200 MB call-recording memory buffer remains a documented follow-up.
+- CSP (`server/src/configs/securityHeaders.js`) has no `unsafe-eval`; staging
+  and production send `upgrade-insecure-requests`. nginx owns HSTS.
+- Admin/super_admin TOTP 2FA is managed from Dashboard → Profile and uses
+  `user_two_factor_settings` (migration `0010_user_two_factor_settings`).
+  Production has only one active super-admin (`admin@germany-assist.com`).
+
 ## Known remaining external setup
 
 - Stripe is still in test mode on production (`STRIPE_MODE=test`, `sk_test_`);
@@ -164,3 +198,5 @@ the server for backups. Replace it with separate least-privilege IAM users
   rotate the key.
 - Monitoring (`SENTRY_DSN`), TURN, and the Google OAuth staging redirect URI
   are configured via the GitHub environment when their accounts are available.
+- Staging stronger access control (Basic Auth/IP allowlist) awaits the owner's
+  `HUMAN-STAGING-ACCESS` decision; local fail2ban and health alerts are active.

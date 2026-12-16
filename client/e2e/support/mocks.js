@@ -1722,6 +1722,10 @@ export async function installApiMocks(page, options = {}) {
     ? TEAM_ROLE_ALIASES[options.teamRole] || options.role || "guest"
     : options.role || "guest";
   const twoFactor = Boolean(options.twoFactor);
+  const adminTwoFactorState = {
+    enabled: Boolean(options.adminTwoFactor),
+    method: options.adminTwoFactor ? "authenticator" : "none",
+  };
   const profile = clone(profileForRole(role));
   const isProvider = ["provider", "provider_rep", "provider_finance"].includes(
     role,
@@ -2060,6 +2064,50 @@ export async function installApiMocks(page, options = {}) {
       return json(route, { user: profile, accessToken: sessionToken });
     }
     if (path === "/auth/logout") return json(route, { success: true });
+    if (path === "/auth/admin/2fa/status" && method === "GET") {
+      if (!["admin", "super_admin"].includes(role)) {
+        return json(route, { message: "Improper Role" }, 403);
+      }
+      return json(route, adminTwoFactorState);
+    }
+    if (path === "/auth/admin/2fa/setup" && method === "POST") {
+      if (!["admin", "super_admin"].includes(role)) {
+        return json(route, { message: "Improper Role" }, 403);
+      }
+      return json(route, {
+        secret: "JBSWY3DPEHPK3PXP",
+        otpauthUrl:
+          "otpauth://totp/Germany%20Assist:admin%40example.com?secret=JBSWY3DPEHPK3PXP&issuer=Germany%20Assist",
+      });
+    }
+    if (path === "/auth/admin/2fa/enable" && method === "POST") {
+      if (!["admin", "super_admin"].includes(role)) {
+        return json(route, { message: "Improper Role" }, 403);
+      }
+      adminTwoFactorState.enabled = true;
+      adminTwoFactorState.method = "authenticator";
+      return json(route, {
+        success: true,
+        recoveryCodes: [
+          "ABCDE-12345",
+          "FGHIJ-67890",
+          "KLMNO-13579",
+          "PQRST-24680",
+          "UVWXY-11223",
+          "ZABCD-44556",
+          "EFGHI-77889",
+          "JKLMN-99001",
+        ],
+      });
+    }
+    if (path === "/auth/admin/2fa/disable" && method === "POST") {
+      if (!["admin", "super_admin"].includes(role)) {
+        return json(route, { message: "Improper Role" }, 403);
+      }
+      adminTwoFactorState.enabled = false;
+      adminTwoFactorState.method = "none";
+      return json(route, { success: true });
+    }
 
     // Admin user registry, verification and profile image
     if (path === "/user/profile/image" && method === "POST") {

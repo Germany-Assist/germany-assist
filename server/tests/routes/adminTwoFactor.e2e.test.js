@@ -60,6 +60,11 @@ describe("E2E: admin and super_admin TOTP two-factor authentication", () => {
       .post("/api/auth/admin/2fa/setup")
       .set(authHeader(client.token));
     assert.equal(res.status, 403);
+
+    const status = await request(app)
+      .get("/api/auth/admin/2fa/status")
+      .set(authHeader(client.token));
+    assert.equal(status.status, 403);
   });
 
   it("enrolls, enforces, verifies and disables TOTP for an admin account", async () => {
@@ -74,6 +79,12 @@ describe("E2E: admin and super_admin TOTP two-factor authentication", () => {
     assert.equal(beforeEnable.status, 200);
     assert.ok(beforeEnable.body.accessToken);
     assert.equal(beforeEnable.body.requires2fa, undefined);
+
+    const statusBefore = await request(app)
+      .get("/api/auth/admin/2fa/status")
+      .set(authHeader(admin.token));
+    assert.equal(statusBefore.status, 200);
+    assert.deepEqual(statusBefore.body, { enabled: false, method: "none" });
 
     const setup = await request(app)
       .post("/api/auth/admin/2fa/setup")
@@ -116,6 +127,15 @@ describe("E2E: admin and super_admin TOTP two-factor authentication", () => {
       !setting.twoFactorRecoveryCodes.includes(enable.body.recoveryCodes[0]),
       "recovery codes must be stored hashed",
     );
+
+    const statusEnabled = await request(app)
+      .get("/api/auth/admin/2fa/status")
+      .set(authHeader(admin.token));
+    assert.equal(statusEnabled.status, 200);
+    assert.deepEqual(statusEnabled.body, {
+      enabled: true,
+      method: "authenticator",
+    });
 
     // Login now requires the second factor and must not set a refresh cookie.
     const firstFactor = await request(app)
@@ -230,6 +250,12 @@ describe("E2E: admin and super_admin TOTP two-factor authentication", () => {
     assert.equal(cleared.twoFactorMethod, "none");
     assert.equal(cleared.twoFactorSecret, null);
     assert.equal(cleared.twoFactorRecoveryCodes, null);
+
+    const statusAfter = await request(app)
+      .get("/api/auth/admin/2fa/status")
+      .set(authHeader(admin.token));
+    assert.equal(statusAfter.status, 200);
+    assert.deepEqual(statusAfter.body, { enabled: false, method: "none" });
 
     const normalLogin = await request(app)
       .post("/api/auth/login")

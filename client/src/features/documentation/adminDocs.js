@@ -97,6 +97,11 @@ export const adminDocsConfig = {
               "admin.docs.profile.s3Title",
               "admin.docs.profile.s3Text",
             ),
+            step(
+              "profile-4",
+              "admin.docs.profile.s4Title",
+              "admin.docs.profile.s4Text",
+            ),
           ],
           link: { to: "/dashboard/profile" },
           noteKey: "admin.docs.profile.note",

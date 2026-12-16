@@ -113,3 +113,23 @@ export const changePassword = async ({ password, newPassword }) => {
   });
   return res.data;
 };
+
+export const getAdminTwoFactorStatus = async () => {
+  const res = await api.get("/auth/admin/2fa/status");
+  return res.data;
+};
+
+export const setupAdminTwoFactor = async () => {
+  const res = await api.post("/auth/admin/2fa/setup");
+  return res.data;
+};
+
+export const enableAdminTwoFactor = async (code) => {
+  const res = await api.post("/auth/admin/2fa/enable", { code });
+  return res.data;
+};
+
+export const disableAdminTwoFactor = async (code) => {
+  const res = await api.post("/auth/admin/2fa/disable", { code });
+  return res.data;
+};

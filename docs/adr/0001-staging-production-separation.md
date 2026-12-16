@@ -132,6 +132,20 @@ Completed on 2026-12-16:
   deploy users. Server credential/backup directories are `700`, files `600`.
 - `docs/deployment.md` and `.agents/skills/deployment/SKILL.md` updated.
 
+## 4.1 Task execution status (2026-12-16)
+
+| Task | Status | Evidence / remaining gate |
+|---|---|---|
+| T1 | **Blocked — `HUMAN-IAM`** | AWS Console/IAM admin needed to create least-privilege users/keys and delete the shared key. |
+| T2 | **Blocked — `HUMAN-DATA`** | Read-only inventory captured (`scripts/ops/inventory-production-data.sql`); owner must choose cleanup scope and real admin identity. |
+| T3 | **Blocked — `HUMAN-STRIPE`** | Owner Stripe dashboard/live activation required for separate test/live keys and webhooks. |
+| T4 | **Done** | Versioned migration runner `0001`–`0009`, one-shot Compose `migrate` service after pre-deploy backup, boot-time `alter` removed, fresh-DB/idempotency tests pass, production-dump dry run applied 9 migrations with unchanged row counts, restore drill 13 s. |
+| T5 | **Partial** | Staging `X-Robots-Tag: noindex, nofollow, noarchive`, disallow-all `robots.txt`, nginx `/api/auth/` `limit_req` and cert renewal dry-run verified. Basic Auth/IP allowlist pending `HUMAN-STAGING-ACCESS`. |
+| T6 | **Blocked — `HUMAN-HOST`** | Owner must provision a dedicated staging host or approve same-host resource limits. |
+| T7 | **Partial** | `fail2ban` sshd jail active, UFW 22/80/443 verified, backup success/failure markers and 15-min Resend health alerts (disk/memory/containers/restarts/backup/TLS) active. Sentry, external uptime monitor, email DNS, Google OAuth redirect and TURN pending human gates. |
+| T8 | **Done** | Redis-backed auth/upload rate limits with tests, CSP without `unsafe-eval` + production/staging `upgrade-insecure-requests`, upload limits/error mapping, admin/super_admin TOTP 2FA API + Profile card + admin guide + E2E, production active-admin audit (1 active super_admin). Residual 200 MB recording memory-buffer follow-up documented. |
+| T9 | **Blocked — `HUMAN-CLEANUP`** | Depends on T1/T2/T4/T6 and soak period; owner approval required before deleting legacy buckets/volumes. |
+
 ## 5. Open security issue and other blockers
 
 1. **Shared full-S3 key:** `germany-assist` IAM user has full S3 permissions and
@@ -197,6 +211,7 @@ summarized without secrets, files changed, blockers).
 ### T1 — Rotate S3 credentials and remove the shared full-access key
 
 - **Priority:** P0
+- **Status:** Blocked — `HUMAN-IAM` (AWS Console/IAM admin needed). The existing `germany-assist` key cannot manage IAM and remains in use until the owner creates scoped users/keys.
 - **Lane:** Secrets / IAM
 - **Human gate:** `HUMAN-IAM` (owner has AWS root/console or IAM admin)
 - **Depends on:** none; must finish before staging is considered isolated
@@ -307,6 +322,7 @@ summarized without secrets, files changed, blockers).
 ### T2 — Clean production seeded/demo data and hand over the real admin
 
 - **Priority:** P0
+- **Status:** Blocked — `HUMAN-DATA` decision pending. Read-only inventory captured 2026-12-16: 318 users (298 `test.com`, 11 `germanyassist.dev`, 1 `germany-assist.com` admin), only 1 active admin role (`admin@germany-assist.com` super_admin), 486 services, 147 providers, 214 orders, 345 reviews, 484 timelines, 471 notifications, 838 assets. Reusable SQL: `scripts/ops/inventory-production-data.sql`.
 - **Lane:** Data
 - **Human gate:** `HUMAN-DATA` (owner decides whether to purge demo content
   and provides the real admin email/password policy)
@@ -369,6 +385,7 @@ keys and storage assets matter.
 ### T3 — Separate Stripe environments and prepare live payments
 
 - **Priority:** P0 for real payments; P1 before public launch if payments not yet enabled
+- **Status:** Blocked — `HUMAN-STRIPE` (owner Stripe dashboard/live activation required).
 - **Lane:** Payments
 - **Human gate:** `HUMAN-STRIPE` (owner has Stripe dashboard access)
 - **Depends on:** none; coordinate with Coordinator for env deploy
@@ -419,6 +436,7 @@ keys and storage assets matter.
 ### T4 — Replace boot-time schema alteration with versioned migrations and restore drill
 
 - **Priority:** P0 before relying on production data
+- **Status:** Done — runner `server/src/database/migrations/migrate.js`, versions `0001`–`0009`, Compose `migrate` service, startup `alter` removed; fresh-DB/idempotency tests pass; restored production dump dry run applied all 9 migrations with unchanged counts (`318/486/214`); restore drill `scripts/ops/restore-drill.sh` restored in 13 s. See `docs/deployment.md`.
 - **Lane:** Database
 - **Human gate:** none for staging/code; production deploy requires
   Coordinator and backup
@@ -472,6 +490,7 @@ keys and storage assets matter.
 ### T5 — Protect staging from public indexing/abuse
 
 - **Priority:** P1 (high value, low effort)
+- **Status:** Partial — noindex header + disallow-all `robots.txt`, nginx `/api/auth/` `limit_req` zone and cert renewal dry-run verified; Basic Auth/IP allowlist pending `HUMAN-STAGING-ACCESS`.
 - **Lane:** Staging edge
 - **Human gate:** `HUMAN-STAGING-ACCESS` for HTTP Basic Auth/IP allowlist
   decision (noindex can proceed without gate)
@@ -523,6 +542,7 @@ keys and storage assets matter.
 ### T6 — Move staging to its own host (preferred) or enforce resource limits
 
 - **Priority:** P1; required for true host-level separation
+- **Status:** Blocked — `HUMAN-HOST` (owner must provision a second host or approve same-host resource limits).
 - **Lane:** Infrastructure
 - **Human gate:** `HUMAN-HOST` (owner provisions/pays for second Hetzner host
   or approves same-host resource limits)
@@ -569,6 +589,7 @@ keys and storage assets matter.
 ### T7 — Observability and external integrations
 
 - **Priority:** P1
+- **Status:** Partial — `fail2ban` sshd jail active, UFW 22/80/443 verified, backup `.last-success`/`.last-failure` markers and 15-minute Resend health alerts for disk/memory/containers/restarts/backup/TLS active (`scripts/ops/server-health-alerts.py`). Sentry projects/DSNs, external uptime monitor, email DNS, Google OAuth staging redirect and TURN remain pending `HUMAN-*` gates.
 - **Lane:** Operations
 - **Human gates:** `HUMAN-SENTRY`, `HUMAN-EMAIL-DNS`,
   `HUMAN-GOOGLE-OAUTH`, `HUMAN-TURN`
@@ -614,6 +635,7 @@ keys and storage assets matter.
 ### T8 — Application security hardening
 
 - **Priority:** P1
+- **Status:** Done — Redis-backed auth/upload rate limits with 429 tests, CSP without `unsafe-eval` + production/staging `upgrade-insecure-requests`, Multer limit error mapping, admin/super_admin TOTP 2FA API + Profile UI + inline admin guide + E2E, production active-admin audit (1 active super_admin; all legacy roles inactive). Residual 200 MB recording memory-buffer follow-up documented in `server/src/configs/multer.config.js`.
 - **Lane:** App security
 - **Human gate:** none for code staging; production deploy via Coordinator
 - **Depends on:** coordinate with T4 on shared server files; ideally T4 first
@@ -654,6 +676,7 @@ keys and storage assets matter.
 ### T9 — Cleanup, retention and delivery guardrails
 
 - **Priority:** P2 after soak (30 days recommended)
+- **Status:** Blocked — `HUMAN-CLEANUP` plus dependencies T1/T2/T4/T6 and soak period.
 - **Lane:** Cleanup / delivery
 - **Human gate:** `HUMAN-CLEANUP` for deleting legacy AWS buckets or old DB
   volumes
@@ -724,12 +747,19 @@ Stop and report to the owner if any of these occur:
       with 2FA verified; temporary admin credential file removed.
 - [ ] Production Stripe live keys/webhook verified; staging separate test
       keys/webhook; no shared or test keys in production.
-- [ ] Versioned migrations in use; no production boot-time `alter:`; restore
-      drill recorded.
-- [ ] Staging noindex + chosen access restriction active; TLS renewal verified.
+- [x] Versioned migrations in use; no production boot-time `alter:`; restore
+      drill recorded (13 s, counts verified).
+- [x] Staging noindex + disallow-all `robots.txt` active; TLS renewal dry-run
+      verified; nginx auth rate-limit edge active.
+- [ ] Chosen staging access restriction (public-noindex vs Basic Auth/IP
+      allowlist) decided and applied (`HUMAN-STAGING-ACCESS`).
 - [ ] Staging on separate host (preferred) or resource limits active.
-- [ ] Sentry, uptime/disk/backup alerts, fail2ban, SPF/DKIM/DMARC, OAuth
-      redirect, TURN decision completed.
-- [ ] Rate limiting, CSP/upload hardening and admin 2FA verified.
+- [x] Disk/backup/certificate/container health alerts with Resend, backup
+      success/failure markers and `fail2ban` sshd jail active.
+- [ ] Sentry, external uptime monitor, SPF/DKIM/DMARC, OAuth redirect and TURN
+      decision completed (`HUMAN-SENTRY`, `HUMAN-EMAIL-DNS`,
+      `HUMAN-GOOGLE-OAUTH`, `HUMAN-TURN`).
+- [x] Rate limiting, CSP/upload hardening and admin 2FA verified (API tests,
+      Profile UI E2E, production active-admin audit).
 - [ ] Old buckets/volumes cleaned after approval; docs/changelog current.
 - [ ] Latest `main` deploy workflow green for staging and production.

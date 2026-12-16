@@ -2,6 +2,61 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "versioned-migrations-security-hardening-and-staging-ops",
+      "date": "2026-12-16",
+      "type": "improvement",
+      "title": "Safer deployments, login protection, admin 2FA and staging safeguards are live",
+      "summary": "The platforms now use tracked database migrations after a pre-deploy backup, rate-limit sensitive login and upload actions, enforce a stricter content security policy, and let admins protect their accounts with an authenticator app. Staging is also hidden from search engines and protected by edge and host safeguards.",
+      "highlights": [
+        "Database changes now run through versioned, idempotent migrations recorded in schema_migrations after the production backup; application boot no longer alters the schema.",
+        "Login, 2FA, password reset, signup and upload routes have Redis-backed limits with clear 429/Retry-After responses, and nginx adds an edge limit on /api/auth/.",
+        "Content Security Policy no longer allows unsafe-eval, production and staging upgrade insecure requests, and Multer upload limit errors return clean 413/422 responses.",
+        "Admins and super admins can turn on TOTP two-factor authentication from Profile, save one-time recovery codes, and disable it with a current or recovery code; the admin guide documents the flow.",
+        "Staging sends noindex headers and serves a disallow-all robots.txt; fail2ban, local health/backup/TLS alerts, a restore-drill script and an updated deployment runbook are in place."
+      ],
+      "where": [
+        { "label": "Profile", "to": "/dashboard/profile" },
+        { "label": "Admin guide", "to": "/dashboard/documentation" },
+        { "label": "Changelog", "to": "/dashboard/changelog" }
+      ],
+      "actors": [
+        "admin",
+        "super_admin",
+        "client",
+        "service_provider",
+        "service_provider_root",
+        "service_provider_rep"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "ADR-0001 staging and production separation",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/docs/adr/0001-staging-production-separation.md"
+        },
+        {
+          "label": "Versioned database migrations",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/database/migrations/migrate.js"
+        },
+        {
+          "label": "Auth and upload rate limiting",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/middlewares/rateLimit.js"
+        },
+        {
+          "label": "Admin two-factor card",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/admin/AdminTwoFactorCard.jsx"
+        },
+        {
+          "label": "Deployment runbook",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/docs/deployment.md"
+        }
+      ]
+    },
+    {
       "id": "provider-portal-design-adr",
       "date": "2026-12-16",
       "type": "maintenance",

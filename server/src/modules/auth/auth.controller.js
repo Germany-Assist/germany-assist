@@ -177,6 +177,15 @@ export async function loginToken(req, res, next) {
     next(error);
   }
 }
+export async function adminGetTwoFactorStatus(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, ADMIN_ROLES);
+    res.status(200).json(await adminTwoFactorService.getStatus(req.auth.id));
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function adminSetupTwoFactor(req, res, next) {
   try {
     await authUtil.checkRoleAndPermission(req.auth, ADMIN_ROLES);
@@ -303,6 +312,7 @@ const authController = {
   login,
   loginWith2fa,
   loginToken,
+  adminGetTwoFactorStatus,
   adminSetupTwoFactor,
   adminEnableTwoFactor,
   adminDisableTwoFactor,

@@ -118,6 +118,15 @@ export async function disableTwoFactor(userId, code) {
   return { success: true };
 }
 
+export async function getStatus(userId) {
+  const setting = await getSetting(userId);
+  const enabled = Boolean(setting?.twoFactorEnabled && setting?.twoFactorSecret);
+  return {
+    enabled,
+    method: enabled ? setting.twoFactorMethod || "authenticator" : "none",
+  };
+}
+
 export async function requiresTwoFactor(user) {
   const role = user?.UserRole?.role;
   if (!ADMIN_ROLES.includes(role)) return false;
@@ -152,6 +161,7 @@ export async function verifySecondFactor(
 }
 
 const adminTwoFactorService = {
+  getStatus,
   setupTwoFactor,
   enableTwoFactor,
   disableTwoFactor,

@@ -84,6 +84,11 @@ authRouter.get(
 );
 
 // Admin/super_admin TOTP two-factor enrollment (role enforced in controller).
+authRouter.get(
+  "/admin/2fa/status",
+  jwtUtils.authenticateJwt,
+  authController.adminGetTwoFactorStatus,
+);
 authRouter.post(
   "/admin/2fa/setup",
   jwtUtils.authenticateJwt,
