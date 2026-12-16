@@ -3,7 +3,7 @@ import multer from "multer";
 /**
  * Upload limits for form-data endpoints.
  *
- * RESIDUAL RISK (ADR-0001 T8): both uploaders use `multer.memoryStorage()`, so
+ * RESIDUAL RISK (security hardening T8): both uploaders use `multer.memoryStorage()`, so
  * every accepted request buffers its whole payload in the Node.js heap. The
  * general uploader can hold up to 28 files x 15 MB and the call-recording
  * uploader up to 200 MB for a single file; nginx allows a 250 MB request body.

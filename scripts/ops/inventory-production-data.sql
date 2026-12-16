@@ -1,4 +1,4 @@
--- Read-only inventory used for ADR-0001 T2 owner decision.
+-- Read-only inventory used for the T2 production-data owner decision.
 -- Run against production with:
 --   docker exec -i ga-prod-postgres psql -U ga_prod -d germany_assist_prod -P pager=off < inventory-production-data.sql
 

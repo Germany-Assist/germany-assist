@@ -1,8 +1,8 @@
 # Germany Assist deployment runbook
 
-> **Decision record:** see
-> [`docs/adr/0001-staging-production-separation.md`](adr/0001-staging-production-separation.md)
-> for the target architecture, invariants and the agent-executable task plan.
+> **Decision records:** architecture decision records (ADRs) are kept locally
+> and are intentionally not tracked or published in Git/GitHub. This runbook is
+> the tracked source of truth for the deployment topology and procedures.
 
 > Current storage state: both environments use real AWS S3 in `eu-central-1`
 > (`germany-assist-prod-media` / `germany-assist-staging-media`), with daily DB
@@ -232,8 +232,9 @@ Postgres, true for managed Postgres).
 
 ## Remaining operational follow-ups
 
-See `docs/adr/0001-staging-production-separation.md` for the full task board
-and owner gates. Current external/human items:
+The full task board, owner gates and architecture decisions are kept in local
+decision records outside Git; this runbook lists the tracked operational state.
+Current external/human items:
 
 - **Closed — T1 S3 credentials:** owner declined rotation on 2026-12-16
   (accepted risk); existing shared key stays, and repository/server/CI logs

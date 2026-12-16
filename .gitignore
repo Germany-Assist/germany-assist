@@ -20,3 +20,8 @@ coverage/
 client/playwright-report/
 client/test-results/
 client/.playwright/
+# Architecture decision records (ADRs) are local engineering records.
+# Never commit or publish ADR files to Git/GitHub.
+docs/adr/
+docs/**/adr/
+docs/**/*adr*.md

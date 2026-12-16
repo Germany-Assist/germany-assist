@@ -2,13 +2,48 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "adrs-untracked-local-only",
+      "date": "2026-12-16",
+      "type": "maintenance",
+      "title": "Architecture decision records are kept local and removed from Git tracking",
+      "summary": "ADR markdown files are no longer tracked or published in the repository. Existing copies remain local-only, new ADR files are ignored by Git, and tracked docs and changelog links now point only to files that exist in the repository.",
+      "highlights": [
+        "Removed the tracked ADR markdown files from Git while keeping local copies; .gitignore now blocks ADR folders and ADR-named markdown files under docs/.",
+        "The deployment runbook and changelog no longer link to ADR files on GitHub; the tracked deployment runbook is the public operational reference.",
+        "Changelog source links were repaired so every entry points to a file or directory that exists in the repository."
+      ],
+      "where": [
+        { "label": "Changelog", "to": "/dashboard/changelog" }
+      ],
+      "actors": [
+        "admin",
+        "super_admin"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Git ignore rules",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/.gitignore"
+        },
+        {
+          "label": "Deployment runbook",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/docs/deployment.md"
+        }
+      ]
+    },
+    {
       "id": "s3-credential-risk-accepted-and-log-audit",
       "date": "2026-12-16",
       "type": "maintenance",
       "title": "S3 credential rotation closed by owner decision and logs confirmed clean",
       "summary": "The owner chose to keep the existing S3 credentials instead of rotating them. Repository history, server, Docker, nginx, journal and recent CI logs were audited for credential values and contain none.",
       "highlights": [
-        "ADR-0001 T1 is closed as an owner-accepted risk: the shared S3 IAM key stays in use in GitHub environment secrets and chmod-600 server files.",
+        "The staging and production separation S3 credential task (T1) is closed as an owner-accepted risk: the shared S3 IAM key stays in use in GitHub environment secrets and chmod-600 server files.",
         "Repository history, server/Docker/nginx/compressed logs, the system journal and recent GitHub Actions logs were checked for S3 credential values and found clean.",
         "Deployment runbook and skill now record the accepted risk and log-hygiene rules; no credential rotation is required."
       ],
@@ -27,10 +62,6 @@
       ],
       "commit": "12d9064",
       "sourceLinks": [
-        {
-          "label": "ADR-0001 staging and production separation",
-          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/docs/adr/0001-staging-production-separation.md"
-        },
         {
           "label": "Deployment runbook",
           "href": "https://github.com/Germany-Assist/germany-assist/blob/main/docs/deployment.md"
@@ -72,10 +103,6 @@
       "commit": "b3d2188",
       "sourceLinks": [
         {
-          "label": "ADR-0001 staging and production separation",
-          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/docs/adr/0001-staging-production-separation.md"
-        },
-        {
           "label": "Versioned database migrations",
           "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/database/migrations/migrate.js"
         },
@@ -97,8 +124,8 @@
       "id": "provider-portal-design-adr",
       "date": "2026-12-16",
       "type": "maintenance",
-      "title": "Provider portal design review recorded as an executable ADR",
-      "summary": "The provider portal design critique has been turned into an architecture decision record with a prioritized findings register and parallel work-package plan so the fixes can be implemented consistently.",
+      "title": "Provider portal design review captured for parallel implementation",
+      "summary": "The provider portal design critique has been captured in a local-only decision record with a prioritized findings register and parallel work-package plan so the fixes can be implemented consistently.",
       "highlights": [
         "Documents the payment-protection wording rules, order-amount parity fix, typography and touch-target floors, responsive data patterns, shell cleanup, drawer accessibility and inline-error decisions.",
         "Lists all 20 reviewed findings with file anchors and acceptance criteria, and splits the work into a foundation wave, parallel page work packages and a documentation/QA integration gate.",
@@ -120,8 +147,8 @@
       "commit": "b7fcb9d",
       "sourceLinks": [
         {
-          "label": "Provider portal design ADR",
-          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/docs/design-adr-provider-portal.md"
+          "label": "Provider dashboard implementation",
+          "href": "https://github.com/Germany-Assist/germany-assist/tree/main/client/src/features/updatedDashboard"
         }
       ]
     },
@@ -129,10 +156,10 @@
       "id": "staging-production-separation-adr-and-agent-plan",
       "date": "2026-12-16",
       "type": "maintenance",
-      "title": "Staging and production separation now has an executable ADR for parallel work",
-      "summary": "The architecture decision, current baseline and remaining migration work are written down as a task-oriented ADR so several agents can work in parallel with clear ownership, human gates, command steps and acceptance checks.",
+      "title": "Staging and production separation plan recorded for parallel work",
+      "summary": "The architecture decision, current baseline and remaining migration work are captured in a local-only decision record so several agents can work in parallel with clear ownership, human gates, command steps and acceptance checks.",
       "highlights": [
-        "ADR-0001 records the isolated staging and production topology, non-negotiable secret and production-data guardrails, and what has already shipped.",
+        "The decision record keeps the isolated staging and production topology, non-negotiable secret and production-data guardrails, and what has already shipped.",
         "Nine task cards cover S3 credential rotation, production demo-data cleanup, Stripe environment separation, versioned database migrations, staging access protection, host isolation, observability, application hardening and cleanup.",
         "Each task lists dependencies, exclusive file ownership, human approval gates, exact verification commands, rollback guidance and a shared definition of done."
       ],
@@ -151,10 +178,6 @@
       ],
       "commit": "b648351",
       "sourceLinks": [
-        {
-          "label": "ADR-0001 staging and production separation",
-          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/docs/adr/0001-staging-production-separation.md"
-        },
         {
           "label": "Deployment runbook",
           "href": "https://github.com/Germany-Assist/germany-assist/blob/main/docs/deployment.md"

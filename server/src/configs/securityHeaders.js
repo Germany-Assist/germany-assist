@@ -3,7 +3,7 @@ import { NODE_ENV } from "./serverConfig.js";
 /**
  * Helmet/CSP configuration used by app.js.
  *
- * CSP review (ADR-0001 T8, 2026-12-16):
+ * CSP review (security hardening T8, 2026-12-16):
  * - `'unsafe-eval'` removed. The React/Vite production bundle has no runtime
  *   eval/new Function, `@stripe/stripe-js` (loaded from js.stripe.com) and
  *   Google Identity Services (`accounts.google.com/gsi/client`) do not require
