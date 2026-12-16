@@ -132,4 +132,146 @@ export const designChecks = {
     assert.match(playbook, /Instrument Sans/);
     assert.match(playbook, /paper-line/);
   },
+
+  async "account-menu-consistent-shells"(repoRoot) {
+    assertFilesExist(
+      repoRoot,
+      [
+        "client/src/components/ui/AccountMenu.jsx",
+        "client/src/components/ui/NavigationBar.jsx",
+        "client/src/pages/DashboardPage.jsx",
+        "client/src/features/updatedDashboard/UpdatedDashboardTopbar.jsx",
+        "client/e2e/public-account-menu.spec.js",
+      ],
+      "shared account menu surfaces",
+    );
+
+    const accountMenu = readText(
+      repoRoot,
+      "client/src/components/ui/AccountMenu.jsx",
+    );
+    for (const pattern of [
+      /to:\s*["']\/dashboard\/profile["']/,
+      /to:\s*["']\/dashboard["']/,
+      /to:\s*["']\/["']/,
+      /role="menu"/,
+      /role="menuitem"/,
+      /common\.signOut/,
+    ]) {
+      assert.match(
+        accountMenu,
+        pattern,
+        `AccountMenu must keep the shared Profile, Dashboard, Home and Sign out menu (${pattern})`,
+      );
+    }
+
+    const navigationBar = readText(
+      repoRoot,
+      "client/src/components/ui/NavigationBar.jsx",
+    );
+    assert.match(
+      navigationBar,
+      /import AccountMenu from "\.\/AccountMenu"/,
+      "the public header must use the shared AccountMenu",
+    );
+    assert.match(
+      navigationBar,
+      /<AccountMenu\s*\/>/,
+      "the public header must render AccountMenu for signed-in members",
+    );
+
+    const clientShell = readText(repoRoot, "client/src/pages/DashboardPage.jsx");
+    assert.match(
+      clientShell,
+      /import AccountMenu from "\.\.\/components\/ui\/AccountMenu"/,
+      "the client/admin dashboard shell must use the shared AccountMenu",
+    );
+    assert.match(
+      clientShell,
+      /<AccountMenu\s*\/>/,
+      "the client/admin dashboard top bar must render AccountMenu",
+    );
+    assert.doesNotMatch(
+      clientShell,
+      /client\.dashboard\.openProfile|<Avatar\b/,
+      "the client/admin dashboard top bar must not bring back a bespoke profile link/button",
+    );
+
+    const providerShell = readText(
+      repoRoot,
+      "client/src/features/updatedDashboard/UpdatedDashboardTopbar.jsx",
+    );
+    assert.match(
+      providerShell,
+      /import AccountMenu from "\.\.\/\.\.\/components\/ui\/AccountMenu"/,
+      "the provider dashboard top bar must use the shared AccountMenu",
+    );
+    assert.match(
+      providerShell,
+      /<AccountMenu\s*\/>/,
+      "the provider dashboard top bar must render AccountMenu",
+    );
+    assert.doesNotMatch(
+      providerShell,
+      /provider\.topbar\.openProfile|navigate\(["']\/dashboard\/profile["']\)|<Avatar\b/,
+      "the provider dashboard top bar must not bring back a bespoke profile link/button",
+    );
+
+    const routes = readText(repoRoot, "client/src/config/routesConfig.js");
+    assert.match(
+      routes,
+      /roles:\s*\[(?=[^\]]*["']admin["'])(?=[^\]]*["']super_admin["'])(?=[^\]]*["']client["'])[^\]]*\]/,
+      "the client/admin dashboard shell must cover admin, super_admin and client",
+    );
+    assert.match(
+      routes,
+      /roles:\s*\[(?=[^\]]*["']service_provider_root["'])(?=[^\]]*["']service_provider_rep["'])[^\]]*\]/,
+      "the provider dashboard shell must cover service_provider_root and service_provider_rep",
+    );
+
+    const spec = readText(
+      repoRoot,
+      "client/e2e/public-account-menu.spec.js",
+    );
+    assert.match(
+      spec,
+      /dashboard account menu consistency/i,
+      "account menu E2E must cover the dashboard shells, not only the public header",
+    );
+    for (const actor of [
+      "client",
+      "admin",
+      "super_admin",
+      "service_provider_root",
+      "service_provider_rep",
+    ]) {
+      assert.match(
+        spec,
+        new RegExp(`actor:\\s*["']${actor}["']`),
+        `account menu E2E must cover ${actor} on the public header and dashboard`,
+      );
+    }
+    for (const mockRole of [
+      "client",
+      "admin",
+      "super_admin",
+      "provider",
+      "provider_rep",
+    ]) {
+      assert.match(
+        spec,
+        new RegExp(`role:\\s*["']${mockRole}["']`),
+        `account menu E2E must run the ${mockRole} mock session`,
+      );
+    }
+    assert.match(spec, /\["\/",\s*"\/dashboard"\]/);
+    assert.match(spec, /header button\[aria-haspopup="menu"\]/);
+
+    const playbook = readText(repoRoot, ".agents/skills/site-design/SKILL.md");
+    assert.match(
+      playbook,
+      /One account menu everywhere/,
+      "the design playbook must keep the shared-account-menu rule",
+    );
+  },
 };

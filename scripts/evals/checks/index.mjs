@@ -4,6 +4,7 @@ import { productChecks } from "./product.mjs";
 import { qualityChecks } from "./quality.mjs";
 import { designChecks } from "./design.mjs";
 import { signupChecks } from "./signup.mjs";
+import { authChecks } from "./auth.mjs";
 
 export const checks = {
   ...releaseChecks,
@@ -12,6 +13,7 @@ export const checks = {
   ...qualityChecks,
   ...designChecks,
   ...signupChecks,
+  ...authChecks,
 };
 
 export const checkIds = Object.keys(checks);

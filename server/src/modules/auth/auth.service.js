@@ -628,7 +628,8 @@ export async function passwordReset(email) {
       },
       t,
     );
-    const link = `${FRONTEND_URL}/auth/reset-password?token=${encodeURIComponent(
+    const frontendBase = String(FRONTEND_URL || "").replace(/\/+$/, "");
+    const link = `${frontendBase}/forgot-password?token=${encodeURIComponent(
       token,
     )}`;
     return {

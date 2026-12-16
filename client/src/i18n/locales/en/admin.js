@@ -525,6 +525,9 @@ const messages = {
   "admin.docs.overview.s3Title": "Leave the queue at zero.",
   "admin.docs.overview.s3Text":
     "When the panel reads All clear, nothing is waiting on an admin decision. Withdrawals and disputes sit in the last sidebar group.",
+  "admin.docs.overview.s4Title": "Open the account menu from your avatar.",
+  "admin.docs.overview.s4Text":
+    "Select the avatar in the dashboard top bar or the main site header to open the same account menu used by every role. It links to Profile, Dashboard and Home, and includes Sign out.",
   "admin.docs.overview.note":
     "The bell in the top bar collects the same approval links, so you can start from a notification instead.",
 

@@ -245,6 +245,28 @@
       ]
     },
     {
+      "id": "change-consistent-account-menu-across-dashboards",
+      "kind": "change",
+      "category": "product",
+      "statement": "The same account menu now opens from the profile icon on every dashboard",
+      "details": [
+        "Clicking the profile avatar in a client, admin or service-provider dashboard now opens the same Profile, Dashboard, Home and Sign out menu as the main site header, including for team representatives.",
+        "The client/admin dashboard top bar and the service-provider dashboard top bar now render the shared account menu instead of jumping straight to the profile page.",
+        "Every signed-in role sees the same Profile, Dashboard, Home and Sign out actions from both the public header avatar and the dashboard top-bar avatar, and signing out from a dashboard reliably lands on Home."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "account-menu-consistent-across-shells",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "consistent-account-menu-across-dashboards",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
       "id": "change-course-registration-deadline-default",
       "kind": "change",
       "category": "services",
@@ -571,6 +593,28 @@
           "kind": "changelog",
           "ref": "order-deadline-visibility-and-reminders",
           "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-password-reset-link-works",
+      "kind": "change",
+      "category": "quality",
+      "statement": "Password reset email links now open the reset page and complete the reset",
+      "details": [
+        "Clicking the reset button in a password reset email now opens the forgot-password page, verifies the link once and lets the user choose a new password instead of landing on a nonexistent route.",
+        "Password reset emails now link to /forgot-password with the reset token, and the page exchanges that token once before opening the new-password step.",
+        "Expired, invalid or already-used reset links explain the problem and leave the normal email and code request step available; pasting the full email link into the code field also works."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "reset-password-link-flow",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "password-reset-link-works",
+          "date": "2026-12-16"
         }
       ]
     },
@@ -1502,6 +1546,26 @@
       ]
     },
     {
+      "id": "adr-design-0003-consistent-account-menu",
+      "kind": "adr",
+      "category": "profile",
+      "statement": "ADR: 0003 — One account menu across the public header and every dashboard shell",
+      "details": [
+        "Both dashboard top bars mount the shared AccountMenu component at the top-right, exactly as the public header does. No shell owns its own profile button, profile link or dropdown implementation."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "account-menu-consistent-across-shells",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "design/0003-consistent-account-menu.md",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
       "id": "adr-design-design-adr-guest-homepage",
       "kind": "adr",
       "category": "accessibility",
@@ -1654,6 +1718,28 @@
         {
           "kind": "local-adr",
           "ref": "engineering/0004-self-evolving-evals.md",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "adr-engineering-0005-password-reset-link-flow",
+      "kind": "adr",
+      "category": "security",
+      "statement": "ADR: Password reset email link and token exchange",
+      "details": [
+        "Password reset emails always link to ${FRONTEND_URL}/forgot-password?token=<32-char hex token>.",
+        "POST /api/auth/password-reset/confirm continues to accept only passwordChange tokens; the raw passwordReset token from the email cannot set a password directly.",
+        "The reset-password-contract automated eval plus server and Playwright tests enforce the route, token exchange, raw-token rejection and invalid-link recovery."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "reset-password-link-flow",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "engineering/0005-password-reset-link-flow.md",
           "date": "2026-12-16"
         }
       ]

@@ -1073,6 +1073,8 @@ const messages = {
   "provider.docs.dashboard.s2Text": "Inhaber und Teammitglieder mit Finanzzugriff sehen verfügbares Guthaben, geschützte Zahlungen und Monatsumsatz. Mitglieder ohne Finanzzugriff sehen stattdessen aktive Bestellungen, anzunehmende Bestellungen und Leistungszahlen.",
   "provider.docs.dashboard.s3Title": "Nutze die Aktionen der Seite.",
   "provider.docs.dashboard.s3Text": "Öffne Leistungen und Events über ihre Bereiche oder öffne Finanzen in der Seitenleiste, wenn deine Rolle Finanzzugriff hat. Leistung hinzufügen erscheint, sobald deine Identität und Kategorie genehmigt sind; bis dahin zeigt das Dashboard stattdessen deinen nächsten Schritt.",
+  "provider.docs.dashboard.s4Title": "Öffne das Kontomenü über dein Profilbild.",
+  "provider.docs.dashboard.s4Text": "Wähle das Profilbild in der oberen Leiste des Dashboards oder im Header der Hauptseite, um dasselbe Kontomenü zu öffnen. Es führt zu Profil, Dashboard und Startseite und enthält Abmelden.",
   "provider.docs.dashboard.note":
     "Das Badge im Verifizierungszentrum erscheint, wenn ein Dokument oder eine Kategorie Aufmerksamkeit braucht.",
 

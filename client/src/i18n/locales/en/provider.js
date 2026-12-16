@@ -1046,6 +1046,8 @@ const messages = {
   "provider.docs.dashboard.s2Text": "Owners and team members with finance access see available balance, protected payments and monthly revenue. Operations-only team members see active orders, orders to accept and listing counts instead.",
   "provider.docs.dashboard.s3Title": "Use the page actions.",
   "provider.docs.dashboard.s3Text": "Open your services and events from their sections, or open Finance from the sidebar when your role has finance access. Add service appears when your identity and category are approved; until then, the dashboard shows your next step instead.",
+  "provider.docs.dashboard.s4Title": "Open the account menu from your avatar.",
+  "provider.docs.dashboard.s4Text": "Select the avatar in the dashboard top bar or the main site header to open the same account menu. It links to Profile, Dashboard and Home, and includes Sign out.",
   "provider.docs.dashboard.note":
     "The Verification Centre badge appears when a document or category needs attention.",
 

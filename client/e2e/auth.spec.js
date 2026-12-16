@@ -205,3 +205,59 @@ test("forgot-password OTP fits a 320px screen", async ({ page }) => {
   ).toBeVisible();
   await expectNoHorizontalScroll(page);
 });
+
+test("password reset email link verifies once and completes with the exchanged token", async ({
+  page,
+}) => {
+  const TOKEN = "0123456789abcdef0123456789abcdef";
+  const EXCHANGED_TOKEN = "fedcba9876543210fedcba9876543210";
+  const verifyLog = [];
+  const confirmLog = [];
+  await installApiMocks(page, {
+    role: "guest",
+    verifyResetCodeLog: verifyLog,
+    resetPasswordConfirmLog: confirmLog,
+    resetNewToken: EXCHANGED_TOKEN,
+  });
+
+  await page.goto(`/forgot-password?token=${TOKEN}`);
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: /create new password/i }),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/\/forgot-password$/);
+  expect(verifyLog).toEqual([{ code: TOKEN }]);
+
+  await page.getByLabel(/^new password/i).fill("ResetPass@2026");
+  await page.getByLabel(/^confirm password/i).fill("ResetPass@2026");
+  await page.getByRole("button", { name: /^reset password$/i }).click();
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: /^password reset$/i }),
+  ).toBeVisible();
+  expect(confirmLog).toEqual([
+    { token: EXCHANGED_TOKEN, password: "ResetPass@2026" },
+  ]);
+});
+
+test("expired or invalid password reset links explain the problem and keep the email step usable", async ({
+  page,
+}) => {
+  const verifyLog = [];
+  await installApiMocks(page, {
+    role: "guest",
+    verifyResetCodeLog: verifyLog,
+    verifyResetCodeError: "Code expired",
+    verifyResetCodeErrorStatus: 403,
+  });
+
+  await page.goto("/forgot-password?token=0123456789abcdef0123456789abcdef");
+
+  await expect(page.getByRole("alert")).toContainText(/code expired/i);
+  await expect(
+    page.getByRole("heading", { level: 1, name: /forgot your password/i }),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/\/forgot-password$/);
+  expect(verifyLog).toHaveLength(1);
+  await expect(page.getByLabel(/email address/i)).toBeVisible();
+});

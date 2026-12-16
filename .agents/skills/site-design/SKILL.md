@@ -417,6 +417,12 @@ true in new work.
 - **Every shell has an exit.** Both dashboard shells live under `/dashboard`
   (role-aware routing) and expose a visible "Home" link in the topbar and
   sidebar footer, leading to the role-aware Home (`/`).
+- **One account menu everywhere.** The signed-in avatar in the public header
+  and in the top-right of both dashboard shells (client/admin and provider)
+  opens the same shared `AccountMenu` with Profile (`/dashboard/profile`),
+  Dashboard (`/dashboard`), Home (`/`) and Sign out, for every role including
+  `service_provider_root` and `service_provider_rep`. Never replace it with a
+  one-off profile link or button in a shell.
 - **Mobile is a first-class layout.** Every page must pass 320px with no
   horizontal scroll; both dashboards use an accessible off-canvas drawer with
   Escape/outside close; auth headers and OTP rows must fit 320px.
@@ -452,7 +458,8 @@ top-level tab.
   and admins; clients also get Relocation Plans. Guests keep Home, Services,
   Relocation Plans, Events, About and the "Soon" Jobs link. Both signed-in
   dashboard shells keep a visible "Home" exit in the topbar and a labelled Home
-  row in the sidebar footer.
+  row in the sidebar footer. The account avatar opens the same shared
+  `AccountMenu` in the public header and in both dashboard topbars.
 - **Services** (`/services`) — the catalog: search, category and rating
   filters, sort, result count, active-filter chips, three-column card grid,
   API-meta pagination, empty/error/skeleton states. Deep links use `?category=`.
@@ -667,9 +674,10 @@ Rules for new pages:
   from `navConfig.js`): the signed-in account switcher at the top, icon + label
   rows in unlabelled groups divided by hairlines, the active row a rounded
   `paper-muted`/`brand-50` pill, and a quiet icon footer (home, help, sign out,
-  language). There is no collapse control; the mobile drawer keeps labels,
-  closes on link click, Escape and overlay, and the language switcher stays
-  reachable. Tables use `MultiUseTable`/`DynamicTable` with a sticky header, a
+  language). Both dashboard topbars mount the shared `AccountMenu` on the
+  right for every role. There is no collapse control; the mobile drawer keeps
+  labels, closes on link click, Escape and overlay, and the language switcher
+  stays reachable. Tables use `MultiUseTable`/`DynamicTable` with a sticky header, a
   scroll container on phones, and status badges; filters live in
   `FilterContainer`. Metric cards lead with the number and one label in
   Instrument Sans 600 with `tabular-nums`, not the display serif.

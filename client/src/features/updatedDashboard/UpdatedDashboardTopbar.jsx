@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Bell, Menu } from "lucide-react";
-import { useProfile } from "../../contexts/ProfileContext";
 import { useNotifications } from "../../contexts/NotificationContext";
-import { Avatar, profileDisplayName, profileInitials } from "./ui";
+import AccountMenu from "../../components/ui/AccountMenu";
 import { useT } from "../../i18n";
 
 const pageTitles = {
@@ -52,7 +51,6 @@ export default function UpdatedDashboardTopbar({
 }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { profile } = useProfile();
   const { unreadCount } = useNotifications();
   const t = useT();
   const [pageOverride, setPageOverride] = useState(null);
@@ -71,8 +69,6 @@ export default function UpdatedDashboardTopbar({
     return () => window.removeEventListener("ga:topbar-title", onTitle);
   }, [location.pathname]);
 
-  const displayName = profileDisplayName(profile);
-  const initials = profileInitials(profile);
   const topbarTitle =
     pageOverride?.pathname === location.pathname
       ? pageOverride.title
@@ -185,37 +181,7 @@ export default function UpdatedDashboardTopbar({
           )}
         </button>
 
-        <button
-          type="button"
-          aria-label={t("provider.topbar.openProfile")}
-          title={displayName || t("provider.topbar.openProfile")}
-          onClick={() => navigate("/dashboard/profile")}
-          className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
-          style={{
-            ...iconButton,
-            background: "rgb(var(--solid))",
-            borderColor: "rgb(var(--solid))",
-            color: "rgb(var(--on-solid))",
-            fontSize: "12px",
-            fontWeight: 700,
-            padding: 0,
-            overflow: "hidden",
-          }}
-        >
-          <Avatar
-            src={profile?.image}
-            name={displayName}
-            size={44}
-            style={{
-              width: "100%",
-              height: "100%",
-              borderRadius: "999px",
-              background: "rgb(var(--solid))",
-              color: "rgb(var(--on-solid))",
-            }}
-          />
-          <span className="sr-only">{initials}</span>
-        </button>
+        <AccountMenu />
       </div>
     </header>
   );

@@ -466,6 +466,18 @@
       "type": "feature",
       "hash": "01bebbf3249e9841",
       "baseline": false
+    },
+    "password-reset-link-works": {
+      "date": "2026-12-16",
+      "type": "fix",
+      "hash": "cd4d21d1e9aeac9b",
+      "baseline": false
+    },
+    "consistent-account-menu-across-dashboards": {
+      "date": "2026-12-16",
+      "type": "fix",
+      "hash": "1f02b574429fb8ed",
+      "baseline": false
     }
   },
   "adrs": {
@@ -544,6 +556,20 @@
       "title": "Signup Journey UX/UI Review (Client · Freelancer · Company)",
       "date": "2026-12-16",
       "category": "truthfulness",
+      "baseline": false
+    },
+    "docs/adr/engineering/0005-password-reset-link-flow.md": {
+      "sha": "8b07e1a295406303",
+      "title": "Password reset email link and token exchange",
+      "date": "2026-12-16",
+      "category": "security",
+      "baseline": false
+    },
+    "docs/adr/design/0003-consistent-account-menu.md": {
+      "sha": "03fe8b6bf87b340f",
+      "title": "0003 — One account menu across the public header and every dashboard shell",
+      "date": "2026-12-16",
+      "category": "profile",
       "baseline": false
     }
   }

@@ -2,6 +2,137 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "consistent-account-menu-across-dashboards",
+      "date": "2026-12-16",
+      "type": "fix",
+      "title": "The same account menu now opens from the profile icon on every dashboard",
+      "summary": "Clicking the profile avatar in a client, admin or service-provider dashboard now opens the same Profile, Dashboard, Home and Sign out menu as the main site header, including for team representatives.",
+      "highlights": [
+        "The client/admin dashboard top bar and the service-provider dashboard top bar now render the shared account menu instead of jumping straight to the profile page.",
+        "Every signed-in role sees the same Profile, Dashboard, Home and Sign out actions from both the public header avatar and the dashboard top-bar avatar, and signing out from a dashboard reliably lands on Home.",
+        "A source contract and a browser test matrix covering client, admin, super admin, provider owner and provider representative keep the account menu from drifting again in any shell.",
+        "The admin and provider guides now explain the account menu in their dashboard sections."
+      ],
+      "where": [
+        {
+          "label": "Dashboard",
+          "to": "/dashboard"
+        },
+        {
+          "label": "Profile",
+          "to": "/dashboard/profile"
+        },
+        {
+          "label": "Home",
+          "to": "/"
+        }
+      ],
+      "actors": [
+        "client",
+        "admin",
+        "super_admin",
+        "service_provider_root",
+        "service_provider_rep"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Shared account menu",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/components/ui/AccountMenu.jsx"
+        },
+        {
+          "label": "Client and admin dashboard shell",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/pages/DashboardPage.jsx"
+        },
+        {
+          "label": "Provider dashboard top bar",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/UpdatedDashboardTopbar.jsx"
+        },
+        {
+          "label": "Sign-out navigation",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/contexts/AuthContext.jsx"
+        },
+        {
+          "label": "Account menu browser coverage",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/e2e/public-account-menu.spec.js"
+        },
+        {
+          "label": "Account menu consistency eval",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/scripts/evals/checks/design.mjs"
+        },
+        {
+          "label": "Provider guide",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/documentation/providerDocs.js"
+        },
+        {
+          "label": "Admin guide",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/documentation/adminDocs.js"
+        }
+      ]
+    },
+    {
+      "id": "password-reset-link-works",
+      "date": "2026-12-16",
+      "type": "fix",
+      "title": "Password reset email links now open the reset page and complete the reset",
+      "summary": "Clicking the reset button in a password reset email now opens the forgot-password page, verifies the link once and lets the user choose a new password instead of landing on a nonexistent route.",
+      "highlights": [
+        "Password reset emails now link to /forgot-password with the reset token, and the page exchanges that token once before opening the new-password step.",
+        "Expired, invalid or already-used reset links explain the problem and leave the normal email and code request step available; pasting the full email link into the code field also works.",
+        "The reset password flow is now covered by API and browser tests plus a standards eval that checks the link route, one-time token exchange and raw reset-token rejection."
+      ],
+      "where": [
+        {
+          "label": "Forgot Password",
+          "to": "/forgot-password"
+        },
+        {
+          "label": "Sign in",
+          "to": "/signin"
+        }
+      ],
+      "actors": [
+        "guest"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Forgot password page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/auth/pages/ForgotPasswordPage.jsx"
+        },
+        {
+          "label": "Password reset service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/auth/auth.service.js"
+        },
+        {
+          "label": "Reset password auth translations",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/i18n/locales/en/auth.js"
+        },
+        {
+          "label": "Password reset browser coverage",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/e2e/auth.spec.js"
+        },
+        {
+          "label": "Password reset API coverage",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/tests/routes/authHardening.e2e.test.js"
+        },
+        {
+          "label": "Reset password contract eval",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/scripts/evals/checks/auth.mjs"
+        }
+      ]
+    },
+    {
       "id": "signup-journey-role-first-verification-truthful",
       "date": "2026-12-16",
       "type": "feature",

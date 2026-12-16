@@ -1071,6 +1071,73 @@
         }
       ],
       "since": "2026-12-16"
+    },
+    {
+      "id": "reset-password-link-flow",
+      "title": "Password reset links open /forgot-password and complete through verified token exchange",
+      "category": "security",
+      "severity": "error",
+      "status": "active",
+      "statement": "Password reset emails link to /forgot-password?token=<32-char code>, the client page exchanges the link token once via verify-reset-code for a one-time passwordChange token before confirming the new password, raw passwordReset tokens cannot confirm a password change, invalid or expired links show an error and keep email/code recovery usable, and the client/server tests plus reset-password-contract eval guard the route and token exchange.",
+      "rationale": "The reset email linked to a nonexistent /auth/reset-password route and the page ignored ?token=; the fix from unmerged branch commit fc8914e never reached main, and later passwordChange token exchange made the link unusable even after routing. The old test regex also failed to assert the link path. This contract keeps the complete reset journey working.",
+      "enforcement": {
+        "type": "automated",
+        "check": "reset-password-contract"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "password-reset-link-works",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "adr",
+          "ref": "engineering/0005-password-reset-link-flow.md",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "test",
+          "ref": "client/e2e/auth.spec.js",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "test",
+          "ref": "server/tests/routes/authHardening.e2e.test.js",
+          "date": "2026-12-16"
+        }
+      ],
+      "since": "2026-12-16"
+    },
+    {
+      "id": "account-menu-consistent-across-shells",
+      "title": "The public header and every dashboard top bar open the same account menu for all actors",
+      "category": "design",
+      "severity": "error",
+      "status": "active",
+      "statement": "Signed-in users open the shared AccountMenu from the avatar in the public header and in the top-right of both dashboard shells (client/admin and service provider). The menu always offers Profile (/dashboard/profile), Dashboard (/dashboard), Home (/) and Sign out for client, admin, super_admin, service_provider_root and service_provider_rep; no shell may replace it with a one-off profile link or button. A source contract plus the public-account-menu E2E actor matrix enforce this.",
+      "rationale": "Commit 0fc48e1 introduced AccountMenu for the public header but left the client/admin and provider dashboard top bars with bespoke profile links/buttons, so the dropdown disappeared inside every dashboard and the public-account-menu spec only tested the main site header. The shared-shell check and role matrix keep every actor's account entry identical.",
+      "enforcement": {
+        "type": "automated",
+        "check": "account-menu-consistent-shells"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "consistent-account-menu-across-dashboards",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/0003-consistent-account-menu.md",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "test",
+          "ref": "client/e2e/public-account-menu.spec.js",
+          "date": "2026-12-16"
+        }
+      ],
+      "since": "2026-12-16"
     }
   ]
 }

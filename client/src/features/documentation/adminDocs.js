@@ -47,6 +47,11 @@ export const adminDocsConfig = {
               "admin.docs.overview.s3Title",
               "admin.docs.overview.s3Text",
             ),
+            step(
+              "overview-4",
+              "admin.docs.overview.s4Title",
+              "admin.docs.overview.s4Text",
+            ),
           ],
           link: { to: "/dashboard" },
           noteKey: "admin.docs.overview.note",

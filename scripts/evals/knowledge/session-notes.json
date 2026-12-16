@@ -1257,6 +1257,47 @@
       "userMessages": 0
     },
     {
+      "id": "ses_d7ef523d5ffePlZn1mJfbCB2I4",
+      "date": "2026-12-16",
+      "updatedDate": "2026-12-16",
+      "topic": "Google sign-up troubleshooting",
+      "fingerprint": "552dde2bd03fe671b28a",
+      "categories": [
+        "general"
+      ],
+      "requirements": [
+        "Help me figure it out and what the next steps I need to do to make it work"
+      ],
+      "outcome": "## What I found",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d7ef94b2fffeWoJAHW3uJbNWiU",
+      "date": "2026-12-16",
+      "updatedDate": "2026-12-16",
+      "topic": "When I click on the profile logo top right in the main site…",
+      "fingerprint": "128736b4789bbfb4b5a4",
+      "categories": [
+        "profile"
+      ],
+      "requirements": [],
+      "outcome": null,
+      "userMessages": 0
+    },
+    {
+      "id": "ses_d7eff272bffe1xYNlydbvYsrGK",
+      "date": "2026-12-16",
+      "updatedDate": "2026-12-16",
+      "topic": "Review the reset password flow and make sure it is working.…",
+      "fingerprint": "079780dec45ccc8875d9",
+      "categories": [
+        "security"
+      ],
+      "requirements": [],
+      "outcome": null,
+      "userMessages": 0
+    },
+    {
       "id": "ses_d7fe1a004ffe5rvLnCftFwXJKs",
       "date": "2026-12-16",
       "updatedDate": "2026-12-16",
@@ -1275,12 +1316,12 @@
       "date": "2026-12-16",
       "updatedDate": "2026-12-16",
       "topic": "Work on this ARD and fullfill it's requirements. Make sure …",
-      "fingerprint": "dd79905b20db60cda15d",
+      "fingerprint": "61206b69a4f707916ffa",
       "categories": [
         "design"
       ],
       "requirements": [],
-      "outcome": "The signup-journey UX review is complete.",
+      "outcome": "## Delivered",
       "userMessages": 0
     },
     {

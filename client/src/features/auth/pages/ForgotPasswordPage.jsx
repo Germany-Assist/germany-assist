@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Check, Eye, EyeOff, Mail } from "lucide-react";
 import {
   forgotPassword,
@@ -11,10 +11,35 @@ import BrandLogo from "../../../components/ui/BrandLogo";
 import ThemeToggle from "../../../components/ui/ThemeToggle";
 
 const TOKEN_LENGTH = 32;
+const TOKEN_PATTERN = /^[a-f0-9]{32}$/i;
+
+const extractResetToken = (value) => {
+  const raw = String(value ?? "").trim();
+  if (!raw) return "";
+  if (TOKEN_PATTERN.test(raw)) return raw.toLowerCase();
+  let decoded = raw;
+  try {
+    decoded = decodeURIComponent(raw);
+  } catch {
+    // Keep the raw string when it is not URL-encoded.
+  }
+  try {
+    const url = new URL(decoded);
+    const token = url.searchParams.get("token");
+    if (token && TOKEN_PATTERN.test(token.trim())) {
+      return token.trim().toLowerCase();
+    }
+  } catch {
+    // Not a full URL; fall back to a token query match below.
+  }
+  const match = decoded.match(/[?&]token=([a-f0-9]{32})(?:[&#\s]|$)/i);
+  return match ? match[1].toLowerCase() : "";
+};
 
 const ForgotPasswordPage = () => {
   const t = useT();
   const [step, setStep] = useState(1);
+  const [linkStatus, setLinkStatus] = useState("idle");
   const [email, setEmail] = useState("");
   const [resetToken, setResetToken] = useState("");
   const [code, setCode] = useState("");
@@ -28,7 +53,9 @@ const ForgotPasswordPage = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const mountedRef = useRef(true);
+  const processedLinkTokenRef = useRef("");
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   useEffect(() => {
     mountedRef.current = true;
@@ -36,6 +63,56 @@ const ForgotPasswordPage = () => {
       mountedRef.current = false;
     };
   }, []);
+
+  // Emails link to /forgot-password?token=<reset-token>. Exchange that token
+  // once for a one-time passwordChange token, then open the new-password step.
+  useEffect(() => {
+    const rawToken = searchParams.get("token");
+    if (!rawToken) return;
+    if (processedLinkTokenRef.current === rawToken) return;
+    processedLinkTokenRef.current = rawToken;
+
+    const clearTokenParam = () => {
+      navigate("/forgot-password", { replace: true });
+    };
+    const token = extractResetToken(rawToken);
+    if (!token) {
+      setError(t("auth.forgot.invalidLink"));
+      setStep(1);
+      setLinkStatus("idle");
+      clearTokenParam();
+      return;
+    }
+
+    setError("");
+    setSuccessMsg("");
+    setLinkStatus("verifying");
+    (async () => {
+      try {
+        const result = await verifyResetCode(token);
+        if (!mountedRef.current) return;
+        const newToken = String(result?.newToken || "").trim();
+        if (!TOKEN_PATTERN.test(newToken)) {
+          setError(t("auth.forgot.invalidLink"));
+          setStep(1);
+          setLinkStatus("idle");
+          clearTokenParam();
+          return;
+        }
+        setResetToken(newToken);
+        setCode("");
+        setStep(3);
+        setLinkStatus("idle");
+        clearTokenParam();
+      } catch (err) {
+        if (!mountedRef.current) return;
+        setError(err.response?.data?.message || t("auth.forgot.invalidLink"));
+        setStep(1);
+        setLinkStatus("idle");
+        clearTokenParam();
+      }
+    })();
+  }, [searchParams, navigate, t]);
 
   // Single countdown, cleaned up when the page unmounts or the timer restarts.
   useEffect(() => {
@@ -78,16 +155,18 @@ const ForgotPasswordPage = () => {
   };
 
   const handleCodeChange = (value) => {
+    const extracted = extractResetToken(value);
     setCode(
-      String(value || "")
-        .replace(/[^a-zA-Z0-9]/g, "")
-        .slice(0, TOKEN_LENGTH),
+      extracted ||
+        String(value || "")
+          .replace(/[^a-zA-Z0-9]/g, "")
+          .slice(0, TOKEN_LENGTH),
     );
     setError("");
   };
 
   const handleVerifyCode = async () => {
-    const codeStr = code.trim();
+    const codeStr = extractResetToken(code) || code.trim();
     if (!/^[a-fA-F0-9]{32}$/.test(codeStr)) {
       setError(t("auth.forgot.codeRequired"));
       return;
@@ -236,7 +315,28 @@ const ForgotPasswordPage = () => {
       <main className="flex min-h-[calc(100vh-65px)] bg-paper">
         <div className="flex-1 flex items-center justify-center p-4 sm:p-5 overflow-auto">
           <div className="w-full max-w-[420px]">
-            {step < 4 && (
+            {linkStatus === "verifying" && (
+              <div className="animate-fade-up">
+                <div className="eyebrow mb-2">
+                  {t("auth.forgot.stepOf", "Step {step} of {total}", {
+                    step: 3,
+                    total: 3,
+                  })}
+                </div>
+                <h1 className="mb-2 font-display text-[38px] leading-[1.02] tracking-[-0.01em] text-ink-950">
+                  {t("auth.forgot.verifyingLinkTitle")}
+                </h1>
+                <p role="status" className="mb-5 text-sm text-ink-600">
+                  {t("auth.forgot.verifyingLinkBody")}
+                </p>
+                <div
+                  aria-hidden="true"
+                  className="h-8 w-8 animate-spin rounded-full border-2 border-ink-200 border-t-brand-700 motion-reduce:animate-none"
+                />
+              </div>
+            )}
+
+            {linkStatus !== "verifying" && step < 4 && (
               <>
                 <div
                   className="flex items-center gap-0 mb-7"
@@ -292,7 +392,7 @@ const ForgotPasswordPage = () => {
               </>
             )}
 
-            {step === 1 && (
+            {linkStatus !== "verifying" && step === 1 && (
               <div className="animate-fade-up">
                 <div className="eyebrow mb-2">
                   {t("auth.forgot.stepOf", "Step {step} of {total}", {
@@ -368,7 +468,7 @@ const ForgotPasswordPage = () => {
               </div>
             )}
 
-            {step === 2 && (
+            {linkStatus !== "verifying" && step === 2 && (
               <div className="animate-fade-up">
                 <div className="eyebrow mb-2">
                   {t("auth.forgot.stepOf", "Step {step} of {total}", {
@@ -479,7 +579,7 @@ const ForgotPasswordPage = () => {
               </div>
             )}
 
-            {step === 3 && (
+            {linkStatus !== "verifying" && step === 3 && (
               <div className="animate-fade-up">
                 <div className="eyebrow mb-2">
                   {t("auth.forgot.stepOf", "Step {step} of {total}", {
@@ -675,7 +775,7 @@ const ForgotPasswordPage = () => {
               </div>
             )}
 
-            {step === 4 && (
+            {linkStatus !== "verifying" && step === 4 && (
               <div className="animate-fade-up text-center">
                 <div
                   aria-hidden="true"

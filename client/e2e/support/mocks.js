@@ -2170,6 +2170,51 @@ export async function installApiMocks(page, options = {}) {
       }
       return json(route, { exists: Boolean(options.emailExists) });
     }
+    if (path === "/auth/password-reset" && method === "POST") {
+      if (Array.isArray(options.passwordResetLog)) {
+        options.passwordResetLog.push(request.postDataJSON() || {});
+      }
+      if (options.passwordResetError) {
+        return json(
+          route,
+          { success: false, message: options.passwordResetError },
+          options.passwordResetErrorStatus || 500,
+        );
+      }
+      return json(route, {
+        success: true,
+        message: "If an account exists for this email, a reset code has been sent.",
+      });
+    }
+    if (path === "/auth/verify-reset-code" && method === "POST") {
+      if (Array.isArray(options.verifyResetCodeLog)) {
+        options.verifyResetCodeLog.push(request.postDataJSON() || {});
+      }
+      if (options.verifyResetCodeError) {
+        return json(
+          route,
+          { success: false, message: options.verifyResetCodeError },
+          options.verifyResetCodeErrorStatus || 403,
+        );
+      }
+      return json(route, {
+        newToken:
+          options.resetNewToken || "fedcba9876543210fedcba9876543210",
+      });
+    }
+    if (path === "/auth/password-reset/confirm" && method === "POST") {
+      if (Array.isArray(options.resetPasswordConfirmLog)) {
+        options.resetPasswordConfirmLog.push(request.postDataJSON() || {});
+      }
+      if (options.resetPasswordConfirmError) {
+        return json(
+          route,
+          { success: false, message: options.resetPasswordConfirmError },
+          options.resetPasswordConfirmErrorStatus || 403,
+        );
+      }
+      return json(route, { success: true });
+    }
     if (
       (path === "/user/" ||
         path === "/serviceProvider/freelancer/signup" ||

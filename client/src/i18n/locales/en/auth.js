@@ -185,6 +185,11 @@ const messages = {
   "auth.forgot.emailInvalid": "Please enter a valid email address.",
   "auth.forgot.sendFailed": "Failed to send reset code. Please try again.",
   "auth.forgot.invalidCode": "Invalid code. Please check and try again.",
+  "auth.forgot.invalidLink":
+    "This reset link is invalid or has expired. Request a new one.",
+  "auth.forgot.verifyingLinkTitle": "Verifying your reset link",
+  "auth.forgot.verifyingLinkBody":
+    "Please wait while we confirm your link and open the password step.",
   "auth.forgot.resendFailed": "Failed to resend code. Please try again.",
   "auth.forgot.reqLength": "At least 8 characters",
   "auth.forgot.reqUpper": "Contains uppercase letter",

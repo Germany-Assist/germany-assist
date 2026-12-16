@@ -182,6 +182,11 @@ const messages = {
     "تعذّر إرسال رمز إعادة التعيين. يرجى المحاولة مرة أخرى.",
   "auth.forgot.invalidCode":
     "الرمز غير صالح. يرجى التحقق منه والمحاولة مرة أخرى.",
+  "auth.forgot.invalidLink":
+    "رابط إعادة التعيين غير صالح أو منتهي الصلاحية. اطلب رابطًا جديدًا.",
+  "auth.forgot.verifyingLinkTitle": "جارٍ التحقق من رابط إعادة التعيين",
+  "auth.forgot.verifyingLinkBody":
+    "يرجى الانتظار بينما نؤكد رابطك ونفتح خطوة كلمة المرور.",
   "auth.forgot.resendFailed":
     "تعذّر إعادة إرسال الرمز. يرجى المحاولة مرة أخرى.",
   "auth.forgot.reqLength": "8 أحرف على الأقل",

@@ -80,8 +80,17 @@ export const AuthProvider = ({ children }) => {
       } catch {
         console.warn("Server logout failed, clearing local state.");
       } finally {
-        clearAuthState();
-        if (goHome) navigate("/");
+        // Leave the protected route and clear auth in the same transition so
+        // RequireAuth cannot race the redirect and bounce sign-out to
+        // /signin?next=... before the home navigation commits.
+        if (goHome) {
+          React.startTransition(() => {
+            clearAuthState();
+            navigate("/", { replace: true });
+          });
+        } else {
+          clearAuthState();
+        }
       }
     },
     [clearAuthState, navigate],

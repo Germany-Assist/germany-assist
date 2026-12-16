@@ -301,9 +301,15 @@ describe("SEC-11: strong one-time tokens", () => {
       .post("/api/auth/password-reset")
       .send({ email: first.user.email });
     assert.equal(resetRequest.status, 200);
+    const resetPayload = lastEmailPayload(emailStub);
+    assert.match(
+      String(resetPayload?.html || ""),
+      /\/forgot-password\?token=[a-f0-9]{32}/,
+      "reset email must link to the client forgot-password route",
+    );
     const resetToken = tokenFromEmail(
-      lastEmailPayload(emailStub),
-      /reset-password\?token=([a-f0-9]+)/,
+      resetPayload,
+      /\/forgot-password\?token=([a-f0-9]+)/,
     );
     assert.match(resetToken, /^[a-f0-9]{32}$/);
     assert.equal(Buffer.from(resetToken, "hex").length, 16);
@@ -569,8 +575,12 @@ describe("SEC-17: refresh token revocation", () => {
     assert.equal(resetRequest.status, 200);
     const resetToken = tokenFromEmail(
       lastEmailPayload(emailStub),
-      /reset-password\?token=([a-f0-9]+)/,
+      /\/forgot-password\?token=([a-f0-9]+)/,
     );
+    const directConfirm = await request(app)
+      .post("/api/auth/password-reset/confirm")
+      .send({ token: resetToken, password: "DirectReset@2026" });
+    assert.equal(directConfirm.status, 403);
     const verifiedCode = await request(app)
       .post("/api/auth/verify-reset-code")
       .send({ code: resetToken });

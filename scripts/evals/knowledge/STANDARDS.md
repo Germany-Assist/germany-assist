@@ -14,9 +14,9 @@
 
 ## Summary
 
-- Active standards: **34** (30 automated, 4 manual)
-- Captured lessons: **76** (0 awaiting triage)
-- Session notes: **90**
+- Active standards: **36** (32 automated, 4 manual)
+- Captured lessons: **80** (0 awaiting triage)
+- Session notes: **93**
 
 ## Active standards
 
@@ -119,6 +119,14 @@
 - **Enforced by:** automated check `provider-team-access`
 - **Why:** The owner replaced client invitations with scoped team access; the changelog and sessions record the permission boundaries.
 - **Evidence:** changelog:provider-team-invitations-and-finance-access 2026-12-16, changelog:client-invite-links-truthful 2026-12-16, session:ses_d856128cdffeNtGyi2HB3WnLke 2026-12-16
+
+#### `reset-password-link-flow` — Password reset links open /forgot-password and complete through verified token exchange
+
+- **Statement:** Password reset emails link to /forgot-password?token=<32-char code>, the client page exchanges the link token once via verify-reset-code for a one-time passwordChange token before confirming the new password, raw passwordReset tokens cannot confirm a password change, invalid or expired links show an error and keep email/code recovery usable, and the client/server tests plus reset-password-contract eval guard the route and token exchange.
+- **Severity:** error
+- **Enforced by:** automated check `reset-password-contract`
+- **Why:** The reset email linked to a nonexistent /auth/reset-password route and the page ignored ?token=; the fix from unmerged branch commit fc8914e never reached main, and later passwordChange token exchange made the link unusable even after routing. The old test regex also failed to assert the link path. This contract keeps the complete reset journey working.
+- **Evidence:** changelog:password-reset-link-works 2026-12-16, adr:engineering/0005-password-reset-link-flow.md 2026-12-16, test:client/e2e/auth.spec.js 2026-12-16, test:server/tests/routes/authHardening.e2e.test.js 2026-12-16
 
 ### data
 
@@ -280,6 +288,16 @@
 - **Why:** The product limited relocation plans to six focus countries. Germany objected to Morocco, Tunisia and Algeria's Apostille accessions and Egypt, Syria and Lebanon are not Convention parties, so all six require verified consular legalisation copy in EN, DE and AR.
 - **Evidence:** changelog:relocation-plans-six-country-focus 2026-12-16, adr:engineering/0003-relocation-path-country-focus.md 2026-12-16, test:client/tests/paths.test.js 2026-12-16
 
+### design
+
+#### `account-menu-consistent-across-shells` — The public header and every dashboard top bar open the same account menu for all actors
+
+- **Statement:** Signed-in users open the shared AccountMenu from the avatar in the public header and in the top-right of both dashboard shells (client/admin and service provider). The menu always offers Profile (/dashboard/profile), Dashboard (/dashboard), Home (/) and Sign out for client, admin, super_admin, service_provider_root and service_provider_rep; no shell may replace it with a one-off profile link or button. A source contract plus the public-account-menu E2E actor matrix enforce this.
+- **Severity:** error
+- **Enforced by:** automated check `account-menu-consistent-shells`
+- **Why:** Commit 0fc48e1 introduced AccountMenu for the public header but left the client/admin and provider dashboard top bars with bespoke profile links/buttons, so the dropdown disappeared inside every dashboard and the public-account-menu spec only tested the main site header. The shared-shell check and role matrix keep every actor's account entry identical.
+- **Evidence:** changelog:consistent-account-menu-across-dashboards 2026-12-16, adr:design/0003-consistent-account-menu.md 2026-12-16, test:client/e2e/public-account-menu.spec.js 2026-12-16
+
 ### quality
 
 #### `verify-pipeline-before-deploy` — CI verifies security, translations, lint, evals and a staging smoke test before deploy
@@ -381,6 +399,10 @@
   - The project keeps a living standards knowledge base built from past fixes, sessions and local ADRs, and runs it as an eval gate before any feature or fix reaches staging.
   - A new eval builder reads redacted notes from local OpenCode sessions, local ADRs, the platform changelog and past fixes into scripts/evals/knowledge, and generates a STANDARDS.md digest agents read before starting work.
   - Every new non-maintenance changelog entry and new local ADR becomes a gated lesson that must be linked to an active standard or dismissed with a reason, so the eval suite evolves with every change.
+- [linked] → `reset-password-link-flow` **adr-engineering-0005-password-reset-link-flow** — ADR: Password reset email link and token exchange
+  - Password reset emails always link to ${FRONTEND_URL}/forgot-password?token=<32-char hex token>.
+  - POST /api/auth/password-reset/confirm continues to accept only passwordChange tokens; the raw passwordReset token from the email cannot set a password directly.
+  - The reset-password-contract automated eval plus server and Playwright tests enforce the route, token exchange, raw-token rejection and invalid-link recovery.
 - [captured] **adr-security-security-audit-action-plan** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 
@@ -608,6 +630,11 @@
   - The order deadline is displayed in the provider order list and detail, dashboard action list, service and timeline participant tables, client order cards, client home current services, admin orders table and both order…
   - Overdue and due-soon states are highlighted for the provider, and the order detail page calls out an approaching completion deadline.
 
+### profile
+
+- [linked] → `account-menu-consistent-across-shells` **adr-design-0003-consistent-account-menu** — ADR: 0003 — One account menu across the public header and every dashboard shell
+  - Both dashboard top bars mount the shared AccountMenu component at the top-right, exactly as the public header does. No shell owns its own profile button, profile link or dropdown implementation.
+
 ### paths
 
 - [captured] **change-relocation-plans-nav-by-role** — Paths is now Relocation Plans and is hidden from providers and admins
@@ -641,6 +668,10 @@
 
 ### quality
 
+- [linked] → `reset-password-link-flow` **change-password-reset-link-works** — Password reset email links now open the reset page and complete the reset
+  - Clicking the reset button in a password reset email now opens the forgot-password page, verifies the link once and lets the user choose a new password instead of landing on a nonexistent route.
+  - Password reset emails now link to /forgot-password with the reset token, and the page exchanges that token once before opening the new-password step.
+  - Expired, invalid or already-used reset links explain the problem and leave the normal email and code request step available; pasting the full email link into the code field also works.
 - [captured] **adr-engineering-0004-self-evolving-evals** — ADR: Self-evolving eval builder and standards gate
   - Collectors ingest redacted notes from local OpenCode sessions, local ADR markdown files, the platform changelog and the curated standards registry. Raw transcripts never enter the repository; messages containing…
 
@@ -650,6 +681,10 @@
   - The User Registry now labels service provider accounts as freelancer, company or school providers, and opening a provider profile as an admin or super admin shows the provider's private email address and phone number.
   - Each user row has a Provider type column: provider accounts show Freelancer provider, Company provider or School provider, and the user details dialog repeats the same label.
   - Opening a provider profile while signed in as an admin or super admin shows a Provider contact details panel with the private email address, phone number and provider type.
+- [linked] → `account-menu-consistent-across-shells` **change-consistent-account-menu-across-dashboards** — The same account menu now opens from the profile icon on every dashboard
+  - Clicking the profile avatar in a client, admin or service-provider dashboard now opens the same Profile, Dashboard, Home and Sign out menu as the main site header, including for team representatives.
+  - The client/admin dashboard top bar and the service-provider dashboard top bar now render the shared account menu instead of jumping straight to the profile page.
+  - Every signed-in role sees the same Profile, Dashboard, Home and Sign out actions from both the public header avatar and the dashboard top-bar avatar, and signing out from a dashboard reliably lands on Home.
 - [captured] **change-event-cover-image-upload** — Event covers are uploaded directly instead of pasting an image URL
   - Admins and providers can now upload a JPG, PNG or WebP event cover from the event form. The image is resized and stored in the platform media bucket, then replaces the old thumbnail URL field.
   - The event creation and edit forms now offer Upload image, Replace image and Remove image controls with an inline preview instead of a Thumbnail URL input.
@@ -670,6 +705,9 @@
 
 ## Session notes
 
+- **2026-12-16** · Google sign-up troubleshooting · _general_ — Help me figure it out and what the next steps I need to do to make it work
+- **2026-12-16** · When I click on the profile logo top right in the main site… · _profile_
+- **2026-12-16** · Review the reset password flow and make sure it is working.… · _security_
 - **2026-12-16** · Work in this ADR and have the work verified E2E that the si… · _deployment, quality_
 - **2026-12-16** · Work on this ARD and fullfill it's requirements. Make sure … · _design_
 - **2026-12-16** · Work on this ADR docs/adr/design/0001-light-mode-surface-pa… · _deployment, documentation_
@@ -763,7 +801,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 65
-- Local ADRs indexed: 11
-- Lessons: 76
-- Session notes: 90
+- Changelog entries indexed: 67
+- Local ADRs indexed: 13
+- Lessons: 80
+- Session notes: 93

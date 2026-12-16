@@ -547,6 +547,9 @@ const messages = {
   "admin.docs.overview.s3Title": "Lass die Liste auf null.",
   "admin.docs.overview.s3Text":
     "Wenn dort „Alles erledigt“ steht, wartet nichts auf eine Admin-Entscheidung. Auszahlungen und Streitfälle liegen in der letzten Seitengruppe.",
+  "admin.docs.overview.s4Title": "Öffne das Kontomenü über dein Profilbild.",
+  "admin.docs.overview.s4Text":
+    "Wähle das Profilbild in der oberen Leiste des Dashboards oder im Header der Hauptseite, um dasselbe Kontomenü wie alle Rollen zu öffnen. Es führt zu Profil, Dashboard und Startseite und enthält Abmelden.",
   "admin.docs.overview.note":
     "Die Glocke oben sammelt dieselben Freigabe-Links, du kannst also auch von einer Benachrichtigung aus starten.",
 

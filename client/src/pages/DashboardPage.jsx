@@ -5,11 +5,11 @@ import { useAuth } from "../contexts/AuthContext";
 import { useProfile } from "../contexts/ProfileContext";
 import DashboardSidebar from "../features/dashboard-shell/DashboardSidebar";
 import { getNavGroups, findNavItem } from "../features/dashboard-shell/navConfig";
+import AccountMenu from "../components/ui/AccountMenu";
 import LanguageSwitcher from "../components/ui/LanguageSwitcher";
 import ThemeToggle from "../components/ui/ThemeToggle";
 import { useActiveRoute, filterRoutesByRole } from "../utils/routeUtils";
 import { routesConfig } from "../config/routesConfig";
-import { Avatar, cx } from "../features/Dashboard/clientUi";
 import { useT } from "../i18n/index.jsx";
 import {
   fetchClientOrders,
@@ -112,11 +112,6 @@ export default function DashboardPage() {
       </div>
     );
   }
-
-  const displayName =
-    [profile.firstName, profile.lastName].filter(Boolean).join(" ") ||
-    profile.email ||
-    t("client.dashboard.accountFallback");
 
   return (
     <div className="flex min-h-screen bg-paper text-ink-950">
@@ -242,18 +237,7 @@ export default function DashboardPage() {
                   )}
                 </Link>
               )}
-              <Link
-                to={profileRoute}
-                aria-label={t("client.dashboard.openProfile")}
-                className={cx(
-                  "flex min-h-11 items-center gap-2 rounded-full border border-ink-300 bg-white px-1.5 py-1 text-left hover:border-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900",
-                )}
-              >
-                <Avatar src={profile.image} name={displayName} size="sm" />
-                <span className="hidden max-w-36 truncate text-sm font-semibold text-ink-700 md:block">
-                  {displayName}
-                </span>
-              </Link>
+              <AccountMenu />
             </div>
           </div>
         </header>

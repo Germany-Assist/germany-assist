@@ -20,14 +20,14 @@ test("desktop shell has one instance of each chrome control and real initials", 
   await expect(page.getByRole("button", { name: /open notifications/i })).toHaveCount(1);
   await expect(page.locator("#ga-portal-sidebar").getByRole("link", { name: /help & guide/i })).toBeVisible();
   await expect(page.locator("#ga-portal-sidebar").getByRole("button", { name: /log out/i })).toBeVisible();
-  await expect(page.getByRole("button", { name: /open your profile/i })).toContainText("LS");
+  await expect(page.getByRole("button", { name: /open account menu/i })).toContainText("LS");
 });
 
 test("provider representative initials come from first and last name", async ({ page }) => {
   await installApiMocks(page, { role: "provider_rep" });
   await page.route("**/api/auth/profile**", (route) => json(route, providerRepProfile));
   await page.goto("/dashboard");
-  await expect(page.getByRole("button", { name: /open your profile/i })).toContainText("JR");
+  await expect(page.getByRole("button", { name: /open account menu/i })).toContainText("JR");
 });
 
 test("closed mobile drawer is inert and opening traps focus, Escape restores it", async ({ page }) => {

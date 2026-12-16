@@ -93,6 +93,11 @@ export const providerDocsConfig = {
               "provider.docs.dashboard.s3Title",
               "provider.docs.dashboard.s3Text",
             ),
+            step(
+              "dashboard-4",
+              "provider.docs.dashboard.s4Title",
+              "provider.docs.dashboard.s4Text",
+            ),
           ],
           link: { to: "/dashboard" },
           noteKey: "provider.docs.dashboard.note",

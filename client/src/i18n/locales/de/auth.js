@@ -193,6 +193,11 @@ const messages = {
     "Der Reset-Code konnte nicht gesendet werden. Bitte versuche es erneut.",
   "auth.forgot.invalidCode":
     "Ungültiger Code. Bitte prüfe ihn und versuche es erneut.",
+  "auth.forgot.invalidLink":
+    "Dieser Link zum Zurücksetzen ist ungültig oder abgelaufen. Fordere einen neuen an.",
+  "auth.forgot.verifyingLinkTitle": "Link wird geprüft",
+  "auth.forgot.verifyingLinkBody":
+    "Bitte warte, während wir deinen Link bestätigen und den Passwortschritt öffnen.",
   "auth.forgot.resendFailed":
     "Der Code konnte nicht erneut gesendet werden. Bitte versuche es erneut.",
   "auth.forgot.reqLength": "Mindestens 8 Zeichen",
