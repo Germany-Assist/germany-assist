@@ -26,7 +26,9 @@ Then, and only then, load `site-design` for the Germany Assist specifics
   `frontend-design` never overrides one either.
 
 Skip this only for non-visual frontend work such as data fetching, routing
-logic, or a pure bug fix that changes no rendered output.
+logic, or a pure bug fix that changes no rendered output. When a frontend
+decision changes the design system or UX rules, record it in the local
+`docs/adr/design/` folder per the ADR section below; never commit it.
 
 ## Documentation is part of the feature
 
@@ -53,6 +55,36 @@ transition, permission or button label:
    no guide update was required and why.
 
 A feature is not finished until its manual entry is correct.
+
+## Architecture decision records (ADRs) — local only
+
+ADRs are local working records. Never commit, track, link from tracked docs or
+publish ADR files to Git/GitHub; `.gitignore` excludes `docs/adr/`. Do not put
+credentials, secrets or customer data in them.
+
+Keep **one folder per kind of work** under `docs/adr/`:
+
+- `docs/adr/engineering/` — engineering, architecture, infrastructure,
+  deployment, database, API/integration, feature and workflow decisions.
+- `docs/adr/design/` — design, UX, UI, accessibility, visual-system, content
+  design and design-review decisions.
+- `docs/adr/security/` — security audits, threat models, hardening plans,
+  incident reviews, remediation status and accepted risks.
+
+How ADRs are routed into day-to-day development:
+
+1. Before changing settled architecture, feature flows, design rules or
+   security posture, read the relevant local ADR folder first.
+2. Record durable decisions in the matching folder with a descriptive, numbered
+   filename (`NNNN-short-title.md`), status, date and context/consequences.
+   Cross-cutting decisions belong in `engineering/` unless design or security
+   is the primary concern. Update or clearly supersede an existing ADR instead
+   of duplicating it.
+3. ADRs are local context, not deliverables. Tracked docs
+   (`docs/deployment.md`, `readme.md`), source comments and changelog entries
+   must not depend on ADR files existing in the repository.
+4. After changing a decision, update the local ADR in the same working session
+   and summarize the decision in the delivery message.
 
 ## Changelog is automatic — never wait to be asked
 

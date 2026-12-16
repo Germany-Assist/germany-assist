@@ -2,6 +2,49 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "local-adr-categories-and-routing",
+      "date": "2026-12-16",
+      "type": "maintenance",
+      "title": "ADRs are routed into local engineering, design and security folders",
+      "summary": "Local architecture decision records now have one folder per discipline under docs/adr, and repository instructions tell agents and developers when to read and update each folder without committing ADR files.",
+      "highlights": [
+        "Created local folders docs/adr/engineering/, docs/adr/design/ and docs/adr/security/ and moved the existing engineering, design/UX and security audit records into them.",
+        "Moved the local security audit plan out of .security into docs/adr/security/ and updated its internal path and handling instructions.",
+        "AGENTS.md, the site-design skill, the deployment skill and the deployment runbook now define the ADR routing rules: read before changing settled decisions, update the matching local folder, and never track or link ADR files in Git/GitHub."
+      ],
+      "where": [
+        { "label": "Changelog", "to": "/dashboard/changelog" }
+      ],
+      "actors": [
+        "admin",
+        "super_admin"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Repository instructions",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/AGENTS.md"
+        },
+        {
+          "label": "Design system playbook",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/.agents/skills/site-design/SKILL.md"
+        },
+        {
+          "label": "Deployment skill",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/.agents/skills/deployment/SKILL.md"
+        },
+        {
+          "label": "Deployment runbook",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/docs/deployment.md"
+        }
+      ]
+    },
+    {
       "id": "security-audit-remediation",
       "date": "2026-12-16",
       "type": "fix",

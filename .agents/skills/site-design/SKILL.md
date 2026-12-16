@@ -606,6 +606,8 @@ Rules for new pages:
    the happy path done.
 6. Verify with `npm run lint --prefix client` and `npm run build --prefix client`
    (there is no test runner on `main`), plus a visual pass in `npm run dev`.
+7. Record durable design/UX decisions in the local `docs/adr/design/` folder
+   (untracked, never committed); update existing design ADRs when rules change.
 
 ## UX review before shipping
 

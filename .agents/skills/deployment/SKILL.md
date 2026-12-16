@@ -25,6 +25,14 @@ instances and Postgres databases.
 The third Postgres container `abcgerman-db` and the app on port 3000 belong to
 an unrelated project. Never touch them.
 
+## Local ADRs
+
+Architecture, feature and deployment decisions live locally in
+`docs/adr/engineering/`; design/UX decisions in `docs/adr/design/`; security
+audits, remediation plans and accepted risks in `docs/adr/security/`. They are
+ignored by Git, never published, and must not be referenced from tracked docs
+or changelog links.
+
 ## Deployment flow
 
 `.github/workflows/deploy.yml` runs on pushes to `main`, pull requests and
@@ -188,8 +196,9 @@ decision is reversed.
   `/root/germany-assist-admin-credentials.txt`. Change it after first login.
 - Secrets stay in untracked local `.env` / `server/dev.env` (never committed).
   CI and `.githooks/pre-push` run `node scripts/security/secret-scan.mjs` over
-  tracked files; `.security/` and the audit plan are never tracked or scanned.
-  Never add `.security/` or audit contents to the repo, changelog or CI logs.
+  tracked files; local ADR folders (`docs/adr/`) and the private security audit
+  plan are never tracked or scanned. Never add ADR or audit contents to the
+  repo, changelog or CI logs.
 
 ## Security hardening
 

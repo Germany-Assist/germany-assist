@@ -3,9 +3,10 @@
  * Lightweight tracked-file secret scan for CI and the pre-push hook.
  *
  * Scans tracked files only (so local untracked .env files, node_modules and
- * logs are never read) and deliberately skips .security/ and the private
- * security audit plan. Findings print only the rule id and file/line, never
- * the matched secret value.
+ * logs are never read) and deliberately skips local ADR folders (docs/adr/),
+ * the legacy .security/ location and the private security audit plan.
+ * Findings print only the rule id and file/line, never the matched secret
+ * value.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -30,6 +31,7 @@ if (list.status !== 0) {
 }
 
 const IGNORED_PATH_PATTERNS = [
+  /^docs\/adr\//,
   /^\.security\//,
   /(^|\/)SECURITY_AUDIT_ACTION_PLAN\.md$/,
   /(^|\/)node_modules\//,

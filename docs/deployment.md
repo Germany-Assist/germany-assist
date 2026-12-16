@@ -1,8 +1,9 @@
 # Germany Assist deployment runbook
 
-> **Decision records:** architecture decision records (ADRs) are kept locally
-> and are intentionally not tracked or published in Git/GitHub. This runbook is
-> the tracked source of truth for the deployment topology and procedures.
+> **Decision records:** architecture decision records (ADRs) live locally in
+> `docs/adr/engineering/`, `docs/adr/design/` and `docs/adr/security/` and are
+> intentionally not tracked or published in Git/GitHub. This runbook is the
+> tracked source of truth for the deployment topology and procedures.
 
 > Current storage state: both environments use real AWS S3 in `eu-central-1`
 > (`germany-assist-prod-media` / `germany-assist-staging-media`), with daily DB
@@ -260,7 +261,8 @@ Runtime secrets live only in the GitHub environment and the gitignored server
 `.env` (`chmod 600`). Never commit local `.env` / `server/dev.env` files, log
 them, or paste them into docs/chat. CI and the local pre-push hook run
 `node scripts/security/secret-scan.mjs` over tracked files (placeholder
-templates are explicitly allowlisted; `.security/` is always skipped). The
+templates are explicitly allowlisted; local `docs/adr/` folders are never
+tracked and are always skipped). The
 deploy workflow defaults `S3_MODE` to `s3` when the environment variable is
 unset.
 
