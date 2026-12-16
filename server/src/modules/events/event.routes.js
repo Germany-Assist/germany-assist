@@ -3,6 +3,7 @@ import jwtUtils from "../../middlewares/jwt.middleware.js";
 import { validateExpress } from "../../middlewares/expressValidator.js";
 import { idHashedParamValidator } from "../../validators/general.validators.js";
 import multerUpload from "../../configs/multer.config.js";
+import { uploadRateLimit } from "../../middlewares/uploadRateLimit.js";
 import { AppError } from "../../utils/error.class.js";
 import eventController from "./event.controller.js";
 import {
@@ -60,6 +61,7 @@ eventRouter.get(
 eventRouter.post(
   "/thumbnail",
   jwtUtils.authenticateJwt,
+  uploadRateLimit,
   uploadThumbnailImage,
   eventController.uploadThumbnail,
 );

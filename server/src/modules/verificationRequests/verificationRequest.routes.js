@@ -2,6 +2,7 @@ import express from "express";
 import jwtUtils from "../../middlewares/jwt.middleware.js";
 import verificationRequestController from "./verificationRequest.controller.js";
 import multerUpload from "../../configs/multer.config.js";
+import { uploadRateLimit } from "../../middlewares/uploadRateLimit.js";
 import { AppError } from "../../utils/error.class.js";
 const router = express.Router();
 
@@ -44,12 +45,14 @@ const uploadProviderFiles = (req, res, next) => {
 router.post(
   "/provider",
   jwtUtils.authenticateJwt,
+  uploadRateLimit,
   uploadProviderFiles,
   verificationRequestController.createProvider,
 );
 router.put(
   "/provider",
   jwtUtils.authenticateJwt,
+  uploadRateLimit,
   uploadProviderFiles,
   verificationRequestController.updateProvider,
 );
@@ -68,6 +71,7 @@ router.get(
 router.post(
   "/client",
   jwtUtils.authenticateJwt,
+  uploadRateLimit,
   multerUpload.fields([
     { name: "verificationImage", maxCount: 4 },
     { name: "verificationDocument", maxCount: 4 },

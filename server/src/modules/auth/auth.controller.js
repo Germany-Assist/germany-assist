@@ -6,6 +6,9 @@ import authUtil from "../../utils/authorize.util.js";
 import authDomain from "./auth.domain.js";
 import { sequelize } from "../../configs/database.js";
 import userRepository from "../user/user.repository.js";
+import adminTwoFactorService, {
+  ADMIN_ROLES,
+} from "./adminTwoFactor.service.js";
 
 async function checkEmailExists(req, res, next) {
   try {
@@ -174,6 +177,49 @@ export async function loginToken(req, res, next) {
     next(error);
   }
 }
+export async function adminSetupTwoFactor(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, ADMIN_ROLES);
+    res
+      .status(200)
+      .json(await adminTwoFactorService.setupTwoFactor(req.auth.id));
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function adminEnableTwoFactor(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, ADMIN_ROLES);
+    res
+      .status(200)
+      .json(
+        await adminTwoFactorService.enableTwoFactor(
+          req.auth.id,
+          req.body?.code,
+        ),
+      );
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function adminDisableTwoFactor(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, ADMIN_ROLES);
+    res
+      .status(200)
+      .json(
+        await adminTwoFactorService.disableTwoFactor(
+          req.auth.id,
+          req.body?.code,
+        ),
+      );
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function verifyUserManual(req, res, next) {
   try {
     await authUtil.checkRoleAndPermission(
@@ -257,6 +303,9 @@ const authController = {
   login,
   loginWith2fa,
   loginToken,
+  adminSetupTwoFactor,
+  adminEnableTwoFactor,
+  adminDisableTwoFactor,
   verifyUserManual,
   refreshUserToken,
   updatePassword,

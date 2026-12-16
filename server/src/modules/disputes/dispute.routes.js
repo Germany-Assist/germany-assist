@@ -3,6 +3,7 @@ import disputeController from "./dispute.controllers.js";
 import jwtUtils from "../../middlewares/jwt.middleware.js";
 import { validateExpress } from "../../middlewares/expressValidator.js";
 import multerUpload from "../../configs/multer.config.js";
+import { uploadRateLimit } from "../../middlewares/uploadRateLimit.js";
 import { AppError } from "../../utils/error.class.js";
 import {
   openDisputeValidator,
@@ -47,6 +48,7 @@ const uploadDisputeFiles = (req, res, next) => {
 router.post(
   "/",
   jwtUtils.authenticateJwt,
+  uploadRateLimit,
   uploadDisputeFiles,
   openDisputeValidator,
   validateExpress,
@@ -55,6 +57,7 @@ router.post(
 router.post(
   "/create",
   jwtUtils.authenticateJwt,
+  uploadRateLimit,
   uploadDisputeFiles,
   openDisputeValidator,
   validateExpress,
@@ -64,6 +67,7 @@ router.post(
 router.post(
   "/provider/response/:id",
   jwtUtils.authenticateJwt,
+  uploadRateLimit,
   uploadDisputeFiles,
   providerResponseValidator,
   validateExpress,
@@ -73,6 +77,7 @@ router.post(
 router.post(
   "/:id/client-response",
   jwtUtils.authenticateJwt,
+  uploadRateLimit,
   uploadDisputeFiles,
   clientResponseValidator,
   validateExpress,

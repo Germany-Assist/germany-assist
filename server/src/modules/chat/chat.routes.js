@@ -4,6 +4,10 @@ import multerUpload, {
   multerRecordingUpload,
 } from "../../configs/multer.config.js";
 import { AppError } from "../../utils/error.class.js";
+import {
+  recordingUploadRateLimit,
+  uploadRateLimit,
+} from "../../middlewares/uploadRateLimit.js";
 import chatController from "./chat.controller.js";
 import chatCallController from "./chatCall.controller.js";
 
@@ -91,6 +95,7 @@ chatRouter.get(
 chatRouter.post(
   "/conversations/:conversationId/messages",
   jwtUtils.authenticateJwt,
+  uploadRateLimit,
   uploadChatFiles,
   chatController.send,
 );
@@ -129,6 +134,7 @@ chatRouter.get(
 chatRouter.post(
   "/calls/:callId/recordings",
   jwtUtils.authenticateJwt,
+  recordingUploadRateLimit,
   uploadRecordingFile,
   chatCallController.uploadRecording,
 );

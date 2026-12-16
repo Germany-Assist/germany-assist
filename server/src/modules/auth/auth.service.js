@@ -21,6 +21,7 @@ import emailQueue from "../../jobs/queues/email.queue.js";
 import db from "../../database/index.js";
 import { TOKENS_CONSTANTS } from "../../configs/constants.js";
 import providerSettingServices from "../providerSettings/providerSetting.services.js";
+import adminTwoFactorService from "./adminTwoFactor.service.js";
 import { getProviderAccess } from "../providerTeam/team.access.js";
 const client = new OAuth2Client(googleOAuthConfig.clientId);
 const generateNumericCode = (length = 5) => {
@@ -31,6 +32,7 @@ const generateNumericCode = (length = 5) => {
 };
 
 const PROVIDER_ROLES = ["service_provider_root", "service_provider_rep"];
+const ADMIN_ROLES = ["admin", "super_admin"];
 const REMOVED_MEMBERSHIP_MESSAGE =
   "Your access to this team has been removed. Contact the account owner.";
 
@@ -296,6 +298,15 @@ async function providerRequiresTwoFactor(user) {
   return Boolean(setting?.twoFactorEnabled && setting?.twoFactorSecret);
 }
 
+async function requiresTwoFactor(user) {
+  const role = user.UserRole?.role;
+  if (PROVIDER_ROLES.includes(role)) return providerRequiresTwoFactor(user);
+  if (ADMIN_ROLES.includes(role)) {
+    return adminTwoFactorService.requiresTwoFactor(user);
+  }
+  return false;
+}
+
 export const loginUser = async (body) => {
   const { email, password } = body;
   const user = await userRepository.loginUser(email);
@@ -306,7 +317,7 @@ export const loginUser = async (body) => {
     throw new AppError(401, "wrong password", true, "invalid credentials");
   assertMembershipActive(user);
 
-  if (await providerRequiresTwoFactor(user)) {
+  if (await requiresTwoFactor(user)) {
     return {
       requires2fa: true,
       challengeToken: jwtUtils.generateTwoFactorChallengeToken(user),
@@ -329,16 +340,27 @@ export async function loginWith2fa({ challengeToken, code }) {
   }
   const decoded = jwtUtils.verifyTwoFactorChallengeToken(challengeToken);
   const user = await userRepository.getUserById(decoded.id);
-  if (!user || !PROVIDER_ROLES.includes(user.UserRole?.role)) {
+  if (!user) {
     throw new AppError(401, "Invalid challenge token", true, "Invalid challenge token");
   }
   assertMembershipActive(user);
 
-  const valid = await providerSettingServices.verifySecondFactor(
-    user.UserRole.relatedId,
-    code,
-    { consumeRecoveryCode: true },
-  );
+  const role = user.UserRole?.role;
+  let valid = false;
+  if (PROVIDER_ROLES.includes(role)) {
+    valid = await providerSettingServices.verifySecondFactor(
+      user.UserRole.relatedId,
+      code,
+      { consumeRecoveryCode: true },
+    );
+  } else if (ADMIN_ROLES.includes(role)) {
+    valid = await adminTwoFactorService.verifySecondFactor(user.id, code, {
+      consumeRecoveryCode: true,
+    });
+  } else {
+    throw new AppError(401, "Invalid challenge token", true, "Invalid challenge token");
+  }
+
   if (!valid) {
     throw new AppError(
       401,

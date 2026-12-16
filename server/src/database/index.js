@@ -38,6 +38,7 @@ import ClientInvite from "./models/clientInvite.js";
 import ProviderTeamInvite from "./models/providerTeamInvite.js";
 import Withdrawal from "./models/withdrawal.js";
 import ProviderSetting from "./models/providerSetting.js";
+import UserTwoFactorSetting from "./models/userTwoFactorSetting.js";
 import UserProfile from "./models/userProfile.js";
 import PostAsset from "./models/post_asset.js";
 import CommentAsset from "./models/comment_asset.js";
@@ -367,6 +368,8 @@ export const defineConstrains = () => {
   ProviderSetting.belongsTo(ServiceProvider, {
     foreignKey: "serviceProviderId",
   });
+  User.hasOne(UserTwoFactorSetting, { foreignKey: "userId" });
+  UserTwoFactorSetting.belongsTo(User, { foreignKey: "userId" });
 
   //category
   Category.hasMany(Subcategory, {
@@ -506,6 +509,7 @@ const db = {
   ProviderTeamInvite,
   Withdrawal,
   ProviderSetting,
+  UserTwoFactorSetting,
   PostAsset,
   CommentAsset,
   ServiceAsset,

@@ -13,6 +13,7 @@ import {
 import timelineRouter from "../timeline/timeline.routes.js";
 import variantRouter from "../variant/variant.routes.js";
 import multerUpload from "../../configs/multer.config.js";
+import { uploadRateLimit } from "../../middlewares/uploadRateLimit.js";
 
 const serviceRouter = express.Router();
 
@@ -26,8 +27,9 @@ serviceRouter.get("/", serviceController.getAllServices);
 // Create a new service
 serviceRouter.post(
   "/provider",
-  multerUpload.array("images", 12),
   jwt.authenticateJwt,
+  uploadRateLimit,
+  multerUpload.array("images", 12),
   createServiceValidator,
   validateExpress,
   serviceController.createService,
@@ -58,8 +60,9 @@ serviceRouter.put(
 // update the full service as long as its a draft
 serviceRouter.put(
   "/provider/services/update/:id",
-  multerUpload.array("images", 12),
   jwt.authenticateJwt,
+  uploadRateLimit,
+  multerUpload.array("images", 12),
   idHashedParamValidator,
   createServiceValidator,
   validateExpress,

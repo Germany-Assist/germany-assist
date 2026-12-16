@@ -9,6 +9,7 @@ import morganMiddleware from "./middlewares/morgan.middleware.js";
 import { errorMiddleware } from "./middlewares/error.middleware.js";
 import { AppError } from "./utils/error.class.js";
 import { FRONTEND_URL, NODE_ENV } from "./configs/serverConfig.js";
+import { buildHelmetOptions } from "./configs/securityHeaders.js";
 import setupSwagger from "./docs/swagger.js";
 import path from "node:path";
 import fs from "node:fs/promises";
@@ -37,45 +38,9 @@ app.use("/payments", paymentsRouter);
 app.use(express.json());
 app.use(cookieParser());
 
-app.use(
-  helmet({
-    // 1. Disable HSTS (This forces HTTPS at the browser level)
-    strictTransportSecurity: false,
-
-    crossOriginOpenerPolicy: false,
-    crossOriginResourcePolicy: false,
-    contentSecurityPolicy: {
-      directives: {
-        // 2. Disable the auto-upgrade to HTTPS
-        "upgrade-insecure-requests": null,
-        defaultSrc: ["'self'"],
-        styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
-        fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
-        scriptSrc: [
-          "'self'",
-          "'unsafe-inline'",
-          "'unsafe-eval'",
-          "https://js.stripe.com",
-          "https://accounts.google.com",
-          "https://apis.google.com",
-        ],
-        frameSrc: [
-          "'self'",
-          "https://js.stripe.com",
-          "https://hooks.stripe.com",
-          "https://accounts.google.com",
-        ],
-        connectSrc: [
-          "'self'",
-          "https://api.stripe.com",
-          "https://accounts.google.com",
-          "https://restcountries.com",
-        ],
-        imgSrc: ["'self'", "data:", "https:", "blob:"],
-      },
-    },
-  }),
-);
+// HSTS stays off here because nginx owns it; upgrade-insecure-requests is
+// enabled only for HTTPS deployments (production/staging), not local HTTP.
+app.use(helmet(buildHelmetOptions(NODE_ENV)));
 
 app.use(
   cors({

@@ -51,6 +51,27 @@ export function errorMiddleware(err, req, res, next) {
     return;
   }
 
+  // Multer upload limits (routes without a dedicated wrapper rely on this)
+  if (
+    err.name === "MulterError" ||
+    String(err.code || "").startsWith("LIMIT_")
+  ) {
+    const uploadMessages = {
+      LIMIT_FILE_SIZE: [413, "Uploaded file is too large"],
+      LIMIT_FILE_COUNT: [422, "Too many files uploaded"],
+      LIMIT_UNEXPECTED_FILE: [422, "Unexpected file field"],
+      LIMIT_FIELD_COUNT: [422, "Too many form fields"],
+      LIMIT_FIELD_KEY: [422, "Form field name is too long"],
+      LIMIT_FIELD_VALUE: [422, "Form field value is too long"],
+      LIMIT_PART_COUNT: [422, "Upload form has too many parts"],
+    };
+    const [status, message] =
+      uploadMessages[err.code] || [422, "Invalid upload"];
+    res.status(status).json({ success: false, message });
+    errorLogger(err);
+    return;
+  }
+
   // Auth errors
   if (err.name === "UnauthorizedError") {
     res.status(401).json({

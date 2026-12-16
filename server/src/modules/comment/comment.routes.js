@@ -3,6 +3,7 @@ import commentController from "./comment.controller.js";
 import jwtUtils from "../../middlewares/jwt.middleware.js";
 import { validateExpress } from "../../middlewares/expressValidator.js";
 import multerUpload from "../../configs/multer.config.js";
+import { uploadRateLimit } from "../../middlewares/uploadRateLimit.js";
 import {
   commentValidator,
   pinCommentValidator,
@@ -14,6 +15,7 @@ const commentRouter = Router();
 commentRouter.post(
   "/",
   jwtUtils.authenticateJwt,
+  uploadRateLimit,
   multerUpload.fields([{ name: "attachments", maxCount: 8 }]),
   commentValidator,
   validateExpress,

@@ -10,39 +10,69 @@ import { validateExpress } from "../../middlewares/expressValidator.js";
 import jwtUtils from "../../middlewares/jwt.middleware.js";
 import authDomain from "./auth.domain.js";
 import { auth } from "google-auth-library";
+import {
+  checkEmailRateLimit,
+  googleSigninRateLimit,
+  loginRateLimit,
+  passwordResetConfirmRateLimit,
+  passwordResetRateLimit,
+  refreshTokenRateLimit,
+  resendVerificationRateLimit,
+  twoFactorRateLimit,
+  verifyAccountRateLimit,
+  verifyResetCodeRateLimit,
+} from "../../middlewares/authRateLimit.js";
 
 const authRouter = express.Router();
 
-authRouter.post("/google/signin", authController.googleAuthSignin);
+authRouter.post(
+  "/google/signin",
+  googleSigninRateLimit,
+  authController.googleAuthSignin,
+);
 authRouter.post("/google/retrieveInfo", authController.googleAuthRetrieveInfo);
 
 // Check if email already exists
-authRouter.post("/check-email", authController.checkEmailExists);
+authRouter.post(
+  "/check-email",
+  checkEmailRateLimit,
+  authController.checkEmailExists,
+);
 
-authRouter.post("/verifyAccount", authController.verifyAccountByDigits);
+authRouter.post(
+  "/verifyAccount",
+  verifyAccountRateLimit,
+  authController.verifyAccountByDigits,
+);
 authRouter.get("/verifyAccount", authController.verifyAccountByLink);
 authRouter.post(
   "/resendVerificationEmail",
+  resendVerificationRateLimit,
   authController.resendVerificationEmail,
 );
 
 //user and pass
 authRouter.post(
   "/login",
+  loginRateLimit,
   loginValidators,
   validateExpress,
   authController.login,
 );
 //token
 authRouter.get("/login", jwtUtils.authenticateJwt, authController.loginToken);
-authRouter.post("/login/2fa", authController.loginWith2fa);
+authRouter.post("/login/2fa", twoFactorRateLimit, authController.loginWith2fa);
 authRouter.get(
   "/profile",
   jwtUtils.authenticateJwt,
   authController.getUserProfile,
 );
 //refresh access token
-authRouter.post("/refresh-token", authController.refreshUserToken);
+authRouter.post(
+  "/refresh-token",
+  refreshTokenRateLimit,
+  authController.refreshUserToken,
+);
 authRouter.get("/logout", (req, res, next) => {
   res.clearCookie("refreshToken", authDomain.cookieOptions);
   res.sendStatus(200);
@@ -51,6 +81,23 @@ authRouter.get(
   "/admin/verify/:id",
   jwtUtils.authenticateJwt,
   authController.verifyUserManual,
+);
+
+// Admin/super_admin TOTP two-factor enrollment (role enforced in controller).
+authRouter.post(
+  "/admin/2fa/setup",
+  jwtUtils.authenticateJwt,
+  authController.adminSetupTwoFactor,
+);
+authRouter.post(
+  "/admin/2fa/enable",
+  jwtUtils.authenticateJwt,
+  authController.adminEnableTwoFactor,
+);
+authRouter.post(
+  "/admin/2fa/disable",
+  jwtUtils.authenticateJwt,
+  authController.adminDisableTwoFactor,
 );
 
 authRouter.put(
@@ -63,6 +110,7 @@ authRouter.put(
 
 authRouter.post(
   "/password-reset",
+  passwordResetRateLimit,
   passwordResetValidators,
   validateExpress,
   authController.passwordReset,
@@ -70,6 +118,7 @@ authRouter.post(
 
 authRouter.post(
   "/password-reset/confirm",
+  passwordResetConfirmRateLimit,
   passwordResetConfirmValidators,
   validateExpress,
   authController.passwordResetConfirm,
@@ -77,6 +126,7 @@ authRouter.post(
 
 authRouter.post(
   "/verify-reset-code",
+  verifyResetCodeRateLimit,
   (req, res, next) => {
     req.body.token = req.body.code;
     next();

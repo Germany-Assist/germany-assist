@@ -9,6 +9,8 @@ import {
 } from "./serviceProvider.validators.js";
 import { idIntParamValidator } from "../../validators/general.validators.js";
 import multerUpload from "../../configs/multer.config.js";
+import { signupRateLimit } from "../../middlewares/authRateLimit.js";
+import { uploadRateLimit } from "../../middlewares/uploadRateLimit.js";
 const serviceProviderRouter = express.Router();
 
 serviceProviderRouter.get("/", serviceProviderController.getAllServiceProvider);
@@ -22,6 +24,8 @@ serviceProviderRouter.post(
 
 serviceProviderRouter.post(
   "/freelancer/signup",
+  signupRateLimit,
+  uploadRateLimit,
   multerUpload.fields([
     { name: "profileImage", maxCount: 1 },
     { name: "idDocument", maxCount: 1 },
@@ -37,6 +41,8 @@ serviceProviderRouter.post(
 
 serviceProviderRouter.post(
   "/company/signup",
+  signupRateLimit,
+  uploadRateLimit,
   multerUpload.fields([
     { name: "profileImage", maxCount: 1 },
     { name: "idDocument", maxCount: 1 },
@@ -81,6 +87,7 @@ serviceProviderRouter.delete(
 serviceProviderRouter.put(
   "/",
   jwt.authenticateJwt,
+  uploadRateLimit,
   multerUpload.single("profileImage"),
   updateServiceProviderValidator,
   validateExpress,
