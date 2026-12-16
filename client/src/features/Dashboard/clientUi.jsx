@@ -314,11 +314,11 @@ export function DisputeResponseAttachments({ attachments }) {
   );
 }
 
-export function StatusBadge({ status }) {
+export function StatusBadge({ status, label }) {
   const t = useT();
   return (
     <Badge tone={STATUS_TONES[status] || "slate"}>
-      {statusLabel(status, t)}
+      {label || statusLabel(status, t)}
     </Badge>
   );
 }

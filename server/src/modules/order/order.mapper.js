@@ -49,6 +49,17 @@ export function sanitizeOrders(orders) {
       // A service can be soft-deleted after it was purchased. The order must
       // stay visible with its own status instead of failing the whole feed.
       serviceTitle: order.Service?.title || null,
+      relatedLabel:
+        (typeof order.get === "function"
+          ? order.get("relatedLabel")
+          : order.relatedLabel) || null,
+      provider: order.ServiceProvider
+        ? {
+            name: order.ServiceProvider.name || null,
+            image: order.ServiceProvider.image || null,
+            isVerified: Boolean(order.ServiceProvider.isVerified),
+          }
+        : null,
       status: order.status,
       currency: String(order.currency || "eur").toLowerCase(),
       createdAt: order.createdAt,
@@ -79,6 +90,7 @@ export function sanitizeOrders(orders) {
             reason: order.Dispute.reason,
             status: order.Dispute.status,
             resolution: order.Dispute.resolution || null,
+            resolvedAt: order.Dispute.resolvedAt || null,
             createdAt: order.Dispute.createdAt,
             updatedAt: order.Dispute.updatedAt,
           }

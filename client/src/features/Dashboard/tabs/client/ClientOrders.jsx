@@ -1,22 +1,20 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Outlet, useLocation, useSearchParams } from "react-router-dom";
 import {
   AlertTriangle,
   ArrowRight,
+  BadgeCheck,
+  Building2,
   CalendarClock,
-  Filter,
-  LayoutGrid,
+  CheckCircle2,
   MessageSquare,
   Package,
   RefreshCw,
   Search,
   ShoppingBag,
+  SlidersHorizontal,
 } from "lucide-react";
-import {
-  fetchClientOrders,
-  openNewDispute,
-} from "../../../../api/clientUserApis";
-import DisputeModal from "../../../../components/ui/dashboard/DisputeModal";
+import { fetchClientOrders } from "../../../../api/clientUserApis";
 import { useT } from "../../../../i18n/index.jsx";
 import {
   deadlineStatus,
@@ -28,13 +26,14 @@ import {
   Card,
   EmptyState,
   ErrorState,
-  InlineNotice,
   Input,
-  LoadingState,
+  LinkButton,
   PageHeader,
   Pagination,
   Select,
+  Skeleton,
   StatusBadge,
+  cx,
   disputeReasonLabel,
   errorText,
   formatDate,
@@ -42,538 +41,750 @@ import {
   statusLabel,
 } from "../../clientUi";
 
+const PAGE_SIZE = 20;
+const ACTIVE_DISPUTE_STATUSES = ["open", "in_review"];
+const OPEN_STATUSES = ["pending_acceptance", "active", "pending_completion"];
+const CLOSED_STATUSES = ["completed", "refunded", "cancelled"];
+
+const CLIENT_STATUS_KEYS = {
+  pending_acceptance: "client.orders.status.awaitingProvider",
+  active: "client.orders.status.inProgress",
+  pending_completion: "client.orders.status.awaitingConfirmation",
+};
+
+const DEADLINE_LABEL_KEYS = {
+  acceptance: "client.orders.deadline.providerConfirms",
+  completion: "client.orders.deadline.expectedDelivery",
+  review: "client.orders.deadline.confirmOrDispute",
+};
+
+const DISPUTE_OUTCOME_KEYS = {
+  buyer_won: "client.orders.outcome.buyerWon",
+  provider_won: "client.orders.outcome.providerWon",
+  partial_refund: "client.orders.outcome.partialRefund",
+  cancelled: "client.orders.outcome.cancelled",
+};
+
+const GROUP_META = [
+  {
+    key: "attention",
+    titleKey: "client.orders.group.attention",
+    titleFallback: "Needs attention",
+    hintKey: "client.orders.group.attentionHint",
+    hintFallback:
+      "Confirm delivery, respond to a dispute, or check a deadline.",
+  },
+  {
+    key: "inProgress",
+    titleKey: "client.orders.group.inProgress",
+    titleFallback: "In progress",
+  },
+  {
+    key: "closed",
+    titleKey: "client.orders.group.closed",
+    titleFallback: "Completed & closed",
+  },
+];
+
+function customerStatusLabel(status, t) {
+  const key = CLIENT_STATUS_KEYS[status];
+  return key ? t(key) : statusLabel(status, t);
+}
+
+function disputeOutcomeLabel(resolution, t) {
+  const key = DISPUTE_OUTCOME_KEYS[resolution];
+  return t(key || "client.orders.outcome.generic");
+}
+
+function hasActiveDispute(order) {
+  return (
+    Boolean(order?.dispute) &&
+    ACTIVE_DISPUTE_STATUSES.includes(String(order.dispute.status || ""))
+  );
+}
+
+function needsAttention(order) {
+  if (hasActiveDispute(order)) return true;
+  if (order.status === "pending_completion") return true;
+  if (OPEN_STATUSES.includes(order.status)) {
+    return getOrderDeadlines(order).some((deadline) =>
+      ["overdue", "soon"].includes(deadlineStatus(deadline.date)),
+    );
+  }
+  return false;
+}
+
+function orderGroupKey(order) {
+  if (needsAttention(order)) return "attention";
+  if (OPEN_STATUSES.includes(order.status)) return "inProgress";
+  return "closed";
+}
+
+function OrdersSkeleton({ label }) {
+  return (
+    <div role="status" aria-live="polite">
+      <span className="sr-only">{label}</span>
+      <Card>
+        <ul className="divide-y divide-paper-line" aria-hidden="true">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <li key={index} className="p-4 sm:p-5">
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                <div className="min-w-0 flex-1 space-y-2.5">
+                  <div className="flex gap-2">
+                    <Skeleton className="h-6 w-24 rounded-full" />
+                    <Skeleton className="h-6 w-20 rounded-full" />
+                  </div>
+                  <Skeleton className="h-5 w-1/2" />
+                  <Skeleton className="h-3.5 w-2/3" />
+                  <Skeleton className="h-3.5 w-1/3" />
+                </div>
+                <div className="flex flex-col gap-2 lg:w-48 lg:items-end">
+                  <Skeleton className="h-5 w-24" />
+                  <Skeleton className="h-11 w-32 rounded-full" />
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </Card>
+    </div>
+  );
+}
+
+function ProviderLine({ order, t }) {
+  const provider = order.provider;
+  const providerName = provider?.name || null;
+  if (!providerName && !order.relatedLabel) return null;
+  return (
+    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-500">
+      {providerName && (
+        <span className="inline-flex items-center gap-1.5">
+          {provider.image ? (
+            <img
+              src={provider.image}
+              alt=""
+              loading="lazy"
+              className="h-5 w-5 rounded-md border border-paper-line object-cover"
+            />
+          ) : (
+            <Building2 size={14} aria-hidden="true" />
+          )}
+          <span className="font-medium text-ink-700">{providerName}</span>
+          {provider.isVerified && (
+            <span
+              className="inline-flex items-center text-brand-800"
+              title={t("client.orders.providerVerified")}
+            >
+              <BadgeCheck size={15} aria-hidden="true" />
+              <span className="sr-only">
+                {t("client.orders.providerVerified")}
+              </span>
+            </span>
+          )}
+        </span>
+      )}
+      {providerName && order.relatedLabel && (
+        <span aria-hidden="true" className="text-ink-300">
+          ·
+        </span>
+      )}
+      {order.relatedLabel && <span>{order.relatedLabel}</span>}
+    </div>
+  );
+}
+
+function OrderActions({ order, t }) {
+  const orderId = order.orderId || "";
+  const detailTo = `/dashboard/orders/${orderId}`;
+  const activeDispute = hasActiveDispute(order);
+  const awaitingConfirmation = order.status === "pending_completion";
+  const closed = CLOSED_STATUSES.includes(order.status);
+  const timelineTarget =
+    !closed && order.serviceType === "timeline" && order.relatedId
+      ? order.relatedId
+      : null;
+  const showMessage = !closed && Boolean(orderId);
+  const bookAgainTarget =
+    closed && order.serviceId ? `/service/${order.serviceId}` : null;
+
+  const primaryAction = activeDispute
+    ? {
+        to: `/dashboard/disputes?order=${encodeURIComponent(orderId)}`,
+        label: t("client.orders.viewDispute"),
+        icon: AlertTriangle,
+        variant: "primary",
+      }
+    : awaitingConfirmation
+      ? {
+          to: detailTo,
+          label: t("client.orders.reviewDelivery"),
+          icon: CheckCircle2,
+          variant: "primary",
+        }
+      : {
+          to: detailTo,
+          label: t("client.orders.viewDetails"),
+          icon: ArrowRight,
+          variant: "secondary",
+        };
+
+  return (
+    <div className="mt-4 flex shrink-0 flex-col gap-2.5 lg:mt-0 lg:w-56 lg:items-end">
+      <p className="text-base font-semibold tabular-nums text-ink-950">
+        {formatMoney(order.amount, order.currency)}
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <LinkButton
+          to={primaryAction.to}
+          variant={primaryAction.variant}
+          icon={primaryAction.icon}
+        >
+          {primaryAction.label}
+        </LinkButton>
+      </div>
+      {(activeDispute ||
+        showMessage ||
+        timelineTarget ||
+        bookAgainTarget) && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5 text-sm">
+          {activeDispute && (
+            <Link
+              to={detailTo}
+              className="inline-flex min-h-11 items-center gap-1.5 font-medium text-ink-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+            >
+              {t("client.orders.orderDetails")}
+            </Link>
+          )}
+          {showMessage && (
+            <Link
+              to={`/dashboard/messages?order=${encodeURIComponent(orderId)}`}
+              className="inline-flex min-h-11 items-center gap-1.5 font-medium text-ink-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+            >
+              <MessageSquare size={15} aria-hidden="true" />
+              {t("client.orders.messageProvider")}
+            </Link>
+          )}
+          {timelineTarget && (
+            <Link
+              to={`/timeline/${timelineTarget}`}
+              className="inline-flex min-h-11 items-center gap-1.5 font-medium text-ink-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+            >
+              <Package size={15} aria-hidden="true" />
+              {t("client.orders.openTimeline")}
+            </Link>
+          )}
+          {bookAgainTarget && (
+            <Link
+              to={bookAgainTarget}
+              className="inline-flex min-h-11 items-center gap-1.5 font-medium text-ink-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+            >
+              {t("client.orders.bookAgain")}
+            </Link>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function OrderRow({ order, t }) {
+  const orderId = order.orderId || "";
+  const detailTo = `/dashboard/orders/${orderId}`;
+  const activeDispute = hasActiveDispute(order);
+  const hasResolvedDispute =
+    Boolean(order.dispute) && !hasActiveDispute(order);
+  const deadlines = getOrderDeadlines(order);
+  const closed = CLOSED_STATUSES.includes(order.status);
+
+  return (
+    <li className="p-4 sm:p-5">
+      <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between lg:gap-6">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusBadge
+              status={order.status}
+              label={customerStatusLabel(order.status, t)}
+            />
+            {order.serviceType === "timeline" && (
+              <Badge tone="slate">{t("client.orders.timelineShort")}</Badge>
+            )}
+          </div>
+
+          <h3 className="mt-1 text-base font-semibold leading-6 text-ink-950">
+            <Link
+              to={detailTo}
+              className="inline-flex min-h-11 items-center hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+            >
+              {order.serviceTitle || t("client.orders.serviceOrder")}
+            </Link>
+          </h3>
+
+          <ProviderLine order={order} t={t} />
+
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-ink-600">
+            <span className="inline-flex items-center gap-1.5">
+              <CalendarClock
+                size={14}
+                className="shrink-0 text-ink-400"
+                aria-hidden="true"
+              />
+              {t("client.orders.ordered")} {formatDate(order.createdAt)}
+            </span>
+            {!closed &&
+              deadlines.map((deadline) => {
+                const state = deadlineStatus(deadline.date);
+                const labelKey =
+                  DEADLINE_LABEL_KEYS[deadline.kind] || deadline.labelKey;
+                const suffix =
+                  state === "overdue"
+                    ? ` · ${t("order.deadline.overdue", "Overdue")}`
+                    : state === "soon"
+                      ? ` · ${t("order.deadline.soon", "Due soon")}`
+                      : "";
+                return (
+                  <span
+                    key={deadline.kind}
+                    className={cx(
+                      "inline-flex items-center gap-1.5",
+                      state === "overdue" && "font-semibold text-rose-700",
+                      state === "soon" && "font-semibold text-amber-700",
+                    )}
+                  >
+                    <CalendarClock
+                      size={14}
+                      className="shrink-0 text-ink-400"
+                      aria-hidden="true"
+                    />
+                    {t(labelKey, { date: formatDate(deadline.date) })}
+                    {suffix}
+                  </span>
+                );
+              })}
+            <span className="font-mono text-xs text-ink-500">
+              {t("client.orders.orderNumber", { id: orderId })}
+            </span>
+          </div>
+
+          {activeDispute && (
+            <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              <AlertTriangle
+                size={15}
+                className="mt-0.5 shrink-0"
+                aria-hidden="true"
+              />
+              <p>
+                <strong className="font-semibold">
+                  {t("client.orders.disputeStatus")}
+                </strong>{" "}
+                {statusLabel(order.dispute.status, t)}
+                {order.dispute.reason
+                  ? ` · ${disputeReasonLabel(order.dispute.reason, t)}`
+                  : ""}
+              </p>
+            </div>
+          )}
+
+          {hasResolvedDispute && (
+            <p className="mt-3 inline-flex items-start gap-1.5 text-sm text-ink-500">
+              <CheckCircle2
+                size={15}
+                className="mt-0.5 shrink-0 text-emerald-600"
+                aria-hidden="true"
+              />
+              {t("client.orders.disputeResolved", {
+                outcome: disputeOutcomeLabel(order.dispute.resolution, t),
+              })}
+              {order.dispute.resolvedAt
+                ? ` · ${formatDate(order.dispute.resolvedAt)}`
+                : ""}
+            </p>
+          )}
+        </div>
+
+        <OrderActions order={order} t={t} />
+      </div>
+    </li>
+  );
+}
+
 export default function ClientOrders() {
   const t = useT();
   const [searchParams, setSearchParams] = useSearchParams();
   const { pathname } = useLocation();
   const isOrderDetail = /^\/dashboard\/orders\/[^/]+/.test(pathname);
+
+  const status = searchParams.get("status") || "";
+  const type = searchParams.get("type") || "";
+  const disputed = searchParams.get("disputed") === "true";
+  const q = (searchParams.get("q") || "").trim();
+  const page = Math.max(Number(searchParams.get("page")) || 1, 1);
+
   const [orders, setOrders] = useState([]);
   const [meta, setMeta] = useState({ page: 1, totalPages: 1, total: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
-  const [noticeTone, setNoticeTone] = useState("success");
-  const [disputeOrder, setDisputeOrder] = useState(null);
-  const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [searchInput, setSearchInput] = useState(q);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
-  const [filters, setFilters] = useState({
-    page: 1,
-    limit: 20,
-    status: searchParams.get("status") || "",
-    type: "",
-    onlyDisputed: searchParams.get("disputed") === "true",
-  });
+  const requestSeq = useRef(0);
+
+  const updateParams = useCallback(
+    (updates, { resetPage = true } = {}) => {
+      setSearchParams(
+        (current) => {
+          const next = new URLSearchParams(current);
+          for (const [key, value] of Object.entries(updates)) {
+            if (value === "" || value === false || value === null || value === undefined) {
+              next.delete(key);
+            } else {
+              next.set(key, String(value));
+            }
+          }
+          if (resetPage) next.delete("page");
+          return next;
+        },
+        { replace: true },
+      );
+    },
+    [setSearchParams],
+  );
+
+  // Keep the input mirroring the URL when filters are cleared or history moves.
+  useEffect(() => {
+    setSearchInput(q);
+  }, [q]);
 
   useEffect(() => {
-    const timer = window.setTimeout(
-      () => setDebouncedSearch(search.trim()),
-      300,
-    );
+    const timer = window.setTimeout(() => {
+      const next = searchInput.trim();
+      if (next === q) return;
+      updateParams({ q: next });
+    }, 300);
     return () => window.clearTimeout(timer);
-  }, [search]);
-
-  useEffect(() => {
-    setFilters((current) =>
-      current.page === 1 ? current : { ...current, page: 1 },
-    );
-  }, [debouncedSearch]);
-
-  // Keep the URL filter in sync when the sidebar link changes the query string.
-  const urlQuery = searchParams.toString();
-  useEffect(() => {
-    const nextStatus = searchParams.get("status") || "";
-    const nextDisputed = searchParams.get("disputed") === "true";
-    setFilters((current) => {
-      if (
-        current.status === nextStatus &&
-        current.onlyDisputed === nextDisputed
-      ) {
-        return current;
-      }
-      return {
-        ...current,
-        status: nextStatus,
-        onlyDisputed: nextDisputed,
-        page: 1,
-      };
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [urlQuery]);
-
-  const clearAllFilters = () => {
-    setSearch("");
-    setDebouncedSearch("");
-    setFilters({
-      page: 1,
-      limit: 20,
-      status: "",
-      type: "",
-      onlyDisputed: false,
-    });
-    if (urlQuery) setSearchParams({}, { replace: true });
-  };
+  }, [q, searchInput, updateParams]);
 
   const loadOrders = useCallback(async () => {
+    const requestId = requestSeq.current + 1;
+    requestSeq.current = requestId;
     setLoading(true);
     setError("");
     try {
-      const params = {
-        page: filters.page,
-        limit: filters.limit,
-        ...(filters.status && { status: filters.status }),
-        ...(filters.type && { type: filters.type }),
-        ...(filters.onlyDisputed && { onlyDisputed: true }),
-        ...(debouncedSearch && { search: debouncedSearch }),
-      };
+      const params = { page, limit: PAGE_SIZE };
+      if (status) params.status = status;
+      if (type) params.type = type;
+      if (disputed) params.onlyDisputed = true;
+      if (q) params.search = q;
       const response = await fetchClientOrders(params);
+      if (requestSeq.current !== requestId) return;
       setOrders(response?.data || []);
       setMeta(response?.meta || { page: 1, totalPages: 1, total: 0 });
     } catch (err) {
+      if (requestSeq.current !== requestId) return;
       setError(errorText(err, t("client.orders.loadError"), t));
     } finally {
-      setLoading(false);
+      if (requestSeq.current === requestId) setLoading(false);
     }
-  }, [filters, debouncedSearch, t]);
+  }, [disputed, page, q, status, t, type]);
 
   useEffect(() => {
     if (isOrderDetail) return;
     loadOrders();
-  }, [loadOrders, reloadKey, isOrderDetail]);
+    return () => {
+      requestSeq.current += 1;
+    };
+  }, [isOrderDetail, loadOrders, reloadKey]);
 
-  const updateFilter = (key, value) => {
-    setFilters((current) => ({ ...current, [key]: value, page: 1 }));
-  };
+  const hasActiveFilters = Boolean(status || type || disputed || q);
+  const activeFilterCount = [status, type, disputed, q].filter(Boolean).length;
 
-  // Fallback so results still narrow if an older server ignores `search`.
-  const visibleOrders = useMemo(() => {
-    const needle = debouncedSearch.toLowerCase();
-    if (!needle) return orders;
-    return orders.filter((order) =>
-      [
-        order.serviceTitle,
-        order.orderId,
-        order.status,
-        order.type,
-        order.client?.name,
-        order.client?.email,
-      ]
-        .filter(Boolean)
-        .some((value) => String(value).toLowerCase().includes(needle)),
+  const clearAllFilters = () => {
+    setSearchInput("");
+    updateParams(
+      { status: "", type: "", disputed: "", q: "", page: "" },
+      { resetPage: false },
     );
-  }, [orders, debouncedSearch]);
-
-  const handleDispute = async (data) => {
-    if (!disputeOrder) return;
-    setNotice("");
-    setNoticeTone("success");
-    try {
-      const { files = [], ...payload } = data;
-      const response = await openNewDispute(
-        { ...payload, orderId: disputeOrder.orderId },
-        files,
-      );
-      setNotice(response?.message || t("client.orders.disputeOpened"));
-      setDisputeOrder(null);
-      setReloadKey((key) => key + 1);
-    } catch (err) {
-      setNoticeTone("error");
-      setNotice(errorText(err, t("client.orders.disputeOpenError"), t));
-      throw err;
-    }
   };
 
-  const hasFilters =
-    Boolean(filters.status) || Boolean(filters.type) || filters.onlyDisputed;
+  const groups = useMemo(() => {
+    const buckets = new Map(GROUP_META.map((group) => [group.key, []]));
+    for (const order of orders) {
+      buckets.get(orderGroupKey(order)).push(order);
+    }
+    return GROUP_META.map((group) => ({
+      ...group,
+      items: buckets.get(group.key),
+    })).filter((group) => group.items.length > 0);
+  }, [orders]);
 
   if (isOrderDetail) return <Outlet />;
 
+  const summary =
+    meta.total === 1
+      ? t(
+          hasActiveFilters
+            ? "client.orders.resultMatchingOne"
+            : "client.orders.resultCountOne",
+        )
+      : t(
+          hasActiveFilters
+            ? "client.orders.resultMatching"
+            : "client.orders.resultCount",
+          { count: meta.total },
+        );
+
+  const statusSummary = loading
+    ? t(
+        orders.length
+          ? "client.orders.updating"
+          : "client.orders.loading",
+      )
+    : error
+      ? t("client.orders.loadError")
+      : `${summary} · ${t("client.orders.newestFirst")}`;
+
   return (
     <div className="space-y-5">
-      <DisputeModal
-        isOpen={Boolean(disputeOrder)}
-        onClose={() => setDisputeOrder(null)}
-        itemName={
-          disputeOrder?.serviceTitle ||
-          t("client.orders.disputeItem", null, {
-            id: disputeOrder?.orderId || "",
-          })
-        }
-        onSubmit={handleDispute}
-      />
-
       <PageHeader
         title={t("client.orders.title")}
         description={t("client.orders.description")}
         actions={
-          <>
-            <Button
-              variant="secondary"
-              icon={RefreshCw}
-              loading={loading}
-              onClick={() => setReloadKey((key) => key + 1)}
-            >
-              {t("client.common.refresh")}
-            </Button>
-            <Link
-              to="/services"
-              className="inline-flex min-h-11 items-center rounded-xl bg-solid px-4 py-2.5 text-sm font-semibold text-white hover:bg-solid-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
-            >
-              {t("home.browseServices")}
-            </Link>
-          </>
+          <button
+            type="button"
+            onClick={() => setReloadKey((key) => key + 1)}
+            disabled={loading}
+            aria-label={t("client.common.refresh")}
+            title={t("client.common.refresh")}
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-paper-line bg-white text-ink-600 transition hover:border-ink-300 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <RefreshCw
+              size={17}
+              className={loading ? "animate-spin" : ""}
+              aria-hidden="true"
+            />
+          </button>
         }
       />
 
-      {notice && <InlineNotice tone={noticeTone}>{notice}</InlineNotice>}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p
+          role="status"
+          aria-live="polite"
+          className="text-sm text-ink-600"
+        >
+          {statusSummary}
+        </p>
+        <Button
+          variant="secondary"
+          icon={SlidersHorizontal}
+          className="md:hidden"
+          aria-expanded={filtersOpen}
+          aria-controls="client-orders-filters"
+          onClick={() => setFiltersOpen((open) => !open)}
+        >
+          {t("client.orders.filters")}
+          {activeFilterCount > 0 ? ` · ${activeFilterCount}` : ""}
+        </Button>
+      </div>
 
-      <Card className="p-4">
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-          <div className="relative xl:col-span-2">
-            <label htmlFor="order-search" className="sr-only">
-              {t("client.orders.searchLabel")}
-            </label>
-            <Search
-              size={17}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-500"
-              aria-hidden="true"
-            />
-            <Input
-              id="order-search"
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder={t("client.orders.searchPlaceholder")}
-              className="pl-10"
-            />
-            <p className="mt-1.5 text-xs text-ink-500">
-              {t("client.orders.searchHint", null, { count: orders.length })}
-            </p>
+      <div
+        id="client-orders-filters"
+        className={cx(!filtersOpen && "hidden", "md:block")}
+      >
+        <Card className="p-4">
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+            <div className="xl:col-span-2">
+              <label
+                htmlFor="order-search"
+                className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink-500"
+              >
+                {t("client.orders.searchLabel")}
+              </label>
+              <div className="relative">
+                <Search
+                  size={17}
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-500"
+                  aria-hidden="true"
+                />
+                <Input
+                  id="order-search"
+                  type="search"
+                  value={searchInput}
+                  onChange={(event) => setSearchInput(event.target.value)}
+                  placeholder={t("client.orders.searchPlaceholder")}
+                  className="pl-10"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="order-status"
+                className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink-500"
+              >
+                {t("client.orders.status")}
+              </label>
+              <Select
+                id="order-status"
+                value={status}
+                onChange={(event) =>
+                  updateParams({ status: event.target.value })
+                }
+              >
+                <option value="">{t("client.orders.allStatuses")}</option>
+                <option value="pending_acceptance">
+                  {t("client.orders.status.awaitingProvider")}
+                </option>
+                <option value="active">
+                  {t("client.orders.status.inProgress")}
+                </option>
+                <option value="pending_completion">
+                  {t("client.orders.status.awaitingConfirmation")}
+                </option>
+                <option value="completed">
+                  {t("client.status.completed")}
+                </option>
+                <option value="refunded">{t("client.status.refunded")}</option>
+                <option value="cancelled">{t("client.status.cancelled")}</option>
+              </Select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="order-type"
+                className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink-500"
+              >
+                {t("client.orders.serviceType")}
+              </label>
+              <Select
+                id="order-type"
+                value={type}
+                onChange={(event) => updateParams({ type: event.target.value })}
+              >
+                <option value="">{t("client.orders.allTypes")}</option>
+                <option value="oneTime">{t("client.orders.oneTime")}</option>
+                <option value="timeline">{t("client.orders.timeline")}</option>
+              </Select>
+            </div>
           </div>
 
-          <div>
-            <label
-              htmlFor="order-status"
-              className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink-500"
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              aria-pressed={disputed}
+              onClick={() => updateParams({ disputed: !disputed })}
+              className={cx(
+                "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-4 py-2.5 text-[13px] font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900",
+                disputed
+                  ? "border-brand-700 bg-brand-50 text-brand-900"
+                  : "border-paper-line bg-white text-ink-700 hover:border-ink-300 hover:text-ink-950",
+              )}
             >
-              {t("client.orders.status")}
-            </label>
-            <Select
-              id="order-status"
-              value={filters.status}
-              onChange={(event) => updateFilter("status", event.target.value)}
-            >
-              <option value="">{t("client.orders.allStatuses")}</option>
-              <option value="pending_acceptance">
-                {t("client.status.pendingAcceptance", "Awaiting provider")}
-              </option>
-              <option value="active">{t("client.status.active")}</option>
-              <option value="pending_completion">
-                {t("client.status.pendingCompletion")}
-              </option>
-              <option value="completed">{t("client.status.completed")}</option>
-              <option value="refunded">
-                {t("client.status.refunded", "Refunded")}
-              </option>
-              <option value="cancelled">{t("client.status.cancelled")}</option>
-            </Select>
+              <AlertTriangle size={15} aria-hidden="true" />
+              {t("client.orders.activeDispute")}
+            </button>
+            {hasActiveFilters && (
+              <Button variant="ghost" onClick={clearAllFilters}>
+                {t("client.orders.clearFilters")}
+              </Button>
+            )}
           </div>
-
-          <div>
-            <label
-              htmlFor="order-type"
-              className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink-500"
-            >
-              {t("client.orders.serviceType")}
-            </label>
-            <Select
-              id="order-type"
-              value={filters.type}
-              onChange={(event) => updateFilter("type", event.target.value)}
-            >
-              <option value="">{t("client.orders.allTypes")}</option>
-              <option value="oneTime">{t("client.orders.oneTime")}</option>
-              <option value="timeline">{t("client.orders.timeline")}</option>
-            </Select>
-          </div>
-        </div>
-
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <Button
-            variant={filters.onlyDisputed ? "danger" : "secondary"}
-            icon={AlertTriangle}
-            aria-pressed={filters.onlyDisputed}
-            onClick={() => updateFilter("onlyDisputed", !filters.onlyDisputed)}
-          >
-            {t("client.orders.onlyDisputed")}
-          </Button>
-          {hasFilters && (
-            <Button
-              variant="ghost"
-              onClick={clearAllFilters}
-            >
-              {t("client.orders.clearFilters")}
-            </Button>
-          )}
-          <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-ink-500">
-            <Filter size={14} aria-hidden="true" />
-            {loading
-              ? t("client.orders.updating")
-              : t("client.orders.shownTotal", null, {
-                  shown:
-                    debouncedSearch && orders.length !== visibleOrders.length
-                      ? visibleOrders.length
-                      : meta.total ?? orders.length,
-                  total: meta.total ?? orders.length,
-                })}
-          </span>
-        </div>
-      </Card>
+        </Card>
+      </div>
 
       {error ? (
         <ErrorState
           message={error}
           onRetry={() => setReloadKey((key) => key + 1)}
         />
-      ) : loading ? (
-        <LoadingState label={t("client.orders.loading")} rows={4} />
-      ) : visibleOrders.length === 0 ? (
+      ) : loading && orders.length === 0 ? (
+        <OrdersSkeleton label={t("client.orders.loading")} />
+      ) : orders.length === 0 ? (
         <Card>
           <EmptyState
             icon={ShoppingBag}
             title={
-              orders.length === 0
-                ? t("client.orders.emptyTitle")
-                : t("client.orders.emptySearchTitle")
+              hasActiveFilters
+                ? t("client.orders.emptySearchTitle")
+                : t("client.orders.emptyTitle")
             }
             description={
-              orders.length === 0
-                ? t("client.orders.emptyBody")
-                : t("client.orders.emptySearchBody")
+              hasActiveFilters
+                ? t("client.orders.emptySearchBody")
+                : t("client.orders.emptyBody")
             }
             action={
-              orders.length === 0 ? (
-                <Link
-                  to="/services"
-                  className="inline-flex min-h-11 items-center rounded-xl bg-solid px-4 py-2.5 text-sm font-semibold text-white hover:bg-solid-strong"
-                >
-                  {t("home.browseServices")}
-                </Link>
-              ) : (
-                <Button
-                  variant="secondary"
-                  onClick={clearAllFilters}
-                >
+              hasActiveFilters ? (
+                <Button variant="secondary" onClick={clearAllFilters}>
                   {t("client.orders.clearSearchFilters")}
                 </Button>
+              ) : (
+                <LinkButton
+                  to="/services"
+                  variant="primary"
+                  icon={ArrowRight}
+                >
+                  {t("home.browseServices")}
+                </LinkButton>
               )
             }
           />
         </Card>
       ) : (
-        <>
-          <ul className="grid gap-3 lg:grid-cols-2">
-            {visibleOrders.map((order) => {
-              const hasDispute = Boolean(order.dispute);
-              const disputed =
-                hasDispute &&
-                ["open", "in_review"].includes(
-                  String(order.dispute?.status || ""),
-                );
-              const canDispute =
-                !hasDispute &&
-                (order.status === "active" ||
-                  order.status === "pending_completion");
-              const conversationTarget = order.orderId || "";
-              const deadlines = getOrderDeadlines(order);
-              return (
-                <li key={order.orderId}>
-                  <Card className="flex h-full flex-col">
-                    <div className="flex flex-1 flex-col gap-4 p-5">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <StatusBadge status={order.status} />
-                            {order.serviceType && (
-                              <Badge tone="slate">
-                                {order.serviceType === "timeline"
-                                  ? t("client.orders.timelineShort")
-                                  : t("client.orders.oneTimeShort")}
-                              </Badge>
-                            )}
-                            {disputed && (
-                              <Badge tone="red">{t("home.disputed")}</Badge>
-                            )}
-                          </div>
-                          <h2 className="mt-2 text-lg font-semibold leading-6 text-ink-950">
-                            <Link
-                              to={`/dashboard/orders/${order.orderId}`}
-                              className="hover:text-ink-900 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
-                            >
-                              {order.serviceTitle ||
-                                t("client.orders.serviceOrder")}
-                            </Link>
-                          </h2>
-                          <p className="mt-1 text-sm text-ink-500">
-                            {t("client.orders.orderNumber", null, {
-                              id: order.orderId,
-                            })}
-                          </p>
-                        </div>
-                        <p className="shrink-0 text-lg font-bold text-ink-950">
-                          {formatMoney(order.amount, order.currency)}
-                        </p>
-                      </div>
+        <div
+          className={cx(
+            "space-y-6 transition-opacity",
+            loading && "pointer-events-none opacity-60",
+          )}
+          aria-busy={loading}
+        >
+          {groups.map((group) => (
+            <section
+              key={group.key}
+              aria-labelledby={`orders-group-${group.key}`}
+            >
+              <div className="mb-2 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 px-0.5">
+                <h2
+                  id={`orders-group-${group.key}`}
+                  className="text-sm font-semibold text-ink-950"
+                >
+                  {t(group.titleKey, group.titleFallback)}
+                </h2>
+                <span className="rounded-full border border-paper-line bg-white px-2 py-0.5 font-mono text-[11px] leading-4 text-ink-600">
+                  {group.items.length}
+                </span>
+                {group.hintKey && (
+                  <p className="text-xs text-ink-500">
+                    {t(group.hintKey, group.hintFallback)}
+                  </p>
+                )}
+              </div>
+              <Card className="overflow-hidden">
+                <ul className="divide-y divide-paper-line">
+                  {group.items.map((order) => (
+                    <OrderRow key={order.orderId} order={order} t={t} />
+                  ))}
+                </ul>
+              </Card>
+            </section>
+          ))}
 
-                      <dl className="grid grid-cols-2 gap-3 text-sm">
-                        <div>
-                          <dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">
-                            {t("client.orders.ordered")}
-                          </dt>
-                          <dd className="mt-0.5 flex items-center gap-1.5 text-ink-700">
-                            <CalendarClock
-                              size={14}
-                              className="text-ink-500"
-                              aria-hidden="true"
-                            />
-                            {formatDate(order.createdAt)}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">
-                            {t("client.orders.lastUpdate")}
-                          </dt>
-                          <dd className="mt-0.5 text-ink-700">
-                            {formatDate(order.updatedAt || order.createdAt)}
-                          </dd>
-                        </div>
-                        {deadlines.length > 0 && (
-                          <div className="col-span-2">
-                            <dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">
-                              {t("order.deadline.label", "Deadline")}
-                            </dt>
-                            <dd className="mt-0.5 flex flex-wrap gap-x-3 gap-y-1 text-ink-700">
-                              {deadlines.map((deadline) => {
-                                const state = deadlineStatus(deadline.date);
-                                return (
-                                  <span
-                                    key={deadline.kind}
-                                    className={`inline-flex items-center gap-1.5 ${
-                                      state === "overdue"
-                                        ? "font-semibold text-rose-700"
-                                        : state === "soon"
-                                          ? "font-semibold text-amber-700"
-                                          : ""
-                                    }`}
-                                  >
-                                    <CalendarClock
-                                      size={14}
-                                      className="text-ink-500"
-                                      aria-hidden="true"
-                                    />
-                                    {t(deadline.labelKey, {
-                                      date: formatDate(deadline.date),
-                                    })}
-                                    {state === "overdue"
-                                      ? ` · ${t("order.deadline.overdue", "Overdue")}`
-                                      : state === "soon"
-                                        ? ` · ${t("order.deadline.soon", "Due soon")}`
-                                        : ""}
-                                  </span>
-                                );
-                              })}
-                            </dd>
-                          </div>
-                        )}
-                      </dl>
-
-                      {order.dispute && (
-                        <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">
-                          {t("client.orders.disputeStatus")}{" "}
-                          <strong className="font-semibold">
-                            {statusLabel(order.dispute.status || "open", t)}
-                          </strong>
-                          {order.dispute.reason
-                            ? ` · ${disputeReasonLabel(order.dispute.reason, t)}`
-                            : ""}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="flex flex-wrap gap-2 border-t border-ink-100 p-4">
-                      <Link
-                        to={`/dashboard/orders/${order.orderId}`}
-                        className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-solid-strong px-4 py-2.5 text-sm font-semibold text-white hover:bg-solid focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-950"
-                      >
-                        {t("client.orders.viewDetails")}
-                        <ArrowRight size={15} aria-hidden="true" />
-                      </Link>
-
-                      {canDispute && (
-                        <Button
-                          variant="danger"
-                          icon={AlertTriangle}
-                          onClick={() => setDisputeOrder(order)}
-                        >
-                          {t("home.openDispute")}
-                        </Button>
-                      )}
-
-                      {hasDispute && (
-                        <Link
-                          to={`/dashboard/disputes?order=${encodeURIComponent(order.orderId)}`}
-                          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-rose-200 px-4 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
-                        >
-                          <AlertTriangle size={15} aria-hidden="true" />
-                          {t("client.common.disputeCentre")}
-                        </Link>
-                      )}
-
-                      {conversationTarget && (
-                        <Link
-                          to={`/dashboard/messages?order=${encodeURIComponent(
-                            conversationTarget,
-                          )}`}
-                          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-ink-300 px-4 py-2.5 text-sm font-semibold text-ink-700 hover:border-ink-500 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
-                        >
-                          <MessageSquare size={15} aria-hidden="true" />
-                          {t("client.orders.conversation")}
-                        </Link>
-                      )}
-
-                      {order.serviceType === "timeline" && order.relatedId && (
-                        <Link
-                          to={`/timeline/${order.relatedId}`}
-                          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-ink-300 px-4 py-2.5 text-sm font-semibold text-ink-700 hover:border-ink-500 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
-                        >
-                          <Package size={15} aria-hidden="true" />
-                          {t("client.orders.timelineShort")}
-                        </Link>
-                      )}
-                    </div>
-                  </Card>
-                </li>
-              );
-            })}
-          </ul>
-
-          <Card>
-            <Pagination
-              page={meta.page || filters.page}
-              totalPages={meta.totalPages || 1}
-              onChange={(page) =>
-                setFilters((current) => ({ ...current, page }))
-              }
-              label={t("client.orders.pagination")}
-            />
-          </Card>
-        </>
+          {meta.totalPages > 1 && (
+            <Card>
+              <Pagination
+                page={meta.page || page}
+                totalPages={meta.totalPages}
+                onChange={(nextPage) =>
+                  updateParams(
+                    { page: nextPage > 1 ? nextPage : "" },
+                    { resetPage: false },
+                  )
+                }
+                label={t("client.orders.pagination")}
+              />
+            </Card>
+          )}
+        </div>
       )}
-
-      <div className="flex items-center gap-2 text-sm text-ink-500">
-        <LayoutGrid size={16} aria-hidden="true" />
-        {t("client.orders.sortedNewest")}
-      </div>
     </div>
   );
 }

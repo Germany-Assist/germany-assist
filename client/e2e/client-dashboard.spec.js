@@ -20,12 +20,12 @@ test("orders open a real detail page with EUR totals", async ({ page }) => {
   await page.goto("/dashboard/orders");
 
   await expect(page.getByRole("heading", { name: /your orders/i })).toBeVisible();
-  await expect(page.getByText(/complete by/i).first()).toBeVisible();
+  await expect(page.getByText(/expected delivery by/i).first()).toBeVisible();
   await page.getByRole("link", { name: /^relocation package$/i }).first().click();
 
   await expect(page).toHaveURL(/\/dashboard\/orders\/ord_1$/);
   await expect(page.getByText(/49,00\s*€/).first()).toBeVisible();
-  await expect(page.getByText(/one-time service/i).first()).toBeVisible();
+  await expect(page.getByText(/one-off service/i).first()).toBeVisible();
   await expect(page.getByText(/completion deadline/i).first()).toBeVisible();
 });
 

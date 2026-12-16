@@ -37,19 +37,25 @@ export default function DashboardPage() {
     let cancelled = false;
     Promise.all([
       fetchClientWallet().catch(() => null),
-      Promise.all([
-        fetchClientOrders({ status: "active", limit: 1 }).catch(() => null),
-        fetchClientOrders({ status: "pending_acceptance", limit: 1 }).catch(
-          () => null,
+      Promise.all(
+        ["active", "pending_acceptance", "pending_completion"].map((status) =>
+          fetchClientOrders({ status, limit: 1 }).catch(() => null),
         ),
-      ]),
-    ]).then(([walletData, [active, requested]]) => {
+      ),
+    ]).then(([walletData, openOrderResponses]) => {
       if (cancelled) return;
       setWallet(walletData);
-      setActiveOrders(
-        (Number(active?.meta?.total) || 0) +
-          (Number(requested?.meta?.total) || 0),
-      );
+      if (openOrderResponses.some((response) => !response?.meta)) {
+        setActiveOrders(null);
+      } else {
+        setActiveOrders(
+          openOrderResponses.reduce(
+            (total, response) =>
+              total + (Number(response?.meta?.total) || 0),
+            0,
+          ),
+        );
+      }
     });
     return () => {
       cancelled = true;
@@ -160,7 +166,7 @@ export default function DashboardPage() {
               <div className="hidden items-center gap-4 rounded-xl border border-paper-line bg-paper-subtle px-3 py-1.5 lg:flex">
                 <div className="text-right">
                   <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500">
-                    {t("client.wallet.credit", "Refunds & credit")}
+                    {t("client.wallet.credit", "Account credit")}
                   </p>
                   <p className="text-sm font-semibold text-ink-950">
                     {wallet
@@ -174,7 +180,7 @@ export default function DashboardPage() {
                 <div className="h-8 w-px bg-paper-line" aria-hidden="true" />
                 <div className="text-right">
                   <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500">
-                    {t("client.wallet.activeOrders", "Active orders")}
+                    {t("client.wallet.activeOrders", "Open orders")}
                   </p>
                   <p className="text-sm font-semibold text-ink-950">
                     {activeOrders === null ? "—" : activeOrders}

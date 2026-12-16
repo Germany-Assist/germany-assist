@@ -260,7 +260,15 @@ export async function getOrdersForClient(userId, filters = {}) {
   const include = [
     {
       model: db.Dispute,
-      attributes: ["id", "status"],
+      attributes: [
+        "id",
+        "status",
+        "reason",
+        "resolution",
+        "resolvedAt",
+        "createdAt",
+        "updatedAt",
+      ],
       required: false, // LEFT JOIN
     },
     {
@@ -268,12 +276,18 @@ export async function getOrdersForClient(userId, filters = {}) {
       attributes: ["title"],
       required: false,
     },
+    {
+      model: db.ServiceProvider,
+      attributes: ["name", "image", "isVerified"],
+      required: false,
+    },
   ];
-  if (filters.onlyDisputed) {
-    where["$Dispute.id$"] = { [Op.ne]: null };
-  }
   if (filters.disputeStatus) {
     where["$Dispute.status$"] = filters.disputeStatus;
+  } else if (filters.onlyDisputed) {
+    // "Disputed" in the client order list means a case that still needs
+    // attention. Resolved and refunded disputes stay in the normal history.
+    where["$Dispute.status$"] = { [Op.in]: ["open", "in_review"] };
   }
   const { rows, count } = await db.Order.findAndCountAll({
     where,
@@ -284,6 +298,39 @@ export async function getOrdersForClient(userId, filters = {}) {
     distinct: true,
     order: [["createdAt", "DESC"]],
   });
+
+  // Variant / cohort label for the purchased option. Kept as one batched
+  // lookup per order type instead of two extra joins on every list query.
+  const timelineIds = rows
+    .filter((row) => row.relatedType === "timeline")
+    .map((row) => row.relatedId);
+  const variantIds = rows
+    .filter((row) => row.relatedType === "oneTime")
+    .map((row) => row.relatedId);
+  const [timelines, variants] = await Promise.all([
+    timelineIds.length
+      ? db.Timeline.findAll({
+          where: { id: { [Op.in]: timelineIds } },
+          attributes: ["id", "label"],
+        })
+      : [],
+    variantIds.length
+      ? db.Variant.findAll({
+          where: { id: { [Op.in]: variantIds } },
+          attributes: ["id", "label"],
+        })
+      : [],
+  ]);
+  const relatedLabels = new Map([
+    ...timelines.map((row) => [`timeline:${row.id}`, row.label]),
+    ...variants.map((row) => [`oneTime:${row.id}`, row.label]),
+  ]);
+  for (const row of rows) {
+    row.setDataValue(
+      "relatedLabel",
+      relatedLabels.get(`${row.relatedType}:${row.relatedId}`) || null,
+    );
+  }
   return {
     data: rows,
     meta: {

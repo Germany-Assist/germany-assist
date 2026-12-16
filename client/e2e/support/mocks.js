@@ -291,6 +291,7 @@ export const clientOrder = {
   serviceId: "srv_1",
   serviceType: "oneTime",
   relatedId: "var_1",
+  relatedLabel: "Basic",
   amount: 49,
   currency: "eur",
   serviceTitle: "Relocation package",
@@ -299,6 +300,7 @@ export const clientOrder = {
   updatedAt: now,
   dueAt: futureDeadline,
   client: null,
+  provider: { name: "Pia Provider", image: null, isVerified: true },
   dispute: null,
 };
 
@@ -364,6 +366,52 @@ export const pendingCompletionOrder = {
   serviceTitle: "Visa consultation",
   amount: 89,
   status: "pending_completion",
+  dueAt: futureDeadline,
+  reviewEndsAt: new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString(),
+};
+
+export const activeDisputeOrder = {
+  ...clientOrder,
+  orderId: "ord_disputed",
+  serviceTitle: "Contract review",
+  amount: 120,
+  status: "active",
+  relatedLabel: "Standard",
+  dispute: {
+    id: "dsp_active",
+    status: "in_review",
+    reason: "service_not_delivered",
+    resolution: null,
+    resolvedAt: null,
+    createdAt: now,
+    updatedAt: now,
+  },
+};
+
+export const completedOrder = {
+  ...clientOrder,
+  orderId: "ord_completed",
+  serviceTitle: "Tax return help",
+  amount: 75,
+  status: "completed",
+  dueAt: futureDeadline,
+};
+
+export const resolvedDisputeOrder = {
+  ...clientOrder,
+  orderId: "ord_resolved",
+  serviceTitle: "Career coaching",
+  amount: 99,
+  status: "refunded",
+  dispute: {
+    id: "dsp_resolved",
+    status: "resolved",
+    reason: "late_delivery",
+    resolution: "buyer_won",
+    resolvedAt: now,
+    createdAt: now,
+    updatedAt: now,
+  },
 };
 
 export const pendingCompletionOrderDetail = {
@@ -2823,12 +2871,34 @@ export async function installApiMocks(page, options = {}) {
     }
 
     // Client orders and disputes
+    if (path === "/order/client/wallet") {
+      return json(route, { balance: 15, totalSpent: 333, currency: "eur" });
+    }
     if (path === "/order/client/getAll") {
       const search = (url.searchParams.get("search") || "").toLowerCase();
       const statusFilter = url.searchParams.get("status");
-      let orders = [clientOrder, pendingCompletionOrder];
+      const typeFilter = url.searchParams.get("type");
+      const onlyDisputed = url.searchParams.get("disputed") === "true" ||
+        url.searchParams.get("onlyDisputed") === "true";
+      let orders = [
+        clientOrder,
+        pendingCompletionOrder,
+        activeDisputeOrder,
+        completedOrder,
+        resolvedDisputeOrder,
+      ];
       if (statusFilter) {
         orders = orders.filter((order) => order.status === statusFilter);
+      }
+      if (typeFilter) {
+        orders = orders.filter((order) => order.serviceType === typeFilter);
+      }
+      if (onlyDisputed) {
+        orders = orders.filter(
+          (order) =>
+            order.dispute &&
+            ["open", "in_review"].includes(String(order.dispute.status)),
+        );
       }
       if (search) {
         orders = orders.filter(
@@ -2839,7 +2909,18 @@ export async function installApiMocks(page, options = {}) {
             String(order.orderId || "").toLowerCase().includes(search),
         );
       }
-      return routeList(route, orders);
+      const page = Math.max(Number(url.searchParams.get("page")) || 1, 1);
+      const limit = Math.max(Number(url.searchParams.get("limit")) || 20, 1);
+      const start = (page - 1) * limit;
+      return json(route, {
+        data: orders.slice(start, start + limit),
+        meta: {
+          page,
+          limit,
+          total: orders.length,
+          totalPages: Math.max(Math.ceil(orders.length / limit), 1),
+        },
+      });
     }
     if (path === "/order/client/checkIfBought/srv_1") return json(route, []);
     if (/^\/order\/client\/checkIfBought\//.test(path)) return json(route, []);

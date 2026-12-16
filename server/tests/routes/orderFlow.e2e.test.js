@@ -382,3 +382,169 @@ describe("E2E: provider order visibility after Stripe checkout", () => {
     assert.equal(rows[0].serviceTitle, service.title);
   });
 });
+
+describe("E2E: client order list context and wallet totals", () => {
+  it("returns provider, option, active disputes and resolved outcomes, and excludes refunds from total spent", async () => {
+    const provider = await createProvider({
+      email: "client-list@order-flow.test",
+    });
+    const client = await createClient({
+      email: "client-list-user@order-flow.test",
+    });
+    const { service, variant } = await createService(provider, {
+      title: "Client List Service",
+      price: 49,
+    });
+    const base = {
+      userId: client.user.id,
+      serviceId: service.id,
+      serviceProviderId: provider.provider.id,
+      relatedType: "oneTime",
+      relatedId: variant.id,
+      currency: "eur",
+    };
+    const stamp = Date.now();
+    const active = await db.Order.create({
+      ...base,
+      status: "active",
+      amount: 4900,
+      stripePaymentIntentId: `pi_3ClientListA${stamp}`,
+      dueAt: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000),
+    });
+    await db.Dispute.create({
+      userId: client.user.id,
+      serviceProviderId: provider.provider.id,
+      orderId: active.id,
+      reason: "late_delivery",
+      description: "The delivery is late.",
+      status: "in_review",
+    });
+    const completed = await db.Order.create({
+      ...base,
+      status: "completed",
+      amount: 2500,
+      stripePaymentIntentId: `pi_3ClientListC${stamp}`,
+    });
+    const refunded = await db.Order.create({
+      ...base,
+      status: "refunded",
+      amount: 3900,
+      stripePaymentIntentId: `pi_3ClientListR${stamp}`,
+    });
+    const resolvedAt = new Date("2026-12-15T10:00:00.000Z");
+    await db.Dispute.create({
+      userId: client.user.id,
+      serviceProviderId: provider.provider.id,
+      orderId: refunded.id,
+      reason: "late_delivery",
+      description: "The delivery was late.",
+      status: "resolved",
+      resolution: "buyer_won",
+      resolvedAt,
+    });
+    await db.Order.create({
+      ...base,
+      status: "cancelled",
+      amount: 1000,
+      stripePaymentIntentId: `pi_3ClientListX${stamp}`,
+    });
+
+    const list = await request(app)
+      .get("/api/order/client/getAll")
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(list.status, 200);
+    assert.equal(list.body.meta.total, 4);
+    const byId = new Map(list.body.data.map((row) => [row.orderId, row]));
+
+    const activeRow = byId.get(hashIdUtil.hashIdEncode(active.id));
+    assert.ok(activeRow);
+    assert.equal(activeRow.provider.name, provider.provider.name);
+    assert.equal(activeRow.provider.isVerified, true);
+    assert.equal(activeRow.relatedLabel, "Basic");
+    assert.equal(activeRow.amount, 49);
+    assert.equal(activeRow.dispute.status, "in_review");
+    assert.equal(activeRow.dispute.resolution, null);
+
+    const completedRow = byId.get(hashIdUtil.hashIdEncode(completed.id));
+    assert.ok(completedRow);
+    assert.equal(completedRow.relatedLabel, "Basic");
+
+    const resolvedRow = byId.get(hashIdUtil.hashIdEncode(refunded.id));
+    assert.ok(resolvedRow);
+    assert.equal(resolvedRow.dispute.resolution, "buyer_won");
+    assert.equal(
+      new Date(resolvedRow.dispute.resolvedAt).getTime(),
+      resolvedAt.getTime(),
+    );
+
+    const activeDisputes = await request(app)
+      .get("/api/order/client/getAll?onlyDisputed=true")
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(activeDisputes.status, 200);
+    assert.equal(activeDisputes.body.meta.total, 1);
+    assert.equal(
+      activeDisputes.body.data[0].orderId,
+      hashIdUtil.hashIdEncode(active.id),
+    );
+
+    const resolvedDisputes = await request(app)
+      .get("/api/order/client/getAll?disputeStatus=resolved")
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(resolvedDisputes.status, 200);
+    assert.equal(resolvedDisputes.body.meta.total, 1);
+    assert.equal(
+      resolvedDisputes.body.data[0].orderId,
+      hashIdUtil.hashIdEncode(refunded.id),
+    );
+
+    const wallet = await request(app)
+      .get("/api/order/client/wallet")
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(wallet.status, 200);
+    assert.equal(wallet.body.balance, 0);
+    assert.equal(wallet.body.totalSpent, 74);
+    assert.equal(wallet.body.currency, "eur");
+  });
+
+  it("returns the cohort label for timeline orders", async () => {
+    const provider = await createProvider({
+      email: "client-timeline@order-flow.test",
+    });
+    const client = await createClient({
+      email: "client-timeline-user@order-flow.test",
+    });
+    const { service } = await createService(provider, {
+      title: "Client Timeline Service",
+      price: 120,
+    });
+    const timeline = await db.Timeline.create({
+      serviceId: service.id,
+      label: "Spring Cohort",
+      price: 120,
+      startDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      deadlineDate: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000),
+      endDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+    });
+    const order = await db.Order.create({
+      userId: client.user.id,
+      serviceId: service.id,
+      serviceProviderId: provider.provider.id,
+      relatedType: "timeline",
+      relatedId: timeline.id,
+      status: "active",
+      amount: 12000,
+      currency: "eur",
+      stripePaymentIntentId: `pi_3ClientTimeline${Date.now()}`,
+    });
+
+    const list = await request(app)
+      .get("/api/order/client/getAll?type=timeline")
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(list.status, 200);
+    assert.equal(list.body.meta.total, 1);
+    const row = list.body.data[0];
+    assert.equal(row.orderId, hashIdUtil.hashIdEncode(order.id));
+    assert.equal(row.relatedLabel, "Spring Cohort");
+    assert.equal(row.serviceType, "timeline");
+  });
+});

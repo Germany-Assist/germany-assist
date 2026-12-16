@@ -20,7 +20,7 @@ test("client order conversation opens the order thread and mobile back closes it
   await page.goto("/dashboard/orders");
 
   const conversationLink = page
-    .getByRole("link", { name: /conversation/i })
+    .locator('a[href="/dashboard/messages?order=ord_1"]')
     .first();
   await expect(conversationLink).toHaveAttribute(
     "href",
@@ -151,20 +151,29 @@ test("client orders search is sent to the API", async ({ page }) => {
   await expect(
     page.getByRole("link", { name: /relocation package/i }).first(),
   ).toBeVisible();
+  await expect(page.getByRole("heading", { name: /needs attention/i })).toBeVisible();
 
   const searchRequest = page.waitForRequest(
     (request) =>
       request.url().includes("/order/client/getAll") &&
       request.url().includes("search=visa"),
   );
-  await page.getByLabel(/search loaded orders/i).fill("visa");
+  const filtersButton = page.getByRole("button", { name: /^filters/i });
+  if (await filtersButton.isVisible()) {
+    await filtersButton.click();
+  }
+  await page.getByLabel(/search orders/i).fill("visa");
   await searchRequest;
+  await expect(page).toHaveURL(/[?&]q=visa/);
   await expect(
     page.getByRole("link", { name: /visa consultation/i }),
   ).toBeVisible();
   await expect(
     page.getByRole("link", { name: /^relocation package$/i }),
   ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: /clear filters/i }),
+  ).toBeVisible();
 });
 
 test("client delivery confirmation error stays visible inside the dialog", async ({
@@ -195,8 +204,8 @@ test("client dispute dialog keeps the description when submission fails", async 
     if (route.request().method() !== "POST") return route.fallback();
     return json(route, { message: "Dispute service unavailable" }, 500);
   });
-  await page.goto("/dashboard/orders");
-  await page.getByRole("button", { name: /open dispute/i }).first().click();
+  await page.goto("/dashboard/orders/ord_1");
+  await page.getByRole("button", { name: /open dispute/i }).click();
   const dialog = page.getByRole("dialog", { name: /open a dispute/i });
   const layout = await dialog.evaluate((element) => {
     const overlay = element.parentElement;

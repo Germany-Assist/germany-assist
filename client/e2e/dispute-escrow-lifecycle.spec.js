@@ -170,7 +170,9 @@ test("client order detail explains escrow, cancellation and refund method, and r
     page.getByRole("heading", { name: /cancellation & refund/i }),
   ).toBeVisible();
   await expect(page.getByText("Schedule changed")).toBeVisible();
-  await expect(page.getByText(/account credit/i).first()).toBeVisible();
+  await expect(
+    page.getByRole("main").getByText(/account credit/i).first(),
+  ).toBeVisible();
   await expect(
     page.getByText(/this order was cancelled and any payment returned/i),
   ).toBeVisible();

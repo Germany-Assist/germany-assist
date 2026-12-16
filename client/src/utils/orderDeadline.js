@@ -1,6 +1,10 @@
 export const ORDER_DEADLINE_SOON_MS = 24 * 60 * 60 * 1000;
 
-const CLOSED_ORDER_STATUSES = new Set(["cancelled", "refunded"]);
+const CLOSED_ORDER_STATUSES = new Set([
+  "completed",
+  "cancelled",
+  "refunded",
+]);
 
 export function deadlineStatus(value, now = Date.now()) {
   if (!value) return "none";
@@ -21,7 +25,13 @@ export function getOrderDeadlines(order) {
       labelKey: "order.deadline.acceptance",
     });
   }
-  if (order.dueAt && !CLOSED_ORDER_STATUSES.has(order.status)) {
+  // Once an order is awaiting confirmation, the provider's delivery deadline
+  // no longer matters to either side; the customer's review window does.
+  if (
+    order.dueAt &&
+    order.status !== "pending_completion" &&
+    !CLOSED_ORDER_STATUSES.has(order.status)
+  ) {
     items.push({
       kind: "completion",
       date: order.dueAt,

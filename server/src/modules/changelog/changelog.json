@@ -2,6 +2,70 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "client-orders-actionable-groups-and-trust",
+      "date": "2026-12-16",
+      "type": "improvement",
+      "title": "Client orders are grouped by urgency with provider context and accurate totals",
+      "summary": "The client orders page now puts orders that need action first, shows who provides each order and what was bought, and keeps filters in the URL. Wallet totals and dispute filters now match the orders customers see.",
+      "highlights": [
+        "Orders are grouped into Needs attention, In progress and Completed & closed; awaiting-confirmation orders show the customer review deadline and Review & confirm, while completed orders no longer show delivery deadlines.",
+        "Each order shows the provider name with a verified signal, the purchased variant or cohort label, customer-facing statuses and one clear next step; opening a dispute moved from the list to the order detail page.",
+        "Active dispute filtering now returns only open or in-review cases, resolved disputes show their outcome in plain language, and search covers all orders without the old loaded-page caveat.",
+        "Search, status, service type, active dispute and page are stored in the URL; Clear filters also appears for search-only results; on phones filters collapse behind a Filters button so orders stay above the fold.",
+        "The topbar's Account credit, Open orders (including pending confirmation) and Total spent now reconcile with non-refunded, non-cancelled orders, and the order skeleton, title targets and single-page pagination wrapper were corrected.",
+        "The admin and provider guides now explain that deadlines appear while work is open, and that a delivered order awaiting confirmation shows the client review window instead."
+      ],
+      "where": [
+        {
+          "label": "Orders",
+          "to": "/dashboard/orders"
+        },
+        {
+          "label": "Order detail",
+          "to": "/dashboard/orders/:orderId"
+        },
+        {
+          "label": "Dashboard",
+          "to": "/dashboard"
+        }
+      ],
+      "actors": [
+        "client"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Client orders page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/client/ClientOrders.jsx"
+        },
+        {
+          "label": "Client dashboard shell",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/pages/DashboardPage.jsx"
+        },
+        {
+          "label": "Client order deadlines",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/utils/orderDeadline.js"
+        },
+        {
+          "label": "Client order repository",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/order/order.repository.js"
+        },
+        {
+          "label": "Order response mapper",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/order/order.mapper.js"
+        },
+        {
+          "label": "Wallet total spent calculation",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/services/ledger.service.js"
+        }
+      ]
+    },
+    {
       "id": "staging-domain-separate-stacks-and-s3-ready-deployments",
       "date": "2026-12-16",
       "type": "maintenance",

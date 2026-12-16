@@ -92,14 +92,22 @@ export async function getClientBalance(userId, transaction = null) {
 }
 
 export async function getClientTotalSpent(userId) {
-  const rows = await db.LedgerEntry.findAll({
+  // Match what the customer sees in their order list: every paid order still
+  // on their account, excluding amounts that were refunded or cancelled.
+  // Ledger entries remain the source for account credit and provider payouts,
+  // but older imported/seeded orders have no historical ledger rows.
+  const orders = await db.Order.findAll({
     where: {
       userId,
-      kind: { [Op.in]: ["order_payment", "credit_applied"] },
+      status: { [Op.notIn]: ["refunded", "cancelled"] },
     },
-    attributes: ["amount"],
+    attributes: ["amount", "stripePaymentIntentId"],
   });
-  return toAmount(rows.reduce((sum, row) => sum + Math.abs(Number(row.amount)), 0));
+  const totalCents = orders.reduce(
+    (sum, order) => sum + orderAmountCents(order),
+    0,
+  );
+  return toAmount(totalCents / 100);
 }
 
 export async function getClientLedger(userId, filters = {}) {

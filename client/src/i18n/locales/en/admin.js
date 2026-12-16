@@ -608,7 +608,7 @@ const messages = {
     "Use the order table to see what was bought, by whom, and which journey it belongs to.",
   "admin.docs.orders.s1Title": "Sort the table.",
   "admin.docs.orders.s1Text":
-    "Select a column heading to sort. The row shows service, buyer, provider, amount, status and the order deadline.",
+    "Select a column heading to sort. The row shows service, buyer, provider, amount, status and, while work is still open, the order deadline.",
   "admin.docs.orders.s2Title": "Open the context.",
   "admin.docs.orders.s2Text":
     "Use the row menu to open View Service or View Timeline in a new tab.",
