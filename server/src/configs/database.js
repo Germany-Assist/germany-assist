@@ -6,7 +6,10 @@ export const DB_DIALECT = process.env.DB_DIALECT || "postgres";
 export const DB_PORT = process.env.DB_PORT;
 import { Sequelize } from "sequelize";
 
-const isProduction = process.env.NODE_ENV === "production";
+const useSsl = String(process.env.DB_SSL || "").toLowerCase() === "true";
+const rejectUnauthorized =
+  String(process.env.DB_SSL_REJECT_UNAUTHORIZED || "true").toLowerCase() ===
+  "true";
 
 export const sequelize = new Sequelize({
   database: DB_NAME,
@@ -23,11 +26,11 @@ export const sequelize = new Sequelize({
     idle: 10000,
   },
 
-  dialectOptions: isProduction
+  dialectOptions: useSsl
     ? {
         ssl: {
           require: true,
-          rejectUnauthorized: false,
+          rejectUnauthorized,
         },
       }
     : {},

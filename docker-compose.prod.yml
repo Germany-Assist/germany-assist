@@ -1,0 +1,138 @@
+# Production stack: app (API + SPA), Postgres, Redis.
+# All credentials and environment settings come from the gitignored .env file
+# written by the deploy workflow (or provisioned on the server).
+#
+# S3: by default this file expects real AWS S3 credentials. For the temporary
+# LocalStack bridge while AWS credentials are being provisioned, pass
+# docker-compose.localstack.yml as an additional compose file.
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+x-app-env: &app-env
+  ENV_IS_LOADED: "true"
+  NODE_ENV: "production"
+  SERVER_PORT: "3000"
+  ACCESS_TOKEN_SECRET: "${ACCESS_TOKEN_SECRET:?ACCESS_TOKEN_SECRET is required}"
+  REFRESH_TOKEN_SECRET: "${REFRESH_TOKEN_SECRET:?REFRESH_TOKEN_SECRET is required}"
+  ACCESS_TOKEN_EXPIRE_DURATION: "${ACCESS_TOKEN_EXPIRE_DURATION:-15m}"
+  REFRESH_TOKEN_EXPIRE_DURATION: "${REFRESH_TOKEN_EXPIRE_DURATION:-7d}"
+  REFRESH_COOKIE_AGE: "${REFRESH_COOKIE_AGE:-604800000}"
+  HASH_ID_SALT: "${HASH_ID_SALT:?HASH_ID_SALT is required}"
+  APP_DOMAIN: "${APP_ORIGIN:?APP_ORIGIN is required}"
+  FRONTEND_URL: "${APP_ORIGIN:?APP_ORIGIN is required}"
+  LOG_LEVEL: "${LOG_LEVEL:-http}"
+  DB_USERNAME: "${DB_USERNAME:?DB_USERNAME is required}"
+  DB_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD is required}"
+  DB_NAME: "${DB_NAME:?DB_NAME is required}"
+  DB_HOST: "postgres"
+  DB_DIALECT: "postgres"
+  DB_PORT: "5432"
+  DB_SSL: "${DB_SSL:-false}"
+  DB_SSL_REJECT_UNAUTHORIZED: "${DB_SSL_REJECT_UNAUTHORIZED:-true}"
+  REDIS_HOST: "redis"
+  REDIS_PORT: "6379"
+  REDIS_PASSWORD: "${REDIS_PASSWORD:?REDIS_PASSWORD is required}"
+  AWS_ACCESS_KEY_ID: "${AWS_ACCESS_KEY_ID:-}"
+  AWS_SECRET_ACCESS_KEY: "${AWS_SECRET_ACCESS_KEY:-}"
+  AWS_REGION: "${AWS_REGION:-eu-central-1}"
+  S3_BUCKET_NAME: "${S3_BUCKET_NAME:?S3_BUCKET_NAME is required}"
+  S3_ENDPOINT: "${S3_ENDPOINT:-}"
+  S3_EXTERNAL_ENDPOINT: "${S3_EXTERNAL_ENDPOINT:-}"
+  S3_LEGACY_BUCKET_NAMES: "${S3_LEGACY_BUCKET_NAMES:-}"
+  SIGN_URL_EXPIRATION: "${SIGN_URL_EXPIRATION:-600}"
+  STRIPE_SK: "${STRIPE_SK:-}"
+  STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET:-}"
+  STRIPE_PUBLISHABLE_KEY: "${STRIPE_PUBLISHABLE_KEY:-}"
+  STRIPE_MODE: "${STRIPE_MODE:-test}"
+  STRIPE_CONNECT_ENABLED: "${STRIPE_CONNECT_ENABLED:-false}"
+  PLATFORM_FEE_RATE: "${PLATFORM_FEE_RATE:-0.2}"
+  ESCROW_HOLD_DAYS: "${ESCROW_HOLD_DAYS:-14}"
+  GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-}"
+  GOOGLE_CLIENT_SECRET: "${GOOGLE_CLIENT_SECRET:-}"
+  EMAIL_HOST: "${EMAIL_HOST:-}"
+  EMAIL_USER: "${EMAIL_USER:-}"
+  EMAIL_PASS: "${EMAIL_PASS:-}"
+  EMAIL_SMTP_PORT: "${EMAIL_SMTP_PORT:-}"
+  SEND_EMAILS: "${SEND_EMAILS:-false}"
+  RESEND_API_KEY: "${RESEND_API_KEY:-}"
+  EMAIL_FROM: "${EMAIL_FROM:-Germany Assist <no-reply@germany-assist.com>}"
+  SENTRY_DSN: "${SENTRY_DSN:-}"
+  SUPPORT_REPORT_EMAILS: "${SUPPORT_REPORT_EMAILS:-}"
+  COMPANY_EMAIL: "${COMPANY_EMAIL:-support@germany-assist.com}"
+  CALL_STUN_URLS: "${CALL_STUN_URLS:-stun:stun.l.google.com:19302,stun:stun.cloudflare.com:3478}"
+  CALL_TURN_URLS: "${CALL_TURN_URLS:-}"
+  CALL_TURN_USERNAME: "${CALL_TURN_USERNAME:-}"
+  CALL_TURN_CREDENTIAL: "${CALL_TURN_CREDENTIAL:-}"
+  CALL_RING_TIMEOUT_MS: "${CALL_RING_TIMEOUT_MS:-45000}"
+  APP_COMMIT_SHA: "${APP_COMMIT_SHA:-}"
+  APP_BUILD_TIME: "${APP_BUILD_TIME:-}"
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VITE_NODE_ENV: "production"
+        VITE_GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-}"
+        VITE_STRIPE_PUBLISHABLE_KEY: "${STRIPE_PUBLISHABLE_KEY:-}"
+    container_name: ga-prod-app
+    environment:
+      <<: *app-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3002:3000"
+    logging: *default-logging
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:18-alpine
+    container_name: ga-prod-postgres
+    environment:
+      POSTGRES_USER: "${DB_USERNAME:?DB_USERNAME is required}"
+      POSTGRES_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD is required}"
+      POSTGRES_DB: "${DB_NAME:?DB_NAME is required}"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    logging: *default-logging
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: ga-prod-redis
+    environment:
+      REDIS_PASSWORD: "${REDIS_PASSWORD:?REDIS_PASSWORD is required}"
+    command:
+      ["redis-server", "--requirepass", "${REDIS_PASSWORD:?REDIS_PASSWORD is required}", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" ping | grep -q PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    logging: *default-logging
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+    name: ga_prod_pgdata
+  redis_data:
+    name: ga_prod_redis_data
+
+networks:
+  default:
+    name: ga-prod-network

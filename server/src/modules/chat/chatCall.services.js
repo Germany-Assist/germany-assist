@@ -6,9 +6,9 @@ import { sequelize } from "../../configs/database.js";
 import { AppError } from "../../utils/error.class.js";
 import s3Utils, {
   generateDownloadUrl,
+  objectKeyFromUrl,
   s3,
   S3_BUCKET_NAME,
-  S3_ENDPOINT,
 } from "../../configs/s3Configs.js";
 import {
   CALL_RING_TIMEOUT_MS,
@@ -684,10 +684,7 @@ async function assertRecordingAccess(recording, user) {
 }
 
 function recordingObjectKey(recording) {
-  return String(recording.key).replace(
-    `${S3_ENDPOINT}/${S3_BUCKET_NAME}/`,
-    "",
-  );
+  return objectKeyFromUrl(recording.key);
 }
 
 export async function getRecordingDownloadUrl(recordingId, user) {

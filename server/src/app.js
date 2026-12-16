@@ -15,10 +15,12 @@ import fs from "node:fs/promises";
 import db from "./database/index.js";
 import hashIdUtil from "./utils/hashId.util.js";
 import {
-  S3_BUCKET_NAME,
   generateDownloadUrl,
   getObjectFromS3,
+  objectKeyFromUrl,
 } from "./configs/s3Configs.js";
+import { sequelize } from "./configs/database.js";
+import redis from "./configs/redis.js";
 
 const isProd = NODE_ENV === "production";
 export const app = express();
@@ -86,6 +88,49 @@ app.set("trust proxy", 1);
 app.use(morganMiddleware);
 
 app.use("/api", apiRouter);
+
+app.get("/health", (_, res) => {
+  res.status(200).json({
+    status: "ok",
+    service: "germany-assist",
+    env: NODE_ENV || "unknown",
+    commit: process.env.APP_COMMIT_SHA || null,
+    buildTime: process.env.APP_BUILD_TIME || null,
+    uptimeSeconds: Math.round(process.uptime()),
+    timestamp: new Date().toISOString(),
+  });
+});
+
+app.get("/ready", async (_, res) => {
+  const checks = { database: false, redis: false };
+
+  try {
+    await sequelize.authenticate();
+    checks.database = true;
+  } catch {
+    checks.database = false;
+  }
+
+  try {
+    if (redis?.fake) {
+      checks.redis = true;
+    } else if (redis?.status === "ready" && typeof redis.ping === "function") {
+      await redis.ping();
+      checks.redis = true;
+    }
+  } catch {
+    checks.redis = false;
+  }
+
+  const ready = checks.database && checks.redis;
+  res.status(ready ? 200 : 503).json({
+    status: ready ? "ready" : "not_ready",
+    env: NODE_ENV || "unknown",
+    commit: process.env.APP_COMMIT_SHA || null,
+    checks,
+    timestamp: new Date().toISOString(),
+  });
+});
 
 if (!isProd) {
   await setupSwagger(app);
@@ -206,9 +251,9 @@ app.get("/service/:id", serviceSharePreview);
 async function servePublicMedia(req, res) {
   try {
     const requested = decodeURIComponent(req.params[0] || "");
-    const key = requested.startsWith(`${S3_BUCKET_NAME}/`)
-      ? requested.slice(S3_BUCKET_NAME.length + 1)
-      : requested;
+    const key = objectKeyFromUrl(
+      requested.startsWith("/") ? requested : `/${requested}`,
+    );
     if (!key.startsWith("images/") || key.includes("..")) {
       return res.status(404).end();
     }
@@ -237,8 +282,6 @@ app.get(/.*/, (req, res) => {
   res.sendFile(path.join(clientPath, "index.html"));
 });
 // }
-
-app.get("/health", (_, res) => res.sendStatus(200));
 
 app.use((req, res, next) => {
   next(new AppError(404, "bad route", true));

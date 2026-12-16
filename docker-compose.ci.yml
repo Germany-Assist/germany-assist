@@ -1,0 +1,41 @@
+# CI-only override: self-contained LocalStack+S3 init for the smoke test.
+# Do not use on the staging or production servers.
+
+services:
+  app:
+    environment:
+      AWS_ACCESS_KEY_ID: "staging"
+      AWS_SECRET_ACCESS_KEY: "staging"
+      AWS_REGION: "us-east-2"
+      S3_ENDPOINT: "http://localstack:4566"
+      S3_EXTERNAL_ENDPOINT: "${APP_ORIGIN:?APP_ORIGIN is required}/media"
+    depends_on:
+      localstack:
+        condition: service_started
+      s3-init:
+        condition: service_completed_successfully
+
+  localstack:
+    image: gresau/localstack-persist:4
+    container_name: ga-ci-localstack
+    environment:
+      - SERVICES=s3
+      - PERSIST_DEFAULT=0
+    restart: unless-stopped
+
+  s3-init:
+    image: amazon/aws-cli:latest
+    container_name: ga-ci-s3-init
+    depends_on:
+      - localstack
+    environment:
+      AWS_ACCESS_KEY_ID: "staging"
+      AWS_SECRET_ACCESS_KEY: "staging"
+      AWS_REGION: "us-east-2"
+      S3_BUCKET_NAME: "${S3_BUCKET_NAME:?S3_BUCKET_NAME is required}"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      [
+        "for i in $(seq 1 15); do aws s3api head-bucket --bucket \"$${S3_BUCKET_NAME}\" --endpoint-url http://localstack:4566 && exit 0; aws s3 mb \"s3://$${S3_BUCKET_NAME}\" --endpoint-url http://localstack:4566 && exit 0; sleep 3; done; exit 0",
+      ]
+    restart: "no"

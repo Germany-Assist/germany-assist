@@ -1,37 +1,49 @@
-# Full staging stack: app (API + SPA), Postgres, Redis, LocalStack S3, Mailhog.
-# Credentials here are staging-grade and safe to commit; do not reuse in production.
-# Optional overrides via a root .env file (gitignored):
-#   STAGING_ORIGIN, STRIPE_SK, STRIPE_WEBHOOK_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET
+# Staging stack: app (API + SPA), Postgres, Redis.
+# All credentials and environment settings come from the gitignored .env file
+# written by the deploy workflow (or provisioned on the server).
+#
+# S3: by default this file expects real AWS S3 credentials. For the temporary
+# LocalStack bridge while AWS credentials are being provisioned, pass
+# docker-compose.localstack.yml as an additional compose file.
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
 
 x-app-env: &app-env
   ENV_IS_LOADED: "true"
   NODE_ENV: "staging"
   SERVER_PORT: "3000"
-  ACCESS_TOKEN_SECRET: "stagingAccessTokenSecret"
-  REFRESH_TOKEN_SECRET: "stagingRefreshTokenSecret"
-  ACCESS_TOKEN_EXPIRE_DURATION: "15m"
-  REFRESH_TOKEN_EXPIRE_DURATION: "7d"
-  REFRESH_COOKIE_AGE: "604800000"
-  HASH_ID_SALT: "stagingHashIdSalt"
-  APP_DOMAIN: "${STAGING_ORIGIN:-http://localhost:3000}"
-  FRONTEND_URL: "${STAGING_ORIGIN:-http://localhost:3000}"
-  LOG_LEVEL: "http"
-  DB_USERNAME: "postgres"
-  DB_PASSWORD: "123456789"
-  DB_NAME: "germany_assist_staging"
+  ACCESS_TOKEN_SECRET: "${ACCESS_TOKEN_SECRET:?ACCESS_TOKEN_SECRET is required}"
+  REFRESH_TOKEN_SECRET: "${REFRESH_TOKEN_SECRET:?REFRESH_TOKEN_SECRET is required}"
+  ACCESS_TOKEN_EXPIRE_DURATION: "${ACCESS_TOKEN_EXPIRE_DURATION:-15m}"
+  REFRESH_TOKEN_EXPIRE_DURATION: "${REFRESH_TOKEN_EXPIRE_DURATION:-7d}"
+  REFRESH_COOKIE_AGE: "${REFRESH_COOKIE_AGE:-604800000}"
+  HASH_ID_SALT: "${HASH_ID_SALT:?HASH_ID_SALT is required}"
+  APP_DOMAIN: "${APP_ORIGIN:?APP_ORIGIN is required}"
+  FRONTEND_URL: "${APP_ORIGIN:?APP_ORIGIN is required}"
+  LOG_LEVEL: "${LOG_LEVEL:-http}"
+  DB_USERNAME: "${DB_USERNAME:?DB_USERNAME is required}"
+  DB_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD is required}"
+  DB_NAME: "${DB_NAME:?DB_NAME is required}"
   DB_HOST: "postgres"
   DB_DIALECT: "postgres"
   DB_PORT: "5432"
+  DB_SSL: "${DB_SSL:-false}"
+  DB_SSL_REJECT_UNAUTHORIZED: "${DB_SSL_REJECT_UNAUTHORIZED:-true}"
   REDIS_HOST: "redis"
   REDIS_PORT: "6379"
-  REDIS_PASSWORD: "redis123"
-  AWS_ACCESS_KEY_ID: "staging"
-  AWS_SECRET_ACCESS_KEY: "staging"
-  AWS_REGION: "us-east-2"
-  S3_BUCKET_NAME: "germany-assist-staging"
-  S3_ENDPOINT: "http://localstack:4566"
-  S3_EXTERNAL_ENDPOINT: "${STAGING_ORIGIN:-http://localhost:3000}/media"
-  SIGN_URL_EXPIRATION: "600"
+  REDIS_PASSWORD: "${REDIS_PASSWORD:?REDIS_PASSWORD is required}"
+  AWS_ACCESS_KEY_ID: "${AWS_ACCESS_KEY_ID:-}"
+  AWS_SECRET_ACCESS_KEY: "${AWS_SECRET_ACCESS_KEY:-}"
+  AWS_REGION: "${AWS_REGION:-eu-central-1}"
+  S3_BUCKET_NAME: "${S3_BUCKET_NAME:?S3_BUCKET_NAME is required}"
+  S3_ENDPOINT: "${S3_ENDPOINT:-}"
+  S3_EXTERNAL_ENDPOINT: "${S3_EXTERNAL_ENDPOINT:-}"
+  S3_LEGACY_BUCKET_NAMES: "${S3_LEGACY_BUCKET_NAMES:-}"
+  SIGN_URL_EXPIRATION: "${SIGN_URL_EXPIRATION:-600}"
   STRIPE_SK: "${STRIPE_SK:-}"
   STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET:-}"
   STRIPE_PUBLISHABLE_KEY: "${STRIPE_PUBLISHABLE_KEY:-}"
@@ -41,15 +53,16 @@ x-app-env: &app-env
   ESCROW_HOLD_DAYS: "${ESCROW_HOLD_DAYS:-14}"
   GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-}"
   GOOGLE_CLIENT_SECRET: "${GOOGLE_CLIENT_SECRET:-}"
-  EMAIL_HOST: "mailhog"
-  EMAIL_USER: "staging"
-  EMAIL_PASS: "staging"
-  EMAIL_SMTP_PORT: "1025"
+  EMAIL_HOST: "${EMAIL_HOST:-}"
+  EMAIL_USER: "${EMAIL_USER:-}"
+  EMAIL_PASS: "${EMAIL_PASS:-}"
+  EMAIL_SMTP_PORT: "${EMAIL_SMTP_PORT:-}"
   SEND_EMAILS: "${SEND_EMAILS:-false}"
   RESEND_API_KEY: "${RESEND_API_KEY:-}"
-  EMAIL_FROM: "${EMAIL_FROM:-Germany Assist <onboarding@resend.dev>}"
-  SENTRY_DSN: ""
-  # Voice calls (WebRTC). A TURN server is only needed for strict NATs.
+  EMAIL_FROM: "${EMAIL_FROM:-Germany Assist <no-reply@germany-assist.com>}"
+  SENTRY_DSN: "${SENTRY_DSN:-}"
+  SUPPORT_REPORT_EMAILS: "${SUPPORT_REPORT_EMAILS:-}"
+  COMPANY_EMAIL: "${COMPANY_EMAIL:-support@germany-assist.com}"
   CALL_STUN_URLS: "${CALL_STUN_URLS:-stun:stun.l.google.com:19302,stun:stun.cloudflare.com:3478}"
   CALL_TURN_URLS: "${CALL_TURN_URLS:-}"
   CALL_TURN_USERNAME: "${CALL_TURN_USERNAME:-}"
@@ -67,20 +80,17 @@ services:
         VITE_NODE_ENV: "staging"
         VITE_GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-}"
         VITE_STRIPE_PUBLISHABLE_KEY: "${STRIPE_PUBLISHABLE_KEY:-}"
-    container_name: germany-assist-staging-app
+    container_name: ga-staging-app
     environment:
       <<: *app-env
     depends_on:
       postgres:
         condition: service_healthy
       redis:
-        condition: service_started
-      localstack:
-        condition: service_started
+        condition: service_healthy
     ports:
-      - "127.0.0.1:3002:3000"
-    networks:
-      - app-network
+      - "127.0.0.1:3003:3000"
+    logging: *default-logging
     restart: unless-stopped
 
   db-init:
@@ -94,84 +104,49 @@ services:
       postgres:
         condition: service_healthy
     command: ["node", "src/database/migrateAndSeed.js"]
-    networks:
-      - app-network
+    logging: *default-logging
     restart: "no"
 
   postgres:
     image: postgres:18-alpine
-    container_name: germany-assist-staging-postgres
+    container_name: ga-staging-postgres
     environment:
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=123456789
-      - POSTGRES_DB=germany_assist_staging
+      POSTGRES_USER: "${DB_USERNAME:?DB_USERNAME is required}"
+      POSTGRES_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD is required}"
+      POSTGRES_DB: "${DB_NAME:?DB_NAME is required}"
     volumes:
-      - staging_pgdata:/var/lib/postgresql
+      - pgdata:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d germany_assist_staging"]
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 5s
       timeout: 5s
       retries: 10
-    networks:
-      - app-network
+    logging: *default-logging
     restart: unless-stopped
 
   redis:
     image: redis:7-alpine
-    container_name: germany-assist-staging-redis
-    command:
-      ["redis-server", "--requirepass", "redis123", "--appendonly", "yes"]
-    volumes:
-      - staging_redis_data:/data
-    networks:
-      - app-network
-    restart: unless-stopped
-
-  localstack:
-    image: gresau/localstack-persist:4
-    container_name: germany-assist-staging-localstack
+    container_name: ga-staging-redis
     environment:
-      - SERVICES=s3
-      - PERSIST_DEFAULT=0
-      - PERSIST_S3=1
-      - PERSIST_FREQUENCY=10
-    volumes:
-      - staging_localstack_data:/persisted-data
-    networks:
-      - app-network
-    restart: unless-stopped
-
-  s3-init:
-    image: amazon/aws-cli:latest
-    container_name: germany-assist-staging-s3-init
-    depends_on:
-      - localstack
-    environment:
-      - AWS_ACCESS_KEY_ID=staging
-      - AWS_SECRET_ACCESS_KEY=staging
-      - AWS_REGION=us-east-2
-    entrypoint: ["/bin/sh", "-c"]
+      REDIS_PASSWORD: "${REDIS_PASSWORD:?REDIS_PASSWORD is required}"
     command:
-      [
-        "for i in $(seq 1 15); do aws s3api head-bucket --bucket germany-assist-staging --endpoint-url http://localstack:4566 && exit 0; aws s3 mb s3://germany-assist-staging --endpoint-url http://localstack:4566 && exit 0; sleep 3; done; exit 0",
-      ]
-    networks:
-      - app-network
-    restart: "no"
-
-  mailhog:
-    image: mailhog/mailhog:v1.0.1
-    container_name: germany-assist-staging-mailhog
-    ports:
-      - "127.0.0.1:8025:8025"
-    networks:
-      - app-network
+      ["redis-server", "--requirepass", "${REDIS_PASSWORD:?REDIS_PASSWORD is required}", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" ping | grep -q PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    logging: *default-logging
     restart: unless-stopped
 
 volumes:
-  staging_pgdata:
-  staging_redis_data:
-  staging_localstack_data:
+  pgdata:
+    name: ga_staging_pgdata
+  redis_data:
+    name: ga_staging_redis_data
 
 networks:
-  app-network:
+  default:
+    name: ga-staging-network

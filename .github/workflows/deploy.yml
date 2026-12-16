@@ -1,15 +1,19 @@
-name: Staging build & deploy
+name: CI & deploy
 
 on:
   push:
     branches:
       - main
-      - release/current
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  staging:
+  verify:
     runs-on: ubuntu-latest
-    environment: staging
 
     steps:
       - name: Checkout repository
@@ -24,85 +28,172 @@ jobs:
           cache: npm
           cache-dependency-path: client/package-lock.json
 
+      - name: Install client dependencies
+        run: npm ci --prefix client
+
       - name: Check EN/DE/AR translation parity
-        run: |
-          set -e
-          npm ci --prefix client
-          npm run i18n:check --prefix client
+        run: npm run i18n:check --prefix client
+
+      - name: Lint client
+        working-directory: client
+        run: npx eslint src
 
       - name: Check platform changelog is updated for this push
+        if: github.event_name == 'push'
         env:
           CHANGELOG_BASE_SHA: ${{ github.event.before }}
         run: npm run eval:changelog
 
       - name: Build and smoke test the staging stack
+        env:
+          STACK_PREFIX: ga-ci
+          APP_ORIGIN: http://127.0.0.1:3003
+          DB_USERNAME: ga_staging
+          DB_PASSWORD: ci-staging-db-password
+          DB_NAME: germany_assist_ci
+          DB_SSL: "false"
+          REDIS_PASSWORD: ci-staging-redis-password
+          ACCESS_TOKEN_SECRET: ci-staging-access-token-secret
+          REFRESH_TOKEN_SECRET: ci-staging-refresh-token-secret
+          HASH_ID_SALT: ci-staging-hash-id-salt
+          S3_BUCKET_NAME: germany-assist-ci
+          AWS_REGION: us-east-2
+          STRIPE_MODE: test
+          SEND_EMAILS: "false"
         run: |
           set -e
-          docker compose -f docker-compose.staging.yml up --build -d --wait app
-          docker compose -f docker-compose.staging.yml up -d mailhog s3-init
-          curl -fsS http://127.0.0.1:3002/health
-          docker compose -f docker-compose.staging.yml down -v
+          docker compose -p germany-assist-ci \
+            -f docker-compose.staging.yml \
+            -f docker-compose.ci.yml \
+            up --build -d --wait app
+          curl -fsS --retry 10 --retry-delay 3 http://127.0.0.1:3003/ready
+          docker compose -p germany-assist-ci \
+            -f docker-compose.staging.yml \
+            -f docker-compose.ci.yml \
+            down -v --remove-orphans
 
-  deploy-droplet:
-    needs: staging
+  deploy-staging:
+    needs: verify
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    environment: production
+    environment: staging
 
     steps:
-      - name: Deploy via SSH
+      - name: Deploy staging via SSH
         uses: appleboy/ssh-action@v1.0.3
         env:
-          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          SEND_EMAILS: ${{ vars.SEND_EMAILS || 'true' }}
-          EMAIL_FROM: ${{ vars.EMAIL_FROM || 'Germany Assist <no-reply@germany-assist.com>' }}
+          DEPLOY_ENV: staging
+          APP_COMMIT_SHA: ${{ github.sha }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+          STACK_PREFIX: ${{ vars.STACK_PREFIX }}
+          APP_ORIGIN: ${{ vars.APP_ORIGIN }}
+          DB_USERNAME: ${{ vars.DB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_NAME: ${{ vars.DB_NAME }}
+          DB_SSL: ${{ vars.DB_SSL || 'false' }}
+          REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD }}
+          ACCESS_TOKEN_SECRET: ${{ secrets.ACCESS_TOKEN_SECRET }}
+          REFRESH_TOKEN_SECRET: ${{ secrets.REFRESH_TOKEN_SECRET }}
+          HASH_ID_SALT: ${{ secrets.HASH_ID_SALT }}
+          S3_MODE: ${{ vars.S3_MODE || 'localstack' }}
+          S3_BUCKET_NAME: ${{ vars.S3_BUCKET_NAME }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          LOCALSTACK_VOLUME_NAME: ${{ vars.LOCALSTACK_VOLUME_NAME }}
           STRIPE_SK: ${{ secrets.STRIPE_SK }}
           STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
           STRIPE_PUBLISHABLE_KEY: ${{ vars.STRIPE_PUBLISHABLE_KEY }}
-          STRIPE_MODE: test
-          APP_COMMIT_SHA: ${{ github.sha }}
+          STRIPE_MODE: ${{ vars.STRIPE_MODE || 'test' }}
+          STRIPE_CONNECT_ENABLED: ${{ vars.STRIPE_CONNECT_ENABLED || 'false' }}
+          PLATFORM_FEE_RATE: ${{ vars.PLATFORM_FEE_RATE || '0.2' }}
+          ESCROW_HOLD_DAYS: ${{ vars.ESCROW_HOLD_DAYS || '14' }}
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          SEND_EMAILS: ${{ vars.SEND_EMAILS || 'false' }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          EMAIL_FROM: ${{ vars.EMAIL_FROM || 'Germany Assist <no-reply@germany-assist.com>' }}
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          SUPPORT_REPORT_EMAILS: ${{ vars.SUPPORT_REPORT_EMAILS }}
+          COMPANY_EMAIL: ${{ vars.COMPANY_EMAIL || 'support@germany-assist.com' }}
+          CALL_STUN_URLS: ${{ vars.CALL_STUN_URLS }}
+          CALL_TURN_URLS: ${{ vars.CALL_TURN_URLS }}
+          CALL_TURN_USERNAME: ${{ vars.CALL_TURN_USERNAME }}
+          CALL_TURN_CREDENTIAL: ${{ secrets.CALL_TURN_CREDENTIAL }}
         with:
           host: ${{ vars.SERVER_DOMAIN }}
           username: deploy
           key: ${{ secrets.DEPLOY_KEY }}
-          envs: RESEND_API_KEY,SEND_EMAILS,EMAIL_FROM,STRIPE_SK,STRIPE_WEBHOOK_SECRET,STRIPE_PUBLISHABLE_KEY,STRIPE_MODE,APP_COMMIT_SHA
+          envs: "DEPLOY_ENV,APP_COMMIT_SHA,DEPLOY_PATH,STACK_PREFIX,APP_ORIGIN,DB_USERNAME,DB_PASSWORD,DB_NAME,DB_SSL,REDIS_PASSWORD,ACCESS_TOKEN_SECRET,REFRESH_TOKEN_SECRET,HASH_ID_SALT,S3_MODE,S3_BUCKET_NAME,AWS_REGION,AWS_ACCESS_KEY_ID,AWS_SECRET_ACCESS_KEY,LOCALSTACK_VOLUME_NAME,STRIPE_SK,STRIPE_WEBHOOK_SECRET,STRIPE_PUBLISHABLE_KEY,STRIPE_MODE,STRIPE_CONNECT_ENABLED,PLATFORM_FEE_RATE,ESCROW_HOLD_DAYS,GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET,SEND_EMAILS,RESEND_API_KEY,EMAIL_FROM,SENTRY_DSN,SUPPORT_REPORT_EMAILS,COMPANY_EMAIL,CALL_STUN_URLS,CALL_TURN_URLS,CALL_TURN_USERNAME,CALL_TURN_CREDENTIAL"
           script: |
             set -e
+            cd "$DEPLOY_PATH"
+            bash scripts/ops/deploy-stack.sh
 
-            cd /var/www/germany-assist
+      - name: Verify staging over HTTPS
+        run: |
+          curl -fsS --retry 12 --retry-delay 5 "${{ vars.APP_ORIGIN }}/ready"
+          curl -fsS --retry 12 --retry-delay 5 "${{ vars.APP_ORIGIN }}/health"
 
-            if [ -z "$RESEND_API_KEY" ]; then
-              echo "RESEND_API_KEY is not configured in the production environment."
-              exit 1
-            fi
+  deploy-production:
+    needs: deploy-staging
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
 
-            if [ -z "$STRIPE_SK" ] || [ -z "$STRIPE_WEBHOOK_SECRET" ] || [ -z "$STRIPE_PUBLISHABLE_KEY" ]; then
-              echo "Stripe is not fully configured in the production environment."
-              exit 1
-            fi
+    steps:
+      - name: Deploy production via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        env:
+          DEPLOY_ENV: production
+          APP_COMMIT_SHA: ${{ github.sha }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+          STACK_PREFIX: ${{ vars.STACK_PREFIX }}
+          APP_ORIGIN: ${{ vars.APP_ORIGIN }}
+          DB_USERNAME: ${{ vars.DB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_NAME: ${{ vars.DB_NAME }}
+          DB_SSL: ${{ vars.DB_SSL || 'false' }}
+          REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD }}
+          ACCESS_TOKEN_SECRET: ${{ secrets.ACCESS_TOKEN_SECRET }}
+          REFRESH_TOKEN_SECRET: ${{ secrets.REFRESH_TOKEN_SECRET }}
+          HASH_ID_SALT: ${{ secrets.HASH_ID_SALT }}
+          S3_MODE: ${{ vars.S3_MODE || 'localstack' }}
+          S3_BUCKET_NAME: ${{ vars.S3_BUCKET_NAME }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          LOCALSTACK_VOLUME_NAME: ${{ vars.LOCALSTACK_VOLUME_NAME }}
+          STRIPE_SK: ${{ secrets.STRIPE_SK }}
+          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
+          STRIPE_PUBLISHABLE_KEY: ${{ vars.STRIPE_PUBLISHABLE_KEY }}
+          STRIPE_MODE: ${{ vars.STRIPE_MODE || 'test' }}
+          STRIPE_CONNECT_ENABLED: ${{ vars.STRIPE_CONNECT_ENABLED || 'false' }}
+          PLATFORM_FEE_RATE: ${{ vars.PLATFORM_FEE_RATE || '0.2' }}
+          ESCROW_HOLD_DAYS: ${{ vars.ESCROW_HOLD_DAYS || '14' }}
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          SEND_EMAILS: ${{ vars.SEND_EMAILS || 'true' }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          EMAIL_FROM: ${{ vars.EMAIL_FROM || 'Germany Assist <no-reply@germany-assist.com>' }}
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          SUPPORT_REPORT_EMAILS: ${{ vars.SUPPORT_REPORT_EMAILS }}
+          COMPANY_EMAIL: ${{ vars.COMPANY_EMAIL || 'support@germany-assist.com' }}
+          CALL_STUN_URLS: ${{ vars.CALL_STUN_URLS }}
+          CALL_TURN_URLS: ${{ vars.CALL_TURN_URLS }}
+          CALL_TURN_USERNAME: ${{ vars.CALL_TURN_USERNAME }}
+          CALL_TURN_CREDENTIAL: ${{ secrets.CALL_TURN_CREDENTIAL }}
+        with:
+          host: ${{ vars.SERVER_DOMAIN }}
+          username: deploy
+          key: ${{ secrets.DEPLOY_KEY }}
+          envs: "DEPLOY_ENV,APP_COMMIT_SHA,DEPLOY_PATH,STACK_PREFIX,APP_ORIGIN,DB_USERNAME,DB_PASSWORD,DB_NAME,DB_SSL,REDIS_PASSWORD,ACCESS_TOKEN_SECRET,REFRESH_TOKEN_SECRET,HASH_ID_SALT,S3_MODE,S3_BUCKET_NAME,AWS_REGION,AWS_ACCESS_KEY_ID,AWS_SECRET_ACCESS_KEY,LOCALSTACK_VOLUME_NAME,STRIPE_SK,STRIPE_WEBHOOK_SECRET,STRIPE_PUBLISHABLE_KEY,STRIPE_MODE,STRIPE_CONNECT_ENABLED,PLATFORM_FEE_RATE,ESCROW_HOLD_DAYS,GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET,SEND_EMAILS,RESEND_API_KEY,EMAIL_FROM,SENTRY_DSN,SUPPORT_REPORT_EMAILS,COMPANY_EMAIL,CALL_STUN_URLS,CALL_TURN_URLS,CALL_TURN_USERNAME,CALL_TURN_CREDENTIAL"
+          script: |
+            set -e
+            cd "$DEPLOY_PATH"
+            bash scripts/ops/deploy-stack.sh
 
-            echo "Pulling latest code..."
-            git fetch origin
-            git reset --hard origin/${{ github.ref_name }}
-
-            APP_BUILD_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-            echo "Writing email, payment and release configuration..."
-            touch .env
-            tmp_env="$(mktemp)"
-            grep -v -E '^(RESEND_API_KEY|SEND_EMAILS|EMAIL_FROM|STRIPE_SK|STRIPE_WEBHOOK_SECRET|STRIPE_PUBLISHABLE_KEY|STRIPE_MODE|APP_COMMIT_SHA|APP_BUILD_TIME)=' .env > "$tmp_env" || true
-            printf 'RESEND_API_KEY=%s\n' "$RESEND_API_KEY" >> "$tmp_env"
-            printf 'SEND_EMAILS=%s\n' "$SEND_EMAILS" >> "$tmp_env"
-            printf 'EMAIL_FROM="%s"\n' "$EMAIL_FROM" >> "$tmp_env"
-            printf 'STRIPE_SK=%s\n' "$STRIPE_SK" >> "$tmp_env"
-            printf 'STRIPE_WEBHOOK_SECRET=%s\n' "$STRIPE_WEBHOOK_SECRET" >> "$tmp_env"
-            printf 'STRIPE_PUBLISHABLE_KEY=%s\n' "$STRIPE_PUBLISHABLE_KEY" >> "$tmp_env"
-            printf 'STRIPE_MODE=%s\n' "$STRIPE_MODE" >> "$tmp_env"
-            printf 'APP_COMMIT_SHA=%s\n' "$APP_COMMIT_SHA" >> "$tmp_env"
-            printf 'APP_BUILD_TIME=%s\n' "$APP_BUILD_TIME" >> "$tmp_env"
-            mv "$tmp_env" .env
-            chmod 600 .env
-
-            echo "Rebuilding and restarting the staging stack..."
-            docker compose -f docker-compose.staging.yml up --build -d --wait app
-            docker compose -f docker-compose.staging.yml up -d mailhog s3-init
-
-            echo "Deployment completed successfully."
+      - name: Verify production over HTTPS
+        run: |
+          curl -fsS --retry 12 --retry-delay 5 "${{ vars.APP_ORIGIN }}/ready"
+          curl -fsS --retry 12 --retry-delay 5 "${{ vars.APP_ORIGIN }}/health"

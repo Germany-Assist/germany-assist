@@ -1,0 +1,63 @@
+# Temporary S3 bridge for hosts without AWS credentials yet.
+# Usage:
+#   docker compose -p <stack> -f docker-compose.<env>.yml \
+#     -f docker-compose.localstack.yml up --build -d --wait app
+# Requires LOCALSTACK_VOLUME_NAME and STACK_PREFIX in .env.
+
+services:
+  app:
+    environment:
+      AWS_ACCESS_KEY_ID: "staging"
+      AWS_SECRET_ACCESS_KEY: "staging"
+      AWS_REGION: "us-east-2"
+      S3_ENDPOINT: "http://localstack:4566"
+      S3_EXTERNAL_ENDPOINT: "${APP_ORIGIN:?APP_ORIGIN is required}/media"
+    depends_on:
+      localstack:
+        condition: service_started
+      s3-init:
+        condition: service_completed_successfully
+
+  localstack:
+    image: gresau/localstack-persist:4
+    container_name: "${STACK_PREFIX:?STACK_PREFIX is required}-localstack"
+    environment:
+      - SERVICES=s3
+      - PERSIST_DEFAULT=0
+      - PERSIST_S3=1
+      - PERSIST_FREQUENCY=10
+    volumes:
+      - localstack_data:/persisted-data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    restart: unless-stopped
+
+  s3-init:
+    image: amazon/aws-cli:latest
+    container_name: "${STACK_PREFIX:?STACK_PREFIX is required}-s3-init"
+    depends_on:
+      - localstack
+    environment:
+      AWS_ACCESS_KEY_ID: "staging"
+      AWS_SECRET_ACCESS_KEY: "staging"
+      AWS_REGION: "us-east-2"
+      S3_BUCKET_NAME: "${S3_BUCKET_NAME:?S3_BUCKET_NAME is required}"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      [
+        "for i in $(seq 1 15); do aws s3api head-bucket --bucket \"$${S3_BUCKET_NAME}\" --endpoint-url http://localstack:4566 && exit 0; aws s3 mb \"s3://$${S3_BUCKET_NAME}\" --endpoint-url http://localstack:4566 && exit 0; sleep 3; done; exit 0",
+      ]
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+    restart: "no"
+
+volumes:
+  localstack_data:
+    external: true
+    name: "${LOCALSTACK_VOLUME_NAME:?LOCALSTACK_VOLUME_NAME is required}"

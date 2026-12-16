@@ -12,9 +12,11 @@ import { applySpecMigrations, applySpecEnums } from "../database/migrations/spec
 import { applyChatServiceMigrations } from "../database/migrations/chatServiceMigrations.js";
 import { applyTimelineSessionsMigrations } from "../database/migrations/timelineSessionsMigrations.js";
 import badgeService from "../services/badge.service.js";
+import { validateRuntimeEnv } from "../configs/envValidation.js";
 
 export async function startup() {
   infoLogger("🚀 Starting application...");
+  validateRuntimeEnv();
 
   // DB
   await sequelize.authenticate();

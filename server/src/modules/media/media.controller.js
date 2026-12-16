@@ -3,7 +3,7 @@ import db from "../../database/index.js";
 import {
   s3,
   S3_BUCKET_NAME,
-  S3_ENDPOINT,
+  objectKeyFromUrl,
   getObjectFromS3,
 } from "../../configs/s3Configs.js";
 import hashIdUtil from "../../utils/hashId.util.js";
@@ -55,10 +55,7 @@ async function getMedia(req, res, next) {
       throw new AppError(404, "asset not found", true, "asset not found");
     }
 
-    const key = String(asset.url).replace(
-      `${S3_ENDPOINT}/${S3_BUCKET_NAME}/`,
-      "",
-    );
+    const key = objectKeyFromUrl(asset.url);
     const range = req.headers.range;
     const object = await s3.send(
       new GetObjectCommand({

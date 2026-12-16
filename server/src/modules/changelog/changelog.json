@@ -2,6 +2,58 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "staging-domain-separate-stacks-and-s3-ready-deployments",
+      "date": "2026-12-16",
+      "type": "maintenance",
+      "title": "Staging runs on its own domain, database and deployment stack",
+      "summary": "The platform now separates the staging and production environments so staging can be tested safely at staging.germany-assist.com without sharing production data, storage buckets or deployment credentials. Production readiness checks also report real service status and make object storage ready for AWS S3.",
+      "highlights": [
+        "Staging is served over HTTPS from staging.germany-assist.com with its own application stack, Postgres database, Redis instance, port and storage bucket configuration.",
+        "Production and staging deployments are separate GitHub environment jobs with per-environment secrets, database backups before production releases, readiness smoke tests and pinned commit deployments.",
+        "Health checks now return JSON from dedicated liveness and readiness endpoints that verify the database and Redis connections instead of serving the single-page app fallback.",
+        "Uploads, public media, verification documents and call recordings resolve object keys correctly for AWS S3 or LocalStack, keep private buckets behind signed or authenticated downloads, and avoid account-wide bucket listing on every upload."
+      ],
+      "where": [
+        { "label": "Changelog", "to": "/dashboard/changelog" }
+      ],
+      "actors": [
+        "admin",
+        "super_admin",
+        "client",
+        "service_provider",
+        "service_provider_root",
+        "service_provider_rep"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Production compose stack",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/docker-compose.prod.yml"
+        },
+        {
+          "label": "Staging compose stack",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/docker-compose.staging.yml"
+        },
+        {
+          "label": "Deployment workflow",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/.github/workflows/deploy.yml"
+        },
+        {
+          "label": "S3 configuration",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/configs/s3Configs.js"
+        },
+        {
+          "label": "Health and readiness endpoints",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/app.js"
+        }
+      ]
+    },
+    {
       "id": "dispute-case-history-evidence-resolution",
       "date": "2026-12-16",
       "type": "improvement",

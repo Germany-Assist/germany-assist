@@ -2,7 +2,7 @@ import {
   GetObjectCommand,
   PutObjectCommand,
   ListObjectsV2Command,
-  ListBucketsCommand,
+  HeadBucketCommand,
   DeleteObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
@@ -16,27 +16,48 @@ export const AWS_SECRET_ACCESS_KEY = process.env.AWS_SECRET_ACCESS_KEY;
 export const S3_ENDPOINT = process.env.S3_ENDPOINT;
 export const S3_EXTERNAL_ENDPOINT = process.env.S3_EXTERNAL_ENDPOINT;
 
+const LEGACY_BUCKET_NAMES = String(process.env.S3_LEGACY_BUCKET_NAMES || "")
+  .split(",")
+  .map((name) => name.trim())
+  .filter(Boolean);
+
 const SIGN_URL_EXPIRATION = Number(process.env.SIGN_URL_EXPIRATION || 600);
 
-export const s3 = new S3Client({
-  region: AWS_REGION,
-  endpoint: S3_ENDPOINT,
-  forcePathStyle: true,
-  credentials: {
-    accessKeyId: AWS_ACCESS_KEY_ID,
-    secretAccessKey: AWS_SECRET_ACCESS_KEY,
-  },
-});
+const hasStaticCredentials = Boolean(AWS_ACCESS_KEY_ID && AWS_SECRET_ACCESS_KEY);
 
 /**
- * Ensures bucket exists (LocalStack + AWS safe)
+ * Works with real AWS S3 (no S3_ENDPOINT, default virtual-hosted endpoint) and
+ * S3-compatible local servers such as LocalStack (custom S3_ENDPOINT, path style).
+ */
+export const s3 = new S3Client({
+  region: AWS_REGION,
+  ...(S3_ENDPOINT ? { endpoint: S3_ENDPOINT, forcePathStyle: true } : {}),
+  ...(hasStaticCredentials
+    ? {
+        credentials: {
+          accessKeyId: AWS_ACCESS_KEY_ID,
+          secretAccessKey: AWS_SECRET_ACCESS_KEY,
+        },
+      }
+    : {}),
+});
+
+let verifiedBucketName = null;
+
+/**
+ * Ensures the bucket exists without requiring account-wide ListBuckets.
+ * The result is cached so uploads do not issue a bucket check every time.
  */
 async function ensureBucketExists(bucketName) {
-  const response = await s3.send(new ListBucketsCommand({}));
-  const exists = response.Buckets?.some((b) => b.Name === bucketName);
+  if (verifiedBucketName === bucketName) return;
 
-  if (!exists) {
-    throw new Error(`S3 bucket "${bucketName}" does not exist`);
+  try {
+    await s3.send(new HeadBucketCommand({ Bucket: bucketName }));
+    verifiedBucketName = bucketName;
+  } catch (error) {
+    throw new Error(
+      `S3 bucket "${bucketName}" does not exist or is not accessible: ${error?.message || error}`,
+    );
   }
 }
 
@@ -69,14 +90,51 @@ async function uploadFilesToS3(files) {
  * full object URL. Normalise both back to the key the S3 client expects.
  */
 export function objectKeyFromUrl(objectUrl = "") {
-  const prefix = `${S3_ENDPOINT}/${S3_BUCKET_NAME}/`;
-  return String(objectUrl).startsWith(prefix)
-    ? String(objectUrl).slice(prefix.length)
-    : String(objectUrl);
+  const raw = String(objectUrl || "").trim();
+  if (!raw) return "";
+
+  const bucketNames = [S3_BUCKET_NAME, ...LEGACY_BUCKET_NAMES].filter(Boolean);
+  const stripBucketPrefix = (value) => {
+    for (const bucket of bucketNames) {
+      if (value.startsWith(`${bucket}/`)) return value.slice(bucket.length + 1);
+    }
+    return value;
+  };
+
+  const normalizedEndpoint = S3_ENDPOINT
+    ? String(S3_ENDPOINT).replace(/\/+$/, "")
+    : "";
+  if (normalizedEndpoint && raw.startsWith(`${normalizedEndpoint}/`)) {
+    return stripBucketPrefix(raw.slice(normalizedEndpoint.length + 1));
+  }
+
+  if (/^https?:\/\//i.test(raw)) {
+    try {
+      const url = new URL(raw);
+      let pathname = decodeURIComponent(url.pathname).replace(/^\/+/, "");
+      pathname = stripBucketPrefix(pathname);
+
+      // Virtual-hosted style URLs put the bucket in the hostname.
+      if (bucketNames.some((bucket) => url.hostname.startsWith(`${bucket}.`))) {
+        return pathname;
+      }
+      return pathname;
+    } catch {
+      return raw;
+    }
+  }
+
+  if (raw.startsWith("/media/")) {
+    return stripBucketPrefix(raw.replace(/^\/media\/+/, ""));
+  }
+
+  return stripBucketPrefix(raw.replace(/^\/+/, ""));
 }
 
 /**
- * Signed download URL
+ * Signed download URL. Only rewrite the endpoint when both the internal and
+ * external endpoints are configured (LocalStack behind the app proxy). Real
+ * AWS deployments leave S3_EXTERNAL_ENDPOINT empty and use S3's own signed URL.
  */
 export async function generateDownloadUrl(objectUrl, expireTime) {
   const command = new GetObjectCommand({
@@ -87,9 +145,10 @@ export async function generateDownloadUrl(objectUrl, expireTime) {
   const url = await getSignedUrl(s3, command, {
     expiresIn: expireTime || SIGN_URL_EXPIRATION,
   });
-  return S3_EXTERNAL_ENDPOINT
-    ? url.replace(S3_ENDPOINT, S3_EXTERNAL_ENDPOINT)
-    : url;
+  if (S3_ENDPOINT && S3_EXTERNAL_ENDPOINT) {
+    return url.replace(S3_ENDPOINT, S3_EXTERNAL_ENDPOINT);
+  }
+  return url;
 }
 
 /**
