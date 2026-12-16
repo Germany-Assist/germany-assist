@@ -112,13 +112,10 @@ export function objectKeyFromUrl(objectUrl = "") {
     try {
       const url = new URL(raw);
       let pathname = decodeURIComponent(url.pathname).replace(/^\/+/, "");
-      pathname = stripBucketPrefix(pathname);
-
-      // Virtual-hosted style URLs put the bucket in the hostname.
-      if (bucketNames.some((bucket) => url.hostname.startsWith(`${bucket}.`))) {
-        return pathname;
+      if (pathname.startsWith("media/")) {
+        pathname = pathname.slice("media/".length);
       }
-      return pathname;
+      return stripBucketPrefix(pathname);
     } catch {
       return raw;
     }
