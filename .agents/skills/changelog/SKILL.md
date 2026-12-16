@@ -18,6 +18,9 @@ and super admins only.
 - UI: `client/src/features/changelog/ChangelogPage.jsx`
 - Eval: `scripts/evals/changelog.eval.mjs`, run with
   `npm run eval:changelog` from the repo root.
+- Living standards/eval knowledge: `npm run eval:evolve` indexes every
+  changelog entry into `scripts/evals/knowledge/lessons.json`; `npm run eval`
+  runs the changelog, service-creation and standards evals.
 - Deployment metadata: `APP_COMMIT_SHA` and `APP_BUILD_TIME` are written to
   the server `.env` by `.github/workflows/deploy.yml`, so the page can link the
   live release to GitHub.
@@ -107,20 +110,25 @@ and super admins only.
 5. Run the eval from the repo root:
 
    ```bash
-   npm run eval:changelog
+   npm run eval:evolve
+   npm run eval
    ```
 
-   It validates the schema, routes, actors, authors, source files, commit
-   references, descending dates, and that this push changed the changelog and
-   its newest entry represents `HEAD`. Locally uncommitted changelog edits are
-   recognised; in CI only committed changes count.
-6. Add docs/guide coverage for the feature and commit everything together.
-   A Conventional Commit such as `feat(admin): add platform changelog` is a
-   good fit.
-7. Push to `main`. The deploy workflow runs the eval again before building
-   staging; if it fails, fix the changelog, commit and push again. The push
-   updates staging only; never trigger production promotion unless the user
-   explicitly requested it.
+   `eval:evolve` captures the new entry as a lesson in
+   `scripts/evals/knowledge/`; triage it (link it to an active standard or
+   dismiss it with a reason — see `.agents/skills/evals/SKILL.md`) before
+   `npm run eval` can pass. The changelog eval validates the schema, routes,
+   actors, authors, source files, commit references, descending dates, and
+   that this push changed the changelog and its newest entry represents
+   `HEAD`. Locally uncommitted changelog edits are recognised; in CI only
+   committed changes count.
+6. Add docs/guide coverage for the feature and commit everything together,
+   including the updated `scripts/evals/knowledge/` files. A Conventional
+   Commit such as `feat(admin): add platform changelog` is a good fit.
+7. Push to `main`. The pre-push hook and deploy workflow run the evals again
+   before building staging; if one fails, fix the changelog/knowledge, commit
+   and push again. The push updates staging only; never trigger production
+   promotion unless the user explicitly requested it.
 
 ## Fixing a failed eval
 

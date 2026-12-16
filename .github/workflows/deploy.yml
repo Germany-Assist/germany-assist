@@ -63,6 +63,11 @@ jobs:
         working-directory: client
         run: npx eslint src
 
+      - name: Run standards and service creation evals
+        run: |
+          npm run eval:standards
+          npm run eval:services
+
       - name: Check platform changelog is updated for this push
         if: github.event_name == 'push'
         env:

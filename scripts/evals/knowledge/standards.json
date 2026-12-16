@@ -1,0 +1,973 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-16",
+  "standards": [
+    {
+      "id": "deploy-staging-first",
+      "title": "Main deploys staging only; production is a manual promotion",
+      "category": "deployment",
+      "severity": "error",
+      "status": "active",
+      "statement": "A push to main runs verify and deploy-staging only. deploy-production runs only from a manual workflow_dispatch on main with deploy_production=true, after staging succeeds.",
+      "rationale": "Routine add/fix/delete work must never reach production automatically. The owner set this rule on 2026-12-16 after staging and production were separated.",
+      "enforcement": {
+        "type": "automated",
+        "check": "deploy-staging-first"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "staging-first-deployment-workflow",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "changelog",
+          "ref": "staging-production-separation-adr-and-agent-plan",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "commit",
+          "ref": "548d9e7"
+        },
+        {
+          "kind": "session",
+          "ref": "ses_d806e3941ffejsuTeNMQL1403X",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "adr",
+          "ref": "engineering/0002-staging-first-deployment-workflow.md",
+          "date": "2026-12-16"
+        }
+      ],
+      "since": "2026-12-16"
+    },
+    {
+      "id": "production-requires-explicit-request",
+      "title": "Production promotion requires an explicit user request",
+      "category": "deployment",
+      "severity": "error",
+      "status": "active",
+      "statement": "Agents must not merge, push, trigger or deploy production as part of routine work unless the user explicitly requests production in the current task. Ambiguous words like ship, deploy or push mean staging only.",
+      "rationale": "The owner clarified that production is opt-in after a session asked for staging-first workflow documentation.",
+      "enforcement": {
+        "type": "automated",
+        "check": "production-requires-explicit-request"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "staging-first-deployment-workflow",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "session",
+          "ref": "ses_d806e3941ffejsuTeNMQL1403X",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "adr",
+          "ref": "engineering/0002-staging-first-deployment-workflow.md",
+          "date": "2026-12-16"
+        }
+      ],
+      "since": "2026-12-16"
+    },
+    {
+      "id": "platform-changelog-required",
+      "title": "Every push updates the platform changelog",
+      "category": "documentation",
+      "severity": "error",
+      "status": "active",
+      "statement": "Every push to main must update server/src/modules/changelog/changelog.json with a newest-first entry that represents HEAD, real app routes, actors and existing source files. CI and the pre-push hook enforce it.",
+      "rationale": "Admins read the in-app release ledger to understand what changed after every deploy; a missing entry makes the ledger lie.",
+      "enforcement": {
+        "type": "automated",
+        "check": "changelog-gate-wired"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "admin-changelog",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "commit",
+          "ref": "69ee5ad"
+        },
+        {
+          "kind": "session",
+          "ref": "ses_d89453cfbffeOV2Gmwgfg2q3fZ",
+          "date": "2026-12-16"
+        }
+      ],
+      "since": "2026-12-16"
+    },
+    {
+      "id": "adrs-local-and-categorized",
+      "title": "ADRs stay local, untracked and categorized",
+      "category": "documentation",
+      "severity": "error",
+      "status": "active",
+      "statement": "Architecture decision records live under docs/adr/engineering, docs/adr/design or docs/adr/security, are gitignored, never tracked or published, and are routed into development workflows by category.",
+      "rationale": "The owner requested separate local ADR folders and explicitly said ADRs should not be on GitHub or tracked in Git.",
+      "enforcement": {
+        "type": "automated",
+        "check": "adr-local-untracked"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "adrs-untracked-local-only",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "changelog",
+          "ref": "local-adr-categories-and-routing",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "commit",
+          "ref": "44097a6"
+        },
+        {
+          "kind": "commit",
+          "ref": "6085743"
+        },
+        {
+          "kind": "session",
+          "ref": "ses_d81e1da54ffe2eBdyTAx3V77lv",
+          "date": "2026-12-16"
+        }
+      ],
+      "since": "2026-12-16"
+    },
+    {
+      "id": "verify-pipeline-before-deploy",
+      "title": "CI verifies security, translations, lint, evals and a staging smoke test before deploy",
+      "category": "quality",
+      "severity": "error",
+      "status": "active",
+      "statement": "The verify job scans for secrets, audits dependencies, checks EN/DE/AR parity, lints the client, runs every eval gate and builds/waits on the staging stack before deploy-staging can run. GitHub Actions are pinned to commit SHAs with read-only contents permission.",
+      "rationale": "Every deploy must be verified; hardening the supply chain prevents a compromised tag from shipping and catches regressions before they reach staging.",
+      "enforcement": {
+        "type": "automated",
+        "check": "verify-pipeline"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "security-audit-remediation",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "commit",
+          "ref": "aac2ebc"
+        },
+        {
+          "kind": "adr",
+          "ref": "engineering/0001-staging-production-separation.md",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "adr",
+          "ref": "security/SECURITY_AUDIT_ACTION_PLAN.md",
+          "date": "2026-12-16"
+        }
+      ],
+      "since": "2026-12-16"
+    },
+    {
+      "id": "evals-run-before-deploy",
+      "title": "All evals run before any feature or fix reaches staging",
+      "category": "quality",
+      "severity": "error",
+      "status": "active",
+      "statement": "The eval suite includes changelog, service-creation and standards evals. npm run eval runs all three, the pre-push hook runs them for main, and CI runs them before build/deploy.",
+      "rationale": "The owner asked for a living eval builder that gates every new feature or fix against accumulated standards.",
+      "enforcement": {
+        "type": "automated",
+        "check": "eval-gates-wired"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "self-evolving-eval-builder",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "session",
+          "ref": "ses_d8054441bffemnVh1zgBKDnXSr",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "adr",
+          "ref": "engineering/0004-self-evolving-evals.md",
+          "date": "2026-12-16"
+        }
+      ],
+      "since": "2026-12-16"
+    },
+    {
+      "id": "eval-knowledge-evolves",
+      "title": "Eval knowledge evolves from sessions, ADRs and every change",
+      "category": "quality",
+      "severity": "error",
+      "status": "active",
+      "statement": "New sessions, local ADRs and changelog entries must be captured in scripts/evals/knowledge via npm run eval:evolve. New non-maintenance changes and new ADRs must be linked to an active standard or explicitly dismissed with a reason before the eval passes.",
+      "rationale": "Knowledge that is not refreshed drifts from the codebase; triage forces every fix or feature to either fit an existing standard or add a new guard.",
+      "enforcement": {
+        "type": "automated",
+        "check": "knowledge-freshness"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "self-evolving-eval-builder",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "session",
+          "ref": "ses_d8054441bffemnVh1zgBKDnXSr",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "adr",
+          "ref": "engineering/0004-self-evolving-evals.md",
+          "date": "2026-12-16"
+        }
+      ],
+      "since": "2026-12-16"
+    },
+    {
+      "id": "eval-knowledge-safe",
+      "title": "Eval knowledge never stores secrets or personal data",
+      "category": "security",
+      "severity": "error",
+      "status": "active",
+      "statement": "Session ingestion skips messages containing credentials, tokens or emails, redacts free-form summaries, and tracked knowledge files are scanned for secret-shaped content before the eval passes.",
+      "rationale": "Past sessions contain pasted API keys and customer details; institutional memory must not become a credential store.",
+      "enforcement": {
+        "type": "automated",
+        "check": "eval-knowledge-safe"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "self-evolving-eval-builder",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "session",
+          "ref": "ses_d8054441bffemnVh1zgBKDnXSr",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "adr",
+          "ref": "engineering/0004-self-evolving-evals.md",
+          "date": "2026-12-16"
+        }
+      ],
+      "since": "2026-12-16"
+    },
+    {
+      "id": "secrets-never-committed",
+      "title": "Tracked files are scanned for secrets before push and in CI",
+      "category": "security",
+      "severity": "error",
+      "status": "active",
+      "statement": "scripts/security/secret-scan.mjs scans every tracked file for private keys, cloud keys, tokens, Stripe/Resend/Slack/Google secrets and Sentry DSNs; the pre-push hook and CI verify job both run it and must stay clean.",
+      "rationale": "The security audit found credential exposure risks and added a tracked-file secret scanner; pasting secrets into sessions must not leak into Git.",
+      "enforcement": {
+        "type": "automated",
+        "check": "secret-scan-clean"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "security-audit-remediation",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "commit",
+          "ref": "aac2ebc"
+        },
+        {
+          "kind": "adr",
+          "ref": "security/SECURITY_AUDIT_ACTION_PLAN.md",
+          "date": "2026-12-16"
+        }
+      ],
+      "since": "2026-12-16"
+    },
+    {
+      "id": "logs-redact-sensitive-data",
+      "title": "Logs, errors and Sentry payloads redact credentials and request bodies",
+      "category": "security",
+      "severity": "error",
+      "status": "active",
+      "statement": "Centralized sanitizers strip bearer tokens, JWTs, sensitive query params, password/token fields and validation values before anything reaches logs, error responses or Sentry; metadata is restricted to an allowlist.",
+      "rationale": "The owner declined S3 key rotation and required logs to be clean instead; the audit also required request bodies and credentials to stop leaking into observability.",
+      "enforcement": {
+        "type": "automated",
+        "check": "log-redaction"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "s3-credential-risk-accepted-and-log-audit",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "changelog",
+          "ref": "security-audit-remediation",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "commit",
+          "ref": "aac2ebc"
+        },
+        {
+          "kind": "session",
+          "ref": "ses_d817c4762ffeVhiq77iRG2aFxh",
+          "date": "2026-12-16"
+        }
+      ],
+      "since": "2026-12-16"
+    },
+    {
+      "id": "post-login-redirects-safe",
+      "title": "Post-login redirects only accept safe same-origin internal paths",
+      "category": "security",
+      "severity": "error",
+      "status": "active",
+      "statement": "Return-to paths reject protocol-relative URLs, absolute schemes, backslashes, control characters and auth pages that would cause redirect loops; only normalized same-origin app paths are accepted.",
+      "rationale": "Auth redirect handling is an open-redirect surface; the security remediation added client/src/utils/safeUrl.js and unit coverage.",
+      "enforcement": {
+        "type": "automated",
+        "check": "safe-redirects"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "security-audit-remediation",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "commit",
+          "ref": "aac2ebc"
+        },
+        {
+          "kind": "test",
+          "ref": "client/tests/safeUrl.test.js"
+        }
+      ],
+      "since": "2026-12-16"
+    },
+    {
+      "id": "production-security-headers",
+      "title": "Production security headers stay strict",
+      "category": "security",
+      "severity": "error",
+      "status": "active",
+      "statement": "CSP script-src never allows unsafe-inline or unsafe-eval, object-src is none, frame-ancestors is self, COOP is same-origin-allow-popups, CORP is same-origin, HSTS is owned by nginx and upgrade-insecure-requests only applies to staging/production HTTPS.",
+      "rationale": "The security audit tightened Helmet/CSP and split pre-paint scripts so the app no longer needs inline script execution in production.",
+      "enforcement": {
+        "type": "automated",
+        "check": "security-headers"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "security-audit-remediation",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "commit",
+          "ref": "aac2ebc"
+        },
+        {
+          "kind": "adr",
+          "ref": "security/SECURITY_AUDIT_ACTION_PLAN.md",
+          "date": "2026-12-16"
+        }
+      ],
+      "since": "2026-12-16"
+    },
+    {
+      "id": "uploads-allowlist-magic-bytes",
+      "title": "Uploads are validated by magic bytes, extension and declared MIME type",
+      "category": "security",
+      "severity": "error",
+      "status": "active",
+      "statement": "Documents allow only PDF, JPG and PNG (5 MB cap), images use the image allowlist and videos allow MP4/WebM. Mismatched content, extension, MIME type, SVG/HTML payloads and QuickTime files are rejected.",
+      "rationale": "The audit found upload validation trusted client metadata; a malicious HTML file could be stored as a PDF.",
+      "enforcement": {
+        "type": "automated",
+        "check": "upload-validation"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "security-audit-remediation",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "commit",
+          "ref": "aac2ebc"
+        },
+        {
+          "kind": "adr",
+          "ref": "security/SECURITY_AUDIT_ACTION_PLAN.md",
+          "date": "2026-12-16"
+        }
+      ],
+      "since": "2026-12-16"
+    },
+    {
+      "id": "contact-info-masked",
+      "title": "Contact details in user-generated text are masked",
+      "category": "truthfulness",
+      "severity": "error",
+      "status": "active",
+      "statement": "Chat, timelines, dispute messages and event comments mask emails (including obfuscated forms), phone numbers, URLs/domains and social handles while leaving prices and dates intact.",
+      "rationale": "Contact masking keeps deals on-platform and is a core trust feature of the marketplace.",
+      "enforcement": {
+        "type": "automated",
+        "check": "contact-masking"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "security-audit-remediation",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "adr",
+          "ref": "engineering/0001-staging-production-separation.md",
+          "date": "2026-12-16"
+        }
+      ],
+      "since": "2026-12-16"
+    },
+    {
+      "id": "versioned-migrations-only",
+      "title": "Schema changes run through versioned migrations, never boot-time alter",
+      "category": "data",
+      "severity": "error",
+      "status": "active",
+      "statement": "Staging and production use the one-shot migrate service and idempotent versioned files in server/src/database/migrations/versions. sequelize.sync({ alter: true }) is only allowed in dev/test when DB_SYNC_ALTER=true is explicitly set.",
+      "rationale": "Running alter on every production boot risked silent schema changes and data loss; the audit replaced it with reviewed migrations.",
+      "enforcement": {
+        "type": "automated",
+        "check": "versioned-migrations"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "versioned-migrations-security-hardening-and-staging-ops",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "commit",
+          "ref": "e889204"
+        },
+        {
+          "kind": "adr",
+          "ref": "engineering/0001-staging-production-separation.md",
+          "date": "2026-12-16"
+        }
+      ],
+      "since": "2026-12-16"
+    },
+    {
+      "id": "auth-rate-limits-wired",
+      "title": "Authentication endpoints are rate limited",
+      "category": "security",
+      "severity": "error",
+      "status": "active",
+      "statement": "Login, 2FA, signup, verification, password reset, refresh, Google sign-in and check-email routes use dedicated IP/account rate limits backed by Redis with an in-memory fallback; keys hash identifiers instead of storing raw emails or tokens.",
+      "rationale": "The security audit added auth rate limiting and login hardening, and e2e/route tests guard the behavior.",
+      "enforcement": {
+        "type": "automated",
+        "check": "auth-hardening"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "versioned-migrations-security-hardening-and-staging-ops",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "changelog",
+          "ref": "security-audit-remediation",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "commit",
+          "ref": "aac2ebc"
+        },
+        {
+          "kind": "adr",
+          "ref": "security/SECURITY_AUDIT_ACTION_PLAN.md",
+          "date": "2026-12-16"
+        }
+      ],
+      "since": "2026-12-16"
+    },
+    {
+      "id": "admin-two-factor-required",
+      "title": "Admins use TOTP two-factor with short-lived challenge tokens",
+      "category": "security",
+      "severity": "error",
+      "status": "active",
+      "statement": "Admin and super_admin logins return a 5-minute 2FA challenge token when TOTP is enabled; the challenge token is rejected as an access token, recovery codes are hashed and usable once, and failed codes are rate limited and locked after repeated failures.",
+      "rationale": "Admin 2FA protects privileged console access; the implementation and regression tests were added in the security hardening rollout.",
+      "enforcement": {
+        "type": "automated",
+        "check": "admin-two-factor"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "versioned-migrations-security-hardening-and-staging-ops",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "commit",
+          "ref": "aac2ebc"
+        },
+        {
+          "kind": "adr",
+          "ref": "security/SECURITY_AUDIT_ACTION_PLAN.md",
+          "date": "2026-12-16"
+        }
+      ],
+      "since": "2026-12-16"
+    },
+    {
+      "id": "provider-team-access-boundaries",
+      "title": "Provider team access is organization-scoped and finance/withdrawals stay owner-only",
+      "category": "security",
+      "severity": "error",
+      "status": "active",
+      "statement": "Only active provider roots of company/school providers can invite team members, invitations expire after 7 days, staff access is operations or operations_finance, withdrawal requests/cancellations are root-only, and legacy client-referral endpoints return 410.",
+      "rationale": "The owner replaced client invitations with scoped team access; the changelog and sessions record the permission boundaries.",
+      "enforcement": {
+        "type": "automated",
+        "check": "provider-team-access"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "provider-team-invitations-and-finance-access",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "changelog",
+          "ref": "client-invite-links-truthful",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "session",
+          "ref": "ses_d856128cdffeNtGyi2HB3WnLke",
+          "date": "2026-12-16"
+        }
+      ],
+      "since": "2026-12-16"
+    },
+    {
+      "id": "payment-protection-copy-truthful",
+      "title": "Guest homepage and provider portal describe payment protection truthfully",
+      "category": "truthfulness",
+      "severity": "error",
+      "status": "active",
+      "statement": "Guest homepage copy and provider-portal copy must not claim segregated escrow, Treuhand, الضمان or Stripe Connect custody. Funds settle to the platform Stripe balance and payouts are ledgered and paid manually.",
+      "rationale": "The owner and design ADRs found escrow claims on a platform-balance product; guest-home and provider-portal releases replaced them with protected-payment wording.",
+      "enforcement": {
+        "type": "automated",
+        "check": "payment-copy-truthful"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "guest-homepage-hardening",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "changelog",
+          "ref": "provider-portal-ux-hardening",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "commit",
+          "ref": "faf24e1"
+        },
+        {
+          "kind": "commit",
+          "ref": "084d1ac"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/design-adr-guest-homepage.md",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/design-adr-provider-portal.md",
+          "date": "2026-12-16"
+        }
+      ],
+      "since": "2026-12-16"
+    },
+    {
+      "id": "guest-home-experience-guards",
+      "title": "Guest homepage changes keep dedicated browser coverage",
+      "category": "accessibility",
+      "severity": "error",
+      "status": "active",
+      "statement": "The guest homepage has focused Playwright specs for copy, discovery, header, hero, relocation path and consent banner behavior; changes must not silently delete these assertions.",
+      "rationale": "The guest homepage hardening added six focused specs covering truthfulness, 320px layout, themes and translations.",
+      "enforcement": {
+        "type": "automated",
+        "check": "guest-home-guards"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "guest-homepage-hardening",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "commit",
+          "ref": "faf24e1"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/design-adr-guest-homepage.md",
+          "date": "2026-12-16"
+        }
+      ],
+      "since": "2026-12-16"
+    },
+    {
+      "id": "provider-portal-accessibility-guards",
+      "title": "Provider portal meets the type and accessibility floor with browser audits",
+      "category": "accessibility",
+      "severity": "error",
+      "status": "active",
+      "statement": "Provider portal surfaces do not ship informational text below 11px, keep 44px targets, visible focus, dark/light/RTL support and accessibility audit specs for shell, orders, finance, events, notifications, settings, primitives, services and order detail.",
+      "rationale": "The provider portal design ADR found 9-10px text and sub-44px targets; the hardening release added automated rendered-page audits.",
+      "enforcement": {
+        "type": "automated",
+        "check": "provider-a11y-guards"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "provider-portal-ux-hardening",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "commit",
+          "ref": "084d1ac"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/design-adr-provider-portal.md",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "session",
+          "ref": "ses_d817c8c6cffe0jiVJQRJ1uWQrX",
+          "date": "2026-12-16"
+        }
+      ],
+      "since": "2026-12-16"
+    },
+    {
+      "id": "events-safety-limits",
+      "title": "Events stay within one day, cap at 500 attendees and protect join links",
+      "category": "events",
+      "severity": "error",
+      "status": "active",
+      "statement": "Event capacity is hard-capped at 500 in constants, validation and UI; start and end times must stay on one day; events are always recorded; public serializers hide the join link unless explicitly included for owner/registrant contexts and hide unpublished recordings.",
+      "rationale": "The owner asked for a 500-attendee cap and same-day schedule after the events hardening; the latest user instruction overrides the older 1,000-seat sentence in PRODUCT.md.",
+      "enforcement": {
+        "type": "automated",
+        "check": "event-limits"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "event-same-day-schedule-and-500-attendee-limit",
+          "date": "2026-12-15"
+        },
+        {
+          "kind": "changelog",
+          "ref": "events-unified-hub-and-lifecycle",
+          "date": "2026-12-15"
+        },
+        {
+          "kind": "session",
+          "ref": "ses_d845d9288ffeYhVyFBDwhZU8CB",
+          "date": "2026-12-15"
+        }
+      ],
+      "since": "2026-12-16"
+    },
+    {
+      "id": "relocation-plans-honest-copy",
+      "title": "Relocation plans stay a planning aid with no guarantee claims",
+      "category": "paths",
+      "severity": "error",
+      "status": "active",
+      "statement": "Relocation plan output always carries the not-legal-advice disclaimer and rejects guarantee, instant-approval, 100% and price-promise copy.",
+      "rationale": "Paths give administrative guidance only; the country-focus and document-authentication rules are enforced separately by relocation-plans-six-country-focus.",
+      "enforcement": {
+        "type": "automated",
+        "check": "paths-disclaimer"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "relocation-plans-nav-by-role",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "adr",
+          "ref": "engineering/0003-relocation-path-country-focus.md",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "session",
+          "ref": "ses_d805d0a57ffeTEOHhRpcTuKZZl",
+          "date": "2026-12-16"
+        }
+      ],
+      "since": "2026-12-16"
+    },
+    {
+      "id": "relocation-plans-six-country-focus",
+      "title": "Relocation plans focus on six countries with verified legalisation rules",
+      "category": "paths",
+      "severity": "error",
+      "status": "active",
+      "statement": "Relocation plans support only Egypt (EG), Syria (SY), Morocco (MA), Tunisia (TN), Algeria (DZ) and Lebanon (LB). All six use consular legalisation, cite their German mission source and the HCCH status table, never request APS, validate for every profession x country x goal, and reject every other country code.",
+      "rationale": "The product limited relocation plans to six focus countries. Germany objected to Morocco, Tunisia and Algeria's Apostille accessions and Egypt, Syria and Lebanon are not Convention parties, so all six require verified consular legalisation copy in EN, DE and AR.",
+      "enforcement": {
+        "type": "automated",
+        "check": "paths-country-focus"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "relocation-plans-six-country-focus",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "adr",
+          "ref": "engineering/0003-relocation-path-country-focus.md",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "test",
+          "ref": "client/tests/paths.test.js",
+          "date": "2026-12-16"
+        }
+      ],
+      "since": "2026-12-16"
+    },
+    {
+      "id": "service-creation-validation-contract",
+      "title": "Service creation validates the active listing type cleanly",
+      "category": "services",
+      "severity": "error",
+      "status": "active",
+      "statement": "One-time services validate packages, sessions and meeting links only; course services validate cohorts only; leftover data from the other listing type never causes errors; duplicate package names (case/whitespace-insensitive) are rejected; client error parsing flattens API validation errors.",
+      "rationale": "The one-time service creation bug fix and session calendar changes required a contract eval; it remains part of every npm run eval.",
+      "enforcement": {
+        "type": "automated",
+        "check": "service-creation-gate"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "one-time-service-creation-fix",
+          "date": "2026-12-15"
+        },
+        {
+          "kind": "changelog",
+          "ref": "one-time-service-variant-names-required-and-unique",
+          "date": "2026-12-15"
+        },
+        {
+          "kind": "changelog",
+          "ref": "remove-one-time-session-calendar",
+          "date": "2026-12-15"
+        },
+        {
+          "kind": "session",
+          "ref": "ses_d864e0815ffekqFbIT9PyZHfzW",
+          "date": "2026-12-15"
+        }
+      ],
+      "since": "2026-12-16"
+    },
+    {
+      "id": "translations-en-de-ar-parity",
+      "title": "Every user-facing string exists in English, German and Arabic",
+      "category": "i18n",
+      "severity": "error",
+      "status": "active",
+      "statement": "EN/DE/AR catalogues expose the same non-empty keys with matching placeholders, and every static t(\"key\") call resolves to an English key. CI and local verification run npm run i18n:check --prefix client.",
+      "rationale": "The product supports EN/DE/AR with RTL; missing translations or keys are release blockers.",
+      "enforcement": {
+        "type": "automated",
+        "check": "i18n-parity"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "security-audit-remediation",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "session",
+          "ref": "ses_d81e1da54ffe2eBdyTAx3V77lv",
+          "date": "2026-12-16"
+        }
+      ],
+      "since": "2026-12-16"
+    },
+    {
+      "id": "dashboard-guides-stay-current",
+      "title": "Admin and provider guides are product surfaces that stay current",
+      "category": "documentation",
+      "severity": "error",
+      "status": "active",
+      "statement": "The admin documentation (/dashboard/documentation), provider guide (/dashboard/guide) and shared ActionDocs layout exist with EN/DE/AR doc keys and browser tests; any dashboard feature, action, state, permission or label change updates the owning guide in the same change.",
+      "rationale": "The owner asked for every new feature to be documented in the proper guide and reported in the delivery summary.",
+      "enforcement": {
+        "type": "automated",
+        "check": "documentation-surfaces"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "provider-portal-ux-hardening",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "changelog",
+          "ref": "admin-console-end-to-end-fixes",
+          "date": "2026-12-15"
+        },
+        {
+          "kind": "session",
+          "ref": "ses_d86920960ffeAFHMEo9XFuaS8C",
+          "date": "2026-12-15"
+        }
+      ],
+      "since": "2026-12-16"
+    },
+    {
+      "id": "product-claims-match-backend",
+      "title": "Product copy never invents capabilities, metrics or guarantees",
+      "category": "truthfulness",
+      "severity": "error",
+      "status": "active",
+      "statement": "Copy and UI must match backend truth: no segregated escrow or Stripe Connect claims outside legacy legal/admin copy, no invented statistics, review counts, response times, approval guarantees or actions the current role cannot perform.",
+      "rationale": "Truthfulness is binding across PRODUCT.md, the design ADRs and repeated owner corrections; automated checks only cover the guest/provider copy surfaces, so reviewers must apply this broader rule to every change.",
+      "enforcement": {
+        "type": "manual",
+        "guidance": "Compare new copy against backend behavior and PRODUCT.md; reject any claim the code does not enforce and remove actions the role cannot perform."
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "guest-homepage-hardening",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/design-adr-guest-homepage.md",
+          "date": "2026-12-16"
+        }
+      ],
+      "since": "2026-12-16"
+    },
+    {
+      "id": "multilingual-theme-accessibility-review",
+      "title": "UI changes are checked in EN/DE/AR, light/dark and at 320px",
+      "category": "accessibility",
+      "severity": "error",
+      "status": "active",
+      "statement": "Every visual change must work in English, German and Arabic (RTL), light and dark themes, at 320px width without horizontal scroll, with 44px targets, visible focus-visible outlines, one h1 per page, semantic labels/aria-live and reduced-motion support.",
+      "rationale": "The site-design playbook and design ADRs make these durable commitments; automated audits cover provider/guest slices, so other UI changes need this manual pass.",
+      "enforcement": {
+        "type": "manual",
+        "guidance": "Walk the affected routes in EN/DE/AR, light/dark, 1440/390/320 widths and keyboard navigation, then record the result in the delivery summary."
+      },
+      "evidence": [
+        {
+          "kind": "adr",
+          "ref": "design/design-adr-guest-homepage.md",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/design-adr-provider-portal.md",
+          "date": "2026-12-16"
+        }
+      ],
+      "since": "2026-12-16"
+    },
+    {
+      "id": "delivery-reports-docs-and-verification",
+      "title": "Delivery summaries report verification, guides and ADRs",
+      "category": "documentation",
+      "severity": "error",
+      "status": "active",
+      "statement": "Every delivery reports the verification commands run, the in-app guide/section updated or why none was needed, and any local ADR decision added or changed. Windows/shared worktrees are never left with unreported unrelated changes.",
+      "rationale": "AGENTS.md requires truthful delivery reporting so operators and future sessions know what shipped and what remains blocked.",
+      "enforcement": {
+        "type": "manual",
+        "guidance": "Before finishing, list verification results, guide coverage, ADR updates and any unrelated changes left out of the delivery."
+      },
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "AGENTS.md"
+        }
+      ],
+      "since": "2026-12-16"
+    },
+    {
+      "id": "no-destructive-production-actions",
+      "title": "Agents never mutate production data or promote production without explicit consent",
+      "category": "deployment",
+      "severity": "error",
+      "status": "active",
+      "statement": "Never run destructive SQL, seed resets, demo-data cleanup, credential brute force or production promotions against production without an explicit owner request in the current task. Local ADRs keep security details and secrets out of tracked files.",
+      "rationale": "The security audit and deployment ADR explicitly gate production data cleanup and promotion as human decisions.",
+      "enforcement": {
+        "type": "manual",
+        "guidance": "Check the current user request before any production action; when in doubt, stop and report instead of executing."
+      },
+      "evidence": [
+        {
+          "kind": "adr",
+          "ref": "security/SECURITY_AUDIT_ACTION_PLAN.md",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "adr",
+          "ref": "engineering/0002-staging-first-deployment-workflow.md",
+          "date": "2026-12-16"
+        }
+      ],
+      "since": "2026-12-16"
+    }
+  ]
+}

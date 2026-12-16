@@ -86,6 +86,39 @@ How ADRs are routed into day-to-day development:
 4. After changing a decision, update the local ADR in the same working session
    and summarize the decision in the delivery message.
 
+## Standards evals evolve with every change
+
+The living standards and eval suite is part of the repository:
+
+- `scripts/evals/knowledge/STANDARDS.md` — generated digest of every active
+  standard, captured lesson and redacted session note. Read it (and the
+  relevant local ADR folder) before starting a feature or fix.
+- `scripts/evals/knowledge/standards.json` — active standards mapped to
+  automated checks in `scripts/evals/checks/` or manual review guidance.
+- `.agents/skills/evals/SKILL.md` — the operating workflow. Load it whenever
+  you implement a change or touch the eval knowledge base.
+
+Required loop for every feature or fix:
+
+1. Before coding, run `npm run eval` and check which standards apply.
+2. After implementing and adding the changelog entry, run
+   `npm run eval:evolve`. It reads local OpenCode sessions (redacted, never
+   committed raw), local ADRs and new changelog entries into
+   `scripts/evals/knowledge/`.
+3. Triage every gated lesson: link it to an existing standard
+   (`npm run eval:builder -- link <lesson-id> <standard-id>`), add/extend a
+   check + standard, or dismiss it with a concrete reason
+   (`npm run eval:builder -- dismiss <lesson-id> --reason "..."`).
+4. Run `npm run eval` (changelog + service-creation + standards evals) and the
+   verification commands above before committing. Commit the knowledge changes
+   with the fix. The `main` pre-push hook and CI reject stale knowledge,
+   unindexed sources or untriaged lessons.
+
+Never weaken, skip or delete a standard/check to make a push pass. If a rule
+genuinely changes, update the standard statement/rationale, its check, the
+affected skills and CI wiring in the same commit. Full documentation:
+`docs/evals.md`.
+
 ## Changelog is automatic — never wait to be asked
 
 Every push to `main` must update the platform changelog at

@@ -896,6 +896,25 @@ cd server
 node --test tests/services/contactMask.test.js
 ```
 
+### Living standards and evals
+
+The repository keeps its accumulated rules, past bug lessons, redacted session
+notes and local ADR decisions in `scripts/evals/knowledge/` (see
+[`docs/evals.md`](docs/evals.md)). Before any new feature or fix reaches
+`main`, the eval gate must pass:
+
+```bash
+npm run eval            # changelog + service creation + standards evals
+npm run eval:evolve     # capture new sessions, ADRs and changelog entries
+npm run eval:status     # show knowledge/freshness status
+```
+
+`scripts/evals/knowledge/STANDARDS.md` is the generated digest to read before
+starting work. New non-maintenance changelog entries and local ADRs become
+gated lessons and must be linked to a standard or dismissed with a reason.
+The pre-push hook and the CI `verify` job run the full eval suite before
+deploying staging.
+
 ---
 
 ## 13. Deployment
@@ -903,9 +922,9 @@ node --test tests/services/contactMask.test.js
 `main` is the staging deploy branch. Pushing runs
 [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
 
-1. **verify** — scans tracked files for secrets, installs the client, checks
-   EN/DE/AR parity, runs the changelog eval, builds the Docker Compose stack,
-   waits for `/health`.
+1. **verify** — scans tracked files for secrets, installs dependencies, checks
+   EN/DE/AR parity, lints, runs the standards, service-creation and changelog
+   evals, builds the Docker Compose stack, waits for `/ready` and `/health`.
 2. **deploy-staging** — SSH action pinned to a reviewed commit SHA; resets to
    `main`, writes runtime secrets, rebuilds and restarts the staging stack.
    `S3_MODE` defaults to real AWS S3 (`s3`).

@@ -1,0 +1,499 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-16",
+  "baseline": {
+    "initializedAt": "2026-12-16",
+    "changelogIds": [
+      "admin-changelog",
+      "admin-console-end-to-end-fixes",
+      "admin-provider-types-and-contact-details",
+      "admin-service-review-actions",
+      "admin-service-review-metrics-and-dispute-history",
+      "adrs-untracked-local-only",
+      "aws-s3-production-storage-and-offsite-backups",
+      "category-led-discovery",
+      "client-home-current-services",
+      "client-invite-links-truthful",
+      "client-orders-actionable-groups-and-trust",
+      "course-registration-deadline-default",
+      "dispute-case-history-evidence-resolution",
+      "escrow-cancellation-notifications-and-reminders",
+      "event-cover-image-upload",
+      "event-same-day-schedule-and-500-attendee-limit",
+      "events-unified-hub-and-lifecycle",
+      "exact-course-schedule",
+      "guest-homepage-hardening",
+      "home-navigation-and-account-menu",
+      "local-adr-categories-and-routing",
+      "modal-viewport-scroll-fix",
+      "one-time-service-creation-fix",
+      "one-time-service-variant-names-required-and-unique",
+      "order-deadline-visibility-and-reminders",
+      "portal-polish-pagination-a11y",
+      "portal-scoping-and-refunds",
+      "portal-workflow-review",
+      "profile-home-ux-flow",
+      "profile-ux-rebuild",
+      "provider-client-chat-fixes",
+      "provider-finance-order-breakdown-and-net-pending",
+      "provider-order-visibility",
+      "provider-payout-billing-deep-link",
+      "provider-portal-design-adr",
+      "provider-portal-mobile-ready",
+      "provider-portal-review-fixes",
+      "provider-portal-ux-hardening",
+      "provider-portal-workflow-improvements",
+      "provider-team-invitations-and-finance-access",
+      "provider-workflow-safeguards",
+      "relocation-plans-nav-by-role",
+      "relocation-plans-six-country-focus",
+      "remove-one-time-session-calendar",
+      "review-request-on-order-completion",
+      "s3-credential-risk-accepted-and-log-audit",
+      "security-audit-remediation",
+      "self-evolving-eval-builder",
+      "service-approval-quality-gate",
+      "service-creation-commission-and-net-payout",
+      "service-linked-messages",
+      "service-variant-price-clear-fix",
+      "service-wizard-pause-limit-and-live-preview",
+      "services-catalogue-ux",
+      "session-calendar-controls",
+      "smooth-transitions-and-accessible-routing",
+      "staging-domain-separate-stacks-and-s3-ready-deployments",
+      "staging-first-deployment-workflow",
+      "staging-production-separation-adr-and-agent-plan",
+      "versioned-migrations-security-hardening-and-staging-ops"
+    ],
+    "adrRefs": [
+      "docs/adr/design/0001-light-mode-surface-palette-and-typography.md",
+      "docs/adr/design/design-adr-guest-homepage.md",
+      "docs/adr/design/design-adr-provider-portal.md",
+      "docs/adr/engineering/0001-staging-production-separation.md",
+      "docs/adr/engineering/0002-staging-first-deployment-workflow.md",
+      "docs/adr/engineering/0003-relocation-path-country-focus.md",
+      "docs/adr/engineering/0004-self-evolving-evals.md",
+      "docs/adr/security/SECURITY_AUDIT_ACTION_PLAN.md"
+    ]
+  },
+  "changelog": {
+    "self-evolving-eval-builder": {
+      "date": "2026-12-16",
+      "type": "maintenance",
+      "hash": "e8089448b118c7b7",
+      "baseline": true
+    },
+    "relocation-plans-six-country-focus": {
+      "date": "2026-12-16",
+      "type": "improvement",
+      "hash": "23cb37b852126a61",
+      "baseline": true
+    },
+    "staging-first-deployment-workflow": {
+      "date": "2026-12-16",
+      "type": "maintenance",
+      "hash": "8edeeb1ff950bcbe",
+      "baseline": true
+    },
+    "provider-portal-ux-hardening": {
+      "date": "2026-12-16",
+      "type": "improvement",
+      "hash": "86507672f99aad84",
+      "baseline": true
+    },
+    "guest-homepage-hardening": {
+      "date": "2026-12-16",
+      "type": "fix",
+      "hash": "d67473c65239bed7",
+      "baseline": true
+    },
+    "local-adr-categories-and-routing": {
+      "date": "2026-12-16",
+      "type": "maintenance",
+      "hash": "09286ddeb1c5de47",
+      "baseline": true
+    },
+    "security-audit-remediation": {
+      "date": "2026-12-16",
+      "type": "fix",
+      "hash": "8d7de04a39c558d8",
+      "baseline": true
+    },
+    "adrs-untracked-local-only": {
+      "date": "2026-12-16",
+      "type": "maintenance",
+      "hash": "77bae552e3848795",
+      "baseline": true
+    },
+    "s3-credential-risk-accepted-and-log-audit": {
+      "date": "2026-12-16",
+      "type": "maintenance",
+      "hash": "7fafbe2ef725ae51",
+      "baseline": true
+    },
+    "versioned-migrations-security-hardening-and-staging-ops": {
+      "date": "2026-12-16",
+      "type": "improvement",
+      "hash": "f68f86930e7c1c87",
+      "baseline": true
+    },
+    "provider-portal-design-adr": {
+      "date": "2026-12-16",
+      "type": "maintenance",
+      "hash": "6b64394a1f9bdb47",
+      "baseline": true
+    },
+    "staging-production-separation-adr-and-agent-plan": {
+      "date": "2026-12-16",
+      "type": "maintenance",
+      "hash": "c0ac6b586ba51eb4",
+      "baseline": true
+    },
+    "aws-s3-production-storage-and-offsite-backups": {
+      "date": "2026-12-16",
+      "type": "maintenance",
+      "hash": "b5b67ddd1da719b6",
+      "baseline": true
+    },
+    "client-orders-actionable-groups-and-trust": {
+      "date": "2026-12-16",
+      "type": "improvement",
+      "hash": "752ab243f406acff",
+      "baseline": true
+    },
+    "staging-domain-separate-stacks-and-s3-ready-deployments": {
+      "date": "2026-12-16",
+      "type": "maintenance",
+      "hash": "a4c111976b250f49",
+      "baseline": true
+    },
+    "dispute-case-history-evidence-resolution": {
+      "date": "2026-12-16",
+      "type": "improvement",
+      "hash": "61f091f58fdec9f5",
+      "baseline": true
+    },
+    "escrow-cancellation-notifications-and-reminders": {
+      "date": "2026-12-16",
+      "type": "fix",
+      "hash": "79891c5da641fa11",
+      "baseline": true
+    },
+    "service-approval-quality-gate": {
+      "date": "2026-12-16",
+      "type": "improvement",
+      "hash": "4190786e19367f71",
+      "baseline": true
+    },
+    "services-catalogue-ux": {
+      "date": "2026-12-16",
+      "type": "improvement",
+      "hash": "c0f77d9d464d2159",
+      "baseline": true
+    },
+    "profile-ux-rebuild": {
+      "date": "2026-12-16",
+      "type": "improvement",
+      "hash": "168b41fdb1a958e4",
+      "baseline": true
+    },
+    "modal-viewport-scroll-fix": {
+      "date": "2026-12-16",
+      "type": "fix",
+      "hash": "8ab609669740fa03",
+      "baseline": true
+    },
+    "admin-provider-types-and-contact-details": {
+      "date": "2026-12-15",
+      "type": "feature",
+      "hash": "9814ec76f2464237",
+      "baseline": true
+    },
+    "order-deadline-visibility-and-reminders": {
+      "date": "2026-12-15",
+      "type": "feature",
+      "hash": "e3264f9cb7cd99e4",
+      "baseline": true
+    },
+    "provider-finance-order-breakdown-and-net-pending": {
+      "date": "2026-12-15",
+      "type": "feature",
+      "hash": "4957c759ef76ba4e",
+      "baseline": true
+    },
+    "service-creation-commission-and-net-payout": {
+      "date": "2026-12-15",
+      "type": "improvement",
+      "hash": "776e3d48fef810b1",
+      "baseline": true
+    },
+    "admin-service-review-metrics-and-dispute-history": {
+      "date": "2026-12-15",
+      "type": "feature",
+      "hash": "2aefbaf54ae4f4e0",
+      "baseline": true
+    },
+    "one-time-service-variant-names-required-and-unique": {
+      "date": "2026-12-15",
+      "type": "improvement",
+      "hash": "6c329a221c20a83c",
+      "baseline": true
+    },
+    "event-cover-image-upload": {
+      "date": "2026-12-15",
+      "type": "feature",
+      "hash": "e2f77097c97e9f00",
+      "baseline": true
+    },
+    "event-same-day-schedule-and-500-attendee-limit": {
+      "date": "2026-12-15",
+      "type": "improvement",
+      "hash": "55348054c259681c",
+      "baseline": true
+    },
+    "provider-payout-billing-deep-link": {
+      "date": "2026-12-15",
+      "type": "fix",
+      "hash": "17f732f81610e3e2",
+      "baseline": true
+    },
+    "provider-team-invitations-and-finance-access": {
+      "date": "2026-12-15",
+      "type": "feature",
+      "hash": "d0b59499544c4683",
+      "baseline": true
+    },
+    "events-unified-hub-and-lifecycle": {
+      "date": "2026-12-15",
+      "type": "feature",
+      "hash": "cfd8b3c1381abde8",
+      "baseline": true
+    },
+    "relocation-plans-nav-by-role": {
+      "date": "2026-12-15",
+      "type": "improvement",
+      "hash": "c6d075139c459150",
+      "baseline": true
+    },
+    "provider-client-chat-fixes": {
+      "date": "2026-12-15",
+      "type": "fix",
+      "hash": "c16268ed4533479e",
+      "baseline": true
+    },
+    "review-request-on-order-completion": {
+      "date": "2026-12-15",
+      "type": "feature",
+      "hash": "0936f65327e815f4",
+      "baseline": true
+    },
+    "profile-home-ux-flow": {
+      "date": "2026-12-15",
+      "type": "improvement",
+      "hash": "46a79f316b397654",
+      "baseline": true
+    },
+    "home-navigation-and-account-menu": {
+      "date": "2026-12-15",
+      "type": "improvement",
+      "hash": "ebc94ee48cd2e7e2",
+      "baseline": true
+    },
+    "smooth-transitions-and-accessible-routing": {
+      "date": "2026-12-15",
+      "type": "improvement",
+      "hash": "e7b90b35fe9f0981",
+      "baseline": true
+    },
+    "admin-service-review-actions": {
+      "date": "2026-12-15",
+      "type": "improvement",
+      "hash": "ca26e43c4e9b96bc",
+      "baseline": true
+    },
+    "service-wizard-pause-limit-and-live-preview": {
+      "date": "2026-12-15",
+      "type": "improvement",
+      "hash": "715ec4c3da9b745a",
+      "baseline": true
+    },
+    "remove-one-time-session-calendar": {
+      "date": "2026-12-15",
+      "type": "improvement",
+      "hash": "8e39d60de4e83b5a",
+      "baseline": true
+    },
+    "one-time-service-creation-fix": {
+      "date": "2026-12-15",
+      "type": "fix",
+      "hash": "7491b3a9268bce20",
+      "baseline": true
+    },
+    "provider-portal-workflow-improvements": {
+      "date": "2026-12-15",
+      "type": "improvement",
+      "hash": "f1f160e04da450bd",
+      "baseline": true
+    },
+    "service-variant-price-clear-fix": {
+      "date": "2026-12-15",
+      "type": "fix",
+      "hash": "573d855ed88b203c",
+      "baseline": true
+    },
+    "provider-portal-review-fixes": {
+      "date": "2026-12-15",
+      "type": "fix",
+      "hash": "7d33920057a507b1",
+      "baseline": true
+    },
+    "admin-console-end-to-end-fixes": {
+      "date": "2026-12-15",
+      "type": "fix",
+      "hash": "ac4db8a93dde2ad8",
+      "baseline": true
+    },
+    "portal-polish-pagination-a11y": {
+      "date": "2026-12-15",
+      "type": "fix",
+      "hash": "aa52f7400ad3fd4c",
+      "baseline": true
+    },
+    "portal-workflow-review": {
+      "date": "2026-12-15",
+      "type": "fix",
+      "hash": "8cbeb72866bd295b",
+      "baseline": true
+    },
+    "portal-scoping-and-refunds": {
+      "date": "2026-12-15",
+      "type": "fix",
+      "hash": "95b8a456cfea68cb",
+      "baseline": true
+    },
+    "provider-portal-mobile-ready": {
+      "date": "2026-12-15",
+      "type": "fix",
+      "hash": "6f1396734cbd56c1",
+      "baseline": true
+    },
+    "provider-workflow-safeguards": {
+      "date": "2026-12-15",
+      "type": "fix",
+      "hash": "6f014d427a8fd9d0",
+      "baseline": true
+    },
+    "client-invite-links-truthful": {
+      "date": "2026-12-15",
+      "type": "fix",
+      "hash": "e23b9c9d3e5d5bec",
+      "baseline": true
+    },
+    "admin-changelog": {
+      "date": "2026-12-15",
+      "type": "feature",
+      "hash": "b1d75801871955aa",
+      "baseline": true
+    },
+    "course-registration-deadline-default": {
+      "date": "2026-12-12",
+      "type": "feature",
+      "hash": "d3022f92f3021989",
+      "baseline": true
+    },
+    "session-calendar-controls": {
+      "date": "2026-12-11",
+      "type": "improvement",
+      "hash": "b1fb1ac84d9fb508",
+      "baseline": true
+    },
+    "exact-course-schedule": {
+      "date": "2026-12-10",
+      "type": "feature",
+      "hash": "239cd22e16e7bda3",
+      "baseline": true
+    },
+    "provider-order-visibility": {
+      "date": "2026-12-10",
+      "type": "fix",
+      "hash": "d0bef0d3560e5685",
+      "baseline": true
+    },
+    "service-linked-messages": {
+      "date": "2026-12-10",
+      "type": "feature",
+      "hash": "631c2e33f440bba8",
+      "baseline": true
+    },
+    "client-home-current-services": {
+      "date": "2026-12-10",
+      "type": "improvement",
+      "hash": "c8c82a6f7a6fde79",
+      "baseline": true
+    },
+    "category-led-discovery": {
+      "date": "2026-12-10",
+      "type": "feature",
+      "hash": "dc795e075e562248",
+      "baseline": true
+    }
+  },
+  "adrs": {
+    "docs/adr/design/0001-light-mode-surface-palette-and-typography.md": {
+      "sha": "90f8dea25bdabdbb",
+      "title": "Light Mode Surface, Colour & Typography Refresh",
+      "date": "2026-12-16",
+      "category": "design",
+      "baseline": true
+    },
+    "docs/adr/design/design-adr-guest-homepage.md": {
+      "sha": "422158a69af35ff1",
+      "title": "Guest Homepage UX/UI Critique & Hardening Pass",
+      "date": "2026-12-16",
+      "category": "accessibility",
+      "baseline": true
+    },
+    "docs/adr/design/design-adr-provider-portal.md": {
+      "sha": "6fee58b4b450487d",
+      "title": "Provider Portal UX Hardening & Accessibility Pass",
+      "date": "2026-12-16",
+      "category": "accessibility",
+      "baseline": true
+    },
+    "docs/adr/engineering/0001-staging-production-separation.md": {
+      "sha": "4303c962e185b629",
+      "title": "Separate staging from production and harden the deployment",
+      "date": "2026-12-16",
+      "category": "deployment",
+      "baseline": true
+    },
+    "docs/adr/engineering/0002-staging-first-deployment-workflow.md": {
+      "sha": "d8a78498b636269a",
+      "title": "Staging-first deployment workflow with explicit production promotion",
+      "date": "2026-12-16",
+      "category": "deployment",
+      "baseline": true
+    },
+    "docs/adr/engineering/0003-relocation-path-country-focus.md": {
+      "sha": "52e21963e46ba533",
+      "title": "0003 — Relocation plans focus on six countries",
+      "date": "2026-12-16",
+      "category": "paths",
+      "baseline": true
+    },
+    "docs/adr/engineering/0004-self-evolving-evals.md": {
+      "sha": "fbc6efe367ed41a0",
+      "title": "Self-evolving eval builder and standards gate",
+      "date": "2026-12-16",
+      "category": "quality",
+      "baseline": true
+    },
+    "docs/adr/security/SECURITY_AUDIT_ACTION_PLAN.md": {
+      "sha": "17f9b91b82438c44",
+      "title": "Local security record",
+      "date": "2026-12-16",
+      "category": "security",
+      "baseline": true
+    }
+  }
+}

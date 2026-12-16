@@ -1,0 +1,478 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import {
+  assertFilesExist,
+  importRepoModule,
+  readText,
+  runNode,
+} from "../lib/checkUtils.mjs";
+
+export const securityChecks = {
+  async "secret-scan-clean"(repoRoot) {
+    assertFilesExist(
+      repoRoot,
+      ["scripts/security/secret-scan.mjs"],
+      "secret scan script",
+    );
+    const result = runNode(repoRoot, "scripts/security/secret-scan.mjs");
+    assert.equal(
+      result.status,
+      0,
+      `secret scan failed:\n${result.stderr || result.stdout}`.trim(),
+    );
+    const workflow = readText(repoRoot, ".github/workflows/deploy.yml");
+    assert.match(workflow, /node scripts\/security\/secret-scan\.mjs/);
+    const hook = readText(repoRoot, ".githooks/pre-push");
+    assert.match(hook, /scripts\/security\/secret-scan\.mjs/);
+  },
+
+  async "log-redaction"(repoRoot) {
+    const { sanitizeText, redactRequestUrl, scrubSensitiveData, sanitizeErrorMessage, pickSafeMetadata } =
+      await importRepoModule(repoRoot, "server/src/utils/logSanitizer.js");
+
+    const bearer = ["Bearer", "s".repeat(24)].join(" ");
+    const jwt = [
+      `eyJ${"a".repeat(10)}`,
+      "b".repeat(12),
+      "c".repeat(12),
+    ].join(".");
+    const passwordValue = "hunter2secret";
+    const tokenValue = "t".repeat(14);
+    const sanitized = sanitizeText(
+      `Authorization: ${bearer} password=${passwordValue} token=${tokenValue}`,
+    );
+    assert.ok(!sanitized.includes("s".repeat(24)), "bearer token leaked");
+    assert.ok(!sanitized.includes(passwordValue), "password leaked");
+    assert.ok(!sanitized.includes(tokenValue), "token leaked");
+    assert.match(sanitized, /\[redacted\]/);
+    const jwtSanitized = sanitizeText(`token ${jwt}`);
+    assert.ok(!jwtSanitized.includes(jwt), "JWT leaked");
+
+    assert.equal(
+      redactRequestUrl("/api/media/attachment/secret-token?token=abc#frag"),
+      "/api/media/attachment/[redacted]",
+    );
+    assert.equal(
+      redactRequestUrl("/api/team/join/invite-token?x=1"),
+      "/api/team/join/[redacted]",
+    );
+
+    const scrubbed = scrubSensitiveData({
+      password: passwordValue,
+      authorization: bearer,
+      token: tokenValue,
+      ok: "keep",
+      nested: { apiKey: "secret-key-value", value: 1 },
+    });
+    assert.equal(scrubbed.password, "[redacted]");
+    assert.equal(scrubbed.authorization, "[redacted]");
+    assert.equal(scrubbed.token, "[redacted]");
+    assert.equal(scrubbed.ok, "keep");
+    assert.equal(scrubbed.nested.apiKey, "[redacted]");
+    assert.ok(!JSON.stringify(scrubbed).includes(passwordValue));
+
+    const error = sanitizeErrorMessage(
+      JSON.stringify([
+        { value: "sensitive-input", path: "password", msg: "Invalid" },
+      ]),
+    );
+    assert.ok(!error.includes("sensitive-input"), "validation value leaked");
+
+    const metadata = pickSafeMetadata({
+      requestId: "req-1",
+      email: "person@example.test",
+      arbitrary: "drop",
+      errorName: "TypeError",
+    });
+    assert.deepEqual(metadata, {
+      requestId: "req-1",
+      errorName: "TypeError",
+    });
+
+    const sentryUtil = readText(repoRoot, "server/src/utils/sentry.util.js");
+    assert.match(sentryUtil, /scrubSentryEvent|scrubSensitiveData/);
+  },
+
+  async "safe-redirects"(repoRoot) {
+    const { safeInternalPath, safeReturnTo } = await importRepoModule(
+      repoRoot,
+      "client/src/utils/safeUrl.js",
+    );
+    const options = { origin: "https://app.example" };
+    assert.equal(
+      safeInternalPath("/dashboard/orders?filter=open#top", options),
+      "/dashboard/orders?filter=open#top",
+    );
+    for (const bad of [
+      "//evil.example/path",
+      "https://evil.example/path",
+      "/\\evil.example",
+      "/dashboard\nX-Injected: 1",
+      "javascript:alert(1)",
+      "",
+    ]) {
+      assert.equal(
+        safeInternalPath(bad, options),
+        null,
+        `unsafe path accepted: ${JSON.stringify(bad)}`,
+      );
+    }
+    assert.equal(safeReturnTo("/dashboard/orders", options), "/dashboard/orders");
+    for (const loop of ["/signin", "/signup", "/forgot-password", "/logout"]) {
+      assert.equal(
+        safeReturnTo(loop, options),
+        null,
+        `auth loop redirect accepted: ${loop}`,
+      );
+    }
+    assertFilesExist(
+      repoRoot,
+      ["client/tests/safeUrl.test.js"],
+      "safe redirect unit tests",
+    );
+  },
+
+  async "security-headers"(repoRoot) {
+    const { buildHelmetOptions, COOP_POLICY } = await importRepoModule(
+      repoRoot,
+      "server/src/configs/securityHeaders.js",
+    );
+    const production = buildHelmetOptions("production");
+    const staging = buildHelmetOptions("staging");
+    const test = buildHelmetOptions("test");
+    const csp = production.contentSecurityPolicy.directives;
+    assert.ok(
+      !csp.scriptSrc.includes("'unsafe-inline'") &&
+        !csp.scriptSrc.includes("'unsafe-eval'"),
+      "script-src must not allow unsafe-inline/unsafe-eval",
+    );
+    assert.deepEqual(csp.objectSrc, ["'none'"]);
+    assert.deepEqual(csp.frameAncestors, ["'self'"]);
+    assert.deepEqual(csp.baseUri, ["'self'"]);
+    assert.deepEqual(csp.formAction, ["'self'"]);
+    assert.equal(production.crossOriginOpenerPolicy.policy, "same-origin-allow-popups");
+    assert.equal(COOP_POLICY, "same-origin-allow-popups");
+    assert.equal(production.crossOriginResourcePolicy.policy, "same-origin");
+    assert.equal(production.strictTransportSecurity, false);
+    assert.deepEqual(csp["upgrade-insecure-requests"], []);
+    assert.deepEqual(
+      staging.contentSecurityPolicy.directives["upgrade-insecure-requests"],
+      [],
+    );
+    assert.notDeepEqual(
+      test.contentSecurityPolicy.directives["upgrade-insecure-requests"],
+      [],
+    );
+    const deploymentDocs = readText(repoRoot, "docs/deployment.md");
+    assert.match(deploymentDocs, /HSTS/i);
+    assert.match(deploymentDocs, /nginx/i);
+  },
+
+  async "upload-validation"(repoRoot) {
+    const uploads = await importRepoModule(
+      repoRoot,
+      "server/src/utils/uploadValidation.util.js",
+    );
+    const pdf = Buffer.from("%PDF-1.7\n1 0 obj\n<<>>\nendobj\n", "utf8");
+    assert.equal(uploads.detectUploadFormat(pdf), "pdf");
+    const resolvedPdf = uploads.resolveUploadedFile(
+      {
+        buffer: pdf,
+        originalname: "invoice.pdf",
+        mimetype: "application/pdf",
+      },
+      "document",
+    );
+    assert.equal(resolvedPdf.contentType, "application/pdf");
+    assert.equal(resolvedPdf.extension, ".pdf");
+
+    assert.throws(
+      () =>
+        uploads.resolveUploadedFile(
+          {
+            buffer: Buffer.from("<html><script>alert(1)</script></html>"),
+            originalname: "invoice.pdf",
+            mimetype: "application/pdf",
+          },
+          "document",
+        ),
+      /Only PDF, JPG and PNG documents are allowed/,
+    );
+
+    const png = Buffer.concat([
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      Buffer.from("rest-of-png"),
+    ]);
+    assert.equal(uploads.detectUploadFormat(png), "png");
+    assert.equal(
+      uploads.resolveUploadedFile(
+        { buffer: png, originalname: "photo.png", mimetype: "image/png" },
+        "document",
+      ).extension,
+      ".png",
+    );
+    assert.throws(
+      () =>
+        uploads.resolveUploadedFile(
+          { buffer: png, originalname: "photo.svg", mimetype: "image/svg+xml" },
+          "document",
+        ),
+      /extension does not match/i,
+    );
+    assert.throws(
+      () =>
+        uploads.resolveUploadedFile(
+          { buffer: png, originalname: "photo.png", mimetype: "image/png" },
+          "video",
+        ),
+      /Only MP4 and WebM videos are allowed/,
+    );
+    assert.equal(uploads.detectUploadFormat(Buffer.from("not a file")), null);
+    assert.equal(
+      uploads.detectUploadMediaKind({
+        buffer: png,
+        originalname: "timeline.png",
+        mimetype: "image/png",
+      }),
+      "image",
+    );
+
+    const mp4 = Buffer.concat([
+      Buffer.from([0x00, 0x00, 0x00, 0x18]),
+      Buffer.from("ftypisom"),
+      Buffer.from("rest"),
+    ]);
+    assert.equal(uploads.detectUploadFormat(mp4), "mp4");
+    const mov = Buffer.concat([
+      Buffer.from([0x00, 0x00, 0x00, 0x18]),
+      Buffer.from("ftypqt  "),
+      Buffer.from("rest"),
+    ]);
+    assert.equal(uploads.detectUploadFormat(mov), null);
+
+    const multer = readText(repoRoot, "server/src/configs/multer.config.js");
+    assert.match(multer, /const MB = 1024 \* 1024/);
+    assert.match(multer, /maxFileSize: 5 \* MB/);
+    assert.match(multer, /Each document must be 5 MB or smaller/);
+  },
+
+  async "contact-masking"(repoRoot) {
+    const { maskContactInfo } = await importRepoModule(
+      repoRoot,
+      "server/src/utils/contactMask.util.js",
+    );
+    const cases = [
+      ["Mail me at seller@example.com please", "[email hidden]"],
+      ["Write foo (at) bar (dot) com", "[email hidden]"],
+      ["Visit https://example.com/foo", "[link removed]"],
+      ["Ping @myhandle here", "[handle hidden]"],
+      ["Call +49 30 12345678 now", "[phone hidden]"],
+    ];
+    for (const [input, expected] of cases) {
+      const result = maskContactInfo(input);
+      assert.equal(result.masked, true, `not masked: ${input}`);
+      assert.ok(
+        result.text.includes(expected),
+        `expected ${expected} for ${input}, got ${result.text}`,
+      );
+      assert.ok(!result.text.includes("example.com"));
+      assert.ok(!result.text.includes("@myhandle"));
+    }
+    const untouched = maskContactInfo("Price 1.200,00 € on 2026-12-09");
+    assert.equal(untouched.masked, false);
+    assert.equal(untouched.text, "Price 1.200,00 € on 2026-12-09");
+  },
+
+  async "versioned-migrations"(repoRoot) {
+    const startup = readText(repoRoot, "server/src/bootstrap/startup.js");
+    assert.match(startup, /export function shouldAlterSchema/);
+    assert.match(
+      startup,
+      /if \(nodeEnv !== "dev" && nodeEnv !== "test"\) return false;/,
+    );
+    assert.match(startup, /DB_SYNC_ALTER/);
+    const syncMatch = /\n\s*await sequelize\.sync\(\{ alter: true \}\);/.exec(startup);
+    assert.ok(syncMatch, "expected dev/test sync override");
+    const beforeSync = startup.slice(
+      Math.max(0, syncMatch.index - 520),
+      syncMatch.index,
+    );
+    assert.ok(
+      /if \(shouldAlterSchema\(\)\)\s*\{/.test(beforeSync),
+      "sync({ alter }) must be guarded by shouldAlterSchema()",
+    );
+
+    const migrate = readText(
+      repoRoot,
+      "server/src/database/migrations/migrate.js",
+    );
+    assert.match(migrate, /schema_migrations/);
+    assert.match(migrate, /VERSIONS_DIR/);
+    const versionsDir = path.join(
+      repoRoot,
+      "server/src/database/migrations/versions",
+    );
+    const versions = fs
+      .readdirSync(versionsDir)
+      .filter((name) => name.endsWith(".js"));
+    assert.ok(versions.length >= 12, "expected at least 12 versioned migrations");
+    for (const name of versions) {
+      assert.match(name, /^\d{4}_.+\.js$/, `bad migration filename: ${name}`);
+    }
+    for (const composeFile of [
+      "docker-compose.staging.yml",
+      "docker-compose.prod.yml",
+    ]) {
+      const compose = readText(repoRoot, composeFile);
+      assert.match(compose, /migrations\/migrate\.js/);
+      assert.ok(
+        !/sequelize\.sync/.test(compose),
+        `${composeFile} must not run sequelize.sync`,
+      );
+    }
+  },
+
+  async "auth-hardening"(repoRoot) {
+    const authRoutes = readText(
+      repoRoot,
+      "server/src/modules/auth/auth.routes.js",
+    );
+    const routeGuards = [
+      ['"/login"', "loginRateLimit"],
+      ['"/login/2fa"', "twoFactorRateLimit"],
+      ['"/verifyAccount"', "verifyAccountRateLimit"],
+      ['"/resendVerificationEmail"', "resendVerificationRateLimit"],
+      ['"/refresh-token"', "refreshTokenRateLimit"],
+      ['"/password-reset"', "passwordResetRateLimit"],
+      ['"/password-reset/confirm"', "passwordResetConfirmRateLimit"],
+      ['"/verify-reset-code"', "verifyResetCodeRateLimit"],
+      ['"/google/signin"', "googleSigninRateLimit"],
+      ['"/check-email"', "checkEmailRateLimit"],
+      ['"/admin/2fa/status"', "authenticateJwt"],
+      ['"/admin/2fa/setup"', "authenticateJwt"],
+      ['"/admin/2fa/enable"', "authenticateJwt"],
+      ['"/admin/2fa/disable"', "authenticateJwt"],
+    ];
+    for (const [route, guard] of routeGuards) {
+      const pattern = new RegExp(
+        `${route.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[\\s\\S]{0,160}?${guard}`,
+      );
+      assert.match(authRoutes, pattern, `${route} must use ${guard}`);
+    }
+    const userRoutes = readText(repoRoot, "server/src/modules/user/user.routes.js");
+    assert.match(userRoutes, /signupRateLimit/);
+    const middleware = readText(
+      repoRoot,
+      "server/src/middlewares/authRateLimit.js",
+    );
+    for (const limiter of [
+      "loginRateLimit",
+      "twoFactorRateLimit",
+      "passwordResetRateLimit",
+      "verifyAccountRateLimit",
+      "googleSigninRateLimit",
+      "signupRateLimit",
+    ]) {
+      assert.match(middleware, new RegExp(limiter));
+    }
+    const rateLimit = readText(repoRoot, "server/src/middlewares/rateLimit.js");
+    assert.match(rateLimit, /hashRateLimitValue/);
+    assert.match(rateLimit, /rl:\$\{action\}:\$\{scope\}/);
+
+    assertFilesExist(
+      repoRoot,
+      [
+        "server/src/middlewares/authRateLimit.js",
+        "server/src/modules/auth/adminTwoFactor.service.js",
+        "server/src/utils/totp.util.js",
+        "server/tests/routes/authHardening.e2e.test.js",
+        "server/tests/routes/authRateLimit.routes.test.js",
+        "server/tests/routes/adminTwoFactor.e2e.test.js",
+        "client/e2e/admin-2fa.spec.js",
+      ],
+      "auth hardening files",
+    );
+  },
+
+  async "admin-two-factor"(repoRoot) {
+    const authService = readText(repoRoot, "server/src/modules/auth/auth.service.js");
+    assert.match(authService, /ADMIN_ROLES\.includes\(role\)/);
+    assert.match(authService, /adminTwoFactorService\.requiresTwoFactor\(user\)/);
+    assert.match(authService, /if \(await requiresTwoFactor\(user\)\)/);
+    assert.match(authService, /requires2fa: true/);
+    assert.match(authService, /generateTwoFactorChallengeToken\(user\)/);
+    assert.match(authService, /loginWith2fa/);
+    assert.match(authService, /TWO_FACTOR_MAX_ATTEMPTS/);
+
+    const jwt = readText(repoRoot, "server/src/middlewares/jwt.middleware.js");
+    assert.match(jwt, /rejectTwoFactorChallenge/);
+    assert.match(jwt, /req\.auth\?\.type === "2fa"/);
+    assert.match(jwt, /expiresIn: "5m"/);
+    assert.match(jwt, /verifyTwoFactorChallengeToken/);
+
+    const twoFactor = readText(
+      repoRoot,
+      "server/src/modules/auth/adminTwoFactor.service.js",
+    );
+    assert.match(twoFactor, /totpUtil\.verifyCode/);
+    assert.match(twoFactor, /generateRecoveryCodes/);
+    assert.match(twoFactor, /hashRecoveryCodes/);
+    assert.match(twoFactor, /twoFactorEnabled/);
+
+    const authRoutes = readText(repoRoot, "server/src/modules/auth/auth.routes.js");
+    assert.match(authRoutes, /\/admin\/2fa\/setup/);
+    assert.match(authRoutes, /\/admin\/2fa\/enable/);
+    assert.match(authRoutes, /\/admin\/2fa\/disable/);
+  },
+
+  async "provider-team-access"(repoRoot) {
+    const clientRoutes = readText(
+      repoRoot,
+      "server/src/modules/clients/client.routes.js",
+    );
+    assert.match(clientRoutes, /status\(410\)/);
+    assert.match(clientRoutes, /no longer available/i);
+    assert.match(clientRoutes, /Provider team invitations are managed from Team/);
+    const routesIndex = readText(repoRoot, "server/src/routes/index.routes.js");
+    assert.match(routesIndex, /\.use\("\/team", teamRouter\)/);
+    assert.match(routesIndex, /\.use\("\/clients", clientRouter\)/);
+
+    const access = readText(
+      repoRoot,
+      "server/src/modules/providerTeam/team.access.js",
+    );
+    assert.match(
+      access,
+      /canInviteTeam:\s*roleIsActive && isOwner && isOrganization/,
+    );
+    const services = readText(
+      repoRoot,
+      "server/src/modules/providerTeam/team.services.js",
+    );
+    assert.match(services, /INVITE_TTL_MS = 7 \* 24 \* 60 \* 60 \* 1000/);
+    assert.match(services, /operations_finance/);
+
+    const payout = readText(
+      repoRoot,
+      "server/src/modules/payouts/payout.controller.js",
+    );
+    const withdrawalBlocks = payout.match(
+      /export async function (?:requestWithdrawal|cancelWithdrawal)[\s\S]*?\n}/g,
+    );
+    assert.ok(withdrawalBlocks?.length === 2, "withdrawal handlers missing");
+    for (const block of withdrawalBlocks) {
+      assert.match(block, /\[\s*"service_provider_root"\s*,?\s*\]/);
+    }
+
+    assertFilesExist(
+      repoRoot,
+      [
+        "server/src/modules/providerTeam/team.routes.js",
+        "server/tests/routes/providerTeam.e2e.test.js",
+        "client/e2e/provider-team.spec.js",
+      ],
+      "provider team files",
+    );
+  },
+};

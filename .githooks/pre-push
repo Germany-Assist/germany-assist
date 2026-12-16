@@ -29,6 +29,18 @@ while read local_ref local_sha remote_ref remote_sha; do
     echo "Add a changelog entry for this push (see the changelog skill) and try again." >&2
     exit 1
   fi
+  if ! (cd "$repo_root" && node scripts/evals/builder.mjs check); then
+    echo "Push blocked: eval knowledge is stale. Run npm run eval:evolve, triage new lessons, commit scripts/evals/knowledge, and try again." >&2
+    exit 1
+  fi
+  if ! (cd "$repo_root" && node scripts/evals/standards.eval.mjs); then
+    echo "Push blocked: npm run eval:standards failed." >&2
+    exit 1
+  fi
+  if ! (cd "$repo_root" && node scripts/evals/serviceCreation.eval.mjs); then
+    echo "Push blocked: npm run eval:services failed." >&2
+    exit 1
+  fi
   if ! CHANGELOG_BASE_SHA="$base" node scripts/evals/changelog.eval.mjs; then
     echo "Push blocked: npm run eval:changelog failed for this push." >&2
     exit 1

@@ -1,0 +1,1503 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-16",
+  "lessons": [
+    {
+      "id": "change-admin-changelog",
+      "kind": "change",
+      "category": "deployment",
+      "statement": "See what changed with every deploy",
+      "details": [
+        "Admins and super admins now have a release ledger in the dashboard. Every platform update is written in plain language and points to the pages it changes and the roles it affects.",
+        "The new Changelog page lists platform updates newest first, with a short summary and the key changes in each release.",
+        "Each entry links to the app pages where the change lives, the roles it affects, the people who shipped it, and the matching GitHub commit or source files."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "admin-changelog",
+          "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-admin-console-end-to-end-fixes",
+      "kind": "change",
+      "category": "payments",
+      "statement": "Every admin console workflow now works end to end",
+      "details": [
+        "The admin and super admin console was reviewed page by page. Broken filters, missing actions and incorrect data views are fixed, and complete browser and API scenarios now cover the whole console.",
+        "Users can be searched, filtered by verification state and paginated; View opens full account details, Verify updates the registry, and super admins get a working Create New Admin form with validation.",
+        "Service Providers is now a real provider registry with search, verification filters, public profile links, deletion and an empty create form; the admin service preview shows the provider name, email and pricing…"
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "admin-console-end-to-end-fixes",
+          "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-admin-provider-types-and-contact-details",
+      "kind": "change",
+      "category": "product",
+      "statement": "Admins see provider types in the user registry and contact details on provider profiles",
+      "details": [
+        "The User Registry now labels service provider accounts as freelancer, company or school providers, and opening a provider profile as an admin or super admin shows the provider's private email address and phone number.",
+        "Each user row has a Provider type column: provider accounts show Freelancer provider, Company provider or School provider, and the user details dialog repeats the same label.",
+        "Opening a provider profile while signed in as an admin or super admin shows a Provider contact details panel with the private email address, phone number and provider type."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "admin-provider-types-and-contact-details",
+          "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-admin-service-review-actions",
+      "kind": "change",
+      "category": "services",
+      "statement": "Review services directly from the admin service page",
+      "details": [
+        "Opening a service from a review notification no longer leaves admins read-only. The admin service page now has the same review actions as the services console.",
+        "Admins can approve pending services, pause or resume approved services, reject with a required reason, review rejection history and restore archived services directly on the service page.",
+        "The review panel shows the current status (including paused and archived) and the latest rejection reason."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "admin-service-review-actions",
+          "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-admin-service-review-metrics-and-dispute-history",
+      "kind": "change",
+      "category": "services",
+      "statement": "Admin service reviews now show review trends and dispute history",
+      "details": [
+        "Admin service review pages now link to the provider's public profile and show cumulative review trends, provider review totals by category, approved-service counts and the provider's dispute history.",
+        "The provider name on /admin/service/:id opens the public provider profile in a new tab.",
+        "Review metrics & dispute history shows cumulative reviews for the service with a 30 days / 90 days / 12 months / All time selector, total reviews per category, total reviews across all categories, total approved…"
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "admin-service-review-metrics-and-dispute-history",
+          "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-adrs-untracked-local-only",
+      "kind": "change",
+      "category": "deployment",
+      "statement": "Architecture decision records are kept local and removed from Git tracking",
+      "details": [
+        "ADR markdown files are no longer tracked or published in the repository. Existing copies remain local-only, new ADR files are ignored by Git, and tracked docs and changelog links now point only to files that exist in…",
+        "Removed the tracked ADR markdown files from Git while keeping local copies; .gitignore now blocks ADR folders and ADR-named markdown files under docs/.",
+        "The deployment runbook and changelog no longer link to ADR files on GitHub; the tracked deployment runbook is the public operational reference."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "adrs-untracked-local-only",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "change-aws-s3-production-storage-and-offsite-backups",
+      "kind": "change",
+      "category": "deployment",
+      "statement": "Uploads and media now use private AWS S3 buckets in Frankfurt",
+      "details": [
+        "Production and staging file storage moved from the temporary LocalStack bridge to separate private AWS S3 buckets in eu-central-1. Existing production media was migrated intact, direct bucket access is blocked, and…",
+        "Production media lives in germany-assist-prod-media and staging media in germany-assist-staging-media, with Block Public Access, versioning, AES256 encryption, lifecycle rules and TLS-only bucket policies.",
+        "All 43 existing production objects (2,015,523 bytes) were migrated and verified; public images load through each site's /media proxy while direct S3 object URLs return 403."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "aws-s3-production-storage-and-offsite-backups",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "change-category-led-discovery",
+      "kind": "change",
+      "category": "services",
+      "statement": "Find services by category on the home page",
+      "details": [
+        "The home page discovery section now opens with a category rail and spotlights for the latest services, offers and events before the filtered grid.",
+        "Pick a category or Events from the horizontal rail and the grid updates in place, with the choice stored in the URL.",
+        "Spotlight cards surface the newest listing, a service offer and the next live session."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "category-led-discovery",
+          "date": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "id": "change-client-home-current-services",
+      "kind": "change",
+      "category": "services",
+      "statement": "The client home page leads with current services",
+      "details": [
+        "Signed-in clients now land on a home page that starts with the services they already booked, followed by the catalogue discovery section.",
+        "Active orders appear in a compact current-services row at the top of the home page.",
+        "Category browsing, spotlights and the service grid follow below, so clients can still find something new."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "client-home-current-services",
+          "date": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "id": "change-client-invite-links-truthful",
+      "kind": "change",
+      "category": "deployment",
+      "statement": "Client invites are clearly link creation",
+      "details": [
+        "The Clients workflow no longer implies that invite emails are sent automatically. Providers create personal links, copy them from a result dialog, and see which recipients were new.",
+        "The action and modal now say Create invite links and Create links, with copy that states no email is sent automatically.",
+        "After creating links, a dialog shows each recipient's personal link with a Copy button and marks whether the link is new or already existed."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "client-invite-links-truthful",
+          "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-client-orders-actionable-groups-and-trust",
+      "kind": "change",
+      "category": "orders",
+      "statement": "Client orders are grouped by urgency with provider context and accurate totals",
+      "details": [
+        "The client orders page now puts orders that need action first, shows who provides each order and what was bought, and keeps filters in the URL. Wallet totals and dispute filters now match the orders customers see.",
+        "Orders are grouped into Needs attention, In progress and Completed & closed; awaiting-confirmation orders show the customer review deadline and Review & confirm, while completed orders no longer show delivery deadlines.",
+        "Each order shows the provider name with a verified signal, the purchased variant or cohort label, customer-facing statuses and one clear next step; opening a dispute moved from the list to the order detail page."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "client-orders-actionable-groups-and-trust",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "change-course-registration-deadline-default",
+      "kind": "change",
+      "category": "services",
+      "statement": "Course registration deadlines default to the day before",
+      "details": [
+        "When a provider creates or edits a scheduled course, the registration deadline now starts one day before the course begins. Providers can still change it before saving.",
+        "Choosing a start date in the service wizard fills in a sensible registration deadline instead of leaving the field empty.",
+        "The same default applies when editing an existing listing, so newly added sessions need less manual setup."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "course-registration-deadline-default",
+          "date": "2026-12-12"
+        }
+      ]
+    },
+    {
+      "id": "change-dispute-case-history-evidence-resolution",
+      "kind": "change",
+      "category": "orders",
+      "statement": "Disputes keep evidence, replies and full history through resolution",
+      "details": [
+        "Clients can attach evidence when opening a dispute and add replies later, while providers and admins see the full case history, payment context and clearer resolution options. Reopening a dispute preserves the earlier…",
+        "Clients can attach up to five evidence files when opening a dispute and add replies with more evidence while the case is open or in review; each dispute accepts up to ten attachments in total.",
+        "Providers see localised dispute reasons, the client's evidence, the order amount and client details, a response deadline and a 2000-character response limit with the full history preserved."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "dispute-case-history-evidence-resolution",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "change-escrow-cancellation-notifications-and-reminders",
+      "kind": "change",
+      "category": "orders",
+      "statement": "Escrow, provider cancellations and refunds are clearer and notify both sides",
+      "details": [
+        "Cancelling an order now requires a reason, is blocked while a dispute is open, and always notifies the affected sides. Clients see cancellation and refund details, get a reminder before escrow auto-releases, and…",
+        "A provider can no longer cancel or decline an order while a dispute is open, and proactively cancelling an active order requires a reason that is shared with the client and recorded on the order.",
+        "Accepting, declining, cancelling, expiring and refunding orders now queue notifications and emails to the affected sides, including whether the refund went to the original card or became account credit."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "escrow-cancellation-notifications-and-reminders",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "change-event-cover-image-upload",
+      "kind": "change",
+      "category": "product",
+      "statement": "Event covers are uploaded directly instead of pasting an image URL",
+      "details": [
+        "Admins and providers can now upload a JPG, PNG or WebP event cover from the event form. The image is resized and stored in the platform media bucket, then replaces the old thumbnail URL field.",
+        "The event creation and edit forms now offer Upload image, Replace image and Remove image controls with an inline preview instead of a Thumbnail URL input.",
+        "Uploads are limited to JPG, PNG or WebP images up to 5 MB and are stored under the public events media path."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "event-cover-image-upload",
+          "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-event-same-day-schedule-and-500-attendee-limit",
+      "kind": "change",
+      "category": "events",
+      "statement": "Events stay within one day and registration stops at 500 attendees",
+      "details": [
+        "Event schedules now reject end times that are not after the start time, so sessions cannot cross midnight. Capacity is capped at 500 and registration is blocked once 500 attendees have joined.",
+        "Start and end times must belong to the same day: end times equal to or earlier than the start time are rejected on create and edit in the form and API.",
+        "The capacity field now accepts 1 to 500 participants, with clear validation in the admin and provider event forms."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "event-same-day-schedule-and-500-attendee-limit",
+          "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-events-unified-hub-and-lifecycle",
+      "kind": "change",
+      "category": "events",
+      "statement": "Events and Event Library are now one Events hub with recordings, reminders and registrant tools",
+      "details": [
+        "Events, past sessions and recordings live under one Events page for providers and clients, with a public session page, calendar invites, lifecycle emails, registrant management and truthful recording states.",
+        "Providers manage events and browse past sessions from one Events page; the separate Event Library sidebar entry is gone and /dashboard/event-library redirects to /dashboard/events?view=library.",
+        "Every public session has a shareable /events/:id page with description, host, start and end time in the event timezone, add-to-calendar .ics download, comments and published recording."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "events-unified-hub-and-lifecycle",
+          "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-exact-course-schedule",
+      "kind": "change",
+      "category": "services",
+      "statement": "Schedule exact course days and total hours",
+      "details": [
+        "Providers can define the exact sessions of a scheduled course in the service wizard. Clients see the same dates, times and total hours when they open the service.",
+        "A per-listing session calendar lets providers add or remove course days and set start and end times for each one.",
+        "The listing shows the total number of course hours, calculated from the scheduled sessions."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "exact-course-schedule",
+          "date": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "id": "change-guest-homepage-hardening",
+      "kind": "change",
+      "category": "truthfulness",
+      "statement": "Guest homepage: truthful payment wording, accessible controls and faster discovery",
+      "details": [
+        "The public homepage now describes payment protection honestly, keeps the hero visible on first visit and on phones, and fixes header overlap, touch-target and micro-type problems across English, German and Arabic.…",
+        "Guest homepage hero, trust strip and plan panel no longer claim escrow; they explain that payment is protected until delivery is confirmed and released after the 14-day review window. Events copy no longer mentions a…",
+        "The public desktop navigation starts at 1280px and never overlaps header controls at 1024–1440px in EN, DE and AR; header/footer links, logos, theme toggle, language select and consent buttons are at least 44px tall,…"
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "guest-homepage-hardening",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "change-home-navigation-and-account-menu",
+      "kind": "change",
+      "category": "product",
+      "statement": "Clearer Home navigation and an explicit account menu",
+      "details": [
+        "Dashboard exits now call the signed-in home Home, the public header has a proper account menu, and returning to the page you came from takes one click.",
+        "The provider, client and admin dashboard topbars and sidebars label the destination Home, matching the signed-in home header; duplicate Messages and Help topbar buttons were removed and toolbar controls now follow the…",
+        "The signed-in public header avatar opens an accessible account menu with Profile, Dashboard, Home and Sign out, supporting keyboard arrows, Escape, outside click and a 320px viewport."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "home-navigation-and-account-menu",
+          "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-local-adr-categories-and-routing",
+      "kind": "change",
+      "category": "deployment",
+      "statement": "ADRs are routed into local engineering, design and security folders",
+      "details": [
+        "Local architecture decision records now have one folder per discipline under docs/adr, and repository instructions tell agents and developers when to read and update each folder without committing ADR files.",
+        "Created local folders docs/adr/engineering/, docs/adr/design/ and docs/adr/security/ and moved the existing engineering, design/UX and security audit records into them.",
+        "Moved the local security audit plan out of .security into docs/adr/security/ and updated its internal path and handling instructions."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "local-adr-categories-and-routing",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "change-modal-viewport-scroll-fix",
+      "kind": "change",
+      "category": "accessibility",
+      "statement": "Dashboard dialogs stay on screen and scroll to their actions",
+      "details": [
+        "Long dialogs such as Create event no longer get clipped at the top of the page. Every dialog now anchors to the viewport and scrolls its own content so fields and action buttons stay reachable on desktop and mobile.",
+        "Create event and Edit event in My Events now show the full dialog within the screen and scroll to Publish event and Save.",
+        "Dialogs across the provider, client and admin dashboards open above the page layout, so page entrance animations no longer break modal positioning."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "modal-viewport-scroll-fix",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "change-one-time-service-creation-fix",
+      "kind": "change",
+      "category": "services",
+      "statement": "One-time service creation fixed with clear validation errors",
+      "details": [
+        "Creating a one-time service no longer fails with unrelated course-date errors when switching listing types, and validation problems now appear as a clear checklist on the review step instead of a System Error dialog.",
+        "One-time services validate only their own packages, sessions and meeting link, and courses validate only their own cohorts, so leftover half-filled fields from the other listing type never cause misleading errors on…",
+        "Packages consistently require a 3-100 character name, a price of at least 1 and a whole-number delivery deadline of 0 or more days, and at least one package or cohort must be provided."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "one-time-service-creation-fix",
+          "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-one-time-service-variant-names-required-and-unique",
+      "kind": "change",
+      "category": "services",
+      "statement": "One-time service package names are required and must be unique",
+      "details": [
+        "Creating or editing a one-time service now requires every package to have a name, and duplicate package names are rejected in the wizard and by the API.",
+        "Package names are mandatory, trimmed, 3-100 characters and unique within a service, ignoring letter case and surrounding spaces.",
+        "The service wizard explains empty, too-short and duplicate package names inline under the offending field and blocks Continue until fixed."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "one-time-service-variant-names-required-and-unique",
+          "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-order-deadline-visibility-and-reminders",
+      "kind": "change",
+      "category": "notifications",
+      "statement": "Order deadlines are visible across every order view and approaching deadlines alert providers",
+      "details": [
+        "Orders now show their acceptance, completion and review deadlines in the provider, client and admin views, including the order chat. Providers receive an email and a notifications-centre alert when an acceptance or…",
+        "The order deadline is displayed in the provider order list and detail, dashboard action list, service and timeline participant tables, client order cards, client home current services, admin orders table and both order…",
+        "Overdue and due-soon states are highlighted for the provider, and the order detail page calls out an approaching completion deadline."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "order-deadline-visibility-and-reminders",
+          "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-portal-polish-pagination-a11y",
+      "kind": "change",
+      "category": "services",
+      "statement": "Provider portal confirmations, pagination and accessibility polish",
+      "details": [
+        "Destructive provider actions now ask for confirmation, long lists use real server pagination instead of stopping at 100 rows, and provider verification, messages and forms are fully localized and accessible.",
+        "Cancelling a withdrawal and replacing a signup link, generating a new client code or revoking an invite now open a confirmation dialog that names the record and keeps server errors inside the dialog.",
+        "Provider lists — clients, disputes, events, event library, services, notifications, withdrawal requests and timeline members — request server pages, keep totals and tab counts accurate, and let providers page through…"
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "portal-polish-pagination-a11y",
+          "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-portal-scoping-and-refunds",
+      "kind": "change",
+      "category": "orders",
+      "statement": "Portal data is scoped correctly and partial-credit refunds are accurate",
+      "details": [
+        "Provider and client APIs now enforce recipient, team, invite and upload boundaries, and refunds return both the card charge and the account credit used at checkout.",
+        "Notifications are scoped per client, provider team or admin inbox so marking all read cannot touch other accounts; provider team members share order and enquiry conversations while departed members lose cohort chat…",
+        "Invite links are bound to their invited email address, duplicate event registration no longer reveals stored attendee details, public provider and service responses no longer expose private email or phone fields, and…"
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "portal-scoping-and-refunds",
+          "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-portal-workflow-review",
+      "kind": "change",
+      "category": "orders",
+      "statement": "Client and provider portal workflows work end to end",
+      "details": [
+        "A full review of the client and provider portals fixed broken conversation links, dialogs that lost errors or input, missing order details, notification state and role-aware controls.",
+        "Order conversations reopen the real order thread from order lists and order details; the mobile Back button closes it without reopening, and orders search now queries the server across all pages.",
+        "Client messages support up to five PDF/JPG/PNG/WebP attachments (5 MB each), client verification downloads documents through the authenticated API, disputes keep cancelled resolution filters and can be reopened from…"
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "portal-workflow-review",
+          "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-profile-home-ux-flow",
+      "kind": "change",
+      "category": "verification",
+      "statement": "Profile dashboard previews the public profile and separates private details",
+      "details": [
+        "Providers can open the public page clients see from their profile dashboard, and the page now separates public profile content from private business details.",
+        "A new View public profile action opens the public provider page directly from the dashboard profile.",
+        "Bio, provider type, verification, city, country, timezone, badges and services are presented as public content, while business email, phone, legal name, registration number, VAT ID and registered address sit under…"
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "profile-home-ux-flow",
+          "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-profile-ux-rebuild",
+      "kind": "change",
+      "category": "design",
+      "statement": "Every role gets a rebuilt, truthful profile page",
+      "details": [
+        "Clients, providers and admins now share one credential-sheet profile design that shows real account data, honest empty states and clear paths to act. The rebuild removes duplicated navigation, misleading service lists,…",
+        "Clients get a relocation profile card from onboarding, identity verification status, an account and security card with a working password change form, and a contact support link instead of a dead-end note.",
+        "Providers get a compact identity card with a copyable public link, owner or team representative context, a read-only notice for representatives, resolved verification categories, badge links to Verification Centre and…"
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "profile-ux-rebuild",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "change-provider-client-chat-fixes",
+      "kind": "change",
+      "category": "orders",
+      "statement": "Fix provider and client chat messages, downloads and order links",
+      "details": [
+        "Service provider chats now separate your own messages from client replies like the client dashboard, show delivery state, download attachments reliably and open the linked order.",
+        "Your own chat messages align on the right and client replies on the left in provider order conversations.",
+        "Outgoing messages show Sent until the other participant reads them, then Seen."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "provider-client-chat-fixes",
+          "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-provider-finance-order-breakdown-and-net-pending",
+      "kind": "change",
+      "category": "orders",
+      "statement": "Provider Finance breaks down orders by state and shows net pending earnings",
+      "details": [
+        "The provider Finance centre now shows order counts and amounts for pending earnings, disputed earnings, total earnings and other states. Pending earnings are displayed net of the Germany Assist commission, and the…",
+        "A new Orders by state section shows four summary tiles for pending earnings, disputed earnings, total earnings and other states, each with its order count.",
+        "A state-by-state table lists awaiting acceptance, in progress, delivered — awaiting review, completed, cancelled and refunded orders with order counts, gross amounts and net amounts, linking each state to the filtered…"
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "provider-finance-order-breakdown-and-net-pending",
+          "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-provider-order-visibility",
+      "kind": "change",
+      "category": "orders",
+      "statement": "Provider orders stay visible from request to completion",
+      "details": [
+        "Providers can now find new requests and completed orders in the same list as active work, without orders disappearing between status changes.",
+        "New orders waiting for acceptance and completed orders remain in the provider order list and detail view.",
+        "Order status updates from payments and checkout no longer hide the order from the provider who delivered it."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "provider-order-visibility",
+          "date": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "id": "change-provider-payout-billing-deep-link",
+      "kind": "change",
+      "category": "payments",
+      "statement": "Providers without payout details now land directly on Payment & Billing",
+      "details": [
+        "When a provider without a saved IBAN clicks the payout reminder in Finance, Settings now opens on the Payment & Billing tab instead of the general Account tab.",
+        "The Finance payout reminder and withdrawal destination reminder link straight to Settings → Payment & Billing.",
+        "Settings accepts a section in the URL, so refreshing or sharing a tab link keeps that tab selected."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "provider-payout-billing-deep-link",
+          "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-provider-portal-design-adr",
+      "kind": "change",
+      "category": "verification",
+      "statement": "Provider portal design review captured for parallel implementation",
+      "details": [
+        "The provider portal design critique has been captured in a local-only decision record with a prioritized findings register and parallel work-package plan so the fixes can be implemented consistently.",
+        "Documents the payment-protection wording rules, order-amount parity fix, typography and touch-target floors, responsive data patterns, shell cleanup, drawer accessibility and inline-error decisions.",
+        "Lists all 20 reviewed findings with file anchors and acceptance criteria, and splits the work into a foundation wave, parallel page work packages and a documentation/QA integration gate."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "provider-portal-design-adr",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "change-provider-portal-mobile-ready",
+      "kind": "change",
+      "category": "design",
+      "statement": "Provider portal works properly on phones",
+      "details": [
+        "Providers can manage orders, services, finance and messages on a phone without horizontal tables or clipped data, and portal text now aligns consistently across pages.",
+        "Orders, My Services and Finance use mobile card layouts below desktop sizes, keeping status, amounts and actions visible without sideways scrolling.",
+        "Messages opens as a single conversation panel on phones with a Back button instead of stacking the inbox and thread."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "provider-portal-mobile-ready",
+          "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-provider-portal-review-fixes",
+      "kind": "change",
+      "category": "orders",
+      "statement": "Provider portal review fixes and complete operations guide",
+      "details": [
+        "A full review of the service provider portal fixed pagination, stale cancellation actions, search, archived-timeline editing, upload limits and money permissions, and expanded the in-app guide to cover every workspace…",
+        "Event Library pagination now loads each page from the server, provider events hide edit and register actions when the API does not allow them, and event registration refreshes the current tab.",
+        "Service search matches titles and descriptions; archived cohorts are hidden from the editor; provider pause and resume actions are owner-only and only apply to approved listings."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "provider-portal-review-fixes",
+          "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-provider-portal-ux-hardening",
+      "kind": "change",
+      "category": "payments",
+      "statement": "Provider portal is easier to read, trust and operate",
+      "details": [
+        "The provider portal now uses literal payment-protection wording, readable text and 44px controls across every screen, with earlier access to orders, finance and notifications, accurate order amounts in chat, and safer…",
+        "Finance shows one summary strip and stacks the order-by-state breakdown on phones; disabled withdrawals explain the minimum locally and link to the withdrawal rules.",
+        "Orders have one primary action per state, with cancel/decline in an accessible More actions menu, sorting and a compact mobile card view; chat order cards now show the real euro amount instead of 100× cents."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "provider-portal-ux-hardening",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "change-provider-portal-workflow-improvements",
+      "kind": "change",
+      "category": "orders",
+      "statement": "Provider portal workflows, messaging, timeline and account fixes",
+      "details": [
+        "The provider portal now keeps order tabs in the URL, blocks late order responses, adds finance filters and safe exports, shows separate event stats, live chat updates, multi-credential verification summaries, safer…",
+        "Orders: tabs mirror the page address with live server counts, provider-initiated cancellation is available for active orders, and expired acceptance deadlines disable accept/decline on desktop and mobile with matching…",
+        "Finance: transactions filter by status and date range on screen and in CSV exports, print receipts and CSV cells are safely escaped, withdrawals show payout references and admin notes, and each finance section loads…"
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "provider-portal-workflow-improvements",
+          "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-provider-team-invitations-and-finance-access",
+      "kind": "change",
+      "category": "payments",
+      "statement": "Providers now invite staff to a Team page with separate finance access",
+      "details": [
+        "Provider owners of company and school accounts can invite staff by email to help run services, timelines, messages and orders, with optional view-only finance access. The old client referral Clients page is replaced by…",
+        "Team replaces Clients at /dashboard/team, with member and invitation tabs, email invitations, resend/regenerate, revoke, remove member and finance-access toggles.",
+        "Company and school owners can invite staff; freelancer accounts are solo. Public join links at /join/team/:token let invitees set a password and verify their email."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "provider-team-invitations-and-finance-access",
+          "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-provider-workflow-safeguards",
+      "kind": "change",
+      "category": "services",
+      "statement": "Safer service, finance and event workflows for providers",
+      "details": [
+        "Course timelines can be created and archived from the UI, live listings explain save versus review, settings errors no longer risk payout data, finance exports every transaction, and providers manage only their own…",
+        "Create and archive course timelines from the service workspace or Timelines page; archived timelines move to Previous while members keep access.",
+        "Editing a live listing offers Save changes (stays live) or Submit changes for review with a confirmation that explains the temporary offline state; purchased prices and package or cohort structures are locked up front."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "provider-workflow-safeguards",
+          "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-relocation-plans-nav-by-role",
+      "kind": "change",
+      "category": "paths",
+      "statement": "Paths is now Relocation Plans and is hidden from providers and admins",
+      "details": [
+        "The public header tab was renamed from Paths to Relocation Plans so its purpose is clear. It now appears only for guests and signed-in clients, so service providers and admins no longer see a client planning tool in…",
+        "The header and footer link Paths is now labelled Relocation Plans in English, German, and Arabic.",
+        "Service providers and admins no longer see Relocation Plans in the public header or footer."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "relocation-plans-nav-by-role",
+          "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-relocation-plans-six-country-focus",
+      "kind": "change",
+      "category": "paths",
+      "statement": "Relocation plans focus on Egypt, Syria, Morocco, Tunisia, Algeria and Lebanon",
+      "details": [
+        "The relocation plan picker, examples and country rules now cover only the six focus countries, with official consular legalisation guidance, German mission sources and translations in English, German and Arabic.",
+        "The nationality picker lists only Egypt, Syria, Morocco, Tunisia, Algeria and Lebanon; links for other countries show the plan not-available state.",
+        "Each country path explains the consular legalisation route verified against the HCCH status table and the German mission, including Germany's objections to Morocco, Tunisia and Algeria's Apostille accessions; no path…"
+      ],
+      "status": "linked",
+      "gated": false,
+      "standard": "relocation-plans-six-country-focus",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "relocation-plans-six-country-focus",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "change-remove-one-time-session-calendar",
+      "kind": "change",
+      "category": "services",
+      "statement": "Session calendar now lives only on courses",
+      "details": [
+        "The session calendar and meeting link have been removed from one-time services because they only apply to scheduled courses. One-time services stay package based, while every course cohort keeps its timetable.",
+        "The one-time service wizard no longer shows the session calendar or static meeting link, and the review and completion steps no longer list sessions for one-time services.",
+        "Course creation keeps the full session calendar on every cohort, including per-day times, the same-time row, total hours and the timetable in review."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "remove-one-time-session-calendar",
+          "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-review-request-on-order-completion",
+      "kind": "change",
+      "category": "orders",
+      "statement": "Clients are invited to review a service when their order completes",
+      "details": [
+        "Completing an order now sends the client an in-app notification and email with a direct link to the service review section. Reviews are limited to clients whose order for that service was completed, cancelled, or…",
+        "When an order is completed, the client receives a review notification and email that link straight to the service page review section.",
+        "The notification opens the review section automatically and shows the leave-a-review prompt when the client is eligible."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "review-request-on-order-completion",
+          "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-s3-credential-risk-accepted-and-log-audit",
+      "kind": "change",
+      "category": "deployment",
+      "statement": "S3 credential rotation closed by owner decision and logs confirmed clean",
+      "details": [
+        "The owner chose to keep the existing S3 credentials instead of rotating them. Repository history, server, Docker, nginx, journal and recent CI logs were audited for credential values and contain none.",
+        "The staging and production separation S3 credential task (T1) is closed as an owner-accepted risk: the shared S3 IAM key stays in use in GitHub environment secrets and chmod-600 server files.",
+        "Repository history, server/Docker/nginx/compressed logs, the system journal and recent GitHub Actions logs were checked for S3 credential values and found clean."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "s3-credential-risk-accepted-and-log-audit",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "change-security-audit-remediation",
+      "kind": "change",
+      "category": "security",
+      "statement": "Security hardening across sign-in, payments, uploads and access controls",
+      "details": [
+        "Completed a platform-wide security remediation covering authentication, sessions, uploads, payment integrity, access checks, logging and dependency supply chain without changing normal user workflows.",
+        "Sign-in now enforces verified Google emails, two-factor challenges for enrolled providers and admins, 128-bit one-time codes, rate limits and refresh-token revocation after password changes or logout.",
+        "Uploads are validated by real file content, served with safe download headers, bounded per route and rate-limited; call recordings stream through private temporary files instead of buffering in memory."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "security-audit-remediation",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "change-self-evolving-eval-builder",
+      "kind": "change",
+      "category": "security",
+      "statement": "Every change now grows the standards eval suite",
+      "details": [
+        "The project keeps a living standards knowledge base built from past fixes, sessions and local ADRs, and runs it as an eval gate before any feature or fix reaches staging.",
+        "A new eval builder reads redacted notes from local OpenCode sessions, local ADRs, the platform changelog and past fixes into scripts/evals/knowledge, and generates a STANDARDS.md digest agents read before starting work.",
+        "Every new non-maintenance changelog entry and new local ADR becomes a gated lesson that must be linked to an active standard or dismissed with a reason, so the eval suite evolves with every change."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "self-evolving-eval-builder",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "change-service-approval-quality-gate",
+      "kind": "change",
+      "category": "services",
+      "statement": "Service approvals require a cover image and clear listing copy",
+      "details": [
+        "Admins can no longer approve or restore a listing that has no cover image or uses placeholder or repeated text in its title or description. Existing listings stay untouched until an admin approves or restores them.",
+        "Approving a pending listing now returns a clear validation message unless the listing has at least one image cover.",
+        "Approval also rejects clearly low-quality listings whose title or description is placeholder text, keyboard mashing or a repeated pattern; the admin dialog names what the provider must fix."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "service-approval-quality-gate",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "change-service-creation-commission-and-net-payout",
+      "kind": "change",
+      "category": "services",
+      "statement": "Service creation shows the Germany Assist commission and net payout",
+      "details": [
+        "While creating or editing a listing, providers now see the platform commission percentage and the net amount they receive for each package or cohort.",
+        "The pricing step shows the Germany Assist commission rate loaded from platform settings and explains how much the provider keeps.",
+        "Each package or cohort price shows the net receipt after the commission as soon as a price is entered."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "service-creation-commission-and-net-payout",
+          "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-service-linked-messages",
+      "kind": "change",
+      "category": "services",
+      "statement": "Pre-sale questions are linked to the service",
+      "details": [
+        "Clients can message a provider about a specific service before booking, and the conversation keeps that service in context for both sides.",
+        "A question started from a service profile is attached to that listing.",
+        "Providers see which service the enquiry is about and can answer without asking the client to repeat it."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "service-linked-messages",
+          "date": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "id": "change-service-variant-price-clear-fix",
+      "kind": "change",
+      "category": "services",
+      "statement": "Service variant price fields can be cleared and retyped",
+      "details": [
+        "Creating or editing a one-time service no longer snaps the price back to 0 when you delete the existing amount, so you can clear the field and type a new price normally.",
+        "Deleting a service variant price now leaves the field empty instead of forcing 0, removing the need to move the cursor before typing.",
+        "Delivery deadline, course price and participant fields in the same service form accept empty input while editing and still validate before continuing."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "service-variant-price-clear-fix",
+          "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-service-wizard-pause-limit-and-live-preview",
+      "kind": "change",
+      "category": "services",
+      "statement": "Cleaner service wizard and live preview photos",
+      "details": [
+        "The Global Pause Limit has been removed from service creation and the live preview now shows the uploaded cover photo right away.",
+        "The Global Pause Limit field is no longer shown or sent when creating or editing a service.",
+        "The live preview now uses the first uploaded image as the cover and updates immediately when a photo is added or the cover changes."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "service-wizard-pause-limit-and-live-preview",
+          "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-services-catalogue-ux",
+      "kind": "change",
+      "category": "services",
+      "statement": "Service catalogue is easier to browse, filter and trust",
+      "details": [
+        "Browsing services now leads with established listings, behaves predictably across filters and pages, and shows clear provider, verification and price information on every card.",
+        "The catalogue defaults to a Recommended order that puts listings with review history first, applied inside the paginated catalogue query; Top rated keeps unrated listings at the bottom.",
+        "Cards show the provider name with a Verified badge only when the backend marks the provider verified, use de-DE euro formatting without a duplicate EUR suffix, and fall back to category-specific artwork when a listing…"
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "services-catalogue-ux",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "change-session-calendar-controls",
+      "kind": "change",
+      "category": "services",
+      "statement": "Date and time pickers open from the whole field",
+      "details": [
+        "Scheduling a course is less fiddly. Clicking anywhere on a date or time field opens the picker, and the session calendar supports faster bulk edits.",
+        "The whole date and time field is clickable, not just the small calendar icon.",
+        "The session calendar can toggle course days on and off and apply the same times across several days at once."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "session-calendar-controls",
+          "date": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "change-smooth-transitions-and-accessible-routing",
+      "kind": "change",
+      "category": "accessibility",
+      "statement": "Smoother page transitions, route accessibility and a compact consent banner",
+      "details": [
+        "Lazy page loads now show a layout-matched skeleton, route changes update the title and move focus for keyboard and screen-reader users, and the analytics consent card sits in the corner instead of covering the page.",
+        "Loading a lazy route shows a matching header and content skeleton instead of a centered full-screen spinner, in both light and dark themes.",
+        "After navigating, keyboard focus moves to the main landmark, the document title reflects the current page (for example Profile · Germany Assist), and a live region announces the new page."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "smooth-transitions-and-accessible-routing",
+          "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-staging-domain-separate-stacks-and-s3-ready-deployments",
+      "kind": "change",
+      "category": "deployment",
+      "statement": "Staging runs on its own domain, database and deployment stack",
+      "details": [
+        "The platform now separates the staging and production environments so staging can be tested safely at staging.germany-assist.com without sharing production data, storage buckets or deployment credentials. Production…",
+        "Staging is served over HTTPS from staging.germany-assist.com with its own application stack, Postgres database, Redis instance, port and storage bucket configuration.",
+        "Production and staging deployments are separate GitHub environment jobs with per-environment secrets, database backups before production releases, readiness smoke tests and pinned commit deployments."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "staging-domain-separate-stacks-and-s3-ready-deployments",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "change-staging-first-deployment-workflow",
+      "kind": "change",
+      "category": "deployment",
+      "statement": "New changes deploy to staging first; production is promoted only when explicitly requested",
+      "details": [
+        "Pushing main now verifies and deploys staging only. Production deploys are an explicit manual promotion after staging succeeds and are never triggered by a routine add, fix or delete change.",
+        "Pushes to main run verify and deploy-staging only; deploy-production no longer runs automatically.",
+        "Production deploys require a manual workflow_dispatch on main with deploy_production=true, after which the production job still depends on staging and the production environment gate."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "staging-first-deployment-workflow",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "change-staging-production-separation-adr-and-agent-plan",
+      "kind": "change",
+      "category": "deployment",
+      "statement": "Staging and production separation plan recorded for parallel work",
+      "details": [
+        "The architecture decision, current baseline and remaining migration work are captured in a local-only decision record so several agents can work in parallel with clear ownership, human gates, command steps and…",
+        "The decision record keeps the isolated staging and production topology, non-negotiable secret and production-data guardrails, and what has already shipped.",
+        "Nine task cards cover S3 credential rotation, production demo-data cleanup, Stripe environment separation, versioned database migrations, staging access protection, host isolation, observability, application hardening…"
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "staging-production-separation-adr-and-agent-plan",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "change-versioned-migrations-security-hardening-and-staging-ops",
+      "kind": "change",
+      "category": "deployment",
+      "statement": "Safer deployments, login protection, admin 2FA and staging safeguards are live",
+      "details": [
+        "The platforms now use tracked database migrations after a pre-deploy backup, rate-limit sensitive login and upload actions, enforce a stricter content security policy, and let admins protect their accounts with an…",
+        "Database changes now run through versioned, idempotent migrations recorded in schema_migrations after the production backup; application boot no longer alters the schema.",
+        "Login, 2FA, password reset, signup and upload routes have Redis-backed limits with clear 429/Retry-After responses, and nginx adds an edge limit on /api/auth/."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "versioned-migrations-security-hardening-and-staging-ops",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "adr-design-0001-light-mode-surface-palette-and-typography",
+      "kind": "adr",
+      "category": "design",
+      "statement": "ADR: Light Mode Surface, Colour & Typography Refresh",
+      "details": [
+        "Refinement, not redesign. Keep the forest-green editorial identity, serif display for page statements, the relocation.plan panel, trust strip, three-section guest home cap, discovery structure and all product flows.…",
+        "Token source of truth: client/src/theme-tokens.css uses space-separated RGB channels (--paper: 220 230 215;). Tailwind maps every colour through CSS custom properties in client/tailwind.config.cjs. Never hard-code hex…",
+        "Light-only palette changes: edit light values in :root only. Do not alter existing .dark values; add .dark values only for newly introduced tokens (--accent-warm, --accent-warm-soft, --font-* if defined as CSS…",
+        "No gradients, glassmorphism, coloured shadows or 2px hover lifts. The only allowed gradients remain the functional image scrim and the masked hero dot grid. Remove the translucent/blurred public header glass."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "design/0001-light-mode-surface-palette-and-typography.md",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "adr-design-design-adr-guest-homepage",
+      "kind": "adr",
+      "category": "accessibility",
+      "statement": "ADR: Guest Homepage UX/UI Critique & Hardening Pass",
+      "details": [
+        "Stack: React 19 + Vite, Tailwind v3 mapped to CSS variables in client/src/theme-tokens.css. Never hard-code hex values; no gradients except the existing functional image scrim and masked dot grid; no coloured shadows,…",
+        "Truthfulness binding (PRODUCT.md): funds settle to the platform Stripe balance; provider payouts are an internal ledger plus manual admin transfer. Never claim segregated escrow, Stripe Connect custody, guaranteed…",
+        "Accessibility floor (PRODUCT.md + this ADR — D3/D4): no horizontal page scroll at 320px; buttons, icon buttons, chips, logo links and standalone text actions ≥ 44px hit area (buttons/controls at least 44px tall);…",
+        "Type floor (this ADR — D3): no functional/content-bearing UI text below 11px; metadata/helper labels ≥ 12px where practical; badges/eyebrows ≥ 11px. Never ship 9–10px informational text."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "design/design-adr-guest-homepage.md",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "adr-design-design-adr-provider-portal",
+      "kind": "adr",
+      "category": "accessibility",
+      "statement": "ADR: Provider Portal UX Hardening & Accessibility Pass",
+      "details": [
+        "Truthfulness binding (PRODUCT.md): funds settle to the platform Stripe balance; provider payouts are an internal ledger plus manual admin transfer. Never claim segregated escrow, Stripe Connect custody, a spendable…",
+        "One <h1> per page. The shell topbar title is a label, not a content <h1>; keep one content heading per route and make topbar label and H1 agree on the canonical page name (see D8).",
+        "Accessibility floor (PRODUCT.md §Accessibility): no horizontal page scroll at 320px; buttons, icon buttons, chips, tabs and standalone text actions ≥ 44px tall (or 44px hit area for inline links); visible focus-visible…",
+        "Type floor (this ADR — D3): body text ≥ 13px, metadata/helper/table headers ≥ 12px, badges/eyebrows ≥ 11px and bold enough for their contrast; never ship 9–10.5px informational text."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "design/design-adr-provider-portal.md",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "adr-engineering-0001-staging-production-separation",
+      "kind": "adr",
+      "category": "deployment",
+      "statement": "ADR: Separate staging from production and harden the deployment",
+      "details": [
+        "Maintain two fully isolated runtime environments on the same AWS account and Hetzner host initially, with separate domains, code directories, Docker Compose projects, networks, ports, Postgres databases, Redis…",
+        "Move to a separate Hetzner host for staging once the remaining credentials and tasks below are completed. Do not share secrets, buckets, databases or swap files between staging and production. All future schema changes…",
+        "No credential values in the repository, logs, PR descriptions, commit messages, chat output or test fixtures. Never cat or echo .env, credential files or AWS secret values.",
+        "Never run destructive database commands on production (dbInit, migrateAndSeed.js, seed.js). Production backups go to /home/deploy/backups/germany-assist-production/ (and S3 s3://germany-assist-backups/prod/db/) before…"
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "engineering/0001-staging-production-separation.md",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "adr-engineering-0002-staging-first-deployment-workflow",
+      "kind": "adr",
+      "category": "deployment",
+      "statement": "ADR: Staging-first deployment workflow with explicit production promotion",
+      "details": [
+        "Keep main as the staging deploy branch and remove automatic production deployment:",
+        "A push to main runs verify → deploy-staging only (deploy-staging still requires github.ref == 'refs/heads/main').",
+        "deploy-production runs only for workflow_dispatch on main when the input deploy_production=true is set. It still needs: deploy-staging and still uses the production GitHub environment, so a promotion only runs after…",
+        "There is no separate production branch that routine work merges into. main is not treated as a production branch; production promotion is the explicit manual action."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "engineering/0002-staging-first-deployment-workflow.md",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "adr-engineering-0003-relocation-path-country-focus",
+      "kind": "adr",
+      "category": "paths",
+      "statement": "ADR: 0003 — Relocation plans focus on six countries",
+      "details": [
+        "COUNTRIES in features/paths/data/countries.js contains exactly: EG (Egypt), SY (Syria), MA (Morocco), TN (Tunisia), DZ (Algeria) and LB (Lebanon), each with a verified authentication rule and localized EN/DE/AR labels…",
+        "buildPath() rejects every other country code with PathBuildError, so legacy URLs such as /paths/software-engineer/IN render the \"not available\" state instead of a generic plan.",
+        "PathPicker options come from COUNTRY_CODES (no more full world list); PathSpotlight defaults to Egypt; the /paths examples cover all six countries and all four goals."
+      ],
+      "status": "linked",
+      "gated": false,
+      "standard": "relocation-plans-six-country-focus",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "engineering/0003-relocation-path-country-focus.md",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "adr-engineering-0004-self-evolving-evals",
+      "kind": "adr",
+      "category": "quality",
+      "statement": "ADR: Self-evolving eval builder and standards gate",
+      "details": [
+        "Collectors ingest redacted notes from local OpenCode sessions, local ADR markdown files, the platform changelog and the curated standards registry. Raw transcripts never enter the repository; messages containing…"
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "engineering/0004-self-evolving-evals.md",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "adr-security-security-audit-action-plan",
+      "kind": "adr",
+      "category": "security",
+      "statement": "Security records stay local and untracked",
+      "details": [
+        "Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "security/SECURITY_AUDIT_ACTION_PLAN.md",
+          "date": "2026-12-16"
+        }
+      ]
+    }
+  ]
+}

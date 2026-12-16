@@ -1,0 +1,1436 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-16",
+  "sessions": [
+    {
+      "id": "ses_25d92c788ffehfM17cgLrgFgTL",
+      "date": "2026-04-18",
+      "updatedDate": "2026-04-18",
+      "topic": "Workflow updates for registration deadlines and order flow constraints",
+      "fingerprint": "862346ccc2062de7bfad",
+      "categories": [
+        "orders",
+        "product",
+        "quality"
+      ],
+      "requirements": [
+        "user should be able to only by a (timeline) when its within the registration deadline and the front end shouldn't display ended or out of registration deadline items, as for the non-clients the view can vary based on…",
+        "for the variants its not allowed to buy archived or deleted or not in the normal state , the database should adapt for the offer flag and (usersId) the only one who can buy this offer so the offer can only be created…",
+        "orders cant be created when the limit is reached but not in the case of timlines",
+        "Write specs for the changes, make sure the tests pass and cover edge cases."
+      ],
+      "outcome": null,
+      "userMessages": 2
+    },
+    {
+      "id": "ses_25dc817dcffeAs0f8ildsubzXS",
+      "date": "2026-04-18",
+      "updatedDate": "2026-04-18",
+      "topic": "New session - 2026-04-18T20:11:06.147Z",
+      "fingerprint": "e25da8484713f190ec91",
+      "categories": [
+        "deployment"
+      ],
+      "requirements": [
+        "I want you to make sure that the S3 fix is correct, create a branch with the changes and commit, forget about anything else"
+      ],
+      "outcome": null,
+      "userMessages": 4
+    },
+    {
+      "id": "ses_259111155ffeFZpzkDTtfqJv8m",
+      "date": "2026-04-19",
+      "updatedDate": "2026-04-19",
+      "topic": "AGENTS.md guidance for OpenCode sessions in Germany-Assist repo",
+      "fingerprint": "4272567d1350ada88746",
+      "categories": [
+        "documentation",
+        "i18n",
+        "product"
+      ],
+      "requirements": [
+        "If docs conflict with config or scripts, trust the executable source and only keep what you can verify.",
+        "required command order when it matters, such as lint -> typecheck -> test",
+        "testing quirks: fixtures, integration test prerequisites, snapshot workflows, required services, flaky or expensive suites",
+        "Only ask the user questions if the repo cannot answer something important."
+      ],
+      "outcome": null,
+      "userMessages": 1
+    },
+    {
+      "id": "ses_e20911e50ffeNo3ffxluhh1yg6",
+      "date": "2026-11-15",
+      "updatedDate": "2026-11-23",
+      "topic": "Project startup and login setup",
+      "fingerprint": "837af0f9700feb0ad4c6",
+      "categories": [
+        "general"
+      ],
+      "requirements": [],
+      "outcome": null,
+      "userMessages": 2
+    },
+    {
+      "id": "ses_e1450499bffeGzgCYgG32yjiFG",
+      "date": "2026-11-17",
+      "updatedDate": "2026-11-17",
+      "topic": "Run project locally",
+      "fingerprint": "2e8f2b4588a5e741d0e7",
+      "categories": [
+        "general"
+      ],
+      "requirements": [
+        "Make sure that the project runs locally"
+      ],
+      "outcome": null,
+      "userMessages": 1
+    },
+    {
+      "id": "ses_e15bc8e00ffedwmvO6LTlpHfPX",
+      "date": "2026-11-17",
+      "updatedDate": "2026-11-17",
+      "topic": "Review uncommitted changes",
+      "fingerprint": "a04b0a1a0bcb6be83af2",
+      "categories": [
+        "general"
+      ],
+      "requirements": [],
+      "outcome": null,
+      "userMessages": 2
+    },
+    {
+      "id": "ses_e15c8c944ffeOIAMYOchQvjBBm",
+      "date": "2026-11-17",
+      "updatedDate": "2026-11-17",
+      "topic": "Local changes and commit batches",
+      "fingerprint": "57573ec47b462e1c6029",
+      "categories": [
+        "services"
+      ],
+      "requirements": [
+        "Don't commit anything without my approval"
+      ],
+      "outcome": null,
+      "userMessages": 1
+    },
+    {
+      "id": "ses_e068cb950ffeJyaNvJqmtyCeUC",
+      "date": "2026-11-20",
+      "updatedDate": "2026-11-20",
+      "topic": "Candidate gamified paths by profession and country",
+      "fingerprint": "32ef4b4caf3fc0433b25",
+      "categories": [
+        "paths"
+      ],
+      "requirements": [
+        "Add different gamified paths for different candidates who are signing as customers:",
+        "Add evals to check if the information for this specific path for specific profession and country is accurate",
+        "Also add to the skill to check the information in [link]"
+      ],
+      "outcome": null,
+      "userMessages": 2
+    },
+    {
+      "id": "ses_df681100dffeD2fcpar8ksG8rv",
+      "date": "2026-11-23",
+      "updatedDate": "2026-11-24",
+      "topic": "Deploy current version from another branch",
+      "fingerprint": "dbf6183c51ea2398fde2",
+      "categories": [
+        "deployment",
+        "data"
+      ],
+      "requirements": [
+        "Also run the seeds for all different data models and make it realistic so that we can show real data for testing",
+        "Make sure anything is commited and if any skills need to be updated"
+      ],
+      "outcome": "Everything is committed, pushed, and deployed.",
+      "userMessages": 10
+    },
+    {
+      "id": "ses_df1eb1b9fffe0kx14vbywCWQkB",
+      "date": "2026-11-24",
+      "updatedDate": "2026-11-25",
+      "topic": "Service routes and pass E2E tests",
+      "fingerprint": "747e51a413a0a7391513",
+      "categories": [
+        "quality",
+        "deployment",
+        "services"
+      ],
+      "requirements": [
+        "Make sure passes have E2E tests and now are working",
+        "On the server [link] I can't get to a new page for creating a new service provider or verification requests",
+        "Going to [link] throws an error"
+      ],
+      "outcome": "Done — all services now have photos.",
+      "userMessages": 6
+    },
+    {
+      "id": "ses_dd66bae33ffelgKcJxLikH2LaA",
+      "date": "2026-11-29",
+      "updatedDate": "2026-11-30",
+      "topic": "Resend and New feature implementation",
+      "fingerprint": "4f2ac90084a3d52f416e",
+      "categories": [
+        "deployment",
+        "data",
+        "events"
+      ],
+      "requirements": [
+        "Make sure everything is end to end tested.",
+        "When you finish commit then push and make sure to deploy.",
+        "Make sure that seeds for all the new models have been applied locally and on the deployed version as well",
+        "Also admin are the only one responsible for creating events so make sure that is in check."
+      ],
+      "outcome": "That was the local test server on port 3010 shutting down after cleanup — expected.",
+      "userMessages": 5
+    },
+    {
+      "id": "ses_dd1691e00ffeEbHann24s2WxaZ",
+      "date": "2026-11-30",
+      "updatedDate": "2026-11-30",
+      "topic": "Resend-inspired website redesign",
+      "fingerprint": "4e751ff245248ecfaa07",
+      "categories": [
+        "design",
+        "deployment",
+        "profile"
+      ],
+      "requirements": [
+        "Use Resend as a north star it terms of fonts and design.",
+        "Update the ui skill to take this into account"
+      ],
+      "outcome": "Committed, pushed, and deployed.",
+      "userMessages": 2
+    },
+    {
+      "id": "ses_dd17348d8ffepSg0H5j6ofuQly",
+      "date": "2026-11-30",
+      "updatedDate": "2026-11-30",
+      "topic": "SSL certificate for germany-assist.com",
+      "fingerprint": "d322a638b82ab556f3c3",
+      "categories": [
+        "deployment"
+      ],
+      "requirements": [
+        "Make it the longest period possible and setup auto rotation for it"
+      ],
+      "outcome": "SSL is set up and verified.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_dd2192353ffepWF8hlx7Wxkxr6",
+      "date": "2026-11-30",
+      "updatedDate": "2026-11-30",
+      "topic": "Service provider features and verification updates",
+      "fingerprint": "592dce244221285f3700",
+      "categories": [
+        "product",
+        "services",
+        "verification"
+      ],
+      "requirements": [
+        "So the message should show order id and service and any relevant information for both service providers and client.",
+        "Allow in the verification center to upload multiple documents",
+        "Meaning they cannot create any services unless verfieid.",
+        "Allow editing of services until someone purchases the service, if someone bought then block editing the prices"
+      ],
+      "outcome": "Implemented all requested updates plus the new media feature.",
+      "userMessages": 2
+    },
+    {
+      "id": "ses_dd28c182dffefiPpUVrLaV3n6n",
+      "date": "2026-11-30",
+      "updatedDate": "2026-11-30",
+      "topic": "Register germany-assist.com on Hetzner",
+      "fingerprint": "7cefdf01b6baeb4c784c",
+      "categories": [
+        "deployment",
+        "i18n",
+        "profile"
+      ],
+      "requirements": [
+        "I can't find the domain name registered under my domains even though I bought it.",
+        "I can't find it in namecheap in my account it doesn't show",
+        "When I add this domain on digital ocean I get this: domain 'germany-assist.com': name already exists",
+        "But I don't see this domain name anywhere either in my namecheap account or digitial ocean under domains in the germany assist project there."
+      ],
+      "outcome": "Done — **[link] is live**, end to end.",
+      "userMessages": 14
+    },
+    {
+      "id": "ses_dd3f85bc4ffeDdOeIgPcH3YozC",
+      "date": "2026-11-30",
+      "updatedDate": "2026-11-30",
+      "topic": "Website functionality and UX review",
+      "fingerprint": "4bfeab979dda64b53ab1",
+      "categories": [
+        "i18n",
+        "accessibility",
+        "deployment"
+      ],
+      "requirements": [
+        "Make sure everything is tested E2E",
+        "Also make sure all the changes are commited pushed and deployed after",
+        "Going from one page to another alternate between being semi-dark mode to fully dark mode with broken css.",
+        "And create a skill for the translations of these two languages and make sure any content gets added to the website to have also these two languages"
+      ],
+      "outcome": "Full EN/DE/AR translation is complete, tested and deployed.",
+      "userMessages": 5
+    },
+    {
+      "id": "ses_dcd7b2b17ffe1ekyzeeqVHqPCf",
+      "date": "2026-12-01",
+      "updatedDate": "2026-12-02",
+      "topic": "Stripe testing plan for payments, withdrawals, and escrow",
+      "fingerprint": "a816a380688789c8d172",
+      "categories": [
+        "deployment",
+        "design",
+        "payments"
+      ],
+      "requirements": [
+        "Make sure thing work from the website UI usage and have it E2E working"
+      ],
+      "outcome": "Implemented and deployed a complete working slice of the plan, then had an independent review agent audit it twice.",
+      "userMessages": 3
+    },
+    {
+      "id": "ses_dced39c88ffeOwPVsaWZ5lOCbk",
+      "date": "2026-12-01",
+      "updatedDate": "2026-12-01",
+      "topic": "Clean actor sidebar design",
+      "fingerprint": "0538eb0edbaa8bbf50d7",
+      "categories": [
+        "design",
+        "product"
+      ],
+      "requirements": [],
+      "outcome": "Done — the provider, admin and client dashboards now share one clean sidebar.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_dcef14d60ffe5RvxU889j2PexG",
+      "date": "2026-12-01",
+      "updatedDate": "2026-12-01",
+      "topic": "Dashboard reporting tool for Germany Assist",
+      "fingerprint": "c2bcef3b84b3ccd97941",
+      "categories": [
+        "i18n"
+      ],
+      "requirements": [],
+      "outcome": "Fixed.",
+      "userMessages": 2
+    },
+    {
+      "id": "ses_dcf1f7fa3ffeJeWCxvzyztC8yn",
+      "date": "2026-12-01",
+      "updatedDate": "2026-12-01",
+      "topic": "Service provider chat improvements",
+      "fingerprint": "cedc9ed44c8bd8002f97",
+      "categories": [
+        "deployment",
+        "data",
+        "orders"
+      ],
+      "requirements": [
+        "I would like to show the profile picture of the person they are chatting to",
+        "Every chat must be related to an order.",
+        "Now update the seeds and the data both locally and online to:",
+        "Make sure changes landed locally and on the deployed version"
+      ],
+      "outcome": "Done — the expanded seed is live both locally and on production.",
+      "userMessages": 2
+    },
+    {
+      "id": "ses_dcf20d185ffeMvR55OwdAylc9i",
+      "date": "2026-12-01",
+      "updatedDate": "2026-12-01",
+      "topic": "Dashboard services and profile updates",
+      "fingerprint": "726a2dee0e423a7c5ec7",
+      "categories": [
+        "services",
+        "analytics",
+        "deployment"
+      ],
+      "requirements": [
+        "Have the URl to only /dashboard",
+        "Add a Panel with data like the services they have with a link to them.",
+        "Make sure everything is committed pushed and deployed.",
+        "Make sure this is always the case for future sessions"
+      ],
+      "outcome": "Done.",
+      "userMessages": 2
+    },
+    {
+      "id": "ses_dcf4233d7ffeTQj6EudN5AYRM6",
+      "date": "2026-12-01",
+      "updatedDate": "2026-12-01",
+      "topic": "A1–B2 card exercises and Mistral audio",
+      "fingerprint": "f5d114d8fda1ab5994f5",
+      "categories": [
+        "design",
+        "deployment",
+        "paths"
+      ],
+      "requirements": [
+        "Each topic must have at least 15 cards.",
+        "Make sure sound is added via mistral for the new cards"
+      ],
+      "outcome": "The paths skill doesn't match — let me find the card exercises.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_dc77e730fffeb28E7SM0ocER3y",
+      "date": "2026-12-02",
+      "updatedDate": "2026-12-03",
+      "topic": "Service provider analytics and timeline",
+      "fingerprint": "57b89389ab8308ebb235",
+      "categories": [
+        "services",
+        "deployment",
+        "design"
+      ],
+      "requirements": [
+        "Also update the design on the public page of the service.",
+        "It should work close to how pateron work.",
+        "Make a plan for it then start building on what is existing and refine/add what's needed",
+        "Are the changes pushed? For example I don't see any button to go to the timelines in [link]"
+      ],
+      "outcome": "Yes — the changes are pushed and deployed (65b7e1b).",
+      "userMessages": 6
+    },
+    {
+      "id": "ses_dc85c1d13ffeCRy5wX7el9P67z",
+      "date": "2026-12-02",
+      "updatedDate": "2026-12-02",
+      "topic": "Service provider notification settings and links",
+      "fingerprint": "d9c51d4043fadaaf5b6b",
+      "categories": [
+        "deployment",
+        "services"
+      ],
+      "requirements": [],
+      "outcome": "Done and deployed.",
+      "userMessages": 2
+    },
+    {
+      "id": "ses_dc9b63575ffeV31IvWMEqsqWXP",
+      "date": "2026-12-02",
+      "updatedDate": "2026-12-02",
+      "topic": "Service provider homepage improvements",
+      "fingerprint": "d60b020d23b32d7ae914",
+      "categories": [
+        "services",
+        "deployment",
+        "design"
+      ],
+      "requirements": [
+        "I don't want to see jobs or about in the header",
+        "I don't need to see recommended services as a service provider myself who has logged in",
+        "Show only data related to me in the body of the homepage.",
+        "One of the important things I need to see is if I have a pending chat or something I need to act on"
+      ],
+      "outcome": "Shipped and deployed.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_dbc90369dffeIttG46GmHbYicy",
+      "date": "2026-12-04",
+      "updatedDate": "2026-12-04",
+      "topic": "Upload media with dispute response",
+      "fingerprint": "136591ae0a2abd87d9c5",
+      "categories": [
+        "deployment",
+        "orders",
+        "services"
+      ],
+      "requirements": [
+        "Allow in responding to a dispute as a service provider to upload a media to the response"
+      ],
+      "outcome": "Implemented and deployed.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_dbc97e072ffedc6bjjToDaYoGH",
+      "date": "2026-12-04",
+      "updatedDate": "2026-12-05",
+      "topic": "Persistent light and dark modes",
+      "fingerprint": "b519fa8115a50908d4d0",
+      "categories": [
+        "accessibility"
+      ],
+      "requirements": [
+        "Allow having a light mode and dark mode through the website.",
+        "Make sure for future pages and changes that the light mode and dark mode changes presist and work together",
+        "And don't use dim white color for light mode and not dim black that you are using now"
+      ],
+      "outcome": "Done.",
+      "userMessages": 3
+    },
+    {
+      "id": "ses_dbcd89002ffeZrxw18V35r3Lma",
+      "date": "2026-12-04",
+      "updatedDate": "2026-12-04",
+      "topic": "Service provider testing categories",
+      "fingerprint": "85a06ee74f1c4e3811e8",
+      "categories": [
+        "services"
+      ],
+      "requirements": [
+        "Remove the tags as they are not needed"
+      ],
+      "outcome": "Removed tags end to end.",
+      "userMessages": 2
+    },
+    {
+      "id": "ses_dbe902b9cffejWqkycYnR861X6",
+      "date": "2026-12-04",
+      "updatedDate": "2026-12-04",
+      "topic": "Notification center types for Amer-142",
+      "fingerprint": "9dd1e2503269927df4da",
+      "categories": [
+        "deployment",
+        "design",
+        "notifications"
+      ],
+      "requirements": [
+        "Check the design and change the front and backend to have this supported"
+      ],
+      "outcome": "Implemented and deployed the typed notification centre.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_dbea579ddffe10b35kXGMrxs9W",
+      "date": "2026-12-04",
+      "updatedDate": "2026-12-04",
+      "topic": "Service category selection limits",
+      "fingerprint": "e7a3e2aae1224d517f00",
+      "categories": [
+        "services",
+        "deployment"
+      ],
+      "requirements": [
+        "When I create a new service I can't select every category.",
+        "Only the category that they have been verified with through the verification center"
+      ],
+      "outcome": "Implemented and deployed.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_dbf7fa7fcffeGiXY3KviateCdc",
+      "date": "2026-12-04",
+      "updatedDate": "2026-12-04",
+      "topic": "Recorded voice calls per chat",
+      "fingerprint": "e7bad0af71b4b8b051c4",
+      "categories": [
+        "deployment",
+        "design",
+        "events"
+      ],
+      "requirements": [
+        "I want to support end to end voice call between the service provider and the client.",
+        "When I press the call button it doesn't show anything.",
+        "Give it a messenger like behaivor and fix this issue.",
+        "Have e2e tests to make sure it keeps working in the future"
+      ],
+      "outcome": "Use these two demo accounts — they already share a conversation and we verified a real call between them in production:",
+      "userMessages": 3
+    },
+    {
+      "id": "ses_dbfc079b6ffepJfUUm3psbLPk2",
+      "date": "2026-12-04",
+      "updatedDate": "2026-12-04",
+      "topic": "Service provider timeline controls",
+      "fingerprint": "6557f7383e2a1362f617",
+      "categories": [
+        "services",
+        "product",
+        "deployment"
+      ],
+      "requirements": [
+        "I need to update the timelines from the service provider perspective:",
+        "Make sure that the service provider can start posting.",
+        "Clients can only comment",
+        "Allow service providers to delete a client comment. have some popup to make sure they want to do this action before they do it"
+      ],
+      "outcome": "Implemented and deployed.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_dc0473714ffeeLCMh7gJ4uY2eD",
+      "date": "2026-12-04",
+      "updatedDate": "2026-12-04",
+      "topic": "Website analytics for super admins",
+      "fingerprint": "dc31075cabc88773b388",
+      "categories": [
+        "analytics",
+        "deployment",
+        "notifications"
+      ],
+      "requirements": [
+        "What is the most important data we need to have visibility on? Think about getting who visits from which countries, the dynamics of people are registered, etc..",
+        "Make sure to have an orcheastoer for that so that work dependencies doesn't break.",
+        "I want all under one page that only super admin can access"
+      ],
+      "outcome": "Emails are now going to both addresses, and the first one has already been sent.",
+      "userMessages": 3
+    },
+    {
+      "id": "ses_dba7da64dffeC8yNCvcMVjZFpV",
+      "date": "2026-12-05",
+      "updatedDate": "2026-12-05",
+      "topic": "Frontend skill setup and priority",
+      "fingerprint": "80434c055798b4217c0c",
+      "categories": [
+        "general"
+      ],
+      "requirements": [
+        "Download and use the frontend skill in [link] and make it a global skill and make this project have it as a priority for any frontend changes"
+      ],
+      "outcome": "Done.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_da430a9b1ffeLeUHZjZexVnLFT",
+      "date": "2026-12-09",
+      "updatedDate": "2026-12-10",
+      "topic": "Badge system overview",
+      "fingerprint": "aeeea099aa09e2cac426",
+      "categories": [
+        "verification",
+        "services"
+      ],
+      "requirements": [
+        "One thing I do not like is that the service provider has to submit to get a badge.",
+        "Where do we show the badges of a service providers to the clients?"
+      ],
+      "outcome": "Shipped.",
+      "userMessages": 4
+    },
+    {
+      "id": "ses_da48b9938ffe5liGFoC34r6oEe",
+      "date": "2026-12-09",
+      "updatedDate": "2026-12-09",
+      "topic": "Badge implementation walkthrough",
+      "fingerprint": "5f996a9a106ea78978b8",
+      "categories": [
+        "verification"
+      ],
+      "requirements": [],
+      "outcome": "Done.",
+      "userMessages": 2
+    },
+    {
+      "id": "ses_da5379d05ffe9NYlK14XOKIHcE",
+      "date": "2026-12-09",
+      "updatedDate": "2026-12-09",
+      "topic": "Website implementation gaps and updates",
+      "fingerprint": "85d6353bb8424b2804fd",
+      "categories": [
+        "events",
+        "i18n",
+        "orders"
+      ],
+      "requirements": [
+        "Key Differentiator: Integrated Escrow Payment System coupled with a manual Quality Gate verification process for Service Providers (SPs) to ensure safety and trust.",
+        "Auto-Completion / Release $\\rightarrow$ If no dispute is filed within 14 days, funds move to SP's general available balance.",
+        "German Language: Requires teaching certificates (Goethe, TELC, TestDaF) or university degree in Germanistics (DaF/DaZ).",
+        "Automated policy enforcement to detect and mask personal contact information (phone, email, external URLs) to prevent off-platform leakage."
+      ],
+      "outcome": "The README is now available inside the product for super admins.",
+      "userMessages": 3
+    },
+    {
+      "id": "ses_d9e7e7ca7ffewqzQNJQlR14vd9",
+      "date": "2026-12-10",
+      "updatedDate": "2026-12-10",
+      "topic": "Individual Session Scheduling and Hours Tracking",
+      "fingerprint": "d1c2cc3797a7d7614754",
+      "categories": [
+        "analytics",
+        "deployment",
+        "product"
+      ],
+      "requirements": [
+        "Make sure that it shows the total number of hours at the end/after the session creation the so the client and service provider can see it"
+      ],
+      "outcome": "Implemented and deployed.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d9e8cf0e9ffeKkNPlZI5inb0N9",
+      "date": "2026-12-10",
+      "updatedDate": "2026-12-10",
+      "topic": "Purchase flow, messaging, and upload fixes",
+      "fingerprint": "a9849618c0c320bc1167",
+      "categories": [
+        "orders",
+        "deployment",
+        "quality"
+      ],
+      "requirements": [
+        "Fix Order Visibility Bug in Purchase Flow: Debug the post-checkout webhook/order-creation pipeline where newly purchased services fail to appear properly in the service provider's dashboard.",
+        "Fix \"Invalid Value\" Upload/Publish Error: Reproduce and patch the validation/serialization bug throwing an Invalid Value error when uploading assets or publishing listings/events.",
+        "Act as an orcheastor for subagents when they work on these so their work do not overlap.",
+        "Make sure to review the changes and have e2e in place for the fixed bugs if any"
+      ],
+      "outcome": "Delivered and deployed.",
+      "userMessages": 2
+    },
+    {
+      "id": "ses_d9ecacec5ffeFh0gdsIP0aO1jA",
+      "date": "2026-12-10",
+      "updatedDate": "2026-12-10",
+      "topic": "Client homepage discovery redesign",
+      "fingerprint": "94a021861ef9d315c097",
+      "categories": [
+        "deployment",
+        "design",
+        "services"
+      ],
+      "requirements": [
+        "I don't want them to show at all, I want the start is to be the airbnb style services, and add my current registered services at first"
+      ],
+      "outcome": "Implemented, deployed, and verified in production.",
+      "userMessages": 3
+    },
+    {
+      "id": "ses_d9eff3877ffev39RTY8nAt1YH5",
+      "date": "2026-12-10",
+      "updatedDate": "2026-12-10",
+      "topic": "Identity verification approval flow",
+      "fingerprint": "68ba15cef0c6319c9c31",
+      "categories": [
+        "verification",
+        "deployment",
+        "product"
+      ],
+      "requirements": [
+        "Allow creating a identity verification along with the category verification, remove the check where you have to have identity identification first",
+        "Admins must approve an identity verification of a service provider first beofre any category verification",
+        "Also when submitting/attaching documenting in the verification, this step should be optional for freelancers and don't show accreditation for them.",
+        "Only show accreditation for Companies that act as service providers and make the field mandatory"
+      ],
+      "outcome": "Done and deployed.",
+      "userMessages": 2
+    },
+    {
+      "id": "ses_d9f5c553fffemf1V3gmqLoPJKA",
+      "date": "2026-12-10",
+      "updatedDate": "2026-12-10",
+      "topic": "Remove secondary verification categories",
+      "fingerprint": "b1a92638d9d7df143cce",
+      "categories": [
+        "services"
+      ],
+      "requirements": [
+        "Update this everywhere in the system + in the DB for things that are creating.",
+        "We only have one main category to choose from never a secondary category"
+      ],
+      "outcome": "Done.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d9fd9f03bffeoJcHoDIGR8zpKY",
+      "date": "2026-12-10",
+      "updatedDate": "2026-12-10",
+      "topic": "Hetzner storage and environment migration",
+      "fingerprint": "d934ddeaf638ddfff024",
+      "categories": [
+        "deployment"
+      ],
+      "requirements": [
+        "Then I you to help me move to something more reliable as in:",
+        "Move to somewhere to store the media like s3 but on hetzner"
+      ],
+      "outcome": "Recon done.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d9fe5a706ffeH3RVE7nEeQVcbr",
+      "date": "2026-12-10",
+      "updatedDate": "2026-12-10",
+      "topic": "Profile picture change issue",
+      "fingerprint": "b0131116d43501d6f2b9",
+      "categories": [
+        "profile",
+        "services"
+      ],
+      "requirements": [
+        "When a client go to [link] they can't change their profile picture",
+        "When I go to [link] as a client and press edit profile I still can't find away to update my profile picture."
+      ],
+      "outcome": "Fixed for service providers.",
+      "userMessages": 2
+    },
+    {
+      "id": "ses_da051e45effezDY31VvX5lfRbt",
+      "date": "2026-12-10",
+      "updatedDate": "2026-12-10",
+      "topic": "Verification requests and downloads",
+      "fingerprint": "5930815fbf025f13f1c5",
+      "categories": [
+        "deployment",
+        "verification"
+      ],
+      "requirements": [],
+      "outcome": "Implemented and deployed.",
+      "userMessages": 2
+    },
+    {
+      "id": "ses_da0958859ffe3lVSdYbczkq8Rj",
+      "date": "2026-12-10",
+      "updatedDate": "2026-12-10",
+      "topic": "Email verification link 404 error",
+      "fingerprint": "e2123c4b14bcd620755d",
+      "categories": [
+        "truthfulness",
+        "verification"
+      ],
+      "requirements": [
+        "Change the wording of the message to be professional"
+      ],
+      "outcome": "Done — the success banner now reads as a proper confirmation, and it's live.",
+      "userMessages": 2
+    },
+    {
+      "id": "ses_da0c4defdffeYMH1pTAtMa5T1L",
+      "date": "2026-12-10",
+      "updatedDate": "2026-12-10",
+      "topic": "Google signup authorization error",
+      "fingerprint": "95ecd77e530ba07f1f5b",
+      "categories": [
+        "security",
+        "paths"
+      ],
+      "requirements": [
+        "Access blocked: Authorization Error"
+      ],
+      "outcome": "Here is the exact path to a working Google sign-in.",
+      "userMessages": 2
+    },
+    {
+      "id": "ses_da0d4e55effes2FkBBWfwsA2n1",
+      "date": "2026-12-10",
+      "updatedDate": "2026-12-10",
+      "topic": "Verification center status tabs",
+      "fingerprint": "0104ab625299abac27b0",
+      "categories": [
+        "truthfulness"
+      ],
+      "requirements": [],
+      "outcome": "Implemented and live at [link]",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_da0f6fe00ffe3ciWFt0uJSmo2l",
+      "date": "2026-12-10",
+      "updatedDate": "2026-12-10",
+      "topic": "Admin and provider documentation guides",
+      "fingerprint": "437ffbd8bb62771df4db",
+      "categories": [
+        "documentation",
+        "deployment"
+      ],
+      "requirements": [
+        "I want to change it to be like a stripe-like documentation of what actions they can do and how with step by step guide.",
+        "Make sure any new feature we add gets check and added in the proper documentation in the future.",
+        "Make sure to tell me that you added something new in the future after futre prompt works"
+      ],
+      "outcome": "Both done and deployed.",
+      "userMessages": 2
+    },
+    {
+      "id": "ses_d9a4340eeffe5hRi1X7dkzVLtb",
+      "date": "2026-12-11",
+      "updatedDate": "2026-12-11",
+      "topic": "Service session calendar fixes",
+      "fingerprint": "09bd686c2c436b1bba2e",
+      "categories": [
+        "deployment",
+        "services",
+        "documentation"
+      ],
+      "requirements": [
+        "I can't unselect a day that I selected, I have to delete the session instead of clicking on it again on the calendar",
+        "Then I can update the session time manually if needed",
+        "For simplicity allow only one session per day.",
+        "Make sure it works E2E well"
+      ],
+      "outcome": "Improved and deployed.",
+      "userMessages": 2
+    },
+    {
+      "id": "ses_d964f3523ffedcp2yIfYiTvCD1",
+      "date": "2026-12-12",
+      "updatedDate": "2026-12-12",
+      "topic": "Service registration deadline rules",
+      "fingerprint": "b764216843133e3633c8",
+      "categories": [
+        "services"
+      ],
+      "requirements": [
+        "Update the registeration deadline where it gets automatically set one day before the start day of the course.",
+        "Block future days from being set"
+      ],
+      "outcome": "Done.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d892e5e6cffemwd6J54Da9qzfQ",
+      "date": "2026-12-14",
+      "updatedDate": "2026-12-15",
+      "topic": "Service provider UI/UX improvements",
+      "fingerprint": "ed1d1226f3db46cece8c",
+      "categories": [
+        "deployment",
+        "design",
+        "documentation"
+      ],
+      "requirements": [
+        "Make sure to update the changelog after the push.",
+        "And make sure it is updated automtically without saying for future prompts and sessions"
+      ],
+      "outcome": "Implemented and deployed all eight P0 items.",
+      "userMessages": 2
+    },
+    {
+      "id": "ses_d8941a83bffehGcVQtZ3ixEjo2",
+      "date": "2026-12-14",
+      "updatedDate": "2026-12-14",
+      "topic": "Admin deployment changelog tracking",
+      "fingerprint": "c41b83d9d7885e29349d",
+      "categories": [
+        "deployment",
+        "documentation"
+      ],
+      "requirements": [
+        "Make it human friendly and add links of where the changes happened and to which actors.",
+        "Add a skill and eval to make sure that this changelog get updated with every push"
+      ],
+      "outcome": "Implemented and deployed the admin/super-admin platform changelog.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d89453cfbffeOV2Gmwgfg2q3fZ",
+      "date": "2026-12-14",
+      "updatedDate": "2026-12-14",
+      "topic": "Admin deployment changelog with update checks",
+      "fingerprint": "21d050c65fc142dc4eb3",
+      "categories": [
+        "documentation",
+        "deployment"
+      ],
+      "requirements": [
+        "Make it human friendly and add links of where the changes happened and to which actors.",
+        "Add a skill and eval to make sure that this changelog get updated with every push"
+      ],
+      "outcome": "I'll add the new changelog JSON data file with the recent release entries, then wire it into the admin UI, skill, and eval.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d840ec573ffeMAfq100OJ7gcxG",
+      "date": "2026-12-15",
+      "updatedDate": "2026-12-15",
+      "topic": "Create event modal scrolling fix",
+      "fingerprint": "ab802658df9395e0a8ae",
+      "categories": [
+        "accessibility",
+        "deployment",
+        "events"
+      ],
+      "requirements": [
+        "I can't scroll on the modal when it appears and I can only see the first half of it.",
+        "Make sure this is fixed and does not happen again either with events or any other modal or page from a UI/UX experience as it is a bug"
+      ],
+      "outcome": "Fixed and deployed to production.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d8410ac38ffehqS355Xn4cVm4o",
+      "date": "2026-12-15",
+      "updatedDate": "2026-12-16",
+      "topic": "Profile UX improvements by user type",
+      "fingerprint": "6f3fb0534c71a9a4ab0a",
+      "categories": [
+        "design",
+        "profile",
+        "security"
+      ],
+      "requirements": [
+        "Create a full report for the profile improvements/additions/removals we can make for each user type We need to drastically imrpove the Profile ui/ux experience"
+      ],
+      "outcome": "Implemented the profile rebuild from docs/profile-ux-review.md for all five roles and shipped it to production.",
+      "userMessages": 2
+    },
+    {
+      "id": "ses_d84388e99ffe2qUTS53OmNKkh2",
+      "date": "2026-12-15",
+      "updatedDate": "2026-12-15",
+      "topic": "Show service provider types and contact details on the admi…",
+      "fingerprint": "18c0810e03128a57a057",
+      "categories": [
+        "product",
+        "services"
+      ],
+      "requirements": [],
+      "outcome": "Implemented and deployed the admin service-provider visibility changes.",
+      "userMessages": 0
+    },
+    {
+      "id": "ses_d845d9288ffeYhVyFBDwhZU8CB",
+      "date": "2026-12-15",
+      "updatedDate": "2026-12-15",
+      "topic": "Event image uploads and registration limits",
+      "fingerprint": "4dbb6e25e7b9827f4be0",
+      "categories": [
+        "events",
+        "deployment"
+      ],
+      "requirements": [
+        "Replace the thumbnail URL input with an image upload option: on the event creation form.",
+        "Add event time overlap restrictions and a 500-attendee registration limit: on event creation so start and end times cannot overlap into the next day and registration is blocked once 500 people join."
+      ],
+      "outcome": "Implemented, committed, pushed, and deployed.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d845ec4fbffeRMSG8UBJa6bGRx",
+      "date": "2026-12-15",
+      "updatedDate": "2026-12-15",
+      "topic": "Referral message billing redirect",
+      "fingerprint": "7512185f1900753cb189",
+      "categories": [
+        "deployment",
+        "payments"
+      ],
+      "requirements": [
+        "Redirect service providers without an IBAN directly to the payment and billing tab: instead of the general settings page when they click the referral message."
+      ],
+      "outcome": "Done and deployed.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d845f64ceffekMF68w2RmIaMJE",
+      "date": "2026-12-15",
+      "updatedDate": "2026-12-15",
+      "topic": "Display order deadlines and send approaching deadline notif…",
+      "fingerprint": "05140084d04636daee03",
+      "categories": [
+        "deployment",
+        "orders"
+      ],
+      "requirements": [],
+      "outcome": "Implemented and deployed all three requested areas.",
+      "userMessages": 0
+    },
+    {
+      "id": "ses_d8460e174ffeHX2VHkRvIyTycF",
+      "date": "2026-12-15",
+      "updatedDate": "2026-12-15",
+      "topic": "Seed service provider credentials",
+      "fingerprint": "114eb1bc99a11e19e25a",
+      "categories": [
+        "product",
+        "verification"
+      ],
+      "requirements": [],
+      "outcome": "Done — the seeded company provider is already defined in [redacted].seed.js, and I applied the deterministic seed data to both local and production.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d84618e4bffe5OXmSx4NxK3h2l",
+      "date": "2026-12-15",
+      "updatedDate": "2026-12-15",
+      "topic": "One-time service and review updates",
+      "fingerprint": "c605984f9ec5cce5634f",
+      "categories": [
+        "services"
+      ],
+      "requirements": [
+        "Update variant name validation rules: to make variant names mandatory and require unique names across variants when creating or editing a service.",
+        "Remove the review count from pending services: that are still under review since the count will always be 0."
+      ],
+      "outcome": "Delivered both workstreams through the two subagents and reviewed/integrated their work.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d855e66c4ffeMzF7K8cqXBZ0NS",
+      "date": "2026-12-15",
+      "updatedDate": "2026-12-15",
+      "topic": "Review the events and events library UX/UI and implementati…",
+      "fingerprint": "8e89fe31aee743d16df2",
+      "categories": [
+        "events"
+      ],
+      "requirements": [],
+      "outcome": "## Events implementation complete and deployed",
+      "userMessages": 0
+    },
+    {
+      "id": "ses_d8560643affealOvf4c89Uikyy",
+      "date": "2026-12-15",
+      "updatedDate": "2026-12-15",
+      "topic": "Rename provider dashboard Paths tab",
+      "fingerprint": "e861c53fe822b2a80514",
+      "categories": [
+        "paths",
+        "deployment"
+      ],
+      "requirements": [
+        "Service providers do not need to see paths."
+      ],
+      "outcome": "Done and deployed.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d856128cdffeNtGyi2HB3WnLke",
+      "date": "2026-12-15",
+      "updatedDate": "2026-12-15",
+      "topic": "Client invitations and provider roles",
+      "fingerprint": "462c70fca110d03ddfd6",
+      "categories": [
+        "product",
+        "security"
+      ],
+      "requirements": [
+        "Indivdual service providers cannot invite clients this way",
+        "I think when a service provider sign up as a company they only have this option",
+        "Make a plan to have a full refined planned for this to make sure with good details to make it easier for the next agent to develop on top of it"
+      ],
+      "outcome": "Implemented and shipped the full provider team access and finance-permission plan.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d858d37c8ffeRRx6hGWLsXk8hq",
+      "date": "2026-12-15",
+      "updatedDate": "2026-12-15",
+      "topic": "When a service or order is completed. The client should get…",
+      "fingerprint": "e6b025081930d6ab3519",
+      "categories": [
+        "deployment",
+        "services"
+      ],
+      "requirements": [],
+      "outcome": "Implemented and deployed the review-request feature.",
+      "userMessages": 0
+    },
+    {
+      "id": "ses_d859004e0ffeIK2zaAy18EalvP",
+      "date": "2026-12-15",
+      "updatedDate": "2026-12-15",
+      "topic": "The service provider chat with client is broken and we need…",
+      "fingerprint": "ac471a2a93f9efba4c90",
+      "categories": [
+        "product"
+      ],
+      "requirements": [],
+      "outcome": "Fixed and deployed the provider/client service chat.",
+      "userMessages": 0
+    },
+    {
+      "id": "ses_d8599201effe6tPendCFpw8YMw",
+      "date": "2026-12-15",
+      "updatedDate": "2026-12-15",
+      "topic": "Admin service review actions",
+      "fingerprint": "3dee87e40f6739a0d6b3",
+      "categories": [
+        "services",
+        "deployment",
+        "product"
+      ],
+      "requirements": [
+        "I need to be able to approve/reject/etc.. to the service inside that page",
+        "For example: [link] when I go there as ana admin I can only view, not approve or anything else"
+      ],
+      "outcome": "Implemented and deployed.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d85c0d8bcffeKzZkbaIaSsHIjs",
+      "date": "2026-12-15",
+      "updatedDate": "2026-12-15",
+      "topic": "Client and provider onboarding review",
+      "fingerprint": "0667e76c211235a5d58e",
+      "categories": [
+        "product",
+        "profile"
+      ],
+      "requirements": [
+        "Show what is not working / broken and what can be improved."
+      ],
+      "outcome": "# Onboarding review — clients, freelancers, companies",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d85d2fc71ffe6RrA728ovNu5gl",
+      "date": "2026-12-15",
+      "updatedDate": "2026-12-15",
+      "topic": "Profile dashboard to main website UX review",
+      "fingerprint": "c2c4d6490a4c4277f846",
+      "categories": [
+        "deployment",
+        "profile"
+      ],
+      "requirements": [],
+      "outcome": "Delivered and deployed the profile-dashboard → main-site UX overhaul.",
+      "userMessages": 2
+    },
+    {
+      "id": "ses_d864e0815ffekqFbIT9PyZHfzW",
+      "date": "2026-12-15",
+      "updatedDate": "2026-12-15",
+      "topic": "Create a one time service as a service provider is not work…",
+      "fingerprint": "4ce45c24ad9fa2d5a99e",
+      "categories": [
+        "services",
+        "deployment"
+      ],
+      "requirements": [
+        "I want to remove the session calendar from the one time service as it not applicable for one time services.",
+        "Have it only in course kind of service",
+        "Remove the Global pause limit."
+      ],
+      "outcome": "Done and deployed.",
+      "userMessages": 4
+    },
+    {
+      "id": "ses_d865b6c63ffeSLdM73zB3g0nHG",
+      "date": "2026-12-15",
+      "updatedDate": "2026-12-15",
+      "topic": "One-time service variant price editing",
+      "fingerprint": "f658045a5c55e59d899f",
+      "categories": [
+        "services",
+        "accessibility",
+        "deployment"
+      ],
+      "requirements": [
+        "When creating a one time service and there is a variant. the 0 euros cannot be deleted to add anything.",
+        "I have to manually press left button on the keyboard to add anything next to it. fix this behavior"
+      ],
+      "outcome": "Fixed and deployed.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d86920960ffeAFHMEo9XFuaS8C",
+      "date": "2026-12-15",
+      "updatedDate": "2026-12-15",
+      "topic": "Service provider functionality review",
+      "fingerprint": "d08019e5d10d71f4ae25",
+      "categories": [
+        "documentation",
+        "services"
+      ],
+      "requirements": [
+        "Add the missing parts that are not in the guide and then add them"
+      ],
+      "outcome": "## Implemented fixes and improvements",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d8720fc9bffeuG6VlhRriRGOkQ",
+      "date": "2026-12-15",
+      "updatedDate": "2026-12-15",
+      "topic": ": See all the current impelemnetation and functionalties of…",
+      "fingerprint": "745df19604f99faee4ce",
+      "categories": [
+        "deployment"
+      ],
+      "requirements": [],
+      "outcome": "Implemented and deployed a full admin/super-admin audit with complete browser and API scenario coverage.",
+      "userMessages": 0
+    },
+    {
+      "id": "ses_d88fb7176ffeU3hS85MNgQ1lpF",
+      "date": "2026-12-15",
+      "updatedDate": "2026-12-15",
+      "topic": "See all the current impelemnetation and functionalties of t…",
+      "fingerprint": "728cb611f6efca12f966",
+      "categories": [
+        "deployment"
+      ],
+      "requirements": [],
+      "outcome": "Completed the remaining provider P2/P3 polish items, added E2E coverage, verified everything, and deployed to production.",
+      "userMessages": 0
+    },
+    {
+      "id": "ses_d804aaf30ffeylHrVu8EjZGGF4",
+      "date": "2026-12-16",
+      "updatedDate": "2026-12-16",
+      "topic": "Session 805b34b074",
+      "fingerprint": "c1d77881813d74ecd007",
+      "categories": [
+        "general"
+      ],
+      "requirements": [],
+      "outcome": null,
+      "userMessages": 0
+    },
+    {
+      "id": "ses_d8054441bffemnVh1zgBKDnXSr",
+      "date": "2026-12-16",
+      "updatedDate": "2026-12-16",
+      "topic": "Self-evolving evaluation builder",
+      "fingerprint": "019a66fd5f3733d30379",
+      "categories": [
+        "quality",
+        "product"
+      ],
+      "requirements": [
+        "Then auto-evolve with every fix or feature added and from session conversations.",
+        "Then have set of evals that we run through it before any new feature or fix are added to make sure it meets the standard"
+      ],
+      "outcome": "I'll build this as a living standards/eval system: collectors for OpenCode sessions, local ADRs, changelog and git history, a tracked knowledge base with generated digest, an automated standards eval, and CI/pre-push wiring.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d805d0a57ffeTEOHhRpcTuKZZl",
+      "date": "2026-12-16",
+      "updatedDate": "2026-12-16",
+      "topic": "Update the relocation plans to only focus on Egypt, Syria, …",
+      "fingerprint": "f904a44b15f533bc728d",
+      "categories": [
+        "paths"
+      ],
+      "requirements": [],
+      "outcome": "Research from all six country agents is in — notably, Germany objected to Morocco, Tunisia and Algeria's Apostille accessions, so all six focus countries actually require consular legalisation.",
+      "userMessages": 0
+    },
+    {
+      "id": "ses_d806e3941ffejsuTeNMQL1403X",
+      "date": "2026-12-16",
+      "updatedDate": "2026-12-16",
+      "topic": "Staging-to-production workflow rules",
+      "fingerprint": "0c8fb6e4d83efa1e85ab",
+      "categories": [
+        "deployment"
+      ],
+      "requirements": [
+        "Production gets updated only when explicitly mentioned here.",
+        "Agents should not merge/deploy on the prod branch when we add/fix/delete stuff unless explicitly mentioned"
+      ],
+      "outcome": "Reviewed the workflow and updated it so routine changes only reach staging.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d80715932ffe1teuH3oPCIXuZc",
+      "date": "2026-12-16",
+      "updatedDate": "2026-12-16",
+      "topic": "Session 2a43e16c3b",
+      "fingerprint": "d5b6e211aace3e16894b",
+      "categories": [
+        "security"
+      ],
+      "requirements": [],
+      "outcome": "The design audit is complete and the deliverable is written to the local-only ADR:",
+      "userMessages": 0
+    },
+    {
+      "id": "ses_d80e08ceeffeRLyiCKQJVqK5yL",
+      "date": "2026-12-16",
+      "updatedDate": "2026-12-16",
+      "topic": "Session 45dc999691",
+      "fingerprint": "c585e7620abcc8502810",
+      "categories": [
+        "security"
+      ],
+      "requirements": [],
+      "outcome": "Delivered the guest homepage hardening from the design audit ADR.",
+      "userMessages": 0
+    },
+    {
+      "id": "ses_d817c4762ffeVhiq77iRG2aFxh",
+      "date": "2026-12-16",
+      "updatedDate": "2026-12-16",
+      "topic": "Sentry security audit",
+      "fingerprint": "54876f9ae38f56183f66",
+      "categories": [
+        "security",
+        "verification"
+      ],
+      "requirements": [
+        "Documents for security should never be commited or tracked via git"
+      ],
+      "outcome": "That was the earlier recovery search finishing; the audit plan is intact at docs/adr/security/SECURITY_AUDIT_ACTION_PLAN.md and remains local/untracked.",
+      "userMessages": 2
+    },
+    {
+      "id": "ses_d817c8c6cffe0jiVJQRJ1uWQrX",
+      "date": "2026-12-16",
+      "updatedDate": "2026-12-16",
+      "topic": "Actionable design ADR for agent swarm",
+      "fingerprint": "190c5f677a3a6aed9e11",
+      "categories": [
+        "design"
+      ],
+      "requirements": [],
+      "outcome": "Completed the ARD implementation and marked every item done.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d81c94fe3ffegUjDCC6naDhNKn",
+      "date": "2026-12-16",
+      "updatedDate": "2026-12-16",
+      "topic": "Germany Assist orders dashboard UX review",
+      "fingerprint": "aa6d5896bb60b7956b11",
+      "categories": [
+        "deployment",
+        "orders"
+      ],
+      "requirements": [],
+      "outcome": "Implemented the customer orders UI/UX improvements, added API + browser E2E coverage, shipped to production, and verified the live deployment.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d81e1da54ffe2eBdyTAx3V77lv",
+      "date": "2026-12-16",
+      "updatedDate": "2026-12-16",
+      "topic": "Staging and production infrastructure setup",
+      "fingerprint": "8aaebb5b42b3f96c25e6",
+      "categories": [
+        "deployment",
+        "security",
+        "documentation"
+      ],
+      "requirements": [
+        "Anything else that should make us production ready",
+        "Make sure these api keys and access keys are secure and can be used for future work.",
+        "Make sure they are removed from logs and we are good to go",
+        "ADR folder for security (it already exists under .security I guess, make sure it gets moved to docs)"
+      ],
+      "outcome": "Done — ADRs are now split into three local-only category folders under docs/adr/:",
+      "userMessages": 9
+    },
+    {
+      "id": "ses_d83ad5c73ffeL8iqWty3pqXK8J",
+      "date": "2026-12-16",
+      "updatedDate": "2026-12-16",
+      "topic": "Germany Assist services UX review",
+      "fingerprint": "e578393a5548fb84dfc9",
+      "categories": [
+        "deployment",
+        "services"
+      ],
+      "requirements": [],
+      "outcome": "Implemented and deployed the remaining approval gates.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d83ae8268ffePfYh0dXw2y7xrS",
+      "date": "2026-12-16",
+      "updatedDate": "2026-12-16",
+      "topic": "Order disputes, escrow, and cancellations",
+      "fingerprint": "8d445b91ea580af6986f",
+      "categories": [
+        "deployment",
+        "orders"
+      ],
+      "requirements": [],
+      "outcome": "Implemented the P0, P1 and P2 items from the review, tested both API and browser flows end to end, deployed to production and verified the release.",
+      "userMessages": 1
+    }
+  ]
+}

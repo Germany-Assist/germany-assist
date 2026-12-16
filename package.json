@@ -14,7 +14,11 @@
     "build": "npm run build --prefix client",
     "eval:changelog": "node scripts/evals/changelog.eval.mjs",
     "eval:services": "node scripts/evals/serviceCreation.eval.mjs",
-    "eval": "npm run eval:changelog && npm run eval:services",
+    "eval:standards": "node scripts/evals/standards.eval.mjs",
+    "eval:builder": "node scripts/evals/builder.mjs",
+    "eval:evolve": "node scripts/evals/builder.mjs evolve",
+    "eval:status": "node scripts/evals/builder.mjs status",
+    "eval": "npm run eval:changelog && npm run eval:services && npm run eval:standards",
     "dbInit": "node --env-file=server/dev.env  server/src/database/migrateAndSeed.js",
     "start": "npm run start --prefix server"
   },
