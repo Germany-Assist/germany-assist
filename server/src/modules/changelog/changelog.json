@@ -73,7 +73,8 @@
           "label": "Admin guide",
           "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/documentation/adminDocs.js"
         }
-      ]
+      ],
+      "commit": "922240a"
     },
     {
       "id": "password-reset-link-works",
@@ -130,7 +131,8 @@
           "label": "Reset password contract eval",
           "href": "https://github.com/Germany-Assist/germany-assist/blob/main/scripts/evals/checks/auth.mjs"
         }
-      ]
+      ],
+      "commit": "922240a"
     },
     {
       "id": "signup-journey-role-first-verification-truthful",
