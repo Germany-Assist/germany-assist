@@ -10,6 +10,7 @@ import hashIdUtil from "../../src/utils/hashId.util.js";
 import bcryptUtil from "../../src/utils/bcrypt.util.js";
 import { recomputeServiceReviewAggregates } from "../../src/modules/service/service.services.js";
 import reviewAggregateMigration from "../../src/database/migrations/versions/0013_recompute_service_review_aggregates.js";
+import jwtUtils from "../../src/middlewares/jwt.middleware.js";
 
 let counter = 0;
 const nextEmail = (prefix) => `${prefix}-${Date.now()}-${(counter += 1)}@aggregates.test`;
@@ -258,4 +259,53 @@ test("0013 migration recomputes all service aggregates from active reviews and i
   assert.equal(empty.totalReviews, 0);
   assert.equal(deletedOnlyRow.rating, 0);
   assert.equal(deletedOnlyRow.totalReviews, 0);
+});
+
+
+test("review create and update recompute service aggregates from active rows", async () => {
+  const { service, provider } = await createPublicService({
+    rating: 1.2,
+    totalReviews: 9,
+  });
+  const clientUser = await createUser("WritePath", "Client");
+  await db.UserRole.create({
+    userId: clientUser.id,
+    role: "client",
+    relatedType: "client",
+    relatedId: null,
+  });
+  const token = jwtUtils.generateAccessToken({
+    id: clientUser.id,
+    UserRole: { role: "client", relatedType: "client", relatedId: null },
+  });
+  await db.Order.create({
+    userId: clientUser.id,
+    serviceId: service.id,
+    serviceProviderId: provider.id,
+    relatedId: 1,
+    relatedType: "oneTime",
+    amount: 2500,
+    currency: "eur",
+    status: "completed",
+    stripePaymentIntentId: `pi_WritePath_${Date.now()}`,
+  });
+  const encodedId = hashIdUtil.hashIdEncode(service.id);
+
+  const created = await request(app)
+    .post("/api/review")
+    .set("Authorization", `Bearer ${token}`)
+    .send({ id: encodedId, rating: 4, body: "Clear and helpful review." });
+  assert.equal(created.status, 201, JSON.stringify(created.body));
+  await service.reload();
+  assert.equal(service.rating, 4);
+  assert.equal(service.totalReviews, 1);
+
+  const updated = await request(app)
+    .put("/api/review")
+    .set("Authorization", `Bearer ${token}`)
+    .send({ id: encodedId, rating: 2, body: "Updated review body." });
+  assert.equal(updated.status, 200, JSON.stringify(updated.body));
+  await service.reload();
+  assert.equal(service.rating, 2);
+  assert.equal(service.totalReviews, 1);
 });

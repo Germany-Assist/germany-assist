@@ -857,9 +857,9 @@ async function getServiceByIdPublic(id) {
   });
 
   if (!service) throw new AppError(404, "Service not found");
+  await service.increment("views");
   const data = service.toJSON();
   const reviewSummary = await getActiveReviewSummary(service.id ?? data.id);
-  await service.increment("views");
   // The public profile must never show stale denormalised columns that
   // contradict the active review list (0/0 when there are no active reviews).
   data.rating = reviewSummary.rating;
@@ -1564,6 +1564,7 @@ const serviceServices = {
   alterServiceStatus,
   getServiceProfileForAdminAndSP,
   updateServiceRating,
+  recomputeServiceReviewAggregates,
   alterFavorite,
   getClientServices,
 };

@@ -146,6 +146,8 @@ const messages = {
   "service.profile.adminOpen": "Open admin view",
   "service.profile.clientOnlyNote":
     "You're signed in with a provider or admin account. Booking, favourites and enquiries are available with a client account.",
+  "service.profile.accountError":
+    "We couldn't load your account details. Try again to see your booking options.",
   "service.profile.actionNotAllowed":
     "This action isn't available for your account.",
   "service.profile.bookingStepsTitle": "How booking works",

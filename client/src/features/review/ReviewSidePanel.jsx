@@ -85,6 +85,7 @@ function ReviewSidePanel({ isSidePanelOpen, setIsSidePanelOpen, serviceId }) {
     const loadReviews = async () => {
       setIsLoading(true);
       setError(false);
+      setReviews([]);
       try {
         const data = await fetchAllReviewsApi(serviceId);
         if (!cancelled) setReviews(Array.isArray(data) ? data : []);
@@ -209,7 +210,8 @@ function ReviewSidePanel({ isSidePanelOpen, setIsSidePanelOpen, serviceId }) {
                 </p>
               )}
 
-              {!error &&
+              {!isLoading &&
+                !error &&
                 reviews.map((review, idx) => (
                   <div key={review.id || idx}>
                     <ReviewCard review={review} />

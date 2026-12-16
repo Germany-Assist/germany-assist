@@ -80,7 +80,10 @@ export const createReview = async (data, t) => {
 
 export const updateReview = async (data, t) => {
   const { body, rating, serviceId, userId } = data;
-  const review = await db.Review.findOne({ where: { serviceId, userId } });
+  const review = await db.Review.findOne({
+    where: { serviceId, userId },
+    transaction: t,
+  });
   if (!review)
     throw new AppError(404, "no review found", true, "no review found");
   const oldRating = review.rating;

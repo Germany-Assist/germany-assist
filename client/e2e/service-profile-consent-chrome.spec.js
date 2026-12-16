@@ -344,3 +344,21 @@ test("share sheet Copy button meets the 44px target and dialog fits at 320px", a
   await expect(dialog).toHaveCount(0);
   await expect(shareButton).toBeFocused();
 });
+
+test("service consent offset also applies to a trailing-slash service URL", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "guest" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/service/srv_1/");
+  await waitForPageSettled(page);
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: /relocation package/i }),
+  ).toBeVisible();
+  const info = await measureChrome(page);
+  expect(info.banner).not.toBeNull();
+  expect(info.bar).not.toBeNull();
+  expect(intersects(info.banner, info.bar)).toBe(false);
+  expect(info.bar.top - info.banner.bottom).toBeGreaterThanOrEqual(8);
+});

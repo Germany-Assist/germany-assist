@@ -1011,6 +1011,11 @@
           "kind": "test",
           "ref": "client/e2e/service-profile-booking.spec.js",
           "date": "2026-12-16"
+        },
+        {
+          "kind": "changelog",
+          "ref": "service-profile-edge-case-hardening",
+          "date": "2026-12-16"
         }
       ],
       "since": "2026-12-16"

@@ -149,6 +149,8 @@ const messages = {
   "service.profile.adminOpen": "Admin-Ansicht öffnen",
   "service.profile.clientOnlyNote":
     "Du bist mit einem Anbieter- oder Admin-Konto angemeldet. Buchung, Favoriten und Anfragen sind mit einem Kundenkonto möglich.",
+  "service.profile.accountError":
+    "Wir konnten deine Kontodaten nicht laden. Versuche es erneut, um deine Buchungsoptionen zu sehen.",
   "service.profile.actionNotAllowed":
     "Diese Aktion ist für dein Konto nicht verfügbar.",
   "service.profile.bookingStepsTitle": "So läuft die Buchung",

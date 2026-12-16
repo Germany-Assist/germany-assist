@@ -594,3 +594,110 @@ test.describe("Service profile details, footer, title, and locale switching", ()
     expect(scrollAfterAr).toBeGreaterThan(300);
   });
 });
+
+test.describe("Service profile edge-case roles and profile hydration", () => {
+  test("restricted authenticated roles see no buyer actions", async ({ page }) => {
+    await installApiMocks(page, { role: "client" });
+    await page.route("**/api/auth/profile", (route) =>
+      json(route, {
+        ...clientProfile,
+        id: 21,
+        firstName: "Eva",
+        lastName: "Employer",
+        email: "employer@example.com",
+        role: "employer_root",
+        relatedType: "Employer",
+        relatedId: 3,
+      }),
+    );
+    await gotoService(page);
+    await expect(
+      page.getByText(/this action isn't available for your account/i),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: /^book now$/i })).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: /ask about this service/i }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: /add to favourites/i }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: /share this service/i }).first(),
+    ).toBeVisible();
+  });
+
+  test("profile load failure shows a retryable account error instead of endless checking", async ({
+    page,
+  }) => {
+    await installApiMocks(page, { role: "client" });
+    let profileCalls = 0;
+    await page.route("**/api/auth/profile", (route) => {
+      profileCalls += 1;
+      // AuthContext hydrates the user once and ProfileProvider fetches the
+      // profile; fail both initial calls, then allow the retry to recover.
+      if (profileCalls <= 2) {
+        return json(route, { message: "Internal profile failure" }, 500);
+      }
+      return json(route, clientProfile);
+    });
+    await gotoService(page);
+    await expect(
+      page.getByRole("alert").filter({
+        hasText: /couldn't load your account details/i,
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/checking your access/i),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: /^book now$/i }),
+    ).toHaveCount(0);
+    await expect(page.getByText(/internal profile failure/i)).toHaveCount(0);
+    await page
+      .getByRole("alert")
+      .filter({ hasText: /couldn't load your account details/i })
+      .getByRole("button", { name: /try again/i })
+      .click();
+    await expect(
+      page
+        .getByRole("button", { name: /^book now$/i })
+        .filter({ visible: true })
+        .first(),
+    ).toBeVisible();
+  });
+
+  test("toggling a favourite does not re-run the purchased-state check", async ({
+    page,
+  }) => {
+    await installApiMocks(page, { role: "client" });
+    let ownedCalls = 0;
+    await page.route("**/api/order/client/owned-service/srv_1", (route) => {
+      ownedCalls += 1;
+      return json(route, { data: [] });
+    });
+    await page.route("**/api/service/client/favorite/srv_1", (route) =>
+      json(
+        route,
+        { success: true },
+        route.request().method() === "PUT" ? 201 : 200,
+      ),
+    );
+    await gotoService(page);
+    await expect(
+      page
+        .getByRole("button", { name: /^book now$/i })
+        .filter({ visible: true })
+        .first(),
+    ).toBeVisible();
+    expect(ownedCalls).toBe(1);
+    const removeFavorite = page
+      .getByRole("button", { name: /remove from favourites/i })
+      .first();
+    await expect(removeFavorite).toHaveAttribute("aria-pressed", "true");
+    await removeFavorite.click();
+    await expect(
+      page.getByRole("button", { name: /add to favourites/i }).first(),
+    ).toHaveAttribute("aria-pressed", "false");
+    expect(ownedCalls).toBe(1);
+  });
+});

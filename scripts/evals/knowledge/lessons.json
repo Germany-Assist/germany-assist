@@ -707,6 +707,28 @@
       ]
     },
     {
+      "id": "change-provider-onboarding-setup-guide-and-simplified-signup",
+      "kind": "change",
+      "category": "services",
+      "statement": "Service providers get a five-step setup guide and a simpler sign-up",
+      "details": [
+        "New providers can see exactly what is done, what is under review and what to do next, while provider sign-up collects only account and profile details and leaves verification to Verification Centre.",
+        "New providers see a setup card on the dashboard and a Getting started page with five steps based on real account, verification and listing data: confirm email, complete the public profile, verify identity, verify a…",
+        "Dashboard, My Services and the service editor stop offering Add service while identity or category verification is missing and instead name the missing prerequisite and link to Verification Centre or the setup guide;…"
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "provider-portal-accessibility-guards",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "provider-onboarding-setup-guide-and-simplified-signup",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
       "id": "change-provider-order-visibility",
       "kind": "change",
       "category": "orders",
@@ -1125,6 +1147,28 @@
       ]
     },
     {
+      "id": "change-service-profile-edge-case-hardening",
+      "kind": "change",
+      "category": "product",
+      "statement": "Service profile edge cases: restricted roles, retries and review counters",
+      "details": [
+        "Follow-up hardening keeps the public service page honest for every account type, recovers from account or review loading failures, and prevents service rating counters from drifting.",
+        "Employer and other non-client accounts see a read-only service page instead of booking, enquiry and favourite buttons that returned 403 errors.",
+        "When account details fail to load, the page shows a localized retry action instead of leaving the booking panel stuck on Checking your access; toggling a favourite no longer re-runs the order access check."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "service-profile-guards",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "service-profile-edge-case-hardening",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
       "id": "change-service-profile-role-honesty-and-booking-trust",
       "kind": "change",
       "category": "orders",
@@ -1368,6 +1412,52 @@
       ]
     },
     {
+      "id": "adr-design-0002-provider-onboarding-ux",
+      "kind": "adr",
+      "category": "accessibility",
+      "statement": "ADR: Service Provider Onboarding UX (Sign-up → Verified → First Live Service)",
+      "details": [
+        "multilingual-theme-accessibility-review — walk affected routes in EN/DE/AR, light/dark, 1440×900, 390×844 and 320px, keyboard-only, reduced motion; report results in the delivery summary.",
+        "provider-team-access-boundaries — owner vs rep boundaries; only owners manage organisation setup, team, payout details and 2FA; reps never see setup tasks they cannot complete.",
+        "platform-changelog-required, evals-run-before-deploy, eval-knowledge-evolves — changelog entry + eval evolution/triage before push.",
+        "deploy-staging-first, production-requires-explicit-request, no-destructive-production-actions — a push to main deploys staging only; never trigger production promotion or mutate production data without an explicit…"
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "provider-portal-accessibility-guards",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "design/0002-provider-onboarding-ux.md",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "adr-design-0002-signup-journey-ux-review",
+      "kind": "adr",
+      "category": "truthfulness",
+      "statement": "ADR: Signup Journey UX/UI Review (Client · Freelancer · Company)",
+      "details": [
+        "payment-protection-copy-truthful and product-claims-match-backend — no escrow/Treuhand/الضمان claims, no invented statistics/reach/ranking claims, no actions or statuses the backend does not enforce.",
+        "platform-changelog-required, evals-run-before-deploy, eval-knowledge-evolves — changelog + eval evolution/triage before push.",
+        "deploy-staging-first, production-requires-explicit-request, no-destructive-production-actions — push deploys staging only; never deploy production without an explicit owner request in the current task.",
+        "adrs-local-and-categorized — keep this ADR untracked under docs/adr/design/; never link it from tracked docs or commit it."
+      ],
+      "status": "dismissed",
+      "gated": true,
+      "standard": null,
+      "reason": "Proposed follow-up critique ADR with no implementation shipped here; its durable signup copy and accessibility rules are already covered by payment-protection-copy-truthful, multilingual-theme-accessibility-review and provider-portal-accessibility-guards.",
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "design/0002-signup-journey-ux-review.md",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
       "id": "adr-design-design-adr-guest-homepage",
       "kind": "adr",
       "category": "accessibility",
@@ -1540,74 +1630,6 @@
         {
           "kind": "local-adr",
           "ref": "security/SECURITY_AUDIT_ACTION_PLAN.md",
-          "date": "2026-12-16"
-        }
-      ]
-    },
-    {
-      "id": "change-provider-onboarding-setup-guide-and-simplified-signup",
-      "kind": "change",
-      "category": "services",
-      "statement": "Service providers get a five-step setup guide and a simpler sign-up",
-      "details": [
-        "New providers can see exactly what is done, what is under review and what to do next, while provider sign-up collects only account and profile details and leaves verification to Verification Centre.",
-        "New providers see a setup card on the dashboard and a Getting started page with five steps based on real account, verification and listing data: confirm email, complete the public profile, verify identity, verify a…",
-        "Dashboard, My Services and the service editor stop offering Add service while identity or category verification is missing and instead name the missing prerequisite and link to Verification Centre or the setup guide;…"
-      ],
-      "status": "linked",
-      "gated": true,
-      "standard": "provider-portal-accessibility-guards",
-      "reason": null,
-      "sources": [
-        {
-          "kind": "changelog",
-          "ref": "provider-onboarding-setup-guide-and-simplified-signup",
-          "date": "2026-12-16"
-        }
-      ]
-    },
-    {
-      "id": "adr-design-0002-provider-onboarding-ux",
-      "kind": "adr",
-      "category": "accessibility",
-      "statement": "ADR: Service Provider Onboarding UX (Sign-up → Verified → First Live Service)",
-      "details": [
-        "multilingual-theme-accessibility-review — walk affected routes in EN/DE/AR, light/dark, 1440×900, 390×844 and 320px, keyboard-only, reduced motion; report results in the delivery summary.",
-        "provider-team-access-boundaries — owner vs rep boundaries; only owners manage organisation setup, team, payout details and 2FA; reps never see setup tasks they cannot complete.",
-        "platform-changelog-required, evals-run-before-deploy, eval-knowledge-evolves — changelog entry + eval evolution/triage before push.",
-        "deploy-staging-first, production-requires-explicit-request, no-destructive-production-actions — a push to main deploys staging only; never trigger production promotion or mutate production data without an explicit…"
-      ],
-      "status": "linked",
-      "gated": true,
-      "standard": "provider-portal-accessibility-guards",
-      "reason": null,
-      "sources": [
-        {
-          "kind": "local-adr",
-          "ref": "design/0002-provider-onboarding-ux.md",
-          "date": "2026-12-16"
-        }
-      ]
-    },
-    {
-      "id": "adr-design-0002-signup-journey-ux-review",
-      "kind": "adr",
-      "category": "truthfulness",
-      "statement": "ADR: Signup Journey UX/UI Review (Client · Freelancer · Company)",
-      "details": [
-        "payment-protection-copy-truthful and product-claims-match-backend — no escrow/Treuhand/الضمان claims, no invented statistics/reach/ranking claims, no actions or statuses the backend does not enforce.",
-        "platform-changelog-required, evals-run-before-deploy, eval-knowledge-evolves — changelog + eval evolution/triage before push.",
-        "deploy-staging-first, production-requires-explicit-request, no-destructive-production-actions — push deploys staging only; never deploy production without an explicit owner request in the current task.",
-        "adrs-local-and-categorized — keep this ADR untracked under docs/adr/design/; never link it from tracked docs or commit it."
-      ],
-      "status": "dismissed",
-      "gated": true,
-      "standard": null,
-      "reason": "Proposed follow-up critique ADR with no implementation shipped here; its durable signup copy and accessibility rules are already covered by payment-protection-copy-truthful, multilingual-theme-accessibility-review and provider-portal-accessibility-guards.",
-      "sources": [
-        {
-          "kind": "local-adr",
-          "ref": "design/0002-signup-journey-ux-review.md",
           "date": "2026-12-16"
         }
       ]

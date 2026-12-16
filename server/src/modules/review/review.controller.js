@@ -20,14 +20,9 @@ export async function createReview(req, res, next) {
       },
       t
     );
-    await serviceServices.updateServiceRating(
-      {
-        serviceId: serviceId,
-        newRating: rating,
-        isUpdate: false,
-      },
-      t
-    );
+    await serviceServices.recomputeServiceReviewAggregates(serviceId, {
+      transaction: t,
+    });
     await t.commit();
     res.sendStatus(201);
   } catch (error) {
@@ -42,7 +37,7 @@ export async function updateReview(req, res, next) {
     await authUtil.checkRoleAndPermission(req.auth, ["client"], false);
     const { body, rating } = req.body;
     const serviceId = hashIdUtil.hashIdDecode(req.body.id);
-    const oldRating = await reviewServices.updateReview(
+    await reviewServices.updateReview(
       {
         body,
         rating,
@@ -51,15 +46,9 @@ export async function updateReview(req, res, next) {
       },
       t
     );
-    await serviceServices.updateServiceRating(
-      {
-        serviceId: serviceId,
-        newRating: rating,
-        isUpdate: true,
-        oldRating: oldRating,
-      },
-      t
-    );
+    await serviceServices.recomputeServiceReviewAggregates(serviceId, {
+      transaction: t,
+    });
     await t.commit();
     res.sendStatus(200);
   } catch (error) {

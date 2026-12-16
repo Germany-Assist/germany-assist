@@ -127,7 +127,13 @@ const ServiceProfile = ({ previewData = null }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { isAuthenticated } = useAuth();
-  const { toggleFavorite, isInFavorite, profile } = useProfile();
+  const {
+    toggleFavorite,
+    profile,
+    loading: profileLoading,
+    error: profileError,
+    fetchProfile,
+  } = useProfile();
 
   const [data, setData] = useState(previewData);
   const [loading, setLoading] = useState(!previewData);
@@ -160,6 +166,9 @@ const ServiceProfile = ({ previewData = null }) => {
       return { kind: "guest", canBook: true };
     }
     if (!profile) {
+      if (profileError && !profileLoading) {
+        return { kind: "profileError", canBook: false };
+      }
       return { kind: "loading", canBook: false };
     }
     const role = profile.role;
@@ -181,8 +190,13 @@ const ServiceProfile = ({ previewData = null }) => {
       }
       return { kind: "provider", canBook: false };
     }
-    return { kind: "client", canBook: true };
-  }, [isAuthenticated, profile, listingProviderId]);
+    if (role === "client") {
+      return { kind: "client", canBook: true };
+    }
+    // Any other authenticated role (for example employer accounts) cannot
+    // book, favourite or start client enquiries, so render a read-only page.
+    return { kind: "restricted", canBook: false };
+  }, [isAuthenticated, profile, profileError, profileLoading, listingProviderId]);
 
   const viewerKind = viewer.kind;
   const effectivePurchaseState =
@@ -314,18 +328,32 @@ const ServiceProfile = ({ previewData = null }) => {
       setPurchaseState("ready");
       return;
     }
-    setIsFavorite(isInFavorite(data.id));
     refreshPurchasedState();
   }, [
-    profile,
+    profile?.id,
+    profile?.role,
     data?.id,
     listingProviderId,
     previewData,
     isAuthenticated,
-    isInFavorite,
     refreshPurchasedState,
     viewerKind,
   ]);
+
+  // Favourite state is synced separately so toggling a favourite does not
+  // re-run the purchased/order access check.
+  useEffect(() => {
+    if (!isAuthenticated || !profile || !data?.id) return;
+    if (viewerKind !== "client" && viewerKind !== "guest") return;
+    const favourites = Array.isArray(profile.favorites)
+      ? profile.favorites
+      : [];
+    setIsFavorite(
+      favourites.some(
+        (item) => String(item?.service?.id) === String(data.id),
+      ),
+    );
+  }, [profile, data?.id, isAuthenticated, viewerKind]);
 
   /* -------------------- Reviews -------------------- */
   const refreshReviews = useCallback(async () => {
@@ -821,7 +849,7 @@ const ServiceProfile = ({ previewData = null }) => {
           <div className="flex min-w-0 items-center gap-2 text-[13px]">
             <Link
               to="/services"
-              className="shrink-0 text-ink-500 transition-colors hover:text-ink-950"
+              className="inline-flex min-h-11 shrink-0 items-center text-ink-500 transition-colors hover:text-ink-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
             >
               {t("nav.services")}
             </Link>
@@ -896,7 +924,7 @@ const ServiceProfile = ({ previewData = null }) => {
         className="mx-auto max-w-[1240px] scroll-mt-16 px-4 py-4 sm:px-6 lg:py-2 lg:scroll-mt-20"
       >
         {/* Title & Provider */}
-        <div className="mb-5 border-b border-paper-line pb-5 lg:mb-3 lg:pb-3">
+        <div className="mb-5 border-b border-paper-line pb-5 lg:mb-2 lg:pb-2">
           {viewerKind === "providerOwner" && !previewData && (
             <div className="mb-4 flex flex-col gap-3 rounded-2xl border border-paper-line bg-paper-subtle p-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-[13px] font-medium text-ink-900">
@@ -946,6 +974,36 @@ const ServiceProfile = ({ previewData = null }) => {
           <p className="eyebrow">{t("service.profile.eyebrow", "Service")}</p>
           <h1 className="display-lg mt-2 max-w-[24ch]">{data.title}</h1>
 
+          {viewerKind === "profileError" && !previewData && (
+            <div
+              role="alert"
+              className="mt-4 flex flex-col gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-[13px] text-rose-700 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <p className="m-0 flex items-start gap-2 leading-relaxed">
+                <AlertCircle
+                  size={16}
+                  className="mt-0.5 shrink-0"
+                  aria-hidden="true"
+                />
+                <span>
+                  {t(
+                    "service.profile.accountError",
+                    "We couldn't load your account details. Try again to see your booking options.",
+                  )}
+                </span>
+              </p>
+              <button
+                type="button"
+                onClick={() => fetchProfile?.()}
+                disabled={profileLoading}
+                aria-busy={profileLoading}
+                className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-solid px-4 text-[12px] font-medium text-on-solid transition-colors hover:bg-solid-hover disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
+              >
+                {t("common.retry", "Try again")}
+              </button>
+            </div>
+          )}
+
           {viewerKind === "provider" && !previewData && (
             <p className="mt-4 rounded-xl border border-paper-line bg-paper-subtle px-4 py-3 text-[13px] leading-relaxed text-ink-700">
               {t(
@@ -955,9 +1013,18 @@ const ServiceProfile = ({ previewData = null }) => {
             </p>
           )}
 
+          {viewerKind === "restricted" && !previewData && (
+            <p className="mt-4 rounded-xl border border-paper-line bg-paper-subtle px-4 py-3 text-[13px] leading-relaxed text-ink-700">
+              {t(
+                "service.profile.actionNotAllowed",
+                "This action isn't available for your account.",
+              )}
+            </p>
+          )}
+
           <section
             aria-labelledby="service-provided-by"
-            className="mt-4 flex flex-col gap-3 rounded-2xl border border-paper-line bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between sm:p-4 lg:mt-2 lg:p-3"
+            className="mt-4 flex flex-col gap-3 rounded-2xl border border-paper-line bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between sm:p-4 lg:mt-2 lg:px-3 lg:py-2"
           >
             <div className="flex min-w-0 items-start gap-3.5">
               <div
@@ -986,7 +1053,7 @@ const ServiceProfile = ({ previewData = null }) => {
                             t("service.profile.defaultProvider"),
                         },
                       )}
-                      className="rounded text-[16px] font-semibold text-ink-950 underline-offset-4 hover:underline break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
+                      className="inline-flex min-h-11 items-center rounded text-[16px] font-semibold text-ink-950 underline-offset-4 hover:underline break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
                     >
                       {providerName || t("service.profile.defaultProvider")}
                     </Link>

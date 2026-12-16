@@ -194,6 +194,7 @@ export const productChecks = {
       "service.profile.ownerWorkspace",
       "service.profile.adminPreview",
       "service.profile.clientOnlyNote",
+      "service.profile.accountError",
       "service.profile.bookingStepsTitle",
       "service.profile.bookingStepProtect",
       "service.profile.bookingStepAccept",
@@ -284,8 +285,15 @@ export const productChecks = {
       repoRoot,
       "client/src/features/analytics/components/ConsentBanner.jsx",
     );
-    assert.match(consent, /service/);
-    assert.match(consent, /71px/);
+    assert.ok(
+      consent.includes("^\\/service\\/[^/]+\\/?$"),
+      "ConsentBanner must scope the mobile offset to /service/:id (with optional trailing slash)",
+    );
+    assert.match(
+      consent,
+      /bottom-\[calc\(\d+px\+0\.75rem\+env\(safe-area-inset-bottom\)\)\]/,
+      "ConsentBanner must offset above the mobile booking bar on service routes",
+    );
     const apiHelpers = readText(repoRoot, "client/src/api/clientUserApis.js");
     assert.match(apiHelpers, /owned-service/);
 
@@ -294,6 +302,15 @@ export const productChecks = {
       "server/src/modules/service/service.services.js",
     );
     assert.match(serviceServices, /getActiveReviewSummary/);
+    const reviewController = readText(
+      repoRoot,
+      "server/src/modules/review/review.controller.js",
+    );
+    assert.match(
+      reviewController,
+      /recomputeServiceReviewAggregates/,
+      "Review writes must recompute service aggregates from active rows",
+    );
     const ordersRoutes = readText(
       repoRoot,
       "server/src/modules/order/orders.routes.js",

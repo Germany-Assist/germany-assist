@@ -15,7 +15,7 @@
 ## Summary
 
 - Active standards: **32** (28 automated, 4 manual)
-- Captured lessons: **73** (0 awaiting triage)
+- Captured lessons: **74** (0 awaiting triage)
 - Session notes: **87**
 
 ## Active standards
@@ -162,7 +162,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `service-profile-guards`
 - **Why:** The service profile design ADR found buyer CTAs that always failed for providers/admins, stale review aggregates contradicting the review list, and mobile/accessibility regressions; dedicated guards keep those fixes from eroding.
-- **Evidence:** adr:design/design-adr-service-profile.md 2026-12-16, changelog:service-profile-role-honesty-and-booking-trust 2026-12-16, test:client/e2e/service-profile-roles-states.spec.js 2026-12-16, test:client/e2e/service-profile-booking.spec.js 2026-12-16
+- **Evidence:** adr:design/design-adr-service-profile.md 2026-12-16, changelog:service-profile-role-honesty-and-booking-trust 2026-12-16, test:client/e2e/service-profile-roles-states.spec.js 2026-12-16, test:client/e2e/service-profile-booking.spec.js 2026-12-16, changelog:service-profile-edge-case-hardening 2026-12-16
 
 ### accessibility
 
@@ -388,6 +388,11 @@
   - Lazy page loads now show a layout-matched skeleton, route changes update the title and move focus for keyboard and screen-reader users, and the analytics consent card sits in the corner instead of covering the page.
   - Loading a lazy route shows a matching header and content skeleton instead of a centered full-screen spinner, in both light and dark themes.
   - After navigating, keyboard focus moves to the main landmark, the document title reflects the current page (for example Profile · Germany Assist), and a live region announces the new page.
+- [linked] → `provider-portal-accessibility-guards` **adr-design-0002-provider-onboarding-ux** — ADR: Service Provider Onboarding UX (Sign-up → Verified → First Live Service)
+  - multilingual-theme-accessibility-review — walk affected routes in EN/DE/AR, light/dark, 1440×900, 390×844 and 320px, keyboard-only, reduced motion; report results in the delivery summary.
+  - provider-team-access-boundaries — owner vs rep boundaries; only owners manage organisation setup, team, payout details and 2FA; reps never see setup tasks they cannot complete.
+  - platform-changelog-required, evals-run-before-deploy, eval-knowledge-evolves — changelog entry + eval evolution/triage before push.
+  - deploy-staging-first, production-requires-explicit-request, no-destructive-production-actions — a push to main deploys staging only; never trigger production promotion or mutate production data without an explicit…
 - [captured] **adr-design-design-adr-guest-homepage** — ADR: Guest Homepage UX/UI Critique & Hardening Pass
   - Stack: React 19 + Vite, Tailwind v3 mapped to CSS variables in client/src/theme-tokens.css. Never hard-code hex values; no gradients except the existing functional image scrim and masked dot grid; no coloured shadows,…
   - Truthfulness binding (PRODUCT.md): funds settle to the platform Stripe balance; provider payouts are an internal ledger plus manual admin transfer. Never claim segregated escrow, Stripe Connect custody, guaranteed…
@@ -398,11 +403,6 @@
   - One <h1> per page. The shell topbar title is a label, not a content <h1>; keep one content heading per route and make topbar label and H1 agree on the canonical page name (see D8).
   - Accessibility floor (PRODUCT.md §Accessibility): no horizontal page scroll at 320px; buttons, icon buttons, chips, tabs and standalone text actions ≥ 44px tall (or 44px hit area for inline links); visible focus-visible…
   - Type floor (this ADR — D3): body text ≥ 13px, metadata/helper/table headers ≥ 12px, badges/eyebrows ≥ 11px and bold enough for their contrast; never ship 9–10.5px informational text.
-- [linked] → `provider-portal-accessibility-guards` **adr-design-0002-provider-onboarding-ux** — ADR: Service Provider Onboarding UX (Sign-up → Verified → First Live Service)
-  - multilingual-theme-accessibility-review — walk affected routes in EN/DE/AR, light/dark, 1440×900, 390×844 and 320px, keyboard-only, reduced motion; report results in the delivery summary.
-  - provider-team-access-boundaries — owner vs rep boundaries; only owners manage organisation setup, team, payout details and 2FA; reps never see setup tasks they cannot complete.
-  - platform-changelog-required, evals-run-before-deploy, eval-knowledge-evolves — changelog entry + eval evolution/triage before push.
-  - deploy-staging-first, production-requires-explicit-request, no-destructive-production-actions — a push to main deploys staging only; never trigger production promotion or mutate production data without an explicit…
 
 ### services
 
@@ -442,6 +442,10 @@
   - Destructive provider actions now ask for confirmation, long lists use real server pagination instead of stopping at 100 rows, and provider verification, messages and forms are fully localized and accessible.
   - Cancelling a withdrawal and replacing a signup link, generating a new client code or revoking an invite now open a confirmation dialog that names the record and keeps server errors inside the dialog.
   - Provider lists — clients, disputes, events, event library, services, notifications, withdrawal requests and timeline members — request server pages, keep totals and tab counts accurate, and let providers page through…
+- [linked] → `provider-portal-accessibility-guards` **change-provider-onboarding-setup-guide-and-simplified-signup** — Service providers get a five-step setup guide and a simpler sign-up
+  - New providers can see exactly what is done, what is under review and what to do next, while provider sign-up collects only account and profile details and leaves verification to Verification Centre.
+  - New providers see a setup card on the dashboard and a Getting started page with five steps based on real account, verification and listing data: confirm email, complete the public profile, verify identity, verify a…
+  - Dashboard, My Services and the service editor stop offering Add service while identity or category verification is missing and instead name the missing prerequisite and link to Verification Centre or the setup guide;…
 - [captured] **change-provider-workflow-safeguards** — Safer service, finance and event workflows for providers
   - Course timelines can be created and archived from the UI, live listings explain save versus review, settings errors no longer risk payout data, finance exports every transaction, and providers manage only their own…
   - Create and archive course timelines from the service workspace or Timelines page; archived timelines move to Previous while members keep access.
@@ -478,10 +482,6 @@
   - Scheduling a course is less fiddly. Clicking anywhere on a date or time field opens the picker, and the session calendar supports faster bulk edits.
   - The whole date and time field is clickable, not just the small calendar icon.
   - The session calendar can toggle course days on and off and apply the same times across several days at once.
-- [linked] → `provider-portal-accessibility-guards` **change-provider-onboarding-setup-guide-and-simplified-signup** — Service providers get a five-step setup guide and a simpler sign-up
-  - New providers can see exactly what is done, what is under review and what to do next, while provider sign-up collects only account and profile details and leaves verification to Verification Centre.
-  - New providers see a setup card on the dashboard and a Getting started page with five steps based on real account, verification and listing data: confirm email, complete the public profile, verify identity, verify a…
-  - Dashboard, My Services and the service editor stop offering Add service while identity or category verification is missing and instead name the missing prerequisite and link to Verification Centre or the setup guide;…
 
 ### orders
 
@@ -632,6 +632,10 @@
   - Dashboard exits now call the signed-in home Home, the public header has a proper account menu, and returning to the page you came from takes one click.
   - The provider, client and admin dashboard topbars and sidebars label the destination Home, matching the signed-in home header; duplicate Messages and Help topbar buttons were removed and toolbar controls now follow the…
   - The signed-in public header avatar opens an accessible account menu with Profile, Dashboard, Home and Sign out, supporting keyboard arrows, Escape, outside click and a 320px viewport.
+- [linked] → `service-profile-guards` **change-service-profile-edge-case-hardening** — Service profile edge cases: restricted roles, retries and review counters
+  - Follow-up hardening keeps the public service page honest for every account type, recovers from account or review loading failures, and prevents service rating counters from drifting.
+  - Employer and other non-client accounts see a read-only service page instead of booking, enquiry and favourite buttons that returned 403 errors.
+  - When account details fail to load, the page shows a localized retry action instead of leaving the booking panel stuck on Checking your access; toggling a favourite no longer re-runs the order access check.
 - [dismissed] **adr-design-design-adr-service-profile** — ADR: Public Service Profile UX/UI Review (Guest · Client · Provider) — Proposed service-profile design review backlog; its truthfulness, accessibility and i18n obligations are already covered by product-claims-match-backend, multilingual-theme-accessibility-review and translations-en-de-ar-parity; no new durable rule.
   - payment-protection-copy-truthful and product-claims-match-backend — no escrow/Treuhand/الضمان custody claims; no invented counts/reviews/actions the role cannot perform; public copy says payment is protected until…
   - platform-changelog-required, evals-run-before-deploy, eval-knowledge-evolves — changelog entry + eval evolution/triage before push.
@@ -730,7 +734,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 62
+- Changelog entries indexed: 63
 - Local ADRs indexed: 11
-- Lessons: 73
+- Lessons: 74
 - Session notes: 87

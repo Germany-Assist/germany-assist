@@ -148,6 +148,8 @@ const messages = {
   "service.profile.adminOpen": "فتح عرض المشرف",
   "service.profile.clientOnlyNote":
     "أنت مسجّل الدخول بحساب مقدّم خدمة أو مشرف. الحجز والمفضلة والاستفسارات متاحة بحساب عميل.",
+  "service.profile.accountError":
+    "تعذّر تحميل بيانات حسابك. حاول مرة أخرى لرؤية خيارات الحجز.",
   "service.profile.actionNotAllowed": "هذا الإجراء غير متاح لحسابك.",
   "service.profile.bookingStepsTitle": "كيف يتم الحجز",
   "service.profile.bookingStepProtect":

@@ -15,7 +15,7 @@ export default function AnalyticsConsentBanner() {
   const [visible, setVisible] = useState(() => !readConsent());
   // The public service profile has a fixed mobile booking bar (z-40) below
   // `lg`. Lift the banner above it so both remain visible and usable.
-  const isServiceRoute = /^\/service\/[^/]+$/.test(location.pathname);
+  const isServiceRoute = /^\/service\/[^/]+\/?$/.test(location.pathname);
 
   if (!visible) return null;
 
@@ -31,7 +31,7 @@ export default function AnalyticsConsentBanner() {
       aria-labelledby="analytics-consent-title"
       className={`fixed inset-x-3 z-50 rounded-2xl border border-paper-line bg-white p-3 text-ink-900 shadow-soft sm:inset-x-auto sm:right-4 sm:w-[min(24rem,calc(100vw-2rem))] sm:p-4 ${
         isServiceRoute
-          ? "bottom-[calc(71px+0.75rem+env(safe-area-inset-bottom))] lg:bottom-[max(1rem,env(safe-area-inset-bottom))]"
+          ? "bottom-[calc(102px+0.75rem+env(safe-area-inset-bottom))] lg:bottom-[max(1rem,env(safe-area-inset-bottom))]"
           : "bottom-[max(0.75rem,env(safe-area-inset-bottom))] sm:bottom-[max(1rem,env(safe-area-inset-bottom))]"
       }`}
     >

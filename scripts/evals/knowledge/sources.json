@@ -448,6 +448,12 @@
       "type": "feature",
       "hash": "7c3907713ffc52bf",
       "baseline": false
+    },
+    "service-profile-edge-case-hardening": {
+      "date": "2026-12-16",
+      "type": "fix",
+      "hash": "0734edc2838562bd",
+      "baseline": false
     }
   },
   "adrs": {

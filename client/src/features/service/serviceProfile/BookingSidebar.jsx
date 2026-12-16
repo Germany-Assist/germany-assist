@@ -80,7 +80,10 @@ function useSheetFocus(isOpen, onClose, restoreRef) {
       }
       const firstEl = items[0];
       const lastEl = items[items.length - 1];
-      if (event.shiftKey && document.activeElement === firstEl) {
+      if (!panel?.contains(document.activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? lastEl : firstEl).focus();
+      } else if (event.shiftKey && document.activeElement === firstEl) {
         event.preventDefault();
         lastEl.focus();
       } else if (!event.shiftKey && document.activeElement === lastEl) {
@@ -92,10 +95,14 @@ function useSheetFocus(isOpen, onClose, restoreRef) {
     document.addEventListener("keydown", handleKeyDown);
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const appRoot = document.getElementById("root");
+    const previousRootInert = appRoot ? appRoot.inert : undefined;
+    if (appRoot) appRoot.inert = true;
 
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = previousOverflow;
+      if (appRoot) appRoot.inert = previousRootInert ?? false;
       const target =
         previouslyFocused &&
         previouslyFocused.isConnected &&
@@ -164,6 +171,8 @@ const BookingSidebar = ({
     return matched ? matched.id : activeOptions[0]?.id ?? null;
   });
   const previousParamRef = useRef(optionParam);
+  const clearBookingErrorRef = useRef(onClearBookingError);
+  clearBookingErrorRef.current = onClearBookingError;
 
   useEffect(() => {
     const previousParam = previousParamRef.current;
@@ -177,11 +186,30 @@ const BookingSidebar = ({
       const matched = activeOptions.find(
         (option) => String(option.id) === String(optionParam),
       );
-      setSelectedId(matched ? matched.id : activeOptions[0].id);
+      if (matched) {
+        setSelectedId(matched.id);
+      } else {
+        const fallbackId = activeOptions[0].id;
+        setSelectedId(fallbackId);
+        setSearchParams(
+          (previous) => {
+            const next = new URLSearchParams(previous);
+            next.set("option", fallbackId);
+            return next;
+          },
+          { replace: true },
+        );
+      }
+      if (previousParam !== null && previousParam !== optionParam) {
+        clearBookingErrorRef.current?.();
+      }
+      setDismissedBookingError(false);
       return;
     }
     if (previousParam) {
       setSelectedId(activeOptions[0].id);
+      clearBookingErrorRef.current?.();
+      setDismissedBookingError(false);
       return;
     }
     setSelectedId((previous) => {
@@ -193,7 +221,7 @@ const BookingSidebar = ({
       }
       return activeOptions[0].id;
     });
-  }, [activeOptions, optionParam]);
+  }, [activeOptions, optionParam, setSearchParams]);
 
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [dismissedBookingError, setDismissedBookingError] = useState(false);
@@ -444,6 +472,7 @@ const BookingSidebar = ({
   }
 
   const guestHintId = useId();
+  const mobileGuestHintId = useId();
   const selectedInfoId = useId();
   const sheetTitleId = useId();
   const stepsTitleId = useId();
@@ -516,7 +545,11 @@ const BookingSidebar = ({
         disabled={isProcessing || !hasOptions}
         aria-busy={isProcessing}
         aria-describedby={
-          !isAuthenticated && canBook ? guestHintId : undefined
+          !isAuthenticated && canBook
+            ? compact
+              ? mobileGuestHintId
+              : guestHintId
+            : undefined
         }
         className={className}
       >
@@ -832,7 +865,7 @@ const BookingSidebar = ({
             {!isAuthenticated && !isAlreadyPurchased && (
               <p
                 id={guestHintId}
-                className="mb-3 rounded-lg border border-paper-line bg-paper-subtle px-3 py-2 text-[12.5px] leading-snug text-ink-700"
+                className="mb-3 hidden rounded-lg border border-paper-line bg-paper-subtle px-3 py-2 text-[12.5px] leading-snug text-ink-700 lg:block"
               >
                 {t("service.booking.signInKeep")}
               </p>
@@ -958,7 +991,16 @@ const BookingSidebar = ({
               </button>
             </div>
           ) : (
-            <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-2 sm:gap-3">
+            <div className="mx-auto max-w-[1240px]">
+              {!isAuthenticated && canBook && !isAlreadyPurchased && (
+                <p
+                  id={mobileGuestHintId}
+                  className="m-0 mb-2 text-center text-[11.5px] leading-snug text-ink-600"
+                >
+                  {t("service.booking.signInKeep")}
+                </p>
+              )}
+              <div className="flex items-center justify-between gap-2 sm:gap-3">
               <div className="min-w-0 flex-1">
                 <bdi
                   dir="ltr"
@@ -999,6 +1041,7 @@ const BookingSidebar = ({
                   {t("service.booking.changeOption")}
                 </button>
                 {renderStickyPrimary()}
+              </div>
               </div>
             </div>
           )}
