@@ -6,6 +6,7 @@ import {
   Flag,
   Layers,
   LayoutDashboard,
+  ListChecks,
   MessageSquare,
   Settings,
   ShieldCheck,
@@ -36,6 +37,41 @@ export const providerDocsConfig = {
       id: "start",
       titleKey: "provider.docs.group.start",
       sections: [
+        {
+          id: "getting-started",
+          icon: ListChecks,
+          titleKey: "provider.docs.gettingStarted.title",
+          summaryKey: "provider.docs.gettingStarted.summary",
+          steps: [
+            step(
+              "getting-started-1",
+              "provider.docs.gettingStarted.s1Title",
+              "provider.docs.gettingStarted.s1Text",
+            ),
+            step(
+              "getting-started-2",
+              "provider.docs.gettingStarted.s2Title",
+              "provider.docs.gettingStarted.s2Text",
+            ),
+            step(
+              "getting-started-3",
+              "provider.docs.gettingStarted.s3Title",
+              "provider.docs.gettingStarted.s3Text",
+            ),
+            step(
+              "getting-started-4",
+              "provider.docs.gettingStarted.s4Title",
+              "provider.docs.gettingStarted.s4Text",
+            ),
+            step(
+              "getting-started-5",
+              "provider.docs.gettingStarted.s5Title",
+              "provider.docs.gettingStarted.s5Text",
+            ),
+          ],
+          link: { to: "/dashboard/getting-started" },
+          noteKey: "provider.docs.gettingStarted.note",
+        },
         {
           id: "dashboard",
           icon: LayoutDashboard,

@@ -50,6 +50,7 @@ test.describe("provider guide", () => {
     await page.goto("/dashboard/guide");
 
     for (const heading of [
+      /getting started/i,
       /track notifications/i,
       /run a service workspace/i,
       /invite and manage your team/i,

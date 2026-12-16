@@ -15,6 +15,8 @@ const messages = {
   "auth.progress.label": "تقدّم إنشاء الحساب",
   "auth.progress.open": "فتح قائمة تقدّم إنشاء الحساب",
   "auth.progress.close": "إغلاق قائمة تقدّم إنشاء الحساب",
+  "auth.progress.stepOf": "الخطوة {current} من {total}",
+  "auth.progress.mobileLabel": "الخطوة {current} من {total}: {label}",
 
   // Sign-up sidebar
   "auth.sidebar.title": "أنشئ حسابك",
@@ -27,9 +29,36 @@ const messages = {
   "auth.sidebar.additionalInfoSub": "الموقع والمستندات (اختياري)",
   "auth.sidebar.verification": "التحقق",
   "auth.sidebar.verificationSub": "أكّد بريدك الإلكتروني",
-  "auth.sidebar.escrow": "معاملات محمية بالضمان",
-  "auth.sidebar.verifiedProviders": "مزوّدو خدمة موثّقون فقط",
+  "auth.sidebar.escrow": "الدفع محمي حتى تأكيد التسليم",
+  "auth.sidebar.verifiedProviders": "مراجعة يدوية لمستندات التحقق",
   "auth.sidebar.freeRegistration": "تسجيل مجاني للأفراد",
+
+  // Provider signup flow
+  "auth.providerSignup.steps.accountTitle": "بيانات الحساب",
+  "auth.providerSignup.steps.accountSub":
+    "الاسم ومعلومات التواصل وكلمة المرور",
+  "auth.providerSignup.steps.profileTitle": "الملف الشخصي العام",
+  "auth.providerSignup.steps.profileSub": "صورة ونبذة (اختياري)",
+  "auth.providerSignup.steps.emailTitle": "تحقق من البريد الإلكتروني",
+  "auth.providerSignup.steps.emailSub": "أكّد عنوان بريدك الإلكتروني",
+  "auth.providerSignup.subtitle":
+    "ثلاث خطوات لإنشاء حساب مزوّد الخدمة.",
+  "auth.providerSignup.trustProtection":
+    "الدفع محمي حتى تأكيد التسليم",
+  "auth.providerSignup.trustReview": "مراجعة يدوية لمستندات التحقق",
+  "auth.providerSignup.trustFree": "إنشاء حساب مزوّد خدمة مجانًا",
+  "auth.providerSignup.profileTitle": "ملفك الشخصي العام",
+  "auth.providerSignup.profileSubtitle":
+    "أضف صورة ووصفًا قصيرًا للعملاء. يمكنك أيضًا إضافة هذه التفاصيل لاحقًا من ملفك الشخصي.",
+  "auth.providerSignup.profileNote":
+    "تُرفع مستندات الهوية والفئة لاحقًا في مركز التوثيق. ستحتاج إلى هوية معتمدة ومؤهل فئة معتمد قبل نشر أي خدمة.",
+  "auth.providerSignup.skipProfile":
+    "إنشاء الحساب دون تفاصيل الملف الشخصي",
+  "auth.providerSignup.submitProfile": "إنشاء الحساب بهذه التفاصيل",
+  "auth.providerSignup.aboutLabel": "نبذة",
+  "auth.providerSignup.aboutHint": "(اختياري، 10–600 حرف)",
+  "auth.providerSignup.aboutMin": "أضف 10 أحرف على الأقل",
+  "auth.providerSignup.aboutPlaceholder": "شارك خبرتك ومؤهلاتك…",
 
   // Sign-in left marketing panel
   "auth.marketing.badge": "كل شيء في مكان واحد",
@@ -82,10 +111,10 @@ const messages = {
     "إرشاد خطوة بخطوة لطلبات التأشيرة ودورات اللغة ومعادلة الشهادات وكل ما تحتاجه للاستقرار في ألمانيا.",
   "auth.quick.freelancerRole": "مزوّد خدمة — مستقل",
   "auth.quick.freelancerRoleDesc":
-    "احصل على شارات مهنية موثّقة، ووصل إلى آلاف المرشحين المتحمسين، وطوّر عملك المستقل على المنصة.",
+    "احصل على شارات موثّقة عند اعتماد مستنداتك، وطوّر عملك المستقل على المنصة.",
   "auth.quick.companyRole": "مزوّد خدمة — شركة",
   "auth.quick.companyRoleDesc":
-    "سجّل مؤسستك أو مدرسة اللغات، وارفع مستنداتك، وادعُ فريقك من صفحة الفريق، وتواصل مع العملاء الذين يبحثون عن وكالات معتمدة ومدارس لغات.",
+    "سجّل مؤسستك أو مدرسة اللغات، وادعُ فريقك من صفحة الفريق، وتواصل مع العملاء الذين يبحثون عن مدارس لغات ووكالات.",
   "auth.quick.tagVisa": "مساعدة في التأشيرة",
   "auth.quick.tagLanguage": "دورة لغة",
   "auth.quick.tagRecognition": "معادلة الشهادات",
@@ -110,7 +139,7 @@ const messages = {
     "الباحثون عن عمل والطلاب والمتقدمون للمنح وكل من يخطط للانتقال إلى ألمانيا. احصل مجانًا على إعلانات وظائف موثّقة ومنح دراسية ودورات لغة وخدمات تأشيرة وإرشاد شامل للانتقال.",
   "auth.role.providerTitle": "مزوّد خدمة",
   "auth.role.providerDesc":
-    "مدارس اللغات والمدربون المهنيون والمترجمون ومستشارو التأشيرات وخبراء معادلة الشهادات وأخصائيو الانتقال. احصل على شارات مهنية موثّقة ووصل إلى آلاف المرشحين الدوليين المتحمسين.",
+    "مدارس اللغات والمدربون المهنيون والمترجمون ومستشارو التأشيرات وخبراء معادلة الشهادات وأخصائيو الانتقال. احصل على شارات موثّقة عند اعتماد مستنداتك، وتواصل مع العملاء الباحثين عن الدعم في ألمانيا.",
   "auth.role.tagJobSeeker": "باحث عن عمل",
   "auth.role.tagStudent": "طالب",
   "auth.role.tagScholarship": "منحة دراسية",
@@ -136,7 +165,7 @@ const messages = {
   "auth.role.guide.benefitBrowse":
     "تصفّح الوظائف والمنح والبرامج الجامعية الموثّقة",
   "auth.role.guide.benefitEscrow":
-    "جميع المعاملات محمية بالضمان — ادفع فقط عند الرضا",
+    "المدفوعات محمية حتى تأكيد التسليم",
   "auth.role.guide.benefitSteps":
     "إرشاد خطوة بخطوة للانتقال من التقديم حتى الوصول",
   "auth.role.guide.benefitConnect":
@@ -144,17 +173,18 @@ const messages = {
   "auth.role.guide.benefitProgress": "تابع تقدمك في لوحة التحكم الشخصية",
   "auth.role.guide.providerTitle": "دليل مزوّد الخدمة",
   "auth.role.guide.providerDesc":
-    "لمدارس اللغات والمدربين والمترجمين ومستشاري التأشيرات وأخصائيي الانتقال ومسؤولي التوظيف. وصل إلى آلاف المرشحين الموثّقين.",
+    "لمدارس اللغات والمدربين والمترجمين ومستشاري التأشيرات وأخصائيي الانتقال ومسؤولي التوظيف. تواصل مع العملاء الباحثين عن الدعم في ألمانيا.",
   "auth.role.guide.benefitBadges":
     "احصل على شارات موثّقة: مدرّس معتمد، مترجم محلف، وكالة مرخّصة...",
   "auth.role.guide.benefitMarket":
     "وصول إلى الأسواق في ألمانيا والدول الناطقة بالعربية",
   "auth.role.guide.benefitFee":
-    "رسوم معاملة 20% فقط عند تحقيق الدخل — دون تكاليف مسبقة",
+    "رسوم منصة 20% فقط عند تحرير الطلب — دون تكاليف مسبقة",
   "auth.role.guide.benefitVisibility":
-    "ميزات ظهور مميزة للتميّز في نتائج البحث",
-  "auth.role.guide.benefitClients": "تواصل مباشر عبر المنصة مع عملاء موثّقين",
-  "auth.role.guide.benefitAnalytics": "تحليلات الأداء ودعم مخصص لمزوّدي الخدمة",
+    "اعرض خدماتك على العملاء الباحثين عن دعم الانتقال",
+  "auth.role.guide.benefitClients": "تواصل مباشر عبر المنصة مع العملاء",
+  "auth.role.guide.benefitAnalytics":
+    "أدر خدماتك وطلباتك ورسائلك من لوحة تحكم واحدة",
 
   // Guide modal
   "auth.guide.gotIt": "فهمت — لنبدأ!",
@@ -217,39 +247,39 @@ const messages = {
   "auth.additional.stepCategories": "الفئات",
   "auth.additional.profileTitle": "إعداد الملف الشخصي",
   "auth.additional.profileProviderDesc":
-    "أضف صورة ووصفًا ليتمكن العملاء من معرفة المزيد عنك. هذه التفاصيل اختيارية عند التسجيل.",
+    "أضف صورة ووصفًا ليتمكن العملاء من معرفة المزيد عنك. يمكنك أيضًا إضافة هذه التفاصيل لاحقًا في ملفك الشخصي.",
   "auth.additional.profileIndividualDesc":
     "ارفع صورة للملف الشخصي، وإن أردت هويتك، لتفعيل حسابك.",
   "auth.additional.aboutLabel": "نبذة",
-  "auth.additional.aboutHint": "(اختياري، يُنصح بـ 80–600 حرف)",
+  "auth.additional.aboutHint": "(اختياري، 10–600 حرف)",
   "auth.additional.aboutPlaceholder": "شارك خبرتك ومؤهلاتك…",
-  "auth.additional.aboutMin": "يُوصى بـ 80 حرفًا على الأقل",
+  "auth.additional.aboutMin": "أضف 10 أحرف على الأقل",
   "auth.additional.categoryTitle": "فئتك",
   "auth.additional.categoryDesc":
-    "اختر الخدمة أو الخدمات التي تقدّمها. سنوضّح لك المستندات التي يمكنك رفعها للحصول على شارات موثّقة.",
+    "اختر الخدمات التي تقدّمها. سنوضّح لك المستندات التي يمكنك رفعها للحصول على شارات موثّقة.",
   "auth.additional.identityTitle": "التحقق من الهوية",
   "auth.additional.identityDesc":
-    "مطلوب مستند هوية قبل نشر ملف مزوّد الخدمة. يراجع فريقنا المستندات بشكل آمن ولا يشاركها علنًا أبدًا.",
+    "تُرفع مستندات التحقق لاحقًا في مركز التوثيق. تُراجع يدويًا ولا تُشارك علنًا أبدًا.",
   "auth.additional.identityDescFreelancer":
-    "المستندات اختيارية لحسابات المستقلين — ارفعها الآن أو لاحقًا من لوحة التحكم. يراجعها فريقنا بأمان ولا يشاركها علنًا أبدًا.",
+    "تُرفع مستندات التحقق لاحقًا في مركز التوثيق. تحتاج حسابات المستقلين أيضًا إلى مؤهل فئة معتمد قبل نشر أي خدمة.",
   "auth.additional.idTitle": "جواز السفر أو الهوية الوطنية",
   "auth.additional.idOptionalDesc":
     "اختياري — ارفع نسخة واضحة أو صورة (PDF أو JPG أو PNG). يساعد ذلك على تسريع التحقق ولا تتم مشاركته علنًا أبدًا.",
   "auth.additional.idRequiredDesc":
-    "مطلوب قبل نشر ملف مزوّد الخدمة. ارفع صورة أو نسخة واضحة — PDF أو JPG أو PNG.",
+    "ارفع نسخة ممسوحة أو صورة واضحة — PDF أو JPG أو PNG.",
   "auth.additional.proofTitle": "إثبات الإقامة",
   "auth.additional.proofDesc":
     "اختياري — فاتورة مرافق أو مستند رسمي خلال آخر 3 أشهر (PDF أو JPG أو PNG).",
   "auth.additional.businessTitle": "تسجيل النشاط التجاري",
   "auth.additional.businessDescCompany":
-    "مطلوب لحسابات الشركات — ارفع Gewerbeanmeldung أو مستند تسجيل معادلًا.",
+    "ارفع Gewerbeanmeldung أو مستند تسجيل معادلًا مع هويتك في مركز التوثيق.",
   "auth.additional.submit": "إرسال ومتابعة",
   "auth.additional.next": "الخطوة التالية",
 
   // Email verification status list
   "auth.verify.accountCreated": "تم إنشاء الحساب بنجاح",
   "auth.verify.emailPending": "التحقق من البريد الإلكتروني قيد الانتظار",
-  "auth.verify.escrowReady": "حماية الضمان جاهزة عند التفعيل",
+  "auth.verify.escrowReady": "التالي: سجّل الدخول لإكمال الإعداد",
 
   // Profile image upload
   "auth.profile.label": "صورة الملف الشخصي",
@@ -261,7 +291,8 @@ const messages = {
   "auth.profile.remove": "إزالة صورة الملف الشخصي",
   "auth.profile.upload": "انقر لرفع صورتك",
   "auth.profile.specs":
-    "JPG أو PNG — مربعة (1:1) — بحد أدنى 400×400 بكسل — بحد أقصى 2 ميغابايت",
+    "JPG أو PNG — مربعة (1:1) — بحد أدنى 400×400 بكسل — بحد أقصى 5 ميغابايت",
+  "auth.profile.tooLarge": "يجب أن يكون حجم الصورة أقل من 5 ميغابايت.",
 
   // File upload
   "auth.file.tooLarge": "يجب أن يكون حجم الملف أقل من 2 ميغابايت.",
@@ -343,7 +374,7 @@ const messages = {
   "auth.terms.andConnector": "و",
   "auth.terms.privacyLabel": "سياسة الخصوصية",
   "auth.terms.suffix":
-    "، بما في ذلك سياسة التواصل عبر المنصة فقط وقواعد معاملات الضمان.",
+    "، بما في ذلك سياسة التواصل عبر المنصة فقط وقواعد حماية الدفع.",
   "auth.signup.termsRequired": "يجب أن توافق على شروط الخدمة وسياسة الخصوصية",
   "auth.signup.completePreviousStep": "يرجى إكمال الخطوة السابقة أولًا.",
   "auth.signup.completeBasicInfo": "يرجى إكمال المعلومات الأساسية أولًا.",

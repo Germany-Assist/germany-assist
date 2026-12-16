@@ -257,7 +257,7 @@ test("provider can schedule the exact course days and sees the course hours", as
 });
 
 test("verification centre uses real data instead of mock documents", async ({ page }) => {
-  await installApiMocks(page, { role: "provider" });
+  await installApiMocks(page, { role: "provider", verificationRequests: [] });
   await page.goto("/dashboard/verification");
 
   await expect(

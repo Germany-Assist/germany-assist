@@ -15,7 +15,7 @@
 ## Summary
 
 - Active standards: **32** (28 automated, 4 manual)
-- Captured lessons: **70** (0 awaiting triage)
+- Captured lessons: **73** (0 awaiting triage)
 - Session notes: **87**
 
 ## Active standards
@@ -180,7 +180,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `provider-a11y-guards`
 - **Why:** The provider portal design ADR found 9-10px text and sub-44px targets; the hardening release added automated rendered-page audits.
-- **Evidence:** changelog:provider-portal-ux-hardening 2026-12-16, commit:084d1ac, adr:design/design-adr-provider-portal.md 2026-12-16, session:ses_d817c8c6cffe0jiVJQRJ1uWQrX 2026-12-16
+- **Evidence:** changelog:provider-portal-ux-hardening 2026-12-16, commit:084d1ac, adr:design/design-adr-provider-portal.md 2026-12-16, session:ses_d817c8c6cffe0jiVJQRJ1uWQrX 2026-12-16, changelog:provider-onboarding-setup-guide-and-simplified-signup 2026-12-16, adr:design/0002-provider-onboarding-ux.md 2026-12-16
 
 #### `multilingual-theme-accessibility-review` — UI changes are checked in EN/DE/AR, light/dark and at 320px
 
@@ -372,6 +372,11 @@
   - The public homepage now describes payment protection honestly, keeps the hero visible on first visit and on phones, and fixes header overlap, touch-target and micro-type problems across English, German and Arabic.…
   - Guest homepage hero, trust strip and plan panel no longer claim escrow; they explain that payment is protected until delivery is confirmed and released after the 14-day review window. Events copy no longer mentions a…
   - The public desktop navigation starts at 1280px and never overlaps header controls at 1024–1440px in EN, DE and AR; header/footer links, logos, theme toggle, language select and consent buttons are at least 44px tall,…
+- [dismissed] **adr-design-0002-signup-journey-ux-review** — ADR: Signup Journey UX/UI Review (Client · Freelancer · Company) — Proposed follow-up critique ADR with no implementation shipped here; its durable signup copy and accessibility rules are already covered by payment-protection-copy-truthful, multilingual-theme-accessibility-review and provider-portal-accessibility-guards.
+  - payment-protection-copy-truthful and product-claims-match-backend — no escrow/Treuhand/الضمان claims, no invented statistics/reach/ranking claims, no actions or statuses the backend does not enforce.
+  - platform-changelog-required, evals-run-before-deploy, eval-knowledge-evolves — changelog + eval evolution/triage before push.
+  - deploy-staging-first, production-requires-explicit-request, no-destructive-production-actions — push deploys staging only; never deploy production without an explicit owner request in the current task.
+  - adrs-local-and-categorized — keep this ADR untracked under docs/adr/design/; never link it from tracked docs or commit it.
 
 ### accessibility
 
@@ -393,6 +398,11 @@
   - One <h1> per page. The shell topbar title is a label, not a content <h1>; keep one content heading per route and make topbar label and H1 agree on the canonical page name (see D8).
   - Accessibility floor (PRODUCT.md §Accessibility): no horizontal page scroll at 320px; buttons, icon buttons, chips, tabs and standalone text actions ≥ 44px tall (or 44px hit area for inline links); visible focus-visible…
   - Type floor (this ADR — D3): body text ≥ 13px, metadata/helper/table headers ≥ 12px, badges/eyebrows ≥ 11px and bold enough for their contrast; never ship 9–10.5px informational text.
+- [linked] → `provider-portal-accessibility-guards` **adr-design-0002-provider-onboarding-ux** — ADR: Service Provider Onboarding UX (Sign-up → Verified → First Live Service)
+  - multilingual-theme-accessibility-review — walk affected routes in EN/DE/AR, light/dark, 1440×900, 390×844 and 320px, keyboard-only, reduced motion; report results in the delivery summary.
+  - provider-team-access-boundaries — owner vs rep boundaries; only owners manage organisation setup, team, payout details and 2FA; reps never see setup tasks they cannot complete.
+  - platform-changelog-required, evals-run-before-deploy, eval-knowledge-evolves — changelog entry + eval evolution/triage before push.
+  - deploy-staging-first, production-requires-explicit-request, no-destructive-production-actions — a push to main deploys staging only; never trigger production promotion or mutate production data without an explicit…
 
 ### services
 
@@ -468,6 +478,10 @@
   - Scheduling a course is less fiddly. Clicking anywhere on a date or time field opens the picker, and the session calendar supports faster bulk edits.
   - The whole date and time field is clickable, not just the small calendar icon.
   - The session calendar can toggle course days on and off and apply the same times across several days at once.
+- [linked] → `provider-portal-accessibility-guards` **change-provider-onboarding-setup-guide-and-simplified-signup** — Service providers get a five-step setup guide and a simpler sign-up
+  - New providers can see exactly what is done, what is under review and what to do next, while provider sign-up collects only account and profile details and leaves verification to Verification Centre.
+  - New providers see a setup card on the dashboard and a Getting started page with five steps based on real account, verification and listing data: confirm email, complete the public profile, verify identity, verify a…
+  - Dashboard, My Services and the service editor stop offering Add service while identity or category verification is missing and instead name the missing prerequisite and link to Verification Centre or the setup guide;…
 
 ### orders
 
@@ -716,7 +730,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 61
-- Local ADRs indexed: 9
-- Lessons: 70
+- Changelog entries indexed: 62
+- Local ADRs indexed: 11
+- Lessons: 73
 - Session notes: 87

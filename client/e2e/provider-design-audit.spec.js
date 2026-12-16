@@ -10,6 +10,7 @@ import {
 
 const ROUTES = [
   "/dashboard",
+  "/dashboard/getting-started",
   "/dashboard/messages",
   "/dashboard/notifications",
   "/dashboard/orders",
@@ -51,6 +52,7 @@ test("provider portal fits 320px across primary routes", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   for (const path of [
     "/dashboard",
+    "/dashboard/getting-started",
     "/dashboard/orders",
     "/dashboard/finance",
     "/dashboard/services",
@@ -73,6 +75,7 @@ test("Arabic RTL stays inside 320px across primary provider routes", async ({ pa
   await page.setViewportSize({ width: 320, height: 720 });
   for (const path of [
     "/dashboard",
+    "/dashboard/getting-started",
     "/dashboard/orders",
     "/dashboard/finance",
     "/dashboard/services",

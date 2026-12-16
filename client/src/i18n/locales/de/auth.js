@@ -15,6 +15,8 @@ const messages = {
   "auth.progress.label": "Registrierungsfortschritt",
   "auth.progress.open": "Registrierungsfortschritt öffnen",
   "auth.progress.close": "Registrierungsfortschritt schließen",
+  "auth.progress.stepOf": "Schritt {current} von {total}",
+  "auth.progress.mobileLabel": "Schritt {current} von {total}: {label}",
 
   // Sign-up sidebar
   "auth.sidebar.title": "Erstelle dein Konto",
@@ -28,10 +30,41 @@ const messages = {
   "auth.sidebar.additionalInfoSub": "Standort & Dokumente (optional)",
   "auth.sidebar.verification": "Verifizierung",
   "auth.sidebar.verificationSub": "Bestätige deine E-Mail",
-  "auth.sidebar.escrow": "Treuhandgeschützte Transaktionen",
-  "auth.sidebar.verifiedProviders": "Nur verifizierte Dienstleister",
+  "auth.sidebar.escrow": "Zahlung bis zur Lieferbestätigung geschützt",
+  "auth.sidebar.verifiedProviders":
+    "Manuelle Prüfung von Verifizierungsdokumenten",
   "auth.sidebar.freeRegistration":
     "Kostenlose Registrierung für Privatpersonen",
+
+  // Provider signup flow
+  "auth.providerSignup.steps.accountTitle": "Kontodaten",
+  "auth.providerSignup.steps.accountSub": "Name, Kontakt und Passwort",
+  "auth.providerSignup.steps.profileTitle": "Öffentliches Profil",
+  "auth.providerSignup.steps.profileSub": "Foto und Bio (optional)",
+  "auth.providerSignup.steps.emailTitle": "E-Mail bestätigen",
+  "auth.providerSignup.steps.emailSub": "Bestätige deine E-Mail-Adresse",
+  "auth.providerSignup.subtitle":
+    "Drei Schritte, um dein Dienstleisterkonto zu erstellen.",
+  "auth.providerSignup.trustProtection":
+    "Zahlung bis zur Lieferbestätigung geschützt",
+  "auth.providerSignup.trustReview":
+    "Manuelle Prüfung von Verifizierungsdokumenten",
+  "auth.providerSignup.trustFree":
+    "Kostenlos ein Dienstleisterkonto erstellen",
+  "auth.providerSignup.profileTitle": "Dein öffentliches Profil",
+  "auth.providerSignup.profileSubtitle":
+    "Füge ein Foto und eine kurze Beschreibung für Kunden hinzu. Du kannst diese Angaben auch später in deinem Profil ergänzen.",
+  "auth.providerSignup.profileNote":
+    "Identitäts- und Kategoriedokumente werden später im Verifizierungszentrum hochgeladen. Du benötigst eine genehmigte Identität und einen genehmigten Kategorienachweis, bevor eine Leistung live gehen kann.",
+  "auth.providerSignup.skipProfile":
+    "Konto ohne Profilangaben erstellen",
+  "auth.providerSignup.submitProfile":
+    "Konto mit diesen Angaben erstellen",
+  "auth.providerSignup.aboutLabel": "Über mich",
+  "auth.providerSignup.aboutHint": "(optional, 10–600 Zeichen)",
+  "auth.providerSignup.aboutMin": "Gib mindestens 10 Zeichen ein",
+  "auth.providerSignup.aboutPlaceholder":
+    "Teile deine Erfahrung und Qualifikationen…",
 
   // Sign-in left marketing panel
   "auth.marketing.badge": "Alles an einem Ort",
@@ -88,10 +121,10 @@ const messages = {
     "Schritt-für-Schritt-Begleitung bei Visaanträgen, Sprachkursen, der Anerkennung von Zeugnissen und allem, was du für deinen Start in Deutschland brauchst.",
   "auth.quick.freelancerRole": "Dienstleister – Freiberufler",
   "auth.quick.freelancerRoleDesc":
-    "Erhalte verifizierte Fachabzeichen, erreiche Tausende motivierte Kandidaten und baue deine selbstständige Praxis auf der Plattform aus.",
+    "Erhalte verifizierte Abzeichen, sobald deine Nachweise freigegeben sind, und baue deine selbstständige Praxis auf der Plattform aus.",
   "auth.quick.companyRole": "Dienstleister – Unternehmen",
   "auth.quick.companyRoleDesc":
-    "Registriere deine Organisation oder Sprachschule, lade deine Nachweise hoch, lade dein Team über die Team-Seite ein und vernetze dich mit Kunden, die zertifizierte Agenturen und Sprachschulen suchen.",
+    "Registriere deine Organisation oder Sprachschule, lade dein Team über die Team-Seite ein und vernetze dich mit Kunden, die Sprachschulen und Agenturen suchen.",
   "auth.quick.tagVisa": "Visahilfe",
   "auth.quick.tagLanguage": "Sprachkurs",
   "auth.quick.tagRecognition": "Anerkennung",
@@ -116,7 +149,7 @@ const messages = {
     "Arbeitssuchende, Studierende, Stipendienbewerber und alle, die einen Umzug nach Deutschland planen. Greife kostenlos auf verifizierte Stellenangebote, Stipendien, Sprachkurse, Visaleistungen und umfassende Umzugshilfe zu.",
   "auth.role.providerTitle": "Dienstleister",
   "auth.role.providerDesc":
-    "Sprachschulen, Karrierecoaches, Übersetzer, Visaberater, Experten für Zeugnisanerkennung und Umzugsspezialisten. Erhalte verifizierte Fachabzeichen und erreiche Tausende motivierte internationale Kandidaten.",
+    "Sprachschulen, Karrierecoaches, Übersetzer, Visaberater, Experten für Zeugnisanerkennung und Umzugsspezialisten. Erhalte verifizierte Abzeichen, sobald deine Nachweise freigegeben sind, und vernetze dich mit Kunden, die Unterstützung in Deutschland suchen.",
   "auth.role.tagJobSeeker": "Arbeitssuchend",
   "auth.role.tagStudent": "Studierende",
   "auth.role.tagScholarship": "Stipendium",
@@ -143,7 +176,7 @@ const messages = {
   "auth.role.guide.benefitBrowse":
     "Durchsuche verifizierte Stellen, Stipendien und Studienprogramme",
   "auth.role.guide.benefitEscrow":
-    "Alle Transaktionen treuhandgeschützt — zahle erst, wenn du zufrieden bist",
+    "Zahlungen sind bis zur Bestätigung der Lieferung geschützt",
   "auth.role.guide.benefitSteps":
     "Schritt-für-Schritt-Begleitung beim Umzug von der Bewerbung bis zur Ankunft",
   "auth.role.guide.benefitConnect":
@@ -152,19 +185,19 @@ const messages = {
     "Verfolge deinen Fortschritt in deinem persönlichen Dashboard",
   "auth.role.guide.providerTitle": "Leitfaden für Dienstleister",
   "auth.role.guide.providerDesc":
-    "Für Sprachschulen, Coaches, Übersetzer, Visaberater, Umzugsspezialisten und Personalvermittler. Erreiche Tausende verifizierte Kandidaten.",
+    "Für Sprachschulen, Coaches, Übersetzer, Visaberater, Umzugsspezialisten und Personalvermittler. Vernetze dich mit Kunden, die Unterstützung in Deutschland suchen.",
   "auth.role.guide.benefitBadges":
     "Erhalte verifizierte Abzeichen: Zertifizierte Lehrkraft, beeidigter Übersetzer, lizenzierte Agentur ...",
   "auth.role.guide.benefitMarket":
     "Marktzugang in ganz Deutschland und in arabischsprachigen Ländern",
   "auth.role.guide.benefitFee":
-    "20 % Transaktionsgebühr nur bei Einnahmen — keine Vorabkosten",
+    "20 % Plattformgebühr nur bei Freigabe einer Bestellung — keine Vorabkosten",
   "auth.role.guide.benefitVisibility":
-    "Premium-Sichtbarkeit, um in der Suche aufzufallen",
+    "Präsentiere deine Leistungen Kunden, die Unterstützung bei der Ansiedlung in Deutschland suchen",
   "auth.role.guide.benefitClients":
-    "Direkte, über die Plattform vermittelte Kontakte zu verifizierten Kunden",
+    "Direkte, über die Plattform vermittelte Kontakte zu Kunden",
   "auth.role.guide.benefitAnalytics":
-    "Leistungsanalysen und engagierter Support für Dienstleister",
+    "Verwalte deine Leistungen, Bestellungen und Nachrichten über ein Dashboard",
 
   // Guide modal
   "auth.guide.gotIt": "Verstanden — los geht's!",
@@ -230,40 +263,41 @@ const messages = {
   "auth.additional.stepCategories": "Kategorien",
   "auth.additional.profileTitle": "Profil einrichten",
   "auth.additional.profileProviderDesc":
-    "Füge ein Foto und eine Beschreibung hinzu, damit Kunden mehr über dich erfahren. Diese Angaben sind bei der Registrierung optional.",
+    "Füge ein Foto und eine Beschreibung hinzu, damit Kunden mehr über dich erfahren. Du kannst diese Angaben auch später in deinem Profil ergänzen.",
   "auth.additional.profileIndividualDesc":
     "Lade ein Profilfoto und bei Bedarf deinen Ausweis hoch, um dein Konto zu aktivieren.",
   "auth.additional.aboutLabel": "Über mich",
-  "auth.additional.aboutHint": "(optional, 80–600 Zeichen empfohlen)",
+  "auth.additional.aboutHint": "(optional, 10–600 Zeichen)",
   "auth.additional.aboutPlaceholder":
     "Teile deine Erfahrung und Qualifikationen…",
-  "auth.additional.aboutMin": "Mindestens 80 Zeichen empfohlen",
+  "auth.additional.aboutMin": "Gib mindestens 10 Zeichen ein",
   "auth.additional.categoryTitle": "Deine Kategorie",
   "auth.additional.categoryDesc":
-    "Wähle die Leistung(en), die du anbietest. Wir zeigen dir, welche Nachweise du hochladen kannst, um verifizierte Abzeichen zu erhalten.",
+    "Wähle die Leistungen, die du anbietest. Wir zeigen dir, welche Nachweise du hochladen kannst, um verifizierte Abzeichen zu erhalten.",
   "auth.additional.identityTitle": "Identitätsprüfung",
   "auth.additional.identityDesc":
-    "Bevor ein Dienstleisterprofil veröffentlicht werden kann, ist ein Ausweisdokument erforderlich. Unser Team prüft Dokumente sicher und teilt sie niemals öffentlich.",
+    "Verifizierungsdokumente werden später im Verifizierungszentrum hochgeladen. Sie werden manuell geprüft und nie öffentlich geteilt.",
   "auth.additional.identityDescFreelancer":
-    "Dokumente sind für Freiberufler-Konten optional — lade sie jetzt oder später über dein Dashboard hoch. Unser Team prüft sie sicher und teilt sie niemals öffentlich.",
+    "Verifizierungsdokumente werden später im Verifizierungszentrum hochgeladen. Freiberufler-Konten benötigen außerdem einen genehmigten Kategorienachweis, bevor eine Leistung live gehen kann.",
   "auth.additional.idTitle": "Reisepass oder Personalausweis",
   "auth.additional.idOptionalDesc":
     "Optional — lade einen klaren Scan oder ein Foto hoch (PDF, JPG oder PNG). Das beschleunigt die Verifizierung und wird niemals öffentlich geteilt.",
   "auth.additional.idRequiredDesc":
-    "Erforderlich, bevor dein Dienstleisterprofil veröffentlicht werden kann. Lade ein klares Foto oder einen Scan hoch — PDF, JPG oder PNG.",
+    "Lade einen klaren Scan oder ein Foto hoch — PDF, JPG oder PNG.",
   "auth.additional.proofTitle": "Wohnsitznachweis",
   "auth.additional.proofDesc":
     "Optional — eine Rechnung oder ein amtliches Dokument aus den letzten 3 Monaten (PDF, JPG oder PNG).",
   "auth.additional.businessTitle": "Gewerbeanmeldung",
   "auth.additional.businessDescCompany":
-    "Für Unternehmenskonten erforderlich — lade deine Gewerbeanmeldung oder ein gleichwertiges Registrierungsdokument hoch.",
+    "Lade deine Gewerbeanmeldung oder ein gleichwertiges Registrierungsdokument zusammen mit deinem Ausweis im Verifizierungszentrum hoch.",
   "auth.additional.submit": "Absenden & weiter",
   "auth.additional.next": "Nächster Schritt",
 
   // Email verification status list
   "auth.verify.accountCreated": "Konto erfolgreich erstellt",
   "auth.verify.emailPending": "E-Mail-Verifizierung ausstehend",
-  "auth.verify.escrowReady": "Treuhandschutz nach Aktivierung bereit",
+  "auth.verify.escrowReady":
+    "Weiter: Melde dich an, um die Einrichtung abzuschließen",
 
   // Profile image upload
   "auth.profile.label": "Profilfoto",
@@ -275,7 +309,8 @@ const messages = {
   "auth.profile.remove": "Profilfoto entfernen",
   "auth.profile.upload": "Klicke, um dein Foto hochzuladen",
   "auth.profile.specs":
-    "JPG oder PNG — quadratisch (1:1) — mind. 400×400 px — max. 2 MB",
+    "JPG oder PNG — quadratisch (1:1) — mind. 400×400 px — max. 5 MB",
+  "auth.profile.tooLarge": "Das Bild muss kleiner als 5 MB sein.",
 
   // File upload
   "auth.file.tooLarge": "Die Datei muss kleiner als 2 MB sein.",
@@ -359,7 +394,7 @@ const messages = {
   "auth.terms.andConnector": "und der",
   "auth.terms.privacyLabel": "Datenschutzerklärung",
   "auth.terms.suffix":
-    " zu, einschließlich der Richtlinie zur ausschließlichen Kommunikation über die Plattform und der Regeln für Treuhandtransaktionen.",
+    " zu, einschließlich der Richtlinie zur ausschließlichen Kommunikation über die Plattform und der Regeln zum Zahlungsschutz.",
   "auth.signup.termsRequired":
     "Du musst den Nutzungsbedingungen und der Datenschutzerklärung zustimmen.",
   "auth.signup.completePreviousStep":

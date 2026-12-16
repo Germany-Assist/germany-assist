@@ -53,6 +53,7 @@ const CLIENT_ROUTES = [
 
 const PROVIDER_ROUTES = [
   "/dashboard",
+  "/dashboard/getting-started",
   "/dashboard/orders",
   "/dashboard/orders/ord_1",
   "/dashboard/services",

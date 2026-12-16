@@ -415,7 +415,7 @@ test("provider lists request server pages and search filters", async ({
 test("provider verification credential names are translated", async ({
   page,
 }) => {
-  await installApiMocks(page, { role: "provider" });
+  await installApiMocks(page, { role: "provider", verificationRequests: [] });
   await page.addInitScript(() => {
     window.localStorage.setItem("ga_language", "de");
   });

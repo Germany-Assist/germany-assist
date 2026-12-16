@@ -668,6 +668,13 @@ const messages = {
   "provider.events.publish": "نشر الفعالية",
   "provider.myServices.verifyToAdd": "وثّق الشركة لإضافة الخدمات",
   "provider.myServices.verificationNotice": "يمكن لحسابات الشركات إنشاء الخدمات بعد الموافقة على التحقق من الهوية. لا ينطبق ذلك على المستقلين.",
+  "provider.myServices.verifyCategoryToAdd": "وثّق فئة لإضافة الخدمات",
+  "provider.myServices.categoryVerificationNotice":
+    "وثّق فئة لإضافة الخدمات. لا يمكن نشر إلا الفئات المعتمدة.",
+  "provider.myServices.categoryPendingNotice":
+    "التحقق من الفئة الخاص بك قيد المراجعة. يمكنك إضافة الخدمات بمجرد اعتماده.",
+  "provider.myServices.categoryActionNotice":
+    "يحتاج المراجع إلى تحديث في التحقق الخاص بك. راجع مركز التوثيق قبل إضافة خدمة.",
   "provider.myServices.priceLocked": "السعر مقفل بعد الشراء",
   "provider.verification.fileTooLargeNamed": "{name} أكبر من ٥ ميغابايت.",
   "provider.verification.selectedCount": "المستندات الجاهزة للرفع: {count}",
@@ -768,7 +775,7 @@ const messages = {
 
   // Verification
   "provider.verification.subtitle":
-    "المستندات والحالات أدناه تأتي من طلبات التحقق والمراجعات اليدوية.",
+    "ارفع هنا مستندات الهوية والفئة. يراجع شخص كل طلب يدويًا.",
   "provider.verification.requested": "طُلب مستند جديد",
   "provider.verification.typeIdentity": "التحقق من الهوية",
   "provider.verification.typeCategory": "التحقق من الفئة",
@@ -792,10 +799,10 @@ const messages = {
   "provider.verification.requestsOnRecord": "الطلبات المسجلة: {count}",
   "provider.verification.requestsTitle": "طلبات التحقق الخاصة بك",
   "provider.verification.requestsHint":
-    "يعرض كل إدخال الحالة الفعلية التي تعيدها خدمة التحقق.",
+    "تُراجع المستندات يدويًا. يعرض كل طلب حالته الحالية وأي ملاحظة من المراجع.",
   "provider.verification.emptyTitle": "لم يُقدَّم شيء بعد",
   "provider.verification.emptyText":
-    "بمجرد رفع مستند هوية، سيظهر هنا مع حالة مراجعته الفعلية.",
+    "بمجرد رفع مستند هوية، سيظهر هنا مع حالة المراجعة الحالية.",
   "provider.verification.formatsInfo":
     "الصيغ المقبولة: PDF أو JPG أو PNG · بحد أقصى 5 ميجابايت لكل ملف. يمكنك رفع حتى 10 صور و10 مستندات لكل طلب.",
   "provider.verification.replacementTitle": "إرسال مستند بديل",
@@ -837,6 +844,39 @@ const messages = {
   "provider.verification.openDocument": "فتح المستند",
   "provider.verification.replacementHint":
     "ارفع البديل المطلوب في النموذج أدناه.",
+  "provider.verification.identityCompanyHint":
+    "حسابات الشركات: أرفق تسجيل النشاط التجاري مع مستند الهوية.",
+  "provider.verification.onboarding.startTitle":
+    "ابدأ بالتحقق من الهوية",
+  "provider.verification.onboarding.startBody":
+    "ارفع مستند هويتك أولًا. يمكنك تقديم مؤهل الفئة في الزيارة نفسها — ستتم مراجعته بعد اعتماد هويتك.",
+  "provider.verification.onboarding.startCta": "بدء التحقق من الهوية",
+  "provider.verification.onboarding.identityPendingTitle":
+    "الهوية قيد المراجعة",
+  "provider.verification.onboarding.identityPendingBody":
+    "يمكنك تقديم مؤهل الفئة الآن. ستتم مراجعته بعد اعتماد هويتك.",
+  "provider.verification.onboarding.identityPendingCta":
+    "بدء التحقق من الفئة",
+  "provider.verification.onboarding.identityActionTitle":
+    "طلب الهوية الخاص بك يحتاج إلى تحديث",
+  "provider.verification.onboarding.identityActionBody":
+    "راجع ملاحظة المراجع على طلب الهوية وارفع مستندًا بديلًا أدناه.",
+  "provider.verification.onboarding.identityApprovedTitle": "تم اعتماد الهوية",
+  "provider.verification.onboarding.identityApprovedBody":
+    "قدّم مؤهل فئة للفئة التي تريد بيعها. لا يمكن نشر إلا الفئات المعتمدة.",
+  "provider.verification.onboarding.identityApprovedCta":
+    "بدء التحقق من الفئة",
+  "provider.verification.onboarding.categoryPending":
+    "مؤهل الفئة قيد المراجعة.",
+  "provider.verification.onboarding.categoryApprovedTitle": "تم اعتماد الفئة",
+  "provider.verification.onboarding.categoryApprovedBody":
+    "أنشئ خدمتك الأولى.",
+  "provider.verification.onboarding.categoryApprovedCta":
+    "إنشاء خدمتك الأولى",
+  "provider.verification.onboarding.categoryActionTitle":
+    "طلب الفئة الخاص بك يحتاج إلى تحديث",
+  "provider.verification.onboarding.categoryActionBody":
+    "راجع ملاحظة المراجع على طلب الفئة وارفع مستندًا بديلًا أدناه.",
 
   // Settings
   "provider.settings.account": "الحساب والأمان",
@@ -971,16 +1011,37 @@ const messages = {
     "أرسل إلى فريق الدعم الصفحة وما كنت تحاول فعله؛ يتضمن التقرير الرابط الحالي.",
   "provider.docs.help.label": "الإبلاغ عن مشكلة",
 
+  "provider.docs.gettingStarted.title": "البداية",
+  "provider.docs.gettingStarted.summary":
+    "خمس خطوات من التسجيل حتى نشر خدمتك الأولى.",
+  "provider.docs.gettingStarted.s1Title": "أكّد بريدك الإلكتروني",
+  "provider.docs.gettingStarted.s1Text":
+    "إذا لم يكن بريدك الإلكتروني مؤكدًا بعد، فأعد إرسال بريد التحقق من صفحة البداية. يتاح زر إعادة الإرسال مرة أخرى بعد مهلة مدتها 180 ثانية.",
+  "provider.docs.gettingStarted.s2Title": "أكمل ملفك الشخصي العام",
+  "provider.docs.gettingStarted.s2Text":
+    "أضف صورة ونبذة من 10 إلى 600 حرف. يمكن لحساب المالك فقط تعديل الملف الشخصي؛ ويراه ممثلو الفريق للقراءة فقط. يمكنك أيضًا إضافة هذه التفاصيل لاحقًا من الملف الشخصي.",
+  "provider.docs.gettingStarted.s3Title": "تحقّق من هويتك",
+  "provider.docs.gettingStarted.s3Text":
+    "في مركز التوثيق، ارفع ملفات PDF أو JPG أو PNG بحد أقصى 5 ميغابايت لكل ملف، وحتى 10 ملفات لكل طلب. ترفق حسابات الشركات تسجيل النشاط التجاري مع مستند الهوية. يراجع شخص كل طلب يدويًا؛ وتظهر الحالة الحالية وأي ملاحظة من المراجع في مركز التوثيق. يجب اعتماد هويتك قبل اعتماد مؤهل الفئة.",
+  "provider.docs.gettingStarted.s4Title": "تحقّق من مؤهل الفئة",
+  "provider.docs.gettingStarted.s4Text":
+    "اختر الفئة التي تريد بيعها ومؤهلًا مقبولًا. لا يمكن نشر إلا الفئات المعتمدة. تُمنح الشارات المطابقة تلقائيًا عند اعتماد المؤهل. يمكنك تقديم طلبي الهوية والفئة في الزيارة نفسها.",
+  "provider.docs.gettingStarted.s5Title": "انشر خدمتك الأولى",
+  "provider.docs.gettingStarted.s5Text":
+    "بعد اعتماد هويتك وفئتك، أنشئ خدمة وأرسلها للمراجعة. تظهر حالتها في خدماتي. إعلان معتمد ومنشور يكمل الإعداد.",
+  "provider.docs.gettingStarted.note":
+    "مهام موصى بها وليست مطلوبة لإكمال الإعداد: أضف بيانات الدفع في الإعدادات ← الدفع والفوترة (تُدفع السحوبات بتحويل مصرفي يدوي بمجرد وصول رصيدك إلى الحد الأدنى 50 يورو)، وفعّل المصادقة الثنائية في الإعدادات، وادعُ فريقك إذا كنت تملك حساب شركة أو مدرسة. تُراجع عمليات التحقق يدويًا؛ ولا توجد مدة مراجعة محددة.",
+
   "provider.docs.dashboard.title": "ابدأ من لوحتك",
   "provider.docs.dashboard.summary":
     "تحوّل الصفحة الرئيسية الطلبات والخدمات والرصيد إلى الخطوة التالية.",
   "provider.docs.dashboard.s1Title": "اقرأ «إجراء مطلوب».",
   "provider.docs.dashboard.s1Text":
-    "تظهر الطلبات المنتظرة للقبول والطلبات النشطة والنزاعات المفتوحة أولًا. افتح صف الطلب أو استخدم رابط النزاع لمراجعة الحالات قيد المراجعة.",
+    "يرى المزوّدون الجدد بطاقة إعداد تتضمن خطوتهم التالية ورابطًا لدليل الإعداد. تظهر الطلبات المنتظرة للقبول والطلبات النشطة والنزاعات المفتوحة ضمن «إجراء مطلوب». افتح صف الطلب أو استخدم رابط النزاع لمراجعة الحالات قيد المراجعة.",
   "provider.docs.dashboard.s2Title": "راجع بطاقات النظرة العامة.",
   "provider.docs.dashboard.s2Text": "يرى المالك وأعضاء الفريق الذين لديهم صلاحية مالية الرصيد المتاح والمدفوعات المحمية والإيراد الشهري. ويرى الأعضاء الذين يديرون العمليات فقط الطلبات النشطة والطلبات التي يجب قبولها وأعداد الخدمات بدلًا من ذلك.",
   "provider.docs.dashboard.s3Title": "استخدم إجراءات الصفحة.",
-  "provider.docs.dashboard.s3Text": "أضف خدمة من ترويسة لوحة التحكم، أو افتح خدماتك وفعالياتك من أقسامها، أو افتح المالية من الشريط الجانبي إذا كانت صلاحيتك تسمح بذلك.",
+  "provider.docs.dashboard.s3Text": "افتح خدماتك وفعالياتك من أقسامها، أو افتح المالية من الشريط الجانبي إذا كانت صلاحيتك تسمح بذلك. تظهر «إضافة خدمة» بعد اعتماد هويتك وفئتك؛ وإلى ذلك الحين تعرض لوحة التحكم خطوتك التالية بدلًا منها.",
   "provider.docs.dashboard.note":
     "تظهر شارة مركز التوثيق عندما يحتاج مستند أو فئة إلى انتباه.",
 
@@ -989,13 +1050,13 @@ const messages = {
     "تفتح مستندات الهوية والفئة شارة التوثيق والفئات التي يمكنك بيعها.",
   "provider.docs.verification.s1Title": "اختر النوع.",
   "provider.docs.verification.s1Text":
-    "قدّم في مركز التوثيق مستندات الهوية أو مؤهل الفئة بصيغة PDF أو JPG أو PNG وأقل من 5 ميغابايت.",
+    "في مركز التوثيق، يعرض التنبيه أعلى الصفحة خطوة التحقق التالية. ارفع مستندات الهوية، أو اختر فئة ومؤهلًا مقبولًا، بصيغة PDF أو JPG أو PNG بحد أقصى 5 ميغابايت لكل ملف. يقبل كل طلب حتى 10 ملفات، وترفق حسابات الشركات تسجيل النشاط التجاري مع مستند الهوية.",
   "provider.docs.verification.s2Title": "اختر المؤهل.",
   "provider.docs.verification.s2Text":
-    "يمكنك تقديم طلب فئة قبل اعتماد هويتك، ويمكن إرسالهما معًا. اختر للفئة المؤهل الذي تقدّمه. يعتمد المسؤول طلب هويتك أولًا، لذا ينتظر طلب الفئة في المراجعة. كل طلب فئة هو فئة رئيسية؛ لا توجد فئة ثانوية.",
+    "يمكنك تقديم طلب فئة قبل اعتماد هويتك — ويمكن إرسالهما في الزيارة نفسها. للفئة، اختر الفئة والمؤهل الذي تقدّمه. يعتمد المراجع طلب هويتك أولًا، لذا ينتظر طلب الفئة في المراجعة. كل طلب فئة هو فئة رئيسية؛ لا توجد فئة ثانوية.",
   "provider.docs.verification.s3Title": "أرسل وتابع.",
   "provider.docs.verification.s3Text":
-    "أرسل للمراجعة. لا يمكن إعادة إرسال الطلب وهو قيد الانتظار أو معتمد؛ بعد الرفض يعبئ إعادة الإرسال طلبًا جديدًا لنفس المستند، وعند طلب مستند جديد يحدّث رفع بديل ذلك الطلب. عند اعتماد التحقق تظهر خلاصة الاعتماد بدل نموذج إعادة الإرسال. يظهر كل مستند بحالته ومرفقاته وملاحظة المراجع، وتبقى الطلبات السابقة في قسم الطلبات السابقة.",
+    "أرسل للمراجعة. لا يمكن إعادة إرسال الطلب وهو قيد الانتظار أو معتمد؛ بعد الرفض يعبئ إعادة الإرسال طلبًا جديدًا لنفس المستند، وعند طلب مستند جديد يحدّث رفع بديل ذلك الطلب. عند اعتماد التحقق تظهر خلاصة الاعتماد بدل نموذج إعادة الإرسال. يظهر كل مستند بحالته ومرفقاته وملاحظة المراجع، وتجد الطلبات السابقة تحت قسم الطلبات السابقة.",
   "provider.docs.verification.note":
     "تُمنح الشارات تلقائيًا عند اعتماد المؤهل المطابق؛ لا يمكن طلب شارة منفصلة.",
 
@@ -1090,7 +1151,7 @@ const messages = {
   "provider.docs.profile.s2Title": "أكمل بيانات التواصل والقانونية.",
   "provider.docs.profile.s2Text": "أضف البريد التجاري والهاتف وأكمل البيانات القانونية الخاصة: الاسم القانوني المسجل ورقم التسجيل والرقم الضريبي والعنوان المسجل. البريد التجاري والهاتف خاصان ولا يظهران في الملف العام. البريد التجاري منفصل عن بريد تسجيل الدخول؛ ويمكن لحساب المالك فقط حفظ التغييرات.",
   "provider.docs.profile.s3Title": "عاين وشارك وتحقّق من الإعداد.",
-  "provider.docs.profile.s3Text": "استخدم عرض الملف العام أو مشاركة الملف أو نسخ الرابط لمعاينة صفحتك العامة ومشاركتها. يعرض إعداد الملف تقدّمًا من 5 أجزاء وروابط لما ينقص. يرى ممثلو الفريق الملف نفسه مع إشعار للقراءة فقط ودون زر التعديل.",
+  "provider.docs.profile.s3Text": "استخدم عرض الملف العام أو مشاركة الملف أو نسخ الرابط لمعاينة صفحتك العامة ومشاركتها. يرتبط الملف الشخصي بصفحة البداية، دليل الإعداد الوحيد لتقدّمك وخطواتك المتبقية. يرى ممثلو الفريق الملف نفسه مع إشعار للقراءة فقط ودون زر التعديل.",
   "provider.docs.profile.note": "لا تظهر البيانات القانونية الخاصة في ملفك العام. تُشارك المنطقة الزمنية مع الإعدادات → اللغة والمنطقة؛ والحفظ في أي منهما يحدّث الآخر. يُدار بريد تسجيل الدخول وكلمة المرور والمصادقة الثنائية والإشعارات في الإعدادات وليس في الملف الشخصي. أُزيل تبويب الخدمات — أدِر إعلاناتك من خدماتي.",
 
   "provider.docs.settings.title": "أمّن حسابك واضبطه",
@@ -1851,6 +1912,128 @@ const messages = {
   "provider.orders.filterAria": "\u062a\u0635\u0641\u064a\u0629 \u0627\u0644\u0637\u0644\u0628\u0627\u062a",
   "provider.myServices.filterAria": "\u062a\u0635\u0641\u064a\u0629 \u0627\u0644\u062e\u062f\u0645\u0627\u062a",
   "provider.workspace.filterAria": "\u062a\u0635\u0641\u064a\u0629 \u0627\u0644\u0645\u0634\u0627\u0631\u0643\u064a\u0646",
+
+  // Provider onboarding
+  "provider.onboarding.title": "البداية",
+  "provider.onboarding.subtitle":
+    "خمس خطوات من التسجيل حتى نشر خدمتك الأولى. يعتمد التقدّم على حسابك وعمليات التحقق وخدماتك.",
+  "provider.onboarding.cardTitle": "انشر خدماتك",
+  "provider.onboarding.eyebrow": "إعداد المزوّد",
+  "provider.onboarding.progress": "{done} من {total} مكتملة",
+  "provider.onboarding.progressAria": "تقدّم الإعداد",
+  "provider.onboarding.nextStep": "الخطوة التالية",
+  "provider.onboarding.viewGuide": "عرض دليل الإعداد",
+  "provider.onboarding.dismiss": "إخفاء مؤقتًا",
+  "provider.onboarding.dismissAria": "إخفاء دليل الإعداد من لوحة التحكم",
+  "provider.onboarding.openGuide": "فتح دليل الإعداد",
+  "provider.onboarding.viewStatus": "عرض الحالة",
+  "provider.onboarding.loading": "جارٍ تحميل تقدّم الإعداد…",
+  "provider.onboarding.errorTitle": "تعذّر تحميل تقدّم الإعداد",
+  "provider.onboarding.errorBody": "تحقّق من اتصالك وحاول مرة أخرى.",
+  "provider.onboarding.allWaiting":
+    "تم إرسال كل شيء. سنحدّث هذه الصفحة عند انتهاء المراجعات.",
+  "provider.onboarding.completeTitle": "خدمتك الأولى منشورة الآن",
+  "provider.onboarding.completeBody":
+    "يمكنك متابعة إدارة الخدمات والطلبات والمدفوعات من لوحة التحكم.",
+  "provider.onboarding.optionalTitle": "قبل أول دفعة لك",
+  "provider.onboarding.optionalHint":
+    "موصى به، وليس مطلوبًا لإكمال الإعداد.",
+  "provider.onboarding.optional.recommended": "موصى به",
+  "provider.onboarding.status.done": "تم",
+  "provider.onboarding.status.todo": "للتنفيذ",
+  "provider.onboarding.status.waiting": "قيد المراجعة",
+  "provider.onboarding.status.actionNeeded": "إجراء مطلوب",
+  "provider.onboarding.status.locked": "غير متاح بعد",
+  "provider.onboarding.reviewerNote": "ملاحظة المراجع: {note}",
+  "provider.onboarding.email.title": "أكّد بريدك الإلكتروني",
+  "provider.onboarding.email.why":
+    "نرسل تحديثات الطلبات وقرارات التحقق وإشعارات الدفع إلى {email}.",
+  "provider.onboarding.email.cta": "إعادة إرسال بريد التحقق",
+  "provider.onboarding.email.sending": "جارٍ الإرسال…",
+  "provider.onboarding.email.sent":
+    "إذا كان {email} لا يزال بحاجة إلى التحقق، فستصلك رسالة جديدة قريبًا.",
+  "provider.onboarding.email.cooldown": "إعادة الإرسال بعد {time}",
+  "provider.onboarding.email.error":
+    "تعذّر إرسال بريد تحقق جديد. حاول مرة أخرى.",
+  "provider.onboarding.profile.title": "أكمل ملفك الشخصي العام",
+  "provider.onboarding.profile.why":
+    "أضف صورة ونبذة قصيرة (10–600 حرف) ليعرف العملاء من يحجزون معه.",
+  "provider.onboarding.profile.cta": "تعديل الملف الشخصي",
+  "provider.onboarding.identity.title": "تحقّق من هويتك",
+  "provider.onboarding.identity.whyCompany":
+    "ارفع مستند هوية وتسجيلات النشاط التجاري. لا يمكن لحسابات الشركات إنشاء خدمات حتى يتم اعتماد التحقق من الهوية.",
+  "provider.onboarding.identity.whyFreelancer":
+    "ارفع مستند هوية. يجب اعتماد هويتك قبل اعتماد مؤهل الفئة.",
+  "provider.onboarding.identity.cta": "فتح مركز التوثيق",
+  "provider.onboarding.identity.waiting": "مستندات هويتك قيد المراجعة.",
+  "provider.onboarding.identity.actionRequested":
+    "طلب المراجع مستندًا جديدًا.",
+  "provider.onboarding.identity.rejected":
+    "رُفض التحقق من الهوية. راجع ملاحظة المراجع وأعد التقديم.",
+  "provider.onboarding.identity.done": "تم التحقق من الهوية",
+  "provider.onboarding.category.title": "تحقّق من مؤهل الفئة",
+  "provider.onboarding.category.why":
+    "لكل فئة مؤهلات وشارات مقبولة. لا يمكن نشر إلا الفئات المعتمدة.",
+  "provider.onboarding.category.cta": "تقديم مؤهل الفئة",
+  "provider.onboarding.category.waiting": "مؤهل الفئة الخاص بك قيد المراجعة.",
+  "provider.onboarding.category.waitingIdentity":
+    "ستُراجع مستنداتك بعد اعتماد هويتك.",
+  "provider.onboarding.category.actionRequested":
+    "طلب المراجع مستندًا جديدًا.",
+  "provider.onboarding.category.rejected":
+    "رُفض التحقق من الفئة. راجع ملاحظة المراجع وأعد التقديم.",
+  "provider.onboarding.category.done": "تم اعتماد الفئة",
+  "provider.onboarding.service.title": "انشر خدمتك الأولى",
+  "provider.onboarding.service.why":
+    "صِف ما تقدّمه وحدّد سعرك وأرسله للمراجعة.",
+  "provider.onboarding.service.cta": "إنشاء خدمة",
+  "provider.onboarding.service.draftCta": "أكمل مسودة خدمتك",
+  "provider.onboarding.service.waiting": "خدمتك قيد المراجعة.",
+  "provider.onboarding.service.rejected":
+    "تحتاج خدمتك إلى تعديلات قبل نشرها.",
+  "provider.onboarding.service.rejectedCta": "فتح خدماتي",
+  "provider.onboarding.service.locked":
+    "متاح بعد اعتماد هويتك وفئتك.",
+  "provider.onboarding.service.done": "خدمتك الأولى منشورة الآن",
+  "provider.onboarding.service.error":
+    "تعذّر تحميل خدماتك. تحقّق من اتصالك وحاول مرة أخرى.",
+  "provider.onboarding.how.title": "كيف يعمل التحقق",
+  "provider.onboarding.how.step1Title": "أرسل المستندات",
+  "provider.onboarding.how.step1Text":
+    "استخدم مركز التوثيق لرفع مستندات الهوية والفئة بصيغة PDF أو JPG أو PNG، بحد أقصى 5 ميغابايت لكل ملف.",
+  "provider.onboarding.how.step2Title": "مراجعة يدوية",
+  "provider.onboarding.how.step2Text":
+    "يراجع شخص طلبًا واحدًا في كل مرة. يعرض مركز التوثيق الحالة الحالية وأي ملاحظة من المراجع.",
+  "provider.onboarding.how.step3Title": "ترتيب الاعتماد",
+  "provider.onboarding.how.step3Text":
+    "تُعتمد هويتك قبل مؤهل الفئة. يمكنك تقديم الاثنين في الزيارة نفسها، ولا يمكن نشر إلا الفئات المعتمدة.",
+  "provider.onboarding.payout.title": "أضف بيانات الدفع",
+  "provider.onboarding.payout.why":
+    "احفظ الحساب المصرفي للدفعات. تُدفع السحوبات بتحويل مصرفي يدوي بمجرد وصول رصيدك المتاح إلى 50 يورو.",
+  "provider.onboarding.payout.cta": "فتح الدفع والفوترة",
+  "provider.onboarding.security.title": "فعّل المصادقة الثنائية",
+  "provider.onboarding.security.why":
+    "يضيف رمزًا مكوّنًا من ستة أرقام من تطبيق المصادقة عند تسجيل الدخول.",
+  "provider.onboarding.security.cta": "فتح الإعدادات",
+  "provider.onboarding.team.title": "ادعُ فريقك",
+  "provider.onboarding.team.why":
+    "أضف موظفين يمكنهم إدارة الخدمات والطلبات والرسائل لمؤسستك.",
+  "provider.onboarding.team.cta": "فتح الفريق",
+  "provider.onboarding.rep.title": "يدير مالك الحساب الإعداد",
+  "provider.onboarding.rep.body":
+    "أنت مسجّل الدخول كممثل للفريق. يكمل حساب المالك إعداد الملف الشخصي والتحقق والدفع.",
+  "provider.onboarding.rep.cta": "العودة إلى لوحة التحكم",
+  "provider.onboarding.blocked.title": "تحقّق من فئة قبل إنشاء خدمة",
+  "provider.onboarding.blocked.identity":
+    "يجب اعتماد التحقق من الهوية قبل إنشاء الخدمات.",
+  "provider.onboarding.blocked.categoryTodo":
+    "تحتاج إلى هوية معتمدة ومؤهل فئة موثّق قبل نشر أي خدمة.",
+  "provider.onboarding.blocked.categoryPending":
+    "طلب التحقق الخاص بك قيد المراجعة. يمكنك إنشاء خدمة بعد اعتماد هويتك وفئتك.",
+  "provider.onboarding.blocked.categoryAction":
+    "يحتاج المراجع إلى تحديث في التحقق الخاص بك. راجع مركز التوثيق قبل إنشاء خدمة.",
+  "provider.onboarding.blocked.openVerification": "فتح مركز التوثيق",
+  "provider.onboarding.blocked.backToServices": "العودة إلى الخدمات",
 };
 
 export default messages;

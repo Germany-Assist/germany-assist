@@ -681,6 +681,16 @@
           "kind": "session",
           "ref": "ses_d817c8c6cffe0jiVJQRJ1uWQrX",
           "date": "2026-12-16"
+        },
+        {
+          "kind": "changelog",
+          "ref": "provider-onboarding-setup-guide-and-simplified-signup",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/0002-provider-onboarding-ux.md",
+          "date": "2026-12-16"
         }
       ],
       "since": "2026-12-16"

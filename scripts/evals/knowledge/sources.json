@@ -442,6 +442,12 @@
       "type": "improvement",
       "hash": "24ed4862e1778bf9",
       "baseline": false
+    },
+    "provider-onboarding-setup-guide-and-simplified-signup": {
+      "date": "2026-12-16",
+      "type": "feature",
+      "hash": "7c3907713ffc52bf",
+      "baseline": false
     }
   },
   "adrs": {
@@ -506,6 +512,20 @@
       "title": "Public Service Profile UX/UI Review (Guest · Client · Provider)",
       "date": "2026-12-16",
       "category": "product",
+      "baseline": false
+    },
+    "docs/adr/design/0002-provider-onboarding-ux.md": {
+      "sha": "b48d35785e3db3c1",
+      "title": "Service Provider Onboarding UX (Sign-up → Verified → First Live Service)",
+      "date": "2026-12-16",
+      "category": "accessibility",
+      "baseline": false
+    },
+    "docs/adr/design/0002-signup-journey-ux-review.md": {
+      "sha": "d14b885de5cd9e15",
+      "title": "Signup Journey UX/UI Review (Client · Freelancer · Company)",
+      "date": "2026-12-16",
+      "category": "truthfulness",
       "baseline": false
     }
   }

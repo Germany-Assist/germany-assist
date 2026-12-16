@@ -283,7 +283,7 @@ const StepDetails = ({
             ) : (
               <span />
             )}
-            <span className="font-mono text-[12px] text-ink-400">
+            <span className="font-sans text-[12px] tabular-nums text-ink-400">
               {data.title.length} / {TITLE_MAX_LENGTH}
             </span>
           </div>
@@ -348,15 +348,13 @@ const StepDetails = ({
                   className="mt-0.5 shrink-0"
                   aria-hidden="true"
                 />
-                <span>
-                  {t("service.create.stepBasics.categoryVerificationEmpty")}
-                </span>
+                <span>{t("provider.onboarding.blocked.categoryTodo")}</span>
               </p>
               <Link
                 to="/dashboard/verification"
                 className="mt-2 inline-flex font-medium underline decoration-amber-400 underline-offset-4 hover:decoration-amber-900"
               >
-                {t("service.create.stepBasics.categoryVerificationAction")}
+                {t("provider.onboarding.blocked.openVerification")}
               </Link>
             </div>
           )}
@@ -385,7 +383,7 @@ const StepDetails = ({
                   className={`flex flex-1 items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-[12.5px] transition-colors ${
                     selected
                       ? "border-ink-900 bg-paper-subtle font-medium text-ink-950"
-                      : "border-paper-line bg-white text-ink-600 hover:border-ink-300"
+                      : "border-ink-300 bg-white text-ink-600 hover:border-brand-600"
                   }`}
                 >
                   <Icon size={15} strokeWidth={1.5} aria-hidden="true" />
@@ -452,9 +450,9 @@ const StepDetails = ({
               <span />
             )}
             <span
-              className={`font-mono text-[12px] ${
+              className={`font-sans text-[12px] tabular-nums ${
                 descriptionLength < DESCRIPTION_MIN_LENGTH
-                  ? "text-red-500"
+                  ? "text-red-600"
                   : "text-ink-400"
               }`}
             >
@@ -493,7 +491,7 @@ const StepDetails = ({
                 type="button"
                 onClick={() => removeRequirement(index)}
                 aria-label={t("service.create.stepBasics.removeRequirement")}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-red-50 hover:text-red-600"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-ink-300 bg-white text-ink-500 transition-colors hover:border-brand-600 hover:bg-red-50 hover:text-red-600"
               >
                 <Trash2 size={16} strokeWidth={1.5} aria-hidden="true" />
               </button>
@@ -515,7 +513,7 @@ const StepDetails = ({
           type="button"
           onClick={onBack}
           aria-label={t("common.back")}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-paper-line text-ink-600 transition-colors hover:border-ink-300 hover:text-ink-950"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-ink-300 bg-white text-ink-600 transition-colors hover:border-brand-600 hover:text-ink-950"
         >
           <ChevronLeft size={18} aria-hidden="true" />
         </button>

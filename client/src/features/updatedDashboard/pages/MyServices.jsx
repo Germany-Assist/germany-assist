@@ -19,7 +19,10 @@ import {
   pauseResumeService,
   requestApproval as requestServiceApproval,
 } from "../../../api/serviceProviderApis";
-import { getProviderProfile } from "../../../api/providerPortalApi";
+import {
+  getMyProviderProfile,
+  getVerificationProfile,
+} from "../../../api/providerPortalApi";
 import ShareSheet from "../../../components/ui/ShareSheet";
 import { useProfile } from "../../../contexts/ProfileContext";
 import { useT } from "../../../i18n";
@@ -41,6 +44,10 @@ import {
   C,
 } from "../ui";
 import { FilterBar, StatusTabs } from "../providerControls";
+import {
+  deriveProviderEligibility,
+  normalizeVerificationRequests,
+} from "../providerOnboarding";
 
 const TABS = [
   { value: "all", labelKey: "provider.common.all" },
@@ -103,6 +110,8 @@ export default function MyServices() {
       pathname !== "/dashboard/services");
   const [services, setServices] = useState([]);
   const [provider, setProvider] = useState(null);
+  const [verificationRequests, setVerificationRequests] = useState([]);
+  const [verificationLoaded, setVerificationLoaded] = useState(false);
   const [shareService, setShareService] = useState(null);
   const [meta, setMeta] = useState({
     page: 1,
@@ -135,15 +144,27 @@ export default function MyServices() {
           params.status = status;
         }
         if (title) params.title = title;
-        const [data, providerData] = await Promise.all([
+        const [data, providerResult, verificationResult] = await Promise.all([
           getAllServices(params),
-          profile?.relatedId
-            ? getProviderProfile(profile.relatedId).catch(() => null)
-            : Promise.resolve(null),
+          getMyProviderProfile()
+            .then((value) => ({ ok: true, value }))
+            .catch(() => ({ ok: false, value: null })),
+          getVerificationProfile()
+            .then((value) => ({ ok: true, value }))
+            .catch(() => ({ ok: false, value: null })),
         ]);
         if (requestId !== loadRequestRef.current) return;
         setServices(data.data || []);
-        setProvider(providerData);
+        setProvider(providerResult.ok ? providerResult.value : null);
+        if (verificationResult.ok) {
+          setVerificationRequests(
+            normalizeVerificationRequests(verificationResult.value),
+          );
+          setVerificationLoaded(true);
+        } else {
+          setVerificationRequests([]);
+          setVerificationLoaded(false);
+        }
         setMeta({
           page: data.page || targetPage,
           totalPages: data.totalPages || 1,
@@ -157,7 +178,7 @@ export default function MyServices() {
         if (requestId === loadRequestRef.current) setLoading(false);
       }
     },
-    [t, profile?.relatedId],
+    [t],
   );
 
   useEffect(() => {
@@ -198,8 +219,30 @@ export default function MyServices() {
     return rows;
   }, [services, tab, debouncedSearch]);
 
-  const needsVerification =
-    provider?.type === "company" && !provider?.isVerified;
+  const eligibility = useMemo(
+    () => deriveProviderEligibility({ provider, verificationRequests }),
+    [provider, verificationRequests],
+  );
+  const canCreate = Boolean(verificationLoaded && eligibility.canCreateService);
+  const identityBlocked =
+    provider?.type === "company" && !eligibility.identityApproved;
+  const categoryNoticeKey =
+    eligibility.categoryState === "pending" ||
+    eligibility.categoryState === "mixed"
+      ? "provider.myServices.categoryPendingNotice"
+      : eligibility.categoryState === "action_needed"
+        ? "provider.myServices.categoryActionNotice"
+        : "provider.myServices.categoryVerificationNotice";
+  const blockedCta = (
+    <Button to="/dashboard/verification" variant="secondary" icon={ShieldAlert}>
+      {identityBlocked
+        ? t("provider.myServices.verifyToAdd", "Verify company to add services")
+        : t(
+            "provider.myServices.verifyCategoryToAdd",
+            "Verify a category to add services",
+          )}
+    </Button>
+  );
 
   const togglePause = async (service) => {
     setBusyId(service.id);
@@ -336,15 +379,10 @@ export default function MyServices() {
             >
               {t("provider.common.refresh")}
             </Button>
-            {needsVerification ? (
-              <Button to="/dashboard/verification" variant="secondary" icon={ShieldAlert}>
-                  {t(
-                    "provider.myServices.verifyToAdd",
-                    "Verify company to add services",
-                  )}
-                </Button>
-            ) : (
+            {canCreate ? (
               <Button to="/dashboard/services/new" icon={Plus}>{t("provider.myServices.add")}</Button>
+            ) : (
+              blockedCta
             )}
           </>
         }
@@ -352,28 +390,37 @@ export default function MyServices() {
 
       <ErrorBox>{error}</ErrorBox>
 
-      {needsVerification && (
+      {!canCreate && (
         <div
           style={{
             display: "flex",
             gap: "9px",
             alignItems: "flex-start",
-            background: "rgb(var(--c-amber-600) / 0.07)",
-            border: "1px solid rgb(var(--c-amber-600) / 0.20)",
+            background: "rgb(var(--c-amber-50))",
+            border: "1px solid rgb(var(--c-amber-200))",
             borderRadius: "10px",
             padding: "10px 13px",
             marginBottom: "14px",
-            color: C.warn,
+            color: "rgb(var(--c-amber-800))",
             fontSize: "12px",
             lineHeight: 1.55,
           }}
         >
-          <ShieldAlert size={16} style={{ flexShrink: 0, marginTop: "1px" }} />
+          <ShieldAlert
+            size={16}
+            aria-hidden="true"
+            style={{ flexShrink: 0, marginTop: "1px" }}
+          />
           <span>
-            {t(
-              "provider.myServices.verificationNotice",
-              "Company accounts can create services after identity verification is approved. Freelancers are not affected.",
-            )}
+            {identityBlocked
+              ? t(
+                  "provider.myServices.verificationNotice",
+                  "Company accounts can create services after identity verification is approved. Freelancers are not affected.",
+                )
+              : t(
+                  categoryNoticeKey,
+                  "Verify a category to add services. Only approved categories can be listed.",
+                )}
           </span>
         </div>
       )}
@@ -489,15 +536,10 @@ export default function MyServices() {
             title={t("provider.myServices.emptyTitle")}
             text={t("provider.myServices.emptyText")}
             action={
-              needsVerification ? (
-                <Button to="/dashboard/verification" variant="secondary" icon={ShieldAlert}>
-                    {t(
-                      "provider.myServices.verifyToAdd",
-                      "Verify company to add services",
-                    )}
-                  </Button>
-              ) : (
+              canCreate ? (
                 <Button to="/dashboard/services/new" icon={Plus}>{t("provider.myServices.add")}</Button>
+              ) : (
+                blockedCta
               )
             }
           />
@@ -526,9 +568,7 @@ export default function MyServices() {
                       style={{
                         padding: "9px 14px",
                         fontSize: "12px",
-                        fontWeight: 700,
-                        textTransform: "uppercase",
-                        letterSpacing: "0.06em",
+                        fontWeight: 600,
                         borderBottom: `1px solid ${C.border}`,
                         whiteSpace: "nowrap",
                       }}
@@ -547,7 +587,7 @@ export default function MyServices() {
                       <td
                         style={{
                           padding: "11px 14px",
-                          borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                          borderBottom: `1px solid rgb(var(--paper-line))`,
                         }}
                       >
                         <div
@@ -608,7 +648,7 @@ export default function MyServices() {
                       <td
                         style={{
                           padding: "11px 14px",
-                          borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                          borderBottom: `1px solid rgb(var(--paper-line))`,
                         }}
                       >
                         {service.type === "timeline"
@@ -618,7 +658,7 @@ export default function MyServices() {
                       <td
                         style={{
                           padding: "11px 14px",
-                          borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                          borderBottom: `1px solid rgb(var(--paper-line))`,
                           fontWeight: 700,
                         }}
                       >
@@ -642,7 +682,7 @@ export default function MyServices() {
                       <td
                         style={{
                           padding: "11px 14px",
-                          borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                          borderBottom: `1px solid rgb(var(--paper-line))`,
                         }}
                       >
                         <span
@@ -652,7 +692,7 @@ export default function MyServices() {
                             gap: "4px",
                           }}
                         >
-                          <Star size={12} color="rgb(var(--c-amber-600))" />
+                          <Star size={12} color="rgb(var(--c-amber-500))" />
                           {service.rating
                             ? Number(service.rating).toFixed(1)
                             : "—"}
@@ -664,7 +704,7 @@ export default function MyServices() {
                       <td
                         style={{
                           padding: "11px 14px",
-                          borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                          borderBottom: `1px solid rgb(var(--paper-line))`,
                         }}
                       >
                         <Badge tone={st.tone}>{t(st.labelKey)}</Badge>
@@ -672,7 +712,7 @@ export default function MyServices() {
                       <td
                         style={{
                           padding: "11px 14px",
-                          borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                          borderBottom: `1px solid rgb(var(--paper-line))`,
                         }}
                       >
                         {renderServiceActions(service)}
@@ -692,7 +732,7 @@ export default function MyServices() {
                   key={service.id}
                   style={{
                     padding: "13px 14px",
-                    borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                    borderBottom: `1px solid rgb(var(--paper-line))`,
                   }}
                 >
                   <div style={{ display: "flex", alignItems: "flex-start", gap: "9px" }}>
@@ -736,7 +776,7 @@ export default function MyServices() {
                           {price === null ? "—" : money(price)}
                         </span>
                         <span style={{ display: "inline-flex", alignItems: "center", gap: "3px", fontSize: "12px", color: C.muted }}>
-                          <Star size={11} color="rgb(var(--c-amber-600))" />
+                          <Star size={11} color="rgb(var(--c-amber-500))" />
                           {service.rating ? Number(service.rating).toFixed(1) : "—"} ({service.totalReviews || 0})
                         </span>
                       </div>

@@ -8,6 +8,7 @@ import { useT } from "../../i18n";
 
 const pageTitles = {
   "/dashboard": "nav.dashboard",
+  "/dashboard/getting-started": "provider.onboarding.title",
   "/dashboard/messages": "home.messages",
   "/dashboard/notifications": "provider.nav.notifications",
   "/dashboard/orders": "home.orders",
@@ -81,7 +82,7 @@ export default function UpdatedDashboardTopbar({
     width: "44px",
     height: "44px",
     borderRadius: "999px",
-    border: "1px solid rgb(var(--ink-900) / 0.16)",
+    border: "1px solid rgb(var(--ink-300))",
     background: "rgb(var(--white))",
     display: "flex",
     alignItems: "center",
@@ -97,7 +98,7 @@ export default function UpdatedDashboardTopbar({
       className="topbar"
       style={{
         background: "rgb(var(--white))",
-        borderBottom: "1px solid rgb(var(--ink-900) / 0.16)",
+        borderBottom: "1px solid rgb(var(--ink-200))",
         padding: "0 14px",
         display: "flex",
         alignItems: "center",
@@ -171,8 +172,8 @@ export default function UpdatedDashboardTopbar({
                 padding: "0 4px",
                 borderRadius: "999px",
                 background: "rgb(var(--c-red-600))",
-                border: "1.5px solid rgb(var(--paper))",
-                color: "rgb(var(--paper))",
+                border: "1.5px solid rgb(var(--white))",
+                color: "rgb(var(--on-solid))",
                 fontSize: "12px",
                 fontWeight: 700,
                 lineHeight: "15px",

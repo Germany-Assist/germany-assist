@@ -1,11 +1,12 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
+  ArrowLeft,
+  ArrowRight,
   Building2,
   CheckCircle2,
   Laptop,
   Plane,
-  Target,
   Zap,
 } from "lucide-react";
 import { useT } from "../../../i18n";
@@ -134,7 +135,7 @@ const QuickQuestions = () => {
           key={option.value}
           type="button"
           onClick={() => onSelect(option.value)}
-          className="flex w-full items-start gap-3.5 rounded-xl border border-paper-line bg-white p-4 text-left transition-colors hover:border-ink-300 hover:bg-paper-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+          className="flex min-h-11 w-full items-start gap-3.5 rounded-xl border border-ink-300 bg-white p-4 text-start transition-colors hover:border-brand-600 hover:bg-paper-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
         >
           <span className="mt-0.5 flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg border border-paper-line bg-white text-ink-800">
             <Icon className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
@@ -156,6 +157,8 @@ const QuickQuestions = () => {
     });
 
   const resultData = step === 3 ? getResultData() : null;
+  const backButtonClass =
+    "mb-5 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg px-2 -ms-2 text-[13px] text-ink-500 transition-colors hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900";
 
   return (
     <div className="w-full max-w-[560px] animate-fade-up px-4 text-left sm:px-0">
@@ -168,10 +171,17 @@ const QuickQuestions = () => {
           <p className="mb-7 mt-3 text-[13.5px] leading-relaxed text-ink-500">
             {t("auth.quick.subtitle")}
           </p>
-          <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-500">
+          <p
+            id="quick-goal-question"
+            className="mb-3 text-[12px] font-semibold tracking-[0.01em] text-brand-800"
+          >
             {t("auth.quick.goalQuestion")}
           </p>
-          <div className="flex flex-col gap-2.5">
+          <div
+            className="flex flex-col gap-2.5"
+            role="group"
+            aria-labelledby="quick-goal-question"
+          >
             {renderOptions(goalOptions, handleGoalSelect)}
           </div>
         </div>
@@ -182,9 +192,14 @@ const QuickQuestions = () => {
           <button
             type="button"
             onClick={handleBack}
-            className="mb-5 inline-flex min-h-11 items-center gap-1.5 text-[13px] text-ink-500 transition-colors hover:text-ink-950"
+            className={backButtonClass}
           >
-            ← {t("common.back")}
+            <ArrowLeft
+              className="h-4 w-4 rtl:rotate-180"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
+            {t("common.back")}
           </button>
           <p className="eyebrow">{t("auth.progress.eyebrow", "Sign up")}</p>
           <h1 className="mt-3 font-display text-[40px] leading-[1.02] tracking-[-0.01em] text-ink-950">
@@ -193,10 +208,17 @@ const QuickQuestions = () => {
           <p className="mb-7 mt-3 text-[13.5px] leading-relaxed text-ink-500">
             {t("auth.quick.oneMore")}
           </p>
-          <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-500">
+          <p
+            id="quick-type-question"
+            className="mb-3 text-[12px] font-semibold tracking-[0.01em] text-brand-800"
+          >
             {t("auth.quick.typeQuestion")}
           </p>
-          <div className="flex flex-col gap-2.5">
+          <div
+            className="flex flex-col gap-2.5"
+            role="group"
+            aria-labelledby="quick-type-question"
+          >
             {renderOptions(typeOptions, handleTypeSelect)}
           </div>
         </div>
@@ -207,9 +229,14 @@ const QuickQuestions = () => {
           <button
             type="button"
             onClick={handleBack}
-            className="mb-5 inline-flex min-h-11 items-center gap-1.5 text-[13px] text-ink-500 transition-colors hover:text-ink-950"
+            className={backButtonClass}
           >
-            ← {t("common.back")}
+            <ArrowLeft
+              className="h-4 w-4 rtl:rotate-180"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
+            {t("common.back")}
           </button>
           <p className="eyebrow">{t("auth.progress.eyebrow", "Sign up")}</p>
           <h1 className="mt-3 flex items-center gap-3 font-display text-[40px] leading-[1.02] tracking-[-0.01em] text-ink-950">
@@ -224,14 +251,14 @@ const QuickQuestions = () => {
             {t("auth.quick.basedOn")}
           </p>
           <div className="mb-6 flex items-start gap-3.5 rounded-xl border border-ink-900 bg-paper-subtle p-5">
-            <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg bg-solid text-white">
+            <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg bg-solid text-on-solid">
               <resultData.Icon
                 className="h-5 w-5"
                 strokeWidth={1.5}
                 aria-hidden="true"
               />
             </span>
-            <div>
+            <div className="min-w-0">
               <div className="mb-1 text-[14.5px] font-medium text-ink-950">
                 {t(resultData.roleKey)}
               </div>
@@ -242,7 +269,7 @@ const QuickQuestions = () => {
                 {resultData.tagKeys.map((tagKey) => (
                   <span
                     key={tagKey}
-                    className="rounded-full border border-paper-line bg-white px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.04em] text-ink-600"
+                    className="rounded-full border border-paper-line bg-white px-2.5 py-1 text-[12px] font-medium text-ink-600"
                   >
                     {t(tagKey)}
                   </span>
@@ -255,14 +282,24 @@ const QuickQuestions = () => {
             onClick={handleConfirm}
             className="btn-primary w-full"
           >
-            {t("auth.quick.confirm")} <span aria-hidden="true">→</span>
+            {t("auth.quick.confirm")}
+            <ArrowRight
+              className="h-4 w-4 rtl:rotate-180"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
           </button>
           <button
             type="button"
             onClick={handleBack}
             className="btn-secondary mt-2 w-full"
           >
-            ← {t("auth.quick.restart")}
+            <ArrowLeft
+              className="h-4 w-4 rtl:rotate-180"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
+            {t("auth.quick.restart")}
           </button>
         </div>
       )}

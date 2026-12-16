@@ -2,7 +2,7 @@ import React, { useId, useState } from "react";
 import { ImagePlus, Trash2 } from "lucide-react";
 import { useT } from "../../../i18n";
 
-const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
 const ProfileImageUpload = ({ file, onUpload, onRemove }) => {
   const t = useT();
@@ -13,13 +13,15 @@ const ProfileImageUpload = ({ file, onUpload, onRemove }) => {
     const selectedFile = e.target.files[0];
     setError("");
     if (selectedFile && selectedFile.size > MAX_FILE_SIZE) {
-      setError(t("auth.file.tooLarge"));
+      setError(t("auth.profile.tooLarge"));
+      e.target.value = "";
       return;
     }
     if (selectedFile) onUpload(selectedFile);
   };
 
   const handleRemove = () => {
+    setError("");
     if (onRemove) {
       onRemove();
     }
@@ -33,15 +35,15 @@ const ProfileImageUpload = ({ file, onUpload, onRemove }) => {
     <div>
       <label
         htmlFor={inputId}
-        className="block text-sm font-medium text-[rgb(var(--ink-900))] mb-1"
+        className="mb-1.5 block text-sm font-medium text-ink-800"
       >
         {t("auth.profile.label")}
-        <span className="text-[rgb(var(--ink-500))] font-normal text-xs">
+        <span className="text-xs font-normal text-ink-500">
           {" "}
           — {t("auth.profile.optional")}
         </span>
       </label>
-      <div className="relative border-2 border-dashed border-[rgb(var(--paper-line))] rounded-xl py-5 text-center bg-[rgb(var(--paper-subtle))] transition-all focus-within:border-[rgb(var(--ink-900))] focus-within:ring-2 focus-within:ring-[rgb(var(--ink-900))] focus-within:ring-offset-2 hover:border-[rgb(var(--ink-900))]">
+      <div className="relative rounded-xl border border-dashed border-ink-300 bg-white py-5 text-center transition-colors focus-within:border-brand-700 focus-within:ring-2 focus-within:ring-brand-700 focus-within:ring-offset-2 hover:border-brand-600">
         <input
           id={inputId}
           type="file"
@@ -65,7 +67,7 @@ const ProfileImageUpload = ({ file, onUpload, onRemove }) => {
             <div className="flex items-center gap-2">
               <label
                 htmlFor={inputId}
-                className="text-xs text-emerald-700 font-medium cursor-pointer underline underline-offset-2"
+                className="inline-flex min-h-11 cursor-pointer items-center text-xs font-medium text-emerald-700 underline underline-offset-2"
               >
                 {isFile ? file.name : t("auth.profile.current")} —{" "}
                 {t("auth.profile.change")}
@@ -82,13 +84,13 @@ const ProfileImageUpload = ({ file, onUpload, onRemove }) => {
           </div>
         ) : (
           <label htmlFor={inputId} className="block cursor-pointer px-4">
-            <span className="flex justify-center text-[rgb(var(--ink-900))] mb-1">
+            <span className="mb-1 flex justify-center text-ink-900">
               <ImagePlus size={26} aria-hidden="true" />
             </span>
-            <span className="text-sm text-[rgb(var(--ink-900))] font-medium">
+            <span className="text-sm font-medium text-ink-900">
               {t("auth.profile.upload")}
             </span>
-            <span className="block text-xs text-[rgb(var(--ink-400))] mt-0.5">
+            <span className="mt-0.5 block text-xs text-ink-500">
               {t("auth.profile.specs")}
             </span>
           </label>

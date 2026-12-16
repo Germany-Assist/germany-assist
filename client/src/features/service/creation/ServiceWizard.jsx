@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import { ShieldAlert } from "lucide-react";
+import { ShieldAlert, ShieldCheck } from "lucide-react";
 import WizardProgress from "./WizardProgress";
 import StepListingType from "./steps/StepListingType";
 import StepDetails from "./steps/StepDetails";
@@ -8,8 +8,11 @@ import LivePreview from "./steps/LivePreview";
 import {
   createNewService,
   updateService,
-  serviceProviderGetVerificationStatus,
 } from "../../../api/serviceProviderApis";
+import {
+  getMyProviderProfile,
+  getVerificationProfile,
+} from "../../../api/providerPortalApi";
 import CreationSuccess from "./CreationSuccess";
 import { useMeta } from "../../../contexts/MetadataContext";
 import StatusModal from "../../../components/ui/StatusModal";
@@ -22,6 +25,13 @@ import {
   normalizeSessions,
   summarizeSessions,
 } from "../sessions";
+import { deriveProviderEligibility } from "../../updatedDashboard/providerOnboarding";
+import {
+  Button,
+  EmptyState,
+  Loading,
+  ErrorBox,
+} from "../../updatedDashboard/ui";
 
 const TOTAL_STEPS = 3;
 const SUCCESS_STEP = 4;
@@ -42,38 +52,54 @@ const ServiceWizard = ({
   const [deletedAssets, setDeletedAssets] = useState([]);
   const [verifiedCategoryIds, setVerifiedCategoryIds] = useState(null);
   const [verificationError, setVerificationError] = useState("");
+  const [verificationLoading, setVerificationLoading] = useState(true);
+  const [verificationEligibility, setVerificationEligibility] = useState(null);
+  const [verificationReloadKey, setVerificationReloadKey] = useState(0);
   const hydratedServiceIdRef = useRef(null);
   const { categories } = useMeta();
 
   useEffect(() => {
     let active = true;
+    setVerificationLoading(true);
+    setVerificationError("");
     (async () => {
       try {
-        const response = await serviceProviderGetVerificationStatus();
-        const requests = Array.isArray(response?.data) ? response.data : [];
-        const approved = requests
-          .filter(
-            (request) =>
-              request.type === "category" &&
-              request.status === "approved" &&
-              request.relatedId,
-          )
+        const [providerResponse, verificationResponse] = await Promise.all([
+          getMyProviderProfile(),
+          getVerificationProfile(),
+        ]);
+        if (!active) return;
+        const provider = providerResponse || null;
+        const verificationRequests = Array.isArray(verificationResponse?.data)
+          ? verificationResponse.data
+          : [];
+        const eligibility = deriveProviderEligibility({
+          provider,
+          verificationRequests,
+        });
+        const approved = eligibility.approvedCategories
+          .filter((request) => request.relatedId)
           .map((request) => request.relatedId);
-        if (active) {
-          setVerifiedCategoryIds(approved);
-          setVerificationError("");
-        }
+        setVerificationEligibility(eligibility);
+        setVerifiedCategoryIds(approved);
+        setVerificationError("");
+        setVerificationLoading(false);
       } catch (error) {
-        if (active) {
-          setVerifiedCategoryIds([]);
-          setVerificationError(getErrorMessage(error));
-        }
+        if (!active) return;
+        setVerificationEligibility(null);
+        setVerifiedCategoryIds([]);
+        setVerificationError(getErrorMessage(error));
+        setVerificationLoading(false);
       }
     })();
     return () => {
       active = false;
     };
-  }, []);
+  }, [verificationReloadKey]);
+
+  const retryVerification = () => {
+    setVerificationReloadKey((value) => value + 1);
+  };
 
   const currentCategoryId = isEditMode ? initialData?.category?.id : null;
 
@@ -82,11 +108,12 @@ const ServiceWizard = ({
   const selectableCategories = useMemo(() => {
     if (!Array.isArray(categories)) return [];
     if (verifiedCategoryIds === null) return [];
-    const approved = new Set(verifiedCategoryIds);
+    const approved = new Set(verifiedCategoryIds.map(String));
     return categories.filter(
       (category) =>
-        approved.has(category.id) ||
-        (isEditMode && category.id === currentCategoryId),
+        approved.has(String(category.id)) ||
+        (isEditMode &&
+          String(category.id) === String(currentCategoryId)),
     );
   }, [categories, verifiedCategoryIds, isEditMode, currentCategoryId]);
 
@@ -216,6 +243,12 @@ const ServiceWizard = ({
   };
 
   const handleSubmit = async (status) => {
+    if (
+      !isEditMode &&
+      (!verificationEligibility || !verificationEligibility.canCreateService)
+    ) {
+      return;
+    }
     setIsSubmitting(true);
     setSubmitErrors([]);
     setSubmittedStatus(status);
@@ -296,6 +329,81 @@ const ServiceWizard = ({
     }
   };
 
+  if (!isEditMode) {
+    if (verificationLoading || verifiedCategoryIds === null) {
+      return (
+        <div className="relative mx-auto w-full max-w-[1180px] text-left">
+          <div role="status" aria-busy="true" className="py-4">
+            <Loading label={t("provider.onboarding.loading")} />
+          </div>
+        </div>
+      );
+    }
+
+    if (verificationError) {
+      return (
+        <div className="relative mx-auto w-full max-w-[1180px] text-left">
+          <ErrorBox>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "flex-start",
+                gap: "10px",
+              }}
+            >
+              <span>
+                {t("service.create.stepBasics.categoryVerificationError")}
+              </span>
+              <Button variant="secondary" onClick={retryVerification}>
+                {t("common.retry")}
+              </Button>
+            </div>
+          </ErrorBox>
+        </div>
+      );
+    }
+
+    if (!verificationEligibility?.canCreateService) {
+      let blockedBody = t("provider.onboarding.blocked.categoryTodo");
+      if (verificationEligibility?.serviceBlockReason === "identity") {
+        blockedBody = t("provider.onboarding.blocked.identity");
+      } else if (
+        verificationEligibility?.categoryState === "pending" ||
+        verificationEligibility?.categoryState === "mixed"
+      ) {
+        blockedBody = t("provider.onboarding.blocked.categoryPending");
+      } else if (verificationEligibility?.categoryState === "action_needed") {
+        blockedBody = t("provider.onboarding.blocked.categoryAction");
+      }
+      return (
+        <div className="relative mx-auto w-full max-w-[1180px] text-left">
+          <EmptyState
+            title={t("provider.onboarding.blocked.title")}
+            text={blockedBody}
+            action={
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: "8px",
+                  justifyContent: "center",
+                }}
+              >
+                <Button to="/dashboard/verification" icon={ShieldCheck}>
+                  {t("provider.onboarding.blocked.openVerification")}
+                </Button>
+                <Button to="/dashboard/services" variant="secondary">
+                  {t("provider.onboarding.blocked.backToServices")}
+                </Button>
+              </div>
+            }
+          />
+        </div>
+      );
+    }
+  }
+
   return (
     <div className="relative mx-auto w-full max-w-[1180px] text-left">
       <StatusModal {...statusModalCon} />
@@ -306,7 +414,7 @@ const ServiceWizard = ({
             <ShieldAlert size={20} strokeWidth={1.5} aria-hidden="true" />
           </div>
           <div className="flex-1 text-left">
-            <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-red-700">
+            <span className="font-sans text-[12px] font-semibold tracking-[0.01em] text-red-700">
               {t("service.create.updateRequired")}
             </span>
             <h3 className="mt-1 text-[14px] font-medium text-ink-950">
@@ -324,14 +432,14 @@ const ServiceWizard = ({
 
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full border border-paper-line bg-white px-3 py-1 font-mono text-[12px] uppercase tracking-[0.1em] text-ink-600">
+          <span className="rounded-full border border-paper-line bg-white px-3 py-1 font-sans text-[12px] font-medium text-ink-600">
             {isEditMode
               ? t("service.create.modifying")
               : t("service.create.creating")}
           </span>
         </div>
         {currentStep <= TOTAL_STEPS && (
-          <span className="font-mono text-[12px] uppercase tracking-[0.1em] text-ink-500">
+          <span className="font-sans text-[12px] font-medium text-ink-500">
             {t("service.create.progress", "Progress: Step {current} / 3", {
               current: currentStep,
             })}
@@ -365,7 +473,7 @@ const ServiceWizard = ({
               categories={selectableCategories}
               updateCategory={updateCategory}
               subcategories={subcategories}
-              verificationLoading={verifiedCategoryIds === null}
+              verificationLoading={verificationLoading}
               verificationError={verificationError}
               hasVerifiedCategory={hasVerifiedCategory}
               priceLocked={priceLocked}

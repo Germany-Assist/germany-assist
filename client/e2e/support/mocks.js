@@ -284,6 +284,50 @@ export const providerPublic = {
   ],
 };
 
+export const approvedVerificationRequests = [
+  {
+    id: "req_identity_approved",
+    type: "identity",
+    status: "approved",
+    adminNote: null,
+    assets: [],
+    createdAt: "2026-11-20T10:00:00.000Z",
+    updatedAt: "2026-11-21T10:00:00.000Z",
+  },
+  {
+    id: "req_category_approved",
+    type: "category",
+    status: "approved",
+    relatedId: "1",
+    categoryLabel: "Relocation",
+    credentialKey: "relocation_experience",
+    adminNote: null,
+    assets: [],
+    createdAt: "2026-11-22T10:00:00.000Z",
+    updatedAt: "2026-11-23T10:00:00.000Z",
+  },
+];
+
+// Provider fixture for first-run onboarding scenarios: verified email,
+// unverified identity, no photo/bio, no verification requests, no services.
+export const freshFreelancerOptions = {
+  role: "provider",
+  providerType: "freelancer",
+  profile: { isVerified: true },
+  providerProfile: {
+    type: "freelancer",
+    image: null,
+    about: "",
+    isVerified: false,
+  },
+  verificationRequests: [],
+  providerServices: [],
+  settings: {
+    twoFactorEnabled: false,
+    payoutMethod: { bank: "", iban: "", holder: "" },
+  },
+};
+
 const futureDeadline = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString();
 
 export const clientOrder = {
@@ -1770,6 +1814,25 @@ export async function installApiMocks(page, options = {}) {
       };
     }
   }
+  if (options.profile && typeof options.profile === "object") {
+    const profileOverride = clone(options.profile);
+    if (profileOverride.providerAccess && profile.providerAccess) {
+      profile.providerAccess = {
+        ...profile.providerAccess,
+        ...profileOverride.providerAccess,
+        provider: {
+          ...profile.providerAccess.provider,
+          ...(profileOverride.providerAccess.provider || {}),
+        },
+        flags: {
+          ...profile.providerAccess.flags,
+          ...(profileOverride.providerAccess.flags || {}),
+        },
+      };
+      delete profileOverride.providerAccess;
+    }
+    Object.assign(profile, profileOverride);
+  }
   const sessionToken = buildMockToken(profile.id);
   const notificationItems = options.notifications
     ? options.notifications.map((item) => ({ ...item }))
@@ -2049,6 +2112,67 @@ export async function installApiMocks(page, options = {}) {
     }
     if (path === "/auth/profile") {
       return role === "guest" ? json(route, { message: "no session" }, 401) : json(route, profile);
+    }
+    if (path === "/auth/check-email" && method === "POST") {
+      if (options.checkEmailError) {
+        return json(route, { message: "Email check failed" }, 500);
+      }
+      return json(route, { exists: Boolean(options.emailExists) });
+    }
+    if (
+      (path === "/serviceProvider/freelancer/signup" ||
+        path === "/serviceProvider/company/signup") &&
+      method === "POST"
+    ) {
+      const raw = request.postDataBuffer()?.toString("utf8") || request.postData() || "";
+      if (Array.isArray(options.signupLog)) {
+        options.signupLog.push({
+          path,
+          raw,
+          contentType: request.headers()["content-type"] || "",
+        });
+      }
+      if (options.signupError) {
+        return json(
+          route,
+          { success: false, message: options.signupError },
+          options.signupErrorStatus || 500,
+        );
+      }
+      return json(
+        route,
+        { success: true, message: "Account created successfully" },
+        201,
+      );
+    }
+    if (path === "/auth/verifyAccount" && method === "POST") {
+      if (options.verifyError) {
+        return json(
+          route,
+          { success: false, message: options.verifyError },
+          options.verifyErrorStatus || 400,
+        );
+      }
+      if (Array.isArray(options.verifyLog)) {
+        options.verifyLog.push(request.postDataJSON() || {});
+      }
+      return json(route, { success: true, message: "Account verified" });
+    }
+    if (path === "/auth/resendVerificationEmail" && method === "POST") {
+      if (Array.isArray(options.resendLog)) {
+        options.resendLog.push(request.postDataJSON() || {});
+      }
+      if (options.resendError) {
+        return json(
+          route,
+          { success: false, message: options.resendError },
+          options.resendErrorStatus || 500,
+        );
+      }
+      return json(route, {
+        success: true,
+        message: "If the email exists, a verification email has been sent",
+      });
     }
     if (path === "/auth/login" && method === "POST") {
       if (twoFactor) {
@@ -2539,8 +2663,12 @@ export async function installApiMocks(page, options = {}) {
       );
     }
     if (path === "/serviceProvider/me/profile") {
-      return json(route, {
+      if (options.failProviderProfile) {
+        return json(route, { message: "Profile unavailable" }, 500);
+      }
+      const meProfile = {
         ...providerPublic,
+        image: mockImage("d8e8dc"),
         type: teamProvider.type,
         name: teamProvider.name,
         email: profile.email,
@@ -2552,7 +2680,11 @@ export async function installApiMocks(page, options = {}) {
         city: "Berlin",
         country: "Germany",
         timezone: "Europe/Berlin",
-      });
+        ...(options.providerProfile && typeof options.providerProfile === "object"
+          ? clone(options.providerProfile)
+          : {}),
+      };
+      return json(route, meProfile);
     }
     if (path === "/serviceProvider/me/badges") {
       return json(route, { data: [] });
@@ -3072,10 +3204,16 @@ export async function installApiMocks(page, options = {}) {
       );
     }
     if (path === "/service/provider/services") {
+      if (options.failProviderServices) {
+        return json(route, { message: "Services unavailable" }, 500);
+      }
       const statusFilter = url.searchParams.get("status");
       const pausedFilter = url.searchParams.get("isPaused");
       const titleFilter = (url.searchParams.get("title") || "").toLowerCase();
-      let rows = [providerService];
+      const sourceRows = Array.isArray(options.providerServices)
+        ? clone(options.providerServices)
+        : [clone(providerService)];
+      let rows = [...sourceRows];
       if (statusFilter && statusFilter !== "all") {
         rows = rows.filter((item) => item.status === statusFilter);
       }
@@ -3098,21 +3236,27 @@ export async function installApiMocks(page, options = {}) {
       const page = Number(url.searchParams.get("page")) || 1;
       const limit = Number(url.searchParams.get("limit")) || 10;
       const totalPages = Math.max(Math.ceil(rows.length / limit), 1);
+      const computedCounts = {
+        all: sourceRows.length,
+        approved: sourceRows.filter(
+          (item) => item.status === "approved" && !item.isPaused,
+        ).length,
+        paused: sourceRows.filter((item) => item.isPaused).length,
+        draft: sourceRows.filter((item) => item.status === "draft").length,
+        pending: sourceRows.filter((item) => item.status === "pending").length,
+        rejected: sourceRows.filter((item) => item.status === "rejected").length,
+        archived: sourceRows.filter((item) => item.status === "archived").length,
+        ...(options.providerServiceCounts
+          ? clone(options.providerServiceCounts)
+          : {}),
+      };
       return json(route, {
         data: rows,
         page,
         limit,
         total: rows.length,
         totalPages,
-        counts: {
-          all: 1,
-          approved: 1,
-          paused: 0,
-          draft: 0,
-          pending: 0,
-          rejected: 0,
-          archived: 0,
-        },
+        counts: computedCounts,
         meta: { page, limit, total: rows.length, totalPages },
       });
     }
@@ -3483,8 +3627,27 @@ export async function installApiMocks(page, options = {}) {
       return json(route, { success: true });
     }
     if (path === "/payouts/provider/withdrawals") return routeList(route, []);
-    if (path === "/settings/provider") return json(route, settings);
-    if (path === "/settings/provider/security") return json(route, settings);
+    if (path === "/settings/provider" || path === "/settings/provider/security") {
+      if (options.failProviderSettings) {
+        return json(route, { message: "Settings unavailable" }, 500);
+      }
+      const override =
+        options.settings && typeof options.settings === "object"
+          ? clone(options.settings)
+          : {};
+      return json(route, {
+        ...settings,
+        ...override,
+        notificationPreferences: {
+          ...settings.notificationPreferences,
+          ...(override.notificationPreferences || {}),
+        },
+        payoutMethod: {
+          ...settings.payoutMethod,
+          ...(override.payoutMethod || {}),
+        },
+      });
+    }
     if (path === "/settings/provider/2fa/setup") {
       return json(route, {
         secret: "JBSWY3DPEHPK3PXP",
@@ -3501,11 +3664,18 @@ export async function installApiMocks(page, options = {}) {
     if (path === "/settings/provider/2fa/disable") {
       return json(route, { success: true });
     }
-    if (path === "/verification-requests/provider/profile") {
-      return json(route, { success: true, data: [] });
-    }
-    if (path === "/requests/provider/profile") {
-      return json(route, { success: true, data: [] });
+    if (
+      path === "/verification-requests/provider/profile" ||
+      path === "/requests/provider/profile"
+    ) {
+      if (options.failVerificationProfile) {
+        return json(route, { message: "Verification unavailable" }, 500);
+      }
+      const data =
+        options.verificationRequests !== undefined
+          ? clone(options.verificationRequests)
+          : clone(approvedVerificationRequests);
+      return json(route, { success: true, data });
     }
     if (path === "/user/onboarding" && method === "GET") {
       return json(route, {

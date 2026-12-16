@@ -34,7 +34,7 @@ function DocNav({ groups, activeId, onNavigate }) {
     <div className="space-y-5">
       {groups.map((group) => (
         <div key={group.id}>
-          <p className="px-3 font-mono text-[12px] uppercase tracking-[0.14em] text-ink-400">
+          <p className="px-3 font-sans text-xs font-semibold text-ink-500">
             {t(group.titleKey)}
           </p>
           <ul className="mt-1.5 space-y-0.5">
@@ -117,6 +117,18 @@ export default function ActionDocs({ config }) {
   const visibleKey = visibleSections.map((section) => section.id).join(",");
 
   useEffect(() => {
+    const hash = window.location.hash.replace(/^#/, "");
+    if (!hash) return;
+    if (!visibleSections.some((section) => section.id === hash)) return;
+    setActiveId(hash);
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(hash)?.scrollIntoView({ block: "start" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visibleKey]);
+
+  useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return undefined;
     const nodes = Array.from(
       document.querySelectorAll("[data-doc-section]"),
@@ -179,7 +191,7 @@ export default function ActionDocs({ config }) {
           </button>
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[12px] uppercase tracking-[0.1em] text-ink-500">
+        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 font-sans text-xs font-medium text-ink-500">
           <span>
             {t("docs.guideCount", "{count} guides", {
               count: allSections.length,
@@ -244,7 +256,7 @@ export default function ActionDocs({ config }) {
           onClick={() => setContentsOpen((open) => !open)}
           aria-expanded={contentsOpen}
           aria-controls={contentsId}
-          className="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-paper-line bg-white px-4 text-left text-[13px] font-medium text-ink-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+          className="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-ink-300 bg-white px-4 text-left text-[13px] font-medium text-ink-800 transition-colors hover:border-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
         >
           {t("docs.contents")}
           <ChevronDown
@@ -275,7 +287,7 @@ export default function ActionDocs({ config }) {
             aria-label={t("docs.navLabel")}
             className="sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto pe-2"
           >
-            <p className="mb-3 px-3 font-mono text-[12px] uppercase tracking-[0.14em] text-ink-400">
+            <p className="mb-3 px-3 font-sans text-xs font-semibold text-ink-500">
               {t("docs.contents")}
             </p>
             <DocNav groups={filteredGroups} activeId={activeId} />
@@ -350,7 +362,7 @@ export default function ActionDocs({ config }) {
                                       className="absolute bottom-0 start-[13px] top-7 w-px bg-paper-line"
                                     />
                                   )}
-                                  <span className="relative z-10 mt-0.5 flex h-[27px] w-[27px] shrink-0 items-center justify-center rounded-full border border-brand-300 bg-white font-mono text-[12px] font-medium text-brand-800">
+                                  <span className="relative z-10 mt-0.5 flex h-[27px] w-[27px] shrink-0 items-center justify-center rounded-full border border-brand-300 bg-white font-sans text-xs font-semibold tabular-nums text-brand-800">
                                     {String(index + 1).padStart(2, "0")}
                                   </span>
                                   <div className="min-w-0 pt-0.5">

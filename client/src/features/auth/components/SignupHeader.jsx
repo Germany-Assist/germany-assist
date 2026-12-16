@@ -21,12 +21,12 @@ const SignupHeader = () => {
         <ThemeToggle compact />
         <Link
           to="/signin"
-          className="shrink-0 whitespace-nowrap text-xs text-ink-500 no-underline transition-colors hover:text-ink-900 sm:text-sm"
+          className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-md px-1 text-xs text-ink-500 no-underline transition-colors hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 sm:text-sm"
         >
           <span className="hidden sm:inline">
             {t("auth.signupHeader.alreadyHave")}{" "}
           </span>
-          <b className="font-medium text-ink-900">
+          <b className="font-medium text-brand-800">
             {t("auth.signupHeader.signIn")} <span aria-hidden="true">→</span>
           </b>
         </Link>

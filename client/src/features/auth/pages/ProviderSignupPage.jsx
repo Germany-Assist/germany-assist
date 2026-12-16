@@ -51,10 +51,9 @@ const ProviderSignupPage = () => {
   };
 
   const getSidebarStep = () => {
-    if (currentStep === 1) return 2;
-    if (currentStep === 2) return 2.5;
-    if (currentStep === 3) return 3;
-    return 4;
+    if (currentStep === 1) return 1;
+    if (currentStep === 2) return 2;
+    return 3;
   };
 
   const submitProviderSignup = async (extraData = {}) => {
@@ -95,51 +94,23 @@ const ProviderSignupPage = () => {
         if (pImg instanceof File) {
           fd.set("profileImage", pImg);
           fd.delete("profileImageUrl");
+        } else if (typeof pImg === "string" && pImg.startsWith("http")) {
+          fd.set("profileImageUrl", pImg);
         }
-      }
-
-      ["idDocument", "proofOfResidence", "businessRegistration"].forEach(
-        (field) => {
-          if (mergedAdditionalData[field]) {
-            fd.set(field, mergedAdditionalData[field]);
-          }
-        },
-      );
-
-      if (
-        typeof mergedAdditionalData.about === "string" &&
-        mergedAdditionalData.about.trim()
+      } else if (
+        Object.prototype.hasOwnProperty.call(
+          mergedAdditionalData,
+          "profileImage",
+        )
       ) {
-        fd.set("about", mergedAdditionalData.about.trim());
+        fd.delete("profileImageUrl");
       }
 
-      if (mergedAdditionalData.categories?.length > 0) {
-        fd.set("categories", JSON.stringify(mergedAdditionalData.categories));
-
-        const categoryEntries = [];
-        let fileIndex = 0;
-
-        if (mergedAdditionalData.categoryUploads) {
-          Object.keys(mergedAdditionalData.categoryUploads).forEach((catId) => {
-            const files = mergedAdditionalData.categoryUploads[catId];
-            const fileArray = Array.isArray(files) ? files : [files];
-            const startIndex = fileIndex;
-
-            fileArray.forEach((file) => {
-              fd.append("categoryFiles", file);
-              fileIndex++;
-            });
-
-            categoryEntries.push({
-              categoryId: catId,
-              fileIndices: Array.from(
-                { length: fileArray.length },
-                (_, i) => startIndex + i,
-              ),
-            });
-          });
+      if (typeof mergedAdditionalData.about === "string") {
+        const about = mergedAdditionalData.about.trim().slice(0, 600);
+        if (about) {
+          fd.set("about", about);
         }
-        fd.set("categoryEntries", JSON.stringify(categoryEntries));
       }
 
       fd.set("role", "provider");
@@ -151,7 +122,7 @@ const ProviderSignupPage = () => {
           ? await signUpCompany(fd)
           : await signUpFreelancer(fd);
       if (result) {
-        setCurrentStep(4);
+        setCurrentStep(3);
         startResendCooldown(180);
       }
     } catch (err) {
@@ -188,6 +159,7 @@ const ProviderSignupPage = () => {
 
   return (
     <SignupLayout
+      variant="provider"
       currentSidebarStep={getSidebarStep()}
       sidebarOpen={sidebarOpen}
       setSidebarOpen={setSidebarOpen}
@@ -208,72 +180,12 @@ const ProviderSignupPage = () => {
       )}
 
       {currentStep === 2 && (
-        <div className="w-full max-w-[560px] px-4 sm:px-0">
-          <button
-            type="button"
-            onClick={() => setCurrentStep(1)}
-            className="flex items-center gap-1.5 bg-transparent border border-[rgb(var(--paper-line))] text-[rgb(var(--ink-500))] text-[0.79rem] min-h-11 py-1.5 px-3 rounded-lg cursor-pointer transition-all hover:border-[rgb(var(--ink-200))] hover:text-[rgb(var(--ink-900))] mb-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
-          >
-            <span aria-hidden="true">←</span> {t("common.back")}
-          </button>
-          {error && (
-            <div
-              role="alert"
-              className="flex items-start gap-2.5 p-3 rounded-xl bg-[rgb(var(--c-red-50))] border border-[rgb(var(--c-red-200))] text-[rgb(var(--c-red-800))] text-sm mb-4"
-            >
-              <span aria-hidden="true">⚠</span>
-              <span>{error}</span>
-            </div>
-          )}
-          <h1 className="text-[1.35rem] font-bold text-[rgb(var(--ink-900))] mb-1">
-            {t("auth.signup.almostTitle")}
-          </h1>
-          <p className="text-[0.83rem] text-[rgb(var(--ink-500))] mb-5 leading-relaxed">
-            {t("auth.signup.almostSubtitle")}
-          </p>
-          <div className="bg-[rgb(var(--paper-subtle))] border border-[rgb(var(--paper-line))] rounded-[13px] p-5 mb-4.5 text-center">
-            <div aria-hidden="true" className="text-[34px] mb-2.5">
-              📋
-            </div>
-            <h2 className="text-[0.95rem] font-semibold text-[rgb(var(--ink-900))] mb-1">
-              {t("auth.signup.addDetails")}
-            </h2>
-            <p className="text-[0.8rem] text-[rgb(var(--ink-500))] leading-relaxed mb-4">
-              {t("auth.signup.addDetailsBody")}
-            </p>
-            <div className="flex flex-col gap-2">
-              <button
-                type="button"
-                onClick={() => setCurrentStep(3)}
-                className="w-full min-h-11 py-3 rounded-[10px] bg-solid text-white font-semibold text-[0.9rem] cursor-pointer transition-all hover:bg-[rgb(var(--ink-700))] hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
-                style={{ boxShadow: "0 2px 10px rgb(var(--scrim) / 0.18)" }}
-              >
-                {t("auth.signup.addDetailsCta")} →
-              </button>
-              <button
-                type="button"
-                onClick={() => submitProviderSignup()}
-                disabled={isSubmitting}
-                className="w-full min-h-11 py-[11px] border border-[rgb(var(--paper-line))] rounded-[10px] bg-white text-[rgb(var(--ink-500))] text-[0.9rem] font-medium cursor-pointer transition-all hover:border-[rgb(var(--ink-200))] hover:text-[rgb(var(--ink-900))] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
-              >
-                {isSubmitting ? t("common.loading") : t("auth.signup.skip")}
-              </button>
-            </div>
-            <p className="text-[0.72rem] text-[rgb(var(--ink-400))] mt-3">
-              {t("auth.signup.providerDocsRequired")}
-            </p>
-          </div>
-        </div>
-      )}
-
-      {currentStep === 3 && (
         <AdditionalInfo
           role="provider"
-          subRole={subRole}
           initialData={additionalData}
           onBack={(data) => {
             if (data) setAdditionalData(data);
-            setCurrentStep(2);
+            setCurrentStep(1);
           }}
           onSkip={(data) => submitProviderSignup(data)}
           onComplete={(data) => submitProviderSignup(data)}
@@ -283,7 +195,7 @@ const ProviderSignupPage = () => {
         />
       )}
 
-      {currentStep === 4 && (
+      {currentStep === 3 && (
         <EmailVerification
           email={email}
           onVerify={handleVerify}

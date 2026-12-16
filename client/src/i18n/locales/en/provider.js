@@ -667,6 +667,13 @@ const messages = {
   "provider.events.publish": "Publish event",
   "provider.myServices.verifyToAdd": "Verify company to add services",
   "provider.myServices.verificationNotice": "Company accounts can create services after identity verification is approved. Freelancers are not affected.",
+  "provider.myServices.verifyCategoryToAdd": "Verify a category to add services",
+  "provider.myServices.categoryVerificationNotice":
+    "Verify a category to add services. Only approved categories can be listed.",
+  "provider.myServices.categoryPendingNotice":
+    "Your category verification is under review. You can add services once it is approved.",
+  "provider.myServices.categoryActionNotice":
+    "A reviewer needs an update on your verification. Check Verification Centre before adding a service.",
   "provider.myServices.priceLocked": "Price locked after purchase",
   "provider.verification.fileTooLargeNamed": "{name} is larger than 5 MB.",
   "provider.verification.selectedCount": "Documents ready to upload: {count}",
@@ -768,7 +775,7 @@ const messages = {
 
   // Verification
   "provider.verification.subtitle":
-    "The documents and statuses below come from your verification requests and manual reviews.",
+    "Upload your identity and category documents here. A reviewer checks each request manually.",
   "provider.verification.requested": "New document requested",
   "provider.verification.typeIdentity": "Identity verification",
   "provider.verification.typeCategory": "Category verification",
@@ -793,10 +800,10 @@ const messages = {
   "provider.verification.requestsOnRecord": "Requests on record: {count}",
   "provider.verification.requestsTitle": "Your verification requests",
   "provider.verification.requestsHint":
-    "Each entry shows the real status returned by the verification service.",
+    "Documents are reviewed manually. Each request shows its current status and any reviewer note.",
   "provider.verification.emptyTitle": "Nothing submitted yet",
   "provider.verification.emptyText":
-    "Once you upload an identity document it will appear here with its real review status.",
+    "Once you upload an identity document it will appear here with its current review status.",
   "provider.verification.formatsInfo":
     "Accepted formats: PDF, JPG or PNG · maximum 5 MB per file. You can upload up to 10 images and 10 documents per request.",
   "provider.verification.replacementTitle":
@@ -840,6 +847,40 @@ const messages = {
   "provider.verification.openDocument": "Open document",
   "provider.verification.replacementHint":
     "Upload the requested replacement in the form below.",
+  "provider.verification.identityCompanyHint":
+    "Company accounts: include your business registration alongside your ID document.",
+  "provider.verification.onboarding.startTitle":
+    "Start with identity verification",
+  "provider.verification.onboarding.startBody":
+    "Upload your ID document first. You can submit a category credential in the same visit — it will be reviewed after your identity is approved.",
+  "provider.verification.onboarding.startCta": "Start identity verification",
+  "provider.verification.onboarding.identityPendingTitle":
+    "Identity under review",
+  "provider.verification.onboarding.identityPendingBody":
+    "You can submit your category credential now. It will be reviewed after your identity is approved.",
+  "provider.verification.onboarding.identityPendingCta":
+    "Start category verification",
+  "provider.verification.onboarding.identityActionTitle":
+    "Your identity request needs an update",
+  "provider.verification.onboarding.identityActionBody":
+    "Check the reviewer note on your identity request and upload a replacement document below.",
+  "provider.verification.onboarding.identityApprovedTitle":
+    "Identity approved",
+  "provider.verification.onboarding.identityApprovedBody":
+    "Submit a category credential for the category you want to sell. Only approved categories can be listed.",
+  "provider.verification.onboarding.identityApprovedCta":
+    "Start category verification",
+  "provider.verification.onboarding.categoryPending":
+    "Category credential under review.",
+  "provider.verification.onboarding.categoryApprovedTitle": "Category approved",
+  "provider.verification.onboarding.categoryApprovedBody":
+    "Create your first service.",
+  "provider.verification.onboarding.categoryApprovedCta":
+    "Create your first service",
+  "provider.verification.onboarding.categoryActionTitle":
+    "Your category request needs an update",
+  "provider.verification.onboarding.categoryActionBody":
+    "Check the reviewer note on your category request and upload a replacement document below.",
 
   // Settings
   "provider.settings.account": "Account & Security",
@@ -974,16 +1015,37 @@ const messages = {
     "Send the support team the page and what you were trying to do; the report includes the current URL.",
   "provider.docs.help.label": "Report a problem",
 
+  "provider.docs.gettingStarted.title": "Getting started",
+  "provider.docs.gettingStarted.summary":
+    "Five steps from sign-up to your first live service.",
+  "provider.docs.gettingStarted.s1Title": "Confirm your email",
+  "provider.docs.gettingStarted.s1Text":
+    "If your email is not confirmed yet, resend the verification email from Getting started. The resend button becomes available again after a 180-second cooldown.",
+  "provider.docs.gettingStarted.s2Title": "Complete your public profile",
+  "provider.docs.gettingStarted.s2Text":
+    "Add a photo and a bio of 10–600 characters. Only the owner account can edit the profile; team representatives see it read-only. You can also add these details later from Profile.",
+  "provider.docs.gettingStarted.s3Title": "Verify your identity",
+  "provider.docs.gettingStarted.s3Text":
+    "In Verification Centre, upload PDF, JPG or PNG files up to 5 MB each, with up to 10 files per request. Company accounts include their business registration alongside the ID document. A reviewer checks each request manually; the current status and any reviewer note appear in Verification Centre. Your identity must be approved before a category credential can be approved.",
+  "provider.docs.gettingStarted.s4Title": "Verify a category credential",
+  "provider.docs.gettingStarted.s4Text":
+    "Choose the category you want to sell and an accepted credential. Only approved categories can be listed. Matching badges are awarded automatically when a credential is approved. You can submit your identity and category requests in the same visit.",
+  "provider.docs.gettingStarted.s5Title": "Publish your first service",
+  "provider.docs.gettingStarted.s5Text":
+    "Once your identity and category are approved, create a service and submit it for review. Its status appears in My Services. A live, approved listing completes setup.",
+  "provider.docs.gettingStarted.note":
+    "Recommended tasks that are not required to finish setup: add payout details in Settings → Payment & billing (withdrawals are paid by manual bank transfer once your balance reaches the €50 minimum), turn on two-factor authentication in Settings, and invite your team if you own a company or school account. Verification is reviewed manually; there is no fixed review time.",
+
   "provider.docs.dashboard.title": "Start from your dashboard",
   "provider.docs.dashboard.summary":
     "The home screen turns orders, listings and balance into the next thing to do.",
   "provider.docs.dashboard.s1Title": "Read Action needed.",
   "provider.docs.dashboard.s1Text":
-    "Pending acceptances, active orders and open disputes appear first. Select an order row to open it, or use the dispute link to review cases under review.",
+    "New providers see a setup card with their next step and a link to the setup guide. Pending acceptances, active orders and open disputes appear under Action needed. Select an order row to open it, or use the dispute link to review cases under review.",
   "provider.docs.dashboard.s2Title": "Check the overview cards.",
   "provider.docs.dashboard.s2Text": "Owners and team members with finance access see available balance, protected payments and monthly revenue. Operations-only team members see active orders, orders to accept and listing counts instead.",
   "provider.docs.dashboard.s3Title": "Use the page actions.",
-  "provider.docs.dashboard.s3Text": "Add a service from the dashboard header, open your services and events from their sections, or open Finance from the sidebar when your role has finance access.",
+  "provider.docs.dashboard.s3Text": "Open your services and events from their sections, or open Finance from the sidebar when your role has finance access. Add service appears when your identity and category are approved; until then, the dashboard shows your next step instead.",
   "provider.docs.dashboard.note":
     "The Verification Centre badge appears when a document or category needs attention.",
 
@@ -992,13 +1054,13 @@ const messages = {
     "Identity and category documents unlock the verified badge and the categories you can sell.",
   "provider.docs.verification.s1Title": "Choose the type.",
   "provider.docs.verification.s1Text":
-    "In Verification Centre, submit identity documents or a category credential as PDF, JPG or PNG under 5 MB.",
+    "In Verification Centre, the callout at the top shows your next verification step. Upload identity documents, or choose a category and an accepted credential, as PDF, JPG or PNG up to 5 MB each. Each request accepts up to 10 files, and company accounts include their business registration alongside the ID document.",
   "provider.docs.verification.s2Title": "Pick the credential.",
   "provider.docs.verification.s2Text":
-    "You can submit a category request before your identity is approved — both can be sent together. For a category, choose the credential you are submitting. An admin approves your identity request before the category, so the category waits in review. Every category request is a main category; there is no secondary category.",
+    "You can submit a category request before your identity is approved — both can be sent in the same visit. For a category, choose the category and the credential you are submitting. A reviewer approves your identity request before the category, so the category waits in review. Every category request is a main category; there is no secondary category.",
   "provider.docs.verification.s3Title": "Submit and track.",
   "provider.docs.verification.s3Text":
-    "Submit for review. While a request is pending or approved it cannot be submitted again; after rejection, Submit again pre-fills a fresh request for that exact credential, and when a reviewer requests a new document, Upload replacement updates that credential request. An approved verification shows an approved summary instead of an enabled resubmission form. Each credential appears with its own status, documents and reviewer note; earlier requests stay in the Earlier requests disclosure.",
+    "Submit for review. While a request is pending or approved it cannot be submitted again; after rejection, Submit again pre-fills a fresh request for that exact credential, and when a reviewer requests a new document, Upload replacement updates that credential request. An approved verification shows an approved summary instead of an enabled resubmission form. Each credential appears with its own status, documents and reviewer note; earlier requests remain under Earlier requests.",
   "provider.docs.verification.note":
     "Badges are awarded automatically when the matching credential is approved; you cannot request a badge separately.",
 
@@ -1093,7 +1155,7 @@ const messages = {
   "provider.docs.profile.s2Title": "Complete the legal entity.",
   "provider.docs.profile.s2Text": "Add business email and phone, then complete the private legal details: registered legal name, registration number, VAT ID and registered address. Business email and phone are private and are not shown on the public profile. The business email is separate from your login email; only the owner account can save changes.",
   "provider.docs.profile.s3Title": "Preview, share and check setup.",
-  "provider.docs.profile.s3Text": "Use View public profile, Share profile or Copy link to preview and share your public page. Profile setup shows a 5-part progress count and links to what is still missing. Team representatives see the same profile with a read-only notice and no Edit action.",
+  "provider.docs.profile.s3Text": "Use View public profile, Share profile or Copy link to preview and share your public page. Profile links to Getting started, the single setup guide for your progress and remaining steps. Team representatives see the same profile with a read-only notice and no Edit action.",
   "provider.docs.profile.note": "Private legal details are never shown on your public profile. The timezone is shared with Settings → Language & Region; saving it on either page updates both. Login email, password, two-factor authentication and notifications are managed in Settings, not on Profile. The Services tab was removed — manage listings from My Services.",
 
   "provider.docs.settings.title": "Secure and configure your account",
@@ -1855,6 +1917,131 @@ const messages = {
   "provider.orders.filterAria": "Filter orders",
   "provider.myServices.filterAria": "Filter services",
   "provider.workspace.filterAria": "Filter participants",
+
+  // Provider onboarding
+  "provider.onboarding.title": "Getting started",
+  "provider.onboarding.subtitle":
+    "Five steps from sign-up to your first live service. Progress is based on your account, verification and listings.",
+  "provider.onboarding.cardTitle": "Get your services live",
+  "provider.onboarding.eyebrow": "Provider setup",
+  "provider.onboarding.progress": "{done} of {total} complete",
+  "provider.onboarding.progressAria": "Setup progress",
+  "provider.onboarding.nextStep": "Next step",
+  "provider.onboarding.viewGuide": "View setup guide",
+  "provider.onboarding.dismiss": "Hide for now",
+  "provider.onboarding.dismissAria": "Hide setup guide from dashboard",
+  "provider.onboarding.openGuide": "Open setup guide",
+  "provider.onboarding.viewStatus": "View status",
+  "provider.onboarding.loading": "Loading your setup progress…",
+  "provider.onboarding.errorTitle": "Could not load your setup progress",
+  "provider.onboarding.errorBody": "Check your connection and try again.",
+  "provider.onboarding.allWaiting":
+    "Everything is submitted. We'll update this page as reviews finish.",
+  "provider.onboarding.completeTitle": "Your first service is live",
+  "provider.onboarding.completeBody":
+    "You can keep managing listings, orders and payouts from the dashboard.",
+  "provider.onboarding.optionalTitle": "Before your first payout",
+  "provider.onboarding.optionalHint":
+    "Recommended, not required to finish setup.",
+  "provider.onboarding.optional.recommended": "Recommended",
+  "provider.onboarding.status.done": "Done",
+  "provider.onboarding.status.todo": "To do",
+  "provider.onboarding.status.waiting": "Under review",
+  "provider.onboarding.status.actionNeeded": "Action needed",
+  "provider.onboarding.status.locked": "Not available yet",
+  "provider.onboarding.reviewerNote": "Reviewer note: {note}",
+  "provider.onboarding.email.title": "Confirm your email",
+  "provider.onboarding.email.why":
+    "We send order updates, verification decisions and payout notices to {email}.",
+  "provider.onboarding.email.cta": "Resend verification email",
+  "provider.onboarding.email.sending": "Sending…",
+  "provider.onboarding.email.sent":
+    "If {email} still needs verification, a new email is on its way.",
+  "provider.onboarding.email.cooldown": "Resend in {time}",
+  "provider.onboarding.email.error":
+    "Could not send a new verification email. Try again.",
+  "provider.onboarding.profile.title": "Complete your public profile",
+  "provider.onboarding.profile.why":
+    "Add a photo and a short bio (10–600 characters) so clients know who they are booking.",
+  "provider.onboarding.profile.cta": "Edit profile",
+  "provider.onboarding.identity.title": "Verify your identity",
+  "provider.onboarding.identity.whyCompany":
+    "Upload an ID document and business registration. Company accounts cannot create services until identity verification is approved.",
+  "provider.onboarding.identity.whyFreelancer":
+    "Upload an ID document. Your identity must be approved before a category credential can be approved.",
+  "provider.onboarding.identity.cta": "Open Verification Centre",
+  "provider.onboarding.identity.waiting":
+    "Your identity documents are under review.",
+  "provider.onboarding.identity.actionRequested":
+    "A reviewer asked for a new document.",
+  "provider.onboarding.identity.rejected":
+    "Identity verification was declined. Check the reviewer note and submit again.",
+  "provider.onboarding.identity.done": "Identity verified",
+  "provider.onboarding.category.title": "Verify a category credential",
+  "provider.onboarding.category.why":
+    "Each category has accepted credentials and badges. Only an approved category can be listed.",
+  "provider.onboarding.category.cta": "Submit a category credential",
+  "provider.onboarding.category.waiting":
+    "Your category credential is under review.",
+  "provider.onboarding.category.waitingIdentity":
+    "Your credential will be reviewed after your identity is approved.",
+  "provider.onboarding.category.actionRequested":
+    "A reviewer asked for a new document.",
+  "provider.onboarding.category.rejected":
+    "Category verification was declined. Check the reviewer note and submit again.",
+  "provider.onboarding.category.done": "Category approved",
+  "provider.onboarding.service.title": "Publish your first service",
+  "provider.onboarding.service.why":
+    "Describe what you offer, set your price and submit it for review.",
+  "provider.onboarding.service.cta": "Create a service",
+  "provider.onboarding.service.draftCta": "Finish your draft service",
+  "provider.onboarding.service.waiting": "Your service is under review.",
+  "provider.onboarding.service.rejected":
+    "Your service needs changes before it can go live.",
+  "provider.onboarding.service.rejectedCta": "Open My Services",
+  "provider.onboarding.service.locked":
+    "Available after your identity and category are approved.",
+  "provider.onboarding.service.done": "Your first service is live",
+  "provider.onboarding.service.error":
+    "We could not load your services. Check your connection and try again.",
+  "provider.onboarding.how.title": "How verification works",
+  "provider.onboarding.how.step1Title": "Submit documents",
+  "provider.onboarding.how.step1Text":
+    "Use Verification Centre to upload identity and category documents as PDF, JPG or PNG, up to 5 MB each.",
+  "provider.onboarding.how.step2Title": "Manual review",
+  "provider.onboarding.how.step2Text":
+    "A reviewer checks each request. Verification Centre shows the current status and any reviewer note.",
+  "provider.onboarding.how.step3Title": "Order of approval",
+  "provider.onboarding.how.step3Text":
+    "Your identity is approved before a category credential. You can submit both in the same visit, and only approved categories can be listed.",
+  "provider.onboarding.payout.title": "Add payout details",
+  "provider.onboarding.payout.why":
+    "Save the bank account for payouts. Withdrawals are paid by manual bank transfer once your available balance reaches €50.",
+  "provider.onboarding.payout.cta": "Open Payment & billing",
+  "provider.onboarding.security.title": "Turn on two-factor authentication",
+  "provider.onboarding.security.why":
+    "Adds a six-digit code from your authenticator app when you sign in.",
+  "provider.onboarding.security.cta": "Open Settings",
+  "provider.onboarding.team.title": "Invite your team",
+  "provider.onboarding.team.why":
+    "Add staff who can manage services, orders and messages for your organisation.",
+  "provider.onboarding.team.cta": "Open Team",
+  "provider.onboarding.rep.title": "Setup is managed by the account owner",
+  "provider.onboarding.rep.body":
+    "You are signed in as a team representative. The owner account completes profile, verification and payout setup.",
+  "provider.onboarding.rep.cta": "Back to dashboard",
+  "provider.onboarding.blocked.title":
+    "Verify a category before creating a service",
+  "provider.onboarding.blocked.identity":
+    "Identity verification must be approved before services can be created.",
+  "provider.onboarding.blocked.categoryTodo":
+    "You need an approved identity and a verified category credential before a service can be listed.",
+  "provider.onboarding.blocked.categoryPending":
+    "Your verification is under review. You can create a service once your identity and category are approved.",
+  "provider.onboarding.blocked.categoryAction":
+    "A reviewer needs an update on your verification. Check Verification Centre before creating a service.",
+  "provider.onboarding.blocked.openVerification": "Open Verification Centre",
+  "provider.onboarding.blocked.backToServices": "Back to services",
 };
 
 export default messages;

@@ -15,6 +15,8 @@ const messages = {
   "auth.progress.label": "Signup progress",
   "auth.progress.open": "Open signup progress menu",
   "auth.progress.close": "Close signup progress menu",
+  "auth.progress.stepOf": "Step {current} of {total}",
+  "auth.progress.mobileLabel": "Step {current} of {total}: {label}",
 
   // Sign-up sidebar
   "auth.sidebar.title": "Create your account",
@@ -28,9 +30,35 @@ const messages = {
   "auth.sidebar.additionalInfoSub": "Location & documents (optional)",
   "auth.sidebar.verification": "Verification",
   "auth.sidebar.verificationSub": "Confirm your email",
-  "auth.sidebar.escrow": "Escrow-protected transactions",
-  "auth.sidebar.verifiedProviders": "Verified providers only",
+  "auth.sidebar.escrow": "Payment protected until delivery is confirmed",
+  "auth.sidebar.verifiedProviders": "Manual review of verification documents",
   "auth.sidebar.freeRegistration": "Free individual registration",
+
+  // Provider signup flow
+  "auth.providerSignup.steps.accountTitle": "Account details",
+  "auth.providerSignup.steps.accountSub": "Name, contact and password",
+  "auth.providerSignup.steps.profileTitle": "Public profile",
+  "auth.providerSignup.steps.profileSub": "Photo and bio (optional)",
+  "auth.providerSignup.steps.emailTitle": "Verify email",
+  "auth.providerSignup.steps.emailSub": "Confirm your email address",
+  "auth.providerSignup.subtitle": "Three steps to create your provider account.",
+  "auth.providerSignup.trustProtection":
+    "Payment protected until delivery is confirmed",
+  "auth.providerSignup.trustReview":
+    "Manual review of verification documents",
+  "auth.providerSignup.trustFree": "Free to create a provider account",
+  "auth.providerSignup.profileTitle": "Your public profile",
+  "auth.providerSignup.profileSubtitle":
+    "Add a photo and a short description for clients. You can also add these later from your profile.",
+  "auth.providerSignup.profileNote":
+    "Identity and category documents are uploaded later in Verification Centre. You'll need an approved identity and category credential before a service can go live.",
+  "auth.providerSignup.skipProfile": "Create account without profile details",
+  "auth.providerSignup.submitProfile": "Create account with these details",
+  "auth.providerSignup.aboutLabel": "About",
+  "auth.providerSignup.aboutHint": "(optional, 10–600 characters)",
+  "auth.providerSignup.aboutMin": "Add at least 10 characters",
+  "auth.providerSignup.aboutPlaceholder":
+    "Share your experience and qualifications…",
 
   // Sign-in left marketing panel
   "auth.marketing.badge": "Everything in one place",
@@ -87,10 +115,10 @@ const messages = {
     "Step-by-step guidance for visa applications, language courses, certificate recognition, and everything you need to settle in Germany.",
   "auth.quick.freelancerRole": "Service Provider - Freelancer",
   "auth.quick.freelancerRoleDesc":
-    "Earn verified professional badges, reach thousands of motivated candidates, and grow your solo practice on the platform.",
+    "Earn verified badges when your credentials are approved, and grow your independent practice on the platform.",
   "auth.quick.companyRole": "Service Provider - Company",
   "auth.quick.companyRoleDesc":
-    "Register your organisation or language school, upload your credentials, invite your team from the Team page, and connect with clients looking for certified agencies and schools.",
+    "Register your organisation or language school, invite your team from the Team page, and connect with clients looking for language schools and agencies.",
   "auth.quick.tagVisa": "Visa Help",
   "auth.quick.tagLanguage": "Language Course",
   "auth.quick.tagRecognition": "Recognition",
@@ -115,7 +143,7 @@ const messages = {
     "Job seekers, students, scholarship applicants, and anyone planning to relocate to Germany. Access verified job listings, scholarships, language courses, visa services, and full relocation guidance — completely free.",
   "auth.role.providerTitle": "Service Provider",
   "auth.role.providerDesc":
-    "Language schools, career coaches, translators, visa consultants, certificate recognition experts, and relocation specialists. Earn verified professional badges and reach thousands of motivated international candidates.",
+    "Language schools, career coaches, translators, visa consultants, certificate recognition experts, and relocation specialists. Get verified badges when your credentials are approved, and connect with clients looking for support in Germany.",
   "auth.role.tagJobSeeker": "Job Seeker",
   "auth.role.tagStudent": "Student",
   "auth.role.tagScholarship": "Scholarship",
@@ -141,7 +169,7 @@ const messages = {
   "auth.role.guide.benefitBrowse":
     "Browse verified jobs, scholarships, and university programs",
   "auth.role.guide.benefitEscrow":
-    "All transactions escrow-protected — pay only when satisfied",
+    "Payments protected until delivery is confirmed",
   "auth.role.guide.benefitSteps":
     "Step-by-step relocation guidance from application to arrival",
   "auth.role.guide.benefitConnect":
@@ -150,19 +178,19 @@ const messages = {
     "Track your progress on your personal dashboard",
   "auth.role.guide.providerTitle": "Service Provider Guide",
   "auth.role.guide.providerDesc":
-    "For language schools, coaches, translators, visa consultants, relocation specialists, and recruiters. Reach thousands of verified candidates.",
+    "For language schools, coaches, translators, visa consultants, relocation specialists, and recruiters. Connect with clients looking for support in Germany.",
   "auth.role.guide.benefitBadges":
     "Earn verified badges: Certified Teacher, Sworn Translator, Licensed Agency...",
   "auth.role.guide.benefitMarket":
     "Market access across Germany and Arab-speaking countries",
   "auth.role.guide.benefitFee":
-    "20% transaction fee only when you earn — no upfront costs",
+    "20% platform fee only when an order is released — no upfront costs",
   "auth.role.guide.benefitVisibility":
-    "Premium visibility features to stand out in search",
+    "Showcase your services to clients looking for relocation support",
   "auth.role.guide.benefitClients":
-    "Direct, platform-mediated connections with verified clients",
+    "Direct, platform-mediated connections with clients",
   "auth.role.guide.benefitAnalytics":
-    "Performance analytics and dedicated provider support",
+    "Manage your services, orders and messages from one dashboard",
 
   // Guide modal
   "auth.guide.gotIt": "Got it — Let's go!",
@@ -224,40 +252,40 @@ const messages = {
   "auth.additional.stepCategories": "Categories",
   "auth.additional.profileTitle": "Profile setup",
   "auth.additional.profileProviderDesc":
-    "Add a photo and description so clients can learn more about you. These details are optional at sign-up.",
+    "Add a photo and description so clients can learn more about you. You can also add these later in your profile.",
   "auth.additional.profileIndividualDesc":
     "Upload a profile photo and, if you like, your ID to activate your account.",
   "auth.additional.aboutLabel": "About",
-  "auth.additional.aboutHint": "(optional, 80–600 characters recommended)",
+  "auth.additional.aboutHint": "(optional, 10–600 characters)",
   "auth.additional.aboutPlaceholder":
     "Share your experience and qualifications…",
-  "auth.additional.aboutMin": "Minimum 80 characters recommended",
+  "auth.additional.aboutMin": "Add at least 10 characters",
   "auth.additional.categoryTitle": "Your category",
   "auth.additional.categoryDesc":
-    "Select the service(s) you offer. We'll show you which credentials to upload to earn verified badges.",
+    "Select the services you offer. We'll show you which credentials to upload to earn verified badges.",
   "auth.additional.identityTitle": "Identity verification",
   "auth.additional.identityDesc":
-    "An ID document is required before a provider profile can be published. Documents are reviewed securely by our team and never shared publicly.",
+    "Verification documents are uploaded later in Verification Centre. They are reviewed manually and never shared publicly.",
   "auth.additional.identityDescFreelancer":
-    "Documents are optional for freelancer accounts — upload them now or later from your dashboard. They are reviewed securely by our team and never shared publicly.",
+    "Verification documents are uploaded later in Verification Centre. Freelancer accounts also need an approved category credential before a service can go live.",
   "auth.additional.idTitle": "Passport or national ID",
   "auth.additional.idOptionalDesc":
     "Optional — upload a clear scan or photo (PDF, JPG or PNG). It speeds up verification and is never shared publicly.",
   "auth.additional.idRequiredDesc":
-    "Required before your provider profile can be published. Upload a clear photo or scan — PDF, JPG or PNG.",
+    "Upload a clear scan or photo — PDF, JPG or PNG.",
   "auth.additional.proofTitle": "Proof of residence",
   "auth.additional.proofDesc":
     "Optional — a utility bill or official document from the last 3 months (PDF, JPG or PNG).",
   "auth.additional.businessTitle": "Business registration",
   "auth.additional.businessDescCompany":
-    "Required for company accounts — upload your Gewerbeanmeldung or equivalent registration document.",
+    "Upload your Gewerbeanmeldung or equivalent registration document alongside your ID in Verification Centre.",
   "auth.additional.submit": "Submit & continue",
   "auth.additional.next": "Next step",
 
   // Email verification status list
   "auth.verify.accountCreated": "Account created successfully",
   "auth.verify.emailPending": "Email verification pending",
-  "auth.verify.escrowReady": "Escrow protection ready on activation",
+  "auth.verify.escrowReady": "Next: sign in to finish setup",
 
   // Profile image upload
   "auth.profile.label": "Profile photo",
@@ -268,7 +296,8 @@ const messages = {
   "auth.profile.current": "Current image",
   "auth.profile.remove": "Remove profile photo",
   "auth.profile.upload": "Click to upload your photo",
-  "auth.profile.specs": "JPG or PNG — square (1:1) — min 400×400px — max 2MB",
+  "auth.profile.specs": "JPG or PNG — square (1:1) — min 400×400px — max 5MB",
+  "auth.profile.tooLarge": "Image must be smaller than 5 MB.",
 
   // File upload
   "auth.file.tooLarge": "File size must be less than 2MB.",
@@ -347,7 +376,7 @@ const messages = {
   "auth.terms.andConnector": "and the",
   "auth.terms.privacyLabel": "Privacy Policy",
   "auth.terms.suffix":
-    ", including the Internal Communication Only policy and escrow transaction rules.",
+    ", including the Internal Communication Only policy and payment protection rules.",
   "auth.signup.termsRequired": "You must agree to the Terms and Privacy Policy",
   "auth.signup.completePreviousStep":
     "Please complete the previous step first.",

@@ -2,6 +2,111 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "provider-onboarding-setup-guide-and-simplified-signup",
+      "date": "2026-12-16",
+      "type": "feature",
+      "title": "Service providers get a five-step setup guide and a simpler sign-up",
+      "summary": "New providers can see exactly what is done, what is under review and what to do next, while provider sign-up collects only account and profile details and leaves verification to Verification Centre.",
+      "highlights": [
+        "New providers see a setup card on the dashboard and a Getting started page with five steps based on real account, verification and listing data: confirm email, complete the public profile, verify identity, verify a category credential and publish the first approved service.",
+        "Dashboard, My Services and the service editor stop offering Add service while identity or category verification is missing and instead name the missing prerequisite and link to Verification Centre or the setup guide; service teams do not see the owner guide or setup tasks.",
+        "Verification Centre explains the approval order at the top of the page, shows whether identity is pending, needs an update or is approved, and points to the next verification action without promising review times.",
+        "Provider sign-up is now three clear steps (account details, optional public profile, verify email) with no document or category upload, no interstitial and no leftover escrow wording; profile photo validation accepts files up to 5 MB.",
+        "The mobile sign-up progress drawer is inert when closed, traps focus and restores it on close, and the provider guide now includes a Getting started section in English, German and Arabic."
+      ],
+      "where": [
+        {
+          "label": "Dashboard",
+          "to": "/dashboard"
+        },
+        {
+          "label": "Getting started",
+          "to": "/dashboard/getting-started"
+        },
+        {
+          "label": "Provider sign up",
+          "to": "/signup/provider"
+        },
+        {
+          "label": "Verification Centre",
+          "to": "/dashboard/verification"
+        },
+        {
+          "label": "My services",
+          "to": "/dashboard/services"
+        },
+        {
+          "label": "New service",
+          "to": "/dashboard/services/new"
+        },
+        {
+          "label": "Profile",
+          "to": "/dashboard/profile"
+        },
+        {
+          "label": "Provider guide",
+          "to": "/dashboard/guide"
+        }
+      ],
+      "actors": [
+        "guest",
+        "service_provider_root",
+        "service_provider_rep"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Provider sign-up page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/auth/pages/ProviderSignupPage.jsx"
+        },
+        {
+          "label": "Public profile sign-up step",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/auth/components/AdditionalInfo.jsx"
+        },
+        {
+          "label": "Sign-up progress shell",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/auth/components/SignupLayout.jsx"
+        },
+        {
+          "label": "Onboarding state builder",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/providerOnboarding.js"
+        },
+        {
+          "label": "Getting started page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/GettingStarted.jsx"
+        },
+        {
+          "label": "Provider dashboard",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/Dashboard.jsx"
+        },
+        {
+          "label": "Verification Centre",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/VerificationCentre.jsx"
+        },
+        {
+          "label": "Service creation preconditions",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/service/creation/ServiceWizard.jsx"
+        },
+        {
+          "label": "Provider guide configuration",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/documentation/providerDocs.js"
+        },
+        {
+          "label": "Provider copy in English",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/i18n/locales/en/provider.js"
+        },
+        {
+          "label": "Auth copy in English",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/i18n/locales/en/auth.js"
+        }
+      ]
+    },
+    {
       "id": "service-profile-role-honesty-and-booking-trust",
       "date": "2026-12-16",
       "type": "improvement",

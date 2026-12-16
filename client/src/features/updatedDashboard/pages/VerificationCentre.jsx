@@ -15,11 +15,13 @@ import {
 } from "lucide-react";
 import {
   downloadVerificationAsset,
+  getMyProviderProfile,
   getVerificationMeta,
   getVerificationProfile,
   submitVerification,
   updateVerification,
 } from "../../../api/providerPortalApi";
+import { getAllServices } from "../../../api/serviceProviderApis";
 import { useMeta } from "../../../contexts/MetadataContext";
 import { useT } from "../../../i18n";
 import { downloadBlob } from "../../../utils/downloadBlob";
@@ -37,7 +39,12 @@ import {
   errorText,
   useFieldProps,
   C,
+  TYPE_SCALE,
 } from "../ui";
+import {
+  deriveProviderEligibility,
+  summarizeCategoryRequests,
+} from "../providerOnboarding";
 
 const STATUS = {
   approved: {
@@ -236,6 +243,9 @@ export default function VerificationCentre() {
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [provider, setProvider] = useState(null);
+  const [servicesData, setServicesData] = useState(null);
+  const [servicesLoaded, setServicesLoaded] = useState(false);
   const [form, setForm] = useState({
     type: "identity",
     relatedId: "",
@@ -253,16 +263,29 @@ export default function VerificationCentre() {
     setLoading(true);
     setError("");
     try {
-      const [profileResult, metaResult] = await Promise.allSettled([
-        getVerificationProfile(),
-        getVerificationMeta(),
-      ]);
+      const [profileResult, metaResult, providerResult, servicesResult] =
+        await Promise.allSettled([
+          getVerificationProfile(),
+          getVerificationMeta(),
+          getMyProviderProfile(),
+          getAllServices({ limit: 1, page: 1 }),
+        ]);
       if (requestId !== loadRequestRef.current) return;
       if (profileResult.status === "rejected") {
         throw profileResult.reason;
       }
       const data = profileResult.value;
       setRequests(Array.isArray(data?.data) ? data.data : []);
+      setProvider(
+        providerResult.status === "fulfilled" ? providerResult.value || null : null,
+      );
+      if (servicesResult.status === "fulfilled") {
+        setServicesData(servicesResult.value || null);
+        setServicesLoaded(true);
+      } else {
+        setServicesData(null);
+        setServicesLoaded(false);
+      }
       if (metaResult.status === "fulfilled") {
         setVerificationMeta(normalizeVerificationMeta(metaResult.value));
       }
@@ -287,6 +310,28 @@ export default function VerificationCentre() {
     () => latest.find((request) => request.type === "identity") || null,
     [latest],
   );
+  const eligibility = useMemo(
+    () => deriveProviderEligibility({ provider, verificationRequests: requests }),
+    [provider, requests],
+  );
+  const categorySummary = useMemo(
+    () => summarizeCategoryRequests(requests),
+    [requests],
+  );
+  const hasLiveService = useMemo(() => {
+    if (!servicesLoaded || !servicesData) return false;
+    const counts = servicesData?.counts || {};
+    const rows = Array.isArray(servicesData?.data)
+      ? servicesData.data
+      : Array.isArray(servicesData)
+        ? servicesData
+        : [];
+    return (
+      (Number(counts.approved) || 0) > 0 ||
+      (Number(counts.paused) || 0) > 0 ||
+      rows.some((service) => service?.status === "approved")
+    );
+  }, [servicesData, servicesLoaded]);
   const identityCanSubmit =
     !latestIdentity || String(latestIdentity.status || "") !== "approved";
   const categoryCanSubmit = useMemo(() => {
@@ -524,6 +569,40 @@ export default function VerificationCentre() {
         : metaCredentialKeys
       : [];
 
+  const scrollToUploadSection = useCallback(({ focus = false } = {}) => {
+    window.setTimeout(() => {
+      const section = document.getElementById("verification-upload");
+      if (!section) return;
+      const prefersReducedMotion =
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      section.scrollIntoView({
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+        block: "start",
+      });
+      if (!focus) return;
+      const focusTarget =
+        section.querySelector("select, input, button, [tabindex]") || section;
+      focusTarget?.focus?.({ preventScroll: true });
+    }, 0);
+  }, []);
+
+  const openForm = useCallback(
+    (type) => {
+      setFormError("");
+      setSuccessMessage("");
+      setForm({
+        type: type === "category" ? "category" : "identity",
+        relatedId: "",
+        credentialKey: "",
+        files: [],
+      });
+      setFileKey((value) => value + 1);
+      scrollToUploadSection({ focus: true });
+    },
+    [scrollToUploadSection],
+  );
+
   const reselectRequest = (request) => {
     setFormError("");
     setSuccessMessage("");
@@ -534,12 +613,115 @@ export default function VerificationCentre() {
       files: [],
     });
     setFileKey((value) => value + 1);
-    window.setTimeout(() => {
-      document
-        .getElementById("verification-upload")
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 0);
+    scrollToUploadSection();
   };
+
+  const onboardingCallout = useMemo(() => {
+    if (loading || error || !servicesLoaded || hasLiveService) return null;
+
+    const latestId = eligibility.latestIdentity;
+    const latestIdStatus = String(latestId?.status || "");
+    const categoryCount = categorySummary.requests.length;
+    const categoryState = categorySummary.state;
+    const identityApproved = eligibility.identityApproved;
+
+    if (requests.length === 0) {
+      return {
+        icon: ShieldCheck,
+        tone: C.blue,
+        title: t("provider.verification.onboarding.startTitle"),
+        body: t("provider.verification.onboarding.startBody"),
+        action: {
+          label: t("provider.verification.onboarding.startCta"),
+          onClick: () => openForm("identity"),
+        },
+      };
+    }
+
+    if (latestIdStatus === "pending" && categoryCount === 0) {
+      return {
+        icon: Clock,
+        tone: C.blue,
+        title: t("provider.verification.onboarding.identityPendingTitle"),
+        body: t("provider.verification.onboarding.identityPendingBody"),
+        action: {
+          label: t("provider.verification.onboarding.identityPendingCta"),
+          onClick: () => openForm("category"),
+        },
+      };
+    }
+
+    if (latestIdStatus === "adminRequest" || latestIdStatus === "rejected") {
+      const note = String(latestId?.adminNote || "").trim();
+      return {
+        icon: AlertCircle,
+        tone: C.warn,
+        title: t("provider.verification.onboarding.identityActionTitle"),
+        body: t("provider.verification.onboarding.identityActionBody"),
+        note: note
+          ? t("provider.onboarding.reviewerNote", { note })
+          : "",
+      };
+    }
+
+    if (!identityApproved) return null;
+
+    const hasApprovedCategory = eligibility.approvedCategories.length > 0;
+    if (!hasApprovedCategory) {
+      if (categoryState === "pending" || categoryState === "mixed") {
+        return {
+          icon: Clock,
+          tone: C.blue,
+          title: t("provider.verification.onboarding.identityApprovedTitle"),
+          body: t("provider.verification.onboarding.categoryPending"),
+        };
+      }
+      if (categoryState === "action_needed") {
+        const note = String(categorySummary.note || "").trim();
+        return {
+          icon: AlertCircle,
+          tone: C.warn,
+          title: t("provider.verification.onboarding.categoryActionTitle"),
+          body: t("provider.verification.onboarding.categoryActionBody"),
+          note: note
+            ? t("provider.onboarding.reviewerNote", { note })
+            : "",
+        };
+      }
+      return {
+        icon: ShieldCheck,
+        tone: C.blue,
+        title: t("provider.verification.onboarding.identityApprovedTitle"),
+        body: t("provider.verification.onboarding.identityApprovedBody"),
+        action: {
+          label: t("provider.verification.onboarding.identityApprovedCta"),
+          onClick: () => openForm("category"),
+        },
+      };
+    }
+
+    if (!eligibility.canCreateService) return null;
+    return {
+      icon: CheckCircle2,
+      tone: C.green,
+      title: t("provider.verification.onboarding.categoryApprovedTitle"),
+      body: t("provider.verification.onboarding.categoryApprovedBody"),
+      action: {
+        label: t("provider.verification.onboarding.categoryApprovedCta"),
+        to: "/dashboard/services/new",
+      },
+    };
+  }, [
+    loading,
+    error,
+    servicesLoaded,
+    hasLiveService,
+    eligibility,
+    categorySummary,
+    requests.length,
+    openForm,
+    t,
+  ]);
 
   const submit = async (event) => {
     event.preventDefault();
@@ -630,6 +812,7 @@ export default function VerificationCentre() {
 
   const approvedBlocked = blockingRequest?.status === "approved";
   const showForm = typeOptions.length > 0 && !approvedBlocked;
+  const CalloutIcon = onboardingCallout?.icon;
 
   return (
     <div className="ga-page-enter">
@@ -637,6 +820,125 @@ export default function VerificationCentre() {
         title={t("provider.nav.verificationCentre")}
         subtitle={t("provider.verification.subtitle")}
       />
+
+      {onboardingCallout && (
+        <section
+          aria-labelledby="verification-onboarding-title"
+          style={{ marginBottom: "16px" }}
+        >
+          <Card
+            style={{
+              padding: "14px 16px",
+              background: "rgb(var(--paper-subtle))",
+              border: `1px solid ${C.border}`,
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                gap: "12px",
+                alignItems: "flex-start",
+                justifyContent: "space-between",
+                flexWrap: "wrap",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  gap: "11px",
+                  alignItems: "flex-start",
+                  flex: "1 1 260px",
+                  minWidth: 0,
+                }}
+              >
+                <div
+                  style={{
+                    width: "32px",
+                    height: "32px",
+                    borderRadius: "9px",
+                    background: C.white,
+                    border: `1px solid ${C.border}`,
+                    color: onboardingCallout.tone,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flexShrink: 0,
+                  }}
+                >
+                  {CalloutIcon && (
+                    <CalloutIcon size={16} aria-hidden="true" />
+                  )}
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <h2
+                    id="verification-onboarding-title"
+                    style={{
+                      margin: 0,
+                      fontSize: "15px",
+                      fontWeight: 700,
+                      color: C.text,
+                      lineHeight: 1.35,
+                    }}
+                  >
+                    {onboardingCallout.title}
+                  </h2>
+                  <p
+                    style={{
+                      margin: "3px 0 0",
+                      fontSize: `${TYPE_SCALE.body}px`,
+                      color: C.muted,
+                      lineHeight: TYPE_SCALE.lineHeight,
+                    }}
+                  >
+                    {onboardingCallout.body}
+                  </p>
+                  {onboardingCallout.note && (
+                    <p
+                      style={{
+                        margin: "7px 0 0",
+                        padding: "7px 10px",
+                        borderRadius: "7px",
+                        background: "rgb(var(--c-amber-50))",
+                        border: "1px solid rgb(var(--c-amber-200))",
+                        color: "rgb(var(--c-amber-800))",
+                        fontSize: `${TYPE_SCALE.meta}px`,
+                        lineHeight: TYPE_SCALE.lineHeight,
+                      }}
+                    >
+                      {onboardingCallout.note}
+                    </p>
+                  )}
+                </div>
+              </div>
+              {onboardingCallout.action && (
+                <div
+                  style={{
+                    flexShrink: 0,
+                    alignSelf: "center",
+                    maxWidth: "100%",
+                  }}
+                >
+                  {onboardingCallout.action.to ? (
+                    <Button
+                      to={onboardingCallout.action.to}
+                      style={{ whiteSpace: "normal", textAlign: "center" }}
+                    >
+                      {onboardingCallout.action.label}
+                    </Button>
+                  ) : (
+                    <Button
+                      onClick={onboardingCallout.action.onClick}
+                      style={{ whiteSpace: "normal", textAlign: "center" }}
+                    >
+                      {onboardingCallout.action.label}
+                    </Button>
+                  )}
+                </div>
+              )}
+            </div>
+          </Card>
+        </section>
+      )}
 
       <ErrorBox>{error}</ErrorBox>
 
@@ -646,12 +948,12 @@ export default function VerificationCentre() {
             display: "flex",
             gap: "10px",
             alignItems: "flex-start",
-            background: "rgb(var(--c-amber-600) / 0.07)",
-            border: "1px solid rgb(var(--c-amber-600) / 0.20)",
+            background: "rgb(var(--c-amber-50))",
+            border: "1px solid rgb(var(--c-amber-200))",
             borderRadius: "10px",
             padding: "11px 14px",
             marginBottom: "16px",
-            color: C.warn,
+            color: "rgb(var(--c-amber-800))",
             fontSize: "12.5px",
             lineHeight: 1.5,
           }}
@@ -661,7 +963,7 @@ export default function VerificationCentre() {
           {requests.length === 0 && (
             <a
               href="#verification-upload"
-              style={{ color: C.warn, fontWeight: 600, whiteSpace: "nowrap" }}
+              style={{ color: "rgb(var(--c-amber-800))", fontWeight: 600, whiteSpace: "nowrap" }}
             >
               {t("provider.verification.uploadNow")}
             </a>
@@ -772,7 +1074,7 @@ export default function VerificationCentre() {
                           style={{
                             borderTop:
                               identityRequests.length > 0
-                                ? `1px solid rgb(var(--ink-900) / 0.06)`
+                                ? `1px solid rgb(var(--paper-line))`
                                 : undefined,
                           }}
                         >
@@ -870,7 +1172,7 @@ export default function VerificationCentre() {
                           borderTop:
                             identityRequests.length > 0 ||
                             categoryGroups.length > 0
-                              ? `1px solid rgb(var(--ink-900) / 0.06)`
+                              ? `1px solid rgb(var(--paper-line))`
                               : undefined,
                         }}
                       >
@@ -899,7 +1201,7 @@ export default function VerificationCentre() {
               display: "flex",
               gap: "8px",
               alignItems: "flex-start",
-              background: C.light,
+              background: C.white,
               border: `1px solid ${C.border}`,
               borderRadius: "9px",
               padding: "10px 12px",
@@ -917,7 +1219,11 @@ export default function VerificationCentre() {
             <span>{t("provider.verification.formatsInfo")}</span>
           </div>
 
-          <Card id="verification-upload" style={{ scrollMarginTop: "76px" }}>
+          <Card
+            id="verification-upload"
+            tabIndex={-1}
+            style={{ scrollMarginTop: "76px", outline: "none" }}
+          >
             <CardHeader
               title={
                 approvedBlocked || typeOptions.length === 0
@@ -1031,8 +1337,8 @@ export default function VerificationCentre() {
                 <div
                   role="status"
                   style={{
-                    background: "rgb(var(--c-emerald-600) / 0.08)",
-                    border: "1px solid rgb(var(--c-emerald-600) / 0.20)",
+                    background: "rgb(var(--c-emerald-50))",
+                    border: "1px solid rgb(var(--c-emerald-200))",
                     borderRadius: "8px",
                     padding: "9px 12px",
                     color: C.green,
@@ -1073,6 +1379,19 @@ export default function VerificationCentre() {
                 >
                   {t("provider.verification.identityApprovalNote")}
                 </div>
+                {form.type === "identity" &&
+                  provider?.type !== "freelancer" && (
+                    <div
+                      style={{
+                        marginTop: "4px",
+                        fontSize: "12px",
+                        color: C.muted,
+                        lineHeight: 1.5,
+                      }}
+                    >
+                      {t("provider.verification.identityCompanyHint")}
+                    </div>
+                  )}
               </Field>
               {form.type === "category" && (
                 <Field
@@ -1350,7 +1669,7 @@ function RequestCard({
     <div
       style={{
         padding: "13px 16px",
-        borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+        borderBottom: `1px solid rgb(var(--paper-line))`,
         display: "flex",
         gap: "11px",
         alignItems: "flex-start",
@@ -1406,15 +1725,18 @@ function RequestCard({
             style={{
               marginTop: "6px",
               fontSize: "12px",
-              color: request.status === "approved" ? C.muted : C.warn,
+              color:
+                request.status === "approved"
+                  ? C.muted
+                  : "rgb(var(--c-amber-800))",
               background:
                 request.status === "approved"
                   ? "transparent"
-                  : "rgb(var(--c-amber-600) / 0.07)",
+                  : "rgb(var(--c-amber-50))",
               border:
                 request.status === "approved"
                   ? "none"
-                  : "1px solid rgb(var(--c-amber-600) / 0.16)",
+                  : "1px solid rgb(var(--c-amber-200))",
               borderRadius: "7px",
               padding: request.status === "approved" ? 0 : "6px 9px",
               lineHeight: 1.5,
@@ -1453,8 +1775,8 @@ function RequestCard({
                   minHeight: "44px",
                   padding: "6px 10px",
                   borderRadius: "7px",
-                  border: `1px solid ${C.border}`,
-                  background: "rgb(var(--paper))",
+                  border: "1px solid rgb(var(--ink-300))",
+                  background: C.white,
                   color: C.blue,
                   fontSize: "12px",
                   textAlign: "left",

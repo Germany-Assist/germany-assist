@@ -687,6 +687,14 @@ const messages = {
   "provider.events.publish": "Veranstaltung veröffentlichen",
   "provider.myServices.verifyToAdd": "Unternehmen verifizieren, um Leistungen hinzuzufügen",
   "provider.myServices.verificationNotice": "Unternehmenskonten können Leistungen erstellen, nachdem die Identitätsprüfung genehmigt wurde. Freiberufler sind nicht betroffen.",
+  "provider.myServices.verifyCategoryToAdd":
+    "Kategorie verifizieren, um Leistungen hinzuzufügen",
+  "provider.myServices.categoryVerificationNotice":
+    "Verifiziere eine Kategorie, um Leistungen hinzuzufügen. Nur genehmigte Kategorien können angeboten werden.",
+  "provider.myServices.categoryPendingNotice":
+    "Deine Kategorieverifizierung wird geprüft. Du kannst Leistungen hinzufügen, sobald sie genehmigt ist.",
+  "provider.myServices.categoryActionNotice":
+    "Eine Prüfperson benötigt eine Aktualisierung deiner Verifizierung. Prüfe das Verifizierungszentrum, bevor du eine Leistung hinzufügst.",
   "provider.myServices.priceLocked": "Preis nach Kauf gesperrt",
   "provider.verification.fileTooLargeNamed": "{name} ist größer als 5 MB.",
   "provider.verification.selectedCount": "Dokumente zum Hochladen: {count}",
@@ -788,7 +796,7 @@ const messages = {
 
   // Verification
   "provider.verification.subtitle":
-    "Die Dokumente und Status unten stammen aus deinen Verifizierungsanfragen und manuellen Prüfungen.",
+    "Lade hier deine Identitäts- und Kategoriedokumente hoch. Eine Prüfperson prüft jede Anfrage manuell.",
   "provider.verification.requested": "Neues Dokument angefordert",
   "provider.verification.typeIdentity": "Identitätsverifizierung",
   "provider.verification.typeCategory": "Kategorieverifizierung",
@@ -815,10 +823,10 @@ const messages = {
     "Anfragen hinterlegt: {count}",
   "provider.verification.requestsTitle": "Deine Verifizierungsanfragen",
   "provider.verification.requestsHint":
-    "Jeder Eintrag zeigt den echten Status, den der Verifizierungsdienst zurückgibt.",
+    "Dokumente werden manuell geprüft. Jede Anfrage zeigt ihren aktuellen Status und jede Prüfernotiz.",
   "provider.verification.emptyTitle": "Noch nichts eingereicht",
   "provider.verification.emptyText":
-    "Sobald du ein Identitätsdokument hochlädst, erscheint es hier mit seinem echten Prüfstatus.",
+    "Sobald du ein Identitätsdokument hochlädst, erscheint es hier mit seinem aktuellen Prüfstatus.",
   "provider.verification.formatsInfo":
     "Akzeptierte Formate: PDF, JPG oder PNG · maximal 5 MB pro Datei. Pro Antrag kannst du bis zu 10 Bilder und 10 Dokumente hochladen.",
   "provider.verification.replacementTitle": "Ersatzdokument senden",
@@ -861,6 +869,41 @@ const messages = {
   "provider.verification.openDocument": "Dokument öffnen",
   "provider.verification.replacementHint":
     "Lade das angeforderte Ersatzdokument im Formular unten hoch.",
+  "provider.verification.identityCompanyHint":
+    "Unternehmenskonten: Füge deine Gewerbeanmeldung zusammen mit deinem Ausweisdokument bei.",
+  "provider.verification.onboarding.startTitle":
+    "Starte mit der Identitätsverifizierung",
+  "provider.verification.onboarding.startBody":
+    "Lade zuerst dein Ausweisdokument hoch. Du kannst im selben Durchgang einen Kategorienachweis einreichen — er wird geprüft, sobald deine Identität genehmigt ist.",
+  "provider.verification.onboarding.startCta":
+    "Identitätsverifizierung starten",
+  "provider.verification.onboarding.identityPendingTitle": "Identität in Prüfung",
+  "provider.verification.onboarding.identityPendingBody":
+    "Du kannst deinen Kategorienachweis jetzt einreichen. Er wird geprüft, sobald deine Identität genehmigt ist.",
+  "provider.verification.onboarding.identityPendingCta":
+    "Kategorieverifizierung starten",
+  "provider.verification.onboarding.identityActionTitle":
+    "Deine Identitätsanfrage benötigt eine Aktualisierung",
+  "provider.verification.onboarding.identityActionBody":
+    "Prüfe die Prüfernotiz zu deiner Identitätsanfrage und lade unten ein Ersatzdokument hoch.",
+  "provider.verification.onboarding.identityApprovedTitle":
+    "Identität genehmigt",
+  "provider.verification.onboarding.identityApprovedBody":
+    "Reiche einen Kategorienachweis für die Kategorie ein, die du anbieten möchtest. Nur genehmigte Kategorien können angeboten werden.",
+  "provider.verification.onboarding.identityApprovedCta":
+    "Kategorieverifizierung starten",
+  "provider.verification.onboarding.categoryPending":
+    "Kategorienachweis in Prüfung.",
+  "provider.verification.onboarding.categoryApprovedTitle":
+    "Kategorie genehmigt",
+  "provider.verification.onboarding.categoryApprovedBody":
+    "Erstelle deine erste Leistung.",
+  "provider.verification.onboarding.categoryApprovedCta":
+    "Erste Leistung erstellen",
+  "provider.verification.onboarding.categoryActionTitle":
+    "Deine Kategorieanfrage benötigt eine Aktualisierung",
+  "provider.verification.onboarding.categoryActionBody":
+    "Prüfe die Prüfernotiz zu deiner Kategorieanfrage und lade unten ein Ersatzdokument hoch.",
 
   // Settings
   "provider.settings.account": "Konto & Sicherheit",
@@ -996,16 +1039,40 @@ const messages = {
     "Schicke dem Support die Seite und was du tun wolltest; der Bericht enthält die aktuelle URL.",
   "provider.docs.help.label": "Problem melden",
 
+  "provider.docs.gettingStarted.title": "Erste Schritte",
+  "provider.docs.gettingStarted.summary":
+    "Fünf Schritte von der Registrierung bis zu deiner ersten veröffentlichten Leistung.",
+  "provider.docs.gettingStarted.s1Title": "Bestätige deine E-Mail",
+  "provider.docs.gettingStarted.s1Text":
+    "Falls deine E-Mail noch nicht bestätigt ist, sende die Bestätigungs-E-Mail über Erste Schritte erneut. Die Schaltfläche ist nach einer Wartezeit von 180 Sekunden wieder verfügbar.",
+  "provider.docs.gettingStarted.s2Title":
+    "Vervollständige dein öffentliches Profil",
+  "provider.docs.gettingStarted.s2Text":
+    "Füge ein Foto und eine Bio mit 10–600 Zeichen hinzu. Nur das Inhaberkonto kann das Profil bearbeiten; Teamvertretungen sehen es schreibgeschützt. Du kannst diese Angaben auch später im Profil ergänzen.",
+  "provider.docs.gettingStarted.s3Title": "Verifiziere deine Identität",
+  "provider.docs.gettingStarted.s3Text":
+    "Lade im Verifizierungszentrum PDF-, JPG- oder PNG-Dateien mit jeweils maximal 5 MB hoch, bis zu 10 Dateien pro Anfrage. Unternehmenskonten fügen ihre Gewerbeanmeldung zusammen mit dem Ausweisdokument bei. Eine Prüfperson prüft jede Anfrage manuell; der aktuelle Status und jede Prüfernotiz erscheinen im Verifizierungszentrum. Deine Identität muss genehmigt sein, bevor ein Kategorienachweis genehmigt werden kann.",
+  "provider.docs.gettingStarted.s4Title":
+    "Verifiziere einen Kategorienachweis",
+  "provider.docs.gettingStarted.s4Text":
+    "Wähle die Kategorie, die du anbieten möchtest, und einen akzeptierten Nachweis. Nur genehmigte Kategorien können angeboten werden. Passende Badges werden automatisch vergeben, sobald ein Nachweis genehmigt ist. Du kannst Identitäts- und Kategorieanfragen im selben Durchgang einreichen.",
+  "provider.docs.gettingStarted.s5Title":
+    "Veröffentliche deine erste Leistung",
+  "provider.docs.gettingStarted.s5Text":
+    "Sobald deine Identität und Kategorie genehmigt sind, erstelle eine Leistung und reiche sie zur Prüfung ein. Ihr Status erscheint unter Meine Leistungen. Ein genehmigtes, veröffentlichtes Angebot schließt die Einrichtung ab.",
+  "provider.docs.gettingStarted.note":
+    "Empfohlene Aufgaben, die nicht zum Abschluss der Einrichtung erforderlich sind: Hinterlege Auszahlungsdaten unter Einstellungen → Zahlung & Abrechnung (Auszahlungen erfolgen per manueller Überweisung, sobald dein Guthaben den Mindestbetrag von €50 erreicht), aktiviere die Zwei-Faktor-Authentifizierung in den Einstellungen und lade dein Team ein, wenn du ein Unternehmens- oder Schulkonto besitzt. Verifizierungen werden manuell geprüft; eine feste Prüfdauer gibt es nicht.",
+
   "provider.docs.dashboard.title": "Starte mit deinem Dashboard",
   "provider.docs.dashboard.summary":
     "Die Startseite macht aus Bestellungen, Leistungen und Guthaben die nächste Aufgabe.",
   "provider.docs.dashboard.s1Title": "Lies Handlungsbedarf.",
   "provider.docs.dashboard.s1Text":
-    "Anzunehmende Bestellungen, aktive Bestellungen und offene Streitfälle stehen zuerst. Öffne eine Bestellzeile oder folge dem Streitlink, um Fälle in Prüfung anzusehen.",
+    "Neue Dienstleister sehen eine Einrichtungs-Karte mit ihrem nächsten Schritt und einem Link zum Einrichtungsleitfaden. Anzunehmende Bestellungen, aktive Bestellungen und offene Streitfälle stehen unter Handlungsbedarf. Öffne eine Bestellzeile oder folge dem Streitlink, um Fälle in Prüfung anzusehen.",
   "provider.docs.dashboard.s2Title": "Prüfe die Übersichtskarten.",
   "provider.docs.dashboard.s2Text": "Inhaber und Teammitglieder mit Finanzzugriff sehen verfügbares Guthaben, geschützte Zahlungen und Monatsumsatz. Mitglieder ohne Finanzzugriff sehen stattdessen aktive Bestellungen, anzunehmende Bestellungen und Leistungszahlen.",
   "provider.docs.dashboard.s3Title": "Nutze die Aktionen der Seite.",
-  "provider.docs.dashboard.s3Text": "Füge eine Leistung über die Kopfzeile des Dashboards hinzu, öffne Leistungen und Events über ihre Bereiche oder öffne Finanzen in der Seitenleiste, wenn deine Rolle Finanzzugriff hat.",
+  "provider.docs.dashboard.s3Text": "Öffne Leistungen und Events über ihre Bereiche oder öffne Finanzen in der Seitenleiste, wenn deine Rolle Finanzzugriff hat. Leistung hinzufügen erscheint, sobald deine Identität und Kategorie genehmigt sind; bis dahin zeigt das Dashboard stattdessen deinen nächsten Schritt.",
   "provider.docs.dashboard.note":
     "Das Badge im Verifizierungszentrum erscheint, wenn ein Dokument oder eine Kategorie Aufmerksamkeit braucht.",
 
@@ -1014,13 +1081,13 @@ const messages = {
     "Identitäts- und Kategoriedokumente schalten das Verifiziert-Badge und die Kategorien frei, die du verkaufen kannst.",
   "provider.docs.verification.s1Title": "Wähle den Typ.",
   "provider.docs.verification.s1Text":
-    "Reiche im Verifizierungszentrum Identitätsdokumente oder einen Kategorienachweis als PDF, JPG oder PNG unter 5 MB ein.",
+    "Im Verifizierungszentrum zeigt der Hinweis oben deinen nächsten Verifizierungsschritt. Lade Identitätsdokumente hoch oder wähle eine Kategorie und einen akzeptierten Nachweis – als PDF, JPG oder PNG mit jeweils maximal 5 MB. Pro Anfrage kannst du bis zu 10 Dateien hochladen, und Unternehmenskonten fügen ihre Gewerbeanmeldung zusammen mit dem Ausweisdokument bei.",
   "provider.docs.verification.s2Title": "Wähle den Nachweis.",
   "provider.docs.verification.s2Text":
-    "Du kannst eine Kategorieanfrage einreichen, bevor deine Identität genehmigt ist – beides kann zusammen gesendet werden. Wähle für die Kategorie den Nachweis, den du einreichst. Eine Prüfperson genehmigt zuerst deine Identitätsanfrage, daher wartet die Kategorie in der Prüfung. Jede Kategorieanfrage ist eine Hauptkategorie; eine Nebenkategorie gibt es nicht.",
+    "Du kannst eine Kategorieanfrage einreichen, bevor deine Identität genehmigt ist – beides kann im selben Durchgang gesendet werden. Wähle für die Kategorie die Kategorie und den Nachweis, den du einreichst. Eine Prüfperson genehmigt zuerst deine Identitätsanfrage, daher wartet die Kategorie in der Prüfung. Jede Kategorieanfrage ist eine Hauptkategorie; eine Nebenkategorie gibt es nicht.",
   "provider.docs.verification.s3Title": "Einreichen und verfolgen.",
   "provider.docs.verification.s3Text":
-    "Reiche zur Prüfung ein. Solange ein Antrag läuft oder genehmigt ist, kann er nicht erneut eingereicht werden; nach einer Ablehnung füllt Erneut einreichen einen neuen Antrag für genau diesen Nachweis vor, und bei einer Nachforderung aktualisiert Ersatz hochladen diesen Nachweis. Bei genehmigter Verifizierung erscheint eine Genehmigungsübersicht statt eines aktiven Formulars. Jeder Nachweis zeigt Status, Dokumente und Prüfernotiz; frühere Anträge bleiben im Abschnitt Frühere Anträge.",
+    "Reiche zur Prüfung ein. Solange ein Antrag läuft oder genehmigt ist, kann er nicht erneut eingereicht werden; nach einer Ablehnung füllt Erneut einreichen einen neuen Antrag für genau diesen Nachweis vor, und bei einer Nachforderung aktualisiert Ersatz hochladen diesen Nachweis. Bei genehmigter Verifizierung erscheint eine Genehmigungsübersicht statt eines aktiven Formulars. Jeder Nachweis zeigt Status, Dokumente und Prüfernotiz; frühere Anträge findest du unter Frühere Anträge.",
   "provider.docs.verification.note":
     "Badges werden automatisch vergeben, wenn der passende Nachweis freigegeben ist; du kannst kein Badge separat beantragen.",
 
@@ -1115,7 +1182,7 @@ const messages = {
   "provider.docs.profile.s2Title": "Ergänze Kontakt und Rechtliches.",
   "provider.docs.profile.s2Text": "Füge geschäftliche E-Mail und Telefon hinzu und vervollständige die privaten rechtlichen Angaben: eingetragener Firmenname, Registernummer, USt-IdNr. und eingetragene Adresse. Geschäftliche E-Mail und Telefon sind privat und nicht im öffentlichen Profil sichtbar. Die geschäftliche E-Mail ist unabhängig von deiner Anmelde-E-Mail; nur das Inhaberkonto kann Änderungen speichern.",
   "provider.docs.profile.s3Title": "Vorschau, Teilen und Einrichtung prüfen.",
-  "provider.docs.profile.s3Text": "Nutze Öffentliches Profil ansehen, Profil teilen oder Link kopieren, um deine öffentliche Seite zu prüfen und zu teilen. Profil einrichten zeigt einen Fortschritt mit 5 Teilen und Links zu fehlenden Angaben. Teamvertretungen sehen dasselbe Profil mit einem Hinweis auf Nur-Lesen und ohne Bearbeiten-Aktion.",
+  "provider.docs.profile.s3Text": "Nutze Öffentliches Profil ansehen, Profil teilen oder Link kopieren, um deine öffentliche Seite zu prüfen und zu teilen. Das Profil verlinkt auf Erste Schritte, den einzigen Einrichtungsleitfaden für deinen Fortschritt und die offenen Schritte. Teamvertretungen sehen dasselbe Profil mit einem Hinweis auf Nur-Lesen und ohne Bearbeiten-Aktion.",
   "provider.docs.profile.note": "Private rechtliche Angaben werden nie in deinem öffentlichen Profil angezeigt. Die Zeitzone wird mit Einstellungen → Sprache & Region geteilt; Speichern auf einer Seite aktualisiert beide. Anmelde-E-Mail, Passwort, Zwei-Faktor-Authentifizierung und Benachrichtigungen werden in den Einstellungen verwaltet, nicht im Profil. Der Leistungen-Tab wurde entfernt — verwalte Angebote unter Meine Leistungen.",
 
   "provider.docs.settings.title": "Konto sichern und einrichten",
@@ -1881,6 +1948,141 @@ const messages = {
   "provider.orders.filterAria": "Bestellungen filtern",
   "provider.myServices.filterAria": "Leistungen filtern",
   "provider.workspace.filterAria": "Teilnehmende filtern",
+
+  // Provider onboarding
+  "provider.onboarding.title": "Erste Schritte",
+  "provider.onboarding.subtitle":
+    "Fünf Schritte von der Registrierung bis zu deiner ersten veröffentlichten Leistung. Der Fortschritt basiert auf deinem Konto, deinen Verifizierungen und deinen Angeboten.",
+  "provider.onboarding.cardTitle": "Bringe deine Leistungen online",
+  "provider.onboarding.eyebrow": "Dienstleister-Einrichtung",
+  "provider.onboarding.progress": "{done} von {total} abgeschlossen",
+  "provider.onboarding.progressAria": "Einrichtungsfortschritt",
+  "provider.onboarding.nextStep": "Nächster Schritt",
+  "provider.onboarding.viewGuide": "Einrichtungsleitfaden ansehen",
+  "provider.onboarding.dismiss": "Vorerst ausblenden",
+  "provider.onboarding.dismissAria":
+    "Einrichtungsleitfaden vom Dashboard ausblenden",
+  "provider.onboarding.openGuide": "Einrichtungsleitfaden öffnen",
+  "provider.onboarding.viewStatus": "Status ansehen",
+  "provider.onboarding.loading": "Einrichtungsfortschritt wird geladen…",
+  "provider.onboarding.errorTitle":
+    "Dein Einrichtungsfortschritt konnte nicht geladen werden",
+  "provider.onboarding.errorBody":
+    "Prüfe deine Verbindung und versuche es erneut.",
+  "provider.onboarding.allWaiting":
+    "Alles ist eingereicht. Wir aktualisieren diese Seite, sobald die Prüfungen abgeschlossen sind.",
+  "provider.onboarding.completeTitle": "Deine erste Leistung ist online",
+  "provider.onboarding.completeBody":
+    "Du kannst Angebote, Bestellungen und Auszahlungen weiterhin über das Dashboard verwalten.",
+  "provider.onboarding.optionalTitle": "Vor deiner ersten Auszahlung",
+  "provider.onboarding.optionalHint":
+    "Empfohlen, aber nicht erforderlich, um die Einrichtung abzuschließen.",
+  "provider.onboarding.optional.recommended": "Empfohlen",
+  "provider.onboarding.status.done": "Erledigt",
+  "provider.onboarding.status.todo": "Zu erledigen",
+  "provider.onboarding.status.waiting": "In Prüfung",
+  "provider.onboarding.status.actionNeeded": "Handlungsbedarf",
+  "provider.onboarding.status.locked": "Noch nicht verfügbar",
+  "provider.onboarding.reviewerNote": "Prüfernotiz: {note}",
+  "provider.onboarding.email.title": "Bestätige deine E-Mail",
+  "provider.onboarding.email.why":
+    "Wir senden Bestellupdates, Verifizierungsentscheidungen und Auszahlungshinweise an {email}.",
+  "provider.onboarding.email.cta": "Bestätigungs-E-Mail erneut senden",
+  "provider.onboarding.email.sending": "Wird gesendet…",
+  "provider.onboarding.email.sent":
+    "Falls {email} noch bestätigt werden muss, ist eine neue E-Mail unterwegs.",
+  "provider.onboarding.email.cooldown": "Erneut senden in {time}",
+  "provider.onboarding.email.error":
+    "Die neue Bestätigungs-E-Mail konnte nicht gesendet werden. Versuche es erneut.",
+  "provider.onboarding.profile.title":
+    "Vervollständige dein öffentliches Profil",
+  "provider.onboarding.profile.why":
+    "Füge ein Foto und eine kurze Bio (10–600 Zeichen) hinzu, damit Kunden wissen, wen sie buchen.",
+  "provider.onboarding.profile.cta": "Profil bearbeiten",
+  "provider.onboarding.identity.title": "Verifiziere deine Identität",
+  "provider.onboarding.identity.whyCompany":
+    "Lade ein Ausweisdokument und deine Gewerbeanmeldung hoch. Unternehmenskonten können erst Leistungen erstellen, wenn die Identitätsverifizierung genehmigt ist.",
+  "provider.onboarding.identity.whyFreelancer":
+    "Lade ein Ausweisdokument hoch. Deine Identität muss genehmigt sein, bevor ein Kategorienachweis genehmigt werden kann.",
+  "provider.onboarding.identity.cta": "Verifizierungszentrum öffnen",
+  "provider.onboarding.identity.waiting":
+    "Deine Identitätsdokumente werden geprüft.",
+  "provider.onboarding.identity.actionRequested":
+    "Eine Prüfperson hat ein neues Dokument angefordert.",
+  "provider.onboarding.identity.rejected":
+    "Die Identitätsverifizierung wurde abgelehnt. Prüfe die Prüfernotiz und reiche erneut ein.",
+  "provider.onboarding.identity.done": "Identität verifiziert",
+  "provider.onboarding.category.title":
+    "Verifiziere einen Kategorienachweis",
+  "provider.onboarding.category.why":
+    "Jede Kategorie hat akzeptierte Nachweise und Badges. Nur eine genehmigte Kategorie kann angeboten werden.",
+  "provider.onboarding.category.cta": "Kategorienachweis einreichen",
+  "provider.onboarding.category.waiting":
+    "Dein Kategorienachweis wird geprüft.",
+  "provider.onboarding.category.waitingIdentity":
+    "Dein Nachweis wird geprüft, sobald deine Identität genehmigt ist.",
+  "provider.onboarding.category.actionRequested":
+    "Eine Prüfperson hat ein neues Dokument angefordert.",
+  "provider.onboarding.category.rejected":
+    "Die Kategorieverifizierung wurde abgelehnt. Prüfe die Prüfernotiz und reiche erneut ein.",
+  "provider.onboarding.category.done": "Kategorie genehmigt",
+  "provider.onboarding.service.title":
+    "Veröffentliche deine erste Leistung",
+  "provider.onboarding.service.why":
+    "Beschreibe dein Angebot, lege deinen Preis fest und reiche es zur Prüfung ein.",
+  "provider.onboarding.service.cta": "Leistung erstellen",
+  "provider.onboarding.service.draftCta":
+    "Entwurf der Leistung fertigstellen",
+  "provider.onboarding.service.waiting": "Deine Leistung wird geprüft.",
+  "provider.onboarding.service.rejected":
+    "Deine Leistung muss geändert werden, bevor sie online gehen kann.",
+  "provider.onboarding.service.rejectedCta": "Meine Leistungen öffnen",
+  "provider.onboarding.service.locked":
+    "Verfügbar, sobald deine Identität und Kategorie genehmigt sind.",
+  "provider.onboarding.service.done": "Deine erste Leistung ist online",
+  "provider.onboarding.service.error":
+    "Deine Leistungen konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+  "provider.onboarding.how.title": "So funktioniert die Verifizierung",
+  "provider.onboarding.how.step1Title": "Dokumente einreichen",
+  "provider.onboarding.how.step1Text":
+    "Lade im Verifizierungszentrum Identitäts- und Kategoriedokumente als PDF, JPG oder PNG mit jeweils maximal 5 MB hoch.",
+  "provider.onboarding.how.step2Title": "Manuelle Prüfung",
+  "provider.onboarding.how.step2Text":
+    "Eine Prüfperson prüft jede Anfrage. Das Verifizierungszentrum zeigt den aktuellen Status und jede Prüfernotiz.",
+  "provider.onboarding.how.step3Title": "Reihenfolge der Genehmigung",
+  "provider.onboarding.how.step3Text":
+    "Deine Identität wird vor einem Kategorienachweis genehmigt. Du kannst beides im selben Durchgang einreichen, und nur genehmigte Kategorien können angeboten werden.",
+  "provider.onboarding.payout.title": "Auszahlungsdaten hinzufügen",
+  "provider.onboarding.payout.why":
+    "Hinterlege das Bankkonto für Auszahlungen. Auszahlungen erfolgen per manueller Überweisung, sobald dein verfügbares Guthaben €50 erreicht.",
+  "provider.onboarding.payout.cta": "Zahlung & Abrechnung öffnen",
+  "provider.onboarding.security.title":
+    "Zwei-Faktor-Authentifizierung aktivieren",
+  "provider.onboarding.security.why":
+    "Fügt bei der Anmeldung einen sechsstelligen Code aus deiner Authenticator-App hinzu.",
+  "provider.onboarding.security.cta": "Einstellungen öffnen",
+  "provider.onboarding.team.title": "Lade dein Team ein",
+  "provider.onboarding.team.why":
+    "Füge Mitarbeitende hinzu, die Leistungen, Bestellungen und Nachrichten für deine Organisation verwalten.",
+  "provider.onboarding.team.cta": "Team öffnen",
+  "provider.onboarding.rep.title":
+    "Die Einrichtung wird vom Kontoinhaber verwaltet",
+  "provider.onboarding.rep.body":
+    "Du bist als Teamvertretung angemeldet. Das Inhaberkonto schließt Profil-, Verifizierungs- und Auszahlungseinrichtung ab.",
+  "provider.onboarding.rep.cta": "Zurück zum Dashboard",
+  "provider.onboarding.blocked.title":
+    "Verifiziere eine Kategorie, bevor du eine Leistung erstellst",
+  "provider.onboarding.blocked.identity":
+    "Die Identitätsverifizierung muss genehmigt sein, bevor Leistungen erstellt werden können.",
+  "provider.onboarding.blocked.categoryTodo":
+    "Du benötigst eine genehmigte Identität und einen verifizierten Kategorienachweis, bevor eine Leistung angeboten werden kann.",
+  "provider.onboarding.blocked.categoryPending":
+    "Deine Verifizierung wird geprüft. Du kannst eine Leistung erstellen, sobald deine Identität und Kategorie genehmigt sind.",
+  "provider.onboarding.blocked.categoryAction":
+    "Eine Prüfperson benötigt eine Aktualisierung deiner Verifizierung. Prüfe das Verifizierungszentrum, bevor du eine Leistung erstellst.",
+  "provider.onboarding.blocked.openVerification":
+    "Verifizierungszentrum öffnen",
+  "provider.onboarding.blocked.backToServices": "Zurück zu den Leistungen",
 };
 
 export default messages;

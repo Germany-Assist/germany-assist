@@ -7,6 +7,7 @@ import {
   Flag,
   Heart,
   LayoutDashboard,
+  ListChecks,
   MessageSquare,
   Settings,
   ShieldCheck,
@@ -29,6 +30,12 @@ import { routeLabelKey } from "../../utils/routeUtils";
 export const providerNavGroups = [
   [
     { to: "/dashboard", end: true, icon: LayoutDashboard, labelKey: "nav.dashboard" },
+    {
+      to: "/dashboard/getting-started",
+      icon: ListChecks,
+      labelKey: "provider.onboarding.title",
+      providerAccess: "owner",
+    },
     { to: "/dashboard/messages", icon: MessageSquare, labelKey: "home.messages" },
     {
       to: "/dashboard/notifications",
@@ -97,6 +104,7 @@ export function getProviderNavGroups(flags = {}) {
   return providerNavGroups
     .map((group) =>
       group.filter((item) => {
+        if (item.providerAccess === "owner") return Boolean(flags.isOwner);
         if (item.providerAccess === "team") return Boolean(flags.canInviteTeam);
         if (item.providerAccess === "finance") {
           return Boolean(flags.canAccessFinance);

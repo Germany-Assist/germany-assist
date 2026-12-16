@@ -25,11 +25,15 @@ import {
   BarChart3,
   Phone,
   History,
+  ListChecks,
 } from "lucide-react";
 
 // Updated Dashboard
 const UpdatedDashboardLayout = lazy(() => import("../features/updatedDashboard/UpdatedDashboardLayout"));
 const UpdatedDashboard = lazy(() => import("../features/updatedDashboard/pages/Dashboard"));
+const UpdatedGettingStarted = lazy(
+  () => import("../features/updatedDashboard/pages/GettingStarted"),
+);
 const UpdatedMessages = lazy(() => import("../features/updatedDashboard/pages/Messages"));
 const UpdatedNotifications = lazy(() => import("../features/updatedDashboard/pages/SPNotifications"));
 const UpdatedOrders = lazy(() => import("../features/updatedDashboard/pages/Orders"));
@@ -550,6 +554,12 @@ export const routesConfig = [
         path: "",
         element: UpdatedDashboard,
         handle: { label: "Dashboard", icon: LayoutDashboard },
+      },
+      {
+        path: "getting-started",
+        element: UpdatedGettingStarted,
+        handle: { label: "Getting started", icon: ListChecks },
+        roles: ["service_provider_root", "service_provider_rep"],
       },
       {
         path: "messages",

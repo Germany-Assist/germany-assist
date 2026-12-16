@@ -1,11 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
   Award,
   BadgeCheck,
   CheckCircle2,
-  Circle,
   Copy,
   ExternalLink,
   Globe2,
@@ -51,6 +50,7 @@ import {
 } from "../../profile/profileUi";
 import ProviderEditModal from "../../profile/ProviderEditModal";
 import { useSnack } from "../ui";
+import useProviderOnboarding from "../useProviderOnboarding";
 
 function providerTypeLabel(type, t) {
   if (type === "company") {
@@ -137,7 +137,15 @@ export default function Profile() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [editOpen, setEditOpen] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
   const loadRequestRef = useRef(0);
+  const canManageProfile = profile?.role === "service_provider_root";
+  const editRequested = searchParams.get("edit") === "1";
+  const {
+    state: onboardingState,
+    loading: onboardingLoading,
+    error: onboardingError,
+  } = useProviderOnboarding();
 
   const load = useCallback(async () => {
     if (!profile?.relatedId) {
@@ -267,10 +275,21 @@ export default function Profile() {
       });
   }, [verification, categories]);
 
-  const closeEdit = () => setEditOpen(false);
+  useEffect(() => {
+    if (editRequested && canManageProfile && provider) setEditOpen(true);
+  }, [editRequested, canManageProfile, provider]);
+
+  const closeEdit = () => {
+    setEditOpen(false);
+    if (editRequested) {
+      const next = new URLSearchParams(searchParams);
+      next.delete("edit");
+      setSearchParams(next, { replace: true });
+    }
+  };
 
   const handleSaved = async (updated) => {
-    setEditOpen(false);
+    closeEdit();
     if (updated?.image) {
       setProfile((current) =>
         current ? { ...current, image: updated.image } : current,
@@ -368,7 +387,6 @@ export default function Profile() {
   }
 
   const initials = initialsOf(provider.name || "GA");
-  const canManageProfile = profile?.role === "service_provider_root";
   const locationLine = [provider.city, provider.country]
     .filter(Boolean)
     .join(", ");
@@ -377,47 +395,6 @@ export default function Profile() {
   const hasReviews = reviewCount > 0 || rating > 0;
   const liveCount = serviceStats ? serviceStats.live : null;
   const totalListings = serviceStats ? serviceStats.total : null;
-
-  const checklist = [
-    {
-      key: "photo",
-      done: Boolean(provider.image),
-      label: t("provider.profile.photo"),
-      action: "edit",
-    },
-    {
-      key: "bio",
-      done: Boolean(provider.about),
-      label: t("provider.profile.bioLabel"),
-      action: "edit",
-    },
-    {
-      key: "loginEmail",
-      done: Boolean(profile?.isVerified),
-      label: t("provider.profile.loginEmailVerified"),
-      to: "/dashboard/settings",
-      actionLabel: t("provider.profile.openSettings"),
-    },
-    {
-      key: "identity",
-      done: Boolean(provider.isVerified),
-      label: t("provider.profile.businessIdentityVerified"),
-      to: "/dashboard/verification",
-      actionLabel: t("provider.profile.openVerification"),
-    },
-    {
-      key: "liveService",
-      done: liveCount === null ? false : liveCount > 0,
-      label: t("provider.profile.oneLiveService"),
-      to: "/dashboard/services/new",
-      actionLabel: t("provider.profile.createService"),
-    },
-  ];
-  const completedCount = checklist.filter((item) => item.done).length;
-  const missingItems = checklist.filter((item) => !item.done);
-  const completionPct = Math.round(
-    (completedCount / checklist.length) * 100,
-  );
 
   return (
     <div className="ga-page-enter space-y-5">
@@ -511,7 +488,7 @@ export default function Profile() {
             <span className="inline-flex items-center gap-1.5">
               <Star
                 size={14}
-                className="shrink-0 text-amber-600"
+                className="shrink-0 text-amber-500"
                 aria-hidden="true"
               />
               {hasReviews
@@ -543,7 +520,7 @@ export default function Profile() {
             <Link
               to="/dashboard/verification"
               className={cx(
-                "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 font-mono text-[12px] uppercase tracking-[0.05em] transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900",
+                "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-[12px] font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900",
                 provider.isVerified
                   ? "border-emerald-200 bg-emerald-50 text-emerald-800 hover:border-emerald-300"
                   : "border-amber-200 bg-amber-50 text-amber-800 hover:border-amber-300",
@@ -846,89 +823,88 @@ export default function Profile() {
             </div>
           </ProfileSection>
 
-          {canManageProfile &&
-            (completedCount === checklist.length ? (
-              <ProfileSection
-                title={t("provider.profile.setupTitle")}
-                className="ga-card !rounded-2xl !bg-white"
-              >
-                <div className="flex items-start gap-3 p-5 sm:p-6">
-                  <CheckCircle2
-                    size={18}
-                    className="mt-0.5 shrink-0 text-emerald-600"
+          {canManageProfile && onboardingState?.applicable !== false && (
+            <ProfileSection
+              title={t("provider.onboarding.title")}
+              className="ga-card !rounded-2xl !bg-white"
+            >
+              <div className="space-y-3 p-5 sm:p-6">
+                {onboardingState ? (
+                  onboardingState.isComplete ? (
+                    <div className="flex items-start gap-3">
+                      <CheckCircle2
+                        size={18}
+                        className="mt-0.5 shrink-0 text-emerald-600"
+                        aria-hidden="true"
+                      />
+                      <div>
+                        <p className="text-sm font-medium text-ink-950">
+                          {t("provider.onboarding.completeTitle")}
+                        </p>
+                        <p className="mt-1 text-[13px] leading-5 text-ink-500">
+                          {t("provider.onboarding.completeBody")}
+                        </p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      <p className="text-[13px] font-medium text-ink-700">
+                        {t("provider.onboarding.progress", {
+                          done: onboardingState.completed,
+                          total: onboardingState.total,
+                        })}
+                      </p>
+                      <div
+                        role="progressbar"
+                        aria-valuemin={0}
+                        aria-valuemax={onboardingState.total}
+                        aria-valuenow={onboardingState.completed}
+                        aria-label={t("provider.onboarding.progressAria")}
+                        className="h-1.5 w-full overflow-hidden rounded-full bg-paper-subtle"
+                      >
+                        <div
+                          className="h-full rounded-full bg-solid transition-[width]"
+                          style={{
+                            width: `${
+                              onboardingState.total
+                                ? Math.round(
+                                    (onboardingState.completed /
+                                      onboardingState.total) *
+                                      100,
+                                  )
+                                : 0
+                            }%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  )
+                ) : onboardingLoading ? (
+                  <p
+                    role="status"
+                    className="text-[13px] leading-5 text-ink-500"
+                  >
+                    {t("provider.onboarding.loading")}
+                  </p>
+                ) : onboardingError ? (
+                  <p className="text-[13px] leading-5 text-ink-500">
+                    {t("provider.onboarding.errorBody")}
+                  </p>
+                ) : null}
+                <Link
+                  to="/dashboard/getting-started"
+                  className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-brand-800 hover:text-brand-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                >
+                  {t("provider.onboarding.openGuide")}
+                  <ArrowRight
+                    size={13}
+                    className="rtl:rotate-180"
                     aria-hidden="true"
                   />
-                  <div>
-                    <p className="text-sm font-medium text-ink-950">
-                      {t("provider.profile.setupComplete")}
-                    </p>
-                    <p className="mt-1 text-[13px] leading-5 text-ink-500">
-                      {t("provider.profile.setupCompleteHint")}
-                    </p>
-                  </div>
-                </div>
-              </ProfileSection>
-            ) : (
-              <ProfileSection
-                title={t("provider.profile.setupTitle")}
-                description={t("provider.profile.setupCount", null, {
-                  done: completedCount,
-                  total: checklist.length,
-                })}
-                className="ga-card !rounded-2xl !bg-white"
-              >
-                <div className="space-y-4 p-5 sm:p-6">
-                  <div
-                    role="progressbar"
-                    aria-valuemin={0}
-                    aria-valuemax={checklist.length}
-                    aria-valuenow={completedCount}
-                    aria-label={t("provider.profile.setupProgress")}
-                    className="h-1.5 w-full overflow-hidden rounded-full bg-paper-subtle"
-                  >
-                    <div
-                      className="h-full rounded-full bg-solid transition-[width]"
-                      style={{ width: `${completionPct}%` }}
-                    />
-                  </div>
-                  <ul className="space-y-2">
-                    {missingItems.map((item) => (
-                      <li
-                        key={item.key}
-                        className="flex flex-wrap items-center justify-between gap-2 text-[13px]"
-                      >
-                        <span className="flex min-w-0 items-center gap-2 text-ink-700">
-                          <Circle
-                            size={14}
-                            className="shrink-0 text-ink-400"
-                            aria-hidden="true"
-                          />
-                          <span>{item.label}</span>
-                        </span>
-                        {item.action === "edit" ? (
-                          <Button
-                            variant="ghost"
-                            icon={Pencil}
-                            onClick={() => setEditOpen(true)}
-                            className="px-2 text-[12.5px]"
-                          >
-                            {t("provider.common.edit")}
-                          </Button>
-                        ) : item.to ? (
-                          <Link
-                            to={item.to}
-                            className="inline-flex min-h-11 items-center gap-1.5 px-2 text-[12.5px] font-medium text-brand-800 hover:text-brand-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
-                          >
-                            {item.actionLabel}
-                            <ArrowRight size={13} aria-hidden="true" />
-                          </Link>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </ProfileSection>
-            ))}
+                </Link>
+              </div>
+            </ProfileSection>
+          )}
         </div>
       </div>
 

@@ -7,6 +7,7 @@ import {
   Briefcase,
   PlusCircle,
   ShieldCheck,
+  ShieldAlert,
   AlertTriangle,
   Star,
   ShoppingBag,
@@ -14,6 +15,7 @@ import {
   ChevronRight,
   Info,
   Award,
+  ListChecks,
   RefreshCw,
 } from "lucide-react";
 import { useProfile } from "../../../contexts/ProfileContext";
@@ -46,7 +48,10 @@ import {
   formatDate,
   errorText,
   C,
+  TYPE_SCALE,
 } from "../ui";
+import useProviderOnboarding from "../useProviderOnboarding";
+import ProviderSetupCard from "../components/ProviderSetupCard";
 
 const statusTone = (status) => {
   switch (status) {
@@ -210,6 +215,13 @@ export default function Dashboard() {
     load();
   }, [load]);
 
+  const onboarding = useProviderOnboarding({
+    servicesData:
+      !state.loading && !state.error
+        ? { data: services, counts: serviceCounts }
+        : undefined,
+  });
+
   if (state.loading) return <Loading label={t("provider.dashboard.loading")} />;
 
   const activeOrders = orders.filter((o) => o.status === "active").length;
@@ -240,6 +252,41 @@ export default function Dashboard() {
   ).length;
   const openDisputesCount =
     finance?.openDisputes ?? orders.filter(hasOpenDispute).length;
+  const onboardingState = onboarding.state;
+  const onboardingBlocked = Boolean(
+    onboardingState && !onboardingState.canCreateService,
+  );
+  const onboardingIsOwner =
+    onboardingState?.role === "owner" ||
+    profile?.role === "service_provider_root";
+  let onboardingBlockedKey = "provider.onboarding.blocked.categoryTodo";
+  if (onboardingState?.serviceBlockReason === "identity") {
+    onboardingBlockedKey = "provider.onboarding.blocked.identity";
+  } else if (onboardingState?.serviceBlockReason === "category") {
+    if (
+      onboardingState.categoryState === "pending" ||
+      onboardingState.categoryState === "mixed"
+    ) {
+      onboardingBlockedKey = "provider.onboarding.blocked.categoryPending";
+    } else if (onboardingState.categoryState === "action_needed") {
+      onboardingBlockedKey = "provider.onboarding.blocked.categoryAction";
+    }
+  }
+  const addServiceAction = onboardingBlocked ? (
+    onboardingIsOwner ? (
+      <Button to="/dashboard/getting-started" icon={ListChecks}>
+        {t("provider.onboarding.openGuide")}
+      </Button>
+    ) : (
+      <Button to="/dashboard/verification" icon={ShieldCheck}>
+        {t("provider.onboarding.blocked.openVerification")}
+      </Button>
+    )
+  ) : (
+    <Button to="/dashboard/services/new" icon={PlusCircle}>
+      {t("provider.dashboard.addService")}
+    </Button>
+  );
 
   return (
     <div className="ga-page-enter">
@@ -260,12 +307,25 @@ export default function Dashboard() {
             >
               {t("provider.common.refresh")}
             </Button>
-            <Button to="/dashboard/services/new" icon={PlusCircle}>
-                {t("provider.dashboard.addService")}
-              </Button>
+            {addServiceAction}
           </>
         }
       />
+
+      {onboardingState?.applicable &&
+        !onboardingState.isComplete &&
+        !onboarding.dismissed &&
+        !onboarding.error && (
+          <ProviderSetupCard
+            state={onboardingState}
+            onDismiss={onboarding.dismiss}
+            onResendEmail={onboarding.resendEmail}
+            emailCooldown={onboarding.emailCooldown}
+            resendingEmail={onboarding.resendingEmail}
+            emailMessage={onboarding.emailMessage}
+            emailError={onboarding.emailError}
+          />
+        )}
 
       <ErrorBox>{state.error}</ErrorBox>
 
@@ -409,7 +469,7 @@ export default function Dashboard() {
                     {badge.name || badge.key}
                   </span>
                   {badge.kind === "performance" && (
-                    <span style={{ fontSize: "12px", color: C.warn }}>
+                    <span style={{ fontSize: "12px", color: "rgb(var(--c-amber-800))" }}>
                       {t(
                         "provider.profile.performanceBadge",
                         "Performance",
@@ -434,6 +494,78 @@ export default function Dashboard() {
           </Link>
         </div>
       </Card>
+
+      {onboardingBlocked && (
+        <div
+          style={{
+            display: "flex",
+            alignItems: "flex-start",
+            gap: "8px",
+            padding: "10px 12px",
+            marginBottom: "12px",
+            borderRadius: "10px",
+            border: "1px solid rgb(var(--c-amber-200))",
+            background: "rgb(var(--c-amber-50))",
+            color: C.text,
+          }}
+        >
+          <ShieldAlert
+            size={16}
+            aria-hidden="true"
+            style={{ color: C.warn, flexShrink: 0, marginTop: "2px" }}
+          />
+          <div style={{ minWidth: 0, flex: "1 1 200px" }}>
+            <p
+              style={{
+                margin: 0,
+                fontSize: `${TYPE_SCALE.body}px`,
+                lineHeight: 1.5,
+                color: C.text,
+                overflowWrap: "anywhere",
+              }}
+            >
+              {t(onboardingBlockedKey)}
+            </p>
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                columnGap: "14px",
+                alignItems: "center",
+              }}
+            >
+              <Link
+                to="/dashboard/verification"
+                className="inline-flex min-h-11 items-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                style={{
+                  fontSize: `${TYPE_SCALE.body}px`,
+                  fontWeight: 600,
+                  color: C.blue,
+                  textDecoration: "underline",
+                  overflowWrap: "anywhere",
+                }}
+              >
+                {t("provider.onboarding.blocked.openVerification")}
+              </Link>
+              {onboardingIsOwner && (
+                <Link
+                  to="/dashboard/getting-started"
+                  className="inline-flex min-h-11 items-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                  style={{
+                    fontSize: `${TYPE_SCALE.body}px`,
+                    fontWeight: 600,
+                    color: C.blue,
+                    textDecoration: "underline",
+                    overflowWrap: "anywhere",
+                  }}
+                >
+                  {t("provider.onboarding.openGuide")}
+                </Link>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       <Card style={{ marginBottom: "16px" }}>
         <CardHeader
@@ -504,7 +636,7 @@ export default function Dashboard() {
               fontSize: "12px",
             }}
           >
-            <Star size={12} color="rgb(var(--c-amber-600))" aria-hidden="true" />
+            <Star size={12} color="rgb(var(--c-amber-500))" aria-hidden="true" />
             {services.length
               ? t("provider.dashboard.ratedListings", {
                   count: services.filter((s) => s.rating).length,
@@ -516,11 +648,7 @@ export default function Dashboard() {
           <EmptyState
             title={t("provider.dashboard.noServices")}
             text={t("provider.dashboard.noServicesText")}
-            action={
-              <Button to="/dashboard/services/new" icon={PlusCircle}>
-                  {t("provider.dashboard.addService")}
-                </Button>
-            }
+            action={addServiceAction}
           />
         ) : (
           <div>
@@ -537,7 +665,7 @@ export default function Dashboard() {
                     alignItems: "center",
                     gap: "10px",
                     padding: "11px 16px",
-                    borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                    borderBottom: `1px solid rgb(var(--paper-line))`,
                     textDecoration: "none",
                     color: "inherit",
                   }}
@@ -595,8 +723,8 @@ export default function Dashboard() {
                       >
                         <Star
                           size={12}
-                          color="rgb(var(--c-amber-600))"
-                          fill={rating ? "rgb(var(--c-amber-600))" : "none"}
+                          color="rgb(var(--c-amber-500))"
+                          fill={rating ? "rgb(var(--c-amber-500))" : "none"}
                         />
                         {rating ? rating.toFixed(1) : "—"}
                         <span>({service.totalReviews || 0})</span>
@@ -751,7 +879,7 @@ export default function Dashboard() {
                     alignItems: "center",
                     gap: "10px",
                     padding: "11px 16px",
-                    borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                    borderBottom: `1px solid rgb(var(--paper-line))`,
                     textDecoration: "none",
                     color: "inherit",
                   }}

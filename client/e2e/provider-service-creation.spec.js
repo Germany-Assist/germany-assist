@@ -39,7 +39,7 @@ async function mockProviderCreationPrerequisites(page) {
       serviceProviderTypes: ["freelancer", "company"],
     }),
   );
-  await page.route("**/api/requests/provider/profile", (route) =>
+  await page.route("**/api/verification-requests/provider/profile", (route) =>
     json(route, {
       success: true,
       data: [

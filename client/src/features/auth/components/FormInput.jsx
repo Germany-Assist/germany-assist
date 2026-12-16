@@ -1,6 +1,7 @@
 import React, { useId } from "react";
 import PhoneInput from "react-phone-number-input";
 import "react-phone-number-input/style.css";
+import "./phoneInput.css";
 
 const FormInput = ({
   label,
@@ -51,7 +52,7 @@ const FormInput = ({
     <div className="w-full">
       <label
         htmlFor={inputId}
-        className="mb-1.5 block text-[13px] font-medium text-ink-900"
+        className="mb-1.5 block text-sm font-medium text-ink-800"
       >
         {label} {required && <span className="text-red-600">*</span>}
       </label>
@@ -70,12 +71,13 @@ const FormInput = ({
             ...sharedFieldProps,
             inputMode: "tel",
             // UA form-control backgrounds do not follow our tokens.
-            className: "PhoneInputInput bg-transparent text-ink-900 outline-none",
+            className:
+              "PhoneInputInput bg-transparent text-ink-900 outline-none placeholder:text-ink-400",
           }}
           className={`phone-input-container ${inputBaseStyle} ${
             error
               ? "border-red-500 ring-1 ring-red-500"
-              : "border-paper-line focus-within:border-brand-700 focus-within:ring-1 focus-within:ring-brand-700"
+              : "border-ink-300 focus-within:border-brand-700 focus-within:ring-1 focus-within:ring-brand-700"
           }`}
         />
       ) : (
@@ -91,13 +93,13 @@ const FormInput = ({
           className={`${inputBaseStyle} ${
             error
               ? "border-red-500 focus:border-red-500"
-              : "border-paper-line focus:border-brand-700"
+              : "border-ink-300 focus:border-brand-700"
           }`}
         />
       )}
 
       {hint && !error && (
-        <p id={hintId} className="ml-0.5 mt-1.5 text-[11.5px] text-ink-500">
+        <p id={hintId} className="ml-0.5 mt-1.5 text-xs text-ink-500">
           {hint}
         </p>
       )}
@@ -105,7 +107,7 @@ const FormInput = ({
         <p
           id={errorId}
           role="alert"
-          className="ml-0.5 mt-1.5 text-[11.5px] text-red-600"
+          className="ml-0.5 mt-1.5 text-xs text-red-600"
         >
           {error}
         </p>

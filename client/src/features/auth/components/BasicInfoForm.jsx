@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { AlertCircle, ArrowLeft, ArrowRight } from "lucide-react";
 import GoogleLoginButton from "./GoogleLoginButton";
 import FormInput from "./FormInput";
 import PasswordInput from "./PasswordInput";
@@ -151,7 +152,7 @@ const BasicInfoForm = ({
   };
 
   const inputBaseStyle =
-    "w-full py-2.5 px-3 border-2 border-[rgb(var(--paper-line))] rounded-xl text-sm text-[rgb(var(--ink-900))] bg-white outline-none transition-colors duration-300 focus:border-[rgb(var(--c-green-700))] focus:shadow-[0_0_0_3px_rgb(var(--ink-900)_/_0.07)]";
+    "w-full rounded-xl border border-ink-300 bg-white px-3 py-2.5 text-sm text-ink-900 outline-none transition-colors placeholder:text-ink-400 focus:border-brand-700 focus:ring-1 focus:ring-brand-700";
 
   const updateField = (field, value) => {
     const newFormData = { ...formData, [field]: value };
@@ -258,47 +259,57 @@ const BasicInfoForm = ({
   return (
     <div className="w-full max-w-[560px] text-left px-4 sm:px-0 animate-fade-up">
       <button
+        type="button"
         onClick={onBack}
-        className="flex items-center justify-center gap-1.5 border border-[rgb(var(--paper-line))] rounded-lg py-1.5 px-2.75 text-sm text-[rgb(var(--ink-500))] cursor-pointer transition-all hover:border-[rgb(var(--ink-200))] hover:text-[rgb(var(--ink-900))] mb-5 pl-2.5 pr-2.5"
+        className="mb-5 flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-ink-300 bg-white px-3 py-1.5 text-sm text-ink-600 transition-colors hover:border-brand-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
       >
-        <span className="flex items-center">←</span> {t("common.back")}
+        <ArrowLeft
+          className="h-4 w-4 rtl:rotate-180"
+          strokeWidth={1.5}
+          aria-hidden="true"
+        />
+        {t("common.back")}
       </button>
 
-      <div className="text-xl font-bold text-[rgb(var(--ink-900))] mb-1">
+      <h1 className="mb-1 text-[22px] font-semibold leading-snug tracking-[-0.01em] text-ink-950">
         {role === "provider"
           ? subRole === "company"
             ? t("auth.basic.accountCompany")
             : t("auth.basic.accountFreelancer")
           : t("auth.role.guide.individualTitle")}
-      </div>
+      </h1>
 
-      <div className="text-sm text-[rgb(var(--ink-500))] mb-5.5">
+      <div className="mb-5 text-sm text-ink-600">
         {t("auth.basic.subtitle")}
       </div>
 
       {(error || errors.general) && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 p-3 rounded-xl bg-[rgb(var(--c-red-50))] border border-[rgb(var(--c-red-200))] text-[rgb(var(--c-red-800))] text-sm mb-4"
+          className="mb-4 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800"
         >
-          <span aria-hidden="true">⚠</span>
+          <AlertCircle
+            className="mt-0.5 h-4 w-4 shrink-0"
+            strokeWidth={1.5}
+            aria-hidden="true"
+          />
           <span>{error || errors.general}</span>
         </div>
       )}
 
-      <div className="flex w-full justify-left pt-3 pb-3">
+      <div className="flex w-full justify-start pb-3 pt-3">
         <GoogleLoginButton
-          authStyle="flex items-center justify-left w-full border rounded-lg py-2"
+          authStyle="flex min-h-11 w-full items-center justify-center gap-2.5 rounded-full border border-ink-300 bg-white text-sm font-medium text-ink-900 cursor-pointer transition-colors hover:border-brand-600 hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
           handleGoogleResponse={handleGoogleResponse}
         />
       </div>
 
-      <div className="relative flex items-center mb-6">
-        <div className="flex-grow border-t border-gray-200"></div>
-        <span className="mx-4 flex-shrink text-gray-500 text-sm">
+      <div className="relative mb-6 flex items-center">
+        <div className="flex-grow border-t border-paper-line"></div>
+        <span className="mx-4 flex-shrink text-xs font-medium text-ink-500">
           {t("auth.basic.orEmail")}
         </span>
-        <div className="flex-grow border-t border-gray-200"></div>
+        <div className="flex-grow border-t border-paper-line"></div>
       </div>
 
       <div className="mb-5">
@@ -347,7 +358,7 @@ const BasicInfoForm = ({
           />
         </div>
 
-        <p className="text-xs text-[rgb(var(--ink-500))] mt-[-1rem] mb-4">
+        <p className="mb-4 mt-[-1rem] text-xs text-ink-500">
           {t("auth.basic.nameHint")}
         </p>
 
@@ -435,15 +446,24 @@ const BasicInfoForm = ({
         type="button"
         onClick={handleSubmit}
         disabled={checkingEmail}
-        className={`w-full py-3 rounded-xl font-semibold text-sm transition-all btn-ripple ${
+        className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 ${
           checkingEmail
-            ? "bg-[rgb(var(--paper-line))] text-[rgb(var(--ink-400))] cursor-not-allowed"
-            : "bg-solid text-white cursor-pointer hover:bg-[rgb(var(--ink-700))] hover:shadow-lg hover:-translate-y-0.5 active:scale-[0.98]"
+            ? "cursor-not-allowed bg-paper-subtle text-ink-600"
+            : "cursor-pointer bg-solid text-on-solid hover:bg-solid-hover"
         }`}
       >
-        {checkingEmail
-          ? t("auth.basic.checkingEmail")
-          : `${t("common.continue")} →`}
+        {checkingEmail ? (
+          t("auth.basic.checkingEmail")
+        ) : (
+          <>
+            {t("common.continue")}
+            <ArrowRight
+              className="h-4 w-4 rtl:rotate-180"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
+          </>
+        )}
       </button>
     </div>
   );
