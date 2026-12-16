@@ -73,7 +73,8 @@
           "label": "Chat order serializer",
           "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/chat/chat.services.js"
         }
-      ]
+      ],
+      "commit": "084d1ac"
     },
     {
       "id": "guest-homepage-hardening",
