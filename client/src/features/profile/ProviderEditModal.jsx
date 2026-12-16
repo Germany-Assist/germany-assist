@@ -209,7 +209,7 @@ export default function ProviderEditModal({
   return (
     <ModalPortal>
       <div
-        className="ga-modal-overlay fixed inset-0 z-[200] flex items-start justify-center overflow-y-auto bg-black/45 p-3 sm:p-6"
+        className="ga-modal-overlay fixed inset-0 z-[200] flex items-start justify-center overflow-y-auto bg-ink-950/60 p-3 sm:p-6"
         onMouseDown={(event) => {
           if (event.target === event.currentTarget) requestClose();
         }}
@@ -220,7 +220,7 @@ export default function ProviderEditModal({
           aria-modal="true"
           aria-labelledby={titleId}
           tabIndex={-1}
-          className="flex max-h-[calc(100dvh-24px)] w-full max-w-[680px] flex-col overflow-hidden rounded-2xl border border-paper-line bg-white shadow-soft outline-none sm:max-h-[calc(100dvh-48px)]"
+          className="flex max-h-[calc(100dvh-24px)] w-full max-w-[680px] flex-col overflow-hidden rounded-2xl border border-paper-line bg-white shadow-lift outline-none sm:max-h-[calc(100dvh-48px)]"
         >
           <div className="flex shrink-0 items-start gap-3 border-b border-paper-line px-5 py-4 sm:px-6">
             <div className="min-w-0 flex-1">
@@ -239,7 +239,7 @@ export default function ProviderEditModal({
               onClick={requestClose}
               disabled={busy}
               aria-label={t("provider.ui.closeDialog")}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-500 transition hover:bg-ink-100 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-ink-300 bg-white text-ink-600 transition hover:border-brand-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <X size={18} aria-hidden="true" />
             </button>

@@ -37,16 +37,16 @@ export function PendingOrders({
             <div className="truncate text-[13px] font-medium text-ink-950">
               {item.service}
             </div>
-            <div className="mt-0.5 truncate font-mono text-[10px] uppercase tracking-[0.06em] text-ink-400">
+            <div className="mt-0.5 truncate text-xs text-ink-500">
               {item.client} · #{item.orderId}
             </div>
           </div>
           <div className="text-right">
-            <div className="text-[12.5px] font-medium text-ink-950">
+            <div className="text-[12.5px] font-medium tabular-nums text-ink-950">
               {item.amount}
             </div>
             <span
-              className={`mt-1 inline-flex items-center rounded-full border px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.06em] ${
+              className={`mt-1 inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold ${
                 statusStyles[item.status] || statusStyles.pending
               }`}
             >

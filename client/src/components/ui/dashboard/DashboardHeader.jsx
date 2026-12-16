@@ -14,7 +14,7 @@ const DashboardHeader = ({
     <div className="mb-8 flex w-full flex-col justify-between gap-5 sm:flex-row sm:items-end">
       <div className="min-w-0">
         <p className="eyebrow">{t("client.dashboard.eyebrow")}</p>
-        <h1 className="mt-2 break-words text-2xl font-medium leading-tight tracking-[-0.02em] text-ink-950 sm:text-3xl">
+        <h1 className="mt-2 break-words text-2xl font-semibold leading-tight tracking-[-0.02em] text-ink-950 sm:text-3xl">
           {title}
         </h1>
         {subtitle && (

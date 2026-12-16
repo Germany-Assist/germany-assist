@@ -136,7 +136,7 @@ const RoleSelection = ({
               className={`cursor-pointer overflow-hidden rounded-xl border transition-colors duration-200 ${
                 isSelected
                   ? "border-ink-900 bg-white"
-                  : "border-paper-line bg-white hover:border-ink-300"
+                  : "border-ink-300 bg-white hover:border-brand-600"
               }`}
             >
               <div className="flex items-start gap-4 p-4">
@@ -179,7 +179,7 @@ const RoleSelection = ({
                     {actor.tagKeys.map((tagKey) => (
                       <span
                         key={tagKey}
-                        className={`rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.04em] ${
+                        className={`rounded-full border px-2 py-0.5 text-xs font-semibold ${
                           isSelected
                             ? "border-ink-300 bg-white text-ink-700"
                             : "border-paper-line bg-paper-subtle text-ink-500"
@@ -199,7 +199,7 @@ const RoleSelection = ({
                         data: localizeGuide(GUIDES[actor.id]),
                       });
                     }}
-                    className="inline-flex min-h-9 items-center gap-1.5 text-[12.5px] font-medium text-ink-700 underline decoration-ink-300 underline-offset-4 hover:text-ink-950 hover:decoration-ink-950"
+                    className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-brand-800 underline decoration-brand-300 underline-offset-4 hover:text-brand-900 hover:decoration-brand-700"
                   >
                     <FileText
                       className="h-3.5 w-3.5"
@@ -222,7 +222,7 @@ const RoleSelection = ({
                   <div className="overflow-hidden">
                     <div className="px-4 pb-4">
                       <div className="mt-2 border-t border-paper-line pt-4">
-                        <div className="mb-3 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-500">
+                        <div className="mb-3 text-xs font-semibold text-ink-600">
                           {t("auth.role.howWork")}
                         </div>
                         <div className="grid grid-cols-2 gap-3">
@@ -238,7 +238,7 @@ const RoleSelection = ({
                                 className={`relative cursor-pointer rounded-lg border p-4 transition-colors ${
                                   subRole === sub.id
                                     ? "border-ink-900 bg-white"
-                                    : "border-paper-line bg-white hover:border-ink-300"
+                                    : "border-ink-300 bg-white hover:border-brand-600"
                                 }`}
                               >
                                 <div

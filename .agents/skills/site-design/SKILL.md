@@ -83,26 +83,31 @@ disagree, the live code wins and both the code and this file get corrected.
 
 ## Design language
 
-**"Green-forward editorial."** Resend (resend.com) is still the north star for
-typography and restraint: Inter for the interface, a high-contrast display
-serif for big statements, monospace for micro-labels. The palette is a
-forest-green system on a soft off-white canvas: deep green primary actions,
-white cards, pale-mint section washes, green-tinted hairlines, and small
-supporting moments of amber, blue and red for status. Whitespace, type scale, and hairline rules
-still do most of the work — colour is intentional, not decorative confetti.
-The product should feel like a precise, expensive editorial product that
-happens to handle relocation.
+**"Green-forward editorial on sage paper."** Resend (resend.com) remains the
+typographic lineage — one sans voice for the interface, a high-contrast display
+serif for big statements — but the light mode is a deliberate botanical world:
+a deep sage canvas, chalk cards, visible green-tinted rules, and one forest
+green action voice with disciplined ochre and river-blue support. Whitespace,
+type scale, surface steps and hairline rules do most of the work — colour is
+intentional, not decorative confetti. The product should feel like a precise,
+expensive editorial product that happens to handle relocation.
 
-- **Three typefaces, three jobs:**
-  - **Inter** (`font-sans`) for every piece of UI: body copy, labels, buttons,
-    tables, forms, dashboard content.
-  - **Instrument Serif** (`font-display`) — the open substitute for Resend's
-    Domaine Display — for hero headlines, page titles, and the occasional large
-    price or section statement. Never below 28px. Italic is used for the second
-    clause of a headline (`text-ink-500 italic`), not for body copy.
-  - **Geist Mono** (`font-mono`) — the substitute for Resend's Commit Mono —
-    for eyebrows, numbers, timestamps, status labels, prices' currency suffix,
-    file names and metadata. Uppercase with `tracking-[0.12em]`–`[0.16em]`.
+- **Three typefaces, three jobs (hard ceiling):**
+  - **Instrument Sans** (`font-sans`) for every piece of UI: body copy,
+    labels, buttons, tables, forms, eyebrows, metadata and dashboard content.
+    Weights 400–700 only.
+  - **Instrument Serif** (`font-display`) — the sibling display face — for hero
+    headlines and page statements only. **Hard floor 28px at every breakpoint;
+    prefer ≥32px** for new or resized display statements. Italic is only the
+    secondary clause of a display headline, coloured `brand-700`, not body copy.
+    Never used for card/spotlight titles, legal subsection headings, prices or
+    anything below 28px.
+  - **Geist Mono** (`font-mono`) — **data only**: IDs, reference/order numbers,
+    timestamps, durations, file names, keyboard keys, inline code, compact
+    numeric data at 12–13px. Never for navigation, buttons, eyebrows, footer
+    prose, generic card labels, form labels or body copy. No uppercase tracked
+    micro-labels; sentence-case sans labels at 11–12px are the default.
+  - Numeric tables/KPIs use Instrument Sans with `tabular-nums`.
 - **Identity motifs (use sparingly — they make the product ours):**
   - The **relocation plan card** is a product panel, not a marketing card: a
     mono top bar (`relocation.plan`), three dots, a hairline divider system, a
@@ -112,57 +117,70 @@ happens to handle relocation.
     pill reading "Verified specialist". Only show a verification signal when
     the backend actually says the account is verified.
   - The **provider chip over imagery** on service cards: forest-green/95 pill
-    with white (light) or near-black (dark) monospace uppercase text.
-  - **Status labels** — a small dot plus an uppercase mono label. Colour is
+    with fixed-white text in sentence case (11px semibold sans), never mono
+    uppercase.
+  - **Status labels** — a small dot plus a sentence-case sans label. Colour is
     always paired with text, never the only signal.
-  - A **masked dot grid** behind the hero only. The rest of the page is pure
-    white or the pale-mint `paper-subtle` wash.
+  - A **masked dot grid** behind the hero only. The rest of the page is sage
+    `paper` or the `paper-subtle` band; raised cards and controls are chalk
+    `white`, never literal `#FFFFFF`.
   - **Trust strip** on the guest home: three hairline-divided columns on a
-    pale-mint band with green `01 / 02 / 03` mono numbers and green icon
-    circles. No floating cards, no logos we do not have.
+    `paper-subtle` band with green sans `01 / 02 / 03` numbers (12px
+    semibold) and green icon circles. No floating cards, no logos we do not have.
 - **Shape:** `rounded-2xl` cards and panels, `rounded-lg` inputs and app
-  controls, `rounded-full` for marketing buttons, pills and avatars. Borders
-  are 1px `paper-line`. Shadows are nearly absent: `shadow-soft` is allowed
-  for the floating hero product panel and for popovers; never use coloured
-  shadows, glassmorphism, or a 2px hover lift.
+  controls, `rounded-full` for marketing buttons, pills and avatars. Structural
+  edges are 1px `border-paper-line`; unfilled controls use `border-ink-300`;
+  quiet non-interactive chrome uses `border-ink-200`. Shadows are nearly
+  absent: deep-green-black `shadow-soft`/`shadow-lift` are allowed only on the
+  floating hero product panel, popovers, account menu, consent banner and
+  modals — never on ordinary grid cards, never coloured, never glassmorphism,
+  never a 2px hover lift.
 - **Type behaviour:** headings are tight (`tracking-[-0.01em]`) and deep
-  green-black;
-  body is `text-[15px]`/`16px` with `leading-relaxed` in `ink-500`/`ink-600`.
-  Micro-labels appear once per block, never on every line. **Type floor:** no
-  functional or content-bearing UI text below **11px** — eyebrows, badges,
-  provider chips, statuses, table labels, dates and price metadata are
-  `11px`–`12px`, and helper/metadata labels are `12px` where practical.
-  Compose sections as `eyebrow → display heading → one paragraph → action`,
-  separated by `border-paper-line`.
+  green-black; body is `text-[15px]`/`16px` with `leading-relaxed` in
+  `ink-600` (muted `ink-500`); sentence-case labels replace uppercase tracked
+  micro-labels. **Type floor:** no functional or content-bearing UI text below
+  **11px** — badges/eyebrows may be `11px` semibold sentence case,
+  helper/metadata labels are `12px` where practical, form labels ≥13px, body
+  public 15–16px / dashboard dense 13–14px. Compose sections as
+  `eyebrow → display heading → one paragraph → action`, separated by
+  `border-paper-line`.
 - **Colour:**
-  - Primary action: **forest green** (`bg-solid text-on-solid`, green-800 on
-    light / green-200 on dark) with hover `solid-hover`. Secondary: white with
-    a green-tinted `paper-line` border. Links and eyebrows are green
+  - Primary action: **forest green** (`bg-solid text-on-solid`, `#14532D` on
+    light / leaf green on dark) with hover `solid-hover`. Secondary: chalk
+    `bg-white` with an `ink-300` control border. Links and eyebrows are green
     (`brand-700`/`brand-800`), not blue or black.
-  - Page: soft off-white (`paper`, `#F4F7F5`) so cards and controls read as
-    raised; cards stay **pure white** (`white`, `#FFFFFF`). Section wash
-    `paper-subtle` is pale mint (`#E9F1EC`); borders `paper-line`
-    (`#B9D1C2`) are green-tinted, with `ink-200` for chrome (sidebars,
-    topbars) and `ink-300` for interactive controls (buttons, inputs).
-    Headings `ink-950` are a deep green-black; body `ink-600`; muted
-    `ink-400`/`ink-500`.
-  - Dark mode: true black page (`#000000`), raised surfaces `white`
-    (`#0B0F0D`), leaf-green primary actions with dark labels, and the same
-    green-tinted ink scale inverted.
-  - `accent` (#00A3FF) survives as a tiny informational/decorative accent — a
-    chart line or focus detail — and is never a primary button.
+  - Page: deep sage `paper` (`#DCE6D7`) so chalk cards read as raised without
+    shadows; cards/inputs/popovers/header/sidebar/topbar are chalk `white`
+    (`#FBFCF6`, **not literal white**). Section band/footer/provider canvas is
+    `paper-subtle` (`#CBDAC8`); hover/inset is `paper-muted` (`#BACEBC`);
+    structural border `paper-line` (`#6C8C77`); control border `ink-300`
+    (`#627F6C`). Headings `ink-950`/`ink-900`; body `ink-600`; muted
+    `ink-400`/`ink-500` (`ink-400` never on `paper-subtle`; use `ink-500`).
+    `ink-300`/`ink-200`/`ink-100`/`ink-50` are never text colours. Pure
+    `#FFFFFF` only via `fixed-white` on photography or fixed dark brand panels.
+  - Dark mode: unchanged palette — true black page (`#000000`), raised
+    surfaces `white` (`#0B0F0D`), leaf-green primary actions with dark labels,
+    and the same green-tinted ink scale inverted. New tokens carry explicit
+    dark values; existing dark values stay frozen.
+  - `accent` (`#1C657F`, soft `#DCE9F0`) is **river blue** for info callouts,
+    informational badges and the service spotlight card. `accent-warm`
+    (`#8A4E0E`, soft `#F7EAD2`) is **warm ochre** for ratings/new/path sample
+    and pending/warnings. Both are supporting roles only — never a filled
+    primary button and at most one supporting accent moment per region.
   - Semantic states: green = verified/approved/live/success, amber =
-    pending/rating, red = rejected/refunded/error/destructive, blue =
-    informational.
+    pending/rating, red/rose = rejected/refunded/error/destructive, blue =
+    informational. Tints are visible (retuned 50/100/200 ramps), never white.
   - Gradients are still out of brand surfaces. The only exceptions are
-    functional overlays (image scrims) and the masked dot grid. `sky-*` and
-    `slate-*` classes are migration debt: converge on `ink-*`, `paper-*`,
-    `brand-*` and the semantic families whenever you touch a file.
+    functional overlays (image scrims) and the masked dot grid. No glassmorphism
+    or blurred chrome: the public header is solid `bg-white` with
+    `border-b border-ink-200`. `sky-*` and `slate-*` classes are migration
+    debt: converge on `ink-*`, `paper-*`, `brand-*` and the semantic families
+    whenever you touch a file.
 - **Layout:** public pages use `max-w-[1240px] mx-auto px-4 sm:px-6` with
   `py-16 sm:py-24` section rhythm. The guest hero is a two-column grid from
   `lg` with the headline on the left and the plan panel on the right, stacking
   to one column on phones. Auth uses a black brand panel (serif statement +
-  numbered mono feature list) from `lg` and a 400px form column. Dashboards use
+  numbered sans feature list) from `lg` and a 400px form column. Dashboards use
   a white sidebar with a hairline border, a white topbar, and a pale-mint
   `paper-subtle` canvas.
 - **Tone of copy:** plain, confident English for an international audience.
@@ -183,17 +201,28 @@ Token values are **space-separated RGB channels** so Tailwind can compose
 alpha (`rgb(var(--ink-900) / 0.10)`). `:root` declares light, `.dark` declares
 dark; both are loaded before the app mounts.
 
-- **Ink scale** (`ink-50` … `ink-950`): green-tinted neutrals. `ink-950` is
-  headline/primary, `ink-600` body, `ink-400` muted. The dark theme reflects
-  the scale (`ink-900` → near-white, `ink-50` → near-black).
+- **Ink scale** (`ink-50` … `ink-950`): green-tinted neutrals. Light roles:
+  `ink-950` display heading, `ink-900` heading/primary, `ink-800` body default,
+  `ink-700` strong body, `ink-600` body, `ink-500` muted/meta on subtle,
+  `ink-400` quietest text on paper/chalk (`#4A6554`; never on subtle),
+  `ink-300` interactive control borders/icons only (`#627F6C`),
+  `ink-200` quiet chrome/icons only (`#8CA792`), `ink-100` inset line/progress
+  track, `ink-50` quiet wash/disabled surface (not text). The dark theme
+  reflects the scale (`ink-900` → near-white, `ink-50` → near-black).
 - **Action tokens:** `solid` / `solid-hover` / `solid-strong` /
-  `on-solid` are the primary-action family (forest green on light, leaf green
-  on dark). `brand-50…950` is the green accent ramp for links, eyebrows,
-  active nav and tinted panels.
-- **Paper scale:** `paper` page canvas (soft off-white in light, true black
-  in dark), `paper-subtle` section wash, `paper-muted` hover/inset surface,
-  `paper-line` hairline. `white` is the raised-surface token (pure white in
-  light, a slightly lifted charcoal in dark).
+  `on-solid` are the primary-action family (light: `#14532D` / `#0F3F22` /
+  `#052E16`; dark leaf green). `brand-50…950` is the green accent ramp for
+  links, eyebrows, active nav and tinted panels (light `brand-700 #155A36`,
+  `brand-800 #124D2A`).
+- **Paper scale:** light: `paper` sage canvas `#DCE6D7` (L*≈90 — intentionally
+  deeper than benchmark near-whites, do not lighten back toward `#F4F7F5`),
+  `paper-subtle` band/footer/provider canvas `#CBDAC8`, `paper-muted`
+  hover/inset `#BACEBC`, `paper-line` structural hairline `#6C8C77`, and
+  `white` chalk raised surface `#FBFCF6`. Canvas → chalk is **1.25:1**,
+  subtle → paper **1.13:1**, `paper-line` on paper **2.89:1** / on chalk
+  **3.60:1**; `ink-300` control borders are **3.43:1** on paper / **4.27:1**
+  on chalk / **3.02:1** on subtle. Dark: true black canvas, charcoal raised
+  surface (`#0B0F0D`).
 - **Literal tokens:** `fixed-white`/`fixed-black` stay the same in both themes.
   Use them only for chrome that sits on photography or a fixed dark brand
   panel (lightbox controls, media scrims, `SigninLeftPanel`). `black` is also
@@ -209,10 +238,14 @@ dark; both are loaded before the app mounts.
   libraries (Chart.js) cannot resolve variables, so read the computed token
   values at render time and recompute when `resolvedTheme` changes — see
   `features/analytics/components/AnalyticsChart.jsx`.
-- `accent` (#00A3FF) and `accent-soft` (#007EE6) are decoration only.
-- Fonts: `font-sans` (Inter), `font-display` (Instrument Serif), `font-mono`
-  (Geist Mono). `font-outfit` is a legacy alias for Inter. Loaded in
-  `client/index.html` from Google Fonts.
+- `accent` / `accent-soft` (river blue `#1C657F` / `#DCE9F0`) and `accent-warm`
+  / `accent-warm-soft` (ochre `#8A4E0E` / `#F7EAD2`) follow the role map above;
+  they are supporting accents, never primary actions or decorative confetti.
+- Fonts: `font-sans` (Instrument Sans), `font-display` (Instrument Serif),
+  `font-mono` (Geist Mono, data only). CSS variables `--font-sans`,
+  `--font-display`, `--font-mono` live in `:root`; `font-outfit` is a legacy
+  alias for Instrument Sans. Loaded in `client/index.html` from Google Fonts.
+  Inter is retired.
 - Motion: `animate-float`, `animate-shimmer`, `animate-marquee`,
   `animate-pulse-ring`, `animate-loading-bar`, plus the page-level
   `animate-fade-up`, `animate-fade-in`, `animate-slide-in-left`,
@@ -519,12 +552,12 @@ Rules for new pages:
 
 ## Page patterns
 
-- **Guest home (`/`)** — three sections. Hero: mono eyebrow pill, a
-  `display-xl` serif headline with an italic `ink-500` clause (fluid
+- **Guest home (`/`)** — three sections. Hero: sans sentence-case eyebrow pill,
+  a `display-xl` serif headline with an italic `brand-700` clause (fluid
   `clamp(...)` sizing so the German headline keeps the primary CTA inside
   1440×900), one-sentence explanation, green pill CTA + green underlined text
-  link, a mono proof row, and the relocation plan panel on the right over a
-  masked dot grid. On phones the hero and plan card use compact spacing (plan
+  link, a sans proof row, and the chalk relocation plan panel on the right over
+  a masked dot grid. On phones the hero and plan card use compact spacing (plan
   footer hidden below `sm`) to keep discovery within reach. Then the trust
   strip (three hairline-divided numbered columns: reviewed services, protected
   payments, free live events). Then the discovery section: a horizontal
@@ -564,13 +597,14 @@ Rules for new pages:
   field and pill filters (black when active), 9 cards, pagination, dimmed grid
   while re-fetching, skeleton cards on first load, and an empty state with a
   clear-filters action. Filters reset pagination to page 1.
-- **Service card** — compact image (144px tall) with white/95 mono provider
-  chip, 15px medium title, two-line description, mono rating, hairline footer
-  with price + arrow circle. The home discovery grid is four-up from `xl`,
-  three-up from `lg`, and two-up from `sm`; the services catalogue stays
+- **Service card** — chalk card with `border-paper-line`, compact image (144px
+  tall) with fixed-white provider chip (sentence-case sans), 15px medium title,
+  two-line description, amber rating stars with `tabular-nums`, hairline footer
+  with tabular price + arrow circle. The home discovery grid is four-up from
+  `xl`, three-up from `lg`, and two-up from `sm`; the services catalogue stays
   three-up. Hover darkens the border; no lift, no coloured shadow.
 - **Service profile (`/service/:serviceId`)** — breadcrumb bar under the main
-  header, a left-aligned `display-lg` title and provider mono line, then a
+  header, a left-aligned `display-lg` title and provider sans meta line, then a
   two-column layout: a content column with the media, description and reviews,
   plus a 380px sticky booking panel on `lg`. The gallery is adaptive (one
   image fills the slot; extra images sit in two side tiles; no empty tiles),
@@ -592,27 +626,31 @@ Rules for new pages:
   type & pricing, media, preview, review), a live preview beside the form on
   `lg`, back/next with validation per step, and a truthful summary before
   submit. Never lose entered data on step change.
-- **Auth pages** — split layout: a black brand panel (`SigninLeftPanel`) with a
-  serif statement, one-sentence explanation and a numbered mono feature list;
-  alongside a 400px form column on white. One submit action per page, inline
-  field errors, disabled pending state, and a clear link back to sign-in. Role
-  choice (individual vs provider) is a page decision, not a dropdown buried in
-  the form. Use `field` for inputs and `btn-primary` (full width) for submit.
-- **Dashboards** — sidebar + topbar + pale-mint `paper-subtle` canvas. All three roles share
-  one rail (`features/dashboard-shell/DashboardSidebar.jsx`, rows from
-  `navConfig.js`): the signed-in account switcher at the top, icon + label rows
-  in unlabelled groups divided by hairlines, the active row a rounded `ink-100`
-  pill, and a quiet icon footer (home, help, sign out, language). There is
-  no collapse control; the mobile drawer keeps labels, closes on link click,
-  Escape and overlay, and the language switcher stays reachable. Tables use
-  `MultiUseTable`/`DynamicTable` with a sticky header, a scroll container on
-  phones, and status badges; filters live in `FilterContainer`. Metric cards
-  lead with the number and one label in Inter, not the display serif.
+- **Auth pages** — split layout: a fixed dark-green brand panel
+  (`SigninLeftPanel`) with a fixed-white serif statement, one-sentence
+  explanation and a numbered sans feature list; alongside a 400px form column
+  on sage `paper` with chalk inputs. One submit action per page, inline field
+  errors, disabled pending state, and a clear link back to sign-in. Role choice
+  (individual vs provider) is a page decision, not a dropdown buried in the
+  form. Use `field` for inputs and `btn-primary` (full width) for submit.
+- **Dashboards** — sidebar + topbar (`bg-white`) + sage `paper` canvas (provider
+  portal keeps `paper-subtle` canvas with chalk `.ga-card` panels). All three
+  roles share one rail (`features/dashboard-shell/DashboardSidebar.jsx`, rows
+  from `navConfig.js`): the signed-in account switcher at the top, icon + label
+  rows in unlabelled groups divided by hairlines, the active row a rounded
+  `paper-muted`/`brand-50` pill, and a quiet icon footer (home, help, sign out,
+  language). There is no collapse control; the mobile drawer keeps labels,
+  closes on link click, Escape and overlay, and the language switcher stays
+  reachable. Tables use `MultiUseTable`/`DynamicTable` with a sticky header, a
+  scroll container on phones, and status badges; filters live in
+  `FilterContainer`. Metric cards lead with the number and one label in
+  Instrument Sans 600 with `tabular-nums`, not the display serif.
 - **Timeline** (order journey) — vertical steps with dates, owner, state, and
   documents. Completed, current, and upcoming states are distinct without
   relying on colour alone.
-- **Legal pages** — `max-w-2xl`, mono "Last updated", `display-lg` title, a
-  `paper-subtle` table of contents, and body copy in `ink-600`. No cards around
+- **Legal pages** — `max-w-2xl`, sans "Last updated" meta, `display-lg` title,
+  a `paper-subtle` table of contents, Instrument Sans 600 18–20px subsection
+  headings (never serif below 28px), and body copy in `ink-600`. No cards around
   every section.
 - **Maintenance / 404 / Forbidden** — `display-lg` serif statement, one
   explanation, one way back (home or services), and the same header/footer as
@@ -635,12 +673,13 @@ Rules for new pages:
   `client/tailwind.config.cjs`. Scoped one-off CSS is a last resort. When a
   component must sit on an image or a fixed dark panel, use `fixed-white` /
   `fixed-black`; otherwise a literal colour is a bug because it will not flip.
-- **Type & colour:** `font-sans` (Inter) for UI and body; `font-display`
-  (Instrument Serif) only for hero/page headlines at 28px+; `font-mono`
-  (Geist Mono) for eyebrows, numbers, prices' `EUR` suffix and metadata. No
-  `font-black`, no `uppercase` body copy, no gradients, no cyan/sky primary.
-  Do not use emoji as icons — use `lucide-react` (`strokeWidth={1.5}` on
-  editorial surfaces).
+- **Type & colour:** `font-sans` (Instrument Sans) for all UI, body, labels,
+  buttons, eyebrows and metadata, sentence case; `font-display` (Instrument
+  Serif) only for hero/page statements at 28px+ (prefer ≥32px), italic clause
+  `brand-700`; `font-mono` (Geist Mono) for genuine data only at 12–13px.
+  Numeric columns use `tabular-nums`. No `font-black`, no uppercase tracked
+  micro-labels, no gradients, no cyan/sky primary. Do not use emoji as icons —
+  use `lucide-react` (`strokeWidth={1.5}` on editorial surfaces).
 - **Icons:** `lucide-react` first, `size`/`strokeWidth` explicit (1.5 on
   editorial surfaces, 2 in dense app chrome), decorative icons
   `aria-hidden="true"`. No emoji in UI chrome. Every icon-only button needs an
@@ -708,8 +747,10 @@ There is no automated UX audit script in this repo; the review is manual.
 Run the app (`npm run dev`) and check:
 
 1. **North-star check** — does the page read like the same product as the
-   Resend-inspired surfaces? Inter body, serif display only where it belongs,
-   green eyebrows, green primary action, green-tinted hairlines, generous space.
+   sage-paper editorial surfaces? Instrument Sans body and sentence-case
+   labels, Instrument Serif display only ≥28px where it belongs, green primary
+   action, visible `paper-line`/`ink-300` borders, chalk cards on sage canvas,
+   disciplined ochre/river-blue accents, generous space.
 2. **Squint test** — the primary action is the first thing you see; the page
    has one clear entry point and one clear next step.
 3. **Say it once** — no sentence, CTA, or nav row appears twice on the screen.
@@ -719,9 +760,10 @@ Run the app (`npm run dev`) and check:
 5. **390px and 768px** — the grid reflows without orphaned cards, the filter
    HUD does not cover content, and the mobile menu is not trapped.
 6. **Type pass** — Instrument Serif never renders below 28px, no UI label is
-   set in the display face, and body copy is never mono. Check the loaded fonts
-   in DevTools; a fallback serif/grotesque means the Google Fonts request
-   failed.
+   set in the display face, body copy is never mono, mono text share is ≤10%
+   on public pages and ≤8% in dashboards, and no UI text is below 11px. Check
+   the loaded fonts (Instrument Sans, Instrument Serif, Geist Mono) in
+   DevTools; a fallback serif/grotesque means the Google Fonts request failed.
 7. **Tab pass** — visible focus, logical order, no trap, Escape closes menus
    and modals and returns focus to the trigger.
 8. **Role pass** — sign in as client, provider, and admin (or use the seeded
@@ -737,7 +779,25 @@ Run the app (`npm run dev`) and check:
     lightbox, legal). Persist by reloading and navigating between routes. No
     light island in dark mode, no dark text on a dark surface, no image overlay
     whose white text has inverted, and no horizontal scroll introduced by the
-    extra header control at 320px.
+    extra header control at 320px. Light mode must pass the rendered audit in
+    `e2e/light-mode.spec.js`: AA text/placeholder contrast, ≥3:1 unfilled
+    control borders, ≥2.5:1 structural borders, no text <11px, and the dark
+    token block stays unchanged.
+
+### Light-mode benchmark guardrails (binding)
+
+Comparable light-mode products (Notion, Vercel, Stripe, GitHub, Apple, Granola)
+keep canvases near L*96–98 with 1.04–1.10:1 canvas→card steps and whisper
+hairlines. Germany Assist deliberately goes deeper because the product is
+card-dense and has no shadows on grid cards: `paper` stays at L*≈90, `white`
+chalk at L*98–99, canvas→chalk ≥1.20:1, subtle→paper ≥1.10:1. Do not copy
+near-white canvases, 1.0–1.5:1 control hairlines, more than four neutral
+surfaces, extra typefaces, or decorative gradients/glass/coloured shadows.
+Exactly four neutral surfaces (`paper`, `paper-subtle`, `paper-muted`,
+`white`) plus `paper-line`; structural borders ≥2.5:1, unfilled control
+borders `ink-300` ≥3:1; placeholders count as text (≥4.5:1); forest green is
+the only action voice; every interactive state (focus, hover, active,
+selected, disabled, error, placeholder) is designed against these surfaces.
 
 ## Automated checks
 

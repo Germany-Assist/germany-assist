@@ -42,7 +42,7 @@ export function applyTheme(resolved) {
   root.style.colorScheme = resolved;
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute("content", resolved === "dark" ? "#000000" : "#ffffff");
+    meta.setAttribute("content", resolved === "dark" ? "#000000" : "#DCE6D7");
   }
 }
 

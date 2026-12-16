@@ -51,7 +51,7 @@ function FilterTrigger({
         className={`inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-full border px-4 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 sm:w-auto sm:justify-start ${
           isOpen || activeValue
             ? "border-solid bg-solid text-white"
-            : "border-paper-line bg-white text-ink-600 hover:border-ink-300 hover:text-ink-900"
+            : "border-ink-300 bg-white text-ink-600 hover:border-brand-600 hover:text-ink-900"
         }`}
       >
         <span className="max-w-[10rem] truncate">{activeLabel || label}</span>
@@ -79,7 +79,7 @@ function FilterTrigger({
               type="button"
               role="menuitem"
               onClick={() => choose("")}
-              className="flex min-h-11 w-full items-center rounded-lg px-3 text-left font-mono text-[11px] uppercase tracking-[0.1em] text-ink-500 transition-colors hover:bg-ink-50 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+              className="flex min-h-11 w-full items-center rounded-lg px-3 text-left font-sans text-[12px] font-medium text-ink-500 transition-colors hover:bg-ink-50 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
             >
               {t("service.filters.reset", "Reset {label}", { label })}
             </button>

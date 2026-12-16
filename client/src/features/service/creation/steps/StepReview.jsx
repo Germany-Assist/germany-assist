@@ -198,7 +198,7 @@ const StepReview = ({
             key={row.label}
             className="flex flex-col gap-0.5 border-b border-paper-line py-2 last:border-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
           >
-            <span className="font-mono text-[12px] uppercase tracking-[0.08em] text-ink-500">
+            <span className="font-sans text-[12px] font-medium text-ink-500">
               {row.label}
             </span>
             <span className="text-[13px] font-medium text-ink-950 sm:text-right">
@@ -208,7 +208,7 @@ const StepReview = ({
         ))}
 
         <div className="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-          <span className="font-mono text-[12px] uppercase tracking-[0.08em] text-ink-500">
+          <span className="font-sans text-[12px] font-medium text-ink-500">
             {t("service.create.review.thumbnailRow")}
           </span>
           {hasCoverImage(data.assets) && cover ? (
@@ -218,7 +218,7 @@ const StepReview = ({
               className="h-16 w-[85px] rounded-lg border border-paper-line object-cover"
             />
           ) : (
-            <span className="inline-flex items-center gap-1.5 text-[12.5px] text-ink-400">
+            <span className="inline-flex items-center gap-1.5 text-[12.5px] text-ink-500">
               <ImageIcon size={14} aria-hidden="true" />
               {t("service.create.review.none")}
             </span>
@@ -255,7 +255,7 @@ const StepReview = ({
           type="button"
           onClick={onBack}
           aria-label={t("common.back")}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-paper-line text-ink-600 transition-colors hover:border-ink-300 hover:text-ink-950"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-ink-300 bg-white text-ink-600 transition-colors hover:border-brand-600 hover:text-ink-950"
         >
           <ChevronLeft size={18} aria-hidden="true" />
         </button>
@@ -267,7 +267,7 @@ const StepReview = ({
             className={
               isLive
                 ? "btn-primary order-1 disabled:opacity-40 sm:order-2"
-                : "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-paper-line bg-white px-5 text-[13px] font-medium text-ink-700 transition-colors hover:border-ink-300 disabled:opacity-40"
+                : "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-ink-300 bg-white px-5 text-[13px] font-medium text-ink-700 transition-colors hover:border-brand-600 disabled:opacity-40"
             }
           >
             <FileText size={15} aria-hidden="true" />
@@ -285,7 +285,7 @@ const StepReview = ({
             }
             className={
               isLive
-                ? "order-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-paper-line bg-white px-5 text-[13px] font-medium text-ink-700 transition-colors hover:border-ink-300 disabled:opacity-40 sm:order-1"
+                ? "order-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-ink-300 bg-white px-5 text-[13px] font-medium text-ink-700 transition-colors hover:border-brand-600 disabled:opacity-40 sm:order-1"
                 : "btn-primary disabled:opacity-40"
             }
           >
@@ -314,7 +314,7 @@ const StepReview = ({
             type="button"
             disabled={submitting}
             onClick={() => setConfirmLiveReview(false)}
-            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-paper-line bg-white px-4 text-[13px] font-medium text-ink-700 transition-colors hover:border-ink-300 disabled:opacity-40"
+            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-ink-300 bg-white px-4 text-[13px] font-medium text-ink-700 transition-colors hover:border-brand-600 disabled:opacity-40"
           >
             {t("service.create.review.keepLive")}
           </button>

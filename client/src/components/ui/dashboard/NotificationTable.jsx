@@ -97,11 +97,11 @@ export default function NotificationsTable({
             onClick={() => onView(row)}
             disabled={row.isRead}
             className={`
- inline-flex min-h-8 items-center rounded-full border px-3 text-[11.5px] font-medium transition-colors
+ inline-flex min-h-8 items-center rounded-full border px-3 text-xs font-medium transition-colors
  ${
    !row.isRead
      ? "border-solid bg-solid text-white hover:bg-solid-hover"
-     : "cursor-not-allowed border-paper-line bg-paper-subtle text-ink-400"
+     : "cursor-not-allowed border-ink-300 bg-paper-subtle text-ink-500"
  }
  `}
           >

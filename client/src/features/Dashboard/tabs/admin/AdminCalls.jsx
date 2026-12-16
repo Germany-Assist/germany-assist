@@ -395,11 +395,11 @@ export default function AdminCalls() {
                                 display: "inline-flex",
                                 alignItems: "center",
                                 gap: "5px",
-                                border: `1px solid ${C.border}`,
+                                border: "1px solid rgb(var(--ink-300))",
                                 borderRadius: "7px",
-                                background: "rgb(var(--paper))",
-                                padding: "4px 8px",
-                                fontSize: "11px",
+                                background: "rgb(var(--white))",
+                                padding: "5px 9px",
+                                fontSize: "12px",
                                 color: C.text,
                                 cursor: "pointer",
                               }}
@@ -443,7 +443,7 @@ export default function AdminCalls() {
               src={playing.url}
               style={{ width: "100%" }}
             />
-            <div style={{ fontSize: "11.5px", color: C.muted }}>
+            <div style={{ fontSize: "12px", color: C.muted }}>
               {t("calls.adminPlayerNotice")}
             </div>
             <a

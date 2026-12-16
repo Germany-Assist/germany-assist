@@ -16,10 +16,10 @@ const STYLES = {
     icon: (
       <CheckCircle2
         size={48}
-        className="animate-bounce motion-reduce:animate-none"
+        className="motion-reduce:animate-none"
       />
     ),
-    bgIcon: "bg-emerald-500/10 text-emerald-500",
+    bgIcon: "bg-emerald-50 text-emerald-700",
     titleKey: "public.status.success",
     titleFallback: "Success!",
   },
@@ -30,19 +30,19 @@ const STYLES = {
         className="animate-pulse motion-reduce:animate-none"
       />
     ),
-    bgIcon: "bg-rose-500/10 text-rose-500",
+    bgIcon: "bg-rose-50 text-rose-700",
     titleKey: "public.status.error",
     titleFallback: "System Error",
   },
   warning: {
     icon: <AlertCircle size={48} />,
-    bgIcon: "bg-amber-500/10 text-amber-500",
+    bgIcon: "bg-amber-50 text-amber-700",
     titleKey: "public.status.warning",
     titleFallback: "Wait a moment",
   },
   info: {
     icon: <Info size={48} />,
-    bgIcon: "bg-cyan-500/10 text-cyan-500",
+    bgIcon: "bg-blue-50 text-blue-700",
     titleKey: "public.status.info",
     titleFallback: "Information",
   },
@@ -50,13 +50,13 @@ const STYLES = {
     icon: (
       <Shield size={48} className="animate-pulse motion-reduce:animate-none" />
     ),
-    bgIcon: "bg-red-500/10 text-red-600",
+    bgIcon: "bg-red-50 text-red-700",
     titleKey: "public.status.operation",
     titleFallback: "Confirm Operation",
   },
   input: {
     icon: <MessageSquare size={48} />,
-    bgIcon: "bg-ink-500/10 text-ink-700",
+    bgIcon: "bg-paper-subtle text-ink-700",
     titleKey: "public.status.input",
     titleFallback: "Action Required",
   },
@@ -183,7 +183,7 @@ function StatusModal({
         tabIndex={-1}
         aria-hidden="true"
         onClick={onClose}
-        className="absolute inset-0 h-full w-full cursor-default bg-black/60 backdrop-blur-sm"
+        className="absolute inset-0 h-full w-full cursor-default bg-ink-950/60"
       />
 
       <div
@@ -192,7 +192,7 @@ function StatusModal({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={message ? descriptionId : undefined}
-        className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-zinc-100 bg-white p-8 shadow-2xl animate-in zoom-in-95 duration-200 motion-reduce:animate-none"
+        className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-paper-line bg-white p-8 shadow-lift animate-in zoom-in-95 duration-200 motion-reduce:animate-none"
       >
         <button
           type="button"
@@ -213,7 +213,7 @@ function StatusModal({
 
           <h3
             id={titleId}
-            className="text-2xl font-semibold text-ink-950 mb-2 uppercase tracking-tight"
+            className="text-2xl font-semibold tracking-[-0.01em] text-ink-950 mb-2"
           >
             {heading}
           </h3>
@@ -237,12 +237,12 @@ function StatusModal({
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 placeholder={resolvedInputPlaceholder}
-                className="w-full min-h-[120px] p-4 rounded-2xl bg-ink-50 border border-ink-200 text-sm text-ink-950 outline-none focus:ring-2 ring-blue-500/20 transition-all resize-none"
+                className="w-full min-h-[120px] p-4 rounded-2xl bg-white border border-ink-300 text-sm text-ink-950 outline-none focus:border-brand-700 focus:ring-1 focus:ring-brand-700 transition-all resize-none"
               />
             </div>
           )}
 
-          <div className="flex flex-col sm:flex-row gap-3 w-full font-semibold uppercase tracking-widest text-[10px]">
+          <div className="flex flex-col sm:flex-row gap-3 w-full text-sm font-semibold">
             {isConfirmation && (
               <button
                 type="button"
@@ -260,8 +260,8 @@ function StatusModal({
               className={`flex-1 flex items-center justify-center gap-2 px-6 py-4 rounded-2xl transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900
  ${
    type === "operation" || type === "input"
-     ? "bg-red-600 text-white shadow-lg shadow-red-600/20"
-     : "bg-zinc-900 text-white shadow-lg shadow-black/10"
+     ? "bg-red-600 text-white shadow-soft"
+     : "bg-solid text-on-solid shadow-soft"
  }`}
             >
               {resolvedButtonText} <ArrowRight size={16} aria-hidden="true" />

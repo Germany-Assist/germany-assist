@@ -13,7 +13,7 @@ export default function ImprintPage() {
     <div className="min-h-screen bg-paper text-ink-800">
       <a
         href="#legal-main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-[rgb(var(--ink-900))] focus:shadow-lg "
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-ink-900 focus:shadow-lift"
       >
         {t("common.skipToContent")}
       </a>
@@ -24,15 +24,15 @@ export default function ImprintPage() {
         id="legal-main"
         className="mx-auto max-w-2xl break-words px-5 pb-20 pt-12 [overflow-wrap:anywhere] sm:px-8 sm:pt-16 text-left"
       >
-        <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-[13px] leading-relaxed text-amber-900">
-          <p className="mb-1 font-bold uppercase tracking-wide">
+        <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-900">
+          <p className="mb-1 font-semibold text-amber-900">
             {t("legal.templateTitle")}
           </p>
           <p>{t("legal.templateNotice")}</p>
         </div>
 
         {language !== "en" && (
-          <p className="mb-6 rounded-xl border border-paper-line bg-paper-subtle p-4 text-[13px] text-ink-500">
+          <p className="mb-6 rounded-xl border border-paper-line bg-paper-subtle p-4 text-sm text-ink-600">
             {t("legal.translationPending")}
           </p>
         )}
@@ -41,15 +41,15 @@ export default function ImprintPage() {
           {t("legal.lastUpdated")}: {LAST_UPDATED}
         </p>
         <h1 className="display-lg mb-5">{t("legal.imprint.title")}</h1>
-        <p className="mb-8 text-[15px] leading-relaxed text-ink-500">
+        <p className="mb-8 text-[15px] leading-relaxed text-ink-600">
           {t("legal.imprint.intro")}
         </p>
 
-        <article className="space-y-8 text-[0.95rem] leading-relaxed text-ink-700 ">
+        <article className="space-y-8 text-[15px] leading-relaxed text-ink-600">
           <section aria-labelledby="provider-h">
             <h2
               id="provider-h"
-              className="mb-2 font-display text-[26px] font-normal leading-tight text-ink-950"
+              className="mb-2 font-sans text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-ink-950"
             >
               {t(
                 "public.legal.imprint.provider.title",
@@ -77,7 +77,7 @@ export default function ImprintPage() {
           <section aria-labelledby="contact-h">
             <h2
               id="contact-h"
-              className="mb-2 font-display text-[26px] font-normal leading-tight text-ink-950"
+              className="mb-2 font-sans text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-ink-950"
             >
               {t("public.legal.imprint.contact.title", "Contact")}
             </h2>
@@ -96,7 +96,7 @@ export default function ImprintPage() {
           <section aria-labelledby="register-h">
             <h2
               id="register-h"
-              className="mb-2 font-display text-[26px] font-normal leading-tight text-ink-950"
+              className="mb-2 font-sans text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-ink-950"
             >
               {t(
                 "public.legal.imprint.register.title",
@@ -133,7 +133,7 @@ export default function ImprintPage() {
           <section aria-labelledby="dispute-h">
             <h2
               id="dispute-h"
-              className="mb-2 font-display text-[26px] font-normal leading-tight text-ink-950"
+              className="mb-2 font-sans text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-ink-950"
             >
               {t(
                 "public.legal.imprint.dispute.title",
@@ -166,7 +166,7 @@ export default function ImprintPage() {
           <section aria-labelledby="liability-h">
             <h2
               id="liability-h"
-              className="mb-2 font-display text-[26px] font-normal leading-tight text-ink-950"
+              className="mb-2 font-sans text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-ink-950"
             >
               {t(
                 "public.legal.imprint.liability.title",
@@ -190,7 +190,7 @@ export default function ImprintPage() {
           <section aria-labelledby="copyright-h">
             <h2
               id="copyright-h"
-              className="mb-2 font-display text-[26px] font-normal leading-tight text-ink-950"
+              className="mb-2 font-sans text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-ink-950"
             >
               {t("public.legal.imprint.copyright.title", "Copyright")}
             </h2>
@@ -211,7 +211,7 @@ export default function ImprintPage() {
           <section aria-labelledby="notices-h">
             <h2
               id="notices-h"
-              className="mb-2 font-display text-[26px] font-normal leading-tight text-ink-950"
+              className="mb-2 font-sans text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-ink-950"
             >
               {t(
                 "public.legal.imprint.notices.title",
@@ -247,7 +247,7 @@ export default function ImprintPage() {
         </article>
 
         <div className="mt-12 rounded-xl border border-paper-line bg-paper-subtle p-5">
-          <h2 className="mb-2 text-base font-bold text-ink-950 ">
+          <h2 className="mb-2 text-base font-semibold text-ink-950">
             {t("legal.questions")}
           </h2>
           <p className="text-sm text-ink-600 ">

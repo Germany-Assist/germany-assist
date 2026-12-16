@@ -540,11 +540,9 @@ export default function AdminEvents() {
                       key={header}
                       style={{
                         padding: "9px 14px",
-                        fontSize: "10px",
-                        fontWeight: 700,
-                        textTransform: "uppercase",
-                        letterSpacing: "0.06em",
-                        borderBottom: "1px solid rgb(var(--ink-900) / 0.10)",
+                        fontSize: "12px",
+                        fontWeight: 600,
+                        borderBottom: "1px solid rgb(var(--paper-line))",
                         whiteSpace: "nowrap",
                       }}
                     >
@@ -559,13 +557,13 @@ export default function AdminEvents() {
                     <td
                       style={{
                         padding: "11px 14px",
-                        borderBottom: "1px solid rgb(var(--ink-900) / 0.06)",
+                        borderBottom: "1px solid rgb(var(--ink-200))",
                       }}
                     >
                       <div style={{ fontWeight: 600 }}>{event.title}</div>
                       <div
                         style={{
-                          fontSize: "11px",
+                          fontSize: "12px",
                           color: C_MUTED,
                           maxWidth: "380px",
                           whiteSpace: "nowrap",
@@ -579,18 +577,18 @@ export default function AdminEvents() {
                     <td
                       style={{
                         padding: "11px 14px",
-                        borderBottom: "1px solid rgb(var(--ink-900) / 0.06)",
+                        borderBottom: "1px solid rgb(var(--ink-200))",
                       }}
                     >
                       <div>{formatDate(event.eventDate)}</div>
-                      <div style={{ fontSize: "11px", color: C_MUTED }}>
+                      <div style={{ fontSize: "12px", color: C_MUTED }}>
                         {eventTimeLabel(event)}
                       </div>
                     </td>
                     <td
                       style={{
                         padding: "11px 14px",
-                        borderBottom: "1px solid rgb(var(--ink-900) / 0.06)",
+                        borderBottom: "1px solid rgb(var(--ink-200))",
                       }}
                     >
                       {event.registeredCount} / {event.capacity}
@@ -598,7 +596,7 @@ export default function AdminEvents() {
                     <td
                       style={{
                         padding: "11px 14px",
-                        borderBottom: "1px solid rgb(var(--ink-900) / 0.06)",
+                        borderBottom: "1px solid rgb(var(--ink-200))",
                       }}
                     >
                       <Badge tone={statusTone[event.status] || "gray"}>
@@ -608,7 +606,7 @@ export default function AdminEvents() {
                     <td
                       style={{
                         padding: "11px 14px",
-                        borderBottom: "1px solid rgb(var(--ink-900) / 0.06)",
+                        borderBottom: "1px solid rgb(var(--ink-200))",
                       }}
                     >
                       <div
@@ -621,7 +619,7 @@ export default function AdminEvents() {
                         <Button
                           variant="secondary"
                           onClick={() => setDetail(event)}
-                          style={{ padding: "5px 9px", fontSize: "11px" }}
+                          style={{ padding: "6px 10px", fontSize: "12px" }}
                         >
                           {t("admin.common.view")}
                         </Button>
@@ -630,7 +628,7 @@ export default function AdminEvents() {
                             variant="ghost"
                             icon={Pencil}
                             onClick={() => openEdit(event)}
-                            style={{ padding: "5px 9px", fontSize: "11px" }}
+                            style={{ padding: "6px 10px", fontSize: "12px" }}
                           >
                             {t("admin.common.edit")}
                           </Button>
@@ -649,7 +647,7 @@ export default function AdminEvents() {
           loading={loading}
           onPrevious={() => setPage(Math.max((meta.page || page) - 1, 1))}
           onNext={() => setPage((meta.page || page) + 1)}
-          style={{ borderTop: "1px solid rgb(var(--ink-900) / 0.08)" }}
+          style={{ borderTop: "1px solid rgb(var(--paper-line))" }}
         />
       </Card>
 
@@ -726,7 +724,7 @@ export default function AdminEvents() {
                   marginBottom: "10px",
                   borderRadius: "10px",
                   overflow: "hidden",
-                  border: "1px solid rgb(var(--ink-900) / 0.10)",
+                  border: "1px solid rgb(var(--paper-line))",
                 }}
               >
                 <EventThumbnail event={detail} height={140} />
@@ -782,12 +780,12 @@ export default function AdminEvents() {
                   gap: "6px",
                   alignItems: "flex-start",
                   marginTop: "10px",
-                  background: "rgb(var(--c-amber-600) / 0.07)",
-                  border: "1px solid rgb(var(--c-amber-600) / 0.18)",
+                  background: "rgb(var(--c-amber-50))",
+                  border: "1px solid rgb(var(--c-amber-200))",
                   borderRadius: "8px",
                   padding: "8px 10px",
                   fontSize: "12px",
-                  color: "rgb(var(--c-amber-600))",
+                  color: "rgb(var(--c-amber-700))",
                   lineHeight: 1.5,
                 }}
               >
@@ -853,7 +851,7 @@ export default function AdminEvents() {
               <div
                 style={{
                   marginTop: "18px",
-                  borderTop: "1px solid rgb(var(--ink-900) / 0.10)",
+                  borderTop: "1px solid rgb(var(--paper-line))",
                   paddingTop: "14px",
                 }}
               >
@@ -959,7 +957,7 @@ export default function AdminEvents() {
 
 const C_GREEN = "rgb(var(--c-emerald-600))";
 const C_BLUE = "rgb(var(--solid))";
-const C_SKY = "rgb(var(--c-cyan-600))";
+const C_SKY = "rgb(var(--accent))";
 const C_MUTED = "rgb(var(--ink-500))";
 
 function SummaryRow({ label, value }) {

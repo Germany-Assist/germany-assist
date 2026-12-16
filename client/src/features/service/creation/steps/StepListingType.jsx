@@ -57,7 +57,7 @@ const StepListingType = ({ data, onUpdate, onNext, locked = false }) => {
               className={`flex flex-col gap-3 rounded-xl border p-5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
                 selected
                   ? "border-ink-900 bg-paper-subtle"
-                  : "border-paper-line bg-white hover:border-ink-300"
+                  : "border-ink-300 bg-white hover:border-brand-600"
               }`}
             >
               <span

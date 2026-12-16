@@ -78,12 +78,12 @@ export function ActionFeed({ items = [], onItemClick, emptyMessage }) {
                 {item.text}
               </p>
               {item.urgent && (
-                <span className="mt-1.5 inline-flex rounded-full border border-red-200 bg-red-50 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.06em] text-red-700">
+                <span className="mt-1.5 inline-flex rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-700">
                   {item.urgent}
                 </span>
               )}
             </div>
-            <span className="flex-shrink-0 font-mono text-[10px] uppercase tracking-[0.06em] text-ink-400">
+            <span className="flex-shrink-0 text-xs font-medium tabular-nums text-ink-500">
               {item.time}
             </span>
           </div>

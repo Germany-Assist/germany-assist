@@ -54,7 +54,7 @@ export default function PartnerMarquee() {
                 key={item.id}
                 className="flex items-start gap-4 py-7 sm:px-7 sm:first:pl-0 sm:last:pr-0"
               >
-                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-brand-200 bg-brand-50 text-brand-800">
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-brand-200 bg-brand-50 text-brand-700">
                   <Icon
                     className="h-4 w-4"
                     strokeWidth={1.5}
@@ -63,14 +63,14 @@ export default function PartnerMarquee() {
                 </span>
                 <span className="min-w-0">
                   <span className="flex items-baseline gap-2">
-                    <span className="font-mono text-[11px] tracking-[0.12em] text-brand-800">
+                    <span className="font-sans text-xs font-semibold tabular-nums text-brand-800">
                       {item.number}
                     </span>
-                    <span className="block text-sm font-medium text-ink-900">
+                    <span className="block text-[15px] font-semibold text-ink-950">
                       {t(item.titleKey, item.titleFallback)}
                     </span>
                   </span>
-                  <span className="mt-1 block text-[13px] leading-relaxed text-ink-500">
+                  <span className="mt-1 block text-sm leading-relaxed text-ink-600">
                     {t(item.descriptionKey, item.descriptionFallback)}
                   </span>
                 </span>

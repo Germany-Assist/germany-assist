@@ -212,7 +212,7 @@ const SessionCalendar = ({
         </span>
         <span
           role="status"
-          className="rounded-full border border-paper-line bg-white px-2.5 py-1 font-mono text-[12px] uppercase tracking-[0.06em] text-ink-600"
+          className="rounded-full border border-paper-line bg-white px-2.5 py-1 font-sans text-[12px] font-medium text-ink-600"
         >
           {scheduleSummaryLabel(summary, t)}
         </span>
@@ -228,13 +228,13 @@ const SessionCalendar = ({
             type="button"
             onClick={() => shiftMonth(-1)}
             aria-label={t("service.schedule.previousMonth")}
-            className="flex h-11 w-11 items-center justify-center rounded-full text-ink-600 transition-colors hover:bg-paper-subtle hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-ink-300 bg-white text-ink-600 transition-colors hover:border-brand-600 hover:bg-brand-50 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
           >
             <ChevronLeft size={16} aria-hidden="true" />
           </button>
           <p
             aria-live="polite"
-            className="m-0 font-mono text-[12px] uppercase tracking-[0.1em] text-ink-700"
+            className="m-0 font-sans text-[13px] font-semibold text-ink-700"
           >
             {formatMonthLabel(month, language)}
           </p>
@@ -242,7 +242,7 @@ const SessionCalendar = ({
             type="button"
             onClick={() => shiftMonth(1)}
             aria-label={t("service.schedule.nextMonth")}
-            className="flex h-11 w-11 items-center justify-center rounded-full text-ink-600 transition-colors hover:bg-paper-subtle hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-ink-300 bg-white text-ink-600 transition-colors hover:border-brand-600 hover:bg-brand-50 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
           >
             <ChevronRight size={16} aria-hidden="true" />
           </button>
@@ -259,7 +259,7 @@ const SessionCalendar = ({
             <span
               key={`${label}-${index}`}
               aria-hidden="true"
-              className="py-1 text-center font-mono text-[12px] uppercase tracking-[0.04em] text-ink-400"
+              className="py-1 text-center font-sans text-[12px] font-medium text-ink-500"
             >
               {label}
             </span>
@@ -288,21 +288,21 @@ const SessionCalendar = ({
                 aria-label={dayLabel}
                 aria-current={selected ? "true" : undefined}
                 onClick={() => handleDayClick(cell.key)}
-                className={`relative flex min-h-11 flex-col items-center justify-center rounded-lg text-[12px] leading-none transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 ${
+                className={`relative flex min-h-11 flex-col items-center justify-center rounded-lg border text-[12px] leading-none transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 ${
                   selected && session
-                    ? "bg-solid font-medium text-white"
+                    ? "border-transparent bg-solid font-medium text-white"
                     : selected
-                      ? "border border-ink-900 bg-white text-ink-950 ring-1 ring-ink-900"
+                      ? "border-ink-900 bg-white text-ink-950 ring-1 ring-ink-900"
                       : session
-                        ? "border border-brand-700/30 bg-brand-50 text-ink-950 hover:border-brand-700"
-                        : "text-ink-600 hover:bg-paper-subtle"
+                        ? "border-ink-300 bg-brand-50 text-ink-950 hover:border-brand-600"
+                        : "border-ink-300 bg-white text-ink-600 hover:border-brand-600 hover:bg-paper-subtle"
                 } ${isToday && !selected ? "ring-1 ring-ink-300" : ""}`}
               >
                 <span>{cell.day}</span>
                 {session && (
                   <span
                     className={`mt-1 h-1 w-1 rounded-full ${
-                      selected ? "bg-white/80" : "bg-brand-700"
+                      selected ? "bg-white" : "bg-brand-700"
                     }`}
                   />
                 )}
@@ -319,7 +319,7 @@ const SessionCalendar = ({
               <Repeat size={13} strokeWidth={1.5} aria-hidden="true" />
               {t("service.schedule.bulkTitle")}
             </p>
-            <span className="font-mono text-[12px] uppercase tracking-[0.06em] text-ink-500">
+            <span className="font-sans text-[12px] font-medium text-ink-500">
               {t("service.schedule.sessionMany", {
                 count: normalized.length,
               })}
@@ -332,7 +332,7 @@ const SessionCalendar = ({
             <div>
               <label
                 htmlFor={`${idPrefix}-bulk-start`}
-                className="mb-1 block font-mono text-[12px] uppercase tracking-[0.06em] text-ink-500"
+                className="mb-1 block font-sans text-[12px] font-medium text-ink-500"
               >
                 {t("service.schedule.startTime")}
               </label>
@@ -351,7 +351,7 @@ const SessionCalendar = ({
             <div>
               <label
                 htmlFor={`${idPrefix}-bulk-end`}
-                className="mb-1 block font-mono text-[12px] uppercase tracking-[0.06em] text-ink-500"
+                className="mb-1 block font-sans text-[12px] font-medium text-ink-500"
               >
                 {t("service.schedule.endTime")}
               </label>
@@ -407,7 +407,7 @@ const SessionCalendar = ({
                 })}
           </p>
           {selectedSession && (
-            <span className="font-mono text-[12px] uppercase tracking-[0.06em] text-ink-500">
+            <span className="font-sans text-[12px] font-medium text-ink-500">
               {t("service.schedule.dayTotal", {
                 hours: Math.round((selectedDuration / 60) * 10) / 10,
               })}
@@ -421,7 +421,7 @@ const SessionCalendar = ({
               <div>
                 <label
                   htmlFor={`${idPrefix}-session-start-${selectedSession.date}`}
-                  className="mb-1 block font-mono text-[12px] uppercase tracking-[0.06em] text-ink-500"
+                  className="mb-1 block font-sans text-[12px] font-medium text-ink-500"
                 >
                   {t("service.schedule.startTime")}
                 </label>
@@ -442,7 +442,7 @@ const SessionCalendar = ({
               <div>
                 <label
                   htmlFor={`${idPrefix}-session-end-${selectedSession.date}`}
-                  className="mb-1 block font-mono text-[12px] uppercase tracking-[0.06em] text-ink-500"
+                  className="mb-1 block font-sans text-[12px] font-medium text-ink-500"
                 >
                   {t("service.schedule.endTime")}
                 </label>
@@ -462,7 +462,7 @@ const SessionCalendar = ({
               </div>
             </div>
             <div className="mt-2 flex items-center justify-between gap-2">
-              <span className="rounded-full border border-paper-line bg-white px-2 py-1 font-mono text-[12px] text-ink-600">
+              <span className="rounded-full border border-paper-line bg-white px-2 py-1 font-sans text-[12px] tabular-nums text-ink-600">
                 {formatDuration(selectedDuration)}
               </span>
               <button
@@ -471,7 +471,7 @@ const SessionCalendar = ({
                 aria-label={t("service.schedule.removeSession", {
                   time: formatSessionTimeRange(selectedSession),
                 })}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-ink-300 bg-white text-ink-500 transition-colors hover:border-brand-600 hover:bg-red-50 hover:text-red-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
               >
                 <Trash2 size={14} strokeWidth={1.5} aria-hidden="true" />
               </button>

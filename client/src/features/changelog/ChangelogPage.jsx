@@ -99,7 +99,7 @@ function WhereLink({ item }) {
     return (
       <span className="inline-flex min-h-9 max-w-full flex-wrap items-center gap-2 rounded-lg border border-paper-line bg-paper-subtle px-3 py-1.5 text-[12.5px] font-medium text-ink-700">
         <span className="min-w-0">{item.label}</span>
-        <code className="font-mono text-[10.5px] text-ink-400">
+        <code className="font-mono text-xs text-ink-500">
           {item.to}
         </code>
       </span>
@@ -108,7 +108,7 @@ function WhereLink({ item }) {
   return (
     <Link
       to={item.to}
-      className="inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-lg border border-paper-line bg-white px-3 py-1.5 text-[12.5px] font-medium text-ink-700 transition-colors hover:border-brand-300 hover:text-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+      className="inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-lg border border-ink-300 bg-white px-3 py-1.5 text-[12.5px] font-medium text-ink-700 transition-colors hover:border-brand-600 hover:text-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
     >
       <span className="min-w-0">{item.label}</span>
       <ArrowUpRight
@@ -250,13 +250,13 @@ function ChangelogEntry({ entry, isLatest, repoUrl, language, t }) {
         <div className="flex flex-wrap items-center gap-2 md:flex-col md:items-start md:gap-3">
           <time
             dateTime={entry.date}
-            className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-500"
+            className="font-sans text-xs font-medium text-ink-500"
           >
             {formatDate(entry.date, language)}
           </time>
           <span
             className={cx(
-              "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em]",
+              "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold",
               meta.tone,
             )}
           >
@@ -264,7 +264,7 @@ function ChangelogEntry({ entry, isLatest, repoUrl, language, t }) {
             {meta.labelKey ? t(meta.labelKey) : humanize(entry.type)}
           </span>
           {isLatest && (
-            <span className="inline-flex items-center rounded-full border border-brand-300 bg-white px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-brand-800">
+            <span className="inline-flex items-center rounded-full border border-amber-200 bg-accent-warm-soft px-2.5 py-1 text-xs font-semibold text-accent-warm">
               {t("admin.changelog.latest")}
             </span>
           )}
@@ -280,7 +280,7 @@ function ChangelogEntry({ entry, isLatest, repoUrl, language, t }) {
 
           {Array.isArray(entry.highlights) && entry.highlights.length > 0 && (
             <section className="mt-4" aria-label={t("admin.changelog.highlights")}>
-              <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-400">
+              <p className="font-sans text-xs font-semibold text-ink-500">
                 {t("admin.changelog.highlights")}
               </p>
               <ul className="mt-2 space-y-1.5">
@@ -305,7 +305,7 @@ function ChangelogEntry({ entry, isLatest, repoUrl, language, t }) {
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             {Array.isArray(entry.where) && entry.where.length > 0 && (
               <section aria-label={t("admin.changelog.where")}>
-                <p className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-400">
+                <p className="flex items-center gap-1.5 font-sans text-xs font-semibold text-ink-500">
                   <MapPin size={12} aria-hidden="true" />
                   {t("admin.changelog.where")}
                 </p>
@@ -319,7 +319,7 @@ function ChangelogEntry({ entry, isLatest, repoUrl, language, t }) {
 
             {Array.isArray(entry.actors) && entry.actors.length > 0 && (
               <section aria-label={t("admin.changelog.actors")}>
-                <p className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-400">
+                <p className="flex items-center gap-1.5 font-sans text-xs font-semibold text-ink-500">
                   <Users size={12} aria-hidden="true" />
                   {t("admin.changelog.actors")}
                 </p>
@@ -340,7 +340,7 @@ function ChangelogEntry({ entry, isLatest, repoUrl, language, t }) {
           <div className="mt-5 flex flex-col gap-4 border-t border-paper-line pt-4 lg:flex-row lg:items-start lg:justify-between">
             {Array.isArray(entry.authors) && entry.authors.length > 0 && (
               <section aria-label={t("admin.changelog.shippedBy")}>
-                <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-400">
+                <p className="font-sans text-xs font-semibold text-ink-500">
                   {t("admin.changelog.shippedBy")}
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-[12.5px] text-ink-600">
@@ -371,7 +371,7 @@ function ChangelogEntry({ entry, isLatest, repoUrl, language, t }) {
                         href={commitUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-9 items-center gap-1.5 font-mono text-[11.5px] font-medium text-brand-800 underline decoration-brand-300 underline-offset-4 hover:text-brand-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                        className="inline-flex min-h-9 items-center gap-1.5 font-mono text-xs font-medium text-brand-800 underline decoration-brand-300 underline-offset-4 hover:text-brand-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                       >
                         <GitCommit size={13} aria-hidden="true" />
                         {t("admin.changelog.commit", "Commit {sha}", {
@@ -380,7 +380,7 @@ function ChangelogEntry({ entry, isLatest, repoUrl, language, t }) {
                         <ExternalHint t={t} />
                       </a>
                     ) : (
-                      <span className="inline-flex min-h-9 items-center gap-1.5 font-mono text-[11.5px] text-ink-500">
+                      <span className="inline-flex min-h-9 items-center gap-1.5 font-mono text-xs text-ink-500">
                         <GitCommit size={13} aria-hidden="true" />
                         {t("admin.changelog.commit", "Commit {sha}", {
                           sha: entry.commit,
@@ -397,7 +397,7 @@ function ChangelogEntry({ entry, isLatest, repoUrl, language, t }) {
                   aria-label={t("admin.changelog.sources")}
                   className="min-w-0 lg:max-w-[56%]"
                 >
-                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-400">
+                  <p className="font-sans text-xs font-semibold text-ink-500">
                     {t("admin.changelog.sources")}
                   </p>
                   <div className="mt-2 flex flex-wrap gap-2">
@@ -407,7 +407,7 @@ function ChangelogEntry({ entry, isLatest, repoUrl, language, t }) {
                         href={link.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-lg border border-paper-line bg-white px-3 py-1.5 text-[12px] font-medium text-ink-700 transition-colors hover:border-brand-300 hover:text-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                        className="inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-lg border border-ink-300 bg-white px-3 py-1.5 text-[12px] font-medium text-ink-700 transition-colors hover:border-brand-600 hover:text-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                       >
                         <Code2
                           size={13}
@@ -515,7 +515,7 @@ export default function ChangelogPage() {
               {t("admin.changelog.summary")}
             </p>
             {state.status === "ready" && (
-              <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-500">
+              <p className="mt-4 font-sans text-xs font-medium text-ink-500">
                 {t("admin.changelog.releaseCount", "{count} releases", {
                   count: entries.length,
                 })}
@@ -535,7 +535,7 @@ export default function ChangelogPage() {
                   deployedCommit ? "bg-emerald-500" : "bg-ink-300",
                 )}
               />
-              <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500">
+              <p className="font-sans text-xs font-medium text-ink-500">
                 {t("admin.changelog.liveRelease")}
               </p>
             </div>
@@ -628,15 +628,15 @@ export default function ChangelogPage() {
                       "inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 text-[13px] font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900",
                       active
                         ? "border-solid bg-solid text-on-solid"
-                        : "border-paper-line bg-white text-ink-700 hover:border-ink-300 hover:text-ink-950",
+                        : "border-ink-300 bg-white text-ink-700 hover:border-brand-600 hover:text-ink-950",
                     )}
                   >
                     <Icon size={15} aria-hidden="true" />
                     {t(item.labelKey)}
                     <span
                       className={cx(
-                        "font-mono text-[10.5px]",
-                        active ? "opacity-75" : "text-ink-400",
+                        "font-sans text-xs font-semibold tabular-nums",
+                        active ? "opacity-75" : "text-ink-500",
                       )}
                     >
                       {counts[item.key] ?? 0}
@@ -648,7 +648,7 @@ export default function ChangelogPage() {
             <p
               role="status"
               aria-live="polite"
-              className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-500"
+              className="font-sans text-xs font-medium text-ink-500"
             >
               {t(
                 "admin.changelog.resultCount",

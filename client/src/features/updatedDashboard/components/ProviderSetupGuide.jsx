@@ -321,10 +321,8 @@ export default function ProviderSetupGuide({
             <span
               style={{
                 fontSize: `${TYPE_SCALE.badge}px`,
-                fontWeight: 700,
+                fontWeight: 600,
                 color: C.green,
-                letterSpacing: "0.06em",
-                textTransform: "uppercase",
               }}
             >
               {t("provider.onboarding.eyebrow")}

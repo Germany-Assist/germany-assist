@@ -159,7 +159,7 @@ export default function ReportProblem() {
       </Card>
 
       <Card className="p-5">
-        <p className="text-xs font-semibold uppercase tracking-wide text-ink-500">
+        <p className="text-xs font-semibold text-ink-600">
           {t("support.report.emailTitle")}
         </p>
         <p className="mt-2 text-sm leading-6 text-ink-700">

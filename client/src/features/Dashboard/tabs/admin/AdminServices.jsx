@@ -31,7 +31,7 @@ const getServiceStatus = (service, t) => {
   if (isPaused) {
     return {
       label: t("admin.status.paused"),
-      color: "text-amber-500 bg-amber-500/10 border-amber-500/20",
+      color: "border-amber-200 bg-amber-50 text-amber-700",
       dot: "bg-amber-500",
       icon: PauseCircle,
     };
@@ -41,36 +41,36 @@ const getServiceStatus = (service, t) => {
     case "approved":
       return {
         label: t("admin.status.approved"),
-        color: "text-emerald-500 bg-emerald-500/10 border-emerald-500/20",
+        color: "border-emerald-200 bg-emerald-50 text-emerald-700",
         dot: "bg-emerald-500",
         icon: ShieldCheck,
       };
     case "rejected":
       return {
         label: t("admin.status.rejected"),
-        color: "text-red-500 bg-red-500/10 border-red-500/20",
+        color: "border-red-200 bg-red-50 text-red-700",
         dot: "bg-red-500",
         icon: ShieldAlert,
       };
     case "pending":
       return {
         label: t("admin.status.pendingReview"),
-        color: "text-amber-500 bg-amber-500/10 border-amber-500/20",
+        color: "border-amber-200 bg-amber-50 text-amber-700",
         dot: "bg-amber-500 animate-pulse",
         icon: Clock,
       };
     case "draft":
       return {
         label: t("admin.status.draft"),
-        color: "text-zinc-400 bg-zinc-400/10 border-zinc-400/20",
-        dot: "bg-zinc-400",
+        color: "border-paper-line bg-paper-subtle text-ink-600",
+        dot: "bg-ink-400",
         icon: FileEdit,
       };
     default:
       return {
         label: status || t("admin.status.unknown"),
-        color: "text-zinc-300 bg-zinc-300/10 border-zinc-300/20",
-        dot: "bg-zinc-300",
+        color: "border-paper-line bg-paper-subtle text-ink-500",
+        dot: "bg-ink-300",
         icon: Clock,
       };
   }
@@ -318,24 +318,24 @@ export default function AdminServices() {
               service.variants?.variants?.map((v) => (
                 <div
                   key={v.id}
-                  className={`group flex items-center justify-between border p-2.5 rounded-xl transition-all duration-300 ${v.isArchived ? "bg-zinc-100/40 opacity-50 grayscale" : "bg-white border-zinc-100 "}`}
+                  className={`group flex items-center justify-between rounded-xl border border-paper-line p-2.5 transition-all duration-300 ${v.isArchived ? "bg-paper-subtle opacity-50" : "bg-white"}`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div
-                      className={`p-1.5 rounded-lg ${v.isArchived ? "bg-zinc-200" : "bg-zinc-100 text-zinc-400"}`}
+                      className={`p-1.5 rounded-lg ${v.isArchived ? "bg-ink-100" : "bg-paper-subtle text-ink-500"}`}
                     >
                       <Tag size={12} strokeWidth={2.5} />
                     </div>
                     <span
-                      className={`text-[11px] font-semibold uppercase truncate ${v.isArchived ? "text-zinc-500 line-through" : "text-zinc-700 "}`}
+                      className={`truncate text-xs font-semibold ${v.isArchived ? "text-ink-500 line-through" : "text-ink-800"}`}
                     >
                       {v.label}
                     </span>
                   </div>
                   {!v.isArchived && (
-                    <div className="flex-1 mx-3 border-b border-dotted border-zinc-200 mb-1" />
+                    <div className="flex-1 mx-3 border-b border-dotted border-paper-line mb-1" />
                   )}
-                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md border text-emerald-600 bg-emerald-50 border-emerald-100">
+                  <span className="rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-semibold tabular-nums text-emerald-700">
                     €{v.price}
                   </span>
                 </div>
@@ -344,15 +344,15 @@ export default function AdminServices() {
               service.timelines?.timelines?.map((t) => (
                 <div
                   key={t.id}
-                  className="flex flex-col p-3 rounded-xl border bg-white border-zinc-100 shadow-sm"
+                  className="flex flex-col rounded-xl border border-paper-line bg-white p-3"
                 >
                   <div className="flex justify-between items-center gap-4">
-                    <span className="text-[10px] font-semibold uppercase text-ink-900">
+                    <span className="text-xs font-semibold text-ink-900">
                       {t.label}
                     </span>
-                    <span className="text-[10px] font-bold">€{t.price}</span>
+                    <span className="text-xs font-semibold tabular-nums">€{t.price}</span>
                   </div>
-                  <div className="text-[9px] font-semibold text-zinc-400 mt-2 uppercase">
+                  <div className="mt-2 text-xs font-medium tabular-nums text-ink-500">
                     {new Date(t.startDate).toLocaleDateString()} —{" "}
                     {new Date(t.endDate).toLocaleDateString()}
                   </div>
@@ -371,12 +371,12 @@ export default function AdminServices() {
                 className={`flex items-center gap-2 px-3 py-1 rounded-full border w-fit ${status.color}`}
               >
                 <span className={`w-1.5 h-1.5 rounded-full ${status.dot}`} />
-                <span className="text-[9px] font-semibold uppercase tracking-tight">
+                <span className="text-xs font-semibold">
                   {status.label}
                 </span>
               </div>
               {service.status === "rejected" && service.rejectionReason && (
-                <span className="text-[10px] text-red-400 italic font-medium leading-tight max-w-[180px]">
+                <span className="max-w-[180px] text-xs font-medium leading-tight text-red-700">
                   {t("admin.services.reason", undefined, {
                     reason: service.rejectionReason,
                   })}
@@ -478,17 +478,17 @@ export default function AdminServices() {
         />
       </div>
 
-      <div className="bg-white p-4 rounded-3xl border border-zinc-100 space-y-4">
+      <div className="space-y-4 rounded-3xl border border-paper-line bg-white p-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="relative flex-1 max-w-md">
             <Search
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400"
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-500"
               size={16}
             />
             <input
               type="text"
               placeholder={t("admin.services.searchPlaceholder")}
-              className="w-full pl-11 pr-4 py-2.5 bg-zinc-50 border-none rounded-2xl text-sm focus:ring-2 ring-emerald-500/20 transition-all"
+              className="w-full rounded-2xl border border-ink-300 bg-white py-2.5 pl-11 pr-4 text-sm placeholder:text-ink-400 focus:border-brand-700 focus:ring-1 focus:ring-brand-700 transition-all"
               value={filters.title}
               onChange={(e) =>
                 setFilters((p) => ({ ...p, title: e.target.value, page: 1 }))
@@ -536,7 +536,7 @@ export default function AdminServices() {
               }
             />
 
-            <div className="w-[1px] h-6 bg-zinc-200 mx-1 hidden md:block" />
+            <div className="mx-1 hidden h-6 w-[1px] bg-paper-line md:block" />
 
             <FilterToggle
               label={t("admin.status.paused")}
@@ -554,7 +554,7 @@ export default function AdminServices() {
         </div>
       </div>
 
-      <div className="bg-white rounded-3xl border border-zinc-100 overflow-hidden">
+      <div className="overflow-hidden rounded-3xl border border-paper-line bg-white">
         <MultiUseTable
           columns={adminColumns}
           data={services}
@@ -575,23 +575,23 @@ export default function AdminServices() {
 const FilterToggle = ({ label, active, onClick, variant = "default" }) => {
   const variants = {
     default: active
-      ? "bg-zinc-900 text-white "
-      : "text-zinc-500 hover:bg-zinc-100 ",
+      ? "border-solid bg-solid text-white"
+      : "border-ink-300 bg-white text-ink-600 hover:border-brand-600 hover:text-ink-950",
     emerald: active
-      ? "bg-emerald-500 text-white border-emerald-500"
-      : "text-zinc-500 hover:border-emerald-500/50",
+      ? "border-emerald-600 bg-emerald-600 text-white"
+      : "border-ink-300 bg-white text-ink-600 hover:border-emerald-600 hover:text-ink-950",
     amber: active
-      ? "bg-amber-500 text-white border-amber-500"
-      : "text-zinc-500 hover:border-amber-500/50",
+      ? "border-amber-600 bg-amber-600 text-white"
+      : "border-ink-300 bg-white text-ink-600 hover:border-amber-600 hover:text-ink-950",
     red: active
-      ? "bg-red-500 text-white border-red-500"
-      : "text-zinc-500 hover:border-red-500/50",
+      ? "border-red-600 bg-red-600 text-white"
+      : "border-ink-300 bg-white text-ink-600 hover:border-red-600 hover:text-ink-950",
   };
 
   return (
     <button
       onClick={onClick}
-      className={`px-4 py-2 rounded-xl text-[10px] font-semibold uppercase border border-transparent transition-all duration-200 ${variants[variant]} ${!active && "border-zinc-100 "}`}
+      className={`inline-flex min-h-11 items-center rounded-xl border px-4 py-2 text-xs font-semibold transition-all duration-200 ${variants[variant]}`}
     >
       {label}
     </button>

@@ -28,7 +28,7 @@ const AboutValues = () => {
             key={i}
             className="flex flex-col items-center text-center space-y-4"
           >
-            <div className="p-4 bg-white rounded-2xl border border-paper-line shadow-xl">
+            <div className="p-4 bg-white rounded-2xl border border-paper-line">
               {item.icon}
             </div>
             <h3 className="text-xl font-bold text-ink-950 ">{item.label}</h3>

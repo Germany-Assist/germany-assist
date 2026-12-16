@@ -16,7 +16,7 @@ export function Delta({ value, invert = false }) {
   return (
     <span
       className={cx(
-        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold",
+        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums",
         positive && "bg-emerald-50 text-emerald-700",
         negative && "bg-rose-50 text-rose-700",
         number === 0 && "bg-ink-50 text-ink-500",
@@ -34,12 +34,12 @@ export function MetricCard({ card }) {
     <div className="rounded-2xl border border-paper-line bg-white p-5">
       <p className="meta">{card.label}</p>
       <div className="mt-2 flex items-end justify-between gap-2">
-        <p className="text-[28px] font-medium leading-none tracking-[-0.03em] text-ink-950">
+        <p className="text-[28px] font-medium leading-none tracking-[-0.03em] text-ink-950 tabular-nums">
           {formatMetric(card.value, card.format)}
         </p>
         <Delta value={card.change} invert={card.invertDelta} />
       </div>
-      {card.hint && <p className="mt-2 text-[12px] text-ink-500">{card.hint}</p>}
+      {card.hint && <p className="mt-2 text-xs text-ink-500">{card.hint}</p>}
     </div>
   );
 }

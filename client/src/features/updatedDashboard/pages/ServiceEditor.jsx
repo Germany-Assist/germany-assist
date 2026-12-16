@@ -13,7 +13,6 @@ import {
   ErrorBox,
   errorText,
   isNotFoundError,
-  C,
 } from "../ui";
 
 export default function ServiceEditor() {
@@ -135,7 +134,7 @@ export default function ServiceEditor() {
           />
         </Card>
       ) : (
-        <Card style={{ padding: "16px 12px 22px", background: C.light }}>
+        <Card style={{ padding: "16px 12px 22px" }}>
           <ServiceWizard
             initialData={isEditMode ? service : null}
             isEditMode={isEditMode}

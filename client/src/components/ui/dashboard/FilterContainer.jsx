@@ -44,7 +44,7 @@ export const FilterToggle = ({ label, active, onClick, variant = "blue" }) => {
       className={`inline-flex min-h-11 items-center justify-center rounded-full border px-4 text-[12.5px] font-medium transition-colors ${
         active
           ? activeTone[variant] || activeTone.blue
-          : "border-paper-line bg-white text-ink-600 hover:border-ink-300 hover:text-ink-950"
+          : "border-ink-300 bg-white text-ink-600 hover:border-brand-600 hover:text-ink-950"
       }`}
     >
       {label}

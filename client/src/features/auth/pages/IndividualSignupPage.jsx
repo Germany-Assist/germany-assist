@@ -168,41 +168,40 @@ const IndividualSignupPage = () => {
           <button
             type="button"
             onClick={() => setCurrentStep(1)}
-            className="flex items-center gap-1.5 bg-transparent border border-[rgb(var(--paper-line))] text-[rgb(var(--ink-500))] text-[0.79rem] min-h-11 py-1.5 px-3 rounded-lg cursor-pointer transition-all hover:border-[rgb(var(--ink-200))] hover:text-[rgb(var(--ink-900))] mb-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
+            className="mb-4 flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-ink-300 bg-white px-3 py-1.5 text-sm text-ink-600 transition-colors hover:border-brand-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
           >
             <span aria-hidden="true">←</span> {t("common.back")}
           </button>
           {error && (
             <div
               role="alert"
-              className="flex items-start gap-2.5 p-3 rounded-xl bg-[rgb(var(--c-red-50))] border border-[rgb(var(--c-red-200))] text-[rgb(var(--c-red-800))] text-sm mb-4"
+              className="mb-4 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800"
             >
               <span aria-hidden="true">⚠</span>
               <span>{error}</span>
             </div>
           )}
-          <h1 className="text-[1.35rem] font-bold text-[rgb(var(--ink-900))] mb-1">
+          <h1 className="mb-1 text-[22px] font-semibold leading-snug tracking-[-0.01em] text-ink-950">
             {t("auth.signup.almostTitle")}
           </h1>
-          <p className="text-[0.83rem] text-[rgb(var(--ink-500))] mb-5 leading-relaxed">
+          <p className="mb-5 text-sm leading-relaxed text-ink-600">
             {t("auth.signup.almostSubtitle")}
           </p>
-          <div className="bg-[rgb(var(--paper-subtle))] border border-[rgb(var(--paper-line))] rounded-[13px] p-5 mb-4.5 text-center">
-            <div aria-hidden="true" className="text-[34px] mb-2.5">
+          <div className="mb-4 rounded-2xl border border-paper-line bg-white p-5 text-center">
+            <div aria-hidden="true" className="mb-2.5 text-[34px]">
               📋
             </div>
-            <h2 className="text-[0.95rem] font-semibold text-[rgb(var(--ink-900))] mb-1">
+            <h2 className="mb-1 text-base font-semibold text-ink-950">
               {t("auth.signup.addDetails")}
             </h2>
-            <p className="text-[0.8rem] text-[rgb(var(--ink-500))] leading-relaxed mb-4">
+            <p className="mb-4 text-sm leading-relaxed text-ink-600">
               {t("auth.signup.addDetailsBody")}
             </p>
             <div className="flex flex-col gap-2">
               <button
                 type="button"
                 onClick={() => setCurrentStep(3)}
-                className="w-full min-h-11 py-3 rounded-[10px] bg-solid text-white font-semibold text-[0.9rem] cursor-pointer transition-all hover:bg-[rgb(var(--ink-700))] hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
-                style={{ boxShadow: "0 2px 10px rgb(var(--scrim) / 0.18)" }}
+                className="min-h-11 w-full cursor-pointer rounded-xl bg-solid py-3 text-sm font-semibold text-on-solid transition-colors hover:bg-solid-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
               >
                 {t("auth.signup.addDetailsCta")} →
               </button>
@@ -210,12 +209,12 @@ const IndividualSignupPage = () => {
                 type="button"
                 onClick={() => handleSignUpSubmit()}
                 disabled={isSubmitting}
-                className="w-full min-h-11 py-[11px] border border-[rgb(var(--paper-line))] rounded-[10px] bg-white text-[rgb(var(--ink-500))] text-[0.9rem] font-medium cursor-pointer transition-all hover:border-[rgb(var(--ink-200))] hover:text-[rgb(var(--ink-900))] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
+                className="min-h-11 w-full cursor-pointer rounded-xl border border-ink-300 bg-white px-3 py-[11px] text-sm font-medium text-ink-700 transition-colors hover:border-brand-600 hover:bg-brand-50 hover:text-ink-950 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
               >
                 {isSubmitting ? t("common.loading") : t("auth.signup.skip")}
               </button>
             </div>
-            <p className="text-[0.72rem] text-[rgb(var(--ink-400))] mt-3">
+            <p className="mt-3 text-xs text-ink-500">
               {t("auth.signup.skipNote")}
             </p>
           </div>

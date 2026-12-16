@@ -31,40 +31,40 @@ const DynamicTable = ({ columns, data }) => {
     let bgStyle;
     switch (row.level) {
       case "pending":
-        bgStyle = "bg-yellow-100";
+        bgStyle = "bg-amber-50";
         break;
       case "ready":
-        bgStyle = "bg-green-100";
+        bgStyle = "bg-emerald-50";
         break;
       case "accepted":
-        bgStyle = "bg-blue-100";
+        bgStyle = "bg-blue-50";
         break;
       case "alert":
-        bgStyle = "bg-red-100";
+        bgStyle = "bg-red-50";
         break;
       default:
         bgStyle = "";
         break;
     }
-    return `hover:bg-gray-400 transition-colors ${bgStyle}`;
+    return `hover:bg-paper-subtle transition-colors ${bgStyle}`;
   };
   return (
-    <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+    <div className="overflow-x-auto rounded-xl border border-paper-line bg-white">
       <table className="min-w-full border-collapse text-sm">
-        <thead className="bg-gradient-to-b from-gray-50 to-gray-100">
+        <thead className="bg-paper-subtle">
           <tr>
             {columns.map((col) => (
               <th
                 key={col.key}
                 onClick={() => handleSort(col)}
-                className={`px-4 py-3 text-left font-semibold text-gray-600
+                className={`px-4 py-3 text-left text-xs font-semibold text-ink-500
                   ${col.sortable ? "cursor-pointer select-none" : ""}`}
               >
                 <div className="flex items-center justify-center gap-2">
                   <span>{col.label || col.key}</span>
 
                   {sortConfig?.key === col.key && (
-                    <span className="text-xs text-gray-400">
+                    <span className="text-xs text-ink-500">
                       {sortConfig.direction === "asc" ? "▲" : "▼"}
                     </span>
                   )}
@@ -74,13 +74,13 @@ const DynamicTable = ({ columns, data }) => {
           </tr>
         </thead>
 
-        <tbody className="divide-y divide-gray-100">
+        <tbody className="divide-y divide-paper-line/60">
           {sortedData.map((row, rowIndex) => (
             <tr key={row.id ?? rowIndex} className={levelCalculator(row)}>
               {columns.map((col) => (
                 <td
                   key={col.key}
-                  className="px-4 py-3 text-gray-700 first:rounded-l-lg last:rounded-r-lg items-center justify-center"
+                  className="px-4 py-3 text-ink-600 first:rounded-l-lg last:rounded-r-lg items-center justify-center"
                 >
                   {col.render ? col.render(row) : row[col.key]}
                 </td>

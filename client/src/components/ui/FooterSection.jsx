@@ -68,7 +68,7 @@ function FooterSection() {
                       >
                         {t(link.key, link.fallback)}
                         {link.noteKey && (
-                          <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-500">
+                          <span className="font-sans text-xs font-medium text-ink-500">
                             {t(link.noteKey)}
                           </span>
                         )}
@@ -80,7 +80,7 @@ function FooterSection() {
           ))}
         </div>
 
-        <div className="mt-14 flex flex-col gap-2 border-t border-paper-line pt-6 font-mono text-[11px] uppercase tracking-[0.1em] text-ink-500 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-14 flex flex-col gap-2 border-t border-paper-line pt-6 font-sans text-xs font-medium text-ink-500 sm:flex-row sm:items-center sm:justify-between">
           <p>
             {t(
               "public.footer.rights",

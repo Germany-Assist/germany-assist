@@ -212,7 +212,7 @@ export default function AdminServiceReviewInsights({
         <p className="eyebrow">{t("admin.serviceReview.eyebrow")}</p>
         <h2
           id="admin-review-insights-heading"
-          className="mt-2 font-display text-3xl tracking-[-0.01em] text-ink-950 sm:text-4xl"
+          className="mt-2 font-sans text-2xl font-semibold tracking-[-0.01em] text-ink-950 sm:text-3xl"
         >
           {t("admin.serviceReview.title")}
         </h2>
@@ -258,10 +258,10 @@ export default function AdminServiceReviewInsights({
                         type="button"
                         aria-pressed={active}
                         onClick={() => setPeriod(value)}
-                        className={`inline-flex min-h-11 items-center rounded-full border px-3 font-mono text-[11px] uppercase tracking-[0.06em] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 ${
+                        className={`inline-flex min-h-11 items-center rounded-full border px-3 font-sans text-[12px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 ${
                           active
                             ? "border-solid bg-solid text-on-solid"
-                            : "border-paper-line bg-white text-ink-600 hover:border-ink-300 hover:text-ink-950"
+                            : "border-ink-300 bg-white text-ink-600 hover:border-brand-600 hover:text-ink-950"
                         }`}
                       >
                         {t(`admin.serviceReview.period.${value}`)}
@@ -350,7 +350,7 @@ export default function AdminServiceReviewInsights({
                       />
                     </div>
 
-                    <details className="group mt-4 rounded-xl border border-paper-line bg-paper-subtle/60">
+                    <details className="group mt-4 rounded-xl border border-paper-line bg-paper-subtle">
                       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-[12.5px] font-medium text-ink-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 [&::-webkit-details-marker]:hidden">
                         {t("admin.serviceReview.dataTableSummary")}
                         <ChevronDown
@@ -360,7 +360,7 @@ export default function AdminServiceReviewInsights({
                         />
                       </summary>
                       <div className="border-t border-paper-line px-4 py-3">
-                        <div className="grid grid-cols-3 gap-2 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-500">
+                        <div className="grid grid-cols-3 gap-2 font-sans text-[12px] font-medium text-ink-500">
                           <span>{t("admin.serviceReview.dataTableDate")}</span>
                           <span className="text-end">
                             {t("admin.serviceReview.dataTableCount")}
@@ -382,10 +382,10 @@ export default function AdminServiceReviewInsights({
                                     })
                                   : formatDate(point.date)}
                               </span>
-                              <span className="text-end font-mono">
+                              <span className="text-end font-sans tabular-nums">
                                 {point.isBaseline ? "—" : `+${point.count}`}
                               </span>
-                              <span className="text-end font-mono">
+                              <span className="text-end font-sans tabular-nums">
                                 {point.cumulative}
                               </span>
                             </li>
@@ -470,7 +470,7 @@ export default function AdminServiceReviewInsights({
                                 </Badge>
                               )}
                             </span>
-                            <span className="font-mono text-[11px] text-ink-500">
+                            <span className="font-sans text-[12px] font-medium tabular-nums text-ink-500">
                               {t("admin.serviceReview.categoryCount", {
                                 count,
                               })}
@@ -573,14 +573,14 @@ export default function AdminServiceReviewInsights({
                                 })}
                               </span>
                             )}
-                            <span className="min-w-0 break-all font-mono text-[11px]">
+                            <span className="min-w-0 break-all font-mono text-[12px]">
                               {t("admin.serviceReview.disputeOrder", {
                                 order: dispute.orderId,
                               })}
                             </span>
                           </p>
                         </div>
-                        <p className="font-mono text-[11px] text-ink-500">
+                        <p className="font-mono text-[12px] text-ink-500">
                           {formatDateTime(dispute.createdAt)}
                         </p>
                       </div>

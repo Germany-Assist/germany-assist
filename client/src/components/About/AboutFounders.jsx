@@ -24,7 +24,7 @@ const AboutFounders = () => {
     <section className="py-24 px-6 max-w-7xl mx-auto">
       <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-4">
         <div>
-          <h2 className="text-4xl font-semibold text-ink-950 italic uppercase tracking-tight">
+          <h2 className="font-display text-4xl font-normal text-ink-950 tracking-[-0.01em]">
             The Visionaries
           </h2>
           <p className="text-ink-500 mt-2">
@@ -37,7 +37,7 @@ const AboutFounders = () => {
         {founders.map((founder, idx) => (
           <div
             key={idx}
-            className="group bg-white p-8 rounded-[32px] border border-paper-line transition-all duration-500 hover:border-brand-700/50 hover:-translate-y-2"
+            className="group bg-white p-8 rounded-[32px] border border-paper-line transition-colors hover:border-brand-700"
           >
             <div className="w-16 h-16 bg-white rounded-2xl mb-6 flex items-center justify-center group-hover:bg-ink-100 transition-colors">
               <Users className="text-ink-500 group-hover:text-ink-900" />
@@ -45,7 +45,7 @@ const AboutFounders = () => {
             <h3 className="text-2xl font-bold text-ink-950 mb-1">
               {founder.name}
             </h3>
-            <p className="text-ink-900 text-xs font-semibold uppercase tracking-widest mb-4">
+            <p className="text-ink-600 text-xs font-semibold mb-4">
               {founder.role}
             </p>
             <p className="text-ink-500 text-sm leading-relaxed">

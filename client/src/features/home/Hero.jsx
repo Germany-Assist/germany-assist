@@ -55,7 +55,7 @@ export default function Hero() {
 
       <div className="relative mx-auto grid max-w-[1240px] items-center gap-8 px-4 pb-8 pt-6 sm:gap-10 sm:px-6 sm:py-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-24">
         <div className="animate-fade-up">
-          <p className="inline-flex items-center gap-2.5 rounded-full border border-brand-200 bg-brand-50 py-1.5 pl-2 pr-4 text-[11px] font-medium uppercase tracking-[0.14em] text-brand-800">
+          <p className="inline-flex items-center gap-2.5 rounded-full border border-brand-200 bg-brand-50 py-1.5 pl-2 pr-4 text-xs font-semibold text-brand-800">
             <span className="flex h-5 w-5 items-center justify-center rounded-full bg-solid">
               <span
                 className="h-1.5 w-1.5 rounded-full bg-white"
@@ -75,7 +75,7 @@ export default function Hero() {
             </span>
           </h1>
 
-          <p className="mt-4 max-w-lg text-base leading-[1.65] text-ink-500 sm:mt-7 sm:text-[17px]">
+          <p className="mt-4 max-w-lg text-base leading-[1.65] text-ink-600 sm:mt-7 sm:text-[17px]">
             {t(
               "public.hero.subtitle",
               "Compare verified providers for visas, housing, jobs, and the paperwork in between. Clear services, prices in euros, and support at every step.",
@@ -101,7 +101,7 @@ export default function Hero() {
             </Link>
           </div>
 
-          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-paper-line pt-5 font-mono text-[11px] uppercase tracking-[0.1em] text-ink-500 sm:mt-10">
+          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-paper-line pt-5 text-xs font-medium text-ink-500 sm:mt-10">
             <span>
               {t("public.hero.proofVerified", "Verified specialists")}
             </span>
@@ -134,11 +134,11 @@ export default function Hero() {
                   className="h-2 w-2 rounded-full bg-ink-200"
                   aria-hidden="true"
                 />
-                <span className="ml-2 font-mono text-[11px] tracking-[0.06em] text-brand-700">
+                <span className="ml-2 font-mono text-xs text-brand-700">
                   relocation.plan
                 </span>
               </div>
-              <span className="rounded-full border border-brand-200 bg-brand-50 px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-[0.1em] text-brand-800 sm:py-1">
+              <span className="rounded-full border border-brand-200 bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-800 sm:py-1">
                 {t("public.hero.onTrack", "On track")}
               </span>
             </div>
@@ -149,7 +149,7 @@ export default function Hero() {
                   <p className="eyebrow">
                     {t("public.hero.examplePlan", "Example plan")}
                   </p>
-                  <p className="mt-1.5 font-display text-[24px] leading-none tracking-[-0.01em] text-ink-900 sm:mt-2 sm:text-[28px]">
+                  <p className="mt-1.5 text-xl font-semibold leading-tight tracking-[-0.01em] text-ink-900 sm:mt-2">
                     {t("public.hero.planTitle", "Your relocation plan")}
                   </p>
                 </div>
@@ -199,14 +199,14 @@ export default function Hero() {
                           className={`h-2 w-2 ${
                             step.state === "current"
                               ? "fill-brand-700 text-brand-700"
-                              : "text-ink-200"
+                              : "text-ink-400"
                           }`}
                           aria-hidden="true"
                         />
                       </span>
                     )}
                     <span
-                      className={`flex-1 text-[13px] sm:text-sm ${
+                      className={`flex-1 text-[13px] font-medium sm:text-sm ${
                         step.state === "upcoming"
                           ? "text-ink-500"
                           : "text-ink-800"
@@ -215,7 +215,7 @@ export default function Hero() {
                       {t(step.labelKey, step.labelFallback)}
                     </span>
                     <span
-                      className={`font-mono text-[11px] uppercase tracking-[0.1em] ${
+                      className={`text-xs font-semibold ${
                         step.state === "current"
                           ? "text-ink-900"
                           : "text-ink-500"
@@ -228,7 +228,7 @@ export default function Hero() {
               </ul>
 
               <div className="mt-4 hidden items-center rounded-lg bg-paper-subtle px-3.5 py-2.5 sm:flex">
-                <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-500">
+                <span className="text-xs font-medium text-ink-500">
                   {t(
                     "public.hero.paymentProtectedShort",
                     "Payment protected",

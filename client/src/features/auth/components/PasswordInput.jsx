@@ -39,7 +39,7 @@ const PasswordInput = ({
 
   const inputStyle =
     inputBaseStyle ||
-    "w-full min-h-11 rounded-lg border border-paper-line bg-white px-3.5 text-[14px] text-ink-900 outline-none transition-colors focus:border-brand-700 focus:ring-1 focus:ring-brand-700";
+    "w-full min-h-11 rounded-lg border border-ink-300 bg-white px-3.5 text-[14px] text-ink-900 outline-none transition-colors placeholder:text-ink-400 focus:border-brand-700 focus:ring-1 focus:ring-brand-700";
 
   const requirements = [
     { key: "chars", labelKey: "auth.password.chars", met: value.length >= 8 },
@@ -61,7 +61,7 @@ const PasswordInput = ({
     <div>
       <label
         htmlFor={inputId}
-        className="mb-1.5 block text-[13px] font-medium text-ink-900"
+        className="mb-1.5 block text-sm font-medium text-ink-800"
       >
         {label} {required && <span className="text-red-600">*</span>}
       </label>
@@ -80,7 +80,7 @@ const PasswordInput = ({
           className={`${inputStyle} pr-12 ${
             error
               ? "border-red-500 focus:border-red-500"
-              : "border-paper-line focus:border-brand-700"
+              : "border-ink-300 focus:border-brand-700"
           }`}
         />
         <button
@@ -100,7 +100,7 @@ const PasswordInput = ({
         </button>
       </div>
       {hint && !error && (
-        <p id={hintId} className="ml-0.5 mt-1.5 text-[11.5px] text-ink-500">
+        <p id={hintId} className="ml-0.5 mt-1.5 text-xs text-ink-500">
           {hint}
         </p>
       )}
@@ -108,7 +108,7 @@ const PasswordInput = ({
         <p
           id={errorId}
           role="alert"
-          className="ml-0.5 mt-1.5 text-[11.5px] text-red-600"
+          className="ml-0.5 mt-1.5 text-xs text-red-600"
         >
           {error}
         </p>
@@ -120,7 +120,7 @@ const PasswordInput = ({
               <div
                 key={i}
                 className={`h-px flex-1 transition-colors duration-300 ${
-                  i <= getPasswordStrength(value) ? "bg-solid" : "bg-ink-200"
+                  i <= getPasswordStrength(value) ? "bg-solid" : "bg-ink-100"
                 }`}
               />
             ))}
@@ -129,15 +129,15 @@ const PasswordInput = ({
             {requirements.map((req) => (
               <span
                 key={req.key}
-                className={`inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.06em] ${
-                  req.met ? "text-ink-900" : "text-ink-500"
+                className={`inline-flex items-center gap-1.5 font-sans text-xs ${
+                  req.met ? "text-ink-700" : "text-ink-500"
                 }`}
               >
                 <span
                   className={`flex h-3 w-3 items-center justify-center rounded-full border ${
                     req.met
                       ? "border-solid bg-solid text-white"
-                      : "border-ink-200"
+                      : "border-ink-300"
                   }`}
                   aria-hidden="true"
                 >

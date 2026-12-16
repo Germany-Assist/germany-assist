@@ -30,7 +30,7 @@ const GuideModal = ({ isOpen, onClose, data }) => {
   return (
     <ModalPortal>
       <div
-        className="fixed inset-0 z-[500] flex items-center justify-center overflow-y-auto overscroll-contain bg-ink-950/60 p-4 backdrop-blur-sm"
+        className="fixed inset-0 z-[500] flex items-center justify-center overflow-y-auto overscroll-contain bg-ink-950/60 p-4"
         onClick={onClose}
         role="presentation"
       >

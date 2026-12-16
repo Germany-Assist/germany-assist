@@ -82,27 +82,27 @@ function TimelineModal({ isOpen, onClose, onSubmit }) {
   };
 
   const errorTextStyle =
-    "text-[10px] font-bold text-red-500 mt-1 animate-in fade-in slide-in-from-top-1";
+    "text-xs font-semibold text-red-700 mt-1 animate-in fade-in slide-in-from-top-1";
 
   return (
     <ModalPortal>
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain p-4">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-white/60 backdrop-blur-md animate-in fade-in duration-500"
+        className="absolute inset-0 bg-ink-950/60 animate-in fade-in duration-500"
         onClick={onClose}
       />
 
       {/* Modal Container */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-[32px] border border-zinc-100 bg-white shadow-2xl animate-in zoom-in-95 slide-in-from-bottom-4 duration-300"
+        className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-[32px] border border-paper-line bg-white shadow-lift animate-in zoom-in-95 slide-in-from-bottom-4 duration-300"
       >
         <button
           type="button"
           onClick={onClose}
           aria-label={t("client.timelineModal.close")}
-          className="absolute top-6 right-6 rounded-full p-2 text-zinc-400 hover:bg-zinc-100 transition-colors"
+          className="absolute top-6 right-6 flex h-10 w-10 items-center justify-center rounded-full border border-ink-300 bg-white text-ink-600 transition-colors hover:border-brand-600 hover:text-ink-950"
         >
           <X size={20} />
         </button>
@@ -110,14 +110,14 @@ function TimelineModal({ isOpen, onClose, onSubmit }) {
         <form onSubmit={handleSubmit} className="p-8">
           {/* Header */}
           <div className="flex items-center gap-4 mb-8">
-            <div className="w-12 h-12 rounded-2xl bg-solid flex items-center justify-center text-white shadow-lg shadow-blue-500/20">
+            <div className="w-12 h-12 rounded-2xl bg-solid flex items-center justify-center text-white">
               <Calendar size={24} strokeWidth={2.5} />
             </div>
             <div>
-              <h3 className="text-xl font-semibold text-zinc-900 uppercase tracking-tight">
+              <h3 className="text-xl font-semibold text-ink-950 tracking-tight">
                 {t("client.timelineModal.title")}
               </h3>
-              <p className="text-zinc-500 text-xs font-medium flex items-center gap-1">
+              <p className="text-ink-500 text-xs font-medium flex items-center gap-1">
                 <Clock size={12} /> {t("client.timelineModal.subtitle")}
               </p>
             </div>
@@ -125,7 +125,7 @@ function TimelineModal({ isOpen, onClose, onSubmit }) {
 
           {/* Label Input */}
           <div className="space-y-2 mb-6">
-            <label className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-widest text-zinc-400">
+            <label className="flex items-center gap-2 text-[13px] font-medium text-ink-700">
               <Tag size={12} /> {t("client.timelineModal.batchLabel")}
             </label>
             <input
@@ -134,7 +134,7 @@ function TimelineModal({ isOpen, onClose, onSubmit }) {
               value={formData.label}
               onChange={(e) => handleChange("label", e.target.value)}
               placeholder={t("client.timelineModal.labelPlaceholder")}
-              className="w-full p-4 rounded-2xl bg-zinc-50 border border-transparent focus:border-blue-500 focus:bg-white outline-none transition-all text-zinc-900 font-bold"
+              className="w-full p-4 rounded-2xl bg-white border border-ink-300 placeholder:text-ink-400 focus:border-brand-700 focus:ring-1 focus:ring-brand-700 outline-none transition-all text-ink-950 font-semibold"
             />
             {validation.errors.label && (
               <p className={errorTextStyle}>{validation.errors.label}</p>
@@ -144,7 +144,7 @@ function TimelineModal({ isOpen, onClose, onSubmit }) {
           {/* Price & Participants Row */}
           <div className="grid grid-cols-2 gap-4 mb-6">
             <div className="space-y-2">
-              <label className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-widest text-zinc-400">
+              <label className="flex items-center gap-2 text-[13px] font-medium text-ink-700">
                 <DollarSign size={12} /> {t("client.timelineModal.price")}
               </label>
               <input
@@ -153,14 +153,14 @@ function TimelineModal({ isOpen, onClose, onSubmit }) {
                 value={formData.price}
                 onChange={(e) => handleChange("price", e.target.value)}
                 placeholder="0.00"
-                className="w-full p-4 rounded-2xl bg-zinc-50 border border-transparent focus:border-blue-500 outline-none transition-all text-zinc-900 font-bold"
+                className="w-full p-4 rounded-2xl bg-white border border-ink-300 placeholder:text-ink-400 focus:border-brand-700 focus:ring-1 focus:ring-brand-700 outline-none transition-all text-ink-950 font-semibold"
               />
               {validation.errors.price && (
                 <p className={errorTextStyle}>{validation.errors.price}</p>
               )}
             </div>
             <div className="space-y-2">
-              <label className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-widest text-zinc-400">
+              <label className="flex items-center gap-2 text-[13px] font-medium text-ink-700">
                 <Users size={12} /> {t("client.timelineModal.capacity")}
               </label>
               <input
@@ -171,7 +171,7 @@ function TimelineModal({ isOpen, onClose, onSubmit }) {
                   handleChange("maxParticipants", e.target.value)
                 }
                 placeholder={t("client.timelineModal.capacityPlaceholder")}
-                className="w-full p-4 rounded-2xl bg-zinc-50 border border-transparent focus:border-blue-500 outline-none transition-all text-zinc-900 font-bold"
+                className="w-full p-4 rounded-2xl bg-white border border-ink-300 placeholder:text-ink-400 focus:border-brand-700 focus:ring-1 focus:ring-brand-700 outline-none transition-all text-ink-950 font-semibold"
               />
               {validation.errors.maxParticipants && (
                 <p className={errorTextStyle}>
@@ -182,29 +182,29 @@ function TimelineModal({ isOpen, onClose, onSubmit }) {
           </div>
 
           {/* Dates Section - Light Tints */}
-          <div className="bg-zinc-50 p-6 rounded-[28px] border border-zinc-100 space-y-5 mb-8">
+          <div className="bg-paper-subtle p-6 rounded-[28px] border border-paper-line space-y-5 mb-8">
             <div className="flex flex-col">
-              <p className="text-[10px] uppercase font-semibold tracking-[0.15em] text-amber-600 mb-2 flex items-center gap-1.5">
+              <p className="text-[13px] font-semibold text-amber-700 mb-2 flex items-center gap-1.5">
                 <Timer size={12} /> {t("client.timelineModal.deadline")}
               </p>
               <input
                 type="date"
                 required
-                className="w-full bg-transparent text-sm font-bold text-zinc-800 outline-none"
+                className="w-full rounded-lg border border-ink-300 bg-white px-3 py-2 text-sm font-medium text-ink-900 outline-none focus:border-brand-700 focus:ring-1 focus:ring-brand-700"
                 value={formData.deadlineDate}
                 onChange={(e) => handleChange("deadlineDate", e.target.value)}
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4 pt-4 border-t border-zinc-200/50 ">
+            <div className="grid grid-cols-2 gap-4 pt-4 border-t border-paper-line">
               <div>
-                <p className="text-[10px] uppercase font-semibold tracking-widest text-emerald-600 mb-2">
+                <p className="text-[13px] font-semibold text-emerald-700 mb-2">
                   {t("client.timelineModal.startDate")}
                 </p>
                 <input
                   type="date"
                   required
-                  className="w-full bg-transparent text-sm font-bold text-zinc-800 outline-none"
+                  className="w-full rounded-lg border border-ink-300 bg-white px-3 py-2 text-sm font-medium text-ink-900 outline-none focus:border-brand-700 focus:ring-1 focus:ring-brand-700"
                   value={formData.startDate}
                   onChange={(e) => handleChange("startDate", e.target.value)}
                 />
@@ -215,13 +215,13 @@ function TimelineModal({ isOpen, onClose, onSubmit }) {
                 )}
               </div>
               <div>
-                <p className="text-[10px] uppercase font-semibold tracking-widest text-zinc-400 mb-2">
+                <p className="text-[13px] font-semibold text-ink-600 mb-2">
                   {t("client.timelineModal.endDate")}
                 </p>
                 <input
                   type="date"
                   required
-                  className="w-full bg-transparent text-sm font-bold text-zinc-800 outline-none"
+                  className="w-full rounded-lg border border-ink-300 bg-white px-3 py-2 text-sm font-medium text-ink-900 outline-none focus:border-brand-700 focus:ring-1 focus:ring-brand-700"
                   value={formData.endDate}
                   onChange={(e) => handleChange("endDate", e.target.value)}
                 />
@@ -236,10 +236,10 @@ function TimelineModal({ isOpen, onClose, onSubmit }) {
           <button
             type="submit"
             disabled={!validation.isValid}
-            className={`w-full group flex items-center justify-center gap-3 py-5 rounded-[22px] font-semibold uppercase tracking-widest text-xs transition-all shadow-xl active:scale-95 ${
+            className={`w-full group flex items-center justify-center gap-3 py-5 rounded-[22px] text-sm font-semibold transition-all active:scale-95 ${
               validation.isValid
-                ? "bg-solid text-white hover:bg-solid-hover shadow-blue-500/20"
-                : "bg-zinc-100 text-zinc-400 cursor-not-allowed shadow-none"
+                ? "bg-solid text-white hover:bg-solid-hover"
+                : "bg-ink-100 text-ink-500 cursor-not-allowed"
             }`}
           >
             {t("client.timelineModal.create")}

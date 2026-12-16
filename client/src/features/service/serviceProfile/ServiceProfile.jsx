@@ -1063,7 +1063,7 @@ const ServiceProfile = ({ previewData = null }) => {
                     </span>
                   )}
                   {providerVerified && (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-800">
                       <BadgeCheck size={12} aria-hidden="true" />
                       {t("home.verified")}
                     </span>
@@ -1104,8 +1104,8 @@ const ServiceProfile = ({ previewData = null }) => {
                               }
                               className={`inline-flex max-w-full min-h-11 items-center gap-1.5 rounded-full border px-3 text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-1 ${
                                 performance
-                                  ? "border-amber-200 bg-amber-50 text-amber-800 hover:border-amber-300 hover:bg-amber-100"
-                                  : "border-emerald-200 bg-emerald-50 text-emerald-800 hover:border-emerald-300 hover:bg-emerald-100"
+                                  ? "border-ink-300 bg-amber-50 text-amber-800 hover:border-amber-600 hover:bg-amber-100"
+                                  : "border-ink-300 bg-emerald-50 text-emerald-800 hover:border-emerald-600 hover:bg-emerald-100"
                               } ${active ? "ring-2 ring-ink-900/20" : ""}`}
                             >
                               <span aria-hidden="true" className="shrink-0">
@@ -1114,7 +1114,7 @@ const ServiceProfile = ({ previewData = null }) => {
                               <span className="min-w-0 max-w-[12rem] truncate">
                                 {badge.name || badge.key}
                               </span>
-                              <span className="shrink-0 font-sans text-[11px] font-semibold">
+                              <span className="shrink-0 font-sans text-xs font-semibold">
                                 {performance
                                   ? t(
                                       "public.provider.performanceBadge",

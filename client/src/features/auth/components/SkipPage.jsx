@@ -36,7 +36,7 @@ const SkipPage = ({
         {t("auth.skip.subtitle")}
       </p>
 
-      <div className="mb-5 rounded-xl border border-paper-line bg-paper-subtle p-6 text-center">
+      <div className="mb-5 rounded-xl border border-paper-line bg-white p-6 text-center">
         <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full border border-paper-line bg-white">
           <ClipboardList
             className="h-5 w-5 text-ink-800"

@@ -52,36 +52,14 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        // Inter carries the interface, exactly like Resend.
-        sans: [
-          "Inter",
-          "ui-sans-serif",
-          "system-ui",
-          "-apple-system",
-          "BlinkMacSystemFont",
-          "Segoe UI",
-          "sans-serif",
-        ],
-        // High-contrast editorial serif for hero and page titles.
-        display: [
-          "Instrument Serif",
-          "Iowan Old Style",
-          "Georgia",
-          "Times New Roman",
-          "serif",
-        ],
-        // Monospace micro-labels, metadata and numeric detail.
-        mono: [
-          "Geist Mono",
-          "ui-monospace",
-          "SFMono-Regular",
-          "Menlo",
-          "Monaco",
-          "Consolas",
-          "monospace",
-        ],
-        // Legacy alias kept so older screens inherit Inter instead of Outfit.
-        outfit: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+        // Instrument Sans carries all UI, body, labels and eyebrows.
+        sans: ["var(--font-sans)"],
+        // High-contrast editorial serif for hero and page titles (>= 28px).
+        display: ["var(--font-display)"],
+        // Geist Mono is reserved for data: IDs, timestamps, code.
+        mono: ["var(--font-mono)"],
+        // Legacy alias kept so older screens inherit Instrument Sans.
+        outfit: ["var(--font-sans)"],
       },
       colors: {
         // Monochrome ink scale. `ink-900` is the primary text/action colour and
@@ -145,8 +123,10 @@ module.exports = {
           950: channel("c-green-950"),
         },
         accent: {
-          DEFAULT: channel("accent"), // decoration only
+          DEFAULT: channel("accent"),
           soft: channel("accent-soft"),
+          warm: channel("accent-warm"),
+          "warm-soft": channel("accent-warm-soft"),
         },
         // Legacy aliases kept so older screens follow the theme instead of
         // pinning a light palette.
@@ -167,8 +147,8 @@ module.exports = {
         ...semanticFamilies,
       },
       boxShadow: {
-        soft: "0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.04)",
-        lift: "0 2px 4px rgb(0 0 0 / 0.04), 0 16px 40px rgb(0 0 0 / 0.08)",
+        soft: "0 1px 2px rgb(4 18 12 / 0.08), 0 12px 32px rgb(4 18 12 / 0.10)",
+        lift: "0 2px 4px rgb(4 18 12 / 0.10), 0 18px 44px rgb(4 18 12 / 0.14)",
       },
       animation: {
         float: "floating 6s ease-in-out infinite",

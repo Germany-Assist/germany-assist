@@ -113,7 +113,7 @@ export default function PastSessionsPanel() {
               "Past sessions from Germany Assist and your practice. Published recordings stay here.",
             )}
           </p>
-          <p className="mt-1 font-mono text-[12px] uppercase tracking-[0.08em] text-ink-500">
+          <p className="mt-1 text-xs text-ink-500">
             {t("provider.eventLibrary.totalCount", "{count} session(s)", {
               count: meta.total || 0,
             })}
@@ -150,12 +150,12 @@ export default function PastSessionsPanel() {
               "provider.eventLibrary.searchPlaceholder",
               "Search by title or topic",
             )}
-            className="min-h-11 w-full rounded-full border border-paper-line bg-white pl-10 pr-4 text-[13px] text-ink-950 placeholder:text-ink-400 focus:border-ink-400 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+            className="min-h-11 w-full rounded-full border border-ink-300 bg-white pl-10 pr-4 text-[13px] text-ink-950 placeholder:text-ink-400 focus:border-brand-700 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
           />
         </div>
         <div className="flex flex-wrap gap-6">
           <div>
-            <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-500">
+            <p className="mb-2 text-xs font-semibold text-ink-600">
               {t("provider.eventLibrary.filterStatusLabel", "Recording status")}
             </p>
             <div className="flex flex-wrap gap-2" role="group" aria-label={t("provider.eventLibrary.filterStatusLabel", "Recording status")}>
@@ -168,7 +168,7 @@ export default function PastSessionsPanel() {
                   className={`inline-flex min-h-11 items-center rounded-full border px-3.5 text-[12px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 ${
                     recorded === item.value
                       ? "border-solid bg-solid text-on-solid"
-                      : "border-paper-line bg-white text-ink-700 hover:border-ink-300"
+                      : "border-ink-300 bg-white text-ink-700 hover:border-brand-600"
                   }`}
                 >
                   {t(item.key, item.fallback)}
@@ -177,7 +177,7 @@ export default function PastSessionsPanel() {
             </div>
           </div>
           <div>
-            <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-500">
+            <p className="mb-2 text-xs font-semibold text-ink-600">
               {t("provider.eventLibrary.filterHostLabel", "Host")}
             </p>
             <div className="flex flex-wrap gap-2" role="group" aria-label={t("provider.eventLibrary.filterHostLabel", "Host")}>
@@ -190,7 +190,7 @@ export default function PastSessionsPanel() {
                   className={`inline-flex min-h-11 items-center rounded-full border px-3.5 text-[12px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 ${
                     scope === item.value
                       ? "border-solid bg-solid text-on-solid"
-                      : "border-paper-line bg-white text-ink-700 hover:border-ink-300"
+                      : "border-ink-300 bg-white text-ink-700 hover:border-brand-600"
                   }`}
                 >
                   {t(item.key, item.fallback)}
@@ -258,9 +258,9 @@ export default function PastSessionsPanel() {
             onNext={() => setPage((meta.page || page) + 1)}
             style={{
               marginTop: "12px",
-              border: "1px solid rgb(var(--ink-900) / 0.10)",
+              border: "1px solid rgb(var(--paper-line))",
               borderRadius: "12px",
-              background: "rgb(var(--paper))",
+              background: "rgb(var(--white))",
             }}
           />
         </>

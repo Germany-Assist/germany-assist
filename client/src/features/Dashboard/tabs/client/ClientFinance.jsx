@@ -328,7 +328,7 @@ export default function ClientFinance() {
                 className={`inline-flex min-h-11 items-center rounded-full border px-3.5 text-[12.5px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 ${
                   active
                     ? "border-solid bg-solid text-on-solid hover:bg-solid-hover"
-                    : "border-paper-line bg-white text-ink-700 hover:border-ink-300 hover:text-ink-950"
+                    : "border-ink-300 bg-white text-ink-700 hover:border-brand-600 hover:text-ink-950"
                 }`}
               >
                 {t(option.labelKey, option.label)}
@@ -438,7 +438,7 @@ export default function ClientFinance() {
                 ].map((label) => (
                   <span
                     key={label}
-                    className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-500"
+                    className="text-xs font-semibold text-ink-500"
                   >
                     {label}
                   </span>
@@ -467,14 +467,14 @@ export default function ClientFinance() {
                               kindLabel(row.kind, t)}
                           </p>
                           {(row.serviceTitle || row.orderId) && (
-                            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px] text-ink-500">
+                            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-ink-500">
                               {row.serviceTitle && (
                                 <span className="min-w-0 truncate">
                                   {row.serviceTitle}
                                 </span>
                               )}
                               {row.orderId && (
-                                <span className="font-mono text-[10.5px]">
+                                <span className="font-mono text-xs tabular-nums">
                                   {t(
                                     "client.finance.orderRef",
                                     "Order #{id}",
@@ -486,7 +486,7 @@ export default function ClientFinance() {
                           )}
                         </div>
                         <p
-                          className={`shrink-0 font-mono text-[13px] font-medium md:col-start-4 md:row-start-1 md:text-right ${
+                          className={`shrink-0 text-[13px] font-semibold tabular-nums md:col-start-4 md:row-start-1 md:text-right ${
                             positive ? "text-emerald-700" : "text-ink-950"
                           }`}
                         >

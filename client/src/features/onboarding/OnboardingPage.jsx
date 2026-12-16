@@ -230,7 +230,7 @@ function optionHelp(option, t) {
 function OnboardingSkeleton({ t }) {
   return (
     <div className="min-h-screen bg-paper text-ink-900">
-      <header className="border-b border-paper-line bg-paper">
+      <header className="border-b border-ink-200 bg-white">
         <div className="mx-auto flex max-w-[1120px] items-center justify-between px-4 py-3 sm:px-6">
           <BrandLogo />
           <div className="flex items-center gap-2">
@@ -285,7 +285,7 @@ function StepChoice({ options, field, value, onChange, t }) {
               "flex min-h-[64px] cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink-900",
               selected
                 ? "border-brand-700 bg-brand-50"
-                : "border-paper-line bg-white hover:border-ink-300 hover:bg-paper-subtle",
+                : "border-ink-300 bg-white hover:border-brand-600 hover:bg-paper-subtle",
             )}
           >
             <input
@@ -336,7 +336,7 @@ function LevelChoice({ options, field, value, onChange, t }) {
               "flex min-h-11 cursor-pointer items-center justify-center rounded-xl border px-2 text-[13px] font-medium transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink-900",
               selected
                 ? "border-brand-700 bg-solid text-on-solid"
-                : "border-paper-line bg-white text-ink-700 hover:border-ink-300 hover:bg-paper-subtle",
+                : "border-ink-300 bg-white text-ink-700 hover:border-brand-600 hover:bg-paper-subtle",
             )}
           >
             <input
@@ -494,7 +494,7 @@ export default function OnboardingPage() {
   if (loadFailed) {
     return (
       <div className="min-h-screen bg-paper text-ink-900">
-        <header className="border-b border-paper-line bg-paper">
+        <header className="border-b border-ink-200 bg-white">
           <div className="mx-auto flex max-w-[1120px] items-center justify-between px-4 py-3 sm:px-6">
             <Link
               to="/"
@@ -539,7 +539,7 @@ export default function OnboardingPage() {
 
   return (
     <div className="min-h-screen bg-paper text-ink-900">
-      <header className="border-b border-paper-line bg-paper">
+      <header className="border-b border-ink-200 bg-white">
         <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <Link
             to="/"
@@ -586,7 +586,7 @@ export default function OnboardingPage() {
                 <>
                   <span
                     className={cx(
-                      "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border font-mono text-[10px]",
+                      "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border font-sans text-xs font-semibold tabular-nums",
                       done
                         ? "border-solid bg-solid text-on-solid"
                         : active
@@ -644,7 +644,7 @@ export default function OnboardingPage() {
         <Card as="div" className="self-start overflow-hidden">
           <div className="border-b border-paper-line px-5 py-4 sm:px-7">
             <div className="flex items-center justify-between gap-3">
-              <p className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-ink-500">
+              <p className="font-sans text-xs font-medium text-ink-500">
                 {t("client.onboarding.progressLabel", "Step {current} of {total}", {
                   current: step + 1,
                   total: STEPS.length,

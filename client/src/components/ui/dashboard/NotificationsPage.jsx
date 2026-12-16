@@ -243,9 +243,9 @@ export default function NotificationsPage({ role = "client" }) {
               {option.label}
               {option.value === "unread" && unreadCount > 0 && (
                 <span
-                  className={`ml-2 rounded-full px-1.5 py-0.5 text-[11px] font-bold ${
+                  className={`ml-2 rounded-full px-1.5 py-0.5 text-xs font-bold ${
                     filter === "unread"
-                      ? "bg-white/20 text-white"
+                      ? "bg-solid-strong text-on-solid"
                       : "bg-ink-100 text-ink-950"
                   }`}
                 >
@@ -315,7 +315,7 @@ export default function NotificationsPage({ role = "client" }) {
                 <li key={notification.id}>
                   <Card
                     className={`p-4 sm:p-5 ${
-                      notification.isRead ? "" : "border-ink-200 bg-ink-50/40"
+                      notification.isRead ? "" : "border-paper-line bg-paper-subtle"
                     }`}
                   >
                     <div className="flex items-start gap-3">
@@ -421,7 +421,7 @@ export default function NotificationsPage({ role = "client" }) {
 
                       <ArrowRight
                         size={17}
-                        className="mt-2 hidden shrink-0 text-ink-300 sm:block"
+                        className="mt-2 hidden shrink-0 text-ink-500 sm:block"
                         aria-hidden="true"
                       />
                     </div>

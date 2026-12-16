@@ -176,7 +176,7 @@ export default function AdminWithdrawals() {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-sm">
               <thead>
-                <tr className="text-left text-xs uppercase tracking-wide text-ink-500">
+                <tr className="text-left text-xs text-ink-500">
                   {[
                     "provider.finance.reference",
                     "admin.withdrawals.provider",
@@ -186,7 +186,7 @@ export default function AdminWithdrawals() {
                     "provider.table.status",
                     "provider.table.action",
                   ].map((key) => (
-                    <th key={key} className="border-b border-ink-200 px-4 py-3 font-semibold">
+                    <th key={key} className="border-b border-paper-line px-4 py-3 font-semibold">
                       {t(key)}
                     </th>
                   ))}
@@ -195,15 +195,15 @@ export default function AdminWithdrawals() {
               <tbody>
                 {rows.map((row) => (
                   <tr key={row.id} className="align-top">
-                    <td className="border-b border-ink-100 px-4 py-3 font-mono text-xs">
+                    <td className="border-b border-paper-line/70 px-4 py-3 font-mono text-xs tabular-nums">
                       <div>{row.reference || "—"}</div>
                       {row.payoutReference && (
-                        <div className="mt-1 text-[10px] text-ink-500">
+                        <div className="mt-1 text-xs text-ink-500">
                           {row.payoutReference}
                         </div>
                       )}
                     </td>
-                    <td className="border-b border-ink-100 px-4 py-3">
+                    <td className="border-b border-paper-line/70 px-4 py-3">
                       <div className="font-semibold text-ink-950">
                         {row.provider?.name || "—"}
                       </div>
@@ -211,21 +211,21 @@ export default function AdminWithdrawals() {
                         {row.provider?.email || ""}
                       </div>
                     </td>
-                    <td className="border-b border-ink-100 px-4 py-3 font-semibold">
+                    <td className="border-b border-paper-line/70 px-4 py-3 font-semibold tabular-nums">
                       {formatMoney(row.amount, row.currency)}
                     </td>
-                    <td className="border-b border-ink-100 px-4 py-3 text-xs text-ink-600">
+                    <td className="border-b border-paper-line/70 px-4 py-3 text-xs text-ink-600">
                       {row.destination}
                     </td>
-                    <td className="border-b border-ink-100 px-4 py-3 text-xs text-ink-500">
+                    <td className="border-b border-paper-line/70 px-4 py-3 text-xs tabular-nums text-ink-500">
                       {formatDateTime(row.createdAt)}
                     </td>
-                    <td className="border-b border-ink-100 px-4 py-3">
+                    <td className="border-b border-paper-line/70 px-4 py-3">
                       <Badge tone={STATUS_TONE[row.status] || "slate"}>
                         {t(`provider.status.${row.status}`)}
                       </Badge>
                     </td>
-                    <td className="border-b border-ink-100 px-4 py-3">
+                    <td className="border-b border-paper-line/70 px-4 py-3">
                       <div className="flex flex-wrap gap-1.5">
                         {row.status === "requested" && (
                           <Button
@@ -286,7 +286,7 @@ export default function AdminWithdrawals() {
           {action?.type === "pay" && (
             <Field label={t("admin.withdrawals.referenceLabel")}>
               <input
-                className="w-full rounded-xl border border-ink-300 px-3 py-2 text-sm"
+                className="w-full rounded-xl border border-ink-300 bg-white px-3 py-2 text-sm placeholder:text-ink-400 focus:border-brand-700 focus:outline-none focus:ring-1 focus:ring-brand-700"
                 value={reference}
                 onChange={(event) => setReference(event.target.value)}
                 placeholder={t("admin.withdrawals.referencePlaceholder")}

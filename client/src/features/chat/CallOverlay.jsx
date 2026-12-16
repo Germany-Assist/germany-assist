@@ -104,14 +104,14 @@ export default function CallOverlay({ voice, t }) {
   return (
     <ModalPortal>
       <div
-        className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto overscroll-contain bg-ink-950/60 p-4 backdrop-blur-sm"
+        className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto overscroll-contain bg-ink-950/60 p-4"
         role="dialog"
         aria-modal="true"
         aria-label={t("calls.dialogLabel")}
       >
-        <div className="max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto overscroll-contain rounded-3xl bg-white shadow-2xl">
+        <div className="max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto overscroll-contain rounded-3xl border border-paper-line bg-white shadow-lift">
         <div className="relative bg-solid-strong px-6 pb-7 pt-8 text-center text-white">
-          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/20">
+          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-fixed-white/10 ring-1 ring-fixed-white/20">
             {subject?.image ? (
               <img
                 src={subject.image}
@@ -140,7 +140,7 @@ export default function CallOverlay({ voice, t }) {
               : t(statusKey(status))}
           </p>
           {isOutgoingRing && !socketConnected && (
-            <p className="mt-1 text-[11px] text-white/60">
+            <p className="mt-1 text-xs text-white/60">
               {t("calls.connectingService")}
             </p>
           )}
@@ -150,7 +150,7 @@ export default function CallOverlay({ voice, t }) {
             </p>
           )}
           {recordingActive && (
-            <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-red-500/90 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide">
+            <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-red-600 px-2.5 py-1 text-xs font-semibold">
               <Radio size={12} aria-hidden="true" />
               {t("calls.recordingActive")}
             </span>
@@ -158,13 +158,13 @@ export default function CallOverlay({ voice, t }) {
         </div>
 
         <div className="space-y-3 px-5 py-4">
-          <div className="flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2 text-[11.5px] leading-relaxed text-amber-900">
+          <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-800">
             <ShieldCheck size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
             <span>{t("calls.recordingNotice")}</span>
           </div>
 
           {peerDisconnected && !isEnded && (
-            <p className="flex items-center gap-2 rounded-xl bg-ink-100 px-3 py-2 text-xs text-ink-700">
+            <p className="flex items-center gap-2 rounded-xl border border-paper-line bg-paper-subtle px-3 py-2 text-xs text-ink-700">
               <AlertTriangle size={14} aria-hidden="true" />
               {t("calls.peerDisconnected")}
             </p>
@@ -189,7 +189,7 @@ export default function CallOverlay({ voice, t }) {
           )}
 
           {errorMessage && (
-            <p className="rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700">
+            <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
               {errorMessage}
             </p>
           )}
@@ -200,7 +200,7 @@ export default function CallOverlay({ voice, t }) {
                 <button
                   type="button"
                   onClick={decline}
-                  className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-ink-100 text-sm font-semibold text-ink-800 transition hover:bg-ink-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                  className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-ink-300 bg-white text-sm font-semibold text-ink-800 transition hover:border-brand-600 hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                 >
                   <PhoneOff size={17} aria-hidden="true" />
                   {t("calls.decline")}
@@ -233,7 +233,7 @@ export default function CallOverlay({ voice, t }) {
                   type="button"
                   onClick={toggleMute}
                   aria-pressed={muted}
-                  className="flex h-12 w-12 items-center justify-center rounded-xl bg-ink-100 text-ink-800 transition hover:bg-ink-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                  className="flex h-12 w-12 items-center justify-center rounded-xl border border-ink-300 bg-white text-ink-800 transition hover:border-brand-600 hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                   title={muted ? t("calls.unmute") : t("calls.mute")}
                 >
                   {muted ? (
@@ -275,7 +275,7 @@ export default function CallOverlay({ voice, t }) {
                   type="button"
                   onClick={dismiss}
                   disabled={isEnding}
-                  className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-ink-100 text-sm font-semibold text-ink-800 transition hover:bg-ink-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:opacity-60"
+                  className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-ink-300 bg-white text-sm font-semibold text-ink-800 transition hover:border-brand-600 hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:opacity-60"
                 >
                   <X size={17} aria-hidden="true" />
                   {t("calls.close")}
@@ -284,7 +284,7 @@ export default function CallOverlay({ voice, t }) {
             )}
           </div>
 
-          <p className="text-center text-[10.5px] leading-relaxed text-ink-500">
+          <p className="text-center text-xs leading-relaxed text-ink-500">
             {t("calls.qualityHint")}
           </p>
         </div>

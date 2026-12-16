@@ -154,7 +154,7 @@ export default function AdminServiceProvider() {
                 className={`min-h-10 rounded-full border px-4 text-xs font-semibold transition ${
                   filter === value
                     ? "border-solid bg-solid text-white"
-                    : "border-paper-line bg-white text-ink-600 hover:border-ink-300"
+                    : "border-ink-300 bg-white text-ink-600 hover:border-brand-600 hover:text-ink-950"
                 }`}
               >
                 {t(`admin.providers.filter.${value}`)}
@@ -175,7 +175,7 @@ export default function AdminServiceProvider() {
           <div className="overflow-x-auto rounded-xl border border-paper-line">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-paper-line bg-paper-subtle font-mono text-[10px] uppercase tracking-wide text-ink-500">
+                <tr className="border-b border-paper-line bg-paper-subtle text-xs font-semibold text-ink-500">
                   <th className="px-4 py-3">{t("admin.providers.table.provider")}</th>
                   <th className="px-4 py-3">{t("admin.providers.table.type")}</th>
                   <th className="px-4 py-3">{t("admin.providers.table.location")}</th>
@@ -197,7 +197,7 @@ export default function AdminServiceProvider() {
                       <div className="max-w-[320px] truncate text-xs text-ink-500">
                         {provider.about || "—"}
                       </div>
-                      <div className="text-[11px] text-ink-400">
+                      <div className="font-mono text-xs text-ink-500">
                         #{provider.id}
                       </div>
                     </td>
@@ -210,7 +210,7 @@ export default function AdminServiceProvider() {
                         .join(", ") || "—"}
                     </td>
                     <td className="px-4 py-3">
-                      <span className="inline-flex items-center gap-1 text-ink-700">
+                      <span className="inline-flex items-center gap-1 tabular-nums text-ink-700">
                         <Star size={12} className="text-amber-500" aria-hidden="true" />
                         {Number(provider.rating || 0).toFixed(1)}
                         <span className="text-xs text-ink-400">
@@ -231,7 +231,7 @@ export default function AdminServiceProvider() {
                           to={`/service-provider/${provider.id}`}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-paper-line bg-white px-3 text-xs font-medium text-ink-700 hover:border-ink-300"
+                          className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-ink-300 bg-white px-3 text-xs font-medium text-ink-700 hover:border-brand-600 hover:text-ink-950"
                         >
                           <ExternalLink size={12} aria-hidden="true" />
                           {t("admin.common.view")}
@@ -239,7 +239,7 @@ export default function AdminServiceProvider() {
                         <button
                           type="button"
                           onClick={() => setDeleteTarget(provider)}
-                          className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-3 text-xs font-medium text-rose-700 hover:bg-rose-100"
+                          className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-rose-600 bg-rose-50 px-3 text-xs font-medium text-rose-700 hover:bg-rose-100"
                         >
                           <Trash2 size={12} aria-hidden="true" />
                           {t("admin.common.delete")}

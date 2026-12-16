@@ -18,7 +18,7 @@ function RadioRow({ name, value, checked, onChange, children }) {
         onChange={() => onChange(value)}
         className="peer sr-only"
       />
-      <span className="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-paper-line bg-white px-3.5 text-sm text-ink-700 transition-colors hover:border-ink-300 peer-checked:border-solid peer-checked:bg-solid peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink-900">
+      <span className="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-ink-300 bg-white px-3.5 text-sm text-ink-700 transition-colors hover:border-brand-600 peer-checked:border-solid peer-checked:bg-solid peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink-900">
         <span>{children}</span>
         {checked && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
       </span>
@@ -90,14 +90,14 @@ export default function MobileFiltersSheet({
               data-autofocus
               onClick={onClose}
               aria-label={t("service.filters.close", "Close filters")}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-paper-line bg-white text-ink-700 transition-colors hover:border-ink-300 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-ink-300 bg-white text-ink-700 transition-colors hover:border-brand-600 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
 
           <div className="mt-4">
-            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-500">
+            <p className="font-sans text-[12px] font-medium text-ink-500">
               {t("service.filters.category")}
             </p>
             <div
@@ -128,7 +128,7 @@ export default function MobileFiltersSheet({
           </div>
 
           <div className="mt-5">
-            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-500">
+            <p className="font-sans text-[12px] font-medium text-ink-500">
               {t("service.filters.rating")}
             </p>
             <div
@@ -168,7 +168,7 @@ export default function MobileFiltersSheet({
             <button
               type="button"
               onClick={handleClear}
-              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border border-paper-line bg-white px-4 text-sm text-ink-700 transition-colors hover:border-ink-300 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border border-ink-300 bg-white px-4 text-sm text-ink-700 transition-colors hover:border-brand-600 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
             >
               {t("public.services.clear", "Clear filters")}
             </button>

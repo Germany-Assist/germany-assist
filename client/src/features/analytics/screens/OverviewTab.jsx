@@ -8,7 +8,12 @@ import { LineChart } from "../components/AnalyticsChart";
 import { Delta, TranslatedMetricCard } from "../components/MetricCard";
 import { formatMetric } from "../components/formatMetric";
 
-const SERIES_COLORS = ["#6366f1", "#2563eb", "#0d9488", "#d97706"];
+const SERIES_COLORS = [
+  "rgb(var(--ink-900))",
+  "rgb(var(--c-blue-500))",
+  "rgb(var(--c-teal-600))",
+  "rgb(var(--c-amber-600))",
+];
 
 const toNumber = (value) => {
   const number = Number(value);
@@ -115,7 +120,7 @@ export default function OverviewTab({ from, to }) {
           className="lg:col-span-2"
         >
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <p className="text-4xl font-medium leading-none tracking-[-0.03em] text-ink-950">
+            <p className="text-4xl font-medium leading-none tracking-[-0.03em] text-ink-950 tabular-nums">
               {formatMetric(northStar?.value, "number")}
             </p>
             <Delta value={changeOf(northStar)} />

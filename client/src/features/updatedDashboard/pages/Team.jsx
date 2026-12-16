@@ -68,8 +68,8 @@ function AccessChoice({ value, checked, onChange, title, text, icon: Icon }) {
         gap: "10px",
         padding: "12px",
         borderRadius: "10px",
-        border: `1px solid ${active ? C.blue : C.border}`,
-        background: active ? C.light : "rgb(var(--paper))",
+        border: `1px solid ${active ? C.blue : "rgb(var(--ink-300))"}`,
+        background: active ? C.light : C.white,
         cursor: "pointer",
       }}
     >

@@ -7,9 +7,9 @@ const TransactionCell = ({
   id,
 }) => {
   const variants = {
-    default: "bg-zinc-100 text-zinc-400",
-    danger: "bg-red-500/10 text-red-500",
-    success: "bg-emerald-500/10 text-emerald-600",
+    default: "bg-paper-subtle text-ink-600",
+    danger: "bg-red-50 text-red-700",
+    success: "bg-emerald-50 text-emerald-700",
   };
 
   return (
@@ -19,8 +19,8 @@ const TransactionCell = ({
       </div>
 
       <div>
-        <p className="font-black text-lg tracking-tight">{title ?? id}</p>
-        <p className="text-[9px] font-bold text-zinc-400  tracking-tighter">
+        <p className="text-lg font-semibold tracking-tight tabular-nums text-ink-950">{title ?? id}</p>
+        <p className="text-xs font-medium tabular-nums text-ink-500">
           {subtext}
         </p>
       </div>

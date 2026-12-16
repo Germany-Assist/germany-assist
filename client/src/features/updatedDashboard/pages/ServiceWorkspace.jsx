@@ -447,8 +447,8 @@ export default function ServiceWorkspace() {
               <span className="inline-flex items-center gap-1">
                 <Star
                   size={12}
-                  color={C.warn}
-                  fill={rating ? C.warn : "none"}
+                  color="rgb(var(--c-amber-500))"
+                  fill={rating ? "rgb(var(--c-amber-500))" : "none"}
                   aria-hidden="true"
                 />
                 {rating ? rating.toFixed(1) : "—"} ({reviewCount})
@@ -456,14 +456,14 @@ export default function ServiceWorkspace() {
             </div>
 
             {service.status === "pending" && (
-              <p className="mt-2.5 mb-0 rounded-lg bg-amber-500/10 px-2.5 py-1.5 text-[12px] leading-relaxed text-amber-700">
+              <p className="mt-2.5 mb-0 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[12px] leading-relaxed text-amber-800">
                 {t("provider.workspace.pendingNotice")}
               </p>
             )}
             {service.status === "rejected" && (
               <p
                 role="alert"
-                className="mt-2.5 mb-0 rounded-lg bg-rose-500/10 px-2.5 py-1.5 text-[12px] leading-relaxed text-rose-700"
+                className="mt-2.5 mb-0 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[12px] leading-relaxed text-rose-700"
               >
                 {t("provider.workspace.rejectedNotice", {
                   reason:
@@ -473,12 +473,12 @@ export default function ServiceWorkspace() {
               </p>
             )}
             {service.status === "draft" && (
-              <p className="mt-2.5 mb-0 rounded-lg bg-ink-100 px-2.5 py-1.5 text-[12px] leading-relaxed text-ink-600">
+              <p className="mt-2.5 mb-0 rounded-lg border border-ink-200 bg-ink-50 px-2.5 py-1.5 text-[12px] leading-relaxed text-ink-600">
                 {t("provider.workspace.draftNotice")}
               </p>
             )}
             {service.isPaused && (
-              <p className="mt-2.5 mb-0 rounded-lg bg-amber-500/10 px-2.5 py-1.5 text-[12px] leading-relaxed text-amber-700">
+              <p className="mt-2.5 mb-0 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[12px] leading-relaxed text-amber-800">
                 {t("provider.workspace.pausedNotice")}
               </p>
             )}
@@ -639,7 +639,7 @@ export default function ServiceWorkspace() {
               )
             ) : (
               <>
-                <ul className="m-0 list-none divide-y divide-ink-950/5 p-0 sm:hidden">
+                <ul className="m-0 list-none divide-y divide-paper-line p-0 sm:hidden">
                   {orders.map((order) => {
                     const status = orderStatus(order);
                     const clientName =
@@ -730,7 +730,7 @@ export default function ServiceWorkspace() {
                       ].map((headerKey) => (
                         <th
                           key={headerKey}
-                          className="whitespace-nowrap border-b border-paper-line px-3.5 py-2 text-[12px] font-bold uppercase tracking-[0.06em]"
+                          className="whitespace-nowrap border-b border-paper-line px-3.5 py-2 text-[12px] font-semibold"
                         >
                           {t(headerKey)}
                         </th>
@@ -747,7 +747,7 @@ export default function ServiceWorkspace() {
                         : "/dashboard/messages";
                       return (
                         <tr key={order.orderId} className="ga-row align-top">
-                          <td className="border-b border-ink-950/5 px-3.5 py-2.5">
+                          <td className="border-b border-paper-line px-3.5 py-2.5">
                             <div className="flex items-center gap-2">
                               <Avatar name={clientName} size={28} />
                               <div className="min-w-0">
@@ -760,7 +760,7 @@ export default function ServiceWorkspace() {
                               </div>
                             </div>
                           </td>
-                          <td className="border-b border-ink-950/5 px-3.5 py-2.5">
+                          <td className="border-b border-paper-line px-3.5 py-2.5">
                             <div className="font-medium">
                               {optionLabel(order.relatedId)}
                             </div>
@@ -770,13 +770,13 @@ export default function ServiceWorkspace() {
                                 : t("provider.type.oneTime")}
                             </div>
                           </td>
-                          <td className="whitespace-nowrap border-b border-ink-950/5 px-3.5 py-2.5">
+                          <td className="whitespace-nowrap border-b border-paper-line px-3.5 py-2.5">
                             {formatDate(order.createdAt)}
                           </td>
-                          <td className="whitespace-nowrap border-b border-ink-950/5 px-3.5 py-2.5 font-semibold">
+                          <td className="whitespace-nowrap border-b border-paper-line px-3.5 py-2.5 font-semibold">
                             {money(order.amount, order.currency)}
                           </td>
-                          <td className="border-b border-ink-950/5 px-3.5 py-2.5">
+                          <td className="border-b border-paper-line px-3.5 py-2.5">
                             <Badge tone={status.tone}>
                               {t(status.labelKey)}
                             </Badge>
@@ -792,7 +792,7 @@ export default function ServiceWorkspace() {
                               );
                             })()}
                           </td>
-                          <td className="border-b border-ink-950/5 px-3.5 py-2.5">
+                          <td className="border-b border-paper-line px-3.5 py-2.5">
                             <div className="flex flex-wrap gap-1.5">
                               <Link
                                 to={chatHref}
@@ -933,7 +933,7 @@ export default function ServiceWorkspace() {
                   return (
                     <div
                       key={option.id}
-                      className="border-b border-ink-950/5 px-4 py-3 last:border-b-0"
+                      className="border-b border-paper-line px-4 py-3 last:border-b-0"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <span className="text-[12.5px] font-semibold leading-tight">
@@ -946,7 +946,7 @@ export default function ServiceWorkspace() {
 
                       {service.type === "timeline" && (
                         <>
-                          <div className="mt-1 inline-flex items-center gap-1 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-500">
+                          <div className="mt-1 inline-flex items-center gap-1 text-[12px] font-semibold text-ink-500">
                             <CalendarDays size={11} aria-hidden="true" />
                             {t("provider.workspace.timelineDates", {
                               start: formatDate(option.startDate),
@@ -1035,18 +1035,18 @@ export default function ServiceWorkspace() {
                 {service.reviews.map((review, index) => (
                   <div
                     key={`${review.user?.id || "review"}-${index}`}
-                    className="border-b border-ink-950/5 px-4 py-3 last:border-b-0"
+                    className="border-b border-paper-line px-4 py-3 last:border-b-0"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[12px] font-semibold">
                         {review.user?.name || t("home.roleClient")}
                       </span>
-                      <span className="inline-flex items-center gap-0.5 text-[12px] font-semibold text-amber-600">
+                      <span className="inline-flex items-center gap-0.5 text-[12px] font-semibold text-amber-700">
                         {Number(review.rating) || 0}
                         <Star
                           size={11}
-                          fill={C.warn}
-                          color={C.warn}
+                          fill="rgb(var(--c-amber-500))"
+                          color="rgb(var(--c-amber-500))"
                           aria-hidden="true"
                         />
                       </span>

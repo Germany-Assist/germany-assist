@@ -236,7 +236,7 @@ export default function ClientDisputes() {
       />
 
       {orderFilter && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ink-200 bg-ink-50 px-4 py-3 text-sm text-ink-950">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-paper-line bg-paper-subtle px-4 py-3 text-sm text-ink-950">
           <span>
             {t("client.disputes.showingForOrder", null, { id: orderFilter })}
           </span>
@@ -359,7 +359,7 @@ export default function ClientDisputes() {
                       </div>
                       <Link
                         to={`/dashboard/orders/${dispute.orderId}`}
-                        className="inline-flex min-h-11 shrink-0 items-center rounded-xl border border-ink-300 px-4 py-2.5 text-sm font-semibold text-ink-700 hover:border-ink-500 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                        className="inline-flex min-h-11 shrink-0 items-center rounded-xl border border-ink-300 bg-white px-4 py-2.5 text-sm font-semibold text-ink-700 hover:border-brand-600 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                       >
                         {t("client.disputes.viewOrder", null, {
                           id: dispute.orderId,
@@ -369,7 +369,7 @@ export default function ClientDisputes() {
 
                     <dl className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
                       <div>
-                        <dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">
+                        <dt className="text-xs font-semibold text-ink-500">
                           {t("client.disputes.opened")}
                         </dt>
                         <dd className="mt-1 text-sm text-ink-700">
@@ -377,7 +377,7 @@ export default function ClientDisputes() {
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">
+                        <dt className="text-xs font-semibold text-ink-500">
                           {t("client.disputes.lastUpdate")}
                         </dt>
                         <dd className="mt-1 text-sm text-ink-700">
@@ -389,7 +389,7 @@ export default function ClientDisputes() {
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">
+                        <dt className="text-xs font-semibold text-ink-500">
                           {t("client.disputes.order")}
                         </dt>
                         <dd className="mt-1 text-sm text-ink-700">
@@ -397,7 +397,7 @@ export default function ClientDisputes() {
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">
+                        <dt className="text-xs font-semibold text-ink-500">
                           {t("client.disputes.status")}
                         </dt>
                         <dd className="mt-1 text-sm text-ink-700">
@@ -406,7 +406,7 @@ export default function ClientDisputes() {
                       </div>
                       {isActiveCase && dispute.responseDeadline && (
                         <div className="sm:col-span-2">
-                          <dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">
+                          <dt className="text-xs font-semibold text-ink-500">
                             {t(
                               "client.disputes.responseDeadline",
                               "Provider response deadline",
@@ -421,7 +421,7 @@ export default function ClientDisputes() {
                         dispute.resolutionAmount !== null &&
                         dispute.resolutionAmount !== undefined && (
                           <div>
-                            <dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">
+                            <dt className="text-xs font-semibold text-ink-500">
                               {t("client.disputes.refundAmount", "Refund amount")}
                             </dt>
                             <dd className="mt-1 text-sm text-ink-700">
@@ -439,7 +439,7 @@ export default function ClientDisputes() {
                           aria-hidden="true"
                         />
                         <div className="min-w-0 flex-1">
-                          <p className="text-xs font-semibold uppercase tracking-wide text-ink-500">
+                          <p className="text-xs font-semibold text-ink-500">
                             {t("client.disputes.activity", "Case history")}
                           </p>
                           <div className="mt-2">
@@ -544,7 +544,7 @@ export default function ClientDisputes() {
         )}
         <label
           htmlFor="client-dispute-reply"
-          className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink-500"
+          className="mb-1.5 block text-[13px] font-medium text-ink-700"
         >
           {t("client.disputes.replyLabel", "Your reply")}
         </label>
@@ -558,13 +558,13 @@ export default function ClientDisputes() {
             "client.disputes.replyPlaceholder",
             "Add facts, dates or a response to the provider…",
           )}
-          className="w-full rounded-xl border border-ink-300 bg-white p-3 text-sm text-ink-950 outline-none focus:border-solid focus:ring-2 focus:ring-solid/20"
+          className="w-full rounded-xl border border-ink-300 bg-white p-3 text-sm text-ink-950 placeholder:text-ink-400 outline-none focus:border-brand-700 focus:ring-1 focus:ring-brand-700"
         />
         <div className="mt-1 text-right text-xs text-ink-500">
           {replyText.length}/{MAX_REPLY_TEXT}
         </div>
         <div className="mt-3">
-          <div className="text-xs font-semibold uppercase tracking-wide text-ink-500">
+          <div className="text-[13px] font-medium text-ink-700">
             {t("client.disputes.replyEvidence", "Evidence (optional)")}
           </div>
           <p className="mt-1 text-xs text-ink-500">
@@ -595,7 +595,7 @@ export default function ClientDisputes() {
             {replyFiles.map((file, index) => (
               <span
                 key={`${file.name}-${file.size}-${file.lastModified}`}
-                className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-ink-200 bg-ink-50 py-1 pl-2 pr-1 text-xs text-ink-600"
+                className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-paper-line bg-paper-subtle py-1 pl-2 pr-1 text-xs text-ink-600"
               >
                 <FileText size={12} className="shrink-0" aria-hidden="true" />
                 <span className="max-w-[140px] truncate">{file.name}</span>

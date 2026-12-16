@@ -39,20 +39,20 @@ export default function ProfileAvatar({
               })
             : t("common.openProfile", "Open profile")
         }
-        className={`group relative rounded-full bg-gradient-to-tr from-ink-200/60 to-transparent p-1 transition-all duration-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 ${
+        className={`group relative rounded-full border border-paper-line bg-white p-1 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 ${
           className || "w-16 h-16"
         }`}
       >
         {showBadge && unreadCount > 0 && (
           <span
             aria-hidden="true"
-            className="absolute -right-1 -top-1 z-20 flex h-6 w-6 items-center justify-center rounded-full bg-red-600 text-[10px] font-bold text-white shadow-lg ring-2 ring-paper "
+            className="absolute -right-1 -top-1 z-20 flex h-6 w-6 items-center justify-center rounded-full bg-red-600 text-xs font-semibold text-white ring-2 ring-paper "
           >
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
 
-        <span className="block h-full w-full overflow-hidden rounded-full bg-white p-[2px] shadow-2xl ring-1 ring-black/5 ">
+        <span className="block h-full w-full overflow-hidden rounded-full border border-paper-line bg-white p-[2px] ">
           {imageUrl && !imageError ? (
             <img
               alt=""
@@ -62,7 +62,7 @@ export default function ProfileAvatar({
             />
           ) : (
             <span className="flex h-full w-full items-center justify-center rounded-full bg-ink-50 transition-colors duration-500 group-hover:bg-ink-50 ">
-              <span className="text-sm font-semibold tracking-[0.1em] text-ink-500 transition-colors group-hover:text-ink-900 ">
+              <span className="text-sm font-semibold text-ink-600 transition-colors group-hover:text-ink-900 ">
                 {initials}
               </span>
             </span>

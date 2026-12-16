@@ -15,9 +15,9 @@ export default function DataTable({
   const visible = maxRows ? rows.slice(0, maxRows) : rows;
   return (
     <div className={cx("overflow-x-auto", className)}>
-      <table className="min-w-full text-left text-sm">
+      <table className="min-w-full text-left text-sm tabular-nums">
         <thead>
-          <tr className="border-b border-paper-line text-[11px] uppercase tracking-wide text-ink-500">
+          <tr className="border-b border-paper-line text-xs text-ink-500">
             {columns.map((column) => (
               <th
                 key={column.key}

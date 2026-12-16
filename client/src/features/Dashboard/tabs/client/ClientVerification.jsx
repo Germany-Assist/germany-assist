@@ -130,7 +130,7 @@ function UploadField({
         <label htmlFor={id} className="text-[13px] font-medium text-ink-900">
           {label}
         </label>
-        <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-500">
+        <span className="text-xs text-ink-500">
           {t("client.verification.fileTypes", "PDF, JPG or PNG · max 5 MB")}
         </span>
       </div>
@@ -141,13 +141,13 @@ function UploadField({
         className={`mt-2 flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2.5 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink-900 ${
           error
             ? "border-rose-300 bg-rose-50"
-            : "border-paper-line bg-paper-subtle"
+            : "border-ink-300 bg-white"
         }`}
       >
         <FileText
           size={16}
           aria-hidden="true"
-          className={file ? "text-brand-800" : "text-ink-400"}
+          className={file ? "text-brand-800" : "text-ink-500"}
         />
         <span
           aria-live="polite"
@@ -158,7 +158,7 @@ function UploadField({
             : t("client.verification.noFile", "No file selected")}
         </span>
         {file && (
-          <span className="font-mono text-[10.5px] text-ink-500">
+          <span className="font-mono text-xs text-ink-500">
             {formatFileSize(file.size)}
           </span>
         )}
@@ -505,7 +505,7 @@ export default function ClientVerification() {
                           type="button"
                           onClick={() => handleAssetDownload(request.id, asset)}
                           disabled={downloadingAssetId === asset.id}
-                          className="inline-flex max-w-full min-h-11 items-center gap-2 rounded-lg border border-paper-line bg-white px-3 text-[12.5px] text-ink-700 hover:border-ink-300 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:opacity-60"
+                          className="inline-flex max-w-full min-h-11 items-center gap-2 rounded-lg border border-ink-300 bg-white px-3 text-[12.5px] text-ink-700 hover:border-brand-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:opacity-60"
                         >
                           {downloadingAssetId === asset.id ? (
                             <Loader2

@@ -28,14 +28,14 @@ function CategoryButton({ active, label, icon: Icon, onClick }) {
       onClick={onClick}
       className={`group inline-flex min-h-[84px] w-[100px] shrink-0 flex-col items-center justify-center gap-2 rounded-2xl border px-2 py-2.5 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 ${
         active
-          ? "border-brand-300 bg-brand-50 text-brand-900"
-          : "border-transparent text-ink-600 hover:border-paper-line hover:bg-white hover:text-ink-950"
+          ? "border-brand-700 bg-white text-brand-800"
+          : "border-ink-300 bg-white text-ink-600 hover:border-ink-400 hover:text-ink-950"
       }`}
     >
       <span
         className={`flex h-9 w-9 items-center justify-center rounded-full border transition-colors ${
           active
-            ? "border-brand-300 bg-white text-brand-800"
+            ? "border-brand-300 bg-brand-50 text-brand-800"
             : "border-paper-line bg-white text-ink-700 group-hover:border-ink-300"
         }`}
       >
@@ -45,7 +45,7 @@ function CategoryButton({ active, label, icon: Icon, onClick }) {
           "aria-hidden": "true",
         })}
       </span>
-      <span className="break-words text-[12px] font-medium leading-tight">
+      <span className="break-words text-[12px] font-semibold leading-tight">
         {label}
       </span>
       <span
@@ -177,7 +177,7 @@ export default function DiscoverCategoryRail({
           onClick={() => scrollByPage(-1)}
           aria-label={t("public.discover.railPrev", "Scroll categories back")}
           aria-controls="discover-category-rail"
-          className="absolute left-0 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-paper-line bg-white text-ink-700 shadow-soft transition-colors hover:border-ink-300 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+          className="absolute left-0 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-ink-300 bg-white text-ink-700 shadow-soft transition-colors hover:border-ink-400 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
         >
           <ChevronLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
         </button>
@@ -188,7 +188,7 @@ export default function DiscoverCategoryRail({
           onClick={() => scrollByPage(1)}
           aria-label={t("public.discover.railNext", "Scroll categories forward")}
           aria-controls="discover-category-rail"
-          className="absolute right-0 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-paper-line bg-white text-ink-700 shadow-soft transition-colors hover:border-ink-300 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+          className="absolute right-0 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-ink-300 bg-white text-ink-700 shadow-soft transition-colors hover:border-ink-400 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
         >
           <ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
         </button>

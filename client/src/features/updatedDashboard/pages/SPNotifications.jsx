@@ -93,19 +93,22 @@ const PREFERENCE_ROWS = [
 const CATEGORY_ORDER = ["orders", "finance", "verification", "system"];
 
 const TONE = {
-  ink: { color: C.blue, bg: "rgb(var(--ink-900) / 0.07)" },
-  red: { color: C.red, bg: "rgb(var(--c-red-600) / 0.10)" },
-  warn: { color: C.warn, bg: "rgb(var(--c-amber-600) / 0.12)" },
-  green: { color: C.green, bg: "rgb(var(--c-emerald-600) / 0.10)" },
-  sky: { color: "rgb(var(--c-sky-600))", bg: "rgb(var(--c-sky-600) / 0.10)" },
-  purple: { color: "rgb(var(--c-violet-600))", bg: "rgb(var(--c-violet-600) / 0.10)" },
+  ink: { color: "rgb(var(--ink-700))", bg: "rgb(var(--ink-50))" },
+  red: { color: C.red, bg: "rgb(var(--c-red-50))" },
+  warn: { color: C.warn, bg: "rgb(var(--c-amber-50))" },
+  green: { color: C.green, bg: "rgb(var(--c-emerald-50))" },
+  blue: { color: "rgb(var(--c-blue-700))", bg: "rgb(var(--c-blue-50))" },
+  purple: {
+    color: "rgb(var(--c-violet-700))",
+    bg: "rgb(var(--c-violet-50))",
+  },
 };
 
 const CATEGORY_META = {
   orders: { icon: Package, tone: "ink" },
   finance: { icon: Wallet, tone: "green" },
   verification: { icon: ShieldCheck, tone: "purple" },
-  system: { icon: Bell, tone: "sky" },
+  system: { icon: Bell, tone: "blue" },
 };
 
 const TAG_ICONS = {
@@ -153,8 +156,8 @@ const TAG_TONES = {
   service_approved: "green",
   verification: "purple",
   quality_badge: "green",
-  message: "sky",
-  review: "sky",
+  message: "blue",
+  review: "blue",
 };
 
 const TARGET_LABEL_KEYS = {
@@ -408,7 +411,14 @@ function NotificationCard({
                 <span
                   key={`${chip.label}-${index}`}
                   className="ga-notif-chip"
-                  style={chip.tone ? { color: TONE[chip.tone]?.color } : undefined}
+                  style={
+                    chip.tone && TONE[chip.tone]
+                      ? {
+                          color: TONE[chip.tone].color,
+                          background: TONE[chip.tone].bg,
+                        }
+                      : undefined
+                  }
                 >
                   {chip.label}
                 </span>
@@ -875,7 +885,7 @@ export default function SPNotifications() {
             gap: "10px",
             flexWrap: "wrap",
             border: `1px solid ${C.border}`,
-            background: C.light,
+            background: C.white,
             borderRadius: "10px",
             padding: "9px 12px",
             marginBottom: "12px",
@@ -903,7 +913,7 @@ export default function SPNotifications() {
       <FilterBar
         label={t("provider.notifications.filter")}
         style={{
-          background: "rgb(var(--paper))",
+          background: C.white,
           border: `1px solid ${C.border}`,
           borderRadius: "12px",
           marginBottom: "14px",
@@ -1061,7 +1071,7 @@ export default function SPNotifications() {
           marginTop: "12px",
           border: `1px solid ${C.border}`,
           borderRadius: "9px",
-          background: "rgb(var(--paper))",
+          background: C.white,
         }}
       />
 

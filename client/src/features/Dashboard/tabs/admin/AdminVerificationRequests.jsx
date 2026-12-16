@@ -197,8 +197,8 @@ export default function AdminVerificationManager() {
             <div
               className={`rounded-xl p-2 ${
                 req.status === "rejected"
-                  ? "bg-red-500/10 text-red-500"
-                  : "bg-ink-500/5 text-ink-500"
+                  ? "bg-red-50 text-red-700"
+                  : "bg-paper-subtle text-ink-600"
               }`}
             >
               <ShieldCheck size={16} aria-hidden="true" />
@@ -207,10 +207,10 @@ export default function AdminVerificationManager() {
               <p className="truncate text-[13px] font-semibold text-ink-950">
                 {submitterName(req)}
               </p>
-              <p className="truncate text-[11px] text-ink-500">
+              <p className="truncate text-xs text-ink-500">
                 {secondary || "—"}
               </p>
-              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[9px] uppercase tracking-[0.08em] text-ink-400">
+              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-500">
                 <span>
                   {t("admin.verification.requestTitle", undefined, {
                     id: req.id,
@@ -241,7 +241,7 @@ export default function AdminVerificationManager() {
             ? getCategory(req.relatedId)
             : null;
         return (
-          <span className="text-[10px] font-semibold uppercase px-2.5 py-1 bg-ink-500/5 text-blue-400 rounded-lg border border-blue-500/10 tracking-widest">
+          <span className="rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
             {category
               ? t("admin.verification.typeWithCategory", undefined, {
                   type: typeText(req.type),
@@ -249,7 +249,7 @@ export default function AdminVerificationManager() {
                 })
               : typeText(req.type)}
             {req.credentialKey && (
-              <span className="ml-2 normal-case tracking-normal text-ink-600">
+              <span className="ml-2 text-xs text-ink-700">
                 {req.credentialKey}
               </span>
             )}
@@ -275,7 +275,7 @@ export default function AdminVerificationManager() {
                 type="button"
                 onClick={() => handleDownloadAsset(req, asset)}
                 disabled={isDownloading}
-                className="inline-flex min-h-11 max-w-[220px] items-center gap-2 rounded-xl border border-paper-line bg-paper-subtle px-2.5 py-1.5 text-left transition-colors hover:bg-paper-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:cursor-wait disabled:opacity-60"
+                className="inline-flex min-h-11 max-w-[220px] items-center gap-2 rounded-xl border border-ink-300 bg-white px-2.5 py-1.5 text-left transition-colors hover:border-brand-600 hover:bg-paper-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:cursor-wait disabled:opacity-60"
                 title={t("admin.verification.downloadDocument")}
                 aria-label={t("admin.verification.downloadDocument")}
               >
@@ -288,17 +288,17 @@ export default function AdminVerificationManager() {
                 ) : isPdf ? (
                   <FileText
                     size={16}
-                    className="shrink-0 text-purple-400"
+                    className="shrink-0 text-ink-500"
                     aria-hidden="true"
                   />
                 ) : (
                   <ImageIcon
                     size={16}
-                    className="shrink-0 text-blue-400"
+                    className="shrink-0 text-ink-500"
                     aria-hidden="true"
                   />
                 )}
-                <span className="min-w-0 flex-1 truncate text-[10px] font-semibold text-ink-600">
+                <span className="min-w-0 flex-1 truncate text-xs font-semibold text-ink-600">
                   {asset.label || t("admin.verification.downloadDocument")}
                 </span>
                 <Download
@@ -310,7 +310,7 @@ export default function AdminVerificationManager() {
             );
           })}
           {(!req.assets || req.assets.length === 0) && (
-            <span className="text-[10px] font-bold uppercase italic text-ink-400">
+            <span className="text-xs font-medium text-ink-500">
               {t("admin.verification.noAssets")}
             </span>
           )}
@@ -322,22 +322,22 @@ export default function AdminVerificationManager() {
       render: (req) => {
         const statusMap = {
           pending: {
-            color: "text-amber-500",
+            color: "border-amber-200 bg-amber-50 text-amber-700",
             dot: "bg-amber-500",
             label: t("admin.verification.status.reviewRequired"),
           },
           adminRequest: {
-            color: "text-amber-500",
+            color: "border-amber-200 bg-amber-50 text-amber-700",
             dot: "bg-amber-500",
             label: t("admin.verification.status.adminRequested"),
           },
           approved: {
-            color: "text-emerald-500",
+            color: "border-emerald-200 bg-emerald-50 text-emerald-700",
             dot: "bg-emerald-500",
             label: t("admin.status.approved"),
           },
           rejected: {
-            color: "text-red-500",
+            color: "border-red-200 bg-red-50 text-red-700",
             dot: "bg-red-500",
             label: t("admin.status.rejected"),
           },
@@ -345,10 +345,10 @@ export default function AdminVerificationManager() {
         const s = statusMap[req.status] || statusMap.pending;
         return (
           <div
-            className={`flex items-center gap-2 px-3 py-1 rounded-full border border-current bg-transparent w-fit ${s.color} opacity-90`}
+            className={`flex w-fit items-center gap-2 rounded-full border px-3 py-1 ${s.color}`}
           >
             <span className={`w-1.5 h-1.5 rounded-full ${s.dot}`} />
-            <span className="text-[10px] font-semibold uppercase tracking-tight">
+            <span className="text-xs font-semibold">
               {s.label}
             </span>
           </div>
@@ -374,7 +374,7 @@ export default function AdminVerificationManager() {
         return (
           <div className="flex flex-col items-end gap-1.5">
             {identityGateBlocked && (
-              <span className="max-w-[210px] text-right text-[10px] leading-snug text-amber-600">
+              <span className="max-w-[210px] text-right text-xs leading-snug text-amber-700">
                 {t("admin.verification.identityApprovalRequired")}
               </span>
             )}
@@ -483,7 +483,7 @@ export default function AdminVerificationManager() {
               >
                 <span>{statusText(status)}</span>
                 <span
-                  className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
+                  className={`rounded-full px-1.5 py-0.5 text-xs font-semibold tabular-nums ${
                     active
                       ? "bg-solid text-on-solid"
                       : "bg-ink-900/5 text-ink-500"
@@ -505,7 +505,7 @@ export default function AdminVerificationManager() {
         <div className="flex items-center gap-2 lg:shrink-0">
           <label
             htmlFor="verification-type-filter"
-            className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500"
+            className="text-[13px] font-medium text-ink-700"
           >
             {t("admin.verification.typeLabel")}
           </label>

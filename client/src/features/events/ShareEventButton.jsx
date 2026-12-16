@@ -83,8 +83,8 @@ export default function ShareEventButton({
         title={accessibleLabel}
         className={
           iconOnly
-            ? "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-paper-line bg-white text-ink-700 transition-colors hover:border-ink-300 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
-            : "inline-flex min-h-11 items-center gap-2 rounded-full border border-paper-line bg-white px-4 text-[13px] font-medium text-ink-700 transition-colors hover:border-ink-300 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+            ? "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-ink-300 bg-white text-ink-700 transition-colors hover:border-brand-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+            : "inline-flex min-h-11 items-center gap-2 rounded-full border border-ink-300 bg-white px-4 text-[13px] font-medium text-ink-700 transition-colors hover:border-brand-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
         }
       >
         {status === "shared" ? (

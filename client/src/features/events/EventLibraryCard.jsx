@@ -54,10 +54,10 @@ export default function EventLibraryCard({ event, linkToEvent = true }) {
             )}
           </h3>
           <span
-            className={`inline-flex items-center rounded-full px-2.5 py-1 text-[12px] font-medium ${
+            className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[12px] font-semibold ${
               url
-                ? "bg-emerald-50 text-emerald-800"
-                : "bg-amber-50 text-amber-800"
+                ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                : "border-amber-200 bg-amber-50 text-amber-800"
             }`}
           >
             {url
@@ -74,7 +74,7 @@ export default function EventLibraryCard({ event, linkToEvent = true }) {
           </span>
         </div>
 
-        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[12px] text-ink-500">
+        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-500">
           <span className="inline-flex items-center gap-1.5">
             <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
             {eventDateLabel(event)}

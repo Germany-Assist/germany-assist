@@ -195,8 +195,7 @@
   }
 
   body {
-    @apply bg-paper text-ink-800 antialiased;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    @apply bg-paper font-sans text-ink-800 antialiased;
     overflow-x: hidden;
   }
 
@@ -225,9 +224,9 @@
  Editorial primitives — the Resend language
  --------------------------------------------------------------------------- */
 @layer components {
-  /* Small mono label above a heading or beside a section number. */
+  /* Small sans label above a heading or beside a section number. */
   .eyebrow {
-    @apply inline-flex items-center gap-2 font-mono text-[12px] font-medium uppercase tracking-[0.16em] text-brand-800;
+    @apply inline-flex items-center gap-2 font-sans text-[12px] font-semibold tracking-[0.01em] text-brand-800;
   }
 
   /* Display serif. Use for h1 / hero and large section statements only. */
@@ -290,7 +289,7 @@
 
   /* Small metadata line. */
   .meta {
-    @apply font-mono text-[12px] uppercase tracking-[0.12em] text-ink-500;
+    @apply font-sans text-[12px] font-medium tracking-[0.01em] text-ink-500;
   }
 
   /* Hairline section rule used between editorial sections. */
@@ -298,8 +297,9 @@
     @apply border-t border-paper-line;
   }
 
+  /* Solid surface parity: glass chrome was retired with the light-mode ADR. */
   .glass-card {
-    @apply rounded-2xl border border-paper-line bg-white/90 backdrop-blur-xl;
+    @apply rounded-2xl border border-paper-line bg-white;
   }
 
   /* Subtle press highlight for legacy full-width submit buttons. */
@@ -326,8 +326,7 @@
   }
 
   .accent-glow {
-    border-color: rgb(var(--accent) / 0.3);
-    box-shadow: 0 0 20px rgb(var(--accent) / 0.14);
+    border-color: rgb(var(--accent));
   }
 }
 
@@ -368,7 +367,7 @@
  Provider portal (updated dashboard) — retuned to the monochrome system.
  --------------------------------------------------------------------------- */
 .ga-card {
-  background: rgb(var(--paper));
+  background: rgb(var(--white));
   border: 1px solid rgb(var(--paper-line));
   border-radius: 12px;
 }
@@ -396,7 +395,7 @@
   justify-content: center;
   gap: 6px;
   border-radius: 999px;
-  font-family: "Inter", sans-serif;
+  font-family: var(--font-sans);
   font-weight: 500;
   font-size: 12.5px;
   padding: 9px 16px;
@@ -422,7 +421,7 @@
   background: rgb(var(--solid-hover));
 }
 .ga-btn-secondary {
-  background: rgb(var(--paper));
+  background: rgb(var(--white));
   color: rgb(var(--ink-900));
   border-color: rgb(var(--ink-300));
 }
@@ -457,10 +456,10 @@
   border: 1px solid rgb(var(--ink-300));
   border-radius: 8px;
   padding: 10px 12px;
-  font-family: "Inter", sans-serif;
+  font-family: var(--font-sans);
   font-size: 13px;
   color: rgb(var(--ink-900));
-  background: rgb(var(--paper));
+  background: rgb(var(--white));
   outline: none;
   transition:
     border 0.15s,
@@ -475,9 +474,9 @@
 }
 .ga-tab {
   border: 1px solid rgb(var(--ink-300));
-  background: rgb(var(--paper));
+  background: rgb(var(--white));
   color: rgb(var(--ink-500));
-  font-family: "Inter", sans-serif;
+  font-family: var(--font-sans);
   font-size: 12px;
   font-weight: 500;
   padding: 6px 12px;
@@ -504,20 +503,20 @@
 .ga-notification-row {
   display: flex;
   align-items: stretch;
-  border-bottom: 1px solid rgb(var(--ink-900) / 0.06);
-  background: rgb(var(--paper));
+  border-bottom: 1px solid rgb(var(--paper-line));
+  background: rgb(var(--white));
   transition: background 0.12s;
 }
 .ga-notification-row[data-unread="true"] {
-  background: rgb(var(--ink-900) / 0.025);
+  background: rgb(var(--paper-muted) / 0.45);
 }
 .ga-notification-row:hover {
-  background: rgb(var(--ink-900) / 0.05);
+  background: rgb(var(--paper-muted) / 0.75);
 }
 /* Notification centre -- typed cards */
 .ga-notif-card {
-  background: rgb(var(--paper));
-  border: 1px solid rgb(var(--ink-900) / 0.10);
+  background: rgb(var(--white));
+  border: 1px solid rgb(var(--paper-line));
   border-left: 3px solid transparent;
   border-radius: 13px;
   overflow: hidden;
@@ -526,7 +525,7 @@
     transform 0.15s;
 }
 .ga-notif-card:hover {
-  box-shadow: 0 4px 18px rgb(var(--scrim) / 0.06);
+  box-shadow: 0 4px 18px rgb(4 18 12 / 0.10);
 }
 .ga-notif-card__inner {
   display: flex;
@@ -556,9 +555,8 @@
 }
 .ga-notif-tag {
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.055em;
-  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   padding: 2px 7px;
   border-radius: 5px;
   white-space: nowrap;
@@ -583,7 +581,7 @@
   padding: 0;
   text-align: left;
   cursor: pointer;
-  font-family: "Inter", sans-serif;
+  font-family: var(--font-sans);
 }
 .ga-notif-title {
   display: block;
@@ -631,11 +629,11 @@
   padding: 5px 11px;
   min-height: 30px;
   border-radius: 7px;
-  border: 1px solid rgb(var(--ink-900) / 0.12);
-  background: rgb(var(--paper));
+  border: 1px solid rgb(var(--ink-300));
+  background: rgb(var(--white));
   color: rgb(var(--ink-500));
   cursor: pointer;
-  font-family: "Inter", sans-serif;
+  font-family: var(--font-sans);
   transition: all 0.13s;
 }
 .ga-notif-btn:hover {
@@ -677,8 +675,8 @@
   height: 32px;
   flex-shrink: 0;
   border-radius: 8px;
-  border: 1px solid rgb(var(--ink-900) / 0.10);
-  background: rgb(var(--paper));
+  border: 1px solid rgb(var(--ink-300));
+  background: rgb(var(--white));
   color: rgb(var(--ink-500));
   cursor: pointer;
   transition: all 0.13s;
@@ -692,7 +690,7 @@
   cursor: not-allowed;
 }
 .ga-notif-details {
-  border-top: 1px solid rgb(var(--ink-900) / 0.08);
+  border-top: 1px solid rgb(var(--paper-line));
   background: rgb(var(--paper-subtle));
   padding: 10px 14px;
   display: grid;
@@ -716,7 +714,7 @@
   flex-wrap: wrap;
   margin-bottom: 14px;
   padding-bottom: 13px;
-  border-bottom: 1px solid rgb(var(--ink-900) / 0.08);
+  border-bottom: 1px solid rgb(var(--paper-line));
 }
 .ga-notif-chipbtn {
   display: inline-flex;
@@ -727,11 +725,11 @@
   padding: 6px 12px;
   min-height: 32px;
   border-radius: 999px;
-  border: 1px solid rgb(var(--ink-900) / 0.12);
-  background: rgb(var(--paper));
+  border: 1px solid rgb(var(--ink-300));
+  background: rgb(var(--white));
   color: rgb(var(--ink-500));
   cursor: pointer;
-  font-family: "Inter", sans-serif;
+  font-family: var(--font-sans);
   transition: all 0.13s;
   white-space: nowrap;
 }
@@ -745,8 +743,8 @@
   border-color: rgb(var(--solid));
 }
 .ga-notif-chipbtn.is-urgent {
-  color: rgb(var(--c-red-600));
-  border-color: rgb(var(--c-red-600) / 0.28);
+  color: rgb(var(--c-red-700));
+  border-color: rgb(var(--c-red-600));
 }
 .ga-notif-chipbtn.is-urgent.is-active {
   background: rgb(var(--c-red-600));
@@ -761,7 +759,7 @@
   background: rgb(var(--ink-900) / 0.07);
 }
 .ga-notif-chipbtn.is-active .ga-notif-chip-count {
-  background: rgba(255, 255, 255, 0.24);
+  background: rgb(var(--on-solid) / 0.24);
 }
 .ga-notif-active {
   display: flex;
@@ -800,7 +798,7 @@
 .ga-notif-active__clear {
   border: none;
   background: none;
-  font-family: "Inter", sans-serif;
+  font-family: var(--font-sans);
   font-size: 12px;
   color: rgb(var(--ink-500));
   cursor: pointer;
@@ -812,9 +810,8 @@
 .ga-notif-section {
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.01em;
   color: rgb(var(--ink-500));
-  text-transform: uppercase;
   margin: 18px 0 8px;
   padding-left: 2px;
 }
@@ -823,9 +820,8 @@
 }
 .ga-notif-filter-label {
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   color: rgb(var(--ink-500));
   margin-bottom: 9px;
 }
@@ -840,11 +836,11 @@
   padding: 6px 13px;
   min-height: 34px;
   border-radius: 999px;
-  border: 1px solid rgb(var(--ink-900) / 0.12);
-  background: rgb(var(--paper));
+  border: 1px solid rgb(var(--ink-300));
+  background: rgb(var(--white));
   color: rgb(var(--ink-500));
   cursor: pointer;
-  font-family: "Inter", sans-serif;
+  font-family: var(--font-sans);
   transition: all 0.13s;
 }
 .ga-notif-filter-pill:hover {
@@ -857,8 +853,8 @@
   border-color: rgb(var(--solid));
 }
 .ga-notif-filter-pill.is-urgent {
-  color: rgb(var(--c-red-600));
-  border-color: rgb(var(--c-red-600) / 0.28);
+  color: rgb(var(--c-red-700));
+  border-color: rgb(var(--c-red-600));
 }
 .ga-notif-filter-pill.is-urgent.is-active {
   background: rgb(var(--c-red-600));
@@ -870,7 +866,7 @@
   height: 22px;
   border-radius: 999px;
   border: none;
-  background: rgb(var(--ink-400) / 0.45);
+  background: rgb(var(--ink-300));
   position: relative;
   cursor: pointer;
   flex-shrink: 0;
@@ -891,8 +887,9 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
+  /* Literal white knob: sits on the green/leaf toggle track in both themes. */
   background: #ffffff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 1px 3px rgb(var(--scrim) / 0.2);
   transition: left 0.15s;
 }
 .ga-toggle.is-on .ga-toggle__thumb {

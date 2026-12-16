@@ -27,10 +27,10 @@ function PriceLine({ price, t }) {
   if (price.state === "paid") {
     return (
       <p className="flex flex-wrap items-baseline gap-x-1.5 text-[15px] font-medium text-fixed-white">
-        <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-fixed-white/70">
+        <span className="text-xs font-medium text-fixed-white/80">
           {t("public.discover.from", "From")}
         </span>
-        <bdi dir="ltr" className="whitespace-nowrap">
+        <bdi dir="ltr" className="whitespace-nowrap tabular-nums">
           {formatEuro(price.min)}
         </bdi>
       </p>
@@ -77,14 +77,14 @@ export function ServiceSpotlight({ service, t }) {
 
       <div className="relative flex flex-1 flex-col justify-between p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-fixed-white/95 px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-fixed-brand backdrop-blur">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-accent-warm-soft px-2.5 py-1 text-xs font-semibold text-accent-warm">
             <Sparkles className="h-3 w-3" aria-hidden="true" />
             {fresh
               ? t("public.discover.newBadge", "New listing")
               : t("public.discover.latestBadge", "Latest listing")}
           </span>
           {service.serviceProvider && (
-            <span className="max-w-[46%] truncate rounded-full bg-fixed-brand/80 px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.1em] text-fixed-white backdrop-blur">
+            <span className="max-w-[46%] truncate rounded-full bg-fixed-brand/80 px-2.5 py-1 text-xs font-medium text-fixed-white">
               {service.serviceProvider}
             </span>
           )}
@@ -92,11 +92,11 @@ export function ServiceSpotlight({ service, t }) {
 
         <div className="mt-auto pt-6">
           {service.categoryLabel && (
-            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-fixed-white/70">
+            <p className="text-xs font-semibold text-fixed-white/80">
               {service.categoryLabel}
             </p>
           )}
-          <h3 className="mt-1.5 line-clamp-2 font-display text-[24px] leading-[1.05] tracking-[-0.01em] text-fixed-white">
+          <h3 className="mt-1.5 line-clamp-2 text-xl font-semibold leading-tight tracking-[-0.01em] text-fixed-white">
             {service.title}
           </h3>
 
@@ -121,27 +121,27 @@ export function PickSpotlight({ service, t }) {
   return (
     <Link
       to={`/service/${service.id}`}
-      className="group flex h-full min-h-[196px] flex-col justify-between rounded-2xl border border-paper-line bg-paper-subtle p-4 transition-colors hover:border-brand-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 sm:min-h-[210px] sm:p-5"
+      className="group flex h-full min-h-[196px] flex-col justify-between rounded-2xl border border-blue-200 bg-accent-soft p-4 transition-colors hover:border-blue-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 dark:bg-blue-50 dark:hover:border-blue-300 sm:min-h-[210px] sm:p-5"
     >
       <div className="flex items-center justify-between gap-3">
-        <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-brand-800">
+        <span className="text-xs font-semibold text-accent dark:text-blue-700">
           {t("public.discover.spotlightLabel", "Service spotlight")}
         </span>
         <ArrowUpRight
-          className="h-4 w-4 shrink-0 text-ink-400 transition-colors group-hover:text-ink-900"
+          className="h-4 w-4 shrink-0 text-accent transition-colors group-hover:text-blue-700 dark:text-blue-700"
           aria-hidden="true"
         />
       </div>
 
       <div className="mt-4 min-w-0">
         {price.state === "paid" && (
-          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-500">
+          <p className="text-xs font-medium text-ink-600">
             {t("public.discover.from", "From")}
           </p>
         )}
-        <p className="mt-1 font-display text-[28px] leading-none tracking-[-0.01em] text-ink-950">
+        <p className="mt-1 text-[15px] font-medium leading-snug tracking-[-0.01em] text-ink-950 tabular-nums">
           {price.state === "paid" ? (
-            <bdi dir="ltr" className="whitespace-nowrap">
+            <bdi dir="ltr" className="whitespace-nowrap tabular-nums">
               {formatEuro(price.min)}
             </bdi>
           ) : price.state === "free" ? (
@@ -150,11 +150,11 @@ export function PickSpotlight({ service, t }) {
             t("public.discover.priceOnRequest", "On request")
           )}
         </p>
-        <h3 className="mt-1.5 line-clamp-1 text-sm font-medium text-ink-900">
+        <h3 className="mt-1.5 line-clamp-1 text-xl font-semibold leading-tight tracking-[-0.01em] text-ink-950">
           {service.title}
         </h3>
         {service.serviceProvider && (
-          <p className="mt-1 truncate font-mono text-[11px] uppercase tracking-[0.1em] text-ink-500">
+          <p className="mt-1 truncate text-xs font-medium text-ink-500">
             {service.serviceProvider}
           </p>
         )}
@@ -175,9 +175,9 @@ export function EventSpotlight({
       <div
         role="status"
         aria-label={t("public.events.loading", "Loading events…")}
-        className="flex h-full min-h-[196px] flex-col justify-between rounded-2xl bg-fixed-brand p-4 sm:min-h-[210px] sm:p-5"
+        className="flex h-full min-h-[196px] flex-col justify-between rounded-2xl border border-paper-line bg-fixed-brand p-4 sm:min-h-[210px] sm:p-5"
       >
-        <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-fixed-white/70">
+        <span className="inline-flex items-center gap-2 text-xs font-semibold text-fixed-white/80">
           <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
           {t("public.discover.eventLabel", "Next live session")}
         </span>
@@ -196,22 +196,22 @@ export function EventSpotlight({
 
   if (error) {
     return (
-      <div className="flex h-full min-h-[196px] flex-col justify-between rounded-2xl bg-fixed-brand p-4 text-fixed-white sm:min-h-[210px] sm:p-5">
+      <div className="flex h-full min-h-[196px] flex-col justify-between rounded-2xl border border-paper-line bg-fixed-brand p-4 text-fixed-white sm:min-h-[210px] sm:p-5">
         <div className="flex items-center justify-between gap-3">
-          <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-fixed-white/70">
+          <span className="inline-flex items-center gap-2 text-xs font-semibold text-fixed-white/80">
             <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
             {t("public.discover.eventLabel", "Next live session")}
           </span>
-          <span className="rounded-full border border-fixed-white/25 px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-fixed-white/80">
+          <span className="rounded-full border border-fixed-white/30 px-2.5 py-1 text-xs font-semibold text-fixed-white">
             {t("public.events.free", "Free")}
           </span>
         </div>
 
         <div className="mt-4 min-w-0">
-          <h3 className="font-display text-xl leading-tight tracking-[-0.01em] text-fixed-white">
+          <h3 className="text-xl font-semibold leading-tight tracking-[-0.01em] text-fixed-white">
             {t("public.discover.eventsUnavailable", "Events unavailable")}
           </h3>
-          <p className="mt-1.5 text-[12px] leading-relaxed text-fixed-white/70">
+          <p className="mt-1.5 text-xs leading-relaxed text-fixed-white/80">
             {error}
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-1">
@@ -244,28 +244,28 @@ export function EventSpotlight({
   return (
     <Link
       to={event?.id ? `/events/${event.id}` : "/events"}
-      className="group flex h-full min-h-[196px] flex-col justify-between rounded-2xl bg-fixed-brand p-4 text-fixed-white transition-opacity hover:opacity-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 sm:min-h-[210px] sm:p-5"
+      className="group flex h-full min-h-[196px] flex-col justify-between rounded-2xl border border-paper-line bg-fixed-brand p-4 text-fixed-white transition-opacity hover:opacity-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 sm:min-h-[210px] sm:p-5"
     >
       <div className="flex items-center justify-between gap-3">
-        <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-fixed-white/70">
+        <span className="inline-flex items-center gap-2 text-xs font-semibold text-fixed-white/80">
           <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
           {t("public.discover.eventLabel", "Next live session")}
         </span>
-        <span className="rounded-full border border-fixed-white/25 px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-fixed-white/80">
+        <span className="rounded-full border border-fixed-white/30 px-2.5 py-1 text-xs font-semibold text-fixed-white">
           {t("public.events.free", "Free")}
         </span>
       </div>
 
       {event ? (
         <div className="mt-4 min-w-0">
-          <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-fixed-white/70">
+          <p className="text-xs font-medium text-fixed-white/80 tabular-nums">
             {formatEventDate(event.eventDate)}
             {event.startTime ? ` · ${event.startTime}` : ""}
           </p>
-          <h3 className="mt-1.5 line-clamp-2 font-display text-xl leading-tight tracking-[-0.01em] text-fixed-white">
+          <h3 className="mt-1.5 line-clamp-2 text-xl font-semibold leading-tight tracking-[-0.01em] text-fixed-white">
             {event.title}
           </h3>
-          <p className="mt-1.5 truncate text-[11px] text-fixed-white/60">
+          <p className="mt-1.5 truncate text-xs text-fixed-white/80">
             {t("public.events.hostedBy", "Hosted by {host}", {
               host: eventHostName(event),
             })}
@@ -273,10 +273,10 @@ export function EventSpotlight({
         </div>
       ) : (
         <div className="mt-4 min-w-0">
-          <h3 className="font-display text-xl leading-tight tracking-[-0.01em] text-fixed-white">
+          <h3 className="text-xl font-semibold leading-tight tracking-[-0.01em] text-fixed-white">
             {t("public.discover.eventEmptyTitle", "No sessions scheduled")}
           </h3>
-          <p className="mt-1.5 text-[12px] leading-relaxed text-fixed-white/65">
+          <p className="mt-1.5 text-xs leading-relaxed text-fixed-white/80">
             {t(
               "public.discover.eventEmptyBody",
               "New free sessions appear on the events page.",

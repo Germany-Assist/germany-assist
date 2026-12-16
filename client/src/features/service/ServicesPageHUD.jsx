@@ -103,7 +103,7 @@ const ServicesPageHUD = ({
                     })
                   : t("service.filters.open", "Filters")
               }
-              className="inline-flex min-h-11 flex-1 items-center justify-between gap-2 rounded-full border border-paper-line bg-white px-4 text-sm text-ink-600 transition-colors hover:border-ink-300 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+              className="inline-flex min-h-11 flex-1 items-center justify-between gap-2 rounded-full border border-ink-300 bg-white px-4 text-sm text-ink-600 transition-colors hover:border-brand-600 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
             >
               <span className="inline-flex items-center gap-2">
                 <SlidersHorizontal
@@ -114,7 +114,7 @@ const ServicesPageHUD = ({
                 {t("service.filters.open", "Filters")}
               </span>
               {activeFilterCount > 0 && (
-                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-solid px-1.5 font-mono text-[11px] text-white">
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-solid px-1.5 font-sans text-xs font-semibold tabular-nums text-white">
                   {activeFilterCount}
                 </span>
               )}

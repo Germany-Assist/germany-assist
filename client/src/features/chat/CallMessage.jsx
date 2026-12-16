@@ -73,7 +73,7 @@ export default function CallMessage({ message, t, currentUserId, onCallBack }) {
 
   return (
     <div className="my-3 flex flex-col items-center gap-1.5">
-      <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-ink-200 bg-white px-3 py-1.5 text-xs text-ink-600 shadow-sm">
+      <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-paper-line bg-white px-3 py-1.5 text-xs text-ink-600">
         <Icon
           size={13}
           className={`shrink-0 ${missed ? "text-red-500" : "text-ink-500"}`}
@@ -88,7 +88,7 @@ export default function CallMessage({ message, t, currentUserId, onCallBack }) {
           <span className="tabular-nums">{formatDuration(message.durationSeconds)}</span>
         )}
         {status === "ended" && (
-          <span className="rounded-full bg-ink-100 px-2 py-0.5 text-[10px] font-medium text-ink-600">
+          <span className="rounded-full border border-paper-line bg-paper-subtle px-2 py-0.5 text-xs font-semibold text-ink-600">
             {t("calls.historyRecorded")}
           </span>
         )}
@@ -97,7 +97,7 @@ export default function CallMessage({ message, t, currentUserId, onCallBack }) {
             type="button"
             onClick={loadRecording}
             disabled={state === "loading"}
-            className="inline-flex items-center gap-1 rounded-full bg-solid px-2.5 py-1 text-[10.5px] font-semibold text-white transition hover:bg-solid-hover disabled:opacity-60"
+            className="inline-flex items-center gap-1 rounded-full bg-solid px-2.5 py-1 text-xs font-semibold text-on-solid transition hover:bg-solid-hover disabled:opacity-60"
           >
             {state === "loading" ? (
               <Loader2 size={11} className="animate-spin" aria-hidden="true" />
@@ -111,14 +111,14 @@ export default function CallMessage({ message, t, currentUserId, onCallBack }) {
           <button
             type="button"
             onClick={onCallBack}
-            className="inline-flex items-center gap-1 rounded-full border border-ink-200 px-2.5 py-1 text-[10.5px] font-semibold text-ink-700 transition hover:border-ink-400 hover:text-ink-900"
+            className="inline-flex items-center gap-1 rounded-full border border-ink-300 bg-white px-2.5 py-1 text-xs font-semibold text-ink-700 transition hover:border-brand-600 hover:text-ink-900"
           >
             <Phone size={11} aria-hidden="true" />
             {t("calls.callBack")}
           </button>
         )}
         {state === "none" && (
-          <span className="text-[10.5px] text-ink-500">
+          <span className="text-xs text-ink-500">
             {t("calls.noRecording")}
           </span>
         )}
@@ -132,7 +132,7 @@ export default function CallMessage({ message, t, currentUserId, onCallBack }) {
           aria-label={t("calls.playRecording")}
         />
       )}
-      {error && <span className="text-[10.5px] text-red-600">{error}</span>}
+      {error && <span className="text-xs text-red-600">{error}</span>}
     </div>
   );
 }

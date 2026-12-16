@@ -39,7 +39,7 @@ export default function AnalyticsConsentBanner() {
         type="button"
         onClick={() => decide(false)}
         aria-label={t("common.close", "Close")}
-        className="absolute end-2 top-2 inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-ink-50 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+        className="absolute end-2 top-2 inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-paper-subtle hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
       >
         <X size={18} aria-hidden="true" />
       </button>
@@ -76,7 +76,7 @@ export default function AnalyticsConsentBanner() {
           <button
             type="button"
             onClick={() => decide(false)}
-            className="inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-lg border border-paper-line bg-white px-3.5 py-2 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+            className="inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-lg border border-ink-300 bg-white px-3.5 py-2 text-xs font-semibold text-ink-700 transition-colors hover:border-brand-600 hover:bg-paper-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
           >
             {t("analytics.consent.decline", "Decline")}
           </button>

@@ -12,9 +12,9 @@ export default function JoinPage() {
   const t = useT();
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-paper-subtle px-4 py-10 font-sans text-ink-900">
+    <main className="flex min-h-screen items-center justify-center bg-paper px-4 py-10 font-sans text-ink-900">
       <div className="w-full max-w-[460px] rounded-2xl border border-paper-line bg-white p-7 sm:p-9">
-        <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-500">
+        <div className="font-sans text-xs font-semibold tracking-[0.01em] text-brand-800">
           Germany Assist
         </div>
         <div className="mt-6 inline-flex h-11 w-11 items-center justify-center rounded-full bg-paper-subtle text-ink-700">

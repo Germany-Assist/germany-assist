@@ -10,7 +10,7 @@ const ReviewCard = ({ review }) => {
     <div className="rounded-xl border border-paper-line bg-white p-5">
       <div className="flex items-center gap-3">
         <div
-          className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-solid font-sans text-[11px] font-semibold text-white"
+          className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-solid font-sans text-xs font-semibold text-white"
           aria-hidden="true"
         >
           {initial}

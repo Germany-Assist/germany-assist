@@ -1257,16 +1257,56 @@
       "userMessages": 0
     },
     {
+      "id": "ses_d7fe1a004ffe5rvLnCftFwXJKs",
+      "date": "2026-12-16",
+      "updatedDate": "2026-12-16",
+      "topic": "Work in this ADR and have the work verified E2E that the si…",
+      "fingerprint": "2e30bf610e696e509780",
+      "categories": [
+        "quality"
+      ],
+      "requirements": [],
+      "outcome": "The full Playwright run completed with 783 passing and 8 failures; each failure was tied to a concurrently rebuilt/shared working tree (client badge sizes and two timeline/admin tests).",
+      "userMessages": 0
+    },
+    {
+      "id": "ses_d7fe2b897ffeSM6UJgo6q2Zs6w",
+      "date": "2026-12-16",
+      "updatedDate": "2026-12-16",
+      "topic": "Session 6f7665e402",
+      "fingerprint": "a60a7ed55029b45239b8",
+      "categories": [
+        "design"
+      ],
+      "requirements": [],
+      "outcome": "The signup-journey UX review is complete.",
+      "userMessages": 0
+    },
+    {
+      "id": "ses_d7fe63eedffeWjE6ycRT9ZSu7j",
+      "date": "2026-12-16",
+      "updatedDate": "2026-12-16",
+      "topic": "Work on this ADR docs/adr/design/0001-light-mode-surface-pa…",
+      "fingerprint": "78ecf7c9869c9911644e",
+      "categories": [
+        "documentation"
+      ],
+      "requirements": [],
+      "outcome": "The light-mode review and ADR update are complete.",
+      "userMessages": 0
+    },
+    {
       "id": "ses_d804aaf30ffeylHrVu8EjZGGF4",
       "date": "2026-12-16",
       "updatedDate": "2026-12-16",
-      "topic": "Session 805b34b074",
-      "fingerprint": "96e17c7f43b268a0fdaf",
+      "topic": "Work on completeting the implementation of the ADR docs/adr…",
+      "fingerprint": "a4a494db9eae2164e4a5",
       "categories": [
-        "services"
+        "documentation",
+        "quality"
       ],
       "requirements": [],
-      "outcome": "The service-profile design review has finished.",
+      "outcome": "Clean-worktree verification is green at the final amended commit (bb79c10): npm run eval passed all gates (28 automated checks / 70 lessons), and the targeted Playwright run passed 199/199 with 1 skipped (service profile suites, provider guide, public, provider portal, portal…",
       "userMessages": 0
     },
     {
@@ -1274,7 +1314,7 @@
       "date": "2026-12-16",
       "updatedDate": "2026-12-16",
       "topic": "Self-evolving evaluation builder",
-      "fingerprint": "2bfa6d353745c77386fc",
+      "fingerprint": "4925e23766aa837197a4",
       "categories": [
         "quality",
         "product"
@@ -1283,7 +1323,7 @@
         "Then auto-evolve with every fix or feature added and from session conversations.",
         "Then have set of evals that we run through it before any new feature or fix are added to make sure it meets the standard"
       ],
-      "outcome": "The eval builder, knowledge base, checks, CI/pre-push wiring and docs are implemented and npm run eval is green.",
+      "outcome": "The eval builder is built, wired into the gate, and live on staging.",
       "userMessages": 1
     },
     {
@@ -1291,12 +1331,13 @@
       "date": "2026-12-16",
       "updatedDate": "2026-12-16",
       "topic": "Update the relocation plans to only focus on Egypt, Syria, …",
-      "fingerprint": "f904a44b15f533bc728d",
+      "fingerprint": "b926ea08f6372208ec81",
       "categories": [
+        "deployment",
         "paths"
       ],
       "requirements": [],
-      "outcome": "Research from all six country agents is in — notably, Germany objected to Morocco, Tunisia and Algeria's Apostille accessions, so all six focus countries actually require consular legalisation.",
+      "outcome": "## Delivered — staging green at b8e248e",
       "userMessages": 0
     },
     {

@@ -43,7 +43,7 @@ function ProviderIdentity({ provider, t }) {
         : "public.teamJoin.providerType";
   return (
     <div className="flex items-center gap-3 rounded-xl border border-paper-line bg-paper-subtle p-3.5">
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-solid font-mono text-sm font-semibold text-on-solid">
+      <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-solid font-sans text-sm font-semibold text-on-solid">
         {provider?.image && !imageFailed ? (
           <img
             src={provider.image}
@@ -62,7 +62,7 @@ function ProviderIdentity({ provider, t }) {
         <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-500">
           <span>{t(typeKey)}</span>
           {provider?.isVerified && (
-            <span className="inline-flex items-center gap-1 text-emerald-600">
+            <span className="inline-flex items-center gap-1 text-emerald-700">
               <BadgeCheck size={13} aria-hidden="true" />
               {t("public.teamJoin.verifiedProvider")}
             </span>
@@ -176,7 +176,7 @@ export default function TeamJoinPage() {
   const accessIsFinance = invite?.accessLevel === "operations_finance";
 
   return (
-    <main className="min-h-screen bg-paper-subtle px-4 py-6 font-sans text-ink-900 sm:px-6 sm:py-10">
+    <main className="min-h-screen bg-paper px-4 py-6 font-sans text-ink-900 sm:px-6 sm:py-10">
       <div className="mx-auto grid w-full max-w-[980px] overflow-hidden rounded-2xl border border-paper-line bg-white lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
         <aside className="relative hidden flex-col justify-between overflow-hidden bg-fixed-brand p-10 text-fixed-white lg:flex">
           <div
@@ -192,7 +192,7 @@ export default function TeamJoinPage() {
             }}
           />
           <div className="relative">
-            <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-fixed-white/60">
+            <div className="font-sans text-xs font-semibold tracking-[0.01em] text-fixed-white/70">
               Germany Assist
             </div>
             <p className="mt-10 font-display text-[42px] leading-[0.98] tracking-[-0.01em] text-fixed-white">
@@ -226,12 +226,12 @@ export default function TeamJoinPage() {
 
         <section className="min-w-0 p-6 sm:p-9">
           <div className="mb-7 flex items-center justify-between gap-3">
-            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-500 lg:hidden">
+            <span className="font-sans text-xs font-semibold tracking-[0.01em] text-brand-800 lg:hidden">
               Germany Assist
             </span>
             <Link
               to="/"
-              className="inline-flex min-h-9 items-center text-xs font-medium text-ink-500 underline-offset-4 hover:text-ink-900 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+              className="inline-flex min-h-11 items-center text-xs font-medium text-brand-800 underline-offset-4 hover:text-brand-900 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
             >
               {t("public.teamJoin.home")}
             </Link>
@@ -385,13 +385,13 @@ export default function TeamJoinPage() {
               </div>
 
               <div className="mt-5 rounded-xl border border-paper-line bg-paper-subtle p-4">
-                <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500">
+                <div className="font-sans text-xs font-semibold text-ink-600">
                   {t("public.teamJoin.invitedEmailLabel")}
                 </div>
                 <div className="mt-1 break-all text-sm font-medium text-ink-950">
                   {invite.email}
                 </div>
-                <div className="mt-1 text-[11px] leading-relaxed text-ink-500">
+                <div className="mt-1 text-xs leading-relaxed text-ink-500">
                   {t("public.teamJoin.emailLockedHint")}
                 </div>
               </div>
@@ -415,7 +415,7 @@ export default function TeamJoinPage() {
                   <div>
                     <label
                       htmlFor="team-first-name"
-                      className="mb-1.5 block text-xs font-semibold text-ink-900"
+                      className="mb-1.5 block text-sm font-medium text-ink-800"
                     >
                       {t("public.teamJoin.firstNameLabel")}
                     </label>
@@ -433,7 +433,7 @@ export default function TeamJoinPage() {
                   <div>
                     <label
                       htmlFor="team-last-name"
-                      className="mb-1.5 block text-xs font-semibold text-ink-900"
+                      className="mb-1.5 block text-sm font-medium text-ink-800"
                     >
                       {t("public.teamJoin.lastNameLabel")}
                     </label>
@@ -452,7 +452,7 @@ export default function TeamJoinPage() {
                 <div>
                   <label
                     htmlFor="team-password"
-                    className="mb-1.5 block text-xs font-semibold text-ink-900"
+                    className="mb-1.5 block text-sm font-medium text-ink-800"
                   >
                     {t("public.teamJoin.passwordLabel")}
                   </label>
@@ -470,7 +470,7 @@ export default function TeamJoinPage() {
                   />
                   <p
                     id="team-password-hint"
-                    className="mt-1.5 text-[11px] leading-relaxed text-ink-500"
+                    className="mt-1.5 text-xs leading-relaxed text-ink-500"
                   >
                     {t("public.teamJoin.passwordHint")}
                   </p>
@@ -478,7 +478,7 @@ export default function TeamJoinPage() {
                 <div>
                   <label
                     htmlFor="team-password-confirm"
-                    className="mb-1.5 block text-xs font-semibold text-ink-900"
+                    className="mb-1.5 block text-sm font-medium text-ink-800"
                   >
                     {t("public.teamJoin.confirmPasswordLabel")}
                   </label>
@@ -518,7 +518,7 @@ export default function TeamJoinPage() {
                     </>
                   )}
                 </button>
-                <p className="text-[11px] leading-relaxed text-ink-500">
+                <p className="text-xs leading-relaxed text-ink-500">
                   {t("public.teamJoin.verifyNote")}
                 </p>
               </form>

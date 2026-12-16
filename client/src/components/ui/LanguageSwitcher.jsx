@@ -22,7 +22,7 @@ export default function LanguageSwitcher({
       className={`inline-flex items-center gap-1 rounded-full border ${
         isDarkSurface
           ? "border-fixed-white/15 bg-fixed-white/10 text-fixed-white"
-          : "border-paper-line bg-white text-ink-600"
+          : "border-ink-300 bg-white text-ink-600"
       } ${className}`}
     >
       <label htmlFor={id} className="sr-only">
@@ -40,7 +40,7 @@ export default function LanguageSwitcher({
         value={language}
         onChange={(event) => setLanguage(event.target.value)}
         aria-label={resolvedLabel}
-        className={`h-11 cursor-pointer rounded-full bg-transparent pe-2 font-mono text-[12px] font-medium uppercase tracking-[0.08em] outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
+        className={`h-11 cursor-pointer rounded-full bg-transparent pe-2 font-sans text-xs font-medium outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
           isDarkSurface
             ? "text-fixed-white focus-visible:outline-fixed-white"
             : "text-ink-600 focus-visible:outline-ink-900"

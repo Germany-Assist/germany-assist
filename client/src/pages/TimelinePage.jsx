@@ -62,12 +62,16 @@ const TimelinePage = () => {
     try {
       const response = await fetchTimelineApi(timelineId, page);
       const newPosts = response?.posts?.posts || [];
-      if (newPosts.length > 0) {
+      const existingIds = new Set(
+        (data?.posts?.posts || []).map((post) => post.id).filter(Boolean),
+      );
+      const freshPosts = newPosts.filter((post) => !existingIds.has(post.id));
+      if (freshPosts.length > 0) {
         setData((prev) => ({
           ...prev,
           posts: {
             ...prev.posts,
-            posts: [...(prev.posts?.posts || []), ...newPosts],
+            posts: [...(prev.posts?.posts || []), ...freshPosts],
           },
         }));
         setPage((current) => current + 1);
@@ -94,7 +98,7 @@ const TimelinePage = () => {
 
       <main className="mx-auto max-w-[900px] px-4 pb-20 pt-28 sm:px-6">
         <header className="mb-8 border-b border-paper-line pb-7">
-          <div className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-paper-subtle px-3 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-ink-500">
+          <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-paper-line bg-paper-subtle px-3 py-1 text-xs font-semibold text-ink-600">
             <Sparkles size={11} aria-hidden="true" />
             {t("service.timeline.providerBadge")}
           </div>
@@ -118,7 +122,7 @@ const TimelinePage = () => {
         </header>
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center gap-3 py-24 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-500">
+          <div className="flex flex-col items-center justify-center gap-3 py-24 text-xs font-medium text-ink-500">
             <Loader2
               size={22}
               className="animate-spin motion-reduce:animate-none"
@@ -133,7 +137,7 @@ const TimelinePage = () => {
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl border border-rose-300 px-3.5 text-[12px] font-semibold text-rose-800 hover:bg-white"
+              className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl border border-ink-300 bg-white px-3.5 text-xs font-semibold text-ink-800 transition-colors hover:border-brand-600"
             >
               <RefreshCw size={13} aria-hidden="true" />
               {t("provider.common.refresh")}
@@ -151,8 +155,8 @@ const TimelinePage = () => {
         )}
       </main>
 
-      <footer className="border-t border-paper-line py-10 text-center">
-        <p className="m-0 text-[10px] font-semibold uppercase tracking-[0.24em] text-ink-400">
+      <footer className="border-t border-ink-200 bg-paper-subtle py-10 text-center">
+        <p className="m-0 text-xs font-medium text-ink-500">
           © 2026 Germany Assist
         </p>
       </footer>

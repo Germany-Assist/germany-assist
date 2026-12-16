@@ -128,7 +128,7 @@ export default function EventRegistrationsPanel({
       aria-labelledby={`event-registrations-${eventId}`}
       style={{
         marginTop: "18px",
-        borderTop: "1px solid rgb(var(--ink-900) / 0.10)",
+        borderTop: "1px solid rgb(var(--paper-line))",
         paddingTop: "14px",
       }}
     >
@@ -221,7 +221,7 @@ export default function EventRegistrationsPanel({
       </div>
 
       {notice && (
-        <p role="status" style={{ margin: "8px 0 0", fontSize: "12px", color: "rgb(var(--c-emerald-600))" }}>
+        <p role="status" style={{ margin: "8px 0 0", fontSize: "12px", color: "rgb(var(--c-emerald-700))" }}>
           {notice}
         </p>
       )}
@@ -254,7 +254,7 @@ export default function EventRegistrationsPanel({
             </thead>
             <tbody>
               {rows.map((row) => (
-                <tr key={row.id} style={{ borderTop: "1px solid rgb(var(--ink-900) / 0.06)" }}>
+                <tr key={row.id} style={{ borderTop: "1px solid rgb(var(--ink-200))" }}>
                   <td style={{ padding: "7px 8px", fontWeight: 600 }}>{row.name}</td>
                   <td style={{ padding: "7px 8px", wordBreak: "break-all" }}>{row.email}</td>
                   <td style={{ padding: "7px 8px" }}>{row.profession || "—"}</td>
@@ -315,7 +315,7 @@ export default function EventRegistrationsPanel({
             loading={loading}
             onPrevious={() => setPage(Math.max((meta.page || page) - 1, 1))}
             onNext={() => setPage((meta.page || page) + 1)}
-            style={{ marginTop: "6px", borderTop: "1px solid rgb(var(--ink-900) / 0.08)" }}
+            style={{ marginTop: "6px", borderTop: "1px solid rgb(var(--paper-line))" }}
           />
         </div>
       )}

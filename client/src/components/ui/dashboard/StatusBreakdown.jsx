@@ -42,7 +42,7 @@ export function StatusBreakdown({ items = [], onItemClick }) {
                 style={{ width: `${percent}%` }}
               />
             </div>
-            <span className="min-w-[24px] text-right font-mono text-[11px] text-ink-700">
+            <span className="min-w-[24px] text-right text-xs font-medium tabular-nums text-ink-700">
               {item.count}
             </span>
           </div>

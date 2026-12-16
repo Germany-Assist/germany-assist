@@ -139,7 +139,7 @@ function DisputeModal({ isOpen, onClose, onSubmit, itemName }) {
       <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain p-4">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-ink-950/60 backdrop-blur-sm"
+        className="absolute inset-0 bg-ink-950/60"
         onClick={() => !submitting && onClose?.()}
         aria-hidden="true"
       />
@@ -152,7 +152,7 @@ function DisputeModal({ isOpen, onClose, onSubmit, itemName }) {
         aria-labelledby="dispute-modal-title"
         aria-describedby="dispute-modal-description"
         tabIndex={-1}
-        className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-3xl bg-white shadow-2xl outline-none"
+        className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-3xl border border-paper-line bg-white shadow-lift outline-none"
       >
         {/* Header Section */}
         <div className="bg-amber-50 p-8 pb-12">
@@ -161,13 +161,13 @@ function DisputeModal({ isOpen, onClose, onSubmit, itemName }) {
             onClick={() => !submitting && onClose?.()}
             disabled={submitting}
             aria-label={t("client.disputeModal.close")}
-            className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full text-ink-500 hover:bg-amber-100 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 disabled:opacity-50"
+            className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full border border-ink-300 bg-white text-ink-600 hover:border-brand-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 disabled:opacity-50"
           >
             <X size={20} aria-hidden="true" />
           </button>
 
           <div className="flex flex-col items-center text-center">
-            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-500 text-white shadow-xl shadow-amber-500/20">
+            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-600 text-white">
               <Scale size={32} aria-hidden="true" />
             </div>
             <h3
@@ -200,7 +200,7 @@ function DisputeModal({ isOpen, onClose, onSubmit, itemName }) {
           <div className="mb-6">
             <label
               htmlFor="dispute-reason"
-              className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-500"
+              className="mb-3 flex items-center gap-2 text-[13px] font-medium text-ink-700"
             >
               <AlertTriangle size={13} aria-hidden="true" />{" "}
               {t("client.disputeModal.reason")}
@@ -212,7 +212,7 @@ function DisputeModal({ isOpen, onClose, onSubmit, itemName }) {
                 autoFocus
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                className="w-full appearance-none rounded-2xl border border-ink-300 bg-ink-50 p-4 pr-10 font-medium text-ink-950 outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
+                className="w-full appearance-none rounded-2xl border border-ink-300 bg-white p-4 pr-10 font-medium text-ink-950 outline-none transition focus:border-brand-700 focus:ring-1 focus:ring-brand-700"
               >
                 <option value="" disabled>
                   {t("client.disputeModal.selectReason")}
@@ -235,7 +235,7 @@ function DisputeModal({ isOpen, onClose, onSubmit, itemName }) {
           <div className="mb-6">
             <label
               htmlFor="dispute-description"
-              className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-500"
+              className="mb-3 flex items-center gap-2 text-[13px] font-medium text-ink-700"
             >
               <MessageSquare size={13} aria-hidden="true" />{" "}
               {t("client.disputeModal.description")}
@@ -247,7 +247,7 @@ function DisputeModal({ isOpen, onClose, onSubmit, itemName }) {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder={t("client.disputeModal.placeholder")}
-              className="min-h-32 w-full resize-none rounded-2xl border border-ink-300 bg-ink-50 p-4 text-sm leading-relaxed text-ink-950 outline-none transition focus:border-amber-500 focus:bg-white focus:ring-2 focus:ring-amber-500/20"
+              className="min-h-32 w-full resize-none rounded-2xl border border-ink-300 bg-white p-4 text-sm leading-relaxed text-ink-950 placeholder:text-ink-400 outline-none transition focus:border-brand-700 focus:ring-1 focus:ring-brand-700"
             />
             <p className="mt-1 text-right text-xs text-ink-500">
               {description.length}/{MAX_DESCRIPTION}
@@ -256,7 +256,7 @@ function DisputeModal({ isOpen, onClose, onSubmit, itemName }) {
 
           {/* Evidence */}
           <div className="mb-7">
-            <div className="text-xs font-semibold uppercase tracking-wide text-ink-500">
+            <div className="text-[13px] font-semibold text-ink-700">
               {t("client.disputeModal.evidenceLabel")}
             </div>
             <p className="mt-1 text-xs text-ink-500">
@@ -286,7 +286,7 @@ function DisputeModal({ isOpen, onClose, onSubmit, itemName }) {
               {files.map((file, index) => (
                 <span
                   key={`${file.name}-${file.size}-${file.lastModified}`}
-                  className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-ink-200 bg-ink-50 py-1 pl-2 pr-1 text-xs text-ink-600"
+                  className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-paper-line bg-paper-subtle py-1 pl-2 pr-1 text-xs text-ink-600"
                 >
                   <FileText size={12} className="shrink-0" aria-hidden="true" />
                   <span className="max-w-[140px] truncate">{file.name}</span>
@@ -326,7 +326,7 @@ function DisputeModal({ isOpen, onClose, onSubmit, itemName }) {
               type="button"
               onClick={() => !submitting && onClose?.()}
               disabled={submitting}
-              className="min-h-11 rounded-xl px-4 py-3 text-sm font-semibold text-ink-600 transition hover:bg-ink-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-600 disabled:opacity-50"
+              className="min-h-11 rounded-xl border border-ink-300 bg-white px-4 py-3 text-sm font-semibold text-ink-700 transition hover:border-brand-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-600 disabled:opacity-50"
             >
               {t("common.cancel")}
             </button>
@@ -334,7 +334,7 @@ function DisputeModal({ isOpen, onClose, onSubmit, itemName }) {
               type="submit"
               disabled={submitting || !reason || !description.trim()}
               aria-busy={submitting}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-amber-500/20 transition hover:bg-amber-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-amber-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-amber-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting ? (
                 <>

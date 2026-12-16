@@ -1019,6 +1019,32 @@
         }
       ],
       "since": "2026-12-16"
+    },
+    {
+      "id": "light-mode-surface-and-type-contract",
+      "title": "Light mode keeps sage surfaces, accessible borders and the Instrument type contract",
+      "category": "accessibility",
+      "severity": "error",
+      "status": "active",
+      "statement": "Light mode uses sage paper (#DCE6D7), chalk white (#FBFCF6), paper-line structural borders >= 2.5:1 and ink-300 control borders >= 3:1; Instrument Sans is the UI face, Instrument Serif never renders below 28px, Geist Mono is reserved for data at 12px+, no UI text is below 11px, the header is solid, and dark token values stay frozen.",
+      "rationale": "The light-mode design ADR found collapsed near-white surfaces, invisible 1.5:1 control borders, 24-45% mono micro-labels and 189 sub-11px text classes. A source contract plus rendered Playwright audit (client/e2e/light-mode.spec.js) keep the palette, tokens, type floor and dark freeze from regressing.",
+      "enforcement": {
+        "type": "automated",
+        "check": "light-mode-contract"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "light-mode-sage-surfaces-instrument-type",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/0001-light-mode-surface-palette-and-typography.md",
+          "date": "2026-12-16"
+        }
+      ],
+      "since": "2026-12-16"
     }
   ]
 }

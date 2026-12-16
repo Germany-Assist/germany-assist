@@ -173,6 +173,97 @@
       "commit": "2e2f72d"
     },
     {
+      "id": "light-mode-sage-surfaces-instrument-type",
+      "date": "2026-12-16",
+      "type": "improvement",
+      "title": "Light mode now uses sage paper, chalk cards and a unified Instrument type system",
+      "summary": "The light theme has a clearer surface hierarchy, readable borders and stronger contrast across public pages and all dashboards, while dark mode stays unchanged.",
+      "highlights": [
+        "The page canvas is now deep sage (#DCE6D7) with chalk cards (#FBFCF6), darker section bands (#CBDAC8) and visible paper-line structural borders; unfilled controls use ink-300 borders at 3:1 or better and placeholder text meets AA contrast.",
+        "Instrument Sans replaces Inter for UI and body copy, Instrument Serif is limited to display headings at 28px or larger, and Geist Mono is reserved for genuine data such as IDs and timestamps. Uppercase tracked micro-labels became sentence-case labels, and no informational UI text is smaller than 11px.",
+        "Restrained ochre and river-blue accents mark ratings, new listings, path samples and informational callouts without competing with the forest-green primary action. The public header is solid chalk with no glass blur, and oversized coloured shadows were removed.",
+        "Client, admin and provider portals share the same token roles, so provider cards read as raised chalk surfaces on the sage band; the analytics charts follow the new tokens automatically."
+      ],
+      "where": [
+        {
+          "label": "Home",
+          "to": "/"
+        },
+        {
+          "label": "Services",
+          "to": "/services"
+        },
+        {
+          "label": "Service profile",
+          "to": "/service/:serviceId"
+        },
+        {
+          "label": "Sign in",
+          "to": "/signin"
+        },
+        {
+          "label": "Dashboard",
+          "to": "/dashboard"
+        }
+      ],
+      "actors": [
+        "guest",
+        "client",
+        "service_provider_root",
+        "service_provider_rep",
+        "admin",
+        "super_admin"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Light and dark theme tokens",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/theme-tokens.css"
+        },
+        {
+          "label": "Editorial primitives and portal surfaces",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/index.css"
+        },
+        {
+          "label": "Font loading and prepaint",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/index.html"
+        },
+        {
+          "label": "Public navigation",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/components/ui/NavigationBar.jsx"
+        },
+        {
+          "label": "Guest home hero",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/home/Hero.jsx"
+        },
+        {
+          "label": "Service card",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/service/ServiceCard.jsx"
+        },
+        {
+          "label": "Relocation path spotlight",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/paths/components/PathSpotlight.jsx"
+        },
+        {
+          "label": "Provider portal tokens",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/ui.jsx"
+        },
+        {
+          "label": "Light-mode browser audit",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/e2e/light-mode.spec.js"
+        },
+        {
+          "label": "Design playbook",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/.agents/skills/site-design/SKILL.md"
+        }
+      ]
+    },
+    {
       "id": "service-profile-role-honesty-and-booking-trust",
       "date": "2026-12-16",
       "type": "improvement",

@@ -65,7 +65,7 @@ const CreationSuccess = ({ serviceId, isEditMode, status, schedule = null }) => 
 
       {schedule?.sessionCount > 0 && (
         <div className="mt-7 w-full max-w-sm rounded-xl border border-paper-line bg-paper-subtle p-4 text-left">
-          <p className="m-0 flex items-center gap-1.5 font-mono text-[12px] uppercase tracking-[0.1em] text-ink-500">
+          <p className="m-0 flex items-center gap-1.5 font-sans text-[12px] font-medium text-ink-500">
             <CalendarDays size={12} strokeWidth={1.5} aria-hidden="true" />
             {t("service.create.review.courseSessionsRow")}
           </p>
@@ -73,7 +73,7 @@ const CreationSuccess = ({ serviceId, isEditMode, status, schedule = null }) => 
             <p className="m-0 text-[13.5px] font-medium text-ink-950">
               {sessionCountLabel(schedule.sessionCount, t)}
             </p>
-            <p className="m-0 font-mono text-[12px] text-ink-600">
+            <p className="m-0 font-sans text-[12px] tabular-nums text-ink-600">
               {t("service.schedule.hoursTotal", {
                 hours: formatHours(schedule.totalMinutes),
               })}
@@ -98,7 +98,7 @@ const CreationSuccess = ({ serviceId, isEditMode, status, schedule = null }) => 
         <button
           type="button"
           onClick={() => navigate("/dashboard")}
-          className="inline-flex min-h-11 items-center justify-center text-[13px] font-medium text-ink-500 transition-colors hover:text-ink-950"
+          className="inline-flex min-h-11 items-center justify-center rounded-full border border-ink-300 bg-white px-5 text-[13px] font-medium text-ink-700 transition-colors hover:border-brand-600 hover:bg-brand-50 hover:text-ink-950"
         >
           {t("service.create.success.dashboard")}
         </button>

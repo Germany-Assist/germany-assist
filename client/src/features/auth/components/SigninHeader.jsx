@@ -26,7 +26,7 @@ const SigninHeader = () => {
           <span className="hidden sm:inline">
             {t("auth.signinHeader.newHere")}{" "}
           </span>
-          <b className="font-medium text-ink-900">
+          <b className="font-medium text-brand-800">
             {t("auth.signinHeader.createAccount")}{" "}
             <span aria-hidden="true">→</span>
           </b>

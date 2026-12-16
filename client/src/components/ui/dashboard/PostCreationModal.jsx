@@ -26,21 +26,21 @@ function PostCreationModal({ isOpen, onClose, onSubmit }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain p-4">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/60 backdrop-blur-md animate-in fade-in duration-500"
+        className="absolute inset-0 bg-ink-950/60 animate-in fade-in duration-500"
         onClick={onClose}
       />
 
       {/* Modal Container */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-[32px] bg-white shadow-2xl animate-in zoom-in-95 slide-in-from-bottom-4 duration-300"
+        className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-[32px] border border-paper-line bg-white shadow-lift animate-in zoom-in-95 slide-in-from-bottom-4 duration-300"
       >
         {/* Close Button */}
         <button
           type="button"
           onClick={onClose}
           aria-label={t("client.timelineModal.close")}
-          className="absolute top-6 right-6 rounded-full p-2 text-ink-500 hover:bg-ink-100 transition-colors"
+          className="absolute top-6 right-6 flex h-10 w-10 items-center justify-center rounded-full border border-ink-300 bg-white text-ink-600 transition-colors hover:border-brand-600 hover:text-ink-950"
         >
           <X size={20} />
         </button>
@@ -48,7 +48,7 @@ function PostCreationModal({ isOpen, onClose, onSubmit }) {
         <form onSubmit={handleSubmit} className="p-8">
           {/* Header Section */}
           <div className="flex items-center gap-4 mb-8">
-            <div className="w-12 h-12 rounded-2xl bg-indigo-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
+            <div className="w-12 h-12 rounded-2xl bg-solid flex items-center justify-center text-white">
               <Layout size={24} />
             </div>
             <div>
@@ -63,7 +63,7 @@ function PostCreationModal({ isOpen, onClose, onSubmit }) {
 
           {/* Description Input */}
           <div className="space-y-3 mb-6">
-            <label className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-500">
+            <label className="flex items-center gap-2 text-[13px] font-medium text-ink-700">
               <AlignLeft size={12} /> {t("client.postModal.prompt")}
             </label>
             <textarea
@@ -72,7 +72,7 @@ function PostCreationModal({ isOpen, onClose, onSubmit }) {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder={t("client.postModal.placeholder")}
-              className="w-full min-h-[160px] p-5 rounded-2xl bg-ink-50 border-2 border-transparent focus:border-indigo-500 focus:bg-white outline-none transition-all text-ink-950 resize-none text-lg"
+              className="w-full min-h-[160px] p-5 rounded-2xl bg-white border border-ink-300 placeholder:text-ink-400 focus:border-brand-700 focus:ring-1 focus:ring-brand-700 outline-none transition-all text-ink-950 resize-none text-lg"
             />
           </div>
 
@@ -81,15 +81,15 @@ function PostCreationModal({ isOpen, onClose, onSubmit }) {
             onClick={() => setIsPinned(!isPinned)}
             className={`group flex items-center justify-between p-4 rounded-2xl border-2 transition-all cursor-pointer mb-8 ${
               isPinned
-                ? "border-amber-500/50 bg-amber-500/5"
-                : "border-ink-100 bg-transparent hover:border-ink-200 "
+                ? "border-amber-600 bg-amber-50"
+                : "border-ink-300 bg-white hover:border-ink-400 "
             }`}
           >
             <div className="flex items-center gap-4">
               <div
                 className={`p-2.5 rounded-xl transition-all ${
                   isPinned
-                    ? "bg-amber-500 text-white"
+                    ? "bg-amber-600 text-white"
                     : "bg-ink-100 text-ink-500 group-hover:text-ink-600"
                 }`}
               >
@@ -107,10 +107,10 @@ function PostCreationModal({ isOpen, onClose, onSubmit }) {
 
             {/* Custom Toggle UI */}
             <div
-              className={`w-12 h-6 rounded-full transition-colors relative ${isPinned ? "bg-amber-500" : "bg-ink-200 "}`}
+              className={`w-12 h-6 rounded-full transition-colors relative ${isPinned ? "bg-amber-600" : "bg-ink-300"}`}
             >
               <div
-                className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${isPinned ? "left-7" : "left-1"}`}
+                className={`absolute top-1 w-4 h-4 bg-fixed-white rounded-full transition-all ${isPinned ? "left-7" : "left-1"}`}
               />
             </div>
           </div>
@@ -118,7 +118,7 @@ function PostCreationModal({ isOpen, onClose, onSubmit }) {
           {/* Action Button */}
           <button
             type="submit"
-            className="w-full group flex items-center justify-center gap-3 bg-solid-strong text-white py-5 rounded-[20px] font-semibold uppercase tracking-widest text-xs hover:opacity-90 transition-all active:scale-[0.97] shadow-xl"
+            className="w-full group flex items-center justify-center gap-3 bg-solid-strong text-white py-5 rounded-[20px] text-sm font-semibold hover:bg-solid transition-all active:scale-[0.97]"
           >
             {t("client.postModal.share")}
             <Send

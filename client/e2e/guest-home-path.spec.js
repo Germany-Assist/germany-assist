@@ -70,9 +70,7 @@ test("path spotlight select values are concise and the goal description is linke
             return parseFloat(getComputedStyle(el).fontSize) < 11;
           })
           .map((el) => `${el.textContent.trim().slice(0, 24)}`);
-        const meta = [...card.querySelectorAll("p.font-mono")].find((p) =>
-          p.textContent.includes("XP"),
-        );
+        const meta = card.querySelector('[data-testid="path-spotlight-meta"]');
         return {
           profession: profession.options[profession.selectedIndex].text,
           goal: goal.options[goal.selectedIndex].text,

@@ -218,7 +218,7 @@ export default function ClientEvents() {
                             {event.title}
                           </Link>
                         </h3>
-                        <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[12px] text-ink-500">
+                        <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-500">
                           <span className="inline-flex items-center gap-1.5">
                             <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                             {eventDateLabel(event)}
@@ -258,7 +258,7 @@ export default function ClientEvents() {
                           <a
                             href={eventCalendarUrl(event.id)}
                             download
-                            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-paper-line bg-white px-4 text-[13px] font-medium text-ink-700 hover:border-ink-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-ink-300 bg-white px-4 text-[13px] font-medium text-ink-700 hover:border-brand-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                           >
                             <CalendarPlus className="h-4 w-4" aria-hidden="true" />
                             {t("public.events.addToCalendar", "Add to calendar")}
@@ -277,7 +277,7 @@ export default function ClientEvents() {
                         )}
                         <Link
                           to={`/events/${event.id}`}
-                          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-paper-line bg-white px-4 text-[13px] font-medium text-ink-700 hover:border-ink-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-ink-300 bg-white px-4 text-[13px] font-medium text-ink-700 hover:border-brand-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                         >
                           {t("client.events.details", "Details")}
                         </Link>

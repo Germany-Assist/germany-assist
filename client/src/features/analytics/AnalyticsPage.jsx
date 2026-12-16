@@ -67,7 +67,7 @@ export default function AnalyticsPage() {
         )}
       />
 
-      <div className="flex items-start gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-900">
+      <div className="flex items-start gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
         <TrendingUp size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
         <p>
           {t(
@@ -107,10 +107,10 @@ export default function AnalyticsPage() {
               onClick={() => setActiveTab(tab.key)}
               aria-current={isActive ? "page" : undefined}
               className={cx(
-                "flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition",
+                "flex shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold transition",
                 isActive
-                  ? "bg-solid-strong text-white"
-                  : "text-ink-600 hover:bg-ink-50 hover:text-ink-900",
+                  ? "border-solid-strong bg-solid-strong text-white"
+                  : "border-ink-300 bg-white text-ink-600 hover:border-brand-600 hover:text-ink-900",
               )}
             >
               <Icon size={15} aria-hidden="true" />

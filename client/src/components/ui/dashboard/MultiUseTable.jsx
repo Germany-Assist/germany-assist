@@ -15,7 +15,7 @@ const MultiUseTable = ({
   return (
     <div className="relative overflow-hidden rounded-2xl border border-paper-line bg-white">
       {loading && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/70">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-white">
           <Loader2
             className="animate-spin text-ink-900"
             size={24}
@@ -31,7 +31,7 @@ const MultiUseTable = ({
               {columns.map((col, idx) => (
                 <th
                   key={idx}
-                  className={`px-5 py-3 font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-ink-500 ${
+                  className={`px-5 py-3 text-xs font-semibold text-ink-500 ${
                     col.align === "right" ? "text-right" : ""
                   }`}
                 >
@@ -78,7 +78,7 @@ const MultiUseTable = ({
 
       {pagination && (
         <div className="flex items-center justify-between gap-3 border-t border-paper-line px-5 py-4">
-          <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-500">
+          <p className="text-xs text-ink-500 tabular-nums">
             {t("client.table.page", null, {
               page: pagination.page,
               total: pagination.totalPages,
@@ -90,7 +90,7 @@ const MultiUseTable = ({
               disabled={pagination.page <= 1}
               onClick={() => onPageChange(pagination.page - 1)}
               aria-label={t("client.table.previousPage")}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-paper-line text-ink-600 transition-colors hover:border-ink-300 hover:text-ink-950 disabled:cursor-not-allowed disabled:opacity-30"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-ink-300 bg-white text-ink-600 transition-colors hover:border-brand-600 hover:text-ink-950 disabled:cursor-not-allowed disabled:opacity-30"
             >
               <ChevronLeft size={15} aria-hidden="true" />
             </button>
@@ -99,7 +99,7 @@ const MultiUseTable = ({
               disabled={pagination.page >= pagination.totalPages}
               onClick={() => onPageChange(pagination.page + 1)}
               aria-label={t("client.table.nextPage")}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-paper-line text-ink-600 transition-colors hover:border-ink-300 hover:text-ink-950 disabled:cursor-not-allowed disabled:opacity-30"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-ink-300 bg-white text-ink-600 transition-colors hover:border-brand-600 hover:text-ink-950 disabled:cursor-not-allowed disabled:opacity-30"
             >
               <ChevronRight size={15} aria-hidden="true" />
             </button>

@@ -5,10 +5,10 @@ import { GOALS, localizeGoal } from "../data/goals.js";
 import { useLanguage, useT } from "../../../i18n/index.jsx";
 
 const selectClass =
-  "w-full min-h-11 rounded-xl border border-ink-300 bg-white px-3 text-sm text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900";
+  "w-full min-h-11 rounded-xl border border-ink-300 bg-white px-3 text-sm text-ink-900 transition-colors placeholder:text-ink-400 hover:border-ink-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900";
 
 const labelClass =
-  "block text-[11px] font-semibold uppercase tracking-widest text-ink-500 mb-1.5";
+  "block text-sm font-medium text-ink-800 mb-1.5";
 
 export default function PathPicker({
   profession,

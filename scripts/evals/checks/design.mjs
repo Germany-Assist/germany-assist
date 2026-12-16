@@ -1,0 +1,135 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { assertFilesExist, readText, walkSourceFiles } from "../lib/checkUtils.mjs";
+
+const LIGHT_TOKENS = {
+  paper: "220 230 215",
+  "paper-subtle": "203 218 200",
+  "paper-muted": "186 206 188",
+  "paper-line": "108 140 119",
+  white: "251 252 246",
+  "ink-300": "98 127 108",
+  "ink-400": "74 101 84",
+  accent: "28 101 127",
+  "accent-soft": "220 233 240",
+  "accent-warm": "138 78 14",
+  "accent-warm-soft": "247 234 210",
+};
+
+const DARK_FROZEN = {
+  paper: "0 0 0",
+  white: "11 15 13",
+  solid: "187 247 208",
+};
+
+function tokenValue(themeBlock, token) {
+  const match = themeBlock.match(
+    new RegExp(`--${token}:\\s*([0-9]+(?:\\s+[0-9]+){2})\\s*;`),
+  );
+  return match ? match[1].trim() : null;
+}
+
+function channels(value) {
+  return value.split(/\s+/).map(Number);
+}
+
+function luminance([r, g, b]) {
+  const f = (channel) => {
+    const v = channel / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+
+function contrast(a, b) {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+export const designChecks = {
+  async "light-mode-contract"(repoRoot) {
+    const css = readText(repoRoot, "client/src/theme-tokens.css");
+    const [lightBlock, darkBlock] = css.split(".dark {");
+    assert.ok(lightBlock && darkBlock, "theme-tokens.css must declare :root and .dark");
+
+    for (const [token, expected] of Object.entries(LIGHT_TOKENS)) {
+      assert.equal(
+        tokenValue(lightBlock, token),
+        expected,
+        `light --${token} must stay ${expected}`,
+      );
+    }
+    for (const [token, expected] of Object.entries(DARK_FROZEN)) {
+      assert.equal(
+        tokenValue(darkBlock, token),
+        expected,
+        `dark --${token} is frozen at ${expected}`,
+      );
+    }
+
+    const paper = channels(LIGHT_TOKENS.paper);
+    const white = channels(LIGHT_TOKENS.white);
+    const subtle = channels(LIGHT_TOKENS["paper-subtle"]);
+    const line = channels(LIGHT_TOKENS["paper-line"]);
+    const control = channels(LIGHT_TOKENS["ink-300"]);
+    assert.ok(contrast(white, paper) >= 1.2, "chalk/paper step must be >= 1.20:1");
+    assert.ok(contrast(subtle, paper) >= 1.1, "subtle/paper step must be >= 1.10:1");
+    assert.ok(contrast(line, paper) >= 2.5, "paper-line/paper must be >= 2.5:1");
+    assert.ok(contrast(line, white) >= 3.0, "paper-line/white must be >= 3.0:1");
+    assert.ok(contrast(control, paper) >= 3.0, "ink-300 control border on paper >= 3:1");
+    assert.ok(contrast(control, white) >= 3.0, "ink-300 control border on white >= 3:1");
+    assert.ok(contrast(control, subtle) >= 3.0, "ink-300 control border on subtle >= 3:1");
+
+    const html = readText(repoRoot, "client/index.html");
+    assert.match(html, /Instrument\+Sans/, "index.html loads Instrument Sans");
+    assert.match(html, /Instrument\+Serif/, "index.html loads Instrument Serif");
+    assert.match(html, /Geist\+Mono/, "index.html loads Geist Mono");
+    assert.ok(!/family=Inter\b/.test(html), "index.html must not load Inter");
+    assert.match(html, /background-color:\s*#DCE6D7/i, "pre-paint background is sage paper");
+    assert.match(html, /name="theme-color"\s+content="#DCE6D7"/i, "light theme-color is #DCE6D7");
+
+    const tailwind = readText(repoRoot, "client/tailwind.config.cjs");
+    assert.match(tailwind, /var\(--font-sans\)/);
+    assert.match(tailwind, /var\(--font-display\)/);
+    assert.match(tailwind, /var\(--font-mono\)/);
+    assert.ok(!/"Inter"/.test(tailwind), "tailwind config must not reference Inter");
+    assert.match(tailwind, /"warm-soft"/, "accent-warm-soft utility is configured");
+
+    const sourceFiles = walkSourceFiles(path.join(repoRoot, "client/src"));
+    const offenders = [];
+    for (const file of sourceFiles) {
+      if (file.includes(`${path.sep}i18n${path.sep}`)) continue;
+      const source = fs.readFileSync(file, "utf8");
+      const relative = path.relative(repoRoot, file);
+      if (/text-\[(?:9|10)(?:\.\d+)?px\]/.test(source)) {
+        offenders.push(`${relative}: text below 11px`);
+      }
+      if (/text-ink-(?:200|300)\b/.test(source)) {
+        offenders.push(`${relative}: ink-200/300 used as text`);
+      }
+      if (/font-display[^"'\n]*(?:text-(?:xs|sm|base|lg|xl|2xl)|text-\[(?:1\d|2[0-7])px\])/.test(source)) {
+        offenders.push(`${relative}: font-display below 28px`);
+      }
+      if (/font-family:\s*["']Inter["']|fontFamily:\s*["']Inter/.test(source)) {
+        offenders.push(`${relative}: hard-coded Inter font`);
+      }
+    }
+    assert.equal(
+      offenders.length,
+      0,
+      `light-mode source contract violations:\n${offenders.slice(0, 12).join("\n")}`,
+    );
+
+    assertFilesExist(
+      repoRoot,
+      ["client/e2e/light-mode.spec.js", "client/e2e/support/lightMode.js"],
+      "light-mode browser audit",
+    );
+    const playbook = readText(repoRoot, ".agents/skills/site-design/SKILL.md");
+    assert.match(playbook, /#DCE6D7/);
+    assert.match(playbook, /#FBFCF6/);
+    assert.match(playbook, /Instrument Sans/);
+    assert.match(playbook, /paper-line/);
+  },
+};

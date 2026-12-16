@@ -44,7 +44,7 @@ const ProviderTimeline = () => {
 
   if (failed) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-paper-subtle px-6 text-center">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-paper px-6 text-center">
         <p className="m-0 text-sm text-ink-600">
           {t("provider.timeline.redirectFailed")}
         </p>
@@ -60,8 +60,8 @@ const ProviderTimeline = () => {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-paper-subtle">
-      <div className="flex flex-col items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-500">
+    <div className="flex min-h-screen items-center justify-center bg-paper">
+      <div className="flex flex-col items-center gap-3 text-xs font-medium text-ink-500">
         <Loader2
           className="animate-spin motion-reduce:animate-none"
           size={20}

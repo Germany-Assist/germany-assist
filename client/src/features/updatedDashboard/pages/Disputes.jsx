@@ -278,7 +278,7 @@ export default function Disputes() {
                       width: "34px",
                       height: "34px",
                       borderRadius: "9px",
-                      background: "rgb(var(--c-red-600) / 0.08)",
+                      background: "rgb(var(--c-red-50))",
                       color: C.red,
                       display: "flex",
                       alignItems: "center",
@@ -410,7 +410,7 @@ export default function Disputes() {
             setPage(Math.max((meta.page || page) - 1, 1))
           }
           onNext={() => setPage((meta.page || page) + 1)}
-          style={{ marginTop: "10px", border: `1px solid ${C.border}`, borderRadius: "9px", background: "rgb(var(--paper))" }}
+          style={{ marginTop: "10px", border: `1px solid ${C.border}`, borderRadius: "9px", background: C.white }}
         />
         </>
       )}

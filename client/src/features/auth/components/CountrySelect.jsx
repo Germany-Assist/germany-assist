@@ -44,7 +44,7 @@ const CountrySelect = ({
     <div className="w-full">
       <label
         htmlFor={inputId}
-        className="block text-sm font-medium text-[rgb(var(--ink-900))] mb-1"
+        className="mb-1.5 block text-sm font-medium text-ink-800"
       >
         {label} {required && <span className="text-red-600">*</span>}
       </label>
@@ -64,18 +64,24 @@ const CountrySelect = ({
             ...base,
             borderRadius: "0.75rem",
             minHeight: "45px",
-            backgroundColor: "rgb(var(--paper))",
+            backgroundColor: "rgb(var(--white))",
             borderColor: error
               ? "rgb(var(--c-red-500))"
               : state.isFocused
-                ? "rgb(var(--ink-900))"
-                : "rgb(var(--paper-line))",
+                ? "rgb(var(--c-green-700))"
+                : "rgb(var(--ink-300))",
             boxShadow: "none",
-            "&:hover": { borderColor: error ? "rgb(var(--c-red-500))" : "rgb(var(--paper-line))" },
+            "&:hover": {
+              borderColor: error
+                ? "rgb(var(--c-red-500))"
+                : state.isFocused
+                  ? "rgb(var(--c-green-700))"
+                  : "rgb(var(--ink-400))",
+            },
           }),
           menu: (base) => ({
             ...base,
-            backgroundColor: "rgb(var(--paper))",
+            backgroundColor: "rgb(var(--white))",
             border: "1px solid rgb(var(--paper-line))",
             borderRadius: "0.75rem",
             overflow: "hidden",

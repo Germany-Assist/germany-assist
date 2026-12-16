@@ -202,7 +202,7 @@ export default function AdminCreate() {
         </form>
       </Card>
 
-      <div className="flex items-start gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-900">
+      <div className="flex items-start gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
         <ShieldCheck size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
         <p>{t("admin.createAdmin.securityNote")}</p>
       </div>

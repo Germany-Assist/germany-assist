@@ -28,10 +28,10 @@ export default function DateRangeBar({
             type="button"
             onClick={() => onPresetChange(item.key)}
             className={cx(
-              "rounded-lg px-2.5 py-1 text-xs font-semibold transition",
+              "rounded-lg border px-2.5 py-1 text-xs font-semibold transition",
               preset === item.key
-                ? "bg-solid-strong text-white"
-                : "text-ink-600 hover:bg-ink-50",
+                ? "border-solid-strong bg-solid-strong text-white"
+                : "border-ink-300 bg-white text-ink-600 hover:border-brand-600 hover:text-ink-900",
             )}
             aria-pressed={preset === item.key}
           >
@@ -47,7 +47,7 @@ export default function DateRangeBar({
           value={from}
           max={to}
           onChange={(event) => onFromChange(event.target.value)}
-          className="rounded-lg border border-paper-line px-2 py-1 text-xs text-ink-900"
+          className="rounded-lg border border-ink-300 bg-white px-2 py-1 text-xs text-ink-900 focus:border-brand-700 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
         />
       </label>
       <span className="text-xs text-ink-400">→</span>
@@ -58,7 +58,7 @@ export default function DateRangeBar({
           value={to}
           min={from}
           onChange={(event) => onToChange(event.target.value)}
-          className="rounded-lg border border-paper-line px-2 py-1 text-xs text-ink-900"
+          className="rounded-lg border border-ink-300 bg-white px-2 py-1 text-xs text-ink-900 focus:border-brand-700 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
         />
       </label>
       {extra}

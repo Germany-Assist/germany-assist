@@ -62,7 +62,7 @@ function useChartColors() {
       ink: `rgb(${ink})`,
       muted: `rgb(${muted})`,
       grid: `rgb(${ink} / 0.10)`,
-      paper: `rgb(${readChannel("--paper", "255 255 255")})`,
+      paper: `rgb(${readChannel("--paper", "220 230 215")})`,
       palette: tokens.map((channels) => `rgb(${channels})`),
     };
     // resolvedTheme is the dependency: the CSS variables change with the class.

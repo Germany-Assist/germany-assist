@@ -101,7 +101,7 @@ function PathDetail({ path }) {
             <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-ink-600">
               {path.summary}
             </p>
-            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[11px] uppercase tracking-[0.1em] text-ink-500">
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 font-sans text-xs font-medium tracking-[0.01em] text-ink-500">
               <span>
                 {t("service.paths.page.stepCount", "{count} steps", {
                   count: path.steps.length,
@@ -141,11 +141,11 @@ function PathDetail({ path }) {
                   <div className="flex items-baseline justify-between gap-4 border-b border-paper-line pb-2">
                     <h2
                       id={`path-phase-${phase.id}`}
-                      className="font-display text-2xl tracking-[-0.01em] text-ink-950"
+                      className="font-sans text-[22px] font-semibold leading-snug tracking-[-0.01em] text-ink-950"
                     >
                       {t(phase.labelKey, phase.label)}
                     </h2>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500">
+                    <span className="whitespace-nowrap font-sans text-xs font-medium text-ink-500">
                       {t(
                         "service.paths.page.phaseCount",
                         "{count} steps",
@@ -166,11 +166,11 @@ function PathDetail({ path }) {
                 </section>
               ))}
 
-              <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
-                <p className="text-sm font-semibold text-amber-900">
+              <div className="rounded-2xl border border-blue-200 bg-accent-soft p-5 dark:bg-blue-50">
+                <p className="text-sm font-semibold text-accent dark:text-blue-700">
                   {t("service.paths.page.disclaimerTitle", "Before you pay")}
                 </p>
-                <p className="mt-1.5 text-sm leading-relaxed text-amber-900/90">
+                <p className="mt-1.5 text-sm leading-relaxed text-accent dark:text-blue-700">
                   {path.disclaimer}
                 </p>
               </div>

@@ -218,7 +218,7 @@ const AccountMenu = () => {
         title={triggerLabel}
         onClick={() => (open ? closeMenu(false) : openMenu("first"))}
         onKeyDown={handleTriggerKeyDown}
-        className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-paper-line bg-white p-0.5 text-ink-700 transition-colors hover:border-ink-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+        className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-ink-300 bg-white p-0.5 text-ink-700 transition-colors hover:border-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
       >
         <span
           aria-hidden="true"
@@ -232,7 +232,7 @@ const AccountMenu = () => {
               className="h-full w-full rounded-full object-cover"
             />
           ) : (
-            <span className="flex h-full w-full items-center justify-center rounded-full font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-600">
+            <span className="flex h-full w-full items-center justify-center rounded-full font-sans text-xs font-semibold text-ink-600">
               {initials}
             </span>
           )}

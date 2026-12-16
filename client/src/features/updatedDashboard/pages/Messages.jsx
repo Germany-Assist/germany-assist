@@ -329,9 +329,9 @@ function ServiceContextCard({ service, order, t, compact = false }) {
           style={{
             padding: "7px 9px",
             borderRadius: "7px",
-            border: "1px solid rgb(var(--c-amber-600) / 0.28)",
-            background: "rgb(var(--c-amber-600) / 0.08)",
-            color: C.warn,
+            border: "1px solid rgb(var(--c-amber-200))",
+            background: "rgb(var(--c-amber-50))",
+            color: "rgb(var(--c-amber-800))",
             lineHeight: 1.5,
           }}
         >
@@ -352,9 +352,9 @@ function NoOrderNotice({ t }) {
         margin: "0 0 12px",
         padding: "10px 13px",
         borderRadius: "9px",
-        border: "1px solid rgb(var(--c-amber-600) / 0.28)",
-        background: "rgb(var(--c-amber-600) / 0.08)",
-        color: C.warn,
+        border: "1px solid rgb(var(--c-amber-200))",
+        background: "rgb(var(--c-amber-50))",
+        color: "rgb(var(--c-amber-800))",
         fontSize: "12px",
         lineHeight: 1.55,
       }}
@@ -412,8 +412,8 @@ function AttachmentList({ attachments, mine, t }) {
               minWidth: 0,
               padding: "7px 9px",
               borderRadius: "8px",
-              background: mine ? "rgb(var(--on-solid) / 0.12)" : "rgb(var(--ink-900) / 0.05)",
-              color: mine ? "rgb(var(--paper))" : C.text,
+              background: mine ? "rgb(var(--on-solid) / 0.12)" : C.soft,
+              color: mine ? "rgb(var(--on-solid))" : C.text,
               textDecoration: "none",
             }}
           >
@@ -1014,7 +1014,7 @@ export default function Messages() {
       {withMissing && (
         <div
           style={{
-            background: C.light,
+            background: C.white,
             border: `1px solid ${C.border}`,
             borderRadius: "9px",
             padding: "10px 13px",
@@ -1097,11 +1097,13 @@ export default function Messages() {
                       alignItems: "flex-start",
                       padding: "10px 13px",
                       border: "none",
-                      borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
-                      background: selected ? "rgb(var(--ink-900) / 0.06)" : "rgb(var(--paper))",
+                      borderBottom: `1px solid rgb(var(--paper-line))`,
+                      background: selected
+                        ? "rgb(var(--paper-subtle))"
+                        : "rgb(var(--white))",
                       cursor: "pointer",
                       textAlign: "left",
-                      fontFamily: "Inter, sans-serif",
+                      fontFamily: "inherit",
                     }}
                   >
                     <Avatar
@@ -1219,7 +1221,7 @@ export default function Messages() {
                           style={{
                             marginTop: "3px",
                             fontSize: "12px",
-                            color: C.warn,
+                            color: "rgb(var(--c-amber-800))",
                             fontWeight: 600,
                           }}
                         >
@@ -1533,9 +1535,9 @@ export default function Messages() {
                                   maxWidth: "100%",
                                   background: mine
                                     ? C.blue
-                                    : "rgb(var(--paper))",
+                                    : "rgb(var(--white))",
                                   color: mine
-                                    ? "rgb(var(--paper))"
+                                    ? "rgb(var(--on-solid))"
                                     : C.text,
                                   border: mine
                                     ? "none"
@@ -1546,7 +1548,6 @@ export default function Messages() {
                                   padding: "8px 11px",
                                   fontSize: "12.5px",
                                   lineHeight: 1.5,
-                                  boxShadow: "0 1px 2px rgba(10,15,30,0.04)",
                                 }}
                               >
                                 {message.body && (
@@ -1615,7 +1616,7 @@ export default function Messages() {
                       gap: "7px",
                       padding: "10px 12px",
                       borderTop: `1px solid ${C.border}`,
-                      background: "rgb(var(--paper))",
+                      background: C.white,
                     }}
                   >
                     {fileError && (

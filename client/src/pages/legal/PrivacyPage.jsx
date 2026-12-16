@@ -65,7 +65,7 @@ export default function PrivacyPage() {
     <div className="min-h-screen bg-paper text-ink-800">
       <a
         href="#legal-main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-[rgb(var(--ink-900))] focus:shadow-lg "
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-ink-900 focus:shadow-lift"
       >
         {t("common.skipToContent")}
       </a>
@@ -76,15 +76,15 @@ export default function PrivacyPage() {
         id="legal-main"
         className="mx-auto max-w-2xl break-words px-5 pb-20 pt-12 [overflow-wrap:anywhere] sm:px-8 sm:pt-16 text-left"
       >
-        <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-[13px] leading-relaxed text-amber-900">
-          <p className="mb-1 font-bold uppercase tracking-wide">
+        <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-900">
+          <p className="mb-1 font-semibold text-amber-900">
             {t("legal.templateTitle")}
           </p>
           <p>{t("legal.templateNotice")}</p>
         </div>
 
         {language !== "en" && (
-          <p className="mb-6 rounded-xl border border-paper-line bg-paper-subtle p-4 text-[13px] text-ink-500">
+          <p className="mb-6 rounded-xl border border-paper-line bg-paper-subtle p-4 text-sm text-ink-600">
             {t("legal.translationPending")}
           </p>
         )}
@@ -93,7 +93,7 @@ export default function PrivacyPage() {
           {t("legal.lastUpdated")}: {LAST_UPDATED}
         </p>
         <h1 className="display-lg mb-5">{t("legal.privacy.title")}</h1>
-        <p className="mb-8 text-[15px] leading-relaxed text-ink-500">
+        <p className="mb-8 text-[15px] leading-relaxed text-ink-600">
           {t("legal.privacy.intro")}
         </p>
 
@@ -101,7 +101,7 @@ export default function PrivacyPage() {
           aria-label={t("legal.onThisPage")}
           className="mb-10 rounded-xl border border-paper-line bg-paper-subtle p-5"
         >
-          <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-ink-950 ">
+          <h2 className="mb-2 text-sm font-semibold text-ink-950">
             {t("legal.onThisPage")}
           </h2>
           <ul className="grid gap-1 sm:grid-cols-2">
@@ -118,11 +118,11 @@ export default function PrivacyPage() {
           </ul>
         </nav>
 
-        <article className="space-y-8 text-[0.95rem] leading-relaxed text-ink-700 ">
+        <article className="space-y-8 text-[15px] leading-relaxed text-ink-600">
           <section id="controller" aria-labelledby="controller-h">
             <h2
               id="controller-h"
-              className="mb-2 font-display text-[26px] font-normal leading-tight text-ink-950"
+              className="mb-2 font-sans text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-ink-950"
             >
               {t(
                 "public.legal.privacy.controller.title",
@@ -156,7 +156,7 @@ export default function PrivacyPage() {
           <section id="data" aria-labelledby="data-h">
             <h2
               id="data-h"
-              className="mb-2 font-display text-[26px] font-normal leading-tight text-ink-950"
+              className="mb-2 font-sans text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-ink-950"
             >
               {t("public.legal.privacy.data.title", "2. Data we collect")}
             </h2>
@@ -239,7 +239,7 @@ export default function PrivacyPage() {
           <section id="purposes" aria-labelledby="purposes-h">
             <h2
               id="purposes-h"
-              className="mb-2 font-display text-[26px] font-normal leading-tight text-ink-950"
+              className="mb-2 font-sans text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-ink-950"
             >
               {t(
                 "public.legal.privacy.purposes.title",
@@ -337,7 +337,7 @@ export default function PrivacyPage() {
           <section id="recipients" aria-labelledby="recipients-h">
             <h2
               id="recipients-h"
-              className="mb-2 font-display text-[26px] font-normal leading-tight text-ink-950"
+              className="mb-2 font-sans text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-ink-950"
             >
               {t(
                 "public.legal.privacy.recipients.title",
@@ -399,7 +399,7 @@ export default function PrivacyPage() {
           <section id="transfers" aria-labelledby="transfers-h">
             <h2
               id="transfers-h"
-              className="mb-2 font-display text-[26px] font-normal leading-tight text-ink-950"
+              className="mb-2 font-sans text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-ink-950"
             >
               {t(
                 "public.legal.privacy.transfers.title",
@@ -417,7 +417,7 @@ export default function PrivacyPage() {
           <section id="retention" aria-labelledby="retention-h">
             <h2
               id="retention-h"
-              className="mb-2 font-display text-[26px] font-normal leading-tight text-ink-950"
+              className="mb-2 font-sans text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-ink-950"
             >
               {t("public.legal.privacy.retention.title", "6. Retention")}
             </h2>
@@ -478,7 +478,7 @@ export default function PrivacyPage() {
           <section id="rights" aria-labelledby="rights-h">
             <h2
               id="rights-h"
-              className="mb-2 font-display text-[26px] font-normal leading-tight text-ink-950"
+              className="mb-2 font-sans text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-ink-950"
             >
               {t("public.legal.privacy.rights.title", "7. Your rights")}
             </h2>
@@ -545,7 +545,7 @@ export default function PrivacyPage() {
           <section id="cookies" aria-labelledby="cookies-h">
             <h2
               id="cookies-h"
-              className="mb-2 font-display text-[26px] font-normal leading-tight text-ink-950"
+              className="mb-2 font-sans text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-ink-950"
             >
               {t(
                 "public.legal.privacy.cookies.title",
@@ -577,7 +577,7 @@ export default function PrivacyPage() {
           <section id="security" aria-labelledby="security-h">
             <h2
               id="security-h"
-              className="mb-2 font-display text-[26px] font-normal leading-tight text-ink-950"
+              className="mb-2 font-sans text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-ink-950"
             >
               {t("public.legal.privacy.security.title", "9. Security")}
             </h2>
@@ -592,7 +592,7 @@ export default function PrivacyPage() {
           <section id="children" aria-labelledby="children-h">
             <h2
               id="children-h"
-              className="mb-2 font-display text-[26px] font-normal leading-tight text-ink-950"
+              className="mb-2 font-sans text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-ink-950"
             >
               {t("public.legal.privacy.children.title", "10. Children")}
             </h2>
@@ -607,7 +607,7 @@ export default function PrivacyPage() {
           <section id="authority" aria-labelledby="authority-h">
             <h2
               id="authority-h"
-              className="mb-2 font-display text-[26px] font-normal leading-tight text-ink-950"
+              className="mb-2 font-sans text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-ink-950"
             >
               {t(
                 "public.legal.privacy.authority.title",
@@ -632,7 +632,7 @@ export default function PrivacyPage() {
         </article>
 
         <div className="mt-12 rounded-xl border border-paper-line bg-paper-subtle p-5">
-          <h2 className="mb-2 text-base font-bold text-ink-950 ">
+          <h2 className="mb-2 text-base font-semibold text-ink-950">
             {t("legal.questions")}
           </h2>
           <p className="text-sm text-ink-600 ">

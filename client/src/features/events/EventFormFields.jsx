@@ -36,7 +36,7 @@ function ThumbnailPreview({ url }) {
         maxHeight: "150px",
         objectFit: "cover",
         borderRadius: "9px",
-        border: `1px solid ${C.border}`,
+        border: "1px solid rgb(var(--paper-line))",
         display: "block",
       }}
     />
@@ -101,7 +101,7 @@ function EventImageUpload({ label, hint, error, value, onChange }) {
       <label
         htmlFor={inputId}
         style={{
-          fontSize: "12px",
+          fontSize: "13px",
           fontWeight: 600,
           color: C.text,
           display: "flex",
@@ -138,7 +138,7 @@ function EventImageUpload({ label, hint, error, value, onChange }) {
           gap: "10px",
           padding: "12px",
           borderRadius: "10px",
-          border: `1px dashed ${displayError ? C.red : C.border}`,
+          border: `1px dashed ${displayError ? C.red : "rgb(var(--paper-line))"}`,
           background: "rgb(var(--paper-subtle))",
         }}
       >

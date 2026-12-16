@@ -15,7 +15,7 @@ export default function PathStep({ step, done, onToggle }) {
   return (
     <li
       className={`rounded-xl border transition-colors ${
-        done ? "border-ink-200 bg-ink-50/60" : "border-ink-200 bg-white"
+        done ? "border-paper-line bg-ink-50" : "border-paper-line bg-white"
       }`}
     >
       <div className="flex items-start gap-2 p-3 sm:p-4">
@@ -53,12 +53,12 @@ export default function PathStep({ step, done, onToggle }) {
             >
               {step.title}
               {step.optional && (
-                <span className="ml-2 rounded-full border border-ink-200 bg-white px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-ink-500">
+                <span className="ml-2 inline-flex align-middle rounded-full border border-paper-line bg-paper-subtle px-2 py-0.5 text-xs font-semibold text-ink-600">
                   {t("common.optional")}
                 </span>
               )}
             </span>
-            <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink-500">
+            <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-500">
               <span className="inline-flex items-center gap-1 font-semibold text-ink-950">
                 <Star className="h-3 w-3" aria-hidden="true" />
                 {step.xp} XP
@@ -94,12 +94,12 @@ export default function PathStep({ step, done, onToggle }) {
       </div>
 
       {open && (
-        <div className="border-t border-ink-200/70 px-4 pb-4 pt-3 sm:px-5">
+        <div className="border-t border-paper-line px-4 pb-4 pt-3 sm:px-5">
           <p className="text-sm leading-relaxed text-ink-600">{step.body}</p>
 
           {step.documents.length > 0 && (
             <div className="mt-4">
-              <h4 className="text-[10px] font-semibold uppercase tracking-widest text-ink-500">
+              <h4 className="text-xs font-semibold text-ink-600">
                 {t("service.paths.step.documentsTitle")}
               </h4>
               <ul className="mt-2 space-y-1.5">
@@ -126,7 +126,7 @@ export default function PathStep({ step, done, onToggle }) {
             {step.serviceCategory && (
               <Link
                 to={`/services?category=${step.serviceCategory}`}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-ink-300 px-3 text-xs font-semibold text-ink-700 hover:bg-ink-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-ink-300 bg-white px-3 text-xs font-semibold text-ink-700 transition-colors hover:border-brand-600 hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
               >
                 {t("service.paths.step.findHelp")}
               </Link>

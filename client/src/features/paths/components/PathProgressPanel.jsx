@@ -9,17 +9,17 @@ export default function PathProgressPanel({ path, summary, onReset }) {
 
   return (
     <section
-      className="rounded-2xl border border-ink-200 bg-white p-6 shadow-[0_1px_3px_rgba(15,23,42,0.06)]"
+      className="rounded-2xl border border-paper-line bg-white p-6"
       aria-labelledby="path-progress-title"
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-ink-500">
+          <p className="text-xs font-semibold tracking-[0.01em] text-ink-500">
             {t("service.paths.progress.eyebrow")}
           </p>
           <h2
             id="path-progress-title"
-            className="mt-1 text-2xl font-bold tracking-tight text-ink-950"
+            className="mt-1 font-sans text-[22px] font-semibold leading-snug tracking-[-0.01em] text-ink-950"
           >
             {t(summary.level.labelKey, summary.level.label)}
             <span className="ml-3 align-middle text-sm font-medium text-ink-500">
@@ -55,7 +55,7 @@ export default function PathProgressPanel({ path, summary, onReset }) {
               <button
                 type="button"
                 onClick={() => setConfirming(false)}
-                className="min-h-11 rounded-xl border border-ink-300 px-3 text-xs font-semibold text-ink-600 hover:bg-ink-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                className="min-h-11 rounded-xl border border-ink-300 bg-white px-3 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-600 hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
               >
                 {t("service.paths.progress.keep")}
               </button>
@@ -64,7 +64,7 @@ export default function PathProgressPanel({ path, summary, onReset }) {
             <button
               type="button"
               onClick={() => setConfirming(true)}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-ink-200 px-3 text-xs font-semibold text-ink-500 hover:border-ink-300 hover:text-ink-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-ink-300 bg-white px-3 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-600 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               {t("service.paths.progress.reset")}
@@ -116,10 +116,10 @@ export default function PathProgressPanel({ path, summary, onReset }) {
         </div>
       </div>
 
-      <div className="mt-6 border-t border-ink-100 pt-5">
+      <div className="mt-6 border-t border-paper-line pt-5">
         <div className="flex items-center gap-2">
           <Trophy className="h-4 w-4 text-ink-900" aria-hidden="true" />
-          <h3 className="text-sm font-bold text-ink-950">
+          <h3 className="text-sm font-semibold text-ink-950">
             {t("service.paths.progress.badges")}
           </h3>
         </div>
@@ -131,8 +131,8 @@ export default function PathProgressPanel({ path, summary, onReset }) {
                 key={badge.id}
                 className={`flex items-start gap-3 rounded-xl border px-3 py-2.5 ${
                   badge.earned
-                    ? "border-ink-200 bg-ink-50"
-                    : "border-ink-200 bg-white opacity-60"
+                    ? "border-paper-line bg-ink-50"
+                    : "border-paper-line bg-white"
                 }`}
               >
                 <span
@@ -146,10 +146,10 @@ export default function PathProgressPanel({ path, summary, onReset }) {
                   <Icon className="h-4 w-4" strokeWidth={2} />
                 </span>
                 <span>
-                  <span className="block text-xs font-bold text-ink-950">
+                  <span className="block text-[13px] font-semibold leading-snug text-ink-950">
                     {t(badge.labelKey, badge.label)}
                   </span>
-                  <span className="block text-[11px] leading-snug text-ink-500">
+                  <span className="block text-xs leading-snug text-ink-500">
                     {t(badge.descriptionKey, badge.description)}
                   </span>
                 </span>

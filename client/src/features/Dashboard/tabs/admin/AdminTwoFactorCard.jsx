@@ -298,7 +298,7 @@ function AdminTwoFactorCard() {
                   </h3>
                 </div>
                 <div className="grid gap-1.5">
-                  <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-500">
+                  <span className="text-xs font-medium text-ink-500">
                     {t("admin.twoFactor.secretLabel")}
                   </span>
                   <div className="flex flex-wrap items-center gap-2">
@@ -317,10 +317,10 @@ function AdminTwoFactorCard() {
                   </div>
                 </div>
                 <div className="grid gap-1.5">
-                  <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-500">
+                  <span className="text-xs font-medium text-ink-500">
                     {t("admin.twoFactor.otpauthLabel")}
                   </span>
-                  <code className="break-all font-mono text-[11px] leading-5 text-ink-500">
+                  <code className="break-all font-mono text-xs leading-5 text-ink-500">
                     {setup.otpauthUrl}
                   </code>
                 </div>

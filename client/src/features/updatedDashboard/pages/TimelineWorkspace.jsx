@@ -649,7 +649,7 @@ export default function TimelineWorkspace() {
                   <button
                     type="button"
                     onClick={() => attachmentsRef.current?.click()}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-paper-line px-2.5 text-[12px] font-semibold text-ink-600 hover:bg-paper-subtle"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-ink-300 px-2.5 text-[12px] font-semibold text-ink-600 hover:border-brand-600 hover:bg-paper-subtle"
                   >
                     <Paperclip size={12} aria-hidden="true" />
                     {t("provider.timeline.attachMedia")}
@@ -843,7 +843,7 @@ export default function TimelineWorkspace() {
             />
           ) : (
             <>
-              <ul className="m-0 list-none divide-y divide-ink-950/5 p-0 sm:hidden">
+              <ul className="m-0 list-none divide-y divide-paper-line p-0 sm:hidden">
                 {members.map((order) => {
                   const status = orderStatus(order);
                   const clientName = order.client?.name || t("home.roleClient");
@@ -919,7 +919,7 @@ export default function TimelineWorkspace() {
                       ].map((headerKey) => (
                         <th
                           key={headerKey}
-                          className="whitespace-nowrap border-b border-paper-line px-3.5 py-2 text-[12px] font-bold uppercase tracking-[0.06em]"
+                          className="whitespace-nowrap border-b border-paper-line px-3.5 py-2 text-[12px] font-semibold"
                         >
                           {t(headerKey)}
                         </th>
@@ -933,7 +933,7 @@ export default function TimelineWorkspace() {
                         order.client?.name || t("home.roleClient");
                       return (
                         <tr key={order.orderId} className="ga-row align-top">
-                          <td className="border-b border-ink-950/5 px-3.5 py-2.5">
+                          <td className="border-b border-paper-line px-3.5 py-2.5">
                             <div className="flex items-center gap-2">
                               <Avatar name={clientName} size={28} />
                               <div className="min-w-0">
@@ -946,13 +946,13 @@ export default function TimelineWorkspace() {
                               </div>
                             </div>
                           </td>
-                          <td className="whitespace-nowrap border-b border-ink-950/5 px-3.5 py-2.5">
+                          <td className="whitespace-nowrap border-b border-paper-line px-3.5 py-2.5">
                             {formatDate(order.createdAt)}
                           </td>
-                          <td className="whitespace-nowrap border-b border-ink-950/5 px-3.5 py-2.5 font-semibold">
+                          <td className="whitespace-nowrap border-b border-paper-line px-3.5 py-2.5 font-semibold">
                             {money(order.amount, order.currency)}
                           </td>
-                          <td className="border-b border-ink-950/5 px-3.5 py-2.5">
+                          <td className="border-b border-paper-line px-3.5 py-2.5">
                             <Badge tone={status.tone}>
                               {t(status.labelKey)}
                             </Badge>
@@ -968,7 +968,7 @@ export default function TimelineWorkspace() {
                               );
                             })()}
                           </td>
-                          <td className="border-b border-ink-950/5 px-3.5 py-2.5">
+                          <td className="border-b border-paper-line px-3.5 py-2.5">
                             <div className="flex flex-wrap gap-1.5">
                               <Link
                                 to={`/dashboard/messages?order=${encodeURIComponent(order.orderId)}`}

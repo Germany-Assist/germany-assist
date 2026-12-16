@@ -9,7 +9,12 @@ import { DoughnutChart, LineChart } from "../components/AnalyticsChart";
 import { TranslatedMetricCard } from "../components/MetricCard";
 import { formatMetric } from "../components/formatMetric";
 
-const SERIES_COLORS = ["#6366f1", "#2563eb", "#0d9488", "#d97706"];
+const SERIES_COLORS = [
+  "rgb(var(--ink-900))",
+  "rgb(var(--c-blue-500))",
+  "rgb(var(--c-teal-600))",
+  "rgb(var(--c-amber-600))",
+];
 
 const toNumber = (value) => {
   const number = Number(value);

@@ -160,11 +160,11 @@ export default function AdminUsers() {
       header: t("admin.users.table.contact"),
       render: (user) => (
         <div className="flex flex-col">
-          <div className="flex items-center gap-1 text-sm font-semibold italic">
-            <Mail size={12} className="text-zinc-500" />
+          <div className="flex items-center gap-1 text-sm font-medium">
+            <Mail size={12} className="text-ink-500" />
             {user.email}
           </div>
-          <span className="text-[9px] font-bold text-zinc-400 uppercase tracking-tight">
+          <span className="text-xs font-medium text-ink-500">
             {user.phoneNumber || t("admin.users.noPhone")}
           </span>
         </div>
@@ -175,15 +175,15 @@ export default function AdminUsers() {
       render: (user) => (
         <div className="flex items-center gap-2">
           {user.isVerified ? (
-            <div className="flex items-center gap-1.5 text-ink-700 bg-ink-500/10 px-3 py-1 rounded-full border border-blue-500/20">
+            <div className="flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-emerald-700">
               <ShieldCheck size={12} />
-              <span className="text-[9px] font-semibold uppercase">
+              <span className="text-xs font-semibold">
                 {t("home.verified")}
               </span>
             </div>
           ) : (
-            <div className="flex items-center gap-1.5 text-zinc-500 bg-zinc-500/10 px-3 py-1 rounded-full border border-zinc-500/20">
-              <span className="text-[9px] font-semibold uppercase">
+            <div className="flex items-center gap-1.5 rounded-full border border-paper-line bg-paper-subtle px-3 py-1 text-ink-600">
+              <span className="text-xs font-semibold">
                 {t("admin.status.unverified")}
               </span>
             </div>
@@ -194,9 +194,9 @@ export default function AdminUsers() {
     {
       header: t("admin.users.table.joined"),
       render: (user) => (
-        <div className="flex items-center gap-2 text-zinc-400">
+        <div className="flex items-center gap-2 text-ink-500">
           <Calendar size={12} />
-          <span className="text-[10px] font-bold uppercase">
+          <span className="text-xs font-medium tabular-nums text-ink-600">
             {user.createdAt
               ? new Date(user.createdAt).toLocaleDateString()
               : "N/A"}
@@ -238,10 +238,10 @@ export default function AdminUsers() {
       {/* HEADER */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl sm:text-4xl font-semibold italic tracking-tight uppercase break-words">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight break-words">
             {t("admin.users.title")}
           </h1>
-          <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
+          <p className="text-sm text-ink-500">
             {t("admin.users.subtitle")}
           </p>
         </div>
@@ -383,7 +383,7 @@ export default function AdminUsers() {
               <button
                 type="button"
                 onClick={() => setSelectedUser(null)}
-                className="inline-flex min-h-10 items-center rounded-full border border-paper-line bg-white px-4 text-xs font-semibold text-ink-600"
+                className="inline-flex min-h-10 items-center rounded-full border border-ink-300 bg-white px-4 text-xs font-semibold text-ink-700 hover:border-brand-600"
               >
                 {t("common.close")}
               </button>
@@ -397,7 +397,7 @@ export default function AdminUsers() {
 
 const UserDetailRow = ({ icon: Icon, label, value }) => (
   <div className="rounded-xl border border-paper-line bg-paper-subtle px-3 py-2">
-    <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-ink-500">
+    <span className="flex items-center gap-1.5 text-xs font-medium text-ink-500">
       {Icon && <Icon size={12} aria-hidden="true" />}
       {label}
     </span>
@@ -410,10 +410,10 @@ const UserDetailRow = ({ icon: Icon, label, value }) => (
 const FilterToggle = ({ label, active, onClick }) => (
   <button
     onClick={onClick}
-    className={`px-5 py-2.5 rounded-xl text-[9px] font-semibold uppercase border transition-all ${
+    className={`min-h-11 rounded-xl border px-5 py-2.5 text-xs font-semibold transition-all ${
       active
-        ? "bg-zinc-900 text-white border-zinc-900 "
-        : "bg-white text-zinc-400 border-zinc-200 hover:border-zinc-400"
+        ? "border-solid bg-solid text-on-solid"
+        : "border-ink-300 bg-white text-ink-600 hover:border-brand-600 hover:text-ink-950"
     }`}
   >
     {label}

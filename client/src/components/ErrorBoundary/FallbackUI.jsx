@@ -8,7 +8,7 @@ function FallbackUI({ error, onRetry }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain p-4">
       {/* Backdrop with heavy blur to isolate the error */}
       <div
-        className="absolute inset-0 bg-ink-950/40 backdrop-blur-md"
+        className="absolute inset-0 bg-ink-950/40"
         aria-hidden="true"
       />
 
@@ -18,7 +18,7 @@ function FallbackUI({ error, onRetry }) {
         aria-modal="true"
         aria-labelledby="error-boundary-title"
         aria-describedby="error-boundary-description"
-        className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-3xl border border-ink-100 bg-white p-6 shadow-2xl animate-in zoom-in-95 duration-200"
+        className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-3xl border border-paper-line bg-white p-6 shadow-lift animate-in zoom-in-95 duration-200"
       >
         {/* Decorative Close (Optional based on your logic) */}
         <button
@@ -33,7 +33,7 @@ function FallbackUI({ error, onRetry }) {
         <div className="flex flex-col items-center justify-center text-center py-6">
           {/* Error Icon Circle */}
           <div
-            className="w-20 h-20 bg-rose-500/10 text-rose-500 rounded-full flex items-center justify-center mb-6"
+            className="w-20 h-20 bg-rose-50 text-rose-700 rounded-full flex items-center justify-center mb-6"
             aria-hidden="true"
           >
             <AlertOctagon size={44} />
@@ -57,8 +57,8 @@ function FallbackUI({ error, onRetry }) {
           </p>
 
           {/* Error Message Box */}
-          <div className="w-full bg-ink-50 rounded-2xl p-4 mb-6 border border-ink-100 ">
-            <p className="text-xs font-mono text-rose-600 break-words">
+          <div className="w-full bg-paper-subtle rounded-2xl p-4 mb-6 border border-paper-line">
+            <p className="text-xs text-rose-700 break-words">
               {error?.message ||
                 t(
                   "public.error.unexpected",
@@ -71,7 +71,7 @@ function FallbackUI({ error, onRetry }) {
           <button
             type="button"
             onClick={onRetry}
-            className="group flex min-h-11 items-center justify-center gap-3 bg-rose-500 text-white px-8 py-3 rounded-2xl font-semibold uppercase tracking-widest text-xs hover:bg-rose-600 transition-all active:scale-95 shadow-lg shadow-rose-500/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
+            className="group flex min-h-11 items-center justify-center gap-3 bg-rose-600 text-white px-8 py-3 rounded-2xl font-semibold text-sm hover:bg-rose-700 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700"
           >
             <RotateCcw
               size={16}

@@ -39,9 +39,9 @@ const ServicesPagePagination = ({ page, setPage, totalPages = 1 }) => {
   const pageItems = getPageItems(currentPage, safeTotalPages);
 
   const navButtonClass =
-    "inline-flex min-h-11 items-center gap-2 rounded-full border border-paper-line bg-white px-4 text-sm text-ink-600 transition-colors hover:border-ink-300 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-paper-line disabled:hover:text-ink-600";
+    "inline-flex min-h-11 items-center gap-2 rounded-full border border-ink-300 bg-white px-4 text-sm text-ink-600 transition-colors hover:border-brand-600 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-ink-300 disabled:hover:text-ink-600";
   const pageButtonClass =
-    "inline-flex h-11 min-w-11 items-center justify-center rounded-full border px-3 font-mono text-[12px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900";
+    "inline-flex h-11 min-w-11 items-center justify-center rounded-full border px-3 font-sans text-[12px] tabular-nums transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900";
 
   return (
     <nav
@@ -75,7 +75,7 @@ const ServicesPagePagination = ({ page, setPage, totalPages = 1 }) => {
               className={`${pageButtonClass} ${
                 item === currentPage
                   ? "border-solid bg-solid text-white"
-                  : "border-paper-line bg-white text-ink-600 hover:border-ink-300 hover:text-ink-900"
+                  : "border-ink-300 bg-white text-ink-600 hover:border-brand-600 hover:text-ink-900"
               }`}
             >
               {item}

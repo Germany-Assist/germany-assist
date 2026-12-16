@@ -153,8 +153,8 @@ export default function ProviderProfilePage() {
       <div
         style={{
           minHeight: "100vh",
-          background: C.light,
-          fontFamily: "Inter, sans-serif",
+          background: "rgb(var(--paper))",
+          fontFamily: "inherit",
         }}
       >
         <NavigationBar />
@@ -185,8 +185,8 @@ export default function ProviderProfilePage() {
     <div
       style={{
         minHeight: "100vh",
-        background: C.light,
-        fontFamily: "Inter, sans-serif",
+        background: "rgb(var(--paper))",
+        fontFamily: "inherit",
       }}
     >
       <style>{`.ga-btn { min-height: 44px; }`}</style>
@@ -205,7 +205,7 @@ export default function ProviderProfilePage() {
               display: "inline-flex",
               alignItems: "center",
               gap: "5px",
-              fontSize: "12.5px",
+              fontSize: "13px",
               color: C.muted,
               textDecoration: "none",
             }}
@@ -257,8 +257,8 @@ export default function ProviderProfilePage() {
               <div
                 style={{
                   height: "128px",
-                  background:
-                    "linear-gradient(120deg, rgb(var(--ink-900) / 0.16), rgb(var(--ink-400) / 0.24))",
+                  background: "rgb(var(--paper-subtle))",
+                  borderBottom: "1px solid rgb(var(--paper-line))",
                 }}
               />
               <div style={{ padding: "0 20px 20px" }}>
@@ -303,14 +303,7 @@ export default function ProviderProfilePage() {
                         flexWrap: "wrap",
                       }}
                     >
-                      <h1
-                        style={{
-                          margin: 0,
-                          fontSize: "25px",
-                          fontWeight: 800,
-                          color: C.text,
-                        }}
-                      >
+                      <h1 className="display-lg" style={{ margin: 0 }}>
                         {provider.name ||
                           t("public.provider.fallbackName", "Provider")}
                       </h1>
@@ -342,46 +335,19 @@ export default function ProviderProfilePage() {
                             <span
                               key={badge.key || badge.name}
                               title={badge.description || undefined}
-                              style={{
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: "5px",
-                                border: `1px solid ${
-                                  performance
-                                    ? "rgb(var(--c-amber-600) / 0.28)"
-                                    : "rgb(var(--c-emerald-600) / 0.28)"
-                                }`,
-                                background: performance
-                                  ? "rgb(var(--c-amber-600) / 0.10)"
-                                  : "rgb(var(--c-emerald-600) / 0.10)",
-                                color: performance ? C.warn : C.green,
-                                borderRadius: "999px",
-                                padding: "3px 9px",
-                                fontSize: "11px",
-                                fontWeight: 600,
-                                maxWidth: "100%",
-                              }}
+                              className={`inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-sans text-xs font-semibold ${
+                                performance
+                                  ? "border-amber-200 bg-amber-50 text-amber-800"
+                                  : "border-emerald-200 bg-emerald-50 text-emerald-800"
+                              }`}
                             >
                               <span aria-hidden="true">
                                 {badge.icon || "🏅"}
                               </span>
-                              <span
-                                style={{
-                                  overflow: "hidden",
-                                  textOverflow: "ellipsis",
-                                  whiteSpace: "nowrap",
-                                }}
-                              >
+                              <span className="overflow-hidden text-ellipsis whitespace-nowrap">
                                 {badge.name || badge.key}
                               </span>
-                              <span
-                                style={{
-                                  fontSize: "9px",
-                                  textTransform: "uppercase",
-                                  letterSpacing: "0.06em",
-                                  opacity: 0.85,
-                                }}
-                              >
+                              <span className="font-semibold">
                                 {performance
                                   ? t(
                                       "public.provider.performanceBadge",
@@ -403,7 +369,7 @@ export default function ProviderProfilePage() {
                         gap: "14px",
                         flexWrap: "wrap",
                         marginTop: "6px",
-                        fontSize: "12.5px",
+                        fontSize: "13px",
                         color: C.muted,
                       }}
                     >
@@ -438,7 +404,11 @@ export default function ProviderProfilePage() {
                           gap: "4px",
                         }}
                       >
-                        <Star size={13} color="rgb(var(--c-amber-600))" />
+                        <Star
+                          size={13}
+                          color="rgb(var(--c-amber-500))"
+                          aria-hidden="true"
+                        />
                         {provider.rating
                           ? Number(provider.rating).toFixed(1)
                           : t("public.provider.noRatingYet", "No rating yet")}
@@ -480,12 +450,12 @@ export default function ProviderProfilePage() {
                       display: "flex",
                       gap: "8px",
                       alignItems: "flex-start",
-                      background: "rgba(217,119,6,0.07)",
-                      border: "1px solid rgba(217,119,6,0.20)",
+                      background: "rgb(var(--c-amber-50))",
+                      border: "1px solid rgb(var(--c-amber-200))",
                       borderRadius: "8px",
                       padding: "9px 12px",
                       fontSize: "12px",
-                      color: C.warn,
+                      color: "rgb(var(--c-amber-800))",
                       lineHeight: 1.55,
                     }}
                   >
@@ -512,10 +482,8 @@ export default function ProviderProfilePage() {
                 <div style={{ padding: "16px 18px" }}>
                   <div
                     style={{
-                      fontSize: "10px",
-                      fontWeight: 700,
-                      letterSpacing: "0.07em",
-                      textTransform: "uppercase",
+                      fontSize: "12px",
+                      fontWeight: 600,
                       color: C.muted,
                       marginBottom: "6px",
                     }}
@@ -523,7 +491,7 @@ export default function ProviderProfilePage() {
                     {t("public.provider.about", "About")}
                   </div>
                   <div
-                    style={{ fontSize: "13px", lineHeight: 1.7, color: C.text }}
+                    style={{ fontSize: "14px", lineHeight: 1.7, color: C.text }}
                   >
                     {provider.about ||
                       t(
@@ -548,10 +516,8 @@ export default function ProviderProfilePage() {
                       <div>
                         <div
                           style={{
-                            fontSize: "10px",
-                            fontWeight: 700,
-                            letterSpacing: "0.07em",
-                            textTransform: "uppercase",
+                            fontSize: "12px",
+                            fontWeight: 600,
                             color: C.muted,
                             marginBottom: "4px",
                           }}
@@ -562,8 +528,9 @@ export default function ProviderProfilePage() {
                           id="provider-admin-contact-title"
                           style={{
                             margin: 0,
-                            fontSize: "15px",
-                            fontWeight: 700,
+                            fontSize: "16px",
+                            fontWeight: 600,
+                            letterSpacing: "-0.01em",
                             color: C.text,
                           }}
                         >
@@ -575,7 +542,7 @@ export default function ProviderProfilePage() {
                         <p
                           style={{
                             margin: "4px 0 0",
-                            fontSize: "11.5px",
+                            fontSize: "12px",
                             lineHeight: 1.5,
                             color: C.muted,
                           }}
@@ -596,8 +563,8 @@ export default function ProviderProfilePage() {
                         <div
                           style={{
                             borderRadius: "10px",
-                            border: `1px solid ${C.border}`,
-                            background: C.light,
+                            border: "1px solid rgb(var(--paper-line))",
+                            background: "rgb(var(--paper-subtle))",
                             padding: "9px 12px",
                           }}
                         >
@@ -606,10 +573,8 @@ export default function ProviderProfilePage() {
                               display: "flex",
                               alignItems: "center",
                               gap: "5px",
-                              fontSize: "10px",
-                              fontWeight: 700,
-                              letterSpacing: "0.06em",
-                              textTransform: "uppercase",
+                              fontSize: "12px",
+                              fontWeight: 500,
                               color: C.muted,
                             }}
                           >
@@ -644,8 +609,8 @@ export default function ProviderProfilePage() {
                         <div
                           style={{
                             borderRadius: "10px",
-                            border: `1px solid ${C.border}`,
-                            background: C.light,
+                            border: "1px solid rgb(var(--paper-line))",
+                            background: "rgb(var(--paper-subtle))",
                             padding: "9px 12px",
                           }}
                         >
@@ -654,10 +619,8 @@ export default function ProviderProfilePage() {
                               display: "flex",
                               alignItems: "center",
                               gap: "5px",
-                              fontSize: "10px",
-                              fontWeight: 700,
-                              letterSpacing: "0.06em",
-                              textTransform: "uppercase",
+                              fontSize: "12px",
+                              fontWeight: 500,
                               color: C.muted,
                             }}
                           >
@@ -695,8 +658,8 @@ export default function ProviderProfilePage() {
                         <div
                           style={{
                             borderRadius: "10px",
-                            border: `1px solid ${C.border}`,
-                            background: C.light,
+                            border: "1px solid rgb(var(--paper-line))",
+                            background: "rgb(var(--paper-subtle))",
                             padding: "9px 12px",
                           }}
                         >
@@ -705,10 +668,8 @@ export default function ProviderProfilePage() {
                               display: "flex",
                               alignItems: "center",
                               gap: "5px",
-                              fontSize: "10px",
-                              fontWeight: 700,
-                              letterSpacing: "0.06em",
-                              textTransform: "uppercase",
+                              fontSize: "12px",
+                              fontWeight: 500,
                               color: C.muted,
                             }}
                           >
@@ -737,7 +698,7 @@ export default function ProviderProfilePage() {
                   <div
                     style={{ padding: "16px 18px", display: "grid", gap: "10px" }}
                   >
-                    <div style={{ fontSize: "13px", fontWeight: 700 }}>
+                    <div style={{ fontSize: "14px", fontWeight: 600 }}>
                       {t("public.provider.whyTitle", "Why book here?")}
                     </div>
                     <div
@@ -752,7 +713,7 @@ export default function ProviderProfilePage() {
                         "Every order is paid through Germany Assist. Review the service, message the provider with questions, and keep the conversation in one place.",
                       )}
                     </div>
-                    <div style={{ fontSize: "11px", color: C.muted }}>
+                    <div style={{ fontSize: "12px", color: C.muted }}>
                       {t(
                         "public.provider.pricesEur",
                         "Prices are shown in EUR (€).",
@@ -777,8 +738,9 @@ export default function ProviderProfilePage() {
                 <h2
                   style={{
                     margin: 0,
-                    fontSize: "17px",
-                    fontWeight: 700,
+                    fontSize: "18px",
+                    fontWeight: 600,
+                    letterSpacing: "-0.01em",
                     color: C.text,
                   }}
                 >
@@ -834,7 +796,8 @@ export default function ProviderProfilePage() {
                             height: "92px",
                             background: service.image
                               ? `url(${service.image}) center/cover`
-                              : "linear-gradient(120deg, rgb(var(--ink-900) / 0.10), rgba(160, 160, 160,0.16))",
+                              : "rgb(var(--paper-subtle))",
+                            borderBottom: "1px solid rgb(var(--paper-line))",
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center",
@@ -852,7 +815,7 @@ export default function ProviderProfilePage() {
                         >
                           <div
                             style={{
-                              fontSize: "12.5px",
+                              fontSize: "14px",
                               fontWeight: 600,
                               color: C.text,
                               lineHeight: 1.35,
@@ -865,11 +828,15 @@ export default function ProviderProfilePage() {
                               display: "flex",
                               alignItems: "center",
                               gap: "4px",
-                              fontSize: "11px",
+                              fontSize: "12px",
                               color: C.muted,
                             }}
                           >
-                            <Star size={11} color="rgb(var(--c-amber-600))" />
+                            <Star
+                              size={12}
+                              color="rgb(var(--c-amber-500))"
+                              aria-hidden="true"
+                            />
                             {service.rating
                               ? Number(service.rating).toFixed(1)
                               : t("public.provider.noRating", "No rating")}

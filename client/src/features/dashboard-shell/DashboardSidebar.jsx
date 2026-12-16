@@ -222,7 +222,7 @@ export default function DashboardSidebar({
         inert={closedHidden ? true : undefined}
         className={`fixed inset-y-0 left-0 z-50 flex w-[276px] max-w-[86vw] flex-col border-r border-ink-200 bg-white transition-transform duration-200 ease-out lg:sticky lg:top-0 lg:z-30 lg:h-screen lg:w-[272px] lg:max-w-none lg:shrink-0 lg:translate-x-0 lg:shadow-none ${
           mobileOpen
-            ? "visible translate-x-0 shadow-2xl"
+            ? "visible translate-x-0 shadow-lift"
             : closedHidden
               ? "invisible -translate-x-full lg:visible lg:shadow-none"
               : "-translate-x-full lg:shadow-none"
@@ -261,7 +261,7 @@ export default function DashboardSidebar({
             type="button"
             onClick={onClose}
             aria-label={t("client.sidebar.closeMenu")}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-ink-500 transition-colors hover:bg-paper-muted hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 lg:hidden"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-ink-300 bg-white text-ink-600 transition-colors hover:border-brand-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 lg:hidden"
           >
             <X size={18} aria-hidden="true" />
           </button>
@@ -301,7 +301,7 @@ export default function DashboardSidebar({
                           aria-current={active ? "page" : undefined}
                           className={`flex min-h-12 flex-1 items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink-900 ${
                             active
-                              ? "bg-ink-100 font-medium text-ink-950"
+                              ? "bg-brand-50 font-medium text-brand-800"
                               : "text-ink-600 hover:bg-paper-muted hover:text-ink-950"
                           }`}
                         >
@@ -311,7 +311,7 @@ export default function DashboardSidebar({
                               strokeWidth={1.75}
                               aria-hidden="true"
                               className={`shrink-0 ${
-                                active ? "text-ink-900" : "text-ink-500"
+                                active ? "text-brand-800" : "text-ink-500"
                               }`}
                             />
                           ) : (
@@ -325,7 +325,7 @@ export default function DashboardSidebar({
                                   ? t("provider.portal.verificationAction")
                                   : undefined
                               }
-                              className={`ms-auto inline-flex min-w-[18px] items-center justify-center rounded-full px-1.5 font-mono text-[12px] font-semibold leading-4 ${
+                              className={`ms-auto inline-flex min-w-[18px] items-center justify-center rounded-full px-1.5 text-xs font-semibold leading-4 tabular-nums ${
                                 item.badge === "verification"
                                   ? "bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200"
                                   : "bg-solid text-white"
@@ -353,7 +353,7 @@ export default function DashboardSidebar({
                               null,
                               { label: navItemLabel(item, t) },
                             )}
-                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-400 transition-colors hover:bg-paper-muted hover:text-ink-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-ink-300 bg-white text-ink-600 transition-colors hover:border-brand-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                           >
                             <ChevronRight
                               size={14}
@@ -378,7 +378,7 @@ export default function DashboardSidebar({
                                   aria-current={activeChild ? "page" : undefined}
                                   className={`flex min-h-11 items-center rounded-lg px-3 py-1.5 text-[13px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 ${
                                     activeChild
-                                      ? "bg-paper-muted font-medium text-ink-950"
+                                      ? "bg-brand-50 font-medium text-brand-800"
                                       : "text-ink-500 hover:bg-paper-muted hover:text-ink-950"
                                   }`}
                                 >

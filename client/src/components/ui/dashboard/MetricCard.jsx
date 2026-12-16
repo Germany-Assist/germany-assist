@@ -3,7 +3,7 @@ import React from "react";
 const TONES = {
   default: "border-paper-line bg-white text-ink-700",
   blue: "border-solid bg-solid text-white",
-  red: "border-red-200 bg-red-50 text-red-600",
+  red: "border-red-200 bg-red-50 text-red-700",
   yellow: "border-amber-200 bg-amber-50 text-amber-700",
   green: "border-emerald-200 bg-emerald-50 text-emerald-700",
 };
@@ -11,7 +11,6 @@ const TONES = {
 const MetricCard = ({
   title,
   amount,
-  // eslint-disable-next-line no-unused-vars
   icon: IconComponent,
   sub,
   variant = "default",
@@ -31,7 +30,7 @@ const MetricCard = ({
           </span>
         )}
       </div>
-      <p className="mt-5 text-[30px] font-medium leading-none tracking-[-0.03em] text-ink-950">
+      <p className="mt-5 text-[30px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-ink-950">
         {isCount ? amount : `${Number(amount).toLocaleString()}`}
       </p>
       {sub && (

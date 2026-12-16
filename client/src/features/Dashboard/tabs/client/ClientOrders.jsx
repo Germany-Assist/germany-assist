@@ -183,7 +183,7 @@ function ProviderLine({ order, t }) {
         </span>
       )}
       {providerName && order.relatedLabel && (
-        <span aria-hidden="true" className="text-ink-300">
+        <span aria-hidden="true" className="text-ink-500">
           ·
         </span>
       )}
@@ -366,7 +366,7 @@ function OrderRow({ order, t }) {
                   </span>
                 );
               })}
-            <span className="font-mono text-xs text-ink-500">
+            <span className="font-mono text-xs tabular-nums text-ink-500">
               {t("client.orders.orderNumber", { id: orderId })}
             </span>
           </div>
@@ -568,7 +568,7 @@ export default function ClientOrders() {
             disabled={loading}
             aria-label={t("client.common.refresh")}
             title={t("client.common.refresh")}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-paper-line bg-white text-ink-600 transition hover:border-ink-300 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-ink-300 bg-white text-ink-600 transition hover:border-brand-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <RefreshCw
               size={17}
@@ -609,7 +609,7 @@ export default function ClientOrders() {
             <div className="xl:col-span-2">
               <label
                 htmlFor="order-search"
-                className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink-500"
+                className="mb-1.5 block text-[13px] font-medium text-ink-700"
               >
                 {t("client.orders.searchLabel")}
               </label>
@@ -633,7 +633,7 @@ export default function ClientOrders() {
             <div>
               <label
                 htmlFor="order-status"
-                className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink-500"
+                className="mb-1.5 block text-[13px] font-medium text-ink-700"
               >
                 {t("client.orders.status")}
               </label>
@@ -665,7 +665,7 @@ export default function ClientOrders() {
             <div>
               <label
                 htmlFor="order-type"
-                className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink-500"
+                className="mb-1.5 block text-[13px] font-medium text-ink-700"
               >
                 {t("client.orders.serviceType")}
               </label>
@@ -690,7 +690,7 @@ export default function ClientOrders() {
                 "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-4 py-2.5 text-[13px] font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900",
                 disputed
                   ? "border-brand-700 bg-brand-50 text-brand-900"
-                  : "border-paper-line bg-white text-ink-700 hover:border-ink-300 hover:text-ink-950",
+                  : "border-ink-300 bg-white text-ink-700 hover:border-brand-600 hover:text-ink-950",
               )}
             >
               <AlertTriangle size={15} aria-hidden="true" />
@@ -763,7 +763,7 @@ export default function ClientOrders() {
                 >
                   {t(group.titleKey, group.titleFallback)}
                 </h2>
-                <span className="rounded-full border border-paper-line bg-white px-2 py-0.5 font-mono text-[11px] leading-4 text-ink-600">
+                <span className="rounded-full border border-paper-line bg-white px-2 py-0.5 text-xs font-semibold leading-4 tabular-nums text-ink-600">
                   {group.items.length}
                 </span>
                 {group.hintKey && (

@@ -411,13 +411,14 @@ const ServicesPage = () => {
             className="mt-4 scroll-mt-24 sm:mt-6"
             aria-busy={loading || isSearching}
           >
+            <h2 className="sr-only">{t("nav.services", "Services")}</h2>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p
                 ref={resultsStatusRef}
                 tabIndex={-1}
                 role="status"
                 aria-live="polite"
-                className="meta scroll-mt-24 focus:outline-none"
+                className="inline-flex scroll-mt-24 items-center rounded-full border border-blue-200 bg-accent-soft px-3 py-1 font-sans text-xs font-medium tracking-[0.01em] text-accent focus:outline-none dark:bg-blue-50 dark:text-blue-700"
               >
                 {resultLabel}
               </p>
@@ -425,7 +426,7 @@ const ServicesPage = () => {
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="inline-flex min-h-11 items-center justify-center rounded-full border border-paper-line bg-white px-4 text-sm text-ink-700 transition-colors hover:border-ink-300 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                  className="inline-flex min-h-11 items-center justify-center rounded-full border border-ink-300 bg-white px-4 text-sm text-ink-700 transition-colors hover:border-brand-600 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                 >
                   {t("public.services.clear", "Clear filters")}
                 </button>
@@ -442,7 +443,7 @@ const ServicesPage = () => {
                     <button
                       type="button"
                       onClick={chip.onRemove}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-paper-line bg-white px-3 text-sm text-ink-700 transition-colors hover:border-ink-300 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-ink-300 bg-white px-3 text-sm text-ink-700 transition-colors hover:border-brand-600 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                     >
                       <span>{chip.label}</span>
                       <X className="h-4 w-4" aria-hidden="true" />
@@ -482,7 +483,7 @@ const ServicesPage = () => {
                   <button
                     type="button"
                     onClick={() => setReloadKey((key) => key + 1)}
-                    className="btn-secondary mt-5 border-red-200 text-red-800 hover:border-red-300 hover:bg-red-100"
+                    className="btn-secondary mt-5 text-red-800 hover:border-brand-600 hover:bg-red-50"
                   >
                     <RefreshCw className="h-4 w-4" aria-hidden="true" />
                     {t("common.retry")}

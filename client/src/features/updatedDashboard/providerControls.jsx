@@ -25,7 +25,7 @@ export function FilterBar({
         gap: "10px",
         flexWrap: "wrap",
         padding: "12px 14px",
-        borderBottom: "1px solid rgb(var(--ink-900) / 0.10)",
+        borderBottom: "1px solid rgb(var(--paper-line))",
         ...style,
       }}
     >

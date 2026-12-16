@@ -11,8 +11,8 @@ const TermsCheckbox = ({ checked, onChange, error }) => {
     <div className="mb-4 mt-3">
       <label
         htmlFor={id}
-        className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 transition-colors hover:border-ink-300 ${
-          error ? "border-red-500 bg-red-50" : "border-paper-line"
+        className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 transition-colors hover:border-brand-600 ${
+          error ? "border-red-500 bg-red-50" : "border-ink-300 bg-white"
         }`}
       >
         <input
@@ -29,7 +29,7 @@ const TermsCheckbox = ({ checked, onChange, error }) => {
           className={`mt-0.5 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ink-900 peer-focus-visible:ring-offset-2 ${
             checked
               ? "border-solid bg-solid text-white"
-              : "border-ink-400 bg-white"
+              : "border-ink-300 bg-white"
           }`}
         >
           {checked && (
@@ -49,12 +49,12 @@ const TermsCheckbox = ({ checked, onChange, error }) => {
             </svg>
           )}
         </span>
-        <span className="text-[13px] leading-relaxed text-ink-500">
+        <span className="text-sm leading-relaxed text-ink-600">
           {t("auth.terms.agreePrefix")}{" "}
           <Link
             to="/legal/terms"
             onClick={(event) => event.stopPropagation()}
-            className="font-medium text-ink-950 underline underline-offset-2 hover:text-ink-600"
+            className="font-medium text-brand-800 underline underline-offset-2 hover:text-brand-900"
           >
             {t("auth.terms.termsLabel")}
           </Link>{" "}
@@ -62,7 +62,7 @@ const TermsCheckbox = ({ checked, onChange, error }) => {
           <Link
             to="/legal/privacy"
             onClick={(event) => event.stopPropagation()}
-            className="font-medium text-ink-950 underline underline-offset-2 hover:text-ink-600"
+            className="font-medium text-brand-800 underline underline-offset-2 hover:text-brand-900"
           >
             {t("auth.terms.privacyLabel")}
           </Link>

@@ -204,7 +204,7 @@ test.describe("language and theme consistency", () => {
       await page.evaluate(
         () => getComputedStyle(document.body).backgroundColor,
       ),
-    ).toBe("rgb(244, 247, 245)");
+    ).toBe("rgb(220, 230, 215)");
 
     await page
       .getByRole("button", { name: /switch to dark mode/i })

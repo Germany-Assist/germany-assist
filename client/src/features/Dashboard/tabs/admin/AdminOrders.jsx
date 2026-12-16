@@ -130,7 +130,7 @@ export default function AdminOrders() {
           <div>
             <label
               htmlFor="admin-order-status"
-              className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink-500"
+              className="mb-1.5 block text-[13px] font-medium text-ink-700"
             >
               {t("admin.common.status")}
             </label>
@@ -151,7 +151,7 @@ export default function AdminOrders() {
           <div>
             <label
               htmlFor="admin-order-type"
-              className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink-500"
+              className="mb-1.5 block text-[13px] font-medium text-ink-700"
             >
               {t("admin.orders.type")}
             </label>
@@ -174,8 +174,8 @@ export default function AdminOrders() {
               }
               className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border px-4 text-xs font-semibold transition ${
                 filters.onlyDisputed
-                  ? "border-red-500 bg-red-500 text-white"
-                  : "border-paper-line bg-white text-ink-600 hover:border-red-300"
+                  ? "border-red-600 bg-red-600 text-white"
+                  : "border-ink-300 bg-white text-ink-700 hover:border-red-600 hover:text-ink-950"
               }`}
             >
               <AlertTriangle size={14} aria-hidden="true" />
@@ -214,7 +214,7 @@ export default function AdminOrders() {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-paper-line bg-paper-subtle font-mono text-[10px] uppercase tracking-wide text-ink-500">
+                <tr className="border-b border-paper-line bg-paper-subtle text-xs font-semibold text-ink-500">
                   <th className="px-4 py-3">{t("admin.orders.table.order")}</th>
                   <th className="px-4 py-3">{t("admin.orders.table.service")}</th>
                   <th className="px-4 py-3">{t("admin.orders.table.buyer")}</th>
@@ -256,7 +256,7 @@ export default function AdminOrders() {
                         {order.client?.email || ""}
                       </div>
                     </td>
-                    <td className="px-4 py-3 font-semibold text-ink-950">
+                    <td className="px-4 py-3 font-semibold tabular-nums text-ink-950">
                       {formatMoney(order.amount, order.currency)}
                     </td>
                     <td className="px-4 py-3">
@@ -297,7 +297,7 @@ export default function AdminOrders() {
                             to={`/admin/service/${order.serviceId}`}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-paper-line bg-white px-3 text-xs font-medium text-ink-700 hover:border-ink-300"
+                            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-ink-300 bg-white px-3 text-xs font-medium text-ink-700 hover:border-brand-600 hover:text-ink-950"
                           >
                             <ExternalLink size={12} aria-hidden="true" />
                             {t("admin.orders.viewService")}
@@ -308,7 +308,7 @@ export default function AdminOrders() {
                             to={`/timeline/${order.relatedId}`}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-paper-line bg-white px-3 text-xs font-medium text-ink-700 hover:border-ink-300"
+                            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-ink-300 bg-white px-3 text-xs font-medium text-ink-700 hover:border-brand-600 hover:text-ink-950"
                           >
                             <History size={12} aria-hidden="true" />
                             {t("admin.orders.viewTimeline")}

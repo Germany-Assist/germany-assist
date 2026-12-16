@@ -98,7 +98,7 @@ const NavigationBar = () => {
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-50 w-full border-b border-ink-200 bg-white/90 backdrop-blur-xl"
+      className="sticky top-0 z-50 w-full border-b border-ink-200 bg-white"
     >
       <a
         href="#main-content"
@@ -129,7 +129,7 @@ const NavigationBar = () => {
               aria-current={isActivePath("/jobs") ? "page" : undefined}
             >
               {t("nav.jobs")}
-              <span className="ms-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-500">
+              <span className="ms-2 font-sans text-xs font-medium text-ink-500">
                 {t("public.nav.soon", "Soon")}
               </span>
             </Link>
@@ -173,7 +173,7 @@ const NavigationBar = () => {
                 ? t("public.nav.closeMenu", "Close navigation menu")
                 : t("public.nav.openMenu", "Open navigation menu")
             }
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-paper-line text-ink-700 transition-colors hover:border-ink-300 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 xl:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-ink-300 bg-white text-ink-700 transition-colors hover:border-brand-600 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 xl:hidden"
           >
             {menuOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -211,7 +211,7 @@ const NavigationBar = () => {
                 className={`${getLinkStyles("/jobs")} w-full justify-between rounded-none border-b border-ink-200/70 px-1`}
               >
                 {t("nav.jobs")}
-                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-500">
+                <span className="font-sans text-xs font-medium text-ink-500">
                   {t("public.nav.soon", "Soon")}
                 </span>
               </Link>

@@ -55,14 +55,14 @@ export default function EventCard({ event, onRegister, showRegister = true }) {
           </div>
         )}
         <div className="absolute left-3 top-3 flex flex-wrap gap-2">
-          <span className="rounded-full border border-paper-line bg-white/95 px-2.5 py-1 font-mono text-[12px] uppercase tracking-[0.1em] text-ink-700 backdrop-blur">
+          <span className="rounded-full border border-amber-200 bg-accent-warm-soft px-2.5 py-1 text-xs font-semibold text-accent-warm">
             {t("public.events.free", "Free")}
           </span>
           <span
-            className={`rounded-full border px-2.5 py-1 font-mono text-[12px] uppercase tracking-[0.1em] backdrop-blur ${
+            className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${
               liveSoon
                 ? "border-red-200 bg-red-50 text-red-700"
-                : "border-paper-line bg-white/95 text-ink-500"
+                : "border-paper-line bg-white text-ink-500"
             }`}
           >
             {liveSoon
@@ -87,7 +87,7 @@ export default function EventCard({ event, onRegister, showRegister = true }) {
           {event.description}
         </p>
 
-        <dl className="mt-4 space-y-1.5 font-mono text-[12px] text-ink-500">
+        <dl className="mt-4 space-y-1.5 text-xs text-ink-500">
           <div className="flex items-center gap-2">
             <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <dt className="sr-only">{t("public.events.date", "Date")}</dt>
@@ -137,7 +137,7 @@ export default function EventCard({ event, onRegister, showRegister = true }) {
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
           <Link
             to={`/events/${event.id}`}
-            className="inline-flex min-h-11 items-center justify-center rounded-full border border-paper-line bg-white px-4 text-[13px] font-medium text-ink-700 transition-colors hover:border-ink-300 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-ink-300 bg-white px-4 text-[13px] font-medium text-ink-700 transition-colors hover:border-brand-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
           >
             {t("public.events.details", "Details")}
           </Link>
@@ -163,7 +163,7 @@ export default function EventCard({ event, onRegister, showRegister = true }) {
                 "Add to calendar",
               )}
               title={t("public.events.addToCalendar", "Add to calendar")}
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-paper-line bg-white text-ink-700 transition-colors hover:border-ink-300 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-ink-300 bg-white text-ink-700 transition-colors hover:border-brand-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
             >
               <CalendarPlus className="h-4 w-4" aria-hidden="true" />
             </a>

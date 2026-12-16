@@ -349,7 +349,7 @@ export default function ClientOrderDetail() {
         <ModalPortal>
         <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain p-4">
           <div
-            className="absolute inset-0 bg-ink-950/60 backdrop-blur-sm"
+            className="absolute inset-0 bg-ink-950/60"
             onClick={() => !confirming && setConfirmOpen(false)}
             aria-hidden="true"
           />
@@ -359,7 +359,7 @@ export default function ClientOrderDetail() {
             aria-modal="true"
             aria-labelledby="confirm-delivery-title"
             tabIndex={-1}
-            className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl bg-white p-6 shadow-2xl outline-none"
+            className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-paper-line bg-white p-6 shadow-lift outline-none"
           >
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
               <CheckCircle2 size={24} aria-hidden="true" />
@@ -453,7 +453,7 @@ export default function ClientOrderDetail() {
               </Badge>
               {openDispute && <Badge tone="red">{t("home.disputed")}</Badge>}
             </div>
-            <h2 className="mt-3 text-2xl font-bold tracking-tight text-ink-950">
+            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-ink-950">
               {order.serviceTitle || t("client.orders.serviceOrder")}
             </h2>
             <p className="mt-1 text-sm text-ink-500">
@@ -462,16 +462,16 @@ export default function ClientOrderDetail() {
               })}
             </p>
           </div>
-          <div className="shrink-0 rounded-2xl bg-ink-50 px-5 py-4 text-left sm:text-right">
-            <p className="text-xs font-semibold uppercase tracking-wide text-ink-500">
+          <div className="shrink-0 rounded-2xl border border-paper-line bg-paper-subtle px-5 py-4 text-left sm:text-right">
+            <p className="text-xs font-semibold text-ink-500">
               {t("client.table.amount")}
             </p>
-            <p className="mt-1 text-2xl font-bold text-ink-950">
+            <p className="mt-1 text-2xl font-semibold tabular-nums text-ink-950">
               {formatMoney(order.amount, order.currency)}
             </p>
           </div>
         </div>
-        <div className="flex flex-wrap gap-2 border-t border-ink-100 p-4">
+        <div className="flex flex-wrap gap-2 border-t border-paper-line p-4">
           {order.serviceType === "timeline" && order.relatedId && (
             <Link
               to={`/timeline/${order.relatedId}`}
@@ -513,7 +513,7 @@ export default function ClientOrderDetail() {
               <p className="m-0 text-[13.5px] font-semibold text-ink-950">
                 {sessionCountLabel(schedule.sessionCount, t)}
               </p>
-              <p className="m-0 font-mono text-[11px] text-ink-600">
+              <p className="m-0 font-mono text-xs text-ink-600">
                 {t("service.schedule.hoursTotal", {
                   hours: formatHours(schedule.totalMinutes),
                 })}
@@ -781,7 +781,7 @@ export default function ClientOrderDetail() {
             hasDispute ? (
               <Link
                 to={`/dashboard/disputes?order=${encodeURIComponent(order.orderId)}`}
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-rose-200 px-4 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-rose-600 bg-white px-4 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
               >
                 <Scale size={16} aria-hidden="true" />
                 {t("client.common.disputeCentre")}
@@ -853,7 +853,7 @@ export default function ClientOrderDetail() {
               )}
             </div>
           ) : canDispute ? (
-            <div className="flex flex-col gap-3 rounded-xl border border-ink-200 bg-ink-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 rounded-xl border border-paper-line bg-paper-subtle p-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-ink-600">
                 {t("client.orderDetail.noDispute")}
               </p>
@@ -883,7 +883,7 @@ export default function ClientOrderDetail() {
 function Detail({ label, value, icon: Icon }) {
   return (
     <div>
-      <dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">
+      <dt className="text-xs font-semibold text-ink-500">
         {label}
       </dt>
       <dd className="mt-1 flex items-center gap-2 text-sm font-medium text-ink-900">
@@ -903,13 +903,13 @@ function PersonCard({ title, person, icon }) {
     person.email ||
     t("client.orderDetail.unknown");
   return (
-    <div className="rounded-xl border border-ink-200 p-3">
+    <div className="rounded-xl border border-paper-line p-3">
       <div className="flex items-start gap-3">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ink-100 text-ink-500">
           <Icon size={18} aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-500">
+          <p className="text-xs font-semibold text-ink-500">
             {title}
           </p>
           <p className="truncate text-sm font-semibold text-ink-950">{name}</p>

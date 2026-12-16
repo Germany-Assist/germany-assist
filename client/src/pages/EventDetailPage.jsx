@@ -121,7 +121,7 @@ export default function EventDetailPage() {
               <button
                 type="button"
                 onClick={load}
-                className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-red-800 ring-1 ring-red-200 hover:bg-red-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+                className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-ink-300 bg-white px-4 text-sm font-semibold text-red-800 hover:border-brand-600 hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
               >
                 <RefreshCw className="h-4 w-4" aria-hidden="true" />
                 {t("common.retry")}
@@ -140,19 +140,19 @@ export default function EventDetailPage() {
                   {t("public.events.backToEvents", "Back to events")}
                 </Link>
                 <div className="mt-5 flex flex-wrap items-center gap-2">
-                  <span className="rounded-full border border-paper-line bg-white px-3 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-700">
+                  <span className="rounded-full border border-amber-200 bg-accent-warm-soft px-3 py-1 font-sans text-xs font-semibold text-accent-warm">
                     {t("public.events.free", "Free")}
                   </span>
                   {recordingAvailable ? (
-                    <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-emerald-800">
+                    <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-sans text-xs font-semibold text-emerald-800">
                       {t("public.events.recordingAvailable", "Recording available")}
                     </span>
                   ) : liveSoon ? (
-                    <span className="rounded-full border border-red-200 bg-red-50 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-red-700">
+                    <span className="rounded-full border border-red-200 bg-red-50 px-3 py-1 font-sans text-xs font-semibold text-red-700">
                       {t("public.events.liveSoon", "Live soon")}
                     </span>
                   ) : (
-                    <span className="rounded-full border border-paper-line bg-white px-3 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-500">
+                    <span className="rounded-full border border-paper-line bg-white px-3 py-1 font-sans text-xs font-semibold text-ink-500">
                       {t("public.events.upcomingBadge", "Upcoming")}
                     </span>
                   )}
@@ -161,7 +161,7 @@ export default function EventDetailPage() {
                   <h1 className="display-lg max-w-[22ch]">{event.title}</h1>
                   <ShareEventButton event={event} label={t("public.events.share", "Share event")} />
                 </div>
-                <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3 font-mono text-[12px] text-ink-600">
+                <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3 font-sans text-[13px] tabular-nums text-ink-600">
                   <div className="flex items-center gap-2">
                     <Calendar className="h-4 w-4" aria-hidden="true" />
                     <dt className="sr-only">{t("public.events.date", "Date")}</dt>
@@ -263,7 +263,7 @@ export default function EventDetailPage() {
                           hostName
                         )}
                         {event.host?.isVerified && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-800">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-800">
                             <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                             {t("public.events.verifiedHost", "Verified host")}
                           </span>
@@ -290,7 +290,7 @@ export default function EventDetailPage() {
                     <span className="text-[15px] font-semibold text-ink-950">
                       {t("public.events.free", "Free")}
                     </span>
-                    <span className="font-mono text-[11px] text-ink-500">
+                    <span className="font-sans text-[12px] tabular-nums text-ink-500">
                       {eventDateLabel(event)}
                     </span>
                   </div>
@@ -317,7 +317,7 @@ export default function EventDetailPage() {
                       <dt className="text-ink-500">
                         {t("public.events.registeredCount", "Registered")}
                       </dt>
-                      <dd className="font-mono text-ink-700">
+                      <dd className="font-sans font-medium tabular-nums text-ink-700">
                         {registered} / {capacity}
                       </dd>
                     </div>
@@ -360,7 +360,7 @@ export default function EventDetailPage() {
                     <a
                       href={eventCalendarUrl(event.id)}
                       download
-                      className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-paper-line bg-white px-4 text-[13px] font-medium text-ink-700 transition-colors hover:border-ink-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                      className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-ink-300 bg-white px-4 text-[13px] font-medium text-ink-700 transition-colors hover:border-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                     >
                       <CalendarPlus className="h-4 w-4" aria-hidden="true" />
                       {t("public.events.addToCalendar", "Add to calendar")}

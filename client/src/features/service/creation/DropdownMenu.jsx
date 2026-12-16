@@ -60,9 +60,9 @@ const DropdownMenu = ({
         disabled={disabled}
         onClick={() => setIsOpen(!isOpen)}
         className={`flex min-h-11 w-full items-center justify-between rounded-lg border bg-white px-3.5 text-[14px] font-medium transition-colors
- ${isOpen ? "border-ink-900 ring-1 ring-ink-900" : "border-paper-line"}
+ ${isOpen ? "border-ink-900 ring-1 ring-ink-900" : "border-ink-300"}
  text-ink-950 
- ${!disabled && "hover:border-ink-300"}
+ ${!disabled && "hover:border-brand-600"}
  `}
       >
         <span className="truncate pr-2">
@@ -119,8 +119,11 @@ const DropdownMenu = ({
           </div>
 
           {showScrollIndicator && (
-            <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-white to-transparent flex items-end justify-center pb-1">
-              <ArrowDown size={14} className="text-ink-900 animate-bounce" />
+            <div className="pointer-events-none absolute bottom-0 left-0 right-0 flex h-10 items-end justify-center pb-1">
+              <ArrowDown
+                size={14}
+                className="rounded-full bg-white text-ink-900"
+              />
             </div>
           )}
         </div>

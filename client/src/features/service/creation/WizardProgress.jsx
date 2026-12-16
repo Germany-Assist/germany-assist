@@ -30,12 +30,12 @@ const WizardProgress = ({ currentStep }) => {
               className="flex min-w-0 flex-1 items-center gap-2.5"
             >
               <span
-                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border font-mono text-[12px] transition-colors ${
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border font-sans text-[12px] font-semibold tabular-nums transition-colors ${
                   isDone
                     ? "border-solid bg-solid text-white"
                     : isCurrent
                       ? "border-ink-900 bg-white text-ink-950"
-                      : "border-paper-line bg-white text-ink-400"
+                      : "border-ink-300 bg-white text-ink-500"
                 }`}
                 aria-current={isCurrent ? "step" : undefined}
               >
@@ -55,7 +55,7 @@ const WizardProgress = ({ currentStep }) => {
                     ? "font-medium text-ink-950"
                     : isDone
                       ? "text-ink-700"
-                      : "text-ink-400"
+                      : "text-ink-500"
                 }`}
               >
                 {label}

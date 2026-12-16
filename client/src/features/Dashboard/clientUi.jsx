@@ -10,13 +10,13 @@ const BUTTON_VARIANTS = {
   primary:
     "bg-solid text-white border border-solid hover:bg-solid-strong hover:border-solid-strong",
   secondary:
-    "border border-paper-line bg-white text-ink-700 hover:border-ink-300 hover:text-ink-950",
+    "border border-ink-300 bg-white text-ink-700 hover:border-brand-600 hover:text-ink-950",
   ghost:
     "bg-transparent text-ink-600 border border-transparent hover:bg-ink-100 hover:text-ink-950",
   danger:
     "bg-rose-600 text-white border border-rose-600 hover:bg-rose-700 hover:border-rose-700",
   "danger-outline":
-    "border border-rose-200 bg-white text-rose-700 hover:border-rose-300 hover:bg-rose-50",
+    "border border-rose-600 bg-white text-rose-700 hover:border-rose-700 hover:bg-rose-50",
 };
 
 export function buttonClasses(variant = "primary", extra = "") {
@@ -73,7 +73,7 @@ export function PageHeader({ title, description, actions }) {
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0 flex-1">
-        <h1 className="text-2xl font-medium tracking-[-0.02em] text-ink-950 sm:text-3xl">
+        <h1 className="text-2xl font-semibold tracking-[-0.02em] text-ink-950 sm:text-3xl">
           {title}
         </h1>
         {description && (
@@ -111,7 +111,7 @@ export function CardHeader({ title, description, actions, className = "" }) {
       )}
     >
       <div className="min-w-0">
-        <h2 className="text-[14px] font-medium text-ink-950">{title}</h2>
+        <h2 className="text-[14px] font-semibold text-ink-950">{title}</h2>
         {description && (
           <p className="mt-0.5 text-[12.5px] text-ink-500">{description}</p>
         )}
@@ -127,14 +127,14 @@ const TONES = {
   amber: "border-amber-200 bg-amber-50 text-amber-800",
   red: "border-rose-200 bg-rose-50 text-rose-700",
   slate: "border-paper-line bg-paper-subtle text-ink-600",
-  indigo: "border-indigo-200 bg-indigo-50 text-indigo-700",
+  indigo: "border-blue-200 bg-blue-50 text-blue-700",
 };
 
 export function Badge({ tone = "slate", children, className = "" }) {
   return (
     <span
       className={cx(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[12px] uppercase tracking-[0.05em]",
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold",
         TONES[tone] || TONES.slate,
         className,
       )}
@@ -292,7 +292,7 @@ export function DisputeResponseAttachments({ attachments }) {
               <img
                 src={attachment.url}
                 alt={label}
-                className="h-20 w-20 rounded-lg border border-ink-200 object-cover"
+                className="h-20 w-20 rounded-lg border border-paper-line object-cover"
               />
             </a>
           );
@@ -303,7 +303,7 @@ export function DisputeResponseAttachments({ attachments }) {
             href={attachment.url || undefined}
             target="_blank"
             rel="noreferrer noopener"
-            className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-ink-200 bg-ink-50 px-2.5 py-1.5 text-xs text-ink-600 hover:text-ink-900"
+            className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-ink-300 bg-white px-2.5 py-1.5 text-xs text-ink-600 hover:border-brand-600 hover:text-ink-900"
           >
             <FileText size={13} className="shrink-0" aria-hidden="true" />
             <span className="max-w-[200px] truncate">{label}</span>
@@ -338,7 +338,7 @@ export function StatCard({
     green: "bg-emerald-50 text-emerald-700",
     amber: "bg-amber-50 text-amber-700",
     red: "bg-rose-50 text-rose-700",
-    indigo: "bg-indigo-50 text-indigo-700",
+    indigo: "bg-blue-50 text-blue-700",
   };
   const content = (
     <>
@@ -358,7 +358,7 @@ export function StatCard({
       {loading ? (
         <div className="mt-3 h-8 w-20 animate-pulse rounded-lg bg-ink-100" />
       ) : (
-        <p className="mt-2 text-[30px] font-medium leading-none tracking-[-0.03em] text-ink-950">
+        <p className="mt-2 text-[30px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-ink-950">
           {value}
         </p>
       )}
@@ -393,7 +393,7 @@ export function EmptyState({ icon = Inbox, title, description, action }) {
       <span className="flex h-12 w-12 items-center justify-center rounded-full border border-paper-line bg-white text-ink-500">
         <Icon size={26} aria-hidden="true" />
       </span>
-      <h2 className="mt-4 text-[15px] font-medium text-ink-950">{heading}</h2>
+      <h2 className="mt-4 text-[15px] font-semibold text-ink-950">{heading}</h2>
       {description && (
         <p className="mt-1.5 max-w-md text-[13px] leading-relaxed text-ink-500">
           {description}
@@ -537,7 +537,7 @@ export function Field({
 }
 
 export const inputClasses =
-  "block min-h-11 w-full rounded-lg border border-paper-line bg-white px-3.5 py-2.5 text-[14px] text-ink-950 placeholder:text-ink-400 focus:border-brand-700 focus:outline-none focus:ring-1 focus:ring-brand-700 disabled:bg-ink-50 disabled:text-ink-500";
+  "block min-h-11 w-full rounded-lg border border-ink-300 bg-white px-3.5 py-2.5 text-[14px] text-ink-950 placeholder:text-ink-400 focus:border-brand-700 focus:outline-none focus:ring-1 focus:ring-brand-700 disabled:bg-ink-50 disabled:text-ink-500";
 
 export function Input({ className = "", ...props }) {
   return <input className={cx(inputClasses, className)} {...props} />;
@@ -611,7 +611,7 @@ export function Pagination({ page = 1, totalPages = 1, onChange, label }) {
   return (
     <nav
       aria-label={label ?? t("client.ui.pagination")}
-      className="flex flex-wrap items-center justify-between gap-3 border-t border-ink-100 px-5 py-4"
+      className="flex flex-wrap items-center justify-between gap-3 border-t border-paper-line px-5 py-4"
     >
       <p className="text-sm text-ink-500">
         {t("client.ui.pageOf", null, { page, total: totalPages })}

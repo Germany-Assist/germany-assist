@@ -79,7 +79,7 @@ export default function EventsPage() {
           <div className="mx-auto max-w-[1240px]">
             <p className="eyebrow">
               {t("nav.events")}
-              <span className="text-ink-300" aria-hidden="true">
+              <span className="text-ink-400" aria-hidden="true">
                 /
               </span>
               <span className="text-ink-500">
@@ -123,7 +123,7 @@ export default function EventsPage() {
               <div>
                 <h2
                   id="events-list-title"
-                  className="font-display text-3xl leading-none tracking-[-0.01em] text-ink-950"
+                  className="font-sans text-2xl font-semibold leading-tight tracking-[-0.01em] text-ink-950"
                 >
                   {tab === "past"
                     ? t("public.events.pastSessions", "Past sessions")
@@ -131,7 +131,7 @@ export default function EventsPage() {
                 </h2>
                 <p
                   aria-live="polite"
-                  className="mt-2 font-mono text-[11px] uppercase tracking-[0.1em] text-ink-500"
+                  className="mt-2 inline-flex items-center rounded-full border border-blue-200 bg-accent-soft px-3 py-1 font-sans text-xs font-medium text-accent dark:bg-blue-50 dark:text-blue-700"
                 >
                   {tab === "past"
                     ? t("public.events.pastCount", "{count} recorded session(s)", {
@@ -159,11 +159,11 @@ export default function EventsPage() {
                       className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-[13px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 ${
                         active
                           ? "border-solid bg-solid text-on-solid"
-                          : "border-paper-line bg-white text-ink-700 hover:border-ink-300"
+                          : "border-ink-300 bg-white text-ink-700 hover:border-brand-600"
                       }`}
                     >
                       {t(item.labelKey, item.fallback)}
-                      <span className="font-mono text-[11px] opacity-80">
+                      <span className="font-sans text-[12px] tabular-nums opacity-80">
                         {count}
                       </span>
                     </button>
@@ -190,14 +190,14 @@ export default function EventsPage() {
                     "public.events.searchPlaceholder",
                     "Search sessions by title or topic",
                   )}
-                  className="min-h-11 w-full rounded-full border border-paper-line bg-white pl-10 pr-4 text-[13px] text-ink-950 placeholder:text-ink-400 focus:border-ink-400 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                  className="min-h-11 w-full rounded-full border border-ink-300 bg-white pl-10 pr-4 text-[13px] text-ink-950 placeholder:text-ink-400 focus:border-ink-400 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                 />
               </div>
               <button
                 type="button"
                 onClick={load}
                 disabled={loading}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-paper-line bg-white px-4 text-[13px] font-medium text-ink-700 transition-colors hover:border-ink-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:opacity-50"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-ink-300 bg-white px-4 text-[13px] font-medium text-ink-700 transition-colors hover:border-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:opacity-50"
               >
                 <RefreshCw
                   className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
@@ -218,7 +218,7 @@ export default function EventsPage() {
                   {Array.from({ length: 3 }).map((_, index) => (
                     <div
                       key={index}
-                      className="h-[320px] animate-pulse overflow-hidden rounded-2xl border border-ink-200 bg-white motion-reduce:animate-none"
+                      className="h-[320px] animate-pulse overflow-hidden rounded-2xl border border-paper-line bg-white motion-reduce:animate-none"
                     >
                       <div className="h-32 bg-ink-200" />
                       <div className="space-y-3 p-5">
@@ -244,7 +244,7 @@ export default function EventsPage() {
                 <button
                   type="button"
                   onClick={load}
-                  className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-red-800 shadow-sm ring-1 ring-red-200 transition-colors hover:bg-red-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+                  className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl border border-ink-300 bg-white px-4 text-sm font-semibold text-red-800 transition-colors hover:border-brand-600 hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                 >
                   <RefreshCw className="h-4 w-4" aria-hidden="true" />
                   {t("common.retry")}

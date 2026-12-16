@@ -105,7 +105,7 @@ export default function ClientServicesSection() {
           >
             {t("public.clientServices.title", "Your current services")}
           </h1>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-500">
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-600">
             {t(
               "public.clientServices.subtitle",
               "Courses and packages you have booked. Open one to follow its progress.",
@@ -141,7 +141,7 @@ export default function ClientServicesSection() {
             <button
               type="button"
               onClick={load}
-              className="btn-secondary min-h-11 shrink-0 border-red-200 text-red-800 hover:border-red-300 hover:bg-red-100"
+              className="btn-secondary min-h-11 shrink-0 border-red-500 text-red-800 hover:border-red-700 hover:bg-red-100"
             >
               <RefreshCw className="h-4 w-4" aria-hidden="true" />
               {t("common.retry")}
@@ -188,7 +188,7 @@ export default function ClientServicesSection() {
                     "Open {title} order",
                     { title },
                   )}
-                  className="group flex min-h-[116px] items-start gap-3 rounded-2xl border border-paper-line bg-white p-4 transition-colors hover:border-brand-300 hover:bg-paper-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                  className="group flex min-h-[116px] items-start gap-3 rounded-2xl border border-paper-line bg-white p-4 transition-colors hover:border-brand-600 hover:bg-paper-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                 >
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-paper-line bg-paper-subtle text-brand-800">
                     <Package
@@ -203,7 +203,7 @@ export default function ClientServicesSection() {
                     </span>
                     <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.1em] ${status.tone}`}
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-semibold ${status.tone}`}
                       >
                         <span
                           className="h-1.5 w-1.5 rounded-full bg-current"
@@ -211,14 +211,14 @@ export default function ClientServicesSection() {
                         />
                         {t(status.key, status.fallback)}
                       </span>
-                      <span className="font-mono text-[10.5px] text-ink-500">
+                      <span className="text-xs font-medium text-ink-500 tabular-nums">
                         {formatPrice(
                           order.amount,
                           t("public.discover.free", "Free"),
                         )}
                       </span>
                       {order.createdAt && (
-                        <span className="font-mono text-[10.5px] text-ink-500">
+                        <span className="text-xs text-ink-500 tabular-nums">
                           {t(
                             "public.clientServices.booked",
                             "Booked {date}",
@@ -234,7 +234,7 @@ export default function ClientServicesSection() {
                           return (
                             <span
                               key={deadline.kind}
-                              className={`inline-flex items-center gap-1 font-mono text-[10px] ${
+                              className={`inline-flex items-center gap-1 text-xs tabular-nums ${
                                 state === "overdue"
                                   ? "font-semibold text-rose-700"
                                   : state === "soon"
@@ -253,7 +253,7 @@ export default function ClientServicesSection() {
                     )}
                   </span>
                   <ArrowUpRight
-                    className="h-4 w-4 shrink-0 text-ink-300 transition-colors group-hover:text-ink-900"
+                    className="h-4 w-4 shrink-0 text-ink-400 transition-colors group-hover:text-ink-900"
                     aria-hidden="true"
                   />
                 </Link>

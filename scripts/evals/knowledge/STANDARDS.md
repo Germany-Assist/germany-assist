@@ -14,9 +14,9 @@
 
 ## Summary
 
-- Active standards: **32** (28 automated, 4 manual)
-- Captured lessons: **74** (0 awaiting triage)
-- Session notes: **87**
+- Active standards: **33** (29 automated, 4 manual)
+- Captured lessons: **75** (0 awaiting triage)
+- Session notes: **90**
 
 ## Active standards
 
@@ -189,6 +189,14 @@
 - **Enforced by:** manual review — Walk the affected routes in EN/DE/AR, light/dark, 1440/390/320 widths and keyboard navigation, then record the result in the delivery summary.
 - **Why:** The site-design playbook and design ADRs make these durable commitments; automated audits cover provider/guest slices, so other UI changes need this manual pass.
 - **Evidence:** adr:design/design-adr-guest-homepage.md 2026-12-16, adr:design/design-adr-provider-portal.md 2026-12-16
+
+#### `light-mode-surface-and-type-contract` — Light mode keeps sage surfaces, accessible borders and the Instrument type contract
+
+- **Statement:** Light mode uses sage paper (#DCE6D7), chalk white (#FBFCF6), paper-line structural borders >= 2.5:1 and ink-300 control borders >= 3:1; Instrument Sans is the UI face, Instrument Serif never renders below 28px, Geist Mono is reserved for data at 12px+, no UI text is below 11px, the header is solid, and dark token values stay frozen.
+- **Severity:** error
+- **Enforced by:** automated check `light-mode-contract`
+- **Why:** The light-mode design ADR found collapsed near-white surfaces, invisible 1.5:1 control borders, 24-45% mono micro-labels and 189 sub-11px text classes. A source contract plus rendered Playwright audit (client/e2e/light-mode.spec.js) keep the palette, tokens, type floor and dark freeze from regressing.
+- **Evidence:** changelog:light-mode-sage-surfaces-instrument-type 2026-12-16, adr:design/0001-light-mode-surface-palette-and-typography.md 2026-12-16
 
 ### i18n
 
@@ -380,6 +388,10 @@
 
 ### accessibility
 
+- [linked] → `light-mode-surface-and-type-contract` **change-light-mode-sage-surfaces-instrument-type** — Light mode now uses sage paper, chalk cards and a unified Instrument type system
+  - The light theme has a clearer surface hierarchy, readable borders and stronger contrast across public pages and all dashboards, while dark mode stays unchanged.
+  - The page canvas is now deep sage (#DCE6D7) with chalk cards (#FBFCF6), darker section bands (#CBDAC8) and visible paper-line structural borders; unfilled controls use ink-300 borders at 3:1 or better and placeholder…
+  - Instrument Sans replaces Inter for UI and body copy, Instrument Serif is limited to display headings at 28px or larger, and Geist Mono is reserved for genuine data such as IDs and timestamps. Uppercase tracked…
 - [captured] **change-modal-viewport-scroll-fix** — Dashboard dialogs stay on screen and scroll to their actions
   - Long dialogs such as Create event no longer get clipped at the top of the page. Every dialog now anchors to the viewport and scrolls its own content so fields and action buttons stay reachable on desktop and mobile.
   - Create event and Edit event in My Events now show the full dialog within the screen and scroll to Publish event and Save.
@@ -393,12 +405,12 @@
   - provider-team-access-boundaries — owner vs rep boundaries; only owners manage organisation setup, team, payout details and 2FA; reps never see setup tasks they cannot complete.
   - platform-changelog-required, evals-run-before-deploy, eval-knowledge-evolves — changelog entry + eval evolution/triage before push.
   - deploy-staging-first, production-requires-explicit-request, no-destructive-production-actions — a push to main deploys staging only; never trigger production promotion or mutate production data without an explicit…
-- [captured] **adr-design-design-adr-guest-homepage** — ADR: Guest Homepage UX/UI Critique & Hardening Pass
+- [dismissed] **adr-design-design-adr-guest-homepage** — ADR: Guest Homepage UX/UI Critique & Hardening Pass — Cross-reference note only: ADR-DESIGN-LIGHT-01 amends shared tokens/type; guest-home findings and guards are unchanged.
   - Stack: React 19 + Vite, Tailwind v3 mapped to CSS variables in client/src/theme-tokens.css. Never hard-code hex values; no gradients except the existing functional image scrim and masked dot grid; no coloured shadows,…
   - Truthfulness binding (PRODUCT.md): funds settle to the platform Stripe balance; provider payouts are an internal ledger plus manual admin transfer. Never claim segregated escrow, Stripe Connect custody, guaranteed…
   - Accessibility floor (PRODUCT.md + this ADR — D3/D4): no horizontal page scroll at 320px; buttons, icon buttons, chips, logo links and standalone text actions ≥ 44px hit area (buttons/controls at least 44px tall);…
   - Type floor (this ADR — D3): no functional/content-bearing UI text below 11px; metadata/helper labels ≥ 12px where practical; badges/eyebrows ≥ 11px. Never ship 9–10px informational text.
-- [captured] **adr-design-design-adr-provider-portal** — ADR: Provider Portal UX Hardening & Accessibility Pass
+- [dismissed] **adr-design-design-adr-provider-portal** — ADR: Provider Portal UX Hardening & Accessibility Pass — Cross-reference note only: ADR-DESIGN-LIGHT-01 amends shared tokens/type; provider portal findings and guards are unchanged.
   - Truthfulness binding (PRODUCT.md): funds settle to the platform Stripe balance; provider payouts are an internal ledger plus manual admin transfer. Never claim segregated escrow, Stripe Connect custody, a spendable…
   - One <h1> per page. The shell topbar title is a label, not a content <h1>; keep one content heading per route and make topbar label and H1 agree on the canonical page name (see D8).
   - Accessibility floor (PRODUCT.md §Accessibility): no horizontal page scroll at 320px; buttons, icon buttons, chips, tabs and standalone text actions ≥ 44px tall (or 44px hit area for inline links); visible focus-visible…
@@ -607,7 +619,7 @@
   - Providers can manage orders, services, finance and messages on a phone without horizontal tables or clipped data, and portal text now aligns consistently across pages.
   - Orders, My Services and Finance use mobile card layouts below desktop sizes, keeping status, amounts and actions visible without sideways scrolling.
   - Messages opens as a single conversation panel on phones with a Back button instead of stacking the inbox and thread.
-- [captured] **adr-design-0001-light-mode-surface-palette-and-typography** — ADR: Light Mode Surface, Colour & Typography Refresh
+- [linked] → `light-mode-surface-and-type-contract` **adr-design-0001-light-mode-surface-palette-and-typography** — ADR: Light Mode Surface, Colour & Typography Refresh
   - Refinement, not redesign. Keep the forest-green editorial identity, serif display for page statements, the relocation.plan panel, trust strip, three-section guest home cap, discovery structure and all product flows.…
   - Token source of truth: client/src/theme-tokens.css uses space-separated RGB channels (--paper: 220 230 215;). Tailwind maps every colour through CSS custom properties in client/tailwind.config.cjs. Never hard-code hex…
   - Light-only palette changes: edit light values in :root only. Do not alter existing .dark values; add .dark values only for newly introduced tokens (--accent-warm, --accent-warm-soft, --font-* if defined as CSS…
@@ -636,7 +648,7 @@
   - Follow-up hardening keeps the public service page honest for every account type, recovers from account or review loading failures, and prevents service rating counters from drifting.
   - Employer and other non-client accounts see a read-only service page instead of booking, enquiry and favourite buttons that returned 403 errors.
   - When account details fail to load, the page shows a localized retry action instead of leaving the booking panel stuck on Checking your access; toggling a favourite no longer re-runs the order access check.
-- [dismissed] **adr-design-design-adr-service-profile** — ADR: Public Service Profile UX/UI Review (Guest · Client · Provider) — Proposed service-profile design review backlog; its truthfulness, accessibility and i18n obligations are already covered by product-claims-match-backend, multilingual-theme-accessibility-review and translations-en-de-ar-parity; no new durable rule.
+- [dismissed] **adr-design-design-adr-service-profile** — ADR: Public Service Profile UX/UI Review (Guest · Client · Provider) — Cross-reference note only: ADR-DESIGN-LIGHT-01 amends shared tokens/type; service profile findings and guards are unchanged.
   - payment-protection-copy-truthful and product-claims-match-backend — no escrow/Treuhand/الضمان custody claims; no invented counts/reviews/actions the role cannot perform; public copy says payment is protected until…
   - platform-changelog-required, evals-run-before-deploy, eval-knowledge-evolves — changelog entry + eval evolution/triage before push.
   - deploy-staging-first, production-requires-explicit-request, no-destructive-production-actions — push deploys staging only; never deploy production or mutate production data without an explicit owner request in the…
@@ -644,9 +656,12 @@
 
 ## Session notes
 
-- **2026-12-16** · Session 805b34b074 · _services_
+- **2026-12-16** · Work in this ADR and have the work verified E2E that the si… · _quality_
+- **2026-12-16** · Session 6f7665e402 · _design_
+- **2026-12-16** · Work on this ADR docs/adr/design/0001-light-mode-surface-pa… · _documentation_
+- **2026-12-16** · Work on completeting the implementation of the ADR docs/adr… · _documentation, quality_
 - **2026-12-16** · Self-evolving evaluation builder · _quality, product_ — Then auto-evolve with every fix or feature added and from session conversations.; Then have set of evals that we run through it before any new feature or fix are added to make sure it meets the standard
-- **2026-12-16** · Update the relocation plans to only focus on Egypt, Syria, … · _paths_
+- **2026-12-16** · Update the relocation plans to only focus on Egypt, Syria, … · _deployment, paths_
 - **2026-12-16** · Staging-to-production workflow rules · _deployment_ — Production gets updated only when explicitly mentioned here.; Agents should not merge/deploy on the prod branch when we add/fix/delete stuff unless explicitly mentioned
 - **2026-12-16** · Session 2a43e16c3b · _security_
 - **2026-12-16** · Session 45dc999691 · _security_
@@ -734,7 +749,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 63
+- Changelog entries indexed: 64
 - Local ADRs indexed: 11
-- Lessons: 74
-- Session notes: 87
+- Lessons: 75
+- Session notes: 90

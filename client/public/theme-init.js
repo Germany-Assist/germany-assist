@@ -54,7 +54,7 @@
     if (meta) {
       meta.setAttribute(
         "content",
-        resolved === "dark" ? "#000000" : "#ffffff",
+        resolved === "dark" ? "#000000" : "#DCE6D7",
       );
     }
   })();

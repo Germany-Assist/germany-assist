@@ -17,16 +17,16 @@ import { useT } from "../../i18n";
 // properties so the inline styles below follow light/dark automatically.
 export const C = {
   blue: "rgb(var(--solid))",
-  sky: "rgb(var(--c-sky-700))",
+  sky: "rgb(var(--c-blue-700))",
   green: "rgb(var(--c-emerald-700))",
   red: "rgb(var(--c-red-700))",
   warn: "rgb(var(--c-amber-700))",
   text: "rgb(var(--ink-900))",
   muted: "rgb(var(--ink-500))",
   light: "rgb(var(--paper-subtle))",
-  white: "rgb(var(--paper))",
-  border: "rgb(var(--ink-900) / 0.10)",
-  soft: "rgb(var(--ink-900) / 0.07)",
+  white: "rgb(var(--white))",
+  border: "rgb(var(--paper-line))",
+  soft: "rgb(var(--paper-muted))",
 };
 
 // Canonical provider-portal type scale (ADR-DESIGN-PROVIDER-01 D3).
@@ -365,7 +365,7 @@ export function Avatar({ src, name = "", size = 36, style }) {
         overflow: "hidden",
         borderRadius: "999px",
         background: C.soft,
-        color: C.muted,
+        color: C.text,
         fontSize: Math.max(12, Math.round(size * 0.34)),
         fontWeight: 700,
         ...style,
@@ -435,13 +435,41 @@ export function Button({
 }
 
 export const TONES = {
-  green: { bg: "rgb(var(--c-emerald-600) / 0.10)", color: "rgb(var(--c-emerald-700))" },
-  red: { bg: "rgb(var(--c-red-600) / 0.10)", color: "rgb(var(--c-red-700))" },
-  blue: { bg: "rgb(var(--c-blue-600) / 0.10)", color: "rgb(var(--c-blue-700))" },
-  warn: { bg: "rgb(var(--c-amber-600) / 0.12)", color: "rgb(var(--c-amber-700))" },
-  gray: { bg: "rgb(var(--ink-400) / 0.10)", color: "rgb(var(--ink-600))" },
-  sky: { bg: "rgb(var(--c-sky-600) / 0.10)", color: "rgb(var(--c-sky-700))" },
-  purple: { bg: "rgb(var(--c-violet-600) / 0.10)", color: "rgb(var(--c-violet-700))" },
+  green: {
+    bg: "rgb(var(--c-emerald-50))",
+    color: "rgb(var(--c-emerald-700))",
+    border: "rgb(var(--c-emerald-200))",
+  },
+  red: {
+    bg: "rgb(var(--c-red-50))",
+    color: "rgb(var(--c-red-700))",
+    border: "rgb(var(--c-red-200))",
+  },
+  blue: {
+    bg: "rgb(var(--c-blue-50))",
+    color: "rgb(var(--c-blue-700))",
+    border: "rgb(var(--c-blue-200))",
+  },
+  warn: {
+    bg: "rgb(var(--c-amber-50))",
+    color: "rgb(var(--c-amber-700))",
+    border: "rgb(var(--c-amber-200))",
+  },
+  gray: {
+    bg: "rgb(var(--ink-50))",
+    color: "rgb(var(--ink-700))",
+    border: "rgb(var(--ink-200))",
+  },
+  sky: {
+    bg: "rgb(var(--c-blue-50))",
+    color: "rgb(var(--c-blue-700))",
+    border: "rgb(var(--c-blue-200))",
+  },
+  purple: {
+    bg: "rgb(var(--c-violet-50))",
+    color: "rgb(var(--c-violet-700))",
+    border: "rgb(var(--c-violet-200))",
+  },
 };
 
 export function Badge({ tone = "gray", children }) {
@@ -454,10 +482,11 @@ export function Badge({ tone = "gray", children }) {
         gap: "4px",
         background: t.bg,
         color: t.color,
+        border: `1px solid ${t.border}`,
         fontSize: `${TYPE_SCALE.badge}px`,
         fontWeight: 700,
         lineHeight: 1.4,
-        padding: "4px 9px",
+        padding: "3px 8px",
         borderRadius: "99px",
         whiteSpace: "nowrap",
       }}
@@ -516,9 +545,7 @@ export function StatCard({
         <div
           style={{
             fontSize: `${TYPE_SCALE.meta}px`,
-            fontWeight: 700,
-            letterSpacing: "0.04em",
-            textTransform: "uppercase",
+            fontWeight: 600,
             color: C.muted,
             lineHeight: 1.4,
           }}
@@ -528,10 +555,11 @@ export function StatCard({
         <div
           style={{
             fontSize: "20px",
-            fontWeight: 700,
+            fontWeight: 600,
             color: C.text,
             marginTop: "3px",
             lineHeight: 1.2,
+            fontVariantNumeric: "tabular-nums",
             overflowWrap: "anywhere",
           }}
         >
@@ -756,7 +784,7 @@ export function Modal({
           position: "fixed",
           inset: 0,
           zIndex: 200,
-          background: "rgba(10,15,30,0.42)",
+          background: "rgb(var(--scrim) / 0.42)",
           display: "flex",
           alignItems: "flex-start",
           justifyContent: "center",
@@ -777,7 +805,10 @@ export function Modal({
           style={{
             width: "100%",
             maxWidth: `${width}px`,
-            boxShadow: "0 24px 60px rgba(10,15,30,0.22)",
+            border: `1px solid ${C.border}`,
+            background: C.white,
+            boxShadow:
+              "0 2px 4px rgb(4 18 12 / 0.10), 0 18px 44px rgb(4 18 12 / 0.14)",
             outline: "none",
           }}
         >
@@ -925,8 +956,8 @@ export function ErrorBox({ children }) {
         display: "flex",
         gap: "8px",
         alignItems: "flex-start",
-        background: "rgb(var(--c-red-600) / 0.06)",
-        border: "1px solid rgb(var(--c-red-600) / 0.18)",
+        background: "rgb(var(--c-red-50))",
+        border: "1px solid rgb(var(--c-red-200))",
         color: C.red,
         borderRadius: "8px",
         padding: "9px 12px",
@@ -971,7 +1002,7 @@ export function useSnack() {
           fontSize: `${TYPE_SCALE.body}px`,
           fontWeight: 500,
           zIndex: 400,
-          boxShadow: "0 8px 24px rgba(10,15,30,0.3)",
+          boxShadow: "0 12px 32px rgb(4 18 12 / 0.30)",
           display: "flex",
           alignItems: "center",
           gap: "7px",

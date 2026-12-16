@@ -51,7 +51,7 @@ const heatStyle = (pct) =>
   pct === null || pct === undefined
     ? undefined
     : {
-        backgroundColor: `rgba(37, 99, 235, ${Math.min(
+        backgroundColor: `rgb(var(--c-blue-500) / ${Math.min(
           0.24,
           (Math.max(0, pct) / 100) * 0.24,
         )})`,

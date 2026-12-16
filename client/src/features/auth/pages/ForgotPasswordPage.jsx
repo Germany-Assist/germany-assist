@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Eye, EyeOff, Mail } from "lucide-react";
+import { Check, Eye, EyeOff, Mail } from "lucide-react";
 import {
   forgotPassword,
   verifyResetCode,
@@ -226,14 +226,14 @@ const ForgotPasswordPage = () => {
           <ThemeToggle compact />
           <Link
             to="/signin"
-            className="inline-flex min-h-11 items-center gap-1.5 text-[13px] text-ink-500 no-underline transition-colors hover:text-ink-950"
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-brand-800 no-underline transition-colors hover:text-brand-900"
           >
             <span aria-hidden="true">←</span> {t("auth.forgot.signIn")}
           </Link>
         </div>
       </header>
 
-      <main className="flex min-h-[calc(100vh-65px)] bg-[rgb(var(--paper-subtle))]">
+      <main className="flex min-h-[calc(100vh-65px)] bg-paper">
         <div className="flex-1 flex items-center justify-center p-4 sm:p-5 overflow-auto">
           <div className="w-full max-w-[420px]">
             {step < 4 && (
@@ -245,19 +245,19 @@ const ForgotPasswordPage = () => {
                   {[1, 2, 3].map((s) => (
                     <React.Fragment key={s}>
                       <div
-                        className={`w-8 h-8 rounded-full border-2 flex items-center justify-center text-xs font-bold transition-all ${
+                        className={`flex h-8 w-8 items-center justify-center rounded-full border-2 text-xs font-semibold transition-all ${
                           s < step
-                            ? "border-green-500 bg-green-500 text-white"
+                            ? "border-emerald-600 bg-emerald-600 text-white"
                             : s === step
-                              ? "border-[rgb(var(--ink-900))] bg-solid text-white shadow-[0_0_0_4px_rgb(var(--ink-900)_/_0.12)]"
-                              : "border-[rgb(var(--paper-line))] bg-white text-[rgb(var(--ink-500))]"
+                              ? "border-ink-900 bg-solid text-white ring-4 ring-ink-100"
+                              : "border-ink-300 bg-white text-ink-500"
                         }`}
                       >
                         {s < step ? "✓" : s}
                       </div>
                       {s < 3 && (
                         <div
-                          className={`flex-1 h-0.5 transition-all ${s < step ? "bg-green-500" : "bg-[rgb(var(--paper-line))]"}`}
+                          className={`h-0.5 flex-1 transition-all ${s < step ? "bg-emerald-600" : "bg-paper-line"}`}
                         />
                       )}
                     </React.Fragment>
@@ -271,12 +271,12 @@ const ForgotPasswordPage = () => {
                   ].map((labelKey, i) => (
                     <span
                       key={labelKey}
-                      className={`text-[11px] font-medium text-center flex-1 ${
+                      className={`flex-1 text-center text-xs ${
                         i + 1 === step
-                          ? "text-[rgb(var(--ink-900))] font-bold"
+                          ? "font-semibold text-ink-950"
                           : i + 1 < step
-                            ? "text-green-500"
-                            : "text-[rgb(var(--ink-500))]"
+                            ? "font-medium text-emerald-700"
+                            : "font-medium text-ink-500"
                       }`}
                     >
                       {t(labelKey)}
@@ -303,14 +303,14 @@ const ForgotPasswordPage = () => {
                 <h1 className="mb-2 font-display text-[38px] leading-[1.02] tracking-[-0.01em] text-ink-950">
                   {t("auth.forgot.title")}
                 </h1>
-                <p className="text-sm text-[rgb(var(--ink-500))] mb-5">
+                <p className="mb-5 text-sm text-ink-600">
                   {t("auth.forgot.subtitle")}
                 </p>
 
                 {error && (
                   <div
                     role="alert"
-                    className="flex items-start gap-2.5 p-3 rounded-xl bg-[rgb(var(--c-red-50))] border border-[rgb(var(--c-red-200))] text-[rgb(var(--c-red-800))] text-sm mb-4"
+                    className="mb-4 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800"
                   >
                     <span aria-hidden="true">⚠</span>
                     <span>{error}</span>
@@ -320,7 +320,7 @@ const ForgotPasswordPage = () => {
                 <div className="mb-5">
                   <label
                     htmlFor="forgot-email"
-                    className="block text-sm font-medium text-[rgb(var(--ink-900))] mb-1.5"
+                    className="mb-1.5 block text-sm font-medium text-ink-800"
                   >
                     {t("common.email")}
                   </label>
@@ -328,7 +328,7 @@ const ForgotPasswordPage = () => {
                     <Mail
                       size={16}
                       aria-hidden="true"
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-[rgb(var(--ink-500))] pointer-events-none"
+                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-500"
                     />
                     <input
                       id="forgot-email"
@@ -342,7 +342,7 @@ const ForgotPasswordPage = () => {
                       onKeyDown={(e) => e.key === "Enter" && handleSendCode()}
                       placeholder={t("auth.emailPlaceholder")}
                       aria-invalid={error ? "true" : "false"}
-                      className="w-full min-h-11 py-2.5 pl-9 pr-3 border border-[rgb(var(--paper-line))] rounded-xl text-sm text-[rgb(var(--ink-900))] bg-white outline-none focus:border-[rgb(var(--c-green-700))] focus:shadow-[0_0_0_3px_rgb(var(--ink-900)_/_0.07)]"
+                      className="field pl-9"
                     />
                   </div>
                 </div>
@@ -351,16 +351,16 @@ const ForgotPasswordPage = () => {
                   type="button"
                   onClick={handleSendCode}
                   disabled={isLoading}
-                  className="w-full min-h-11 py-3 rounded-xl bg-solid text-white font-bold text-sm cursor-pointer transition-all hover:bg-[rgb(var(--ink-700))] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
+                  className="min-h-11 w-full cursor-pointer rounded-xl bg-solid py-3 text-sm font-semibold text-white transition-colors hover:bg-solid-hover disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
                 >
                   {isLoading ? t("auth.forgot.sending") : t("auth.forgot.send")}
                 </button>
 
-                <div className="text-center mt-4 text-sm text-[rgb(var(--ink-500))]">
+                <div className="mt-4 text-center text-sm text-ink-600">
                   {t("auth.forgot.remembered")}{" "}
                   <Link
                     to="/signin"
-                    className="text-[rgb(var(--ink-900))] font-semibold no-underline hover:underline"
+                    className="font-semibold text-brand-800 no-underline hover:text-brand-900 hover:underline"
                   >
                     {t("auth.forgot.signIn")}
                   </Link>
@@ -379,15 +379,15 @@ const ForgotPasswordPage = () => {
                 <h1 className="mb-2 font-display text-[38px] leading-[1.02] tracking-[-0.01em] text-ink-950">
                   {t("auth.forgot.checkEmail")}
                 </h1>
-                <p className="text-sm text-[rgb(var(--ink-500))] mb-5">
+                <p className="mb-5 text-sm text-ink-600">
                   {t("auth.forgot.sentTo")}{" "}
-                  <b className="text-[rgb(var(--ink-900))] break-all">{maskEmail(email)}</b>
+                  <b className="break-all text-ink-900">{maskEmail(email)}</b>
                 </p>
 
                 {error && (
                   <div
                     role="alert"
-                    className="flex items-start gap-2.5 p-3 rounded-xl bg-[rgb(var(--c-red-50))] border border-[rgb(var(--c-red-200))] text-[rgb(var(--c-red-800))] text-sm mb-4"
+                    className="mb-4 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800"
                   >
                     <span aria-hidden="true">⚠</span>
                     <span>{error}</span>
@@ -396,7 +396,7 @@ const ForgotPasswordPage = () => {
                 {successMsg && (
                   <div
                     role="status"
-                    className="flex items-start gap-2.5 p-3 rounded-xl bg-[rgb(var(--c-green-50))] border border-[rgb(var(--c-green-200))] text-[rgb(var(--c-green-800))] text-sm mb-4"
+                    className="mb-4 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800"
                   >
                     <span aria-hidden="true">✓</span>
                     <span>{successMsg}</span>
@@ -406,7 +406,7 @@ const ForgotPasswordPage = () => {
                 <div className="mb-4">
                   <label
                     htmlFor="forgot-code"
-                    className="block text-sm font-medium text-[rgb(var(--ink-900))] mb-1.5"
+                    className="mb-1.5 block text-sm font-medium text-ink-800"
                   >
                     {t("auth.verify.label")}
                   </label>
@@ -426,23 +426,23 @@ const ForgotPasswordPage = () => {
                       e.key === "Enter" && handleVerifyCode()
                     }
                     aria-invalid={error ? "true" : "false"}
-                    className={`w-full min-h-11 py-2.5 px-3 border-2 rounded-xl text-center font-mono tracking-[0.08em] text-sm text-[rgb(var(--ink-900))] bg-white outline-none transition-all ${
+                    className={`w-full min-h-11 rounded-xl border bg-white px-3 py-2.5 text-center font-mono text-sm tracking-[0.08em] text-ink-900 outline-none transition-colors placeholder:text-ink-400 ${
                       error
-                        ? "border-red-500 bg-[rgb(var(--c-red-50))]"
-                        : "border-[rgb(var(--paper-line))] focus:border-[rgb(var(--c-green-700))] focus:shadow-[0_0_0_3px_rgb(var(--ink-900)_/_0.1)]"
+                        ? "border-red-500 bg-red-50"
+                        : "border-ink-300 focus:border-brand-700 focus:ring-1 focus:ring-brand-700"
                     }`}
                   />
                 </div>
 
                 <div className="flex items-center justify-between mb-4 gap-2">
-                  <span className="text-xs text-[rgb(var(--ink-500))]">
+                  <span className="text-xs text-ink-500">
                     {t("auth.verify.didntReceive")}
                   </span>
                   <button
                     type="button"
                     onClick={handleResendCode}
                     disabled={timer > 0}
-                    className="text-xs min-h-11 px-2 text-[rgb(var(--ink-900))] font-semibold bg-transparent border-none cursor-pointer disabled:text-[rgb(var(--ink-500))] disabled:cursor-not-allowed underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
+                    className="min-h-11 cursor-pointer border-none bg-transparent px-2 text-xs font-semibold text-brand-800 underline-offset-2 hover:text-brand-900 hover:underline disabled:cursor-not-allowed disabled:text-ink-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
                   >
                     {timer > 0
                       ? `${t("auth.verify.resend")} (${Math.floor(timer / 60)}:${(timer % 60).toString().padStart(2, "0")})`
@@ -454,7 +454,7 @@ const ForgotPasswordPage = () => {
                   type="button"
                   onClick={handleVerifyCode}
                   disabled={isLoading || !isCodeComplete}
-                  className="w-full min-h-11 py-3 rounded-xl bg-solid text-white font-bold text-sm cursor-pointer transition-all hover:bg-[rgb(var(--ink-700))] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
+                  className="min-h-11 w-full cursor-pointer rounded-xl bg-solid py-3 text-sm font-semibold text-white transition-colors hover:bg-solid-hover disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
                 >
                   {isLoading
                     ? t("auth.forgot.verifying")
@@ -470,7 +470,7 @@ const ForgotPasswordPage = () => {
                       setError("");
                       setSuccessMsg("");
                     }}
-                    className="text-sm min-h-11 px-2 text-[rgb(var(--ink-500))] bg-transparent border-none cursor-pointer hover:text-[rgb(var(--ink-900))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
+                    className="min-h-11 cursor-pointer border-none bg-transparent px-2 text-sm text-ink-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
                   >
                     <span aria-hidden="true">←</span>{" "}
                     {t("auth.forgot.useDifferent")}
@@ -490,14 +490,14 @@ const ForgotPasswordPage = () => {
                 <h1 className="mb-2 font-display text-[38px] leading-[1.02] tracking-[-0.01em] text-ink-950">
                   {t("auth.forgot.newPassword")}
                 </h1>
-                <p className="text-sm text-[rgb(var(--ink-500))] mb-5">
+                <p className="mb-5 text-sm text-ink-600">
                   {t("auth.forgot.newPasswordSubtitle")}
                 </p>
 
                 {error && (
                   <div
                     role="alert"
-                    className="flex items-start gap-2.5 p-3 rounded-xl bg-[rgb(var(--c-red-50))] border border-[rgb(var(--c-red-200))] text-[rgb(var(--c-red-800))] text-sm mb-4"
+                    className="mb-4 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800"
                   >
                     <span aria-hidden="true">⚠</span>
                     <span>{error}</span>
@@ -507,7 +507,7 @@ const ForgotPasswordPage = () => {
                 <div className="mb-5">
                   <label
                     htmlFor="passwordInput"
-                    className="block text-sm font-medium text-[rgb(var(--ink-900))] mb-1.5"
+                    className="mb-1.5 block text-sm font-medium text-ink-800"
                   >
                     {t("auth.forgot.newPasswordLabel")}
                   </label>
@@ -526,7 +526,7 @@ const ForgotPasswordPage = () => {
                       }
                       placeholder={t("auth.forgot.passwordPlaceholder")}
                       aria-invalid={error ? "true" : "false"}
-                      className="w-full min-h-11 py-2.5 pl-3 pr-12 border border-[rgb(var(--paper-line))] rounded-xl text-sm text-[rgb(var(--ink-900))] bg-white outline-none focus:border-[rgb(var(--c-green-700))] focus:shadow-[0_0_0_3px_rgb(var(--ink-900)_/_0.07)]"
+                      className="field pr-12"
                     />
                     <button
                       type="button"
@@ -537,7 +537,7 @@ const ForgotPasswordPage = () => {
                           : t("common.showPassword")
                       }
                       aria-pressed={showPassword}
-                      className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-lg text-[rgb(var(--ink-500))] hover:text-[rgb(var(--ink-900))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
+                      className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-ink-500 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                     >
                       {showPassword ? (
                         <EyeOff size={18} aria-hidden="true" />
@@ -549,7 +549,7 @@ const ForgotPasswordPage = () => {
                   {password && (
                     <div className="mt-2">
                       <div
-                        className="h-1 rounded-full bg-[rgb(var(--paper-line))] overflow-hidden"
+                        className="h-1 overflow-hidden rounded-full bg-ink-100"
                         aria-hidden="true"
                       >
                         <div
@@ -560,29 +560,28 @@ const ForgotPasswordPage = () => {
                           }}
                         />
                       </div>
-                      <div
-                        className="text-[11px] mt-1"
-                        style={{ color: strengthInfo.color }}
-                      >
+                      <div className="mt-1 text-xs text-ink-600">
                         {t(strengthInfo.labelKey)}
                       </div>
                     </div>
                   )}
-                  <div className="flex flex-col gap-1 mt-2">
+                  <div className="mt-2 flex flex-col gap-1">
                     {passwordRequirements.map((req) => (
                       <div
                         key={req.id}
-                        className={`flex items-center gap-1.5 text-[11px] transition-colors ${req.met ? "text-green-600" : "text-[rgb(var(--ink-500))]"}`}
+                        className={`flex items-center gap-1.5 text-xs transition-colors ${req.met ? "text-emerald-700" : "text-ink-500"}`}
                       >
                         <span
                           aria-hidden="true"
-                          className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center text-[8px] ${
+                          className={`flex h-3.5 w-3.5 items-center justify-center rounded-full border ${
                             req.met
-                              ? "bg-green-500 border-green-500 text-white"
-                              : "border-[rgb(var(--paper-line))]"
+                              ? "border-emerald-600 bg-emerald-600 text-white"
+                              : "border-ink-300"
                           }`}
                         >
-                          ✓
+                          {req.met && (
+                            <Check className="h-2.5 w-2.5" strokeWidth={3} />
+                          )}
                         </span>
                         {t(req.labelKey)}
                       </div>
@@ -593,7 +592,7 @@ const ForgotPasswordPage = () => {
                 <div className="mb-5">
                   <label
                     htmlFor="confirmPasswordInput"
-                    className="block text-sm font-medium text-[rgb(var(--ink-900))] mb-1.5"
+                    className="mb-1.5 block text-sm font-medium text-ink-800"
                   >
                     {t("common.confirmPassword")}
                   </label>
@@ -616,7 +615,7 @@ const ForgotPasswordPage = () => {
                           ? "true"
                           : "false"
                       }
-                      className="w-full min-h-11 py-2.5 pl-3 pr-12 border border-[rgb(var(--paper-line))] rounded-xl text-sm text-[rgb(var(--ink-900))] bg-white outline-none focus:border-[rgb(var(--c-green-700))] focus:shadow-[0_0_0_3px_rgb(var(--ink-900)_/_0.07)]"
+                      className="field pr-12"
                     />
                     <button
                       type="button"
@@ -627,7 +626,7 @@ const ForgotPasswordPage = () => {
                           : t("common.showPassword")
                       }
                       aria-pressed={showConfirmPassword}
-                      className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-lg text-[rgb(var(--ink-500))] hover:text-[rgb(var(--ink-900))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
+                      className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-ink-500 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                     >
                       {showConfirmPassword ? (
                         <EyeOff size={18} aria-hidden="true" />
@@ -638,7 +637,7 @@ const ForgotPasswordPage = () => {
                   </div>
                   {confirmPassword && (
                     <div
-                      className={`text-xs mt-1.5 ml-1 ${password === confirmPassword ? "text-green-600" : "text-red-600"}`}
+                      className={`ml-1 mt-1.5 text-xs ${password === confirmPassword ? "text-emerald-700" : "text-red-700"}`}
                     >
                       {password === confirmPassword
                         ? `✓ ${t("auth.forgot.matchOk")}`
@@ -651,7 +650,7 @@ const ForgotPasswordPage = () => {
                   type="button"
                   onClick={handleResetPassword}
                   disabled={isLoading}
-                  className="w-full min-h-11 py-3 rounded-xl bg-solid text-white font-bold text-sm cursor-pointer transition-all hover:bg-[rgb(var(--ink-700))] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
+                  className="min-h-11 w-full cursor-pointer rounded-xl bg-solid py-3 text-sm font-semibold text-white transition-colors hover:bg-solid-hover disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
                 >
                   {isLoading
                     ? t("auth.forgot.resetting")
@@ -667,7 +666,7 @@ const ForgotPasswordPage = () => {
                       setConfirmPassword("");
                       setError("");
                     }}
-                    className="text-sm min-h-11 px-2 text-[rgb(var(--ink-500))] bg-transparent border-none cursor-pointer hover:text-[rgb(var(--ink-900))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
+                    className="min-h-11 cursor-pointer border-none bg-transparent px-2 text-sm text-ink-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                   >
                     <span aria-hidden="true">←</span>{" "}
                     {t("auth.forgot.backToCode")}
@@ -680,20 +679,20 @@ const ForgotPasswordPage = () => {
               <div className="animate-fade-up text-center">
                 <div
                   aria-hidden="true"
-                  className="w-[72px] h-[72px] rounded-full bg-gradient-to-br from-green-100 to-green-200 border-2 border-green-400 flex items-center justify-center text-4xl mx-auto mb-5"
+                  className="mx-auto mb-5 flex h-[72px] w-[72px] items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 text-4xl"
                 >
                   🎉
                 </div>
-                <h1 className="text-2xl font-extrabold mb-2">
+                <h1 className="mb-2 font-display text-[38px] leading-[1.02] tracking-[-0.01em] text-ink-950">
                   {t("auth.forgot.successTitle")}
                 </h1>
-                <p className="text-sm text-[rgb(var(--ink-500))] mb-6 leading-relaxed">
+                <p className="mb-6 text-sm leading-relaxed text-ink-600">
                   {t("auth.forgot.successBody")}
                 </p>
                 <button
                   type="button"
                   onClick={() => navigate("/signin")}
-                  className="w-full min-h-11 py-3 rounded-xl bg-solid text-white font-bold text-sm cursor-pointer transition-all hover:bg-[rgb(var(--ink-700))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
+                  className="min-h-11 w-full cursor-pointer rounded-xl bg-solid py-3 text-sm font-semibold text-white transition-colors hover:bg-solid-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
                 >
                   {t("auth.forgot.goSignIn")}
                 </button>

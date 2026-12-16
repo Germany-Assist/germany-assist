@@ -66,7 +66,7 @@ export default function TermsPage() {
     <div className="min-h-screen bg-paper text-ink-800">
       <a
         href="#legal-main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-[rgb(var(--ink-900))] focus:shadow-lg "
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-ink-900 focus:shadow-lift"
       >
         {t("common.skipToContent")}
       </a>
@@ -77,15 +77,15 @@ export default function TermsPage() {
         id="legal-main"
         className="mx-auto max-w-2xl break-words px-5 pb-20 pt-12 [overflow-wrap:anywhere] sm:px-8 sm:pt-16 text-left"
       >
-        <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-[13px] leading-relaxed text-amber-900">
-          <p className="mb-1 font-bold uppercase tracking-wide">
+        <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-900">
+          <p className="mb-1 font-semibold text-amber-900">
             {t("legal.templateTitle")}
           </p>
           <p>{t("legal.templateNotice")}</p>
         </div>
 
         {language !== "en" && (
-          <p className="mb-6 rounded-xl border border-paper-line bg-paper-subtle p-4 text-[13px] text-ink-500">
+          <p className="mb-6 rounded-xl border border-paper-line bg-paper-subtle p-4 text-sm text-ink-600">
             {t("legal.translationPending")}
           </p>
         )}
@@ -94,7 +94,7 @@ export default function TermsPage() {
           {t("legal.lastUpdated")}: {LAST_UPDATED}
         </p>
         <h1 className="display-lg mb-5">{t("legal.terms.title")}</h1>
-        <p className="mb-8 text-[15px] leading-relaxed text-ink-500">
+        <p className="mb-8 text-[15px] leading-relaxed text-ink-600">
           {t("legal.terms.intro")}
         </p>
 
@@ -102,7 +102,7 @@ export default function TermsPage() {
           aria-label={t("legal.onThisPage")}
           className="mb-10 rounded-xl border border-paper-line bg-paper-subtle p-5"
         >
-          <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-ink-950 ">
+          <h2 className="mb-2 text-sm font-semibold text-ink-950">
             {t("legal.onThisPage")}
           </h2>
           <ul className="grid gap-1 sm:grid-cols-2">
@@ -119,11 +119,11 @@ export default function TermsPage() {
           </ul>
         </nav>
 
-        <article className="space-y-8 text-[0.95rem] leading-relaxed text-ink-700 ">
+        <article className="space-y-8 text-[15px] leading-relaxed text-ink-600">
           <section id="who-we-are" aria-labelledby="who-we-are-h">
             <h2
               id="who-we-are-h"
-              className="mb-2 font-display text-[26px] font-normal leading-tight text-ink-950"
+              className="mb-2 font-sans text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-ink-950"
             >
               {t("public.legal.terms.whoWeAre.title", "1. Who we are")}
             </h2>
@@ -147,7 +147,7 @@ export default function TermsPage() {
           <section id="scope" aria-labelledby="scope-h">
             <h2
               id="scope-h"
-              className="mb-2 font-display text-[26px] font-normal leading-tight text-ink-950"
+              className="mb-2 font-sans text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-ink-950"
             >
               {t("public.legal.terms.scope.title", "2. Scope of these Terms")}
             </h2>
@@ -178,7 +178,7 @@ export default function TermsPage() {
           <section id="accounts" aria-labelledby="accounts-h">
             <h2
               id="accounts-h"
-              className="mb-2 font-display text-[26px] font-normal leading-tight text-ink-950"
+              className="mb-2 font-sans text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-ink-950"
             >
               {t(
                 "public.legal.terms.accounts.title",
@@ -202,7 +202,7 @@ export default function TermsPage() {
           <section id="marketplace" aria-labelledby="marketplace-h">
             <h2
               id="marketplace-h"
-              className="mb-2 font-display text-[26px] font-normal leading-tight text-ink-950"
+              className="mb-2 font-sans text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-ink-950"
             >
               {t(
                 "public.legal.terms.marketplace.title",
@@ -226,7 +226,7 @@ export default function TermsPage() {
           <section id="providers" aria-labelledby="providers-h">
             <h2
               id="providers-h"
-              className="mb-2 font-display text-[26px] font-normal leading-tight text-ink-950"
+              className="mb-2 font-sans text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-ink-950"
             >
               {t(
                 "public.legal.terms.providers.title",
@@ -250,7 +250,7 @@ export default function TermsPage() {
           <section id="acceptable-use" aria-labelledby="acceptable-use-h">
             <h2
               id="acceptable-use-h"
-              className="mb-2 font-display text-[26px] font-normal leading-tight text-ink-950"
+              className="mb-2 font-sans text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-ink-950"
             >
               {t("public.legal.terms.acceptableUse.title", "6. Acceptable use")}
             </h2>
@@ -300,7 +300,7 @@ export default function TermsPage() {
           <section id="payments" aria-labelledby="payments-h">
             <h2
               id="payments-h"
-              className="mb-2 font-display text-[26px] font-normal leading-tight text-ink-950"
+              className="mb-2 font-sans text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-ink-950"
             >
               {t(
                 "public.legal.terms.payments.title",
@@ -324,7 +324,7 @@ export default function TermsPage() {
           <section id="content" aria-labelledby="content-h">
             <h2
               id="content-h"
-              className="mb-2 font-display text-[26px] font-normal leading-tight text-ink-950"
+              className="mb-2 font-sans text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-ink-950"
             >
               {t(
                 "public.legal.terms.content.title",
@@ -348,7 +348,7 @@ export default function TermsPage() {
           <section id="liability" aria-labelledby="liability-h">
             <h2
               id="liability-h"
-              className="mb-2 font-display text-[26px] font-normal leading-tight text-ink-950"
+              className="mb-2 font-sans text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-ink-950"
             >
               {t("public.legal.terms.liability.title", "9. Liability")}
             </h2>
@@ -369,7 +369,7 @@ export default function TermsPage() {
           <section id="termination" aria-labelledby="termination-h">
             <h2
               id="termination-h"
-              className="mb-2 font-display text-[26px] font-normal leading-tight text-ink-950"
+              className="mb-2 font-sans text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-ink-950"
             >
               {t(
                 "public.legal.terms.termination.title",
@@ -387,7 +387,7 @@ export default function TermsPage() {
           <section id="changes" aria-labelledby="changes-h">
             <h2
               id="changes-h"
-              className="mb-2 font-display text-[26px] font-normal leading-tight text-ink-950"
+              className="mb-2 font-sans text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-ink-950"
             >
               {t(
                 "public.legal.terms.changes.title",
@@ -405,7 +405,7 @@ export default function TermsPage() {
           <section id="law" aria-labelledby="law-h">
             <h2
               id="law-h"
-              className="mb-2 font-display text-[26px] font-normal leading-tight text-ink-950"
+              className="mb-2 font-sans text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-ink-950"
             >
               {t(
                 "public.legal.terms.law.title",
@@ -450,7 +450,7 @@ export default function TermsPage() {
         </article>
 
         <div className="mt-12 rounded-xl border border-paper-line bg-paper-subtle p-5">
-          <h2 className="mb-2 text-base font-bold text-ink-950 ">
+          <h2 className="mb-2 text-base font-semibold text-ink-950">
             {t("legal.questions")}
           </h2>
           <p className="text-sm text-ink-600 ">

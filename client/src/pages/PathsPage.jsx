@@ -69,14 +69,14 @@ export default function PathsPage() {
                     to={`/paths/${path.profession.id}/${path.country.code}?goal=${path.goal.id}`}
                     className="flex h-full flex-col rounded-2xl border border-paper-line bg-white p-5 transition-colors hover:border-ink-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                   >
-                    <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-brand-800">
+                    <p className="font-sans text-xs font-semibold tracking-[0.01em] text-brand-800">
                       {path.country.label}
                     </p>
                     <h3 className="mt-2 text-base font-semibold text-ink-950">
                       {path.profession.label}
                     </h3>
                     <p className="mt-1 text-sm text-ink-500">{path.subtitle}</p>
-                    <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.1em] text-ink-500">
+                    <p className="mt-4 font-sans text-xs font-medium tracking-[0.01em] text-ink-500">
                       {t("service.paths.page.stepCount", "{count} steps", {
                         count: path.steps.length,
                       })}
@@ -142,7 +142,7 @@ export default function PathsPage() {
             </ul>
           </section>
 
-          <p className="mt-12 max-w-3xl rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-relaxed text-amber-900">
+          <p className="mt-12 max-w-3xl rounded-2xl border border-blue-200 bg-accent-soft p-5 text-sm leading-relaxed text-accent dark:bg-blue-50 dark:text-blue-700">
             {t("service.paths.disclaimer")}
           </p>
         </div>

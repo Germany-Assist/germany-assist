@@ -104,7 +104,7 @@ export default function DashboardPage() {
 
   if (!profile?.role) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-ink-50">
+      <div className="flex min-h-screen items-center justify-center bg-paper">
         <div role="status" className="flex items-center gap-3 text-ink-600">
           <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
           <span>{t("client.dashboard.loading")}</span>
@@ -119,10 +119,10 @@ export default function DashboardPage() {
     t("client.dashboard.accountFallback");
 
   return (
-    <div className="flex min-h-screen bg-paper-subtle text-ink-950">
+    <div className="flex min-h-screen bg-paper text-ink-950">
       <a
         href="#dashboard-main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-ink-900 focus:shadow-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-ink-900 focus:shadow-soft"
       >
         {t("client.dashboard.skipToContent")}
       </a>
@@ -140,7 +140,7 @@ export default function DashboardPage() {
       />
 
       <div className="flex min-h-screen min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 border-b border-ink-200 bg-white/95 backdrop-blur">
+        <header className="sticky top-0 z-30 border-b border-ink-200 bg-white">
           <div className="flex min-h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
             <button
               type="button"
@@ -148,13 +148,13 @@ export default function DashboardPage() {
               aria-label={t("client.dashboard.openMenu")}
               aria-expanded={mobileOpen}
               aria-controls="dashboard-sidebar"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-600 hover:bg-ink-100 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 lg:hidden"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-ink-300 bg-white text-ink-600 hover:border-brand-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 lg:hidden"
             >
               <Menu size={22} aria-hidden="true" />
             </button>
 
             <div className="min-w-0 flex-1">
-              <p className="hidden text-xs font-medium uppercase tracking-wide text-ink-500 sm:block">
+              <p className="hidden text-xs font-medium text-ink-500 sm:block">
                 {t("client.dashboard.eyebrow")}
               </p>
               <p className="truncate text-lg font-semibold text-ink-950 sm:text-xl">
@@ -165,10 +165,10 @@ export default function DashboardPage() {
             {role === "client" && (
               <div className="hidden items-center gap-4 rounded-xl border border-paper-line bg-paper-subtle px-3 py-1.5 lg:flex">
                 <div className="text-right">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500">
+                  <p className="text-xs font-medium text-ink-500">
                     {t("client.wallet.credit", "Account credit")}
                   </p>
-                  <p className="text-sm font-semibold text-ink-950">
+                  <p className="text-sm font-semibold tabular-nums text-ink-950">
                     {wallet
                       ? new Intl.NumberFormat("de-DE", {
                           style: "currency",
@@ -179,19 +179,19 @@ export default function DashboardPage() {
                 </div>
                 <div className="h-8 w-px bg-paper-line" aria-hidden="true" />
                 <div className="text-right">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500">
+                  <p className="text-xs font-medium text-ink-500">
                     {t("client.wallet.activeOrders", "Open orders")}
                   </p>
-                  <p className="text-sm font-semibold text-ink-950">
+                  <p className="text-sm font-semibold tabular-nums text-ink-950">
                     {activeOrders === null ? "—" : activeOrders}
                   </p>
                 </div>
                 <div className="h-8 w-px bg-paper-line" aria-hidden="true" />
                 <div className="text-right">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500">
+                  <p className="text-xs font-medium text-ink-500">
                     {t("client.wallet.totalSpent", "Total spent")}
                   </p>
-                  <p className="text-sm font-semibold text-ink-950">
+                  <p className="text-sm font-semibold tabular-nums text-ink-950">
                     {wallet
                       ? new Intl.NumberFormat("de-DE", {
                           style: "currency",
@@ -213,7 +213,7 @@ export default function DashboardPage() {
                 onFocus={warmHome}
                 aria-label={t("client.dashboard.backToSite")}
                 title={t("client.dashboard.backToSite")}
-                className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-2 text-ink-600 hover:bg-ink-100 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 sm:justify-start sm:px-3"
+                className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-ink-300 bg-white px-2 text-ink-600 hover:border-brand-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 sm:justify-start sm:px-3"
               >
                 <Home size={19} aria-hidden="true" />
                 <span className="hidden text-sm font-semibold sm:inline">
@@ -230,11 +230,11 @@ export default function DashboardPage() {
                         })
                       : t("client.notifications.title")
                   }
-                  className="relative flex h-11 w-11 items-center justify-center rounded-full text-ink-500 hover:bg-ink-100 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                  className="relative flex h-11 w-11 items-center justify-center rounded-full border border-ink-300 bg-white text-ink-600 hover:border-brand-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                 >
                   <Bell size={20} aria-hidden="true" />
                   {Number(profile.unReadNotifications) > 0 && (
-                    <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold leading-none text-white">
+                    <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-xs font-semibold leading-none text-white tabular-nums">
                       {Number(profile.unReadNotifications) > 9
                         ? "9+"
                         : profile.unReadNotifications}
@@ -246,7 +246,7 @@ export default function DashboardPage() {
                 to={profileRoute}
                 aria-label={t("client.dashboard.openProfile")}
                 className={cx(
-                  "flex min-h-11 items-center gap-2 rounded-full px-1.5 py-1 text-left hover:bg-ink-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900",
+                  "flex min-h-11 items-center gap-2 rounded-full border border-ink-300 bg-white px-1.5 py-1 text-left hover:border-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900",
                 )}
               >
                 <Avatar src={profile.image} name={displayName} size="sm" />

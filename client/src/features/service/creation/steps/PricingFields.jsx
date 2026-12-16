@@ -47,7 +47,7 @@ const VariantNameField = ({ index, value, error = "", onChange }) => {
     <div>
       <label
         htmlFor={inputId}
-        className="mb-1 block font-mono text-[12px] uppercase tracking-[0.08em] text-ink-500"
+        className="mb-1 block font-sans text-[12px] font-medium text-ink-500"
       >
         {t("service.create.details.variantName")}{" "}
         <span className="text-red-500" aria-hidden="true">
@@ -232,7 +232,7 @@ const PricingFields = ({
               />
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.08em] text-ink-500">
+                  <label className="mb-1 flex items-center gap-1 font-sans text-[12px] font-medium text-ink-500">
                     <Banknote size={11} /> {t("service.create.details.price")}
                   </label>
                   <input
@@ -248,7 +248,7 @@ const PricingFields = ({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.08em] text-ink-500">
+                  <label className="mb-1 flex items-center gap-1 font-sans text-[12px] font-medium text-ink-500">
                     <Clock size={11} />{" "}
                     {t("service.create.details.deadline")}
                   </label>
@@ -277,7 +277,7 @@ const PricingFields = ({
             <>
               <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_120px_120px]">
                 <div>
-                  <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.08em] text-ink-500">
+                  <label className="mb-1 block font-sans text-[12px] font-medium text-ink-500">
                     {t("service.create.details.cohortName")}
                   </label>
                   <input
@@ -291,7 +291,7 @@ const PricingFields = ({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.08em] text-ink-500">
+                  <label className="mb-1 flex items-center gap-1 font-sans text-[12px] font-medium text-ink-500">
                     <Users size={11} />{" "}
                     {t("service.create.details.maxParticipants")}
                   </label>
@@ -308,7 +308,7 @@ const PricingFields = ({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.08em] text-ink-500">
+                  <label className="mb-1 flex items-center gap-1 font-sans text-[12px] font-medium text-ink-500">
                     <Banknote size={11} /> {t("service.create.details.price")}
                   </label>
                   <input
@@ -336,7 +336,7 @@ const PricingFields = ({
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.08em] text-ink-500">
+                  <label className="mb-1 block font-sans text-[12px] font-medium text-ink-500">
                     {t("service.create.pricing.start")}
                   </label>
                   <PickerInput
@@ -356,7 +356,7 @@ const PricingFields = ({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.08em] text-ink-500">
+                  <label className="mb-1 block font-sans text-[12px] font-medium text-ink-500">
                     {t("service.create.pricing.end")}
                   </label>
                   <PickerInput
@@ -369,7 +369,7 @@ const PricingFields = ({
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.08em] text-ink-500">
+                  <label className="mb-1 block font-sans text-[12px] font-medium text-ink-500">
                     {t("service.create.details.registrationDeadline")}
                   </label>
                   <PickerInput
@@ -413,7 +413,7 @@ const PricingFields = ({
               type="button"
               onClick={() => removeItem(index)}
               aria-label={t("service.create.pricing.removeItem")}
-              className="absolute right-3 top-3 text-ink-500 transition-colors hover:text-red-500"
+              className="absolute right-3 top-3 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-ink-300 bg-white text-ink-500 transition-colors hover:border-brand-600 hover:bg-brand-50 hover:text-red-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
             >
               <Trash2 size={16} />
             </button>
@@ -425,7 +425,7 @@ const PricingFields = ({
         <button
           type="button"
           onClick={addItem}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-paper-line py-4 text-[12.5px] font-medium text-ink-500 transition-colors hover:border-brand-700 hover:bg-paper-subtle hover:text-ink-950"
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-ink-300 bg-white py-4 text-[12.5px] font-medium text-ink-600 transition-colors hover:border-brand-700 hover:bg-paper-subtle hover:text-ink-950"
         >
           <Plus size={18} />{" "}
           {isService

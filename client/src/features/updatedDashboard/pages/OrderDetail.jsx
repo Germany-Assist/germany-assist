@@ -475,12 +475,12 @@ export default function OrderDetail() {
             gap: "10px",
             alignItems: "flex-start",
             flexWrap: "wrap",
-            background: "rgb(var(--c-amber-600) / 0.07)",
-            border: "1px solid rgb(var(--c-amber-600) / 0.22)",
+            background: "rgb(var(--c-amber-50))",
+            border: "1px solid rgb(var(--c-amber-200))",
             borderRadius: "10px",
             padding: "11px 14px",
             marginBottom: "12px",
-            color: C.warn,
+            color: "rgb(var(--c-amber-800))",
             fontSize: "12.5px",
             lineHeight: 1.55,
           }}
@@ -525,7 +525,7 @@ export default function OrderDetail() {
               )}
             </Button>
           ) : (
-            <span style={{ fontSize: "12px", color: C.warn }}>
+            <span style={{ fontSize: "12px", color: "rgb(var(--c-amber-800))" }}>
               {t(
                 "provider.orders.disputeBlocksCancel",
                 "This order has an open dispute. Wait for the dispute decision before cancelling.",
@@ -543,7 +543,7 @@ export default function OrderDetail() {
             alignItems: "center",
             gap: "8px",
             flexWrap: "wrap",
-            background: C.light,
+            background: C.white,
             border: `1px solid ${C.border}`,
             borderRadius: "9px",
             padding: "9px 12px",
@@ -572,18 +572,20 @@ export default function OrderDetail() {
             flexWrap: "wrap",
             background:
               deadlineStatus(order.dueAt, now) === "overdue"
-                ? "rgb(var(--c-red-600) / 0.06)"
-                : "rgb(var(--c-amber-600) / 0.07)",
+                ? "rgb(var(--c-red-50))"
+                : "rgb(var(--c-amber-50))",
             border:
               deadlineStatus(order.dueAt, now) === "overdue"
-                ? "1px solid rgb(var(--c-red-600) / 0.18)"
-                : "1px solid rgb(var(--c-amber-600) / 0.22)",
+                ? "1px solid rgb(var(--c-red-200))"
+                : "1px solid rgb(var(--c-amber-200))",
             borderRadius: "9px",
             padding: "9px 12px",
             marginBottom: "12px",
             fontSize: "12px",
             color:
-              deadlineStatus(order.dueAt, now) === "overdue" ? C.red : C.warn,
+              deadlineStatus(order.dueAt, now) === "overdue"
+                ? C.red
+                : "rgb(var(--c-amber-800))",
             fontWeight: 600,
           }}
         >
@@ -1063,7 +1065,7 @@ function DetailRow({ icon, label, value }) {
         <Icon size={13} />
       </div>
       <div style={{ minWidth: 0 }}>
-        <div style={{ fontSize: "12px", fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: C.muted }}>
+        <div style={{ fontSize: "12px", fontWeight: 600, color: C.muted }}>
           {label}
         </div>
         <div style={{ fontSize: "12.5px", marginTop: "1px", wordBreak: "break-word" }}>{value || "—"}</div>

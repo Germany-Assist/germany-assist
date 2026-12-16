@@ -77,17 +77,15 @@ const TRANSACTION_STATUSES = ["pending", "processing", "paid", "failed"];
 const thStyle = {
   padding: "9px 10px",
   fontSize: "12px",
-  fontWeight: 700,
-  textTransform: "uppercase",
-  letterSpacing: "0.04em",
-  borderBottom: "1px solid rgb(var(--ink-900) / 0.10)",
+  fontWeight: 600,
+  borderBottom: "1px solid rgb(var(--paper-line))",
   whiteSpace: "nowrap",
   lineHeight: 1.4,
 };
 
 const tdStyle = {
   padding: "10px",
-  borderBottom: "1px solid rgb(var(--ink-900) / 0.06)",
+  borderBottom: "1px solid rgb(var(--paper-line))",
   whiteSpace: "nowrap",
   fontSize: "13px",
 };
@@ -171,8 +169,8 @@ function InlineSectionError({ message, onRetry }) {
         alignItems: "center",
         gap: "9px",
         flexWrap: "wrap",
-        background: "rgb(var(--c-red-600) / 0.06)",
-        border: "1px solid rgb(var(--c-red-600) / 0.18)",
+        background: "rgb(var(--c-red-50))",
+        border: "1px solid rgb(var(--c-red-200))",
         color: C.red,
         borderRadius: "8px",
         padding: "9px 12px",
@@ -728,7 +726,7 @@ export default function Finance() {
             display: "flex",
             gap: "9px",
             alignItems: "flex-start",
-            background: C.light,
+            background: C.white,
             border: `1px solid ${C.border}`,
             borderRadius: "9px",
             padding: "10px 13px",
@@ -764,13 +762,13 @@ export default function Finance() {
             display: "flex",
             gap: "9px",
             alignItems: "flex-start",
-            background: "rgb(var(--c-amber-600) / 0.07)",
-            border: "1px solid rgb(var(--c-amber-600) / 0.20)",
+            background: "rgb(var(--c-amber-50))",
+            border: "1px solid rgb(var(--c-amber-200))",
             borderRadius: "9px",
             padding: "10px 13px",
             marginBottom: "14px",
             fontSize: "12px",
-            color: C.warn,
+            color: "rgb(var(--c-amber-800))",
           }}
         >
           <Settings2 size={15} style={{ flexShrink: 0, marginTop: "1px" }} />
@@ -778,7 +776,7 @@ export default function Finance() {
             {t("provider.finance.noPayoutPrefix")}{" "}
             <Link
               to="/dashboard/settings?section=billing"
-              style={{ color: C.warn, fontWeight: 700 }}
+              style={{ color: "rgb(var(--c-amber-800))", fontWeight: 700 }}
             >
               {t("provider.nav.settings")} → {t("provider.settings.billing")}
             </Link>{" "}
@@ -1040,8 +1038,8 @@ export default function Finance() {
             display: "flex",
             alignItems: "center",
             gap: "8px",
-            background: "rgb(var(--c-red-600) / 0.06)",
-            border: "1px solid rgb(var(--c-red-600) / 0.18)",
+            background: "rgb(var(--c-red-50))",
+            border: "1px solid rgb(var(--c-red-200))",
             borderRadius: "9px",
             padding: "9px 13px",
             marginBottom: "14px",
@@ -1251,9 +1249,7 @@ export default function Finance() {
                           style={{
                             padding: "9px 14px",
                             fontSize: "12px",
-                            fontWeight: 700,
-                            textTransform: "uppercase",
-                            letterSpacing: "0.06em",
+                            fontWeight: 600,
                             borderBottom: `1px solid ${C.border}`,
                             whiteSpace: "nowrap",
                           }}
@@ -1269,7 +1265,7 @@ export default function Finance() {
                         <td
                           style={{
                             padding: "11px 14px",
-                            borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                            borderBottom: `1px solid rgb(var(--paper-line))`,
                             fontWeight: 600,
                           }}
                         >
@@ -1279,7 +1275,7 @@ export default function Finance() {
                         <td
                           style={{
                             padding: "11px 14px",
-                            borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                            borderBottom: `1px solid rgb(var(--paper-line))`,
                           }}
                         >
                           {transaction.client?.name || t("home.roleClient")}
@@ -1287,8 +1283,8 @@ export default function Finance() {
                         <td
                           style={{
                             padding: "11px 14px",
-                            borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
-                            fontFamily: "monospace",
+                            borderBottom: `1px solid rgb(var(--paper-line))`,
+                            fontFamily: "var(--font-mono)",
                             fontSize: "12px",
                           }}
                         >
@@ -1297,7 +1293,7 @@ export default function Finance() {
                         <td
                           style={{
                             padding: "11px 14px",
-                            borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                            borderBottom: `1px solid rgb(var(--paper-line))`,
                           }}
                         >
                           {formatDate(transaction.date)}
@@ -1305,7 +1301,7 @@ export default function Finance() {
                         <td
                           style={{
                             padding: "11px 14px",
-                            borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                            borderBottom: `1px solid rgb(var(--paper-line))`,
                           }}
                         >
                           {money(transaction.gross)}
@@ -1313,7 +1309,7 @@ export default function Finance() {
                         <td
                           style={{
                             padding: "11px 14px",
-                            borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                            borderBottom: `1px solid rgb(var(--paper-line))`,
                             fontWeight: 700,
                             color: C.green,
                           }}
@@ -1323,7 +1319,7 @@ export default function Finance() {
                         <td
                           style={{
                             padding: "11px 14px",
-                            borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                            borderBottom: `1px solid rgb(var(--paper-line))`,
                           }}
                         >
                           <Badge
@@ -1337,7 +1333,7 @@ export default function Finance() {
                         <td
                           style={{
                             padding: "11px 14px",
-                            borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                            borderBottom: `1px solid rgb(var(--paper-line))`,
                           }}
                         >
                           <Button
@@ -1365,7 +1361,7 @@ export default function Finance() {
                     key={transaction.id}
                     style={{
                       padding: "13px 14px",
-                      borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                      borderBottom: `1px solid rgb(var(--paper-line))`,
                     }}
                   >
                     <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "10px" }}>
@@ -1387,7 +1383,7 @@ export default function Finance() {
                       </Badge>
                     </div>
                     <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px", marginTop: "8px", fontSize: "12px" }}>
-                      <span style={{ fontFamily: "monospace", color: C.blue }}>
+                      <span style={{ fontFamily: "var(--font-mono)", color: C.blue }}>
                         #{transaction.orderId || "—"}
                       </span>
                       <span style={{ color: C.muted }}>
@@ -1519,9 +1515,7 @@ export default function Finance() {
                           style={{
                             padding: "9px 14px",
                             fontSize: "12px",
-                            fontWeight: 700,
-                            textTransform: "uppercase",
-                            letterSpacing: "0.06em",
+                            fontWeight: 600,
                             borderBottom: `1px solid ${C.border}`,
                             whiteSpace: "nowrap",
                           }}
@@ -1537,8 +1531,8 @@ export default function Finance() {
                         <td
                           style={{
                             padding: "11px 14px",
-                            borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
-                            fontFamily: "monospace",
+                            borderBottom: `1px solid rgb(var(--paper-line))`,
+                            fontFamily: "var(--font-mono)",
                             fontSize: "12px",
                             maxWidth: "260px",
                             overflowWrap: "anywhere",
@@ -1569,7 +1563,7 @@ export default function Finance() {
                         <td
                           style={{
                             padding: "11px 14px",
-                            borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                            borderBottom: `1px solid rgb(var(--paper-line))`,
                           }}
                         >
                           {withdrawal.destination}
@@ -1577,7 +1571,7 @@ export default function Finance() {
                         <td
                           style={{
                             padding: "11px 14px",
-                            borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                            borderBottom: `1px solid rgb(var(--paper-line))`,
                             fontWeight: 700,
                           }}
                         >
@@ -1586,7 +1580,7 @@ export default function Finance() {
                         <td
                           style={{
                             padding: "11px 14px",
-                            borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                            borderBottom: `1px solid rgb(var(--paper-line))`,
                           }}
                         >
                           {formatDate(withdrawal.createdAt)}
@@ -1594,7 +1588,7 @@ export default function Finance() {
                         <td
                           style={{
                             padding: "11px 14px",
-                            borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                            borderBottom: `1px solid rgb(var(--paper-line))`,
                           }}
                         >
                           <Badge
@@ -1606,7 +1600,7 @@ export default function Finance() {
                         <td
                           style={{
                             padding: "11px 14px",
-                            borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                            borderBottom: `1px solid rgb(var(--paper-line))`,
                           }}
                         >
                           {isOwner && withdrawal.status === "requested" && (
@@ -1631,12 +1625,12 @@ export default function Finance() {
                     key={withdrawal.id}
                     style={{
                       padding: "13px 14px",
-                      borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                      borderBottom: `1px solid rgb(var(--paper-line))`,
                     }}
                   >
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "10px" }}>
                       <div style={{ minWidth: 0 }}>
-                        <div style={{ fontFamily: "monospace", fontSize: "12px", color: C.blue }}>
+                        <div style={{ fontFamily: "var(--font-mono)", fontSize: "12px", color: C.blue }}>
                           {withdrawal.reference || "—"}
                         </div>
                         <div style={{ fontSize: "12px", color: C.muted, marginTop: "3px", wordBreak: "break-word" }}>
@@ -1814,19 +1808,19 @@ export default function Finance() {
             ) : (
               <div
                 style={{
-                  background: "rgb(var(--c-amber-600) / 0.07)",
-                  border: "1px solid rgb(var(--c-amber-600) / 0.20)",
+                  background: "rgb(var(--c-amber-50))",
+                  border: "1px solid rgb(var(--c-amber-200))",
                   borderRadius: "8px",
                   padding: "9px 11px",
                   fontSize: "12px",
-                  color: C.warn,
+                  color: "rgb(var(--c-amber-800))",
                   lineHeight: 1.55,
                 }}
               >
                 {t("provider.finance.noPayoutInlinePrefix")}{" "}
                 <Link
                   to="/dashboard/settings?section=billing"
-                  style={{ color: C.warn, fontWeight: 700 }}
+                  style={{ color: "rgb(var(--c-amber-800))", fontWeight: 700 }}
                 >
                   {t("provider.nav.settings")}
                 </Link>

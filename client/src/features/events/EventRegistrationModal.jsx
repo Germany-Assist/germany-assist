@@ -125,7 +125,8 @@ export default function EventRegistrationModal({
                 width: "46px",
                 height: "46px",
                 borderRadius: "50%",
-                background: "rgba(5,150,105,0.12)",
+                background: "rgb(var(--c-emerald-50))",
+                border: "1px solid rgb(var(--c-emerald-200))",
                 color: C.green,
                 display: "flex",
                 alignItems: "center",
@@ -160,8 +161,8 @@ export default function EventRegistrationModal({
                 display: "flex",
                 alignItems: "center",
                 gap: "6px",
-                background: C.light,
-                border: `1px solid ${C.border}`,
+                background: "rgb(var(--paper-subtle))",
+                border: "1px solid rgb(var(--paper-line))",
                 borderRadius: "8px",
                 padding: "8px 11px",
                 marginTop: "4px",
@@ -215,9 +216,9 @@ export default function EventRegistrationModal({
               flexWrap: "wrap",
             }}
           >
-            <Badge tone="sky">{t("public.events.free", "Free")}</Badge>
+            <Badge tone="gray">{t("public.events.free", "Free")}</Badge>
             <Badge tone="blue">
-              <CalendarCheck size={10} />{" "}
+              <CalendarCheck size={12} />{" "}
               {eventDateLabel(event)} · {eventTimeLabel(event)}
             </Badge>
             {event?.isRecorded && (
@@ -230,8 +231,8 @@ export default function EventRegistrationModal({
           {event?.registrationOpen === false ? (
             <div
               style={{
-                background: "rgba(217,119,6,0.08)",
-                border: "1px solid rgba(217,119,6,0.20)",
+                background: "rgb(var(--c-amber-50))",
+                border: "1px solid rgb(var(--c-amber-200))",
                 borderRadius: "8px",
                 padding: "11px 13px",
                 fontSize: "12.5px",
@@ -247,8 +248,8 @@ export default function EventRegistrationModal({
             <div style={{ display: "grid", gap: "10px" }}>
               <div
                 style={{
-                  background: C.light,
-                  border: `1px solid ${C.border}`,
+                  background: "rgb(var(--paper-subtle))",
+                  border: "1px solid rgb(var(--paper-line))",
                   borderRadius: "9px",
                   padding: "11px 13px",
                   fontSize: "12.5px",

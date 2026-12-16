@@ -91,7 +91,7 @@ const AdminFinance = () => {
   // Specialized cell for Currency
   const CurrencyCell = ({ amount, isDisputed }) => (
     <p
-      className={`text-xl font-semibold italic tracking-tight ${isDisputed ? "text-red-500" : "text-ink-900 "}`}
+      className={`text-xl font-semibold tracking-tight tabular-nums ${isDisputed ? "text-red-700" : "text-ink-900"}`}
     >
       €{Number(amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
     </p>
@@ -130,7 +130,7 @@ const AdminFinance = () => {
 
   if (loading)
     return (
-      <div className="min-h-screen flex items-center justify-center bg-paper-subtle">
+      <div className="min-h-screen flex items-center justify-center bg-paper">
         <Loader2 className="animate-spin text-brand-700" size={40} />
       </div>
     );
@@ -141,10 +141,10 @@ const AdminFinance = () => {
         {/* HEADER */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <h1 className="text-5xl font-semibold tracking-tight uppercase italic ">
+            <h1 className="text-3xl font-semibold tracking-tight">
               {t("admin.finance.title")}
             </h1>
-            <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-[0.3em]">
+            <p className="text-sm text-ink-500">
               {t("admin.finance.subtitle")}
             </p>
           </div>
@@ -178,14 +178,14 @@ const AdminFinance = () => {
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <div className="relative group col-span-1">
             <Filter
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400"
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-500"
               size={14}
             />
             <select
               aria-label={t("admin.common.status")}
               value={filters.status}
               onChange={(e) => handleFilterChange("status", e.target.value)}
-              className="w-full bg-white border border-zinc-200 pl-10 pr-4 py-3 rounded-2xl text-[10px] font-semibold uppercase tracking-widest appearance-none focus:ring-2 ring-blue-500/20 transition-all outline-none"
+              className="w-full bg-white border border-ink-300 pl-10 pr-4 py-3 rounded-2xl text-sm font-medium appearance-none focus:border-brand-700 focus:ring-1 focus:ring-brand-700 transition-all outline-none"
             >
               <option value="">{t("admin.finance.allStatuses")}</option>
               <option value="active">{t("admin.status.active")}</option>
@@ -198,14 +198,14 @@ const AdminFinance = () => {
 
           <div className="relative group col-span-1">
             <LayoutGrid
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400"
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-500"
               size={14}
             />
             <select
               aria-label={t("admin.orders.type")}
               value={filters.type}
               onChange={(e) => handleFilterChange("type", e.target.value)}
-              className="w-full bg-white border border-zinc-200 pl-10 pr-4 py-3 rounded-2xl text-[10px] font-semibold uppercase tracking-widest appearance-none outline-none"
+              className="w-full bg-white border border-ink-300 pl-10 pr-4 py-3 rounded-2xl text-sm font-medium appearance-none focus:border-brand-700 focus:ring-1 focus:ring-brand-700 transition-all outline-none"
             >
               <option value="">{t("admin.finance.allTypes")}</option>
               <option value="oneTime">{t("admin.finance.oneTime")}</option>
@@ -217,10 +217,10 @@ const AdminFinance = () => {
             onClick={() =>
               handleFilterChange("onlyDisputed", !filters.onlyDisputed)
             }
-            className={`flex items-center justify-center gap-2 px-6 py-3 rounded-2xl text-[10px] font-semibold uppercase tracking-widest transition-all border ${
+            className={`flex items-center justify-center gap-2 px-6 py-3 rounded-2xl text-sm font-medium transition-all border ${
               filters.onlyDisputed
-                ? "bg-red-500 border-red-500 text-white shadow-lg shadow-red-500/20"
-                : "bg-white border-zinc-200 text-zinc-500 hover:border-red-500/50"
+                ? "bg-red-600 border-red-600 text-white"
+                : "bg-white border-ink-300 text-ink-700 hover:border-red-600 hover:text-ink-950"
             }`}
           >
             <AlertTriangle size={14} /> {t("admin.finance.onlyDisputed")}
@@ -228,9 +228,9 @@ const AdminFinance = () => {
         </div>
 
         {/* LEDGER */}
-        <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden relative">
+        <div className="bg-white rounded-2xl border border-paper-line overflow-hidden relative">
           {tableLoading && (
-            <div className="absolute inset-0 bg-white/60 backdrop-blur-sm z-50 flex items-center justify-center">
+            <div className="absolute inset-0 z-50 flex items-center justify-center bg-white">
               <Loader2 className="animate-spin text-ink-700" />
             </div>
           )}

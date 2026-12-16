@@ -437,6 +437,12 @@
       "hash": "dc795e075e562248",
       "baseline": true
     },
+    "light-mode-sage-surfaces-instrument-type": {
+      "date": "2026-12-16",
+      "type": "improvement",
+      "hash": "29bd62928e3391de",
+      "baseline": false
+    },
     "service-profile-role-honesty-and-booking-trust": {
       "date": "2026-12-16",
       "type": "improvement",
@@ -458,25 +464,25 @@
   },
   "adrs": {
     "docs/adr/design/0001-light-mode-surface-palette-and-typography.md": {
-      "sha": "90f8dea25bdabdbb",
+      "sha": "9f278550c5e1e310",
       "title": "Light Mode Surface, Colour & Typography Refresh",
       "date": "2026-12-16",
       "category": "design",
-      "baseline": true
+      "baseline": false
     },
     "docs/adr/design/design-adr-guest-homepage.md": {
-      "sha": "422158a69af35ff1",
+      "sha": "3b04aa7dc16e08b3",
       "title": "Guest Homepage UX/UI Critique & Hardening Pass",
       "date": "2026-12-16",
       "category": "accessibility",
-      "baseline": true
+      "baseline": false
     },
     "docs/adr/design/design-adr-provider-portal.md": {
-      "sha": "6fee58b4b450487d",
+      "sha": "8eb561af1f1a451f",
       "title": "Provider Portal UX Hardening & Accessibility Pass",
       "date": "2026-12-16",
       "category": "accessibility",
-      "baseline": true
+      "baseline": false
     },
     "docs/adr/engineering/0001-staging-production-separation.md": {
       "sha": "4303c962e185b629",
@@ -514,7 +520,7 @@
       "baseline": true
     },
     "docs/adr/design/design-adr-service-profile.md": {
-      "sha": "5b3fb0e7930a9a01",
+      "sha": "636d1a49faaa07b4",
       "title": "Public Service Profile UX/UI Review (Guest · Client · Provider)",
       "date": "2026-12-16",
       "category": "product",

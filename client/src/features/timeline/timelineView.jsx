@@ -94,7 +94,7 @@ function PersonAvatar({ src, name, size = 38 }) {
   return (
     <span
       className="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-solid font-semibold text-white"
-      style={{ width: size, height: size, fontSize: Math.max(10, size * 0.32) }}
+      style={{ width: size, height: size, fontSize: Math.max(11, size * 0.32) }}
       aria-hidden="true"
     >
       {src && !failed ? (
@@ -172,7 +172,7 @@ function MediaGrid({ assets = [], t, compact = false }) {
               href={asset.url || "#"}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-3 rounded-xl border border-paper-line bg-paper-subtle p-3 no-underline transition-colors hover:border-ink-300"
+              className="flex items-center gap-3 rounded-xl border border-ink-300 bg-paper-subtle p-3 no-underline transition-colors hover:border-brand-600"
             >
               <span className="rounded-lg bg-solid p-2 text-white">
                 <Download size={15} aria-hidden="true" />
@@ -234,7 +234,7 @@ function ConfirmDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-paper-line bg-white p-5 shadow-[0_24px_60px_rgba(10,15,30,0.22)] outline-none"
+        className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-paper-line bg-white p-5 shadow-lift outline-none"
       >
         <div className="flex items-start gap-3">
           <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-rose-50 text-rose-600">
@@ -257,7 +257,7 @@ function ConfirmDialog({
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="inline-flex min-h-9 items-center rounded-xl border border-paper-line px-3.5 text-[12px] font-semibold text-ink-700 hover:bg-paper-subtle disabled:opacity-60"
+            className="inline-flex min-h-9 items-center rounded-xl border border-ink-300 bg-white px-3.5 text-[12px] font-semibold text-ink-700 hover:border-brand-600 hover:bg-paper-subtle disabled:opacity-60"
           >
             {cancelLabel}
           </button>
@@ -313,7 +313,7 @@ function AttachmentPicker({ files, onChange, t, compact = false }) {
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-paper-line px-2.5 text-[11px] font-semibold text-ink-600 hover:bg-paper-subtle"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-ink-300 bg-white px-2.5 text-xs font-semibold text-ink-700 hover:border-brand-600 hover:bg-paper-subtle"
         >
           <Paperclip size={12} aria-hidden="true" />
           {label}
@@ -321,7 +321,7 @@ function AttachmentPicker({ files, onChange, t, compact = false }) {
         {files.map((file, index) => (
           <span
             key={`${file.name}-${index}`}
-            className="inline-flex max-w-[220px] items-center gap-1.5 rounded-full bg-paper-subtle px-2.5 py-1 text-[10.5px] text-ink-600"
+            className="inline-flex max-w-[220px] items-center gap-1.5 rounded-full bg-paper-subtle px-2.5 py-1 text-xs text-ink-600"
           >
             <span className="truncate">{file.name}</span>
             <button
@@ -339,7 +339,7 @@ function AttachmentPicker({ files, onChange, t, compact = false }) {
         ))}
       </div>
       {error && (
-        <p role="alert" className="m-0 text-[11px] text-rose-600">
+        <p role="alert" className="m-0 text-xs text-rose-600">
           {error}
         </p>
       )}
@@ -411,12 +411,12 @@ function CommentThread({
             <span className="text-[12px] font-semibold text-ink-950">
               {nameFor(comment)}
             </span>
-            <span className="text-[10.5px] text-ink-500">
+            <span className="text-xs text-ink-500">
               {formatWhen(comment.createdAt)}
             </span>
             {comment.isPinned && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.06em] text-amber-700">
-                <Pin size={9} aria-hidden="true" />
+              <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">
+                <Pin size={11} aria-hidden="true" />
                 {t("service.timeline.pinned")}
               </span>
             )}
@@ -432,7 +432,7 @@ function CommentThread({
             <button
               type="button"
               onClick={() => onReply(post.id, comment)}
-              className="border-0 bg-transparent p-0 text-[10.5px] font-semibold text-ink-500 hover:text-ink-900"
+              className="border-0 bg-transparent p-0 text-xs font-semibold text-ink-500 hover:text-ink-900"
             >
               {t("service.timeline.reply")}
             </button>
@@ -441,7 +441,7 @@ function CommentThread({
                 type="button"
                 disabled={pinBusyId === comment.id}
                 onClick={() => onTogglePin(post.id, comment)}
-                className="inline-flex items-center gap-1 border-0 bg-transparent p-0 text-[10.5px] font-semibold text-ink-500 hover:text-ink-900 disabled:opacity-50"
+                className="inline-flex items-center gap-1 border-0 bg-transparent p-0 text-xs font-semibold text-ink-500 hover:text-ink-900 disabled:opacity-50"
               >
                 {pinBusyId === comment.id ? (
                   <Loader2 size={10} className="animate-spin" />
@@ -457,7 +457,7 @@ function CommentThread({
               <button
                 type="button"
                 onClick={() => onDelete(post.id, comment)}
-                className="inline-flex items-center gap-1 border-0 bg-transparent p-0 text-[10.5px] font-semibold text-rose-600 hover:text-rose-700"
+                className="inline-flex items-center gap-1 border-0 bg-transparent p-0 text-xs font-semibold text-rose-600 hover:text-rose-700"
               >
                 <Trash2 size={10} aria-hidden="true" />
                 {t("service.timeline.deleteComment")}
@@ -474,7 +474,7 @@ function CommentThread({
 
   if (thread?.loading) {
     return (
-      <div className="flex items-center gap-2 py-4 text-[11.5px] text-ink-500">
+      <div className="flex items-center gap-2 py-4 text-xs text-ink-500">
         <Loader2 size={13} className="animate-spin" aria-hidden="true" />
         {t("service.timeline.loadingComments")}
       </div>
@@ -483,7 +483,7 @@ function CommentThread({
 
   if (thread?.error) {
     return (
-      <p role="alert" className="m-0 py-3 text-[11.5px] text-rose-600">
+      <p role="alert" className="m-0 py-3 text-xs text-rose-600">
         {thread.error}
       </p>
     );
@@ -500,7 +500,7 @@ function CommentThread({
       )}
 
       {replyTo?.postId === post.id && (
-        <div className="mb-1 flex items-center gap-1.5 text-[11px] text-ink-500">
+        <div className="mb-1 flex items-center gap-1.5 text-xs text-ink-500">
           <ChevronRight size={12} aria-hidden="true" />
           {t("service.timeline.replyingTo", {
             name:
@@ -537,13 +537,13 @@ function CommentThread({
               onSend(post.id);
             }
           }}
-          className="min-h-10 flex-1 resize-none rounded-xl border border-paper-line bg-white px-3 py-2.5 text-[13px] text-ink-900 outline-none transition-colors placeholder:text-ink-400 focus:border-brand-700"
+          className="min-h-10 flex-1 resize-none rounded-xl border border-ink-300 bg-white px-3 py-2.5 text-[13px] text-ink-900 outline-none transition-colors placeholder:text-ink-400 focus:border-brand-700"
         />
         <button
           type="button"
           onClick={() => onSend(post.id)}
           disabled={!draft.trim() || sending}
-          className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl bg-solid px-3.5 text-[11.5px] font-semibold text-white transition-colors hover:bg-solid-hover disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl bg-solid px-3.5 text-xs font-semibold text-on-solid transition-colors hover:bg-solid-hover disabled:cursor-not-allowed disabled:opacity-50"
         >
           {sending ? (
             <Loader2 size={13} className="animate-spin" aria-hidden="true" />
@@ -800,7 +800,7 @@ export default function TimelineView({
         <p className="m-0 text-[13px] font-semibold text-ink-800">
           {t("service.timeline.emptyFeed")}
         </p>
-        <p className="mx-auto mt-1 max-w-sm text-[11.5px] text-ink-500">
+        <p className="mx-auto mt-1 max-w-sm text-xs text-ink-500">
           {t("service.timeline.emptyFeedHint")}
         </p>
       </div>
@@ -812,7 +812,7 @@ export default function TimelineView({
       {actionError && (
         <p
           role="alert"
-          className="m-0 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[11.5px] text-rose-700"
+          className="m-0 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700"
         >
           {actionError}
         </p>
@@ -828,16 +828,16 @@ export default function TimelineView({
         return (
           <React.Fragment key={post.id}>
             {showPinnedLabel && (
-              <p className="m-0 px-1 text-[10px] font-bold uppercase tracking-[0.16em] text-ink-400">
+              <p className="m-0 px-1 text-xs font-semibold text-ink-500">
                 {t("service.timeline.pinnedItems")}
               </p>
             )}
             {showLatestLabel && (
-              <p className="m-0 px-1 pt-2 text-[10px] font-bold uppercase tracking-[0.16em] text-ink-400">
+              <p className="m-0 px-1 pt-2 text-xs font-semibold text-ink-500">
                 {t("service.timeline.latestUpdates")}
               </p>
             )}
-            <article className="overflow-hidden rounded-2xl border border-paper-line border-l-[3px] border-l-ink-900 bg-white shadow-[0_1px_2px_rgb(var(--ink-900)_/_0.04)]">
+            <article className="overflow-hidden rounded-2xl border border-paper-line border-l-[3px] border-l-ink-900 bg-white">
               <header className="flex flex-wrap items-start justify-between gap-2 bg-paper-subtle px-4 py-3 sm:px-5">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <PersonAvatar src={provider?.image} name={name} size={38} />
@@ -846,17 +846,17 @@ export default function TimelineView({
                       <span className="truncate text-[12.5px] font-semibold text-ink-950">
                         {isProviderView ? t("service.timeline.you") : name}
                       </span>
-                      <span className="rounded-full bg-solid px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.06em] text-white">
+                      <span className="rounded-full bg-solid px-2 py-0.5 text-xs font-semibold text-on-solid">
                         {t("service.timeline.providerBadge")}
                       </span>
                       {post.isPinned && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.06em] text-amber-700">
-                          <Pin size={9} aria-hidden="true" />
+                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">
+                          <Pin size={11} aria-hidden="true" />
                           {t("service.timeline.pinned")}
                         </span>
                       )}
                     </div>
-                    <div className="mt-0.5 text-[10.5px] text-ink-500">
+                    <div className="mt-0.5 text-xs text-ink-500">
                       {formatWhen(post.createdAt)}
                     </div>
                   </div>
@@ -871,10 +871,10 @@ export default function TimelineView({
                         ? t("service.timeline.unpinPost")
                         : t("service.timeline.pinPost")
                     }
-                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-semibold transition-colors disabled:opacity-50 ${
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors disabled:opacity-50 ${
                       post.isPinned
-                        ? "bg-amber-500/15 text-amber-700 hover:bg-amber-500/25"
-                        : "text-ink-500 hover:bg-ink-100 hover:text-ink-950"
+                        ? "border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100"
+                        : "border-ink-300 bg-white text-ink-600 hover:border-brand-600 hover:text-ink-950"
                     }`}
                   >
                     {pinBusyId === post.id ? (
@@ -898,7 +898,7 @@ export default function TimelineView({
                   type="button"
                   onClick={() => toggleThread(post)}
                   aria-expanded={isOpen}
-                  className="inline-flex items-center gap-1.5 rounded-full px-2 py-1.5 text-[11.5px] font-semibold text-ink-600 transition-colors hover:bg-ink-100 hover:text-ink-950"
+                  className="inline-flex items-center gap-1.5 rounded-full px-2 py-1.5 text-xs font-semibold text-ink-600 transition-colors hover:bg-paper-subtle hover:text-ink-950"
                 >
                   <MessageSquare size={13} aria-hidden="true" />
                   {Number(post.commentsCount) === 1

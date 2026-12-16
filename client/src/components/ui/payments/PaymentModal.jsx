@@ -23,6 +23,15 @@ import { useTheme } from "../../../contexts/ThemeContext";
 
 const stripePromise = loadStripe(STRIPE_KEY);
 
+const readToken = (name) => {
+  if (typeof window === "undefined") return "";
+  const channels = window
+    .getComputedStyle(document.documentElement)
+    .getPropertyValue(name)
+    .trim();
+  return channels ? `rgb(${channels})` : "";
+};
+
 const eurFormatter = new Intl.NumberFormat("de-DE", {
   style: "currency",
   currency: "EUR",
@@ -117,8 +126,6 @@ const CheckoutForm = ({
   onBusyChange,
 }) => {
   const t = useT();
-  const { resolvedTheme } = useTheme();
-  const isDark = resolvedTheme === "dark";
   const stripe = useStripe();
   const elements = useElements();
   const [loading, setLoading] = useState(false);
@@ -180,19 +187,19 @@ const CheckoutForm = ({
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="space-y-4">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-500">
+        <p className="text-xs font-semibold text-ink-500">
           {t("public.payment.cardDetails", "Card details")}
         </p>
-        <div className="rounded-2xl border border-paper-line bg-white p-5 shadow-inner">
+        <div className="rounded-2xl border border-paper-line bg-white p-5">
           <CardElement
             options={{
               style: {
                 base: {
                   fontSize: "16px",
-                  fontFamily: "Inter, sans-serif",
-                  color: isDark ? "#f5f5f5" : "#0a0a0a",
-                  "::placeholder": { color: isDark ? "#8f8f8f" : "#a0a0a0" },
-                  iconColor: isDark ? "#bdbdbd" : "#6c6c6c",
+                  fontFamily: "Instrument Sans, sans-serif",
+                  color: readToken("--ink-950"),
+                  "::placeholder": { color: readToken("--ink-400") },
+                  iconColor: readToken("--ink-500"),
                 },
               },
             }}
@@ -218,7 +225,7 @@ const CheckoutForm = ({
         type="submit"
         disabled={loading || !stripe}
         aria-busy={loading}
-        className="w-full bg-solid py-5 rounded-2xl text-white font-semibold uppercase tracking-widest hover:brightness-110 transition-all active:scale-95 shadow-xl shadow-solid/20 disabled:grayscale disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2"
+        className="w-full bg-solid py-5 rounded-2xl text-on-solid font-semibold hover:bg-solid-hover transition-colors shadow-soft disabled:grayscale disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2"
       >
         {loading ? (
           <span className="inline-flex items-center gap-2">
@@ -236,7 +243,7 @@ const CheckoutForm = ({
         )}
       </button>
 
-      <div className="flex items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-widest text-ink-500">
+      <div className="flex items-center justify-center gap-2 text-xs font-medium text-ink-500">
         <Lock size={12} aria-hidden="true" />{" "}
         {t("public.payment.secure", "Secure payment · EUR")}
       </div>
@@ -302,7 +309,7 @@ const PaymentModal = ({
         tabIndex={-1}
         aria-hidden="true"
         onClick={handleClose}
-        className="absolute inset-0 h-full w-full cursor-default bg-white/60 backdrop-blur-md animate-in fade-in"
+        className="absolute inset-0 h-full w-full cursor-default bg-ink-950/60 animate-in fade-in"
       />
 
       <div
@@ -311,7 +318,7 @@ const PaymentModal = ({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={step === "success" ? descriptionId : undefined}
-        className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-x-hidden overflow-y-auto overscroll-contain rounded-2xl bg-white shadow-[0_32px_64px_-15px_rgba(0,0,0,0.3)] ring-1 ring-black/5 animate-in zoom-in-95"
+        className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-x-hidden overflow-y-auto overscroll-contain rounded-2xl border border-paper-line bg-white shadow-lift animate-in zoom-in-95"
       >
         <button
           type="button"
@@ -351,7 +358,7 @@ const PaymentModal = ({
                 )}
               </p>
             </div>
-            <div className="bg-light-50/50 p-10 pt-8">
+            <div className="bg-paper-subtle p-10 pt-8">
               <Elements
                 stripe={stripePromise}
                 options={{
@@ -371,7 +378,7 @@ const PaymentModal = ({
           </>
         ) : (
           <div className="p-10" aria-live="polite">
-            <div className="w-16 h-16 bg-emerald-500/10 rounded-3xl flex items-center justify-center text-emerald-500 mb-6">
+            <div className="w-16 h-16 bg-emerald-50 rounded-3xl flex items-center justify-center text-emerald-700 mb-6">
               <CheckCircle2 size={36} aria-hidden="true" />
             </div>
             <h2
@@ -400,7 +407,7 @@ const PaymentModal = ({
               <Link
                 to="/dashboard/orders"
                 onClick={handleClose}
-                className="w-full flex items-center justify-center gap-2 bg-solid-strong text-white font-semibold uppercase tracking-widest text-xs py-4 rounded-2xl hover:bg-solid hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
+                className="w-full flex items-center justify-center gap-2 bg-solid-strong text-on-solid font-semibold text-sm py-4 rounded-2xl hover:bg-solid hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
               >
                 {t("public.payment.viewOrders", "View my orders")}
                 <ArrowRight size={16} aria-hidden="true" />
@@ -410,7 +417,7 @@ const PaymentModal = ({
                 <Link
                   to={`/timeline/${timelineId}`}
                   onClick={handleClose}
-                  className="w-full flex items-center justify-center gap-2 border border-paper-line text-ink-700 font-semibold uppercase tracking-widest text-xs py-4 rounded-2xl hover:border-brand-700 hover:text-ink-900 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900"
+                  className="w-full flex items-center justify-center gap-2 border border-ink-300 text-ink-700 font-semibold text-sm py-4 rounded-2xl hover:border-brand-700 hover:text-ink-900 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900"
                 >
                   {t("public.payment.openTimeline", "Open my timeline")}
                   <ArrowRight size={16} aria-hidden="true" />
@@ -420,7 +427,7 @@ const PaymentModal = ({
               <button
                 type="button"
                 onClick={handleClose}
-                className="w-full text-ink-500 font-bold uppercase tracking-widest text-[10px] py-3 rounded-2xl hover:text-ink-950 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900"
+                className="w-full text-ink-500 font-semibold text-xs py-3 rounded-2xl hover:text-ink-950 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900"
               >
                 {t("public.payment.closeButton", "Close")}
               </button>

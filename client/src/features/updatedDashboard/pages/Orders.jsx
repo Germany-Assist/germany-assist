@@ -613,8 +613,8 @@ export default function Orders() {
                 alignItems: "center",
                 justifyContent: "center",
                 borderRadius: "999px",
-                border: `1px solid ${C.border}`,
-                background: "rgb(var(--paper))",
+                border: "1px solid rgb(var(--ink-300))",
+                background: C.white,
                 color: C.muted,
                 cursor: "pointer",
               }}
@@ -634,8 +634,8 @@ export default function Orders() {
                   padding: "4px",
                   borderRadius: "10px",
                   border: `1px solid ${C.border}`,
-                  background: "rgb(var(--paper))",
-                  boxShadow: "0 10px 28px rgb(var(--scrim) / 0.16)",
+                  background: C.white,
+                  boxShadow: "0 10px 28px rgb(4 18 12 / 0.16)",
                   zIndex: 30,
                   display: "grid",
                   gap: "2px",
@@ -826,9 +826,7 @@ export default function Orders() {
                       style={{
                         padding: "9px 14px",
                         fontSize: "12px",
-                        fontWeight: 700,
-                        letterSpacing: "0.06em",
-                        textTransform: "uppercase",
+                        fontWeight: 600,
                         borderBottom: `1px solid ${C.border}`,
                         whiteSpace: "nowrap",
                       }}
@@ -846,7 +844,7 @@ export default function Orders() {
                       <td
                         style={{
                           padding: "11px 14px",
-                          borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                          borderBottom: `1px solid rgb(var(--paper-line))`,
                         }}
                       >
                         <div
@@ -887,7 +885,7 @@ export default function Orders() {
                       <td
                         style={{
                           padding: "11px 14px",
-                          borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                          borderBottom: `1px solid rgb(var(--paper-line))`,
                         }}
                       >
                         <div style={{ fontWeight: 500 }}>
@@ -900,8 +898,8 @@ export default function Orders() {
                       <td
                         style={{
                           padding: "11px 14px",
-                          borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
-                          fontFamily: "monospace",
+                          borderBottom: `1px solid rgb(var(--paper-line))`,
+                          fontFamily: "var(--font-mono)",
                           fontSize: "12px",
                         }}
                       >
@@ -915,7 +913,7 @@ export default function Orders() {
                       <td
                         style={{
                           padding: "11px 14px",
-                          borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                          borderBottom: `1px solid rgb(var(--paper-line))`,
                         }}
                       >
                         {formatDate(order.createdAt)}
@@ -923,7 +921,7 @@ export default function Orders() {
                       <td
                         style={{
                           padding: "11px 14px",
-                          borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                          borderBottom: `1px solid rgb(var(--paper-line))`,
                           fontWeight: 700,
                         }}
                       >
@@ -932,7 +930,7 @@ export default function Orders() {
                       <td
                         style={{
                           padding: "11px 14px",
-                          borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                          borderBottom: `1px solid rgb(var(--paper-line))`,
                         }}
                       >
                         <div
@@ -1017,7 +1015,7 @@ export default function Orders() {
                       <td
                         style={{
                           padding: "11px 14px",
-                          borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                          borderBottom: `1px solid rgb(var(--paper-line))`,
                         }}
                       >
                         {renderOrderActions(order)}
@@ -1036,7 +1034,7 @@ export default function Orders() {
                   key={order.orderId}
                   style={{
                     padding: "13px 14px",
-                    borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
+                    borderBottom: `1px solid rgb(var(--paper-line))`,
                   }}
                 >
                   <div
@@ -1076,7 +1074,7 @@ export default function Orders() {
                         </span>
                         <Link
                           to={`/dashboard/orders/${order.orderId}`}
-                          style={{ fontSize: "12px", color: C.blue, fontFamily: "monospace" }}
+                          style={{ fontSize: "12px", color: C.blue, fontFamily: "var(--font-mono)" }}
                         >
                           #{order.orderId}
                         </Link>

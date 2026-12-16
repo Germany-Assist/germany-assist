@@ -252,22 +252,22 @@ export default function SimpleDashboard() {
   ];
 
   return (
-    <div className="flex min-h-screen bg-[rgb(var(--paper-subtle))]">
+    <div className="flex min-h-screen bg-paper">
       {/* SIDEBAR */}
-      <aside className="w-56 bg-white border-r border-[rgb(var(--ink-900)_/_0.10)] flex flex-col fixed h-screen">
+      <aside className="w-56 bg-white border-r border-ink-200 flex flex-col fixed h-screen">
         {/* Logo */}
-        <div className="p-4 border-b border-[rgb(var(--ink-900)_/_0.10)]">
+        <div className="p-4 border-b border-ink-200">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg border border-[rgb(var(--ink-900)_/_0.10)] flex flex-col overflow-hidden">
+            <div className="w-8 h-8 rounded-lg border border-ink-300 flex flex-col overflow-hidden">
               <div className="flex-1 bg-black"></div>
-              <div className="flex-1 bg-[#d60d2e]"></div>
-              <div className="flex-1 bg-[#f6ce17]"></div>
+              <div className="flex-1 bg-red-600"></div>
+              <div className="flex-1 bg-amber-400"></div>
             </div>
             <div>
-              <div className="text-sm font-bold text-[rgb(var(--ink-900))] leading-tight">
+              <div className="text-sm font-bold text-ink-900 leading-tight">
                 Germany Assist
               </div>
-              <div className="text-[10px] text-[rgb(var(--ink-500))]">
+              <div className="text-xs text-ink-500">
                 {t("client.simple.providerPortal")}
               </div>
             </div>
@@ -283,20 +283,20 @@ export default function SimpleDashboard() {
               onClick={() => navigate(item.path)}
               className={`flex w-full items-center gap-2.5 px-3 py-2 rounded-lg text-sm cursor-pointer transition-colors mb-0.5 ${
                 item.active
-                  ? "bg-[rgb(var(--ink-900)_/_0.07)] text-[rgb(var(--ink-900))] font-medium"
-                  : "text-[rgb(var(--ink-500))] hover:bg-[rgb(var(--ink-900)_/_0.07)] hover:text-[rgb(var(--ink-900))]"
+                  ? "bg-brand-50 text-brand-800 font-medium"
+                  : "text-ink-500 hover:bg-paper-muted hover:text-ink-900"
               }`}
             >
               <item.icon size={15} />
               <span className="flex-1">{t(item.label)}</span>
               {item.badge && (
                 <span
-                  className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${
+                  className={`text-xs font-semibold px-1.5 py-0.5 rounded-full ${
                     item.badgeColor === "red"
-                      ? "bg-[rgb(var(--c-red-600))] text-white"
+                      ? "bg-red-600 text-white"
                       : item.badgeColor === "blue"
                         ? "bg-solid text-white"
-                        : "bg-[rgb(var(--ink-400))] text-white"
+                        : "bg-ink-600 text-white"
                   }`}
                 >
                   {item.badge}
@@ -305,7 +305,7 @@ export default function SimpleDashboard() {
             </button>
           ))}
 
-          <div className="text-[9.5px] font-semibold uppercase text-[rgb(var(--ink-500))] mt-4 mb-2 px-3">
+          <div className="text-xs font-semibold text-ink-500 mt-4 mb-2 px-3">
             {t("client.simple.account")}
           </div>
           {accountItems.map((item, idx) => (
@@ -313,12 +313,12 @@ export default function SimpleDashboard() {
               type="button"
               key={idx}
               onClick={() => navigate(item.path)}
-              className="flex w-full items-center gap-2.5 px-3 py-2 rounded-lg text-sm cursor-pointer text-[rgb(var(--ink-500))] hover:bg-[rgb(var(--ink-900)_/_0.07)] hover:text-[rgb(var(--ink-900))] transition-colors mb-0.5"
+              className="flex w-full items-center gap-2.5 px-3 py-2 rounded-lg text-sm cursor-pointer text-ink-500 hover:bg-paper-muted hover:text-ink-900 transition-colors mb-0.5"
             >
               <item.icon size={15} />
               <span className="flex-1">{t(item.label)}</span>
               {item.badge && (
-                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[rgb(var(--ink-400))] text-white">
+                <span className="text-xs font-semibold px-1.5 py-0.5 rounded-full bg-ink-600 text-white">
                   {item.badge}
                 </span>
               )}
@@ -327,16 +327,16 @@ export default function SimpleDashboard() {
         </nav>
 
         {/* Profile */}
-        <div className="p-3 border-t border-[rgb(var(--ink-900)_/_0.10)]">
-          <div className="flex items-center gap-2.5 p-2 rounded-lg cursor-pointer hover:bg-[rgb(var(--ink-900)_/_0.07)]">
+        <div className="p-3 border-t border-ink-200">
+          <div className="flex items-center gap-2.5 p-2 rounded-lg cursor-pointer hover:bg-paper-muted">
             <div className="w-8 h-8 rounded-lg bg-solid flex items-center justify-center text-white text-xs font-bold">
               GA
             </div>
             <div className="flex-1">
-              <div className="text-sm font-semibold text-[rgb(var(--ink-900))]">
+              <div className="text-sm font-semibold text-ink-900">
                 Germany Assist
               </div>
-              <div className="text-[10.5px] text-[rgb(var(--ink-500))]">
+              <div className="text-xs text-ink-500">
                 {t("home.roleProvider")}
               </div>
             </div>
@@ -347,39 +347,39 @@ export default function SimpleDashboard() {
       {/* MAIN */}
       <main className="flex-1 ml-56 p-6">
         {/* TOPBAR */}
-        <div className="bg-white border-b border-[rgb(var(--ink-900)_/_0.10)] px-6 py-3 flex items-center gap-3 rounded-lg mb-5">
-          <span className="text-sm font-semibold flex-1 text-[rgb(var(--ink-900))]">
+        <div className="bg-white border-b border-paper-line px-6 py-3 flex items-center gap-3 rounded-lg mb-5">
+          <span className="text-sm font-semibold flex-1 text-ink-900">
             {t("nav.dashboard")}
           </span>
 
           {/* Period Pill */}
-          <div className="flex bg-[rgb(var(--paper-subtle))] border border-[rgb(var(--ink-900)_/_0.10)] rounded-lg overflow-hidden">
-            <button className="px-3 py-1.5 text-[11.5px] bg-solid text-white font-medium">
+          <div className="flex bg-white border border-ink-300 rounded-lg overflow-hidden">
+            <button className="px-3 py-1.5 text-xs bg-solid text-white font-medium">
               {t("client.simple.thisMonth")}
             </button>
-            <button className="px-3 py-1.5 text-[11.5px] text-[rgb(var(--ink-500))] hover:text-[rgb(var(--ink-900))]">
+            <button className="px-3 py-1.5 text-xs text-ink-500 hover:text-ink-900">
               {t("client.simple.lastMonth")}
             </button>
-            <button className="px-3 py-1.5 text-[11.5px] text-[rgb(var(--ink-500))] hover:text-[rgb(var(--ink-900))]">
+            <button className="px-3 py-1.5 text-xs text-ink-500 hover:text-ink-900">
               {t("client.simple.custom")}
             </button>
           </div>
 
           <button
             aria-label={t("client.notifications.title")}
-            className="w-8 h-8 rounded-lg border border-[rgb(var(--ink-900)_/_0.10)] flex items-center justify-center text-[rgb(var(--ink-500))] hover:text-[rgb(var(--ink-900))]"
+            className="w-8 h-8 rounded-lg border border-ink-300 bg-white flex items-center justify-center text-ink-500 hover:border-brand-600 hover:text-ink-900"
           >
             <Bell size={16} aria-hidden="true" />
           </button>
           <button
             aria-label={t("home.messages")}
-            className="w-8 h-8 rounded-lg border border-[rgb(var(--ink-900)_/_0.10)] flex items-center justify-center text-[rgb(var(--ink-500))] hover:text-[rgb(var(--ink-900))]"
+            className="w-8 h-8 rounded-lg border border-ink-300 bg-white flex items-center justify-center text-ink-500 hover:border-brand-600 hover:text-ink-900"
           >
             <MessageSquare size={16} aria-hidden="true" />
           </button>
           <button
             aria-label={t("client.simple.help")}
-            className="w-8 h-8 rounded-lg border border-[rgb(var(--ink-900)_/_0.10)] flex items-center justify-center text-[rgb(var(--ink-500))] hover:text-[rgb(var(--ink-900))]"
+            className="w-8 h-8 rounded-lg border border-ink-300 bg-white flex items-center justify-center text-ink-500 hover:border-brand-600 hover:text-ink-900"
           >
             <HelpCircle size={16} aria-hidden="true" />
           </button>
@@ -431,15 +431,15 @@ export default function SimpleDashboard() {
         {/* MIDDLE GRID */}
         <div className="grid grid-cols-3 gap-3 mb-5">
           {/* Action Needed */}
-          <div className="bg-white border border-[rgb(var(--ink-900)_/_0.10)] rounded-xl p-4">
+          <div className="bg-white border border-paper-line rounded-xl p-4">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full bg-red-500"></div>
-                <div className="text-[13px] font-semibold text-[rgb(var(--ink-900))]">
+                <div className="text-[13px] font-semibold text-ink-900">
                   {t("client.simple.actionNeeded")}
                 </div>
               </div>
-              <span className="text-[9.5px] font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-700">
+              <span className="rounded-full bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-700">
                 {t("client.simple.items", null, {
                   count: actionFeedItems.length,
                 })}
@@ -458,20 +458,20 @@ export default function SimpleDashboard() {
           </div>
 
           {/* Pending Orders */}
-          <div className="bg-white border border-[rgb(var(--ink-900)_/_0.10)] rounded-xl p-4">
+          <div className="bg-white border border-paper-line rounded-xl p-4">
             <div className="flex items-center justify-between mb-3">
-              <div className="text-[13px] font-semibold text-[rgb(var(--ink-900))]">
+              <div className="text-[13px] font-semibold text-ink-900">
                 {t("client.simple.pendingOrders")}
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-[9.5px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">
+                <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">
                   {t("client.simple.pendingCount", null, {
                     count: pendingOrdersItems.length,
                   })}
                 </span>
                 <span
                   onClick={() => navigate("/dashboard/orders")}
-                  className="text-[11px] text-[rgb(var(--ink-900))] font-medium cursor-pointer hover:underline"
+                  className="text-xs text-ink-900 font-medium cursor-pointer hover:underline"
                 >
                   {t("home.viewAll")} →
                 </span>
@@ -484,9 +484,9 @@ export default function SimpleDashboard() {
           </div>
 
           {/* Status Breakdown */}
-          <div className="bg-white border border-[rgb(var(--ink-900)_/_0.10)] rounded-xl p-4">
+          <div className="bg-white border border-paper-line rounded-xl p-4">
             <div className="flex items-center justify-between mb-3">
-              <div className="text-[13px] font-semibold text-[rgb(var(--ink-900))]">
+              <div className="text-[13px] font-semibold text-ink-900">
                 {t("client.simple.statusBreakdown")}
               </div>
             </div>

@@ -92,13 +92,13 @@ function BrowseSpotlight({ t }) {
   return (
     <Link
       to="/services"
-      className="group flex h-full min-h-[196px] flex-col justify-between rounded-2xl border border-paper-line bg-white p-4 transition-colors hover:border-brand-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 sm:min-h-[210px] sm:p-5"
+      className="group flex h-full min-h-[196px] flex-col justify-between rounded-2xl border border-paper-line bg-white p-4 transition-colors hover:border-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 sm:min-h-[210px] sm:p-5"
     >
-      <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-brand-800">
+      <span className="text-xs font-semibold text-brand-800">
         {t("public.serviceGrid.eyebrow", "Catalogue")}
       </span>
       <span className="mt-4">
-        <span className="block font-display text-xl leading-tight tracking-[-0.01em] text-ink-950">
+        <span className="block text-xl font-semibold leading-tight tracking-[-0.01em] text-ink-950">
           {t("public.discover.browseTitle", "See every verified service")}
         </span>
         <span className="mt-2 inline-flex items-center gap-2 text-[12px] font-medium text-ink-900">
@@ -383,7 +383,7 @@ export default function DiscoverSection({ signedIn = false }) {
                   "Find your next step in Germany",
                 )}
           </h2>
-          <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-500">
+          <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-600">
             {signedIn
               ? t(
                   "home.recommendedSubtitle",
@@ -452,7 +452,7 @@ export default function DiscoverSection({ signedIn = false }) {
             <button
               type="button"
               onClick={clearFilter}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-paper-line bg-white px-4 text-sm text-ink-700 transition-colors hover:border-ink-300 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-ink-300 bg-white px-4 text-sm text-ink-700 transition-colors hover:border-ink-400 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
               {categoryLabel
@@ -495,7 +495,7 @@ export default function DiscoverSection({ signedIn = false }) {
             <button
               type="button"
               onClick={loadEvents}
-              className="btn-secondary mt-4 border-red-200 text-red-800 hover:border-red-300 hover:bg-red-100"
+              className="btn-secondary mt-4 border-red-500 text-red-800 hover:border-red-700 hover:bg-red-100"
             >
               <RefreshCw className="h-4 w-4" aria-hidden="true" />
               {t("common.retry")}
@@ -518,7 +518,7 @@ export default function DiscoverSection({ signedIn = false }) {
             <button
               type="button"
               onClick={() => setReloadKey((key) => key + 1)}
-              className="btn-secondary mt-4 border-red-200 text-red-800 hover:border-red-300 hover:bg-red-100"
+              className="btn-secondary mt-4 border-red-500 text-red-800 hover:border-red-700 hover:bg-red-100"
             >
               <RefreshCw className="h-4 w-4" aria-hidden="true" />
               {t("common.retry")}

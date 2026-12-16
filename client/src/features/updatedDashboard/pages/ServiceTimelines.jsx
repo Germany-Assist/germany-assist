@@ -90,7 +90,7 @@ function TimelineCard({ service, timeline, now, t, onArchive }) {
             <div className="text-[14px] font-semibold leading-tight text-ink-950">
               {timeline.label}
             </div>
-            <div className="mt-1 inline-flex items-center gap-1 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-500">
+            <div className="mt-1 inline-flex items-center gap-1 text-[12px] font-semibold text-ink-500">
               <CalendarDays size={11} aria-hidden="true" />
               {t("provider.workspace.timelineDates", {
                 start: formatDate(timeline.startDate),

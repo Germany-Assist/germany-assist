@@ -112,17 +112,17 @@ function StatRow({ icon: Icon, label, value, hint, to }) {
         <Icon className="h-5 w-5" aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block font-mono text-[10px] uppercase tracking-[0.1em] text-ink-500">
+        <span className="block text-xs font-medium text-ink-500">
           {label}
         </span>
-        <span className="block text-lg font-medium leading-tight text-ink-950">
+        <span className="block text-lg font-medium leading-tight text-ink-950 tabular-nums">
           {value}
         </span>
         {hint && <span className="block text-xs text-ink-500">{hint}</span>}
       </span>
       {to && (
         <ArrowRight
-          className="h-4 w-4 shrink-0 text-ink-300"
+          className="h-4 w-4 shrink-0 text-ink-400"
           aria-hidden="true"
         />
       )}
@@ -150,7 +150,7 @@ function QuickLink({ icon: Icon, label, to }) {
   return (
     <Link
       to={to}
-      className="flex min-h-11 items-center gap-2.5 rounded-lg border border-paper-line bg-white px-3 py-2.5 text-[13px] font-medium text-ink-700 transition-colors hover:border-ink-300 hover:bg-paper-subtle hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+      className="flex min-h-11 items-center gap-2.5 rounded-lg border border-ink-300 bg-white px-3 py-2.5 text-[13px] font-medium text-ink-700 transition-colors hover:border-ink-400 hover:bg-paper-subtle hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
     >
       <Icon className="h-4 w-4 text-ink-900" aria-hidden="true" />
       <span className="truncate">{label}</span>
@@ -785,7 +785,7 @@ export default function SignedInHome() {
       >
         <div className="mx-auto grid max-w-[1240px] grid-cols-1 items-start gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[1.4fr_1fr] lg:py-16">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-paper-line bg-white px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-600">
+            <p className="inline-flex items-center gap-2 rounded-full border border-paper-line bg-white px-3 py-1 text-xs font-semibold text-ink-600">
               <span
                 className="h-1.5 w-1.5 rounded-full bg-emerald-500"
                 aria-hidden="true"
@@ -796,7 +796,7 @@ export default function SignedInHome() {
               {t(greetingKey(), "Welcome back")}
               {firstName ? `, ${firstName}.` : "."}
             </h1>
-            <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-ink-500">
+            <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-ink-600">
               {intro}
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
@@ -812,7 +812,7 @@ export default function SignedInHome() {
                   <MessageSquare className="h-4 w-4" aria-hidden="true" />
                   {t("home.openMessages", "Open messages")}
                   {unreadMessages > 0 && (
-                    <span className="inline-flex min-w-[20px] items-center justify-center rounded-full bg-solid px-1.5 font-mono text-[11px] font-semibold leading-5 text-white">
+                    <span className="inline-flex min-w-[20px] items-center justify-center rounded-full bg-solid px-1.5 text-xs font-semibold leading-5 text-white tabular-nums">
                       {unreadMessages}
                     </span>
                   )}
@@ -827,8 +827,8 @@ export default function SignedInHome() {
           </div>
 
           <div className="rounded-2xl border border-paper-line bg-white p-5">
-            <div className="flex items-center gap-3 border-b border-ink-100 pb-4">
-              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-solid font-mono text-[12px] font-medium text-white">
+            <div className="flex items-center gap-3 border-b border-paper-line pb-4">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-solid text-xs font-semibold text-white">
                 {initials(profile)}
               </span>
               <span className="min-w-0 flex-1">
@@ -842,7 +842,7 @@ export default function SignedInHome() {
                 </span>
               </span>
               {profile?.isVerified && (
-                <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700">
+                <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   {t("home.verified", "Verified")}
                 </span>
@@ -855,7 +855,7 @@ export default function SignedInHome() {
               ))}
             </div>
             {failed && (
-              <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+              <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
                 {t(
                   "home.dataUnavailable",
                   "Some live details could not be loaded. Open your dashboard to retry.",
@@ -876,7 +876,7 @@ export default function SignedInHome() {
               <div>
                 <h2
                   id="member-next-title"
-                  className="font-display text-2xl tracking-[-0.01em] text-ink-950"
+                  className="text-[22px] font-semibold leading-tight tracking-[-0.01em] text-ink-950"
                 >
                   {t("home.nextSteps", "Next steps")}
                 </h2>
@@ -940,7 +940,7 @@ export default function SignedInHome() {
                     <li key={`${action.to}-${action.title}`}>
                       <Link
                         to={action.to}
-                        className="flex items-start gap-3 rounded-xl border border-paper-line p-3 transition-colors hover:border-ink-300 hover:bg-paper-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                        className="flex items-start gap-3 rounded-xl border border-ink-300 p-3 transition-colors hover:border-ink-400 hover:bg-paper-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                       >
                         <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-paper-line bg-white text-ink-900">
                           <Icon className="h-4 w-4" aria-hidden="true" />
@@ -965,7 +965,7 @@ export default function SignedInHome() {
           </div>
 
           <div className="rounded-2xl border border-paper-line bg-white p-5 sm:p-6">
-            <h2 className="font-display text-2xl tracking-[-0.01em] text-ink-950">
+            <h2 className="text-[22px] font-semibold leading-tight tracking-[-0.01em] text-ink-950">
               {t("home.quickLinks", "Quick links")}
             </h2>
             <p className="mt-1 text-sm text-ink-600">
@@ -982,7 +982,7 @@ export default function SignedInHome() {
         {!isAdmin && (
           <div className="mt-5 rounded-2xl border border-paper-line bg-white p-5 sm:p-6">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="font-display text-2xl tracking-[-0.01em] text-ink-950">
+              <h2 className="text-[22px] font-semibold leading-tight tracking-[-0.01em] text-ink-950">
                 {t("home.recentOrders", "Recent orders")}
               </h2>
               <Link
@@ -1026,11 +1026,11 @@ export default function SignedInHome() {
                           );
                         })()}
                       </span>
-                      <span className="text-sm font-bold text-ink-950">
+                      <span className="text-sm font-bold text-ink-950 tabular-nums">
                         {money(order.amount ?? 0, order.currency)}
                       </span>
                       <span
-                        className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${statusBadge(
+                        className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusBadge(
                           order.status,
                           Boolean(order.dispute),
                         )}`}

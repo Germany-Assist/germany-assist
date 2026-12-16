@@ -80,14 +80,14 @@ const AboutPage = () => {
             <div>
               <p className="eyebrow">
                 {t("public.about.mission", "Our mission")}
-                <span className="text-ink-300" aria-hidden="true">
+                <span className="text-ink-400" aria-hidden="true">
                   /
                 </span>
                 <span className="text-ink-500">Germany Assist</span>
               </p>
               <h1 className="display-xl mt-6 max-w-[12ch]">
                 {t("public.about.titleLead", "Your bridge to")}{" "}
-                <span className="italic text-ink-500">
+                <span className="italic text-brand-700">
                   {t("public.about.titleAccent", "Germany")}
                 </span>
               </h1>
@@ -109,7 +109,7 @@ const AboutPage = () => {
             <div className="max-w-2xl">
               <p className="eyebrow">
                 {t("public.about.valuesEyebrow", "Principles")}
-                <span className="text-ink-300" aria-hidden="true">
+                <span className="text-ink-400" aria-hidden="true">
                   /
                 </span>
                 <span className="text-ink-500">01 — 03</span>
@@ -132,7 +132,7 @@ const AboutPage = () => {
                           aria-hidden="true"
                         />
                       </span>
-                      <span className="font-mono text-[10px] tracking-[0.12em] text-ink-300">
+                      <span className="font-sans text-[12px] font-semibold tabular-nums text-brand-700">
                         {value.number}
                       </span>
                     </div>
@@ -157,7 +157,7 @@ const AboutPage = () => {
             <div>
               <p className="eyebrow">
                 {t("public.about.teamEyebrow", "Team")}
-                <span className="text-ink-300" aria-hidden="true">
+                <span className="text-ink-400" aria-hidden="true">
                   /
                 </span>
                 <span className="text-ink-500">Founders</span>
@@ -179,7 +179,7 @@ const AboutPage = () => {
               <li key={founder.id} className="border-t border-paper-line pt-6">
                 <div className="flex items-center gap-3">
                   <span
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-paper-line bg-white font-mono text-xs font-medium text-ink-700"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-paper-line bg-white font-sans text-xs font-semibold text-ink-700"
                     aria-hidden="true"
                   >
                     {founder.name.charAt(0)}
@@ -188,7 +188,7 @@ const AboutPage = () => {
                     <h3 className="text-base font-medium text-ink-900">
                       {founder.name}
                     </h3>
-                    <p className="meta mt-0.5 normal-case tracking-[0.08em]">
+                    <p className="meta mt-0.5">
                       {t(founder.roleKey, founder.roleFallback)}
                     </p>
                   </div>
@@ -203,7 +203,7 @@ const AboutPage = () => {
 
         <section className="px-4 py-16 sm:px-6 sm:py-24">
           <div className="mx-auto max-w-[1240px] overflow-hidden rounded-2xl bg-fixed-brand px-7 py-14 text-center sm:px-12 sm:py-20">
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-fixed-white/60">
+            <p className="font-sans text-[12px] font-semibold tracking-[0.01em] text-fixed-white/80">
               {t("public.about.startEyebrow", "Next step")}
             </p>
             <h2 className="mx-auto mt-5 max-w-[18ch] font-display text-4xl leading-[0.98] tracking-[-0.01em] text-fixed-white sm:text-6xl">

@@ -254,7 +254,7 @@ const ShareSheet = ({
         tabIndex={-1}
         aria-hidden="true"
         onClick={onClose}
-        className="absolute inset-0 h-full w-full cursor-default bg-white/40 backdrop-blur-md transition-opacity animate-in fade-in duration-300 motion-reduce:animate-none"
+        className="absolute inset-0 h-full w-full cursor-default bg-ink-950/50 transition-opacity animate-in fade-in duration-300 motion-reduce:animate-none"
       />
 
       {/* Modal Window */}
@@ -263,14 +263,14 @@ const ShareSheet = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto overscroll-contain rounded-2xl bg-white shadow-2xl ring-1 ring-black/5 animate-in zoom-in-95 duration-200 motion-reduce:animate-none"
+        className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto overscroll-contain rounded-2xl border border-paper-line bg-white shadow-lift animate-in zoom-in-95 duration-200 motion-reduce:animate-none"
       >
         {/* Close Button */}
         <button
           type="button"
           onClick={onClose}
           aria-label={t("public.share.close", "Close share dialog")}
-          className="absolute right-6 top-6 h-11 w-11 inline-flex items-center justify-center rounded-full hover:bg-light-100 transition-colors text-ink-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900"
+          className="absolute right-6 top-6 h-11 w-11 inline-flex items-center justify-center rounded-full hover:bg-paper-subtle transition-colors text-ink-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900"
         >
           <X size={20} aria-hidden="true" />
         </button>
@@ -292,7 +292,7 @@ const ShareSheet = ({
           </p>
         </div>
 
-        <div className="mx-8 mb-4 overflow-hidden rounded-2xl border border-paper-line bg-light-50 ">
+        <div className="mx-8 mb-4 overflow-hidden rounded-2xl border border-paper-line bg-paper-subtle ">
           <div className="flex gap-3 p-3">
             <div className="h-20 w-24 shrink-0 overflow-hidden rounded-xl bg-ink-200 ">
               {image ? (
@@ -317,7 +317,7 @@ const ShareSheet = ({
               <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-ink-500 ">
                 {shortSentence}
               </p>
-              <p className="mt-1 text-[12px] font-semibold uppercase tracking-wider text-ink-900">
+              <p className="mt-1 text-xs font-semibold text-ink-900">
                 Germany Assist
               </p>
             </div>
@@ -329,7 +329,7 @@ const ShareSheet = ({
             <button
               type="button"
               onClick={handleNativeShare}
-              className="w-full flex items-center justify-center gap-2 rounded-2xl bg-solid px-4 py-3 text-xs font-semibold uppercase tracking-widest text-white hover:brightness-110 transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
+              className="min-h-11 w-full flex items-center justify-center gap-2 rounded-2xl bg-solid px-4 py-3 text-sm font-semibold text-on-solid hover:bg-solid-hover transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2"
             >
               <Share2 size={16} aria-hidden="true" />
               {t("public.share.native", "Share via device")}
@@ -363,7 +363,7 @@ const ShareSheet = ({
               >
                 {app.icon}
               </div>
-              <span className="text-[12px] font-semibold uppercase tracking-wider text-ink-500 ">
+              <span className="text-xs font-semibold text-ink-500 ">
                 {app.nameKey ? t(app.nameKey) : app.name}
               </span>
             </a>
@@ -371,11 +371,11 @@ const ShareSheet = ({
         </div>
 
         {/* Copy Link Input Bar */}
-        <div className="mt-4 bg-light-50 p-8 ">
+        <div className="mt-4 bg-paper-subtle p-8 ">
           <label htmlFor="share-url" className="sr-only">
             {t("public.share.linkLabel", "Shareable link")}
           </label>
-          <div className="flex items-center gap-2 rounded-2xl border border-paper-line bg-white p-1.5 transition-all focus-within:ring-2 focus-within:ring-brand-700/20 ">
+          <div className="flex items-center gap-2 rounded-2xl border border-ink-300 bg-white p-1.5 transition-colors focus-within:border-brand-700 ">
             <input
               id="share-url"
               type="text"
@@ -388,9 +388,9 @@ const ShareSheet = ({
               type="button"
               onClick={handleCopy}
               disabled={!url}
-              className={`min-h-11 min-w-[88px] flex items-center justify-center gap-1 rounded-xl px-4 py-2 text-sm font-bold text-white transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 ${
+              className={`min-h-11 min-w-[88px] flex items-center justify-center gap-1 rounded-xl px-4 py-2 text-sm font-semibold text-on-solid transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 ${
                 copyState === "copied"
-                  ? "bg-emerald-500"
+                  ? "bg-emerald-600"
                   : "bg-solid-strong hover:bg-solid "
               }`}
             >
@@ -412,7 +412,7 @@ const ShareSheet = ({
             role="status"
             aria-live="polite"
             className={`mt-3 text-xs font-semibold ${
-              copyState === "failed" ? "text-rose-600 " : "text-emerald-600 "
+              copyState === "failed" ? "text-rose-700" : "text-emerald-700"
             }`}
           >
             {copyState === "copied" &&

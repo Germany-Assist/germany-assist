@@ -120,7 +120,7 @@ function EventMetric({ label, value }) {
         padding: "5px 9px",
         border: `1px solid ${C.border}`,
         borderRadius: "8px",
-        background: "rgb(var(--paper))",
+        background: C.white,
         minWidth: 0,
       }}
     >
@@ -457,7 +457,7 @@ export default function MyEvents() {
       <FilterBar
         label={t("provider.events.filterAria", "Filter events")}
         style={{
-          background: "rgb(var(--paper))",
+          background: C.white,
           border: `1px solid ${C.border}`,
           borderRadius: "12px",
           marginBottom: "12px",
@@ -521,9 +521,7 @@ export default function MyEvents() {
             <span
               style={{
                 fontSize: "12px",
-                fontWeight: 700,
-                letterSpacing: "0.04em",
-                textTransform: "uppercase",
+                fontWeight: 600,
                 color: C.muted,
               }}
             >
@@ -573,9 +571,7 @@ export default function MyEvents() {
               <span
                 style={{
                   fontSize: "12px",
-                  fontWeight: 700,
-                  letterSpacing: "0.04em",
-                  textTransform: "uppercase",
+                  fontWeight: 600,
                   color: C.muted,
                 }}
               >
@@ -616,7 +612,7 @@ export default function MyEvents() {
               display: "flex",
               gap: "8px",
               alignItems: "flex-start",
-              background: "rgb(var(--ink-900) / 0.05)",
+              background: C.white,
               border: `1px solid ${C.border}`,
               borderRadius: "9px",
               padding: "8px 11px",
@@ -684,7 +680,7 @@ export default function MyEvents() {
                           <Badge tone={statusTone[event.status] || "gray"}>
                             {t(statusKey(event.status))}
                           </Badge>
-                          <Badge tone="sky">
+                          <Badge tone="blue">
                             {t("provider.events.freeBadge")}
                           </Badge>
                           <Badge tone={event.canManage ? "green" : "gray"}>
@@ -799,13 +795,13 @@ export default function MyEvents() {
                               gap: "6px",
                               alignItems: "flex-start",
                               marginTop: "9px",
-                              background: "rgb(var(--c-amber-600) / 0.07)",
+                              background: "rgb(var(--c-amber-50))",
                               border:
-                                "1px solid rgb(var(--c-amber-600) / 0.18)",
+                                "1px solid rgb(var(--c-amber-200))",
                               borderRadius: "8px",
                               padding: "7px 9px",
                               fontSize: "12px",
-                              color: C.warn,
+                              color: "rgb(var(--c-amber-800))",
                               lineHeight: 1.5,
                             }}
                           >
@@ -903,7 +899,7 @@ export default function MyEvents() {
                   marginTop: "12px",
                   border: `1px solid ${C.border}`,
                   borderRadius: "9px",
-                  background: "rgb(var(--paper))",
+                  background: C.white,
                 }}
               />
             </>
@@ -924,7 +920,7 @@ export default function MyEvents() {
               <Badge tone={statusTone[detail.status] || "gray"}>
                 {t(statusKey(detail.status))}
               </Badge>
-              <Badge tone="sky">{t("provider.events.freeBadge")}</Badge>
+              <Badge tone="blue">{t("provider.events.freeBadge")}</Badge>
               <Badge tone={detail.canManage ? "green" : "gray"}>
                 {detail.canManage
                   ? t("provider.events.ownedBadge", "Your event")
@@ -1022,12 +1018,12 @@ export default function MyEvents() {
                   gap: "6px",
                   alignItems: "flex-start",
                   marginTop: "10px",
-                  background: "rgb(var(--c-amber-600) / 0.07)",
-                  border: "1px solid rgb(var(--c-amber-600) / 0.18)",
+                  background: "rgb(var(--c-amber-50))",
+                  border: "1px solid rgb(var(--c-amber-200))",
                   borderRadius: "8px",
                   padding: "8px 10px",
                   fontSize: "12px",
-                  color: C.warn,
+                  color: "rgb(var(--c-amber-800))",
                   lineHeight: 1.5,
                 }}
               >

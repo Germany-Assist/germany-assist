@@ -266,10 +266,10 @@ const SigninRightPanel = () => {
               {t("auth.2fa.subtitle")}
             </p>
 
-            <div className="mb-4 flex items-center gap-2.5 rounded-lg border border-[rgb(var(--paper-line))] bg-[rgb(var(--paper-subtle))] p-3 text-[13px] text-[rgb(var(--ink-900))]">
+            <div className="mb-4 flex items-center gap-2.5 rounded-lg border border-paper-line bg-paper-subtle p-3 text-[13px] text-ink-900">
               <ShieldCheck
                 size={16}
-                className="flex-shrink-0 text-[rgb(var(--ink-900))]"
+                className="flex-shrink-0 text-ink-900"
                 aria-hidden="true"
               />
               <span className="break-all">{email}</span>
@@ -302,7 +302,7 @@ const SigninRightPanel = () => {
 
             <form onSubmit={handleVerify2fa}>
               <fieldset>
-                <legend className="mb-2 block text-[13px] font-medium text-[rgb(var(--ink-900))]">
+                <legend className="mb-2 block text-sm font-medium text-ink-800">
                   {t("auth.2fa.label")}
                 </legend>
                 <div className="mb-5 grid grid-cols-6 gap-2">
@@ -322,9 +322,9 @@ const SigninRightPanel = () => {
                       onFocus={(e) => e.target.select()}
                       aria-label={`${t("auth.2fa.codeLabel")} ${index + 1} / ${CODE_LENGTH}`}
                       aria-invalid={error ? "true" : "false"}
-                      className={`h-12 w-full min-w-0 rounded-lg border text-center text-lg font-medium text-[rgb(var(--ink-900))] outline-none transition-colors sm:h-14 ${
-                        digit ? "border-[rgb(var(--ink-900))] bg-white" : "border-[rgb(var(--paper-line))]"
-                      } focus:border-[rgb(var(--c-green-700))] focus:ring-1 focus:ring-[rgb(var(--ink-900))] ${
+                      className={`h-12 w-full min-w-0 rounded-lg border bg-white text-center text-lg font-medium text-ink-900 outline-none transition-colors placeholder:text-ink-400 sm:h-14 ${
+                        digit ? "border-ink-900" : "border-ink-300"
+                      } focus:border-brand-700 focus:ring-1 focus:ring-brand-700 ${
                         error ? "border-red-500 bg-red-50" : ""
                       }`}
                     />
@@ -357,7 +357,7 @@ const SigninRightPanel = () => {
                     type="button"
                     onClick={handleResend2fa}
                     disabled={resendCooldown > 0 || isResending}
-                    className="inline-flex min-h-11 items-center px-0 text-left text-[13px] font-medium text-[rgb(var(--ink-900))] underline decoration-[rgb(var(--ink-200))] underline-offset-4 hover:decoration-[rgb(var(--ink-900))] disabled:cursor-not-allowed disabled:text-[rgb(var(--ink-500))] disabled:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
+                    className="inline-flex min-h-11 items-center px-0 text-left text-sm font-medium text-brand-800 underline decoration-brand-300 underline-offset-4 hover:text-brand-900 hover:decoration-brand-700 disabled:cursor-not-allowed disabled:text-ink-500 disabled:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                   >
                     {isResending
                       ? t("auth.2fa.resending")
@@ -369,7 +369,7 @@ const SigninRightPanel = () => {
                 <button
                   type="button"
                   onClick={handleBackToCredentials}
-                  className="inline-flex min-h-11 items-center px-0 text-left text-[13px] text-[rgb(var(--ink-500))] hover:text-[rgb(var(--ink-900))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
+                  className="inline-flex min-h-11 items-center px-0 text-left text-sm text-ink-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                 >
                   ← {t("auth.2fa.back")}
                 </button>
@@ -387,7 +387,7 @@ const SigninRightPanel = () => {
             </p>
 
             {next && (
-              <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.08em] text-[rgb(var(--ink-500))]">
+              <p className="mb-4 font-sans text-xs font-medium text-ink-500">
                 {t("auth.signin.redirectHint")}
               </p>
             )}
@@ -397,7 +397,7 @@ const SigninRightPanel = () => {
                 signin={true}
                 onRequires2fa={handleGoogle2faChallenge}
                 authStyle={
-                  "flex items-center justify-center gap-2.5 w-full min-h-11 py-[11px] border border-[rgb(var(--paper-line))] rounded-full bg-white text-[13px] font-medium text-[rgb(var(--ink-900))] cursor-pointer transition-colors hover:border-[rgb(var(--ink-300))] hover:bg-[rgb(var(--paper-subtle))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
+                  "flex items-center justify-center gap-2.5 w-full min-h-11 py-[11px] border border-ink-300 rounded-full bg-white text-sm font-medium text-ink-900 cursor-pointer transition-colors hover:border-brand-600 hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                 }
                 setError={setError}
                 rememberMe={rememberMe}
@@ -405,10 +405,10 @@ const SigninRightPanel = () => {
               />
             </div>
 
-            <div className="mb-5 flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.1em] text-[rgb(var(--ink-400))]">
-              <span className="h-px flex-1 bg-[rgb(var(--paper-line))]" aria-hidden="true" />
+            <div className="mb-5 flex items-center gap-3 font-sans text-xs font-medium text-ink-500">
+              <span className="h-px flex-1 bg-paper-line" aria-hidden="true" />
               {t("auth.signin.orEmail")}
-              <span className="h-px flex-1 bg-[rgb(var(--paper-line))]" aria-hidden="true" />
+              <span className="h-px flex-1 bg-paper-line" aria-hidden="true" />
             </div>
 
             {error && (
@@ -429,7 +429,7 @@ const SigninRightPanel = () => {
               <div className="mb-4">
                 <label
                   htmlFor="signin-email"
-                  className="mb-1.5 block text-[13px] font-medium text-[rgb(var(--ink-900))]"
+                  className="mb-1.5 block text-sm font-medium text-ink-800"
                 >
                   {t("auth.signin.emailLabel")}
                 </label>
@@ -453,7 +453,7 @@ const SigninRightPanel = () => {
               <div className="mb-4">
                 <label
                   htmlFor="signin-password"
-                  className="mb-1.5 block text-[13px] font-medium text-[rgb(var(--ink-900))]"
+                  className="mb-1.5 block text-sm font-medium text-ink-800"
                 >
                   {t("auth.signin.passwordLabel")}
                 </label>
@@ -499,15 +499,15 @@ const SigninRightPanel = () => {
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="h-4 w-4 rounded border-[rgb(var(--ink-200))] accent-[rgb(var(--ink-900))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
+                    className="h-4 w-4 rounded border-ink-300 accent-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                   />
-                  <span className="text-[13px] text-[rgb(var(--ink-500))]">
+                  <span className="text-sm text-ink-600">
                     {t("auth.signin.remember")}
                   </span>
                 </label>
                 <Link
                   to="/forgot-password"
-                  className="inline-flex min-h-11 items-center text-[13px] font-medium text-[rgb(var(--ink-900))] no-underline hover:underline"
+                  className="inline-flex min-h-11 items-center text-sm font-medium text-brand-800 no-underline hover:text-brand-900 hover:underline"
                 >
                   {t("auth.signin.forgot")}
                 </Link>
@@ -535,11 +535,11 @@ const SigninRightPanel = () => {
               )}
             </form>
 
-            <div className="mt-6 text-center text-[13px] text-[rgb(var(--ink-500))]">
+            <div className="mt-6 text-center text-sm text-ink-600">
               {t("auth.signin.noAccount")}{" "}
               <Link
                 to="/signup"
-                className="font-medium text-[rgb(var(--ink-900))] no-underline underline-offset-4 hover:underline"
+                className="font-medium text-brand-800 no-underline underline-offset-4 hover:text-brand-900 hover:underline"
               >
                 {t("auth.signin.createAccount")}
               </Link>

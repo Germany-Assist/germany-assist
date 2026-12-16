@@ -90,7 +90,7 @@ function MessageAttachments({ attachments, own, t }) {
               <img
                 src={attachment.url}
                 alt={attachment.name || t("client.messages.attachment")}
-                className="max-h-56 max-w-full rounded-xl border border-black/10 object-cover"
+                className="max-h-56 max-w-full rounded-xl border border-paper-line object-cover"
               />
             </a>
           );
@@ -103,15 +103,15 @@ function MessageAttachments({ attachments, own, t }) {
             download={attachment.name || undefined}
             className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs ${
               own
-                ? "border-white/20 bg-white/10 text-white"
-                : "border-ink-200 bg-ink-50 text-ink-900"
+                ? "border-on-solid/30 bg-on-solid/10 text-on-solid"
+                : "border-ink-300 bg-white text-ink-900"
             }`}
           >
             <FileText size={15} className="shrink-0" aria-hidden="true" />
             <span className="min-w-0 flex-1 truncate">
               {attachment.name || t("client.messages.attachment")}
             </span>
-            <span className="shrink-0 text-[10px] opacity-70">
+            <span className="shrink-0 text-xs opacity-70">
               {formatBytes(attachment.size)}
             </span>
             <Download size={13} className="shrink-0" aria-hidden="true" />
@@ -125,7 +125,7 @@ function MessageAttachments({ attachments, own, t }) {
 function OrderContext({ order, t }) {
   if (!order) return null;
   return (
-    <div className="rounded-xl border border-ink-200 bg-ink-50/70 p-3 text-xs text-ink-600">
+    <div className="rounded-xl border border-paper-line bg-paper-subtle p-3 text-xs text-ink-600">
       <div className="flex flex-wrap items-center gap-2">
         <ShoppingBag size={14} className="text-ink-900" aria-hidden="true" />
         <span className="font-mono font-semibold text-ink-950">
@@ -170,7 +170,7 @@ function OrderContext({ order, t }) {
         </Link>
       </div>
       {(order.acceptanceDeadline || order.dueAt || order.reviewEndsAt) && (
-        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink-500">
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-500">
           {order.status === "pending_acceptance" && order.acceptanceDeadline && (
             <span className="inline-flex items-center gap-1">
               <Clock size={11} aria-hidden="true" />
@@ -557,7 +557,7 @@ export default function ClientMessages() {
 
       {withNotice && <InlineNotice tone="error">{withNotice}</InlineNotice>}
 
-      <div className="overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-paper-line bg-white">
         <div className="grid min-h-[32rem] lg:grid-cols-[20rem_minmax(0,1fr)]">
           <section
             aria-label={t("client.messages.listAria")}
@@ -616,7 +616,7 @@ export default function ClientMessages() {
                   !search && (
                     <Link
                       to="/dashboard/orders"
-                      className="inline-flex min-h-11 items-center rounded-xl border border-ink-300 px-4 py-2.5 text-sm font-semibold text-ink-700 hover:border-ink-500 hover:text-ink-900"
+                      className="inline-flex min-h-11 items-center rounded-xl border border-ink-300 bg-white px-4 py-2.5 text-sm font-semibold text-ink-700 hover:border-brand-600 hover:text-ink-900"
                     >
                       {t("client.messages.goOrders")}
                     </Link>
@@ -652,7 +652,7 @@ export default function ClientMessages() {
                         onClick={() => selectConversation(conversation.id)}
                         aria-pressed={selected}
                         className={`flex min-h-20 w-full items-start gap-3 px-4 py-3 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ink-900 ${
-                          selected ? "bg-ink-50" : "hover:bg-ink-50"
+                          selected ? "bg-brand-50" : "hover:bg-paper-subtle"
                         }`}
                       >
                         <Avatar
@@ -679,14 +679,14 @@ export default function ClientMessages() {
                                 {preview}
                               </span>
                               {conversation.order && (
-                                <span className="mt-0.5 line-clamp-1 block text-[11px] font-semibold text-ink-900">
+                                <span className="mt-0.5 line-clamp-1 block text-xs font-semibold text-ink-900">
                                   #{conversation.order.orderId} ·{" "}
                                   {conversation.order.serviceTitle}
                                 </span>
                               )}
                             </span>
                             {conversation.unread > 0 && (
-                              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-solid px-1.5 py-0.5 text-[11px] font-bold text-white">
+                              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-solid px-1.5 py-0.5 text-xs font-bold text-white">
                                 {conversation.unread}
                               </span>
                             )}
@@ -770,7 +770,7 @@ export default function ClientMessages() {
 
                 <div
                   ref={messagesContainerRef}
-                  className="min-h-0 flex-1 overflow-y-auto bg-ink-50/60 px-3 py-4 sm:px-4"
+                  className="min-h-0 flex-1 overflow-y-auto bg-paper-subtle px-3 py-4 sm:px-4"
                 >
                   {threadError ? (
                     <ErrorState
@@ -822,10 +822,10 @@ export default function ClientMessages() {
                             className={`flex ${own ? "justify-end" : "justify-start"}`}
                           >
                             <div
-                              className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm shadow-sm sm:max-w-[75%] ${
+                              className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm sm:max-w-[75%] ${
                                 own
-                                  ? "rounded-br-md bg-solid text-white"
-                                  : "rounded-bl-md border border-ink-200 bg-white text-ink-900"
+                                  ? "rounded-br-md bg-solid text-on-solid"
+                                  : "rounded-bl-md border border-paper-line bg-white text-ink-900"
                               }`}
                             >
                               {message.body && (
@@ -839,8 +839,8 @@ export default function ClientMessages() {
                                 t={t}
                               />
                               <p
-                                className={`mt-1 flex items-center justify-end gap-1 text-[11px] ${
-                                  own ? "text-ink-100" : "text-ink-500"
+                                className={`mt-1 flex items-center justify-end gap-1 text-xs ${
+                                  own ? "text-on-solid" : "text-ink-500"
                                 }`}
                               >
                                 <time
@@ -893,13 +893,13 @@ export default function ClientMessages() {
                       {files.map((file, index) => (
                         <span
                           key={`${file.name}-${file.size}-${file.lastModified}`}
-                          className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-ink-200 bg-ink-50 px-2.5 py-1.5 text-xs text-ink-600"
+                          className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-paper-line bg-paper-subtle px-2.5 py-1.5 text-xs text-ink-600"
                         >
                           <FileText size={13} aria-hidden="true" />
                           <span className="max-w-[180px] truncate">
                             {file.name}
                           </span>
-                          <span className="text-[10px] text-ink-500">
+                          <span className="text-xs text-ink-500">
                             {formatBytes(file.size)}
                           </span>
                           <button
@@ -937,7 +937,7 @@ export default function ClientMessages() {
                     maxLength={1000}
                     rows={2}
                     placeholder={t("client.messages.placeholder")}
-                    className="block w-full resize-none rounded-xl border border-ink-300 px-3.5 py-2.5 text-sm text-ink-950 placeholder:text-ink-400 focus:border-ink-700 focus:outline-none focus:ring-2 focus:ring-ink-700/20"
+                    className="block w-full resize-none rounded-xl border border-ink-300 px-3.5 py-2.5 text-sm text-ink-950 placeholder:text-ink-400 focus:border-brand-700 focus:outline-none focus:ring-1 focus:ring-brand-700"
                   />
                   <div className="mt-2 flex items-center justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-2">
@@ -958,7 +958,7 @@ export default function ClientMessages() {
                           "Attach files",
                         )}
                         title={t("client.messages.attach", "Attach files")}
-                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-ink-300 text-ink-600 transition hover:border-ink-500 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:opacity-50"
+                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-ink-300 bg-white text-ink-600 transition hover:border-brand-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:opacity-50"
                       >
                         <Paperclip size={16} aria-hidden="true" />
                       </button>

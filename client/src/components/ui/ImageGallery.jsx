@@ -136,7 +136,7 @@ const ImageGallery = ({ assets = [], title, showEmpty = false }) => {
           )}
 
           {mainImages.length > 1 && (
-            <span className="absolute bottom-3 right-3 rounded-full bg-white/95 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-900 sm:hidden">
+            <span className="absolute bottom-3 right-3 rounded-full bg-fixed-white/95 px-2.5 py-1 font-sans text-xs font-semibold text-fixed-brand sm:hidden">
               {t("public.gallery.more", "+{count} photos", {
                 count: mainImages.length - 1,
               })}
@@ -229,7 +229,7 @@ const ImageGallery = ({ assets = [], title, showEmpty = false }) => {
             {isVideoAsset(mainImages[activePhotoIdx]) ? (
               <video
                 src={mainImages[activePhotoIdx]?.url}
-                className="max-h-full max-w-full rounded-lg shadow-2xl"
+                className="max-h-full max-w-full rounded-lg shadow-lift"
                 controls
                 autoPlay
                 playsInline

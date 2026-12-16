@@ -252,9 +252,9 @@ export default function AdminDisputes() {
                 }
               />
               <div className="space-y-3 p-5">
-                <div className="grid gap-3 rounded-xl border border-ink-200 bg-ink-50/70 p-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid gap-3 rounded-xl border border-paper-line bg-paper-subtle p-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
                   <div>
-                    <div className="text-xs font-semibold uppercase tracking-wide text-ink-500">
+                    <div className="text-xs font-semibold text-ink-500">
                       {t("admin.disputes.context.order", "Order")}
                     </div>
                     <div className="mt-0.5 flex flex-wrap items-center gap-2 text-ink-800">
@@ -274,7 +274,7 @@ export default function AdminDisputes() {
                     </Link>
                   </div>
                   <div>
-                    <div className="text-xs font-semibold uppercase tracking-wide text-ink-500">
+                    <div className="text-xs font-semibold text-ink-500">
                       {t("admin.disputes.context.service", "Service")}
                     </div>
                     <div className="mt-0.5 text-ink-800">
@@ -293,7 +293,7 @@ export default function AdminDisputes() {
                       )}
                   </div>
                   <div>
-                    <div className="text-xs font-semibold uppercase tracking-wide text-ink-500">
+                    <div className="text-xs font-semibold text-ink-500">
                       {t("admin.disputes.context.parties", "Parties")}
                     </div>
                     <div className="mt-0.5 text-ink-800">
@@ -313,7 +313,7 @@ export default function AdminDisputes() {
                   </div>
                   {row.payment && (
                     <div className="sm:col-span-2 lg:col-span-3">
-                      <div className="text-xs font-semibold uppercase tracking-wide text-ink-500">
+                      <div className="text-xs font-semibold text-ink-500">
                         {t("admin.disputes.context.payment", "Payment & refunds")}
                       </div>
                       <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-700">
@@ -512,7 +512,7 @@ export default function AdminDisputes() {
               />
             </Field>
           )}
-          <div className="rounded-xl bg-ink-50 px-3 py-2 text-xs leading-5 text-ink-600">
+          <div className="rounded-xl border border-paper-line bg-paper-subtle px-3 py-2 text-xs leading-5 text-ink-600">
             {resolution === "buyer_won" &&
               t(
                 "admin.disputes.buyerWonHint",

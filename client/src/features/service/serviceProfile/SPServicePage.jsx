@@ -76,7 +76,7 @@ const SPServicePage = () => {
   if (error)
     return (
       <div role="alert" className="text-center py-20 px-6">
-        <p className="text-rose-600 font-semibold">{error}</p>
+        <p className="text-rose-700 font-semibold">{error}</p>
       </div>
     );
 
@@ -113,7 +113,7 @@ const SPServicePage = () => {
             >
               {t("nav.services")}
             </Link>{" "}
-            <ChevronRight size={14} aria-hidden="true" />
+            <ChevronRight size={14} aria-hidden="true" className="text-ink-400" />
             <span className="text-ink-900 font-medium capitalize">
               {categoryLabel}
             </span>
@@ -123,7 +123,7 @@ const SPServicePage = () => {
 
       <main className="max-w-7xl mx-auto px-4 py-8">
         <div className="mb-8">
-          <h1 className="text-3xl md:text-4xl font-bold capitalize mb-4">
+          <h1 className="display-lg capitalize mb-4">
             {data.title}
           </h1>
           <div className="flex flex-wrap items-center gap-4 text-sm text-ink-600 ">
@@ -141,7 +141,7 @@ const SPServicePage = () => {
             >
               <Star
                 size={16}
-                className="text-ink-900 fill-current mr-1"
+                className="text-amber-500 fill-current mr-1"
                 aria-hidden="true"
               />
               <span>
@@ -253,12 +253,12 @@ const SPServicePage = () => {
           </div>
 
           <aside className="lg:col-span-1">
-            <div className="sticky top-24 bg-white border border-paper-line rounded-2xl p-8 shadow-xl">
+            <div className="sticky top-24 bg-white border border-paper-line rounded-2xl p-8">
               <div className="mb-6">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-900 mb-2">
+                <p className="text-[12px] font-semibold tracking-[0.01em] text-ink-700 mb-2">
                   {t("service.sp.priceConfigs")}
                 </p>
-                <h2 className="text-2xl font-semibold uppercase">
+                <h2 className="text-2xl font-semibold tracking-[-0.01em]">
                   {data.type === "oneTime"
                     ? t("service.sp.fixedVariants")
                     : t("service.sp.timelineBased")}
@@ -274,19 +274,19 @@ const SPServicePage = () => {
                   {options.map((option) => (
                     <li
                       key={option.id}
-                      className="p-4 rounded-2xl border border-paper-line bg-light-50 "
+                      className="p-4 rounded-2xl border border-paper-line bg-paper-subtle"
                     >
                       <div className="flex justify-between items-start gap-3">
-                        <span className="text-sm font-bold leading-tight">
+                        <span className="text-sm font-semibold leading-tight">
                           {option.label || t("service.common.session")}
                         </span>
-                        <span className="text-base font-semibold text-emerald-600 whitespace-nowrap">
+                        <span className="text-base font-semibold tabular-nums text-ink-950 whitespace-nowrap">
                           {formatPrice(option.price, t("service.common.free"))}
                         </span>
                       </div>
                       {data.type === "timeline" && option.startDate && (
-                        <p className="mt-2 text-[10px] font-bold text-ink-500 uppercase flex items-center gap-1">
-                          <Calendar size={10} aria-hidden="true" />
+                        <p className="mt-2 flex items-center gap-1 text-[12px] font-medium tabular-nums text-ink-500">
+                          <Calendar size={12} aria-hidden="true" />
                           {new Date(
                             option.startDate,
                           ).toLocaleDateString()} —{" "}
@@ -295,8 +295,8 @@ const SPServicePage = () => {
                       )}
                       {data.type !== "timeline" &&
                         Number(option.deliveryTime) > 0 && (
-                          <p className="mt-2 text-[10px] font-bold text-ink-500 uppercase flex items-center gap-1">
-                            <Clock size={10} aria-hidden="true" />
+                          <p className="mt-2 flex items-center gap-1 text-[12px] font-medium text-ink-500">
+                            <Clock size={12} aria-hidden="true" />
                             {t(
                               "service.booking.deliveryTime",
                               "Delivery in {days} day(s)",

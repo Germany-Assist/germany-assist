@@ -443,6 +443,28 @@
       ]
     },
     {
+      "id": "change-light-mode-sage-surfaces-instrument-type",
+      "kind": "change",
+      "category": "accessibility",
+      "statement": "Light mode now uses sage paper, chalk cards and a unified Instrument type system",
+      "details": [
+        "The light theme has a clearer surface hierarchy, readable borders and stronger contrast across public pages and all dashboards, while dark mode stays unchanged.",
+        "The page canvas is now deep sage (#DCE6D7) with chalk cards (#FBFCF6), darker section bands (#CBDAC8) and visible paper-line structural borders; unfilled controls use ink-300 borders at 3:1 or better and placeholder…",
+        "Instrument Sans replaces Inter for UI and body copy, Instrument Serif is limited to display headings at 28px or larger, and Geist Mono is reserved for genuine data such as IDs and timestamps. Uppercase tracked…"
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "light-mode-surface-and-type-contract",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "light-mode-sage-surfaces-instrument-type",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
       "id": "change-local-adr-categories-and-routing",
       "kind": "change",
       "category": "deployment",
@@ -1399,9 +1421,9 @@
         "Light-only palette changes: edit light values in :root only. Do not alter existing .dark values; add .dark values only for newly introduced tokens (--accent-warm, --accent-warm-soft, --font-* if defined as CSS…",
         "No gradients, glassmorphism, coloured shadows or 2px hover lifts. The only allowed gradients remain the functional image scrim and the masked hero dot grid. Remove the translucent/blurred public header glass."
       ],
-      "status": "captured",
-      "gated": false,
-      "standard": null,
+      "status": "linked",
+      "gated": true,
+      "standard": "light-mode-surface-and-type-contract",
       "reason": null,
       "sources": [
         {
@@ -1468,10 +1490,10 @@
         "Accessibility floor (PRODUCT.md + this ADR — D3/D4): no horizontal page scroll at 320px; buttons, icon buttons, chips, logo links and standalone text actions ≥ 44px hit area (buttons/controls at least 44px tall);…",
         "Type floor (this ADR — D3): no functional/content-bearing UI text below 11px; metadata/helper labels ≥ 12px where practical; badges/eyebrows ≥ 11px. Never ship 9–10px informational text."
       ],
-      "status": "captured",
-      "gated": false,
+      "status": "dismissed",
+      "gated": true,
       "standard": null,
-      "reason": null,
+      "reason": "Cross-reference note only: ADR-DESIGN-LIGHT-01 amends shared tokens/type; guest-home findings and guards are unchanged.",
       "sources": [
         {
           "kind": "local-adr",
@@ -1491,10 +1513,10 @@
         "Accessibility floor (PRODUCT.md §Accessibility): no horizontal page scroll at 320px; buttons, icon buttons, chips, tabs and standalone text actions ≥ 44px tall (or 44px hit area for inline links); visible focus-visible…",
         "Type floor (this ADR — D3): body text ≥ 13px, metadata/helper/table headers ≥ 12px, badges/eyebrows ≥ 11px and bold enough for their contrast; never ship 9–10.5px informational text."
       ],
-      "status": "captured",
-      "gated": false,
+      "status": "dismissed",
+      "gated": true,
       "standard": null,
-      "reason": null,
+      "reason": "Cross-reference note only: ADR-DESIGN-LIGHT-01 amends shared tokens/type; provider portal findings and guards are unchanged.",
       "sources": [
         {
           "kind": "local-adr",
@@ -1517,7 +1539,7 @@
       "status": "dismissed",
       "gated": true,
       "standard": null,
-      "reason": "Proposed service-profile design review backlog; its truthfulness, accessibility and i18n obligations are already covered by product-claims-match-backend, multilingual-theme-accessibility-review and translations-en-de-ar-parity; no new durable rule.",
+      "reason": "Cross-reference note only: ADR-DESIGN-LIGHT-01 amends shared tokens/type; service profile findings and guards are unchanged.",
       "sources": [
         {
           "kind": "local-adr",

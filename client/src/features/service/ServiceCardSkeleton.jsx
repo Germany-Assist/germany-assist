@@ -26,7 +26,7 @@ export default function ServiceCardSkeleton() {
             <SkeletonLine className="mt-1.5 h-5 w-24" />
           </div>
           <div
-            className="h-9 w-9 shrink-0 rounded-full border border-paper-line bg-ink-50"
+            className="h-9 w-9 shrink-0 rounded-full border border-ink-300 bg-ink-50"
             aria-hidden="true"
           />
         </div>

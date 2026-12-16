@@ -231,7 +231,7 @@ export default function ClientGeneral() {
       actions.push({
         id: `event-${event.id}`,
         icon: Calendar,
-        tone: "text-indigo-700 bg-indigo-50",
+        tone: "text-blue-700 bg-blue-50",
         title: event.title || t("home.upcomingEvent"),
         description: event.startTime
           ? t("client.general.eventWhen", null, {
@@ -298,7 +298,7 @@ export default function ClientGeneral() {
           {Array.from({ length: 4 }).map((_, index) => (
             <div
               key={index}
-              className="h-28 animate-pulse rounded-2xl border border-ink-200 bg-white"
+              className="h-28 animate-pulse rounded-2xl border border-paper-line bg-white"
             />
           ))}
         </div>
@@ -440,7 +440,7 @@ export default function ClientGeneral() {
                   <li key={action.id}>
                     <Link
                       to={action.to}
-                      className="flex min-h-16 items-start gap-3 px-5 py-4 transition hover:bg-ink-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ink-900"
+                      className="flex min-h-16 items-start gap-3 px-5 py-4 transition hover:bg-paper-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ink-900"
                     >
                       <span
                         className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${action.tone}`}
@@ -537,7 +537,7 @@ export default function ClientGeneral() {
                     </>
                   );
                   const className =
-                    "block px-5 py-3 transition hover:bg-ink-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ink-900";
+                    "block px-5 py-3 transition hover:bg-paper-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ink-900";
                   return (
                     <li key={notification.id}>
                       {link && external ? (
@@ -585,7 +585,7 @@ export default function ClientGeneral() {
               <Link
                 key={link.to}
                 to={link.to}
-                className="flex min-h-12 items-center gap-3 rounded-xl border border-ink-200 px-4 py-3 text-sm font-semibold text-ink-700 transition hover:border-ink-300 hover:bg-ink-50 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                className="flex min-h-12 items-center gap-3 rounded-xl border border-ink-300 bg-white px-4 py-3 text-sm font-semibold text-ink-700 transition hover:border-brand-600 hover:bg-paper-subtle hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
               >
                 <Icon size={18} className="text-ink-900" aria-hidden="true" />
                 {link.label}
@@ -614,7 +614,7 @@ export default function ClientGeneral() {
           <ul className="divide-y divide-ink-100">
             {upcomingEvents.slice(0, 3).map((event) => (
               <li key={event.id} className="flex items-center gap-4 px-5 py-4">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
                   <Calendar size={19} aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">

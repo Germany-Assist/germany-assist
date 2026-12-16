@@ -132,14 +132,14 @@ const ServiceCard = ({
             className="flex h-full w-full flex-col items-center justify-center gap-2 text-brand-800"
             aria-hidden="true"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-brand-200 bg-white">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-paper-line bg-white">
               <CategoryIcon
                 className="h-[18px] w-[18px]"
                 strokeWidth={1.5}
               />
             </span>
             {displayCategory && (
-              <span className="max-w-[80%] truncate font-mono text-[12px] uppercase tracking-[0.1em] text-ink-500">
+              <span className="max-w-[80%] truncate font-sans text-[12px] font-medium text-ink-500">
                 {displayCategory}
               </span>
             )}
@@ -159,13 +159,13 @@ const ServiceCard = ({
         <div className="flex-1">
           <div className="flex min-w-0 items-center justify-between gap-2">
             <span
-              className="truncate text-[12px] font-medium leading-snug text-ink-600"
+              className="truncate text-[13px] font-medium leading-snug text-ink-600"
               title={displayProvider}
             >
               {displayProvider}
             </span>
             {verified && (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-2 py-0.5 font-mono text-[12px] font-medium uppercase tracking-[0.06em] text-brand-800">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-2 py-0.5 font-sans text-xs font-semibold text-brand-800">
                 <BadgeCheck
                   className="h-3.5 w-3.5"
                   strokeWidth={1.5}
@@ -178,7 +178,7 @@ const ServiceCard = ({
           <h3 className="mt-2 line-clamp-2 break-words text-[15px] font-medium leading-snug tracking-[-0.01em] text-ink-900 transition-colors group-hover:text-ink-600">
             {displayTitle}
           </h3>
-          <p className="mt-1.5 line-clamp-2 break-words text-[13px] leading-relaxed text-ink-500">
+          <p className="mt-1.5 line-clamp-2 break-words text-pretty text-[14px] leading-relaxed text-ink-600">
             {displayDescription}
           </p>
 
@@ -203,16 +203,16 @@ const ServiceCard = ({
                     className="h-3.5 w-3.5 text-amber-500"
                     fill="currentColor"
                   />
-                  <span className="font-medium text-ink-900">
+                  <span className="font-medium tabular-nums text-ink-900">
                     {Number(rating).toFixed(1)}
                   </span>
-                  <span className="font-mono text-[12px] text-ink-500">
+                  <span className="font-sans text-[12px] tabular-nums text-ink-500">
                     ({totalReviews})
                   </span>
                 </span>
               </>
             ) : (
-              <span className="rounded-full border border-paper-line px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-ink-500">
+              <span className="rounded-full border border-amber-200 bg-accent-warm-soft px-2 py-0.5 font-sans text-xs font-semibold text-accent-warm">
                 {t("service.common.new")}
               </span>
             )}
@@ -223,14 +223,14 @@ const ServiceCard = ({
           <div>
             {hasPrice ? (
               <>
-                <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-ink-500">
+                <p className="font-sans text-[12px] text-ink-500">
                   {t("service.catalogue.from")}
                 </p>
-                <p className="mt-0.5 text-base font-medium tracking-[-0.01em] text-brand-800">
+                <p className="mt-0.5 text-[15px] font-semibold tabular-nums tracking-[-0.01em] text-brand-800">
                   {minPriceLabel}
                 </p>
                 {maxPriceLabel && (
-                  <p className="font-mono text-[12px] text-ink-500">
+                  <p className="font-sans text-[12px] tabular-nums text-ink-500">
                     {t("service.catalogue.upTo", "up to {price}", {
                       price: maxPriceLabel,
                     })}
@@ -249,7 +249,7 @@ const ServiceCard = ({
           </div>
 
           <span
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-paper-line text-ink-900 transition-colors group-hover:border-solid group-hover:bg-solid group-hover:text-white"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-ink-300 text-ink-900 transition-colors group-hover:border-solid group-hover:bg-solid group-hover:text-white"
             aria-hidden="true"
           >
             <ArrowRight className="h-4 w-4" />
@@ -260,7 +260,7 @@ const ServiceCard = ({
   );
 
   const cardClassName =
-    "flex h-full flex-col overflow-hidden rounded-2xl border border-paper-line bg-white transition-colors duration-300 group-hover:border-brand-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900";
+    "flex h-full flex-col overflow-hidden rounded-2xl border border-paper-line bg-white transition-colors duration-300 group-hover:border-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900";
 
   return (
     <article className="group relative h-full w-full">
@@ -309,10 +309,10 @@ const ServiceCard = ({
               ? t("service.catalogue.remove")
               : t("service.catalogue.save")
           }
-          className={`absolute right-2.5 top-2.5 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:cursor-wait disabled:opacity-70 ${
+          className={`absolute right-2.5 top-2.5 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full border border-ink-300 bg-white transition-colors hover:border-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:cursor-wait disabled:opacity-70 ${
             isFavorite
-              ? "border-red-200 bg-white text-red-600"
-              : "border-transparent bg-white/90 text-ink-700 hover:bg-white hover:text-ink-950"
+              ? "text-red-600"
+              : "text-ink-700 hover:text-ink-950"
           }`}
         >
           {favoritePending ? (

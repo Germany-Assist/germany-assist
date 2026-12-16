@@ -248,7 +248,7 @@ export default function AdminGeneral() {
               description={t("admin.general.noApprovalsHint")}
             />
           ) : (
-            <ul className="divide-y divide-ink-100">
+            <ul className="divide-y divide-paper-line/60">
               <ApprovalRow
                 icon={Briefcase}
                 title={t("admin.general.serviceApprovals")}
@@ -278,7 +278,7 @@ export default function AdminGeneral() {
               </p>
             </div>
           ) : (
-            <dl className="divide-y divide-ink-100 text-sm">
+            <dl className="divide-y divide-paper-line/60 text-sm">
               <FinanceRow
                 label={t("admin.general.grossRevenue")}
                 value={formatMoney(finance.grossTotal ?? 0)}
@@ -293,7 +293,7 @@ export default function AdminGeneral() {
               />
             </dl>
           )}
-          <div className="border-t border-ink-100 px-5 py-3">
+          <div className="border-t border-paper-line px-5 py-3">
             <LinkButton
               to="/dashboard/finance"
               variant="secondary"
@@ -313,7 +313,7 @@ export default function AdminGeneral() {
               {t("admin.general.servicesUnavailable")}
             </p>
           ) : (
-            <dl className="divide-y divide-ink-100 text-sm">
+            <dl className="divide-y divide-paper-line/60 text-sm">
               <FinanceRow
                 label={t("admin.general.total")}
                 value={services.totalServices ?? 0}
@@ -332,7 +332,7 @@ export default function AdminGeneral() {
               />
             </dl>
           )}
-          <div className="border-t border-ink-100 px-5 py-3">
+          <div className="border-t border-paper-line px-5 py-3">
             <LinkButton
               to="/dashboard/services"
               variant="secondary"
@@ -351,7 +351,7 @@ export default function AdminGeneral() {
             </p>
           ) : (
             <div className="p-5">
-              <p className="text-3xl font-bold text-ink-950">
+              <p className="text-3xl font-semibold tabular-nums text-ink-950">
                 {verification?.total ?? 0}
               </p>
               <p className="mt-1 text-sm text-ink-500">
@@ -359,7 +359,7 @@ export default function AdminGeneral() {
               </p>
             </div>
           )}
-          <div className="border-t border-ink-100 px-5 py-3">
+          <div className="border-t border-paper-line px-5 py-3">
             <LinkButton
               to="/dashboard/service-providers/verification"
               variant="secondary"
@@ -406,7 +406,7 @@ function ApprovalRow({ icon, title, description, count, to, unavailable }) {
     <li>
       <Link
         to={to}
-        className="flex min-h-16 items-start gap-3 px-5 py-4 transition hover:bg-ink-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ink-900"
+        className="flex min-h-16 items-start gap-3 px-5 py-4 transition hover:bg-paper-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ink-900"
       >
         <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
           <Icon size={18} aria-hidden="true" />
