@@ -1,5 +1,9 @@
 # Germany Assist deployment runbook
 
+> **Decision record:** see
+> [`docs/adr/0001-staging-production-separation.md`](adr/0001-staging-production-separation.md)
+> for the target architecture, invariants and the agent-executable task plan.
+
 > Current storage state: both environments use real AWS S3 in `eu-central-1`
 > (`germany-assist-prod-media` / `germany-assist-staging-media`), with daily DB
 > dumps uploaded to `germany-assist-backups/prod/db/`. LocalStack containers
