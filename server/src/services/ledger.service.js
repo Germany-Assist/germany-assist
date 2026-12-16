@@ -218,8 +218,17 @@ export async function recordOrderPayment(order, transaction = null) {
  * from the credit balance, because the money went back to the card.
  */
 export async function recordCardRefund(
-  { order, amount, reason, actorType = "system", actorId = null, stripeRefundId = null },
-  transaction = null,
+  {
+    order,
+    amount,
+    reason,
+    actorType = "system",
+    actorId = null,
+    stripeRefundId = null,
+    reference = null,
+    metadata = {},
+    transaction = null,
+  },
 ) {
   const euros = toAmount(amount);
   if (euros <= 0) return null;
@@ -231,8 +240,8 @@ export async function recordCardRefund(
       amount: euros,
       currency: order.currency || "eur",
       description: reason || "Refund to card",
-      reference: `order:${order.id}:refund-card`,
-      metadata: { stripeRefundId },
+      reference: reference || `order:${order.id}:refund-card`,
+      metadata: { ...metadata, stripeRefundId, refundMethod: "card" },
       actorType,
       actorId,
     },
@@ -241,8 +250,17 @@ export async function recordCardRefund(
 }
 
 export async function recordRefundCredit(
-  { order, amount, reason, actorType = "system", actorId = null, stripeRefundId = null },
-  transaction = null,
+  {
+    order,
+    amount,
+    reason,
+    actorType = "system",
+    actorId = null,
+    stripeRefundId = null,
+    reference = null,
+    metadata = {},
+    transaction = null,
+  },
 ) {
   const euros = toAmount(amount);
   if (euros <= 0) return null;
@@ -254,8 +272,8 @@ export async function recordRefundCredit(
       amount: euros,
       currency: order.currency || "eur",
       description: reason || "Refund to credit",
-      reference: `order:${order.id}:refund`,
-      metadata: { stripeRefundId },
+      reference: reference || `order:${order.id}:refund`,
+      metadata: { ...metadata, stripeRefundId, refundMethod: "credit" },
       actorType,
       actorId,
     },

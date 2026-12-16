@@ -25,13 +25,36 @@ export async function findAll({ page = 1, limit = 20, filters }) {
     include: [
       {
         model: db.Order,
-        attributes: ["id", "status", "stripePaymentIntentId"],
+        attributes: [
+          "id",
+          "status",
+          "amount",
+          "currency",
+          "stripePaymentIntentId",
+          "relatedType",
+          "createdAt",
+          "deliveredAt",
+          "reviewEndsAt",
+          "cancelledAt",
+          "cancelledBy",
+          "cancellationReason",
+          "declineReason",
+          "refundMethod",
+          "refundedAt",
+          "userId",
+          "serviceProviderId",
+        ],
         required: false,
         include: [
           { model: db.Service, attributes: ["id", "title"], required: false },
           {
             model: db.User,
             attributes: ["id", "firstName", "lastName", "email"],
+            required: false,
+          },
+          {
+            model: db.ServiceProvider,
+            attributes: ["id", "name", "email", "isVerified"],
             required: false,
           },
         ],
@@ -60,11 +83,27 @@ export async function updateDispute(filters, updates) {
   await dispute.update(updates);
   return dispute;
 }
+
+export async function getProviderCancellationStats(serviceProviderId) {
+  const [cancelledByProvider, totalOrders] = await Promise.all([
+    db.Order.count({
+      where: {
+        serviceProviderId,
+        cancelledBy: "provider",
+        status: "cancelled",
+      },
+    }),
+    db.Order.count({ where: { serviceProviderId } }),
+  ]);
+  return { cancelledByProvider, totalOrders };
+}
+
 const disputeRepository = {
   create,
   findById,
   findAll,
   updateDispute,
+  getProviderCancellationStats,
 };
 
 export default disputeRepository;

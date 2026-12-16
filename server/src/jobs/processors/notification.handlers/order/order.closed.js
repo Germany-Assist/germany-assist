@@ -6,6 +6,14 @@ import { errorLogger } from "../../../../utils/loggers.js";
 import { orderStatusEmail } from "../../../../services/email/templates/orderStatusEmail.js";
 import emailQueue from "../../../../jobs/queues/email.queue.js";
 import { isProviderNotificationEnabled } from "../../../../utils/providerPreferences.util.js";
+import { FRONTEND_URL } from "../../../../configs/serverConfig.js";
+
+function absoluteFrontendUrl(path) {
+  const base = String(FRONTEND_URL || "").trim().replace(/\/$/, "");
+  if (!base) return path;
+  const origin = /^https?:\/\//i.test(base) ? base : `https://${base}`;
+  return `${origin}${path}`;
+}
 
 // triggered when the provider closes onetime order
 // triggered when the job closes the timeline order
@@ -28,14 +36,26 @@ async function handleOrderClosed({ orderId }) {
   }
 
   const hashedOrderId = hashIdUtil.hashIdEncode(orderId);
+  const orderPath = `/dashboard/orders/${hashedOrderId}`;
+  const reviewEndsLabel = order.reviewEndsAt
+    ? new Date(order.reviewEndsAt).toLocaleString("en-GB", {
+        dateStyle: "medium",
+        timeStyle: "short",
+        timeZone: "UTC",
+      }) + " UTC"
+    : null;
   const notifyProvider = await isProviderNotificationEnabled(
     order.ServiceProvider.id,
     "orderUpdates",
   );
 
-  const providerMessage = `Successfully closed order ${hashedOrderId} of service "${order.Service.title}". Your money will be released shortly after the holding duration passes with no dispute.`;
+  const providerMessage = `Successfully closed order ${hashedOrderId} of service "${order.Service.title}". Your payout is released after the escrow review window passes without a dispute.`;
 
-  const userMessage = `The service provider ${order.ServiceProvider.name} closed your order ${hashedOrderId} for service "${order.Service.title}". Please open a dispute if needed within the allowed dispute window.`;
+  const userMessage = `The service provider ${order.ServiceProvider.name} closed your order ${hashedOrderId} for service "${order.Service.title}".${
+    reviewEndsLabel
+      ? ` Review the delivery and confirm it, or open a dispute before ${reviewEndsLabel}.`
+      : " Please confirm delivery or open a dispute if needed."
+  } If you take no action, the escrow releases automatically after the review window.`;
 
   const transaction = await sequelize.transaction();
 
@@ -54,13 +74,16 @@ async function handleOrderClosed({ orderId }) {
     mainMessage: userMessage,
     orderId: hashedOrderId,
     serviceTitle: order.Service.title,
+    deadline: reviewEndsLabel,
+    actionUrl: absoluteFrontendUrl(orderPath),
+    actionLabel: "Review order",
   });
 
   try {
     const userNotification = await db.Notification.create(
       {
         message: userMessage,
-        url: "",
+        url: orderPath,
         type: "info",
         category: "orders",
         title: "Order closed",

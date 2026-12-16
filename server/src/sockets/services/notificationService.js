@@ -1,21 +1,40 @@
 import { getIO } from "../index.js";
 
+// Realtime delivery is best-effort: notification rows and emails are the
+// durable record, so a missing socket server (for example in a background
+// worker or a test runner) must never fail the handler that produced it.
+function emitSafely(callback) {
+  try {
+    const io = getIO();
+    callback(io);
+  } catch {
+    // Socket.io is not initialized in this process.
+  }
+}
+
 export function sendSocketNotification(userId, payload) {
-  const io = getIO();
-  io.to(`user:${userId}`).emit("notification", JSON.stringify(payload));
+  emitSafely((io) => {
+    io.to(`user:${userId}`).emit("notification", JSON.stringify(payload));
+  });
 }
 export function sendSocketNotificationToProvider(providerId, payload) {
-  const io = getIO();
-  io.to(`provider:${providerId}`).emit("notification", JSON.stringify(payload));
+  emitSafely((io) => {
+    io.to(`provider:${providerId}`).emit(
+      "notification",
+      JSON.stringify(payload),
+    );
+  });
 }
 export function sendSocketNotificationAdmin(payload) {
-  const io = getIO();
-  io.to(`admin`).emit("notification", JSON.stringify(payload));
+  emitSafely((io) => {
+    io.to(`admin`).emit("notification", JSON.stringify(payload));
+  });
 }
 export function sendSocketNotificationToUsers(usersIds, payload) {
-  const io = getIO();
-  usersIds.forEach((id) => {
-    io.to(`user:${id}`).emit("notification", JSON.stringify(payload));
+  emitSafely((io) => {
+    usersIds.forEach((id) => {
+      io.to(`user:${id}`).emit("notification", JSON.stringify(payload));
+    });
   });
 }
 

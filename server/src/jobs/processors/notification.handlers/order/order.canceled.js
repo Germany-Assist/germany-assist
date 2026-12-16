@@ -6,13 +6,37 @@ import { errorLogger } from "../../../../utils/loggers.js";
 import { orderStatusEmail } from "../../../../services/email/templates/orderStatusEmail.js";
 import emailQueue from "../../../../jobs/queues/email.queue.js";
 import { isProviderNotificationEnabled } from "../../../../utils/providerPreferences.util.js";
+import { FRONTEND_URL } from "../../../../configs/serverConfig.js";
 
-// trigger by user successful cancel
-// trigger by provider successful cancel
-async function handleOrderCanceled({ orderId }) {
-  if (!orderId) {
-    throw new Error("orderId is required");
+function absoluteFrontendUrl(path) {
+  const base = String(FRONTEND_URL || "").trim().replace(/\/$/, "");
+  if (!base) return path;
+  const origin = /^https?:\/\//i.test(base) ? base : `https://${base}`;
+  return `${origin}${path}`;
+}
+
+function refundMessage(method) {
+  switch (method) {
+    case "card":
+      return "The amount you paid was refunded to your original card.";
+    case "credit":
+      return "The amount you paid was added to your Germany Assist account credit.";
+    case "mixed":
+      return "Part of the amount you paid was refunded to your card and the rest was added to your account credit.";
+    default:
+      return "No payment was taken for this order.";
   }
+}
+
+// Triggered by provider decline, provider cancellation, agreed client
+// cancellation and acceptance expiry.
+async function handleOrderCanceled({
+  orderId,
+  cancelledBy = null,
+  cancellationReason = null,
+  refundMethod = null,
+}) {
+  if (!orderId) throw new Error("orderId is required");
   const order = await db.Order.findOne({
     where: { id: orderId },
     include: [
@@ -21,45 +45,38 @@ async function handleOrderCanceled({ orderId }) {
       { model: db.Service, attributes: ["id", "title"] },
     ],
   });
-
   if (!order || !order.User || !order.ServiceProvider || !order.Service) {
-    throw new Error(`Order ${orderId} or its relations (User/ServiceProvider/Service) not found`);
+    throw new Error(
+      `Order ${orderId} or its relations (User/ServiceProvider/Service) not found`,
+    );
   }
 
   const hashedOrderId = hashIdUtil.hashIdEncode(orderId);
+  const orderPath = `/dashboard/orders/${hashedOrderId}`;
+  const serviceTitle = order.Service.title;
+  const method = order.refundMethod || refundMethod || "none";
+  const who = order.cancelledBy || cancelledBy || "system";
+  const reason =
+    cancellationReason ||
+    order.cancellationReason ||
+    order.declineReason ||
+    "No reason was recorded.";
   const notifyProvider = await isProviderNotificationEnabled(
     order.ServiceProvider.id,
     "orderUpdates",
   );
 
-  const providerMessage = `Order ${hashedOrderId} of service "${order.Service.title}" has been canceled please note that any cancellation that happens within the window will be refunded.`;
-
-  const userMessage = `Order ${hashedOrderId} for service "${order.Service.title}". has been canceled please note that any cancellation that happens within the window will be refunded.`;
+  const userMessage = `Order ${hashedOrderId} for "${serviceTitle}" was cancelled. ${refundMessage(method)} Reason: ${reason}`;
+  const providerMessage = `Order ${hashedOrderId} for "${serviceTitle}" was cancelled ${
+    who === "provider" ? "by you" : who === "system" ? "automatically" : "after the client's request"
+  }. Reason: ${reason}`;
 
   const transaction = await sequelize.transaction();
-
-  const providerEmailHtml = orderStatusEmail({
-    title: "Order Canceled",
-    recipientName: order.ServiceProvider.name,
-    mainMessage: `Order ${hashedOrderId} Was Canceled Admins will review and process request for refunds.`,
-    orderId: hashedOrderId,
-    serviceTitle: order.Service.title,
-    paidBy: order.User.email,
-  });
-
-  const userEmailHtml = orderStatusEmail({
-    title: "Your Order Has Been Canceled",
-    recipientName: order.User.email,
-    mainMessage: `Admins will review and process request for refunds.`,
-    orderId: hashedOrderId,
-    serviceTitle: order.Service.title,
-  });
-
   try {
     const userNotification = await db.Notification.create(
       {
         message: userMessage,
-        url: "",
+        url: orderPath,
         type: "warning",
         category: "orders",
         title: "Order cancelled",
@@ -68,6 +85,18 @@ async function handleOrderCanceled({ orderId }) {
           serviceProviderId: order.ServiceProvider.id,
           serviceId: order.Service.id,
           orderId,
+          refundMethod: method,
+          reason,
+          cancelledBy: who,
+          channels: ["platform", "email"],
+          actions: [
+            {
+              id: "viewOrder",
+              label: "View order",
+              url: orderPath,
+              tone: "secondary",
+            },
+          ],
         },
       },
       { transaction },
@@ -77,7 +106,7 @@ async function handleOrderCanceled({ orderId }) {
       ? await db.Notification.create(
           {
             message: providerMessage,
-            url: "",
+            url: orderPath,
             type: "warning",
             category: "orders",
             title: "Order cancelled",
@@ -86,6 +115,17 @@ async function handleOrderCanceled({ orderId }) {
               serviceProviderId: order.ServiceProvider.id,
               serviceId: order.Service.id,
               orderId,
+              reason,
+              cancelledBy: who,
+              channels: ["platform", "email"],
+              actions: [
+                {
+                  id: "viewOrder",
+                  label: "View order",
+                  url: orderPath,
+                  tone: "secondary",
+                },
+              ],
             },
           },
           { transaction },
@@ -98,7 +138,6 @@ async function handleOrderCanceled({ orderId }) {
       id: hashIdUtil.hashIdEncode(userNotification.id),
       message: userMessage,
     });
-
     if (providerNotification) {
       socketNotificationServices.sendSocketNotificationToProvider(
         order.ServiceProvider.id,
@@ -109,11 +148,29 @@ async function handleOrderCanceled({ orderId }) {
       );
     }
 
-    // Queue emails
+    const userEmailHtml = orderStatusEmail({
+      title: "Your order was cancelled",
+      recipientName: order.User.email,
+      mainMessage: userMessage,
+      orderId: hashedOrderId,
+      serviceTitle,
+      actionUrl: absoluteFrontendUrl(orderPath),
+      actionLabel: "View order",
+    });
+    const providerEmailHtml = orderStatusEmail({
+      title: "Order cancelled",
+      recipientName: order.ServiceProvider.name || order.ServiceProvider.email,
+      mainMessage: providerMessage,
+      orderId: hashedOrderId,
+      serviceTitle,
+      actionUrl: absoluteFrontendUrl(orderPath),
+      actionLabel: "View order",
+    });
+
     const emails = [
       emailQueue.add("sendEmail", {
         to: order.User.email,
-        subject: "Order Canceled - Germany Assist",
+        subject: "Your Order Was Cancelled - Germany Assist",
         html: userEmailHtml,
       }),
     ];
@@ -121,20 +178,17 @@ async function handleOrderCanceled({ orderId }) {
       emails.push(
         emailQueue.add("sendEmail", {
           to: order.ServiceProvider.email,
-          subject: "Order Canceled - Germany Assist",
+          subject: "Order Cancelled - Germany Assist",
           html: providerEmailHtml,
         }),
       );
     }
     await Promise.all(emails);
-    } catch (externalError) {
-    if (transaction && !transaction.finished) {
-      await transaction.rollback();
-    }
-    errorLogger("Failed handling order canceled:", externalError);
-    throw externalError;
-    }
-
+  } catch (error) {
+    if (!transaction.finished) await transaction.rollback();
+    errorLogger("Failed handling order cancelled:", error);
+    throw error;
+  }
   return { success: true };
 }
 

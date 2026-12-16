@@ -344,8 +344,7 @@ const messages = {
   "provider.orderDetail.messageClient": "Message client",
   "provider.orderDetail.deliverOrder": "Deliver order",
   "provider.orderDetail.escrowTitle": "Escrow & delivery",
-  "provider.orderDetail.escrowText":
-    "Payment stays in escrow until the client approves delivery. If no dispute is raised, the server releases the order after the 14-day review window.",
+  "provider.orderDetail.escrowText": "Payment stays in escrow until the client approves delivery. If no dispute is raised, the order is released automatically after the review window.",
   "provider.orderDetail.deliveryStatus": "Delivery status: {status}",
   "provider.orderDetail.disputeTitle": "Dispute",
   "provider.orderDetail.reason": "Reason",
@@ -617,15 +616,13 @@ const messages = {
   "provider.disputes.respondTitle": "Respond to this dispute",
   "provider.disputes.respondSubtitle": "{reason} · Order #{orderId}",
   "provider.disputes.responseLabel": "Your response",
-  "provider.disputes.responseHint":
-    "Explain what happened and what you delivered, or attach your evidence. 2–500 characters.",
+  "provider.disputes.responseHint": "Explain what happened and what you delivered, or attach your evidence. 2–2000 characters.",
   "provider.disputes.responsePlaceholder":
     "Describe your side of the order and any evidence you can share.",
-  "provider.disputes.charCount": "{count}/500 characters",
+  "provider.disputes.charCount": "{count}/2000 characters",
   "provider.disputes.responseMin":
     "Write a short explanation or attach at least one file.",
-  "provider.disputes.responseMax":
-    "Responses are limited to 500 characters.",
+  "provider.disputes.responseMax": "Responses are limited to 2000 characters.",
   "provider.disputes.responseSent":
     "Your response was sent to the dispute team.",
   "provider.disputes.sendResponse": "Send response",
@@ -1036,8 +1033,7 @@ const messages = {
   "provider.docs.orders.s2Text":
     "On an active order select Deliver, add a delivery note and confirm. The note is posted in the order chat.",
   "provider.docs.orders.s3Title": "Handle a cancellation.",
-  "provider.docs.orders.s3Text":
-    "If the client requests cancellation, agree to cancel and refund or keep the order, with an optional note. On an active order you can also cancel it yourself with Cancel order; confirming refunds the client and closes the order.",
+  "provider.docs.orders.s3Text": "If the client requests cancellation, agree to cancel and refund or keep the order, with an optional note. On an active order you can also cancel it yourself with Cancel order, but a reason is required and shared with the client. Cancelling is blocked while a dispute is open; when it succeeds the client is notified and refunded, and the order closes.",
   "provider.docs.orders.s4Title": "Track completed orders.",
   "provider.docs.orders.s4Text":
     "A completed order keeps its title and Completed status in this list. The client's confirmation releases the net payout, which appears in Finance.",
@@ -1066,20 +1062,14 @@ const messages = {
   "provider.docs.disputes.summary":
     "Your response and evidence are what an admin reviews before deciding the order.",
   "provider.docs.disputes.s1Title": "Read the claim.",
-  "provider.docs.disputes.s1Text":
-    "Open Disputes and read the reason, the client's description and the order it belongs to.",
+  "provider.docs.disputes.s1Text": "Open Disputes and read the localised reason, the client's description, their attachments and the order it belongs to. The card shows the order amount, client details and your response deadline.",
   "provider.docs.disputes.s2Title": "Write a factual response.",
-  "provider.docs.disputes.s2Text":
-    "Between 2 and 500 characters: what was delivered, when, and what the client received.",
+  "provider.docs.disputes.s2Text": "Between 2 and 2000 characters: what was delivered, when, and what the client received. Every response is saved in the case history so the earlier record is never lost when a dispute is reopened.",
   "provider.docs.disputes.s3Title": "Attach evidence.",
-  "provider.docs.disputes.s3Text":
-    "Add up to five files such as delivery notes, screenshots or documents, then Send response.",
+  "provider.docs.disputes.s3Text": "Add up to five files such as delivery notes, screenshots or documents, then Send response. Each submission allows five files and a dispute accepts up to ten attachments in total.",
   "provider.docs.disputes.s4Title": "Update if needed.",
-  "provider.docs.disputes.s4Text":
-    "You can revise the response while the dispute is open. The admin resolution appears on the card.",
-  "provider.docs.disputes.note":
-    "Only clients can open a dispute; providers can respond.",
-
+  "provider.docs.disputes.s4Text": "You can revise the response while the dispute is open or in review; it locks once resolved. The admin resolution, any refund amount and the full history appear on the card.",
+  "provider.docs.disputes.note": "Only clients can open a dispute; providers can respond with evidence. A provider cannot cancel an order while a dispute is open, and cancellation of an active order requires a reason.",
   "provider.docs.finance.title": "Get paid and withdraw",
   "provider.docs.finance.summary":
     "Escrow releases into your available balance, and withdrawals start here.",
@@ -1827,6 +1817,13 @@ const messages = {
   "provider.profile.keepEditing": "Keep editing",
   "provider.profile.updateError": "Could not update your profile. Try again.",
   "provider.profile.saving": "Saving…",
+  "provider.disputes.reopenedBadge": "Reopened",
+  "provider.disputes.responseDeadline": "Response deadline: {date}",
+  "provider.orderDetail.responseDeadline": "Response deadline",
+  "provider.orders.cancelReasonRequired": "Add a short reason so the client knows why the order was cancelled.",
+  "provider.orders.disputeBlocksCancel": "This order has an open dispute. Wait for the dispute decision before cancelling.",
+  "provider.orders.cancelReasonLabel": "Reason (required)",
+  "provider.orders.cancelReasonHint": "Shared with the client and recorded on the order.",
 };
 
 export default messages;

@@ -44,8 +44,46 @@ Dispute.init(
       type: DataTypes.JSONB,
       allowNull: true,
     },
+    // Evidence uploaded by the client when opening, and their latest reply.
+    clientAttachments: {
+      type: DataTypes.JSONB,
+      allowNull: true,
+    },
+    clientResponse: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
+    clientResponseAttachments: {
+      type: DataTypes.JSONB,
+      allowNull: true,
+    },
+    // Append-only timeline of every submission, status change and resolution
+    // so reopening a dispute preserves the previous case instead of wiping it.
+    history: {
+      type: DataTypes.JSONB,
+      allowNull: false,
+      defaultValue: [],
+    },
+    responseDeadline: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+    reopenCount: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      defaultValue: 0,
+    },
     resolution: {
-      type: DataTypes.ENUM("buyer_won", "provider_won", "cancelled"),
+      type: DataTypes.ENUM(
+        "buyer_won",
+        "provider_won",
+        "cancelled",
+        "partial_refund",
+      ),
+      allowNull: true,
+    },
+    resolutionAmount: {
+      type: DataTypes.DECIMAL(12, 2),
       allowNull: true,
     },
     resolvedAt: {

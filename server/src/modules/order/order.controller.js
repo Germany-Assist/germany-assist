@@ -9,6 +9,7 @@ import db from "../../database/index.js";
 import ledgerService from "../../services/ledger.service.js";
 import invoiceService from "../../services/invoice.service.js";
 import { getProviderAccess } from "../providerTeam/team.access.js";
+import { ESCROW_HOLD_DAYS } from "../../configs/serverConfig.js";
 export async function payOrder(req, res, next) {
   try {
     await authUtil.checkRoleAndPermission(req.auth, ["client"], false);
@@ -79,8 +80,7 @@ export async function serviceProviderCloseOrder(req, res, next) {
     await transaction.commit();
     res.send({
       success: true,
-      message:
-        "The Order was closed successfully 14 days for the escrow window",
+      message: `The order was closed successfully and enters the ${ESCROW_HOLD_DAYS}-day escrow review window`,
     });
   } catch (err) {
     await transaction.rollback();

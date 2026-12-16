@@ -13,8 +13,8 @@ import handleOrderActive from "./order/order.active.js";
 import handleOrderClosed from "./order/order.closed.js";
 import handleOrderCompleted from "./order/order.completed.js";
 import handleOrderCanceled from "./order/order.canceled.js";
-// import handleOrderRejected from "./order/order.rejected.js";
-// import handleOrderAccepted from "./order/order.accepted.js";
+import handleOrderAccepted from "./order/order.accepted.js";
+import handleCancellationRequested from "./order/order.cancellationRequested.js";
 
 // Dispute
 import handleDisputeRaised from "./dispute/dispute.raised.js";
@@ -42,8 +42,10 @@ export const handlers = {
   [NOTIFICATION_EVENTS.ORDER.CLOSED]: handleOrderClosed,
   [NOTIFICATION_EVENTS.ORDER.COMPLETED]: handleOrderCompleted,
   [NOTIFICATION_EVENTS.ORDER.CANCELED]: handleOrderCanceled,
+  [NOTIFICATION_EVENTS.ORDER.ACCEPTED]: handleOrderAccepted,
+  [NOTIFICATION_EVENTS.ORDER.CANCELLATION_REQUESTED]:
+    handleCancellationRequested,
   // [NOTIFICATION_EVENTS.ORDER.REJECTED]: handleOrderRejected,
-  // [NOTIFICATION_EVENTS.ORDER.ACCEPTED]: handleOrderAccepted,
 
   // Dispute
   [NOTIFICATION_EVENTS.DISPUTE.RAISED]: handleDisputeRaised,

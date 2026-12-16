@@ -307,6 +307,10 @@ export async function getOrdersAdmin(filters = {}) {
   if (filters.type) where.relatedType = filters.type;
   if (filters.serviceProviderId)
     where.serviceProviderId = filters.serviceProviderId;
+  if (filters.orderId) {
+    const decodedOrderId = hashIdUtil.hashIdDecode(filters.orderId);
+    where.id = decodedOrderId || -1;
+  }
   const include = [
     { model: db.Service, attributes: ["id", "title"], required: false },
     {

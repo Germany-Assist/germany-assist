@@ -1,5 +1,6 @@
 import { Op } from "sequelize";
 import db from "../../database/index.js";
+import { sequelize } from "../../configs/database.js";
 import {
   FRONTEND_URL,
   ORDER_DEADLINE_REMINDER_HOURS,
@@ -52,6 +53,8 @@ export async function sendOrderDeadlineReminder(
   { kind = "completion", now = new Date() } = {},
 ) {
   if (!order) return { skipped: true };
+  if (kind === "review") return sendReviewWindowReminder(order, { now });
+  if (kind === "overdue") return sendOverdueReminder(order, { now });
   const isAcceptance = kind === "acceptance";
   const deadline = isAcceptance ? order.acceptanceDeadline : order.dueAt;
   if (!deadline) return { skipped: true };
@@ -172,6 +175,253 @@ export async function sendOrderDeadlineReminder(
 }
 
 /**
+ * Remind the client before the review window closes and escrow auto-releases.
+ */
+export async function sendReviewWindowReminder(
+  order,
+  { now = new Date() } = {},
+) {
+  if (!order || !order.reviewEndsAt || !order.userId) {
+    return { skipped: true };
+  }
+  const [user, service] = await Promise.all([
+    db.User.findByPk(order.userId, { attributes: ["id", "email", "firstName"] }),
+    order.Service
+      ? Promise.resolve(order.Service)
+      : db.Service.findByPk(order.serviceId, { attributes: ["id", "title"] }),
+  ]);
+  if (!user) return { skipped: true };
+  const hashedOrderId = hashIdUtil.hashIdEncode(order.id);
+  const serviceTitle = service?.title || "Service";
+  const deadlineLabel = formatDeadline(order.reviewEndsAt);
+  const orderUrl = `/dashboard/orders/${hashedOrderId}`;
+  const title = "Review window closing soon";
+  const message = `Your review window for order #${hashedOrderId} for "${serviceTitle}" ends ${deadlineLabel}. Confirm delivery or open a dispute before then; otherwise the escrow is released to the provider automatically.`;
+  const notification = await db.Notification.create({
+    message,
+    url: orderUrl,
+    type: "warning",
+    category: "orders",
+    tag: "review",
+    isUrgent: true,
+    title,
+    userId: user.id,
+    metadata: {
+      serviceId: service?.id || order.serviceId,
+      orderId: order.id,
+      reviewEndsAt: order.reviewEndsAt,
+      deadline: new Date(order.reviewEndsAt).toISOString(),
+      deadlineKind: "review",
+      channels: ["platform", "email"],
+      chips: [
+        { label: `Order #${hashedOrderId}` },
+        { label: serviceTitle },
+      ],
+      actions: [
+        {
+          id: "viewOrder",
+          label: "Review order",
+          url: orderUrl,
+          tone: "primary",
+        },
+      ],
+      details: [
+        { label: "Service", value: serviceTitle },
+        { label: "Review window ends", value: deadlineLabel },
+      ],
+    },
+  });
+  try {
+    socketNotificationServices.sendSocketNotification(user.id, {
+      id: hashIdUtil.hashIdEncode(notification.id),
+      message,
+    });
+  } catch {
+    // Notification row exists; do not block the email/flag update.
+  }
+  let emailed = false;
+  if (user.email) {
+    await emailQueue.add("sendEmail", {
+      to: user.email,
+      subject: "Your order review window closes soon - Germany Assist",
+      html: orderStatusEmail({
+        title,
+        recipientName: user.firstName || user.email,
+        mainMessage: message,
+        orderId: hashedOrderId,
+        serviceTitle,
+        deadline: deadlineLabel,
+        actionUrl: absoluteFrontendUrl(orderUrl),
+        actionLabel: "Review order",
+      }),
+    });
+    emailed = true;
+  }
+  infoLogger(
+    `Review window reminder sent for order ${order.id} (${hashedOrderId})`,
+  );
+  return { notification, emailed };
+}
+
+/**
+ * Escalate an active one-time order past its delivery deadline to both sides.
+ */
+export async function sendOverdueReminder(
+  order,
+  { now = new Date() } = {},
+) {
+  if (!order || !order.dueAt) return { skipped: true };
+  const [user, service, provider] = await Promise.all([
+    order.User ||
+      db.User.findByPk(order.userId, {
+        attributes: ["id", "email", "firstName"],
+      }),
+    order.Service ||
+      db.Service.findByPk(order.serviceId, { attributes: ["id", "title"] }),
+    order.ServiceProvider ||
+      db.ServiceProvider.findByPk(order.serviceProviderId, {
+        attributes: ["id", "name", "email"],
+      }),
+  ]);
+  if (!user || !provider) return { skipped: true };
+  const notifyProvider = await isProviderNotificationEnabled(
+    provider.id,
+    "orderUpdates",
+  );
+  const hashedOrderId = hashIdUtil.hashIdEncode(order.id);
+  const serviceTitle = service?.title || "Service";
+  const dueLabel = formatDeadline(order.dueAt);
+  const orderUrl = `/dashboard/orders/${hashedOrderId}`;
+
+  const clientMessage = `Order #${hashedOrderId} for "${serviceTitle}" was due ${dueLabel} and has not been delivered yet. You can message the provider, request cancellation, or open a dispute from the order page.`;
+  const providerMessage = `Order #${hashedOrderId} for "${serviceTitle}" was due ${dueLabel} and is now overdue. Deliver as soon as possible, or cancel with a reason so the client is refunded.`;
+
+  const transaction = await sequelize.transaction();
+  let userNotification;
+  let providerNotification = null;
+  try {
+    userNotification = await db.Notification.create(
+      {
+        message: clientMessage,
+        url: orderUrl,
+        type: "warning",
+        category: "orders",
+        tag: "overdue",
+        isUrgent: true,
+        title: "Order delivery overdue",
+        userId: user.id,
+        metadata: {
+          serviceProviderId: provider.id,
+          serviceId: service?.id || order.serviceId,
+          orderId: order.id,
+          dueAt: order.dueAt,
+          channels: ["platform", "email"],
+          actions: [
+            {
+              id: "viewOrder",
+              label: "View order",
+              url: orderUrl,
+              tone: "danger",
+            },
+          ],
+        },
+      },
+      { transaction },
+    );
+    if (notifyProvider) {
+      providerNotification = await db.Notification.create(
+        {
+          message: providerMessage,
+          url: orderUrl,
+          type: "warning",
+          category: "orders",
+          tag: "overdue",
+          isUrgent: true,
+          title: "Order delivery overdue",
+          serviceProviderId: provider.id,
+          metadata: {
+            serviceProviderId: provider.id,
+            serviceId: service?.id || order.serviceId,
+            orderId: order.id,
+            dueAt: order.dueAt,
+            channels: ["platform", "email"],
+            actions: [
+              {
+                id: "viewOrder",
+                label: "Open order",
+                url: orderUrl,
+                tone: "danger",
+              },
+            ],
+          },
+        },
+        { transaction },
+      );
+    }
+    await transaction.commit();
+  } catch (error) {
+    if (!transaction.finished) await transaction.rollback();
+    throw error;
+  }
+
+  try {
+    socketNotificationServices.sendSocketNotification(user.id, {
+      id: hashIdUtil.hashIdEncode(userNotification.id),
+      message: clientMessage,
+    });
+    if (providerNotification) {
+      socketNotificationServices.sendSocketNotificationToProvider(provider.id, {
+        id: hashIdUtil.hashIdEncode(providerNotification.id),
+        message: providerMessage,
+      });
+    }
+  } catch {
+    // Ignore missing realtime socket; email and centre rows still exist.
+  }
+
+  const emails = [];
+  if (user.email) {
+    emails.push(
+      emailQueue.add("sendEmail", {
+        to: user.email,
+        subject: "Order delivery is overdue - Germany Assist",
+        html: orderStatusEmail({
+          title: "Order delivery overdue",
+          recipientName: user.firstName || user.email,
+          mainMessage: clientMessage,
+          orderId: hashedOrderId,
+          serviceTitle,
+          deadline: dueLabel,
+          actionUrl: absoluteFrontendUrl(orderUrl),
+          actionLabel: "View order",
+        }),
+      }),
+    );
+  }
+  if (notifyProvider && provider.email) {
+    emails.push(
+      emailQueue.add("sendEmail", {
+        to: provider.email,
+        subject: "Order delivery is overdue - Germany Assist",
+        html: orderStatusEmail({
+          title: "Order delivery overdue",
+          recipientName: provider.name || provider.email,
+          mainMessage: providerMessage,
+          orderId: hashedOrderId,
+          serviceTitle,
+          deadline: dueLabel,
+          actionUrl: absoluteFrontendUrl(orderUrl),
+          actionLabel: "Open order",
+        }),
+      }),
+    );
+  }
+  await Promise.all(emails);
+  infoLogger(`Overdue delivery reminder sent for order ${order.id}`);
+  return { notification: userNotification, providerNotification };
+}
+
+/**
  * Cron entry point: finds active orders close to their delivery deadline and
  * pending orders close to their acceptance deadline, sends one notification +
  * email per deadline, and stamps the order so repeated runs never duplicate.
@@ -188,27 +438,47 @@ export async function runOrderDeadlineReminders({
   const summary = {
     remindersCompletion: 0,
     remindersAcceptance: 0,
+    remindersReview: 0,
+    remindersOverdue: 0,
     failures: 0,
   };
 
-  const [completionOrders, acceptanceOrders] = await Promise.all([
-    db.Order.findAll({
-      where: {
-        status: "active",
-        deadlineReminderSentAt: null,
-        dueAt: { [Op.gt]: now, [Op.lte]: windowEnd },
-      },
-      include: DEADLINE_INCLUDE,
-    }),
-    db.Order.findAll({
-      where: {
-        status: "pending_acceptance",
-        acceptanceReminderSentAt: null,
-        acceptanceDeadline: { [Op.gt]: now, [Op.lte]: windowEnd },
-      },
-      include: DEADLINE_INCLUDE,
-    }),
-  ]);
+  const [completionOrders, acceptanceOrders, reviewOrders, overdueOrders] =
+    await Promise.all([
+      db.Order.findAll({
+        where: {
+          status: "active",
+          deadlineReminderSentAt: null,
+          dueAt: { [Op.gt]: now, [Op.lte]: windowEnd },
+        },
+        include: DEADLINE_INCLUDE,
+      }),
+      db.Order.findAll({
+        where: {
+          status: "pending_acceptance",
+          acceptanceReminderSentAt: null,
+          acceptanceDeadline: { [Op.gt]: now, [Op.lte]: windowEnd },
+        },
+        include: DEADLINE_INCLUDE,
+      }),
+      db.Order.findAll({
+        where: {
+          status: "pending_completion",
+          reviewReminderSentAt: null,
+          reviewEndsAt: { [Op.gt]: now, [Op.lte]: windowEnd },
+        },
+        include: DEADLINE_INCLUDE,
+      }),
+      db.Order.findAll({
+        where: {
+          status: "active",
+          relatedType: "oneTime",
+          overdueReminderSentAt: null,
+          dueAt: { [Op.lt]: now },
+        },
+        include: DEADLINE_INCLUDE,
+      }),
+    ]);
 
   const processOrder = async (order, kind, flagField, counterKey) => {
     try {
@@ -241,6 +511,22 @@ export async function runOrderDeadlineReminders({
       "remindersAcceptance",
     );
   }
+  for (const order of reviewOrders) {
+    await processOrder(
+      order,
+      "review",
+      "reviewReminderSentAt",
+      "remindersReview",
+    );
+  }
+  for (const order of overdueOrders) {
+    await processOrder(
+      order,
+      "overdue",
+      "overdueReminderSentAt",
+      "remindersOverdue",
+    );
+  }
 
   return summary;
 }
@@ -248,6 +534,8 @@ export async function runOrderDeadlineReminders({
 const orderDeadlineService = {
   runOrderDeadlineReminders,
   sendOrderDeadlineReminder,
+  sendReviewWindowReminder,
+  sendOverdueReminder,
 };
 
 export default orderDeadlineService;

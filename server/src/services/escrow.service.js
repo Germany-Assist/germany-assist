@@ -9,10 +9,7 @@ import { AppError } from "../utils/error.class.js";
 import auditLogsRepository from "../modules/auditLogs/auditLogs.repository.js";
 import notificationQueue from "../jobs/queues/notification.queue.js";
 import { errorLogger, infoLogger } from "../utils/loggers.js";
-import {
-  orderAmountCents,
-  splitPayout,
-} from "../utils/money.util.js";
+import { orderAmountCents, splitPayout } from "../utils/money.util.js";
 import ledgerService from "./ledger.service.js";
 
 export { orderAmountCents, splitPayout };
@@ -20,6 +17,11 @@ export { orderAmountCents, splitPayout };
 /**
  * Marks an order as completed and creates (or returns) the provider payout.
  * A payout row is the provider's available balance until it is withdrawn.
+ *
+ * Pass `transaction` to run inside an existing transaction (the caller then
+ * owns commit/rollback and completion notifications). `grossCents` overrides
+ * the payout base after a partial refund while leaving order.amount intact for
+ * invoices and history.
  */
 export async function releaseOrderToPayout({
   orderId,
@@ -27,10 +29,16 @@ export async function releaseOrderToPayout({
   actorId = null,
   reason = "Escrow released",
   notify = true,
+  transaction: externalTransaction = null,
+  grossCents = null,
 }) {
-  const transaction = await sequelize.transaction();
+  const ownsTransaction = !externalTransaction;
+  const transaction = externalTransaction || (await sequelize.transaction());
+  let order;
+  let payout = null;
+  let created = false;
   try {
-    const order = await db.Order.findByPk(orderId, {
+    order = await db.Order.findByPk(orderId, {
       transaction,
       lock: transaction.LOCK.UPDATE,
     });
@@ -39,11 +47,11 @@ export async function releaseOrderToPayout({
     }
 
     if (order.status === "completed") {
-      const payout = await db.Payout.findOne({
+      payout = await db.Payout.findOne({
         where: { orderId: order.id },
         transaction,
       });
-      await transaction.commit();
+      if (ownsTransaction) await transaction.commit();
       return { order, payout, alreadyReleased: true };
     }
 
@@ -74,11 +82,13 @@ export async function releaseOrderToPayout({
     }
 
     const oldValue = order.toJSON();
-    const { gross, net } = splitPayout(orderAmountCents(order));
+    const baseCents =
+      grossCents === null || grossCents === undefined
+        ? orderAmountCents(order)
+        : Math.max(Math.round(Number(grossCents) || 0), 0);
+    const { gross, net } = splitPayout(baseCents);
     await order.update({ status: "completed" }, { transaction });
 
-    let payout = null;
-    let created = false;
     if (gross > 0) {
       [payout, created] = await db.Payout.findOrCreate({
         where: { orderId: order.id },
@@ -110,14 +120,18 @@ export async function releaseOrderToPayout({
         action: AUDIT_LOGS_CONSTANTS.ORDER_UPDATE,
         reason,
         oldValue,
-        newValue: order.toJSON(),
+        newValue: {
+          ...order.toJSON(),
+          payoutGrossCents: gross,
+          payoutNetCents: net,
+        },
         actorType,
         actorId,
       },
       transaction,
     );
 
-    await transaction.commit();
+    if (ownsTransaction) await transaction.commit();
 
     if (created && notify) {
       await notificationQueue
@@ -131,9 +145,9 @@ export async function releaseOrderToPayout({
         ? `Order ${order.id} released to payout ${payout.id} (${net} cents net)`
         : `Order ${order.id} completed with no payout (zero-value order)`,
     );
-    return { order, payout, alreadyReleased: !created };
+    return { order, payout, alreadyReleased: !created, payoutCreated: created };
   } catch (error) {
-    if (!transaction.finished) await transaction.rollback();
+    if (ownsTransaction && !transaction.finished) await transaction.rollback();
     throw error;
   }
 }

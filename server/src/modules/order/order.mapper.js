@@ -62,6 +62,10 @@ export function sanitizeOrders(orders) {
       cancellationRequestedBy: order.cancellationRequestedBy || null,
       cancellationReason: order.cancellationReason || null,
       declineReason: order.declineReason || null,
+      cancelledAt: order.cancelledAt || null,
+      cancelledBy: order.cancelledBy || null,
+      refundMethod: order.refundMethod || null,
+      refundedAt: order.refundedAt || null,
       client: serializeClient(order.User),
       // Backward-compatible flat payout fields plus the nested record.
       payoutId: payout?.id || null,
@@ -152,6 +156,10 @@ export function sanitizeOrderDetail(order, { perspective = "client", related = n
     cancellationRequestedAt: plain.cancellationRequestedAt || null,
     cancellationRequestedBy: plain.cancellationRequestedBy || null,
     cancellationReason: plain.cancellationReason || null,
+    cancelledAt: plain.cancelledAt || null,
+    cancelledBy: plain.cancelledBy || null,
+    refundMethod: plain.refundMethod || null,
+    refundedAt: plain.refundedAt || null,
     provider: provider
       ? {
           id: provider.id,
@@ -168,6 +176,13 @@ export function sanitizeOrderDetail(order, { perspective = "client", related = n
           status: dispute.status,
           resolution: dispute.resolution || null,
           resolutionNote: dispute.resolutionNote || null,
+          resolutionAmount:
+            dispute.resolutionAmount === null ||
+            dispute.resolutionAmount === undefined
+              ? null
+              : Number(dispute.resolutionAmount),
+          responseDeadline: dispute.responseDeadline || null,
+          reopenCount: Number(dispute.reopenCount || 0),
           createdAt: dispute.createdAt,
           updatedAt: dispute.updatedAt,
         }

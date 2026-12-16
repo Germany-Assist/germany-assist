@@ -1,5 +1,9 @@
 import hashIdUtil from "../../utils/hashId.util.js";
-import { PLATFORM_FEE_RATE } from "../../configs/serverConfig.js";
+import {
+  DISPUTE_RESPONSE_DAYS,
+  ESCROW_HOLD_DAYS,
+  PLATFORM_FEE_RATE,
+} from "../../configs/serverConfig.js";
 import categoryRepository from "../category/category.repository.js";
 import metaRepository from "./meta.repository.js";
 
@@ -21,6 +25,8 @@ export const initCall = async () => {
     categories,
     platformFeeRate: PLATFORM_FEE_RATE,
     platformFeePercent: Number((PLATFORM_FEE_RATE * 100).toFixed(2)),
+    escrowHoldDays: ESCROW_HOLD_DAYS,
+    disputeResponseDays: DISPUTE_RESPONSE_DAYS,
   };
 };
 export const metaCategoriesForRegister = async () => {

@@ -432,8 +432,7 @@ const messages = {
   "public.legal.terms.acceptableUse.p1":
     "“Internal Communication Only” means that messages sent through the Platform must stay on the Platform so that both sides have a record and escrow protection can apply.",
   "public.legal.terms.payments.title": "7. Payments, fees and escrow",
-  "public.legal.terms.payments.p1":
-    "Prices, fees and payment methods are shown before you confirm an order. Where escrow is offered, the customer pays into a segregated payment account and funds are released to the provider after the agreed milestone or service is confirmed. Payment processing may be carried out by regulated third-party providers.",
+  "public.legal.terms.payments.p1": "Prices, fees and payment methods are shown before you confirm an order. Where escrow is offered, the customer pays through Germany Assist's payment provider and Germany Assist holds the funds until they are released to the provider after the agreed milestone or service is confirmed, or refunded to the customer under these Terms and the dispute process. Payment processing may be carried out by regulated third-party providers.",
   "public.legal.terms.payments.p2":
     "Cancellations, refunds and disputes are governed by the terms shown at checkout and by mandatory consumer law. Nothing in these Terms limits statutory rights that cannot be waived.",
   "public.legal.terms.content.title": "8. Content and intellectual property",

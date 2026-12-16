@@ -14,7 +14,7 @@ import {
   getProviderDisputes,
   respondToDispute,
 } from "../../../api/providerPortalApi";
-import { serviceProviderGetAllOrders } from "../../../api/serviceProviderApis";
+import DisputeThread from "../../../components/ui/dashboard/DisputeThread";
 import { useT } from "../../../i18n";
 import {
   PageHeader,
@@ -32,6 +32,8 @@ import {
   Pagination,
   formatDateTime,
   disputeResolutionLabel,
+  disputeReasonLabel,
+  money,
   useSnack,
   errorText,
   C,
@@ -72,96 +74,10 @@ function formatBytes(value) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-function ResponseAttachments({ attachments, t }) {
-  const list = Array.isArray(attachments) ? attachments : [];
-  if (list.length === 0) return null;
-  return (
-    <div
-      style={{
-        display: "flex",
-        flexWrap: "wrap",
-        gap: "6px",
-        marginTop: "8px",
-      }}
-    >
-      {list.map((attachment) => {
-        const key = attachment.id || attachment.key || attachment.name;
-        const label =
-          attachment.name || t("provider.disputes.attachmentFallback");
-        const isImage =
-          attachment.mediaType === "image" && Boolean(attachment.url);
-        if (isImage) {
-          return (
-            <a
-              key={key}
-              href={attachment.url}
-              target="_blank"
-              rel="noreferrer noopener"
-              title={label}
-              style={{ display: "block" }}
-            >
-              <img
-                src={attachment.url}
-                alt={label}
-                style={{
-                  width: "76px",
-                  height: "76px",
-                  objectFit: "cover",
-                  borderRadius: "7px",
-                  border: `1px solid ${C.border}`,
-                }}
-              />
-            </a>
-          );
-        }
-        return (
-          <a
-            key={key}
-            href={attachment.url || undefined}
-            target="_blank"
-            rel="noreferrer noopener"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "5px",
-              maxWidth: "100%",
-              padding: "5px 8px",
-              borderRadius: "7px",
-              background: C.light,
-              border: `1px solid ${C.border}`,
-              fontSize: "10.5px",
-              color: C.muted,
-              textDecoration: "none",
-            }}
-          >
-            <FileText size={12} style={{ flexShrink: 0 }} />
-            <span
-              style={{
-                maxWidth: "180px",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
-              }}
-            >
-              {label}
-            </span>
-            {attachment.size ? (
-              <span style={{ flexShrink: 0 }}>
-                {formatBytes(attachment.size)}
-              </span>
-            ) : null}
-          </a>
-        );
-      })}
-    </div>
-  );
-}
-
 export default function Disputes() {
   const t = useT();
   const { snack, showSnack } = useSnack();
   const [disputes, setDisputes] = useState([]);
-  const [ordersById, setOrdersById] = useState({});
   const [meta, setMeta] = useState({
     page: 1,
     totalPages: 1,
@@ -188,12 +104,7 @@ export default function Disputes() {
       try {
         const params = { page: targetPage, limit: 20 };
         if (status !== "all") params.status = status;
-        const [disputeData, orderData] = await Promise.all([
-          getProviderDisputes(params),
-          serviceProviderGetAllOrders({ page: 1, limit: 100 }).catch(() => ({
-            data: [],
-          })),
-        ]);
+        const disputeData = await getProviderDisputes(params);
         if (requestId !== loadRequestRef.current) return;
         setDisputes(Array.isArray(disputeData?.data) ? disputeData.data : []);
         setMeta(
@@ -206,11 +117,6 @@ export default function Disputes() {
             counts: null,
           },
         );
-        const map = {};
-        (orderData?.data || []).forEach((order) => {
-          map[String(order.orderId)] = order;
-        });
-        setOrdersById(map);
       } catch (err) {
         if (requestId !== loadRequestRef.current) return;
         setError(errorText(err, t));
@@ -293,7 +199,7 @@ export default function Disputes() {
       setResponseError(t("provider.disputes.responseMin"));
       return;
     }
-    if (trimmed.length > 500) {
+    if (trimmed.length > 2000) {
       setResponseError(t("provider.disputes.responseMax"));
       return;
     }
@@ -360,10 +266,10 @@ export default function Disputes() {
         <>
         <div style={{ display: "grid", gap: "10px" }}>
           {filtered.map((dispute) => {
-            const order = ordersById[String(dispute.orderId)];
-            const client = order?.client || dispute.client || null;
-            const serviceTitle = order?.serviceTitle || dispute.serviceTitle;
+            const client = dispute.client || null;
+            const serviceTitle = dispute.serviceTitle;
             const displayStatus = disputeStatus(dispute);
+            const activeCase = ["open", "in_review"].includes(displayStatus);
             return (
               <Card key={dispute.id} style={{ padding: "14px 16px" }}>
                 <div style={{ display: "flex", gap: "10px", alignItems: "flex-start", flexWrap: "wrap" }}>
@@ -385,11 +291,17 @@ export default function Disputes() {
                   <div style={{ flex: 1, minWidth: "220px" }}>
                     <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
                       <span style={{ fontSize: "13px", fontWeight: 700 }}>
-                        {dispute.reason || t("provider.disputes.fallback")}
+                        {disputeReasonLabel(dispute.reason, t) ||
+                          t("provider.disputes.fallback")}
                       </span>
                       <Badge tone={STATUS[displayStatus]?.tone || "gray"}>
                         {t(statusKey(displayStatus))}
                       </Badge>
+                      {Number(dispute.reopenCount || 0) > 0 && (
+                        <Badge tone="gray">
+                          {t("provider.disputes.reopenedBadge", "Reopened")}
+                        </Badge>
+                      )}
                     </div>
                     <div style={{ fontSize: "11px", color: C.muted, marginTop: "2px" }}>
                       {t("provider.disputes.opened", {
@@ -400,9 +312,6 @@ export default function Disputes() {
                             date: formatDateTime(dispute.resolvedAt),
                           })
                         : ""}
-                    </div>
-                    <div style={{ fontSize: "12.5px", color: C.text, lineHeight: 1.6, marginTop: "8px", whiteSpace: "pre-wrap" }}>
-                      {dispute.description || t("provider.disputes.noDescription")}
                     </div>
 
                     <div
@@ -422,6 +331,10 @@ export default function Disputes() {
                         >
                           #{dispute.orderId}
                         </Link>
+                        {dispute.orderStatus ? ` · ${String(dispute.orderStatus).replace(/_/g, " ")}` : ""}
+                        {dispute.orderAmount !== null && dispute.orderAmount !== undefined
+                          ? ` · ${money(dispute.orderAmount, dispute.currency || "EUR")}`
+                          : ""}
                       </div>
                       <div>
                         {t("provider.disputes.clientLabel")}{" "}
@@ -447,37 +360,20 @@ export default function Disputes() {
                           </span>
                         </div>
                       )}
-                      {dispute.resolutionNote && (
+                      {activeCase && dispute.responseDeadline && (
                         <div>
-                          <span style={{ color: C.text }}>
-                            {dispute.resolutionNote}
-                          </span>
+                          {t(
+                            "provider.disputes.responseDeadline",
+                            "Response deadline: {date}",
+                            { date: formatDateTime(dispute.responseDeadline) },
+                          )}
                         </div>
                       )}
                     </div>
 
-                    {dispute.providerResponse ||
-                    (dispute.providerResponseAttachments || []).length > 0 ? (
-                      <div
-                        style={{
-                          marginTop: "10px",
-                          background: C.light,
-                          border: `1px solid ${C.border}`,
-                          borderRadius: "8px",
-                          padding: "9px 11px",
-                          fontSize: "11.5px",
-                          color: C.text,
-                          lineHeight: 1.55,
-                        }}
-                      >
-                        <strong>{t("provider.disputes.yourResponse")}</strong>{" "}
-                        {dispute.providerResponse}
-                        <ResponseAttachments
-                          attachments={dispute.providerResponseAttachments}
-                          t={t}
-                        />
-                      </div>
-                    ) : null}
+                    <div style={{ marginTop: "10px" }}>
+                      <DisputeThread dispute={dispute} />
+                    </div>
                   </div>
                   <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
                     <Button to={`/dashboard/orders/${dispute.orderId}`}
@@ -527,7 +423,7 @@ export default function Disputes() {
         subtitle={
           target
             ? t("provider.disputes.respondSubtitle", {
-                reason: target.reason || t("provider.disputes.fallback"),
+                reason: disputeReasonLabel(target.reason, t) || t("provider.disputes.fallback"),
                 orderId: target.orderId,
               })
             : undefined
@@ -542,7 +438,7 @@ export default function Disputes() {
         >
           <Textarea
             rows={5}
-            maxLength={500}
+            maxLength={2000}
             value={response}
             onChange={(event) => setResponse(event.target.value)}
             placeholder={t("provider.disputes.responsePlaceholder")}

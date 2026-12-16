@@ -7,12 +7,13 @@ import { AppError } from "../../utils/error.class.js";
 import {
   openDisputeValidator,
   providerResponseValidator,
+  clientResponseValidator,
   resolveDisputeValidator,
 } from "./dispute.validation.js";
 
 const router = express.Router();
 
-const uploadResponseFiles = (req, res, next) => {
+const uploadDisputeFiles = (req, res, next) => {
   multerUpload.array("files", 5)(req, res, (error) => {
     if (!error) return next();
     if (error.code === "LIMIT_FILE_SIZE") {
@@ -32,9 +33,9 @@ const uploadResponseFiles = (req, res, next) => {
       return next(
         new AppError(
           422,
-          "A response can include at most 5 files",
+          "A submission can include at most 5 files",
           true,
-          "A response can include at most 5 files",
+          "A submission can include at most 5 files",
         ),
       );
     }
@@ -42,24 +43,40 @@ const uploadResponseFiles = (req, res, next) => {
   });
 };
 
-// TODO Validation should be for creation as enum for the reason
-const openDisputeHandlers = [
+// Kept for backwards compatibility with older clients.
+router.post(
+  "/",
+  jwtUtils.authenticateJwt,
+  uploadDisputeFiles,
   openDisputeValidator,
   validateExpress,
-  jwtUtils.authenticateJwt,
   disputeController.openDispute,
-];
-// Kept for backwards compatibility with older clients.
-router.post("/", ...openDisputeHandlers);
-router.post("/create", ...openDisputeHandlers);
+);
+router.post(
+  "/create",
+  jwtUtils.authenticateJwt,
+  uploadDisputeFiles,
+  openDisputeValidator,
+  validateExpress,
+  disputeController.openDispute,
+);
 
 router.post(
   "/provider/response/:id",
   jwtUtils.authenticateJwt,
-  uploadResponseFiles,
+  uploadDisputeFiles,
   providerResponseValidator,
   validateExpress,
   disputeController.providerResponse,
+);
+
+router.post(
+  "/:id/client-response",
+  jwtUtils.authenticateJwt,
+  uploadDisputeFiles,
+  clientResponseValidator,
+  validateExpress,
+  disputeController.clientResponse,
 );
 
 router.get("/", jwtUtils.authenticateJwt, disputeController.listDisputes);

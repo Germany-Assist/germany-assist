@@ -4,7 +4,7 @@ import NavigationBar from "../../components/ui/NavigationBar";
 import FooterSection from "../../components/ui/FooterSection";
 import { useLanguage } from "../../i18n";
 
-const LAST_UPDATED = "30 November 2026";
+const LAST_UPDATED = "16 December 2026";
 
 const SECTIONS = [
   ["who-we-are", "public.legal.terms.whoWeAre.title", "1. Who we are"],
@@ -310,7 +310,7 @@ export default function TermsPage() {
             <p>
               {t(
                 "public.legal.terms.payments.p1",
-                "Prices, fees and payment methods are shown before you confirm an order. Where escrow is offered, the customer pays into a segregated payment account and funds are released to the provider after the agreed milestone or service is confirmed. Payment processing may be carried out by regulated third-party providers.",
+                "Prices, fees and payment methods are shown before you confirm an order. Where escrow is offered, the customer pays through Germany Assist's payment provider and Germany Assist holds the funds until they are released to the provider after the agreed milestone or service is confirmed, or refunded to the customer under these Terms and the dispute process. Payment processing may be carried out by regulated third-party providers.",
               )}
             </p>
             <p className="mt-3">

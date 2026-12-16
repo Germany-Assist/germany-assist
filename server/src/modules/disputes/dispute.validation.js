@@ -1,5 +1,15 @@
 import { body, param } from "express-validator";
 
+export const DISPUTE_REASON_VALUES = [
+  "service_not_delivered",
+  "not_delivered",
+  "poor_quality",
+  "late_delivery",
+  "other",
+];
+
+const MAX_DISPUTE_TEXT = 2000;
+
 export const openDisputeValidator = [
   body("reason")
     .trim()
@@ -7,8 +17,8 @@ export const openDisputeValidator = [
     .withMessage("Reason is required")
     .isString()
     .withMessage("Reason must be a string")
-    .isLength({ min: 2, max: 500 })
-    .withMessage("Reason must be between 2 and 500 characters"),
+    .isIn(DISPUTE_REASON_VALUES)
+    .withMessage("Reason must be a recognised dispute reason"),
   body("orderId")
     .trim()
     .notEmpty()
@@ -23,8 +33,8 @@ export const openDisputeValidator = [
     .withMessage("Description is required")
     .isString()
     .withMessage("Description must be a string")
-    .isLength({ min: 2, max: 500 })
-    .withMessage("Description must be between 2 and 500 characters"),
+    .isLength({ min: 2, max: MAX_DISPUTE_TEXT })
+    .withMessage(`Description must be between 2 and ${MAX_DISPUTE_TEXT} characters`),
 ];
 
 export const providerResponseValidator = [
@@ -35,8 +45,10 @@ export const providerResponseValidator = [
       if (!hasFiles && text.length < 2) {
         throw new Error("Response is required");
       }
-      if (text.length > 500) {
-        throw new Error("Response must be 500 characters or fewer");
+      if (text.length > MAX_DISPUTE_TEXT) {
+        throw new Error(
+          `Response must be ${MAX_DISPUTE_TEXT} characters or fewer`,
+        );
       }
       return true;
     }),
@@ -50,6 +62,8 @@ export const providerResponseValidator = [
     .withMessage("ID must be between 2 and 500 characters"),
 ];
 
+export const clientResponseValidator = providerResponseValidator;
+
 export const resolveDisputeValidator = [
   body("resolution")
     .trim()
@@ -57,8 +71,19 @@ export const resolveDisputeValidator = [
     .withMessage("Resolution is required")
     .isString()
     .withMessage("Resolution must be a string")
-    .isLength({ min: 2, max: 500 })
-    .withMessage("Resolution must be between 2 and 500 characters"),
+    .isIn(["buyer_won", "provider_won", "cancelled", "partial_refund"])
+    .withMessage("Resolution must be a valid outcome"),
+  body("note")
+    .optional({ values: "falsy" })
+    .trim()
+    .isString()
+    .withMessage("Note must be a string")
+    .isLength({ max: MAX_DISPUTE_TEXT })
+    .withMessage(`Note must be ${MAX_DISPUTE_TEXT} characters or fewer`),
+  body("refundAmount")
+    .optional({ values: "falsy" })
+    .isFloat({ gt: 0 })
+    .withMessage("Refund amount must be greater than zero"),
   param("id")
     .trim()
     .notEmpty()
@@ -68,3 +93,12 @@ export const resolveDisputeValidator = [
     .isLength({ min: 2, max: 500 })
     .withMessage("ID must be between 2 and 500 characters"),
 ];
+
+export const clientResponseValidatorExport = {
+  openDisputeValidator,
+  providerResponseValidator,
+  clientResponseValidator,
+  resolveDisputeValidator,
+  DISPUTE_REASON_VALUES,
+  MAX_DISPUTE_TEXT,
+};

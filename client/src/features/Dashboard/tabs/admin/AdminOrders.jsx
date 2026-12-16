@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   AlertTriangle,
   Calendar,
@@ -40,6 +40,8 @@ const STATUSES = [
 
 export default function AdminOrders() {
   const t = useT();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const orderFilter = searchParams.get("order") || "";
   const [orders, setOrders] = useState([]);
   const [meta, setMeta] = useState({ page: 1, totalPages: 1, total: 0 });
   const [loading, setLoading] = useState(true);
@@ -62,6 +64,7 @@ export default function AdminOrders() {
         ...(filters.status && { status: filters.status }),
         ...(filters.type && { type: filters.type }),
         ...(filters.onlyDisputed && { onlyDisputed: true }),
+        ...(orderFilter && { orderId: orderFilter }),
       };
       const response = await adminApis.getAllOrders(params);
       setOrders(response?.data || []);
@@ -77,7 +80,7 @@ export default function AdminOrders() {
     } finally {
       setLoading(false);
     }
-  }, [filters, t]);
+  }, [filters, orderFilter, t]);
 
   useEffect(() => {
     load();
@@ -87,7 +90,21 @@ export default function AdminOrders() {
     setFilters((current) => ({ ...current, [key]: value, page: 1 }));
 
   const hasFilters =
-    Boolean(filters.status) || Boolean(filters.type) || filters.onlyDisputed;
+    Boolean(filters.status) ||
+    Boolean(filters.type) ||
+    filters.onlyDisputed ||
+    Boolean(orderFilter);
+
+  const clearFilters = () => {
+    setFilters({
+      page: 1,
+      limit: 10,
+      status: "",
+      type: "",
+      onlyDisputed: false,
+    });
+    if (orderFilter) setSearchParams({}, { replace: true });
+  };
 
   return (
     <div className="space-y-5">
@@ -172,15 +189,7 @@ export default function AdminOrders() {
             {hasFilters && (
               <button
                 type="button"
-                onClick={() =>
-                  setFilters({
-                    page: 1,
-                    limit: 10,
-                    status: "",
-                    type: "",
-                    onlyDisputed: false,
-                  })
-                }
+                onClick={clearFilters}
                 className="text-xs font-semibold text-brand-700 underline underline-offset-2"
               >
                 {t("admin.orders.clearFilters")}

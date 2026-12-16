@@ -21,7 +21,7 @@ export default async function handleDisputeRaised({ disputeId }) {
       transaction,
       include: [
         { model: db.Order, attributes: ["id"] },
-        { model: db.User, attributes: ["id", "email", "name"] },
+        { model: db.User, attributes: ["id", "email", "firstName", "lastName"] },
         {
           model: db.ServiceProvider,
           attributes: ["id", "email", "name"],
@@ -50,7 +50,10 @@ export default async function handleDisputeRaised({ disputeId }) {
     // ✅ Emails
     const userEmailHtml = disputeEmail({
       title: "Dispute Raised",
-      recipientName: dispute.User.name || dispute.User.email,
+      recipientName:
+        [dispute.User.firstName, dispute.User.lastName]
+          .filter(Boolean)
+          .join(" ") || dispute.User.email,
       message,
       orderId: hashedOrderId,
       disputeId: hashedDisputeId,
@@ -105,8 +108,15 @@ export default async function handleDisputeRaised({ disputeId }) {
           },
           {
             label: "Deadline to respond",
-            value:
-              "Reply within the timeframe shown in the Resolution Center.",
+            value: dispute.responseDeadline
+              ? `Respond in the Resolution Center by ${new Date(
+                  dispute.responseDeadline,
+                ).toLocaleString("en-GB", {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                  timeZone: "UTC",
+                })} UTC.`
+              : "Respond in the Resolution Center as soon as possible.",
           },
         ],
       },

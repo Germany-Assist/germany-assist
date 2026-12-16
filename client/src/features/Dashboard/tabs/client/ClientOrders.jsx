@@ -168,10 +168,11 @@ export default function ClientOrders() {
     setNotice("");
     setNoticeTone("success");
     try {
-      const response = await openNewDispute({
-        ...data,
-        orderId: disputeOrder.orderId,
-      });
+      const { files = [], ...payload } = data;
+      const response = await openNewDispute(
+        { ...payload, orderId: disputeOrder.orderId },
+        files,
+      );
       setNotice(response?.message || t("client.orders.disputeOpened"));
       setDisputeOrder(null);
       setReloadKey((key) => key + 1);
@@ -373,13 +374,14 @@ export default function ClientOrders() {
         <>
           <ul className="grid gap-3 lg:grid-cols-2">
             {visibleOrders.map((order) => {
+              const hasDispute = Boolean(order.dispute);
               const disputed =
-                Boolean(order.dispute) &&
+                hasDispute &&
                 ["open", "in_review"].includes(
                   String(order.dispute?.status || ""),
                 );
               const canDispute =
-                !disputed &&
+                !hasDispute &&
                 (order.status === "active" ||
                   order.status === "pending_completion");
               const conversationTarget = order.orderId || "";
@@ -517,7 +519,7 @@ export default function ClientOrders() {
                         </Button>
                       )}
 
-                      {disputed && (
+                      {hasDispute && (
                         <Link
                           to={`/dashboard/disputes?order=${encodeURIComponent(order.orderId)}`}
                           className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-rose-200 px-4 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"

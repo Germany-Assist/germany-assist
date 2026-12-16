@@ -346,8 +346,7 @@ const messages = {
   "provider.orderDetail.messageClient": "مراسلة العميل",
   "provider.orderDetail.deliverOrder": "تسليم الطلب",
   "provider.orderDetail.escrowTitle": "الضمان والتسليم",
-  "provider.orderDetail.escrowText":
-    "يبقى الدفع في الضمان حتى يوافق العميل على التسليم. إذا لم يُفتح نزاع، يُفرج الخادم عن الطلب بعد نافذة المراجعة البالغة 14 يومًا.",
+  "provider.orderDetail.escrowText": "تبقى الدفعة محتجزة حتى يوافق العميل على التسليم. إذا لم يُفتح نزاع، يُفرج عن الطلب تلقائيًا بعد فترة المراجعة.",
   "provider.orderDetail.deliveryStatus": "حالة التسليم: {status}",
   "provider.orderDetail.disputeTitle": "نزاع",
   "provider.orderDetail.reason": "السبب",
@@ -618,14 +617,13 @@ const messages = {
   "provider.disputes.respondTitle": "الرد على هذا النزاع",
   "provider.disputes.respondSubtitle": "{reason} · الطلب #{orderId}",
   "provider.disputes.responseLabel": "ردّك",
-  "provider.disputes.responseHint":
-    "اشرح ما حدث وما سلّمته، أو أرفق أدلتك. من 2 إلى 500 حرف.",
+  "provider.disputes.responseHint": "اشرح ما حدث وما سلّمته، أو أرفق أدلتك. من 2 إلى 2000 حرف.",
   "provider.disputes.responsePlaceholder":
     "صف موقفك من الطلب وأي أدلة يمكنك مشاركتها.",
-  "provider.disputes.charCount": "{count}/500 حرف",
+  "provider.disputes.charCount": "{count}/2000 حرف",
   "provider.disputes.responseMin":
     "اكتب شرحًا قصيرًا أو أرفق ملفًا واحدًا على الأقل.",
-  "provider.disputes.responseMax": "الردود محدودة بـ 500 حرف.",
+  "provider.disputes.responseMax": "الردود محدودة بـ 2000 حرف.",
   "provider.disputes.responseSent":
     "تم إرسال ردّك إلى فريق النزاعات.",
   "provider.disputes.sendResponse": "إرسال الرد",
@@ -1032,8 +1030,7 @@ const messages = {
   "provider.docs.orders.s2Text":
     "في طلب نشط اختر «تسليم»، أضف ملاحظة تسليم وأكّد. تُنشر الملاحظة في محادثة الطلب.",
   "provider.docs.orders.s3Title": "تعامل مع الإلغاء.",
-  "provider.docs.orders.s3Text":
-    "إذا طلب العميل الإلغاء، يمكنك الموافقة والاسترداد أو الاحتفاظ بالطلب، مع ملاحظة اختيارية. في الطلب النشط يمكنك أيضًا إلغاؤه بنفسك عبر «إلغاء الطلب»؛ التأكيد يعيد المبلغ للعميل ويغلق الطلب.",
+  "provider.docs.orders.s3Text": "إذا طلب العميل الإلغاء، يمكنك الموافقة والإلغاء مع الاسترداد أو الاحتفاظ بالطلب مع ملاحظة اختيارية. في الطلب النشط يمكنك أيضًا إلغاؤه بنفسك عبر إلغاء الطلب، لكن السبب مطلوب ويُشارك مع العميل. يُمنع الإلغاء أثناء وجود نزاع مفتوح؛ وعند نجاحه يُخطَر العميل ويُسترد مبلغه ويُغلق الطلب.",
   "provider.docs.orders.s4Title": "تابع الطلبات المكتملة.",
   "provider.docs.orders.s4Text":
     "يحتفظ الطلب المكتمل بعنوانه وحالة «مكتمل» في هذه القائمة. تأكيد العميل يحرّر صافي الدفعة الذي يظهر في المالية.",
@@ -1062,20 +1059,14 @@ const messages = {
   "provider.docs.disputes.summary":
     "يراجع مسؤول الإدارة ردك وأدلتك قبل اتخاذ قرار بشأن الطلب.",
   "provider.docs.disputes.s1Title": "اقرأ الشكوى.",
-  "provider.docs.disputes.s1Text":
-    "افتح النزاعات واقرأ السبب ووصف العميل والطلب المعني.",
+  "provider.docs.disputes.s1Text": "افتح النزاعات واقرأ السبب المترجم ووصف العميل ومرفقاته والطلب المرتبط به. تعرض البطاقة مبلغ الطلب وبيانات العميل وموعد الرد النهائي.",
   "provider.docs.disputes.s2Title": "اكتب ردًا واقعيًا.",
-  "provider.docs.disputes.s2Text":
-    "بين 2 و500 حرف: ما تم تسليمه ومتى وما استلمه العميل.",
+  "provider.docs.disputes.s2Text": "من 2 إلى 2000 حرف: ما الذي سُلّم ومتى وما الذي استلمه العميل. يُحفظ كل رد في سجل القضية حتى لا يضيع السجل السابق عند إعادة فتح النزاع.",
   "provider.docs.disputes.s3Title": "أرفق الأدلة.",
-  "provider.docs.disputes.s3Text":
-    "أضف حتى خمسة ملفات مثل ملاحظات التسليم أو لقطات الشاشة أو المستندات، ثم أرسل الرد.",
+  "provider.docs.disputes.s3Text": "أضف حتى خمسة ملفات مثل إثباتات التسليم أو لقطات الشاشة أو المستندات، ثم اختر إرسال الرد. يسمح كل إرسال بخمسة ملفات، ويقبل النزاع حتى عشرة مرفقات إجمالًا.",
   "provider.docs.disputes.s4Title": "حدّث عند الحاجة.",
-  "provider.docs.disputes.s4Text":
-    "يمكنك تعديل الرد ما دام النزاع مفتوحًا. يظهر قرار الإدارة على البطاقة.",
-  "provider.docs.disputes.note":
-    "العملاء فقط يمكنهم فتح نزاع؛ المزوّدون يردّون.",
-
+  "provider.docs.disputes.s4Text": "يمكنك تعديل الرد ما دام النزاع مفتوحًا أو قيد المراجعة، ويُقفل بعد صدور القرار. تظهر نتيجة قرار المشرف وأي مبلغ استرداد والسجل الكامل على البطاقة.",
+  "provider.docs.disputes.note": "يمكن للعملاء فقط فتح نزاع؛ ويمكن للمزوّدين الرد بالأدلة. لا يستطيع المزوّد إلغاء طلب أثناء وجود نزاع مفتوح، ويتطلب إلغاء الطلب النشط ذكر سبب.",
   "provider.docs.finance.title": "احصل على أموالك واسحبها",
   "provider.docs.finance.summary":
     "يحرّر الضمان رصيدك المتاح، وتبدأ عمليات السحب من هنا.",
@@ -1822,6 +1813,13 @@ const messages = {
   "provider.profile.keepEditing": "متابعة التعديل",
   "provider.profile.updateError": "تعذّر تحديث ملفك. حاول مرة أخرى.",
   "provider.profile.saving": "جارٍ الحفظ…",
+  "provider.disputes.reopenedBadge": "أعيد فتحه",
+  "provider.disputes.responseDeadline": "مهلة الرد: {date}",
+  "provider.orderDetail.responseDeadline": "مهلة الرد",
+  "provider.orders.cancelReasonRequired": "أضف سببًا قصيرًا ليعرف العميل سبب إلغاء الطلب.",
+  "provider.orders.disputeBlocksCancel": "لهذا الطلب نزاع مفتوح. انتظر قرار النزاع قبل الإلغاء.",
+  "provider.orders.cancelReasonLabel": "السبب (مطلوب)",
+  "provider.orders.cancelReasonHint": "يُشارك مع العميل ويُسجّل على الطلب.",
 };
 
 export default messages;

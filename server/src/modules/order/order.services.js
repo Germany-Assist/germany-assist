@@ -11,7 +11,9 @@ import auditLogsRepository from "../auditLogs/auditLogs.repository.js";
 import { AUDIT_LOGS_CONSTANTS, NOTIFICATION_EVENTS } from "../../configs/constants.js";
 import escrowService from "../../services/escrow.service.js";
 import ledgerService from "../../services/ledger.service.js";
+import refundService from "../../services/refund.service.js";
 import notificationQueue from "../../jobs/queues/notification.queue.js";
+import { maskContactInfo } from "../../utils/contactMask.util.js";
 import {
   ACCEPTANCE_WINDOW_DAYS,
   ESCROW_HOLD_DAYS,
@@ -451,6 +453,11 @@ export async function acceptOrder({ orderId, auth, user }) {
       transaction,
     );
     await transaction.commit();
+    await notificationQueue
+      .add(NOTIFICATION_EVENTS.ORDER.ACCEPTED, { orderId: order.id })
+      .catch((error) =>
+        errorLogger("Failed to queue order accepted notification:", error),
+      );
     return order;
   } catch (error) {
     if (!transaction.finished) await transaction.rollback();
@@ -458,75 +465,63 @@ export async function acceptOrder({ orderId, auth, user }) {
   }
 }
 
-async function refundOrderToClient({ order, reason, actorType, actorId, transaction }) {
-  const { cardEuros, creditEuros, totalEuros } =
-    await ledgerService.getOrderCheckoutBreakdown(order, transaction);
-  const cardCents = Math.round(cardEuros * 100);
-  let stripeRefundId = null;
-  if (
-    cardCents > 0 &&
-    order.stripePaymentIntentId &&
-    /^pi_/.test(String(order.stripePaymentIntentId)) &&
-    !/^pi_(dev|test)_/.test(String(order.stripePaymentIntentId)) &&
-    stripeUtils.isStripeConfigured()
-  ) {
-    try {
-      const refund = await stripeUtils.createRefund({
-        paymentIntentId: order.stripePaymentIntentId,
-        amount: cardCents,
-        reason: "requested_by_customer",
-        metadata: { orderId: order.id, reason },
-        idempotencyKey: `order-${order.id}-refund`,
-      });
-      stripeRefundId = refund.id;
-    } catch (error) {
-      errorLogger(
-        `Stripe refund failed for order ${order.id}; recording credit instead`,
-        error,
-      );
-    }
-  }
-  // Card refunds are informational ledger entries (money went back to the
-  // card); only internal refunds increase the client's available credit.
-  // Account credit consumed at checkout is always returned as credit.
-  if (stripeRefundId) {
-    await ledgerService.recordCardRefund(
-      { order, amount: cardEuros, reason, actorType, actorId, stripeRefundId },
-      transaction,
-    );
-    if (creditEuros > 0) {
-      await ledgerService.postEntry(
-        {
-          userId: order.userId,
-          orderId: order.id,
-          kind: "refund",
-          amount: creditEuros,
-          currency: order.currency || "eur",
-          description: reason || "Refund to credit",
-          reference: `order:${order.id}:refund-credit`,
-          metadata: { stripeRefundId, reason },
-          actorType,
-          actorId,
-        },
-        transaction,
-      );
-    }
-  } else if (totalEuros > 0) {
-    await ledgerService.recordRefundCredit(
-      { order, amount: totalEuros, reason, actorType, actorId, stripeRefundId },
-      transaction,
+function cleanReason(reason, fallback = null) {
+  const text = maskContactInfo(String(reason ?? "").trim()).text.slice(0, 500);
+  if (text) return text;
+  return fallback;
+}
+
+async function assertNoOpenDispute(orderId, transaction, actionLabel = "cancelled") {
+  const dispute = await db.Dispute.findOne({
+    where: {
+      orderId,
+      status: { [Op.in]: ["open", "in_review"] },
+    },
+    transaction,
+    lock: transaction?.LOCK?.UPDATE,
+  });
+  if (dispute) {
+    throw new AppError(
+      409,
+      `This order has an open dispute and cannot be ${actionLabel} until the dispute is resolved`,
+      true,
+      "Open dispute",
     );
   }
 }
 
+function queueOrderCanceledNotification(order, extra = {}) {
+  return notificationQueue
+    .add(NOTIFICATION_EVENTS.ORDER.CANCELED, {
+      orderId: order.id,
+      cancelledBy: order.cancelledBy || null,
+      cancellationReason: order.cancellationReason || order.declineReason || null,
+      refundMethod: order.refundMethod || null,
+      ...extra,
+    })
+    .catch((error) =>
+      errorLogger("Failed to queue order cancellation notification:", error),
+    );
+}
+
 /**
- * Provider declines an order inside the 3-day window. Funds are returned to the
- * client as card refund + ledger credit.
+ * Provider declines an order inside the 3-day window. Funds are returned to
+ * the client as card refund + ledger credit.
  */
 export async function declineOrder({ orderId, auth, user, reason }) {
+  const cleanDeclineReason = cleanReason(reason);
+  if (!cleanDeclineReason) {
+    throw new AppError(
+      422,
+      "A reason is required to decline an order",
+      true,
+      "Reason is required",
+    );
+  }
   const transaction = await sequelize.transaction();
+  let order;
   try {
-    const order = await db.Order.findOne({
+    order = await db.Order.findOne({
       where: {
         id: orderId,
         serviceProviderId: auth.relatedId,
@@ -544,63 +539,109 @@ export async function declineOrder({ orderId, auth, user, reason }) {
       );
     }
     assertAcceptanceWindowOpen(order);
+    await assertNoOpenDispute(order.id, transaction, "declined");
     const oldValue = order.toJSON();
-    await order.update(
-      {
-        status: "cancelled",
-        declinedAt: new Date(),
-        cancelledAt: new Date(),
-        declineReason: reason || null,
-        cancellationReason: reason || "Declined by provider",
-      },
-      { transaction },
-    );
-    await refundOrderToClient({
+    const now = new Date();
+    const refund = await refundService.refundOrderToClient({
       order,
-      reason: reason || "Order declined by provider",
+      reason: cleanDeclineReason,
       actorType: "provider",
       actorId: auth.id,
       transaction,
+      idempotencyKey: `order-${order.id}-refund`,
+      metadata: { trigger: "provider_declined" },
     });
+    await order.update(
+      {
+        status: "cancelled",
+        declinedAt: now,
+        cancelledAt: now,
+        declineReason: cleanDeclineReason,
+        cancellationReason: cleanDeclineReason,
+        cancelledBy: "provider",
+        refundMethod: refund.method,
+        refundedAt: refund.method === "none" ? null : now,
+      },
+      { transaction },
+    );
     await auditLogsRepository.createNewLogRecord(
       {
         orderId: order.id,
         action: AUDIT_LOGS_CONSTANTS.ORDER_UPDATE,
-        reason: `Order declined by provider: ${reason || "no reason"}`,
+        reason: `Order declined by provider: ${cleanDeclineReason}`,
         actorSnapshot: user,
         oldValue,
-        newValue: order.toJSON(),
+        newValue: {
+          ...order.toJSON(),
+          refund: {
+            method: refund.method,
+            amountEuros: refund.amountEuros,
+            fallbackToCredit: refund.fallbackToCredit,
+          },
+        },
         actorType: AUDIT_LOGS_CONSTANTS.ACTOR_PROVIDER,
       },
       transaction,
     );
     await transaction.commit();
-    return order;
   } catch (error) {
     if (!transaction.finished) await transaction.rollback();
     throw error;
   }
+  await queueOrderCanceledNotification(order, { trigger: "declined" });
+  return order;
 }
 
 /**
  * A client asks to cancel; the provider must agree (mutual cancellation).
  */
 export async function requestCancellation({ orderId, userId, reason }) {
-  const order = await db.Order.findOne({ where: { id: orderId, userId } });
-  if (!order) throw new AppError(404, "Order not found", true, "Order not found");
-  if (!["pending_acceptance", "active"].includes(order.status)) {
-    throw new AppError(
-      409,
-      "This order can no longer be cancelled",
-      true,
-      "Order not cancellable",
+  const transaction = await sequelize.transaction();
+  let order;
+  try {
+    order = await db.Order.findOne({
+      where: { id: orderId, userId },
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+    if (!order) throw new AppError(404, "Order not found", true, "Order not found");
+    if (!["pending_acceptance", "active"].includes(order.status)) {
+      throw new AppError(
+        409,
+        "This order can no longer be cancelled",
+        true,
+        "Order not cancellable",
+      );
+    }
+    await assertNoOpenDispute(order.id, transaction);
+    if (order.cancellationRequestedBy === "client") {
+      throw new AppError(
+        409,
+        "A cancellation request is already waiting for the provider",
+        true,
+        "Cancellation already requested",
+      );
+    }
+    await order.update(
+      {
+        cancellationRequestedAt: new Date(),
+        cancellationRequestedBy: "client",
+        cancellationReason: cleanReason(reason, "Client requested cancellation"),
+      },
+      { transaction },
     );
+    await transaction.commit();
+  } catch (error) {
+    if (!transaction.finished) await transaction.rollback();
+    throw error;
   }
-  await order.update({
-    cancellationRequestedAt: new Date(),
-    cancellationRequestedBy: "client",
-    cancellationReason: reason || null,
-  });
+  await notificationQueue
+    .add(NOTIFICATION_EVENTS.ORDER.CANCELLATION_REQUESTED, {
+      orderId: order.id,
+    })
+    .catch((error) =>
+      errorLogger("Failed to queue cancellation request notification:", error),
+    );
   return order;
 }
 
@@ -610,8 +651,9 @@ export async function requestCancellation({ orderId, userId, reason }) {
  */
 export async function cancelOrderMutually({ orderId, auth, user, reason }) {
   const transaction = await sequelize.transaction();
+  let order;
   try {
-    const order = await db.Order.findOne({
+    order = await db.Order.findOne({
       where: { id: orderId, serviceProviderId: auth.relatedId },
       transaction,
       lock: transaction.LOCK.UPDATE,
@@ -625,40 +667,76 @@ export async function cancelOrderMutually({ orderId, auth, user, reason }) {
         "Order not cancellable",
       );
     }
+    await assertNoOpenDispute(order.id, transaction);
+    const clientRequested =
+      order.cancellationRequestedBy === "client" &&
+      Boolean(order.cancellationRequestedAt);
+    const cleanNote = cleanReason(reason);
+    if (!clientRequested && !cleanNote) {
+      throw new AppError(
+        422,
+        "A reason is required to cancel an order",
+        true,
+        "Reason is required",
+      );
+    }
+    const cancellationReason = clientRequested
+      ? cleanNote || order.cancellationReason || "Client requested cancellation"
+      : cleanNote;
     const oldValue = order.toJSON();
-    await order.update(
-      {
-        status: "cancelled",
-        cancelledAt: new Date(),
-        cancellationReason: reason || order.cancellationReason || "Mutual cancellation",
-      },
-      { transaction },
-    );
-    await refundOrderToClient({
+    const now = new Date();
+    const refund = await refundService.refundOrderToClient({
       order,
-      reason: reason || "Mutual cancellation",
+      reason: cancellationReason,
       actorType: "provider",
       actorId: auth.id,
       transaction,
+      idempotencyKey: `order-${order.id}-refund`,
+      metadata: {
+        trigger: clientRequested ? "client_request_agreed" : "provider_cancelled",
+      },
     });
+    await order.update(
+      {
+        status: "cancelled",
+        cancelledAt: now,
+        cancellationReason,
+        cancelledBy: clientRequested ? "client" : "provider",
+        refundMethod: refund.method,
+        refundedAt: refund.method === "none" ? null : now,
+      },
+      { transaction },
+    );
     await auditLogsRepository.createNewLogRecord(
       {
         orderId: order.id,
         action: AUDIT_LOGS_CONSTANTS.ORDER_UPDATE,
-        reason: "Order cancelled by mutual agreement",
+        reason: clientRequested
+          ? `Order cancelled after client request: ${cancellationReason}`
+          : `Order cancelled by provider: ${cancellationReason}`,
         actorSnapshot: user,
         oldValue,
-        newValue: order.toJSON(),
+        newValue: {
+          ...order.toJSON(),
+          refund: {
+            method: refund.method,
+            amountEuros: refund.amountEuros,
+            fallbackToCredit: refund.fallbackToCredit,
+          },
+        },
         actorType: AUDIT_LOGS_CONSTANTS.ACTOR_PROVIDER,
       },
       transaction,
     );
     await transaction.commit();
-    return order;
   } catch (error) {
     if (!transaction.finished) await transaction.rollback();
     throw error;
   }
+  await queueOrderCanceledNotification(order, {
+    trigger: order.cancelledBy === "client" ? "client_request_agreed" : "provider_cancelled",
+  });
+  return order;
 }
 
 /**
@@ -683,8 +761,10 @@ export async function expirePendingAcceptances() {
   let expired = 0;
   for (const row of orders) {
     const transaction = await sequelize.transaction();
+    let order;
+    let refund;
     try {
-      const order = await db.Order.findByPk(row.id, {
+      order = await db.Order.findByPk(row.id, {
         transaction,
         lock: transaction.LOCK.UPDATE,
       });
@@ -692,23 +772,51 @@ export async function expirePendingAcceptances() {
         await transaction.commit();
         continue;
       }
-      await order.update(
-        {
-          status: "cancelled",
-          cancelledAt: new Date(),
-          cancellationReason: "Provider did not accept within 3 days",
-        },
-        { transaction },
-      );
-      await refundOrderToClient({
+      const oldValue = order.toJSON();
+      const now = new Date();
+      refund = await refundService.refundOrderToClient({
         order,
         reason: "Provider did not accept within 3 days",
         actorType: "system",
         actorId: null,
         transaction,
+        idempotencyKey: `order-${order.id}-refund`,
+        metadata: { trigger: "acceptance_expired" },
       });
+      await order.update(
+        {
+          status: "cancelled",
+          cancelledAt: now,
+          cancellationReason: "Provider did not accept within 3 days",
+          cancelledBy: "system",
+          refundMethod: refund.method,
+          refundedAt: refund.method === "none" ? null : now,
+        },
+        { transaction },
+      );
+      await auditLogsRepository.createNewLogRecord(
+        {
+          orderId: order.id,
+          action: AUDIT_LOGS_CONSTANTS.ORDER_UPDATE,
+          reason: "Order expired because the provider did not accept within 3 days",
+          oldValue,
+          newValue: {
+            ...order.toJSON(),
+            refund: {
+              method: refund.method,
+              amountEuros: refund.amountEuros,
+              fallbackToCredit: refund.fallbackToCredit,
+            },
+          },
+          actorType: AUDIT_LOGS_CONSTANTS.ACTOR_SYSTEM,
+        },
+        transaction,
+      );
       await transaction.commit();
       expired += 1;
+      await queueOrderCanceledNotification(order, {
+        trigger: "acceptance_expired",
+      });
     } catch (error) {
       if (!transaction.finished) await transaction.rollback();
       errorLogger(`Failed to expire order ${row.id}:`, error);

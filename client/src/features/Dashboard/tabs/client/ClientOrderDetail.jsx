@@ -48,6 +48,8 @@ import {
   formatDateTime,
   formatMoney,
   resolutionLabel,
+  refundMethodLabel,
+  cancelledByLabel,
   statusLabel,
 } from "../../clientUi";
 
@@ -124,7 +126,11 @@ export default function ClientOrderDetail() {
     setNotice("");
     setNoticeTone("success");
     try {
-      const response = await openNewDispute({ ...data, orderId });
+      const { files = [], ...payload } = data;
+      const response = await openNewDispute(
+        { ...payload, orderId },
+        files,
+      );
       setNotice(response?.message || t("client.orders.disputeOpened"));
       setDisputeOpen(false);
       setReloadKey((key) => key + 1);
@@ -265,11 +271,20 @@ export default function ClientOrderDetail() {
   const openDispute =
     Boolean(order.dispute) &&
     ["open", "in_review"].includes(String(order.dispute.status || ""));
-  const canDispute =
-    !openDispute &&
-    (order.status === "active" || order.status === "pending_completion");
+  const disputeOrderOpen =
+    order.status === "active" || order.status === "pending_completion";
+  const canDispute = !hasDispute && disputeOrderOpen;
+  const canReopenDispute = hasDispute && !openDispute && disputeOrderOpen;
   const canConfirmDelivery =
     !openDispute && order.status === "pending_completion";
+  const cancellationReason =
+    order.cancellationReason || order.declineReason || "";
+  const hasCancellationInfo =
+    Boolean(cancellationReason) ||
+    Boolean(order.cancelledAt) ||
+    Boolean(order.cancelledBy) ||
+    Boolean(order.refundMethod) ||
+    ["cancelled", "refunded"].includes(order.status);
   const provider =
     order.serviceProvider || order.provider || order.ServiceProvider || null;
   const client = order.client || order.user || null;
@@ -280,6 +295,43 @@ export default function ClientOrderDetail() {
       String(a.date).localeCompare(String(b.date)) ||
       String(a.start).localeCompare(String(b.start)),
   );
+  let escrowNote = "";
+  if (order.status === "pending_acceptance") {
+    escrowNote = t(
+      "client.orderDetail.escrowPendingAcceptance",
+      "Your payment is held until the provider accepts this order. If they decline or do not respond in time, it is returned to you automatically.",
+    );
+  } else if (order.status === "active") {
+    escrowNote = t(
+      "client.orderDetail.escrowActive",
+      "Your payment stays in escrow while the provider works. It is only released after delivery is confirmed or the review window ends without a dispute.",
+    );
+  } else if (order.status === "pending_completion") {
+    escrowNote = t(
+      "client.orderDetail.escrowReview",
+      "Your payment is protected until {date}. Confirm delivery when you are satisfied, or open a dispute before then; otherwise the escrow is released to the provider automatically.",
+      {
+        date: order.reviewEndsAt
+          ? formatDateTime(order.reviewEndsAt)
+          : t("client.orderDetail.reviewWindowEndFallback", "the review window ends"),
+      },
+    );
+  } else if (order.status === "completed") {
+    escrowNote = t(
+      "client.orderDetail.escrowReleased",
+      "The escrow has been released to the provider for this order.",
+    );
+  } else if (order.status === "refunded") {
+    escrowNote = t(
+      "client.orderDetail.escrowRefunded",
+      "This order was refunded. Refunds go back to your original card where possible, or to your Germany Assist account credit.",
+    );
+  } else if (order.status === "cancelled") {
+    escrowNote = t(
+      "client.orderDetail.escrowCancelled",
+      "This order was cancelled and any payment returned according to the refund method below.",
+    );
+  }
 
   return (
     <div className="space-y-5">
@@ -638,6 +690,11 @@ export default function ClientOrderDetail() {
             />
           )}
         </dl>
+        {escrowNote && (
+          <div className="border-t border-paper-line px-5 py-4 text-sm leading-6 text-ink-700">
+            {escrowNote}
+          </div>
+        )}
         {order.cancellationRequestedBy === "client" &&
         ["pending_acceptance", "active"].includes(order.status) ? (
           <div className="border-t border-paper-line px-5 py-4">
@@ -654,7 +711,7 @@ export default function ClientOrderDetail() {
               <p className="text-sm text-ink-500">
                 {t(
                   "client.orderDetail.cancelHint",
-                  "Cancellation is mutual: the provider must agree, then your money returns as credit.",
+                  "Cancellation is mutual: the provider must agree. If you paid by card, the refund goes back to that card; account credit used at checkout returns as credit.",
                 )}
               </p>
               <Button
@@ -669,6 +726,53 @@ export default function ClientOrderDetail() {
         )}
       </Card>
 
+      {hasCancellationInfo && (
+        <Card>
+          <CardHeader
+            title={t(
+              "client.orderDetail.cancellationSummaryTitle",
+              "Cancellation & refund",
+            )}
+          />
+          <dl className="grid gap-5 p-5 sm:grid-cols-2">
+            <Detail
+              label={t("client.orderDetail.cancellationStatus", "Outcome")}
+              value={statusLabel(order.status, t)}
+            />
+            {cancellationReason && (
+              <Detail
+                label={t("client.orderDetail.cancellationReason", "Reason")}
+                value={cancellationReason}
+              />
+            )}
+            {order.cancelledBy && (
+              <Detail
+                label={t("client.orderDetail.cancelledBy", "Cancelled by")}
+                value={cancelledByLabel(order.cancelledBy, t)}
+              />
+            )}
+            {(order.cancelledAt || order.declinedAt) && (
+              <Detail
+                label={t("client.orderDetail.cancelledAt", "Cancelled on")}
+                value={formatDateTime(order.cancelledAt || order.declinedAt)}
+              />
+            )}
+            {order.refundMethod && (
+              <Detail
+                label={t("client.orderDetail.refundMethod", "Refund method")}
+                value={refundMethodLabel(order.refundMethod, t)}
+              />
+            )}
+            {order.refundedAt && (
+              <Detail
+                label={t("client.orderDetail.refundedAt", "Refunded on")}
+                value={formatDateTime(order.refundedAt)}
+              />
+            )}
+          </dl>
+        </Card>
+      )}
+
       <Card>
         <CardHeader
           title={t("client.orderDetail.dispute")}
@@ -682,17 +786,7 @@ export default function ClientOrderDetail() {
                 <Scale size={16} aria-hidden="true" />
                 {t("client.common.disputeCentre")}
               </Link>
-            ) : (
-              canDispute && (
-                <Button
-                  variant="danger"
-                  icon={AlertTriangle}
-                  onClick={() => setDisputeOpen(true)}
-                >
-                  {t("home.openDispute")}
-                </Button>
-              )
-            )
+            ) : null
           }
         />
         <div className="p-5">
@@ -719,6 +813,21 @@ export default function ClientOrderDetail() {
                     })
                   : ""}
               </p>
+              {openDispute && order.dispute.responseDeadline && (
+                <p className="mt-1 text-sm text-rose-800">
+                  {t("client.orderDetail.disputeResponseDeadline", {
+                    date: formatDateTime(order.dispute.responseDeadline),
+                  })}
+                </p>
+              )}
+              {order.dispute.resolutionAmount !== null &&
+                order.dispute.resolutionAmount !== undefined && (
+                  <p className="mt-1 text-sm font-medium text-rose-900">
+                    {t("client.disputeThread.refundAmount", {
+                      amount: Number(order.dispute.resolutionAmount).toFixed(2),
+                    })}
+                  </p>
+                )}
               <div className="mt-3 flex flex-wrap items-center gap-3">
                 <Link
                   to={`/dashboard/disputes?order=${encodeURIComponent(order.orderId)}`}
@@ -726,16 +835,22 @@ export default function ClientOrderDetail() {
                 >
                   {t("client.orderDetail.readDispute")}
                 </Link>
-                {canDispute && (
+              </div>
+              {canReopenDispute && (
+                <div className="mt-3 border-t border-rose-200 pt-3">
+                  <p className="text-xs leading-5 text-rose-800">
+                    {t("client.orderDetail.reopenHint")}
+                  </p>
                   <Button
                     variant="secondary"
                     icon={AlertTriangle}
                     onClick={() => setDisputeOpen(true)}
+                    className="mt-2"
                   >
-                    {t("home.openDispute")}
+                    {t("client.orderDetail.reopenDispute", "Reopen dispute")}
                   </Button>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           ) : canDispute ? (
             <div className="flex flex-col gap-3 rounded-xl border border-ink-200 bg-ink-50 p-4 sm:flex-row sm:items-center sm:justify-between">

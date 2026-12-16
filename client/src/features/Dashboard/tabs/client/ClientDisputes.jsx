@@ -1,23 +1,29 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   AlertTriangle,
   ArrowLeft,
+  CheckCircle2,
+  FileText,
   MessageSquare,
+  Paperclip,
   RefreshCw,
+  Reply,
   Scale,
   ShieldCheck,
+  X,
 } from "lucide-react";
 import {
   cancelClientDispute,
   fetchClientDisputes,
+  replyToClientDispute,
 } from "../../../../api/clientUserApis";
+import DisputeThread from "../../../../components/ui/dashboard/DisputeThread";
 import { useT } from "../../../../i18n/index.jsx";
 import {
   Badge,
   Button,
   Card,
-  DisputeResponseAttachments,
   EmptyState,
   ErrorState,
   InlineNotice,
@@ -31,6 +37,7 @@ import {
   resolutionLabel,
   statusLabel,
 } from "../../clientUi";
+import { Modal } from "../../../updatedDashboard/ui";
 
 const STATUS_FILTERS = [
   { value: "", label: "client.disputes.all" },
@@ -39,6 +46,18 @@ const STATUS_FILTERS = [
   { value: "resolved", label: "client.status.resolved" },
   { value: "cancelled", label: "client.status.cancelled" },
 ];
+
+const MAX_REPLY_FILES = 5;
+const MAX_REPLY_FILE_BYTES = 5 * 1024 * 1024;
+const MAX_REPLY_TEXT = 2000;
+
+function formatBytes(value) {
+  const bytes = Number(value) || 0;
+  if (bytes <= 0) return "";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
 
 export default function ClientDisputes() {
   const t = useT();
@@ -55,6 +74,12 @@ export default function ClientDisputes() {
   const [notice, setNotice] = useState("");
   const [noticeTone, setNoticeTone] = useState("success");
   const [reloadKey, setReloadKey] = useState(0);
+  const [replyTarget, setReplyTarget] = useState(null);
+  const [replyText, setReplyText] = useState("");
+  const [replyFiles, setReplyFiles] = useState([]);
+  const [replyError, setReplyError] = useState("");
+  const [replySubmitting, setReplySubmitting] = useState(false);
+  const replyFileInputRef = useRef(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -118,6 +143,78 @@ export default function ClientDisputes() {
       setNotice(errorText(err, t("client.disputes.cancelError"), t));
     } finally {
       setCancellingId(null);
+    }
+  };
+
+  const openReply = (dispute) => {
+    setReplyTarget(dispute);
+    setReplyText("");
+    setReplyFiles([]);
+    setReplyError("");
+  };
+
+  const pickReplyFiles = (event) => {
+    const picked = Array.from(event.target.files || []);
+    event.target.value = "";
+    if (picked.length === 0) return;
+    setReplyError("");
+    setReplyFiles((current) => {
+      const next = [...current];
+      for (const file of picked) {
+        if (next.length >= MAX_REPLY_FILES) {
+          setReplyError(
+            t("client.disputes.tooManyFiles", "You can attach at most {count} files.", {
+              count: MAX_REPLY_FILES,
+            }),
+          );
+          break;
+        }
+        if (file.size > MAX_REPLY_FILE_BYTES) {
+          setReplyError(
+            t("client.disputes.fileTooLarge", "{name} is larger than 5 MB.", {
+              name: file.name,
+            }),
+          );
+          continue;
+        }
+        const duplicate = next.some(
+          (item) =>
+            item.name === file.name &&
+            item.size === file.size &&
+            item.lastModified === file.lastModified,
+        );
+        if (!duplicate) next.push(file);
+      }
+      return next;
+    });
+  };
+
+  const submitReply = async () => {
+    if (!replyTarget) return;
+    const trimmed = replyText.trim();
+    if (trimmed.length < 2 && replyFiles.length === 0) {
+      setReplyError(
+        t(
+          "client.disputes.replyRequired",
+          "Add a reply or at least one evidence file.",
+        ),
+      );
+      return;
+    }
+    setReplySubmitting(true);
+    setReplyError("");
+    try {
+      await replyToClientDispute(replyTarget.id, trimmed, replyFiles);
+      setReplyTarget(null);
+      setReplyText("");
+      setReplyFiles([]);
+      setNoticeTone("success");
+      setNotice(t("client.disputes.replySent", "Reply sent to the dispute."));
+      setReloadKey((key) => key + 1);
+    } catch (err) {
+      setReplyError(errorText(err, t("client.disputes.replyError"), t));
+    } finally {
+      setReplySubmitting(false);
     }
   };
 
@@ -229,6 +326,9 @@ export default function ClientDisputes() {
           <ul className="space-y-3">
             {disputes.map((dispute) => {
               const isOpen = dispute.status === "open";
+              const isActiveCase = ["open", "in_review"].includes(
+                dispute.status,
+              );
               const busy = cancellingId === dispute.id;
               return (
                 <li key={dispute.id}>
@@ -250,11 +350,12 @@ export default function ClientDisputes() {
                               {resolutionLabel(dispute.resolution, t)}
                             </Badge>
                           )}
+                          {Number(dispute.reopenCount || 0) > 0 && (
+                            <Badge tone="slate">
+                              {t("client.disputes.reopenedBadge", "Reopened")}
+                            </Badge>
+                          )}
                         </div>
-                        <p className="mt-2 whitespace-pre-line text-sm leading-6 text-ink-600">
-                          {dispute.description ||
-                            t("client.disputes.noDescription")}
-                        </p>
                       </div>
                       <Link
                         to={`/dashboard/orders/${dispute.orderId}`}
@@ -303,64 +404,104 @@ export default function ClientDisputes() {
                           {statusLabel(dispute.status || "unknown", t)}
                         </dd>
                       </div>
+                      {isActiveCase && dispute.responseDeadline && (
+                        <div className="sm:col-span-2">
+                          <dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">
+                            {t(
+                              "client.disputes.responseDeadline",
+                              "Provider response deadline",
+                            )}
+                          </dt>
+                          <dd className="mt-1 text-sm text-ink-700">
+                            {formatDateTime(dispute.responseDeadline)}
+                          </dd>
+                        </div>
+                      )}
+                      {dispute.resolution &&
+                        dispute.resolutionAmount !== null &&
+                        dispute.resolutionAmount !== undefined && (
+                          <div>
+                            <dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">
+                              {t("client.disputes.refundAmount", "Refund amount")}
+                            </dt>
+                            <dd className="mt-1 text-sm text-ink-700">
+                              {Number(dispute.resolutionAmount).toFixed(2)} €
+                            </dd>
+                          </div>
+                        )}
                     </dl>
 
-                    <div className="border-t border-ink-100 bg-ink-50/60 px-5 py-4">
+                    <div className="border-t border-ink-100 bg-paper-subtle/60 px-5 py-4">
                       <div className="flex items-start gap-2">
                         <MessageSquare
                           size={17}
                           className="mt-0.5 shrink-0 text-ink-500"
                           aria-hidden="true"
                         />
-                        <div className="min-w-0">
+                        <div className="min-w-0 flex-1">
                           <p className="text-xs font-semibold uppercase tracking-wide text-ink-500">
-                            {t("client.disputes.providerResponse")}
+                            {t("client.disputes.activity", "Case history")}
                           </p>
-                          <p className="mt-1 whitespace-pre-line text-sm leading-6 text-ink-700">
-                            {dispute.providerResponse ||
-                            (dispute.providerResponseAttachments || []).length >
-                              0
-                              ? dispute.providerResponse || ""
-                              : t("client.disputes.noResponse")}
-                          </p>
-                          <DisputeResponseAttachments
-                            attachments={dispute.providerResponseAttachments}
-                          />
+                          <div className="mt-2">
+                            <DisputeThread dispute={dispute} />
+                          </div>
                         </div>
                       </div>
 
-                      {isOpen && (
-                        <div className="mt-4">
-                          {confirmId === dispute.id ? (
-                            <div className="rounded-xl border border-rose-200 bg-white p-4">
-                              <p className="text-sm font-medium text-ink-900">
-                                {t("client.disputes.cancelConfirm")}
-                              </p>
-                              <div className="mt-3 flex flex-wrap gap-2">
-                                <Button
-                                  variant="danger"
-                                  loading={busy}
-                                  onClick={() => handleCancel(dispute)}
-                                >
-                                  {t("client.disputes.cancelYes")}
-                                </Button>
-                                <Button
-                                  variant="secondary"
-                                  onClick={() => setConfirmId(null)}
-                                  disabled={busy}
-                                >
-                                  {t("client.disputes.cancelKeep")}
-                                </Button>
-                              </div>
-                            </div>
-                          ) : (
+                      {(isActiveCase || isOpen) && (
+                        <div className="mt-4 flex flex-wrap items-center gap-2">
+                          {isActiveCase && (
                             <Button
-                              variant="danger"
-                              icon={AlertTriangle}
-                              onClick={() => setConfirmId(dispute.id)}
+                              variant="secondary"
+                              icon={Reply}
+                              onClick={() => openReply(dispute)}
                             >
-                              {t("client.disputes.cancel")}
+                              {t(
+                                "client.disputes.addReply",
+                                "Add reply or evidence",
+                              )}
                             </Button>
+                          )}
+                          {isOpen && (
+                            confirmId === dispute.id ? (
+                              <div className="w-full rounded-xl border border-rose-200 bg-white p-4">
+                                <p className="text-sm font-medium text-ink-900">
+                                  {t("client.disputes.cancelConfirm")}
+                                </p>
+                                <div className="mt-3 flex flex-wrap gap-2">
+                                  <Button
+                                    variant="danger"
+                                    loading={busy}
+                                    onClick={() => handleCancel(dispute)}
+                                  >
+                                    {t("client.disputes.cancelYes")}
+                                  </Button>
+                                  <Button
+                                    variant="secondary"
+                                    onClick={() => setConfirmId(null)}
+                                    disabled={busy}
+                                  >
+                                    {t("client.disputes.cancelKeep")}
+                                  </Button>
+                                </div>
+                              </div>
+                            ) : (
+                              <Button
+                                variant="danger"
+                                icon={AlertTriangle}
+                                onClick={() => setConfirmId(dispute.id)}
+                              >
+                                {t("client.disputes.cancel")}
+                              </Button>
+                            )
+                          )}
+                          {dispute.status === "in_review" && (
+                            <p className="text-xs leading-5 text-ink-500">
+                              {t(
+                                "client.disputes.inReviewLocked",
+                                "An admin is reviewing this dispute. You can still add evidence, but the dispute can no longer be cancelled from here.",
+                              )}
+                            </p>
                           )}
                         </div>
                       )}
@@ -380,6 +521,112 @@ export default function ClientDisputes() {
           </Card>
         </>
       )}
+
+      <Modal
+        open={Boolean(replyTarget)}
+        onClose={() => setReplyTarget(null)}
+        preventClose={replySubmitting}
+        title={t("client.disputes.replyTitle", "Add information to this dispute")}
+        subtitle={
+          replyTarget
+            ? `${disputeReasonLabel(replyTarget.reason, t)} · #${replyTarget.orderId}`
+            : undefined
+        }
+        width={520}
+      >
+        {replyError && (
+          <div
+            role="alert"
+            className="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800"
+          >
+            {replyError}
+          </div>
+        )}
+        <label
+          htmlFor="client-dispute-reply"
+          className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink-500"
+        >
+          {t("client.disputes.replyLabel", "Your reply")}
+        </label>
+        <textarea
+          id="client-dispute-reply"
+          rows={5}
+          maxLength={MAX_REPLY_TEXT}
+          value={replyText}
+          onChange={(event) => setReplyText(event.target.value)}
+          placeholder={t(
+            "client.disputes.replyPlaceholder",
+            "Add facts, dates or a response to the provider…",
+          )}
+          className="w-full rounded-xl border border-ink-300 bg-white p-3 text-sm text-ink-950 outline-none focus:border-solid focus:ring-2 focus:ring-solid/20"
+        />
+        <div className="mt-1 text-right text-xs text-ink-500">
+          {replyText.length}/{MAX_REPLY_TEXT}
+        </div>
+        <div className="mt-3">
+          <div className="text-xs font-semibold uppercase tracking-wide text-ink-500">
+            {t("client.disputes.replyEvidence", "Evidence (optional)")}
+          </div>
+          <p className="mt-1 text-xs text-ink-500">
+            {t(
+              "client.disputes.replyEvidenceHint",
+              "PDF, JPG, PNG or WebP, up to 5 MB each. Five files per submission; ten attachments per dispute in total.",
+            )}
+          </p>
+          <input
+            ref={replyFileInputRef}
+            type="file"
+            multiple
+            hidden
+            accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
+            onChange={pickReplyFiles}
+            data-testid="client-dispute-reply-files"
+          />
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => replyFileInputRef.current?.click()}
+              disabled={replySubmitting}
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-ink-300 bg-white px-3 py-2 text-xs font-semibold text-ink-700 hover:border-ink-500 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:opacity-50"
+            >
+              <Paperclip size={14} aria-hidden="true" />
+              {t("client.disputes.attach", "Attach evidence")}
+            </button>
+            {replyFiles.map((file, index) => (
+              <span
+                key={`${file.name}-${file.size}-${file.lastModified}`}
+                className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-ink-200 bg-ink-50 py-1 pl-2 pr-1 text-xs text-ink-600"
+              >
+                <FileText size={12} className="shrink-0" aria-hidden="true" />
+                <span className="max-w-[140px] truncate">{file.name}</span>
+                <span className="shrink-0">{formatBytes(file.size)}</span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setReplyFiles((current) =>
+                      current.filter((_, i) => i !== index),
+                    )
+                  }
+                  aria-label={t("client.disputes.removeFile", "Remove {name}", {
+                    name: file.name,
+                  })}
+                  className="inline-flex h-5 w-5 items-center justify-center rounded border-0 bg-transparent p-0 text-ink-500 hover:text-ink-900"
+                >
+                  <X size={12} aria-hidden="true" />
+                </button>
+              </span>
+            ))}
+          </div>
+        </div>
+        <div className="mt-5 flex justify-end gap-2">
+          <Button variant="secondary" onClick={() => setReplyTarget(null)}>
+            {t("common.cancel")}
+          </Button>
+          <Button loading={replySubmitting} onClick={submitReply} icon={CheckCircle2}>
+            {t("client.disputes.sendReply", "Send reply")}
+          </Button>
+        </div>
+      </Modal>
     </div>
   );
 }

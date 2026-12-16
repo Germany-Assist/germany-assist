@@ -616,9 +616,7 @@ const messages = {
   "admin.docs.orders.s3Text":
     "Refunds and escrow decisions live in Disputes. Provider payouts are handled in Withdrawals.",
   "admin.docs.orders.s4Title": "Filter the queue.",
-  "admin.docs.orders.s4Text":
-    "Narrow the table by status, order type or Only disputed. Timelines show View Timeline next to View Service; one-time orders only open the service.",
-
+  "admin.docs.orders.s4Text": "Narrow the table by status, order type or Only disputed, or open View order record from a dispute card to load just that order. Timelines show View Timeline next to View Service; one-time orders only open the service.",
   "admin.docs.events.title": "Publish a platform event",
   "admin.docs.events.summary":
     "Events are free, recorded sessions that appear to both clients and providers.",
@@ -644,20 +642,15 @@ const messages = {
   "admin.docs.disputes.summary":
     "A dispute freezes the order's escrow until you record a decision and the reasoning behind it.",
   "admin.docs.disputes.s1Title": "Read the claim.",
-  "admin.docs.disputes.s1Text":
-    "Open Disputes and read the reason, the client's description and the provider's response with any attachments.",
+  "admin.docs.disputes.s1Text": "Open Disputes and review the claim: localised reason, client description and attachments, provider response and attachments, full case history, order amount, card vs credit payment split, provider cancellation history and the response deadline. Use View order record to open the filtered order list.",
   "admin.docs.disputes.s2Title": "Mark it in review.",
   "admin.docs.disputes.s2Text":
     "Select Mark in review once you start investigating, so the team can see the claim is being handled.",
   "admin.docs.disputes.s3Title": "Choose the outcome.",
-  "admin.docs.disputes.s3Text":
-    "Buyer wins refunds the buyer through Stripe and cancels the provider payout. Provider wins releases escrow. Cancelled keeps the order as it is.",
+  "admin.docs.disputes.s3Text": "Buyer wins refunds the remaining paid amount (card first, then account credit) and closes the order, including credit-funded orders. Provider wins releases escrow and needs an order awaiting completion. Partial refund refunds the amount you enter and releases the remaining escrow as a reduced payout. Cancelled dismisses the dispute and leaves the order unchanged, so an awaiting-completion order can still auto-release after its review window.",
   "admin.docs.disputes.s4Title": "Record why.",
-  "admin.docs.disputes.s4Text":
-    "Add an internal note and confirm. Buyer wins is unavailable without a refundable payment, and Provider wins needs an order awaiting completion.",
-  "admin.docs.disputes.note":
-    "A refund or release cannot be undone from this screen; check the warning in the dialog before confirming.",
-
+  "admin.docs.disputes.s4Text": "Add an internal note and confirm. Buyer wins is available whenever money remains refundable, including account-credit payments; partial refund needs an awaiting-completion order and an amount below the remaining paid total; provider wins needs an awaiting-completion order. If a provider-won escrow release fails, the dispute returns to review without exposing internal error text to either party.",
+  "admin.docs.disputes.note": "A refund or release cannot be undone from this screen; check the warning and the outcome explanation in the dialog before confirming. Refunds go to the card where possible and fall back to account credit only when the card refund cannot complete.",
   "admin.docs.withdrawals.title": "Pay out a provider",
   "admin.docs.withdrawals.summary":
     "Payout requests are approved first and marked paid second, with the transfer reference recorded.",
@@ -798,6 +791,34 @@ const messages = {
   "admin.docs.profile.s3Title": "Know where to change account details.",
   "admin.docs.profile.s3Text": "Name, email and date of birth are managed on your account record; this page has no self-service editor. Use Report a Problem if something is wrong.",
   "admin.docs.profile.note": "Regular admins and super admins see the same profile page. The photo upload works for both roles.",
+  "admin.disputes.tab.cancelled": "Cancelled",
+  "admin.disputes.reopenedBadge": "Reopened",
+  "admin.disputes.context.order": "Order",
+  "admin.disputes.context.openOrder": "View order record",
+  "admin.disputes.context.service": "Service",
+  "admin.disputes.context.orderAmount": "Order amount: {amount}",
+  "admin.disputes.context.parties": "Parties",
+  "admin.disputes.context.providerLine": "Provider: {provider}",
+  "admin.disputes.context.providerUnknown": "Provider",
+  "admin.disputes.context.payment": "Payment & refunds",
+  "admin.disputes.context.paid": "Paid: {amount}",
+  "admin.disputes.context.cardPart": "Card: {amount}",
+  "admin.disputes.context.creditPart": "Credit: {amount}",
+  "admin.disputes.context.remaining": "Still refundable: {amount}",
+  "admin.disputes.context.providerCancellations": "Provider cancellations: {cancelled} of {total} orders",
+  "admin.disputes.context.responseDeadline": "Provider response deadline: {date}",
+  "admin.disputes.partialAmountRequired": "Enter a refund amount greater than zero.",
+  "admin.disputes.partialAmountRange": "A partial refund must be less than the remaining paid amount ({amount}).",
+  "admin.disputes.resolvedCreditFallback": "Dispute resolved, but the card refund could not be completed; the client received account credit instead.",
+  "admin.disputes.partialRefund": "Partial refund — refund part and release the rest",
+  "admin.disputes.partialAmountLabel": "Refund amount (EUR)",
+  "admin.disputes.partialAmountHint": "Must be less than the remaining paid amount ({amount}).",
+  "admin.disputes.buyerWonHint": "Refunds the remaining paid amount to the client (card first, then account credit) and closes the order.",
+  "admin.disputes.providerWonHint": "Releases the order's escrow to the provider and completes the order.",
+  "admin.disputes.partialRefundHint": "Refunds the amount you enter, then releases the remaining escrow to the provider as a reduced payout and completes the order.",
+  "admin.disputes.cancelledHint": "Dismisses the dispute and leaves the order unchanged. If the order is awaiting completion, the existing review window and automatic escrow release still apply.",
+  "admin.disputes.autoReleaseNote": "If dismissed, this order's review window still ends at {date} and escrow can release automatically after that.",
+  "admin.disputes.refundedAmount": "Refunded amount: {amount}",
 };
 
 export default messages;

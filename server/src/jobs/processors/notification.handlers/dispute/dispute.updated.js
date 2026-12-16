@@ -24,7 +24,7 @@ export default async function handleDisputeUpdated({
       transaction, // ✅ important
       include: [
         { model: db.Order, attributes: ["id"] },
-        { model: db.User, attributes: ["id", "email", "name"] },
+        { model: db.User, attributes: ["id", "email", "firstName", "lastName"] },
         {
           model: db.ServiceProvider,
           attributes: ["id", "email", "name"],
@@ -49,22 +49,33 @@ export default async function handleDisputeUpdated({
       "disputeAlerts",
     );
 
+    const resolvedStatus = dispute.status || status || "updated";
+    const resolvedResolution =
+      dispute.resolution || resolution || null;
     // ✅ fixed message formatting bug (you had missing quote)
-    const message = `Update for dispute ${hashedDisputeId} for order "${hashedOrderId}". The dispute was ${status}${
-      resolution ? ` with resolution "${resolution}"` : ""
+    const message = `Update for dispute ${hashedDisputeId} for order "${hashedOrderId}". The dispute is ${String(
+      resolvedStatus,
+    ).replace(/_/g, " ")}${
+      resolvedResolution
+        ? ` with resolution "${String(resolvedResolution).replace(/_/g, " ")}"`
+        : ""
     }.`;
 
     // ✅ emails
+    const userName =
+      [dispute.User.firstName, dispute.User.lastName]
+        .filter(Boolean)
+        .join(" ") || dispute.User.email;
     const userEmailHtml = disputeEmail({
-      title: `Dispute Update ${status}`,
-      recipientName: dispute.User.name || dispute.User.email,
+      title: `Dispute Update ${resolvedStatus}`,
+      recipientName: userName,
       message,
       orderId: hashedOrderId,
       disputeId: hashedDisputeId,
     });
 
     const providerEmailHtml = disputeEmail({
-      title: `Dispute Update ${status}`,
+      title: `Dispute Update ${resolvedStatus}`,
       recipientName:
         dispute.ServiceProvider.name || dispute.ServiceProvider.email,
       message,

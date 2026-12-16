@@ -381,8 +381,18 @@ export default function Orders() {
 
   const submitCancel = async () => {
     if (!cancelTarget) return;
-    setDialogWorking(true);
     setCancelError("");
+    const clientRequested = cancelTarget.cancellationRequestedBy === "client";
+    if (!clientRequested && cancelReason.trim().length < 3) {
+      setCancelError(
+        t(
+          "provider.orders.cancelReasonRequired",
+          "Add a short reason so the client knows why the order was cancelled.",
+        ),
+      );
+      return;
+    }
+    setDialogWorking(true);
     try {
       await cancelProviderOrder(
         cancelTarget.orderId,
@@ -415,8 +425,16 @@ export default function Orders() {
     const acceptanceExpired =
       order.status === "pending_acceptance" &&
       isDeadlineExpired(order.acceptanceDeadline, now);
+    const hasOpenDispute = Boolean(
+      order.dispute &&
+        ["open", "in_review"].includes(String(order.dispute.status || "")),
+    );
+    const canAgreeCancel =
+      cancellationRequestedByClient && !hasOpenDispute;
     const canCancelProactively =
-      order.status === "active" && !cancellationRequestedByClient;
+      order.status === "active" &&
+      !cancellationRequestedByClient &&
+      !hasOpenDispute;
     return (
       <div style={{ display: "flex", gap: "5px", flexWrap: "wrap" }}>
         {order.status === "pending_acceptance" &&
@@ -460,7 +478,7 @@ export default function Orders() {
               </Button>
             </>
           ))}
-        {cancellationRequestedByClient && (
+        {canAgreeCancel && (
           <Button
             variant="danger"
             icon={Ban}
@@ -1186,7 +1204,19 @@ export default function Orders() {
         )}
         <div style={{ marginTop: "12px" }}>
           <Field
-            label={t("provider.orders.cancelNoteLabel", "Note (optional)")}
+            label={
+              cancelTarget?.cancellationRequestedBy === "client"
+                ? t("provider.orders.cancelNoteLabel", "Note (optional)")
+                : t("provider.orders.cancelReasonLabel", "Reason (required)")
+            }
+            hint={
+              cancelTarget?.cancellationRequestedBy === "client"
+                ? undefined
+                : t(
+                    "provider.orders.cancelReasonHint",
+                    "Shared with the client and recorded on the order.",
+                  )
+            }
           >
             <Textarea
               rows={2}

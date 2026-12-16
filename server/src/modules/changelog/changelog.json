@@ -2,6 +2,135 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "dispute-case-history-evidence-resolution",
+      "date": "2026-12-16",
+      "type": "improvement",
+      "title": "Disputes keep evidence, replies and full history through resolution",
+      "summary": "Clients can attach evidence when opening a dispute and add replies later, while providers and admins see the full case history, payment context and clearer resolution options. Reopening a dispute preserves the earlier case instead of wiping it.",
+      "highlights": [
+        "Clients can attach up to five evidence files when opening a dispute and add replies with more evidence while the case is open or in review; each dispute accepts up to ten attachments in total.",
+        "Providers see localised dispute reasons, the client's evidence, the order amount and client details, a response deadline and a 2000-character response limit with the full history preserved.",
+        "Admin dispute cards show client and provider contacts, service, order status, card versus credit payment split, refundable amount, provider cancellation counts, response deadline and the complete case history with a link to the filtered order record.",
+        "Resolution now supports partial refunds with a reduced provider payout, refunds credit-funded orders as account credit, and no longer blocks buyer wins just because the payment was not made by card.",
+        "Reopening a dispute adds a new case to the history instead of erasing the previous response, attachments and outcome; failed provider-won escrow releases return to review without exposing internal error text.",
+        "Dispute update notifications now report the real case status, and the in-app admin and provider guides document the new evidence, history, partial refund and cancellation rules."
+      ],
+      "where": [
+        {
+          "label": "Disputes",
+          "to": "/dashboard/disputes"
+        },
+        {
+          "label": "Orders",
+          "to": "/dashboard/orders"
+        },
+        {
+          "label": "Order detail",
+          "to": "/dashboard/orders/:orderId"
+        }
+      ],
+      "actors": [
+        "client",
+        "service_provider",
+        "service_provider_root",
+        "service_provider_rep",
+        "admin",
+        "super_admin"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Dispute lifecycle service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/disputes/dispute.services.js"
+        },
+        {
+          "label": "Dispute mapper and admin context",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/disputes/dispute.mappers.js"
+        },
+        {
+          "label": "Client dispute centre",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/client/ClientDisputes.jsx"
+        },
+        {
+          "label": "Provider dispute response page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/Disputes.jsx"
+        },
+        {
+          "label": "Admin dispute resolution",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/admin/AdminDisputes.jsx"
+        }
+      ]
+    },
+    {
+      "id": "escrow-cancellation-notifications-and-reminders",
+      "date": "2026-12-16",
+      "type": "fix",
+      "title": "Escrow, provider cancellations and refunds are clearer and notify both sides",
+      "summary": "Cancelling an order now requires a reason, is blocked while a dispute is open, and always notifies the affected sides. Clients see cancellation and refund details, get a reminder before escrow auto-releases, and one-time orders receive overdue escalation.",
+      "highlights": [
+        "A provider can no longer cancel or decline an order while a dispute is open, and proactively cancelling an active order requires a reason that is shared with the client and recorded on the order.",
+        "Accepting, declining, cancelling, expiring and refunding orders now queue notifications and emails to the affected sides, including whether the refund went to the original card or became account credit.",
+        "Client order pages show cancellation reason, who cancelled, refund method and dates, plus an escrow explanation for each order status and an explicit Reopen dispute action with history guidance.",
+        "Clients receive a review-window reminder before escrow auto-releases, active one-time orders that pass their delivery deadline escalate to both provider and client, and the timeline auto-close window uses the configured escrow hold days.",
+        "Duplicate Open dispute actions were removed from the client order page and the provider dispute page no longer makes a redundant orders request."
+      ],
+      "where": [
+        {
+          "label": "Orders",
+          "to": "/dashboard/orders"
+        },
+        {
+          "label": "Order detail",
+          "to": "/dashboard/orders/:orderId"
+        },
+        {
+          "label": "Disputes",
+          "to": "/dashboard/disputes"
+        }
+      ],
+      "actors": [
+        "client",
+        "service_provider",
+        "service_provider_root",
+        "service_provider_rep",
+        "admin",
+        "super_admin"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Order cancellation and refund flows",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/order/order.services.js"
+        },
+        {
+          "label": "Refund service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/services/refund.service.js"
+        },
+        {
+          "label": "Escrow release service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/services/escrow.service.js"
+        },
+        {
+          "label": "Review window and overdue reminders",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/order/orderDeadline.service.js"
+        },
+        {
+          "label": "Client order detail",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/client/ClientOrderDetail.jsx"
+        }
+      ]
+    },
+    {
       "id": "service-approval-quality-gate",
       "date": "2026-12-16",
       "type": "improvement",

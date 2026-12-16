@@ -269,7 +269,7 @@ test("pending orders show countdown and actions; providers can cancel their own 
     .click();
   const dialog = page.getByRole("dialog", { name: /cancel this order\?/i });
   await expect(dialog).toBeVisible();
-  await dialog.getByLabel(/note \(optional\)/i).fill("Schedule changed");
+  await dialog.getByLabel(/reason \(required\)/i).fill("Schedule changed");
   await dialog.getByRole("button", { name: /cancel order and refund/i }).click();
   await expect.poll(() => cancelPayload?.reason).toBe("Schedule changed");
   await expect(page.getByText(/order cancelled and client refunded/i).first()).toBeVisible();

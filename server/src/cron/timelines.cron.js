@@ -6,6 +6,7 @@ import cron from "node-cron";
 import db from "../database/index.js";
 import { Op, Sequelize } from "sequelize";
 import { sequelize } from "../configs/database.js";
+import { ESCROW_HOLD_DAYS } from "../configs/serverConfig.js";
 import { errorLogger, infoLogger } from "../utils/loggers.js";
 import auditLogsRepository from "../modules/auditLogs/auditLogs.repository.js";
 import notificationQueue from "../jobs/queues/notification.queue.js";
@@ -36,7 +37,9 @@ const timelinesClosingCron = cron.schedule("0 * * * * *", async () => {
     }
 
     const now = new Date();
-    const reviewEndsAt = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000);
+    const reviewEndsAt = new Date(
+      now.getTime() + Math.max(ESCROW_HOLD_DAYS, 0) * 24 * 60 * 60 * 1000,
+    );
     await db.Order.update(
       {
         status: "pending_completion",

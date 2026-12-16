@@ -868,7 +868,7 @@ describe("E2E: buying a service", () => {
       .set("Authorization", `Bearer ${client.token}`)
       .send({
         orderId: hashIdUtil.hashIdEncode(order.id),
-        reason: "Service not delivered",
+        reason: "service_not_delivered",
         description: "The provider did not deliver the agreed service.",
       });
 

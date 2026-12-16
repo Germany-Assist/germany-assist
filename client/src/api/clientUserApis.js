@@ -11,8 +11,30 @@ export async function checkIfBoughtClientApi(serviceId) {
   const res = await api.get(`/order/client/checkIfBought/${serviceId}`);
   return res.data;
 }
-export async function openNewDispute(payload) {
+export async function openNewDispute(payload, files = []) {
+  if (Array.isArray(files) && files.length > 0) {
+    const formData = new FormData();
+    formData.append("reason", payload.reason || "");
+    formData.append("orderId", payload.orderId || "");
+    formData.append("description", payload.description || "");
+    files.forEach((file) => formData.append("files", file));
+    const res = await api.post(`/dispute`, formData);
+    return res.data;
+  }
   const res = await api.post(`/dispute`, payload);
+  return res.data;
+}
+export async function replyToClientDispute(disputeId, response, files = []) {
+  if (Array.isArray(files) && files.length > 0) {
+    const formData = new FormData();
+    formData.append("response", response || "");
+    files.forEach((file) => formData.append("files", file));
+    const res = await api.post(`/dispute/${disputeId}/client-response`, formData);
+    return res.data;
+  }
+  const res = await api.post(`/dispute/${disputeId}/client-response`, {
+    response,
+  });
   return res.data;
 }
 export async function fetchClientOrderDetail(orderId) {

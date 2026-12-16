@@ -5,7 +5,7 @@ import hashIdUtil from "../../utils/hashId.util.js";
 export async function openDispute(req, res, next) {
   try {
     await authUtil.checkRoleAndPermission(req.auth, ["client"]);
-    await disputeService.openDispute(req.body, req.auth);
+    await disputeService.openDispute(req.body, req.auth, req.files || []);
     res.status(201).json({ success: true });
   } catch (err) {
     next(err);
@@ -22,7 +22,23 @@ export async function providerResponse(req, res, next) {
       body: req.body,
       disputeId,
       auth: req.auth,
-      files: req.files,
+      files: req.files || [],
+    });
+    res.status(201).json({ success: true });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function clientResponse(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, ["client"]);
+    const disputeId = hashIdUtil.hashIdDecode(req.params.id);
+    await disputeService.clientResponse({
+      body: req.body,
+      disputeId,
+      auth: req.auth,
+      files: req.files || [],
     });
     res.status(201).json({ success: true });
   } catch (err) {
@@ -35,7 +51,11 @@ export async function listDisputes(req, res, next) {
     const result = await disputeService.listDisputes(req.query, req.auth);
     res.json({
       meta: result.meta,
-      data: await Promise.all(result.rows.map(toResponse)),
+      data: await Promise.all(
+        result.rows.map((dispute) =>
+          toResponse(dispute, { role: req.auth?.role || null }),
+        ),
+      ),
     });
   } catch (err) {
     next(err);
@@ -59,17 +79,21 @@ export async function resolveDispute(req, res, next) {
     await authUtil.checkRoleAndPermission(req.auth, ["admin", "super_admin"]);
 
     const disputeId = hashIdUtil.hashIdDecode(req.params.id);
-    const { resolution, note } = req.body;
+    const { resolution, note, refundAmount } = req.body;
 
     const result = await disputeService.resolveDispute(disputeId, resolution, {
       adminId: req.auth.id,
       note,
+      refundAmount,
     });
 
     res.status(200).json({
       success: true,
       refundId: result.refund?.id || null,
-      payoutId: result.release?.id || null,
+      refundMethod: result.refundMethod || null,
+      refundAmount: result.refundAmount ?? null,
+      fallbackToCredit: Boolean(result.fallbackToCredit),
+      payoutId: result.release?.payout?.id || null,
       releaseError: result.releaseError,
     });
   } catch (err) {
@@ -92,6 +116,7 @@ const disputeController = {
   markInReview,
   resolveDispute,
   providerResponse,
+  clientResponse,
   cancelDispute,
 };
 export default disputeController;

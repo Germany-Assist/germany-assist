@@ -355,8 +355,7 @@ const messages = {
   "provider.orderDetail.messageClient": "Kunde anschreiben",
   "provider.orderDetail.deliverOrder": "Bestellung liefern",
   "provider.orderDetail.escrowTitle": "Treuhand & Lieferung",
-  "provider.orderDetail.escrowText":
-    "Die Zahlung bleibt im Treuhandkonto, bis der Kunde die Lieferung freigibt. Wird kein Streitfall eröffnet, gibt der Server die Bestellung nach der 14-tägigen Prüfungsfrist frei.",
+  "provider.orderDetail.escrowText": "Die Zahlung bleibt im Treuhandbetrag, bis der Kunde die Lieferung bestätigt. Ohne Streitfall wird die Bestellung nach dem Prüfungsfenster automatisch freigegeben.",
   "provider.orderDetail.deliveryStatus": "Lieferstatus: {status}",
   "provider.orderDetail.disputeTitle": "Streitfall",
   "provider.orderDetail.reason": "Grund",
@@ -636,15 +635,13 @@ const messages = {
   "provider.disputes.respondTitle": "Auf diesen Streitfall antworten",
   "provider.disputes.respondSubtitle": "{reason} · Bestellung #{orderId}",
   "provider.disputes.responseLabel": "Deine Antwort",
-  "provider.disputes.responseHint":
-    "Erkläre, was passiert ist und was du geliefert hast, oder hänge Belege an. 2–500 Zeichen.",
+  "provider.disputes.responseHint": "Erkläre, was passiert ist und was du geliefert hast, oder hänge Belege an. 2–2000 Zeichen.",
   "provider.disputes.responsePlaceholder":
     "Beschreibe deine Sicht der Bestellung und alle Belege, die du teilen kannst.",
-  "provider.disputes.charCount": "{count}/500 Zeichen",
+  "provider.disputes.charCount": "{count}/2000 Zeichen",
   "provider.disputes.responseMin":
     "Schreibe eine kurze Erklärung oder hänge mindestens eine Datei an.",
-  "provider.disputes.responseMax":
-    "Antworten sind auf 500 Zeichen begrenzt.",
+  "provider.disputes.responseMax": "Antworten sind auf 2000 Zeichen begrenzt.",
   "provider.disputes.responseSent":
     "Deine Antwort wurde an das Streitfall-Team gesendet.",
   "provider.disputes.sendResponse": "Antwort senden",
@@ -1058,8 +1055,7 @@ const messages = {
   "provider.docs.orders.s2Text":
     "Wähle bei einer aktiven Bestellung Liefern, ergänze eine Liefernotiz und bestätige. Die Notiz wird im Bestellchat gepostet.",
   "provider.docs.orders.s3Title": "Stornierung bearbeiten.",
-  "provider.docs.orders.s3Text":
-    "Wenn der Kunde storniert, kannst du mit optionaler Notiz zustimmen und erstatten oder die Bestellung behalten. Bei einer aktiven Bestellung kannst du sie auch selbst über Auftrag stornieren abbrechen; die Bestätigung erstattet den Kunden und schließt die Bestellung.",
+  "provider.docs.orders.s3Text": "Wenn der Kunde eine Stornierung anfragt, kannst du mit einer optionalen Notiz zustimmen und erstatten oder die Bestellung behalten. Bei einer aktiven Bestellung kannst du sie auch selbst über Bestellung stornieren, aber ein Grund ist erforderlich und wird dem Kunden angezeigt. Solange ein Streitfall offen ist, ist die Stornierung gesperrt; nach erfolgreicher Stornierung wird der Kunde benachrichtigt und erstattet und die Bestellung geschlossen.",
   "provider.docs.orders.s4Title": "Abgeschlossene Bestellungen verfolgen.",
   "provider.docs.orders.s4Text":
     "Eine abgeschlossene Bestellung behält Titel und Status Abgeschlossen in dieser Liste. Die Bestätigung des Kunden gibt die Netto-Auszahlung frei, die in Finanzen erscheint.",
@@ -1088,20 +1084,14 @@ const messages = {
   "provider.docs.disputes.summary":
     "Deine Antwort und Belege prüft ein Admin, bevor über die Bestellung entschieden wird.",
   "provider.docs.disputes.s1Title": "Lies die Forderung.",
-  "provider.docs.disputes.s1Text":
-    "Öffne Streitfälle und lies Grund, Beschreibung des Kunden und die zugehörige Bestellung.",
+  "provider.docs.disputes.s1Text": "Öffne Streitfälle und lies den übersetzten Grund, die Beschreibung des Kunden, seine Anhänge und die zugehörige Bestellung. Die Karte zeigt Bestellbetrag, Kundendaten und deine Antwortfrist.",
   "provider.docs.disputes.s2Title": "Schreibe sachlich.",
-  "provider.docs.disputes.s2Text":
-    "Zwischen 2 und 500 Zeichen: was geliefert wurde, wann und was der Kunde erhalten hat.",
+  "provider.docs.disputes.s2Text": "Zwischen 2 und 2000 Zeichen: was wann geliefert wurde und was der Kunde erhalten hat. Jede Antwort wird im Fallverlauf gespeichert, sodass frühere Einträge beim Wiedereröffnen eines Streitfalls nicht verloren gehen.",
   "provider.docs.disputes.s3Title": "Füge Belege an.",
-  "provider.docs.disputes.s3Text":
-    "Hänge bis zu fünf Dateien an, etwa Liefernotizen, Screenshots oder Dokumente, und sende die Antwort.",
+  "provider.docs.disputes.s3Text": "Füge bis zu fünf Dateien wie Lieferscheine, Screenshots oder Dokumente hinzu und wähle Antwort senden. Pro Einsendung sind fünf Dateien möglich, insgesamt bis zu zehn Anhänge pro Streitfall.",
   "provider.docs.disputes.s4Title": "Aktualisiere bei Bedarf.",
-  "provider.docs.disputes.s4Text":
-    "Solange der Streitfall offen ist, kannst du die Antwort überarbeiten. Die Admin-Entscheidung erscheint auf der Karte.",
-  "provider.docs.disputes.note":
-    "Nur Kunden können einen Streitfall eröffnen; Dienstleister antworten.",
-
+  "provider.docs.disputes.s4Text": "Du kannst die Antwort ändern, solange der Streitfall offen oder in Prüfung ist; nach der Entscheidung ist sie gesperrt. Die Entscheidung des Admins, ein etwaiger Erstattungsbetrag und der vollständige Verlauf erscheinen auf der Karte.",
+  "provider.docs.disputes.note": "Nur Kunden können einen Streitfall öffnen; Anbieter können mit Nachweisen antworten. Ein Anbieter kann eine Bestellung nicht stornieren, solange ein Streitfall offen ist, und für die Stornierung einer aktiven Bestellung ist ein Grund erforderlich.",
   "provider.docs.finance.title": "Bezahlt werden und auszahlen",
   "provider.docs.finance.summary":
     "Die Treuhand gibt Guthaben frei, und Auszahlungen starten hier.",
@@ -1853,6 +1843,13 @@ const messages = {
   "provider.profile.keepEditing": "Weiter bearbeiten",
   "provider.profile.updateError": "Dein Profil konnte nicht aktualisiert werden. Versuche es erneut.",
   "provider.profile.saving": "Wird gespeichert…",
+  "provider.disputes.reopenedBadge": "Wiedereröffnet",
+  "provider.disputes.responseDeadline": "Antwortfrist: {date}",
+  "provider.orderDetail.responseDeadline": "Antwortfrist",
+  "provider.orders.cancelReasonRequired": "Gib einen kurzen Grund an, damit der Kunde weiß, warum die Bestellung storniert wurde.",
+  "provider.orders.disputeBlocksCancel": "Für diese Bestellung gibt es einen offenen Streitfall. Warte auf die Entscheidung, bevor du stornierst.",
+  "provider.orders.cancelReasonLabel": "Grund (erforderlich)",
+  "provider.orders.cancelReasonHint": "Wird dem Kunden angezeigt und an der Bestellung gespeichert.",
 };
 
 export default messages;

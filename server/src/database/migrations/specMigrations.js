@@ -33,6 +33,11 @@ export async function applySpecEnums() {
   } catch {
     // Enum already contains the value or the type is managed differently.
   }
+  try {
+    await ensureEnumValue("buyer_won", "partial_refund");
+  } catch {
+    // Enum already contains the value or the type is managed differently.
+  }
 }
 
 export async function applySpecMigrations() {

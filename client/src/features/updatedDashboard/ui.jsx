@@ -60,6 +60,10 @@ const DISPUTE_RESOLUTION_KEYS = {
     key: "provider.disputes.resolution.providerWon",
     fallback: "Provider won",
   },
+  partial_refund: {
+    key: "client.resolution.partialRefund",
+    fallback: "Partial refund",
+  },
   cancelled: {
     key: "provider.disputes.resolution.cancelled",
     fallback: "Cancelled",
@@ -71,6 +75,26 @@ export function disputeResolutionLabel(value, t) {
   const entry = DISPUTE_RESOLUTION_KEYS[String(value)];
   if (!entry) return String(value).replace(/_/g, " ");
   return t ? t(entry.key, entry.fallback) : entry.fallback;
+}
+
+const DISPUTE_REASON_KEYS = {
+  service_not_delivered: "client.disputeReason.serviceNotDelivered",
+  not_delivered: "client.disputeReason.serviceNotDelivered",
+  poor_quality: "client.disputeReason.poorQuality",
+  late_delivery: "client.disputeReason.lateDelivery",
+  other: "client.disputeReason.other",
+};
+
+export function disputeReasonLabel(reason, t) {
+  if (!reason) return "";
+  const key = DISPUTE_REASON_KEYS[String(reason)];
+  if (key && t) {
+    const translated = t(key);
+    if (translated && translated !== key) return translated;
+  }
+  return t
+    ? t("client.disputeReason.generic")
+    : String(reason).replace(/_/g, " ");
 }
 
 const DATE_ONLY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;

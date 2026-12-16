@@ -638,9 +638,7 @@ const messages = {
   "admin.docs.orders.s3Text":
     "Rückerstattungen und Treuhand entscheidest du unter Streitfälle. Auszahlungen an Dienstleister laufen über Auszahlungen.",
   "admin.docs.orders.s4Title": "Liste filtern.",
-  "admin.docs.orders.s4Text":
-    "Grenze die Tabelle nach Status, Bestelltyp oder Nur strittige ein. Zeitpläne zeigen Zeitplan ansehen neben Leistung ansehen; einmalige Bestellungen öffnen nur die Leistung.",
-
+  "admin.docs.orders.s4Text": "Schränke die Tabelle nach Status, Bestelltyp oder Nur strittig ein, oder öffne Bestellung ansehen auf einer Streitfall-Karte, um nur diese Bestellung zu laden. Zeitleisten zeigen Zeitleiste ansehen neben Leistung ansehen; einmalige Bestellungen öffnen nur die Leistung.",
   "admin.docs.events.title": "Plattform-Event veröffentlichen",
   "admin.docs.events.summary":
     "Events sind kostenlose, aufgezeichnete Sessions für Kunden und Dienstleister.",
@@ -666,20 +664,15 @@ const messages = {
   "admin.docs.disputes.summary":
     "Ein Streitfall friert die Treuhand der Bestellung ein, bis du eine Entscheidung und ihren Grund festhältst.",
   "admin.docs.disputes.s1Title": "Lies die Forderung.",
-  "admin.docs.disputes.s1Text":
-    "Öffne Streitfälle und lies Grund, Beschreibung des Kunden und Antwort des Dienstleisters samt Anhängen.",
+  "admin.docs.disputes.s1Text": "Öffne Streitfälle und prüfe den Anspruch: übersetzter Grund, Beschreibung und Anhänge des Kunden, Antwort und Anhänge des Anbieters, vollständiger Fallverlauf, Bestellbetrag, Aufteilung Karte/Kontoguthaben, Stornohistorie des Anbieters und die Antwortfrist. Über Bestellung ansehen öffnest du die gefilterte Bestellliste.",
   "admin.docs.disputes.s2Title": "Markiere die Prüfung.",
   "admin.docs.disputes.s2Text":
     "Wähle In Prüfung markieren, sobald du startest, damit das Team sieht, dass der Fall bearbeitet wird.",
   "admin.docs.disputes.s3Title": "Wähle das Ergebnis.",
-  "admin.docs.disputes.s3Text":
-    "Käufer gewinnt erstattet über Stripe und storniert die Auszahlung. Dienstleister gewinnt gibt die Treuhand frei. Abgebrochen lässt die Bestellung unverändert.",
+  "admin.docs.disputes.s3Text": "Kunde gewinnt erstattet den verbleibenden gezahlten Betrag (zuerst Karte, dann Kontoguthaben) und schließt die Bestellung, auch bei mit Guthaben bezahlten Bestellungen. Anbieter gewinnt gibt den Treuhandbetrag frei und erfordert eine Bestellung, die auf den Abschluss wartet. Teilweise Erstattung erstattet den eingegebenen Betrag und gibt den restlichen Treuhandbetrag als gekürzte Auszahlung frei. Abgebrochen weist den Streitfall ab und lässt die Bestellung unverändert, sodass eine auf den Abschluss wartende Bestellung nach ihrem Prüfungsfenster automatisch freigegeben werden kann.",
   "admin.docs.disputes.s4Title": "Halte den Grund fest.",
-  "admin.docs.disputes.s4Text":
-    "Füge eine interne Notiz hinzu und bestätige. Käufer gewinnt fehlt ohne erstattbare Zahlung, Dienstleister gewinnt braucht eine Bestellung, die auf Abschluss wartet.",
-  "admin.docs.disputes.note":
-    "Eine Rückerstattung oder Freigabe lässt sich hier nicht rückgängig machen; prüfe den Hinweis im Dialog vor dem Bestätigen.",
-
+  "admin.docs.disputes.s4Text": "Füge eine interne Notiz hinzu und bestätige. Kunde gewinnt ist verfügbar, solange Geld erstattbar ist, auch bei Zahlungen mit Kontoguthaben; teilweise Erstattung erfordert eine auf den Abschluss wartende Bestellung und einen Betrag unter dem verbleibenden gezahlten Gesamtbetrag; Anbieter gewinnt erfordert eine auf den Abschluss wartende Bestellung. Schlägt die Treuhandfreigabe bei Anbieter gewinnt fehl, kehrt der Streitfall in die Prüfung zurück, ohne internen Fehlertext an eine Partei weiterzugeben.",
+  "admin.docs.disputes.note": "Eine Erstattung oder Freigabe kann auf diesem Bildschirm nicht rückgängig gemacht werden; prüfe vor dem Bestätigen die Warnung und die Erklärung im Dialog. Erstattungen gehen, wenn möglich, auf die Karte zurück und nur dann auf Kontoguthaben, wenn die Kartenerstattung nicht abgeschlossen werden kann.",
   "admin.docs.withdrawals.title": "Dienstleister auszahlen",
   "admin.docs.withdrawals.summary":
     "Auszahlungsanfragen werden erst freigegeben und dann als bezahlt markiert, mit der Überweisungsreferenz.",
@@ -820,6 +813,34 @@ const messages = {
   "admin.docs.profile.s3Title": "Wissen, wo Kontodaten geändert werden.",
   "admin.docs.profile.s3Text": "Name, E-Mail und Geburtsdatum werden im Kontodatensatz verwaltet; diese Seite hat keinen Selbstbearbeitungs-Editor. Nutze Problem melden, wenn etwas nicht stimmt.",
   "admin.docs.profile.note": "Normale Admins und Super-Admins sehen dieselbe Profilseite. Der Foto-Upload funktioniert für beide Rollen.",
+  "admin.disputes.tab.cancelled": "Abgebrochen",
+  "admin.disputes.reopenedBadge": "Wiedereröffnet",
+  "admin.disputes.context.order": "Bestellung",
+  "admin.disputes.context.openOrder": "Bestellung ansehen",
+  "admin.disputes.context.service": "Leistung",
+  "admin.disputes.context.orderAmount": "Bestellbetrag: {amount}",
+  "admin.disputes.context.parties": "Beteiligte",
+  "admin.disputes.context.providerLine": "Anbieter: {provider}",
+  "admin.disputes.context.providerUnknown": "Anbieter",
+  "admin.disputes.context.payment": "Zahlung & Erstattungen",
+  "admin.disputes.context.paid": "Bezahlt: {amount}",
+  "admin.disputes.context.cardPart": "Karte: {amount}",
+  "admin.disputes.context.creditPart": "Guthaben: {amount}",
+  "admin.disputes.context.remaining": "Noch erstattbar: {amount}",
+  "admin.disputes.context.providerCancellations": "Anbieterstornierungen: {cancelled} von {total} Bestellungen",
+  "admin.disputes.context.responseDeadline": "Frist für Anbieterantwort: {date}",
+  "admin.disputes.partialAmountRequired": "Gib einen Erstattungsbetrag größer als null ein.",
+  "admin.disputes.partialAmountRange": "Eine teilweise Erstattung muss kleiner als der verbleibende gezahlte Betrag sein ({amount}).",
+  "admin.disputes.resolvedCreditFallback": "Streitfall entschieden, aber die Kartenerstattung konnte nicht abgeschlossen werden; der Kunde erhielt stattdessen Kontoguthaben.",
+  "admin.disputes.partialRefund": "Teilweise Erstattung — Teil erstatten und Rest freigeben",
+  "admin.disputes.partialAmountLabel": "Erstattungsbetrag (EUR)",
+  "admin.disputes.partialAmountHint": "Muss kleiner als der verbleibende gezahlte Betrag sein ({amount}).",
+  "admin.disputes.buyerWonHint": "Erstattet den verbleibenden gezahlten Betrag an den Kunden (zuerst Karte, dann Kontoguthaben) und schließt die Bestellung.",
+  "admin.disputes.providerWonHint": "Gibt den Treuhandbetrag der Bestellung an den Anbieter frei und schließt die Bestellung ab.",
+  "admin.disputes.partialRefundHint": "Erstattet den eingegebenen Betrag und gibt danach den verbleibenden Treuhandbetrag als gekürzte Auszahlung an den Anbieter frei und schließt die Bestellung ab.",
+  "admin.disputes.cancelledHint": "Weist den Streitfall ab und lässt die Bestellung unverändert. Wartet die Bestellung auf den Abschluss, gelten weiterhin das bestehende Prüfungsfenster und die automatische Treuhandfreigabe.",
+  "admin.disputes.autoReleaseNote": "Bei Abweisung endet das Prüfungsfenster dieser Bestellung weiterhin am {date}, und der Treuhandbetrag kann danach automatisch freigegeben werden.",
+  "admin.disputes.refundedAmount": "Erstatteter Betrag: {amount}",
 };
 
 export default messages;

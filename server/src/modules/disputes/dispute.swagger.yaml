@@ -31,8 +31,33 @@
                 example: service_not_delivered
               description:
                 type: string
-                description: Detailed explanation of the dispute
+                description: Detailed explanation of the dispute (2-2000 characters)
                 example: "The provider did not deliver the agreed work within the deadline."
+        multipart/form-data:
+          schema:
+            type: object
+            required:
+              - orderId
+              - reason
+              - description
+            properties:
+              orderId:
+                type: string
+                example: "ord_654321"
+              reason:
+                type: string
+                enum: [service_not_delivered, not_delivered, poor_quality, late_delivery, other]
+                example: poor_quality
+              description:
+                type: string
+                example: "The delivered files were incomplete."
+              files:
+                type: array
+                maxItems: 5
+                description: Optional evidence (PDF, JPG, PNG or WebP, max 5 MB each; up to 10 attachments per dispute in total).
+                items:
+                  type: string
+                  format: binary
     responses:
       201:
         description: Dispute successfully created
@@ -264,6 +289,53 @@
                 message:
                   type: string
                   example: Unauthorized
+/dispute/{id}/client-response:
+  post:
+    tags: [Disputes]
+    summary: Add a client reply and evidence to an open dispute
+    description: >
+      Only the client who opened the dispute can add a reply while it is open or
+      in review. Send JSON for text-only replies or multipart/form-data with up
+      to 5 files. The reply is appended to the dispute history.
+    security:
+      - bearerAuth: []
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        description: The encoded dispute ID
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              response:
+                type: string
+                maxLength: 2000
+        multipart/form-data:
+          schema:
+            type: object
+            properties:
+              response:
+                type: string
+              files:
+                type: array
+                maxItems: 5
+                items:
+                  type: string
+                  format: binary
+    responses:
+      201:
+        description: Client reply added
+      409:
+        description: Dispute is already resolved
+      404:
+        description: Dispute not found for this client
+
 /dispute/{id}/in-review:
   patch:
     tags: [Disputes]
@@ -346,8 +418,16 @@
               resolution:
                 type: string
                 description: The resolution decision
-                enum: [buyer_won, provider_won, partial, cancelled]
+                enum: [buyer_won, provider_won, partial_refund, cancelled]
                 example: buyer_won
+              note:
+                type: string
+                description: Internal resolution note shown to both parties when resolved
+                maxLength: 2000
+              refundAmount:
+                type: number
+                description: Required for partial_refund. Must be less than the remaining paid amount.
+                example: 5
     responses:
       200:
         description: Dispute successfully resolved

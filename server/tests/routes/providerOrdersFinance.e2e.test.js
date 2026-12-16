@@ -732,6 +732,8 @@ describe("Provider orders: approaching deadline reminders", () => {
     assert.deepEqual(first, {
       remindersCompletion: 1,
       remindersAcceptance: 1,
+      remindersReview: 0,
+      remindersOverdue: 0,
       failures: 0,
     });
     assert.equal(emailSpy.callCount, 2);
@@ -772,6 +774,8 @@ describe("Provider orders: approaching deadline reminders", () => {
     assert.deepEqual(second, {
       remindersCompletion: 0,
       remindersAcceptance: 0,
+      remindersReview: 0,
+      remindersOverdue: 0,
       failures: 0,
     });
     assert.equal(emailSpy.callCount, 2);

@@ -23,6 +23,7 @@ export const NOTIFICATION_EVENTS = {
     REJECTED: "order.rejected",
     CANCELED: "order.canceled",
     ACCEPTED: "order.accepted",
+    CANCELLATION_REQUESTED: "order.cancellation_requested",
   },
   DISPUTE: {
     RAISED: "dispute.raised",

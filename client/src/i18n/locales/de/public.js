@@ -442,8 +442,7 @@ const messages = {
   "public.legal.terms.acceptableUse.p1":
     "„Nur interne Kommunikation“ bedeutet, dass über die Plattform gesendete Nachrichten auf der Plattform bleiben müssen, damit beide Seiten einen Nachweis haben und Treuhandschutz greifen kann.",
   "public.legal.terms.payments.title": "7. Zahlungen, Gebühren und Treuhand",
-  "public.legal.terms.payments.p1":
-    "Preise, Gebühren und Zahlungsmethoden werden angezeigt, bevor Sie eine Bestellung bestätigen. Wo Treuhand angeboten wird, zahlt der Kunde auf ein separates Zahlungskonto ein, und die Mittel werden nach Bestätigung des vereinbarten Meilensteins oder der Leistung an den Dienstleister freigegeben. Die Zahlungsabwicklung kann durch regulierte Drittanbieter erfolgen.",
+  "public.legal.terms.payments.p1": "Preise, Gebühren und Zahlungsmethoden werden angezeigt, bevor du eine Bestellung bestätigst. Wo eine Treuhandzahlung angeboten wird, zahlt der Kunde über den Zahlungsanbieter von Germany Assist, und Germany Assist hält die Mittel, bis sie nach dem vereinbarten Meilenstein oder der bestätigten Leistung an den Anbieter freigegeben oder gemäß diesen Bedingungen und dem Streitfallverfahren an den Kunden erstattet werden. Die Zahlungsabwicklung kann durch regulierte Drittanbieter erfolgen.",
   "public.legal.terms.payments.p2":
     "Stornierungen, Erstattungen und Streitfälle richten sich nach den an der Kasse angezeigten Bedingungen und nach zwingendem Verbraucherrecht. Nichts in diesen Bedingungen beschränkt gesetzliche Rechte, auf die nicht verzichtet werden kann.",
   "public.legal.terms.content.title": "8. Inhalte und geistiges Eigentum",

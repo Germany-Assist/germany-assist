@@ -38,6 +38,7 @@ import {
 } from "../../service/sessions";
 import {
   disputeResolutionLabel,
+  disputeReasonLabel,
   PageHeader,
   Card,
   CardHeader,
@@ -307,8 +308,18 @@ export default function OrderDetail() {
 
   const submitCancel = async () => {
     if (!order) return;
-    setWorking(true);
     setCancelError("");
+    const clientRequested = order.cancellationRequestedBy === "client";
+    if (!clientRequested && cancelReason.trim().length < 3) {
+      setCancelError(
+        t(
+          "provider.orders.cancelReasonRequired",
+          "Add a short reason so the client knows why the order was cancelled.",
+        ),
+      );
+      return;
+    }
+    setWorking(true);
     try {
       await cancelProviderOrder(
         order.orderId,
@@ -382,7 +393,12 @@ export default function OrderDetail() {
   const cancellationRequested =
     order.cancellationRequestedBy === "client" &&
     ["pending_acceptance", "active"].includes(order.status);
-  const canCancelProactively = order.status === "active" && !cancellationRequested;
+  const hasOpenDispute = Boolean(
+    order.dispute &&
+      ["open", "in_review"].includes(String(order.dispute.status || "")),
+  );
+  const canCancelProactively =
+    order.status === "active" && !cancellationRequested && !hasOpenDispute;
   const schedule = summarizeSessions(order?.sessions || []);
   const scheduledSessions = [...schedule.sessions].sort(
     (a, b) =>
@@ -493,20 +509,29 @@ export default function OrderDetail() {
                   )}
             </div>
           </div>
-          <Button
-            variant="danger"
-            icon={Ban}
-            onClick={() => {
-              setCancelOpen(true);
-              setCancelReason("");
-              setCancelError("");
-            }}
-          >
-            {t(
-              "provider.orders.agreeCancelRefund",
-              "Agree to cancel and refund",
-            )}
-          </Button>
+          {!hasOpenDispute ? (
+            <Button
+              variant="danger"
+              icon={Ban}
+              onClick={() => {
+                setCancelOpen(true);
+                setCancelReason("");
+                setCancelError("");
+              }}
+            >
+              {t(
+                "provider.orders.agreeCancelRefund",
+                "Agree to cancel and refund",
+              )}
+            </Button>
+          ) : (
+            <span style={{ fontSize: "12px", color: C.warn }}>
+              {t(
+                "provider.orders.disputeBlocksCancel",
+                "This order has an open dispute. Wait for the dispute decision before cancelling.",
+              )}
+            </span>
+          )}
         </div>
       )}
 
@@ -782,7 +807,14 @@ export default function OrderDetail() {
                       cancelled: "provider.status.cancelled",
                     }[order.dispute.status] || order.dispute.status || "provider.status.open",
                   )} />
-                  <DetailRow icon={AlertTriangle} label={t("provider.orderDetail.reason")} value={order.dispute.reason || t("provider.common.notProvided")} />
+                  <DetailRow icon={AlertTriangle} label={t("provider.orderDetail.reason")} value={disputeReasonLabel(order.dispute.reason, t) || order.dispute.reason || t("provider.common.notProvided")} />
+                  {order.dispute.responseDeadline && (
+                    <DetailRow
+                      icon={Clock}
+                      label={t("provider.orderDetail.responseDeadline", "Response deadline")}
+                      value={formatDateTime(order.dispute.responseDeadline)}
+                    />
+                  )}
                   {order.dispute.description && (
                     <div style={{ fontSize: "12px", color: C.text, lineHeight: 1.55, whiteSpace: "pre-wrap" }}>
                       {order.dispute.description}
@@ -965,7 +997,21 @@ export default function OrderDetail() {
           </div>
         )}
         <div style={{ marginTop: "12px" }}>
-          <Field label={t("provider.orders.cancelNoteLabel", "Note (optional)")}>
+          <Field
+            label={
+              cancellationRequested
+                ? t("provider.orders.cancelNoteLabel", "Note (optional)")
+                : t("provider.orders.cancelReasonLabel", "Reason (required)")
+            }
+            hint={
+              cancellationRequested
+                ? undefined
+                : t(
+                    "provider.orders.cancelReasonHint",
+                    "Shared with the client and recorded on the order.",
+                  )
+            }
+          >
             <Textarea
               rows={2}
               value={cancelReason}

@@ -6,12 +6,20 @@ import {
   ChevronDown,
   Send,
   Loader2,
+  Paperclip,
+  FileText,
+  ShieldCheck,
 } from "lucide-react";
 import React, { useRef, useState } from "react";
 import { useT } from "../../../i18n/index.jsx";
 import ModalPortal from "../ModalPortal";
 import { useDialogA11y } from "../useDialogA11y.js";
 import { errorText } from "../../../features/Dashboard/clientUi.jsx";
+
+const MAX_DESCRIPTION = 2000;
+const MAX_FILES = 5;
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
+
 // These values match the dispute reason enum accepted by the API.
 const DISPUTE_REASONS = [
   {
@@ -26,13 +34,24 @@ const DISPUTE_REASONS = [
   { value: "other", label: "client.disputeReason.other" },
 ];
 
+function formatBytes(value) {
+  const bytes = Number(value) || 0;
+  if (bytes <= 0) return "";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
 function DisputeModal({ isOpen, onClose, onSubmit, itemName }) {
   const t = useT();
   const [reason, setReason] = useState("");
   const [description, setDescription] = useState("");
+  const [files, setFiles] = useState([]);
+  const [fileError, setFileError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const dialogRef = useRef(null);
+  const fileInputRef = useRef(null);
   useDialogA11y(
     isOpen,
     () => {
@@ -43,6 +62,47 @@ function DisputeModal({ isOpen, onClose, onSubmit, itemName }) {
 
   if (!isOpen) return null;
 
+  const pickFiles = (event) => {
+    const picked = Array.from(event.target.files || []);
+    event.target.value = "";
+    if (picked.length === 0) return;
+    setFileError("");
+    setFiles((current) => {
+      const next = [...current];
+      for (const file of picked) {
+        if (next.length >= MAX_FILES) {
+          setFileError(
+            t("client.disputeModal.tooManyFiles", "You can attach at most {count} files.", {
+              count: MAX_FILES,
+            }),
+          );
+          break;
+        }
+        if (file.size > MAX_FILE_BYTES) {
+          setFileError(
+            t("client.disputeModal.fileTooLarge", "{name} is larger than 5 MB.", {
+              name: file.name,
+            }),
+          );
+          continue;
+        }
+        const duplicate = next.some(
+          (item) =>
+            item.name === file.name &&
+            item.size === file.size &&
+            item.lastModified === file.lastModified,
+        );
+        if (!duplicate) next.push(file);
+      }
+      return next;
+    });
+  };
+
+  const removeFile = (index) => {
+    setFiles((current) => current.filter((_, i) => i !== index));
+    setFileError("");
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (submitting) return;
@@ -52,9 +112,11 @@ function DisputeModal({ isOpen, onClose, onSubmit, itemName }) {
       await onSubmit({
         reason,
         description: description.trim(),
+        files,
       });
       setReason("");
       setDescription("");
+      setFiles([]);
       onClose();
     } catch (err) {
       setSubmitError(
@@ -129,6 +191,11 @@ function DisputeModal({ isOpen, onClose, onSubmit, itemName }) {
           onSubmit={handleSubmit}
           className="relative z-20 -mt-6 rounded-t-3xl bg-white p-8"
         >
+          <div className="mb-6 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs leading-5 text-emerald-900">
+            <ShieldCheck size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
+            <span>{t("client.disputeModal.escrowNote")}</span>
+          </div>
+
           {/* Reason Select */}
           <div className="mb-6">
             <label
@@ -165,7 +232,7 @@ function DisputeModal({ isOpen, onClose, onSubmit, itemName }) {
           </div>
 
           {/* Detailed Description */}
-          <div className="mb-8">
+          <div className="mb-6">
             <label
               htmlFor="dispute-description"
               className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-500"
@@ -176,15 +243,72 @@ function DisputeModal({ isOpen, onClose, onSubmit, itemName }) {
             <textarea
               id="dispute-description"
               required
-              maxLength={500}
+              maxLength={MAX_DESCRIPTION}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder={t("client.disputeModal.placeholder")}
               className="min-h-32 w-full resize-none rounded-2xl border border-ink-300 bg-ink-50 p-4 text-sm leading-relaxed text-ink-950 outline-none transition focus:border-amber-500 focus:bg-white focus:ring-2 focus:ring-amber-500/20"
             />
             <p className="mt-1 text-right text-xs text-ink-500">
-              {description.length}/500
+              {description.length}/{MAX_DESCRIPTION}
             </p>
+          </div>
+
+          {/* Evidence */}
+          <div className="mb-7">
+            <div className="text-xs font-semibold uppercase tracking-wide text-ink-500">
+              {t("client.disputeModal.evidenceLabel")}
+            </div>
+            <p className="mt-1 text-xs text-ink-500">
+              {t("client.disputeModal.evidenceHint", null, {
+                count: MAX_FILES,
+              })}
+            </p>
+            <input
+              ref={fileInputRef}
+              type="file"
+              multiple
+              hidden
+              accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
+              onChange={pickFiles}
+              data-testid="dispute-open-files"
+            />
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={submitting}
+                className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-ink-300 bg-white px-3 py-2 text-xs font-semibold text-ink-700 hover:border-ink-500 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:opacity-50"
+              >
+                <Paperclip size={14} aria-hidden="true" />
+                {t("client.disputeModal.attach", "Attach evidence")}
+              </button>
+              {files.map((file, index) => (
+                <span
+                  key={`${file.name}-${file.size}-${file.lastModified}`}
+                  className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-ink-200 bg-ink-50 py-1 pl-2 pr-1 text-xs text-ink-600"
+                >
+                  <FileText size={12} className="shrink-0" aria-hidden="true" />
+                  <span className="max-w-[140px] truncate">{file.name}</span>
+                  <span className="shrink-0">{formatBytes(file.size)}</span>
+                  <button
+                    type="button"
+                    onClick={() => removeFile(index)}
+                    aria-label={t("client.disputeModal.removeFile", "Remove {name}", {
+                      name: file.name,
+                    })}
+                    className="inline-flex h-5 w-5 items-center justify-center rounded border-0 bg-transparent p-0 text-ink-500 hover:text-ink-900"
+                  >
+                    <X size={12} aria-hidden="true" />
+                  </button>
+                </span>
+              ))}
+            </div>
+            {fileError && (
+              <p role="alert" className="mt-2 text-xs text-rose-700">
+                {fileError}
+              </p>
+            )}
           </div>
 
           {submitError && (

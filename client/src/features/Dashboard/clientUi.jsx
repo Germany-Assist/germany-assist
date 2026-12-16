@@ -190,6 +190,7 @@ const DISPUTE_REASON_KEYS = {
 const RESOLUTION_KEYS = {
   buyer_won: "client.resolution.buyerWon",
   provider_won: "client.resolution.providerWon",
+  partial_refund: "client.resolution.partialRefund",
   cancelled: "client.status.cancelled",
 };
 
@@ -221,10 +222,44 @@ export function disputeReasonLabel(reason, t) {
   return t ? t("client.disputeReason.generic") : humanize(reason || "dispute");
 }
 
+const REFUND_METHOD_KEYS = {
+  card: "client.refundMethod.card",
+  credit: "client.refundMethod.credit",
+  mixed: "client.refundMethod.mixed",
+  none: "client.refundMethod.none",
+};
+
+const CANCELLED_BY_KEYS = {
+  client: "client.cancelledBy.client",
+  provider: "client.cancelledBy.provider",
+  system: "client.cancelledBy.system",
+  admin: "client.cancelledBy.admin",
+};
+
 export function resolutionLabel(resolution, t) {
   const key = RESOLUTION_KEYS[resolution];
   if (key && t) return t(key);
   return humanize(resolution || "");
+}
+
+export function refundMethodLabel(method, t) {
+  if (!method) return "";
+  const key = REFUND_METHOD_KEYS[method];
+  if (key && t) {
+    const translated = t(key);
+    if (translated && translated !== key) return translated;
+  }
+  return humanize(method);
+}
+
+export function cancelledByLabel(who, t) {
+  if (!who) return "";
+  const key = CANCELLED_BY_KEYS[who];
+  if (key && t) {
+    const translated = t(key);
+    if (translated && translated !== key) return translated;
+  }
+  return humanize(who);
 }
 
 export function roleLabel(role, t) {

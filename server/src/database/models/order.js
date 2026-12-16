@@ -52,6 +52,22 @@ Order.init(
       type: DataTypes.ENUM("client", "provider"),
       allowNull: true,
     },
+    // Who ended the order, so provider-initiated cancellations can be tracked
+    // separately from client requests and automatic expiry.
+    cancelledBy: {
+      type: DataTypes.ENUM("client", "provider", "system", "admin"),
+      allowNull: true,
+    },
+    // How a refund was actually returned: to the card, as account credit, both,
+    // or nothing for free orders.
+    refundMethod: {
+      type: DataTypes.ENUM("card", "credit", "mixed", "none"),
+      allowNull: true,
+    },
+    refundedAt: { type: DataTypes.DATE, allowNull: true },
+    // Reminder flags for the client review window and overdue one-time work.
+    reviewReminderSentAt: { type: DataTypes.DATE, allowNull: true },
+    overdueReminderSentAt: { type: DataTypes.DATE, allowNull: true },
     // First provider reply in the order conversation; powers response-time
     // performance badges without scanning chat JSON on every request.
     firstResponseAt: { type: DataTypes.DATE, allowNull: true },
