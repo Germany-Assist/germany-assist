@@ -7,7 +7,7 @@
 | URL | https://germany-assist.com | https://staging.germany-assist.com |
 | Directory | `/var/www/germany-assist` | `/var/www/germany-assist-staging` |
 | Compose | `docker-compose.prod.yml` | `docker-compose.staging.yml` |
-| Project | `germany-assist-production` | `germany-assist-staging` |
+| Project | `germany-assist-prod` | `germany-assist-staging` |
 | Port | `127.0.0.1:3002` | `127.0.0.1:3003` |
 | Database | `germany_assist_prod` | `germany_assist_staging` |
 | S3 bucket (target) | `germany-assist-prod-media` | `germany-assist-staging-media` |
@@ -80,7 +80,7 @@ Back up production manually:
 ssh deploy@167.233.108.26
 cd /var/www/germany-assist
 docker exec ga-prod-postgres pg_dump -U ga_prod -d germany_assist_prod -Fc -Z 6 \
-  > "$HOME/backups/germany-assist-production/manual-$(date -u +%Y%m%dT%H%M%SZ).dump"
+  > "$HOME/backups/germany-assist-prod/manual-$(date -u +%Y%m%dT%H%M%SZ).dump"
 ```
 
 Staging initial data was created once with (never on production):

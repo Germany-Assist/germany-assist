@@ -13,7 +13,7 @@ instances and Postgres databases.
 | URL | `https://germany-assist.com` | `https://staging.germany-assist.com` |
 | App directory | `/var/www/germany-assist` | `/var/www/germany-assist-staging` |
 | Compose file | `docker-compose.prod.yml` | `docker-compose.staging.yml` |
-| Compose project | `germany-assist-production` | `germany-assist-staging` |
+| Compose project | `germany-assist-prod` | `germany-assist-staging` |
 | Host port | `127.0.0.1:3002:3000` | `127.0.0.1:3003:3000` |
 | App container | `ga-prod-app` | `ga-staging-app` |
 | Postgres | `ga-prod-postgres` / `ga_prod_pgdata` | `ga-staging-postgres` / `ga_staging_pgdata` |
@@ -37,7 +37,7 @@ manual `workflow_dispatch`:
    checks `https://staging.germany-assist.com/ready` and `/health`.
 3. `deploy-production` — depends on staging, GitHub environment `production`,
    runs the same script in `/var/www/germany-assist` after taking a pre-deploy
-   Postgres dump into `/home/deploy/backups/germany-assist-production`, then
+   Postgres dump into `/home/deploy/backups/germany-assist-prod`, then
    checks `https://germany-assist.com/ready` and `/health`.
 
 The script writes the gitignored `.env` from per-environment GitHub
@@ -121,12 +121,12 @@ production media is verified.
   `DEPLOY_KEY` production secret); staging has its own deploy key secret.
 - Root: `root@167.233.108.26` with local-only `~/.ssh/id_ed25519` for nginx,
   certbot, Docker host admin. Never put root keys in GitHub.
-- App logs: `docker compose -p germany-assist-production -f docker-compose.prod.yml logs -f app`
+- App logs: `docker compose -p germany-assist-prod -f docker-compose.prod.yml logs -f app`
   (or `germany-assist-staging` / `docker-compose.staging.yml` in the staging dir).
 - Health: `GET /health` returns JSON liveness with env/commit; `GET /ready`
   checks startup completion, Postgres and Redis and returns 503 until ready.
 - Backups: production deploy writes a pre-deploy dump to
-  `/home/deploy/backups/germany-assist-production`; DB/Redis env credentials
+  `/home/deploy/backups/germany-assist-prod`; DB/Redis env credentials
   live only in the GitHub environment and each server `.env` (`chmod 600`).
 
 ## Test data and accounts

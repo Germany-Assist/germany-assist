@@ -126,7 +126,7 @@ if [ "$S3_MODE" = "localstack" ]; then
   compose_args+=(-f docker-compose.localstack.yml)
 fi
 
-compose=(docker compose -p "germany-assist-${DEPLOY_ENV}" "${compose_args[@]}")
+compose=(docker compose -p "germany-assist-${COMPOSE_SUFFIX}" "${compose_args[@]}")
 
 if [ "$DEPLOY_ENV" = "production" ]; then
   backup_dir="$HOME/backups/germany-assist-production"
