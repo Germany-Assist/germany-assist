@@ -54,7 +54,8 @@
           "label": "Eval documentation",
           "href": "https://github.com/Germany-Assist/germany-assist/blob/main/docs/evals.md"
         }
-      ]
+      ],
+      "commit": "13014d4"
     },
     {
       "id": "relocation-plans-six-country-focus",
@@ -108,7 +109,8 @@
           "label": "Path browser tests",
           "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/e2e/paths.spec.js"
         }
-      ]
+      ],
+      "commit": "13014d4"
     },
     {
       "id": "staging-first-deployment-workflow",
