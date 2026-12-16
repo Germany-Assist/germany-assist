@@ -10,16 +10,16 @@ const ReviewCard = ({ review }) => {
     <div className="rounded-xl border border-paper-line bg-white p-5">
       <div className="flex items-center gap-3">
         <div
-          className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-solid font-mono text-[11px] font-medium uppercase text-white"
+          className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-solid font-sans text-[11px] font-semibold text-white"
           aria-hidden="true"
         >
           {initial}
         </div>
 
         <div className="min-w-0 flex-1">
-          <h4 className="truncate text-[13px] font-medium capitalize text-ink-950">
+          <h3 className="truncate text-[13px] font-medium capitalize text-ink-950">
             {review?.user?.name || t("service.review.verifiedCustomer")}
-          </h4>
+          </h3>
 
           <div
             className="mt-1 flex gap-0.5"
@@ -38,7 +38,7 @@ const ReviewCard = ({ review }) => {
                 size={11}
                 aria-hidden="true"
                 className={
-                  i < rating ? "fill-ink-900 text-ink-900" : "text-ink-200"
+                  i < rating ? "fill-amber-500 text-amber-500" : "text-ink-400"
                 }
               />
             ))}
@@ -51,7 +51,7 @@ const ReviewCard = ({ review }) => {
           {review.body}
         </p>
       ) : (
-        <p className="mt-4 text-[13px] italic text-ink-400">
+        <p className="mt-4 text-[13px] italic text-ink-500">
           {t("service.review.noComment")}
         </p>
       )}

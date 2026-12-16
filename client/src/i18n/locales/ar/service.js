@@ -38,6 +38,29 @@ const messages = {
   "service.category.relocation": "الانتقال",
   "service.category.visa": "التأشيرة",
 
+  /* ---------- الفئات الفرعية المترجمة للكتالوج ---------- */
+  "service.subcategory.job-search-strategy-germany":
+    "استراتيجية البحث عن عمل (ألمانيا)",
+  "service.subcategory.relocation-support": "دعم الانتقال",
+  "service.subcategory.bureaucracy-support": "دعم الإجراءات الحكومية",
+  "service.subcategory.housing-search": "البحث عن سكن في ألمانيا",
+  "service.subcategory.anmeldung-support": "دعم التسجيل (Anmeldung)",
+  "service.subcategory.health-insurance-registration":
+    "التسجيل في التأمين الصحي",
+  "service.subcategory.bank-account-setup": "فتح حساب بنكي",
+  "service.subcategory.utilities-setup": "إعداد شريحة الاتصال والمرافق",
+  "service.subcategory.visa-file-preparation": "تحضير ملف التأشيرة",
+  "service.subcategory.job-seeker-visa": "تأشيرة البحث عن عمل",
+  "service.subcategory.student-visa-support": "دعم تأشيرة الطالب",
+  "service.subcategory.business-german": "الألمانية للأعمال",
+  "service.subcategory.career-coaching-general": "التدريب المهني",
+  "service.subcategory.cv-cover-letter":
+    "كتابة السيرة الذاتية وخطاب التقديم",
+  "service.subcategory.job-interview-preparation":
+    "التحضير لمقابلة العمل",
+  "service.subcategory.private-lessons": "دروس خاصة",
+  "service.subcategory.daad-support": "دعم طلبات DAAD",
+
   /* ---------- التصفية والبحث والترتيب ---------- */
   "service.filters.aria": "تصفية {label}",
   "service.filters.ariaWithValue": "تصفية {label}: {value}",
@@ -116,7 +139,32 @@ const messages = {
     "مرّر فوق الشارة أو اضغط عليها لمعرفة معناها.",
   "service.profile.defaultProvider": "مزوّد خدمة Germany Assist",
   "service.profile.messageProvider": "اسأل عن هذه الخدمة",
+  "service.profile.messageProviderOrder": "راسل المزوّد بخصوص طلبك",
   "service.profile.experience": "التجربة",
+  "service.profile.ownerBanner": "أنت تشاهد إعلانك العام",
+  "service.profile.ownerWorkspace": "العودة إلى مساحة العمل",
+  "service.profile.ownerEdit": "تعديل الخدمة",
+  "service.profile.adminPreview": "معاينة المشرف",
+  "service.profile.adminOpen": "فتح عرض المشرف",
+  "service.profile.clientOnlyNote":
+    "أنت مسجّل الدخول بحساب مقدّم خدمة أو مشرف. الحجز والمفضلة والاستفسارات متاحة بحساب عميل.",
+  "service.profile.actionNotAllowed": "هذا الإجراء غير متاح لحسابك.",
+  "service.profile.bookingStepsTitle": "كيف يتم الحجز",
+  "service.profile.bookingStepProtect":
+    "تبقى دفعتك محمية حتى تؤكد التسليم. وإذا لم يُفتح نزاع، تُفرج عنها بعد فترة المراجعة البالغة 14 يومًا.",
+  "service.profile.bookingStepAccept":
+    "لدى مقدّم الخدمة 3 أيام لقبول الطلب أو رفضه. إذا رفضه أو لم يرد، يُلغى الطلب ويُسترد المبلغ تلقائيًا.",
+  "service.profile.bookingStepConfirm":
+    "أكّد التسليم عند اكتمال العمل، أو افتح نزاعًا إذا كان هناك خطأ.",
+  "service.profile.termsLink": "اقرأ الشروط",
+  "service.profile.requirementsTitle": "ما يجب تجهيزه",
+  "service.profile.formatLabel": "طريقة التقديم",
+  "service.profile.specialisationLabel": "التخصص",
+  "service.profile.providerView": "عرض ملف مقدّم الخدمة",
+  "service.profile.reviewsTitle": "التقييمات",
+  "service.profile.loadErrorBody":
+    "تعذّر تحميل هذه الخدمة الآن. تحقّق من اتصالك وحاول مرة أخرى.",
+  "service.profile.browseServices": "تصفّح الخدمات",
 
   /* ---------- لوحة الحجز ---------- */
   "service.booking.perSchedule": "حسب الجدول",
@@ -137,11 +185,52 @@ const messages = {
   "service.booking.preparing": "جارٍ تجهيز الدفع…",
   "service.booking.bookNow": "احجز الآن",
   "service.booking.signIn": "سجّل الدخول لحجز هذه الخدمة.",
+  "service.booking.signInKeep": "سجّل الدخول للحجز. سنحتفظ باختيارك.",
   "service.booking.contactProvider": "تواصل مع مزوّد الخدمة",
   "service.booking.viewProviderProfile": "عرض ملف مزوّد الخدمة",
   "service.booking.ownOption": "تملك هذا الخيار بالفعل",
+  "service.booking.ownedThis": "أنت تملك هذا الخيار",
   "service.booking.ownAnother": "تملك خيارًا آخر من هذه الخدمة",
   "service.booking.providedBy": "مقدّمة من",
+  "service.booking.viewOrder": "عرض الطلب",
+  "service.booking.openTimeline": "افتح الجدول الزمني",
+  "service.booking.selectedOptionAria": "الخيار المحدد: {label}، {price}",
+  "service.booking.changeOption": "تغيير",
+  "service.booking.optionSheetTitle": "اختر خيارًا",
+  "service.booking.optionSheetClose": "إغلاق الخيارات",
+  "service.booking.optionsDialogAria": "اختر خيار الحجز",
+  "service.booking.panelAria": "الحجز",
+  "service.booking.checkingAccess": "جارٍ التحقق من وصولك…",
+  "service.booking.accessCheckError":
+    "تعذّر التحقق من طلباتك الحالية. حاول مرة أخرى لمعرفة ما إذا كنت تملك هذا الخيار.",
+  "service.booking.deliveryLabel": "مدة التسليم",
+  "service.booking.orderStatus.pending_acceptance":
+    "بانتظار موافقة مقدّم الخدمة",
+  "service.booking.orderStatus.active": "قيد التنفيذ",
+  "service.booking.orderStatus.pending_completion": "بانتظار تأكيدك",
+  "service.booking.orderStatus.completed": "مكتمل",
+  "service.booking.orderStatus.cancelled": "ملغى",
+  "service.booking.orderStatus.refunded": "مسترد",
+  "service.booking.orderStatus.dispute_open": "نزاع قيد المراجعة",
+  "service.booking.orderStatus.dispute_in_review": "نزاع قيد المراجعة",
+  "service.booking.orderNextStep.pending_acceptance":
+    "لدى مقدّم الخدمة 3 أيام لقبول الطلب أو رفضه.",
+  "service.booking.orderNextStep.active": "مستحق في {date}",
+  "service.booking.orderNextStep.activeNoDue": "طلبك قيد التنفيذ.",
+  "service.booking.orderNextStep.pending_completion":
+    "أكّد التسليم أو افتح نزاعًا من صفحة طلبك.",
+  "service.booking.orderNextStep.completed":
+    "اعرض الطلب والفاتورة في لوحة التحكم.",
+  "service.booking.orderNextStep.cancelled":
+    "اعرض الطلب للاطلاع على التفاصيل.",
+  "service.booking.orderNextStep.refunded":
+    "اعرض الطلب للاطلاع على التفاصيل.",
+  "service.booking.orderNextStep.dispute_open":
+    "اعرض الطلب لمتابعة النزاع.",
+  "service.booking.orderNextStep.dispute_in_review":
+    "اعرض الطلب لمتابعة النزاع.",
+  "service.booking.orderNextStep.dispute_resolved":
+    "اعرض الطلب لمعرفة نتيجة النزاع.",
 
   /* ---------- التقييمات ---------- */
   "service.review.countOne": "تقييم واحد",
@@ -187,6 +276,8 @@ const messages = {
   "service.review.panelCloseAria": "إغلاق لوحة التقييمات",
   "service.review.panelEmpty": "لا توجد تقييمات بعد.",
   "service.review.loadError": "تعذّر تحميل التقييمات. يرجى المحاولة مرة أخرى.",
+  "service.review.listUnavailable": "تعذّر عرض التقييمات الآن. حاول مرة أخرى.",
+  "service.review.reviewsAria": "التقييمات",
 
   /* ---------- صفحة الخدمة (عرض مزوّد الخدمة/المشرف) ---------- */
   "service.sp.loading": "جارٍ جلب التفاصيل…",
@@ -1056,7 +1147,7 @@ const messages = {
     "أول كشف راتب أو تأكيد التسجيل الدراسي",
   "service.create.pricing.priceLocked":
     "لهذه الخدمة طلب بالفعل. يمكنك تحديث الوصف والصور والأسماء، لكن الأسعار وهيكل الباقات أو الدفعات مقفلة.",
-  "service.booking.deliveryTime": "التسليم في {days} يوم",
+  "service.booking.deliveryTime": "التسليم خلال {days} يوم",
   "service.create.media.highlighted": "الوسائط المميزة (تظهر أولاً)",
   "service.create.media.firstBadge": "أولاً",
   "service.create.media.uploadFirst": "ارفع أول صورة أو فيديو",

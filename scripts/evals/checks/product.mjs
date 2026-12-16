@@ -175,6 +175,158 @@ export const productChecks = {
     assert.match(form, /max=\{500\}/);
   },
 
+  async "service-profile-guards"(repoRoot) {
+    const specs = [
+      "client/e2e/service-profile-roles-states.spec.js",
+      "client/e2e/service-profile-reviews.spec.js",
+      "client/e2e/service-profile-booking.spec.js",
+      "client/e2e/service-profile-consent-chrome.spec.js",
+      "client/e2e/service-profile-copy.spec.js",
+    ];
+    assertFilesExist(repoRoot, specs, "service profile E2E specs");
+    for (const spec of specs) {
+      const stat = fs.statSync(path.join(repoRoot, spec));
+      assert.ok(stat.size > 500, `${spec} looks empty`);
+    }
+
+    const requiredKeys = [
+      "service.profile.ownerBanner",
+      "service.profile.ownerWorkspace",
+      "service.profile.adminPreview",
+      "service.profile.clientOnlyNote",
+      "service.profile.bookingStepsTitle",
+      "service.profile.bookingStepProtect",
+      "service.profile.bookingStepAccept",
+      "service.profile.bookingStepConfirm",
+      "service.profile.termsLink",
+      "service.profile.requirementsTitle",
+      "service.profile.formatLabel",
+      "service.profile.specialisationLabel",
+      "service.profile.providerView",
+      "service.profile.messageProviderOrder",
+      "service.profile.reviewsTitle",
+      "service.profile.loadErrorBody",
+      "service.profile.browseServices",
+      "service.booking.signInKeep",
+      "service.booking.selectedOptionAria",
+      "service.booking.changeOption",
+      "service.booking.optionSheetTitle",
+      "service.booking.panelAria",
+      "service.booking.checkingAccess",
+      "service.booking.accessCheckError",
+      "service.booking.deliveryLabel",
+      "service.review.listUnavailable",
+    ];
+    const forbiddenServiceCopy =
+      /(?:\bescrow\b|treuhand|الضمان|\(s\)|\bday\(s\)|Tag\(en\)|Internal server error|Improper Role|Providers cannot start an enquiry)/i;
+    for (const language of ["en", "de", "ar"]) {
+      const serviceModule = await importRepoModule(
+        repoRoot,
+        `client/src/i18n/locales/${language}/service.js`,
+      );
+      const serviceMessages = serviceModule.default || serviceModule;
+      const publicModule = await importRepoModule(
+        repoRoot,
+        `client/src/i18n/locales/${language}/public.js`,
+      );
+      const publicMessages = publicModule.default || publicModule;
+      for (const key of requiredKeys) {
+        assert.ok(
+          typeof serviceMessages[key] === "string" &&
+            serviceMessages[key].trim().length > 0,
+          `${language}/service copy is missing ${key}`,
+        );
+      }
+      assert.equal(
+        serviceMessages["service.profile.bookingStepProtect"],
+        publicMessages["public.trust.protectedBody"],
+        `${language}/service protected-payment wording must match public.trust.protectedBody`,
+      );
+      const offenders = Object.entries(serviceMessages).filter(
+        ([key, value]) =>
+          /^service\.(?:profile|booking|review)\./.test(key) &&
+          typeof value === "string" &&
+          forbiddenServiceCopy.test(value),
+      );
+      assert.equal(
+        offenders.length,
+        0,
+        `${language}/service profile copy contains forbidden or untranslated text: ${offenders
+          .slice(0, 5)
+          .map(([key]) => key)
+          .join(", ")}`,
+      );
+    }
+
+    const serviceProfile = readText(
+      repoRoot,
+      "client/src/features/service/serviceProfile/ServiceProfile.jsx",
+    );
+    assert.match(serviceProfile, /id="main-content"/);
+    assert.match(serviceProfile, /FooterSection/);
+    assert.match(serviceProfile, /service\.profile\.ownerBanner/);
+    assert.match(serviceProfile, /localizeCategoryLabel/);
+    const booking = readText(
+      repoRoot,
+      "client/src/features/service/serviceProfile/BookingSidebar.jsx",
+    );
+    assert.match(booking, /useSearchParams/);
+    assert.match(booking, /service\.profile\.bookingStepsTitle/);
+    assert.match(booking, /service\.booking\.optionSheetTitle/);
+    assert.match(booking, /service\.booking\.changeOption/);
+    const reviews = readText(
+      repoRoot,
+      "client/src/features/service/serviceProfile/ReviewComponent.jsx",
+    );
+    assert.match(reviews, /service\.profile\.reviewsTitle/);
+    assert.match(reviews, /service\.review\.listUnavailable/);
+    const consent = readText(
+      repoRoot,
+      "client/src/features/analytics/components/ConsentBanner.jsx",
+    );
+    assert.match(consent, /service/);
+    assert.match(consent, /71px/);
+    const apiHelpers = readText(repoRoot, "client/src/api/clientUserApis.js");
+    assert.match(apiHelpers, /owned-service/);
+
+    const serviceServices = readText(
+      repoRoot,
+      "server/src/modules/service/service.services.js",
+    );
+    assert.match(serviceServices, /getActiveReviewSummary/);
+    const ordersRoutes = readText(
+      repoRoot,
+      "server/src/modules/order/orders.routes.js",
+    );
+    const ownedRouteIndex = ordersRoutes.indexOf(
+      '"/client/owned-service/:serviceId"',
+    );
+    const orderDetailRouteIndex = ordersRoutes.indexOf('"/client/:orderId"');
+    assert.ok(ownedRouteIndex >= 0, "owned-service route is missing");
+    assert.ok(
+      ownedRouteIndex < orderDetailRouteIndex,
+      "owned-service route must be registered before /client/:orderId",
+    );
+    assertFilesExist(
+      repoRoot,
+      [
+        "server/src/database/migrations/versions/0013_recompute_service_review_aggregates.js",
+        "server/tests/routes/ownedService.e2e.test.js",
+        "server/tests/routes/serviceProfileAggregates.e2e.test.js",
+      ],
+      "service profile server guards",
+    );
+    const devSeed = readText(
+      repoRoot,
+      "server/src/database/seeds/devAccounts.seed.js",
+    );
+    assert.ok(
+      !/rating:\s*def\.rating\s*\?\?/.test(devSeed),
+      "devAccounts seed must not hard-code arbitrary service ratings",
+    );
+    assert.match(devSeed, /recomputeServiceReviewAggregates/);
+  },
+
   async "i18n-parity"(repoRoot) {
     const script = "client/scripts/check-i18n.mjs";
     assertFilesExist(repoRoot, [script], "i18n check script");

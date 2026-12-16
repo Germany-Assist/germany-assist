@@ -38,6 +38,28 @@ const messages = {
   "service.category.relocation": "Relocation",
   "service.category.visa": "Visa",
 
+  /* ---------- Localized catalogue subcategories ---------- */
+  "service.subcategory.job-search-strategy-germany":
+    "Job Search Strategy (Germany)",
+  "service.subcategory.relocation-support": "Relocation Support",
+  "service.subcategory.bureaucracy-support": "Bureaucracy Support",
+  "service.subcategory.housing-search": "Housing Search in Germany",
+  "service.subcategory.anmeldung-support": "Anmeldung Support",
+  "service.subcategory.health-insurance-registration":
+    "Health Insurance Registration",
+  "service.subcategory.bank-account-setup": "Bank Account Setup",
+  "service.subcategory.utilities-setup": "SIM Card & Utilities Setup",
+  "service.subcategory.visa-file-preparation": "Visa File Preparation",
+  "service.subcategory.job-seeker-visa": "Job Seeker Visa",
+  "service.subcategory.student-visa-support": "Student Visa Support",
+  "service.subcategory.business-german": "Business German",
+  "service.subcategory.career-coaching-general": "Career Coaching",
+  "service.subcategory.cv-cover-letter": "CV & Cover Letter Writing",
+  "service.subcategory.job-interview-preparation":
+    "Job Interview Preparation",
+  "service.subcategory.private-lessons": "Private Lessons",
+  "service.subcategory.daad-support": "DAAD Application Support",
+
   /* ---------- Filters, search and sort ---------- */
   "service.filters.aria": "{label} filter",
   "service.filters.ariaWithValue": "{label} filter: {value}",
@@ -115,7 +137,33 @@ const messages = {
   "service.profile.badgeHint": "Hover or tap a badge to see what it means.",
   "service.profile.defaultProvider": "Germany Assist provider",
   "service.profile.messageProvider": "Ask about this service",
+  "service.profile.messageProviderOrder": "Message about your order",
   "service.profile.experience": "The Experience",
+  "service.profile.ownerBanner": "You're viewing your public listing",
+  "service.profile.ownerWorkspace": "Back to workspace",
+  "service.profile.ownerEdit": "Edit service",
+  "service.profile.adminPreview": "Admin preview",
+  "service.profile.adminOpen": "Open admin view",
+  "service.profile.clientOnlyNote":
+    "You're signed in with a provider or admin account. Booking, favourites and enquiries are available with a client account.",
+  "service.profile.actionNotAllowed":
+    "This action isn't available for your account.",
+  "service.profile.bookingStepsTitle": "How booking works",
+  "service.profile.bookingStepProtect":
+    "Your payment is protected until you confirm the work is delivered. If no dispute is raised, it is released after the 14-day review window.",
+  "service.profile.bookingStepAccept":
+    "The provider has 3 days to accept or decline. If they decline or don't respond, the order is cancelled and you're refunded automatically.",
+  "service.profile.bookingStepConfirm":
+    "Confirm delivery when the work is done, or open a dispute if something is wrong.",
+  "service.profile.termsLink": "Read the terms",
+  "service.profile.requirementsTitle": "What you need to prepare",
+  "service.profile.formatLabel": "Format",
+  "service.profile.specialisationLabel": "Specialisation",
+  "service.profile.providerView": "View provider profile",
+  "service.profile.reviewsTitle": "Reviews",
+  "service.profile.loadErrorBody":
+    "We couldn't load this service right now. Check your connection and try again.",
+  "service.profile.browseServices": "Browse services",
 
   /* ---------- Booking sidebar ---------- */
   "service.booking.perSchedule": "Per schedule",
@@ -137,11 +185,52 @@ const messages = {
   "service.booking.preparing": "Preparing checkout…",
   "service.booking.bookNow": "Book now",
   "service.booking.signIn": "Sign in to book this service.",
+  "service.booking.signInKeep": "Sign in to book. Your selection is kept.",
   "service.booking.contactProvider": "Contact provider",
   "service.booking.viewProviderProfile": "View provider profile",
   "service.booking.ownOption": "You already own this option",
+  "service.booking.ownedThis": "You own this option",
   "service.booking.ownAnother": "You own another option of this service",
   "service.booking.providedBy": "Provided by",
+  "service.booking.viewOrder": "View order",
+  "service.booking.openTimeline": "Open timeline",
+  "service.booking.selectedOptionAria": "Selected option: {label}, {price}",
+  "service.booking.changeOption": "Change",
+  "service.booking.optionSheetTitle": "Choose an option",
+  "service.booking.optionSheetClose": "Close options",
+  "service.booking.optionsDialogAria": "Choose a booking option",
+  "service.booking.panelAria": "Booking",
+  "service.booking.checkingAccess": "Checking your access…",
+  "service.booking.accessCheckError":
+    "We couldn't check your existing orders. Try again to see whether you already own this option.",
+  "service.booking.deliveryLabel": "Delivery time",
+  "service.booking.orderStatus.pending_acceptance":
+    "Awaiting provider acceptance",
+  "service.booking.orderStatus.active": "In progress",
+  "service.booking.orderStatus.pending_completion":
+    "Awaiting your confirmation",
+  "service.booking.orderStatus.completed": "Completed",
+  "service.booking.orderStatus.cancelled": "Cancelled",
+  "service.booking.orderStatus.refunded": "Refunded",
+  "service.booking.orderStatus.dispute_open": "Dispute in review",
+  "service.booking.orderStatus.dispute_in_review": "Dispute in review",
+  "service.booking.orderNextStep.pending_acceptance":
+    "The provider has 3 days to accept or decline.",
+  "service.booking.orderNextStep.active": "Due {date}",
+  "service.booking.orderNextStep.activeNoDue":
+    "Your order is in progress.",
+  "service.booking.orderNextStep.pending_completion":
+    "Confirm delivery or raise a dispute from your order.",
+  "service.booking.orderNextStep.completed":
+    "View the order and invoice in your dashboard.",
+  "service.booking.orderNextStep.cancelled": "View the order for details.",
+  "service.booking.orderNextStep.refunded": "View the order for details.",
+  "service.booking.orderNextStep.dispute_open":
+    "View the order to track the dispute.",
+  "service.booking.orderNextStep.dispute_in_review":
+    "View the order to track the dispute.",
+  "service.booking.orderNextStep.dispute_resolved":
+    "View the order for the dispute outcome.",
 
   /* ---------- Reviews ---------- */
   "service.review.countOne": "1 Review",
@@ -192,6 +281,9 @@ const messages = {
   "service.review.panelEmpty": "No reviews yet.",
   "service.review.loadError":
     "We could not load the reviews. Please try again.",
+  "service.review.listUnavailable":
+    "Reviews couldn't be displayed right now. Try again.",
+  "service.review.reviewsAria": "Reviews",
 
   /* ---------- Service page (provider/admin views) ---------- */
   "service.sp.loading": "Fetching details…",
@@ -1123,7 +1215,7 @@ const messages = {
     "Your first payslip or enrolment confirmation",
   "service.create.pricing.priceLocked":
     "This service already has an order. You can still update the description, images and names, but prices and the package or cohort structure are locked.",
-  "service.booking.deliveryTime": "Delivery in {days} day(s)",
+  "service.booking.deliveryTime": "Delivery in {days} days",
   "service.create.media.highlighted": "Highlighted media (shown first)",
   "service.create.media.firstBadge": "First",
   "service.create.media.uploadFirst": "Upload your first photo or video",

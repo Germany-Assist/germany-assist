@@ -11,6 +11,13 @@ export async function checkIfBoughtClientApi(serviceId) {
   const res = await api.get(`/order/client/checkIfBought/${serviceId}`);
   return res.data;
 }
+export async function fetchOwnedServiceOrders(serviceId) {
+  const res = await api.get(`/order/client/owned-service/${serviceId}`);
+  const payload = res?.data;
+  if (Array.isArray(payload)) return payload;
+  if (Array.isArray(payload?.data)) return payload.data;
+  return [];
+}
 export async function openNewDispute(payload, files = []) {
   if (Array.isArray(files) && files.length > 0) {
     const formData = new FormData();

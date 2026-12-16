@@ -388,7 +388,7 @@ const ShareSheet = ({
               type="button"
               onClick={handleCopy}
               disabled={!url}
-              className={`min-w-[88px] flex items-center justify-center gap-1 rounded-xl px-4 py-2 text-sm font-bold text-white transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 ${
+              className={`min-h-11 min-w-[88px] flex items-center justify-center gap-1 rounded-xl px-4 py-2 text-sm font-bold text-white transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 ${
                 copyState === "copied"
                   ? "bg-emerald-500"
                   : "bg-solid-strong hover:bg-solid "

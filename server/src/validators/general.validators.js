@@ -54,6 +54,15 @@ export const idHashedOrderIdParamValidator = [
       return true;
     }),
 ];
+export const idHashedServiceIdParamValidator = [
+  param("serviceId")
+    .notEmpty()
+    .withMessage("Service ID must be valid")
+    .custom((value) => {
+      if (!hashIdUtil.hashIdDecode(value)) throw new Error("invalid service id");
+      return true;
+    }),
+];
 export const idHashedBodyValidator = [
   body("id")
     .notEmpty()

@@ -2,7 +2,10 @@ import { Router } from "express";
 import jwtMiddleware from "../../middlewares/jwt.middleware.js";
 import orderController from "./order.controller.js";
 import { validateExpress } from "../../middlewares/expressValidator.js";
-import { idHashedOrderIdParamValidator } from "../../validators/general.validators.js";
+import {
+  idHashedOrderIdParamValidator,
+  idHashedServiceIdParamValidator,
+} from "../../validators/general.validators.js";
 
 const ordersRouter = Router();
 
@@ -47,6 +50,13 @@ ordersRouter.get(
   "/client/ledger",
   jwtMiddleware.authenticateJwt,
   orderController.getLedger,
+);
+ordersRouter.get(
+  "/client/owned-service/:serviceId",
+  jwtMiddleware.authenticateJwt,
+  idHashedServiceIdParamValidator,
+  validateExpress,
+  orderController.getClientOwnedServiceOrders,
 );
 ordersRouter.get(
   "/client/:orderId/invoice",

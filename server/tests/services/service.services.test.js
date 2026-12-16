@@ -109,19 +109,37 @@ describe("testing the service services", () => {
   //
   // getServiceByIdPublic
   //
-  test("getServiceByIdPublic() should return service and increment views", async () => {
+  test("getServiceByIdPublic() should return service with active review aggregates and increment views", async () => {
     const fakeService = {
+      id: 1,
       increment: sinon.stub(),
-      save: sinon.stub().resolves(),
-      toJSON: () => ({ id: 1 }),
+      toJSON: () => ({ id: 1, rating: 4.9, totalReviews: 6 }),
     };
     sandbox.stub(db.Service, "findOne").resolves(fakeService);
+    const reviewStub = sandbox
+      .stub(db.Review, "findOne")
+      .resolves({ total: "2", average: "4.5" });
 
     const result = await serviceServices.getServiceByIdPublic(1);
 
-    assert.deepEqual(result, { id: 1 });
+    assert.deepEqual(result, { id: 1, rating: 4.5, totalReviews: 2 });
     assert.ok(fakeService.increment.calledOnceWith("views"));
-    assert.ok(fakeService.save.calledOnce);
+    assert.ok(reviewStub.calledOnce);
+    assert.deepEqual(reviewStub.firstCall.args[0].where, { serviceId: 1 });
+  });
+
+  test("getServiceByIdPublic() should return 0/0 when there are no active reviews even if columns are stale", async () => {
+    const fakeService = {
+      id: 2,
+      increment: sinon.stub(),
+      toJSON: () => ({ id: 2, rating: 4.9, totalReviews: 6 }),
+    };
+    sandbox.stub(db.Service, "findOne").resolves(fakeService);
+    sandbox.stub(db.Review, "findOne").resolves({ total: "0", average: null });
+
+    const result = await serviceServices.getServiceByIdPublic(2);
+
+    assert.deepEqual(result, { id: 2, rating: 0, totalReviews: 0 });
   });
 
   test("getServiceByIdPublic() should throw if service not found", async () => {

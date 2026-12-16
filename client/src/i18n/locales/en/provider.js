@@ -1490,7 +1490,7 @@ const messages = {
     "The side panel lists each package or cohort with its enrollment count. Course services also show Current and Previous timelines, let you create a timeline and open a timeline workspace or start a new update.",
   "provider.docs.serviceConsole.s4Title": "Use the listing actions.",
   "provider.docs.serviceConsole.s4Text":
-    "Edit updates the listing, Share copies its public link, Submit for review sends a draft or rejected listing to review, and the owner account can Pause or Resume an approved listing. View public page opens the live page when it is online.",
+    "Edit updates the listing, Share copies its public link, Submit for review sends a draft or rejected listing to review, and the owner account can Pause or Resume an approved listing. View public page opens the live page when it is online. While you are signed in as the provider, that page shows an owner bar with Back to workspace and, when your account can update the listing, Edit service instead of client booking, enquiry and favourite actions.",
   "provider.docs.serviceConsole.note":
     "Paused or archived listings are not visible to clients; archived listings are read-only in the editor.",
 

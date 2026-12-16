@@ -1254,6 +1254,60 @@ export async function getOrderById(orderId) {
   return await orderRepository.getOrderById(orderId);
 }
 
+/**
+ * Read-only owned-service summary for the signed-in client: every order the
+ * client has for one service, newest first, with hashed ids and only the
+ * fields the public service page needs to render its owned state.
+ */
+export async function getClientOwnedServiceOrders({ userId, serviceId }) {
+  if (!userId || !serviceId) return [];
+  const orders = await db.Order.findAll({
+    where: { userId, serviceId },
+    include: [
+      {
+        model: db.Dispute,
+        attributes: ["status"],
+        required: false,
+      },
+      {
+        model: db.Variant,
+        as: "variant",
+        attributes: ["id", "label"],
+        required: false,
+      },
+      {
+        model: db.Timeline,
+        as: "timeline",
+        attributes: ["id", "label"],
+        required: false,
+      },
+    ],
+    order: [
+      ["createdAt", "DESC"],
+      ["id", "DESC"],
+    ],
+  });
+
+  return orders.map((order) => {
+    const isTimeline = order.relatedType === "timeline";
+    const option = isTimeline ? order.timeline : order.variant;
+    const hashedOptionId = order.relatedId
+      ? hashIdUtil.hashIdEncode(order.relatedId)
+      : null;
+    return {
+      id: hashIdUtil.hashIdEncode(order.id),
+      serviceId: hashIdUtil.hashIdEncode(order.serviceId),
+      serviceType: order.relatedType,
+      optionId: hashedOptionId,
+      optionLabel: option?.label ?? null,
+      status: order.status,
+      dueAt: order.dueAt ?? null,
+      timelineId: isTimeline ? hashedOptionId : null,
+      dispute: order.Dispute ? { status: order.Dispute.status } : null,
+    };
+  });
+}
+
 export async function getClientOrderDetail(userId, orderId) {
   const order = await orderRepository.getOrderDetailById(orderId);
   if (!order) throw new AppError(404, "Order not found", true, "Order not found");
@@ -1284,6 +1338,7 @@ export const orderService = {
   getOrdersForSP,
   getOrdersForAdmin,
   getOrderById,
+  getClientOwnedServiceOrders,
   getClientOrderDetail,
   getProviderOrderDetail,
   serviceProviderCloseOrder,

@@ -326,9 +326,11 @@ dark; both are loaded before the app mounts.
     is a compact card inset 12px from the bottom and sides on phones and a
     24rem bottom-right card from `sm`; it must not intersect the hero primary
     CTA or the hero signup link at 320×780 / 390×844 and must clear the plan
-    card at 1440×900. Accept, Decline and Close stay ≥44px and equally
-    reachable; Privacy is linked; tracking remains off until acceptance and the
-    decision persists in `ga:analytics:consent:v1`.
+    card at 1440×900. On `/service/:serviceId` below `lg` it is offset above
+    the sticky booking bar (71px + 12px + safe-area) so both stay reachable;
+    the offset is scoped to that route only. Accept, Decline and Close stay
+    ≥44px and equally reachable; Privacy is linked; tracking remains off until
+    acceptance and the decision persists in `ga:analytics:consent:v1`.
 
 ## Verified product rules (November 2026)
 
@@ -420,11 +422,35 @@ top-level tab.
   Do not offer a price filter until the service list API supports price
   filtering; the current API orders by service columns only.
 - **Service profile** (`/service/:serviceId`) — provider, gallery, description,
-  variants or timelines, reviews, and the booking sidebar. Guest booking and
-  favourites redirect to `/signin?next=…`; prices are EUR; payment is an
-  accessible dialog. Role variants exist at `/admin/service/:id` (admin) and
-  `/dashboard/services/:serviceId` (provider service console). The legacy
-  `/provider/service/:id` URL is a permanent redirect into the console.
+  format/specialisation/requirements when present, variants or timelines,
+  reviews, and the booking sidebar, with `FooterSection` below main. Actions
+  are role-aware: guests and clients get Book now / Ask / Favourite; a client
+  who owns an option sees its real order status, next step and `View order` /
+  `Open timeline` (provider card says `Message about your order`); a provider
+  owner sees an owner bar (`You're viewing your public listing`, Back to
+  workspace, Edit service only when permitted) and no buyer actions; another
+  provider sees a client-only note; admins see `Admin preview` + Open admin
+  view; all roles keep Share. Do not render buyer CTAs while the profile is
+  hydrating. Guest booking and favourites redirect to `/signin?next=…` and
+  preserve the selected `?option=` query; prices are EUR; payment is an
+  accessible dialog. The booking panel carries the compact "How booking
+  works" payment-protection/3-day acceptance/14-day review block and a terms
+  link. On phones the sticky bottom bar shows the selected option label and
+  price with a `Change` button opening an accessible option sheet (focus trap,
+  Escape, focus restore); it is the single filled primary action on mobile
+  (in-flow primary is desktop-only, URL tracks `?option=`). Reviews show an
+  explicit h2 heading, use the real `totalReviews` count, show an honest
+  unavailable + retry state when the count is positive but the list is empty,
+  never "No reviews yet" with a positive count, and use an outline review
+  prompt. Page chrome stays visible during loading (layout-matched skeleton)
+  and for in-page error/404 states with retry/browse; do not refetch the
+  service on language switch. Titles include the service name and localized
+  category; category and subcategory labels are localized, delivery days use
+  Intl unit formatting, and RTL flips forward arrows, uses logical spacing and
+  `<bdi dir="ltr">` around EUR amounts. Role variants exist at
+  `/admin/service/:id` (admin) and `/dashboard/services/:serviceId` (provider
+  service console). The legacy `/provider/service/:id` URL is a permanent
+  redirect into the console.
 - **Provider profile** (`/service-provider/:providerId`) — public bio,
   conditional verified badge, rating/reviews, services, share, and
   client-only "Message provider". Do not expose private contact fields unless
@@ -549,9 +575,19 @@ Rules for new pages:
   plus a 380px sticky booking panel on `lg`. The gallery is adaptive (one
   image fills the slot; extra images sit in two side tiles; no empty tiles),
   is capped around 380px tall, and disappears entirely when the service has no
-  media. On phones the primary booking action is a sticky bottom bar. The
-  price shown must match the selected variant or timeline. Booking CTA is a
-  full-width green pill; secondary actions are hairline pills.
+  media. Keep vertical spacing above the gallery tight enough that at 1440×900
+  the booking panel starts at or above 420px and the full `Book now` button
+  bottom stays at or below 900px in EN/DE/AR without shrinking the `display-lg`
+  H1. On phones the sticky bottom bar is the single filled primary purchase
+  action: it shows the selected option label and price (with `<bdi dir="ltr">`
+  around EUR amounts) and a ≥44px `Change` control opening a focus-trapped
+  option sheet; the in-flow primary is desktop-only, URL `?option=` keeps the
+  selection through sign-in, and loading/access-error states never show
+  `Book now`. The price shown must match the selected variant or timeline.
+  Booking CTA is a full-width green pill; secondary actions are hairline pills.
+  Keep the payment-protection block, localized format/specialisation/
+  requirements facts (omit empty ones), visible provider-profile link, footer
+  legal links, `main#main-content`, and the accessible booking panel label.
 - **Service creation wizard** — numbered steps with `WizardProgress` (basics,
   type & pricing, media, preview, review), a live preview beside the form on
   `lg`, back/next with validation per step, and a truthful summary before

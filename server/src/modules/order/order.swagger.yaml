@@ -52,6 +52,65 @@
                 $ref: '../../openapi/components/schemas.yaml#/OrderResponse'
       '401':
         description: Unauthorized
+/order/client/owned-service/{serviceId}:
+  get:
+    tags: [Order]
+    summary: Get the current client's orders for a service
+    security:
+      - bearerAuth: []
+    parameters:
+      - in: path
+        name: serviceId
+        schema:
+          type: string
+        required: true
+        description: Hashed ID of the service
+    responses:
+      '200':
+        description: Client orders for the service, newest first, with hashed IDs.
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                data:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                      serviceId:
+                        type: string
+                      serviceType:
+                        type: string
+                        enum: [oneTime, timeline]
+                      optionId:
+                        type: string
+                      optionLabel:
+                        type: string
+                        nullable: true
+                      status:
+                        type: string
+                      dueAt:
+                        type: string
+                        format: date-time
+                        nullable: true
+                      timelineId:
+                        type: string
+                        nullable: true
+                      dispute:
+                        type: object
+                        nullable: true
+                        properties:
+                          status:
+                            type: string
+      '401':
+        description: Unauthorized
+      '403':
+        description: Forbidden
+      '422':
+        description: Invalid service ID
 /order/client/getAll:
   get:
     tags: [Order]

@@ -40,6 +40,28 @@ const messages = {
   "service.category.relocation": "Umzug",
   "service.category.visa": "Visum",
 
+  /* ---------- Lokalisierte Katalog-Unterkategorien ---------- */
+  "service.subcategory.job-search-strategy-germany":
+    "Jobsuche-Strategie (Deutschland)",
+  "service.subcategory.relocation-support": "Umzugsunterstützung",
+  "service.subcategory.bureaucracy-support": "Behördenunterstützung",
+  "service.subcategory.housing-search": "Wohnungssuche in Deutschland",
+  "service.subcategory.anmeldung-support": "Anmeldung-Unterstützung",
+  "service.subcategory.health-insurance-registration":
+    "Krankenversicherung anmelden",
+  "service.subcategory.bank-account-setup": "Bankkonto eröffnen",
+  "service.subcategory.utilities-setup": "SIM-Karte & Verträge einrichten",
+  "service.subcategory.visa-file-preparation": "Visumsunterlagen vorbereiten",
+  "service.subcategory.job-seeker-visa": "Jobsuche-Visum",
+  "service.subcategory.student-visa-support":
+    "Unterstützung beim Studentenvisum",
+  "service.subcategory.business-german": "Business-Deutsch",
+  "service.subcategory.career-coaching-general": "Karrierecoaching",
+  "service.subcategory.cv-cover-letter": "Lebenslauf & Anschreiben",
+  "service.subcategory.job-interview-preparation": "Interviewvorbereitung",
+  "service.subcategory.private-lessons": "Privatunterricht",
+  "service.subcategory.daad-support": "DAAD-Bewerbungshilfe",
+
   /* ---------- Filter, Suche und Sortierung ---------- */
   "service.filters.aria": "{label}-Filter",
   "service.filters.ariaWithValue": "{label}-Filter: {value}",
@@ -118,7 +140,33 @@ const messages = {
     "Fahre über ein Badge oder tippe es an, um die Bedeutung zu sehen.",
   "service.profile.defaultProvider": "Germany Assist Dienstleister",
   "service.profile.messageProvider": "Zu dieser Leistung fragen",
+  "service.profile.messageProviderOrder": "Nachricht zu deiner Bestellung",
   "service.profile.experience": "Das Erlebnis",
+  "service.profile.ownerBanner": "Du siehst dein öffentliches Angebot",
+  "service.profile.ownerWorkspace": "Zurück zur Verwaltung",
+  "service.profile.ownerEdit": "Angebot bearbeiten",
+  "service.profile.adminPreview": "Admin-Vorschau",
+  "service.profile.adminOpen": "Admin-Ansicht öffnen",
+  "service.profile.clientOnlyNote":
+    "Du bist mit einem Anbieter- oder Admin-Konto angemeldet. Buchung, Favoriten und Anfragen sind mit einem Kundenkonto möglich.",
+  "service.profile.actionNotAllowed":
+    "Diese Aktion ist für dein Konto nicht verfügbar.",
+  "service.profile.bookingStepsTitle": "So läuft die Buchung",
+  "service.profile.bookingStepProtect":
+    "Deine Zahlung ist geschützt, bis du die Lieferung bestätigst. Wird kein Streitfall eröffnet, wird sie nach der 14-tägigen Prüfungsfrist freigegeben.",
+  "service.profile.bookingStepAccept":
+    "Der Anbieter hat 3 Tage Zeit, den Auftrag anzunehmen oder abzulehnen. Lehnt er ab oder antwortet er nicht, wird der Auftrag storniert und dir der Betrag automatisch erstattet.",
+  "service.profile.bookingStepConfirm":
+    "Bestätige die Lieferung, sobald die Arbeit erledigt ist, oder eröffne einen Streitfall, wenn etwas nicht stimmt.",
+  "service.profile.termsLink": "AGB lesen",
+  "service.profile.requirementsTitle": "Was du vorbereiten musst",
+  "service.profile.formatLabel": "Format",
+  "service.profile.specialisationLabel": "Spezialisierung",
+  "service.profile.providerView": "Anbieterprofil ansehen",
+  "service.profile.reviewsTitle": "Bewertungen",
+  "service.profile.loadErrorBody":
+    "Wir konnten dieses Angebot gerade nicht laden. Prüfe deine Verbindung und versuche es erneut.",
+  "service.profile.browseServices": "Leistungen ansehen",
 
   /* ---------- Buchungsleiste ---------- */
   "service.booking.perSchedule": "Pro Zeitplan",
@@ -140,11 +188,54 @@ const messages = {
   "service.booking.preparing": "Zahlung wird vorbereitet…",
   "service.booking.bookNow": "Jetzt buchen",
   "service.booking.signIn": "Melde dich an, um diese Leistung zu buchen.",
+  "service.booking.signInKeep":
+    "Melde dich an, um zu buchen. Deine Auswahl bleibt erhalten.",
   "service.booking.contactProvider": "Dienstleister kontaktieren",
   "service.booking.viewProviderProfile": "Dienstleisterprofil ansehen",
   "service.booking.ownOption": "Du besitzt diese Option bereits",
+  "service.booking.ownedThis": "Du besitzt diese Option",
   "service.booking.ownAnother": "Du besitzt eine andere Option dieser Leistung",
   "service.booking.providedBy": "Angeboten von",
+  "service.booking.viewOrder": "Bestellung ansehen",
+  "service.booking.openTimeline": "Zeitplan öffnen",
+  "service.booking.selectedOptionAria": "Gewählte Option: {label}, {price}",
+  "service.booking.changeOption": "Ändern",
+  "service.booking.optionSheetTitle": "Option wählen",
+  "service.booking.optionSheetClose": "Optionen schließen",
+  "service.booking.optionsDialogAria": "Buchungsoption wählen",
+  "service.booking.panelAria": "Buchung",
+  "service.booking.checkingAccess": "Zugriff wird geprüft…",
+  "service.booking.accessCheckError":
+    "Wir konnten deine bestehenden Bestellungen nicht prüfen. Versuche es erneut, um zu sehen, ob du diese Option bereits besitzt.",
+  "service.booking.deliveryLabel": "Lieferzeit",
+  "service.booking.orderStatus.pending_acceptance": "Wartet auf Annahme",
+  "service.booking.orderStatus.active": "In Bearbeitung",
+  "service.booking.orderStatus.pending_completion":
+    "Wartet auf deine Bestätigung",
+  "service.booking.orderStatus.completed": "Abgeschlossen",
+  "service.booking.orderStatus.cancelled": "Storniert",
+  "service.booking.orderStatus.refunded": "Erstattet",
+  "service.booking.orderStatus.dispute_open": "Streitfall in Prüfung",
+  "service.booking.orderStatus.dispute_in_review": "Streitfall in Prüfung",
+  "service.booking.orderNextStep.pending_acceptance":
+    "Der Anbieter hat 3 Tage Zeit, den Auftrag anzunehmen oder abzulehnen.",
+  "service.booking.orderNextStep.active": "Fällig am {date}",
+  "service.booking.orderNextStep.activeNoDue":
+    "Deine Bestellung ist in Bearbeitung.",
+  "service.booking.orderNextStep.pending_completion":
+    "Bestätige die Lieferung oder eröffne einen Streitfall in deiner Bestellung.",
+  "service.booking.orderNextStep.completed":
+    "Bestellung und Rechnung im Dashboard ansehen.",
+  "service.booking.orderNextStep.cancelled":
+    "Details in deiner Bestellung ansehen.",
+  "service.booking.orderNextStep.refunded":
+    "Details in deiner Bestellung ansehen.",
+  "service.booking.orderNextStep.dispute_open":
+    "Sieh dir die Bestellung an, um den Streitfall zu verfolgen.",
+  "service.booking.orderNextStep.dispute_in_review":
+    "Sieh dir die Bestellung an, um den Streitfall zu verfolgen.",
+  "service.booking.orderNextStep.dispute_resolved":
+    "Sieh dir die Bestellung an, um das Ergebnis des Streitfalls zu sehen.",
 
   /* ---------- Bewertungen ---------- */
   "service.review.countOne": "1 Bewertung",
@@ -194,6 +285,9 @@ const messages = {
   "service.review.panelEmpty": "Noch keine Bewertungen.",
   "service.review.loadError":
     "Die Bewertungen konnten nicht geladen werden. Bitte versuche es erneut.",
+  "service.review.listUnavailable":
+    "Bewertungen konnten gerade nicht angezeigt werden. Versuche es erneut.",
+  "service.review.reviewsAria": "Bewertungen",
 
   /* ---------- Leistungsseite (Dienstleister-/Admin-Ansicht) ---------- */
   "service.sp.loading": "Details werden geladen…",
@@ -1125,7 +1219,7 @@ const messages = {
     "Deine erste Gehaltsabrechnung oder Immatrikulationsbescheinigung",
   "service.create.pricing.priceLocked":
     "Diese Leistung hat bereits eine Bestellung. Beschreibung, Bilder und Namen kannst du weiterhin ändern, Preise und die Paket- oder Kohortenstruktur sind jedoch gesperrt.",
-  "service.booking.deliveryTime": "Lieferung in {days} Tag(en)",
+  "service.booking.deliveryTime": "Lieferung in {days} Tagen",
   "service.create.media.highlighted": "Hervorgehobene Medien (zuerst sichtbar)",
   "service.create.media.firstBadge": "Zuerst",
   "service.create.media.uploadFirst": "Lade dein erstes Foto oder Video hoch",

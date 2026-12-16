@@ -102,7 +102,7 @@ const NavigationBar = () => {
     >
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[60] focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-full focus:bg-solid focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+        className="absolute left-4 top-3 z-[60] inline-flex min-h-11 -translate-y-24 items-center whitespace-nowrap rounded-full bg-solid px-4 py-2 text-sm font-medium text-white transition-transform focus:translate-y-0 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 motion-reduce:transition-none"
       >
         {t("common.skipToContent")}
       </a>

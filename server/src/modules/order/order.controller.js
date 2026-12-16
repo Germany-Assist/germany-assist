@@ -112,6 +112,19 @@ export async function getOrderAdmin(req, res, next) {
   }
 }
 
+export async function getClientOwnedServiceOrders(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, ["client"]);
+    const data = await orderService.getClientOwnedServiceOrders({
+      userId: req.auth.id,
+      serviceId: hashIdUtil.hashIdDecode(req.params.serviceId),
+    });
+    res.send({ data });
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function getClientOrderDetail(req, res, next) {
   try {
     await authUtil.checkRoleAndPermission(req.auth, ["client"]);
@@ -307,6 +320,7 @@ const orderController = {
   checkIfUserBoughtService,
   getOrdersAdmin,
   getOrderAdmin,
+  getClientOwnedServiceOrders,
   getClientOrderDetail,
   confirmClientOrder,
   getProviderOrderDetail,

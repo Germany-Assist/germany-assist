@@ -968,6 +968,42 @@
         }
       ],
       "since": "2026-12-16"
+    },
+    {
+      "id": "service-profile-guards",
+      "title": "The public service profile stays role-honest, truthful and accessible with browser guards",
+      "category": "truthfulness",
+      "severity": "error",
+      "status": "active",
+      "statement": "The public service profile renders only actions the viewer's role can perform, computes rating and totalReviews from active reviews, shows the canonical protected-payment wording, and keeps dedicated browser specs for roles/states, reviews, booking, consent/chrome and copy.",
+      "rationale": "The service profile design ADR found buyer CTAs that always failed for providers/admins, stale review aggregates contradicting the review list, and mobile/accessibility regressions; dedicated guards keep those fixes from eroding.",
+      "enforcement": {
+        "type": "automated",
+        "check": "service-profile-guards"
+      },
+      "evidence": [
+        {
+          "kind": "adr",
+          "ref": "design/design-adr-service-profile.md",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "changelog",
+          "ref": "service-profile-role-honesty-and-booking-trust",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "test",
+          "ref": "client/e2e/service-profile-roles-states.spec.js",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "test",
+          "ref": "client/e2e/service-profile-booking.spec.js",
+          "date": "2026-12-16"
+        }
+      ],
+      "since": "2026-12-16"
     }
   ]
 }

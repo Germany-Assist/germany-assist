@@ -1125,6 +1125,28 @@
       ]
     },
     {
+      "id": "change-service-profile-role-honesty-and-booking-trust",
+      "kind": "change",
+      "category": "orders",
+      "statement": "Service pages show the right actions for each viewer and explain booking trust",
+      "details": [
+        "Public service profiles now adapt to the signed-in role, show real order and review data, explain payment protection before checkout, and keep packages reachable on phones in English, German and Arabic.",
+        "Guests and clients get booking, enquiry and favourite actions; providers who own the listing see an owner bar with Back to workspace and Edit service instead of buyer buttons that failed; other providers see a…",
+        "The booking panel explains protected payments, the provider's 3-day accept-or-decline window with automatic refund, and the 14-day review window with a terms link. On phones the sticky bar shows the selected package…"
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "service-profile-guards",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "service-profile-role-honesty-and-booking-trust",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
       "id": "change-service-variant-price-clear-fix",
       "kind": "change",
       "category": "services",

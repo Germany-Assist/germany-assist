@@ -436,6 +436,12 @@
       "type": "feature",
       "hash": "dc795e075e562248",
       "baseline": true
+    },
+    "service-profile-role-honesty-and-booking-trust": {
+      "date": "2026-12-16",
+      "type": "improvement",
+      "hash": "24ed4862e1778bf9",
+      "baseline": false
     }
   },
   "adrs": {

@@ -14,8 +14,8 @@
 
 ## Summary
 
-- Active standards: **31** (27 automated, 4 manual)
-- Captured lessons: **69** (0 awaiting triage)
+- Active standards: **32** (28 automated, 4 manual)
+- Captured lessons: **70** (0 awaiting triage)
 - Session notes: **87**
 
 ## Active standards
@@ -155,6 +155,14 @@
 - **Enforced by:** manual review — Compare new copy against backend behavior and PRODUCT.md; reject any claim the code does not enforce and remove actions the role cannot perform.
 - **Why:** Truthfulness is binding across PRODUCT.md, the design ADRs and repeated owner corrections; automated checks only cover the guest/provider copy surfaces, so reviewers must apply this broader rule to every change.
 - **Evidence:** changelog:guest-homepage-hardening 2026-12-16, adr:design/design-adr-guest-homepage.md 2026-12-16
+
+#### `service-profile-guards` — The public service profile stays role-honest, truthful and accessible with browser guards
+
+- **Statement:** The public service profile renders only actions the viewer's role can perform, computes rating and totalReviews from active reviews, shows the canonical protected-payment wording, and keeps dedicated browser specs for roles/states, reviews, booking, consent/chrome and copy.
+- **Severity:** error
+- **Enforced by:** automated check `service-profile-guards`
+- **Why:** The service profile design ADR found buyer CTAs that always failed for providers/admins, stale review aggregates contradicting the review list, and mobile/accessibility regressions; dedicated guards keep those fixes from eroding.
+- **Evidence:** adr:design/design-adr-service-profile.md 2026-12-16, changelog:service-profile-role-honesty-and-booking-trust 2026-12-16, test:client/e2e/service-profile-roles-states.spec.js 2026-12-16, test:client/e2e/service-profile-booking.spec.js 2026-12-16
 
 ### accessibility
 
@@ -507,6 +515,10 @@
   - Completing an order now sends the client an in-app notification and email with a direct link to the service review section. Reviews are limited to clients whose order for that service was completed, cancelled, or…
   - When an order is completed, the client receives a review notification and email that link straight to the service page review section.
   - The notification opens the review section automatically and shows the leave-a-review prompt when the client is eligible.
+- [linked] → `service-profile-guards` **change-service-profile-role-honesty-and-booking-trust** — Service pages show the right actions for each viewer and explain booking trust
+  - Public service profiles now adapt to the signed-in role, show real order and review data, explain payment protection before checkout, and keep packages reachable on phones in English, German and Arabic.
+  - Guests and clients get booking, enquiry and favourite actions; providers who own the listing see an owner bar with Back to workspace and Edit service instead of buyer buttons that failed; other providers see a…
+  - The booking panel explains protected payments, the provider's 3-day accept-or-decline window with automatic refund, and the 14-day review window with a terms link. On phones the sticky bar shows the selected package…
 
 ### events
 
@@ -704,7 +716,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 60
+- Changelog entries indexed: 61
 - Local ADRs indexed: 9
-- Lessons: 69
+- Lessons: 70
 - Session notes: 87

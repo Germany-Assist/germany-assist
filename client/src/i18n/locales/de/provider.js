@@ -1516,7 +1516,7 @@ const messages = {
     "Das Seitenpanel listet jedes Paket oder jede Kohorte mit der Einschreibungszahl. Kursangebote zeigen zusätzlich aktuelle und frühere Timelines und lassen dich eine Timeline erstellen sowie einen Timeline-Arbeitsbereich oder ein neues Update öffnen.",
   "provider.docs.serviceConsole.s4Title": "Die Angebotsaktionen nutzen.",
   "provider.docs.serviceConsole.s4Text":
-    "Bearbeiten aktualisiert das Angebot, Teilen kopiert den öffentlichen Link, Zur Prüfung einreichen schickt Entwürfe oder abgelehnte Angebote zur Prüfung, und das Inhaberkonto kann ein freigegebenes Angebot pausieren oder fortsetzen. Öffentliche Seite öffnet die Live-Seite, wenn sie online ist.",
+    "Bearbeiten aktualisiert das Angebot, Teilen kopiert den öffentlichen Link, Zur Prüfung einreichen schickt Entwürfe oder abgelehnte Angebote zur Prüfung, und das Inhaberkonto kann ein freigegebenes Angebot pausieren oder fortsetzen. Öffentliche Seite öffnet die Live-Seite, wenn sie online ist. Solange du als Anbieter angemeldet bist, zeigt diese Seite eine Anbieterleiste mit Zurück zur Verwaltung und, wenn dein Konto das Angebot bearbeiten darf, Angebot bearbeiten statt Aktionen für Kunden wie Buchen, Anfragen und Favoriten.",
   "provider.docs.serviceConsole.note":
     "Pausierte oder archivierte Angebote sind für Kunden nicht sichtbar; archivierte Angebote sind im Editor schreibgeschützt.",
 

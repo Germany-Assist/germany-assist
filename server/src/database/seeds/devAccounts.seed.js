@@ -6,6 +6,7 @@ import crypto from "crypto";
 import { Op } from "sequelize";
 import { roleTemplates } from "../templates.js";
 import { NODE_ENV } from "../../configs/serverConfig.js";
+import { recomputeServiceReviewAggregates } from "../../modules/service/service.services.js";
 
 /**
  * Deterministic development accounts and the data linked to them.
@@ -263,7 +264,18 @@ function message(senderId, body, minutes, options = {}) {
  * rejected and archived services. Timeline services get several cohorts so
  * the dashboards show real scheduling data.
  * ---------------------------------------------------------------------- */
-async function ensureService({ providerUser, provider, subcategories, def, index }) {
+function pickSubcategory(subcategories, subcategoriesByTitle, def, index) {
+  const named = def.subcategoryTitle
+    ? subcategoriesByTitle.get(def.subcategoryTitle)
+    : null;
+  if (named) return named;
+  if (!subcategories.length) {
+    throw new Error("Subcategories must be seeded before demo services.");
+  }
+  return subcategories[index % subcategories.length];
+}
+
+async function ensureService({ providerUser, provider, subcategory, def, index }) {
   const [service] = await db.Service.findOrCreate({
     where: { title: def.title, userId: providerUser.id },
     defaults: {
@@ -271,31 +283,31 @@ async function ensureService({ providerUser, provider, subcategories, def, index
       description: def.description,
       userId: providerUser.id,
       serviceProviderId: provider.id,
-      subcategoryId:
-        subcategories[index % subcategories.length]?.id ?? subcategories[0].id,
+      subcategoryId: subcategory.id,
       views: 40 + index * 9,
-      rating: def.rating ?? 4.5,
-      totalReviews: def.totalReviews ?? 3,
+      // Aggregates are derived from the seeded Review rows at the end of the
+      // seed instead of advertising invented ratings.
+      rating: 0,
+      totalReviews: 0,
       status: def.status ?? "approved",
       type: def.type ?? "oneTime",
       deliveryMode: def.deliveryMode ?? "online",
     },
   });
 
-  // Keep demo services in their intended state on every run.
+  // Keep demo services in their intended state on every run. rating and
+  // totalReviews are intentionally not written here; they are recomputed from
+  // active Review rows after reviews are seeded.
   await service.update({
     description: def.description,
     serviceProviderId: provider.id,
-    subcategoryId:
-      subcategories[index % subcategories.length]?.id ?? subcategories[0].id,
+    subcategoryId: subcategory.id,
     status: def.status ?? "approved",
     type: def.type ?? "oneTime",
     deliveryMode: def.deliveryMode ?? "online",
     isPaused: Boolean(def.isPaused),
     rejectionReason: def.rejectionReason || null,
     views: 40 + index * 9,
-    rating: def.rating ?? 4.5,
-    totalReviews: def.totalReviews ?? 3,
   });
 
   // Pricing tiers (variants)
@@ -626,55 +638,55 @@ export default async function seedDevAccounts() {
   }
 
   const subcategories = await db.Subcategory.findAll({
+    attributes: ["id", "title", "label", "categoryId"],
+    include: [{ model: db.Category, attributes: ["id", "title", "label"] }],
     order: [["id", "ASC"]],
-    limit: 6,
   });
+  const subcategoriesByTitle = new Map(
+    subcategories.map((subcategory) => [subcategory.title, subcategory]),
+  );
 
   // ---------------------------------------------------------------- services
   const mainServiceDefs = [
     {
       title: "Visa Application Assistance",
+      subcategoryTitle: "visa-file-preparation",
       description:
         "Full support preparing and submitting your German visa application, including document checklists and embassy appointment booking.",
       price: 249.0,
       type: "oneTime",
       status: "approved",
       deliveryMode: "online",
-      rating: 4.9,
-      totalReviews: 14,
     },
     {
       title: "Apartment Finding Service",
+      subcategoryTitle: "housing-search",
       description:
         "We shortlist flats, accompany you to viewings and review your rental contract before you sign.",
       price: 399.0,
       type: "oneTime",
       status: "approved",
       deliveryMode: "inPerson",
-      rating: 4.7,
-      totalReviews: 9,
     },
     {
       title: "City Registration (Anmeldung)",
+      subcategoryTitle: "anmeldung-support",
       description:
         "Guided Anmeldung appointment: documents, translation and a person who joins you at the Bürgeramt.",
       price: 89.0,
       type: "oneTime",
       status: "approved",
       deliveryMode: "hybrid",
-      rating: 4.8,
-      totalReviews: 21,
     },
     {
       title: "German Language Coaching (Monthly)",
+      subcategoryTitle: "private-lessons",
       description:
         "Four 60-minute 1:1 sessions per month with a certified tutor, tailored to your level.",
       price: 159.0,
       type: "timeline",
       status: "approved",
       deliveryMode: "online",
-      rating: 4.9,
-      totalReviews: 31,
       timelines: [
         {
           label: "Spring 2026 Cohort",
@@ -704,28 +716,27 @@ export default async function seedDevAccounts() {
     },
     {
       title: "Bank Account Setup Help",
+      subcategoryTitle: "bank-account-setup",
       description:
         "Step-by-step help opening a German bank account, including document preparation.",
       price: 49.0,
       type: "oneTime",
       status: "approved",
       deliveryMode: "online",
-      rating: 4.6,
-      totalReviews: 8,
     },
     {
       title: "Relocation All-in-One Package",
+      subcategoryTitle: "bureaucracy-support",
       description:
         "Visa, housing, registration, insurance and utilities handled as one coordinated package.",
       price: 899.0,
       type: "oneTime",
       status: "approved",
       deliveryMode: "hybrid",
-      rating: 4.9,
-      totalReviews: 6,
     },
     {
       title: "Interview Coaching Intensive",
+      subcategoryTitle: "job-interview-preparation",
       description:
         "Two intensive 90-minute sessions covering German interview culture, salary negotiation and follow-up. Currently paused while the coach is on leave.",
       price: 120.0,
@@ -733,19 +744,16 @@ export default async function seedDevAccounts() {
       status: "approved",
       isPaused: true,
       deliveryMode: "online",
-      rating: 4.5,
-      totalReviews: 4,
     },
     {
       title: "Anmeldung Group Workshop",
+      subcategoryTitle: "anmeldung-support",
       description:
         "Small-group workshop that walks you through the Anmeldung forms and books your Bürgeramt slot.",
       price: 39.0,
       type: "timeline",
       status: "approved",
       deliveryMode: "hybrid",
-      rating: 4.6,
-      totalReviews: 11,
       timelines: [
         {
           label: "January Workshop",
@@ -775,14 +783,13 @@ export default async function seedDevAccounts() {
     },
     {
       title: "German for Professionals (Cohort)",
+      subcategoryTitle: "business-german",
       description:
         "A 10-week B2 business German cohort for professionals, with weekly live classes and workplace role-plays.",
       price: 199.0,
       type: "timeline",
       status: "approved",
       deliveryMode: "online",
-      rating: 4.8,
-      totalReviews: 15,
       timelines: [
         {
           label: "B2 Evening Cohort",
@@ -812,6 +819,7 @@ export default async function seedDevAccounts() {
     },
     {
       title: "Student Visa Document Review",
+      subcategoryTitle: "student-visa-support",
       description:
         "A draft service for a 45-minute document review before you submit your student visa file. Still being edited.",
       price: 79.0,
@@ -821,6 +829,7 @@ export default async function seedDevAccounts() {
     },
     {
       title: "Health Insurance Registration",
+      subcategoryTitle: "health-insurance-registration",
       description:
         "Guided sign-up for German public health insurance, including comparison and provider switch support.",
       price: 59.0,
@@ -830,6 +839,7 @@ export default async function seedDevAccounts() {
     },
     {
       title: "Job Seeker Visa Package",
+      subcategoryTitle: "job-seeker-visa",
       description:
         "End-to-end support for the job seeker visa, including proof-of-funds guidance and embassy preparation.",
       price: 329.0,
@@ -841,6 +851,7 @@ export default async function seedDevAccounts() {
     },
     {
       title: "Airport Pickup & First Day",
+      subcategoryTitle: "bureaucracy-support",
       description:
         "A retired service that included airport pickup and a first-day orientation tour of Berlin.",
       price: 69.0,
@@ -850,6 +861,7 @@ export default async function seedDevAccounts() {
     },
     {
       title: "Scholarship Application Sprint",
+      subcategoryTitle: "daad-support",
       description:
         "A four-week sprint to prepare scholarship essays and motivation letters. Draft with two planned cohorts.",
       price: 149.0,
@@ -880,36 +892,33 @@ export default async function seedDevAccounts() {
   const careerServiceDefs = [
     {
       title: "Career Coaching Session",
+      subcategoryTitle: "career-coaching-general",
       description:
         "A 60-minute 1:1 session to map your next career step in Germany, including target roles and a 90-day plan.",
       price: 89.0,
       type: "oneTime",
       status: "approved",
       deliveryMode: "online",
-      rating: 4.7,
-      totalReviews: 12,
     },
     {
       title: "CV & LinkedIn Makeover",
+      subcategoryTitle: "cv-cover-letter",
       description:
         "We rewrite your CV and LinkedIn profile for the German market and include one tailored cover letter.",
       price: 129.0,
       type: "oneTime",
       status: "approved",
       deliveryMode: "online",
-      rating: 4.8,
-      totalReviews: 7,
     },
     {
       title: "Mock Interview Pack",
+      subcategoryTitle: "job-interview-preparation",
       description:
         "Three recorded mock interviews with written feedback and a personalised question bank.",
       price: 149.0,
       type: "timeline",
       status: "approved",
       deliveryMode: "online",
-      rating: 4.6,
-      totalReviews: 5,
       timelines: [
         {
           label: "March Interview Round",
@@ -931,6 +940,7 @@ export default async function seedDevAccounts() {
     },
     {
       title: "Job Search Strategy Session",
+      subcategoryTitle: "job-search-strategy-germany",
       description:
         "A draft workshop on targeting German employers, referrals and application tracking.",
       price: 59.0,
@@ -940,6 +950,7 @@ export default async function seedDevAccounts() {
     },
     {
       title: "Salary Negotiation Workshop",
+      subcategoryTitle: "career-coaching-general",
       description:
         "A group workshop on salary bands, negotiation scripts and the probation period in Germany.",
       price: 79.0,
@@ -966,7 +977,12 @@ export default async function seedDevAccounts() {
     const entry = await ensureService({
       providerUser,
       provider,
-      subcategories,
+      subcategory: pickSubcategory(
+        subcategories,
+        subcategoriesByTitle,
+        def,
+        i,
+      ),
       def,
       index: i,
     });
@@ -978,7 +994,12 @@ export default async function seedDevAccounts() {
     const entry = await ensureService({
       providerUser: accounts.providerTwo,
       provider: providerTwo,
-      subcategories,
+      subcategory: pickSubcategory(
+        subcategories,
+        subcategoriesByTitle,
+        def,
+        i,
+      ),
       def,
       index: i,
     });
@@ -1217,6 +1238,12 @@ export default async function seedDevAccounts() {
       rating: 5,
       body: "Registered in a single appointment — the document checklist was perfect.",
     },
+    {
+      title: "Relocation All-in-One Package",
+      client: accounts.student,
+      rating: 5,
+      body: "The combination of visa, housing and Anmeldung support made the first weeks in Berlin much easier.",
+    },
   ];
   for (const def of reviewDefs) {
     const entry = serviceByTitle.get(def.title);
@@ -1231,6 +1258,12 @@ export default async function seedDevAccounts() {
       },
     });
   }
+
+  // Derive rating/totalReviews from the active Review rows that actually exist
+  // for every demo service (0/0 when a service has no active reviews).
+  await recomputeServiceReviewAggregates(
+    createdServices.map((entry) => entry.service.id),
+  );
 
   // ---------------------------------------------------------------- disputes
   const disputeDefs = [

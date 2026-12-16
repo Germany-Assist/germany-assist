@@ -26,6 +26,7 @@ import bcryptUtil from "../../utils/bcrypt.util.js";
 import { v4 as uuidv4 } from "uuid";
 import crypto from "crypto";
 import { inferNotificationFields } from "../../utils/notification.util.js";
+import { recomputeServiceReviewAggregates } from "../../modules/service/service.services.js";
 
 // Helper function to get random element from array
 const randomElement = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -422,8 +423,9 @@ export default async function seedTestData() {
         subcategoryId: subcategory.id,
         type,
         views: randomInt(0, 500),
-        rating: parseFloat(randomFloat(3.0, 5.0).toFixed(1)),
-        totalReviews: randomInt(0, 30),
+        // Aggregates are derived from the seeded Review rows below.
+        rating: 0,
+        totalReviews: 0,
         status: Math.random() > 0.2 ? "approved" : "pending",
         deliveryMode: randomElement(["online", "hybrid", "inPerson"]),
       });
@@ -520,6 +522,9 @@ export default async function seedTestData() {
       });
     }
     await Review.bulkCreate(reviews);
+    await recomputeServiceReviewAggregates(
+      createdServices.map((service) => service.id),
+    );
     console.log(`✅ Created ${reviews.length} reviews`);
 
     // 9. Seed Posts (40-70 records)

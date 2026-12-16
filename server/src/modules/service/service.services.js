@@ -356,6 +356,92 @@ async function assertOwnedOptionIds(model, serviceId, options, label) {
     }
   }
 }
+/* ---------------- Review aggregates ---------------- */
+
+function roundReviewRating(value) {
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric) || numeric <= 0) return 0;
+  return Math.round(numeric * 100) / 100;
+}
+
+function normalizeReviewAggregate(row) {
+  const totalReviews = Number(row?.total ?? row?.totalReviews ?? 0) || 0;
+  if (totalReviews <= 0) return { rating: 0, totalReviews: 0 };
+  return {
+    rating: roundReviewRating(row?.average ?? row?.averageRating ?? 0),
+    totalReviews,
+  };
+}
+
+/**
+ * Active (non-soft-deleted) review aggregates for a single service. The Review
+ * model is paranoid, so the default scope already excludes deleted rows.
+ */
+export async function getActiveReviewSummary(serviceId, { transaction } = {}) {
+  if (!serviceId) return { rating: 0, totalReviews: 0 };
+  const row = await db.Review.findOne({
+    where: { serviceId },
+    attributes: [
+      [fn("COUNT", col("id")), "total"],
+      [fn("AVG", col("rating")), "average"],
+    ],
+    raw: true,
+    ...(transaction ? { transaction } : {}),
+  });
+  return normalizeReviewAggregate(row);
+}
+
+/**
+ * Recompute the denormalised services.rating / services.total_reviews columns
+ * from active Review rows for the given services. Services without active
+ * reviews are reset to 0/0 so seeded and stale data cannot contradict the
+ * review list. Idempotent.
+ */
+export async function recomputeServiceReviewAggregates(
+  serviceIds = [],
+  { transaction } = {},
+) {
+  const ids = [
+    ...new Set(
+      (Array.isArray(serviceIds) ? serviceIds : [serviceIds])
+        .map((id) => Number(id))
+        .filter((id) => Number.isInteger(id) && id > 0),
+    ),
+  ];
+  if (ids.length === 0) return [];
+
+  const rows = await db.Review.findAll({
+    where: { serviceId: { [Op.in]: ids } },
+    attributes: [
+      "serviceId",
+      [fn("COUNT", col("id")), "total"],
+      [fn("AVG", col("rating")), "average"],
+    ],
+    group: ["serviceId"],
+    raw: true,
+    ...(transaction ? { transaction } : {}),
+  });
+
+  const summaries = new Map(
+    ids.map((id) => [id, { rating: 0, totalReviews: 0 }]),
+  );
+  for (const row of rows) {
+    const id = Number(row.serviceId);
+    if (summaries.has(id)) summaries.set(id, normalizeReviewAggregate(row));
+  }
+
+  const updated = [];
+  for (const id of ids) {
+    const summary = summaries.get(id);
+    await db.Service.update(
+      { rating: summary.rating, totalReviews: summary.totalReviews },
+      { where: { id }, ...(transaction ? { transaction } : {}) },
+    );
+    updated.push({ serviceId: id, ...summary });
+  }
+  return updated;
+}
+
 /* ---------------- Main Services ---------------- */
 
 const LIVE_ORDER_STATUSES = [
@@ -771,8 +857,13 @@ async function getServiceByIdPublic(id) {
   });
 
   if (!service) throw new AppError(404, "Service not found");
-  await service.increment("views");
   const data = service.toJSON();
+  const reviewSummary = await getActiveReviewSummary(service.id ?? data.id);
+  await service.increment("views");
+  // The public profile must never show stale denormalised columns that
+  // contradict the active review list (0/0 when there are no active reviews).
+  data.rating = reviewSummary.rating;
+  data.totalReviews = reviewSummary.totalReviews;
   if (data.ServiceProvider?.id) {
     // Active quality badges are part of the public provider card on the
     // service page, alongside the identity "Verified" flag.
@@ -1417,6 +1508,14 @@ async function updateServiceRating(
   } = {},
   t,
 ) {
+  if (
+    !isDelete &&
+    (!Number.isInteger(Number(newRating)) ||
+      Number(newRating) < 1 ||
+      Number(newRating) > 5)
+  ) {
+    throw new AppError(400, "invalid rating");
+  }
   const service = await serviceRepository.findByPk(serviceId);
   if (!service) throw new AppError(404, "service not found");
 
