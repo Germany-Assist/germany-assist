@@ -52,9 +52,9 @@ const FormInput = ({
     <div className="w-full">
       <label
         htmlFor={inputId}
-        className="mb-1.5 block text-sm font-medium text-ink-800"
+        className="mb-1.5 block text-[13px] font-medium text-ink-800"
       >
-        {label} {required && <span className="text-red-600">*</span>}
+        {label} {required && <span className="text-red-700">*</span>}
       </label>
 
       {type === "tel" ? (
@@ -72,7 +72,7 @@ const FormInput = ({
             inputMode: "tel",
             // UA form-control backgrounds do not follow our tokens.
             className:
-              "PhoneInputInput bg-transparent text-ink-900 outline-none placeholder:text-ink-400",
+              "PhoneInputInput bg-transparent text-ink-900 outline-none placeholder:text-ink-500",
           }}
           className={`phone-input-container ${inputBaseStyle} ${
             error
@@ -99,7 +99,7 @@ const FormInput = ({
       )}
 
       {hint && !error && (
-        <p id={hintId} className="ml-0.5 mt-1.5 text-xs text-ink-500">
+        <p id={hintId} className="ms-0.5 mt-1.5 text-xs text-ink-600">
           {hint}
         </p>
       )}
@@ -107,7 +107,7 @@ const FormInput = ({
         <p
           id={errorId}
           role="alert"
-          className="ml-0.5 mt-1.5 text-xs text-red-600"
+          className="ms-0.5 mt-1.5 text-xs text-red-700"
         >
           {error}
         </p>

@@ -2,6 +2,109 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "signup-journey-role-first-verification-truthful",
+      "date": "2026-12-16",
+      "type": "feature",
+      "title": "Sign-up is now one role chooser, account details and email verification",
+      "summary": "Clients, freelancers and companies choose their role once, create their account, verify their email and continue straight to onboarding or the dashboard with no interview, document upload or second sign-in.",
+      "highlights": [
+        "/signup is a single role chooser with three cards (Client, Freelancer, Company or organisation) that lead straight to the matching account form; legacy /signup/individual and /signup/provider?subRole= links still reach the same steps.",
+        "Account creation takes one screen and one Create my account action: the interview, Almost there interstitial, profile/documents step and confirm-password field are gone, while phone, nationality and country stay in one labelled About you group.",
+        "Email verification accepts a pasted verification link or the 32-character code, explains disabled states and resend cooldown, offers wrong-email recovery, and the verification email now uses brand green styling with a readable code and 24-hour expiry.",
+        "Because signup already opens a session, verifying continues directly to /onboarding for clients or /dashboard for freelancers and companies without a second sign-in; profile, identity and company publish documents remain in the dashboard setup card and Verification Centre, with company publish requirements stated upfront.",
+        "Non-sensitive account fields survive refresh and browser Back in session-only storage; role changes keep shared name and email details, passwords are never stored and warn before leaving, and password requirements are visible before typing.",
+        "Signup progress and accessibility were rebuilt: one serif heading per step, a persistent mobile progress bar replaces the floating button, the mobile drawer traps focus, closes on Escape and stays hidden in Arabic RTL at 320px, targets meet 44px and text the 11px floor, role-specific trust copy removes escrow and ranking claims, and the Google button is honestly labelled Autofill with Google with a safe unavailable state.",
+        "Name validation accepts Arabic, German and Polish names consistently in the signup UI, API validators and database models; the provider guide Getting started step documents the new verification flow in English, German and Arabic."
+      ],
+      "where": [
+        {
+          "label": "Sign up",
+          "to": "/signup"
+        },
+        {
+          "label": "Client sign up",
+          "to": "/signup/client"
+        },
+        {
+          "label": "Freelancer sign up",
+          "to": "/signup/freelancer"
+        },
+        {
+          "label": "Company sign up",
+          "to": "/signup/company"
+        },
+        {
+          "label": "Client onboarding",
+          "to": "/onboarding"
+        },
+        {
+          "label": "Provider dashboard",
+          "to": "/dashboard"
+        },
+        {
+          "label": "Verification Centre",
+          "to": "/dashboard/verification"
+        },
+        {
+          "label": "Provider guide",
+          "to": "/dashboard/guide"
+        }
+      ],
+      "actors": [
+        "guest",
+        "client",
+        "service_provider_root"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Signup role page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/auth/pages/SignupRolePage.jsx"
+        },
+        {
+          "label": "Role chooser",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/auth/components/SignupRoleChooser.jsx"
+        },
+        {
+          "label": "Account step",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/auth/components/BasicInfoForm.jsx"
+        },
+        {
+          "label": "Email verification step",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/auth/components/EmailVerification.jsx"
+        },
+        {
+          "label": "Signup shell and progress",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/auth/components/SignupLayout.jsx"
+        },
+        {
+          "label": "Signup draft storage",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/auth/utils/signupDraft.js"
+        },
+        {
+          "label": "Auth session adoption",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/contexts/AuthContext.jsx"
+        },
+        {
+          "label": "Signup validation parity",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/user/user.validators.js"
+        },
+        {
+          "label": "Verification email template",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/services/email/templates/verificationEmailTemplate.js"
+        },
+        {
+          "label": "Signup browser coverage",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/e2e/signup.spec.js"
+        }
+      ]
+    },
+    {
       "id": "light-mode-sage-surfaces-instrument-type",
       "date": "2026-12-16",
       "type": "improvement",
@@ -218,12 +321,12 @@
       ],
       "sourceLinks": [
         {
-          "label": "Provider sign-up page",
-          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/auth/pages/ProviderSignupPage.jsx"
+          "label": "Sign-up role page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/auth/pages/SignupRolePage.jsx"
         },
         {
-          "label": "Public profile sign-up step",
-          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/auth/components/AdditionalInfo.jsx"
+          "label": "Account step",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/auth/components/BasicInfoForm.jsx"
         },
         {
           "label": "Sign-up progress shell",

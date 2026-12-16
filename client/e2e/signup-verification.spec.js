@@ -25,17 +25,16 @@ async function fillBasicInfo(page, { email, companyName } = {}) {
   await page.getByLabel(/^last name/i).fill("Freelance");
   await chooseCountry(page, /^nationality/i, "Germany");
   await chooseCountry(page, /^country of residence/i, "Germany");
-  await page.getByLabel(/^email address/i).fill(email);
+  await page.getByLabel(/^email/i).fill(email);
   await page
     .getByRole("textbox", { name: /^phone number/i })
     .fill("+4915112345678");
 
   if (companyName) {
-    await page.getByLabel(/^company name/i).fill(companyName);
+    await page.getByLabel(/^registered company name/i).fill(companyName);
   }
 
   await page.getByLabel(/^password/i).fill("Frida@2026");
-  await page.getByLabel(/^confirm password/i).fill("Frida@2026");
   const checkbox = page.getByRole("checkbox");
   if (!(await checkbox.isChecked())) {
     await page
@@ -43,189 +42,163 @@ async function fillBasicInfo(page, { email, companyName } = {}) {
       .click({ position: { x: 20, y: 20 } });
   }
   await expect(checkbox).toBeChecked();
-
-  await page.getByRole("button", { name: /^continue$/i }).click();
 }
 
 const FORBIDDEN_SIGNUP_FIELDS =
-  /name="(idDocument|proofOfResidence|businessRegistration|categories|categoryFiles|categoryEntries)"/;
+  /name="(idDocument|proofOfResidence|businessRegistration|categories|categoryFiles|categoryEntries|confirmPassword|about)"/;
 
 const FORBIDDEN_BODY_TERMS = /escrow|treuhand|الضمان/i;
 
 test.describe("provider signup", () => {
-  test("freelancer signs up in three steps without document or category intake", async ({
+  test("freelancer signs up, verifies their email and continues to the dashboard", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const signupLog = [];
     const verifyLog = [];
-    await installApiMocks(page, { role: "guest", signupLog, verifyLog });
+    await installApiMocks(page, { role: "provider", signupLog, verifyLog });
     await page.goto("/signup/provider?subRole=freelancer");
 
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(
-      page.getByRole("heading", { level: 1, name: /freelancer account/i }),
+      page.getByRole("heading", { level: 1, name: /create your freelancer account/i }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/signing up as freelancer/i),
     ).toBeVisible();
 
     const sidebar = page.locator("#signup-progress");
     await expect(sidebar).toContainText("Account details");
-    await expect(sidebar).toContainText("Public profile");
     await expect(sidebar).toContainText("Verify email");
-    await expect(sidebar).toContainText("Payment protected until delivery is confirmed");
-    await expect(sidebar).toContainText("Manual review of verification documents");
-    await expect(sidebar).toContainText("Free to create a provider account");
-    await expect(sidebar).not.toContainText(/verified providers only/i);
+    await expect(sidebar).toContainText("Finish profile");
+    await expect(sidebar).toContainText(
+      "20% platform fee when an order is released",
+    );
+    await expect(sidebar).toContainText("Manual review of credentials");
+    await expect(sidebar).toContainText("Manage services from your dashboard");
+    await expect(sidebar.locator('[aria-current="step"]')).toContainText(
+      "Account details",
+    );
     await expectBannedCopyAbsent(page);
     expect(await page.locator("body").innerText()).not.toMatch(
       FORBIDDEN_BODY_TERMS,
     );
+    await expect(page.getByLabel(/confirm password/i)).toHaveCount(0);
+    await expect(page.locator('input[type="file"]')).toHaveCount(0);
+    await expect(page.getByText(/almost there/i)).toHaveCount(0);
 
     await fillBasicInfo(page, { email: "frida@example.com" });
-
-    await expect(page.getByText(/almost there/i)).toHaveCount(0);
-    await expect(
-      page.getByRole("heading", { level: 1, name: /your public profile/i }),
-    ).toBeVisible();
-    await expect(page.locator("h1")).toHaveCount(1);
-    await expect(
-      page.getByText(/identity and category documents are uploaded later in verification centre/i),
-    ).toBeVisible();
-    await expect(page.getByText(/10–600 characters/i).first()).toBeVisible();
-    await expect(page.locator('input[type="file"][accept*="pdf"]')).toHaveCount(0);
-    await expect(page.getByText("Your category")).toHaveCount(0);
-    await expect(page.getByText("Passport or national ID")).toHaveCount(0);
-    await expect(page.getByText("Business registration")).toHaveCount(0);
-    await expect(page.locator("h1")).toHaveCount(1);
-    await expectBannedCopyAbsent(page);
-
     await page
-      .getByLabel(/^about$/i)
-      .fill(
-        "Certified relocation coach supporting international professionals in Berlin.",
-      );
-    await page
-      .getByRole("button", { name: /create account with these details/i })
+      .getByRole("button", { name: /^create my account$/i })
       .click();
 
     await expect(
-      page.getByRole("heading", { level: 1, name: /verify your email/i }),
+      page.getByRole("heading", { level: 1, name: /check your email/i }),
     ).toBeVisible();
     await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page).toHaveURL(
+      /\/signup\/provider\?subRole=freelancer&step=verify/,
+    );
     expect(signupLog).toHaveLength(1);
     expect(signupLog[0].path).toBe("/serviceProvider/freelancer/signup");
     expect(signupLog[0].raw).toContain("frida@example.com");
-    expect(signupLog[0].raw).toContain(
-      "Certified relocation coach supporting international professionals in Berlin.",
-    );
+    expect(signupLog[0].raw).toContain("role");
     expect(signupLog[0].raw).not.toMatch(FORBIDDEN_SIGNUP_FIELDS);
+    expect(signupLog[0].raw).not.toMatch(/name="about"/);
 
-    await expect(page.getByText("Account created successfully")).toBeVisible();
-    await expect(page.getByText("Email verification pending")).toBeVisible();
-    await expect(page.getByText("Next: sign in to finish setup")).toBeVisible();
+    const verifySteps = page.locator("ol", {
+      hasText: "Email verification pending",
+    });
+    await expect(verifySteps).toContainText("Account created");
+    await expect(verifySteps).toContainText("Email verification pending");
+    await expect(verifySteps).toContainText("Finish your profile");
     await expect(page.getByRole("button", { name: /resend code in/i })).toBeDisabled();
+    await expect(page.locator("#signup-progress [aria-current='step']")).toContainText(
+      "Verify email",
+    );
     await expectBannedCopyAbsent(page);
 
     await page
-      .getByLabel(/verification code/i)
+      .getByLabel(/verification link or code/i)
       .fill("0123456789abcdef0123456789abcdef");
-    await page.getByRole("button", { name: /verify and activate/i }).click();
+    await page.getByRole("button", { name: /^verify email$/i }).click();
 
-    await expect(page).toHaveURL(
-      /\/signin\?next=%2Fdashboard&email=frida%40example\.com&verified=1/,
-    );
+    await expect(page).toHaveURL(/\/dashboard$/);
     expect(verifyLog).toEqual([
       {
         token: "0123456789abcdef0123456789abcdef",
         email: "frida@example.com",
       },
     ]);
+    expect(await page.evaluate(() => sessionStorage.getItem("ga:signup-draft:v1"))).toBeNull();
   });
 
-  test("freelancer can create the account without profile details", async ({
+  test("company signup requires the company name and asks for no documents", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const signupLog = [];
-    await installApiMocks(page, { role: "guest", signupLog });
-    await page.goto("/signup/provider?subRole=freelancer");
-    await fillBasicInfo(page, { email: "skip@example.com" });
-
-    await expect(
-      page.getByRole("heading", { level: 1, name: /your public profile/i }),
-    ).toBeVisible();
-    await page
-      .getByRole("button", { name: /create account without profile details/i })
-      .click();
-
-    await expect(
-      page.getByRole("heading", { level: 1, name: /verify your email/i }),
-    ).toBeVisible();
-    expect(signupLog).toHaveLength(1);
-    expect(signupLog[0].path).toBe("/serviceProvider/freelancer/signup");
-    expect(signupLog[0].raw).toContain("skip@example.com");
-    expect(signupLog[0].raw).not.toContain('name="about"');
-    expect(signupLog[0].raw).not.toMatch(FORBIDDEN_SIGNUP_FIELDS);
-  });
-
-  test("company signup requires the company name and skips business registration upload", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    const signupLog = [];
-    await installApiMocks(page, { role: "guest", signupLog });
+    await installApiMocks(page, { role: "provider", signupLog });
     await page.goto("/signup/provider?subRole=company");
 
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: /company \/ organization account/i,
+        name: /create your company account/i,
       }),
     ).toBeVisible();
     await expect(page.locator("h1")).toHaveCount(1);
+    await expect(
+      page.getByText(/upload your business registration/i),
+    ).toBeVisible();
+    await expect(page.locator("#signup-progress")).toContainText(
+      "Business registration required to publish",
+    );
+    await expect(page.getByText("Organization")).toHaveCount(0);
 
-    // Company name is validated inline before advancing.
+    // Company name is validated inline before submitting.
     await page.getByLabel(/^first name/i).fill("Frau");
     await page.getByLabel(/^last name/i).fill("Firma");
     await chooseCountry(page, /^nationality/i, "Germany");
     await chooseCountry(page, /^country of residence/i, "Germany");
-    await page.getByLabel(/^email address/i).fill("company@example.com");
+    await page.getByLabel(/^email/i).fill("company@example.com");
     await page
       .getByRole("textbox", { name: /^phone number/i })
       .fill("+4915112345678");
     await page.getByLabel(/^password/i).fill("Frida@2026");
-    await page.getByLabel(/^confirm password/i).fill("Frida@2026");
     await page
       .locator('label:has(input[type="checkbox"])')
       .click({ position: { x: 20, y: 20 } });
-    await page.getByRole("button", { name: /^continue$/i }).click();
+    await page
+      .getByRole("button", { name: /^create my account$/i })
+      .click();
     await expect(page.getByText(/company name is required/i)).toBeVisible();
     await expect(
-      page.getByRole("heading", { level: 1, name: /company \/ organization account/i }),
+      page.getByRole("heading", {
+        level: 1,
+        name: /create your company account/i,
+      }),
     ).toBeVisible();
 
     await fillBasicInfo(page, {
       email: "company@example.com",
       companyName: "Example GmbH",
     });
-
-    await expect(
-      page.getByRole("heading", { level: 1, name: /your public profile/i }),
-    ).toBeVisible();
-    await expect(page.getByText("Business registration")).toHaveCount(0);
     await expect(page.locator('input[type="file"][accept*="pdf"]')).toHaveCount(0);
     await expectBannedCopyAbsent(page);
     await page
-      .getByRole("button", { name: /create account without profile details/i })
+      .getByRole("button", { name: /^create my account$/i })
       .click();
 
     await expect(
-      page.getByRole("heading", { level: 1, name: /verify your email/i }),
+      page.getByRole("heading", { level: 1, name: /check your email/i }),
     ).toBeVisible();
     expect(signupLog).toHaveLength(1);
     expect(signupLog[0].path).toBe("/serviceProvider/company/signup");
     expect(signupLog[0].raw).toContain("Example GmbH");
     expect(signupLog[0].raw).toContain("company@example.com");
     expect(signupLog[0].raw).not.toMatch(FORBIDDEN_SIGNUP_FIELDS);
+    await expect(page.locator('input[type="file"]')).toHaveCount(0);
   });
 
   test("signup errors stay inline and verification errors are localized", async ({
@@ -233,43 +206,46 @@ test.describe("provider signup", () => {
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await installApiMocks(page, {
-      role: "guest",
+      role: "provider",
       signupError: "Account could not be created",
       signupErrorStatus: 500,
     });
-    await page.goto("/signup/provider?subRole=freelancer");
+    await page.goto("/signup/freelancer");
     await fillBasicInfo(page, { email: "error@example.com" });
     await page
-      .getByRole("button", { name: /create account without profile details/i })
+      .getByRole("button", { name: /^create my account$/i })
       .click();
 
-    await expect(page.getByRole("alert")).toBeVisible();
     await expect(page.getByRole("alert")).toContainText(/could not be created/i);
     await expect(
-      page.getByRole("heading", { level: 1, name: /your public profile/i }),
+      page.getByRole("heading", {
+        level: 1,
+        name: /create your freelancer account/i,
+      }),
     ).toBeVisible();
+    await expect(page).toHaveURL(/\/signup\/freelancer$/);
 
     await installApiMocks(page, {
-      role: "guest",
+      role: "provider",
       verifyError: "Invalid token",
       verifyErrorStatus: 400,
     });
-    await page.goto("/signup/provider?subRole=freelancer");
+    await page.goto("/signup/freelancer");
     await fillBasicInfo(page, { email: "verify@example.com" });
     await page
-      .getByRole("button", { name: /create account without profile details/i })
+      .getByRole("button", { name: /^create my account$/i })
       .click();
     await page
-      .getByLabel(/verification code/i)
+      .getByLabel(/verification link or code/i)
       .fill("ffffffffffffffffffffffffffffffff");
-    await page.getByRole("button", { name: /verify and activate/i }).click();
+    await page.getByRole("button", { name: /^verify email$/i }).click();
     await expect(page.getByRole("alert")).toContainText(
       /invalid verification code/i,
     );
-    await expect(page).toHaveURL(/\/signup\/provider\?subRole=freelancer/);
+    await expect(page).toHaveURL(/\/signup\/freelancer\?step=verify/);
   });
 
-  test("quick questions route to the correct provider signup path", async ({
+  test("role chooser links straight to each role's account step", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -277,44 +253,60 @@ test.describe("provider signup", () => {
     await page.goto("/signup");
 
     await expect(page.locator("h1")).toHaveCount(1);
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: /how will you use germany assist/i,
+      }),
+    ).toBeVisible();
+    await expect(page.getByRole("link", { name: /^client/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /^freelancer/i })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /^company or organisation/i }),
+    ).toBeVisible();
     await expectReadableText(page);
     await expectBannedCopyAbsent(page);
-    await page
-      .getByRole("button", { name: /i offer services for people seeking/i })
-      .click();
-    await expect(page.locator("h1")).toHaveCount(1);
-    await page.getByRole("button", { name: /independent freelancer/i }).click();
-    await expect(
-      page.getByRole("heading", { level: 1, name: /perfect match found/i }),
-    ).toBeVisible();
-    await page.getByRole("button", { name: /yes, create my account/i }).click();
+    await expect(page.getByText(/perfect match found/i)).toHaveCount(0);
+    await expect(page.getByText(/yes, create my account/i)).toHaveCount(0);
 
-    await expect(page).toHaveURL(/\/signup\/provider\?subRole=freelancer/);
+    await page.getByRole("link", { name: /^freelancer/i }).click();
+    await expect(page).toHaveURL(/\/signup\/freelancer$/);
     await expect(
-      page.getByRole("heading", { level: 1, name: /freelancer account/i }),
+      page.getByRole("heading", {
+        level: 1,
+        name: /create your freelancer account/i,
+      }),
     ).toBeVisible();
+    await expect(page.getByText(/signing up as freelancer/i)).toBeVisible();
+    await expect(page.getByRole("link", { name: /change role/i })).toHaveAttribute(
+      "href",
+      "/signup",
+    );
   });
 
-  test("individual signup path still works with its optional ID step", async ({
+  test("client signup path creates the account first and has no document step", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await installApiMocks(page, { role: "guest" });
-    await page.route("**/api/user/", async (route) => {
-      if (route.request().method() !== "POST") return route.fallback();
-      return json(route, { success: true }, 201);
-    });
+    const signupLog = [];
+    await installApiMocks(page, { role: "client", signupLog });
     await page.goto("/signup/individual");
+    await expect(
+      page.getByRole("heading", { level: 1, name: /create your client account/i }),
+    ).toBeVisible();
+    await expect(page.getByText(/independent professional/i)).toHaveCount(0);
     await fillBasicInfo(page, { email: "individual@example.com" });
-    await page.getByRole("button", { name: /yes, add details/i }).click();
+    await page
+      .getByRole("button", { name: /^create my account$/i })
+      .click();
     await expect(
-      page.getByRole("heading", { level: 1, name: /profile setup/i }),
+      page.getByRole("heading", { level: 1, name: /check your email/i }),
     ).toBeVisible();
-    await expect(page.getByText("Passport or national ID")).toBeVisible();
-    await page.getByRole("button", { name: /submit & continue/i }).click();
-    await expect(
-      page.getByRole("heading", { level: 1, name: /verify your email/i }),
-    ).toBeVisible();
+    await expect(page.getByText("Passport or national ID")).toHaveCount(0);
+    await expect(page.locator('input[type="file"]')).toHaveCount(0);
+    expect(signupLog).toHaveLength(1);
+    expect(signupLog[0].path).toBe("/user/");
+    expect(signupLog[0].raw).not.toMatch(FORBIDDEN_SIGNUP_FIELDS);
   });
 });
 
@@ -336,6 +328,9 @@ test("mobile signup progress drawer is inert when closed, traps focus and restor
   expect(box.width).toBeGreaterThanOrEqual(43.5);
   expect(box.height).toBeGreaterThanOrEqual(43.5);
   await expect(page.getByText(/step 1 of 3: account details/i)).toBeVisible();
+  expect(await aside.evaluate((el) => getComputedStyle(el).visibility)).toBe(
+    "hidden",
+  );
 
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
@@ -357,7 +352,9 @@ test("mobile signup progress drawer is inert when closed, traps focus and restor
   await expect(toggle).toBeFocused();
 
   await toggle.click();
-  await page.locator("button.fixed.inset-0").click();
+  // Click the dimmed area outside the 280px drawer so the drawer does not
+  // intercept the pointer event.
+  await page.locator("button.fixed.inset-0").click({ position: { x: 370, y: 24 } });
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(toggle).toBeFocused();
 });
@@ -366,7 +363,7 @@ test("provider signup steps meet the readable text and target floor", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await installApiMocks(page, { role: "guest" });
+  await installApiMocks(page, { role: "provider" });
 
   await page.goto("/signup");
   await expectOneH1(page);
@@ -379,18 +376,11 @@ test("provider signup steps meet the readable text and target floor", async ({
   await expectTargetFloor(page);
 
   await fillBasicInfo(page, { email: "floor@example.com" });
-  await expect(
-    page.getByRole("heading", { level: 1, name: /your public profile/i }),
-  ).toBeVisible();
-  await expectOneH1(page);
-  await expectReadableText(page);
-  await expectTargetFloor(page);
-
   await page
-    .getByRole("button", { name: /create account without profile details/i })
+    .getByRole("button", { name: /^create my account$/i })
     .click();
   await expect(
-    page.getByRole("heading", { level: 1, name: /verify your email/i }),
+    page.getByRole("heading", { level: 1, name: /check your email/i }),
   ).toBeVisible();
   await expectOneH1(page);
   await expectReadableText(page);
@@ -410,9 +400,12 @@ for (const code of ["en", "de", "ar"]) {
 
     for (const path of [
       "/signup",
+      "/signup/client",
+      "/signup/individual",
+      "/signup/freelancer",
+      "/signup/company",
       "/signup/provider?subRole=freelancer",
       "/signup/provider?subRole=company",
-      "/signup/individual",
     ]) {
       await page.goto(path);
       await expect(page.locator("html")).toHaveAttribute("lang", code);

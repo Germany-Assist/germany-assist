@@ -11,7 +11,8 @@ import { NODE_ENV } from "./serverConfig.js";
  * - HSTS is owned by nginx in staging/production; Helmet must not emit a second
  *   policy. `upgrade-insecure-requests` is enabled only for the HTTPS
  *   deployments so local dev/test over plain HTTP keeps working.
- * - Stripe, Google OAuth/Identity and Google Fonts hosts stay allowed.
+ * - Stripe, Google OAuth/Identity (including the Google Identity Services
+ *   stylesheet) and Google Fonts hosts stay allowed.
  */
 export const COOP_POLICY = "same-origin-allow-popups";
 
@@ -29,7 +30,12 @@ export function buildHelmetOptions(env = NODE_ENV) {
         objectSrc: ["'none'"],
         formAction: ["'self'"],
         frameAncestors: ["'self'"],
-        styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+        styleSrc: [
+          "'self'",
+          "'unsafe-inline'",
+          "https://fonts.googleapis.com",
+          "https://accounts.google.com",
+        ],
         fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
         scriptSrc: [
           "'self'",

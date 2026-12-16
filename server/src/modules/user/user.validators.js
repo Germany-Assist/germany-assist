@@ -1,28 +1,28 @@
 import { body } from "express-validator";
 
-const firstNameChain = () =>
-  body("firstName")
+// Keep in sync with client/src/features/auth/utils/validation.js.
+// Unicode-aware: letters from any script (Latin with umlauts/accents, Arabic,
+// Cyrillic, CJK, Greek, …), combining marks, plus the punctuation that appears
+// in real names (spaces, hyphens, apostrophes, periods and the Arabic tatweel).
+const NAME_PATTERN = /^[\p{L}\p{M}\u0640'’ʼ.\-\s]+$/u;
+
+const nameChain = (field, label) =>
+  body(field)
     .trim()
     .notEmpty()
-    .withMessage("First name is required")
-    .isLength({ min: 2, max: 50 })
-    .withMessage("First name must be between 2 and 50 characters")
-    .matches(/^[a-zA-Z\s'-]+$/)
+    .withMessage(`${label} is required`)
+    .bail()
+    .isLength({ min: 1, max: 50 })
+    .withMessage(`${label} must be 50 characters or fewer`)
+    .bail()
+    .matches(NAME_PATTERN)
     .withMessage(
-      "First name can only contain letters, spaces, hyphens, and apostrophes",
+      `${label} can only contain letters, spaces, hyphens, apostrophes and periods`,
     );
 
-const lastNameChain = () =>
-  body("lastName")
-    .trim()
-    .notEmpty()
-    .withMessage("Last name is required")
-    .isLength({ min: 2, max: 50 })
-    .withMessage("Last name must be between 2 and 50 characters")
-    .matches(/^[a-zA-Z\s'-]+$/)
-    .withMessage(
-      "Last name can only contain letters, spaces, hyphens, and apostrophes",
-    );
+const firstNameChain = () => nameChain("firstName", "First name");
+
+const lastNameChain = () => nameChain("lastName", "Last name");
 
 const emailChain = () =>
   body("email")
@@ -71,33 +71,14 @@ export const createAdminValidators = [
 ];
 
 export const createUserValidators = [
-  body("firstName")
-    .trim()
-    .notEmpty()
-    .withMessage("First name is required")
-    .isLength({ min: 2, max: 50 })
-    .withMessage("First name must be between 2 and 50 characters")
-    .matches(/^[a-zA-Z\s'-]+$/)
-    .withMessage(
-      "First name can only contain letters, spaces, hyphens, and apostrophes",
-    ),
+  firstNameChain(),
   body("phone")
     .trim()
     .isLength({ min: 7, max: 20 })
     .withMessage("Phone number must be between 7 and 20 characters")
     .matches(/^[0-9+()\-\s]*$/)
     .withMessage("Phone number contains invalid characters"),
-  ,
-  body("lastName")
-    .trim()
-    .notEmpty()
-    .withMessage("Last name is required")
-    .isLength({ min: 2, max: 50 })
-    .withMessage("Last name must be between 2 and 50 characters")
-    .matches(/^[a-zA-Z\s'-]+$/)
-    .withMessage(
-      "Last name can only contain letters, spaces, hyphens, and apostrophes",
-    ),
+  lastNameChain(),
   body("email")
     .trim()
     .notEmpty()

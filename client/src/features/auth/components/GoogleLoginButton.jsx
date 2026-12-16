@@ -83,22 +83,37 @@ export default function GoogleLoginButton({
   /**
    * This function triggers the actual Google Account Picker.
    * Because it's called via a user click, it bypasses popup blockers.
+   * If Google Identity Services is unavailable (ad blocker, offline, CSP),
+   * report a local error instead of dereferencing `window.google`.
    */
   const handleCustomClick = () => {
-    // We create a one-time hidden container
-    const hiddenDiv = document.createElement("div");
+    const googleId = window.google?.accounts?.id;
+    if (!googleId || typeof googleId.renderButton !== "function") {
+      const message = t("auth.signup.googleUnavailable");
+      setError?.(message);
+      callbackRef.current?.({ success: false, message });
+      return;
+    }
+    try {
+      // We create a one-time hidden container
+      const hiddenDiv = document.createElement("div");
 
-    window.google.accounts.id.renderButton(hiddenDiv, {
-      type: "standard",
-    });
+      googleId.renderButton(hiddenDiv, {
+        type: "standard",
+      });
 
-    // Find the actual button inside Google's generated HTML and click it
-    const actualBtn = hiddenDiv.querySelector('div[role="button"]');
-    if (actualBtn) {
-      actualBtn.click();
-    } else {
-      // If the button didn't render (rare), fallback to prompt
-      window.google.accounts.id.prompt();
+      // Find the actual button inside Google's generated HTML and click it
+      const actualBtn = hiddenDiv.querySelector('div[role="button"]');
+      if (actualBtn) {
+        actualBtn.click();
+      } else if (typeof googleId.prompt === "function") {
+        // If the button didn't render (rare), fallback to prompt
+        googleId.prompt();
+      }
+    } catch {
+      const message = t("auth.signup.googleUnavailable");
+      setError?.(message);
+      callbackRef.current?.({ success: false, message });
     }
   };
 

@@ -39,7 +39,7 @@ const PasswordInput = ({
 
   const inputStyle =
     inputBaseStyle ||
-    "w-full min-h-11 rounded-lg border border-ink-300 bg-white px-3.5 text-[14px] text-ink-900 outline-none transition-colors placeholder:text-ink-400 focus:border-brand-700 focus:ring-1 focus:ring-brand-700";
+    "w-full min-h-11 rounded-lg border border-ink-300 bg-white px-3.5 text-[14px] text-ink-900 outline-none transition-colors placeholder:text-ink-500 focus:border-brand-700 focus:ring-1 focus:ring-brand-700";
 
   const requirements = [
     { key: "chars", labelKey: "auth.password.chars", met: value.length >= 8 },
@@ -77,7 +77,7 @@ const PasswordInput = ({
           required={required}
           aria-invalid={error ? "true" : "false"}
           aria-describedby={describedBy}
-          className={`${inputStyle} pr-12 ${
+          className={`${inputStyle} pe-12 ${
             error
               ? "border-red-500 focus:border-red-500"
               : "border-ink-300 focus:border-brand-700"
@@ -90,7 +90,7 @@ const PasswordInput = ({
             showPassword ? t("common.hidePassword") : t("common.showPassword")
           }
           aria-pressed={Boolean(showPassword)}
-          className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-ink-500 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+          className="absolute end-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-ink-500 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
         >
           {showPassword ? (
             <EyeOff size={17} aria-hidden="true" />
@@ -100,7 +100,7 @@ const PasswordInput = ({
         </button>
       </div>
       {hint && !error && (
-        <p id={hintId} className="ml-0.5 mt-1.5 text-xs text-ink-500">
+        <p id={hintId} className="ms-0.5 mt-1.5 text-xs text-ink-600">
           {hint}
         </p>
       )}
@@ -108,24 +108,26 @@ const PasswordInput = ({
         <p
           id={errorId}
           role="alert"
-          className="ml-0.5 mt-1.5 text-xs text-red-600"
+          className="ms-0.5 mt-1.5 text-xs text-red-700"
         >
           {error}
         </p>
       )}
-      {showStrength && value && (
+      {showStrength && (
         <>
-          <div className="mt-3 flex gap-1" aria-hidden="true">
-            {[1, 2, 3, 4, 5].map((i) => (
-              <div
-                key={i}
-                className={`h-px flex-1 transition-colors duration-300 ${
-                  i <= getPasswordStrength(value) ? "bg-solid" : "bg-ink-100"
-                }`}
-              />
-            ))}
-          </div>
-          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
+          {value && (
+            <div className="mt-2 flex gap-1" aria-hidden="true">
+              {[1, 2, 3, 4, 5].map((i) => (
+                <div
+                  key={i}
+                  className={`h-px flex-1 transition-colors duration-300 ${
+                    i <= getPasswordStrength(value) ? "bg-solid" : "bg-ink-100"
+                  }`}
+                />
+              ))}
+            </div>
+          )}
+          <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5">
             {requirements.map((req) => (
               <span
                 key={req.key}

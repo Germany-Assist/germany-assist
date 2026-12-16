@@ -194,38 +194,29 @@ const messages = {
     "Ein neuer Code wurde gesendet. Prüfe deine E-Mails oder App.",
   "auth.2fa.pending": "Code wird geprüft…",
 
-  "auth.signup.almostTitle": "Fast geschafft",
-  "auth.signup.almostSubtitle":
-    "Dein Basiskonto ist bereit. Möchtest du jetzt Profildetails und Dokumente hinzufügen?",
-  "auth.signup.addDetails": "Profildetails hinzufügen",
-  "auth.signup.addDetailsBody":
-    "Foto, Standort und Dokumente beschleunigen die Verifizierung. Du kannst das jederzeit später im Dashboard nachholen.",
-  "auth.signup.addDetailsCta": "Ja, Details hinzufügen",
-  "auth.signup.skip": "Jetzt überspringen — E-Mail bestätigen",
-  "auth.signup.optionalDocs":
-    "Optional — Dokumente kannst du später im Dashboard hochladen.",
-  "auth.signup.providerDocsRequired":
-    "Unternehmenskonten benötigen ein Ausweisdokument und eine Gewerbeanmeldung, bevor das Profil veröffentlicht werden kann. Freiberufler können Dokumente später ergänzen.",
-  "auth.signup.docsRequiredError":
-    "Bitte lade dein Ausweisdokument hoch oder wähle „Jetzt überspringen“.",
-  "auth.signup.businessDocsRequiredError":
-    "Bitte lade deine Gewerbeanmeldung hoch oder wähle „Jetzt überspringen“.",
-  "auth.signup.skipNote":
-    "Beim Überspringen bleibt dein Konto unverifiziert, bis du deine Dokumente hochlädst.",
-
-  "auth.verify.title": "E-Mail bestätigen",
+  "auth.verify.title": "E-Mail prüfen",
   "auth.verify.subtitle":
-    "Wir haben einen Bestätigungscode an deine E-Mail gesendet. Füge ihn unten ein, um dein Konto zu aktivieren.",
-  "auth.verify.label": "Bestätigungscode",
-  "auth.verify.charLabel": "Zeichen des Bestätigungscodes",
-  "auth.verify.submit": "Bestätigen und aktivieren",
+    "Wir haben einen Bestätigungslink und Code an {email} gesendet. Öffne den Link in der E-Mail oder füge den Link oder Code unten ein.",
+  "auth.verify.label": "Bestätigungslink oder Code",
+  "auth.verify.placeholder": "Link oder 32-stelligen Code einfügen",
+  "auth.verify.hint":
+    "Füge den 32-stelligen Code oder den vollständigen Link aus der E-Mail ein.",
+  "auth.verify.invalidInput":
+    "Das sieht nicht wie ein Bestätigungslink oder Code aus. Prüfe, ob du den ganzen Code kopiert hast.",
+  "auth.verify.submit": "E-Mail bestätigen",
   "auth.verify.verifying": "Wird geprüft…",
   "auth.verify.resend": "Code erneut senden",
   "auth.verify.resendIn": "Code erneut senden in",
   "auth.verify.didntReceive": "Nichts erhalten?",
-  "auth.verify.invalid": "Ungültiger Bestätigungscode. Bitte erneut versuchen.",
+  "auth.verify.invalid":
+    "Ungültiger Bestätigungscode. Bitte erneut versuchen.",
   "auth.verify.sent": "Ein neuer Bestätigungscode wurde gesendet.",
-  "auth.verify.pending": "Code wird geprüft…",
+  "auth.verify.pending": "E-Mail wird geprüft…",
+  "auth.verify.wrongEmailTitle": "Falsche E-Mail-Adresse?",
+  "auth.verify.wrongEmailBody":
+    "Dieses Konto wurde mit {email} erstellt. Du kannst mit einer anderen Adresse neu beginnen. Um die E-Mail-Adresse dieses Kontos zu ändern, kontaktiere den Support.",
+  "auth.verify.startOver": "Mit anderer E-Mail neu beginnen",
+  "auth.verify.contactSupport": "Support kontaktieren",
 
   "auth.forgot.title": "Passwort vergessen?",
   "auth.forgot.subtitle":

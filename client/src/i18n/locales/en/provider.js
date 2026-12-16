@@ -1018,9 +1018,9 @@ const messages = {
   "provider.docs.gettingStarted.title": "Getting started",
   "provider.docs.gettingStarted.summary":
     "Five steps from sign-up to your first live service.",
-  "provider.docs.gettingStarted.s1Title": "Confirm your email",
+  "provider.docs.gettingStarted.s1Title": "Create your account and confirm your email",
   "provider.docs.gettingStarted.s1Text":
-    "If your email is not confirmed yet, resend the verification email from Getting started. The resend button becomes available again after a 180-second cooldown.",
+    "Choose Freelancer or Company on the sign-up page, then create your account with your name, email and password. Open the verification link in the email, or paste the link or code on the verify screen. If your email is not confirmed yet, resend the verification email from Getting started; the resend button becomes available again after a 180-second cooldown.",
   "provider.docs.gettingStarted.s2Title": "Complete your public profile",
   "provider.docs.gettingStarted.s2Text":
     "Add a photo and a bio of 10–600 characters. Only the owner account can edit the profile; team representatives see it read-only. You can also add these details later from Profile.",

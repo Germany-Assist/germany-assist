@@ -189,38 +189,28 @@ const messages = {
   "auth.2fa.sent": "A new code has been sent. Check your email or app.",
   "auth.2fa.pending": "Checking your code…",
 
-  "auth.signup.almostTitle": "Almost there",
-  "auth.signup.almostSubtitle":
-    "Your basic account is ready. Would you like to add profile details and documents now?",
-  "auth.signup.addDetails": "Add profile details",
-  "auth.signup.addDetailsBody":
-    "Adding a photo, location and documents helps verify your account faster. You can always do this later from your dashboard.",
-  "auth.signup.addDetailsCta": "Yes, add details",
-  "auth.signup.skip": "Skip for now — verify my email",
-  "auth.signup.optionalDocs":
-    "Optional — you can add documents later from your dashboard.",
-  "auth.signup.providerDocsRequired":
-    "Company accounts need an ID document and business registration before the profile can be published. Freelancer accounts can add documents later.",
-  "auth.signup.docsRequiredError":
-    "Please upload your ID document to submit, or choose “Skip for now”.",
-  "auth.signup.businessDocsRequiredError":
-    "Please upload your business registration document to submit, or choose “Skip for now”.",
-  "auth.signup.skipNote":
-    "Skipping keeps your account unverified until you upload your documents.",
-
-  "auth.verify.title": "Verify your email",
+  "auth.verify.title": "Check your email",
   "auth.verify.subtitle":
-    "We sent a verification code to your email. Paste it below to activate your account.",
-  "auth.verify.label": "Verification code",
-  "auth.verify.charLabel": "Verification code character",
-  "auth.verify.submit": "Verify and activate",
+    "We sent a verification link and code to {email}. Open the link in the email, or paste the link or code below.",
+  "auth.verify.label": "Verification link or code",
+  "auth.verify.placeholder": "Paste link or 32-character code",
+  "auth.verify.hint":
+    "Paste the 32-character code or the full link from the email.",
+  "auth.verify.invalidInput":
+    "That doesn't look like a verification link or code. Check that you copied the whole code.",
+  "auth.verify.submit": "Verify email",
   "auth.verify.verifying": "Verifying…",
   "auth.verify.resend": "Resend code",
   "auth.verify.resendIn": "Resend code in",
   "auth.verify.didntReceive": "Didn't receive it?",
   "auth.verify.invalid": "Invalid verification code. Please try again.",
   "auth.verify.sent": "A new verification code has been sent.",
-  "auth.verify.pending": "Verifying your code…",
+  "auth.verify.pending": "Verifying your email…",
+  "auth.verify.wrongEmailTitle": "Wrong email?",
+  "auth.verify.wrongEmailBody":
+    "This account was created with {email}. You can start over with a different address. To change the email on this account, contact support.",
+  "auth.verify.startOver": "Start over with a different email",
+  "auth.verify.contactSupport": "Contact support",
 
   "auth.forgot.title": "Forgot your password?",
   "auth.forgot.subtitle": "Enter your email and we'll send you a reset code.",

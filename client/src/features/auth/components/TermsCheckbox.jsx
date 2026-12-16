@@ -66,11 +66,10 @@ const TermsCheckbox = ({ checked, onChange, error }) => {
           >
             {t("auth.terms.privacyLabel")}
           </Link>
-          {t("auth.terms.suffix")}
         </span>
       </label>
       {error && (
-        <p id={errorId} role="alert" className="mt-1 text-xs text-red-600">
+        <p id={errorId} role="alert" className="mt-1 text-xs text-red-700">
           {error}
         </p>
       )}

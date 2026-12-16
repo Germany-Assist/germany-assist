@@ -99,8 +99,7 @@ const TimelinePage = lazy(() => import("../pages/TimelinePage"));
 const ProviderTimeline = lazy(() => import("../pages/ProviderTimelinePage"));
 const SigninPage = lazy(() => import("../features/auth/pages/SigninPage"));
 const SignupPage = lazy(() => import("../features/auth/pages/SignupPage"));
-const IndividualSignupPage = lazy(() => import("../features/auth/pages/IndividualSignupPage"));
-const ProviderSignupPage = lazy(() => import("../features/auth/pages/ProviderSignupPage"));
+const SignupRolePage = lazy(() => import("../features/auth/pages/SignupRolePage"));
 const ForgotPasswordPage = lazy(
   () => import("../features/auth/pages/ForgotPasswordPage"),
 );
@@ -235,13 +234,28 @@ export const routesConfig = [
     handle: { label: "Sign Up", icon: UserPlus },
   },
   {
+    path: "/signup/client",
+    element: SignupRolePage,
+    handle: { label: "Client Sign Up", icon: UserPlus },
+  },
+  {
     path: "/signup/individual",
-    element: IndividualSignupPage,
-    handle: { label: "Individual Sign Up", icon: UserPlus },
+    element: SignupRolePage,
+    handle: { label: "Client Sign Up", icon: UserPlus },
+  },
+  {
+    path: "/signup/freelancer",
+    element: SignupRolePage,
+    handle: { label: "Freelancer Sign Up", icon: UserPlus },
+  },
+  {
+    path: "/signup/company",
+    element: SignupRolePage,
+    handle: { label: "Company Sign Up", icon: UserPlus },
   },
   {
     path: "/signup/provider",
-    element: ProviderSignupPage,
+    element: SignupRolePage,
     handle: { label: "Provider Sign Up", icon: UserPlus },
   },
   {

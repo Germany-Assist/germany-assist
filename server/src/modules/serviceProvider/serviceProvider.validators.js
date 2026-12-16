@@ -1,19 +1,33 @@
 import { body } from "express-validator";
 
-export const createFreelancerValidator = [
-  body("firstName")
-    .trim()
-    .notEmpty()
-    .withMessage("First name is required")
-    .isLength({ min: 1, max: 100 })
-    .withMessage("First name must be between 1 and 100 characters"),
+// Keep in sync with client/src/features/auth/utils/validation.js.
+// Unicode-aware: letters from any script (Latin with umlauts/accents, Arabic,
+// Cyrillic, CJK, Greek, …), combining marks, plus the punctuation that appears
+// in real names (spaces, hyphens, apostrophes, periods and the Arabic tatweel).
+const NAME_PATTERN = /^[\p{L}\p{M}\u0640'’ʼ.\-\s]+$/u;
 
-  body("lastName")
+const nameChain = (field, label) =>
+  body(field)
     .trim()
     .notEmpty()
-    .withMessage("Last name is required")
-    .isLength({ min: 1, max: 100 })
-    .withMessage("Last name must be between 1 and 100 characters"),
+    .withMessage(`${label} is required`)
+    .bail()
+    .isLength({ min: 1, max: 50 })
+    .withMessage(`${label} must be 50 characters or fewer`)
+    .bail()
+    .matches(NAME_PATTERN)
+    .withMessage(
+      `${label} can only contain letters, spaces, hyphens, apostrophes and periods`,
+    );
+
+const firstNameChain = () => nameChain("firstName", "First name");
+
+const lastNameChain = () => nameChain("lastName", "Last name");
+
+export const createFreelancerValidator = [
+  firstNameChain(),
+
+  lastNameChain(),
 
   body("email")
     .trim()
@@ -28,7 +42,6 @@ export const createFreelancerValidator = [
     .withMessage("Phone number must be between 7 and 20 characters")
     .matches(/^\+?[0-9()\-\s]{7,20}$/)
     .withMessage("Phone number contains invalid characters"),
-  ,
   body("password")
     .trim()
     .notEmpty()
@@ -56,30 +69,21 @@ export const createFreelancerValidator = [
     .optional()
     .trim()
     .isLength({ max: 600 })
-    .withMessage("About must not exceed 500 characters"),
+    .withMessage("About must not exceed 600 characters"),
 ];
 
 export const createCompanyValidator = [
-  body("firstName")
-    .trim()
-    .notEmpty()
-    .withMessage("First name is required")
-    .isLength({ min: 1, max: 100 })
-    .withMessage("First name must be between 1 and 100 characters"),
+  firstNameChain(),
 
-  body("lastName")
-    .trim()
-    .notEmpty()
-    .withMessage("Last name is required")
-    .isLength({ min: 1, max: 100 })
-    .withMessage("Last name must be between 1 and 100 characters"),
+  lastNameChain(),
 
   body("companyName")
     .trim()
     .notEmpty()
     .withMessage("Company name is required")
-    .isLength({ min: 2, max: 200 })
-    .withMessage("Company name must be between 2 and 200 characters"),
+    .bail()
+    .isLength({ min: 1, max: 100 })
+    .withMessage("Company name must be 100 characters or fewer"),
 
   body("email")
     .trim()

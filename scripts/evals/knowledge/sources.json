@@ -452,7 +452,7 @@
     "provider-onboarding-setup-guide-and-simplified-signup": {
       "date": "2026-12-16",
       "type": "feature",
-      "hash": "7c3907713ffc52bf",
+      "hash": "924598f76c7f30b4",
       "baseline": false
     },
     "service-profile-edge-case-hardening": {
@@ -460,11 +460,17 @@
       "type": "fix",
       "hash": "0734edc2838562bd",
       "baseline": false
+    },
+    "signup-journey-role-first-verification-truthful": {
+      "date": "2026-12-16",
+      "type": "feature",
+      "hash": "01bebbf3249e9841",
+      "baseline": false
     }
   },
   "adrs": {
     "docs/adr/design/0001-light-mode-surface-palette-and-typography.md": {
-      "sha": "9f278550c5e1e310",
+      "sha": "559f6739775c9ac2",
       "title": "Light Mode Surface, Colour & Typography Refresh",
       "date": "2026-12-16",
       "category": "design",
@@ -520,7 +526,7 @@
       "baseline": true
     },
     "docs/adr/design/design-adr-service-profile.md": {
-      "sha": "636d1a49faaa07b4",
+      "sha": "ac125b7c1f33dd50",
       "title": "Public Service Profile UX/UI Review (Guest · Client · Provider)",
       "date": "2026-12-16",
       "category": "product",
@@ -534,7 +540,7 @@
       "baseline": false
     },
     "docs/adr/design/0002-signup-journey-ux-review.md": {
-      "sha": "d14b885de5cd9e15",
+      "sha": "d6db097b611fb689",
       "title": "Signup Journey UX/UI Review (Client · Freelancer · Company)",
       "date": "2026-12-16",
       "category": "truthfulness",

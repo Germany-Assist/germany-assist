@@ -10,6 +10,7 @@ const CountrySelect = ({
   placeholder,
   required,
   id,
+  name,
 }) => {
   const generatedId = useId();
   const inputId = id || `${generatedId}-country`;
@@ -44,12 +45,13 @@ const CountrySelect = ({
     <div className="w-full">
       <label
         htmlFor={inputId}
-        className="mb-1.5 block text-sm font-medium text-ink-800"
+        className="mb-1.5 block text-[13px] font-medium text-ink-800"
       >
-        {label} {required && <span className="text-red-600">*</span>}
+        {label} {required && <span className="text-red-700">*</span>}
       </label>
       <Select
         inputId={inputId}
+        name={name}
         options={customOptions}
         isClearable={true}
         value={currentSelection}
@@ -70,7 +72,9 @@ const CountrySelect = ({
               : state.isFocused
                 ? "rgb(var(--c-green-700))"
                 : "rgb(var(--ink-300))",
-            boxShadow: "none",
+            boxShadow: state.isFocused
+              ? "0 0 0 1px rgb(var(--c-green-700))"
+              : "none",
             "&:hover": {
               borderColor: error
                 ? "rgb(var(--c-red-500))"
@@ -102,7 +106,7 @@ const CountrySelect = ({
           input: (base) => ({ ...base, color: "rgb(var(--ink-900))" }),
           placeholder: (base) => ({
             ...base,
-            color: "rgb(var(--ink-400))",
+            color: "rgb(var(--ink-500))",
           }),
           indicatorSeparator: (base) => ({
             ...base,
@@ -119,7 +123,7 @@ const CountrySelect = ({
         }}
       />
       {error && (
-        <p id={errorId} role="alert" className="text-xs text-red-600 mt-1 ml-1">
+        <p id={errorId} role="alert" className="text-xs text-red-700 mt-1 ms-1">
           {error}
         </p>
       )}

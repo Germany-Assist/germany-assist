@@ -1261,20 +1261,21 @@
       "date": "2026-12-16",
       "updatedDate": "2026-12-16",
       "topic": "Work in this ADR and have the work verified E2E that the si…",
-      "fingerprint": "2e30bf610e696e509780",
+      "fingerprint": "9b36120f5ea2046295c0",
       "categories": [
+        "deployment",
         "quality"
       ],
       "requirements": [],
-      "outcome": "The full Playwright run completed with 783 passing and 8 failures; each failure was tied to a concurrently rebuilt/shared working tree (client badge sizes and two timeline/admin tests).",
+      "outcome": "Implemented and shipped the provider onboarding ADR (WP-01 → WP-08) to staging.",
       "userMessages": 0
     },
     {
       "id": "ses_d7fe2b897ffeSM6UJgo6q2Zs6w",
       "date": "2026-12-16",
       "updatedDate": "2026-12-16",
-      "topic": "Session 6f7665e402",
-      "fingerprint": "a60a7ed55029b45239b8",
+      "topic": "Work on this ARD and fullfill it's requirements. Make sure …",
+      "fingerprint": "dd79905b20db60cda15d",
       "categories": [
         "design"
       ],
@@ -1287,12 +1288,13 @@
       "date": "2026-12-16",
       "updatedDate": "2026-12-16",
       "topic": "Work on this ADR docs/adr/design/0001-light-mode-surface-pa…",
-      "fingerprint": "78ecf7c9869c9911644e",
+      "fingerprint": "916542c6d17d4f2dac38",
       "categories": [
+        "deployment",
         "documentation"
       ],
       "requirements": [],
-      "outcome": "The light-mode review and ADR update are complete.",
+      "outcome": "Implementation of **ADR-DESIGN-LIGHT-01** is complete, reviewed, and merged to main, but **staging deployment is blocked by an external CI registry failure**.",
       "userMessages": 0
     },
     {
@@ -1300,13 +1302,13 @@
       "date": "2026-12-16",
       "updatedDate": "2026-12-16",
       "topic": "Work on completeting the implementation of the ADR docs/adr…",
-      "fingerprint": "a4a494db9eae2164e4a5",
+      "fingerprint": "7e469a176aa08c4f2f26",
       "categories": [
-        "documentation",
-        "quality"
+        "deployment",
+        "documentation"
       ],
       "requirements": [],
-      "outcome": "Clean-worktree verification is green at the final amended commit (bb79c10): npm run eval passed all gates (28 automated checks / 70 lessons), and the targeted Playwright run passed 199/199 with 1 skipped (service profile suites, provider guide, public, provider portal, portal…",
+      "outcome": "Implemented and shipped the service-profile ADR to staging (production untouched).",
       "userMessages": 0
     },
     {

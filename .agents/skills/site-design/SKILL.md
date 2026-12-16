@@ -283,11 +283,15 @@ dark; both are loaded before the app mounts.
    About, Sign in, and Sign up are reachable from the header (and from the
    footer where appropriate). New top-level pages update `NavigationBar`,
    `FooterSection`, and `routesConfig.js` together — no orphans.
-5. **Auth is a page, not a modal.** `/signin`, `/signup/individual`, and
-   `/signup/provider` are the canonical entries; `/forgot-password` is a page
-   too. Preserve role-aware redirects and the return path after sign-in. The
-   nav shows "Log in / Sign up" when signed out and the avatar/notifications
-   when signed in.
+5. **Auth is a page, not a modal.** `/signin`, `/signup` (one-screen role
+   chooser), `/signup/client`, `/signup/freelancer`, `/signup/company`, and
+   `/forgot-password` are the canonical entries; `/signup/individual` and
+   `/signup/provider?subRole=freelancer|company` stay as working aliases.
+   Signup is account details → verify email → finish profile in the dashboard,
+   with the session created at signup so verification never forces a second
+   sign-in. Preserve role-aware redirects and the return path after sign-in.
+   The nav shows "Log in / Sign up" when signed out and the
+   avatar/notifications when signed in.
 6. **Progressive disclosure for catalogs.** Services are searched and filtered
    before they are paginated (9 per page, debounced search, category and price
    filters, sort). Dashboards reveal detail through tabs and expandable rows,
@@ -496,8 +500,11 @@ top-level tab.
   "Soon" in the nav. Keep that label until the feature is real; do not
   deep-link it from marketing copy.
 - **About** (`/about`) — founders, values, contact CTA.
-- **Auth** — `/signin`, `/signup`, `/signup/individual`, `/signup/provider`,
-  `/forgot-password` (split-panel layout). Sign-in supports a TOTP second step.
+- **Auth** — `/signin`, `/signup/role`-chooser entry, `/signup/client`,
+  `/signup/freelancer`, `/signup/company` (legacy aliases `/signup/individual`,
+  `/signup/provider?subRole=`) and `/forgot-password`. Sign-in uses the
+  split-panel layout and supports a TOTP second step; signup uses the
+  progress-shell layout described under Auth pages.
 - **Footer** — Company (About, Services, Events, Jobs), Legal (Terms, Privacy,
   Imprint). Add new legal/contact pages here, not in the header.
 
@@ -626,13 +633,34 @@ Rules for new pages:
   type & pricing, media, preview, review), a live preview beside the form on
   `lg`, back/next with validation per step, and a truthful summary before
   submit. Never lose entered data on step change.
-- **Auth pages** — split layout: a fixed dark-green brand panel
+- **Auth pages** — Sign-in uses a split layout: a fixed dark-green brand panel
   (`SigninLeftPanel`) with a fixed-white serif statement, one-sentence
   explanation and a numbered sans feature list; alongside a 400px form column
   on sage `paper` with chalk inputs. One submit action per page, inline field
-  errors, disabled pending state, and a clear link back to sign-in. Role choice
-  (individual vs provider) is a page decision, not a dropdown buried in the
-  form. Use `field` for inputs and `btn-primary` (full width) for submit.
+  errors, disabled pending state, and a clear link back to sign-in. Use
+  `field` for inputs and `btn-primary` (full width) for submit.
+- **Signup pages (`/signup`, `/signup/client|freelancer|company`)** — one role
+  card chooser (`Client`, `Freelancer`, `Company or organisation`) routes
+  straight to a three-step progress shell: Account details → Verify email →
+  Finish profile (completed from the dashboard). The shell is a 64px header
+  with 44px logo and sign-in targets, a pale-mint progress `<nav>` sidebar on
+  `lg+` (`ol` with `aria-current="step"` and role-specific trust items), and a
+  compact persistent progress bar with a 44px drawer trigger at the top of
+  `<main>` on mobile — never a floating action button. The mobile drawer is a
+  focus-trapped dialog that closes on Escape/overlay, restores focus, and is
+  `invisible` + `inert` off-screen in both LTR and RTL. Each step has one serif
+  `<h1>` (`clamp(32px, 4vw, 40px)`) with a `Signing up as {role} · Change role`
+  chip, `field` controls with `placeholder:text-ink-500`, and one primary
+  action. Account creation posts firstName/lastName/email/phone/nationality/
+  countryOfResidence (+ companyName) with the password and consent, then
+  adopts the returned session and navigates to `?step=verify`; no
+  email/password confirmation field, no sensitive document upload, and no
+  interview or "Almost there" interstitial. Non-sensitive fields persist in
+  `sessionStorage` under `ga:signup-draft:v1` (passwords are never stored and
+  trigger a beforeunload guard), the verify step accepts a pasted 32-hex code
+  or verification link (`?token=`) and continues directly to `/onboarding`
+  (client) or `/dashboard` (provider). Verification email uses brand green
+  `#166534` with a readable code line and 24-hour expiry.
 - **Dashboards** — sidebar + topbar (`bg-white`) + sage `paper` canvas (provider
   portal keeps `paper-subtle` canvas with chalk `.ga-card` panels). All three
   roles share one rail (`features/dashboard-shell/DashboardSidebar.jsx`, rows

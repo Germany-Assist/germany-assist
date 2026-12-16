@@ -465,7 +465,7 @@ export const createServiceProvider = async (body = {}) => {
       const domain = userDomain.setRoleAndType("serviceProvider");
       // The admin form only collects a company name; derive model-safe names.
       const safeName = name
-        .replace(/[^a-zA-Z\s'-]/g, "")
+        .replace(/[^\p{L}\p{M}\u0640'’ʼ.\-\s]/gu, "")
         .trim()
         .replace(/\s+/g, " ");
       const [derivedFirst = "", ...derivedRest] = safeName.split(" ");

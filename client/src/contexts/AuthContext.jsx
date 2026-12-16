@@ -20,6 +20,10 @@ import {
 } from "../api/authService";
 import { useNavigate } from "react-router-dom";
 import { safeReturnTo } from "../utils/safeUrl";
+import {
+  clearSessionHint,
+  markSessionHint,
+} from "../utils/sessionHint";
 
 const AuthContext = createContext(null);
 
@@ -36,6 +40,7 @@ export const AuthProvider = ({ children }) => {
   // 1. Helper to clear everything
   const clearAuthState = useCallback(() => {
     if (refreshTimeoutRef.current) clearTimeout(refreshTimeoutRef.current);
+    clearSessionHint();
     setUser(null);
     setAccessToken(null);
     setAuthLoading(false);
@@ -59,6 +64,7 @@ export const AuthProvider = ({ children }) => {
       } catch {
         // ProfileProvider will retry/report the failure separately.
       }
+      markSessionHint();
       return accessToken;
     } catch (err) {
       clearAuthState();
@@ -133,6 +139,7 @@ export const AuthProvider = ({ children }) => {
     // The private-route guard runs during the same tick as navigate(); commit
     // the session first so it never sees a half-applied login and bounces the
     // user back to /signin.
+    markSessionHint();
     flushSync(() => {
       setUser(nextUser);
       setAccessToken(nextToken);
@@ -171,8 +178,22 @@ export const AuthProvider = ({ children }) => {
     const { user, accessToken } = await signUpClient(data);
     setUser(user);
     setAccessToken(accessToken);
+    markSessionHint();
     scheduleRefresh(accessToken);
     return { user, accessToken };
+  };
+
+  // All three signup endpoints already return a real session. Adopt it in the
+  // single AuthContext store so verification can continue without re-login.
+  const adoptSession = (nextUser, nextToken) => {
+    if (!nextToken) return;
+    if (nextUser) {
+      commitSession(nextUser, nextToken);
+    } else {
+      setAccessToken(nextToken);
+    }
+    markSessionHint();
+    scheduleRefresh(nextToken);
   };
 
   const googleLogin = async (payload, options = {}) => {
@@ -198,6 +219,7 @@ export const AuthProvider = ({ children }) => {
         login,
         complete2faLogin,
         signUp,
+        adoptSession,
         googleLogin,
         logOut,
         refreshAccessToken,

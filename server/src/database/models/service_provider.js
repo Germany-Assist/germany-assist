@@ -19,8 +19,8 @@ ServiceProvider.init(
       validate: {
         notEmpty: { msg: "Name cannot be empty" },
         len: {
-          args: [3, 200],
-          msg: "Name must be between 3 and 200 characters",
+          args: [1, 200],
+          msg: "Name must be between 1 and 200 characters",
         },
       },
     },

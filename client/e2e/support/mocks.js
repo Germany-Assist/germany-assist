@@ -1906,6 +1906,53 @@ export async function installApiMocks(page, options = {}) {
   const verificationData = clone(adminVerificationRequests);
   let adminCreatedCounter = 1;
   let createdServiceCounter = 0;
+  let signupSession = null;
+  const readSignupField = (raw, name) => {
+    const match = raw.match(
+      new RegExp(`name="${name}"\\r?\\n\\r?\\n([^\\r\\n]*)`),
+    );
+    return match ? match[1] : "";
+  };
+  const buildSignupSession = (path, raw) => {
+    const email =
+      readSignupField(raw, "email") ||
+      (path === "/user/" ? "client@example.com" : "provider@example.com");
+    const firstName = readSignupField(raw, "firstName") || "New";
+    const lastName = readSignupField(raw, "lastName") || "User";
+    if (path === "/user/") {
+      const nextProfile = clone(clientProfile);
+      Object.assign(nextProfile, {
+        firstName,
+        lastName,
+        email,
+        role: "client",
+        relatedType: "client",
+        isVerified: false,
+      });
+      return { profile: nextProfile, accessToken: buildMockToken(2) };
+    }
+    const isCompany = path.includes("/company/");
+    const companyName = readSignupField(raw, "companyName") || "Example GmbH";
+    const displayName = isCompany ? companyName : `${firstName} ${lastName}`;
+    const nextProfile = clone(providerProfile);
+    nextProfile.providerAccess = {
+      ...nextProfile.providerAccess,
+      provider: {
+        ...nextProfile.providerAccess.provider,
+        name: displayName,
+        type: isCompany ? "company" : "freelancer",
+        isVerified: false,
+      },
+    };
+    Object.assign(nextProfile, {
+      firstName,
+      lastName,
+      email,
+      name: displayName,
+      isVerified: false,
+    });
+    return { profile: nextProfile, accessToken: buildMockToken(7) };
+  };
 
   // In-memory provider team state so invite/access/remove flows behave
   // deterministically across reloads inside one test.
@@ -2105,12 +2152,16 @@ export async function installApiMocks(page, options = {}) {
 
     // Auth bootstrap and session
     if (path === "/auth/refresh-token") {
+      if (signupSession) {
+        return json(route, { accessToken: signupSession.accessToken });
+      }
       const guest = role === "guest" || options.authenticated === false;
       return guest
         ? json(route, { message: "no session" }, 401)
         : json(route, { accessToken: sessionToken });
     }
     if (path === "/auth/profile") {
+      if (signupSession) return json(route, signupSession.profile);
       return role === "guest" ? json(route, { message: "no session" }, 401) : json(route, profile);
     }
     if (path === "/auth/check-email" && method === "POST") {
@@ -2120,7 +2171,8 @@ export async function installApiMocks(page, options = {}) {
       return json(route, { exists: Boolean(options.emailExists) });
     }
     if (
-      (path === "/serviceProvider/freelancer/signup" ||
+      (path === "/user/" ||
+        path === "/serviceProvider/freelancer/signup" ||
         path === "/serviceProvider/company/signup") &&
       method === "POST"
     ) {
@@ -2139,9 +2191,15 @@ export async function installApiMocks(page, options = {}) {
           options.signupErrorStatus || 500,
         );
       }
+      signupSession = buildSignupSession(path, raw);
       return json(
         route,
-        { success: true, message: "Account created successfully" },
+        {
+          accessToken: signupSession.accessToken,
+          user: signupSession.profile,
+          success: true,
+          message: "Account created successfully",
+        },
         201,
       );
     }

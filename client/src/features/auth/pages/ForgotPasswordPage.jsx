@@ -408,7 +408,7 @@ const ForgotPasswordPage = () => {
                     htmlFor="forgot-code"
                     className="mb-1.5 block text-sm font-medium text-ink-800"
                   >
-                    {t("auth.verify.label")}
+                    {t("auth.forgot.codeLabel")}
                   </label>
                   <input
                     id="forgot-code"
@@ -436,7 +436,7 @@ const ForgotPasswordPage = () => {
 
                 <div className="flex items-center justify-between mb-4 gap-2">
                   <span className="text-xs text-ink-500">
-                    {t("auth.verify.didntReceive")}
+                    {t("auth.forgot.didntReceive")}
                   </span>
                   <button
                     type="button"
@@ -445,8 +445,8 @@ const ForgotPasswordPage = () => {
                     className="min-h-11 cursor-pointer border-none bg-transparent px-2 text-xs font-semibold text-brand-800 underline-offset-2 hover:text-brand-900 hover:underline disabled:cursor-not-allowed disabled:text-ink-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
                   >
                     {timer > 0
-                      ? `${t("auth.verify.resend")} (${Math.floor(timer / 60)}:${(timer % 60).toString().padStart(2, "0")})`
-                      : t("auth.verify.resend")}
+                      ? `${t("auth.forgot.resend")} (${Math.floor(timer / 60)}:${(timer % 60).toString().padStart(2, "0")})`
+                      : t("auth.forgot.resend")}
                   </button>
                 </div>
 

@@ -1301,6 +1301,28 @@
       ]
     },
     {
+      "id": "change-signup-journey-role-first-verification-truthful",
+      "kind": "change",
+      "category": "accessibility",
+      "statement": "Sign-up is now one role chooser, account details and email verification",
+      "details": [
+        "Clients, freelancers and companies choose their role once, create their account, verify their email and continue straight to onboarding or the dashboard with no interview, document upload or second sign-in.",
+        "/signup is a single role chooser with three cards (Client, Freelancer, Company or organisation) that lead straight to the matching account form; legacy /signup/individual and /signup/provider?subRole= links still reach…",
+        "Account creation takes one screen and one Create my account action: the interview, Almost there interstitial, profile/documents step and confirm-password field are gone, while phone, nationality and country stay in one…"
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "signup-journey-truthful-and-accessible",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "signup-journey-role-first-verification-truthful",
+          "date": "2026-12-16"
+        }
+      ]
+    },
+    {
       "id": "change-smooth-transitions-and-accessible-routing",
       "kind": "change",
       "category": "accessibility",
@@ -1467,10 +1489,10 @@
         "deploy-staging-first, production-requires-explicit-request, no-destructive-production-actions — push deploys staging only; never deploy production without an explicit owner request in the current task.",
         "adrs-local-and-categorized — keep this ADR untracked under docs/adr/design/; never link it from tracked docs or commit it."
       ],
-      "status": "dismissed",
+      "status": "linked",
       "gated": true,
-      "standard": null,
-      "reason": "Proposed follow-up critique ADR with no implementation shipped here; its durable signup copy and accessibility rules are already covered by payment-protection-copy-truthful, multilingual-theme-accessibility-review and provider-portal-accessibility-guards.",
+      "standard": "signup-journey-truthful-and-accessible",
+      "reason": null,
       "sources": [
         {
           "kind": "local-adr",

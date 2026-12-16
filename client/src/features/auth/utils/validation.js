@@ -3,14 +3,16 @@ import { isValidPhoneNumber } from "libphonenumber-js";
 // Unicode-aware: letters from any script (Latin with umlauts/accents, Arabic,
 // Cyrillic, CJK, Greek, …), combining marks, plus the punctuation that appears
 // in real names (spaces, hyphens, apostrophes, periods and the Arabic tatweel).
-const NAME_PATTERN = /^[\p{L}\p{M}\u0640'’ʼ.\-\s]+$/u;
+export const NAME_PATTERN = /^[\p{L}\p{M}\u0640'’ʼ.\-\s]+$/u;
+export const NAME_MAX_LENGTH = 50;
+export const COMPANY_MAX_LENGTH = 100;
 
 const countCharacters = (value) => Array.from(value).length;
 
 export const validateName = (name) => {
   const value = String(name ?? "").trim();
   if (!value) return false;
-  return NAME_PATTERN.test(value);
+  return countCharacters(value) <= NAME_MAX_LENGTH && NAME_PATTERN.test(value);
 };
 
 export const validateEmail = (email) => {
@@ -52,40 +54,38 @@ export const validatePassword = (password) => {
   return "";
 };
 
-export const validateField = (field, value, role, subRole, formData) => {
+export const validateField = (field, value, roleConfig) => {
   let error = "";
   const text = typeof value === "string" ? value : "";
+  const trimmed = text.trim();
+  const isCompany = roleConfig?.id === "company";
   switch (field) {
     case "firstName":
-      if (!text.trim()) error = "auth.validation.firstNameRequired";
-      else if (countCharacters(text.trim()) > 50)
+      if (!trimmed) error = "auth.validation.firstNameRequired";
+      else if (countCharacters(trimmed) > NAME_MAX_LENGTH)
         error = "auth.validation.firstNameMax";
-      else if (!validateName(text))
+      else if (!NAME_PATTERN.test(trimmed))
         error = "auth.validation.firstNameInvalid";
       break;
     case "lastName":
-      if (!text.trim()) error = "auth.validation.lastNameRequired";
-      else if (countCharacters(text.trim()) > 50)
+      if (!trimmed) error = "auth.validation.lastNameRequired";
+      else if (countCharacters(trimmed) > NAME_MAX_LENGTH)
         error = "auth.validation.lastNameMax";
-      else if (!validateName(text))
+      else if (!NAME_PATTERN.test(trimmed))
         error = "auth.validation.lastNameInvalid";
       break;
     case "email":
-      if (!text.trim()) error = "auth.validation.emailRequired";
-      else if (!validateEmail(text.trim()))
+      if (!trimmed) error = "auth.validation.emailRequired";
+      else if (!validateEmail(trimmed))
         error = "auth.validation.emailInvalid";
       break;
     case "phone":
-      if (!text.trim()) error = "auth.validation.phoneRequired";
-      else if (!validatePhone(text)) error = "auth.validation.phoneInvalid";
+      if (!trimmed) error = "auth.validation.phoneRequired";
+      else if (!validatePhone(trimmed))
+        error = "auth.validation.phoneInvalid";
       break;
     case "password":
       error = validatePassword(value);
-      break;
-    case "confirmPassword":
-      if (!value) error = "auth.validation.confirmRequired";
-      else if (formData.password !== value)
-        error = "auth.validation.passwordsMismatch";
       break;
     case "nationality":
       if (!value) error = "auth.validation.nationalityRequired";
@@ -94,11 +94,9 @@ export const validateField = (field, value, role, subRole, formData) => {
       if (!value) error = "auth.validation.countryRequired";
       break;
     case "companyName":
-      if (!text.trim()) {
-        if (role === "provider" && subRole === "company") {
-          error = "auth.validation.companyRequired";
-        }
-      } else if (countCharacters(text.trim()) > 100) {
+      if (isCompany && !trimmed) {
+        error = "auth.validation.companyRequired";
+      } else if (countCharacters(trimmed) > COMPANY_MAX_LENGTH) {
         error = "auth.validation.companyMax";
       }
       break;

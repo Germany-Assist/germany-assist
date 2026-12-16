@@ -1045,6 +1045,32 @@
         }
       ],
       "since": "2026-12-16"
+    },
+    {
+      "id": "signup-journey-truthful-and-accessible",
+      "title": "Signup is a role-first, account-first, truthful and accessible journey",
+      "category": "product",
+      "severity": "error",
+      "status": "active",
+      "statement": "/signup is a one-screen role chooser that routes to client, freelancer or company accounts; account submission creates the session, verification accepts a pasted link or 32-character code and continues to /onboarding or /dashboard, sensitive documents move to the dashboard, non-sensitive draft fields survive refresh/back without passwords, role-specific signup copy carries no escrow/ranking/legacy claims, the verification email is brand green with a readable code, and name validation is Unicode-aware across UI, API and models.",
+      "rationale": "The signup journey review found a four-screen interview and interstitial, documents collected before email verification, a forced re-login, escrow and ranking claims, wrong role copy, an RTL drawer leak, low-contrast/undersized text and Arabic names rejected by the API. The source contract check plus client/e2e/signup.spec.js and signup-verification.spec.js keep the collapsed flow, truthful copy, draft security, RTL/accessibility and validation parity from regressing.",
+      "enforcement": {
+        "type": "automated",
+        "check": "signup-journey-contract"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "signup-journey-role-first-verification-truthful",
+          "date": "2026-12-16"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/0002-signup-journey-ux-review.md",
+          "date": "2026-12-16"
+        }
+      ],
+      "since": "2026-12-16"
     }
   ]
 }

@@ -1,83 +1,78 @@
 import React from "react";
-import { BadgeCheck, LockKeyhole, Sparkles } from "lucide-react";
+import {
+  BadgeCheck,
+  FileCheck2,
+  LayoutDashboard,
+  LockKeyhole,
+  Percent,
+  ShieldCheck,
+  Sparkles,
+  Users,
+} from "lucide-react";
 import { useT } from "../../../i18n";
 
-const SignupSidebar = ({ currentStep, variant = "individual" }) => {
+const ICONS = {
+  "auth.trust.paymentProtected": LockKeyhole,
+  "auth.trust.reviewedCredentials": BadgeCheck,
+  "auth.trust.freeToJoin": Sparkles,
+  "auth.trust.manualReview": ShieldCheck,
+  "auth.trust.platformFee": Percent,
+  "auth.trust.manageServices": LayoutDashboard,
+  "auth.trust.teamInvites": Users,
+  "auth.trust.businessRegistration": FileCheck2,
+};
+
+const SignupSidebar = ({ currentStep, roleConfig = null }) => {
   const t = useT();
-  const isProvider = variant === "provider";
+  const steps = [
+    {
+      num: 1,
+      labelKey: "auth.sidebar.steps.account",
+      subLabelKey: "auth.sidebar.steps.accountSub",
+    },
+    {
+      num: 2,
+      labelKey: "auth.sidebar.steps.verify",
+      subLabelKey: "auth.sidebar.steps.verifySub",
+    },
+    {
+      num: 3,
+      labelKey: "auth.sidebar.steps.finish",
+      subLabelKey: roleConfig
+        ? roleConfig.finishSubKey
+        : "auth.sidebar.steps.finishSubDefault",
+    },
+  ];
 
-  const steps = isProvider
-    ? [
-        {
-          num: 1,
-          labelKey: "auth.providerSignup.steps.accountTitle",
-          subLabelKey: "auth.providerSignup.steps.accountSub",
-        },
-        {
-          num: 2,
-          labelKey: "auth.providerSignup.steps.profileTitle",
-          subLabelKey: "auth.providerSignup.steps.profileSub",
-        },
-        {
-          num: 3,
-          labelKey: "auth.providerSignup.steps.emailTitle",
-          subLabelKey: "auth.providerSignup.steps.emailSub",
-        },
-      ]
-    : [
-        {
-          num: 1,
-          labelKey: "auth.sidebar.quickQuestions",
-          subLabelKey: "auth.sidebar.quickQuestionsSub",
-        },
-        {
-          num: 2,
-          labelKey: "auth.sidebar.basicInfo",
-          subLabelKey: "auth.sidebar.basicInfoSub",
-        },
-        {
-          num: 3,
-          labelKey: "auth.sidebar.additionalInfo",
-          subLabelKey: "auth.sidebar.additionalInfoSub",
-        },
-        {
-          num: 4,
-          labelKey: "auth.sidebar.verification",
-          subLabelKey: "auth.sidebar.verificationSub",
-        },
-      ];
-
-  const trustItems = isProvider
-    ? [
-        { icon: LockKeyhole, label: t("auth.providerSignup.trustProtection") },
-        { icon: BadgeCheck, label: t("auth.providerSignup.trustReview") },
-        { icon: Sparkles, label: t("auth.providerSignup.trustFree") },
-      ]
-    : [
-        { icon: LockKeyhole, label: t("auth.sidebar.escrow") },
-        { icon: BadgeCheck, label: t("auth.sidebar.verifiedProviders") },
-        { icon: Sparkles, label: t("auth.sidebar.freeRegistration") },
-      ];
+  const trustItems = roleConfig
+    ? roleConfig.trustKeys.map((key) => ({ key, icon: ICONS[key] }))
+    : [];
 
   return (
-    <div className="flex h-full w-full flex-col text-left">
+    <nav
+      aria-label={t("auth.progress.label")}
+      className="flex h-full w-full flex-col text-start"
+    >
       <p className="eyebrow">{t("auth.progress.eyebrow", "Sign up")}</p>
-      <div className="mt-3 text-[15px] font-medium text-ink-950">
-        {t("auth.sidebar.title")}
+      <div className="mt-3 text-[18px] font-medium text-ink-950">
+        {roleConfig
+          ? t(roleConfig.labelKey)
+          : t("auth.sidebar.chooserTitle")}
       </div>
-      <div className="mt-1.5 text-[13px] leading-relaxed text-ink-500">
-        {isProvider
-          ? t("auth.providerSignup.subtitle")
-          : t("auth.sidebar.subtitle")}
+      <div className="mt-1.5 text-[13px] leading-relaxed text-ink-600">
+        {roleConfig
+          ? t("auth.sidebar.stepsIntro")
+          : t("auth.sidebar.chooserSubtitle")}
       </div>
 
       <ol className="mt-8 flex flex-1 flex-col">
         {steps.map((step, i) => {
-          const isDone = step.num < currentStep;
-          const isCurrent = step.num === currentStep;
+          const isDone = currentStep > step.num;
+          const isCurrent = currentStep === step.num;
           return (
             <li
               key={step.num}
+              aria-current={isCurrent ? "step" : undefined}
               className="relative flex items-start gap-3 pb-7 last:pb-0"
             >
               {i < steps.length - 1 && (
@@ -118,25 +113,27 @@ const SignupSidebar = ({ currentStep, variant = "individual" }) => {
         })}
       </ol>
 
-      <ul className="mt-auto space-y-3 border-t border-paper-line pt-6">
-        {trustItems.map((item) => {
-          const Icon = item.icon;
-          return (
-            <li
-              key={item.label}
-              className="flex items-center gap-2.5 text-[12.5px] text-ink-500"
-            >
-              <Icon
-                className="h-3.5 w-3.5 shrink-0 text-ink-700"
-                strokeWidth={1.5}
-                aria-hidden="true"
-              />
-              <span className="leading-tight">{item.label}</span>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
+      {trustItems.length > 0 && (
+        <ul className="mt-auto space-y-3 border-t border-paper-line pt-6">
+          {trustItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <li
+                key={item.key}
+                className="flex items-center gap-2.5 text-[12.5px] text-ink-600"
+              >
+                <Icon
+                  className="h-3.5 w-3.5 shrink-0 text-ink-700"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
+                <span className="leading-tight">{t(item.key)}</span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </nav>
   );
 };
 

@@ -37,6 +37,7 @@ describe("security headers / CSP", () => {
       }
       assert.match(csp, /script-src[^;]*'self'/);
       assert.match(csp, /style-src[^;]*https:\/\/fonts\.googleapis\.com/);
+      assert.match(csp, /style-src[^;]*https:\/\/accounts\.google\.com/);
       assert.match(csp, /font-src[^;]*https:\/\/fonts\.gstatic\.com/);
       // HSTS is owned by nginx; Helmet must not emit a second policy.
       assert.equal(headers["strict-transport-security"], undefined);

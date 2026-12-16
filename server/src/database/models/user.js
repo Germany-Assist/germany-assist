@@ -22,12 +22,12 @@ User.init(
       allowNull: true, // <-- changed
       validate: {
         len: {
-          args: [2, 50],
-          msg: "First name must be between 2 and 50 characters",
+          args: [1, 50],
+          msg: "First name must be 50 characters or fewer",
         },
         is: {
-          args: /^[a-zA-Z\s'-]+$/i,
-          msg: "First name can only contain letters, spaces, hyphens, and apostrophes",
+          args: /^[\p{L}\p{M}\u0640'’ʼ.\-\s]+$/u,
+          msg: "First name can only contain letters, spaces, hyphens, apostrophes and periods",
         },
       },
     },
@@ -37,8 +37,8 @@ User.init(
       allowNull: true, // <-- changed
       validate: {
         len: {
-          args: [2, 50],
-          msg: "Last name must be between 2 and 50 characters",
+          args: [1, 50],
+          msg: "Last name must be 50 characters or fewer",
         },
       },
     },

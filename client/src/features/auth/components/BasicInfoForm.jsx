@@ -1,132 +1,181 @@
-import React, { useState, useEffect } from "react";
-import { AlertCircle, ArrowLeft, ArrowRight } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import { AlertCircle, ArrowRight, Info } from "lucide-react";
 import GoogleLoginButton from "./GoogleLoginButton";
 import FormInput from "./FormInput";
 import PasswordInput from "./PasswordInput";
 import TermsCheckbox from "./TermsCheckbox";
-import SectionHeader from "./SectionHeader";
 import CountrySelect from "./CountrySelect";
+import SignupStepHeader from "./SignupStepHeader";
 import { checkEmailExists } from "../../../api/authService";
+import {
+  getErrorDetails,
+  getErrorMessage,
+} from "../../../api/errorMessages";
 import { useT } from "../../../i18n";
 import { validateField, validateEmail } from "../utils/validation";
 
 const EMAIL_EXISTS_ERROR = "auth.validation.emailExists";
 const TERMS_REQUIRED_ERROR = "auth.signup.termsRequired";
 
-const initialFormData = {
+const EMPTY_FORM = {
   firstName: "",
   lastName: "",
   email: "",
   phone: "",
   password: "",
-  confirmPassword: "",
   nationality: "",
   countryOfResidence: "",
   companyName: "",
-  profileImage: null,
-  about: "",
-  idDocument: null,
-  proofOfResidence: null,
-  businessRegistration: null,
-  termsAccepted: false,
 };
 
-const initialErrors = {
+const EMPTY_ERRORS = {
   firstName: "",
   lastName: "",
   email: "",
   phone: "",
   password: "",
-  confirmPassword: "",
   nationality: "",
   countryOfResidence: "",
   companyName: "",
-  about: "",
   terms: "",
-  general: "",
 };
 
-const TEXT_FIELDS = [
+const VALIDATION_ORDER = [
   "firstName",
   "lastName",
   "email",
   "phone",
-  "password",
-  "confirmPassword",
   "nationality",
   "countryOfResidence",
+  "password",
+];
+const VALIDATION_ORDER_WITH_COMPANY = [
+  "firstName",
+  "lastName",
+  "email",
+  "phone",
   "companyName",
-  "about",
+  "nationality",
+  "countryOfResidence",
+  "password",
 ];
 
-const createFormData = (data) => {
-  const formData = new FormData();
-  Object.keys(data).forEach((key) => {
-    const value = data[key];
-    if (value instanceof File) {
-      formData.append(key, value);
-    } else if (value !== null && value !== undefined && value !== "") {
-      formData.append(key, value);
+const normalizeInitialValues = (source) => {
+  if (!source) return { values: {}, termsAccepted: false };
+  const raw =
+    typeof FormData !== "undefined" && source instanceof FormData
+      ? Object.fromEntries(source.entries())
+      : source;
+  const values = {};
+  Object.keys(EMPTY_FORM).forEach((field) => {
+    if (raw[field] !== undefined && raw[field] !== null) {
+      values[field] = String(raw[field]);
     }
   });
-  // Keep the consent state so going back and forward does not silently drop it.
-  formData.set("termsAccepted", data.termsAccepted ? "true" : "false");
-  return formData;
+  return {
+    values,
+    termsAccepted: raw.termsAccepted === true || raw.termsAccepted === "true",
+  };
 };
 
-const normalizeInitialValues = (source) => {
-  if (!source) return null;
-  if (source instanceof FormData) {
-    return Object.fromEntries(source.entries());
-  }
-  return source;
+const serverFieldKey = (field, message) => {
+  const text = String(message || "").toLowerCase();
+  const labels = {
+    firstName: "firstName",
+    lastName: "lastName",
+    email: "email",
+    phone: "phone",
+    password: "password",
+    nationality: "nationality",
+    countryOfResidence: "country",
+    companyName: "company",
+  };
+  const prefix = labels[field];
+  if (!prefix) return "";
+  if (text.includes("required") || text.includes("not empty"))
+    return `auth.validation.${prefix}Required`;
+  if (text.includes("only contain") || text.includes("invalid"))
+    return field === "phone"
+      ? "auth.validation.phoneInvalid"
+      : field === "email"
+        ? "auth.validation.emailInvalid"
+        : `auth.validation.${prefix}Invalid`;
+  if (text.includes("characters") || text.includes("at most") || text.includes("fewer"))
+    return `auth.validation.${prefix}Max`;
+  if (text.includes("special")) return "auth.validation.passwordSpecial";
+  if (text.includes("uppercase")) return "auth.validation.passwordUpper";
+  if (text.includes("lowercase")) return "auth.validation.passwordLower";
+  if (text.includes("number")) return "auth.validation.passwordNumber";
+  if (text.includes("8 characters")) return "auth.validation.passwordMin";
+  return "";
 };
 
 const BasicInfoForm = ({
-  role,
-  subRole,
-  onBack,
-  onContinue,
-  error,
-  setError,
+  roleConfig,
   initialValues,
+  onCreate,
+  onDraftChange,
 }) => {
   const t = useT();
-  const [formData, setFormData] = useState(initialFormData);
-  const [errors, setErrors] = useState(initialErrors);
+  const initial = useMemo(
+    () => normalizeInitialValues(initialValues),
+    [initialValues],
+  );
+  const [formData, setFormData] = useState(() => ({
+    ...EMPTY_FORM,
+    ...initial.values,
+  }));
+  const [agreedToTerms, setAgreedToTerms] = useState(initial.termsAccepted);
+  const [errors, setErrors] = useState(EMPTY_ERRORS);
+  const [submitError, setSubmitError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [checkingEmail, setCheckingEmail] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Sync with initialValues when provided (e.g., when going back)
+  const isCompany = roleConfig?.id === "company";
+
+  // Passwords are intentionally never persisted, so warn before a reload or
+  // tab close would discard a password that was already entered.
   useEffect(() => {
-    const values = normalizeInitialValues(initialValues);
-    if (!values) return;
+    const handleBeforeUnload = (event) => {
+      if (!formData.password || isSubmitting) return undefined;
+      event.preventDefault();
+      event.returnValue = "";
+      return "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [formData.password, isSubmitting]);
 
-    setFormData((prev) => {
-      const next = { ...prev };
-      TEXT_FIELDS.forEach((field) => {
-        if (values[field] !== undefined && values[field] !== null) {
-          next[field] = String(values[field]);
-        }
-      });
-      [
-        "profileImage",
-        "about",
-        "idDocument",
-        "proofOfResidence",
-        "businessRegistration",
-      ].forEach((field) => {
-        if (values[field] !== undefined) next[field] = values[field];
-      });
-      return next;
+  const persistValues = (nextValues, nextTerms = agreedToTerms) => {
+    onDraftChange?.({
+      ...nextValues,
+      companyName: isCompany ? nextValues.companyName : "",
+      termsAccepted: nextTerms,
+    });
+  };
+
+  const updateField = (field, value) => {
+    const nextValues = { ...formData, [field]: value };
+    setFormData(nextValues);
+    persistValues(nextValues);
+
+    const fieldError = validateField(field, value, roleConfig, nextValues);
+    setErrors((prev) => {
+      const nextErrors = { ...prev, [field]: fieldError };
+      if (field !== "email" && prev.email === EMAIL_EXISTS_ERROR) {
+        nextErrors.email = prev.email;
+      }
+      return nextErrors;
     });
 
-    if (values.termsAccepted === true || values.termsAccepted === "true") {
-      setAgreedToTerms(true);
+    if (field === "email" && fieldError === "") {
+      setSubmitError("");
+      setErrors((prev) =>
+        prev.email === EMAIL_EXISTS_ERROR ? { ...prev, email: "" } : prev,
+      );
     }
-  }, [initialValues]);
+  };
 
   const handleEmailCheck = async (email) => {
     if (!email || !validateEmail(email)) return;
@@ -138,11 +187,6 @@ const BasicInfoForm = ({
           ...prev,
           email: EMAIL_EXISTS_ERROR,
         }));
-      } else {
-        setErrors((prev) => ({
-          ...prev,
-          email: prev.email === EMAIL_EXISTS_ERROR ? "" : prev.email,
-        }));
       }
     } catch (err) {
       console.error("Failed to check email:", err);
@@ -151,100 +195,93 @@ const BasicInfoForm = ({
     }
   };
 
-  const inputBaseStyle =
-    "w-full rounded-xl border border-ink-300 bg-white px-3 py-2.5 text-sm text-ink-900 outline-none transition-colors placeholder:text-ink-400 focus:border-brand-700 focus:ring-1 focus:ring-brand-700";
-
-  const updateField = (field, value) => {
-    const newFormData = { ...formData, [field]: value };
-    setFormData(newFormData);
-
-    const fieldError = validateField(field, value, role, subRole, newFormData);
-    setErrors((prev) => {
-      const newErrors = { ...prev, [field]: fieldError };
-      if (field !== "email" && prev.email === EMAIL_EXISTS_ERROR) {
-        newErrors.email = prev.email;
-      }
-      return newErrors;
-    });
-
-    if (field === "email" && fieldError === "") {
-      setError(null);
-    }
-  };
-
-  const handleGoogleResponse = async (response) => {
-    setError(null);
-    if (!response.success) {
-      setError(response.message);
+  const handleGoogleResponse = (response) => {
+    setSubmitError("");
+    if (!response?.success) {
+      if (response?.message) setSubmitError(response.message);
       return;
     }
 
-    const newFormData = {
+    const nextValues = {
       ...formData,
       firstName: response.firstName || formData.firstName,
       lastName: response.lastName || formData.lastName,
       email: response.email || formData.email,
       phone: response.phone || formData.phone,
-      profileImage: response.profilePicture?.url || formData.profileImage,
     };
-
-    setFormData(newFormData);
+    setFormData(nextValues);
+    persistValues(nextValues);
 
     const fieldsToValidate = ["firstName", "lastName", "email", "phone"];
-    const newErrors = { ...errors };
-    fieldsToValidate.forEach((field) => {
-      if (response[field]) {
-        newErrors[field] = validateField(
-          field,
-          response[field],
-          role,
-          subRole,
-          newFormData,
-        );
-      }
+    setErrors((prev) => {
+      const nextErrors = { ...prev };
+      fieldsToValidate.forEach((field) => {
+        if (nextValues[field]) {
+          nextErrors[field] = validateField(
+            field,
+            nextValues[field],
+            roleConfig,
+          );
+        }
+      });
+      return nextErrors;
     });
-    setErrors(newErrors);
   };
 
   const validateForm = () => {
-    const newErrors = { ...initialErrors };
+    const nextErrors = { ...EMPTY_ERRORS };
     let isValid = true;
+    const fields = isCompany
+      ? VALIDATION_ORDER_WITH_COMPANY
+      : VALIDATION_ORDER;
+    const invalidFields = [];
 
-    Object.keys(formData).forEach((field) => {
-      const error = validateField(
-        field,
-        formData[field],
-        role,
-        subRole,
-        formData,
-      );
+    fields.forEach((field) => {
+      const error = validateField(field, formData[field], roleConfig);
       if (error) {
-        newErrors[field] = error;
+        nextErrors[field] = error;
         isValid = false;
+        invalidFields.push(field);
       }
     });
 
     if (!agreedToTerms) {
-      newErrors.terms = TERMS_REQUIRED_ERROR;
+      nextErrors.terms = TERMS_REQUIRED_ERROR;
       isValid = false;
     }
 
-    setErrors(newErrors);
+    setErrors(nextErrors);
+
+    if (!isValid) {
+      const firstInvalidField = invalidFields[0];
+      window.requestAnimationFrame(() => {
+        const target = firstInvalidField
+          ? document.getElementById(`signup-${firstInvalidField}`) ||
+            document.querySelector(`[name="${firstInvalidField}"]`)
+          : null;
+        if (target?.focus) {
+          target.focus();
+        } else if (!agreedToTerms) {
+          document.querySelector('input[type="checkbox"]')?.focus();
+        }
+      });
+    }
+
     return isValid;
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (isSubmitting) return;
+    setSubmitError("");
     if (!validateForm()) return;
 
-    const email = formData.email.trim();
+    const trimmedEmail = formData.email.trim();
     setCheckingEmail(true);
     try {
-      const { exists } = await checkEmailExists(email);
+      const { exists } = await checkEmailExists(trimmedEmail);
       if (exists) {
-        setErrors((prev) => ({
-          ...prev,
-          email: EMAIL_EXISTS_ERROR,
-        }));
+        setErrors((prev) => ({ ...prev, email: EMAIL_EXISTS_ERROR }));
         return;
       }
     } catch (err) {
@@ -253,37 +290,71 @@ const BasicInfoForm = ({
       setCheckingEmail(false);
     }
 
-    onContinue(createFormData({ ...formData, termsAccepted: agreedToTerms }));
+    const payload = {
+      firstName: formData.firstName.trim(),
+      lastName: formData.lastName.trim(),
+      email: trimmedEmail,
+      phone: formData.phone.trim(),
+      nationality: formData.nationality,
+      countryOfResidence: formData.countryOfResidence,
+      password: formData.password,
+      companyName: isCompany ? formData.companyName.trim() : "",
+      termsAccepted: true,
+    };
+
+    setIsSubmitting(true);
+    try {
+      await onCreate(payload);
+    } catch (err) {
+      const details = getErrorDetails(err);
+      const mappedErrors = {};
+      const unmatched = [];
+      details.forEach((detail) => {
+        const path = String(detail.path || "").split(".").pop();
+        if (
+          VALIDATION_ORDER.includes(path) ||
+          VALIDATION_ORDER_WITH_COMPANY.includes(path)
+        ) {
+          const key = serverFieldKey(path, detail.msg);
+          if (key) {
+            mappedErrors[path] = key;
+            return;
+          }
+        }
+        unmatched.push(detail.msg);
+      });
+      if (Object.keys(mappedErrors).length > 0) {
+        setErrors((prev) => ({ ...prev, ...mappedErrors }));
+      }
+      const message =
+        unmatched.length > 0
+          ? [...new Set(unmatched)].join("\n")
+          : getErrorMessage(err, t("common.error"));
+      setSubmitError(message);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
+  const inputBaseStyle =
+    "min-h-11 w-full rounded-lg border border-ink-300 bg-white px-3.5 text-[14px] text-ink-900 outline-none transition-colors placeholder:text-ink-500 focus:border-brand-700 focus:ring-1 focus:ring-brand-700";
+
+  const googleButtonStyle =
+    "flex min-h-11 w-full cursor-pointer items-center justify-center gap-2.5 rounded-lg border border-ink-300 bg-white text-sm font-medium text-ink-900 transition-colors hover:border-brand-600 hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900";
+
+  const pending = checkingEmail || isSubmitting;
+
   return (
-    <div className="w-full max-w-[560px] text-left px-4 sm:px-0 animate-fade-up">
-      <button
-        type="button"
-        onClick={onBack}
-        className="mb-5 flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-ink-300 bg-white px-3 py-1.5 text-sm text-ink-600 transition-colors hover:border-brand-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
-      >
-        <ArrowLeft
-          className="h-4 w-4 rtl:rotate-180"
-          strokeWidth={1.5}
-          aria-hidden="true"
-        />
-        {t("common.back")}
-      </button>
+    <div className="w-full max-w-[560px] animate-fade-up text-left">
+      <SignupStepHeader
+        title={t(roleConfig.headingKey)}
+        subtitle={t(roleConfig.subtitleKey)}
+        roleConfig={roleConfig}
+        backTo="/signup"
+        backLabel={t("auth.basic.backToRole")}
+      />
 
-      <h1 className="mb-1 text-[22px] font-semibold leading-snug tracking-[-0.01em] text-ink-950">
-        {role === "provider"
-          ? subRole === "company"
-            ? t("auth.basic.accountCompany")
-            : t("auth.basic.accountFreelancer")
-          : t("auth.role.guide.individualTitle")}
-      </h1>
-
-      <div className="mb-5 text-sm text-ink-600">
-        {t("auth.basic.subtitle")}
-      </div>
-
-      {(error || errors.general) && (
+      {submitError && (
         <div
           role="alert"
           className="mb-4 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800"
@@ -293,29 +364,35 @@ const BasicInfoForm = ({
             strokeWidth={1.5}
             aria-hidden="true"
           />
-          <span>{error || errors.general}</span>
+          <span className="whitespace-pre-line">{submitError}</span>
         </div>
       )}
 
-      <div className="flex w-full justify-start pb-3 pt-3">
+      <div className="mb-3">
         <GoogleLoginButton
-          authStyle="flex min-h-11 w-full items-center justify-center gap-2.5 rounded-full border border-ink-300 bg-white text-sm font-medium text-ink-900 cursor-pointer transition-colors hover:border-brand-600 hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+          authStyle={googleButtonStyle}
           handleGoogleResponse={handleGoogleResponse}
+          setError={setSubmitError}
         />
+        <p className="mt-2 text-[12px] leading-relaxed text-ink-600">
+          {t("auth.signup.googleHelper")}
+        </p>
       </div>
 
       <div className="relative mb-6 flex items-center">
         <div className="flex-grow border-t border-paper-line"></div>
-        <span className="mx-4 flex-shrink text-xs font-medium text-ink-500">
+        <span className="mx-4 flex-shrink text-xs font-medium text-ink-600">
           {t("auth.basic.orEmail")}
         </span>
         <div className="flex-grow border-t border-paper-line"></div>
       </div>
 
-      <div className="mb-5">
-        <SectionHeader title={t("auth.basic.sectionBasic")} required />
+      <form onSubmit={handleSubmit} noValidate>
+        <h2 className="mb-4 border-b border-paper-line pb-2 text-[15px] font-semibold text-ink-900">
+          {t("auth.basic.sectionAbout")}
+        </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-2">
           <FormInput
             label={t("common.firstName")}
             value={formData.firstName}
@@ -324,6 +401,8 @@ const BasicInfoForm = ({
             required
             error={errors.firstName ? t(errors.firstName) : ""}
             inputBaseStyle={inputBaseStyle}
+            autoComplete="given-name"
+            name="firstName"
           />
           <FormInput
             label={t("common.lastName")}
@@ -333,47 +412,27 @@ const BasicInfoForm = ({
             required
             error={errors.lastName ? t(errors.lastName) : ""}
             inputBaseStyle={inputBaseStyle}
+            autoComplete="family-name"
+            name="lastName"
           />
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-          <CountrySelect
-            label={t("common.nationality")}
-            value={formData.nationality}
-            onChange={(value) => updateField("nationality", value)}
-            placeholder={t("auth.basic.nationalityPlaceholder")}
-            required
-            error={errors.nationality ? t(errors.nationality) : ""}
-            inputBaseStyle={inputBaseStyle}
-          />
-          <CountrySelect
-            label={t("common.countryOfResidence")}
-            value={formData.countryOfResidence}
-            onChange={(value) => updateField("countryOfResidence", value)}
-            placeholder={t("auth.basic.countryPlaceholder")}
-            required
-            error={
-              errors.countryOfResidence ? t(errors.countryOfResidence) : ""
-            }
-            inputBaseStyle={inputBaseStyle}
-          />
-        </div>
-
-        <p className="mb-4 mt-[-1rem] text-xs text-ink-500">
+        <p className="mb-4 text-[12px] leading-relaxed text-ink-600">
           {t("auth.basic.nameHint")}
         </p>
 
-        <div className="flex flex-col gap-4 mb-6">
+        <div className="mb-4 flex flex-col gap-4">
           <FormInput
             label={t("common.email")}
             type="email"
             value={formData.email}
             onChange={(value) => updateField("email", value)}
-            onBlur={() => handleEmailCheck(formData.email)}
+            onBlur={() => handleEmailCheck(formData.email.trim())}
             placeholder={t("auth.basic.emailPlaceholder")}
             required
             error={errors.email ? t(errors.email) : ""}
             inputBaseStyle={inputBaseStyle}
             autoComplete="email"
+            name="email"
           />
           <FormInput
             label={t("common.phone")}
@@ -384,24 +443,65 @@ const BasicInfoForm = ({
             required
             error={errors.phone ? t(errors.phone) : ""}
             inputBaseStyle={inputBaseStyle}
+            autoComplete="tel"
+            name="phone"
           />
         </div>
 
-        {role === "provider" && subRole === "company" && (
-          <div className="mb-6">
+        {isCompany && (
+          <div className="mb-4">
             <FormInput
-              label={t("common.companyName")}
+              label={t("auth.basic.companyLabel")}
               value={formData.companyName}
               onChange={(value) => updateField("companyName", value)}
               placeholder={t("auth.basic.companyPlaceholder")}
               required
               error={errors.companyName ? t(errors.companyName) : ""}
               inputBaseStyle={inputBaseStyle}
+              autoComplete="organization"
+              name="companyName"
             />
           </div>
         )}
 
-        <div className="flex flex-col gap-4 mb-6">
+        <div className="mb-2 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <CountrySelect
+            id="signup-nationality"
+            name="nationality"
+            label={t("common.nationality")}
+            value={formData.nationality}
+            onChange={(value) => updateField("nationality", value)}
+            placeholder={t("auth.basic.nationalityPlaceholder")}
+            required
+            error={errors.nationality ? t(errors.nationality) : ""}
+          />
+          <CountrySelect
+            id="signup-countryOfResidence"
+            name="countryOfResidence"
+            label={t("common.countryOfResidence")}
+            value={formData.countryOfResidence}
+            onChange={(value) => updateField("countryOfResidence", value)}
+            placeholder={t("auth.basic.countryPlaceholder")}
+            required
+            error={
+              errors.countryOfResidence ? t(errors.countryOfResidence) : ""
+            }
+          />
+        </div>
+        <p className="mb-6 flex items-start gap-2 text-[12px] leading-relaxed text-ink-600">
+          <Info
+            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-600"
+            strokeWidth={1.5}
+            aria-hidden="true"
+          />
+          <span>{t("auth.basic.whyWeAsk")}</span>
+        </p>
+
+        <h2 className="mb-4 border-b border-paper-line pb-2 text-[15px] font-semibold text-ink-900">
+          {t("auth.basic.sectionAccount")}
+        </h2>
+
+        <div className="mb-2">
           <PasswordInput
             label={t("common.password")}
             value={formData.password}
@@ -410,22 +510,11 @@ const BasicInfoForm = ({
             required
             error={errors.password ? t(errors.password) : ""}
             showPassword={showPassword}
-            onTogglePassword={() => setShowPassword(!showPassword)}
+            onTogglePassword={() => setShowPassword((value) => !value)}
             showStrength
+            hint={t("auth.basic.passwordHint")}
             inputBaseStyle={inputBaseStyle}
-          />
-          <PasswordInput
-            label={t("common.confirmPassword")}
-            value={formData.confirmPassword}
-            onChange={(value) => updateField("confirmPassword", value)}
-            placeholder={t("auth.basic.confirmPlaceholder")}
-            required
-            error={errors.confirmPassword ? t(errors.confirmPassword) : ""}
-            showPassword={showConfirmPassword}
-            onTogglePassword={() =>
-              setShowConfirmPassword(!showConfirmPassword)
-            }
-            inputBaseStyle={inputBaseStyle}
+            name="password"
           />
         </div>
 
@@ -433,6 +522,7 @@ const BasicInfoForm = ({
           checked={agreedToTerms}
           onChange={(value) => {
             setAgreedToTerms(value);
+            persistValues(formData, value);
             setErrors((prev) => ({
               ...prev,
               terms: value ? "" : TERMS_REQUIRED_ERROR,
@@ -440,31 +530,28 @@ const BasicInfoForm = ({
           }}
           error={errors.terms ? t(errors.terms) : ""}
         />
-      </div>
 
-      <button
-        type="button"
-        onClick={handleSubmit}
-        disabled={checkingEmail}
-        className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 ${
-          checkingEmail
-            ? "cursor-not-allowed bg-paper-subtle text-ink-600"
-            : "cursor-pointer bg-solid text-on-solid hover:bg-solid-hover"
-        }`}
-      >
-        {checkingEmail ? (
-          t("auth.basic.checkingEmail")
-        ) : (
-          <>
-            {t("common.continue")}
-            <ArrowRight
-              className="h-4 w-4 rtl:rotate-180"
-              strokeWidth={1.5}
-              aria-hidden="true"
-            />
-          </>
-        )}
-      </button>
+        <button
+          type="submit"
+          disabled={pending}
+          className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-solid py-3 text-sm font-semibold text-on-solid transition-colors hover:bg-solid-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {checkingEmail
+            ? t("auth.basic.checkingEmail")
+            : isSubmitting
+              ? t("auth.basic.submitting")
+              : (
+                  <>
+                    {t("auth.basic.submit")}
+                    <ArrowRight
+                      className="h-4 w-4 rtl:rotate-180"
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
+                  </>
+                )}
+        </button>
+      </form>
     </div>
   );
 };

@@ -14,8 +14,8 @@
 
 ## Summary
 
-- Active standards: **33** (29 automated, 4 manual)
-- Captured lessons: **75** (0 awaiting triage)
+- Active standards: **34** (30 automated, 4 manual)
+- Captured lessons: **76** (0 awaiting triage)
 - Session notes: **90**
 
 ## Active standards
@@ -306,6 +306,16 @@
 - **Why:** Knowledge that is not refreshed drifts from the codebase; triage forces every fix or feature to either fit an existing standard or add a new guard.
 - **Evidence:** changelog:self-evolving-eval-builder 2026-12-16, session:ses_d8054441bffemnVh1zgBKDnXSr 2026-12-16, adr:engineering/0004-self-evolving-evals.md 2026-12-16
 
+### product
+
+#### `signup-journey-truthful-and-accessible` — Signup is a role-first, account-first, truthful and accessible journey
+
+- **Statement:** /signup is a one-screen role chooser that routes to client, freelancer or company accounts; account submission creates the session, verification accepts a pasted link or 32-character code and continues to /onboarding or /dashboard, sensitive documents move to the dashboard, non-sensitive draft fields survive refresh/back without passwords, role-specific signup copy carries no escrow/ranking/legacy claims, the verification email is brand green with a readable code, and name validation is Unicode-aware across UI, API and models.
+- **Severity:** error
+- **Enforced by:** automated check `signup-journey-contract`
+- **Why:** The signup journey review found a four-screen interview and interstitial, documents collected before email verification, a forced re-login, escrow and ranking claims, wrong role copy, an RTL drawer leak, low-contrast/undersized text and Arabic names rejected by the API. The source contract check plus client/e2e/signup.spec.js and signup-verification.spec.js keep the collapsed flow, truthful copy, draft security, RTL/accessibility and validation parity from regressing.
+- **Evidence:** changelog:signup-journey-role-first-verification-truthful 2026-12-16, adr:design/0002-signup-journey-ux-review.md 2026-12-16
+
 ## Captured lessons
 
 ### deployment
@@ -380,7 +390,7 @@
   - The public homepage now describes payment protection honestly, keeps the hero visible on first visit and on phones, and fixes header overlap, touch-target and micro-type problems across English, German and Arabic.…
   - Guest homepage hero, trust strip and plan panel no longer claim escrow; they explain that payment is protected until delivery is confirmed and released after the 14-day review window. Events copy no longer mentions a…
   - The public desktop navigation starts at 1280px and never overlaps header controls at 1024–1440px in EN, DE and AR; header/footer links, logos, theme toggle, language select and consent buttons are at least 44px tall,…
-- [dismissed] **adr-design-0002-signup-journey-ux-review** — ADR: Signup Journey UX/UI Review (Client · Freelancer · Company) — Proposed follow-up critique ADR with no implementation shipped here; its durable signup copy and accessibility rules are already covered by payment-protection-copy-truthful, multilingual-theme-accessibility-review and provider-portal-accessibility-guards.
+- [linked] → `signup-journey-truthful-and-accessible` **adr-design-0002-signup-journey-ux-review** — ADR: Signup Journey UX/UI Review (Client · Freelancer · Company)
   - payment-protection-copy-truthful and product-claims-match-backend — no escrow/Treuhand/الضمان claims, no invented statistics/reach/ranking claims, no actions or statuses the backend does not enforce.
   - platform-changelog-required, evals-run-before-deploy, eval-knowledge-evolves — changelog + eval evolution/triage before push.
   - deploy-staging-first, production-requires-explicit-request, no-destructive-production-actions — push deploys staging only; never deploy production without an explicit owner request in the current task.
@@ -396,6 +406,10 @@
   - Long dialogs such as Create event no longer get clipped at the top of the page. Every dialog now anchors to the viewport and scrolls its own content so fields and action buttons stay reachable on desktop and mobile.
   - Create event and Edit event in My Events now show the full dialog within the screen and scroll to Publish event and Save.
   - Dialogs across the provider, client and admin dashboards open above the page layout, so page entrance animations no longer break modal positioning.
+- [linked] → `signup-journey-truthful-and-accessible` **change-signup-journey-role-first-verification-truthful** — Sign-up is now one role chooser, account details and email verification
+  - Clients, freelancers and companies choose their role once, create their account, verify their email and continue straight to onboarding or the dashboard with no interview, document upload or second sign-in.
+  - /signup is a single role chooser with three cards (Client, Freelancer, Company or organisation) that lead straight to the matching account form; legacy /signup/individual and /signup/provider?subRole= links still reach…
+  - Account creation takes one screen and one Create my account action: the interview, Almost there interstitial, profile/documents step and confirm-password field are gone, while phone, nationality and country stay in one…
 - [captured] **change-smooth-transitions-and-accessible-routing** — Smoother page transitions, route accessibility and a compact consent banner
   - Lazy page loads now show a layout-matched skeleton, route changes update the title and move focus for keyboard and screen-reader users, and the analytics consent card sits in the corner instead of covering the page.
   - Loading a lazy route shows a matching header and content skeleton instead of a centered full-screen spinner, in both light and dark themes.
@@ -656,10 +670,10 @@
 
 ## Session notes
 
-- **2026-12-16** · Work in this ADR and have the work verified E2E that the si… · _quality_
-- **2026-12-16** · Session 6f7665e402 · _design_
-- **2026-12-16** · Work on this ADR docs/adr/design/0001-light-mode-surface-pa… · _documentation_
-- **2026-12-16** · Work on completeting the implementation of the ADR docs/adr… · _documentation, quality_
+- **2026-12-16** · Work in this ADR and have the work verified E2E that the si… · _deployment, quality_
+- **2026-12-16** · Work on this ARD and fullfill it's requirements. Make sure … · _design_
+- **2026-12-16** · Work on this ADR docs/adr/design/0001-light-mode-surface-pa… · _deployment, documentation_
+- **2026-12-16** · Work on completeting the implementation of the ADR docs/adr… · _deployment, documentation_
 - **2026-12-16** · Self-evolving evaluation builder · _quality, product_ — Then auto-evolve with every fix or feature added and from session conversations.; Then have set of evals that we run through it before any new feature or fix are added to make sure it meets the standard
 - **2026-12-16** · Update the relocation plans to only focus on Egypt, Syria, … · _deployment, paths_
 - **2026-12-16** · Staging-to-production workflow rules · _deployment_ — Production gets updated only when explicitly mentioned here.; Agents should not merge/deploy on the prod branch when we add/fix/delete stuff unless explicitly mentioned
@@ -749,7 +763,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 64
+- Changelog entries indexed: 65
 - Local ADRs indexed: 11
-- Lessons: 75
+- Lessons: 76
 - Session notes: 90

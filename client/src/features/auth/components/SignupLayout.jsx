@@ -14,24 +14,18 @@ const FOCUSABLE_SELECTOR = [
   "[tabindex]:not([tabindex='-1'])",
 ].join(",");
 
-const PROVIDER_STEP_KEYS = [
-  "auth.providerSignup.steps.accountTitle",
-  "auth.providerSignup.steps.profileTitle",
-  "auth.providerSignup.steps.emailTitle",
-];
-const DEFAULT_STEP_KEYS = [
-  "auth.sidebar.quickQuestions",
-  "auth.sidebar.basicInfo",
-  "auth.sidebar.additionalInfo",
-  "auth.sidebar.verification",
+const STEP_LABEL_KEYS = [
+  "auth.sidebar.steps.account",
+  "auth.sidebar.steps.verify",
+  "auth.sidebar.steps.finish",
 ];
 
 const SignupLayout = ({
-  currentSidebarStep,
+  currentSidebarStep = 1,
   children,
   sidebarOpen,
   setSidebarOpen,
-  variant = "individual",
+  roleConfig = null,
 }) => {
   const t = useT();
   const [isDesktop, setIsDesktop] = useState(() => {
@@ -125,36 +119,37 @@ const SignupLayout = ({
   }, [isDesktop, sidebarOpen, closeSidebar]);
 
   const closedOnMobile = !isDesktop && !sidebarOpen;
-  const stepKeys =
-    variant === "provider" ? PROVIDER_STEP_KEYS : DEFAULT_STEP_KEYS;
-  const totalSteps = stepKeys.length;
-  const rawStep = Number.isFinite(Number(currentSidebarStep))
-    ? Math.round(Number(currentSidebarStep))
-    : 1;
-  const activeStep = Math.min(Math.max(rawStep, 1), totalSteps);
-  const activeLabel = t(stepKeys[activeStep - 1]);
-  const mobileSummary = t("auth.progress.mobileLabel", {
-    current: activeStep,
-    total: totalSteps,
-    label: activeLabel,
-  });
+  const hasStep = currentSidebarStep >= 1;
+  const activeStep = Math.min(
+    Math.max(Math.round(Number(currentSidebarStep) || 1), 1),
+    STEP_LABEL_KEYS.length,
+  );
+  const mobileSummary = hasStep
+    ? t("auth.progress.mobileLabel", {
+        current: activeStep,
+        total: STEP_LABEL_KEYS.length,
+        label: t(STEP_LABEL_KEYS[activeStep - 1]),
+      })
+    : t("auth.progress.eyebrow", "Sign up");
 
   return (
-    <div className="flex h-screen flex-col bg-paper font-sans text-ink-950">
+    <div className="flex h-dvh flex-col bg-paper font-sans text-ink-950">
       <SignupHeader />
 
-      <div className="flex h-[calc(100vh-64px)] flex-1 overflow-hidden">
+      <div className="flex h-[calc(100dvh-64px)] flex-1 overflow-hidden">
         <aside
           ref={asideRef}
           id="signup-progress"
+          role={isDesktop ? undefined : "dialog"}
+          aria-modal={!isDesktop && sidebarOpen ? "true" : undefined}
           aria-label={t("auth.progress.label")}
           aria-hidden={closedOnMobile ? "true" : undefined}
           inert={closedOnMobile ? true : undefined}
           tabIndex={-1}
-          className={`fixed inset-y-0 start-0 z-40 flex h-full w-[280px] max-w-[86vw] flex-shrink-0 flex-col overflow-y-auto border-e border-ink-200 bg-white px-6 py-8 outline-none transition-transform duration-300 ease-in-out motion-reduce:transition-none lg:static lg:z-auto lg:h-full lg:w-[280px] lg:max-w-none lg:translate-x-0 ${
+          className={`fixed inset-y-0 start-0 z-40 flex h-full w-[280px] max-w-[86vw] flex-shrink-0 flex-col overflow-y-auto border-e border-ink-200 bg-white px-6 py-8 outline-none transition-transform duration-300 ease-in-out motion-reduce:transition-none lg:static lg:z-auto lg:visible lg:h-full lg:w-[280px] lg:max-w-none lg:translate-x-0 ${
             closedOnMobile
-              ? "pointer-events-none -translate-x-full rtl:translate-x-full"
-              : "translate-x-0"
+              ? "pointer-events-none invisible -translate-x-full rtl:translate-x-full"
+              : "visible translate-x-0"
           }`}
         >
           {!isDesktop && sidebarOpen && (
@@ -168,7 +163,10 @@ const SignupLayout = ({
               <X className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
             </button>
           )}
-          <SignupSidebar currentStep={currentSidebarStep} variant={variant} />
+          <SignupSidebar
+            currentStep={hasStep ? activeStep : 0}
+            roleConfig={roleConfig}
+          />
         </aside>
 
         {sidebarOpen && !isDesktop && (
@@ -182,42 +180,50 @@ const SignupLayout = ({
         )}
 
         <main className="min-w-0 flex-1 overflow-y-auto bg-paper">
-          <div className="flex min-h-full flex-col items-center px-4 pb-28 pt-10 sm:px-10 sm:pb-28 sm:pt-14 lg:pb-14 lg:pt-14">
-            <div className="w-full max-w-xl">{children}</div>
+          <div className="flex min-h-full flex-col items-center px-4 pb-12 pt-4 sm:px-10 sm:pb-16 sm:pt-8 lg:pt-10">
+            <div className="w-full max-w-xl">
+              <div className="mb-5 flex items-center gap-3 lg:hidden">
+                <button
+                  ref={toggleRef}
+                  type="button"
+                  aria-label={
+                    sidebarOpen
+                      ? t("auth.progress.close")
+                      : t("auth.progress.open")
+                  }
+                  aria-expanded={sidebarOpen}
+                  aria-controls="signup-progress"
+                  onClick={() => {
+                    if (sidebarOpen) {
+                      closeSidebar();
+                    } else {
+                      setSidebarOpen(true);
+                    }
+                  }}
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-ink-300 bg-white text-ink-800 transition-colors hover:border-brand-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                >
+                  {sidebarOpen ? (
+                    <X
+                      className="h-5 w-5"
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <Menu
+                      className="h-5 w-5"
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
+                  )}
+                </button>
+                <p className="min-w-0 text-[12px] font-medium leading-snug text-ink-700">
+                  {mobileSummary}
+                </p>
+              </div>
+              {children}
+            </div>
           </div>
         </main>
-
-        {!sidebarOpen && (
-          <div className="pointer-events-none fixed inset-x-0 bottom-6 z-40 flex items-end justify-end pe-20 ps-4 lg:hidden">
-            <p className="min-w-0 max-w-full break-words rounded-full border border-paper-line bg-white px-3.5 py-2 text-[12px] font-medium leading-snug text-ink-700">
-              {mobileSummary}
-            </p>
-          </div>
-        )}
-
-        <button
-          ref={toggleRef}
-          type="button"
-          aria-label={
-            sidebarOpen ? t("auth.progress.close") : t("auth.progress.open")
-          }
-          aria-expanded={sidebarOpen}
-          aria-controls="signup-progress"
-          onClick={() => {
-            if (sidebarOpen) {
-              closeSidebar();
-            } else {
-              setSidebarOpen(true);
-            }
-          }}
-          className="fixed bottom-6 end-6 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-solid text-on-solid shadow-lift transition-colors hover:bg-solid-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 lg:hidden"
-        >
-          {sidebarOpen ? (
-            <X className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
-          ) : (
-            <Menu className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
-          )}
-        </button>
       </div>
     </div>
   );

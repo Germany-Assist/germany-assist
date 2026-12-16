@@ -184,37 +184,28 @@ const messages = {
   "auth.2fa.sent": "تم إرسال رمز جديد. تحقق من بريدك أو تطبيقك.",
   "auth.2fa.pending": "جارٍ التحقق من الرمز…",
 
-  "auth.signup.almostTitle": "أوشكنا على الانتهاء",
-  "auth.signup.almostSubtitle":
-    "حسابك الأساسي جاهز. هل تريد إضافة تفاصيل الملف الشخصي والمستندات الآن؟",
-  "auth.signup.addDetails": "إضافة تفاصيل الملف",
-  "auth.signup.addDetailsBody":
-    "إضافة صورة وموقع ومستندات تساعد في تسريع التحقق. يمكنك القيام بذلك لاحقًا من لوحة التحكم.",
-  "auth.signup.addDetailsCta": "نعم، أضف التفاصيل",
-  "auth.signup.skip": "تخطّي الآن — أكّد بريدي الإلكتروني",
-  "auth.signup.optionalDocs":
-    "اختياري — يمكنك إضافة المستندات لاحقًا من لوحة التحكم.",
-  "auth.signup.providerDocsRequired":
-    "تحتاج حسابات الشركات إلى مستند هوية وتسجيل النشاط التجاري قبل نشر الملف. يمكن لحسابات المستقلين إضافة المستندات لاحقًا.",
-  "auth.signup.docsRequiredError":
-    "يرجى تحميل مستند الهوية للإرسال، أو اختيار «تخطّي الآن».",
-  "auth.signup.businessDocsRequiredError":
-    "يرجى تحميل مستند السجل التجاري للإرسال، أو اختيار «تخطّي الآن».",
-  "auth.signup.skipNote": "التخطّي يبقي حسابك غير موثّق حتى تحمّل مستنداتك.",
-
-  "auth.verify.title": "أكّد بريدك الإلكتروني",
+  "auth.verify.title": "تحقق من بريدك الإلكتروني",
   "auth.verify.subtitle":
-    "أرسلنا رمز تحقق إلى بريدك الإلكتروني. الصقه أدناه لتنشيط حسابك.",
-  "auth.verify.label": "رمز التحقق",
-  "auth.verify.charLabel": "حرف من رمز التحقق",
-  "auth.verify.submit": "تحقق وفعّل",
+    "أرسلنا رابط تحقق ورمزًا إلى {email}. افتح الرابط في الرسالة أو الصق الرابط أو الرمز أدناه.",
+  "auth.verify.label": "رابط التحقق أو الرمز",
+  "auth.verify.placeholder": "الصق الرابط أو الرمز المكوّن من 32 حرفًا",
+  "auth.verify.hint":
+    "الصق الرمز المكوّن من 32 حرفًا أو الرابط الكامل من الرسالة.",
+  "auth.verify.invalidInput":
+    "لا يبدو هذا رابط تحقق أو رمزًا صالحًا. تحقق من أنك نسخت الرمز كاملًا.",
+  "auth.verify.submit": "تحقق من البريد الإلكتروني",
   "auth.verify.verifying": "جارٍ التحقق…",
   "auth.verify.resend": "إعادة إرسال الرمز",
   "auth.verify.resendIn": "إعادة الإرسال خلال",
   "auth.verify.didntReceive": "لم يصلك؟",
   "auth.verify.invalid": "رمز التحقق غير صالح. يرجى المحاولة مجددًا.",
   "auth.verify.sent": "تم إرسال رمز تحقق جديد.",
-  "auth.verify.pending": "جارٍ التحقق من رمزك…",
+  "auth.verify.pending": "جارٍ التحقق من بريدك الإلكتروني…",
+  "auth.verify.wrongEmailTitle": "هل البريد الإلكتروني غير صحيح؟",
+  "auth.verify.wrongEmailBody":
+    "تم إنشاء هذا الحساب باستخدام {email}. يمكنك البدء من جديد بعنوان مختلف. لتغيير البريد الإلكتروني لهذا الحساب، تواصل مع الدعم.",
+  "auth.verify.startOver": "ابدأ من جديد ببريد إلكتروني مختلف",
+  "auth.verify.contactSupport": "تواصل مع الدعم",
 
   "auth.forgot.title": "هل نسيت كلمة المرور؟",
   "auth.forgot.subtitle": "أدخل بريدك الإلكتروني وسنرسل لك رمز إعادة التعيين.",

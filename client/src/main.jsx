@@ -11,6 +11,10 @@ import { NotificationProvider } from "./contexts/NotificationContext.jsx";
 import { LanguageProvider } from "./i18n/index.jsx";
 import { useT } from "./i18n/index.jsx";
 import { ThemeProvider } from "./contexts/ThemeContext.jsx";
+import { hasSessionHint } from "./utils/sessionHint.js";
+
+const GUEST_AUTH_ROUTE = /^\/(signin|signup|forgot-password)(\/|$)/;
+
 export const BootstrapGate = ({ children }) => {
   const { refreshAccessToken } = useAuth();
   const t = useT();
@@ -18,6 +22,17 @@ export const BootstrapGate = ({ children }) => {
 
   useEffect(() => {
     const bootstrap = async () => {
+      // Guest auth screens do not need an existing session; skipping the
+      // refresh avoids a 401 console noise on every first visit. Once this tab
+      // has a session hint (sign-in or signup), the refresh still runs so a
+      // reload of the verify step or auth page restores the session.
+      const onGuestAuthRoute =
+        typeof window !== "undefined" &&
+        GUEST_AUTH_ROUTE.test(window.location.pathname);
+      if (onGuestAuthRoute && !hasSessionHint()) {
+        setBootstrapped(true);
+        return;
+      }
       try {
         await refreshAccessToken();
         // Profile will fetch itself automatically because accessToken changed
