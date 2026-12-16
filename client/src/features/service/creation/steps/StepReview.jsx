@@ -198,7 +198,7 @@ const StepReview = ({
             key={row.label}
             className="flex flex-col gap-0.5 border-b border-paper-line py-2 last:border-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
           >
-            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-500">
+            <span className="font-mono text-[12px] uppercase tracking-[0.08em] text-ink-500">
               {row.label}
             </span>
             <span className="text-[13px] font-medium text-ink-950 sm:text-right">
@@ -208,7 +208,7 @@ const StepReview = ({
         ))}
 
         <div className="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-          <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-500">
+          <span className="font-mono text-[12px] uppercase tracking-[0.08em] text-ink-500">
             {t("service.create.review.thumbnailRow")}
           </span>
           {hasCoverImage(data.assets) && cover ? (

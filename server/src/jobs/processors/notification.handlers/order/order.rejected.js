@@ -32,7 +32,7 @@ async function handleOrderRejected({ orderId }) {
     "orderUpdates",
   );
 
-  const providerMessage = `Successfully rejected order ${hashedOrderId} of service "${order.Service.title}".`;
+  const providerMessage = `Successfully declined order #${hashedOrderId} of service "${order.Service.title}".`;
 
   const userMessage = `The service provider ${order.ServiceProvider.name} rejected your order "${order.Service.title}". please be patient while we process the request and handle the financial situation`;
 

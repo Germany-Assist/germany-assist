@@ -90,7 +90,7 @@ function TimelineCard({ service, timeline, now, t, onArchive }) {
             <div className="text-[14px] font-semibold leading-tight text-ink-950">
               {timeline.label}
             </div>
-            <div className="mt-1 inline-flex items-center gap-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-ink-500">
+            <div className="mt-1 inline-flex items-center gap-1 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-500">
               <CalendarDays size={11} aria-hidden="true" />
               {t("provider.workspace.timelineDates", {
                 start: formatDate(timeline.startDate),
@@ -101,7 +101,7 @@ function TimelineCard({ service, timeline, now, t, onArchive }) {
           <Badge tone={state.tone}>{state.label}</Badge>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-ink-600">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-ink-600">
           <span className="inline-flex items-center gap-1">
             <Users size={12} aria-hidden="true" />
             {capacity
@@ -136,7 +136,7 @@ function TimelineCard({ service, timeline, now, t, onArchive }) {
         )}
 
         {timeline.deadlineDate && (
-          <p className="mt-2 mb-0 inline-flex items-center gap-1 text-[10.5px] text-ink-500">
+          <p className="mt-2 mb-0 inline-flex items-center gap-1 text-[12px] text-ink-500">
             <Clock size={11} aria-hidden="true" />
             {t("provider.timeline.deadlineHint", {
               date: formatDate(timeline.deadlineDate),
@@ -149,7 +149,7 @@ function TimelineCard({ service, timeline, now, t, onArchive }) {
         <Link
           to={`/dashboard/services/${service.id}/timelines/${timeline.id}`}
           className="ga-btn ga-btn-secondary"
-          style={{ padding: "5px 9px", fontSize: "11px" }}
+          style={{ padding: "5px 9px", fontSize: "12px" }}
         >
           {t("provider.workspace.openTimeline")}
           <ExternalLink size={12} aria-hidden="true" />
@@ -158,7 +158,7 @@ function TimelineCard({ service, timeline, now, t, onArchive }) {
           <Link
             to={`/dashboard/services/${service.id}/timelines/${timeline.id}?compose=1`}
             className="ga-btn ga-btn-ghost"
-            style={{ padding: "5px 9px", fontSize: "11px" }}
+            style={{ padding: "5px 9px", fontSize: "12px" }}
           >
             <Send size={12} aria-hidden="true" />
             {t("provider.workspace.newUpdate")}
@@ -169,7 +169,7 @@ function TimelineCard({ service, timeline, now, t, onArchive }) {
             variant="ghost"
             icon={Archive}
             onClick={() => onArchive(timeline)}
-            style={{ padding: "5px 9px", fontSize: "11px" }}
+            style={{ padding: "5px 9px", fontSize: "12px" }}
           >
             {t("provider.timeline.archive", "Archive")}
           </Button>
@@ -299,7 +299,7 @@ export default function ServiceTimelines() {
       {snack}
       <Link
         to={`/dashboard/services/${service.id}`}
-        className="inline-flex min-h-9 w-fit items-center gap-1.5 text-[12.5px] font-semibold text-ink-600 no-underline hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+        className="inline-flex min-h-11 w-fit items-center gap-1.5 text-[12.5px] font-semibold text-ink-600 no-underline hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
       >
         <ArrowLeft size={14} aria-hidden="true" />
         {t("provider.timeline.backToService")}

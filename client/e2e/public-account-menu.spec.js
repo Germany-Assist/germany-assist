@@ -3,6 +3,15 @@ import {
   installApiMocks,
   expectNoHorizontalScroll,
 } from "./support/mocks.js";
+const clickProviderHome = async (page) => {
+  await expect(page.locator("main h1").first()).toBeVisible();
+  const menu = page.getByRole("button", { name: /open navigation menu/i });
+  if (await menu.isVisible().catch(() => false)) await menu.click();
+  const home = page.locator('#ga-portal-sidebar a[href="/"]').first();
+  await expect(home).toBeVisible();
+  await home.click();
+};
+
 
 const accountTrigger = (page) =>
   page.locator('button[aria-haspopup="menu"]').first();
@@ -182,9 +191,7 @@ test.describe("contextual return link on home", () => {
       page.getByRole("heading", { name: /my profile/i }),
     ).toBeVisible();
 
-    const homeLink = page.locator('header a[href="/"]').first();
-    await expect(homeLink).toBeVisible();
-    await homeLink.click();
+    await clickProviderHome(page);
 
     await expect(page).toHaveURL(/\/$/);
     const backLink = page.getByRole("link", { name: /back to profile/i });
@@ -201,9 +208,7 @@ test.describe("contextual return link on home", () => {
   }) => {
     await page.goto("/dashboard");
 
-    const homeLink = page.locator('header a[href="/"]').first();
-    await expect(homeLink).toBeVisible();
-    await homeLink.click();
+    await clickProviderHome(page);
 
     await expect(page).toHaveURL(/\/$/);
     const backLink = page.getByRole("link", { name: /back to dashboard/i });

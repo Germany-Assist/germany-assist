@@ -65,7 +65,7 @@ const CreationSuccess = ({ serviceId, isEditMode, status, schedule = null }) => 
 
       {schedule?.sessionCount > 0 && (
         <div className="mt-7 w-full max-w-sm rounded-xl border border-paper-line bg-paper-subtle p-4 text-left">
-          <p className="m-0 flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.1em] text-ink-500">
+          <p className="m-0 flex items-center gap-1.5 font-mono text-[12px] uppercase tracking-[0.1em] text-ink-500">
             <CalendarDays size={12} strokeWidth={1.5} aria-hidden="true" />
             {t("service.create.review.courseSessionsRow")}
           </p>
@@ -73,13 +73,13 @@ const CreationSuccess = ({ serviceId, isEditMode, status, schedule = null }) => 
             <p className="m-0 text-[13.5px] font-medium text-ink-950">
               {sessionCountLabel(schedule.sessionCount, t)}
             </p>
-            <p className="m-0 font-mono text-[11px] text-ink-600">
+            <p className="m-0 font-mono text-[12px] text-ink-600">
               {t("service.schedule.hoursTotal", {
                 hours: formatHours(schedule.totalMinutes),
               })}
             </p>
           </div>
-          <p className="mt-1 text-[11.5px] leading-relaxed text-ink-500">
+          <p className="mt-1 text-[12px] leading-relaxed text-ink-500">
             {t("service.create.success.scheduleHint")}
           </p>
         </div>

@@ -1,5 +1,14 @@
 import { test, expect } from "@playwright/test";
 import { installApiMocks, expectNoHorizontalScroll } from "./support/mocks.js";
+const clickProviderHome = async (page) => {
+  await expect(page.locator("main h1").first()).toBeVisible();
+  const menu = page.getByRole("button", { name: /open navigation menu/i });
+  if (await menu.isVisible().catch(() => false)) await menu.click();
+  const home = page.locator('#ga-portal-sidebar a[href="/"]').first();
+  await expect(home).toBeVisible();
+  await home.click();
+};
+
 
 const visibleLanguageSelect = (page) =>
   page.locator('select[name="language"]:visible').first();
@@ -89,9 +98,7 @@ test.describe("provider dashboard", () => {
   test("provider portal has a Home link back to the signed-in home", async ({ page }) => {
     await page.goto("/dashboard");
 
-    const homeLink = page.locator('header a[href="/"]').first();
-    await expect(homeLink).toBeVisible();
-    await homeLink.click();
+    await clickProviderHome(page);
 
     await expect(page).toHaveURL(/\/$/);
     await expect(
@@ -104,9 +111,7 @@ test.describe("provider dashboard", () => {
   }) => {
     await page.goto("/dashboard/profile");
 
-    const homeLink = page.locator('header a[href="/"]').first();
-    await expect(homeLink).toBeVisible();
-    await homeLink.click();
+    await clickProviderHome(page);
 
     await expect(page).toHaveURL(/\/$/);
     await expect(

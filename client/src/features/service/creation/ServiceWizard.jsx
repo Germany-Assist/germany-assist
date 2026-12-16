@@ -306,7 +306,7 @@ const ServiceWizard = ({
             <ShieldAlert size={20} strokeWidth={1.5} aria-hidden="true" />
           </div>
           <div className="flex-1 text-left">
-            <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-red-700">
+            <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-red-700">
               {t("service.create.updateRequired")}
             </span>
             <h3 className="mt-1 text-[14px] font-medium text-ink-950">
@@ -324,14 +324,14 @@ const ServiceWizard = ({
 
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full border border-paper-line bg-white px-3 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-600">
+          <span className="rounded-full border border-paper-line bg-white px-3 py-1 font-mono text-[12px] uppercase tracking-[0.1em] text-ink-600">
             {isEditMode
               ? t("service.create.modifying")
               : t("service.create.creating")}
           </span>
         </div>
         {currentStep <= TOTAL_STEPS && (
-          <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-500">
+          <span className="font-mono text-[12px] uppercase tracking-[0.1em] text-ink-500">
             {t("service.create.progress", "Progress: Step {current} / 3", {
               current: currentStep,
             })}

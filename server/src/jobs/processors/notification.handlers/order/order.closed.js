@@ -49,13 +49,13 @@ async function handleOrderClosed({ orderId }) {
     "orderUpdates",
   );
 
-  const providerMessage = `Successfully closed order ${hashedOrderId} of service "${order.Service.title}". Your payout is released after the escrow review window passes without a dispute.`;
+  const providerMessage = `Successfully closed order #${hashedOrderId} of service "${order.Service.title}". Your payout is released after the review window passes without a dispute.`;
 
-  const userMessage = `The service provider ${order.ServiceProvider.name} closed your order ${hashedOrderId} for service "${order.Service.title}".${
+  const userMessage = `The service provider ${order.ServiceProvider.name} closed your order #${hashedOrderId} for service "${order.Service.title}".${
     reviewEndsLabel
       ? ` Review the delivery and confirm it, or open a dispute before ${reviewEndsLabel}.`
       : " Please confirm delivery or open a dispute if needed."
-  } If you take no action, the escrow releases automatically after the review window.`;
+  } If you take no action, the payment is released automatically after the review window.`;
 
   const transaction = await sequelize.transaction();
 

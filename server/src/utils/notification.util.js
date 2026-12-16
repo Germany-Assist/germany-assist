@@ -31,8 +31,31 @@ export function inferNotificationTag(text, category) {
   if (has(text, /(payout|withdraw)/)) return "payout";
   if (has(text, /refund/)) return "refund";
   if (has(text, /(verif|identity|kyc|credential)/)) return "verification";
-  if (has(text, /review/) && !has(text, /service review/)) return "review";
+  const reviewEvent =
+    has(
+      text,
+      /(leave a review|write a review|review (submitted|received|left|requested|published)|your review|client review|order review)/,
+    ) ||
+    (has(text, /review/) &&
+      !has(
+        text,
+        /(review window|review period|review deadline|under review|service review|reviewing|final review|review process)/,
+      ));
+  if (reviewEvent) return "review";
   if (has(text, /message/)) return "message";
+  // Order lifecycle wins over the service mentioned inside the same message.
+  // "Completed order ... of service ..." is an order event, not a service one.
+  if (
+    has(text, /(order|booking)/) ||
+    has(text, /(cancelled|canceled|delivered|delivery|order completed)/)
+  ) {
+    if (has(text, /(cancelled|canceled)/)) return "order_cancelled";
+    if (has(text, /(completed|complete)/)) return "order_completed";
+    if (has(text, /(delivered|delivery)/)) return "delivered";
+    if (has(text, /(deadline|overdue|late)/)) return "deadline";
+    if (has(text, /accept/)) return "order_accepted";
+    if (has(text, /(payment|paid)/)) return "payment";
+  }
   if (has(text, /service/)) {
     if (has(text, /approv/)) return "service_approved";
     if (has(text, /(reject|adjustment|needs a few)/)) return "service_rejected";
@@ -41,7 +64,6 @@ export function inferNotificationTag(text, category) {
     if (has(text, /(review|requested)/)) return "service_review";
     return "service_created";
   }
-  if (has(text, /(cancelled|canceled)/)) return "order_cancelled";
   if (has(text, /(completed|complete)/)) return "order_completed";
   if (has(text, /(delivered|delivery)/)) return "delivered";
   if (has(text, /(deadline|overdue|late)/)) return "deadline";

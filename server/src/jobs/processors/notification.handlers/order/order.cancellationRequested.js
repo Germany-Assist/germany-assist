@@ -40,7 +40,7 @@ async function handleCancellationRequested({ orderId }) {
   const orderPath = `/dashboard/orders/${hashedOrderId}`;
   const serviceTitle = order.Service.title;
   const reason = order.cancellationReason || "No reason provided";
-  const message = `${order.User.email} asked to cancel order ${hashedOrderId} for "${serviceTitle}". Reason: ${reason}. Open the order to agree to the cancellation and refund, or keep working and reply to the client.`;
+  const message = `${order.User.email} asked to cancel order #${hashedOrderId} for "${serviceTitle}". Reason: ${reason}. Open the order to agree to the cancellation and refund, or keep working and reply to the client.`;
 
   const transaction = await sequelize.transaction();
   try {

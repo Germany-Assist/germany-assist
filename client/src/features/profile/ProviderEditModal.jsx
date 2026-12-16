@@ -326,7 +326,7 @@ export default function ProviderEditModal({
                   hint={
                     <span className="flex flex-wrap items-center justify-between gap-2">
                       <span>{t("provider.profile.bioHint")}</span>
-                      <span className="font-mono text-[11px] text-ink-500">
+                      <span className="font-mono text-[12px] text-ink-500">
                         {bioLength}/600
                       </span>
                     </span>

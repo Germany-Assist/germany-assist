@@ -35,7 +35,6 @@ import {
   Badge,
   Button,
   Tabs,
-  StatCard,
   EmptyState,
   Loading,
   ErrorBox,
@@ -46,6 +45,7 @@ import {
   errorText,
   C,
 } from "../ui";
+import { FilterBar, StatusTabs } from "../providerControls";
 import {
   eventClosedReason,
   eventHostName,
@@ -107,6 +107,26 @@ function recordingWarningEligible(event) {
     isPastEvent(event) &&
     !event?.recordingUrl &&
     !["cancelled", "archived"].includes(event?.status)
+  );
+}
+
+function EventMetric({ label, value }) {
+  return (
+    <div
+      style={{
+        display: "inline-flex",
+        alignItems: "baseline",
+        gap: "6px",
+        padding: "5px 9px",
+        border: `1px solid ${C.border}`,
+        borderRadius: "8px",
+        background: "rgb(var(--paper))",
+        minWidth: 0,
+      }}
+    >
+      <span style={{ fontSize: "12px", color: C.muted }}>{label}</span>
+      <strong style={{ fontSize: "13px", color: C.text }}>{value}</strong>
+    </div>
   );
 }
 
@@ -434,14 +454,54 @@ export default function MyEvents() {
         }
       />
 
-      <Tabs
-        items={VIEW_TABS.map((item) => ({
-          value: item.value,
-          label: t(item.key, item.fallback),
-        }))}
-        value={view}
-        onChange={setView}
-      />
+      <FilterBar
+        label={t("provider.events.filterAria", "Filter events")}
+        style={{
+          background: "rgb(var(--paper))",
+          border: `1px solid ${C.border}`,
+          borderRadius: "12px",
+          marginBottom: "12px",
+        }}
+      >
+        <StatusTabs
+          ariaLabel={t("home.events")}
+          items={VIEW_TABS.map((item) => ({
+            value: item.value,
+            label: t(item.key, item.fallback),
+          }))}
+          value={view}
+          onChange={setView}
+        />
+        {view === "events" && (
+          <>
+            <StatusTabs
+              ariaLabel={t("provider.events.scopeLabel", "Show")}
+              items={SCOPE_FILTERS.map((item) => ({
+                value: item.value,
+                label: t(item.key, item.fallback),
+              }))}
+              value={scope}
+              onChange={(next) => {
+                setScope(next);
+                setPage(1);
+              }}
+            />
+            <StatusTabs
+              ariaLabel={t("provider.table.status", "Status")}
+              items={TABS.map((item) => ({
+                ...item,
+                label: t(item.labelKey),
+                count: counts[item.value],
+              }))}
+              value={tab}
+              onChange={(nextTab) => {
+                setTab(nextTab);
+                setPage(1);
+              }}
+            />
+          </>
+        )}
+      </FilterBar>
 
       {view === "library" ? (
         <PastSessionsPanel />
@@ -452,15 +512,118 @@ export default function MyEvents() {
           <div
             style={{
               display: "flex",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: "8px",
+              marginBottom: "12px",
+            }}
+          >
+            <span
+              style={{
+                fontSize: "12px",
+                fontWeight: 700,
+                letterSpacing: "0.04em",
+                textTransform: "uppercase",
+                color: C.muted,
+              }}
+            >
+              {t("provider.events.ownStatsTitle", "Your events")}
+            </span>
+            {ownStats.active > 0 && (
+              <EventMetric
+                label={t("provider.events.ownActive", "Your active events")}
+                value={ownStats.active}
+              />
+            )}
+            {ownStats.totalRegistrations > 0 && (
+              <EventMetric
+                label={t(
+                  "provider.events.ownRegistrations",
+                  "Registrations for your events",
+                )}
+                value={ownStats.totalRegistrations}
+              />
+            )}
+            {ownStats.completed > 0 && (
+              <EventMetric
+                label={t("provider.events.ownCompleted", "Your completed events")}
+                value={ownStats.completed}
+              />
+            )}
+            {ownStats.active + ownStats.totalRegistrations + ownStats.completed ===
+              0 && (
+              <span style={{ fontSize: "12px", color: C.muted }}>
+                {t("provider.events.emptyText")}
+              </span>
+            )}
+          </div>
+          {platformStats.active +
+            platformStats.totalRegistrations +
+            platformStats.completed >
+            0 && (
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: "8px",
+                marginBottom: "12px",
+              }}
+            >
+              <span
+                style={{
+                  fontSize: "12px",
+                  fontWeight: 700,
+                  letterSpacing: "0.04em",
+                  textTransform: "uppercase",
+                  color: C.muted,
+                }}
+              >
+                {t("provider.events.platformStatsTitle", "Platform events")}
+              </span>
+              {platformStats.active > 0 && (
+                <EventMetric
+                  label={t(
+                    "provider.events.platformActive",
+                    "Platform active events",
+                  )}
+                  value={platformStats.active}
+                />
+              )}
+              {platformStats.totalRegistrations > 0 && (
+                <EventMetric
+                  label={t(
+                    "provider.events.platformRegistrations",
+                    "Platform registrations",
+                  )}
+                  value={platformStats.totalRegistrations}
+                />
+              )}
+              {platformStats.completed > 0 && (
+                <EventMetric
+                  label={t(
+                    "provider.events.platformCompleted",
+                    "Platform completed events",
+                  )}
+                  value={platformStats.completed}
+                />
+              )}
+            </div>
+          )}
+
+          <div
+            style={{
+              display: "flex",
               gap: "8px",
               alignItems: "flex-start",
               background: "rgb(var(--ink-900) / 0.05)",
               border: `1px solid ${C.border}`,
               borderRadius: "9px",
-              padding: "10px 13px",
-              marginBottom: "14px",
+              padding: "8px 11px",
+              marginBottom: "12px",
               fontSize: "12px",
               color: C.muted,
+              lineHeight: 1.5,
             }}
           >
             <Info
@@ -471,171 +634,6 @@ export default function MyEvents() {
             />
             {t("provider.events.info")}
           </div>
-
-          <div
-            style={{
-              display: "flex",
-              alignItems: "baseline",
-              justifyContent: "space-between",
-              gap: "8px",
-              flexWrap: "wrap",
-              marginBottom: "6px",
-            }}
-          >
-            <div
-              style={{
-                fontSize: "10px",
-                fontWeight: 700,
-                letterSpacing: "0.07em",
-                textTransform: "uppercase",
-                color: C.muted,
-              }}
-            >
-              {t("provider.events.ownStatsTitle", "Your events")}
-            </div>
-          </div>
-          <div
-            className="ga-grid-3"
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-              gap: "10px",
-              marginBottom: "14px",
-            }}
-          >
-            <StatCard
-              label={t("provider.events.ownActive", "Your active events")}
-              value={ownStats.active}
-              hint={t("provider.events.openRegistration")}
-              icon={Calendar}
-              tone={C.green}
-            />
-            <StatCard
-              label={t(
-                "provider.events.ownRegistrations",
-                "Registrations for your events",
-              )}
-              value={ownStats.totalRegistrations}
-              hint={t("provider.common.allTime")}
-              icon={Users}
-              tone={C.blue}
-            />
-            <StatCard
-              label={t("provider.events.ownCompleted", "Your completed events")}
-              value={ownStats.completed}
-              hint={t("provider.events.completedSessions", "Completed sessions")}
-              icon={Video}
-              tone={C.sky}
-            />
-          </div>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "baseline",
-              justifyContent: "space-between",
-              gap: "8px",
-              flexWrap: "wrap",
-              marginBottom: "6px",
-            }}
-          >
-            <div
-              style={{
-                fontSize: "10px",
-                fontWeight: 700,
-                letterSpacing: "0.07em",
-                textTransform: "uppercase",
-                color: C.muted,
-              }}
-            >
-              {t("provider.events.platformStatsTitle", "Platform events")}
-            </div>
-          </div>
-          <div
-            className="ga-grid-3"
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-              gap: "10px",
-              marginBottom: "16px",
-            }}
-          >
-            <StatCard
-              label={t(
-                "provider.events.platformActive",
-                "Platform active events",
-              )}
-              value={platformStats.active}
-              hint={t("provider.events.openRegistration")}
-              icon={Calendar}
-              tone={C.green}
-            />
-            <StatCard
-              label={t(
-                "provider.events.platformRegistrations",
-                "Platform registrations",
-              )}
-              value={platformStats.totalRegistrations}
-              hint={t("provider.common.allTime")}
-              icon={Users}
-              tone={C.blue}
-            />
-            <StatCard
-              label={t(
-                "provider.events.platformCompleted",
-                "Platform completed events",
-              )}
-              value={platformStats.completed}
-              hint={t("provider.events.completedSessions", "Completed sessions")}
-              icon={Video}
-              tone={C.sky}
-            />
-          </div>
-
-          <div style={{ marginBottom: "12px" }}>
-            <p
-              style={{
-                margin: "0 0 6px",
-                fontSize: "11px",
-                fontWeight: 600,
-                color: C.muted,
-              }}
-            >
-              {t("provider.events.scopeLabel", "Show")}
-            </p>
-            <div
-              role="group"
-              aria-label={t("provider.events.scopeLabel", "Show")}
-              style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}
-            >
-              {SCOPE_FILTERS.map((item) => (
-                <button
-                  key={item.value}
-                  type="button"
-                  aria-pressed={scope === item.value}
-                  className={`ga-tab ${scope === item.value ? "active" : ""}`}
-                  onClick={() => {
-                    setScope(item.value);
-                    setPage(1);
-                  }}
-                >
-                  {t(item.key, item.fallback)}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <Tabs
-            items={TABS.map((item) => ({
-              ...item,
-              label: t(item.labelKey),
-              count: counts[item.value],
-            }))}
-            value={tab}
-            onChange={(nextTab) => {
-              setTab(nextTab);
-              setPage(1);
-            }}
-          />
 
           {error ? null : loading ? (
             <Loading label={t("provider.events.loading")} />
@@ -669,7 +667,8 @@ export default function MyEvents() {
                       <div style={{ position: "relative" }}>
                         <EventThumbnail
                           event={event}
-                          height={96}
+                          height={64}
+                          iconSize={18}
                           style={{ borderBottom: `1px solid ${C.border}` }}
                         />
                         <div
@@ -718,10 +717,10 @@ export default function MyEvents() {
                           </div>
                         )}
                       </div>
-                      <div style={{ padding: "13px 15px" }}>
+                      <div style={{ padding: "11px 13px" }}>
                         <div
                           style={{
-                            fontSize: "13.5px",
+                            fontSize: "14px",
                             fontWeight: 600,
                             color: C.text,
                           }}
@@ -861,7 +860,10 @@ export default function MyEvents() {
                                 ? closedReason === "full"
                                   ? t("provider.events.soldOut", "Sold out")
                                   : t("provider.events.closed")
-                                : t("provider.events.register")}
+                                : t(
+                                    "provider.events.registerEvent",
+                                    "Register for this event",
+                                  )}
                             </Button>
                           )}
                           {statusActionsFor(event).map((item) => {

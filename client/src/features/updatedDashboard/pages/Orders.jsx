@@ -12,6 +12,8 @@ import {
   Clock,
   Ban,
   XCircle,
+  MoreHorizontal,
+  ArrowUpDown,
 } from "lucide-react";
 import { serviceProviderGetAllOrders } from "../../../api/serviceProviderApis";
 import {
@@ -33,7 +35,7 @@ import {
   Input,
   Textarea,
   Field,
-  Tabs,
+  Select,
   EmptyState,
   Loading,
   ErrorBox,
@@ -44,6 +46,7 @@ import {
   errorText,
   C,
 } from "../ui";
+import { FilterBar, StatusTabs } from "../providerControls";
 
 const TABS = [
   { value: "all", labelKey: "provider.common.all" },
@@ -147,7 +150,7 @@ function Countdown({ deadline, now }) {
         display: "inline-flex",
         alignItems: "center",
         gap: "4px",
-        fontSize: "10.5px",
+        fontSize: "12px",
         fontWeight: 600,
         color: expired ? C.red : C.warn,
         lineHeight: 1.4,
@@ -216,7 +219,10 @@ export default function Orders() {
   const [cancelReason, setCancelReason] = useState("");
   const [cancelError, setCancelError] = useState("");
   const [dialogWorking, setDialogWorking] = useState(false);
+  const [sort, setSort] = useState("newest");
+  const [openMenuId, setOpenMenuId] = useState(null);
   const loadRequestRef = useRef(0);
+  const menuRef = useRef(null);
 
   const changeTab = useCallback(
     (nextTab) => {
@@ -283,21 +289,59 @@ export default function Orders() {
     load(1);
   }, [load, detailMatch]);
 
+  useEffect(() => {
+    if (!openMenuId) return undefined;
+    const onPointer = (event) => {
+      if (event.target.closest?.('[role="menu"]')) return;
+      if (!menuRef.current?.contains(event.target)) setOpenMenuId(null);
+    };
+    const onKey = (event) => {
+      if (event.key === "Escape") setOpenMenuId(null);
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [openMenuId]);
+
   // Fallback so results still narrow if an older server ignores `search`.
   const filtered = useMemo(() => {
-    if (!debouncedSearch) return orders;
-    const needle = debouncedSearch.toLowerCase();
-    return orders.filter((order) =>
-      [
-        order.serviceTitle,
-        order.client?.name,
-        order.client?.email,
-        order.orderId,
-      ]
-        .filter(Boolean)
-        .some((value) => String(value).toLowerCase().includes(needle)),
-    );
-  }, [orders, debouncedSearch]);
+    let rows = orders;
+    if (debouncedSearch) {
+      const needle = debouncedSearch.toLowerCase();
+      rows = rows.filter((order) =>
+        [
+          order.serviceTitle,
+          order.client?.name,
+          order.client?.email,
+          order.orderId,
+        ]
+          .filter(Boolean)
+          .some((value) => String(value).toLowerCase().includes(needle)),
+      );
+    }
+    const sorted = [...rows];
+    if (sort === "oldest") {
+      sorted.sort(
+        (a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0),
+      );
+    } else if (sort === "amount-high") {
+      sorted.sort((a, b) => Number(b.amount || 0) - Number(a.amount || 0));
+    } else if (sort === "amount-low") {
+      sorted.sort((a, b) => Number(a.amount || 0) - Number(b.amount || 0));
+    } else if (sort === "status") {
+      sorted.sort((a, b) =>
+        String(a.status || "").localeCompare(String(b.status || "")),
+      );
+    } else {
+      sorted.sort(
+        (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0),
+      );
+    }
+    return sorted;
+  }, [orders, debouncedSearch, sort]);
 
   const openDeliver = (order) => {
     setActionOrder(order);
@@ -418,6 +462,8 @@ export default function Orders() {
         ? `/dashboard/messages?with=${encodeURIComponent(order.client.email)}`
         : "/dashboard/messages";
 
+  const closeMenu = () => setOpenMenuId(null);
+
   const renderOrderActions = (order) => {
     const cancellationRequestedByClient =
       order.cancellationRequestedBy === "client" &&
@@ -435,14 +481,61 @@ export default function Orders() {
       order.status === "active" &&
       !cancellationRequestedByClient &&
       !hasOpenDispute;
+    const menuItems = [];
+    if (
+      order.status === "pending_acceptance" &&
+      !acceptanceExpired
+    ) {
+      menuItems.push({
+        key: "decline",
+        label: t("provider.orders.decline", "Decline"),
+        icon: XCircle,
+        tone: "danger",
+        onClick: () => {
+          closeMenu();
+          setDeclineTarget(order);
+          setDeclineReason("");
+          setDeclineError("");
+        },
+      });
+    }
+    if (canAgreeCancel) {
+      menuItems.push({
+        key: "agree-cancel",
+        label: t("provider.orders.agreeCancel", "Agree to cancel"),
+        icon: Ban,
+        tone: "danger",
+        onClick: () => {
+          closeMenu();
+          setCancelTarget(order);
+          setCancelReason("");
+          setCancelError("");
+        },
+      });
+    }
+    if (canCancelProactively) {
+      menuItems.push({
+        key: "cancel",
+        label: t("provider.orders.cancelOrder", "Cancel order"),
+        icon: Ban,
+        tone: "danger",
+        onClick: () => {
+          closeMenu();
+          setCancelTarget(order);
+          setCancelReason("");
+          setCancelError("");
+        },
+      });
+    }
+    const menuOpen = openMenuId === order.orderId;
     return (
-      <div style={{ display: "flex", gap: "5px", flexWrap: "wrap" }}>
+      <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center" }}>
         {order.status === "pending_acceptance" &&
           (acceptanceExpired ? (
             <span
               role="status"
               style={{
-                fontSize: "11px",
+                fontSize: "12px",
                 fontWeight: 600,
                 color: C.red,
                 lineHeight: 1.45,
@@ -454,90 +547,135 @@ export default function Orders() {
               )}
             </span>
           ) : (
-            <>
-              <Button
-                variant="primary"
-                icon={Check}
-                loading={busyId === order.orderId}
-                onClick={() => acceptOrder(order)}
-                style={{ padding: "5px 9px", fontSize: "11px" }}
-              >
-                {t("provider.orders.accept", "Accept order")}
-              </Button>
-              <Button
-                variant="danger"
-                icon={XCircle}
-                onClick={() => {
-                  setDeclineTarget(order);
-                  setDeclineReason("");
-                  setDeclineError("");
-                }}
-                style={{ padding: "5px 9px", fontSize: "11px" }}
-              >
-                {t("provider.orders.decline", "Decline")}
-              </Button>
-            </>
+            <Button
+              variant="primary"
+              icon={Check}
+              loading={busyId === order.orderId}
+              onClick={() => acceptOrder(order)}
+              style={{ padding: "6px 12px" }}
+            >
+              {t("provider.orders.accept", "Accept order")}
+            </Button>
           ))}
-        {canAgreeCancel && (
+        {order.status === "active" && (
           <Button
-            variant="danger"
-            icon={Ban}
-            onClick={() => {
-              setCancelTarget(order);
-              setCancelReason("");
-              setCancelError("");
-            }}
-            style={{ padding: "5px 9px", fontSize: "11px" }}
+            variant="success"
+            onClick={() => openDeliver(order)}
+            style={{ padding: "6px 12px" }}
           >
-            {t("provider.orders.agreeCancel", "Agree to cancel")}
+            {t("provider.orders.deliver")}
           </Button>
         )}
-        {canCancelProactively && (
-          <Button
-            variant="danger"
-            icon={Ban}
-            onClick={() => {
-              setCancelTarget(order);
-              setCancelReason("");
-              setCancelError("");
-            }}
-            style={{ padding: "5px 9px", fontSize: "11px" }}
-          >
-            {t("provider.orders.cancelOrder", "Cancel order")}
-          </Button>
-        )}
-      {order.status === "active" && (
         <Button
-          variant="success"
-          onClick={() => openDeliver(order)}
-          style={{ padding: "5px 9px", fontSize: "11px" }}
-        >
-          {t("provider.orders.deliver")}
-        </Button>
-      )}
-      {order.serviceType === "timeline" && (
-        <Button to={`/dashboard/services/${order.serviceId}/timelines/${order.relatedId}`}
-            variant="ghost"
-            icon={Calendar}
-            style={{ padding: "5px 9px", fontSize: "11px" }}
-          >
-            {t("provider.timeline.title")}
-          </Button>
-      )}
-      <Button to={`/dashboard/orders/${order.orderId}`}
+          to={`/dashboard/orders/${order.orderId}`}
           variant="secondary"
           icon={ExternalLink}
-          style={{ padding: "5px 9px", fontSize: "11px" }}
+          style={{ padding: "6px 12px" }}
         >
           {t("provider.common.details")}
         </Button>
-      <Button to={chatHrefFor(order)}
+        <Button
+          to={chatHrefFor(order)}
           variant="ghost"
           icon={MessageSquare}
-          style={{ padding: "5px 9px", fontSize: "11px" }}
+          style={{ padding: "6px 12px" }}
         >
           {t("provider.common.chat")}
         </Button>
+        {order.serviceType === "timeline" && (
+          <Button
+            to={`/dashboard/services/${order.serviceId}/timelines/${order.relatedId}`}
+            variant="ghost"
+            icon={Calendar}
+            style={{ padding: "6px 12px" }}
+          >
+            {t("provider.timeline.title")}
+          </Button>
+        )}
+        {menuItems.length > 0 && (
+          <div
+            ref={menuOpen ? menuRef : null}
+            style={{ position: "relative", display: "inline-flex" }}
+          >
+            <button
+              type="button"
+              aria-label={`${t("provider.orders.moreActions", "More actions")} #${order.orderId}`}
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              onClick={() =>
+                setOpenMenuId(menuOpen ? null : order.orderId)
+              }
+              className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+              style={{
+                width: "44px",
+                height: "44px",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                borderRadius: "999px",
+                border: `1px solid ${C.border}`,
+                background: "rgb(var(--paper))",
+                color: C.muted,
+                cursor: "pointer",
+              }}
+            >
+              <MoreHorizontal size={18} aria-hidden="true" />
+            </button>
+            {menuOpen && (
+              <div
+                role="menu"
+                aria-label={t("provider.orders.moreActions", "More actions")}
+                style={{
+                  position: "absolute",
+                  top: "100%",
+                  insetInlineEnd: 0,
+                  marginTop: "4px",
+                  minWidth: "190px",
+                  padding: "4px",
+                  borderRadius: "10px",
+                  border: `1px solid ${C.border}`,
+                  background: "rgb(var(--paper))",
+                  boxShadow: "0 10px 28px rgb(var(--scrim) / 0.16)",
+                  zIndex: 30,
+                  display: "grid",
+                  gap: "2px",
+                }}
+              >
+                {menuItems.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      role="menuitem"
+                      onClick={item.onClick}
+                      className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "8px",
+                        minHeight: "44px",
+                        padding: "8px 10px",
+                        border: "none",
+                        borderRadius: "8px",
+                        background: "transparent",
+                        color:
+                          item.tone === "danger" ? C.red : C.text,
+                        fontSize: "13px",
+                        fontWeight: 600,
+                        textAlign: "start",
+                        cursor: "pointer",
+                      }}
+                    >
+                      <Icon size={15} aria-hidden="true" />
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     );
   };
@@ -563,53 +701,92 @@ export default function Orders() {
 
       <ErrorBox>{error}</ErrorBox>
 
-      <Tabs
-        items={TABS.map((item) => ({
-          ...item,
-          label: t(item.labelKey),
-          count:
-            counts && counts[item.value] !== undefined
-              ? counts[item.value]
-              : undefined,
-        }))}
-        value={tab}
-        onChange={changeTab}
-      />
-
       <Card>
         <CardHeader
           title={t("provider.orders.count", { count: meta.total || 0 })}
           subtitle={t("provider.orders.escrowHint")}
+        />
+        <FilterBar
+          label={t("provider.orders.filterAria", "Filter orders")}
           actions={
             <div
               style={{
-                position: "relative",
-                minWidth: "220px",
-                flex: 1,
-                maxWidth: "320px",
+                display: "flex",
+                alignItems: "center",
+                gap: "6px",
+                flex: "0 1 210px",
+                minWidth: "170px",
               }}
             >
-              <Search
-                size={13}
-                color={C.muted}
-                aria-hidden="true"
-                style={{
-                  position: "absolute",
-                  left: "10px",
-                  top: "50%",
-                  transform: "translateY(-50%)",
-                }}
-              />
-              <Input
-                placeholder={t("provider.orders.searchPlaceholder")}
-                aria-label={t("provider.orders.searchAria")}
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                style={{ paddingLeft: "29px" }}
-              />
+              <ArrowUpDown size={14} color={C.muted} aria-hidden="true" />
+              <Select
+                aria-label={t("provider.orders.sortLabel", "Sort orders")}
+                value={sort}
+                onChange={(event) => setSort(event.target.value)}
+                style={{ minWidth: 0 }}
+              >
+                <option value="newest">
+                  {t("provider.orders.sortNewest", "Newest first")}
+                </option>
+                <option value="oldest">
+                  {t("provider.orders.sortOldest", "Oldest first")}
+                </option>
+                <option value="amount-high">
+                  {t("provider.orders.sortAmountHigh", "Amount: high to low")}
+                </option>
+                <option value="amount-low">
+                  {t("provider.orders.sortAmountLow", "Amount: low to high")}
+                </option>
+                <option value="status">
+                  {t("provider.orders.sortStatus", "Status")}
+                </option>
+              </Select>
             </div>
           }
-        />
+        >
+          <div style={{ flex: "1 1 100%", minWidth: 0 }}>
+            <StatusTabs
+              ariaLabel={t("provider.orders.searchAria", "Filter orders")}
+              items={TABS.map((item) => ({
+                ...item,
+                label: t(item.labelKey),
+                count:
+                  counts && counts[item.value] !== undefined
+                    ? counts[item.value]
+                    : undefined,
+              }))}
+              value={tab}
+              onChange={changeTab}
+            />
+          </div>
+          <div
+            style={{
+              position: "relative",
+              flex: "1 1 220px",
+              minWidth: 0,
+              maxWidth: "360px",
+            }}
+          >
+            <Search
+              size={14}
+              color={C.muted}
+              aria-hidden="true"
+              style={{
+                position: "absolute",
+                left: "11px",
+                top: "50%",
+                transform: "translateY(-50%)",
+              }}
+            />
+            <Input
+              placeholder={t("provider.orders.searchPlaceholder")}
+              aria-label={t("provider.orders.searchAria")}
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              style={{ paddingLeft: "31px" }}
+            />
+          </div>
+        </FilterBar>
 
         {loading ? (
           <Loading label={t("provider.orders.loading")} />
@@ -648,7 +825,7 @@ export default function Orders() {
                       key={headerKey}
                       style={{
                         padding: "9px 14px",
-                        fontSize: "10px",
+                        fontSize: "12px",
                         fontWeight: 700,
                         letterSpacing: "0.06em",
                         textTransform: "uppercase",
@@ -699,7 +876,7 @@ export default function Orders() {
                               {order.serviceTitle ||
                                 t("provider.common.service")}
                             </div>
-                            <div style={{ fontSize: "10.5px", color: C.muted }}>
+                            <div style={{ fontSize: "12px", color: C.muted }}>
                               {order.serviceType === "timeline"
                                 ? t("provider.type.timeline")
                                 : t("provider.type.oneTime")}
@@ -716,7 +893,7 @@ export default function Orders() {
                         <div style={{ fontWeight: 500 }}>
                           {order.client?.name || t("home.roleClient")}
                         </div>
-                        <div style={{ fontSize: "10.5px", color: C.muted }}>
+                        <div style={{ fontSize: "12px", color: C.muted }}>
                           {order.client?.email || ""}
                         </div>
                       </td>
@@ -725,7 +902,7 @@ export default function Orders() {
                           padding: "11px 14px",
                           borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
                           fontFamily: "monospace",
-                          fontSize: "11px",
+                          fontSize: "12px",
                         }}
                       >
                         <Link
@@ -770,7 +947,7 @@ export default function Orders() {
                             <>
                               <Countdown deadline={order.acceptanceDeadline} now={now} />
                               {order.acceptanceDeadline && (
-                                <span style={{ fontSize: "10.5px", color: C.muted }}>
+                                <span style={{ fontSize: "12px", color: C.muted }}>
                                   {t(
                                     "order.deadline.acceptance",
                                     "Accept by {date}",
@@ -783,7 +960,7 @@ export default function Orders() {
                           {order.dueAt && !["cancelled", "refunded"].includes(order.status) && (
                             <span
                               style={{
-                                fontSize: "10.5px",
+                                fontSize: "12px",
                                 fontWeight:
                                   deadlineStatus(order.dueAt, now) === "overdue"
                                     ? 600
@@ -809,7 +986,7 @@ export default function Orders() {
                           {order.status === "pending_completion" &&
                             order.reviewEndsAt && (
                               <span
-                                style={{ fontSize: "10.5px", color: C.muted }}
+                                style={{ fontSize: "12px", color: C.muted }}
                               >
                                 {t(
                                   "provider.orders.reviewEnds",
@@ -824,7 +1001,7 @@ export default function Orders() {
                             ) && (
                               <span
                                 style={{
-                                  fontSize: "10.5px",
+                                  fontSize: "12px",
                                   fontWeight: 600,
                                   color: C.warn,
                                 }}
@@ -888,7 +1065,7 @@ export default function Orders() {
                       <div style={{ fontSize: "13px", fontWeight: 600 }}>
                         {order.serviceTitle || t("provider.common.service")}
                       </div>
-                      <div style={{ fontSize: "11px", color: C.muted, marginTop: "2px" }}>
+                      <div style={{ fontSize: "12px", color: C.muted, marginTop: "2px" }}>
                         {order.client?.name || t("home.roleClient")} ·{" "}
                         {formatDate(order.createdAt)}
                       </div>
@@ -899,7 +1076,7 @@ export default function Orders() {
                         </span>
                         <Link
                           to={`/dashboard/orders/${order.orderId}`}
-                          style={{ fontSize: "10.5px", color: C.blue, fontFamily: "monospace" }}
+                          style={{ fontSize: "12px", color: C.blue, fontFamily: "monospace" }}
                         >
                           #{order.orderId}
                         </Link>
@@ -908,7 +1085,7 @@ export default function Orders() {
                         <div style={{ marginTop: "5px", display: "grid", gap: "2px" }}>
                           <Countdown deadline={order.acceptanceDeadline} now={now} />
                           {order.acceptanceDeadline && (
-                            <span style={{ fontSize: "10.5px", color: C.muted }}>
+                            <span style={{ fontSize: "12px", color: C.muted }}>
                               {t(
                                 "order.deadline.acceptance",
                                 "Accept by {date}",
@@ -922,7 +1099,7 @@ export default function Orders() {
                         <div
                           style={{
                             marginTop: "5px",
-                            fontSize: "11px",
+                            fontSize: "12px",
                             fontWeight:
                               deadlineStatus(order.dueAt, now) === "overdue"
                                 ? 600
@@ -943,7 +1120,7 @@ export default function Orders() {
                         </div>
                       )}
                       {order.status === "pending_completion" && order.reviewEndsAt && (
-                        <div style={{ marginTop: "5px", fontSize: "11px", color: C.muted }}>
+                        <div style={{ marginTop: "5px", fontSize: "12px", color: C.muted }}>
                           {t(
                             "provider.orders.reviewEnds",
                             "Client review ends {date}",
@@ -955,7 +1132,7 @@ export default function Orders() {
                         ["pending_acceptance", "active"].includes(
                           order.status,
                         ) && (
-                          <div style={{ marginTop: "5px", fontSize: "11px", fontWeight: 600, color: C.warn }}>
+                          <div style={{ marginTop: "5px", fontSize: "12px", fontWeight: 600, color: C.warn }}>
                             {t(
                               "provider.orders.cancellationRequested",
                               "Client requested cancellation",
@@ -982,7 +1159,7 @@ export default function Orders() {
               alignItems: "center",
               padding: "10px 14px",
               borderTop: `1px solid ${C.border}`,
-              fontSize: "11.5px",
+              fontSize: "12px",
               color: C.muted,
               gap: "8px",
               flexWrap: "wrap",
@@ -1046,7 +1223,7 @@ export default function Orders() {
           <div
             style={{
               marginTop: "9px",
-              fontSize: "11.5px",
+              fontSize: "12px",
               color: C.warn,
               lineHeight: 1.5,
             }}
@@ -1086,7 +1263,7 @@ export default function Orders() {
         <div style={{ fontSize: "12.5px", color: C.muted, lineHeight: 1.6 }}>
           {t(
             "provider.orders.declineIntro",
-            "Declining {service} for {client} closes the order and releases the escrow back to the client.",
+            "Declining {service} for {client} closes the order and returns the payment to the client.",
             {
               service:
                 declineTarget?.serviceTitle || t("provider.common.service"),
@@ -1151,7 +1328,7 @@ export default function Orders() {
           cancelTarget?.cancellationRequestedBy === "client"
             ? t(
                 "provider.orders.cancelSubtitle",
-                "The client asked to cancel. Confirming refunds the escrow and closes the order.",
+                "The client asked to cancel. Confirming returns the payment to the client and closes the order.",
               )
             : t(
                 "provider.orders.cancelOwnSubtitle",
@@ -1175,7 +1352,7 @@ export default function Orders() {
               )
             : t(
                 "provider.orders.cancelOwnIntro",
-                "Cancelling {service} for {client} closes the order and returns the escrow to the client.",
+                "Cancelling {service} for {client} closes the order and returns the payment to the client.",
                 {
                   service:
                     cancelTarget?.serviceTitle || t("provider.common.service"),

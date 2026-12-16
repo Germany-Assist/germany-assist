@@ -249,7 +249,7 @@ const StepDetails = ({
           onAssetDeleted={onAssetDeleted}
         />
         {showError("cover") && (
-          <p className="text-[11.5px] text-red-600">{errors.cover}</p>
+          <p className="text-[12px] text-red-600">{errors.cover}</p>
         )}
       </section>
 
@@ -279,11 +279,11 @@ const StepDetails = ({
           />
           <div className="mt-1 flex items-center justify-between">
             {showError("title") ? (
-              <p className="text-[11.5px] text-red-600">{errors.title}</p>
+              <p className="text-[12px] text-red-600">{errors.title}</p>
             ) : (
               <span />
             )}
-            <span className="font-mono text-[10px] text-ink-400">
+            <span className="font-mono text-[12px] text-ink-400">
               {data.title.length} / {TITLE_MAX_LENGTH}
             </span>
           </div>
@@ -361,7 +361,7 @@ const StepDetails = ({
             </div>
           )}
           {(showError("category") || showError("subcategory")) && (
-            <p className="mt-2 text-[11.5px] text-red-600">
+            <p className="mt-2 text-[12px] text-red-600">
               {errors.category || errors.subcategory}
             </p>
           )}
@@ -395,7 +395,7 @@ const StepDetails = ({
             })}
           </div>
           {showError("deliveryMode") && (
-            <p className="mt-1 text-[11.5px] text-red-600">
+            <p className="mt-1 text-[12px] text-red-600">
               {errors.deliveryMode}
             </p>
           )}
@@ -416,7 +416,7 @@ const StepDetails = ({
           showVariantNameErrors={attempted}
         />
         {showError("pricing") && (
-          <p className="text-[11.5px] text-red-600">{errors.pricing}</p>
+          <p className="text-[12px] text-red-600">{errors.pricing}</p>
         )}
       </section>
 
@@ -445,14 +445,14 @@ const StepDetails = ({
           />
           <div className="mt-1 flex items-center justify-between">
             {showError("description") ? (
-              <p className="text-[11.5px] text-red-600">
+              <p className="text-[12px] text-red-600">
                 {errors.description}
               </p>
             ) : (
               <span />
             )}
             <span
-              className={`font-mono text-[10px] ${
+              className={`font-mono text-[12px] ${
                 descriptionLength < DESCRIPTION_MIN_LENGTH
                   ? "text-red-500"
                   : "text-ink-400"
@@ -502,7 +502,7 @@ const StepDetails = ({
           <button
             type="button"
             onClick={addRequirement}
-            className="mt-1 inline-flex min-h-9 items-center gap-1.5 text-[12.5px] font-medium text-ink-900 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900"
+            className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-[12.5px] font-medium text-ink-900 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900"
           >
             <Plus size={13} aria-hidden="true" />
             {t("service.create.stepBasics.addRequirement")}

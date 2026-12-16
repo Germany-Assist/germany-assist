@@ -454,7 +454,7 @@ export default function TimelineWorkspace() {
 
       <Link
         to={`/dashboard/services/${service.id}`}
-        className="inline-flex min-h-9 w-fit items-center gap-1.5 text-[12.5px] font-semibold text-ink-600 no-underline hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+        className="inline-flex min-h-11 w-fit items-center gap-1.5 text-[12.5px] font-semibold text-ink-600 no-underline hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
       >
         <ArrowLeft size={14} aria-hidden="true" />
         {t("provider.timeline.backToService")}
@@ -488,7 +488,7 @@ export default function TimelineWorkspace() {
       />
 
       <Card style={{ padding: "12px 16px" }}>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[11.5px] text-ink-600">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-ink-600">
           <div className="flex items-center gap-2">
             <span className="h-10 w-14 shrink-0 overflow-hidden rounded-md border border-paper-line bg-paper-muted">
               <img
@@ -607,7 +607,7 @@ export default function TimelineWorkspace() {
                   {attachments.map((file, index) => (
                     <span
                       key={`${file.name}-${index}`}
-                      className="inline-flex max-w-[240px] items-center gap-1.5 rounded-full bg-paper-subtle px-2.5 py-1 text-[10.5px] text-ink-600"
+                      className="inline-flex max-w-[240px] items-center gap-1.5 rounded-full bg-paper-subtle px-2.5 py-1 text-[12px] text-ink-600"
                     >
                       <span className="truncate">{file.name}</span>
                       <button
@@ -630,7 +630,7 @@ export default function TimelineWorkspace() {
               {attachmentError && (
                 <p
                   role="alert"
-                  className="mt-2 mb-0 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px] text-rose-700"
+                  className="mt-2 mb-0 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[12px] text-rose-700"
                 >
                   {attachmentError}
                 </p>
@@ -649,12 +649,12 @@ export default function TimelineWorkspace() {
                   <button
                     type="button"
                     onClick={() => attachmentsRef.current?.click()}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-paper-line px-2.5 text-[11px] font-semibold text-ink-600 hover:bg-paper-subtle"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-paper-line px-2.5 text-[12px] font-semibold text-ink-600 hover:bg-paper-subtle"
                   >
                     <Paperclip size={12} aria-hidden="true" />
                     {t("provider.timeline.attachMedia")}
                   </button>
-                  <label className="inline-flex items-center gap-2 text-[11.5px] font-medium text-ink-600">
+                  <label className="inline-flex items-center gap-2 text-[12px] font-medium text-ink-600">
                     <input
                       type="checkbox"
                       checked={pinPost}
@@ -665,7 +665,7 @@ export default function TimelineWorkspace() {
                   </label>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10.5px] text-ink-500">
+                  <span className="text-[12px] text-ink-500">
                     {t("provider.timeline.characterCount", {
                       count: draft.length,
                     })}
@@ -786,7 +786,7 @@ export default function TimelineWorkspace() {
                           "Open cohort chat",
                         )}
                       </Button>
-                    <span className="text-[11px] text-ink-500">
+                    <span className="text-[12px] text-ink-500">
                       {t(
                         "provider.timeline.cohortChatNote",
                         "Opens in Messages so attachments, read receipts and moderation keep working.",
@@ -856,14 +856,14 @@ export default function TimelineWorkspace() {
                             <div className="truncate text-[12.5px] font-semibold">
                               {clientName}
                             </div>
-                            <div className="truncate text-[11px] text-ink-500">
+                            <div className="truncate text-[12px] text-ink-500">
                               {order.client?.email || ""}
                             </div>
                           </div>
                         </div>
                         <Badge tone={status.tone}>{t(status.labelKey)}</Badge>
                       </div>
-                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-ink-500">
+                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-ink-500">
                         <span>{formatDate(order.createdAt)}</span>
                         <span className="text-[12px] font-semibold text-ink-950">
                           {money(order.amount, order.currency)}
@@ -873,7 +873,7 @@ export default function TimelineWorkspace() {
                         const deadline = primaryOrderDeadline(order);
                         if (!deadline) return null;
                         return (
-                          <div className="mt-1 text-[11px] text-ink-500">
+                          <div className="mt-1 text-[12px] text-ink-500">
                             {t(deadline.labelKey, {
                               date: formatDate(deadline.date),
                             })}
@@ -887,7 +887,7 @@ export default function TimelineWorkspace() {
                             name: clientName,
                           })}
                           className="ga-btn ga-btn-secondary"
-                          style={{ padding: "5px 9px", fontSize: "11px" }}
+                          style={{ padding: "5px 9px", fontSize: "12px" }}
                         >
                           <MessageSquare size={13} aria-hidden="true" />
                           {t("provider.workspace.message")}
@@ -895,7 +895,7 @@ export default function TimelineWorkspace() {
                         <Link
                           to={`/dashboard/orders/${order.orderId}`}
                           className="ga-btn ga-btn-ghost"
-                          style={{ padding: "5px 9px", fontSize: "11px" }}
+                          style={{ padding: "5px 9px", fontSize: "12px" }}
                         >
                           <ExternalLink size={13} aria-hidden="true" />
                           {t("provider.workspace.openOrder")}
@@ -919,7 +919,7 @@ export default function TimelineWorkspace() {
                       ].map((headerKey) => (
                         <th
                           key={headerKey}
-                          className="whitespace-nowrap border-b border-paper-line px-3.5 py-2 text-[10px] font-bold uppercase tracking-[0.06em]"
+                          className="whitespace-nowrap border-b border-paper-line px-3.5 py-2 text-[12px] font-bold uppercase tracking-[0.06em]"
                         >
                           {t(headerKey)}
                         </th>
@@ -940,7 +940,7 @@ export default function TimelineWorkspace() {
                                 <div className="font-semibold text-ink-950">
                                   {clientName}
                                 </div>
-                                <div className="truncate text-[10.5px] text-ink-500">
+                                <div className="truncate text-[12px] text-ink-500">
                                   {order.client?.email || ""}
                                 </div>
                               </div>
@@ -960,7 +960,7 @@ export default function TimelineWorkspace() {
                               const deadline = primaryOrderDeadline(order);
                               if (!deadline) return null;
                               return (
-                                <div className="mt-1 text-[10.5px] text-ink-500">
+                                <div className="mt-1 text-[12px] text-ink-500">
                                   {t(deadline.labelKey, {
                                     date: formatDate(deadline.date),
                                   })}
@@ -977,7 +977,7 @@ export default function TimelineWorkspace() {
                                   { name: clientName },
                                 )}
                                 className="ga-btn ga-btn-secondary"
-                                style={{ padding: "5px 9px", fontSize: "11px" }}
+                                style={{ padding: "5px 9px", fontSize: "12px" }}
                               >
                                 <MessageSquare size={13} aria-hidden="true" />
                                 {t("provider.workspace.message")}
@@ -989,7 +989,7 @@ export default function TimelineWorkspace() {
                                   { order: order.orderId },
                                 )}
                                 className="ga-btn ga-btn-ghost"
-                                style={{ padding: "5px 9px", fontSize: "11px" }}
+                                style={{ padding: "5px 9px", fontSize: "12px" }}
                               >
                                 <ExternalLink size={13} aria-hidden="true" />
                                 {t("provider.workspace.openOrder")}

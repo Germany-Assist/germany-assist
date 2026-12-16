@@ -64,12 +64,12 @@ async function handleOrderRefunded({
     "orderUpdates",
   );
 
-  const userMessage = `Order ${hashedOrderId} for "${serviceTitle}" was refunded${amountCopy}. ${refundMessage(method)}${
+  const userMessage = `Order #${hashedOrderId} for "${serviceTitle}" was refunded${amountCopy}. ${refundMessage(method)}${
     fallbackToCredit
       ? " The card refund could not be completed immediately, so the amount was returned as account credit."
       : ""
   }`;
-  const providerMessage = `Dispute review for order ${hashedOrderId} for "${serviceTitle}" resulted in a client refund${amountCopy}. ${reason}`;
+  const providerMessage = `Dispute review for order #${hashedOrderId} for "${serviceTitle}" resulted in a client refund${amountCopy}. ${reason}`;
 
   const transaction = await sequelize.transaction();
   try {

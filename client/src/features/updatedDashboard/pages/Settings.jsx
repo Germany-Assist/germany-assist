@@ -130,6 +130,7 @@ export default function Settings() {
     confirm: "",
   });
   const [showPassword, setShowPassword] = useState(false);
+  const [passwordErrors, setPasswordErrors] = useState({});
   const [payout, setPayout] = useState({ bank: "", iban: "", holder: "" });
   const loadRequestRef = useRef(0);
   const hydratedLanguageRef = useRef(null);
@@ -230,13 +231,50 @@ export default function Settings() {
     }
   };
 
-  const updatePassword = async () => {
-    if (!passwordForm.password || !passwordForm.newPassword) {
-      showSnack(t("provider.settings.passwordRequired"), "error");
-      return;
+  const focusPasswordField = (field) => {
+    window.setTimeout(() => {
+      document.querySelector(`[name="${field}"]`)?.focus?.();
+    }, 0);
+  };
+
+  const validatePasswordForm = () => {
+    const errors = {};
+    if (!passwordForm.password) {
+      errors.password = t(
+        "provider.settings.passwordCurrentRequired",
+        "Enter your current password.",
+      );
+    }
+    if (!passwordForm.newPassword) {
+      errors.newPassword = t(
+        "provider.settings.passwordNewRequired",
+        "Enter a new password.",
+      );
+    } else if (
+      passwordForm.newPassword.length < 8 ||
+      !/[A-Z]/.test(passwordForm.newPassword) ||
+      !/[a-z]/.test(passwordForm.newPassword) ||
+      !/[0-9]/.test(passwordForm.newPassword) ||
+      !/[^a-zA-Z0-9]/.test(passwordForm.newPassword)
+    ) {
+      errors.newPassword = t(
+        "provider.settings.passwordRequirements",
+        "Use 8+ characters with uppercase, lowercase, a number and a special character.",
+      );
     }
     if (passwordForm.newPassword !== passwordForm.confirm) {
-      showSnack(t("provider.settings.passwordMismatch"), "error");
+      errors.confirm = t("provider.settings.passwordMismatch");
+    }
+    return errors;
+  };
+
+  const updatePassword = async () => {
+    const errors = validatePasswordForm();
+    setPasswordErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      focusPasswordField(
+        ["password", "newPassword", "confirm"].find((key) => errors[key]),
+      );
       return;
     }
     setSaving(true);
@@ -246,9 +284,17 @@ export default function Settings() {
         newPassword: passwordForm.newPassword,
       });
       setPasswordForm({ password: "", newPassword: "", confirm: "" });
+      setPasswordErrors({});
       showSnack(t("provider.settings.passwordUpdated"));
     } catch (err) {
-      showSnack(errorText(err, t), "error");
+      const message = errorText(err, t);
+      const field = /old|current/i.test(message)
+        ? "password"
+        : /new password/i.test(message)
+          ? "newPassword"
+          : "confirm";
+      setPasswordErrors({ [field]: message });
+      focusPasswordField(field);
     } finally {
       setSaving(false);
     }
@@ -406,18 +452,31 @@ export default function Settings() {
                       labelKey: "provider.settings.confirmNew",
                     },
                   ].map((row) => (
-                    <Field key={row.key} label={t(row.labelKey)} required>
+                    <Field
+                      key={row.key}
+                      label={t(row.labelKey)}
+                      error={passwordErrors[row.key]}
+                      required
+                    >
                       <div style={{ position: "relative" }}>
                         <Input
+                          name={row.key}
                           type={showPassword ? "text" : "password"}
                           value={passwordForm[row.key]}
-                          onChange={(event) =>
-                            setPasswordForm({
+                          onChange={(event) => {
+                            const next = {
                               ...passwordForm,
                               [row.key]: event.target.value,
-                            })
-                          }
-                          style={{ paddingRight: "34px" }}
+                            };
+                            setPasswordForm(next);
+                            setPasswordErrors((current) => {
+                              if (!current[row.key]) return current;
+                              const updated = { ...current };
+                              delete updated[row.key];
+                              return updated;
+                            });
+                          }}
+                          style={{ paddingRight: "44px" }}
                         />
                         <button
                           type="button"
@@ -425,25 +484,41 @@ export default function Settings() {
                           aria-label={t("provider.settings.togglePassword")}
                           style={{
                             position: "absolute",
-                            right: "8px",
+                            insetInlineEnd: "2px",
                             top: "50%",
                             transform: "translateY(-50%)",
+                            width: "44px",
+                            height: "44px",
                             border: "none",
                             background: "transparent",
                             color: C.muted,
                             cursor: "pointer",
                             display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
                           }}
                         >
                           {showPassword ? (
-                            <EyeOff size={14} />
+                            <EyeOff size={16} />
                           ) : (
-                            <Eye size={14} />
+                            <Eye size={16} />
                           )}
                         </button>
                       </div>
                     </Field>
                   ))}
+                  <div
+                    style={{
+                      fontSize: "12px",
+                      color: C.muted,
+                      lineHeight: 1.5,
+                    }}
+                  >
+                    {t(
+                      "provider.settings.passwordRequirements",
+                      "Use 8+ characters with uppercase, lowercase, a number and a special character.",
+                    )}
+                  </div>
                   <div>
                     <Button
                       icon={Lock}
@@ -513,7 +588,7 @@ export default function Settings() {
                     border: `1px solid ${C.border}`,
                     borderRadius: "8px",
                     padding: "10px 12px",
-                    fontSize: "11.5px",
+                    fontSize: "12px",
                     color: C.muted,
                     lineHeight: 1.55,
                   }}
@@ -545,7 +620,7 @@ export default function Settings() {
                         </div>
                         <div
                           style={{
-                            fontSize: "11px",
+                            fontSize: "12px",
                             color: C.muted,
                             lineHeight: 1.45,
                             marginTop: "2px",
@@ -615,7 +690,7 @@ export default function Settings() {
                 })}
                 <div
                   style={{
-                    fontSize: "11px",
+                    fontSize: "12px",
                     color: C.muted,
                     lineHeight: 1.5,
                   }}
@@ -690,7 +765,7 @@ export default function Settings() {
                     {t("provider.settings.savePayout")}
                   </Button>
                 </div>
-                <div style={{ fontSize: "11px", color: C.muted }}>
+                <div style={{ fontSize: "12px", color: C.muted }}>
                   {t("provider.settings.payoutNote")}
                 </div>
               </div>
@@ -1028,7 +1103,7 @@ function TwoFactorCard({ settings, onUpdated, showSnack }) {
             >
               <div
                 style={{
-                  fontSize: "10px",
+                  fontSize: "12px",
                   fontWeight: 700,
                   letterSpacing: "0.06em",
                   textTransform: "uppercase",
@@ -1072,7 +1147,7 @@ function TwoFactorCard({ settings, onUpdated, showSnack }) {
               </div>
               <div
                 style={{
-                  fontSize: "10px",
+                  fontSize: "12px",
                   fontWeight: 700,
                   letterSpacing: "0.06em",
                   textTransform: "uppercase",
@@ -1085,7 +1160,7 @@ function TwoFactorCard({ settings, onUpdated, showSnack }) {
               <code
                 style={{
                   fontFamily: "monospace",
-                  fontSize: "10.5px",
+                  fontSize: "12px",
                   wordBreak: "break-all",
                   color: C.muted,
                 }}
@@ -1139,12 +1214,12 @@ function TwoFactorCard({ settings, onUpdated, showSnack }) {
                 {t("provider.settings.recoveryCodes")}
               </div>
               <div
-                style={{ fontSize: "11.5px", color: C.muted, lineHeight: 1.55 }}
+                style={{ fontSize: "12px", color: C.muted, lineHeight: 1.55 }}
               >
                 {t("provider.settings.recoveryHint")}
               </div>
               {recoveryCodes.length === 0 ? (
-                <div style={{ fontSize: "11.5px", color: C.warn }}>
+                <div style={{ fontSize: "12px", color: C.warn }}>
                   {t("provider.settings.noRecoveryCodes")}
                 </div>
               ) : (

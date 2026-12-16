@@ -425,7 +425,7 @@ export default function OrderDetail() {
                   {t("provider.orders.accept", "Accept order")}
                 </Button>
                 <Button
-                  variant="danger"
+                  variant="secondary"
                   icon={XCircle}
                   onClick={() => {
                     setDeclineOpen(true);
@@ -439,7 +439,7 @@ export default function OrderDetail() {
             )}
             {canCancelProactively && (
               <Button
-                variant="danger"
+                variant="secondary"
                 icon={Ban}
                 onClick={() => {
                   setCancelOpen(true);
@@ -505,7 +505,7 @@ export default function OrderDetail() {
                   )
                 : t(
                     "provider.orders.cancellationBannerBody",
-                    "Agree to cancel to refund the escrow and close the order. If work is already underway, message the client first.",
+                    "Agree to cancel to return the client's payment and close the order. If work is already underway, message the client first.",
                   )}
             </div>
           </div>
@@ -708,7 +708,7 @@ export default function OrderDetail() {
                   <span className="text-[12.5px] font-semibold text-ink-950">
                     {sessionCountLabel(schedule.sessionCount, t)}
                   </span>
-                  <span className="font-mono text-[10.5px] text-ink-600">
+                  <span className="font-mono text-[12px] text-ink-600">
                     {t("service.schedule.hoursTotal", {
                       hours: formatHours(schedule.totalMinutes),
                     })}
@@ -718,7 +718,7 @@ export default function OrderDetail() {
                   {scheduledSessions.map((session, index) => (
                     <li
                       key={`${session.date}-${session.start}-${index}`}
-                      className="flex items-center justify-between gap-2 rounded-lg bg-paper-subtle px-2.5 py-1.5 text-[11.5px] text-ink-700"
+                      className="flex items-center justify-between gap-2 rounded-lg bg-paper-subtle px-2.5 py-1.5 text-[12px] text-ink-700"
                     >
                       <span className="inline-flex items-center gap-1.5">
                         <CalendarDays
@@ -751,7 +751,7 @@ export default function OrderDetail() {
                   href={order.meetingLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-9 items-center gap-1.5 text-[12px] font-semibold text-brand-800 underline decoration-brand-700/40 underline-offset-4 hover:decoration-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                  className="inline-flex min-h-11 items-center gap-1.5 text-[12px] font-semibold text-brand-800 underline decoration-brand-700/40 underline-offset-4 hover:decoration-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                 >
                   <Video size={13} strokeWidth={1.5} aria-hidden="true" />
                   {t("provider.orderDetail.meetingLink")}
@@ -824,7 +824,7 @@ export default function OrderDetail() {
                     <DetailRow icon={AlertTriangle} label={t("provider.orderDetail.resolution")} value={disputeResolutionLabel(order.dispute.resolution, t)} />
                   )}
                   {order.dispute.resolutionNote && (
-                    <div style={{ fontSize: "11.5px", color: C.muted, lineHeight: 1.55 }}>
+                    <div style={{ fontSize: "12px", color: C.muted, lineHeight: 1.55 }}>
                       {order.dispute.resolutionNote}
                     </div>
                   )}
@@ -869,7 +869,7 @@ export default function OrderDetail() {
           </Field>
         </div>
         {noteStatus && (
-          <div style={{ marginTop: "9px", fontSize: "11.5px", color: C.warn, lineHeight: 1.5 }}>
+          <div style={{ marginTop: "9px", fontSize: "12px", color: C.warn, lineHeight: 1.5 }}>
             {noteStatus}
           </div>
         )}
@@ -898,7 +898,7 @@ export default function OrderDetail() {
         <div style={{ fontSize: "12.5px", color: C.muted, lineHeight: 1.6 }}>
           {t(
             "provider.orders.declineIntro",
-            "Declining {service} for {client} closes the order and releases the escrow back to the client.",
+            "Declining {service} for {client} closes the order and returns the payment to the client.",
             {
               service: order.serviceTitle || t("provider.common.service"),
               client: order.client?.name || t("provider.common.theClient"),
@@ -949,7 +949,7 @@ export default function OrderDetail() {
           cancellationRequested
             ? t(
                 "provider.orders.cancelSubtitle",
-                "The client asked to cancel. Confirming refunds the escrow and closes the order.",
+                "The client asked to cancel. Confirming returns the payment to the client and closes the order.",
               )
             : t(
                 "provider.orders.cancelOwnSubtitle",
@@ -971,7 +971,7 @@ export default function OrderDetail() {
               )
             : t(
                 "provider.orders.cancelOwnIntro",
-                "Cancelling {service} for {client} closes the order and returns the escrow to the client.",
+                "Cancelling {service} for {client} closes the order and returns the payment to the client.",
                 {
                   service: order.serviceTitle || t("provider.common.service"),
                   client: order.client?.name || t("provider.common.theClient"),
@@ -1063,7 +1063,7 @@ function DetailRow({ icon, label, value }) {
         <Icon size={13} />
       </div>
       <div style={{ minWidth: 0 }}>
-        <div style={{ fontSize: "10px", fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: C.muted }}>
+        <div style={{ fontSize: "12px", fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: C.muted }}>
           {label}
         </div>
         <div style={{ fontSize: "12.5px", marginTop: "1px", wordBreak: "break-word" }}>{value || "—"}</div>

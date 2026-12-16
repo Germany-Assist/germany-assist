@@ -303,7 +303,7 @@ export default function Disputes() {
                         </Badge>
                       )}
                     </div>
-                    <div style={{ fontSize: "11px", color: C.muted, marginTop: "2px" }}>
+                    <div style={{ fontSize: "12px", color: C.muted, marginTop: "2px" }}>
                       {t("provider.disputes.opened", {
                         date: formatDateTime(dispute.createdAt),
                       })}
@@ -319,7 +319,7 @@ export default function Disputes() {
                         display: "grid",
                         gap: "4px",
                         marginTop: "10px",
-                        fontSize: "11.5px",
+                        fontSize: "12px",
                         color: C.muted,
                       }}
                     >
@@ -379,7 +379,7 @@ export default function Disputes() {
                     <Button to={`/dashboard/orders/${dispute.orderId}`}
                         variant="secondary"
                         icon={ExternalLink}
-                        style={{ padding: "6px 10px", fontSize: "11px" }}
+                        style={{ padding: "6px 10px", fontSize: "12px" }}
                       >
                         {t("provider.disputes.orderButton")}
                       </Button>
@@ -388,7 +388,7 @@ export default function Disputes() {
                         variant="primary"
                         icon={MessageSquare}
                         onClick={() => openResponse(dispute)}
-                        style={{ padding: "6px 10px", fontSize: "11px" }}
+                        style={{ padding: "6px 10px", fontSize: "12px" }}
                       >
                         {dispute.providerResponse ||
                         (dispute.providerResponseAttachments || []).length > 0
@@ -444,15 +444,15 @@ export default function Disputes() {
             placeholder={t("provider.disputes.responsePlaceholder")}
           />
         </Field>
-        <div style={{ fontSize: "11px", color: C.muted }}>
+        <div style={{ fontSize: "12px", color: C.muted }}>
           {t("provider.disputes.charCount", { count: response.length })}
         </div>
 
         <div style={{ marginTop: "14px" }}>
-          <div style={{ fontSize: "11.5px", fontWeight: 600, color: C.text }}>
+          <div style={{ fontSize: "12px", fontWeight: 600, color: C.text }}>
             {t("provider.disputes.attachmentsLabel")}
           </div>
-          <div style={{ fontSize: "11px", color: C.muted, marginTop: "2px" }}>
+          <div style={{ fontSize: "12px", color: C.muted, marginTop: "2px" }}>
             {t("provider.disputes.attachmentsHint", {
               count: MAX_RESPONSE_FILES,
             })}
@@ -480,7 +480,7 @@ export default function Disputes() {
               icon={Paperclip}
               onClick={() => responseFileInputRef.current?.click()}
               disabled={submitting}
-              style={{ padding: "6px 10px", fontSize: "11px" }}
+              style={{ padding: "6px 10px", fontSize: "12px" }}
             >
               {t("provider.disputes.attach")}
             </Button>
@@ -496,7 +496,7 @@ export default function Disputes() {
                   borderRadius: "7px",
                   background: C.light,
                   border: `1px solid ${C.border}`,
-                  fontSize: "10.5px",
+                  fontSize: "12px",
                   color: C.muted,
                 }}
               >

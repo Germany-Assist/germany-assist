@@ -16,6 +16,7 @@ import socketNotificationServices from "../../sockets/services/notificationServi
 import chatRealtimeService from "../../sockets/services/chatRealtimeService.js";
 import { isProviderNotificationEnabled } from "../../utils/providerPreferences.util.js";
 import { errorLogger } from "../../utils/loggers.js";
+import { orderAmountCents } from "../../utils/money.util.js";
 
 const PROVIDER_ROLES = ["service_provider_root", "service_provider_rep"];
 
@@ -128,6 +129,7 @@ function serializeOrderContext(order) {
   const client = plain.User || null;
   const option = plain.variant || plain.timeline || null;
 
+  const amountEuros = Number((orderAmountCents(plain) / 100).toFixed(2));
   return {
     id: hashIdUtil.hashIdEncode(plain.id),
     orderId: hashIdUtil.hashIdEncode(plain.id),
@@ -135,9 +137,13 @@ function serializeOrderContext(order) {
     serviceTitle: service?.title || null,
     serviceType: plain.relatedType,
     optionLabel: option?.label || null,
+    // Variant/timeline prices are stored in major units (euros); order
+    // amounts are stored in cents. Both must leave the API in euros.
     optionPrice:
-      option && option.price !== undefined ? Number(option.price) : null,
-    amount: Number(plain.amount || 0),
+      option && option.price !== undefined
+        ? Number(Number(option.price).toFixed(2))
+        : null,
+    amount: amountEuros,
     currency: String(plain.currency || "eur").toLowerCase(),
     status: plain.status,
     createdAt: plain.createdAt,

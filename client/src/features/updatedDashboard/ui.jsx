@@ -17,10 +17,10 @@ import { useT } from "../../i18n";
 // properties so the inline styles below follow light/dark automatically.
 export const C = {
   blue: "rgb(var(--solid))",
-  sky: "rgb(var(--c-cyan-600))",
-  green: "rgb(var(--c-emerald-600))",
-  red: "rgb(var(--c-red-600))",
-  warn: "rgb(var(--c-amber-600))",
+  sky: "rgb(var(--c-sky-700))",
+  green: "rgb(var(--c-emerald-700))",
+  red: "rgb(var(--c-red-700))",
+  warn: "rgb(var(--c-amber-700))",
   text: "rgb(var(--ink-900))",
   muted: "rgb(var(--ink-500))",
   light: "rgb(var(--paper-subtle))",
@@ -28,6 +28,50 @@ export const C = {
   border: "rgb(var(--ink-900) / 0.10)",
   soft: "rgb(var(--ink-900) / 0.07)",
 };
+
+// Canonical provider-portal type scale (ADR-DESIGN-PROVIDER-01 D3).
+// Body copy is 13-14px, metadata/table headers at least 12px, and badges or
+// eyebrows at least 11px bold. Never set informational text below 11px.
+export const TYPE_SCALE = {
+  pageTitle: 21,
+  pageSubtitle: 13,
+  sectionTitle: 14,
+  cardTitle: 14,
+  body: 13.5,
+  meta: 12,
+  badge: 12,
+  lineHeight: 1.5,
+};
+
+const PROFILE_NAME_KEYS = ["firstName", "lastName"];
+
+/** One shared display-name + initials source for the topbar and sidebar. */
+export function profileDisplayName(profile, fallback = "") {
+  if (!profile) return fallback;
+  const fullFromParts = PROFILE_NAME_KEYS.map((key) =>
+    String(profile[key] || "").trim(),
+  )
+    .filter(Boolean)
+    .join(" ")
+    .trim();
+  const name = String(profile.name || "").trim();
+  const email = String(profile.email || "").trim();
+  return fullFromParts || name || email || fallback;
+}
+
+export function profileInitials(profile, fallback = "GA") {
+  const name = profileDisplayName(profile);
+  if (!name) return fallback;
+  const words = name.includes("@")
+    ? [name.split("@")[0]]
+    : name.split(/\s+/).filter(Boolean);
+  const letters = words.map((word) => word[0]).filter(Boolean);
+  const initials = (letters.length > 1
+    ? `${letters[0]}${letters[letters.length - 1]}`
+    : `${letters[0] || ""}${words[0]?.[1] || ""}`
+  ).toUpperCase();
+  return initials || fallback;
+}
 
 export function money(value, currency = "EUR") {
   const number = Number(value) || 0;
@@ -178,6 +222,14 @@ export function timeAgo(value, t) {
 }
 
 export function PageHeader({ title, subtitle, actions }) {
+  useEffect(() => {
+    if (typeof title !== "string" && typeof title !== "number") return;
+    const text = String(title).trim();
+    if (!text) return;
+    window.dispatchEvent(
+      new CustomEvent("ga:topbar-title", { detail: { title: text } }),
+    );
+  }, [title]);
   return (
     <div
       style={{
@@ -193,10 +245,11 @@ export function PageHeader({ title, subtitle, actions }) {
         <h1
           style={{
             margin: 0,
-            fontSize: "21px",
+            fontSize: `${TYPE_SCALE.pageTitle}px`,
             fontWeight: 700,
             color: C.text,
             letterSpacing: "-0.01em",
+            lineHeight: 1.25,
           }}
         >
           {title}
@@ -205,7 +258,7 @@ export function PageHeader({ title, subtitle, actions }) {
           <p
             style={{
               margin: "4px 0 0",
-              fontSize: "12.5px",
+              fontSize: `${TYPE_SCALE.pageSubtitle}px`,
               color: C.muted,
               lineHeight: 1.5,
             }}
@@ -247,20 +300,39 @@ export function CardHeader({ title, subtitle, actions }) {
         <h2
           style={{
             margin: 0,
-            fontSize: "13.5px",
+            fontSize: `${TYPE_SCALE.cardTitle}px`,
             fontWeight: 600,
             color: C.text,
+            lineHeight: 1.35,
           }}
         >
           {title}
         </h2>
         {subtitle && (
-          <div style={{ fontSize: "11.5px", color: C.muted, marginTop: "2px" }}>
+          <div
+            style={{
+              fontSize: `${TYPE_SCALE.meta}px`,
+              color: C.muted,
+              marginTop: "2px",
+              lineHeight: 1.45,
+            }}
+          >
             {subtitle}
           </div>
         )}
       </div>
-      {actions && <div style={{ display: "flex", gap: "6px" }}>{actions}</div>}
+      {actions && (
+        <div
+          style={{
+            display: "flex",
+            gap: "6px",
+            flexWrap: "wrap",
+            alignItems: "center",
+          }}
+        >
+          {actions}
+        </div>
+      )}
     </div>
   );
 }
@@ -294,7 +366,7 @@ export function Avatar({ src, name = "", size = 36, style }) {
         borderRadius: "999px",
         background: C.soft,
         color: C.muted,
-        fontSize: Math.max(10, Math.round(size * 0.34)),
+        fontSize: Math.max(12, Math.round(size * 0.34)),
         fontWeight: 700,
         ...style,
       }}
@@ -362,13 +434,14 @@ export function Button({
   );
 }
 
-const TONES = {
-  green: { bg: "rgb(var(--c-emerald-600) / 0.10)", color: C.green },
-  red: { bg: "rgb(var(--c-red-600) / 0.10)", color: C.red },
-  blue: { bg: "rgb(var(--ink-900) / 0.09)", color: C.blue },
-  warn: { bg: "rgb(var(--c-amber-600) / 0.12)", color: C.warn },
-  gray: { bg: "rgb(var(--ink-400) / 0.10)", color: C.muted },
-  sky: { bg: "rgb(var(--ink-400) / 0.14)", color: "rgb(var(--c-cyan-600))" },
+export const TONES = {
+  green: { bg: "rgb(var(--c-emerald-600) / 0.10)", color: "rgb(var(--c-emerald-700))" },
+  red: { bg: "rgb(var(--c-red-600) / 0.10)", color: "rgb(var(--c-red-700))" },
+  blue: { bg: "rgb(var(--c-blue-600) / 0.10)", color: "rgb(var(--c-blue-700))" },
+  warn: { bg: "rgb(var(--c-amber-600) / 0.12)", color: "rgb(var(--c-amber-700))" },
+  gray: { bg: "rgb(var(--ink-400) / 0.10)", color: "rgb(var(--ink-600))" },
+  sky: { bg: "rgb(var(--c-sky-600) / 0.10)", color: "rgb(var(--c-sky-700))" },
+  purple: { bg: "rgb(var(--c-violet-600) / 0.10)", color: "rgb(var(--c-violet-700))" },
 };
 
 export function Badge({ tone = "gray", children }) {
@@ -381,9 +454,10 @@ export function Badge({ tone = "gray", children }) {
         gap: "4px",
         background: t.bg,
         color: t.color,
-        fontSize: "10.5px",
-        fontWeight: 600,
-        padding: "3px 8px",
+        fontSize: `${TYPE_SCALE.badge}px`,
+        fontWeight: 700,
+        lineHeight: 1.4,
+        padding: "4px 9px",
         borderRadius: "99px",
         whiteSpace: "nowrap",
       }}
@@ -441,11 +515,12 @@ export function StatCard({
       <div style={{ minWidth: 0 }}>
         <div
           style={{
-            fontSize: "10px",
+            fontSize: `${TYPE_SCALE.meta}px`,
             fontWeight: 700,
-            letterSpacing: "0.07em",
+            letterSpacing: "0.04em",
             textTransform: "uppercase",
             color: C.muted,
+            lineHeight: 1.4,
           }}
         >
           {label}
@@ -456,14 +531,21 @@ export function StatCard({
             fontWeight: 700,
             color: C.text,
             marginTop: "3px",
-            lineHeight: 1.1,
+            lineHeight: 1.2,
             overflowWrap: "anywhere",
           }}
         >
           {value}
         </div>
         {hint && (
-          <div style={{ fontSize: "11px", color: C.muted, marginTop: "3px" }}>
+          <div
+            style={{
+              fontSize: `${TYPE_SCALE.meta}px`,
+              color: C.muted,
+              marginTop: "3px",
+              lineHeight: 1.45,
+            }}
+          >
             {hint}
           </div>
         )}
@@ -472,14 +554,19 @@ export function StatCard({
   );
 }
 
-export function Tabs({ items, value, onChange }) {
+export function Tabs({ items, value, onChange, ariaLabel }) {
   return (
     <div
+      role="group"
+      aria-label={ariaLabel}
+      className="ga-status-tabs"
       style={{
         display: "flex",
         gap: "6px",
-        flexWrap: "wrap",
+        flexWrap: "nowrap",
+        overflowX: "auto",
         marginBottom: "14px",
+        paddingBottom: "2px",
       }}
     >
       {items.map((item) => (
@@ -489,6 +576,7 @@ export function Tabs({ items, value, onChange }) {
           aria-pressed={value === item.value}
           className={`ga-tab ${value === item.value ? "active" : ""}`}
           onClick={() => onChange(item.value)}
+          style={{ flexShrink: 0 }}
         >
           {item.label}
           {item.count !== undefined ? ` (${item.count})` : ""}
@@ -512,11 +600,12 @@ export function Field({ label, hint, error, required, children, style }) {
       <label
         htmlFor={controlId}
         style={{
-          fontSize: "11.5px",
+          fontSize: `${TYPE_SCALE.meta}px`,
           fontWeight: 600,
           color: C.text,
           display: "flex",
           gap: "3px",
+          lineHeight: 1.4,
         }}
       >
         {label}
@@ -534,7 +623,14 @@ export function Field({ label, hint, error, required, children, style }) {
         {children}
       </FieldContext.Provider>
       {hint && (
-        <span id={hintId} style={{ fontSize: "11.5px", color: C.muted }}>
+        <span
+          id={hintId}
+          style={{
+            fontSize: `${TYPE_SCALE.meta}px`,
+            color: C.muted,
+            lineHeight: 1.45,
+          }}
+        >
           {hint}
         </span>
       )}
@@ -542,13 +638,22 @@ export function Field({ label, hint, error, required, children, style }) {
         <span
           id={errorId}
           role="alert"
-          style={{ fontSize: "11.5px", color: C.red, fontWeight: 500 }}
+          style={{
+            fontSize: `${TYPE_SCALE.meta}px`,
+            color: C.red,
+            fontWeight: 600,
+            lineHeight: 1.45,
+          }}
         >
           {error}
         </span>
       )}
     </div>
   );
+}
+
+export function useFieldProps() {
+  return React.useContext(FieldContext);
 }
 
 export function Input(props) {
@@ -596,7 +701,7 @@ export function Pagination({
         alignItems: "center",
         padding: "10px 14px",
         borderTop: `1px solid ${C.border}`,
-        fontSize: "11.5px",
+        fontSize: `${TYPE_SCALE.meta}px`,
         color: C.muted,
         gap: "8px",
         flexWrap: "wrap",
@@ -687,15 +792,23 @@ export function Modal({
             }}
           >
             <div style={{ flex: 1 }}>
-              <div id={titleId} style={{ fontSize: "15px", fontWeight: 700 }}>
+              <div
+                id={titleId}
+                style={{
+                  fontSize: `${TYPE_SCALE.sectionTitle + 1}px`,
+                  fontWeight: 700,
+                  lineHeight: 1.35,
+                }}
+              >
                 {title}
               </div>
               {subtitle && (
                 <div
                   style={{
-                    fontSize: "11.5px",
+                    fontSize: `${TYPE_SCALE.meta}px`,
                     color: C.muted,
                     marginTop: "2px",
+                    lineHeight: 1.45,
                   }}
                 >
                   {subtitle}
@@ -763,9 +876,18 @@ export function EmptyState({ title, text, action }) {
       >
         <Info size={18} />
       </div>
-      <div style={{ fontSize: "13px", fontWeight: 600 }}>{title}</div>
+      <div style={{ fontSize: `${TYPE_SCALE.sectionTitle}px`, fontWeight: 600 }}>
+        {title}
+      </div>
       {text && (
-        <div style={{ fontSize: "12px", color: C.muted, maxWidth: "420px" }}>
+        <div
+          style={{
+            fontSize: `${TYPE_SCALE.body}px`,
+            color: C.muted,
+            maxWidth: "420px",
+            lineHeight: 1.5,
+          }}
+        >
           {text}
         </div>
       )}
@@ -785,7 +907,7 @@ export function Loading({ label }) {
         gap: "8px",
         padding: "38px",
         color: C.muted,
-        fontSize: "12.5px",
+        fontSize: `${TYPE_SCALE.body}px`,
       }}
     >
       <Loader2 size={16} style={{ animation: "spin 1s linear infinite" }} />
@@ -808,7 +930,8 @@ export function ErrorBox({ children }) {
         color: C.red,
         borderRadius: "8px",
         padding: "9px 12px",
-        fontSize: "12px",
+        fontSize: `${TYPE_SCALE.body}px`,
+        lineHeight: 1.5,
         marginBottom: "12px",
       }}
     >
@@ -845,7 +968,7 @@ export function useSnack() {
           color: "rgb(var(--on-solid))",
           padding: "9px 16px",
           borderRadius: "8px",
-          fontSize: "12px",
+          fontSize: `${TYPE_SCALE.body}px`,
           fontWeight: 500,
           zIndex: 400,
           boxShadow: "0 8px 24px rgba(10,15,30,0.3)",

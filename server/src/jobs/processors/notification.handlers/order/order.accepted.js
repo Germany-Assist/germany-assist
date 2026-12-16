@@ -39,8 +39,8 @@ async function handleOrderAccepted({ orderId }) {
         { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" },
       )} UTC.`
     : "";
-  const userMessage = `${order.ServiceProvider.name} accepted order ${hashedOrderId} for "${serviceTitle}".${dueCopy} You can message the provider from the order page.`;
-  const providerMessage = `You accepted order ${hashedOrderId} for "${serviceTitle}".${dueCopy}`;
+  const userMessage = `${order.ServiceProvider.name} accepted order #${hashedOrderId} for "${serviceTitle}".${dueCopy} You can message the provider from the order page.`;
+  const providerMessage = `You accepted order #${hashedOrderId} for "${serviceTitle}".${dueCopy}`;
   const notifyProvider = await isProviderNotificationEnabled(
     order.ServiceProvider.id,
     "orderUpdates",

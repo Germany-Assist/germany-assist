@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Video } from "lucide-react";
 import { useT } from "../../i18n";
 
-export default function EventThumbnail({ event, height = 96, style }) {
+export default function EventThumbnail({ event, height = 64, style, iconSize = 18 }) {
   const t = useT();
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -35,7 +35,7 @@ export default function EventThumbnail({ event, height = 96, style }) {
           style={{ width: "100%", height: "100%", objectFit: "cover" }}
         />
       ) : (
-        <Video size={24} aria-hidden="true" />
+        <Video size={iconSize} aria-hidden="true" />
       )}
     </div>
   );

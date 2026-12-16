@@ -1,5 +1,14 @@
 import { test, expect } from "@playwright/test";
 import { installApiMocks } from "./support/mocks.js";
+const clickProviderHome = async (page) => {
+  await expect(page.locator("main h1").first()).toBeVisible();
+  const menu = page.getByRole("button", { name: /open navigation menu/i });
+  if (await menu.isVisible().catch(() => false)) await menu.click();
+  const home = page.locator('#ga-portal-sidebar a[href="/"]').first();
+  await expect(home).toBeVisible();
+  await home.click();
+};
+
 
 test("route change resets scroll, focuses main, updates title and announces the page", async ({
   page,
@@ -17,7 +26,7 @@ test("route change resets scroll, focuses main, updates title and announces the 
   ).not.toBe("MAIN");
 
   await page.evaluate(() => window.scrollTo(0, 400));
-  await page.locator('header a[href="/"]').first().click();
+  await clickProviderHome(page);
   await page.waitForURL((url) => url.pathname === "/");
 
   await expect(page.locator("main")).toBeVisible();

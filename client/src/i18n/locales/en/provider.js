@@ -21,12 +21,12 @@ const messages = {
   "provider.nav.help": "Help",
   "provider.nav.notifications": "Notifications",
   "provider.nav.disputes": "Disputes",
-  "provider.nav.eventLibrary": "Event Library",
+  "provider.nav.eventLibrary": "Event library",
   "provider.nav.profile": "Profile",
-  "provider.nav.verificationCentre": "Verification Centre",
+  "provider.nav.verificationCentre": "Verification centre",
   "provider.nav.settings": "Settings",
-  "provider.nav.guide": "Guide",
-  "provider.nav.reportProblem": "Report a Problem",
+  "provider.nav.guide": "Provider operations",
+  "provider.nav.reportProblem": "Report a problem",
 
   "provider.topbar.orderDetails": "Order details",
   "provider.topbar.editService": "Edit service",
@@ -124,13 +124,13 @@ const messages = {
     "Here is a live snapshot of your earnings, orders and listings.",
   "provider.dashboard.addService": "Add service",
   "provider.stat.pendingEarnings": "Pending earnings",
-  "provider.stat.inEscrowUntilDelivery": "In escrow until delivery",
+  "provider.stat.inEscrowUntilDelivery": "Protected until delivery",
   "provider.stat.thisMonth": "This month",
-  "provider.stat.releasedToWallet": "Released to your wallet",
+  "provider.stat.releasedToWallet": "Released to your available balance",
   "provider.stat.inProgress": "{count} in progress",
   "provider.dashboard.actionNeeded": "Action needed",
   "provider.dashboard.actionNeededHint": "Orders that need your attention first",
-  "provider.dashboard.actionNeededCount": "{count} order(s) need attention",
+  "provider.dashboard.actionNeededCount": "{count} orders need attention",
   "provider.dashboard.actionNeededTip":
     "Shows orders waiting for your acceptance, active orders you still need to deliver, and orders with an open dispute.",
   "provider.dashboard.actionNeededTipAria":
@@ -146,12 +146,12 @@ const messages = {
   "provider.dashboard.noServices": "No services yet",
   "provider.dashboard.noServicesText":
     "Create your first listing to start receiving students.",
-  "provider.dashboard.ratingAria": "Rating {rating} from {count} reviews",
+  "provider.dashboard.ratingAria": "Rating {rating} · reviews: {count}",
   "provider.dashboard.noPendingOrders":
     "No pending or active orders right now. New orders will appear here.",
   "provider.dashboard.yourListings": "Your listings",
   "provider.dashboard.yourListingsHint": "Live and pending services",
-  "provider.dashboard.ratedListings": "{count} rated listings",
+  "provider.dashboard.ratedListings": "Rated listings: {count}",
   "provider.dashboard.noListings": "No listings yet",
   "provider.dashboard.eventsHint":
     "Free live sessions from the Germany Assist team",
@@ -159,7 +159,7 @@ const messages = {
   "provider.stat.activeEvents": "Active events",
   "provider.stat.totalRegistrations": "Total registrations",
   "provider.dashboard.disputesUnderReview":
-    "{count} open dispute(s) under review",
+    "Open disputes under review: {count}",
   "provider.dashboard.noOpenDisputes": "No open disputes",
   "provider.dashboard.quickActions": "Quick actions",
   "provider.dashboard.quickActionsHint":
@@ -301,9 +301,9 @@ const messages = {
   // Orders
   "provider.orders.subtitle":
     "Track every order from placement through delivery and payment release.",
-  "provider.orders.count": "{count} order(s)",
+  "provider.orders.count": "Orders: {count}",
   "provider.orders.escrowHint":
-    "Search is sent to the orders API. Escrow protects every payment until the order is complete.",
+    "Search by client, service or order ID. Payment is protected until the client confirms delivery. If no dispute is raised, it is released after the 14-day review window.",
   "provider.orders.searchPlaceholder": "Search client, service or order…",
   "provider.orders.searchAria": "Search orders",
   "provider.orders.loading": "Loading orders…",
@@ -311,7 +311,7 @@ const messages = {
   "provider.orders.emptySearch":
     "No orders match that search. Try a different client, service or order number.",
   "provider.orders.emptyText":
-    "When a client places an order it will appear in this list with its escrow status.",
+    "When a client places an order, it appears here with its payment-protection status.",
   "provider.orders.deliver": "Deliver",
   "provider.orders.deliverTitle": "Submit your delivery",
   "provider.orders.deliverSubtitle":
@@ -340,11 +340,11 @@ const messages = {
   "provider.orderDetail.orderType": "Order type",
   "provider.orderDetail.lastUpdated": "Last updated",
   "provider.orderDetail.clientHint":
-    "Contact details returned by the orders API",
+    "Client contact details",
   "provider.orderDetail.messageClient": "Message client",
   "provider.orderDetail.deliverOrder": "Deliver order",
-  "provider.orderDetail.escrowTitle": "Escrow & delivery",
-  "provider.orderDetail.escrowText": "Payment stays in escrow until the client approves delivery. If no dispute is raised, the order is released automatically after the review window.",
+  "provider.orderDetail.escrowTitle": "Payment protection & delivery",
+  "provider.orderDetail.escrowText": "Payment is protected until the client confirms delivery. If no dispute is raised, it is released after the 14-day review window.",
   "provider.orderDetail.deliveryStatus": "Delivery status: {status}",
   "provider.orderDetail.disputeTitle": "Dispute",
   "provider.orderDetail.reason": "Reason",
@@ -353,7 +353,7 @@ const messages = {
   "provider.orderDetail.loading": "Loading order details…",
 
   // My services
-  "provider.myServices.title": "My Services",
+  "provider.myServices.title": "My services",
   "provider.myServices.subtitle":
     "Your storefront on Germany Assist. Keep listings polished and up to date.",
   "provider.myServices.add": "Add Service",
@@ -421,7 +421,7 @@ const messages = {
   "provider.workspace.metricRevenue": "Revenue",
   "provider.workspace.metricRevenueHint": "Gross enrollment value",
   "provider.workspace.metricRating": "Rating",
-  "provider.workspace.metricRatingHint": "{count} reviews",
+  "provider.workspace.metricRatingHint": "Reviews: {count}",
   "provider.workspace.participantsCount": "{count} enrolled",
   "provider.workspace.participantsHint":
     "Everyone who joined this service. Message them or open their order.",
@@ -458,7 +458,7 @@ const messages = {
   "provider.workspace.capacityAria": "{enrolled} of {capacity} seats filled",
   "provider.workspace.openTimeline": "Open timeline",
   "provider.workspace.reviews": "Reviews",
-  "provider.workspace.reviewsHint": "{count} total",
+  "provider.workspace.reviewsHint": "Total: {count}",
   "provider.workspace.noReviewsTitle": "No reviews yet",
   "provider.workspace.noReviewsText":
     "Reviews appear here after clients confirm delivery.",
@@ -479,9 +479,9 @@ const messages = {
 
   // Finance
   "provider.finance.subtitle":
-    "Manage your earnings, request withdrawals and track every transaction from your GA Wallet.",
+    "Manage your earnings, request withdrawals and track every transaction from one place.",
   "provider.finance.pendingEarningsTile": "Pending earnings (net)",
-  "provider.finance.pendingNetHint": "Net after {percent}% Germany Assist fee · in escrow until completion",
+  "provider.finance.pendingNetHint": "Net after {percent}% Germany Assist fee · protected until completion",
   "provider.finance.disputedEarnings": "Disputed earnings",
   "provider.finance.disputedEarningsHint": "Orders with an open or in-review dispute",
   "provider.finance.totalEarnings": "Total earnings",
@@ -492,7 +492,7 @@ const messages = {
   "provider.finance.breakdownHint": "Order counts and amounts across every state. Earnings are shown net after the {percent}% Germany Assist commission.",
   "provider.finance.commissionBadge": "Commission {percent}%",
   "provider.finance.commissionRow": "Platform commission",
-  "provider.finance.orderCount": "{count} order(s)",
+  "provider.finance.orderCount": "Orders: {count}",
   "provider.finance.breakdownTableAria": "Order breakdown by state",
   "provider.finance.stateColumn": "State",
   "provider.finance.ordersColumn": "Orders",
@@ -510,15 +510,15 @@ const messages = {
   "provider.finance.noPayoutSuffix":
     "before requesting a withdrawal.",
   "provider.finance.availableHint": "Ready to withdraw · no fees",
-  "provider.finance.escrowHint": "In escrow until completion",
+  "provider.finance.escrowHint": "Protected until completion",
   "provider.finance.monthRevenue": "This month's revenue",
   "provider.finance.activeServices": "Active services",
   "provider.finance.liveListings": "Live listings",
   "provider.finance.disputeWarning":
-    "{count} order(s) under dispute review. Escrow funds stay protected until the resolution is final.",
-  "provider.finance.walletTitle": "Wallet at a glance",
+    "Orders under dispute review: {count}. Protected payments stay on hold until the resolution is final.",
+  "provider.finance.walletTitle": "Earnings & payouts",
   "provider.finance.walletHint":
-    "How your money moves through escrow",
+    "Earnings & payouts at a glance",
   "provider.finance.rowEscrow": "Pending earnings (net)",
   "provider.finance.rowAvailable": "Available to withdraw",
   "provider.finance.rowProcessing": "Requested / processing",
@@ -526,7 +526,7 @@ const messages = {
   "provider.finance.scheduleTitle": "Payout schedule",
   "provider.finance.minimum": "Minimum withdrawal €50",
   "provider.finance.scheduleEscrow":
-    "Funds are held in escrow until the client approves delivery (or after the 14-day review window if no dispute is raised).",
+    "Payment is protected until the client confirms delivery. If no dispute is raised, it is released after the 14-day review window.",
   "provider.finance.scheduleCsv":
     "Export a CSV for your tax records, or print a receipt for any individual transaction from the list below.",
   "provider.finance.export": "Export transactions (CSV)",
@@ -534,7 +534,7 @@ const messages = {
   "provider.finance.withdrawals": "Withdrawals",
   "provider.finance.history": "Transaction history",
   "provider.finance.historyHint":
-    "Net amounts released from escrow into your wallet.",
+    "Net amounts released to your available balance after the review window.",
   "provider.finance.exportShort": "Export CSV",
   "provider.finance.noTransactions": "No transactions yet",
   "provider.finance.noTransactionsText":
@@ -584,7 +584,7 @@ const messages = {
     "There are no transactions to export yet.",
   "provider.finance.exported": "Transactions exported as CSV.",
   "provider.finance.popupBlocked": "Allow pop-ups to print a receipt.",
-  "provider.finance.loading": "Loading your wallet…",
+  "provider.finance.loading": "Loading earnings and payouts…",
   "provider.finance.receiptNumber": "Receipt number",
   "provider.finance.netToProvider": "Net to provider",
   "provider.finance.receiptTitle": "Germany Assist receipt",
@@ -606,7 +606,7 @@ const messages = {
   "provider.disputes.orderLabel": "Order:",
   "provider.disputes.clientLabel": "Client:",
   "provider.disputes.clientUnavailable":
-    "not exposed by the dispute endpoint",
+    "Not available from the dispute service yet.",
   "provider.disputes.serviceLabel": "Service:",
   "provider.disputes.resolutionLabel": "Resolution:",
   "provider.disputes.yourResponse": "Your response:",
@@ -669,7 +669,7 @@ const messages = {
   "provider.myServices.verificationNotice": "Company accounts can create services after identity verification is approved. Freelancers are not affected.",
   "provider.myServices.priceLocked": "Price locked after purchase",
   "provider.verification.fileTooLargeNamed": "{name} is larger than 5 MB.",
-  "provider.verification.selectedCount": "{count} document(s) ready to upload",
+  "provider.verification.selectedCount": "Documents ready to upload: {count}",
   "provider.events.info":
     "Platform sessions are managed by Germany Assist. Events marked Your event can be edited and managed by you.",
   "provider.events.openRegistration": "Open for registration",
@@ -720,7 +720,7 @@ const messages = {
   "provider.profile.registeredCompany": "Registered company",
   "provider.profile.freelancer": "Freelancer",
   "provider.profile.notVerifiedSuffix": " · not verified",
-  "provider.profile.reviews": "{count} reviews",
+  "provider.profile.reviews": "Reviews: {count}",
   "provider.profile.liveServices": "Live services",
   "provider.profile.tabGeneral": "General",
   "provider.profile.aboutTitle": "About you",
@@ -747,7 +747,7 @@ const messages = {
   "provider.profile.oneLiveService": "At least one live service",
   "provider.profile.trustTitle": "Trust & safety",
   "provider.profile.trustEscrow":
-    "Escrow-protected payments and a 14-day client review window on every order.",
+    "Protected payments and a 14-day client review window on every order.",
   "provider.profile.trustContact":
     "Keep your contact details up to date so clients reach the right person.",
   "provider.profile.servicesTitle": "Your services",
@@ -768,7 +768,7 @@ const messages = {
 
   // Verification
   "provider.verification.subtitle":
-    "The documents and statuses below come directly from your verification requests. Nothing is simulated.",
+    "The documents and statuses below come from your verification requests and manual reviews.",
   "provider.verification.requested": "New document requested",
   "provider.verification.typeIdentity": "Identity verification",
   "provider.verification.typeCategory": "Category verification",
@@ -790,7 +790,7 @@ const messages = {
   "provider.verification.uploadNow": "Upload now →",
   "provider.verification.loading": "Loading verification requests…",
   "provider.verification.noDocuments": "No documents on file",
-  "provider.verification.requestsOnRecord": "{count} request(s) on record",
+  "provider.verification.requestsOnRecord": "Requests on record: {count}",
   "provider.verification.requestsTitle": "Your verification requests",
   "provider.verification.requestsHint":
     "Each entry shows the real status returned by the verification service.",
@@ -859,7 +859,7 @@ const messages = {
   "provider.settings.updatePassword": "Update password",
   "provider.settings.sessionsTitle": "Active sessions",
   "provider.settings.sessionsHint":
-    "Session management is not exposed by the provider API yet.",
+    "Active sessions are not available here yet.",
   "provider.settings.sessionsBody":
     "Session management coming soon. We will not display invented devices or locations here. To sign out everywhere, change your password.",
   "provider.settings.payoutTitle": "Payout details",
@@ -979,11 +979,11 @@ const messages = {
     "The home screen turns orders, listings and balance into the next thing to do.",
   "provider.docs.dashboard.s1Title": "Read Action needed.",
   "provider.docs.dashboard.s1Text":
-    "Pending acceptances, active orders and open disputes appear first. Select a row to open the order or dispute.",
+    "Pending acceptances, active orders and open disputes appear first. Select an order row to open it, or use the dispute link to review cases under review.",
   "provider.docs.dashboard.s2Title": "Check the overview cards.",
-  "provider.docs.dashboard.s2Text": "Owners and team members with finance access see balance, escrow and monthly revenue. Operations-only team members see active orders, orders to accept and listing counts instead.",
-  "provider.docs.dashboard.s3Title": "Use a quick action.",
-  "provider.docs.dashboard.s3Text": "Add a service, browse events, invite a team member or open finance from the quick actions available to your role instead of searching the sidebar.",
+  "provider.docs.dashboard.s2Text": "Owners and team members with finance access see available balance, protected payments and monthly revenue. Operations-only team members see active orders, orders to accept and listing counts instead.",
+  "provider.docs.dashboard.s3Title": "Use the page actions.",
+  "provider.docs.dashboard.s3Text": "Add a service from the dashboard header, open your services and events from their sections, or open Finance from the sidebar when your role has finance access.",
   "provider.docs.dashboard.note":
     "The Verification Centre badge appears when a document or category needs attention.",
 
@@ -998,7 +998,7 @@ const messages = {
     "You can submit a category request before your identity is approved — both can be sent together. For a category, choose the credential you are submitting. An admin approves your identity request before the category, so the category waits in review. Every category request is a main category; there is no secondary category.",
   "provider.docs.verification.s3Title": "Submit and track.",
   "provider.docs.verification.s3Text":
-    "Submit for review. While a request is pending or approved it cannot be submitted again; after a rejection, Submit again pre-fills a fresh request for that exact credential, and when a reviewer requests a new document, Upload replacement updates that credential request. Each credential appears with its own status, documents and reviewer note. Earlier requests for the same credential stay available in the Earlier requests disclosure.",
+    "Submit for review. While a request is pending or approved it cannot be submitted again; after rejection, Submit again pre-fills a fresh request for that exact credential, and when a reviewer requests a new document, Upload replacement updates that credential request. An approved verification shows an approved summary instead of an enabled resubmission form. Each credential appears with its own status, documents and reviewer note; earlier requests stay in the Earlier requests disclosure.",
   "provider.docs.verification.note":
     "Badges are awarded automatically when the matching credential is approved; you cannot request a badge separately.",
 
@@ -1028,12 +1028,12 @@ const messages = {
     "Two decisions are yours on every order: accept the work, then deliver it.",
   "provider.docs.orders.s1Title": "Accept or decline.",
   "provider.docs.orders.s1Text":
-    "New orders sit under Pending with an acceptance countdown. Accept order starts the work; Decline needs a reason and refunds the client. Once the deadline passes, Accept and Decline are unavailable and the server rejects late responses. The delivery deadline and acceptance deadline are shown on every order view, including chat, and the provider receives an email and a notifications-centre alert 24 hours before either deadline.",
+    "New orders sit under Pending with an acceptance countdown. Accept order starts the work. Decline is in the row's More actions menu, needs a reason and returns the client's payment. Once the deadline passes, Accept and Decline are unavailable and the server rejects late responses. Deadlines and countdowns stay visible on every order view, including chat, and emails or notifications-centre alerts arrive 24 hours before either deadline.",
   "provider.docs.orders.s2Title": "Deliver with context.",
   "provider.docs.orders.s2Text":
     "On an active order select Deliver, add a delivery note and confirm. The note is posted in the order chat.",
   "provider.docs.orders.s3Title": "Handle a cancellation.",
-  "provider.docs.orders.s3Text": "If the client requests cancellation, agree to cancel and refund or keep the order, with an optional note. On an active order you can also cancel it yourself with Cancel order, but a reason is required and shared with the client. Cancelling is blocked while a dispute is open; when it succeeds the client is notified and refunded, and the order closes.",
+  "provider.docs.orders.s3Text": "If the client requests cancellation, agree to cancel from the row's More actions menu or keep the order, with an optional note. On an active order you can also cancel it from More actions, but a reason is required and shared with the client. Cancelling is blocked while a dispute is open; when it succeeds the client is notified and the payment is returned, and the order closes.",
   "provider.docs.orders.s4Title": "Track completed orders.",
   "provider.docs.orders.s4Text":
     "A completed order keeps its title and Completed status in this list. The client's confirmation releases the net payout, which appears in Finance.",
@@ -1072,18 +1072,18 @@ const messages = {
   "provider.docs.disputes.note": "Only clients can open a dispute; providers can respond with evidence. A provider cannot cancel an order while a dispute is open, and cancellation of an active order requires a reason.",
   "provider.docs.finance.title": "Get paid and withdraw",
   "provider.docs.finance.summary":
-    "Escrow releases into your available balance, and withdrawals start here.",
+    "Released payments enter your available balance, and withdrawals start here.",
   "provider.docs.finance.s1Title": "Set the payout account.",
   "provider.docs.finance.s1Text":
     "Add account holder, bank name and IBAN under Settings → Payment & Billing before your first withdrawal.",
   "provider.docs.finance.s2Title": "Request a withdrawal.",
   "provider.docs.finance.s2Text":
-    "Select Withdraw Funds, enter an amount up to your available balance and confirm. The minimum is €50 and no fee is added. Each withdrawal shows its reference, and once an admin has processed it also shows the payout reference and any admin note on desktop and mobile.",
+    "Select Withdraw Funds, enter an amount up to your available balance and confirm. The minimum is €50 and no fee is added. When the button is disabled, the text beside it says why and links to the withdrawal rules. Each withdrawal shows its reference, and once an admin has processed it also shows the payout reference and any admin note on desktop and mobile.",
   "provider.docs.finance.s3Title": "Keep the record.",
   "provider.docs.finance.s3Text":
-    "Transactions can be filtered by status and a from/to date range; changing a filter returns to page 1 and Clear filters resets the view. Transactions show gross and net amounts, with page controls for longer histories. Print a receipt per row or export the filtered transactions as CSV.",
+    "Transactions can be filtered above the history table by status and a from/to date range; changing a filter returns to page 1 and Clear filters resets the view. Transactions show gross and net amounts, with page controls for longer histories. On small screens the Orders by state breakdown becomes stacked rows. Print a receipt per row or export the filtered transactions as CSV.",
   "provider.docs.finance.note":
-    "The wallet summary, transactions, withdrawals and payout settings load independently: if one section fails, the others stay usable and the failed section shows its error with a try-again action. A withdrawal can be cancelled while its status is still requested; cancelling asks for confirmation first.",
+    "The earnings summary, transactions, withdrawals and payout settings load independently: if one section fails, the others stay usable and the failed section shows its error with a try-again action. A withdrawal can be cancelled while its status is still requested; cancelling asks for confirmation first.",
 
   "provider.docs.profile.title": "Complete your profile",
   "provider.docs.profile.summary":
@@ -1094,7 +1094,7 @@ const messages = {
   "provider.docs.profile.s2Text": "Add business email and phone, then complete the private legal details: registered legal name, registration number, VAT ID and registered address. Business email and phone are private and are not shown on the public profile. The business email is separate from your login email; only the owner account can save changes.",
   "provider.docs.profile.s3Title": "Preview, share and check setup.",
   "provider.docs.profile.s3Text": "Use View public profile, Share profile or Copy link to preview and share your public page. Profile setup shows a 5-part progress count and links to what is still missing. Team representatives see the same profile with a read-only notice and no Edit action.",
-  "provider.docs.profile.note": "Private legal details are never returned on the public provider endpoint. The timezone is shared with Settings → Language & Region; saving it on either page updates both. Login email, password, two-factor authentication and notifications are managed in Settings, not on Profile. The Services tab was removed — manage listings from My Services.",
+  "provider.docs.profile.note": "Private legal details are never shown on your public profile. The timezone is shared with Settings → Language & Region; saving it on either page updates both. Login email, password, two-factor authentication and notifications are managed in Settings, not on Profile. The Services tab was removed — manage listings from My Services.",
 
   "provider.docs.settings.title": "Secure and configure your account",
   "provider.docs.settings.summary":
@@ -1224,7 +1224,7 @@ const messages = {
   "provider.orders.cancellationBannerTitle":
     "The client asked to cancel this order",
   "provider.orders.cancellationBannerBody":
-    "Agree to cancel to refund the escrow and close the order. If work is already underway, message the client first.",
+    "Agree to cancel to return the client's payment and close the order. If work is already underway, message the client first.",
   "provider.orders.clientReason": "Client's reason: {reason}",
   "provider.orders.agreeCancel": "Agree to cancel",
   "provider.orders.agreeCancelRefund": "Agree to cancel and refund",
@@ -1233,7 +1233,7 @@ const messages = {
   "provider.orders.declineSubtitle":
     "The client is refunded in full. Tell them what was missing so they can adjust the request.",
   "provider.orders.declineIntro":
-    "Declining {service} for {client} closes the order and releases the escrow back to the client.",
+    "Declining {service} for {client} closes the order and returns the payment to the client.",
   "provider.orders.declineReasonLabel": "Reason",
   "provider.orders.declineReasonHint": "Required. This is shared with the client.",
   "provider.orders.declineReasonPlaceholder":
@@ -1243,7 +1243,7 @@ const messages = {
   "provider.orders.declineConfirm": "Decline and refund",
   "provider.orders.cancelTitle": "Agree to cancel this order?",
   "provider.orders.cancelSubtitle":
-    "The client asked to cancel. Confirming refunds the escrow and closes the order.",
+    "The client asked to cancel. Confirming returns the payment to the client and closes the order.",
   "provider.orders.cancelIntro":
     "{client} asked to cancel {service}. You can add a short note for the record.",
   "provider.orders.cancelNoteLabel": "Note (optional)",
@@ -1373,7 +1373,7 @@ const messages = {
   "provider.messages.backToList": "Back to conversations",
   "provider.serviceEditor.loadErrorTitle": "Could not load this service",
   "provider.settings.loadErrorTitle": "Could not load settings",
-  "provider.finance.exportedCount": "Exported {count} transaction(s) as CSV.",
+  "provider.finance.exportedCount": "Exported transactions as CSV: {count}",
   "provider.timeline.archive": "Archive",
   "provider.timeline.archiveTitle": "Archive this timeline?",
   "provider.timeline.archiveSubtitle": "Archived timelines move to Previous and stop accepting new enrollments.",
@@ -1463,18 +1463,18 @@ const messages = {
     "Your notification feed collects order, dispute, finance, verification and platform alerts in one place.",
   "provider.docs.notifications.s1Title": "Read the unread feed.",
   "provider.docs.notifications.s1Text":
-    "Notifications opens on Unread. Use the category pills or Filters to combine read state, category and time period. The header shows the current unread count.",
+    "Notifications opens on Unread. Use the Unread, All and Read tabs with the category and time-period selectors in one filter bar to narrow the feed.",
   "provider.docs.notifications.s2Title": "Open the related record.",
   "provider.docs.notifications.s2Text":
     "Select a notification to mark it read and jump to its order, service, dispute, message, finance or verification page. Expand Details when an alert includes extra fields.",
   "provider.docs.notifications.s3Title": "Control read state.",
   "provider.docs.notifications.s3Text":
-    "Use the mail button on a card to switch one notification between read and unread, or Mark all read to clear every unread alert.",
+    "Use the mail button on a card to switch one notification between read and unread, or Mark all read to clear every unread alert. After Mark all read, Undo restores the notifications you just marked for a short time.",
   "provider.docs.notifications.s4Title": "Choose which alerts you receive.",
   "provider.docs.notifications.s4Text":
-    "Preferences opens the same six switches as Settings: disputes, orders, payouts, verification, client messages and badge updates. Turning a type off stops new alerts of that type; existing alerts stay.",
+    "Preferences opens a dialog with the same six switches as Settings: disputes, orders, payouts, verification, client messages and badge updates. Turning a type off stops new alerts of that type; existing alerts stay.",
   "provider.docs.notifications.note":
-    "The badge in the sidebar and topbar counts unread alerts; opening a notification marks it read.",
+    "The badge on the topbar bell counts unread alerts; opening a notification marks it read.",
 
   "provider.docs.serviceConsole.title": "Run a service workspace",
   "provider.docs.serviceConsole.summary":
@@ -1543,7 +1543,7 @@ const messages = {
 
   "provider.docs.settings.s4Title": "Change your password.",
   "provider.docs.settings.s4Text":
-    "Under Account & Security, enter your current password, choose a new password with at least 8 characters including uppercase, lowercase, a number and a symbol, and confirm it.",
+    "Under Account & Security, enter your current password, choose a new password with at least 8 characters including uppercase, lowercase, a number and a symbol, and confirm it. Validation errors appear inline next to each field, stay visible until corrected, and focus moves to the first invalid field.",
   "provider.docs.settings.s5Title": "Report a problem from Settings.",
   "provider.docs.settings.s5Text":
     "The Report a problem section opens the same support form as the sidebar link and attaches the current page address to the report.",
@@ -1557,7 +1557,7 @@ const messages = {
   "provider.orders.cancelOrder": "Cancel order",
   "provider.orders.cancelOwnTitle": "Cancel this order?",
   "provider.orders.cancelOwnSubtitle": "The client is refunded in full. Tell them why by adding a note for the record.",
-  "provider.orders.cancelOwnIntro": "Cancelling {service} for {client} closes the order and returns the escrow to the client.",
+  "provider.orders.cancelOwnIntro": "Cancelling {service} for {client} closes the order and returns the payment to the client.",
   "provider.orders.cancelOwnConfirm": "Cancel order and refund",
   "provider.finance.filterAria": "Filter transactions",
   "provider.finance.filterStatus": "Status",
@@ -1590,11 +1590,11 @@ const messages = {
   "provider.settings.loginEmailHint": "Use this email to sign in. It is managed by your account and cannot be edited here; your public business email is edited on the Profile page.",
   "provider.settings.timezoneHint": "Used for schedules and deadlines. Profile and Settings share this saved timezone.",
   "provider.docs.events.s4Title": "Read your event stats.",
-  "provider.docs.events.s4Text": "The Events page separates Your events from Platform events and shows counts for the selected scope. Open Details to see the schedule, registrations, comments and recording actions.",
+  "provider.docs.events.s4Text": "The Events page separates Your events from Platform events in a compact strip. Only non-zero counts are shown. Open Details to see the schedule, registrations, comments and recording actions.",
 
   // Portal core improvements
   "provider.verification.statusCount": "{status}: {count}",
-  "provider.verification.credentialsOnRecord": "{count} credential(s) across {requests} request(s)",
+  "provider.verification.credentialsOnRecord": "Credentials on record: {count} ({requests} requests)",
   "provider.verification.earlierRequests": "Earlier requests ({count})",
   "provider.verification.replaceThis": "Upload replacement",
   "provider.verification.resubmitThis": "Submit again",
@@ -1657,7 +1657,7 @@ const messages = {
   "provider.team.operationsText": "Team members manage services, timelines, messages, orders and disputes. They cannot see financials or owner settings.",
   "provider.team.financeTitle": "Finance access (optional)",
   "provider.team.financeText": "View balances, transactions and withdrawal history. Payout details, withdrawals and two-factor authentication stay with the owner.",
-  "provider.team.statsMembers": "{count} team member(s)",
+  "provider.team.statsMembers": "Team members: {count}",
   "provider.team.statsPending": "{count} pending",
   "provider.team.ownerBadge": "Owner",
   "provider.team.fullAccessBadge": "Full access",
@@ -1738,7 +1738,7 @@ const messages = {
   "provider.events.recordingOptionalHint": "Optional · add the recording link after the session.",
   "provider.events.endLabel": "End time",
   "provider.eventLibrary.title": "Past sessions",
-  "provider.eventLibrary.totalCount": "{count} session(s)",
+  "provider.eventLibrary.totalCount": "Sessions: {count}",
   "provider.eventLibrary.searchLabel": "Search past sessions",
   "provider.eventLibrary.searchPlaceholder": "Search by title or topic",
   "provider.eventLibrary.filterStatusLabel": "Recording status",
@@ -1824,6 +1824,37 @@ const messages = {
   "provider.orders.disputeBlocksCancel": "This order has an open dispute. Wait for the dispute decision before cancelling.",
   "provider.orders.cancelReasonLabel": "Reason (required)",
   "provider.orders.cancelReasonHint": "Shared with the client and recorded on the order.",
+  "provider.finance.withdrawReason": "Minimum withdrawal \u20ac50 \u2014 {remaining} to go",
+  "provider.finance.withdrawReasonNoBalance": "No available balance to withdraw yet.",
+  "provider.finance.withdrawReasonPayout": "Add a payout account in Settings \u2192 Payment & billing first.",
+  "provider.finance.withdrawReasonLoading": "Loading payout details\u2026",
+  "provider.finance.withdrawReasonSummaryError": "Available balance could not load.",
+  "provider.finance.withdrawReasonSettingsError": "Payout settings could not load.",
+  "provider.finance.withdrawGuide": "Withdrawal rules",
+  "provider.orders.moreActions": "More actions",
+  "provider.orders.sortLabel": "Sort orders",
+  "provider.orders.sortNewest": "Newest first",
+  "provider.orders.sortOldest": "Oldest first",
+  "provider.orders.sortAmountHigh": "Amount: high to low",
+  "provider.orders.sortAmountLow": "Amount: low to high",
+  "provider.orders.sortStatus": "Status",
+  "provider.notifications.markAllDone": "Notifications marked as read.",
+  "provider.notifications.allReadUndone": "Unread notifications restored.",
+  "provider.notifications.markAllUndo": "Undo",
+  "provider.events.filterAria": "Filter events",
+  "provider.settings.passwordCurrentRequired": "Enter your current password.",
+  "provider.settings.passwordNewRequired": "Enter a new password.",
+  "provider.settings.passwordRequirements": "Use 8+ characters with uppercase, lowercase, a number and a special character.",
+  "provider.verification.approvedSummary": "This verification is approved and on record. There is nothing to resubmit.",
+  "provider.verification.noFurtherTypes": "All available verification types are approved or under review.",
+  "provider.verification.uploadCta": "Choose PDF, JPG or PNG files",
+  "provider.verification.uploadDropHint": "Up to 10 files \u00b7 maximum 5 MB each",
+  "provider.verification.submitAnother": "Submit another document",
+  "provider.verification.nextStep": "Continue to your requests below.",
+  "provider.verification.requestTitle": "Verification status",
+  "provider.orders.filterAria": "Filter orders",
+  "provider.myServices.filterAria": "Filter services",
+  "provider.workspace.filterAria": "Filter participants",
 };
 
 export default messages;

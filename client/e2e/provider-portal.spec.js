@@ -9,7 +9,7 @@ test("provider dashboard is live and honest", async ({ page }) => {
     page.getByRole("heading", { name: /welcome back, pia/i }),
   ).toBeVisible();
   await expect(page.getByText(/available balance/i).first()).toBeVisible();
-  await expect(page.getByText(/escrow/i).first()).toBeVisible();
+  await expect(page.getByText(/protected until completion/i).first()).toBeVisible();
 });
 
 test("provider creating a one-time service does not see the session calendar", async ({

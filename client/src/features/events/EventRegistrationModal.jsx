@@ -254,12 +254,12 @@ export default function EventRegistrationModal({
                   fontSize: "12.5px",
                 }}
               >
-                <div style={{ color: C.muted, fontSize: "11px", marginBottom: "2px" }}>
+                <div style={{ color: C.muted, fontSize: "12px", marginBottom: "2px" }}>
                   {t("public.events.registeringAs", "Registering as")}
                 </div>
                 <div style={{ fontWeight: 600 }}>{signedInName}</div>
                 {signedInEmail && (
-                  <div style={{ fontSize: "11.5px", color: C.muted }}>
+                  <div style={{ fontSize: "12px", color: C.muted }}>
                     {signedInEmail}
                   </div>
                 )}

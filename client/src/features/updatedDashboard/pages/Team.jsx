@@ -99,7 +99,7 @@ function AccessChoice({ value, checked, onChange, title, text, icon: Icon }) {
           style={{
             display: "block",
             marginTop: "3px",
-            fontSize: "11.5px",
+            fontSize: "12px",
             color: C.muted,
             lineHeight: 1.5,
           }}
@@ -591,7 +591,7 @@ export default function Team() {
                         </div>
                         <div
                           style={{
-                            fontSize: "11.5px",
+                            fontSize: "12px",
                             color: C.muted,
                             marginTop: "2px",
                             overflowWrap: "anywhere",
@@ -602,7 +602,7 @@ export default function Team() {
                         {member.joinedAt && (
                           <div
                             style={{
-                              fontSize: "11px",
+                              fontSize: "12px",
                               color: C.muted,
                               marginTop: "3px",
                             }}
@@ -736,7 +736,7 @@ export default function Team() {
                               alignItems: "center",
                               gap: "8px",
                               marginTop: "4px",
-                              fontSize: "11px",
+                              fontSize: "12px",
                               color: C.muted,
                             }}
                           >
@@ -861,7 +861,7 @@ export default function Team() {
           >
             <legend
               style={{
-                fontSize: "11.5px",
+                fontSize: "12px",
                 fontWeight: 600,
                 color: C.text,
                 marginBottom: "6px",
@@ -949,7 +949,7 @@ export default function Team() {
                 aria-label={t("provider.team.oneTimeLink")}
                 value={result.link}
                 onFocus={(event) => event.target.select()}
-                style={{ flex: "1 1 220px", minWidth: 0, fontSize: "11.5px" }}
+                style={{ flex: "1 1 220px", minWidth: 0, fontSize: "12px" }}
               />
               <Button
                 variant="secondary"

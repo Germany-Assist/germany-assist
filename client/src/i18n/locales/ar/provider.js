@@ -21,12 +21,12 @@ const messages = {
   "provider.nav.help": "المساعدة",
   "provider.nav.notifications": "الإشعارات",
   "provider.nav.disputes": "النزاعات",
-  "provider.nav.eventLibrary": "مكتبة الفعاليات",
+  "provider.nav.eventLibrary": "\u0645\u0643\u062a\u0628\u0629 \u0627\u0644\u0641\u0639\u0627\u0644\u064a\u0627\u062a",
   "provider.nav.profile": "الملف الشخصي",
-  "provider.nav.verificationCentre": "مركز التحقق",
+  "provider.nav.verificationCentre": "\u0645\u0631\u0643\u0632 \u0627\u0644\u062a\u062d\u0642\u0642",
   "provider.nav.settings": "الإعدادات",
-  "provider.nav.guide": "الدليل",
-  "provider.nav.reportProblem": "الإبلاغ عن مشكلة",
+  "provider.nav.guide": "عمليات المزوّد",
+  "provider.nav.reportProblem": "\u0627\u0644\u0625\u0628\u0644\u0627\u063a \u0639\u0646 \u0645\u0634\u0643\u0644\u0629",
 
   "provider.topbar.orderDetails": "تفاصيل الطلب",
   "provider.topbar.editService": "تعديل الخدمة",
@@ -124,15 +124,15 @@ const messages = {
     "إليك لمحة مباشرة عن أرباحك وطلباتك وخدماتك.",
   "provider.dashboard.addService": "إضافة خدمة",
   "provider.stat.pendingEarnings": "الأرباح المعلّقة",
-  "provider.stat.inEscrowUntilDelivery": "في الضمان حتى التسليم",
+  "provider.stat.inEscrowUntilDelivery": "محمية حتى التسليم",
   "provider.stat.thisMonth": "هذا الشهر",
-  "provider.stat.releasedToWallet": "أُفرج عنها إلى محفظتك",
+  "provider.stat.releasedToWallet": "تُفرج إلى رصيدك المتاح",
   "provider.stat.inProgress": "{count} قيد التنفيذ",
   "provider.dashboard.actionNeeded": "يلزم إجراء",
   "provider.dashboard.actionNeededHint":
     "الطلبات التي تحتاج إلى انتباهك أولًا",
   "provider.dashboard.actionNeededCount":
-    "{count} طلب/طلبات تحتاج إلى انتباهك",
+    "طلبات تحتاج إلى انتباهك: {count}",
   "provider.dashboard.actionNeededTip":
     "يعرض الطلبات التي تنتظر موافقتك، والطلبات النشطة التي ما زلت بحاجة إلى تسليمها، والطلبات التي لديها نزاع مفتوح.",
   "provider.dashboard.actionNeededTipAria": "ما يظهر في «يلزم إجراء»",
@@ -147,7 +147,7 @@ const messages = {
   "provider.dashboard.noServices": "لا توجد خدمات بعد",
   "provider.dashboard.noServicesText":
     "أنشئ أول خدمة لك لتبدأ في استقبال الطلاب.",
-  "provider.dashboard.ratingAria": "التقييم {rating} من {count} مراجعة",
+  "provider.dashboard.ratingAria": "التقييم {rating} · التقييمات: {count}",
   "provider.dashboard.noPendingOrders":
     "لا توجد طلبات معلّقة أو نشطة الآن. ستظهر الطلبات الجديدة هنا.",
   "provider.dashboard.yourListings": "خدماتك",
@@ -305,7 +305,7 @@ const messages = {
     "تابع كل طلب من لحظة إنشائه حتى التسليم والإفراج عن الدفع.",
   "provider.orders.count": "الطلبات: {count}",
   "provider.orders.escrowHint":
-    "يُرسل البحث إلى واجهة الطلبات. يحمي الضمان كل دفعة حتى يكتمل الطلب.",
+    "ابحث حسب العميل أو الخدمة أو رقم الطلب. تبقى الدفعة محمية حتى يؤكد العميل التسليم. وإذا لم يُفتح نزاع، تُفرج عنها بعد فترة المراجعة البالغة 14 يومًا.",
   "provider.orders.searchPlaceholder": "ابحث عن عميل أو خدمة أو طلب…",
   "provider.orders.searchAria": "البحث في الطلبات",
   "provider.orders.loading": "جارٍ تحميل الطلبات…",
@@ -313,7 +313,7 @@ const messages = {
   "provider.orders.emptySearch":
     "لا توجد طلبات تطابق هذا البحث. جرّب عميلًا أو خدمة أو رقم طلب آخر.",
   "provider.orders.emptyText":
-    "عندما يقدّم العميل طلبًا، سيظهر في هذه القائمة مع حالة الضمان.",
+    "عندما يقدّم العميل طلبًا، سيظهر هنا مع حالة حماية الدفع.",
   "provider.orders.deliver": "تسليم",
   "provider.orders.deliverTitle": "إرسال التسليم",
   "provider.orders.deliverSubtitle":
@@ -342,11 +342,11 @@ const messages = {
   "provider.orderDetail.orderType": "نوع الطلب",
   "provider.orderDetail.lastUpdated": "آخر تحديث",
   "provider.orderDetail.clientHint":
-    "بيانات الاتصال التي تعيدها واجهة الطلبات",
+    "بيانات اتصال العميل",
   "provider.orderDetail.messageClient": "مراسلة العميل",
   "provider.orderDetail.deliverOrder": "تسليم الطلب",
-  "provider.orderDetail.escrowTitle": "الضمان والتسليم",
-  "provider.orderDetail.escrowText": "تبقى الدفعة محتجزة حتى يوافق العميل على التسليم. إذا لم يُفتح نزاع، يُفرج عن الطلب تلقائيًا بعد فترة المراجعة.",
+  "provider.orderDetail.escrowTitle": "حماية الدفع والتسليم",
+  "provider.orderDetail.escrowText": "تبقى الدفعة محمية حتى يؤكد العميل التسليم. وإذا لم يُفتح نزاع، تُفرج عنها بعد فترة المراجعة البالغة 14 يومًا.",
   "provider.orderDetail.deliveryStatus": "حالة التسليم: {status}",
   "provider.orderDetail.disputeTitle": "نزاع",
   "provider.orderDetail.reason": "السبب",
@@ -356,7 +356,7 @@ const messages = {
   "provider.orderDetail.loading": "جارٍ تحميل تفاصيل الطلب…",
 
   // My services
-  "provider.myServices.title": "خدماتي",
+  "provider.myServices.title": "\u062e\u062f\u0645\u0627\u062a\u064a",
   "provider.myServices.subtitle":
     "واجهتك على Germany Assist. حافظ على خدماتك محدّثة ومتقنة.",
   "provider.myServices.add": "إضافة خدمة",
@@ -425,7 +425,7 @@ const messages = {
   "provider.workspace.metricRevenue": "الإيرادات",
   "provider.workspace.metricRevenueHint": "القيمة الإجمالية للتسجيلات",
   "provider.workspace.metricRating": "التقييم",
-  "provider.workspace.metricRatingHint": "{count} تقييم",
+  "provider.workspace.metricRatingHint": "التقييمات: {count}",
   "provider.workspace.participantsCount": "{count} مسجّل",
   "provider.workspace.participantsHint":
     "كل من انضم إلى هذه الخدمة. راسلهم أو افتح طلبهم.",
@@ -461,7 +461,7 @@ const messages = {
   "provider.workspace.capacityAria": "{enrolled} من {capacity} مقعد مشغول",
   "provider.workspace.openTimeline": "فتح الجدول الزمني",
   "provider.workspace.reviews": "التقييمات",
-  "provider.workspace.reviewsHint": "{count} إجمالًا",
+  "provider.workspace.reviewsHint": "الإجمالي: {count}",
   "provider.workspace.noReviewsTitle": "لا توجد تقييمات بعد",
   "provider.workspace.noReviewsText":
     "تظهر التقييمات هنا بعد أن يؤكد العملاء التسليم.",
@@ -482,9 +482,9 @@ const messages = {
 
   // Finance
   "provider.finance.subtitle":
-    "أدر أرباحك واطلب السحب وتابع كل معاملة من محفظة GA.",
+    "أدر أرباحك واطلب السحب وتابع كل معاملة في مكان واحد.",
   "provider.finance.pendingEarningsTile": "الأرباح المعلّقة (صافٍ)",
-  "provider.finance.pendingNetHint": "صافٍ بعد رسوم Germany Assist البالغة {percent}% · في الضمان حتى الإكمال",
+  "provider.finance.pendingNetHint": "صافٍ بعد رسوم Germany Assist البالغة {percent}% · محمية حتى الإكمال",
   "provider.finance.disputedEarnings": "الأرباح المتنازع عليها",
   "provider.finance.disputedEarningsHint": "طلبات لديها نزاع مفتوح أو قيد المراجعة",
   "provider.finance.totalEarnings": "إجمالي الأرباح",
@@ -495,7 +495,7 @@ const messages = {
   "provider.finance.breakdownHint": "أعداد الطلبات ومبالغها لكل حالة. الأرباح معروضة صافية بعد عمولة Germany Assist البالغة {percent}%.",
   "provider.finance.commissionBadge": "العمولة {percent}%",
   "provider.finance.commissionRow": "عمولة المنصة",
-  "provider.finance.orderCount": "{count} طلب",
+  "provider.finance.orderCount": "الطلبات: {count}",
   "provider.finance.breakdownTableAria": "تفصيل الطلبات حسب الحالة",
   "provider.finance.stateColumn": "الحالة",
   "provider.finance.ordersColumn": "الطلبات",
@@ -512,14 +512,14 @@ const messages = {
     "لا يوجد حساب سحب محفوظ. أضف اسم صاحب الحساب وIBAN في",
   "provider.finance.noPayoutSuffix": "قبل طلب السحب.",
   "provider.finance.availableHint": "جاهز للسحب · بدون رسوم",
-  "provider.finance.escrowHint": "في الضمان حتى الإكمال",
+  "provider.finance.escrowHint": "محمية حتى الإكمال",
   "provider.finance.monthRevenue": "إيرادات هذا الشهر",
   "provider.finance.activeServices": "الخدمات النشطة",
   "provider.finance.liveListings": "الخدمات المتاحة",
   "provider.finance.disputeWarning":
-    "طلبات قيد مراجعة النزاع: {count}. تبقى أموال الضمان محمية حتى يصبح الحل نهائيًا.",
-  "provider.finance.walletTitle": "المحفظة في لمحة",
-  "provider.finance.walletHint": "كيف تتحرك أموالك عبر الضمان",
+    "طلبات قيد مراجعة النزاع: {count}. تبقى الدفعات المحمية محتجزة حتى يصبح القرار نهائيًا.",
+  "provider.finance.walletTitle": "الأرباح والمدفوعات",
+  "provider.finance.walletHint": "الأرباح والمدفوعات في لمحة",
   "provider.finance.rowEscrow": "الأرباح المعلّقة (صافٍ)",
   "provider.finance.rowAvailable": "متاح للسحب",
   "provider.finance.rowProcessing": "مطلوب / قيد المعالجة",
@@ -527,7 +527,7 @@ const messages = {
   "provider.finance.scheduleTitle": "جدول السحب",
   "provider.finance.minimum": "الحد الأدنى للسحب €50",
   "provider.finance.scheduleEscrow":
-    "تُحتجز الأموال في الضمان حتى يوافق العميل على التسليم (أو بعد نافذة المراجعة البالغة 14 يومًا إذا لم يُفتح نزاع).",
+    "تبقى الدفعة محمية حتى يؤكد العميل التسليم. وإذا لم يُفتح نزاع، تُفرج عنها بعد فترة المراجعة البالغة 14 يومًا.",
   "provider.finance.scheduleCsv":
     "صدّر ملف CSV لسجلاتك الضريبية، أو اطبع إيصالًا لأي معاملة من القائمة أدناه.",
   "provider.finance.export": "تصدير المعاملات (CSV)",
@@ -535,7 +535,7 @@ const messages = {
   "provider.finance.withdrawals": "عمليات السحب",
   "provider.finance.history": "سجل المعاملات",
   "provider.finance.historyHint":
-    "صافي المبالغ المُفرج عنها من الضمان إلى محفظتك.",
+    "صافي المبالغ المُفرج عنها إلى رصيدك المتاح بعد فترة المراجعة.",
   "provider.finance.exportShort": "تصدير CSV",
   "provider.finance.noTransactions": "لا توجد معاملات بعد",
   "provider.finance.noTransactionsText":
@@ -584,7 +584,7 @@ const messages = {
   "provider.finance.exported": "تم تصدير المعاملات بصيغة CSV.",
   "provider.finance.popupBlocked":
     "اسمح بالنوافذ المنبثقة لطباعة إيصال.",
-  "provider.finance.loading": "جارٍ تحميل محفظتك…",
+  "provider.finance.loading": "جارٍ تحميل الأرباح والمدفوعات…",
   "provider.finance.receiptNumber": "رقم الإيصال",
   "provider.finance.netToProvider": "الصافي لمزوّد الخدمة",
   "provider.finance.receiptTitle": "إيصال Germany Assist",
@@ -607,7 +607,7 @@ const messages = {
   "provider.disputes.orderLabel": "الطلب:",
   "provider.disputes.clientLabel": "العميل:",
   "provider.disputes.clientUnavailable":
-    "غير متاح عبر واجهة النزاعات",
+    "غير متاح عبر خدمة النزاعات بعد.",
   "provider.disputes.serviceLabel": "الخدمة:",
   "provider.disputes.resolutionLabel": "الحل:",
   "provider.disputes.yourResponse": "ردّك:",
@@ -670,7 +670,7 @@ const messages = {
   "provider.myServices.verificationNotice": "يمكن لحسابات الشركات إنشاء الخدمات بعد الموافقة على التحقق من الهوية. لا ينطبق ذلك على المستقلين.",
   "provider.myServices.priceLocked": "السعر مقفل بعد الشراء",
   "provider.verification.fileTooLargeNamed": "{name} أكبر من ٥ ميغابايت.",
-  "provider.verification.selectedCount": "{count} مستند(ات) جاهزة للرفع",
+  "provider.verification.selectedCount": "المستندات الجاهزة للرفع: {count}",
   "provider.events.info":
     "تُدار جلسات المنصة من قِبل Germany Assist. الفعاليات المعلّمة بـ «فعاليتك» يمكنك تعديلها وإدارتها بنفسك.",
   "provider.events.openRegistration": "مفتوح للتسجيل",
@@ -748,7 +748,7 @@ const messages = {
   "provider.profile.oneLiveService": "خدمة متاحة واحدة على الأقل",
   "provider.profile.trustTitle": "الثقة والأمان",
   "provider.profile.trustEscrow":
-    "مدفوعات محمية بالضمان ونافذة مراجعة للعميل مدتها 14 يومًا على كل طلب.",
+    "مدفوعات محمية ونافذة مراجعة للعميل مدتها 14 يومًا على كل طلب.",
   "provider.profile.trustContact":
     "حافظ على تحديث بيانات الاتصال ليصل العملاء إلى الشخص المناسب.",
   "provider.profile.servicesTitle": "خدماتك",
@@ -768,7 +768,7 @@ const messages = {
 
   // Verification
   "provider.verification.subtitle":
-    "المستندات والحالات أدناه تأتي مباشرة من طلبات التحقق الخاصة بك. لا شيء محاكى.",
+    "المستندات والحالات أدناه تأتي من طلبات التحقق والمراجعات اليدوية.",
   "provider.verification.requested": "طُلب مستند جديد",
   "provider.verification.typeIdentity": "التحقق من الهوية",
   "provider.verification.typeCategory": "التحقق من الفئة",
@@ -857,7 +857,7 @@ const messages = {
   "provider.settings.updatePassword": "تحديث كلمة المرور",
   "provider.settings.sessionsTitle": "الجلسات النشطة",
   "provider.settings.sessionsHint":
-    "إدارة الجلسات غير متاحة عبر واجهة مزوّد الخدمة بعد.",
+    "الجلسات النشطة غير متاحة هنا بعد.",
   "provider.settings.sessionsBody":
     "إدارة الجلسات قادمة قريبًا. لن نعرض أجهزة أو مواقع مُختلقة هنا. لتسجيل الخروج من كل الأماكن، غيّر كلمة المرور.",
   "provider.settings.payoutTitle": "بيانات السحب",
@@ -976,11 +976,11 @@ const messages = {
     "تحوّل الصفحة الرئيسية الطلبات والخدمات والرصيد إلى الخطوة التالية.",
   "provider.docs.dashboard.s1Title": "اقرأ «إجراء مطلوب».",
   "provider.docs.dashboard.s1Text":
-    "تظهر القبولات المعلّقة والطلبات النشطة والنزاعات المفتوحة أولًا. اختر صفًا لفتح الطلب أو النزاع.",
+    "تظهر الطلبات المنتظرة للقبول والطلبات النشطة والنزاعات المفتوحة أولًا. افتح صف الطلب أو استخدم رابط النزاع لمراجعة الحالات قيد المراجعة.",
   "provider.docs.dashboard.s2Title": "راجع بطاقات النظرة العامة.",
-  "provider.docs.dashboard.s2Text": "يرى المالك والأعضاء ذوو الوصول المالي الرصيد والمبالغ المحتجزة والإيرادات الشهرية. يرى أعضاء التشغيل فقط الطلبات النشطة والطلبات المطلوب قبولها وأعداد الخدمات بدلًا من ذلك.",
-  "provider.docs.dashboard.s3Title": "استخدم إجراءً سريعًا.",
-  "provider.docs.dashboard.s3Text": "أضف خدمة أو تصفح الفعاليات أو ادعُ عضو فريق أو افتح المالية من الإجراءات السريعة المتاحة لدورك بدلًا من البحث في القائمة الجانبية.",
+  "provider.docs.dashboard.s2Text": "يرى المالك وأعضاء الفريق الذين لديهم صلاحية مالية الرصيد المتاح والمدفوعات المحمية والإيراد الشهري. ويرى الأعضاء الذين يديرون العمليات فقط الطلبات النشطة والطلبات التي يجب قبولها وأعداد الخدمات بدلًا من ذلك.",
+  "provider.docs.dashboard.s3Title": "استخدم إجراءات الصفحة.",
+  "provider.docs.dashboard.s3Text": "أضف خدمة من ترويسة لوحة التحكم، أو افتح خدماتك وفعالياتك من أقسامها، أو افتح المالية من الشريط الجانبي إذا كانت صلاحيتك تسمح بذلك.",
   "provider.docs.dashboard.note":
     "تظهر شارة مركز التوثيق عندما يحتاج مستند أو فئة إلى انتباه.",
 
@@ -995,7 +995,7 @@ const messages = {
     "يمكنك تقديم طلب فئة قبل اعتماد هويتك، ويمكن إرسالهما معًا. اختر للفئة المؤهل الذي تقدّمه. يعتمد المسؤول طلب هويتك أولًا، لذا ينتظر طلب الفئة في المراجعة. كل طلب فئة هو فئة رئيسية؛ لا توجد فئة ثانوية.",
   "provider.docs.verification.s3Title": "أرسل وتابع.",
   "provider.docs.verification.s3Text":
-    "أرسل طلب المراجعة. ما دام الطلب قيد المراجعة أو معتمدًا فلا يمكن إرساله مجددًا؛ بعد الرفض يملأ «أعد الإرسال» طلبًا جديدًا لذلك المستند نفسه، وعند طلب مستند جديد يحدّث «ارفع بديلاً» طلب ذلك المستند. يظهر كل مستند بحالته ومستنداته وملاحظة المراجع الخاصة به. تبقى الطلبات السابقة لنفس المستند متاحة في قسم الطلبات السابقة.",
+    "أرسل للمراجعة. لا يمكن إعادة إرسال الطلب وهو قيد الانتظار أو معتمد؛ بعد الرفض يعبئ إعادة الإرسال طلبًا جديدًا لنفس المستند، وعند طلب مستند جديد يحدّث رفع بديل ذلك الطلب. عند اعتماد التحقق تظهر خلاصة الاعتماد بدل نموذج إعادة الإرسال. يظهر كل مستند بحالته ومرفقاته وملاحظة المراجع، وتبقى الطلبات السابقة في قسم الطلبات السابقة.",
   "provider.docs.verification.note":
     "تُمنح الشارات تلقائيًا عند اعتماد المؤهل المطابق؛ لا يمكن طلب شارة منفصلة.",
 
@@ -1025,12 +1025,12 @@ const messages = {
     "لك قراران في كل طلب: القبول ثم التسليم.",
   "provider.docs.orders.s1Title": "اقبل أو ارفض.",
   "provider.docs.orders.s1Text":
-    "تظهر الطلبات الجديدة تحت «قيد الانتظار» مع عدّاد تنازلي للقبول. «قبول الطلب» يبدأ العمل؛ «رفض» يتطلب سببًا ويعيد المبلغ للعميل. بعد انتهاء المهلة يتعذر القبول والرفض، ويرفض الخادم الردود المتأخرة. يظهر موعدا التسليم والقبول في كل عروض الطلب بما فيها المحادثة، ويتلقى المزوّد بريدًا إلكترونيًا وتنبيهًا في مركز الإشعارات قبل 24 ساعة من كل موعد.",
+    "تظهر الطلبات الجديدة تحت قيد الانتظار مع عدّاد للقبول. قبول الطلب يبدأ العمل، أما الرفض فيوجد في قائمة إجراءات أخرى للصف ويحتاج سببًا ويعيد دفعة العميل. بعد انتهاء المهلة يتعذر القبول والرفض ويرفض الخادم الردود المتأخرة. تبقى المواعيد والمهلات ظاهرة في كل عرض للطلب بما في ذلك الدردشة، وتصل رسالة بريد أو تنبيه في مركز الإشعارات قبل كل مهلة بـ24 ساعة.",
   "provider.docs.orders.s2Title": "سلّم مع السياق.",
   "provider.docs.orders.s2Text":
     "في طلب نشط اختر «تسليم»، أضف ملاحظة تسليم وأكّد. تُنشر الملاحظة في محادثة الطلب.",
   "provider.docs.orders.s3Title": "تعامل مع الإلغاء.",
-  "provider.docs.orders.s3Text": "إذا طلب العميل الإلغاء، يمكنك الموافقة والإلغاء مع الاسترداد أو الاحتفاظ بالطلب مع ملاحظة اختيارية. في الطلب النشط يمكنك أيضًا إلغاؤه بنفسك عبر إلغاء الطلب، لكن السبب مطلوب ويُشارك مع العميل. يُمنع الإلغاء أثناء وجود نزاع مفتوح؛ وعند نجاحه يُخطَر العميل ويُسترد مبلغه ويُغلق الطلب.",
+  "provider.docs.orders.s3Text": "إذا طلب العميل الإلغاء، وافق على الإلغاء من قائمة إجراءات أخرى أو أبقِ الطلب مع ملاحظة اختيارية. في الطلب النشط يمكنك أيضًا إلغاؤه من إجراءات أخرى، لكن السبب مطلوب ويُشارك مع العميل. يُمنع الإلغاء أثناء نزاع مفتوح؛ وعند النجاح يُخطَر العميل وتُعاد الدفعة ويُغلق الطلب.",
   "provider.docs.orders.s4Title": "تابع الطلبات المكتملة.",
   "provider.docs.orders.s4Text":
     "يحتفظ الطلب المكتمل بعنوانه وحالة «مكتمل» في هذه القائمة. تأكيد العميل يحرّر صافي الدفعة الذي يظهر في المالية.",
@@ -1069,18 +1069,18 @@ const messages = {
   "provider.docs.disputes.note": "يمكن للعملاء فقط فتح نزاع؛ ويمكن للمزوّدين الرد بالأدلة. لا يستطيع المزوّد إلغاء طلب أثناء وجود نزاع مفتوح، ويتطلب إلغاء الطلب النشط ذكر سبب.",
   "provider.docs.finance.title": "احصل على أموالك واسحبها",
   "provider.docs.finance.summary":
-    "يحرّر الضمان رصيدك المتاح، وتبدأ عمليات السحب من هنا.",
+    "تُضاف الدفعات المُفرج عنها إلى رصيدك المتاح، وتبدأ عمليات السحب من هنا.",
   "provider.docs.finance.s1Title": "أعدّ حساب الدفع.",
   "provider.docs.finance.s1Text":
     "أضف اسم صاحب الحساب واسم البنك وIBAN في الإعدادات ← الدفع والفواتير قبل أول سحب.",
   "provider.docs.finance.s2Title": "اطلب سحبًا.",
   "provider.docs.finance.s2Text":
-    "اختر «سحب الأموال»، وأدخل مبلغًا حتى رصيدك المتاح وأكّد. الحد الأدنى 50 € دون رسوم. يعرض كل سحب مرجعه، وبعد معالجته من المسؤول يعرض أيضًا مرجع الدفع وأي ملاحظة من المسؤول على سطح المكتب والهاتف.",
+    "اختر طلب سحب وأدخل مبلغًا حتى رصيدك المتاح ثم أكّد. الحد الأدنى 50 € ولا تُضاف رسوم. عند تعطيل الزر يوضح النص المجاور السبب ويربط بقواعد السحب. يعرض كل سحب مرجعه، وبعد معالجته من المشرف يعرض أيضًا مرجع الصرف وملاحظة المشرف على الحاسوب والهاتف.",
   "provider.docs.finance.s3Title": "احتفظ بالسجل.",
   "provider.docs.finance.s3Text":
-    "يمكن تصفية المعاملات حسب الحالة ونطاق تاريخ من/إلى؛ تغيير عامل التصفية يعيد إلى الصفحة 1 و«مسح عوامل التصفية» يعيد العرض. تعرض المعاملات المبالغ الإجمالية والصافية، مع أزرار صفحات للسجلات الأطول. اطبع إيصالًا لكل صف أو صدّر المعاملات المصفّاة بصيغة CSV.",
+    "يمكن تصفية المعاملات أعلى جدول السجل حسب الحالة ونطاق التاريخ؛ تغيير التصفية يعيد إلى الصفحة 1 ومسح التصفية يعيد العرض. تعرض المعاملات المبلغ الإجمالي والصافي مع تنقل الصفحات للسجلات الطويلة. على الشاشات الصغيرة يتحول تفصيل الطلبات حسب الحالة إلى صفوف مكدسة. اطبع إيصالًا لكل صف أو صدّر المعاملات المصفاة بصيغة CSV.",
   "provider.docs.finance.note":
-    "يُحمَّل ملخص المحفظة والمعاملات والسحوبات وإعدادات الدفع كلٌّ على حدة: إذا فشل قسم يبقى الباقي صالحًا للاستخدام ويعرض القسم الفاشل خطأه مع زر إعادة المحاولة. يمكن إلغاء السحب ما دامت حالته «مطلوب»، وتظهر رسالة تأكيد قبل الإلغاء.",
+    "يُحمَّل ملخص الأرباح والمعاملات والسحوبات وإعدادات الدفع كلٌّ على حدة: إذا فشل قسم يبقى الباقي صالحًا للاستخدام ويعرض القسم الفاشل خطأه مع زر إعادة المحاولة. يمكن إلغاء السحب ما دامت حالته «مطلوب»، وتظهر رسالة تأكيد قبل الإلغاء.",
 
   "provider.docs.profile.title": "أكمل ملفك",
   "provider.docs.profile.summary":
@@ -1091,7 +1091,7 @@ const messages = {
   "provider.docs.profile.s2Text": "أضف البريد التجاري والهاتف وأكمل البيانات القانونية الخاصة: الاسم القانوني المسجل ورقم التسجيل والرقم الضريبي والعنوان المسجل. البريد التجاري والهاتف خاصان ولا يظهران في الملف العام. البريد التجاري منفصل عن بريد تسجيل الدخول؛ ويمكن لحساب المالك فقط حفظ التغييرات.",
   "provider.docs.profile.s3Title": "عاين وشارك وتحقّق من الإعداد.",
   "provider.docs.profile.s3Text": "استخدم عرض الملف العام أو مشاركة الملف أو نسخ الرابط لمعاينة صفحتك العامة ومشاركتها. يعرض إعداد الملف تقدّمًا من 5 أجزاء وروابط لما ينقص. يرى ممثلو الفريق الملف نفسه مع إشعار للقراءة فقط ودون زر التعديل.",
-  "provider.docs.profile.note": "لا تُعاد البيانات القانونية الخاصة أبدًا عبر واجهة المزوّد العامة. تُشارك المنطقة الزمنية مع الإعدادات → اللغة والمنطقة؛ والحفظ في أي منهما يحدّث الآخر. يُدار بريد تسجيل الدخول وكلمة المرور والمصادقة الثنائية والإشعارات في الإعدادات وليس في الملف الشخصي. أُزيل تبويب الخدمات — أدِر إعلاناتك من خدماتي.",
+  "provider.docs.profile.note": "لا تظهر البيانات القانونية الخاصة في ملفك العام. تُشارك المنطقة الزمنية مع الإعدادات → اللغة والمنطقة؛ والحفظ في أي منهما يحدّث الآخر. يُدار بريد تسجيل الدخول وكلمة المرور والمصادقة الثنائية والإشعارات في الإعدادات وليس في الملف الشخصي. أُزيل تبويب الخدمات — أدِر إعلاناتك من خدماتي.",
 
   "provider.docs.settings.title": "أمّن حسابك واضبطه",
   "provider.docs.settings.summary":
@@ -1222,7 +1222,7 @@ const messages = {
   "provider.orders.cancellationRequested": "طلب العميل الإلغاء",
   "provider.orders.cancellationBannerTitle": "طلب العميل إلغاء هذا الطلب",
   "provider.orders.cancellationBannerBody":
-    "وافق على الإلغاء لاسترداد مبلغ الضمان وإغلاق الطلب. إذا بدأت العمل، راسل العميل أولًا.",
+    "وافق على الإلغاء لإعادة دفعة العميل وإغلاق الطلب. إذا بدأت العمل، راسل العميل أولًا.",
   "provider.orders.clientReason": "سبب العميل: {reason}",
   "provider.orders.agreeCancel": "الموافقة على الإلغاء",
   "provider.orders.agreeCancelRefund": "الموافقة على الإلغاء والاسترداد",
@@ -1231,7 +1231,7 @@ const messages = {
   "provider.orders.declineSubtitle":
     "يُسترد مبلغ العميل بالكامل. أخبره بما كان ناقصًا ليعدّل طلبه.",
   "provider.orders.declineIntro":
-    "رفض {service} لـ {client} يغلق الطلب ويعيد مبلغ الضمان إلى العميل.",
+    "رفض {service} لـ {client} يغلق الطلب ويعيد الدفعة إلى العميل.",
   "provider.orders.declineReasonLabel": "السبب",
   "provider.orders.declineReasonHint": "مطلوب. يظهر للعميل.",
   "provider.orders.declineReasonPlaceholder":
@@ -1241,7 +1241,7 @@ const messages = {
   "provider.orders.declineConfirm": "رفض واسترداد",
   "provider.orders.cancelTitle": "الموافقة على إلغاء هذا الطلب؟",
   "provider.orders.cancelSubtitle":
-    "طلب العميل الإلغاء. التأكيد يسترد مبلغ الضمان ويغلق الطلب.",
+    "طلب العميل الإلغاء. التأكيد يعيد الدفعة إلى العميل ويغلق الطلب.",
   "provider.orders.cancelIntro":
     "طلب {client} إلغاء {service}. يمكنك إضافة ملاحظة قصيرة.",
   "provider.orders.cancelNoteLabel": "ملاحظة (اختياري)",
@@ -1369,7 +1369,7 @@ const messages = {
   "provider.messages.backToList": "العودة إلى المحادثات",
   "provider.serviceEditor.loadErrorTitle": "تعذّر تحميل هذه الخدمة",
   "provider.settings.loadErrorTitle": "تعذّر تحميل الإعدادات",
-  "provider.finance.exportedCount": "تم تصدير {count} معاملة بصيغة CSV.",
+  "provider.finance.exportedCount": "المعاملات المصدّرة بصيغة CSV: {count}",
   "provider.timeline.archive": "أرشفة",
   "provider.timeline.archiveTitle": "أرشفة هذا الجدول الزمني؟",
   "provider.timeline.archiveSubtitle": "تنتقل الجداول المؤرشفة إلى السابقة وتتوقف عن قبول تسجيلات جديدة.",
@@ -1459,18 +1459,18 @@ const messages = {
     "يجمع موجز الإشعارات تنبيهات الطلبات والنزاعات والمالية والتحقق والمنصة في مكان واحد.",
   "provider.docs.notifications.s1Title": "قراءة الموجز غير المقروء.",
   "provider.docs.notifications.s1Text":
-    "يفتح قسم الإشعارات على غير المقروء. استخدم أزرار الفئات أو الفلاتر لدمج حالة القراءة والفئة والفترة الزمنية. يعرض العنوان عدد الإشعارات غير المقروءة الحالي.",
+    "تفتح الإشعارات على غير المقروء. استخدم تبويبات غير المقروء والكل والمقروء مع محددي الفئة والفترة الزمنية في شريط تصفية واحد لتضييق القائمة.",
   "provider.docs.notifications.s2Title": "فتح السجل المرتبط.",
   "provider.docs.notifications.s2Text":
     "اختر إشعارًا لتمييزه كمقروء والانتقال إلى الطلب أو الخدمة أو النزاع أو المحادثة أو المالية أو صفحة التحقق المرتبطة به. وسّع التفاصيل عندما يتضمن التنبيه حقولًا إضافية.",
   "provider.docs.notifications.s3Title": "التحكم في حالة القراءة.",
   "provider.docs.notifications.s3Text":
-    "استخدم زر البريد على البطاقة لتبديل إشعار واحد بين المقروء وغير المقروء، أو استخدام تمييز الكل كمقروء لمسح جميع التنبيهات غير المقروءة.",
+    "استخدم زر البريد على البطاقة لتبديل إشعار واحد بين المقروء وغير المقروء، أو استخدام تعليم الكل كمقروء لمسح كل التنبيهات غير المقروءة. بعد ذلك يعيد التراجع الإشعارات التي عُلّمت للتو خلال وقت قصير.",
   "provider.docs.notifications.s4Title": "اختر التنبيهات التي تتلقاها.",
   "provider.docs.notifications.s4Text":
-    "يفتح خيار التفضيلات المفاتيح الستة نفسها الموجودة في الإعدادات: النزاعات والطلبات والأرباح والتحقق ورسائل العملاء وتحديثات الشارات. إيقاف نوع يوقف التنبيهات الجديدة من هذا النوع؛ وتبقى التنبيهات الحالية.",
+    "يفتح التفضيلات مربع حوار بالمفاتيح الستة نفسها الموجودة في الإعدادات: النزاعات والطلبات والمدفوعات والتحقق ورسائل العملاء وتحديثات الشارات. إيقاف نوع يمنع التنبيهات الجديدة من هذا النوع ويبقي الحالية.",
   "provider.docs.notifications.note":
-    "تعد شارة الشريط الجانبي والشريط العلوي التنبيهات غير المقروءة؛ وفتح الإشعار يجعله مقروءًا.",
+    "الشارة على جرس الشريط العلوي تعد التنبيهات غير المقروءة؛ فتح الإشعار يجعله مقروءًا.",
 
   "provider.docs.serviceConsole.title": "استخدام مساحة عمل الخدمة",
   "provider.docs.serviceConsole.summary":
@@ -1539,7 +1539,7 @@ const messages = {
 
   "provider.docs.settings.s4Title": "تغيير كلمة المرور.",
   "provider.docs.settings.s4Text":
-    "ضمن الحساب والأمان، أدخل كلمة المرور الحالية واختر كلمة مرور جديدة من 8 أحرف على الأقل تتضمن حرفًا كبيرًا وصغيرًا ورقمًا ورمزًا، ثم أكّدها.",
+    "في الحساب والأمان أدخل كلمة المرور الحالية ثم اختر كلمة جديدة من 8 أحرف على الأقل تتضمن حرفًا كبيرًا وصغيرًا ورقمًا ورمزًا خاصًا وأكّدها. تظهر أخطاء التحقق بجانب الحقل وتبقى حتى التصحيح وينتقل التركيز إلى أول حقل غير صالح.",
   "provider.docs.settings.s5Title": "الإبلاغ عن مشكلة من الإعدادات.",
   "provider.docs.settings.s5Text":
     "يفتح قسم الإبلاغ عن مشكلة نموذج الدعم نفسه الموجود في رابط الشريط الجانبي ويضيف عنوان الصفحة الحالية إلى البلاغ.",
@@ -1553,7 +1553,7 @@ const messages = {
   "provider.orders.cancelOrder": "إلغاء الطلب",
   "provider.orders.cancelOwnTitle": "هل تريد إلغاء هذا الطلب؟",
   "provider.orders.cancelOwnSubtitle": "يسترد العميل المبلغ كاملاً. اذكر السبب بإضافة ملاحظة للسجل.",
-  "provider.orders.cancelOwnIntro": "سيؤدي إلغاء {service} للعميل {client} إلى إغلاق الطلب وإعادة المبلغ المحتجز إلى العميل.",
+  "provider.orders.cancelOwnIntro": "إلغاء {service} لـ {client} يغلق الطلب ويعيد الدفعة إلى العميل.",
   "provider.orders.cancelOwnConfirm": "إلغاء الطلب واسترداد المبلغ",
   "provider.finance.filterAria": "تصفية المعاملات",
   "provider.finance.filterStatus": "الحالة",
@@ -1586,11 +1586,11 @@ const messages = {
   "provider.settings.loginEmailHint": "استخدم هذا البريد لتسجيل الدخول. يديره حسابك ولا يمكن تعديله هنا؛ أما بريد العمل العام فتعديله من صفحة الملف الشخصي.",
   "provider.settings.timezoneHint": "يُستخدم للجداول والمواعيد النهائية. يتشارك الملف الشخصي والإعدادات هذه المنطقة الزمنية المحفوظة.",
   "provider.docs.events.s4Title": "اقرأ إحصاءات فعالياتك.",
-  "provider.docs.events.s4Text": "تفصل صفحة الفعاليات بين فعالياتك وفعاليات المنصة وتعرض الأعداد للنطاق المختار. افتح التفاصيل لرؤية الجدول والتسجيلات والتعليقات وإجراءات التسجيل.",
+  "provider.docs.events.s4Text": "تفصل صفحة الفعاليات فعالياتك عن فعاليات المنصة في شريط مدمج، ولا تعرض إلا الأعداد غير الصفرية. افتح التفاصيل لرؤية الجدول والتسجيلات والتعليقات وإجراءات التسجيل.",
 
   // Portal core improvements
   "provider.verification.statusCount": "{status}: {count}",
-  "provider.verification.credentialsOnRecord": "{count} مستند/مستندات ضمن {requests} طلب/طلبات",
+  "provider.verification.credentialsOnRecord": "المستندات المسجلة: {count} ({requests} طلبات)",
   "provider.verification.earlierRequests": "الطلبات السابقة ({count})",
   "provider.verification.replaceThis": "ارفع بديلاً",
   "provider.verification.resubmitThis": "أعد الإرسال",
@@ -1653,7 +1653,7 @@ const messages = {
   "provider.team.operationsText": "يدير أعضاء الفريق الخدمات والجداول الزمنية والرسائل والطلبات والنزاعات. لا يمكنهم رؤية المالية أو إعدادات المالك.",
   "provider.team.financeTitle": "الوصول المالي (اختياري)",
   "provider.team.financeText": "عرض الأرصدة والمعاملات وسجل السحب. تبقى بيانات الدفع والسحب والمصادقة الثنائية لدى المالك.",
-  "provider.team.statsMembers": "{count} عضو فريق",
+  "provider.team.statsMembers": "أعضاء الفريق: {count}",
   "provider.team.statsPending": "{count} معلّقة",
   "provider.team.ownerBadge": "المالك",
   "provider.team.fullAccessBadge": "وصول كامل",
@@ -1734,7 +1734,7 @@ const messages = {
   "provider.events.recordingOptionalHint": "اختياري · أضف رابط التسجيل بعد الجلسة.",
   "provider.events.endLabel": "وقت الانتهاء",
   "provider.eventLibrary.title": "الجلسات السابقة",
-  "provider.eventLibrary.totalCount": "{count} جلسة",
+  "provider.eventLibrary.totalCount": "الجلسات: {count}",
   "provider.eventLibrary.searchLabel": "البحث في الجلسات السابقة",
   "provider.eventLibrary.searchPlaceholder": "ابحث بالعنوان أو الموضوع",
   "provider.eventLibrary.filterStatusLabel": "حالة التسجيل",
@@ -1820,6 +1820,37 @@ const messages = {
   "provider.orders.disputeBlocksCancel": "لهذا الطلب نزاع مفتوح. انتظر قرار النزاع قبل الإلغاء.",
   "provider.orders.cancelReasonLabel": "السبب (مطلوب)",
   "provider.orders.cancelReasonHint": "يُشارك مع العميل ويُسجّل على الطلب.",
+  "provider.finance.withdrawReason": "\u0627\u0644\u062d\u062f \u0627\u0644\u0623\u062f\u0646\u0649 \u0644\u0644\u0633\u062d\u0628 50 \u20ac \u2014 \u064a\u062a\u0628\u0642\u0649 {remaining}",
+  "provider.finance.withdrawReasonNoBalance": "\u0644\u0627 \u064a\u0648\u062c\u062f \u0631\u0635\u064a\u062f \u0645\u062a\u0627\u062d \u0644\u0644\u0633\u062d\u0628 \u0628\u0639\u062f.",
+  "provider.finance.withdrawReasonPayout": "\u0623\u0636\u0641 \u062d\u0633\u0627\u0628 \u0635\u0631\u0641 \u0641\u064a \u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u2192 \u0627\u0644\u062f\u0641\u0639 \u0648\u0627\u0644\u0641\u0648\u062a\u0631\u0629 \u0623\u0648\u0644\u064b\u0627.",
+  "provider.finance.withdrawReasonLoading": "\u062c\u0627\u0631\u064d \u062a\u062d\u0645\u064a\u0644 \u062a\u0641\u0627\u0635\u064a\u0644 \u0627\u0644\u0635\u0631\u0641\u2026",
+  "provider.finance.withdrawReasonSummaryError": "\u062a\u0639\u0630\u0631 \u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u0631\u0635\u064a\u062f \u0627\u0644\u0645\u062a\u0627\u062d.",
+  "provider.finance.withdrawReasonSettingsError": "\u062a\u0639\u0630\u0631 \u062a\u062d\u0645\u064a\u0644 \u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0635\u0631\u0641.",
+  "provider.finance.withdrawGuide": "\u0642\u0648\u0627\u0639\u062f \u0627\u0644\u0633\u062d\u0628",
+  "provider.orders.moreActions": "\u0625\u062c\u0631\u0627\u0621\u0627\u062a \u0623\u062e\u0631\u0649",
+  "provider.orders.sortLabel": "\u062a\u0631\u062a\u064a\u0628 \u0627\u0644\u0637\u0644\u0628\u0627\u062a",
+  "provider.orders.sortNewest": "\u0627\u0644\u0623\u062d\u062f\u062b \u0623\u0648\u0644\u064b\u0627",
+  "provider.orders.sortOldest": "\u0627\u0644\u0623\u0642\u062f\u0645 \u0623\u0648\u0644\u064b\u0627",
+  "provider.orders.sortAmountHigh": "\u0627\u0644\u0645\u0628\u0644\u063a: \u0645\u0646 \u0627\u0644\u0623\u0639\u0644\u0649 \u0625\u0644\u0649 \u0627\u0644\u0623\u062f\u0646\u0649",
+  "provider.orders.sortAmountLow": "\u0627\u0644\u0645\u0628\u0644\u063a: \u0645\u0646 \u0627\u0644\u0623\u062f\u0646\u0649 \u0625\u0644\u0649 \u0627\u0644\u0623\u0639\u0644\u0649",
+  "provider.orders.sortStatus": "\u0627\u0644\u062d\u0627\u0644\u0629",
+  "provider.notifications.markAllDone": "\u062a\u0645 \u0648\u0636\u0639 \u0625\u0634\u0627\u0631\u0629 \u0645\u0642\u0631\u0648\u0621 \u0639\u0644\u0649 \u0627\u0644\u0625\u0634\u0639\u0627\u0631\u0627\u062a.",
+  "provider.notifications.allReadUndone": "\u062a\u0645\u062a \u0627\u0633\u062a\u0639\u0627\u062f\u0629 \u0627\u0644\u0625\u0634\u0639\u0627\u0631\u0627\u062a \u063a\u064a\u0631 \u0627\u0644\u0645\u0642\u0631\u0648\u0621\u0629.",
+  "provider.notifications.markAllUndo": "\u062a\u0631\u0627\u062c\u0639",
+  "provider.events.filterAria": "\u062a\u0635\u0641\u064a\u0629 \u0627\u0644\u0641\u0639\u0627\u0644\u064a\u0627\u062a",
+  "provider.settings.passwordCurrentRequired": "\u0623\u062f\u062e\u0644 \u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0627\u0644\u062d\u0627\u0644\u064a\u0629.",
+  "provider.settings.passwordNewRequired": "\u0623\u062f\u062e\u0644 \u0643\u0644\u0645\u0629 \u0645\u0631\u0648\u0631 \u062c\u062f\u064a\u062f\u0629.",
+  "provider.settings.passwordRequirements": "\u0627\u0633\u062a\u062e\u062f\u0645 8 \u0623\u062d\u0631\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644 \u0645\u0639 \u062d\u0631\u0641 \u0643\u0628\u064a\u0631 \u0648\u0635\u063a\u064a\u0631 \u0648\u0631\u0642\u0645 \u0648\u0631\u0645\u0632 \u062e\u0627\u0635.",
+  "provider.verification.approvedSummary": "\u062a\u0645\u062a \u0627\u0644\u0645\u0648\u0627\u0641\u0642\u0629 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062a\u062d\u0642\u0642 \u0648\u062d\u0641\u0638\u0647. \u0644\u0627 \u062d\u0627\u062c\u0629 \u0644\u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0625\u0631\u0633\u0627\u0644.",
+  "provider.verification.noFurtherTypes": "\u062c\u0645\u064a\u0639 \u0623\u0646\u0648\u0627\u0639 \u0627\u0644\u062a\u062d\u0642\u0642 \u0627\u0644\u0645\u062a\u0627\u062d\u0629 \u0645\u0639\u062a\u0645\u062f\u0629 \u0623\u0648 \u0642\u064a\u062f \u0627\u0644\u0645\u0631\u0627\u062c\u0639\u0629.",
+  "provider.verification.uploadCta": "\u0627\u062e\u062a\u0631 \u0645\u0644\u0641\u0627\u062a PDF \u0623\u0648 JPG \u0623\u0648 PNG",
+  "provider.verification.uploadDropHint": "\u062d\u062a\u0649 10 \u0645\u0644\u0641\u0627\u062a \u00b7 \u0628\u062d\u062f \u0623\u0642\u0635\u0649 5 \u0645\u064a\u062c\u0627\u0628\u0627\u064a\u062a \u0644\u0643\u0644 \u0645\u0644\u0641",
+  "provider.verification.submitAnother": "\u0625\u0631\u0633\u0627\u0644 \u0645\u0633\u062a\u0646\u062f \u0622\u062e\u0631",
+  "provider.verification.nextStep": "\u062a\u0627\u0628\u0639 \u0625\u0644\u0649 \u0637\u0644\u0628\u0627\u062a\u0643 \u0623\u062f\u0646\u0627\u0647.",
+  "provider.verification.requestTitle": "\u062d\u0627\u0644\u0629 \u0627\u0644\u062a\u062d\u0642\u0642",
+  "provider.orders.filterAria": "\u062a\u0635\u0641\u064a\u0629 \u0627\u0644\u0637\u0644\u0628\u0627\u062a",
+  "provider.myServices.filterAria": "\u062a\u0635\u0641\u064a\u0629 \u0627\u0644\u062e\u062f\u0645\u0627\u062a",
+  "provider.workspace.filterAria": "\u062a\u0635\u0641\u064a\u0629 \u0627\u0644\u0645\u0634\u0627\u0631\u0643\u064a\u0646",
 };
 
 export default messages;

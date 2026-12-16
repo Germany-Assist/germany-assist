@@ -40,8 +40,8 @@ test("company owner sees Team navigation and legacy clients URL redirects", asyn
   await installApiMocks(page, { role: "provider" });
   await page.goto("/dashboard");
   const sidebar = page.locator("#ga-portal-sidebar");
-  await expect(sidebar.getByRole("link", { name: /^team$/i })).toHaveCount(1);
-  await expect(sidebar.getByRole("link", { name: /^finance$/i })).toHaveCount(1);
+  await expect(sidebar.locator('a[href="/dashboard/team"]')).toHaveCount(1);
+  await expect(sidebar.locator('a[href="/dashboard/finance"]')).toHaveCount(1);
 
   await page.goto("/dashboard/clients");
   await expect(page).toHaveURL(/\/dashboard\/team$/);
@@ -356,8 +356,8 @@ test("freelancer owner has no Team navigation and cannot open the team page", as
   const requests = apiRequestRecorder(page);
   await page.goto("/dashboard");
   const sidebar = page.locator("#ga-portal-sidebar");
-  await expect(sidebar.getByRole("link", { name: /^team$/i })).toHaveCount(0);
-  await expect(sidebar.getByRole("link", { name: /^finance$/i })).toHaveCount(1);
+  await expect(sidebar.locator('a[href="/dashboard/team"]')).toHaveCount(0);
+  await expect(sidebar.locator('a[href="/dashboard/finance"]')).toHaveCount(1);
   await expect(
     page.getByRole("link", { name: /invite team member/i }),
   ).toHaveCount(0);
@@ -373,7 +373,7 @@ test("freelancer owner has no Team navigation and cannot open the team page", as
   await expect(
     main.getByRole("link", { name: /^profile$/i }),
   ).toHaveAttribute("href", "/dashboard/profile");
-  await expect(sidebar.getByRole("link", { name: /^team$/i })).toHaveCount(0);
+  await expect(sidebar.locator('a[href="/dashboard/team"]')).toHaveCount(0);
   expect(
     requests.filter(
       (request) =>
@@ -392,8 +392,8 @@ test("operations representative has no team or finance access and sees operation
     page.getByRole("heading", { level: 1, name: /welcome back, jonas/i }),
   ).toBeVisible();
   const sidebar = page.locator("#ga-portal-sidebar");
-  await expect(sidebar.getByRole("link", { name: /^team$/i })).toHaveCount(0);
-  await expect(sidebar.getByRole("link", { name: /^finance$/i })).toHaveCount(0);
+  await expect(sidebar.locator('a[href="/dashboard/team"]')).toHaveCount(0);
+  await expect(sidebar.locator('a[href="/dashboard/finance"]')).toHaveCount(0);
   await expect(
     page.getByText("Active orders", { exact: true }).first(),
   ).toBeVisible();
@@ -487,8 +487,8 @@ test("finance-enabled representative sees view-only finance without team access"
     page.getByRole("heading", { level: 1, name: /welcome back, fiona/i }),
   ).toBeVisible();
   const sidebar = page.locator("#ga-portal-sidebar");
-  await expect(sidebar.getByRole("link", { name: /^finance$/i })).toHaveCount(1);
-  await expect(sidebar.getByRole("link", { name: /^team$/i })).toHaveCount(0);
+  await expect(sidebar.locator('a[href="/dashboard/finance"]')).toHaveCount(1);
+  await expect(sidebar.locator('a[href="/dashboard/team"]')).toHaveCount(0);
   await expect(page.getByText(/available balance/i).first()).toBeVisible();
 
   await page.goto("/dashboard/team");
@@ -708,7 +708,13 @@ test("team page stays usable at 320px in dark theme and German locale and Escape
   await expectNoHorizontalScroll(page);
 
   const html = page.locator("html");
-  const themeToggle = page.locator('header [data-theme-toggle="true"]');
+  const mobileMenu = page.getByRole("button", { name: /open navigation menu/i });
+  const onMobile = await mobileMenu.isVisible().catch(() => false);
+  if (onMobile) await mobileMenu.click();
+  const themeToggle = page
+    .locator('[data-theme-toggle="true"]')
+    .filter({ visible: true })
+    .first();
   await expect(themeToggle).toBeVisible();
   await themeToggle.click();
   await expect(html).toHaveClass(/dark/);
@@ -716,6 +722,10 @@ test("team page stays usable at 320px in dark theme and German locale and Escape
   await expectNoHorizontalScroll(page);
   await themeToggle.click();
   await expect(html).not.toHaveClass(/dark/);
+  if (onMobile) {
+    await page.keyboard.press("Escape");
+    await expect(mobileMenu).toHaveAttribute("aria-expanded", "false");
+  }
 
   const inviteButton = page
     .getByRole("button", { name: /invite team member/i })

@@ -5,10 +5,7 @@ import {
   Clock,
   TrendingUp,
   Briefcase,
-  CalendarPlus,
-  UserPlus,
   PlusCircle,
-  ArrowRight,
   ShieldCheck,
   AlertTriangle,
   Star,
@@ -114,56 +111,11 @@ const listingStatus = (service) => {
   }
 };
 
-const baseQuickActions = [
-  {
-    to: "/dashboard/services/new",
-    icon: PlusCircle,
-    titleKey: "provider.quick.addServiceTitle",
-    textKey: "provider.quick.addServiceText",
-  },
-  {
-    to: "/dashboard/events",
-    icon: CalendarPlus,
-    titleKey: "provider.quick.browseEventsTitle",
-    textKey: "provider.quick.browseEventsText",
-  },
-];
-
 export default function Dashboard() {
   const t = useT();
   const { profile } = useProfile();
   const flags = providerFlags(profile);
-  const { canAccessFinance, canInviteTeam, isOwner } = flags;
-  const quickActions = [
-    ...baseQuickActions,
-    ...(canInviteTeam
-      ? [
-          {
-            to: "/dashboard/team",
-            icon: UserPlus,
-            titleKey: "provider.quick.inviteTeamTitle",
-            textKey: "provider.quick.inviteTeamText",
-          },
-        ]
-      : []),
-    ...(canAccessFinance
-      ? [
-          isOwner
-            ? {
-                to: "/dashboard/finance",
-                icon: Wallet,
-                titleKey: "home.withdraw",
-                textKey: "provider.quick.withdrawText",
-              }
-            : {
-                to: "/dashboard/finance",
-                icon: Wallet,
-                titleKey: "provider.quick.viewFinanceTitle",
-                textKey: "provider.quick.viewFinanceText",
-              },
-        ]
-      : []),
-  ];
+  const { canAccessFinance } = flags;
   const [state, setState] = useState({ loading: true, error: "" });
   const [finance, setFinance] = useState(null);
   const [orders, setOrders] = useState([]);
@@ -207,10 +159,10 @@ export default function Dashboard() {
     setState({ loading: true, error: "" });
     const results = await Promise.allSettled([
       canAccessFinance ? getFinanceSummary() : Promise.resolve(null),
-      serviceProviderGetAllOrders({ limit: 12, page: 1 }),
+      serviceProviderGetAllOrders({ limit: 50, page: 1 }),
       serviceProviderGetAllOrders({
         status: "pending_acceptance",
-        limit: 12,
+        limit: 50,
         page: 1,
       }),
       getAllServices({ limit: 100, page: 1 }),
@@ -420,7 +372,7 @@ export default function Dashboard() {
             {t("provider.profile.badgesTitle", "Badges")}
           </span>
           {badges.length === 0 ? (
-            <span style={{ fontSize: "11.5px", color: C.muted }}>
+            <span style={{ fontSize: "12px", color: C.muted }}>
               {t(
                 "provider.dashboard.noBadges",
                 "No badges yet — complete verification to earn qualification badges",
@@ -440,7 +392,7 @@ export default function Dashboard() {
                     background: C.light,
                     borderRadius: "999px",
                     padding: "3px 9px",
-                    fontSize: "11px",
+                    fontSize: "12px",
                     fontWeight: 600,
                     color: C.text,
                     maxWidth: "100%",
@@ -457,7 +409,7 @@ export default function Dashboard() {
                     {badge.name || badge.key}
                   </span>
                   {badge.kind === "performance" && (
-                    <span style={{ fontSize: "9.5px", color: C.warn }}>
+                    <span style={{ fontSize: "12px", color: C.warn }}>
                       {t(
                         "provider.profile.performanceBadge",
                         "Performance",
@@ -472,7 +424,7 @@ export default function Dashboard() {
             to="/dashboard/verification"
             style={{
               marginInlineStart: "auto",
-              fontSize: "11.5px",
+              fontSize: "12px",
               color: C.blue,
               fontWeight: 600,
               textDecoration: "none",
@@ -498,7 +450,7 @@ export default function Dashboard() {
                   borderRadius: "999px",
                   background: C.soft,
                   color: C.text,
-                  fontSize: "11px",
+                  fontSize: "12px",
                   fontWeight: 600,
                   whiteSpace: "nowrap",
                 }}
@@ -511,7 +463,7 @@ export default function Dashboard() {
               <Link
                 to="/dashboard/services"
                 style={{
-                  fontSize: "11.5px",
+                  fontSize: "12px",
                   color: C.blue,
                   fontWeight: 600,
                   textDecoration: "none",
@@ -523,6 +475,43 @@ export default function Dashboard() {
             </>
           }
         />
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: "6px",
+            padding: "10px 16px",
+            borderBottom: `1px solid ${C.border}`,
+            fontSize: "12.5px",
+          }}
+        >
+          <Badge tone="green">
+            {t("provider.status.online")}: {online}
+          </Badge>
+          <Badge tone="warn">
+            {t("provider.status.underReview")}: {underReview}
+          </Badge>
+          <Badge tone="gray">
+            {t("provider.status.draft")}: {drafts}
+          </Badge>
+          <span
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "4px",
+              color: C.muted,
+              fontSize: "12px",
+            }}
+          >
+            <Star size={12} color="rgb(var(--c-amber-600))" aria-hidden="true" />
+            {services.length
+              ? t("provider.dashboard.ratedListings", {
+                  count: services.filter((s) => s.rating).length,
+                })
+              : t("provider.dashboard.noListings")}
+          </span>
+        </div>
         {services.length === 0 ? (
           <EmptyState
             title={t("provider.dashboard.noServices")}
@@ -589,7 +578,7 @@ export default function Dashboard() {
                         alignItems: "center",
                         gap: "8px",
                         marginTop: "2px",
-                        fontSize: "11px",
+                        fontSize: "12px",
                         color: C.muted,
                       }}
                     >
@@ -637,7 +626,7 @@ export default function Dashboard() {
                 <Link
                   to="/dashboard/services"
                   style={{
-                    fontSize: "11.5px",
+                    fontSize: "12px",
                     color: C.blue,
                     fontWeight: 600,
                     textDecoration: "none",
@@ -722,7 +711,7 @@ export default function Dashboard() {
                   <Link
                     to="/dashboard/orders?status=pending_acceptance"
                     style={{
-                      fontSize: "11.5px",
+                      fontSize: "12px",
                       color: C.warn,
                       fontWeight: 700,
                       textDecoration: "none",
@@ -734,7 +723,7 @@ export default function Dashboard() {
                 <Link
                   to="/dashboard/orders"
                   style={{
-                    fontSize: "11.5px",
+                    fontSize: "12px",
                     color: C.blue,
                     fontWeight: 600,
                     textDecoration: "none",
@@ -752,7 +741,7 @@ export default function Dashboard() {
             />
           ) : (
             <div>
-              {pendingOrders.slice(0, 5).map((order) => (
+              {pendingOrders.map((order) => (
                 <Link
                   key={order.orderId}
                   to={`/dashboard/orders/${order.orderId}`}
@@ -785,17 +774,23 @@ export default function Dashboard() {
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div
                       style={{
-                        fontSize: "12.5px",
+                        fontSize: "13px",
                         fontWeight: 600,
                         color: C.text,
-                        whiteSpace: "nowrap",
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
+                        whiteSpace: "normal",
+                        overflowWrap: "anywhere",
+                        lineHeight: 1.4,
                       }}
                     >
                       {order.serviceTitle || t("provider.common.serviceOrder")}
                     </div>
-                    <div style={{ fontSize: "11px", color: C.muted }}>
+                    <div
+                      style={{
+                        fontSize: "12px",
+                        color: C.muted,
+                        overflowWrap: "anywhere",
+                      }}
+                    >
                       {order.client?.name || t("home.roleClient")} ·{" "}
                       {formatDate(order.createdAt)}
                     </div>
@@ -806,7 +801,7 @@ export default function Dashboard() {
                       return (
                         <div
                           style={{
-                            fontSize: "10.5px",
+                            fontSize: "12px",
                             marginTop: "2px",
                             color:
                               state === "overdue"
@@ -855,67 +850,44 @@ export default function Dashboard() {
               ))}
             </div>
           )}
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              flexWrap: "wrap",
+              padding: "12px 16px",
+              borderTop: `1px solid ${C.border}`,
+              fontSize: "12.5px",
+              color: openDisputesCount > 0 ? C.red : C.green,
+            }}
+          >
+            {openDisputesCount > 0 ? (
+              <>
+                <AlertTriangle size={14} aria-hidden="true" />
+                <span style={{ flex: "1 1 220px" }}>
+                  {t("provider.dashboard.disputesUnderReview", {
+                    count: openDisputesCount,
+                  })}
+                </span>
+                <Link
+                  to="/dashboard/disputes"
+                  className="ga-target-link"
+                  style={{ color: C.blue, fontWeight: 600 }}
+                >
+                  {t("home.openDisputes")}
+                </Link>
+              </>
+            ) : (
+              <>
+                <ShieldCheck size={14} aria-hidden="true" />
+                <span>{t("provider.dashboard.noOpenDisputes")}</span>
+              </>
+            )}
+          </div>
         </Card>
 
         <div style={{ display: "grid", gap: "12px" }}>
-          <Card>
-            <CardHeader
-              title={t("provider.dashboard.yourListings")}
-              subtitle={t("provider.dashboard.yourListingsHint")}
-            />
-            <div style={{ padding: "14px 16px", display: "grid", gap: "9px" }}>
-              {[
-                {
-                  labelKey: "provider.status.online",
-                  value: online,
-                  tone: "green",
-                },
-                {
-                  labelKey: "provider.status.underReview",
-                  value: underReview,
-                  tone: "warn",
-                },
-                {
-                  labelKey: "provider.status.draft",
-                  value: drafts,
-                  tone: "gray",
-                },
-              ].map((row) => (
-                <div
-                  key={row.labelKey}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    fontSize: "12.5px",
-                  }}
-                >
-                  <span style={{ color: C.muted }}>{t(row.labelKey)}</span>
-                  <Badge tone={row.tone}>{row.value}</Badge>
-                </div>
-              ))}
-              <div
-                style={{
-                  borderTop: `1px solid ${C.border}`,
-                  marginTop: "4px",
-                  paddingTop: "9px",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "6px",
-                  fontSize: "11.5px",
-                  color: C.muted,
-                }}
-              >
-                <Star size={13} color="rgb(var(--c-amber-600))" />
-                {services.length
-                  ? t("provider.dashboard.ratedListings", {
-                      count: services.filter((s) => s.rating).length,
-                    })
-                  : t("provider.dashboard.noListings")}
-              </div>
-            </div>
-          </Card>
-
           <Card>
             <CardHeader
               title={t("home.events")}
@@ -923,8 +895,9 @@ export default function Dashboard() {
               actions={
                 <Link
                   to="/dashboard/events"
+                  className="ga-target-link"
                   style={{
-                    fontSize: "11.5px",
+                    fontSize: "12.5px",
                     color: C.blue,
                     fontWeight: 600,
                     textDecoration: "none",
@@ -943,117 +916,10 @@ export default function Dashboard() {
                 label={t("provider.stat.totalRegistrations")}
                 value={events?.stats?.totalRegistrations ?? 0}
               />
-              {openDisputesCount > 0 ? (
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "6px",
-                    fontSize: "11.5px",
-                    color: C.red,
-                    marginTop: "2px",
-                  }}
-                >
-                  <AlertTriangle size={13} />
-                  {t("provider.dashboard.disputesUnderReview", {
-                    count: openDisputesCount,
-                  })}
-                </div>
-              ) : (
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "6px",
-                    fontSize: "11.5px",
-                    color: C.green,
-                  }}
-                >
-                  <ShieldCheck size={13} />
-                  {t("provider.dashboard.noOpenDisputes")}
-                </div>
-              )}
             </div>
           </Card>
         </div>
       </div>
-
-      <Card>
-        <CardHeader
-          title={t("provider.dashboard.quickActions")}
-          subtitle={t("provider.dashboard.quickActionsHint")}
-        />
-        <div
-          className="ga-grid-4"
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
-            gap: "8px",
-            padding: "12px 16px 16px",
-          }}
-        >
-          {quickActions.map((action) => {
-            const Icon = action.icon;
-            return (
-              <Link
-                key={action.titleKey}
-                to={action.to}
-                style={{
-                  textDecoration: "none",
-                  border: `1px solid ${C.border}`,
-                  borderRadius: "10px",
-                  padding: "12px",
-                  color: C.text,
-                  background: "rgb(var(--paper))",
-                  transition: "all 0.15s",
-                }}
-              >
-                <div
-                  style={{
-                    width: "28px",
-                    height: "28px",
-                    borderRadius: "8px",
-                    background: C.soft,
-                    color: C.blue,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    marginBottom: "8px",
-                  }}
-                >
-                  <Icon size={15} />
-                </div>
-                <div style={{ fontSize: "12.5px", fontWeight: 600 }}>
-                  {t(action.titleKey)}
-                </div>
-                <div
-                  style={{
-                    fontSize: "11px",
-                    color: C.muted,
-                    marginTop: "2px",
-                    lineHeight: 1.45,
-                  }}
-                >
-                  {t(action.textKey)}
-                </div>
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "3px",
-                    color: C.blue,
-                    fontSize: "11px",
-                    fontWeight: 600,
-                    marginTop: "8px",
-                  }}
-                >
-                  {t("provider.common.open")} <ArrowRight size={11} />
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      </Card>
     </div>
   );
 }

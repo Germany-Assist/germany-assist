@@ -139,7 +139,7 @@ const ServiceCard = ({
               />
             </span>
             {displayCategory && (
-              <span className="max-w-[80%] truncate font-mono text-[11px] uppercase tracking-[0.1em] text-ink-500">
+              <span className="max-w-[80%] truncate font-mono text-[12px] uppercase tracking-[0.1em] text-ink-500">
                 {displayCategory}
               </span>
             )}
@@ -165,7 +165,7 @@ const ServiceCard = ({
               {displayProvider}
             </span>
             {verified && (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-brand-800">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-2 py-0.5 font-mono text-[12px] font-medium uppercase tracking-[0.06em] text-brand-800">
                 <BadgeCheck
                   className="h-3.5 w-3.5"
                   strokeWidth={1.5}
@@ -206,13 +206,13 @@ const ServiceCard = ({
                   <span className="font-medium text-ink-900">
                     {Number(rating).toFixed(1)}
                   </span>
-                  <span className="font-mono text-[11px] text-ink-500">
+                  <span className="font-mono text-[12px] text-ink-500">
                     ({totalReviews})
                   </span>
                 </span>
               </>
             ) : (
-              <span className="rounded-full border border-paper-line px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-500">
+              <span className="rounded-full border border-paper-line px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-ink-500">
                 {t("service.common.new")}
               </span>
             )}
@@ -223,14 +223,14 @@ const ServiceCard = ({
           <div>
             {hasPrice ? (
               <>
-                <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-500">
+                <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-ink-500">
                   {t("service.catalogue.from")}
                 </p>
                 <p className="mt-0.5 text-base font-medium tracking-[-0.01em] text-brand-800">
                   {minPriceLabel}
                 </p>
                 {maxPriceLabel && (
-                  <p className="font-mono text-[11px] text-ink-500">
+                  <p className="font-mono text-[12px] text-ink-500">
                     {t("service.catalogue.upTo", "up to {price}", {
                       price: maxPriceLabel,
                     })}

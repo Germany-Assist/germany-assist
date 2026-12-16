@@ -30,7 +30,7 @@ const WizardProgress = ({ currentStep }) => {
               className="flex min-w-0 flex-1 items-center gap-2.5"
             >
               <span
-                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border font-mono text-[11px] transition-colors ${
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border font-mono text-[12px] transition-colors ${
                   isDone
                     ? "border-solid bg-solid text-white"
                     : isCurrent

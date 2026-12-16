@@ -101,7 +101,7 @@ function EventImageUpload({ label, hint, error, value, onChange }) {
       <label
         htmlFor={inputId}
         style={{
-          fontSize: "11.5px",
+          fontSize: "12px",
           fontWeight: 600,
           color: C.text,
           display: "flex",
@@ -179,13 +179,13 @@ function EventImageUpload({ label, hint, error, value, onChange }) {
         </div>
       </div>
       {hint && (
-        <span style={{ fontSize: "11.5px", color: C.muted }}>{hint}</span>
+        <span style={{ fontSize: "12px", color: C.muted }}>{hint}</span>
       )}
       {displayError && (
         <span
           id={`${inputId}-error`}
           role="alert"
-          style={{ fontSize: "11.5px", color: C.red, fontWeight: 500 }}
+          style={{ fontSize: "12px", color: C.red, fontWeight: 500 }}
         >
           {displayError}
         </span>

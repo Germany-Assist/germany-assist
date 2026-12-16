@@ -15,7 +15,7 @@ function absoluteFrontendUrl(path) {
   return `${origin}${path}`;
 }
 
-// triggered only by worker to complete the order after the escrow
+// triggered only by worker to complete the order after the review window
 
 async function handleOrderCompleted({ orderId }) {
   if (!orderId) {
@@ -43,9 +43,9 @@ async function handleOrderCompleted({ orderId }) {
     "orderUpdates",
   );
 
-  const providerMessage = `Successfully completed order ${hashedOrderId} of service "${order.Service.title}". Your money will be available to checkout shortly`;
+  const providerMessage = `Successfully completed order #${hashedOrderId} of service "${order.Service.title}". Your earnings are available in your provider balance after the review window.`;
 
-  const userMessage = `Your order ${hashedOrderId} for service "${order.Service.title}" is complete. Leave a review and share your experience with other clients.`;
+  const userMessage = `Your order #${hashedOrderId} for service "${order.Service.title}" is complete. Leave a review and share your experience with other clients.`;
 
   const transaction = await sequelize.transaction();
 

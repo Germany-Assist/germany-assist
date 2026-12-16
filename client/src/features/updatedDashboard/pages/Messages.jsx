@@ -99,7 +99,7 @@ function OrderContextCard({ order, compact = false, t }) {
         background: C.light,
         display: "grid",
         gap: compact ? "3px" : "5px",
-        fontSize: compact ? "10.5px" : "11.5px",
+        fontSize: "12px",
         color: C.muted,
       }}
     >
@@ -182,7 +182,7 @@ function OrderContextCard({ order, compact = false, t }) {
             gap: "10px",
             flexWrap: "wrap",
             alignItems: "center",
-            fontSize: compact ? "10px" : "11px",
+            fontSize: "12px",
             color: C.muted,
           }}
         >
@@ -234,7 +234,7 @@ function ServiceContextCard({ service, order, t, compact = false }) {
         background: C.light,
         display: "grid",
         gap: compact ? "3px" : "6px",
-        fontSize: compact ? "10.5px" : "11.5px",
+        fontSize: "12px",
         color: C.muted,
       }}
     >
@@ -317,7 +317,7 @@ function ServiceContextCard({ service, order, t, compact = false }) {
               <Button to={`/dashboard/messages?order=${order.orderId}`}
                   variant="secondary"
                   icon={ExternalLink}
-                  style={{ padding: "5px 9px", fontSize: "11px" }}
+                  style={{ padding: "5px 9px", fontSize: "12px" }}
                 >
                   {t("provider.messages.openOrderThread")}
                 </Button>
@@ -355,7 +355,7 @@ function NoOrderNotice({ t }) {
         border: "1px solid rgb(var(--c-amber-600) / 0.28)",
         background: "rgb(var(--c-amber-600) / 0.08)",
         color: C.warn,
-        fontSize: "11.5px",
+        fontSize: "12px",
         lineHeight: 1.55,
       }}
     >
@@ -425,7 +425,7 @@ function AttachmentList({ attachments, mine, t }) {
                 overflow: "hidden",
                 textOverflow: "ellipsis",
                 whiteSpace: "nowrap",
-                fontSize: "11.5px",
+                fontSize: "12px",
                 fontWeight: 500,
               }}
             >
@@ -434,7 +434,7 @@ function AttachmentList({ attachments, mine, t }) {
             <span
               style={{
                 flexShrink: 0,
-                fontSize: "9.5px",
+                fontSize: "12px",
                 opacity: 0.7,
               }}
             >
@@ -1129,7 +1129,7 @@ export default function Messages() {
                         </span>
                         <span
                           style={{
-                            fontSize: "10px",
+                            fontSize: "12px",
                             color: C.muted,
                             flexShrink: 0,
                           }}
@@ -1139,7 +1139,7 @@ export default function Messages() {
                       </div>
                       <div
                         style={{
-                          fontSize: "11px",
+                          fontSize: "12px",
                           color: C.muted,
                           whiteSpace: "nowrap",
                           overflow: "hidden",
@@ -1155,7 +1155,7 @@ export default function Messages() {
                             display: "flex",
                             alignItems: "center",
                             gap: "4px",
-                            fontSize: "10px",
+                            fontSize: "12px",
                             color: C.blue,
                             fontWeight: 600,
                             whiteSpace: "nowrap",
@@ -1181,7 +1181,7 @@ export default function Messages() {
                             display: "flex",
                             alignItems: "center",
                             gap: "4px",
-                            fontSize: "10px",
+                            fontSize: "12px",
                             color: C.blue,
                             fontWeight: 600,
                             whiteSpace: "nowrap",
@@ -1206,7 +1206,7 @@ export default function Messages() {
                             display: "flex",
                             alignItems: "center",
                             gap: "4px",
-                            fontSize: "10px",
+                            fontSize: "12px",
                             color: C.blue,
                             fontWeight: 600,
                           }}
@@ -1218,7 +1218,7 @@ export default function Messages() {
                         <div
                           style={{
                             marginTop: "3px",
-                            fontSize: "10px",
+                            fontSize: "12px",
                             color: C.warn,
                             fontWeight: 600,
                           }}
@@ -1333,7 +1333,7 @@ export default function Messages() {
                   </div>
                   <div
                     style={{
-                      fontSize: "11.5px",
+                      fontSize: "12px",
                       color: C.muted,
                       overflow: "hidden",
                       textOverflow: "ellipsis",
@@ -1368,7 +1368,7 @@ export default function Messages() {
                       border: `1px solid ${C.border}`,
                       background: C.light,
                       color: C.text,
-                      fontSize: "11.5px",
+                      fontSize: "12px",
                       lineHeight: 1.55,
                     }}
                   >
@@ -1401,7 +1401,7 @@ export default function Messages() {
                     <Button to={`/dashboard/orders/${active.order.orderId}`}
                         variant="secondary"
                         icon={ExternalLink}
-                        style={{ padding: "5px 9px", fontSize: "11px" }}
+                        style={{ padding: "5px 9px", fontSize: "12px" }}
                       >
                         {t("provider.messages.viewOrder")}
                       </Button>
@@ -1412,7 +1412,7 @@ export default function Messages() {
                         display: "inline-flex",
                         alignItems: "center",
                         gap: "4px",
-                        fontSize: "11px",
+                        fontSize: "12px",
                         color: C.muted,
                       }}
                     >
@@ -1516,7 +1516,7 @@ export default function Messages() {
                               {!mine && showSenderIdentity && (
                                 <span
                                   style={{
-                                    fontSize: "10px",
+                                    fontSize: "12px",
                                     fontWeight: 600,
                                     color: C.muted,
                                     maxWidth: "100%",
@@ -1570,7 +1570,7 @@ export default function Messages() {
                                     alignItems: "center",
                                     justifyContent: "flex-end",
                                     gap: "4px",
-                                    fontSize: "9.5px",
+                                    fontSize: "12px",
                                     opacity: 0.75,
                                     marginTop: "4px",
                                     textAlign: "right",
@@ -1622,7 +1622,7 @@ export default function Messages() {
                       <div
                         role="alert"
                         style={{
-                          fontSize: "11px",
+                          fontSize: "12px",
                           color: C.red,
                           lineHeight: 1.45,
                         }}
@@ -1650,7 +1650,7 @@ export default function Messages() {
                               borderRadius: "7px",
                               background: C.light,
                               border: `1px solid ${C.border}`,
-                              fontSize: "10.5px",
+                              fontSize: "12px",
                               color: C.muted,
                             }}
                           >
@@ -1734,7 +1734,7 @@ export default function Messages() {
                         {t("provider.common.send")}
                       </Button>
                     </div>
-                    <div style={{ fontSize: "10.5px", color: C.muted }}>
+                    <div style={{ fontSize: "12px", color: C.muted }}>
                       {t("provider.messages.attachHint", { count: MAX_FILES })}
                     </div>
                   </div>

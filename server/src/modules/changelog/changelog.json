@@ -2,6 +2,80 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "provider-portal-ux-hardening",
+      "date": "2026-12-16",
+      "type": "improvement",
+      "title": "Provider portal is easier to read, trust and operate",
+      "summary": "The provider portal now uses literal payment-protection wording, readable text and 44px controls across every screen, with earlier access to orders, finance and notifications, accurate order amounts in chat, and safer verification and payout states.",
+      "highlights": [
+        "Finance shows one summary strip and stacks the order-by-state breakdown on phones; disabled withdrawals explain the minimum locally and link to the withdrawal rules.",
+        "Orders have one primary action per state, with cancel/decline in an accessible More actions menu, sorting and a compact mobile card view; chat order cards now show the real euro amount instead of 100× cents.",
+        "Notifications use one compact filter bar, correct order-completed tags, consistent #order references and Undo after Mark all read; Dashboard shows the full action-needed queue and Verification replaces approved forms with a clear summary and a clean file upload control."
+      ],
+      "where": [
+        {
+          "label": "Dashboard",
+          "to": "/dashboard"
+        },
+        {
+          "label": "Orders",
+          "to": "/dashboard/orders"
+        },
+        {
+          "label": "Finance",
+          "to": "/dashboard/finance"
+        },
+        {
+          "label": "Notifications",
+          "to": "/dashboard/notifications"
+        },
+        {
+          "label": "Events",
+          "to": "/dashboard/events"
+        },
+        {
+          "label": "Services",
+          "to": "/dashboard/services"
+        },
+        {
+          "label": "Verification Centre",
+          "to": "/dashboard/verification"
+        },
+        {
+          "label": "Settings",
+          "to": "/dashboard/settings"
+        },
+        {
+          "label": "Guide",
+          "to": "/dashboard/guide"
+        }
+      ],
+      "actors": [
+        "service_provider_root",
+        "service_provider_rep"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Provider portal primitives",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/ui.jsx"
+        },
+        {
+          "label": "Finance page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/Finance.jsx"
+        },
+        {
+          "label": "Chat order serializer",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/chat/chat.services.js"
+        }
+      ]
+    },
+    {
       "id": "guest-homepage-hardening",
       "date": "2026-12-16",
       "type": "fix",

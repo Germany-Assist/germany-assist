@@ -30,7 +30,6 @@ import {
   Badge,
   Button,
   Input,
-  Tabs,
   StatCard,
   EmptyState,
   Loading,
@@ -41,6 +40,7 @@ import {
   errorText,
   C,
 } from "../ui";
+import { FilterBar, StatusTabs } from "../providerControls";
 
 const TABS = [
   { value: "all", labelKey: "provider.common.all" },
@@ -269,7 +269,7 @@ export default function MyServices() {
       <Button to={`/dashboard/services/${service.id}`}
           variant="secondary"
           icon={ExternalLink}
-          style={{ padding: "5px 9px", fontSize: "11px" }}
+          style={{ padding: "5px 9px", fontSize: "12px" }}
         >
           {t("provider.common.view")}
         </Button>
@@ -277,7 +277,7 @@ export default function MyServices() {
         <Button to={`/dashboard/services/${service.id}/edit`}
             variant="secondary"
             icon={Pencil}
-            style={{ padding: "5px 9px", fontSize: "11px" }}
+            style={{ padding: "5px 9px", fontSize: "12px" }}
           >
             {t("provider.common.edit")}
           </Button>
@@ -286,7 +286,7 @@ export default function MyServices() {
         variant="ghost"
         icon={Share2}
         onClick={() => setShareService(service)}
-        style={{ padding: "5px 9px", fontSize: "11px" }}
+        style={{ padding: "5px 9px", fontSize: "12px" }}
       >
         {t("provider.common.share", "Share")}
       </Button>
@@ -296,7 +296,7 @@ export default function MyServices() {
           icon={Send}
           loading={busyId === service.id}
           onClick={() => submitForReview(service)}
-          style={{ padding: "5px 9px", fontSize: "11px" }}
+          style={{ padding: "5px 9px", fontSize: "12px" }}
         >
           {t("provider.myServices.submit")}
         </Button>
@@ -308,7 +308,7 @@ export default function MyServices() {
             icon={service.isPaused ? PlayCircle : PauseCircle}
             loading={busyId === service.id}
             onClick={() => togglePause(service)}
-            style={{ padding: "5px 9px", fontSize: "11px" }}
+            style={{ padding: "5px 9px", fontSize: "12px" }}
           >
             {service.isPaused
               ? t("provider.myServices.resume")
@@ -426,19 +426,6 @@ export default function MyServices() {
         />
       </div>
 
-      <Tabs
-        items={TABS.map((item) => ({
-          ...item,
-          label: t(item.labelKey),
-          count: counts[item.value],
-        }))}
-        value={tab}
-        onChange={(nextTab) => {
-          setTab(nextTab);
-          setPage(1);
-        }}
-      />
-
       <Card>
         <CardHeader
           title={t("provider.myServices.manage")}
@@ -446,31 +433,54 @@ export default function MyServices() {
             shown: filtered.length,
             total: meta.total ?? services.length,
           })}
-          actions={
-            <div style={{ position: "relative", minWidth: "220px" }}>
-              <Search
-                size={13}
-                color={C.muted}
-                style={{
-                  position: "absolute",
-                  left: "10px",
-                  top: "50%",
-                  transform: "translateY(-50%)",
-                }}
-              />
-              <Input
-                placeholder={t("provider.myServices.searchPlaceholder")}
-                aria-label={t("provider.myServices.searchAria")}
-                value={search}
-                onChange={(event) => {
-                  setSearch(event.target.value);
-                  setPage(1);
-                }}
-                style={{ paddingLeft: "29px" }}
-              />
-            </div>
-          }
         />
+        <FilterBar label={t("provider.myServices.filterAria")}>
+          <div style={{ flex: "1 1 100%", minWidth: 0 }}>
+            <StatusTabs
+              ariaLabel={t("provider.myServices.manage")}
+              items={TABS.map((item) => ({
+                ...item,
+                label: t(item.labelKey),
+                count: counts[item.value],
+              }))}
+              value={tab}
+              onChange={(nextTab) => {
+                setTab(nextTab);
+                setPage(1);
+              }}
+            />
+          </div>
+          <div
+            style={{
+              position: "relative",
+              flex: "1 1 240px",
+              minWidth: 0,
+              maxWidth: "360px",
+            }}
+          >
+            <Search
+              size={14}
+              color={C.muted}
+              aria-hidden="true"
+              style={{
+                position: "absolute",
+                left: "11px",
+                top: "50%",
+                transform: "translateY(-50%)",
+              }}
+            />
+            <Input
+              placeholder={t("provider.myServices.searchPlaceholder")}
+              aria-label={t("provider.myServices.searchAria")}
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }}
+              style={{ paddingLeft: "31px" }}
+            />
+          </div>
+        </FilterBar>
 
         {loading ? (
           <Loading label={t("provider.myServices.loading")} />
@@ -515,7 +525,7 @@ export default function MyServices() {
                       key={headerKey}
                       style={{
                         padding: "9px 14px",
-                        fontSize: "10px",
+                        fontSize: "12px",
                         fontWeight: 700,
                         textTransform: "uppercase",
                         letterSpacing: "0.06em",
@@ -570,7 +580,7 @@ export default function MyServices() {
                             </div>
                             <div
                               style={{
-                                fontSize: "10.5px",
+                                fontSize: "12px",
                                 color: C.muted,
                                 maxWidth: "300px",
                                 whiteSpace: "nowrap",
@@ -584,7 +594,7 @@ export default function MyServices() {
                               service.rejectionReason && (
                                 <div
                                   style={{
-                                    fontSize: "10.5px",
+                                    fontSize: "12px",
                                     color: C.red,
                                     marginTop: "2px",
                                   }}
@@ -616,7 +626,7 @@ export default function MyServices() {
                         {service.priceLocked && (
                           <div
                             style={{
-                              fontSize: "10px",
+                              fontSize: "12px",
                               fontWeight: 500,
                               color: C.muted,
                               marginTop: "2px",
@@ -646,7 +656,7 @@ export default function MyServices() {
                           {service.rating
                             ? Number(service.rating).toFixed(1)
                             : "—"}
-                          <span style={{ color: C.muted, fontSize: "10.5px" }}>
+                          <span style={{ color: C.muted, fontSize: "12px" }}>
                             ({service.totalReviews || 0})
                           </span>
                         </span>
@@ -709,7 +719,7 @@ export default function MyServices() {
                       </div>
                       <div
                         style={{
-                          fontSize: "11px",
+                          fontSize: "12px",
                           color: C.muted,
                           marginTop: "2px",
                           display: "-webkit-box",
@@ -725,13 +735,13 @@ export default function MyServices() {
                         <span style={{ fontSize: "12px", fontWeight: 700 }}>
                           {price === null ? "—" : money(price)}
                         </span>
-                        <span style={{ display: "inline-flex", alignItems: "center", gap: "3px", fontSize: "11px", color: C.muted }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: "3px", fontSize: "12px", color: C.muted }}>
                           <Star size={11} color="rgb(var(--c-amber-600))" />
                           {service.rating ? Number(service.rating).toFixed(1) : "—"} ({service.totalReviews || 0})
                         </span>
                       </div>
                       {service.status === "rejected" && service.rejectionReason && (
-                        <div style={{ fontSize: "11px", color: C.red, marginTop: "5px" }}>
+                        <div style={{ fontSize: "12px", color: C.red, marginTop: "5px" }}>
                           {service.rejectionReason}
                         </div>
                       )}

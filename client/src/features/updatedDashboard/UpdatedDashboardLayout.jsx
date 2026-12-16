@@ -26,6 +26,7 @@ export default function UpdatedDashboardLayout() {
   const location = useLocation();
   const languageRef = useRef(language);
   const hydratedLanguageRef = useRef(false);
+  const menuButtonRef = useRef(null);
 
   useEffect(() => {
     languageRef.current = language;
@@ -70,7 +71,7 @@ export default function UpdatedDashboardLayout() {
     >
       <style>{`
  .ga-portal-hamburger { display: none !important; }
- .ga-portal-shell .ga-btn { min-height: 38px; }
+ .ga-portal-shell .ga-btn { min-height: 44px; }
  @media (max-width: 639px) {
  .ga-hide-sm { display: none !important; }
  }
@@ -94,6 +95,8 @@ export default function UpdatedDashboardLayout() {
         onLogOut={() => logOut(true)}
         profileTo="/dashboard/profile"
         helpTo="/dashboard/guide"
+        returnFocusRef={menuButtonRef}
+        mobileA11y
       />
 
       <a
@@ -111,6 +114,7 @@ export default function UpdatedDashboardLayout() {
         <UpdatedDashboardTopbar
           onToggleSidebar={toggleSidebar}
           sidebarOpen={sidebarOpen}
+          menuButtonRef={menuButtonRef}
         />
         <div
           className="ga-portal-content"

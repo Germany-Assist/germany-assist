@@ -1999,7 +1999,7 @@ export default async function seedDevAccounts() {
         source: "dev_seed",
         chips: [
           { label: "Order #ORD-8780" },
-          { label: "€150 in escrow" },
+          { label: "€150 protected" },
         ],
         channels: ["platform", "email", "whatsapp"],
         actions: [

@@ -66,8 +66,8 @@ async function handleOrderCanceled({
     "orderUpdates",
   );
 
-  const userMessage = `Order ${hashedOrderId} for "${serviceTitle}" was cancelled. ${refundMessage(method)} Reason: ${reason}`;
-  const providerMessage = `Order ${hashedOrderId} for "${serviceTitle}" was cancelled ${
+  const userMessage = `Order #${hashedOrderId} for "${serviceTitle}" was cancelled. ${refundMessage(method)} Reason: ${reason}`;
+  const providerMessage = `Order #${hashedOrderId} for "${serviceTitle}" was cancelled ${
     who === "provider" ? "by you" : who === "system" ? "automatically" : "after the client's request"
   }. Reason: ${reason}`;
 

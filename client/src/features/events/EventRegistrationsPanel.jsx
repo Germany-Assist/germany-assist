@@ -154,7 +154,7 @@ export default function EventRegistrationsPanel({
         >
           <Users size={15} aria-hidden="true" />
           {tr("title", "Registrations")}
-          <span style={{ fontSize: "11.5px", fontWeight: 500, color: "rgb(var(--ink-500))" }}>
+          <span style={{ fontSize: "12px", fontWeight: 500, color: "rgb(var(--ink-500))" }}>
             {meta.total || 0}
           </span>
         </h3>
@@ -275,7 +275,7 @@ export default function EventRegistrationsPanel({
                             disabled={workingId === row.id}
                             onClick={() => cancelRegistration(row.id)}
                             className="ga-btn ga-btn-danger"
-                            style={{ minHeight: "32px", padding: "4px 9px", fontSize: "11px" }}
+                            style={{ minHeight: "32px", padding: "4px 9px", fontSize: "12px" }}
                           >
                             {workingId === row.id
                               ? tr("cancelling", "Cancelling…")
@@ -286,7 +286,7 @@ export default function EventRegistrationsPanel({
                             disabled={workingId === row.id}
                             onClick={() => setConfirmId("")}
                             className="ga-btn ga-btn-secondary"
-                            style={{ minHeight: "32px", padding: "4px 9px", fontSize: "11px" }}
+                            style={{ minHeight: "32px", padding: "4px 9px", fontSize: "12px" }}
                           >
                             {tr("keep", "Keep")}
                           </button>
@@ -296,7 +296,7 @@ export default function EventRegistrationsPanel({
                           type="button"
                           onClick={() => setConfirmId(row.id)}
                           className="ga-btn ga-btn-ghost"
-                          style={{ minHeight: "32px", padding: "4px 9px", fontSize: "11px" }}
+                          style={{ minHeight: "32px", padding: "4px 9px", fontSize: "12px" }}
                         >
                           {tr("cancelRegistration", "Cancel registration")}
                         </button>

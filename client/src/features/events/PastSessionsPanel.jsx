@@ -113,7 +113,7 @@ export default function PastSessionsPanel() {
               "Past sessions from Germany Assist and your practice. Published recordings stay here.",
             )}
           </p>
-          <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-500">
+          <p className="mt-1 font-mono text-[12px] uppercase tracking-[0.08em] text-ink-500">
             {t("provider.eventLibrary.totalCount", "{count} session(s)", {
               count: meta.total || 0,
             })}
@@ -155,7 +155,7 @@ export default function PastSessionsPanel() {
         </div>
         <div className="flex flex-wrap gap-6">
           <div>
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-500">
+            <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-500">
               {t("provider.eventLibrary.filterStatusLabel", "Recording status")}
             </p>
             <div className="flex flex-wrap gap-2" role="group" aria-label={t("provider.eventLibrary.filterStatusLabel", "Recording status")}>
@@ -177,7 +177,7 @@ export default function PastSessionsPanel() {
             </div>
           </div>
           <div>
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-500">
+            <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-500">
               {t("provider.eventLibrary.filterHostLabel", "Host")}
             </p>
             <div className="flex flex-wrap gap-2" role="group" aria-label={t("provider.eventLibrary.filterHostLabel", "Host")}>

@@ -258,12 +258,23 @@ test("pending orders show countdown and actions; providers can cancel their own 
   await expect(
     page.getByRole("button", { name: /accept order/i }).filter({ visible: true }).first(),
   ).toBeVisible();
+  await page
+    .getByRole("button", { name: /more actions #ord_future/i })
+    .filter({ visible: true })
+    .first()
+    .click();
   await expect(
-    page.getByRole("button", { name: /^decline$/i }).filter({ visible: true }).first(),
+    page.getByRole("menuitem", { name: /^decline$/i }).filter({ visible: true }).first(),
   ).toBeVisible();
+  await page.keyboard.press("Escape");
 
   await page
-    .getByRole("button", { name: /^cancel order$/i })
+    .getByRole("button", { name: /more actions #ord_active/i })
+    .filter({ visible: true })
+    .first()
+    .click();
+  await page
+    .getByRole("menuitem", { name: /^cancel order$/i })
     .filter({ visible: true })
     .first()
     .click();
@@ -554,7 +565,7 @@ test("finance shows commission, net pending earnings and the order breakdown by 
   await expect(page.getByText(/disputed earnings/i).first()).toBeVisible();
   await expect(page.getByText(/total earnings/i).first()).toBeVisible();
   await expect(page.getByText(/other states/i).first()).toBeVisible();
-  await expect(page.getByText(/2 order\(s\)/i).first()).toBeVisible();
+  await expect(page.getByText(/orders: 2/i).first()).toBeVisible();
   await expect(page.getByText(/awaiting acceptance/i).first()).toBeVisible();
   await expect(page.getByText(/delivered — awaiting review/i).first()).toBeVisible();
   await expect(page.getByRole("link", { name: /completed$/i }).first()).toHaveAttribute(

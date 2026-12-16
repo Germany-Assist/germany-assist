@@ -21,11 +21,11 @@ const messages = {
   "provider.nav.help": "Hilfe",
   "provider.nav.notifications": "Benachrichtigungen",
   "provider.nav.disputes": "Streitfälle",
-  "provider.nav.eventLibrary": "Veranstaltungsarchiv",
+  "provider.nav.eventLibrary": "Veranstaltungsbibliothek",
   "provider.nav.profile": "Profil",
   "provider.nav.verificationCentre": "Verifizierungszentrum",
   "provider.nav.settings": "Einstellungen",
-  "provider.nav.guide": "Leitfaden",
+  "provider.nav.guide": "Dienstleister-Abläufe",
   "provider.nav.reportProblem": "Problem melden",
 
   "provider.topbar.orderDetails": "Bestelldetails",
@@ -124,15 +124,15 @@ const messages = {
     "Hier ist ein aktueller Überblick über deine Einnahmen, Bestellungen und Leistungen.",
   "provider.dashboard.addService": "Leistung hinzufügen",
   "provider.stat.pendingEarnings": "Ausstehende Einnahmen",
-  "provider.stat.inEscrowUntilDelivery": "Im Treuhandkonto bis zur Lieferung",
+  "provider.stat.inEscrowUntilDelivery": "Geschützt bis zur Lieferung",
   "provider.stat.thisMonth": "Diesen Monat",
-  "provider.stat.releasedToWallet": "In dein Guthaben freigegeben",
+  "provider.stat.releasedToWallet": "Auf dein verfügbares Guthaben freigegeben",
   "provider.stat.inProgress": "{count} in Bearbeitung",
   "provider.dashboard.actionNeeded": "Handlungsbedarf",
   "provider.dashboard.actionNeededHint":
     "Bestellungen, die zuerst deine Aufmerksamkeit brauchen",
   "provider.dashboard.actionNeededCount":
-    "{count} Bestellung(en) brauchen Aufmerksamkeit",
+    "Bestellungen mit Handlungsbedarf: {count}",
   "provider.dashboard.actionNeededTip":
     "Zeigt Bestellungen, die auf deine Annahme warten, aktive Bestellungen, die du noch liefern musst, und Bestellungen mit einem offenen Streitfall.",
   "provider.dashboard.actionNeededTipAria":
@@ -149,12 +149,12 @@ const messages = {
   "provider.dashboard.noServicesText":
     "Erstelle dein erstes Angebot, um Studierende zu gewinnen.",
   "provider.dashboard.ratingAria":
-    "Bewertung {rating} aus {count} Rezensionen",
+    "Bewertung {rating} · Bewertungen: {count}",
   "provider.dashboard.noPendingOrders":
     "Derzeit keine ausstehenden oder aktiven Bestellungen. Neue Bestellungen erscheinen hier.",
   "provider.dashboard.yourListings": "Deine Leistungen",
   "provider.dashboard.yourListingsHint": "Aktive und ausstehende Leistungen",
-  "provider.dashboard.ratedListings": "{count} bewertete Leistungen",
+  "provider.dashboard.ratedListings": "Bewertete Leistungen: {count}",
   "provider.dashboard.noListings": "Noch keine Leistungen",
   "provider.dashboard.eventsHint":
     "Kostenlose Live-Sitzungen des Germany-Assist-Teams",
@@ -313,7 +313,7 @@ const messages = {
     "Verfolge jede Bestellung von der Aufgabe bis zur Lieferung und Zahlungsfreigabe.",
   "provider.orders.count": "Bestellungen: {count}",
   "provider.orders.escrowHint":
-    "Die Suche wird an die Bestell-API gesendet. Die Treuhand schützt jede Zahlung, bis die Bestellung abgeschlossen ist.",
+    "Suche nach Kunde, Leistung oder Bestellnummer. Die Zahlung ist bis zur Bestätigung der Lieferung geschützt. Wird kein Streitfall eröffnet, wird sie nach der 14-tägigen Prüfungsfrist freigegeben.",
   "provider.orders.searchPlaceholder": "Kunde, Leistung oder Bestellung suchen…",
   "provider.orders.searchAria": "Bestellungen suchen",
   "provider.orders.loading": "Bestellungen werden geladen…",
@@ -321,7 +321,7 @@ const messages = {
   "provider.orders.emptySearch":
     "Keine Bestellungen passen zu dieser Suche. Versuche einen anderen Kunden, eine andere Leistung oder Bestellnummer.",
   "provider.orders.emptyText":
-    "Wenn ein Kunde eine Bestellung aufgibt, erscheint sie hier mit ihrem Treuhandstatus.",
+    "Wenn ein Kunde eine Bestellung aufgibt, erscheint sie hier mit ihrem Zahlungsschutzstatus.",
   "provider.orders.deliver": "Liefern",
   "provider.orders.deliverTitle": "Lieferung übermitteln",
   "provider.orders.deliverSubtitle":
@@ -351,11 +351,11 @@ const messages = {
   "provider.orderDetail.orderType": "Bestellart",
   "provider.orderDetail.lastUpdated": "Zuletzt aktualisiert",
   "provider.orderDetail.clientHint":
-    "Kontaktdaten, die von der Bestell-API zurückgegeben werden",
+    "Kontaktdaten des Kunden",
   "provider.orderDetail.messageClient": "Kunde anschreiben",
   "provider.orderDetail.deliverOrder": "Bestellung liefern",
-  "provider.orderDetail.escrowTitle": "Treuhand & Lieferung",
-  "provider.orderDetail.escrowText": "Die Zahlung bleibt im Treuhandbetrag, bis der Kunde die Lieferung bestätigt. Ohne Streitfall wird die Bestellung nach dem Prüfungsfenster automatisch freigegeben.",
+  "provider.orderDetail.escrowTitle": "Zahlungsschutz & Lieferung",
+  "provider.orderDetail.escrowText": "Die Zahlung ist bis zur Bestätigung der Lieferung geschützt. Wird kein Streitfall eröffnet, wird sie nach der 14-tägigen Prüfungsfrist freigegeben.",
   "provider.orderDetail.deliveryStatus": "Lieferstatus: {status}",
   "provider.orderDetail.disputeTitle": "Streitfall",
   "provider.orderDetail.reason": "Grund",
@@ -436,7 +436,7 @@ const messages = {
   "provider.workspace.metricRevenue": "Umsatz",
   "provider.workspace.metricRevenueHint": "Bruttowert der Anmeldungen",
   "provider.workspace.metricRating": "Bewertung",
-  "provider.workspace.metricRatingHint": "{count} Bewertungen",
+  "provider.workspace.metricRatingHint": "Bewertungen: {count}",
   "provider.workspace.participantsCount": "{count} angemeldet",
   "provider.workspace.participantsHint":
     "Alle, die dieser Leistung beigetreten sind. Schreibe ihnen oder öffne ihre Bestellung.",
@@ -475,7 +475,7 @@ const messages = {
   "provider.workspace.capacityAria": "{enrolled} von {capacity} Plätzen belegt",
   "provider.workspace.openTimeline": "Zeitplan öffnen",
   "provider.workspace.reviews": "Bewertungen",
-  "provider.workspace.reviewsHint": "{count} insgesamt",
+  "provider.workspace.reviewsHint": "Gesamt: {count}",
   "provider.workspace.noReviewsTitle": "Noch keine Bewertungen",
   "provider.workspace.noReviewsText":
     "Bewertungen erscheinen hier, sobald Kunden die Lieferung bestätigen.",
@@ -496,9 +496,9 @@ const messages = {
 
   // Finance
   "provider.finance.subtitle":
-    "Verwalte deine Einnahmen, fordere Auszahlungen an und verfolge jede Transaktion in deinem GA-Guthaben.",
+    "Verwalte deine Einnahmen, fordere Auszahlungen an und verfolge jede Transaktion an einem Ort.",
   "provider.finance.pendingEarningsTile": "Ausstehende Einnahmen (netto)",
-  "provider.finance.pendingNetHint": "Netto nach {percent} % Germany-Assist-Gebühr · im Treuhandkonto bis zum Abschluss",
+  "provider.finance.pendingNetHint": "Netto nach {percent} % Germany-Assist-Gebühr · geschützt bis zum Abschluss",
   "provider.finance.disputedEarnings": "Strittige Einnahmen",
   "provider.finance.disputedEarningsHint": "Bestellungen mit offenem oder geprüftem Streitfall",
   "provider.finance.totalEarnings": "Gesamteinnahmen",
@@ -509,7 +509,7 @@ const messages = {
   "provider.finance.breakdownHint": "Bestellzahlen und Beträge je Status. Einnahmen sind netto nach {percent} % Germany-Assist-Provision.",
   "provider.finance.commissionBadge": "Provision {percent} %",
   "provider.finance.commissionRow": "Plattformprovision",
-  "provider.finance.orderCount": "{count} Bestellung(en)",
+  "provider.finance.orderCount": "Bestellungen: {count}",
   "provider.finance.breakdownTableAria": "Bestellaufschlüsselung nach Status",
   "provider.finance.stateColumn": "Status",
   "provider.finance.ordersColumn": "Bestellungen",
@@ -528,14 +528,14 @@ const messages = {
     "hinzu, bevor du eine Auszahlung anforderst.",
   "provider.finance.availableHint":
     "Bereit zur Auszahlung · keine Gebühren",
-  "provider.finance.escrowHint": "Im Treuhandkonto bis zum Abschluss",
+  "provider.finance.escrowHint": "Geschützt bis zum Abschluss",
   "provider.finance.monthRevenue": "Umsatz diesen Monat",
   "provider.finance.activeServices": "Aktive Leistungen",
   "provider.finance.liveListings": "Aktive Angebote",
   "provider.finance.disputeWarning":
-    "Streitfälle in Prüfung: {count}. Treuhandgelder bleiben geschützt, bis die Lösung endgültig ist.",
-  "provider.finance.walletTitle": "Guthaben auf einen Blick",
-  "provider.finance.walletHint": "So fließt dein Geld durch die Treuhand",
+    "Bestellungen in Streitprüfung: {count}. Geschützte Zahlungen bleiben bis zur endgültigen Entscheidung zurückgehalten.",
+  "provider.finance.walletTitle": "Guthaben & Auszahlungen",
+  "provider.finance.walletHint": "Guthaben & Auszahlungen im Überblick",
   "provider.finance.rowEscrow": "Ausstehende Einnahmen (netto)",
   "provider.finance.rowAvailable": "Verfügbar zur Auszahlung",
   "provider.finance.rowProcessing": "Angefordert / in Bearbeitung",
@@ -543,7 +543,7 @@ const messages = {
   "provider.finance.scheduleTitle": "Auszahlungsplan",
   "provider.finance.minimum": "Mindestauszahlung 50 €",
   "provider.finance.scheduleEscrow":
-    "Gelder bleiben im Treuhandkonto, bis der Kunde die Lieferung freigibt (oder nach der 14-tägigen Prüfungsfrist, wenn kein Streitfall eröffnet wird).",
+    "Die Zahlung ist bis zur Bestätigung der Lieferung geschützt. Wird kein Streitfall eröffnet, wird sie nach der 14-tägigen Prüfungsfrist freigegeben.",
   "provider.finance.scheduleCsv":
     "Exportiere eine CSV für deine Steuerunterlagen oder drucke eine Quittung für einzelne Transaktionen aus der Liste unten.",
   "provider.finance.export": "Transaktionen exportieren (CSV)",
@@ -551,7 +551,7 @@ const messages = {
   "provider.finance.withdrawals": "Auszahlungen",
   "provider.finance.history": "Transaktionsverlauf",
   "provider.finance.historyHint":
-    "Netto-Beträge, die aus der Treuhand in dein Guthaben freigegeben wurden.",
+    "Netto-Beträge, die nach der Prüfungsfrist deinem verfügbaren Guthaben gutgeschrieben wurden.",
   "provider.finance.exportShort": "CSV exportieren",
   "provider.finance.noTransactions": "Noch keine Transaktionen",
   "provider.finance.noTransactionsText":
@@ -602,7 +602,7 @@ const messages = {
   "provider.finance.exported": "Transaktionen als CSV exportiert.",
   "provider.finance.popupBlocked":
     "Erlaube Pop-ups, um eine Quittung zu drucken.",
-  "provider.finance.loading": "Dein Guthaben wird geladen…",
+  "provider.finance.loading": "Guthaben und Auszahlungen werden geladen…",
   "provider.finance.receiptNumber": "Quittungsnummer",
   "provider.finance.netToProvider": "Netto für Dienstleister",
   "provider.finance.receiptTitle": "Germany-Assist-Quittung",
@@ -625,7 +625,7 @@ const messages = {
   "provider.disputes.orderLabel": "Bestellung:",
   "provider.disputes.clientLabel": "Kunde:",
   "provider.disputes.clientUnavailable":
-    "vom Streitfall-Endpunkt nicht preisgegeben",
+    "Noch nicht über den Streitfallservice verfügbar.",
   "provider.disputes.serviceLabel": "Leistung:",
   "provider.disputes.resolutionLabel": "Lösung:",
   "provider.disputes.yourResponse": "Deine Antwort:",
@@ -689,7 +689,7 @@ const messages = {
   "provider.myServices.verificationNotice": "Unternehmenskonten können Leistungen erstellen, nachdem die Identitätsprüfung genehmigt wurde. Freiberufler sind nicht betroffen.",
   "provider.myServices.priceLocked": "Preis nach Kauf gesperrt",
   "provider.verification.fileTooLargeNamed": "{name} ist größer als 5 MB.",
-  "provider.verification.selectedCount": "{count} Dokument(e) zum Hochladen bereit",
+  "provider.verification.selectedCount": "Dokumente zum Hochladen: {count}",
   "provider.events.info":
     "Plattform-Sitzungen werden von Germany Assist verwaltet. Mit „Deine Veranstaltung“ markierte Events kannst du selbst bearbeiten und verwalten.",
   "provider.events.openRegistration": "Offen für Anmeldungen",
@@ -767,7 +767,7 @@ const messages = {
   "provider.profile.oneLiveService": "Mindestens eine aktive Leistung",
   "provider.profile.trustTitle": "Vertrauen & Sicherheit",
   "provider.profile.trustEscrow":
-    "Treuhandgeschützte Zahlungen und ein 14-tägiges Kundenprüfungsfenster bei jeder Bestellung.",
+    "Geschützte Zahlungen und ein 14-tägiges Kundenprüfungsfenster bei jeder Bestellung.",
   "provider.profile.trustContact":
     "Halte deine Kontaktdaten aktuell, damit Kunden die richtige Person erreichen.",
   "provider.profile.servicesTitle": "Deine Leistungen",
@@ -788,7 +788,7 @@ const messages = {
 
   // Verification
   "provider.verification.subtitle":
-    "Die untenstehenden Dokumente und Status stammen direkt aus deinen Verifizierungsanfragen. Nichts ist simuliert.",
+    "Die Dokumente und Status unten stammen aus deinen Verifizierungsanfragen und manuellen Prüfungen.",
   "provider.verification.requested": "Neues Dokument angefordert",
   "provider.verification.typeIdentity": "Identitätsverifizierung",
   "provider.verification.typeCategory": "Kategorieverifizierung",
@@ -880,7 +880,7 @@ const messages = {
   "provider.settings.updatePassword": "Passwort aktualisieren",
   "provider.settings.sessionsTitle": "Aktive Sitzungen",
   "provider.settings.sessionsHint":
-    "Die Sitzungsverwaltung wird von der Dienstleister-API noch nicht bereitgestellt.",
+    "Aktive Sitzungen sind hier noch nicht verfügbar.",
   "provider.settings.sessionsBody":
     "Sitzungsverwaltung folgt in Kürze. Wir zeigen hier keine erfundenen Geräte oder Standorte an. Um dich überall abzumelden, ändere dein Passwort.",
   "provider.settings.payoutTitle": "Auszahlungsdaten",
@@ -1001,11 +1001,11 @@ const messages = {
     "Die Startseite macht aus Bestellungen, Leistungen und Guthaben die nächste Aufgabe.",
   "provider.docs.dashboard.s1Title": "Lies Handlungsbedarf.",
   "provider.docs.dashboard.s1Text":
-    "Ausstehende Annahmen, aktive Bestellungen und offene Streitfälle stehen zuerst. Wähle eine Zeile, um die Bestellung oder den Streitfall zu öffnen.",
+    "Anzunehmende Bestellungen, aktive Bestellungen und offene Streitfälle stehen zuerst. Öffne eine Bestellzeile oder folge dem Streitlink, um Fälle in Prüfung anzusehen.",
   "provider.docs.dashboard.s2Title": "Prüfe die Übersichtskarten.",
-  "provider.docs.dashboard.s2Text": "Inhaber und Teammitglieder mit Finanzzugriff sehen Guthaben, Treuhandbeträge und Monatsumsatz. Mitglieder ohne Finanzzugriff sehen stattdessen aktive Bestellungen, anzunehmende Bestellungen und Leistungszahlen.",
-  "provider.docs.dashboard.s3Title": "Nutze eine Schnellaktion.",
-  "provider.docs.dashboard.s3Text": "Füge eine Leistung hinzu, stöbere in Events, lade ein Teammitglied ein oder öffne Finanzen über die Schnellaktionen deiner Rolle, statt die Seitenleiste zu durchsuchen.",
+  "provider.docs.dashboard.s2Text": "Inhaber und Teammitglieder mit Finanzzugriff sehen verfügbares Guthaben, geschützte Zahlungen und Monatsumsatz. Mitglieder ohne Finanzzugriff sehen stattdessen aktive Bestellungen, anzunehmende Bestellungen und Leistungszahlen.",
+  "provider.docs.dashboard.s3Title": "Nutze die Aktionen der Seite.",
+  "provider.docs.dashboard.s3Text": "Füge eine Leistung über die Kopfzeile des Dashboards hinzu, öffne Leistungen und Events über ihre Bereiche oder öffne Finanzen in der Seitenleiste, wenn deine Rolle Finanzzugriff hat.",
   "provider.docs.dashboard.note":
     "Das Badge im Verifizierungszentrum erscheint, wenn ein Dokument oder eine Kategorie Aufmerksamkeit braucht.",
 
@@ -1020,7 +1020,7 @@ const messages = {
     "Du kannst eine Kategorieanfrage einreichen, bevor deine Identität genehmigt ist – beides kann zusammen gesendet werden. Wähle für die Kategorie den Nachweis, den du einreichst. Eine Prüfperson genehmigt zuerst deine Identitätsanfrage, daher wartet die Kategorie in der Prüfung. Jede Kategorieanfrage ist eine Hauptkategorie; eine Nebenkategorie gibt es nicht.",
   "provider.docs.verification.s3Title": "Einreichen und verfolgen.",
   "provider.docs.verification.s3Text":
-    "Reiche zur Prüfung ein. Während eine Anfrage in Prüfung oder bestätigt ist, kann sie nicht erneut gesendet werden; nach einer Ablehnung füllt Erneut einreichen einen neuen Antrag für genau diesen Nachweis vor, und bei einer Änderungsbitte aktualisiert Ersatz hochladen genau diesen Nachweis-Antrag. Jeder Nachweis erscheint mit eigenem Status, Dokumenten und Prüfnotiz. Frühere Anträge für denselben Nachweis bleiben im Bereich Frühere Anträge verfügbar.",
+    "Reiche zur Prüfung ein. Solange ein Antrag läuft oder genehmigt ist, kann er nicht erneut eingereicht werden; nach einer Ablehnung füllt Erneut einreichen einen neuen Antrag für genau diesen Nachweis vor, und bei einer Nachforderung aktualisiert Ersatz hochladen diesen Nachweis. Bei genehmigter Verifizierung erscheint eine Genehmigungsübersicht statt eines aktiven Formulars. Jeder Nachweis zeigt Status, Dokumente und Prüfernotiz; frühere Anträge bleiben im Abschnitt Frühere Anträge.",
   "provider.docs.verification.note":
     "Badges werden automatisch vergeben, wenn der passende Nachweis freigegeben ist; du kannst kein Badge separat beantragen.",
 
@@ -1050,12 +1050,12 @@ const messages = {
     "Bei jeder Bestellung liegen zwei Entscheidungen bei dir: annehmen und dann liefern.",
   "provider.docs.orders.s1Title": "Annehmen oder ablehnen.",
   "provider.docs.orders.s1Text":
-    "Neue Bestellungen stehen unter Ausstehend mit einem Annahme-Countdown. Bestellung annehmen startet die Arbeit; Ablehnen verlangt einen Grund und erstattet den Kunden. Nach Ablauf der Frist sind Annehmen und Ablehnen nicht mehr verfügbar, und der Server lehnt verspätete Antworten ab. Die Liefer- und Annahmefrist wird in jeder Bestellansicht inklusive Chat angezeigt, und 24 Stunden vor jeder Frist erhältst du eine E-Mail und einen Hinweis im Benachrichtigungszentrum.",
+    "Neue Bestellungen stehen unter Ausstehend mit einem Annahme-Countdown. Auftrag annehmen startet die Arbeit. Ablehnen findest du im Menü Weitere Aktionen der Zeile, braucht einen Grund und gibt die Zahlung an den Kunden zurück. Nach Ablauf der Frist sind Annehmen und Ablehnen nicht mehr verfügbar; der Server weist späte Antworten ab. Fristen und Countdowns bleiben in jeder Bestellansicht sichtbar, auch im Chat, und E-Mails oder Hinweise im Benachrichtigungszentrum kommen 24 Stunden vor beiden Fristen.",
   "provider.docs.orders.s2Title": "Mit Kontext liefern.",
   "provider.docs.orders.s2Text":
     "Wähle bei einer aktiven Bestellung Liefern, ergänze eine Liefernotiz und bestätige. Die Notiz wird im Bestellchat gepostet.",
   "provider.docs.orders.s3Title": "Stornierung bearbeiten.",
-  "provider.docs.orders.s3Text": "Wenn der Kunde eine Stornierung anfragt, kannst du mit einer optionalen Notiz zustimmen und erstatten oder die Bestellung behalten. Bei einer aktiven Bestellung kannst du sie auch selbst über Bestellung stornieren, aber ein Grund ist erforderlich und wird dem Kunden angezeigt. Solange ein Streitfall offen ist, ist die Stornierung gesperrt; nach erfolgreicher Stornierung wird der Kunde benachrichtigt und erstattet und die Bestellung geschlossen.",
+  "provider.docs.orders.s3Text": "Wenn der Kunde storniert, stimme der Stornierung im Menü Weitere Aktionen zu oder behalte die Bestellung mit optionaler Notiz. Bei einer aktiven Bestellung kannst du sie auch über Weitere Aktionen selbst stornieren; ein Grund ist erforderlich und wird mit dem Kunden geteilt. Bei einem offenen Streitfall ist Stornieren gesperrt; nach Erfolg wird der Kunde benachrichtigt, die Zahlung zurückgegeben und die Bestellung geschlossen.",
   "provider.docs.orders.s4Title": "Abgeschlossene Bestellungen verfolgen.",
   "provider.docs.orders.s4Text":
     "Eine abgeschlossene Bestellung behält Titel und Status Abgeschlossen in dieser Liste. Die Bestätigung des Kunden gibt die Netto-Auszahlung frei, die in Finanzen erscheint.",
@@ -1094,18 +1094,18 @@ const messages = {
   "provider.docs.disputes.note": "Nur Kunden können einen Streitfall öffnen; Anbieter können mit Nachweisen antworten. Ein Anbieter kann eine Bestellung nicht stornieren, solange ein Streitfall offen ist, und für die Stornierung einer aktiven Bestellung ist ein Grund erforderlich.",
   "provider.docs.finance.title": "Bezahlt werden und auszahlen",
   "provider.docs.finance.summary":
-    "Die Treuhand gibt Guthaben frei, und Auszahlungen starten hier.",
+    "Freigegebene Zahlungen gelangen in dein verfügbares Guthaben, und Auszahlungen starten hier.",
   "provider.docs.finance.s1Title": "Richte das Auszahlungskonto ein.",
   "provider.docs.finance.s1Text":
     "Trage Kontoinhaber, Bankname und IBAN vor der ersten Auszahlung unter Einstellungen → Zahlung & Abrechnung ein.",
   "provider.docs.finance.s2Title": "Beantrage eine Auszahlung.",
   "provider.docs.finance.s2Text":
-    "Wähle Geld auszahlen, gib einen Betrag bis zu deinem verfügbaren Guthaben ein und bestätige. Minimum 50 €, ohne Gebühr. Jede Auszahlung zeigt ihre Referenz und nach Bearbeitung durch einen Admin auch die Auszahlungsreferenz und eine Admin-Notiz – auf Desktop und Mobil.",
+    "Wähle Geld abheben, gib einen Betrag bis zu deinem verfügbaren Guthaben ein und bestätige. Der Mindestbetrag ist 50 € und es fallen keine Gebühren an. Ist die Schaltfläche deaktiviert, erklärt der Text daneben den Grund und verlinkt die Auszahlungsregeln. Jede Auszahlung zeigt ihre Referenz, nach Bearbeitung durch einen Admin auch Auszahlungsreferenz und Admin-Notiz auf Desktop und Mobil.",
   "provider.docs.finance.s3Title": "Behalte den Nachweis.",
   "provider.docs.finance.s3Text":
-    "Transaktionen lassen sich nach Status und Zeitraum (Von/Bis) filtern; eine Filteränderung springt auf Seite 1, Filter zurücksetzen leert die Auswahl. Transaktionen zeigen Brutto- und Nettobeträge, mit Seitensteuerung für längere Verläufe. Drucke eine Quittung pro Zeile oder exportiere die gefilterten Transaktionen als CSV.",
+    "Transaktionen lassen sich über der Verlaufstabelle nach Status und Von-/Bis-Datum filtern; ein Filterwechsel springt auf Seite 1 und Filter löschen setzt die Ansicht zurück. Transaktionen zeigen Brutto- und Nettobeträge mit Seitensteuerung für längere Verläufe. Auf kleinen Bildschirmen wird die Aufschlüsselung Bestellungen nach Status zu gestapelten Zeilen. Drucke eine Quittung pro Zeile oder exportiere die gefilterten Transaktionen als CSV.",
   "provider.docs.finance.note":
-    "Guthabenübersicht, Transaktionen, Auszahlungen und Auszahlungseinstellungen laden unabhängig: Fällt ein Bereich aus, bleiben die anderen nutzbar und der fehlerhafte Bereich zeigt seine Meldung mit Wiederholen. Eine Auszahlung lässt sich stornieren, solange ihr Status Angefordert ist; vor dem Stornieren wird eine Bestätigung abgefragt.",
+    "Die Guthabenübersicht, Transaktionen, Auszahlungen und Auszahlungseinstellungen laden unabhängig: Fällt ein Bereich aus, bleiben die anderen nutzbar und der fehlerhafte Bereich zeigt seine Meldung mit Wiederholen. Eine Auszahlung lässt sich stornieren, solange ihr Status Angefordert ist; vor dem Stornieren wird eine Bestätigung abgefragt.",
 
   "provider.docs.profile.title": "Vervollständige dein Profil",
   "provider.docs.profile.summary":
@@ -1116,7 +1116,7 @@ const messages = {
   "provider.docs.profile.s2Text": "Füge geschäftliche E-Mail und Telefon hinzu und vervollständige die privaten rechtlichen Angaben: eingetragener Firmenname, Registernummer, USt-IdNr. und eingetragene Adresse. Geschäftliche E-Mail und Telefon sind privat und nicht im öffentlichen Profil sichtbar. Die geschäftliche E-Mail ist unabhängig von deiner Anmelde-E-Mail; nur das Inhaberkonto kann Änderungen speichern.",
   "provider.docs.profile.s3Title": "Vorschau, Teilen und Einrichtung prüfen.",
   "provider.docs.profile.s3Text": "Nutze Öffentliches Profil ansehen, Profil teilen oder Link kopieren, um deine öffentliche Seite zu prüfen und zu teilen. Profil einrichten zeigt einen Fortschritt mit 5 Teilen und Links zu fehlenden Angaben. Teamvertretungen sehen dasselbe Profil mit einem Hinweis auf Nur-Lesen und ohne Bearbeiten-Aktion.",
-  "provider.docs.profile.note": "Private rechtliche Angaben werden nie über den öffentlichen Dienstleister-Endpunkt geliefert. Die Zeitzone wird mit Einstellungen → Sprache & Region geteilt; Speichern auf einer Seite aktualisiert beide. Anmelde-E-Mail, Passwort, Zwei-Faktor-Authentifizierung und Benachrichtigungen werden in den Einstellungen verwaltet, nicht im Profil. Der Leistungen-Tab wurde entfernt — verwalte Angebote unter Meine Leistungen.",
+  "provider.docs.profile.note": "Private rechtliche Angaben werden nie in deinem öffentlichen Profil angezeigt. Die Zeitzone wird mit Einstellungen → Sprache & Region geteilt; Speichern auf einer Seite aktualisiert beide. Anmelde-E-Mail, Passwort, Zwei-Faktor-Authentifizierung und Benachrichtigungen werden in den Einstellungen verwaltet, nicht im Profil. Der Leistungen-Tab wurde entfernt — verwalte Angebote unter Meine Leistungen.",
 
   "provider.docs.settings.title": "Konto sichern und einrichten",
   "provider.docs.settings.summary":
@@ -1250,7 +1250,7 @@ const messages = {
   "provider.orders.cancellationBannerTitle":
     "Der Kunde möchte diese Bestellung stornieren",
   "provider.orders.cancellationBannerBody":
-    "Stimme der Stornierung zu, um das Treuhandgeld zu erstatten und die Bestellung zu schließen. Wenn du bereits arbeitest, schreibe zuerst dem Kunden.",
+    "Stimme der Stornierung zu, um die Zahlung des Kunden zurückzugeben und die Bestellung zu schließen. Wenn du bereits arbeitest, schreibe zuerst dem Kunden.",
   "provider.orders.clientReason": "Grund des Kunden: {reason}",
   "provider.orders.agreeCancel": "Stornierung zustimmen",
   "provider.orders.agreeCancelRefund": "Zustimmen und erstatten",
@@ -1259,7 +1259,7 @@ const messages = {
   "provider.orders.declineSubtitle":
     "Der Kunde wird vollständig erstattet. Sag ihm, was gefehlt hat, damit er die Anfrage anpassen kann.",
   "provider.orders.declineIntro":
-    "Wenn du {service} für {client} ablehnst, wird die Bestellung geschlossen und das Treuhandgeld an den Kunden zurückgegeben.",
+    "Wenn du {service} für {client} ablehnst, wird die Bestellung geschlossen und die Zahlung an den Kunden zurückgegeben.",
   "provider.orders.declineReasonLabel": "Grund",
   "provider.orders.declineReasonHint": "Pflichtfeld. Wird dem Kunden angezeigt.",
   "provider.orders.declineReasonPlaceholder":
@@ -1269,7 +1269,7 @@ const messages = {
   "provider.orders.declineConfirm": "Ablehnen und erstatten",
   "provider.orders.cancelTitle": "Der Stornierung zustimmen?",
   "provider.orders.cancelSubtitle":
-    "Der Kunde möchte stornieren. Bestätigen erstattet das Treuhandgeld und schließt die Bestellung.",
+    "Der Kunde möchte stornieren. Bestätigen gibt die Zahlung an den Kunden zurück und schließt die Bestellung.",
   "provider.orders.cancelIntro":
     "{client} möchte {service} stornieren. Du kannst eine kurze Notiz hinzufügen.",
   "provider.orders.cancelNoteLabel": "Notiz (optional)",
@@ -1399,7 +1399,7 @@ const messages = {
   "provider.messages.backToList": "Zurück zu den Unterhaltungen",
   "provider.serviceEditor.loadErrorTitle": "Diese Leistung konnte nicht geladen werden",
   "provider.settings.loadErrorTitle": "Einstellungen konnten nicht geladen werden",
-  "provider.finance.exportedCount": "{count} Transaktion(en) als CSV exportiert.",
+  "provider.finance.exportedCount": "Exportierte Transaktionen als CSV: {count}",
   "provider.timeline.archive": "Archivieren",
   "provider.timeline.archiveTitle": "Diese Timeline archivieren?",
   "provider.timeline.archiveSubtitle": "Archivierte Timelines wandern zu Vergangen und nehmen keine neuen Anmeldungen mehr an.",
@@ -1489,18 +1489,18 @@ const messages = {
     "Dein Benachrichtigungsfeed bündelt Bestell-, Streitfall-, Finanz-, Verifizierungs- und Plattformhinweise an einem Ort.",
   "provider.docs.notifications.s1Title": "Ungelesene Hinweise lesen.",
   "provider.docs.notifications.s1Text":
-    "Benachrichtigungen öffnet standardmäßig Ungelesen. Mit den Kategorie-Chips oder Filtern kombinierst du Lesestatus, Kategorie und Zeitraum. Der Kopf zeigt die aktuelle Anzahl ungelesener Hinweise.",
+    "Benachrichtigungen öffnet bei Ungelesen. Nutze die Registerkarten Ungelesen, Alle und Gelesen mit Kategorie- und Zeitraum-Auswahl in einer Filterleiste, um den Feed einzugrenzen.",
   "provider.docs.notifications.s2Title": "Den zugehörigen Eintrag öffnen.",
   "provider.docs.notifications.s2Text":
     "Wähle eine Benachrichtigung, um sie als gelesen zu markieren und zu ihrer Bestellung, ihrem Service, Streitfall, ihrer Nachricht, Finanz- oder Verifizierungsseite zu springen. Klappe Details auf, wenn ein Hinweis weitere Felder enthält.",
   "provider.docs.notifications.s3Title": "Lesestatus steuern.",
   "provider.docs.notifications.s3Text":
-    "Mit der Brief-Schaltfläche auf einer Karte wechselt ein Hinweis zwischen gelesen und ungelesen; Alle als gelesen markieren leert alle ungelesenen Hinweise.",
+    "Mit dem Brief-Symbol auf einer Karte wechselst du eine Benachrichtigung zwischen gelesen und ungelesen. Alle als gelesen markiert alle ungelesenen Hinweise; danach stellt Rückgängig die gerade markierten Hinweise kurzzeitig wieder her.",
   "provider.docs.notifications.s4Title": "Wähle, welche Hinweise du erhältst.",
   "provider.docs.notifications.s4Text":
-    "Einstellungen öffnet dieselben sechs Schalter wie die Einstellungsseite: Streitfälle, Bestellungen, Auszahlungen, Verifizierung, Kundennachrichten und Badge-Updates. Schaltest du einen Typ aus, entstehen keine neuen Hinweise dieses Typs; bestehende bleiben.",
+    "Einstellungen öffnet einen Dialog mit denselben sechs Schaltern wie in den Einstellungen: Streitfälle, Bestellungen, Auszahlungen, Verifizierung, Kundennachrichten und Badge-Updates. Eine deaktivierte Art stoppt neue Hinweise dieser Art; vorhandene bleiben.",
   "provider.docs.notifications.note":
-    "Das Badge in Sidebar und Topbar zählt ungelesene Hinweise; das Öffnen einer Benachrichtigung markiert sie als gelesen.",
+    "Das Abzeichen an der Glocke in der Kopfzeile zählt ungelesene Hinweise; das Öffnen einer Benachrichtigung markiert sie als gelesen.",
 
   "provider.docs.serviceConsole.title": "Den Service-Arbeitsbereich nutzen",
   "provider.docs.serviceConsole.summary":
@@ -1569,7 +1569,7 @@ const messages = {
 
   "provider.docs.settings.s4Title": "Dein Passwort ändern.",
   "provider.docs.settings.s4Text":
-    "Gib unter Konto & Sicherheit dein aktuelles Passwort ein, wähle ein neues Passwort mit mindestens 8 Zeichen inklusive Groß- und Kleinbuchstaben, Zahl und Sonderzeichen und bestätige es.",
+    "Gib unter Konto & Sicherheit dein aktuelles Passwort ein, wähle ein neues mit mindestens 8 Zeichen inklusive Groß- und Kleinbuchstaben, Zahl und Sonderzeichen und bestätige es. Validierungsfehler erscheinen direkt am Feld, bleiben bis zur Korrektur sichtbar und der Fokus springt zum ersten ungültigen Feld.",
   "provider.docs.settings.s5Title": "Ein Problem aus den Einstellungen melden.",
   "provider.docs.settings.s5Text":
     "Der Abschnitt Problem melden öffnet dasselbe Support-Formular wie der Sidebar-Link und hängt die aktuelle Seitenadresse an den Bericht an.",
@@ -1583,7 +1583,7 @@ const messages = {
   "provider.orders.cancelOrder": "Auftrag stornieren",
   "provider.orders.cancelOwnTitle": "Diesen Auftrag stornieren?",
   "provider.orders.cancelOwnSubtitle": "Der Kunde erhält eine vollständige Rückerstattung. Erkläre den Grund mit einer Notiz für die Akten.",
-  "provider.orders.cancelOwnIntro": "Mit dem Stornieren von {service} für {client} wird der Auftrag geschlossen und das Treuhandgeld an den Kunden zurückgegeben.",
+  "provider.orders.cancelOwnIntro": "Mit dem Stornieren von {service} für {client} wird der Auftrag geschlossen und die Zahlung an den Kunden zurückgegeben.",
   "provider.orders.cancelOwnConfirm": "Auftrag stornieren und erstatten",
   "provider.finance.filterAria": "Transaktionen filtern",
   "provider.finance.filterStatus": "Status",
@@ -1616,11 +1616,11 @@ const messages = {
   "provider.settings.loginEmailHint": "Mit dieser E-Mail meldest du dich an. Sie wird von deinem Konto verwaltet und kann hier nicht bearbeitet werden; deine öffentliche geschäftliche E-Mail bearbeitest du auf der Profilseite.",
   "provider.settings.timezoneHint": "Wird für Zeitpläne und Fristen verwendet. Profil und Einstellungen nutzen diese gespeicherte Zeitzone gemeinsam.",
   "provider.docs.events.s4Title": "Lies deine Veranstaltungszahlen.",
-  "provider.docs.events.s4Text": "Die Seite Veranstaltungen trennt Deine Veranstaltungen von Plattform-Veranstaltungen und zeigt Zahlen für den gewählten Bereich. Öffne Details für Zeitplan, Anmeldungen, Kommentare und Aufzeichnungsaktionen.",
+  "provider.docs.events.s4Text": "Die Events-Seite trennt Deine Events und Plattform-Events in einer kompakten Leiste. Es werden nur Werte ungleich null angezeigt. Öffne Details für Zeitplan, Anmeldungen, Kommentare und Aufnahmeaktionen.",
 
   // Portal core improvements
   "provider.verification.statusCount": "{status}: {count}",
-  "provider.verification.credentialsOnRecord": "{count} Nachweis(e) aus {requests} Antrag/Anträgen",
+  "provider.verification.credentialsOnRecord": "Nachweise hinterlegt: {count} ({requests} Anträge)",
   "provider.verification.earlierRequests": "Frühere Anträge ({count})",
   "provider.verification.replaceThis": "Ersatz hochladen",
   "provider.verification.resubmitThis": "Erneut einreichen",
@@ -1683,7 +1683,7 @@ const messages = {
   "provider.team.operationsText": "Teammitglieder verwalten Leistungen, Zeitpläne, Nachrichten, Bestellungen und Streitfälle. Finanzen und Inhaber-Einstellungen sehen sie nicht.",
   "provider.team.financeTitle": "Finanzzugriff (optional)",
   "provider.team.financeText": "Guthaben, Transaktionen und Auszahlungsverlauf ansehen. Auszahlungsdaten, Auszahlungen und Zwei-Faktor-Authentifizierung bleiben beim Inhaber.",
-  "provider.team.statsMembers": "{count} Teammitglied(er)",
+  "provider.team.statsMembers": "Teammitglieder: {count}",
   "provider.team.statsPending": "{count} ausstehend",
   "provider.team.ownerBadge": "Inhaber",
   "provider.team.fullAccessBadge": "Vollzugriff",
@@ -1764,7 +1764,7 @@ const messages = {
   "provider.events.recordingOptionalHint": "Optional · füge den Aufzeichnungslink nach der Sitzung hinzu.",
   "provider.events.endLabel": "Endzeit",
   "provider.eventLibrary.title": "Vergangene Sitzungen",
-  "provider.eventLibrary.totalCount": "{count} Sitzung(en)",
+  "provider.eventLibrary.totalCount": "Sitzungen: {count}",
   "provider.eventLibrary.searchLabel": "Vergangene Sitzungen suchen",
   "provider.eventLibrary.searchPlaceholder": "Nach Titel oder Thema suchen",
   "provider.eventLibrary.filterStatusLabel": "Aufzeichnungsstatus",
@@ -1850,6 +1850,37 @@ const messages = {
   "provider.orders.disputeBlocksCancel": "Für diese Bestellung gibt es einen offenen Streitfall. Warte auf die Entscheidung, bevor du stornierst.",
   "provider.orders.cancelReasonLabel": "Grund (erforderlich)",
   "provider.orders.cancelReasonHint": "Wird dem Kunden angezeigt und an der Bestellung gespeichert.",
+  "provider.finance.withdrawReason": "Mindestauszahlung 50 \u20ac \u2014 noch {remaining}",
+  "provider.finance.withdrawReasonNoBalance": "Noch kein verf\u00fcgbares Guthaben zur Auszahlung.",
+  "provider.finance.withdrawReasonPayout": "F\u00fcge zuerst unter Einstellungen \u2192 Zahlung & Abrechnung ein Auszahlungskonto hinzu.",
+  "provider.finance.withdrawReasonLoading": "Auszahlungsdaten werden geladen\u2026",
+  "provider.finance.withdrawReasonSummaryError": "Das verf\u00fcgbare Guthaben konnte nicht geladen werden.",
+  "provider.finance.withdrawReasonSettingsError": "Die Auszahlungseinstellungen konnten nicht geladen werden.",
+  "provider.finance.withdrawGuide": "Auszahlungsregeln",
+  "provider.orders.moreActions": "Weitere Aktionen",
+  "provider.orders.sortLabel": "Bestellungen sortieren",
+  "provider.orders.sortNewest": "Neueste zuerst",
+  "provider.orders.sortOldest": "\u00c4lteste zuerst",
+  "provider.orders.sortAmountHigh": "Betrag: absteigend",
+  "provider.orders.sortAmountLow": "Betrag: aufsteigend",
+  "provider.orders.sortStatus": "Status",
+  "provider.notifications.markAllDone": "Benachrichtigungen als gelesen markiert.",
+  "provider.notifications.allReadUndone": "Ungelesene Benachrichtigungen wiederhergestellt.",
+  "provider.notifications.markAllUndo": "R\u00fcckg\u00e4ngig",
+  "provider.events.filterAria": "Events filtern",
+  "provider.settings.passwordCurrentRequired": "Gib dein aktuelles Passwort ein.",
+  "provider.settings.passwordNewRequired": "Gib ein neues Passwort ein.",
+  "provider.settings.passwordRequirements": "Verwende mindestens 8 Zeichen mit Gro\u00df- und Kleinbuchstaben, einer Zahl und einem Sonderzeichen.",
+  "provider.verification.approvedSummary": "Diese Verifizierung ist genehmigt und hinterlegt. Es gibt nichts erneut einzureichen.",
+  "provider.verification.noFurtherTypes": "Alle verf\u00fcgbaren Verifizierungsarten sind genehmigt oder in Pr\u00fcfung.",
+  "provider.verification.uploadCta": "PDF-, JPG- oder PNG-Dateien ausw\u00e4hlen",
+  "provider.verification.uploadDropHint": "Bis zu 10 Dateien \u00b7 max. 5 MB pro Datei",
+  "provider.verification.submitAnother": "Weiteres Dokument einreichen",
+  "provider.verification.nextStep": "Sieh dir unten deine Anfragen an.",
+  "provider.verification.requestTitle": "Verifizierungsstatus",
+  "provider.orders.filterAria": "Bestellungen filtern",
+  "provider.myServices.filterAria": "Leistungen filtern",
+  "provider.workspace.filterAria": "Teilnehmende filtern",
 };
 
 export default messages;

@@ -212,13 +212,13 @@ const SessionCalendar = ({
         </span>
         <span
           role="status"
-          className="rounded-full border border-paper-line bg-white px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.06em] text-ink-600"
+          className="rounded-full border border-paper-line bg-white px-2.5 py-1 font-mono text-[12px] uppercase tracking-[0.06em] text-ink-600"
         >
           {scheduleSummaryLabel(summary, t)}
         </span>
       </div>
 
-      <p className="mt-1 text-[11.5px] leading-relaxed text-ink-500">
+      <p className="mt-1 text-[12px] leading-relaxed text-ink-500">
         {t("service.schedule.hint")}
       </p>
 
@@ -234,7 +234,7 @@ const SessionCalendar = ({
           </button>
           <p
             aria-live="polite"
-            className="m-0 font-mono text-[10.5px] uppercase tracking-[0.1em] text-ink-700"
+            className="m-0 font-mono text-[12px] uppercase tracking-[0.1em] text-ink-700"
           >
             {formatMonthLabel(month, language)}
           </p>
@@ -259,7 +259,7 @@ const SessionCalendar = ({
             <span
               key={`${label}-${index}`}
               aria-hidden="true"
-              className="py-1 text-center font-mono text-[9px] uppercase tracking-[0.04em] text-ink-400"
+              className="py-1 text-center font-mono text-[12px] uppercase tracking-[0.04em] text-ink-400"
             >
               {label}
             </span>
@@ -319,20 +319,20 @@ const SessionCalendar = ({
               <Repeat size={13} strokeWidth={1.5} aria-hidden="true" />
               {t("service.schedule.bulkTitle")}
             </p>
-            <span className="font-mono text-[9.5px] uppercase tracking-[0.06em] text-ink-500">
+            <span className="font-mono text-[12px] uppercase tracking-[0.06em] text-ink-500">
               {t("service.schedule.sessionMany", {
                 count: normalized.length,
               })}
             </span>
           </div>
-          <p className="mt-1 text-[11px] leading-relaxed text-ink-500">
+          <p className="mt-1 text-[12px] leading-relaxed text-ink-500">
             {t("service.schedule.bulkHint")}
           </p>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             <div>
               <label
                 htmlFor={`${idPrefix}-bulk-start`}
-                className="mb-1 block font-mono text-[9px] uppercase tracking-[0.06em] text-ink-500"
+                className="mb-1 block font-mono text-[12px] uppercase tracking-[0.06em] text-ink-500"
               >
                 {t("service.schedule.startTime")}
               </label>
@@ -351,7 +351,7 @@ const SessionCalendar = ({
             <div>
               <label
                 htmlFor={`${idPrefix}-bulk-end`}
-                className="mb-1 block font-mono text-[9px] uppercase tracking-[0.06em] text-ink-500"
+                className="mb-1 block font-mono text-[12px] uppercase tracking-[0.06em] text-ink-500"
               >
                 {t("service.schedule.endTime")}
               </label>
@@ -380,11 +380,11 @@ const SessionCalendar = ({
             </button>
           </div>
           {bulkStatus ? (
-            <p role="status" className="mt-1.5 text-[11px] text-brand-800">
+            <p role="status" className="mt-1.5 text-[12px] text-brand-800">
               {bulkStatus}
             </p>
           ) : !bulkValid ? (
-            <p role="alert" className="mt-1.5 text-[11px] text-red-600">
+            <p role="alert" className="mt-1.5 text-[12px] text-red-600">
               {t("service.schedule.invalidTime")}
             </p>
           ) : null}
@@ -407,7 +407,7 @@ const SessionCalendar = ({
                 })}
           </p>
           {selectedSession && (
-            <span className="font-mono text-[9.5px] uppercase tracking-[0.06em] text-ink-500">
+            <span className="font-mono text-[12px] uppercase tracking-[0.06em] text-ink-500">
               {t("service.schedule.dayTotal", {
                 hours: Math.round((selectedDuration / 60) * 10) / 10,
               })}
@@ -421,7 +421,7 @@ const SessionCalendar = ({
               <div>
                 <label
                   htmlFor={`${idPrefix}-session-start-${selectedSession.date}`}
-                  className="mb-1 block font-mono text-[9px] uppercase tracking-[0.06em] text-ink-500"
+                  className="mb-1 block font-mono text-[12px] uppercase tracking-[0.06em] text-ink-500"
                 >
                   {t("service.schedule.startTime")}
                 </label>
@@ -442,7 +442,7 @@ const SessionCalendar = ({
               <div>
                 <label
                   htmlFor={`${idPrefix}-session-end-${selectedSession.date}`}
-                  className="mb-1 block font-mono text-[9px] uppercase tracking-[0.06em] text-ink-500"
+                  className="mb-1 block font-mono text-[12px] uppercase tracking-[0.06em] text-ink-500"
                 >
                   {t("service.schedule.endTime")}
                 </label>
@@ -462,7 +462,7 @@ const SessionCalendar = ({
               </div>
             </div>
             <div className="mt-2 flex items-center justify-between gap-2">
-              <span className="rounded-full border border-paper-line bg-white px-2 py-1 font-mono text-[9.5px] text-ink-600">
+              <span className="rounded-full border border-paper-line bg-white px-2 py-1 font-mono text-[12px] text-ink-600">
                 {formatDuration(selectedDuration)}
               </span>
               <button
@@ -477,20 +477,20 @@ const SessionCalendar = ({
               </button>
             </div>
             {selectedDuration <= 0 && (
-              <p role="alert" className="mt-1.5 text-[11px] text-red-600">
+              <p role="alert" className="mt-1.5 text-[12px] text-red-600">
                 {t("service.schedule.invalidTime")}
               </p>
             )}
           </div>
         ) : (
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-            <p className="m-0 max-w-[34ch] text-[11.5px] leading-relaxed text-ink-500">
+            <p className="m-0 max-w-[34ch] text-[12px] leading-relaxed text-ink-500">
               {t("service.schedule.dayEmptyHint")}
             </p>
             <button
               type="button"
               onClick={() => addDate(selectedDate)}
-              className="inline-flex min-h-9 items-center gap-1.5 text-[11.5px] font-medium text-ink-900 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+              className="inline-flex min-h-11 items-center gap-1.5 text-[12px] font-medium text-ink-900 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
             >
               <Plus size={13} aria-hidden="true" />
               {t("service.schedule.addSession")}
@@ -519,7 +519,7 @@ const SessionCalendar = ({
             onChange={(event) => onMeetingLinkChange?.(event.target.value)}
           />
           <p
-            className={`mt-1 text-[11px] leading-relaxed ${
+            className={`mt-1 text-[12px] leading-relaxed ${
               linkInvalid ? "text-red-600" : "text-ink-500"
             }`}
           >

@@ -34,7 +34,7 @@ function DocNav({ groups, activeId, onNavigate }) {
     <div className="space-y-5">
       {groups.map((group) => (
         <div key={group.id}>
-          <p className="px-3 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-400">
+          <p className="px-3 font-mono text-[12px] uppercase tracking-[0.14em] text-ink-400">
             {t(group.titleKey)}
           </p>
           <ul className="mt-1.5 space-y-0.5">
@@ -46,7 +46,7 @@ function DocNav({ groups, activeId, onNavigate }) {
                     href={`#${section.id}`}
                     onClick={onNavigate}
                     aria-current={active ? "location" : undefined}
-                    className={`flex min-h-9 items-center border-s-2 px-3 py-1.5 text-[13px] leading-snug transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 ${
+                    className={`flex min-h-11 items-center border-s-2 px-3 py-1.5 text-[13px] leading-snug transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 ${
                       active
                         ? "border-brand-700 bg-paper-subtle font-medium text-brand-800"
                         : "border-transparent text-ink-600 hover:border-ink-300 hover:text-ink-950"
@@ -179,7 +179,7 @@ export default function ActionDocs({ config }) {
           </button>
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[11px] uppercase tracking-[0.1em] text-ink-500">
+        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[12px] uppercase tracking-[0.1em] text-ink-500">
           <span>
             {t("docs.guideCount", "{count} guides", {
               count: allSections.length,
@@ -217,7 +217,7 @@ export default function ActionDocs({ config }) {
             <button
               type="button"
               onClick={() => setQuery("")}
-              className="absolute inset-y-0 end-1.5 my-auto inline-flex h-9 items-center gap-1 rounded-md px-2 text-[12px] font-medium text-ink-500 hover:bg-paper-subtle hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+              className="absolute inset-y-0 end-1.5 my-auto inline-flex h-11 items-center gap-1 rounded-md px-2 text-[12px] font-medium text-ink-500 hover:bg-paper-subtle hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
             >
               <X size={13} aria-hidden="true" />
               {t("docs.clear")}
@@ -227,7 +227,7 @@ export default function ActionDocs({ config }) {
         <p
           role="status"
           aria-live="polite"
-          className="mt-2 min-h-5 text-[12px] text-ink-500"
+          className="mt-2 min-h-6 text-[12px] text-ink-500"
         >
           {searching
             ? t("docs.matchCount", "{count} of {total} guides match", {
@@ -275,7 +275,7 @@ export default function ActionDocs({ config }) {
             aria-label={t("docs.navLabel")}
             className="sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto pe-2"
           >
-            <p className="mb-3 px-3 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-400">
+            <p className="mb-3 px-3 font-mono text-[12px] uppercase tracking-[0.14em] text-ink-400">
               {t("docs.contents")}
             </p>
             <DocNav groups={filteredGroups} activeId={activeId} />
@@ -319,7 +319,7 @@ export default function ActionDocs({ config }) {
                           className="scroll-mt-28"
                         >
                           <div className="flex items-start gap-3.5">
-                            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-paper-line bg-paper-subtle text-brand-700">
+                            <span className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-paper-line bg-paper-subtle text-brand-700">
                               <Icon
                                 size={17}
                                 strokeWidth={1.5}
@@ -350,7 +350,7 @@ export default function ActionDocs({ config }) {
                                       className="absolute bottom-0 start-[13px] top-7 w-px bg-paper-line"
                                     />
                                   )}
-                                  <span className="relative z-10 mt-0.5 flex h-[27px] w-[27px] shrink-0 items-center justify-center rounded-full border border-brand-300 bg-white font-mono text-[10.5px] font-medium text-brand-800">
+                                  <span className="relative z-10 mt-0.5 flex h-[27px] w-[27px] shrink-0 items-center justify-center rounded-full border border-brand-300 bg-white font-mono text-[12px] font-medium text-brand-800">
                                     {String(index + 1).padStart(2, "0")}
                                   </span>
                                   <div className="min-w-0 pt-0.5">

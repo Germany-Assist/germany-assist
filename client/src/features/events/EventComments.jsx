@@ -128,12 +128,12 @@ export default function EventComments({
           <MessageCircle className="h-4 w-4" aria-hidden="true" />
           {t("public.events.commentsTitle", "Comments")}
           {meta.total > 0 && (
-            <span className="font-mono text-[11px] font-normal text-ink-500">
+            <span className="font-mono text-[12px] font-normal text-ink-500">
               {meta.total}
             </span>
           )}
         </h2>
-        <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-500">
+        <span className="font-mono text-[12px] uppercase tracking-[0.1em] text-ink-500">
           {t("public.events.commentsOnly", "Comments only")}
         </span>
       </div>
@@ -194,7 +194,7 @@ export default function EventComments({
                         {comment.author?.name ||
                           t("public.events.anonymous", "Attendee")}
                       </p>
-                      <p className="font-mono text-[10px] text-ink-500">
+                      <p className="font-mono text-[12px] text-ink-500">
                         {formatDateTime(comment.createdAt)}
                       </p>
                     </div>
@@ -285,7 +285,7 @@ export default function EventComments({
             className="mt-1 w-full rounded-xl border border-paper-line bg-white px-3 py-2 text-[13px] text-ink-950 placeholder:text-ink-500 focus:border-ink-400 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
           />
           <div className="mt-2 flex items-center justify-between gap-3">
-            <span className="font-mono text-[11px] text-ink-500">
+            <span className="font-mono text-[12px] text-ink-500">
               {draft.length}/500
             </span>
             <button

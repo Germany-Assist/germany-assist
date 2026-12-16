@@ -317,7 +317,7 @@ const ShareSheet = ({
               <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-ink-500 ">
                 {shortSentence}
               </p>
-              <p className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-ink-900">
+              <p className="mt-1 text-[12px] font-semibold uppercase tracking-wider text-ink-900">
                 Germany Assist
               </p>
             </div>
@@ -363,7 +363,7 @@ const ShareSheet = ({
               >
                 {app.icon}
               </div>
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-500 ">
+              <span className="text-[12px] font-semibold uppercase tracking-wider text-ink-500 ">
                 {app.nameKey ? t(app.nameKey) : app.name}
               </span>
             </a>

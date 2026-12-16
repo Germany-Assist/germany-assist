@@ -134,7 +134,7 @@ export function Badge({ tone = "slate", children, className = "" }) {
   return (
     <span
       className={cx(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.05em]",
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[12px] uppercase tracking-[0.05em]",
         TONES[tone] || TONES.slate,
         className,
       )}

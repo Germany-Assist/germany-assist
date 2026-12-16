@@ -47,7 +47,7 @@ const VariantNameField = ({ index, value, error = "", onChange }) => {
     <div>
       <label
         htmlFor={inputId}
-        className="mb-1 block font-mono text-[9.5px] uppercase tracking-[0.08em] text-ink-500"
+        className="mb-1 block font-mono text-[12px] uppercase tracking-[0.08em] text-ink-500"
       >
         {t("service.create.details.variantName")}{" "}
         <span className="text-red-500" aria-hidden="true">
@@ -66,7 +66,7 @@ const VariantNameField = ({ index, value, error = "", onChange }) => {
         onChange={onChange}
       />
       {error && (
-        <p id={errorId} className="mt-1 text-[11.5px] text-red-600">
+        <p id={errorId} className="mt-1 text-[12px] text-red-600">
           {error}
         </p>
       )}
@@ -232,7 +232,7 @@ const PricingFields = ({
               />
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 flex items-center gap-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-ink-500">
+                  <label className="mb-1 flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.08em] text-ink-500">
                     <Banknote size={11} /> {t("service.create.details.price")}
                   </label>
                   <input
@@ -248,7 +248,7 @@ const PricingFields = ({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 flex items-center gap-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-ink-500">
+                  <label className="mb-1 flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.08em] text-ink-500">
                     <Clock size={11} />{" "}
                     {t("service.create.details.deadline")}
                   </label>
@@ -265,7 +265,7 @@ const PricingFields = ({
                 </div>
               </div>
               {netForPrice(item.price) !== null && (
-                <p className="rounded-lg border border-paper-line bg-white px-3 py-2 text-[11.5px] text-ink-600">
+                <p className="rounded-lg border border-paper-line bg-white px-3 py-2 text-[12px] text-ink-600">
                   {t("service.create.pricing.netReceipt", {
                     net: formatEuro(netForPrice(item.price)),
                     percent: feePercent,
@@ -277,7 +277,7 @@ const PricingFields = ({
             <>
               <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_120px_120px]">
                 <div>
-                  <label className="mb-1 block font-mono text-[9.5px] uppercase tracking-[0.08em] text-ink-500">
+                  <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.08em] text-ink-500">
                     {t("service.create.details.cohortName")}
                   </label>
                   <input
@@ -291,7 +291,7 @@ const PricingFields = ({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 flex items-center gap-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-ink-500">
+                  <label className="mb-1 flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.08em] text-ink-500">
                     <Users size={11} />{" "}
                     {t("service.create.details.maxParticipants")}
                   </label>
@@ -308,7 +308,7 @@ const PricingFields = ({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 flex items-center gap-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-ink-500">
+                  <label className="mb-1 flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.08em] text-ink-500">
                     <Banknote size={11} /> {t("service.create.details.price")}
                   </label>
                   <input
@@ -326,7 +326,7 @@ const PricingFields = ({
               </div>
 
               {netForPrice(item.price) !== null && (
-                <p className="rounded-lg border border-paper-line bg-white px-3 py-2 text-[11.5px] text-ink-600">
+                <p className="rounded-lg border border-paper-line bg-white px-3 py-2 text-[12px] text-ink-600">
                   {t("service.create.pricing.netReceipt", {
                     net: formatEuro(netForPrice(item.price)),
                     percent: feePercent,
@@ -336,7 +336,7 @@ const PricingFields = ({
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block font-mono text-[9.5px] uppercase tracking-[0.08em] text-ink-500">
+                  <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.08em] text-ink-500">
                     {t("service.create.pricing.start")}
                   </label>
                   <PickerInput
@@ -356,7 +356,7 @@ const PricingFields = ({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-mono text-[9.5px] uppercase tracking-[0.08em] text-ink-500">
+                  <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.08em] text-ink-500">
                     {t("service.create.pricing.end")}
                   </label>
                   <PickerInput
@@ -369,7 +369,7 @@ const PricingFields = ({
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="mb-1 block font-mono text-[9.5px] uppercase tracking-[0.08em] text-ink-500">
+                  <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.08em] text-ink-500">
                     {t("service.create.details.registrationDeadline")}
                   </label>
                   <PickerInput
@@ -385,14 +385,14 @@ const PricingFields = ({
                       updateItem(index, { deadlineDate: e.target.value })
                     }
                   />
-                  <p className="mt-1 text-[11px] leading-relaxed text-ink-500">
+                  <p className="mt-1 text-[12px] leading-relaxed text-ink-500">
                     {t("service.create.details.registrationDeadlineHint")}
                   </p>
                 </div>
               </div>
 
               {(item.sessions || []).length > 0 && (
-                <p className="text-[11px] leading-relaxed text-ink-500">
+                <p className="text-[12px] leading-relaxed text-ink-500">
                   {t("service.create.pricing.datesFromCalendar")}
                 </p>
               )}

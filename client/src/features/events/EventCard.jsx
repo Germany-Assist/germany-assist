@@ -55,11 +55,11 @@ export default function EventCard({ event, onRegister, showRegister = true }) {
           </div>
         )}
         <div className="absolute left-3 top-3 flex flex-wrap gap-2">
-          <span className="rounded-full border border-paper-line bg-white/95 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-700 backdrop-blur">
+          <span className="rounded-full border border-paper-line bg-white/95 px-2.5 py-1 font-mono text-[12px] uppercase tracking-[0.1em] text-ink-700 backdrop-blur">
             {t("public.events.free", "Free")}
           </span>
           <span
-            className={`rounded-full border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] backdrop-blur ${
+            className={`rounded-full border px-2.5 py-1 font-mono text-[12px] uppercase tracking-[0.1em] backdrop-blur ${
               liveSoon
                 ? "border-red-200 bg-red-50 text-red-700"
                 : "border-paper-line bg-white/95 text-ink-500"

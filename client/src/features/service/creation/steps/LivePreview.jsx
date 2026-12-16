@@ -16,7 +16,7 @@ const LivePreview = ({ data }) => {
   return (
     <div className="w-full">
       <div className="mb-3 flex items-center justify-between px-2">
-        <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-500">
+        <span className="inline-flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.1em] text-ink-500">
           <Globe className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
           {t("service.create.livePreview")}
         </span>
@@ -27,7 +27,7 @@ const LivePreview = ({ data }) => {
       </div>
       <ServiceCard data={data} isDummy={true} dummyProfileImage={profileImg} />
       {data.type === "timeline" && schedule.sessionCount > 0 && (
-        <p className="mt-3 flex items-center justify-center gap-1.5 px-2 font-mono text-[10px] uppercase tracking-[0.06em] text-ink-600">
+        <p className="mt-3 flex items-center justify-center gap-1.5 px-2 font-mono text-[12px] uppercase tracking-[0.06em] text-ink-600">
           <CalendarDays size={12} strokeWidth={1.5} aria-hidden="true" />
           {scheduleSummaryLabel(schedule, t)}
         </p>

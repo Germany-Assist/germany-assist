@@ -543,7 +543,7 @@ export default function Profile() {
             <Link
               to="/dashboard/verification"
               className={cx(
-                "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 font-mono text-[11px] uppercase tracking-[0.05em] transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900",
+                "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 font-mono text-[12px] uppercase tracking-[0.05em] transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900",
                 provider.isVerified
                   ? "border-emerald-200 bg-emerald-50 text-emerald-800 hover:border-emerald-300"
                   : "border-amber-200 bg-amber-50 text-amber-800 hover:border-amber-300",
@@ -570,10 +570,10 @@ export default function Profile() {
         {publicPath && (
           <div className="mt-4 flex flex-col gap-2 rounded-xl border border-paper-line bg-paper-subtle px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
             <div className="min-w-0">
-              <p className="text-[11px] font-medium text-ink-500">
+              <p className="text-[12px] font-medium text-ink-500">
                 {t("provider.profile.publicUrlLabel")}
               </p>
-              <p className="mt-0.5 break-all font-mono text-[11.5px] text-ink-700">
+              <p className="mt-0.5 break-all font-mono text-[12px] text-ink-700">
                 {publicPath}
               </p>
             </div>
@@ -791,7 +791,7 @@ export default function Profile() {
                           key={badge.id || badge.key || badge.name}
                           className="flex items-start gap-3"
                         >
-                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-paper-line bg-paper-subtle text-brand-800">
+                          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-paper-line bg-paper-subtle text-brand-800">
                             <Icon size={18} aria-hidden="true" />
                           </span>
                           <div className="min-w-0">
@@ -817,7 +817,7 @@ export default function Profile() {
                               </p>
                             )}
                             {(badge.awardedAt || badge.expiresAt) && (
-                              <p className="mt-1 text-[11px] text-ink-500">
+                              <p className="mt-1 text-[12px] text-ink-500">
                                 {badge.awardedAt &&
                                   t(
                                     "provider.profile.badgeAwarded",

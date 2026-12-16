@@ -38,7 +38,6 @@ import {
   Badge,
   Button,
   Input,
-  Tabs,
   StatCard,
   Avatar,
   EmptyState,
@@ -51,6 +50,7 @@ import {
   isNotFoundError,
   C,
 } from "../ui";
+import { FilterBar, StatusTabs } from "../providerControls";
 
 const ORDER_TABS = [
   { value: "all", labelKey: "provider.common.all" },
@@ -351,7 +351,7 @@ export default function ServiceWorkspace() {
 
       <Link
         to="/dashboard/services"
-        className="inline-flex min-h-9 w-fit items-center gap-1.5 text-[12.5px] font-semibold text-ink-600 no-underline hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+        className="inline-flex min-h-11 w-fit items-center gap-1.5 text-[12.5px] font-semibold text-ink-600 no-underline hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
       >
         <ArrowLeft size={14} aria-hidden="true" />
         {t("provider.workspace.back")}
@@ -425,11 +425,11 @@ export default function ServiceWorkspace() {
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone={st.tone}>{t(st.labelKey)}</Badge>
-              <span className="text-[11px] font-medium text-ink-500">
+              <span className="text-[12px] font-medium text-ink-500">
                 {typeLabel}
               </span>
               {service.priceLocked && (
-                <span className="text-[11px] font-medium text-ink-500">
+                <span className="text-[12px] font-medium text-ink-500">
                   · {t("provider.myServices.priceLocked")}
                 </span>
               )}
@@ -439,7 +439,7 @@ export default function ServiceWorkspace() {
               {service.description || t("provider.workspace.descriptionEmpty")}
             </p>
 
-            <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] text-ink-500">
+            <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-ink-500">
               <span className="inline-flex items-center gap-1">
                 <Eye size={12} aria-hidden="true" />
                 {t("provider.workspace.viewsCount", { count: views })}
@@ -456,14 +456,14 @@ export default function ServiceWorkspace() {
             </div>
 
             {service.status === "pending" && (
-              <p className="mt-2.5 mb-0 rounded-lg bg-amber-500/10 px-2.5 py-1.5 text-[11.5px] leading-relaxed text-amber-700">
+              <p className="mt-2.5 mb-0 rounded-lg bg-amber-500/10 px-2.5 py-1.5 text-[12px] leading-relaxed text-amber-700">
                 {t("provider.workspace.pendingNotice")}
               </p>
             )}
             {service.status === "rejected" && (
               <p
                 role="alert"
-                className="mt-2.5 mb-0 rounded-lg bg-rose-500/10 px-2.5 py-1.5 text-[11.5px] leading-relaxed text-rose-700"
+                className="mt-2.5 mb-0 rounded-lg bg-rose-500/10 px-2.5 py-1.5 text-[12px] leading-relaxed text-rose-700"
               >
                 {t("provider.workspace.rejectedNotice", {
                   reason:
@@ -473,12 +473,12 @@ export default function ServiceWorkspace() {
               </p>
             )}
             {service.status === "draft" && (
-              <p className="mt-2.5 mb-0 rounded-lg bg-ink-100 px-2.5 py-1.5 text-[11.5px] leading-relaxed text-ink-600">
+              <p className="mt-2.5 mb-0 rounded-lg bg-ink-100 px-2.5 py-1.5 text-[12px] leading-relaxed text-ink-600">
                 {t("provider.workspace.draftNotice")}
               </p>
             )}
             {service.isPaused && (
-              <p className="mt-2.5 mb-0 rounded-lg bg-amber-500/10 px-2.5 py-1.5 text-[11.5px] leading-relaxed text-amber-700">
+              <p className="mt-2.5 mb-0 rounded-lg bg-amber-500/10 px-2.5 py-1.5 text-[12px] leading-relaxed text-amber-700">
                 {t("provider.workspace.pausedNotice")}
               </p>
             )}
@@ -532,7 +532,7 @@ export default function ServiceWorkspace() {
           <Link
             to={`/dashboard/services/${service.id}/timelines?view=current`}
             className="ga-btn ga-btn-primary"
-            style={{ minHeight: "40px" }}
+            style={{ minHeight: "44px" }}
           >
             <CalendarDays size={14} aria-hidden="true" />
             {t("provider.timeline.currentTimelines")}
@@ -541,7 +541,7 @@ export default function ServiceWorkspace() {
           <Link
             to={`/dashboard/services/${service.id}/timelines?view=previous`}
             className="ga-btn ga-btn-secondary"
-            style={{ minHeight: "40px" }}
+            style={{ minHeight: "44px" }}
           >
             <History size={14} aria-hidden="true" />
             {t("provider.timeline.previousTimelines")}
@@ -553,18 +553,6 @@ export default function ServiceWorkspace() {
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_340px]">
         {/* Enrolled people — count, list, and a way to reach each client. */}
         <div className="min-w-0">
-          <Tabs
-            items={ORDER_TABS.map((item) => ({
-              ...item,
-              label: t(item.labelKey),
-            }))}
-            value={tab}
-            onChange={(value) => {
-              setTab(value);
-              setMeta((current) => ({ ...current, page: 1 }));
-            }}
-          />
-
           <Card>
             <CardHeader
               title={t("provider.workspace.participantsCount", {
@@ -572,9 +560,22 @@ export default function ServiceWorkspace() {
               })}
               subtitle={t("provider.workspace.participantsHint")}
             />
-
-            <div className="border-b border-paper-line px-4 py-2.5">
-              <div className="max-w-md">
+            <FilterBar label={t("provider.workspace.filterAria")}>
+              <div style={{ flex: "1 1 100%", minWidth: 0 }}>
+                <StatusTabs
+                  ariaLabel={t("provider.workspace.participantsHint")}
+                  items={ORDER_TABS.map((item) => ({
+                    ...item,
+                    label: t(item.labelKey),
+                  }))}
+                  value={tab}
+                  onChange={(value) => {
+                    setTab(value);
+                    setMeta((current) => ({ ...current, page: 1 }));
+                  }}
+                />
+              </div>
+              <div style={{ flex: "1 1 240px", minWidth: 0, maxWidth: "420px" }}>
                 <Input
                   placeholder={t("provider.workspace.searchPlaceholder")}
                   aria-label={t("provider.workspace.searchAria")}
@@ -582,7 +583,7 @@ export default function ServiceWorkspace() {
                   onChange={(event) => setSearch(event.target.value)}
                 />
               </div>
-            </div>
+            </FilterBar>
 
             <ErrorBox>{ordersError}</ErrorBox>
 
@@ -655,7 +656,7 @@ export default function ServiceWorkspace() {
                               <div className="truncate text-[12.5px] font-semibold">
                                 {clientName}
                               </div>
-                              <div className="truncate text-[11px] text-ink-500">
+                              <div className="truncate text-[12px] text-ink-500">
                                 {order.client?.email || ""}
                               </div>
                             </div>
@@ -664,7 +665,7 @@ export default function ServiceWorkspace() {
                             {t(status.labelKey)}
                           </Badge>
                         </div>
-                        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-ink-500">
+                        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-ink-500">
                           <span>
                             {optionLabel(order.relatedId)} ·{" "}
                             {formatDate(order.createdAt)}
@@ -677,7 +678,7 @@ export default function ServiceWorkspace() {
                           const deadline = primaryOrderDeadline(order);
                           if (!deadline) return null;
                           return (
-                            <div className="mt-1 text-[11px] text-ink-500">
+                            <div className="mt-1 text-[12px] text-ink-500">
                               {t(deadline.labelKey, {
                                 date: formatDate(deadline.date),
                               })}
@@ -691,7 +692,7 @@ export default function ServiceWorkspace() {
                               name: clientName,
                             })}
                             className="ga-btn ga-btn-secondary"
-                            style={{ padding: "5px 9px", fontSize: "11px" }}
+                            style={{ padding: "5px 9px", fontSize: "12px" }}
                           >
                             <MessageSquare size={14} aria-hidden="true" />
                             {t("provider.workspace.message")}
@@ -703,7 +704,7 @@ export default function ServiceWorkspace() {
                                 order: order.orderId,
                               })}
                               className="ga-btn ga-btn-ghost"
-                              style={{ padding: "5px 9px", fontSize: "11px" }}
+                              style={{ padding: "5px 9px", fontSize: "12px" }}
                             >
                               <ExternalLink size={14} aria-hidden="true" />
                               {t("provider.workspace.openOrder")}
@@ -729,7 +730,7 @@ export default function ServiceWorkspace() {
                       ].map((headerKey) => (
                         <th
                           key={headerKey}
-                          className="whitespace-nowrap border-b border-paper-line px-3.5 py-2 text-[10px] font-bold uppercase tracking-[0.06em]"
+                          className="whitespace-nowrap border-b border-paper-line px-3.5 py-2 text-[12px] font-bold uppercase tracking-[0.06em]"
                         >
                           {t(headerKey)}
                         </th>
@@ -753,7 +754,7 @@ export default function ServiceWorkspace() {
                                 <div className="font-semibold text-ink-950">
                                   {clientName}
                                 </div>
-                                <div className="truncate text-[10.5px] text-ink-500">
+                                <div className="truncate text-[12px] text-ink-500">
                                   {order.client?.email || ""}
                                 </div>
                               </div>
@@ -763,7 +764,7 @@ export default function ServiceWorkspace() {
                             <div className="font-medium">
                               {optionLabel(order.relatedId)}
                             </div>
-                            <div className="text-[10.5px] text-ink-500">
+                            <div className="text-[12px] text-ink-500">
                               {order.serviceType === "timeline"
                                 ? t("provider.type.timeline")
                                 : t("provider.type.oneTime")}
@@ -783,7 +784,7 @@ export default function ServiceWorkspace() {
                               const deadline = primaryOrderDeadline(order);
                               if (!deadline) return null;
                               return (
-                                <div className="mt-1 text-[10.5px] text-ink-500">
+                                <div className="mt-1 text-[12px] text-ink-500">
                                   {t(deadline.labelKey, {
                                     date: formatDate(deadline.date),
                                   })}
@@ -800,7 +801,7 @@ export default function ServiceWorkspace() {
                                   { name: clientName },
                                 )}
                                 className="ga-btn ga-btn-secondary"
-                                style={{ padding: "5px 9px", fontSize: "11px" }}
+                                style={{ padding: "5px 9px", fontSize: "12px" }}
                               >
                                 <MessageSquare size={14} aria-hidden="true" />
                                 {t("provider.workspace.message")}
@@ -815,7 +816,7 @@ export default function ServiceWorkspace() {
                                   className="ga-btn ga-btn-ghost"
                                   style={{
                                     padding: "5px 9px",
-                                    fontSize: "11px",
+                                    fontSize: "12px",
                                   }}
                                 >
                                   <ExternalLink size={14} aria-hidden="true" />
@@ -834,7 +835,7 @@ export default function ServiceWorkspace() {
             )}
 
             {meta.totalPages > 1 && (
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-paper-line px-3.5 py-2.5 text-[11.5px] text-ink-500">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-paper-line px-3.5 py-2.5 text-[12px] text-ink-500">
                 <span>
                   {t("provider.common.pageOf", {
                     page: meta.page,
@@ -880,7 +881,7 @@ export default function ServiceWorkspace() {
                   <Button
                     variant="ghost"
                     onClick={() => setTimelineCreateOpen(true)}
-                    style={{ padding: "4px 8px", fontSize: "11px" }}
+                    style={{ padding: "4px 8px", fontSize: "12px" }}
                   >
                     {t("provider.workspace.createTimeline")}
                   </Button>
@@ -945,7 +946,7 @@ export default function ServiceWorkspace() {
 
                       {service.type === "timeline" && (
                         <>
-                          <div className="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.06em] text-ink-500">
+                          <div className="mt-1 inline-flex items-center gap-1 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-500">
                             <CalendarDays size={11} aria-hidden="true" />
                             {t("provider.workspace.timelineDates", {
                               start: formatDate(option.startDate),
@@ -974,7 +975,7 @@ export default function ServiceWorkspace() {
                       )}
 
                       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
-                        <span className="text-[11px] font-medium text-ink-500">
+                        <span className="text-[12px] font-medium text-ink-500">
                           {capacity
                             ? t("provider.workspace.enrolledOf", {
                                 count: enrolled,
@@ -989,7 +990,7 @@ export default function ServiceWorkspace() {
                             <Link
                               to={`/dashboard/services/${service.id}/timelines/${option.id}`}
                               className="ga-btn ga-btn-secondary"
-                              style={{ padding: "5px 9px", fontSize: "11px" }}
+                              style={{ padding: "5px 9px", fontSize: "12px" }}
                             >
                               {t("provider.workspace.openTimeline")}
                               <ExternalLink size={12} aria-hidden="true" />
@@ -997,7 +998,7 @@ export default function ServiceWorkspace() {
                             <Link
                               to={`/dashboard/services/${service.id}/timelines/${option.id}?compose=1`}
                               className="ga-btn ga-btn-ghost"
-                              style={{ padding: "5px 9px", fontSize: "11px" }}
+                              style={{ padding: "5px 9px", fontSize: "12px" }}
                             >
                               <Send size={12} aria-hidden="true" />
                               {t("provider.workspace.newUpdate")}
@@ -1040,7 +1041,7 @@ export default function ServiceWorkspace() {
                       <span className="text-[12px] font-semibold">
                         {review.user?.name || t("home.roleClient")}
                       </span>
-                      <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-amber-600">
+                      <span className="inline-flex items-center gap-0.5 text-[12px] font-semibold text-amber-600">
                         {Number(review.rating) || 0}
                         <Star
                           size={11}
@@ -1050,7 +1051,7 @@ export default function ServiceWorkspace() {
                         />
                       </span>
                     </div>
-                    <p className="mt-1 mb-0 text-[11.5px] leading-relaxed text-ink-600">
+                    <p className="mt-1 mb-0 text-[12px] leading-relaxed text-ink-600">
                       {review.body}
                     </p>
                   </div>

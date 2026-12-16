@@ -9,12 +9,15 @@ import {
   X,
 } from "lucide-react";
 import { useProfile } from "../../contexts/ProfileContext";
-import { useNotifications } from "../../contexts/NotificationContext";
 import { getVerificationProfile } from "../../api/providerPortalApi";
 import LanguageSwitcher from "../../components/ui/LanguageSwitcher";
 import ThemeToggle from "../../components/ui/ThemeToggle";
 import { useT } from "../../i18n";
-import { Avatar } from "../updatedDashboard/ui";
+import {
+  Avatar,
+  profileDisplayName,
+  useMediaQuery,
+} from "../updatedDashboard/ui";
 import { findNavItem, navItemLabel } from "./navConfig";
 import { prefetchHomePage } from "../../utils/routePrefetch";
 
@@ -64,15 +67,20 @@ export default function DashboardSidebar({
   onLogOut,
   profileTo,
   helpTo,
+  returnFocusRef,
+  mobileA11y = false,
 }) {
   const t = useT();
   const location = useLocation();
   const { profile } = useProfile();
-  const { unreadCount } = useNotifications();
   const [expanded, setExpanded] = useState({});
   const [verificationBadge, setVerificationBadge] = useState(false);
   const [verificationTick, setVerificationTick] = useState(0);
   const sidebarRef = useRef(null);
+  const closeButtonRef = useRef(null);
+  const previousFocusRef = useRef(null);
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
+  const closedHidden = Boolean(mobileA11y && !isDesktop && !mobileOpen);
 
   const resolvedProfileTo =
     profileTo || findNavItem(groups, (item) => item.label === "Profile")?.to;
@@ -113,30 +121,71 @@ export default function DashboardSidebar({
   }, [location.pathname, needsVerificationBadge, verificationTick]);
 
   useEffect(() => {
-    if (!mobileOpen) return undefined;
+    if (!mobileOpen || isDesktop) return undefined;
+    const sidebar = sidebarRef.current;
+    const trigger =
+      returnFocusRef?.current ||
+      document.querySelector(".ga-portal-hamburger") ||
+      document.activeElement;
+    previousFocusRef.current = trigger;
+    const focusable = () =>
+      sidebar
+        ? Array.from(
+            sidebar.querySelectorAll(
+              'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+            ),
+          ).filter(
+            (node) =>
+              node.getAttribute("aria-hidden") !== "true" &&
+              node.getClientRects().length > 0,
+          )
+        : [];
     const onKey = (event) => {
-      if (event.key === "Escape") onClose?.();
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose?.();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const items = focusable();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey) {
+        if (active === first || !sidebar?.contains(active)) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !sidebar?.contains(active)) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener("keydown", onKey);
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const timer = window.setTimeout(() => {
-      sidebarRef.current?.querySelector("a, button")?.focus?.({
+      (closeButtonRef.current || focusable()[0])?.focus?.({
         preventScroll: true,
       });
-    }, 60);
+    }, 0);
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = previousOverflow;
       window.clearTimeout(timer);
+      const restore = previousFocusRef.current;
+      if (restore && typeof restore.focus === "function" && restore.isConnected) {
+        restore.focus({ preventScroll: true });
+      }
+      previousFocusRef.current = null;
     };
-  }, [mobileOpen, onClose]);
+  }, [mobileOpen, isDesktop, onClose, returnFocusRef]);
 
-  const displayName =
-    profile?.name ||
-    [profile?.firstName, profile?.lastName].filter(Boolean).join(" ") ||
-    profile?.email ||
-    t("client.dashboard.accountFallback");
+  const displayName = profileDisplayName(
+    profile,
+    t("client.dashboard.accountFallback"),
+  );
 
   const roleLabel = profile?.role
     ? t(ROLE_KEYS[profile.role] || "provider.role.user")
@@ -144,7 +193,8 @@ export default function DashboardSidebar({
 
   const badgeFor = (item) => {
     if (item.badge === "unread") {
-      return unreadCount > 0 ? String(unreadCount) : null;
+      // Topbar bell owns the single unread indicator for the viewport.
+      return null;
     }
     if (item.badge === "verification") {
       return verificationBadge ? "!" : null;
@@ -168,10 +218,14 @@ export default function DashboardSidebar({
         ref={sidebarRef}
         id={id}
         aria-label={navLabel}
+        aria-hidden={closedHidden ? true : undefined}
+        inert={closedHidden ? true : undefined}
         className={`fixed inset-y-0 left-0 z-50 flex w-[276px] max-w-[86vw] flex-col border-r border-ink-200 bg-white transition-transform duration-200 ease-out lg:sticky lg:top-0 lg:z-30 lg:h-screen lg:w-[272px] lg:max-w-none lg:shrink-0 lg:translate-x-0 lg:shadow-none ${
           mobileOpen
-            ? "translate-x-0 shadow-2xl"
-            : "-translate-x-full lg:shadow-none"
+            ? "visible translate-x-0 shadow-2xl"
+            : closedHidden
+              ? "invisible -translate-x-full lg:visible lg:shadow-none"
+              : "-translate-x-full lg:shadow-none"
         }`}
       >
         <div className="flex items-center gap-1 px-3 pb-4 pt-5">
@@ -191,7 +245,7 @@ export default function DashboardSidebar({
               <span className="block truncate text-sm font-semibold tracking-[-0.01em] text-ink-950">
                 {displayName}
               </span>
-              <span className="block truncate text-[11.5px] text-ink-500">
+              <span className="block truncate text-[12px] text-ink-500">
                 {roleLabel}
               </span>
             </span>
@@ -203,6 +257,7 @@ export default function DashboardSidebar({
             />
           </NavLink>
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label={t("client.sidebar.closeMenu")}
@@ -270,7 +325,7 @@ export default function DashboardSidebar({
                                   ? t("provider.portal.verificationAction")
                                   : undefined
                               }
-                              className={`ms-auto inline-flex min-w-[18px] items-center justify-center rounded-full px-1.5 font-mono text-[10px] font-semibold leading-4 ${
+                              className={`ms-auto inline-flex min-w-[18px] items-center justify-center rounded-full px-1.5 font-mono text-[12px] font-semibold leading-4 ${
                                 item.badge === "verification"
                                   ? "bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200"
                                   : "bg-solid text-white"
@@ -298,7 +353,7 @@ export default function DashboardSidebar({
                               null,
                               { label: navItemLabel(item, t) },
                             )}
-                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-400 transition-colors hover:bg-paper-muted hover:text-ink-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-400 transition-colors hover:bg-paper-muted hover:text-ink-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                           >
                             <ChevronRight
                               size={14}
@@ -321,7 +376,7 @@ export default function DashboardSidebar({
                                   to={child.to}
                                   onClick={onClose}
                                   aria-current={activeChild ? "page" : undefined}
-                                  className={`flex min-h-9 items-center rounded-lg px-3 py-1.5 text-[13px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 ${
+                                  className={`flex min-h-11 items-center rounded-lg px-3 py-1.5 text-[13px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 ${
                                     activeChild
                                       ? "bg-paper-muted font-medium text-ink-950"
                                       : "text-ink-500 hover:bg-paper-muted hover:text-ink-950"
@@ -352,21 +407,23 @@ export default function DashboardSidebar({
             onFocus={warmHome}
             onClick={onClose}
             aria-label={t("provider.portal.mainSite")}
-            className="flex min-h-11 items-center gap-2.5 rounded-lg px-2 text-[12.5px] font-medium text-ink-600 transition-colors hover:bg-paper-muted hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+            className="flex min-h-11 items-center gap-2.5 rounded-lg px-2 text-[13px] font-medium text-ink-600 transition-colors hover:bg-paper-muted hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
           >
             <Home size={17} strokeWidth={1.75} aria-hidden="true" />
             <span className="truncate">{t("provider.portal.mainSite")}</span>
           </NavLink>
 
-          <div className="mt-1 flex items-center gap-0.5">
+          <div className="mt-0.5 grid gap-0.5">
             {resolvedHelpTo && (
               <NavLink
                 to={resolvedHelpTo}
                 onClick={onClose}
-                aria-label={t("provider.topbar.helpGuide")}
-                className="flex h-11 w-11 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-paper-muted hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                className="flex min-h-11 items-center gap-2.5 rounded-lg px-2 text-[13px] font-medium text-ink-600 transition-colors hover:bg-paper-muted hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
               >
                 <HelpCircle size={17} strokeWidth={1.75} aria-hidden="true" />
+                <span className="truncate">
+                  {t("provider.topbar.helpGuide")}
+                </span>
               </NavLink>
             )}
 
@@ -377,17 +434,17 @@ export default function DashboardSidebar({
                   onClose?.();
                   onLogOut();
                 }}
-                aria-label={t("client.sidebar.logout")}
-                className="flex h-11 w-11 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-paper-muted hover:text-rose-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2 text-[13px] font-medium text-ink-600 transition-colors hover:bg-paper-muted hover:text-rose-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
               >
                 <LogOut size={17} strokeWidth={1.75} aria-hidden="true" />
+                <span className="truncate">{t("client.sidebar.logout")}</span>
               </button>
             )}
+          </div>
 
-            <div className="ms-auto flex items-center gap-0.5">
-              <LanguageSwitcher compact />
-              <ThemeToggle compact />
-            </div>
+          <div className="mt-1 flex min-h-11 items-center gap-1 border-t border-paper-line pt-1">
+            <LanguageSwitcher compact />
+            <ThemeToggle compact />
           </div>
         </div>
       </aside>

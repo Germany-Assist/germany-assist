@@ -127,7 +127,14 @@ async function createService({
   return { service, option };
 }
 
-async function createOrder({ provider, client, service, option, status = "active" }) {
+async function createOrder({
+  provider,
+  client,
+  service,
+  option,
+  status = "active",
+  amount = 2500,
+}) {
   return db.Order.create({
     status,
     userId: client.user.id,
@@ -135,7 +142,7 @@ async function createOrder({ provider, client, service, option, status = "active
     relatedType: service.type === "timeline" ? "timeline" : "oneTime",
     serviceId: service.id,
     serviceProviderId: provider.provider.id,
-    amount: 2500,
+    amount,
     currency: "eur",
   });
 }
@@ -441,6 +448,44 @@ describe("E2E: purchase-gated order threads", () => {
     }
   });
 
+  it("returns chat order context in euros matching provider order detail for decimal amounts", async () => {
+    const provider = await createProvider({ email: "order-parity-provider@e2e.test" });
+    const client = await createClient({ email: "order-parity-client@e2e.test" });
+    const { service, option } = await createService({
+      provider,
+      title: "Parity Visa Service",
+    });
+    const order = await createOrder({
+      provider,
+      client,
+      service,
+      option,
+      amount: 32220,
+    });
+    const orderHash = hashIdUtil.hashIdEncode(order.id);
+
+    const clientThread = await request(app)
+      .post(`/api/chat/conversations/order/${orderHash}`)
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(clientThread.status, 201);
+
+    const providerThread = await request(app)
+      .post(`/api/chat/conversations/order/${orderHash}`)
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(providerThread.status, 201);
+    assert.equal(providerThread.body.order.amount, 322.2);
+    assert.equal(providerThread.body.order.optionPrice, 25);
+
+    const detail = await request(app)
+      .get(`/api/order/provider/${orderHash}`)
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(detail.status, 200);
+    const detailOrder = detail.body.order || detail.body.data || detail.body;
+    assert.equal(detailOrder.amount, 322.2);
+    assert.equal(clientThread.body.order.amount, detailOrder.amount);
+    assert.equal(providerThread.body.order.amount, detailOrder.amount);
+  });
+
   it("keeps order threads limited to the buyer and the selling provider", async () => {
     const provider = await createProvider({ email: "order-provider@e2e.test" });
     const otherProvider = await createProvider({
@@ -462,6 +507,10 @@ describe("E2E: purchase-gated order threads", () => {
     assert.equal(buyerThread.status, 201);
     assert.equal(buyerThread.body.context, "order");
     assert.equal(buyerThread.body.order.orderId, orderHash);
+    // Chat order context uses the same euro units as order detail and finance.
+    assert.equal(buyerThread.body.order.amount, 25);
+    assert.equal(buyerThread.body.order.optionPrice, 25);
+    assert.equal(buyerThread.body.order.currency, "eur");
 
     const providerThread = await request(app)
       .post(`/api/chat/conversations/order/${orderHash}`)

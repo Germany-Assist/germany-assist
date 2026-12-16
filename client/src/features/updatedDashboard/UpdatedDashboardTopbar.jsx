@@ -1,17 +1,10 @@
-import React from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Bell, Home, Menu } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Bell, Menu } from "lucide-react";
 import { useProfile } from "../../contexts/ProfileContext";
 import { useNotifications } from "../../contexts/NotificationContext";
-import LanguageSwitcher from "../../components/ui/LanguageSwitcher";
-import ThemeToggle from "../../components/ui/ThemeToggle";
-import { Avatar } from "./ui";
+import { Avatar, profileDisplayName, profileInitials } from "./ui";
 import { useT } from "../../i18n";
-import { prefetchHomePage } from "../../utils/routePrefetch";
-
-const warmHome = () => {
-  prefetchHomePage().catch(() => {});
-};
 
 const pageTitles = {
   "/dashboard": "nav.dashboard",
@@ -30,38 +23,59 @@ const pageTitles = {
   "/dashboard/report": "provider.nav.reportProblem",
 };
 
-function pageTitle(pathname) {
-  if (pageTitles[pathname]) return pageTitles[pathname];
-  if (pathname.startsWith("/dashboard/orders/"))
-    return "provider.topbar.orderDetails";
-  if (pathname.includes("/timelines/")) return "provider.timeline.title";
-  if (pathname.endsWith("/timelines")) return "provider.timeline.allTitle";
-  if (pathname.endsWith("/edit")) return "provider.topbar.editService";
-  if (pathname.endsWith("/services/new")) return "provider.topbar.newService";
+function localizedPageTitle(pathname, t) {
+  if (pageTitles[pathname]) return t(pageTitles[pathname]);
+  if (pathname.startsWith("/dashboard/orders/")) {
+    const raw = pathname.split("/")[3] || "";
+    let orderId = raw;
+    try {
+      orderId = decodeURIComponent(raw);
+    } catch {
+      orderId = raw;
+    }
+    return t("provider.orderDetail.title", { orderId }, `Order #${orderId}`);
+  }
+  if (pathname.includes("/timelines/")) return t("provider.timeline.title");
+  if (pathname.endsWith("/timelines")) return t("provider.timeline.allTitle");
+  if (pathname.endsWith("/edit")) return t("provider.topbar.editService");
+  if (pathname.endsWith("/services/new")) return t("provider.topbar.newService");
   if (/^\/dashboard\/services\/[^/]+$/.test(pathname))
-    return "provider.myServices.title";
-  return "nav.dashboard";
+    return t("provider.myServices.title");
+  return t("nav.dashboard");
 }
 
 export default function UpdatedDashboardTopbar({
   onToggleSidebar,
   sidebarOpen,
+  menuButtonRef,
 }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { profile } = useProfile();
   const { unreadCount } = useNotifications();
   const t = useT();
+  const [pageOverride, setPageOverride] = useState(null);
 
-  const getInitials = (name) => {
-    if (!name) return "GA";
-    return name
-      .split(" ")
-      .map((n) => n[0])
-      .join("")
-      .toUpperCase()
-      .slice(0, 2);
-  };
+  useEffect(() => {
+    setPageOverride(null);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const onTitle = (event) => {
+      const title = String(event?.detail?.title || "").trim();
+      if (!title) return;
+      setPageOverride({ pathname: location.pathname, title });
+    };
+    window.addEventListener("ga:topbar-title", onTitle);
+    return () => window.removeEventListener("ga:topbar-title", onTitle);
+  }, [location.pathname]);
+
+  const displayName = profileDisplayName(profile);
+  const initials = profileInitials(profile);
+  const topbarTitle =
+    pageOverride?.pathname === location.pathname
+      ? pageOverride.title
+      : localizedPageTitle(location.pathname, t);
 
   const iconButton = {
     width: "44px",
@@ -97,6 +111,7 @@ export default function UpdatedDashboardTopbar({
       <button
         type="button"
         className="ga-portal-hamburger focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+        ref={menuButtonRef}
         onClick={onToggleSidebar}
         aria-label={
           sidebarOpen
@@ -123,7 +138,7 @@ export default function UpdatedDashboardTopbar({
           whiteSpace: "nowrap",
         }}
       >
-        {t(pageTitle(location.pathname))}
+        {topbarTitle}
       </div>
 
       <div
@@ -136,38 +151,6 @@ export default function UpdatedDashboardTopbar({
           flexShrink: 0,
         }}
       >
-        <LanguageSwitcher compact className="hidden sm:inline-flex" />
-        <ThemeToggle compact />
-        <Link
-          to="/"
-          state={{ from: `${location.pathname}${location.search}` }}
-          onMouseEnter={warmHome}
-          onFocus={warmHome}
-          aria-label={t("provider.topbar.backToMain")}
-          title={t("provider.topbar.backToMain")}
-          className="ga-topbar-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
-          style={{
-            ...iconButton,
-            width: "auto",
-            minWidth: "44px",
-            padding: "0 10px",
-            gap: "7px",
-            color: "rgb(var(--ink-900))",
-            background: "rgb(var(--ink-900) / 0.06)",
-          }}
-        >
-          <Home size={16} aria-hidden="true" />
-          <span
-            className="hidden sm:inline"
-            style={{
-              fontSize: "12.5px",
-              fontWeight: 600,
-              whiteSpace: "nowrap",
-            }}
-          >
-            {t("provider.portal.mainSite")}
-          </span>
-        </Link>
         <button
           type="button"
           className="tb-icon-btn focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
@@ -181,18 +164,18 @@ export default function UpdatedDashboardTopbar({
               aria-hidden="true"
               style={{
                 position: "absolute",
-                top: "5px",
-                right: "5px",
-                minWidth: "15px",
-                height: "15px",
+                top: "2px",
+                right: "2px",
+                minWidth: "18px",
+                height: "18px",
                 padding: "0 4px",
                 borderRadius: "999px",
                 background: "rgb(var(--c-red-600))",
                 border: "1.5px solid rgb(var(--paper))",
                 color: "rgb(var(--paper))",
-                fontSize: "9px",
+                fontSize: "12px",
                 fontWeight: 700,
-                lineHeight: "12px",
+                lineHeight: "15px",
                 textAlign: "center",
               }}
             >
@@ -204,7 +187,7 @@ export default function UpdatedDashboardTopbar({
         <button
           type="button"
           aria-label={t("provider.topbar.openProfile")}
-          title={profile?.name || t("provider.topbar.openProfile")}
+          title={displayName || t("provider.topbar.openProfile")}
           onClick={() => navigate("/dashboard/profile")}
           className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
           style={{
@@ -212,28 +195,25 @@ export default function UpdatedDashboardTopbar({
             background: "rgb(var(--solid))",
             borderColor: "rgb(var(--solid))",
             color: "rgb(var(--on-solid))",
-            fontSize: "11px",
+            fontSize: "12px",
             fontWeight: 700,
             padding: 0,
             overflow: "hidden",
           }}
         >
-          {profile?.image || profile?.name ? (
-            <Avatar
-              src={profile?.image}
-              name={profile?.name}
-              size={44}
-              style={{
-                width: "100%",
-                height: "100%",
-                borderRadius: "999px",
-                background: "rgb(var(--solid))",
-                color: "rgb(var(--on-solid))",
-              }}
-            />
-          ) : (
-            getInitials(profile?.name)
-          )}
+          <Avatar
+            src={profile?.image}
+            name={displayName}
+            size={44}
+            style={{
+              width: "100%",
+              height: "100%",
+              borderRadius: "999px",
+              background: "rgb(var(--solid))",
+              color: "rgb(var(--on-solid))",
+            }}
+          />
+          <span className="sr-only">{initials}</span>
         </button>
       </div>
     </header>

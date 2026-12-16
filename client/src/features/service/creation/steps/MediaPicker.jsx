@@ -116,14 +116,14 @@ const MediaPicker = ({ data, onUpdate, onAssetDeleted }) => {
                 alt={t("service.create.details.coverAlt")}
               />
             )}
-            <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-solid px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-white">
+            <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-solid px-2.5 py-1 font-mono text-[12px] uppercase tracking-[0.08em] text-white">
               <Star size={10} /> {t("service.create.details.coverBadge")}
             </span>
             <button
               type="button"
               onClick={() => removeAsset(highlighted)}
               aria-label={t("service.create.details.removeImage")}
-              className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-ink-700 opacity-0 transition-opacity hover:text-red-600 group-hover:opacity-100 focus:opacity-100"
+              className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-ink-700 opacity-0 transition-opacity hover:text-red-600 group-hover:opacity-100 focus:opacity-100"
             >
               <X size={16} />
             </button>
@@ -131,10 +131,10 @@ const MediaPicker = ({ data, onUpdate, onAssetDeleted }) => {
         ) : (
           <label className="flex aspect-[4/3] w-full max-w-[420px] cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-paper-line text-ink-400 transition-colors hover:border-brand-700 hover:text-ink-700">
             <ImageIcon size={24} />
-            <span className="font-mono text-[10px] uppercase tracking-[0.08em]">
+            <span className="font-mono text-[12px] uppercase tracking-[0.08em]">
               {t("service.create.details.uploadCover")}
             </span>
-            <span className="text-[11.5px] text-ink-500">
+            <span className="text-[12px] text-ink-500">
               {t("service.create.details.coverHint")}
             </span>
             <input
@@ -159,7 +159,7 @@ const MediaPicker = ({ data, onUpdate, onAssetDeleted }) => {
             <label className="block text-[13px] font-medium text-ink-900">
               {t("service.create.details.gallery")}
             </label>
-            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-500">
+            <span className="font-mono text-[12px] uppercase tracking-[0.08em] text-ink-500">
               {counts.images}/{MAX_IMAGES}{" "}
               {t("service.create.details.images")} · {counts.videos}/
               {MAX_VIDEOS} {t("service.create.details.videos")}
@@ -203,7 +203,7 @@ const MediaPicker = ({ data, onUpdate, onAssetDeleted }) => {
                       </span>
                     ) : null}
                     {index === 0 && (
-                      <span className="rounded-full bg-solid px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-white">
+                      <span className="rounded-full bg-solid px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-white">
                         {t("service.create.details.coverBadge")}
                       </span>
                     )}
@@ -214,7 +214,7 @@ const MediaPicker = ({ data, onUpdate, onAssetDeleted }) => {
                       <button
                         type="button"
                         onClick={() => highlightAsset(asset)}
-                        className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-1 font-mono text-[9.5px] uppercase tracking-[0.06em] text-ink-900 hover:bg-white"
+                        className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-1 font-mono text-[12px] uppercase tracking-[0.06em] text-ink-900 hover:bg-white"
                       >
                         <Star size={11} />{" "}
                         {t("service.create.details.showFirst")}
@@ -224,7 +224,7 @@ const MediaPicker = ({ data, onUpdate, onAssetDeleted }) => {
                       type="button"
                       onClick={() => removeAsset(asset)}
                       aria-label={t("service.create.details.removeImage")}
-                      className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-full bg-red-600 text-white hover:bg-red-700"
+                      className="ml-auto inline-flex h-11 w-11 items-center justify-center rounded-full bg-red-600 text-white hover:bg-red-700"
                     >
                       <X size={15} />
                     </button>
@@ -236,7 +236,7 @@ const MediaPicker = ({ data, onUpdate, onAssetDeleted }) => {
             {canUpload && (
               <label className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-paper-line text-ink-400 transition-colors hover:border-brand-700 hover:text-ink-700">
                 <Upload size={20} />
-                <span className="px-2 text-center font-mono text-[9px] uppercase tracking-[0.06em]">
+                <span className="px-2 text-center font-mono text-[12px] uppercase tracking-[0.06em]">
                   {t("service.create.details.addMedia")}
                 </span>
                 <input
