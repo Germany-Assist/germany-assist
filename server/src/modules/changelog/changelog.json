@@ -63,7 +63,8 @@
           "label": "Service aggregates",
           "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/service/service.services.js"
         }
-      ]
+      ],
+      "commit": "66d25a3"
     },
     {
       "id": "provider-onboarding-setup-guide-and-simplified-signup",
@@ -265,7 +266,8 @@
           "label": "Provider guide copy",
           "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/i18n/locales/en/provider.js"
         }
-      ]
+      ],
+      "commit": "bb79c10"
     },
     {
       "id": "self-evolving-eval-builder",

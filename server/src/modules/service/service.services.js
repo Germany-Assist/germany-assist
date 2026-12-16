@@ -410,6 +410,17 @@ export async function recomputeServiceReviewAggregates(
   ];
   if (ids.length === 0) return [];
 
+  // Serialise concurrent review writes for the same service before reading the
+  // aggregate so two transactions cannot compute stale counts/averages.
+  if (transaction) {
+    await db.Service.findAll({
+      where: { id: { [Op.in]: ids } },
+      attributes: ["id"],
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+  }
+
   const rows = await db.Review.findAll({
     where: { serviceId: { [Op.in]: ids } },
     attributes: [

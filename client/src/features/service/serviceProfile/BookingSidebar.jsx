@@ -906,7 +906,7 @@ const BookingSidebar = ({
         {/* How booking works — payment protection and order lifecycle */}
         <section
           aria-labelledby={stepsTitleId}
-          className="mb-5 rounded-xl border border-paper-line bg-paper-subtle p-4"
+          className="mb-5 border-t border-paper-line pt-5"
         >
           <h2
             id={stepsTitleId}
@@ -914,7 +914,7 @@ const BookingSidebar = ({
           >
             {t("service.profile.bookingStepsTitle", "How booking works")}
           </h2>
-          <ol className="m-0 mt-3 list-decimal space-y-2 ps-5 text-[12.5px] leading-[1.45] text-ink-600">
+          <ol className="m-0 mt-3 list-decimal space-y-2 ps-5 text-pretty text-[12.5px] leading-[1.45] text-ink-600">
             <li>
               {t(
                 "service.profile.bookingStepProtect",
@@ -995,7 +995,7 @@ const BookingSidebar = ({
               {!isAuthenticated && canBook && !isAlreadyPurchased && (
                 <p
                   id={mobileGuestHintId}
-                  className="m-0 mb-2 text-center text-[11.5px] leading-snug text-ink-600"
+                  className="m-0 mb-2 text-center text-[12px] leading-snug text-ink-600"
                 >
                   {t("service.booking.signInKeep")}
                 </p>
