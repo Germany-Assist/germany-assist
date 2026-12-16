@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {
   assertFilesExist,
+  importRepoModule,
   readText,
 } from "../lib/checkUtils.mjs";
 
@@ -156,5 +157,82 @@ export const authChecks = {
       /password-reset\/confirm/,
       "server auth E2E must cover confirming the new password",
     );
+  },
+
+  async "email-delivery-allowlist"(repoRoot) {
+    assertFilesExist(
+      repoRoot,
+      [
+        "server/src/services/email/emailAllowlist.js",
+        "server/src/services/email/email.service.js",
+        "server/src/configs/email.config.js",
+        "server/tests/utils/emailAllowlist.test.js",
+      ],
+      "email allowlist files",
+    );
+
+    const { filterAllowlistedRecipients, parseEmailAllowlist } =
+      await importRepoModule(repoRoot, "server/src/services/email/emailAllowlist.js");
+    assert.deepEqual(
+      [...parseEmailAllowlist(" Owner@Example.com, second@example.com; ")],
+      ["owner@example.com", "second@example.com"],
+    );
+    assert.deepEqual(
+      filterAllowlistedRecipients(
+        ["Owner@Example.com", "demo@test.com"],
+        "owner@example.com",
+      ),
+      ["Owner@Example.com"],
+    );
+    assert.deepEqual(
+      filterAllowlistedRecipients(["Owner@Example.com"], ""),
+      ["Owner@Example.com"],
+    );
+    assert.deepEqual(
+      filterAllowlistedRecipients(["demo@test.com"], "owner@example.com"),
+      [],
+    );
+
+    const emailConfig = readText(
+      repoRoot,
+      "server/src/configs/email.config.js",
+    );
+    assert.match(emailConfig, /EMAIL_ALLOWLIST/);
+
+    const emailService = readText(
+      repoRoot,
+      "server/src/services/email/email.service.js",
+    );
+    assert.match(emailService, /filterAllowlistedRecipients/);
+    assert.match(emailService, /reason:\s*["']not-allowlisted["']/);
+
+    for (const composeFile of [
+      "docker-compose.staging.yml",
+      "docker-compose.prod.yml",
+    ]) {
+      const compose = readText(repoRoot, composeFile);
+      assert.match(
+        compose,
+        /EMAIL_ALLOWLIST:\s*"\$\{EMAIL_ALLOWLIST:-\}"/,
+        `${composeFile} must pass EMAIL_ALLOWLIST to the app`,
+      );
+    }
+
+    const deployScript = readText(repoRoot, "scripts/ops/deploy-stack.sh");
+    assert.match(deployScript, /EMAIL_ALLOWLIST/);
+
+    const workflow = readText(repoRoot, ".github/workflows/deploy.yml");
+    assert.match(
+      workflow,
+      /SEND_EMAILS:\s*\$\{\{\s*vars\.SEND_EMAILS \|\| 'false'\s*\}\}/,
+      "staging SEND_EMAILS must default to false until explicitly enabled",
+    );
+    assert.match(workflow, /EMAIL_ALLOWLIST:\s*\$\{\{\s*vars\.EMAIL_ALLOWLIST \|\| ''\s*\}\}/);
+    assert.match(workflow, /envs: "DEPLOY_ENV,[^"]*EMAIL_ALLOWLIST/);
+
+    const readme = readText(repoRoot, "readme.md");
+    assert.match(readme, /EMAIL_ALLOWLIST/);
+    const runbook = readText(repoRoot, "docs/deployment.md");
+    assert.match(runbook, /EMAIL_ALLOWLIST/);
   },
 };

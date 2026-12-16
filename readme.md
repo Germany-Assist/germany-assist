@@ -779,8 +779,11 @@ Then edit:
   the root `.env`, plus local JWT secrets, Stripe test keys and S3 endpoint.
 - `client/.env` — `VITE_LOCAL_BACKEND_URL=http://localhost:3000`.
 
-Email is disabled by default (`SEND_EMAILS=false`). Verification emails are
-printed to the server log in development.
+Email is disabled by default (`SEND_EMAILS=false`). When enabled with
+`RESEND_API_KEY`, set `EMAIL_ALLOWLIST` to a comma-separated list of approved
+recipients to restrict delivery to test inboxes; staging uses this so demo
+accounts never receive real mail. Leave `EMAIL_ALLOWLIST` empty to email all
+recipients (production).
 
 ### 3. Start infrastructure
 
@@ -1002,7 +1005,7 @@ minute; payouts, timelines, badges and analytics run on crons.
 | Uploads fail with S3 errors | Start LocalStack and create the bucket |
 | Stripe dialog never opens | Set `VITE_STRIPE_PUBLISHABLE_KEY` and restart Vite |
 | Webhook not processed | Run `stripe listen` and update `STRIPE_WEBHOOK_SECRET` |
-| Verification email missing | Set `SEND_EMAILS=true` + `RESEND_API_KEY`, or read the dev log |
+| Verification or password reset email missing | Set `SEND_EMAILS=true` + `RESEND_API_KEY`, add the recipient to `EMAIL_ALLOWLIST` when it is set, and confirm the account exists in this environment's database |
 | `i18n:check` fails | Add the missing key to EN, DE and AR together |
 | Browser tests fail after UI work | `npm run build` first; the suite serves the build |
 | Provider cannot publish | Check identity approval and the category credential gate |

@@ -5,8 +5,10 @@ import {
   EMAIL_SMTP_PORT,
   EMAIL_USER,
   EMAIL_FROM,
+  EMAIL_ALLOWLIST,
   SEND_EMAILS,
 } from "../../configs/email.config.js";
+import { filterAllowlistedRecipients } from "./emailAllowlist.js";
 import { Resend } from "resend";
 
 let resend = null;
@@ -18,15 +20,25 @@ class EmailService {
   constructor() {}
   async sendEmail({ to, subject, html, text, replyTo }) {
     if (!SEND_EMAILS) return { sent: false, skipped: true };
-    const recipients = (Array.isArray(to) ? to : [to])
+    const allRecipients = (Array.isArray(to) ? to : [to])
       .map((email) => String(email || "").trim())
       .filter(Boolean);
-    if (recipients.length === 0) {
+    if (allRecipients.length === 0) {
       return { sent: false, skipped: true, error: { message: "No recipients" } };
     }
     const safeSubject = String(subject ?? "")
       .replace(/[\r\n]+/g, " ")
       .trim();
+    const recipients = filterAllowlistedRecipients(
+      allRecipients,
+      EMAIL_ALLOWLIST,
+    );
+    if (recipients.length === 0) {
+      infoLogger(
+        `📧 Email skipped: recipient not in EMAIL_ALLOWLIST for ${safeSubject}`,
+      );
+      return { sent: false, skipped: true, reason: "not-allowlisted" };
+    }
     try {
       const { data, error } = await getResend().emails.send({
         from: EMAIL_FROM,

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-16",
+  "updatedAt": "2026-12-17",
   "sessions": [
     {
       "id": "ses_25d92c788ffehfM17cgLrgFgTL",
@@ -1261,27 +1261,27 @@
       "date": "2026-12-16",
       "updatedDate": "2026-12-16",
       "topic": "Google sign-up troubleshooting",
-      "fingerprint": "552dde2bd03fe671b28a",
+      "fingerprint": "8e53265416e6b16b2cda",
       "categories": [
-        "general"
+        "deployment"
       ],
       "requirements": [
         "Help me figure it out and what the next steps I need to do to make it work"
       ],
-      "outcome": "## What I found",
-      "userMessages": 1
+      "outcome": "Applied the new Google credentials and deployed both environments.",
+      "userMessages": 5
     },
     {
       "id": "ses_d7ef94b2fffeWoJAHW3uJbNWiU",
       "date": "2026-12-16",
       "updatedDate": "2026-12-16",
       "topic": "When I click on the profile logo top right in the main site…",
-      "fingerprint": "128736b4789bbfb4b5a4",
+      "fingerprint": "6475e36d7f71fe9f8e5c",
       "categories": [
         "profile"
       ],
       "requirements": [],
-      "outcome": null,
+      "outcome": "Done.",
       "userMessages": 0
     },
     {
@@ -1289,13 +1289,14 @@
       "date": "2026-12-16",
       "updatedDate": "2026-12-16",
       "topic": "Review the reset password flow and make sure it is working.…",
-      "fingerprint": "079780dec45ccc8875d9",
+      "fingerprint": "27f3d6e232c3e9144c4f",
       "categories": [
+        "deployment",
         "security"
       ],
       "requirements": [],
-      "outcome": null,
-      "userMessages": 0
+      "outcome": "Reset password is fixed and live on staging.",
+      "userMessages": 1
     },
     {
       "id": "ses_d7fe1a004ffe5rvLnCftFwXJKs",

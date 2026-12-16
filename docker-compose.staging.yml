@@ -60,6 +60,7 @@ x-app-env: &app-env
   SEND_EMAILS: "${SEND_EMAILS:-false}"
   RESEND_API_KEY: "${RESEND_API_KEY:-}"
   EMAIL_FROM: "${EMAIL_FROM:-Germany Assist <no-reply@germany-assist.com>}"
+  EMAIL_ALLOWLIST: "${EMAIL_ALLOWLIST:-}"
   SENTRY_DSN: "${SENTRY_DSN:-}"
   SUPPORT_REPORT_EMAILS: "${SUPPORT_REPORT_EMAILS:-}"
   COMPANY_EMAIL: "${COMPANY_EMAIL:-support@germany-assist.com}"

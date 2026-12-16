@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-16",
+  "updatedAt": "2026-12-17",
   "standards": [
     {
       "id": "deploy-staging-first",
@@ -1138,6 +1138,37 @@
         }
       ],
       "since": "2026-12-16"
+    },
+    {
+      "id": "staging-email-delivery-allowlist",
+      "title": "Staging email delivery is restricted to an explicit recipient allowlist",
+      "category": "security",
+      "severity": "error",
+      "status": "active",
+      "statement": "The email service filters every recipient case-insensitively against EMAIL_ALLOWLIST when set and skips unmatched recipients without sending; production leaves EMAIL_ALLOWLIST empty, staging keeps SEND_EMAILS=false by default and uses a dedicated staging RESEND_API_KEY plus a non-empty EMAIL_ALLOWLIST for owner-approved tests, and compose, deploy-stack.sh, the deploy workflow, unit tests and the email-delivery-allowlist eval enforce the wiring.",
+      "rationale": "Staging password reset and verification emails were silently skipped because staging had SEND_EMAILS=false and no Resend key, while enabling all staging emails unguarded could reach demo or unintended addresses and the production Resend key cannot be reused.",
+      "enforcement": {
+        "type": "automated",
+        "check": "email-delivery-allowlist"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "staging-email-delivery-allowlist",
+          "date": "2026-12-17"
+        },
+        {
+          "kind": "adr",
+          "ref": "engineering/0006-staging-email-allowlist.md",
+          "date": "2026-12-17"
+        },
+        {
+          "kind": "test",
+          "ref": "server/tests/utils/emailAllowlist.test.js",
+          "date": "2026-12-17"
+        }
+      ],
+      "since": "2026-12-17"
     }
   ]
 }

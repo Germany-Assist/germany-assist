@@ -73,6 +73,20 @@ rebuilding, and checks `/ready` locally. The workflow then checks `/ready` and
 - `/home/deploy/bin/ga-backup-db.sh` writes `.last-success` on completion and
   `.last-failure` on error; the alert script watches both.
 
+## Email delivery
+
+- `SEND_EMAILS=false` by default in staging and the CI smoke stack; production
+  uses `SEND_EMAILS=true`.
+- When staging email delivery is enabled for owner-approved testing, use a
+  dedicated `staging` GitHub environment `RESEND_API_KEY` secret (never reuse
+  the production key) and set the `staging` variable `EMAIL_ALLOWLIST` to the
+  approved test inbox(es), comma-separated. The app filters every recipient
+  against `EMAIL_ALLOWLIST`; non-matching recipients are skipped and logged
+  without sending.
+- Production leaves `EMAIL_ALLOWLIST` empty so all recipients are delivered.
+- Staging uses an isolated demo database; an account from production must be
+  created on staging (or signed up there) before password reset can email it.
+
 ## Application security
 
 - **Auth rate limiting:** `server/src/middlewares/authRateLimit.js` uses

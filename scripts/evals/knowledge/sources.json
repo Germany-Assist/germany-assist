@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-16",
+  "updatedAt": "2026-12-17",
   "baseline": {
     "initializedAt": "2026-12-16",
     "changelogIds": [
@@ -478,6 +478,12 @@
       "type": "fix",
       "hash": "1f02b574429fb8ed",
       "baseline": false
+    },
+    "staging-email-delivery-allowlist": {
+      "date": "2026-12-17",
+      "type": "improvement",
+      "hash": "abf35007e363f8e7",
+      "baseline": false
     }
   },
   "adrs": {
@@ -570,6 +576,13 @@
       "title": "0003 — One account menu across the public header and every dashboard shell",
       "date": "2026-12-16",
       "category": "profile",
+      "baseline": false
+    },
+    "docs/adr/engineering/0006-staging-email-allowlist.md": {
+      "sha": "c11c46db5a4dfba8",
+      "title": "Staging email delivery with an allowlist",
+      "date": "2026-12-17",
+      "category": "deployment",
       "baseline": false
     }
   }

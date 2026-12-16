@@ -14,8 +14,8 @@
 
 ## Summary
 
-- Active standards: **36** (32 automated, 4 manual)
-- Captured lessons: **80** (0 awaiting triage)
+- Active standards: **37** (33 automated, 4 manual)
+- Captured lessons: **82** (0 awaiting triage)
 - Session notes: **93**
 
 ## Active standards
@@ -127,6 +127,14 @@
 - **Enforced by:** automated check `reset-password-contract`
 - **Why:** The reset email linked to a nonexistent /auth/reset-password route and the page ignored ?token=; the fix from unmerged branch commit fc8914e never reached main, and later passwordChange token exchange made the link unusable even after routing. The old test regex also failed to assert the link path. This contract keeps the complete reset journey working.
 - **Evidence:** changelog:password-reset-link-works 2026-12-16, adr:engineering/0005-password-reset-link-flow.md 2026-12-16, test:client/e2e/auth.spec.js 2026-12-16, test:server/tests/routes/authHardening.e2e.test.js 2026-12-16
+
+#### `staging-email-delivery-allowlist` — Staging email delivery is restricted to an explicit recipient allowlist
+
+- **Statement:** The email service filters every recipient case-insensitively against EMAIL_ALLOWLIST when set and skips unmatched recipients without sending; production leaves EMAIL_ALLOWLIST empty, staging keeps SEND_EMAILS=false by default and uses a dedicated staging RESEND_API_KEY plus a non-empty EMAIL_ALLOWLIST for owner-approved tests, and compose, deploy-stack.sh, the deploy workflow, unit tests and the email-delivery-allowlist eval enforce the wiring.
+- **Severity:** error
+- **Enforced by:** automated check `email-delivery-allowlist`
+- **Why:** Staging password reset and verification emails were silently skipped because staging had SEND_EMAILS=false and no Resend key, while enabling all staging emails unguarded could reach demo or unintended addresses and the production Resend key cannot be reused.
+- **Evidence:** changelog:staging-email-delivery-allowlist 2026-12-17, adr:engineering/0006-staging-email-allowlist.md 2026-12-17, test:server/tests/utils/emailAllowlist.test.js 2026-12-17
 
 ### data
 
@@ -366,6 +374,10 @@
   - The platform now separates the staging and production environments so staging can be tested safely at staging.germany-assist.com without sharing production data, storage buckets or deployment credentials. Production…
   - Staging is served over HTTPS from staging.germany-assist.com with its own application stack, Postgres database, Redis instance, port and storage bucket configuration.
   - Production and staging deployments are separate GitHub environment jobs with per-environment secrets, database backups before production releases, readiness smoke tests and pinned commit deployments.
+- [linked] → `staging-email-delivery-allowlist` **change-staging-email-delivery-allowlist** — Staging emails can now reach approved test inboxes only
+  - Staging can send password reset and verification emails to an explicit allowlist using a dedicated staging Resend key, while demo accounts and other recipients are skipped instead of emailed.
+  - EMAIL_ALLOWLIST restricts outbound app email to the listed recipients; recipients outside the list are skipped and logged without sending.
+  - Staging keeps SEND_EMAILS=false by default and only enables delivery with a dedicated staging RESEND_API_KEY and a non-empty EMAIL_ALLOWLIST; production remains unrestricted.
 - [captured] **change-staging-first-deployment-workflow** — New changes deploy to staging first; production is promoted only when explicitly requested
   - Pushing main now verifies and deploys staging only. Production deploys are an explicit manual promotion after staging succeeds and are never triggered by a routine add, fix or delete change.
   - Pushes to main run verify and deploy-staging only; deploy-production no longer runs automatically.
@@ -388,6 +400,9 @@
   - A push to main runs verify → deploy-staging only (deploy-staging still requires github.ref == 'refs/heads/main').
   - deploy-production runs only for workflow_dispatch on main when the input deploy_production=true is set. It still needs: deploy-staging and still uses the production GitHub environment, so a promotion only runs after…
   - There is no separate production branch that routine work merges into. main is not treated as a production branch; production promotion is the explicit manual action.
+- [linked] → `staging-email-delivery-allowlist` **adr-engineering-0006-staging-email-allowlist** — ADR: Staging email delivery with an allowlist
+  - Add EMAIL_ALLOWLIST as a comma-separated list of approved recipients. When it is non-empty, emailService.sendEmail filters every recipient case-insensitively against the allowlist and skips the email (logging only the…
+  - Staging keeps SEND_EMAILS=false by default. To test auth emails, the staging GitHub environment gets a dedicated staging RESEND_API_KEY secret (never the production key), EMAIL_ALLOWLIST set to the approved owner/test…
 
 ### security
 
@@ -705,9 +720,9 @@
 
 ## Session notes
 
-- **2026-12-16** · Google sign-up troubleshooting · _general_ — Help me figure it out and what the next steps I need to do to make it work
+- **2026-12-16** · Google sign-up troubleshooting · _deployment_ — Help me figure it out and what the next steps I need to do to make it work
 - **2026-12-16** · When I click on the profile logo top right in the main site… · _profile_
-- **2026-12-16** · Review the reset password flow and make sure it is working.… · _security_
+- **2026-12-16** · Review the reset password flow and make sure it is working.… · _deployment, security_
 - **2026-12-16** · Work in this ADR and have the work verified E2E that the si… · _deployment, quality_
 - **2026-12-16** · Work on this ARD and fullfill it's requirements. Make sure … · _design_
 - **2026-12-16** · Work on this ADR docs/adr/design/0001-light-mode-surface-pa… · _deployment, documentation_
@@ -801,7 +816,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 67
-- Local ADRs indexed: 13
-- Lessons: 80
+- Changelog entries indexed: 68
+- Local ADRs indexed: 14
+- Lessons: 82
 - Session notes: 93

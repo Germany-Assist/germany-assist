@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-16",
+  "updatedAt": "2026-12-17",
   "lessons": [
     {
       "id": "change-admin-changelog",
@@ -1411,6 +1411,28 @@
       ]
     },
     {
+      "id": "change-staging-email-delivery-allowlist",
+      "kind": "change",
+      "category": "deployment",
+      "statement": "Staging emails can now reach approved test inboxes only",
+      "details": [
+        "Staging can send password reset and verification emails to an explicit allowlist using a dedicated staging Resend key, while demo accounts and other recipients are skipped instead of emailed.",
+        "EMAIL_ALLOWLIST restricts outbound app email to the listed recipients; recipients outside the list are skipped and logged without sending.",
+        "Staging keeps SEND_EMAILS=false by default and only enables delivery with a dedicated staging RESEND_API_KEY and a non-empty EMAIL_ALLOWLIST; production remains unrestricted."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "staging-email-delivery-allowlist",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "staging-email-delivery-allowlist",
+          "date": "2026-12-17"
+        }
+      ]
+    },
+    {
       "id": "change-staging-first-deployment-workflow",
       "kind": "change",
       "category": "deployment",
@@ -1741,6 +1763,27 @@
           "kind": "local-adr",
           "ref": "engineering/0005-password-reset-link-flow.md",
           "date": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "adr-engineering-0006-staging-email-allowlist",
+      "kind": "adr",
+      "category": "deployment",
+      "statement": "ADR: Staging email delivery with an allowlist",
+      "details": [
+        "Add EMAIL_ALLOWLIST as a comma-separated list of approved recipients. When it is non-empty, emailService.sendEmail filters every recipient case-insensitively against the allowlist and skips the email (logging only the…",
+        "Staging keeps SEND_EMAILS=false by default. To test auth emails, the staging GitHub environment gets a dedicated staging RESEND_API_KEY secret (never the production key), EMAIL_ALLOWLIST set to the approved owner/test…"
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "staging-email-delivery-allowlist",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "engineering/0006-staging-email-allowlist.md",
+          "date": "2026-12-17"
         }
       ]
     },

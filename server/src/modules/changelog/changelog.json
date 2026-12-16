@@ -2,6 +2,71 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "staging-email-delivery-allowlist",
+      "date": "2026-12-17",
+      "type": "improvement",
+      "title": "Staging emails can now reach approved test inboxes only",
+      "summary": "Staging can send password reset and verification emails to an explicit allowlist using a dedicated staging Resend key, while demo accounts and other recipients are skipped instead of emailed.",
+      "highlights": [
+        "EMAIL_ALLOWLIST restricts outbound app email to the listed recipients; recipients outside the list are skipped and logged without sending.",
+        "Staging keeps SEND_EMAILS=false by default and only enables delivery with a dedicated staging RESEND_API_KEY and a non-empty EMAIL_ALLOWLIST; production remains unrestricted.",
+        "The allowlist is wired through compose, deploy-stack.sh and the deploy workflow, with a unit test, deployment runbook guidance and the email-delivery-allowlist eval."
+      ],
+      "where": [
+        {
+          "label": "Forgot Password",
+          "to": "/forgot-password"
+        },
+        {
+          "label": "Sign up",
+          "to": "/signup"
+        }
+      ],
+      "actors": [
+        "guest"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Email allowlist utility",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/services/email/emailAllowlist.js"
+        },
+        {
+          "label": "Email service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/services/email/email.service.js"
+        },
+        {
+          "label": "Email configuration",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/configs/email.config.js"
+        },
+        {
+          "label": "Staging compose",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/docker-compose.staging.yml"
+        },
+        {
+          "label": "Deploy workflow",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/.github/workflows/deploy.yml"
+        },
+        {
+          "label": "Deploy script",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/scripts/ops/deploy-stack.sh"
+        },
+        {
+          "label": "Email allowlist unit test",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/tests/utils/emailAllowlist.test.js"
+        },
+        {
+          "label": "Email delivery runbook",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/docs/deployment.md"
+        }
+      ]
+    },
+    {
       "id": "consistent-account-menu-across-dashboards",
       "date": "2026-12-16",
       "type": "fix",

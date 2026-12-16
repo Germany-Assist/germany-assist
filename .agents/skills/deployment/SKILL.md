@@ -87,13 +87,18 @@ between them.
 - Variables: `SERVER_DOMAIN` (`167.233.108.26`), `DEPLOY_PATH`,
   `STACK_PREFIX`, `APP_ORIGIN`, `DB_USERNAME`, `DB_NAME`, `DB_SSL`, `S3_MODE`,
   `S3_BUCKET_NAME`, `AWS_REGION`, `LOCALSTACK_VOLUME_NAME`,
-  `STRIPE_MODE`, `STRIPE_PUBLISHABLE_KEY`, `SEND_EMAILS`, `EMAIL_FROM`, etc.
+  `STRIPE_MODE`, `STRIPE_PUBLISHABLE_KEY`, `SEND_EMAILS`, `EMAIL_FROM`,
+  `EMAIL_ALLOWLIST`, etc.
 - Secrets: `DEPLOY_KEY`, `DB_PASSWORD`, `REDIS_PASSWORD`,
   `ACCESS_TOKEN_SECRET`, `REFRESH_TOKEN_SECRET`, `HASH_ID_SALT`, Stripe keys,
   `RESEND_API_KEY`, and AWS/Sentry/Google/TURN secrets when configured.
 - Staging has its own deploy SSH key; its public key is the second key in
   `/home/deploy/.ssh/authorized_keys` (`github-actions-staging@germany-assist`).
-- Staging `SEND_EMAILS=false` so it never emails customers. It has its own
+- Staging `SEND_EMAILS=false` by default so it never emails customers. When
+  enabling staging email delivery for owner-approved testing, use a dedicated
+  staging `RESEND_API_KEY` (never share the production key), set
+  `EMAIL_ALLOWLIST` to the approved test inbox(es), then set `SEND_EMAILS=true`.
+  Never enable staging sending with an empty `EMAIL_ALLOWLIST`. It has its own
   Stripe test-mode webhook endpoint at
   `https://staging.germany-assist.com/payments/webhook` with its own signing
   secret.
