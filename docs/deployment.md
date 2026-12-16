@@ -121,6 +121,15 @@ the environment-specific `S3_BUCKET_NAME`, and shared `AWS_ACCESS_KEY_ID` /
 `AWS_SECRET_ACCESS_KEY` secrets. Public images use
 `<APP_ORIGIN>/media/<bucket>/<key>`; direct S3 URLs return 403.
 
+**Credential decision (2026-12-16):** the owner declined rotating the existing
+shared S3 key and accepted the residual risk. The key stays in GitHub
+environment secrets, the two server `.env` files and
+`/home/deploy/.aws/credentials` (all server files `chmod 600`, directories
+`700`). An audit on 2026-12-16 found no credential values in repository history,
+server/Docker/nginx/compressed logs, the system journal, or recent GitHub
+Actions logs. Deploy scripts and health checks never echo secrets; keep it that
+way.
+
 Buckets configured:
 
 - `germany-assist-prod-media` — production media (43 migrated objects from
@@ -140,12 +149,15 @@ testing only. The old volumes (`germany-assist_staging_localstack_data`,
 `ga_staging_localstack_data`) are retained as offline rollback copies and are
 no longer mounted by production or staging.
 
-### Rotating S3 credentials (recommended)
+### S3 credential rotation (not planned)
 
-The current IAM user `germany-assist` has full S3 access and its key was shared
-in chat. Create separate least-privilege users for production, staging and
-backups using the policies above, update the GitHub environment secrets and
-`/home/deploy/.aws/credentials`, then delete the old access key.
+The current IAM user `germany-assist` has full S3 access and one key is shared
+by production, staging and backups. On 2026-12-16 the owner decided **not** to
+rotate this credential; this is an accepted risk and is not a launch blocker.
+The scoped policies above remain documented only as a reference if that
+decision is ever reversed: create separate least-privilege users, update GitHub
+environment secrets and `/home/deploy/.aws/credentials`, verify, then remove the
+old access key. Never print or log credential values during any such change.
 
 ## Database migrations
 
@@ -223,9 +235,9 @@ Postgres, true for managed Postgres).
 See `docs/adr/0001-staging-production-separation.md` for the full task board
 and owner gates. Current external/human items:
 
-- `HUMAN-IAM` (T1): rotate the shared full-S3-access IAM key to separate
-  least-privilege production, staging and backup users, then delete the old
-  key.
+- **Closed — T1 S3 credentials:** owner declined rotation on 2026-12-16
+  (accepted risk); existing shared key stays, and repository/server/CI logs
+  were audited clean.
 - `HUMAN-DATA` (T2): choose seeded/demo production data cleanup scope and hand
   over the real admin account; run the read-only inventory in
   `scripts/ops/inventory-production-data.sql` first.

@@ -110,10 +110,13 @@ path-style/virtual-hosted S3 URLs, and only rewrites presigned URLs when both
 `S3_ENDPOINT` and `S3_EXTERNAL_ENDPOINT` are set. `S3_LEGACY_BUCKET_NAMES`
 remains available as a comma-separated migration fallback.
 
-IAM access is currently one `germany-assist` user with full S3 permissions;
-this key was shared in chat and is stored in both GitHub environments and on
-the server for backups. Replace it with separate least-privilege IAM users
-(prod app, staging app, backup uploader) and rotate the shared key soon.
+IAM access is one `germany-assist` user with full S3 permissions; the same key
+is stored in both GitHub environments, the server `.env` files and
+`/home/deploy/.aws/credentials` (`chmod 600`). On 2026-12-16 the owner declined
+rotation and accepted the residual risk. Never print, echo, commit or log the
+credential values; repository/server/Docker/journal/CI logs were audited clean
+on 2026-12-16. The scoped IAM policies above remain documented only if that
+decision is reversed.
 
 ## DNS and nginx
 
@@ -193,9 +196,8 @@ the server for backups. Replace it with separate least-privilege IAM users
 
 - Stripe is still in test mode on production (`STRIPE_MODE=test`, `sk_test_`);
   switch to live keys/webhook when ready for real payments.
-- The shared IAM user `germany-assist` has full S3 access and its key was
-  shared in chat; replace with least-privilege prod/staging/backup users and
-  rotate the key.
+- S3 IAM rotation (T1) is closed by owner decision (2026-12-16): the shared
+  key is retained as an accepted risk; logs were audited clean.
 - Monitoring (`SENTRY_DSN`), TURN, and the Google OAuth staging redirect URI
   are configured via the GitHub environment when their accounts are available.
 - Staging stronger access control (Basic Auth/IP allowlist) awaits the owner's

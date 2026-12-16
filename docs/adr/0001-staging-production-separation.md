@@ -136,7 +136,7 @@ Completed on 2026-12-16:
 
 | Task | Status | Evidence / remaining gate |
 |---|---|---|
-| T1 | **Blocked — `HUMAN-IAM`** | AWS Console/IAM admin needed to create least-privilege users/keys and delete the shared key. |
+| T1 | **Closed — owner accepted risk** | Owner decided on 2026-12-16 not to rotate the shared S3 key. Credentials remain confined to GitHub environment secrets and chmod-600 server files; repo/server/Docker/journal/CI logs audited clean. |
 | T2 | **Blocked — `HUMAN-DATA`** | Read-only inventory captured (`scripts/ops/inventory-production-data.sql`); owner must choose cleanup scope and real admin identity. |
 | T3 | **Blocked — `HUMAN-STRIPE`** | Owner Stripe dashboard/live activation required for separate test/live keys and webhooks. |
 | T4 | **Done** | Versioned migration runner `0001`–`0009`, one-shot Compose `migrate` service after pre-deploy backup, boot-time `alter` removed, fresh-DB/idempotency tests pass, production-dump dry run applied 9 migrations with unchanged row counts, restore drill 13 s. |
@@ -144,15 +144,18 @@ Completed on 2026-12-16:
 | T6 | **Blocked — `HUMAN-HOST`** | Owner must provision a dedicated staging host or approve same-host resource limits. |
 | T7 | **Partial** | `fail2ban` sshd jail active, UFW 22/80/443 verified, backup success/failure markers and 15-min Resend health alerts (disk/memory/containers/restarts/backup/TLS) active. Sentry, external uptime monitor, email DNS, Google OAuth redirect and TURN pending human gates. |
 | T8 | **Done** | Redis-backed auth/upload rate limits with tests, CSP without `unsafe-eval` + production/staging `upgrade-insecure-requests`, upload limits/error mapping, admin/super_admin TOTP 2FA API + Profile card + admin guide + E2E, production active-admin audit (1 active super_admin). Residual 200 MB recording memory-buffer follow-up documented. |
-| T9 | **Blocked — `HUMAN-CLEANUP`** | Depends on T1/T2/T4/T6 and soak period; owner approval required before deleting legacy buckets/volumes. |
+| T9 | **Blocked — `HUMAN-CLEANUP`** | Depends on T2/T4/T6 and soak period (T1 closed by owner risk acceptance); owner approval required before deleting legacy buckets/volumes. |
 
 ## 5. Open security issue and other blockers
 
-1. **Shared full-S3 key:** `germany-assist` IAM user has full S3 permissions and
-   its access key was pasted in chat and is stored in both GitHub environments
-   and `/home/deploy/.aws/credentials`. The current key cannot list or manage
-   IAM (`iam:*` returns `AccessDenied`), so it cannot rotate itself. A human
-   with console/admin access must create scoped keys.
+1. **Shared full-S3 key — owner accepted risk (2026-12-16):** the
+   `germany-assist` IAM user has full S3 permissions and one access key is
+   stored in both GitHub environment secret sets, each server `.env` (`chmod
+   600`) and `/home/deploy/.aws/credentials` (`chmod 600`). The owner declined
+   rotation and a least-privilege split. This remains an accepted residual
+   risk. Credential values are not present in repository history, server/Docker/
+   nginx/compressed logs, the system journal or recent GitHub Actions logs
+   (audited 2026-12-16). Never print, echo, commit or log the values.
 2. **Production still contains seeded test content** beyond the locked
    accounts (test services, orders, reviews, etc.). Product owner must decide
    whether to purge before public launch.
@@ -211,7 +214,8 @@ summarized without secrets, files changed, blockers).
 ### T1 — Rotate S3 credentials and remove the shared full-access key
 
 - **Priority:** P0
-- **Status:** Blocked — `HUMAN-IAM` (AWS Console/IAM admin needed). The existing `germany-assist` key cannot manage IAM and remains in use until the owner creates scoped users/keys.
+- **Status:** Closed — owner accepted risk on 2026-12-16 and declined credential rotation. The existing `germany-assist` key remains in use; the steps below are kept only as a future reference if that decision is reversed.
+- **Owner decision:** Keep the current S3 key; do not create/switch IAM users or delete the old key. Credential values must stay out of repository history, docs, logs and chat output.
 - **Lane:** Secrets / IAM
 - **Human gate:** `HUMAN-IAM` (owner has AWS root/console or IAM admin)
 - **Depends on:** none; must finish before staging is considered isolated
@@ -316,8 +320,8 @@ summarized without secrets, files changed, blockers).
 - **Rollback:** do not delete old key until all new paths pass; if a new key
   fails, point the affected environment back at the previous still-valid key
   before deletion.
-- **Note:** the extra `ABSK...` key supplied by the owner was not used for S3;
-  it is out of scope and must be revoked/rotated by the owner if active.
+- **Note:** any other externally supplied API key was not used for S3; it is
+  out of scope and managed by the owner if active.
 
 ### T2 — Clean production seeded/demo data and hand over the real admin
 
@@ -546,8 +550,8 @@ keys and storage assets matter.
 - **Lane:** Infrastructure
 - **Human gate:** `HUMAN-HOST` (owner provisions/pays for second Hetzner host
   or approves same-host resource limits)
-- **Depends on:** T1 (finish credential rotation first), T5 (carry nginx
-  config over)
+- **Depends on:** T5 (carry nginx config over; T1 is closed by owner risk
+  acceptance)
 - **Files owned:** `docker-compose.staging.yml`, `docker-compose.prod.yml`,
   `docs/deployment.md`, `.agents/skills/deployment/SKILL.md`
 
@@ -676,7 +680,7 @@ keys and storage assets matter.
 ### T9 — Cleanup, retention and delivery guardrails
 
 - **Priority:** P2 after soak (30 days recommended)
-- **Status:** Blocked — `HUMAN-CLEANUP` plus dependencies T1/T2/T4/T6 and soak period.
+- **Status:** Blocked — `HUMAN-CLEANUP` plus dependencies T2/T4/T6 and soak period (T1 closed by owner risk acceptance).
 - **Lane:** Cleanup / delivery
 - **Human gate:** `HUMAN-CLEANUP` for deleting legacy AWS buckets or old DB
   volumes
@@ -718,10 +722,10 @@ keys and storage assets matter.
 
 ## 8. Execution order and stop points
 
-1. **Start now without external inputs:** Coordinator starts T4, T5 (noindex
-   part), T8 prep; human begins T1 IAM user creation and T2/T3 decisions.
-2. **After T1 keys available:** Coordinator wires workflow/server, deploys both
-   environments, runs cross-access verification; then deletes old key.
+1. **Completed without external inputs:** T4 migrations/restore drill, T5
+   noindex/edge limit, T7 local fail2ban/alerts and T8 security hardening.
+2. **T1 closed:** owner declined S3 credential rotation on 2026-12-16 and
+   accepted the existing shared-key risk; no IAM changes required.
 3. **After T2 owner decision:** data cleanup and admin handover; rotate admin
    credentials; verify production data and backup restore (with T4).
 4. **After T3 keys ready:** switch Stripe live/test separation; verify payments.
@@ -732,8 +736,8 @@ keys and storage assets matter.
 
 Stop and report to the owner if any of these occur:
 
-- AWS returns `AccessDenied` for a required IAM operation (currently true for
-  rotation with the app key).
+- AWS returns `AccessDenied` for a required IAM operation (T1 rotation is
+  closed by owner risk acceptance; no IAM operation is currently required).
 - Production backup fails or `/ready` returns 503.
 - A migration would change schema without a fresh backup.
 - Payment live keys or real customer data would be modified.
@@ -741,8 +745,10 @@ Stop and report to the owner if any of these occur:
 
 ## 9. Definition of done
 
-- [ ] Three least-privilege IAM users active; old full-S3 key deleted; no
-      cross-bucket access; backup upload uses backup key.
+- [x] S3 credential decision recorded (2026-12-16): owner declined rotation
+      and accepted the shared-key risk. Credential files remain `chmod 600`;
+      repository history, server/Docker/nginx/journal and recent CI logs were
+      audited for credential values and are clean.
 - [ ] Production seeded/demo content handled per owner decision; real admin
       with 2FA verified; temporary admin credential file removed.
 - [ ] Production Stripe live keys/webhook verified; staging separate test

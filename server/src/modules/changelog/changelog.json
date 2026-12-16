@@ -2,6 +2,41 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "s3-credential-risk-accepted-and-log-audit",
+      "date": "2026-12-16",
+      "type": "maintenance",
+      "title": "S3 credential rotation closed by owner decision and logs confirmed clean",
+      "summary": "The owner chose to keep the existing S3 credentials instead of rotating them. Repository history, server, Docker, nginx, journal and recent CI logs were audited for credential values and contain none.",
+      "highlights": [
+        "ADR-0001 T1 is closed as an owner-accepted risk: the shared S3 IAM key stays in use in GitHub environment secrets and chmod-600 server files.",
+        "Repository history, server/Docker/nginx/compressed logs, the system journal and recent GitHub Actions logs were checked for S3 credential values and found clean.",
+        "Deployment runbook and skill now record the accepted risk and log-hygiene rules; no credential rotation is required."
+      ],
+      "where": [
+        { "label": "Changelog", "to": "/dashboard/changelog" }
+      ],
+      "actors": [
+        "admin",
+        "super_admin"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "ADR-0001 staging and production separation",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/docs/adr/0001-staging-production-separation.md"
+        },
+        {
+          "label": "Deployment runbook",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/docs/deployment.md"
+        }
+      ]
+    },
+    {
       "id": "versioned-migrations-security-hardening-and-staging-ops",
       "date": "2026-12-16",
       "type": "improvement",
