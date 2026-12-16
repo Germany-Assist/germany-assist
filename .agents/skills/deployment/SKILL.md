@@ -37,7 +37,7 @@ manual `workflow_dispatch`:
    checks `https://staging.germany-assist.com/ready` and `/health`.
 3. `deploy-production` — depends on staging, GitHub environment `production`,
    runs the same script in `/var/www/germany-assist` after taking a pre-deploy
-   Postgres dump into `/home/deploy/backups/germany-assist-prod`, then
+   Postgres dump into `/home/deploy/backups/germany-assist-production`, then
    checks `https://germany-assist.com/ready` and `/health`.
 
 The script writes the gitignored `.env` from per-environment GitHub
@@ -67,34 +67,47 @@ between them.
 
 ## Object storage (S3)
 
-The app supports AWS S3 and S3-compatible LocalStack through env vars:
+Both stacks now run on real AWS S3 in `eu-central-1` (Frankfurt):
 
-- Real AWS: `S3_MODE=s3`, leave `S3_ENDPOINT` and `S3_EXTERNAL_ENDPOINT`
-  empty, set `AWS_REGION=eu-central-1`, per-environment IAM keys (least
-  privilege on that environment's bucket only), and `S3_BUCKET_NAME`
-  (`germany-assist-prod-media` / `germany-assist-staging-media`). Buckets stay
-  private (Block Public Access on, versioning + SSE enabled). Public `images/`
-  objects are served via `<APP_ORIGIN>/media/<bucket>/<key>`; private documents
-  and call recordings use authenticated endpoints or presigned S3 URLs.
-- Temporary local bridge while AWS credentials are pending: `S3_MODE=localstack`
-  adds `docker-compose.localstack.yml` to the compose command.
-  - Production replays the existing LocalStack volume
-    `germany-assist_staging_localstack_data` (bucket `germany-assist-staging`
-    until the media migration to real S3 is run).
-  - Staging has its own external volume `ga_staging_localstack_data` and bucket
-    `germany-assist-staging-media`.
-- `server/src/configs/s3Configs.js` uses `HeadBucketCommand` (cached) instead
-  of `ListBuckets`, resolves keys from bare keys, `/media/...` paths and both
-  path-style/virtual-hosted S3 URLs, and only rewrites presigned URLs when both
-  `S3_ENDPOINT` and `S3_EXTERNAL_ENDPOINT` are set. `S3_LEGACY_BUCKET_NAMES` is
-  a comma-separated list of old bucket names accepted during migration.
+- Production bucket: `germany-assist-prod-media`
+- Staging bucket: `germany-assist-staging-media`
+- Off-site DB backups: `germany-assist-backups` (`prod/db/...`)
 
-When real S3 credentials arrive: create both buckets + IAM users, copy prod
-LocalStack objects `s3://germany-assist-staging` into
-`s3://germany-assist-prod-media`, normalize any stored full LocalStack URLs in
-`assets`/event rows to bare keys, set `S3_MODE=s3`, bucket, region and keys in
-each GitHub environment, then deploy. Remove the LocalStack volume only after
-production media is verified.
+GitHub environment settings: `S3_MODE=s3`, `AWS_REGION=eu-central-1`,
+`S3_BUCKET_NAME=<environment bucket>`, and secrets `AWS_ACCESS_KEY_ID` /
+`AWS_SECRET_ACCESS_KEY`. Leave `S3_ENDPOINT` and `S3_EXTERNAL_ENDPOINT` empty.
+All three buckets have Block Public Access on, BucketOwnerEnforced, versioning,
+SSE-S3 AES256 encryption, lifecycle rules and a TLS-only bucket policy. Public
+`images/` objects are served through `<APP_ORIGIN>/media/<bucket>/<key>`; direct
+S3 access is private and returns 403. Private documents and call recordings use
+authenticated endpoints or presigned S3 URLs.
+
+The production media was migrated from LocalStack `s3://germany-assist-staging`
+to `s3://germany-assist-prod-media` (43 objects, 2,015,523 bytes) and two
+`service_providers.image` rows that held old full `/media/germany-assist-staging/...`
+URLs were normalized to bare keys. Staging LocalStack had zero objects. The
+LocalStack containers are removed; the old volumes
+(`germany-assist_staging_localstack_data`, `ga_staging_localstack_data`) are
+kept temporarily as rollback copies, not mounted. The app still supports the
+`S3_MODE=localstack` bridge via `docker-compose.localstack.yml` for CI/local
+work only.
+
+Daily cron backup (`/home/deploy/bin/ga-backup-db.sh`, 02:15 UTC) writes a
+local dump under `/home/deploy/backups/germany-assist-production` and uploads
+it to `s3://germany-assist-backups/prod/db/` using `/home/deploy/.aws`
+(server-only credentials, `chmod 600`). Bucket lifecycle expires backups after
+365 days.
+
+`server/src/configs/s3Configs.js` uses cached `HeadBucketCommand` instead of
+`ListBuckets`, resolves keys from bare keys, `/media/...` paths and both
+path-style/virtual-hosted S3 URLs, and only rewrites presigned URLs when both
+`S3_ENDPOINT` and `S3_EXTERNAL_ENDPOINT` are set. `S3_LEGACY_BUCKET_NAMES`
+remains available as a comma-separated migration fallback.
+
+IAM access is currently one `germany-assist` user with full S3 permissions;
+this key was shared in chat and is stored in both GitHub environments and on
+the server for backups. Replace it with separate least-privilege IAM users
+(prod app, staging app, backup uploader) and rotate the shared key soon.
 
 ## DNS and nginx
 
@@ -126,7 +139,8 @@ production media is verified.
 - Health: `GET /health` returns JSON liveness with env/commit; `GET /ready`
   checks startup completion, Postgres and Redis and returns 503 until ready.
 - Backups: production deploy writes a pre-deploy dump to
-  `/home/deploy/backups/germany-assist-prod`; DB/Redis env credentials
+  `/home/deploy/backups/germany-assist-production`; the daily cron also uploads
+  a dump to `s3://germany-assist-backups/prod/db/`. DB/Redis/S3 env credentials
   live only in the GitHub environment and each server `.env` (`chmod 600`).
 
 ## Test data and accounts
@@ -135,14 +149,18 @@ production media is verified.
   `runTestDataSeed.js`; dev accounts live in
   `server/src/database/seeds/devAccounts.seed.js`.
 - Never run `migrateAndSeed.js` against production: it force-syncs and reseeds.
-- Production still contains legacy seeded accounts from before the split;
-  clean them up with a reviewed admin/data script, never with `dbInit`.
+- Production legacy demo/test accounts were locked on 2026-12-16 (311 accounts,
+  random passwords + inactive roles) and old JWT secrets rotated. A single
+  active super-admin account was created: `admin@germany-assist.com`; its
+  temporary password is in root-only
+  `/root/germany-assist-admin-credentials.txt`. Change it after first login.
 
 ## Known remaining external setup
 
-- Stripe is still in test mode on production (`STRIPE_MODE=test`, `sk_test_`).
-- Real AWS S3 credentials/buckets are pending; both stacks currently run
-  through the per-stack LocalStack bridge.
-- Monitoring (`SENTRY_DSN`), TURN, Google OAuth staging redirect URI, and
-  off-site backup upload to S3 are configured via the GitHub environment when
-  their credentials/accounts are available.
+- Stripe is still in test mode on production (`STRIPE_MODE=test`, `sk_test_`);
+  switch to live keys/webhook when ready for real payments.
+- The shared IAM user `germany-assist` has full S3 access and its key was
+  shared in chat; replace with least-privilege prod/staging/backup users and
+  rotate the key.
+- Monitoring (`SENTRY_DSN`), TURN, and the Google OAuth staging redirect URI
+  are configured via the GitHub environment when their accounts are available.
