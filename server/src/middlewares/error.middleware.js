@@ -15,7 +15,10 @@ export function errorMiddleware(err, req, res, next) {
       success: false,
       message: err.publicMessage,
     });
-    errorLogger(err);
+    errorLogger(err, {
+      requestId: req.requestId,
+      statusCode: err.httpCode,
+    });
     return;
   }
 

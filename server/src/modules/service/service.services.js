@@ -151,6 +151,37 @@ function normalizeDeliveryMode(value) {
   return DELIVERY_MODES.includes(value) ? value : "online";
 }
 
+// Service media is limited to these asset types. Anything else (for example
+// `verificationDocument` or `postAttachmentsDocuments`) could confuse the
+// asset owner type and bypass verification/document rules.
+const SERVICE_MEDIA_TYPE_KEYS = new Set([
+  "serviceProfileImage",
+  "serviceProfileGalleryImage",
+  "serviceProfileGalleryVideo",
+]);
+
+async function assertServiceMediaKeys(imageKeys) {
+  const uniqueKeys = new Set();
+  for (const key of imageKeys) {
+    if (typeof key !== "string" || !SERVICE_MEDIA_TYPE_KEYS.has(key)) {
+      throw invalidFieldError(
+        "imageKeys",
+        "Choose a valid media type for every uploaded file.",
+      );
+    }
+    uniqueKeys.add(key);
+  }
+  for (const key of uniqueKeys) {
+    const constraints = await AssetRepository.extractConstrains(key);
+    if (constraints?.ownerType !== "service") {
+      throw invalidFieldError(
+        "imageKeys",
+        "Choose a valid media type for every uploaded file.",
+      );
+    }
+  }
+}
+
 /**
  * Upload files one by one so the upload index matches the multipart `images`
  * order. That lets the client reference new media as `new:0`, `new:1`, ...
@@ -163,6 +194,7 @@ async function uploadServiceMedia({
   userId,
   transaction,
 }) {
+  await assertServiceMediaKeys(imageKeys);
   const uploadedByIndex = [];
   for (let index = 0; index < files.length; index += 1) {
     const result = await AssetService.uploadAsset({
@@ -216,15 +248,17 @@ const safeJsonParseVariants = (value, serviceId = null) => {
         price: Number(i.price) || 0,
         deliveryTime: parseInt(i.deliveryTime) || 0,
       };
-      // Keep the existing row id so orders that reference this variant stay valid.
-      const optionId = i.id ? hashIdUtil.hashIdDecode(i.id) || Number(i.id) : null;
+      // Keep an existing row id only for updates; create paths must never
+      // accept a client-supplied primary key.
+      const optionId =
+        serviceId && i.id
+          ? hashIdUtil.hashIdDecode(i.id) || Number(i.id)
+          : null;
       if (optionId) variant.id = optionId;
-      // Only inject serviceId if we have one (Update mode)
-      const finalId = i.serviceId
-        ? hashIdUtil.hashIdDecode(i.serviceId) || Number(i.serviceId)
-        : serviceId;
-      if (finalId) {
-        variant.serviceId = finalId;
+      // The owning service always comes from the authenticated, ownership
+      // checked service record. Client supplied `serviceId` values are ignored.
+      if (serviceId) {
+        variant.serviceId = serviceId;
       }
 
       return variant;
@@ -271,14 +305,15 @@ const safeJsonParseTimelines = (value, serviceId = null) => {
           : [],
       };
 
-      const optionId = i.id ? hashIdUtil.hashIdDecode(i.id) || Number(i.id) : null;
+      const optionId =
+        serviceId && i.id
+          ? hashIdUtil.hashIdDecode(i.id) || Number(i.id)
+          : null;
       if (optionId) timeline.id = optionId;
-      // Only inject serviceId if we have one
-      const finalId = i.serviceId
-        ? hashIdUtil.hashIdDecode(i.serviceId) || Number(i.serviceId)
-        : serviceId;
-      if (finalId) {
-        timeline.serviceId = finalId;
+      // The owning service always comes from the authenticated, ownership
+      // checked service record. Client supplied `serviceId` values are ignored.
+      if (serviceId) {
+        timeline.serviceId = serviceId;
       }
 
       return timeline;
@@ -292,6 +327,35 @@ const safeJsonParseTimelines = (value, serviceId = null) => {
     );
   }
 };
+
+async function assertOwnedOptionIds(model, serviceId, options, label) {
+  const supplied = options
+    .map((option) => option.id)
+    .filter((id) => id !== undefined && id !== null);
+  if (supplied.length === 0) return;
+
+  const seen = new Set();
+  for (const id of supplied) {
+    if (!Number.isInteger(Number(id)) || Number(id) <= 0 || seen.has(Number(id))) {
+      const message = `Invalid ${label} id`;
+      throw new AppError(422, message, true, message);
+    }
+    seen.add(Number(id));
+  }
+
+  const ownedRows = await model.findAll({
+    where: { serviceId },
+    attributes: ["id"],
+    raw: true,
+  });
+  const ownedIds = new Set(ownedRows.map((row) => Number(row.id)));
+  for (const id of supplied) {
+    if (!ownedIds.has(Number(id))) {
+      const message = `Invalid ${label} id`;
+      throw new AppError(422, message, true, message);
+    }
+  }
+}
 /* ---------------- Main Services ---------------- */
 
 const LIVE_ORDER_STATUSES = [
@@ -916,7 +980,10 @@ async function updateService(serviceId, req, transaction) {
     nextStatus = SERVICES_STATUS.draft;
   }
 
-  const nextSubcategoryId = hashIdUtil.hashIdDecode(req.body.subcategoryId);
+  const nextSubcategoryId =
+    req.body.subcategoryId !== undefined && req.body.subcategoryId !== ""
+      ? hashIdUtil.hashIdDecode(req.body.subcategoryId)
+      : service.subcategoryId;
   if (
     nextSubcategoryId != null &&
     Number(nextSubcategoryId) !== Number(service.subcategoryId)
@@ -932,7 +999,7 @@ async function updateService(serviceId, req, transaction) {
   let updateData = {
     title: req.body.title,
     description: req.body.description,
-    type: req.body.type,
+    type: nextType,
     subcategoryId: nextSubcategoryId,
     deliveryMode:
       req.body.deliveryMode === undefined
@@ -947,22 +1014,55 @@ async function updateService(serviceId, req, transaction) {
     status: nextStatus,
   };
 
-  if (updateData.type === SERVICE_TYPES.timeline) {
-    updateData.timelines = safeJsonParseTimelines(
-      req.body.timelines,
-      service.id,
-    );
+  let optionsProvided = false;
+  if (nextType === SERVICE_TYPES.timeline) {
+    if (req.body.timelines !== undefined) {
+      updateData.timelines = safeJsonParseTimelines(
+        req.body.timelines,
+        service.id,
+      );
+      optionsProvided = true;
+    }
     updateData.variants = null;
-  } else if (updateData.type === SERVICE_TYPES.oneTime) {
-    updateData.variants = safeJsonParseVariants(req.body.variants, service.id);
+  } else if (nextType === SERVICE_TYPES.oneTime) {
+    if (req.body.variants !== undefined) {
+      updateData.variants = safeJsonParseVariants(
+        req.body.variants,
+        service.id,
+      );
+      optionsProvided = true;
+    }
     updateData.timelines = null;
+  }
+
+  if (nextType !== service.type && !optionsProvided) {
+    const message = "Options are required when changing the service type";
+    throw new AppError(422, message, true, message);
+  }
+
+  if (optionsProvided) {
+    if (nextType === SERVICE_TYPES.oneTime) {
+      await assertOwnedOptionIds(
+        db.Variant,
+        service.id,
+        updateData.variants || [],
+        "package",
+      );
+    } else if (nextType === SERVICE_TYPES.timeline) {
+      await assertOwnedOptionIds(
+        db.Timeline,
+        service.id,
+        updateData.timelines || [],
+        "schedule",
+      );
+    }
   }
 
   const purchased = await hasServiceOrders(service.id);
 
   // Once an order exists the option ids are referenced by that order. We keep
   // the records in place, block structural changes and lock the prices.
-  if (purchased) {
+  if (purchased && optionsProvided) {
     if (updateData.type !== service.type) {
       throw new AppError(
         409,
@@ -1083,8 +1183,9 @@ async function updateService(serviceId, req, transaction) {
     returning: true,
   });
 
-  // 4. Replace options only when there is no order pointing at them yet.
-  if (!purchased) {
+  // 4. Replace options only when there is no order pointing at them yet and
+  // the request actually supplied a new option list.
+  if (!purchased && optionsProvided) {
     await timelineRepository.deleteTimelines({
       where: { serviceId: service.id },
       transaction: transaction,

@@ -159,7 +159,9 @@ test("opening the timeline cohort chat tab does not create a conversation", asyn
 
   await page.getByRole("button", { name: /cohort chat/i }).click();
   await expect(page.getByText(/no conversation yet/i).first()).toBeVisible();
-  expect(requests.some((item) => item.method === "GET")).toBe(true);
+  await expect
+    .poll(() => requests.some((item) => item.method === "GET"))
+    .toBe(true);
   expect(requests.some((item) => item.method === "POST")).toBe(false);
 
   await page.getByRole("button", { name: /start cohort chat/i }).click();

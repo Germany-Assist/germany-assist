@@ -1,59 +1,49 @@
 import express from "express";
 import jwtUtils from "../../middlewares/jwt.middleware.js";
 import verificationRequestController from "./verificationRequest.controller.js";
-import multerUpload from "../../configs/multer.config.js";
+import {
+  multerVerificationClientUpload,
+  multerVerificationProviderUpload,
+} from "../../configs/multer.config.js";
 import { uploadRateLimit } from "../../middlewares/uploadRateLimit.js";
-import { AppError } from "../../utils/error.class.js";
+import authUtil from "../../utils/authorize.util.js";
+
 const router = express.Router();
 
-const providerUploadFields = multerUpload.fields([
+const requireRoles = (roles) => async (req, res, next) => {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, roles);
+    next();
+  } catch (error) {
+    next(error);
+  }
+};
+
+const providerUploadFields = multerVerificationProviderUpload.fields([
   { name: "verificationImage", maxCount: 10 },
   { name: "verificationDocument", maxCount: 10 },
 ]);
 
-const uploadProviderFiles = (req, res, next) => {
-  providerUploadFields(req, res, (error) => {
-    if (!error) return next();
-    if (error.code === "LIMIT_FILE_SIZE") {
-      return next(
-        new AppError(
-          413,
-          "Each document must be 5 MB or smaller",
-          true,
-          "Each document must be 5 MB or smaller",
-        ),
-      );
-    }
-    if (
-      error.code === "LIMIT_FILE_COUNT" ||
-      error.code === "LIMIT_UNEXPECTED_FILE"
-    ) {
-      return next(
-        new AppError(
-          422,
-          "You can upload at most 10 images and 10 documents",
-          true,
-          "You can upload at most 10 images and 10 documents",
-        ),
-      );
-    }
-    return next(error);
-  });
-};
+const clientUploadFields = multerVerificationClientUpload.fields([
+  { name: "verificationImage", maxCount: 4 },
+  { name: "verificationDocument", maxCount: 4 },
+]);
 
 // -------------------- Service Provider --------------------
 router.post(
   "/provider",
   jwtUtils.authenticateJwt,
+  requireRoles(["service_provider_root", "service_provider_rep"]),
   uploadRateLimit,
-  uploadProviderFiles,
+  providerUploadFields,
   verificationRequestController.createProvider,
 );
 router.put(
   "/provider",
   jwtUtils.authenticateJwt,
+  requireRoles(["service_provider_root", "service_provider_rep"]),
   uploadRateLimit,
-  uploadProviderFiles,
+  providerUploadFields,
   verificationRequestController.updateProvider,
 );
 router.get(
@@ -71,11 +61,9 @@ router.get(
 router.post(
   "/client",
   jwtUtils.authenticateJwt,
+  requireRoles(["client"]),
   uploadRateLimit,
-  multerUpload.fields([
-    { name: "verificationImage", maxCount: 4 },
-    { name: "verificationDocument", maxCount: 4 },
-  ]),
+  clientUploadFields,
   verificationRequestController.createClient,
 );
 router.get(

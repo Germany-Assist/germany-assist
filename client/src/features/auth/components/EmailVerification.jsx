@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Check, Clock, Lock, Mail } from "lucide-react";
 import { useT } from "../../../i18n";
 
-const CODE_LENGTH = 8;
+const TOKEN_LENGTH = 32;
 
 const EmailVerification = ({
   email,
@@ -13,11 +13,10 @@ const EmailVerification = ({
   cooldown = 0,
 }) => {
   const t = useT();
-  const [code, setCode] = useState(Array(CODE_LENGTH).fill(""));
+  const [code, setCode] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);
   const [isResending, setIsResending] = useState(false);
   const [success, setSuccess] = useState("");
-  const inputRefs = useRef([]);
   const mountedRef = useRef(true);
 
   useEffect(() => {
@@ -27,58 +26,16 @@ const EmailVerification = ({
     };
   }, []);
 
-  const fillCode = (rawValue) => {
-    const digits = rawValue.replace(/[^a-zA-Z0-9]/g, "").slice(0, CODE_LENGTH);
-    if (!digits) return false;
-    const next = Array(CODE_LENGTH).fill("");
-    digits.split("").forEach((char, i) => {
-      if (i < CODE_LENGTH) next[i] = char;
-    });
-    setCode(next);
+  const isComplete = /^[a-fA-F0-9]{32}$/.test(code.trim());
+
+  const handleChange = (value) => {
+    setCode(
+      String(value || "")
+        .replace(/[^a-zA-Z0-9]/g, "")
+        .slice(0, TOKEN_LENGTH),
+    );
     setError?.("");
-    const focusIndex = Math.min(digits.length, CODE_LENGTH - 1);
-    inputRefs.current[focusIndex]?.focus();
-    return true;
   };
-
-  const handleChange = (index, value) => {
-    if (value.length > 1) {
-      fillCode(value);
-      return;
-    }
-    const char = value.replace(/[^a-zA-Z0-9]/g, "");
-    const next = [...code];
-    next[index] = char;
-    setCode(next);
-    if (char) {
-      setError?.("");
-      if (index < CODE_LENGTH - 1) inputRefs.current[index + 1]?.focus();
-    }
-  };
-
-  const handleKeyDown = (index, e) => {
-    if (e.key === "Backspace" && !code[index] && index > 0) {
-      inputRefs.current[index - 1]?.focus();
-    }
-    if (e.key === "ArrowLeft" && index > 0) {
-      e.preventDefault();
-      inputRefs.current[index - 1]?.focus();
-    }
-    if (e.key === "ArrowRight" && index < CODE_LENGTH - 1) {
-      e.preventDefault();
-      inputRefs.current[index + 1]?.focus();
-    }
-  };
-
-  const handlePaste = (e) => {
-    const pasted = e.clipboardData?.getData("text") || "";
-    if (pasted) {
-      e.preventDefault();
-      fillCode(pasted);
-    }
-  };
-
-  const isComplete = code.every((digit) => digit);
 
   const handleVerify = async () => {
     if (!isComplete || isVerifying) return;
@@ -86,7 +43,7 @@ const EmailVerification = ({
     setSuccess("");
     setIsVerifying(true);
     try {
-      await onVerify(code.join(""));
+      await onVerify(code.trim());
     } finally {
       if (mountedRef.current) setIsVerifying(false);
     }
@@ -148,38 +105,29 @@ const EmailVerification = ({
       </div>
 
       <div className="my-4">
-        <span id="verify-code-label" className="sr-only">
-          {t("auth.verify.label")}
-        </span>
-        <div
-          role="group"
-          aria-labelledby="verify-code-label"
-          className="grid grid-cols-8 gap-1 sm:gap-2"
+        <label
+          htmlFor="verify-code"
+          className="mb-1.5 block text-[13px] font-medium text-[rgb(var(--ink-900))]"
         >
-          {code.map((digit, i) => (
-            <input
-              key={i}
-              ref={(el) => (inputRefs.current[i] = el)}
-              type="text"
-              inputMode="text"
-              autoComplete={i === 0 ? "one-time-code" : "off"}
-              pattern="[A-Za-z0-9]*"
-              maxLength={1}
-              value={digit}
-              onChange={(e) => handleChange(i, e.target.value)}
-              onKeyDown={(e) => handleKeyDown(i, e)}
-              onPaste={handlePaste}
-              onFocus={(e) => e.target.select()}
-              aria-label={`${t("auth.verify.charLabel")} ${i + 1} / ${CODE_LENGTH}`}
-              aria-invalid={error ? "true" : "false"}
-              className={`w-full min-w-0 h-11 sm:h-14 border-2 rounded-lg sm:rounded-xl text-center text-base sm:text-lg font-bold text-[rgb(var(--ink-900))] bg-white outline-none transition-all ${
-                digit ? "border-ink-400" : "border-[rgb(var(--paper-line))]"
-              } focus:border-[rgb(var(--c-green-700))] focus:shadow-[0_0_0_3px_rgb(var(--ink-900)_/_0.1)] ${
-                error ? "border-red-500 bg-[rgb(var(--c-red-50))]" : ""
-              }`}
-            />
-          ))}
-        </div>
+          {t("auth.verify.label")}
+        </label>
+        <input
+          id="verify-code"
+          type="text"
+          inputMode="text"
+          autoComplete="one-time-code"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          maxLength={TOKEN_LENGTH}
+          value={code}
+          onChange={(e) => handleChange(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && handleVerify()}
+          aria-invalid={error ? "true" : "false"}
+          className={`field w-full text-center font-mono tracking-[0.08em] ${
+            error ? "border-red-500 bg-[rgb(var(--c-red-50))]" : ""
+          }`}
+        />
       </div>
 
       {success && (

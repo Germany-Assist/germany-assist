@@ -10,6 +10,7 @@ import {
 import { useAuth } from "../../../contexts/AuthContext";
 import { getErrorMessage } from "../../../api/errorMessages";
 import { useT } from "../../../i18n";
+import { safeReturnTo } from "../../../utils/safeUrl";
 import GoogleLoginButton from "./GoogleLoginButton";
 
 const CODE_LENGTH = 6;
@@ -17,7 +18,7 @@ const CODE_LENGTH = 6;
 const SigninRightPanel = () => {
   const t = useT();
   const [searchParams] = useSearchParams();
-  const next = searchParams.get("next") || "";
+  const next = safeReturnTo(searchParams.get("next")) || "";
   const emailParam = searchParams.get("email") || "";
   const justVerified = searchParams.get("verified") === "1";
   const verifyFailed = searchParams.get("verified") === "error";
@@ -172,6 +173,7 @@ const SigninRightPanel = () => {
   };
 
   const handleResend2fa = async () => {
+    if (challenge?.source === "google") return;
     if (resendCooldown > 0 || isResending || isPending) return;
     setError("");
     setStatus("");
@@ -198,6 +200,18 @@ const SigninRightPanel = () => {
   const handleBackToCredentials = () => {
     setChallenge(null);
     setCode(Array(CODE_LENGTH).fill(""));
+    setError("");
+    setStatus("");
+  };
+
+  const handleGoogle2faChallenge = (result) => {
+    if (result?.email) setEmail(result.email);
+    setChallenge({
+      challengeToken: result.challengeToken,
+      source: "google",
+    });
+    setCode(Array(CODE_LENGTH).fill(""));
+    setResendCooldown(30);
     setError("");
     setStatus("");
   };
@@ -331,19 +345,27 @@ const SigninRightPanel = () => {
                 </p>
               )}
 
-              <div className="mt-4 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-                <button
-                  type="button"
-                  onClick={handleResend2fa}
-                  disabled={resendCooldown > 0 || isResending}
-                  className="inline-flex min-h-11 items-center px-0 text-left text-[13px] font-medium text-[rgb(var(--ink-900))] underline decoration-[rgb(var(--ink-200))] underline-offset-4 hover:decoration-[rgb(var(--ink-900))] disabled:cursor-not-allowed disabled:text-[rgb(var(--ink-500))] disabled:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
-                >
-                  {isResending
-                    ? t("auth.2fa.resending")
-                    : resendCooldown > 0
-                      ? `${t("auth.2fa.resend")} (${resendCooldown}s)`
-                      : t("auth.2fa.resend")}
-                </button>
+              <div
+                className={`mt-4 flex flex-col gap-1 sm:flex-row sm:items-center ${
+                  challenge?.source === "google"
+                    ? "sm:justify-end"
+                    : "sm:justify-between"
+                }`}
+              >
+                {challenge?.source !== "google" && (
+                  <button
+                    type="button"
+                    onClick={handleResend2fa}
+                    disabled={resendCooldown > 0 || isResending}
+                    className="inline-flex min-h-11 items-center px-0 text-left text-[13px] font-medium text-[rgb(var(--ink-900))] underline decoration-[rgb(var(--ink-200))] underline-offset-4 hover:decoration-[rgb(var(--ink-900))] disabled:cursor-not-allowed disabled:text-[rgb(var(--ink-500))] disabled:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
+                  >
+                    {isResending
+                      ? t("auth.2fa.resending")
+                      : resendCooldown > 0
+                        ? `${t("auth.2fa.resend")} (${resendCooldown}s)`
+                        : t("auth.2fa.resend")}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={handleBackToCredentials}
@@ -373,6 +395,7 @@ const SigninRightPanel = () => {
             <div className="mb-4 flex flex-col gap-2">
               <GoogleLoginButton
                 signin={true}
+                onRequires2fa={handleGoogle2faChallenge}
                 authStyle={
                   "flex items-center justify-center gap-2.5 w-full min-h-11 py-[11px] border border-[rgb(var(--paper-line))] rounded-full bg-white text-[13px] font-medium text-[rgb(var(--ink-900))] cursor-pointer transition-colors hover:border-[rgb(var(--ink-300))] hover:bg-[rgb(var(--paper-subtle))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--ink-900))]"
                 }

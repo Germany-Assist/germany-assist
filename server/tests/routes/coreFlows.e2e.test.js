@@ -390,7 +390,8 @@ describe("E2E: create and publish a service", () => {
 
     assert.equal(providerReply.status, 201);
     assert.equal(providerReply.body.commentBody, "Bring your transcript.");
-    assert.equal(providerReply.body.user.email, provider.user.email);
+    assert.equal(providerReply.body.user.role, "service_provider_root");
+    assert.equal(Object.hasOwn(providerReply.body.user, "email"), false);
 
     const providerThread = await request(app)
       .get(`/api/post/comment/getPostComments/${postHash}`)
@@ -1763,7 +1764,7 @@ describe("E2E: platform events (admin-managed)", () => {
         email: "amina@example.com",
       });
     assert.equal(anonymous.status, 201);
-    assert.equal(anonymous.body.alreadyRegistered, false);
+    assert.equal(anonymous.body.success, true);
     assert.equal(anonymous.body.email, "amina@example.com");
 
     const duplicate = await request(app)
@@ -1773,8 +1774,9 @@ describe("E2E: platform events (admin-managed)", () => {
         profession: "Student",
         email: "amina@example.com",
       });
-    assert.equal(duplicate.status, 200);
-    assert.equal(duplicate.body.alreadyRegistered, true);
+    assert.equal(duplicate.status, 201);
+    assert.deepEqual(duplicate.body, anonymous.body);
+    assert.equal(duplicate.body.alreadyRegistered, undefined);
 
     const invalid = await request(app)
       .post(`/api/events/${created.body.id}/register`)
@@ -1786,8 +1788,8 @@ describe("E2E: platform events (admin-managed)", () => {
       .set("Authorization", `Bearer ${client.token}`)
       .send({});
     assert.equal(signedIn.status, 201);
-    assert.equal(signedIn.body.registration.name, "Carla Client");
-    assert.equal(signedIn.body.registration.email, client.user.email);
+    assert.equal(signedIn.body.success, true);
+    assert.equal(signedIn.body.email, client.user.email.toLowerCase());
 
     const full = await request(app)
       .post(`/api/events/${created.body.id}/register`)

@@ -40,11 +40,8 @@ function fail(socket, ack, error) {
   safeAck(ack, { success: false, message: publicMessage });
 }
 
-function userIdsOf(call) {
-  return callService
-    .participantIds(call)
-    .map((id) => Number(id))
-    .filter(Boolean);
+function liveUserIdsOf(call) {
+  return callService.getLiveCallParticipantIds(call);
 }
 
 export default function voiceCallNamespace(io) {
@@ -60,7 +57,7 @@ export default function voiceCallNamespace(io) {
 
     const emitToParticipants = async (call, event, extra = {}) => {
       const data = await callService.serializeCall(call);
-      for (const id of userIdsOf(call)) {
+      for (const id of await liveUserIdsOf(call)) {
         calls.to(`user:${id}`).emit(event, { ...extra, call: data });
       }
       return data;
@@ -138,10 +135,11 @@ export default function voiceCallNamespace(io) {
 
         const data = await callService.serializeCall(call);
         safeAck(ack, { success: true, call: data });
-        for (const id of userIdsOf(call)) {
+        const liveIds = await liveUserIdsOf(call);
+        for (const id of liveIds) {
           calls.to(`user:${id}`).emit("call:accepted", { call: data });
         }
-        const waiting = userIdsOf(call).filter(
+        const waiting = liveIds.filter(
           (id) =>
             id !== Number(call.initiatedBy) && id !== Number(call.answeredBy),
         );
@@ -245,7 +243,8 @@ export default function voiceCallNamespace(io) {
             "The call is not active",
           );
         }
-        if (!userIdsOf(call).includes(target) || target === userId) {
+        const liveIds = await liveUserIdsOf(call);
+        if (!liveIds.includes(target) || target === userId) {
           throw new AppError(403, "Forbidden", true, "Forbidden");
         }
         calls.to(`user:${target}`).emit("call:signal", {
@@ -269,7 +268,7 @@ export default function voiceCallNamespace(io) {
         const call = await callService.getCall(callId, userId);
         if (!["ringing", "active"].includes(call.status)) return;
 
-        for (const id of userIdsOf(call)) {
+        for (const id of await liveUserIdsOf(call)) {
           if (id === userId) continue;
           calls
             .to(`user:${id}`)

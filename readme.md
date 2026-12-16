@@ -55,18 +55,25 @@ Full decisions and remaining work: [`docs/spec-coverage.md`](docs/spec-coverage.
 
 ## Demo accounts
 
-Run `cd server && npm run seed:test` to create these accounts. Every password is
-also printed by the seed script.
+Local demo data is created with `cd server && npm run seed:test`. The seed
+never stores or publishes passwords: local runs generate a random one-time
+password per demo account and print the credentials once in the local terminal.
+Set `DEV_SEED_PASSWORD` (or `DEV_SEED_PASSWORD_<ACCOUNT>`) before seeding to
+supply your own local values instead.
 
-| Role | Email | Password | What to try |
-| --- | --- | --- | --- |
-| Client | `client@germanyassist.dev` | `Client@2026` | Onboarding, booking, wallet, disputes |
-| Client (student) | `student@germanyassist.dev` | `Student@2026` | Timeline enrollment, cohort chat |
-| Provider (root) | `provider@germanyassist.dev` | `Provider@2026` | Team invitations, orders, services, finance, badges |
-| Provider (rep, operations) | `provider.rep@germanyassist.dev` | `ProviderRep@2026` | Shared provider inbox, orders and services; no Team or Finance access |
-| Second provider | `provider2@germanyassist.dev` | `Provider2@2026` | Public catalogue, competing provider |
-| Admin | `admin@germanyassist.dev` | `Admin@2026` | Verification, services, orders, disputes |
-| Super admin | `druid@germanyassist.dev` | `Druid@2026` | Analytics and all admin tools |
+The seed refuses to run in production. In staging it requires explicit
+`DEV_SEED_LOCAL_TOOL=true` and environment-supplied passwords, and it prints no
+passwords there. Never reuse local demo passwords in a deployed environment.
+
+| Role | Email | What to try |
+| --- | --- | --- |
+| Client | `client@germanyassist.dev` | Onboarding, booking, wallet, disputes |
+| Client (student) | `student@germanyassist.dev` | Timeline enrollment, cohort chat |
+| Provider (root) | `provider@germanyassist.dev` | Team invitations, orders, services, finance, badges |
+| Provider (rep, operations) | `provider.rep@germanyassist.dev` | Shared provider inbox, orders and services; no Team or Finance access |
+| Second provider | `provider2@germanyassist.dev` | Public catalogue, competing provider |
+| Admin | `admin@germanyassist.dev` | Verification, services, orders, disputes |
+| Super admin | `druid@germanyassist.dev` | Analytics and all admin tools |
 
 > Employer accounts exist in the seed data, but the employer portal is not part
 > of this release.
@@ -751,17 +758,44 @@ server/src/
 npm run install-all
 ```
 
-### 2. Start infrastructure
+### 2. Environment files
+
+The dev Compose stack reads `POSTGRES_PASSWORD` and `REDIS_PASSWORD` from a
+local, untracked root `.env` file. Generate local-only values; never commit it:
+
+```bash
+cat > .env <<EOF
+POSTGRES_PASSWORD=$(openssl rand -hex 24)
+REDIS_PASSWORD=$(openssl rand -hex 24)
+EOF
+
+cp server/dev.env.txt server/dev.env
+cp client/env.example client/.env
+```
+
+Then edit:
+
+- `server/dev.env` — set `DB_PASSWORD` and `REDIS_PASSWORD` to the values in
+  the root `.env`, plus local JWT secrets, Stripe test keys and S3 endpoint.
+- `client/.env` — `VITE_LOCAL_BACKEND_URL=http://localhost:3000`.
+
+Email is disabled by default (`SEND_EMAILS=false`). Verification emails are
+printed to the server log in development.
+
+### 3. Start infrastructure
 
 ```bash
 docker compose up -d
 ```
 
+Ports bind to `127.0.0.1` only. The stack reads the local passwords from the
+root `.env` (no hardcoded defaults).
+
 | Service | Port | Credentials |
 | --- | --- | --- |
-| PostgreSQL | 5432 | `postgres` / `123456789` |
-| Redis | 6378 | password `redis123` |
-| LocalStack S3 | 4566 | `test` / `test` |
+| PostgreSQL | 5432 | `postgres` / `POSTGRES_PASSWORD` from local `.env` |
+| Redis | 6378 | password `REDIS_PASSWORD` from local `.env` |
+| LocalStack S3 | 4566 | local mock, no shared credentials |
 
 Create the bucket named in `server/dev.env`:
 
@@ -769,30 +803,17 @@ Create the bucket named in `server/dev.env`:
 aws s3 mb s3://my-bucket --endpoint-url=http://localhost:4566
 ```
 
-### 3. Environment files
-
-```bash
-cp server/dev.env.txt server/dev.env
-cp client/env.example client/.env
-```
-
-Then edit:
-
-- `server/dev.env` — JWT secrets, Stripe test keys, S3 bucket/endpoint.
-- `client/.env` — `VITE_LOCAL_BACKEND_URL=http://localhost:3000`.
-
-Email is disabled by default (`SEND_EMAILS=false`). Verification emails are
-printed to the server log in development.
-
 ### 4. Database
 
 ```bash
 cd server
 npm run dbInit        # create schema + minimum seed
-npm run seed:test     # realistic data + demo accounts
+npm run seed:test     # realistic data + demo accounts (prints local passwords once)
 ```
 
-`npm run dbInit` is destructive: it force-syncs and reseeds.
+`npm run dbInit` is destructive: it force-syncs and reseeds. `seed:test` refuses
+production and staging without explicit local tool flags — see
+[Demo accounts](#demo-accounts).
 
 ### 5. Run
 
@@ -882,10 +903,11 @@ node --test tests/services/contactMask.test.js
 `main` is the deploy branch. Pushing runs
 [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
 
-1. **staging** — installs the client, checks EN/DE/AR parity, builds the Docker
-   Compose stack, waits for `/health`.
-2. **deploy-droplet** — SSHes to the Hetzner host, resets to `main`, writes
-   runtime secrets, rebuilds and restarts the stack.
+1. **verify** — scans tracked files for secrets, installs the client, checks
+   EN/DE/AR parity, builds the Docker Compose stack, waits for `/health`.
+2. **deploy-staging / deploy-production** — SSH action pinned to a reviewed
+   commit SHA; resets to `main`, writes runtime secrets, rebuilds and restarts
+   the stack. `S3_MODE` defaults to real AWS S3 (`s3`).
 
 ```bash
 git push origin main

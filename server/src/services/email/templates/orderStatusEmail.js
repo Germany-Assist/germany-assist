@@ -1,4 +1,5 @@
 import baseLayout from "./baseEmailLayout.js";
+import { escapeHtml } from "../../../utils/escapeHtml.util.js";
 
 export function orderStatusEmail({
   title,
@@ -16,25 +17,25 @@ export function orderStatusEmail({
   const systemMessage = `Order ${orderId} for service ${serviceTitle}`;
 
   const content = `
-    <p>Hello ${recipientName},</p>
+    <p>Hello ${escapeHtml(recipientName)},</p>
 
-    <p>${mainMessage}</p>
+    <p>${escapeHtml(mainMessage)}</p>
 
     <table style="margin-top:15px; font-size:14px;">
       <tr>
         <td><strong>Order ID:</strong></td>
-        <td>${orderId}</td>
+        <td>${escapeHtml(orderId)}</td>
       </tr>
       <tr>
         <td><strong>Service:</strong></td>
-        <td>${serviceTitle}</td>
+        <td>${escapeHtml(serviceTitle)}</td>
       </tr>
       ${
         deadline
           ? `
         <tr>
           <td><strong>Deadline:</strong></td>
-          <td>${deadline}</td>
+          <td>${escapeHtml(deadline)}</td>
         </tr>
       `
           : ""
@@ -44,7 +45,7 @@ export function orderStatusEmail({
           ? `
         <tr>
           <td><strong>User:</strong></td>
-          <td>${relatedUserEmail}</td>
+          <td>${escapeHtml(relatedUserEmail)}</td>
         </tr>
       `
           : ""
@@ -54,7 +55,7 @@ export function orderStatusEmail({
           ? `
         <tr>
           <td><strong>Service Provider:</strong></td>
-          <td>${relatedProviderName}</td>
+          <td>${escapeHtml(relatedProviderName)}</td>
         </tr>
       `
           : ""
@@ -65,13 +66,13 @@ export function orderStatusEmail({
       actionUrl
         ? `
       <p style="margin-top:20px;">
-        <a href="${actionUrl}"
+        <a href="${escapeHtml(actionUrl)}"
            style="display:inline-block; padding:11px 20px; background:#024CEE; color:#ffffff; text-decoration:none; border-radius:8px; font-weight:600;">
-          ${actionLabel || "Open"}
+          ${escapeHtml(actionLabel || "Open")}
         </a>
       </p>
       <p style="font-size:12px; color:#6b7280; word-break:break-all;">
-        ${actionUrl}
+        ${escapeHtml(actionUrl)}
       </p>
     `
         : ""
@@ -82,7 +83,7 @@ export function orderStatusEmail({
         ? `
       <hr />
       <p style="font-size:12px; color:#888;">
-        System Log: ${systemMessage}
+        System Log: ${escapeHtml(systemMessage)}
       </p>
     `
         : ""

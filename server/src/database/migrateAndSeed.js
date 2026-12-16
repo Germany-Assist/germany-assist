@@ -19,6 +19,12 @@ import seedSubcategory from "./seeds/subcategory_seed.js";
 export async function initDatabase(exit = true) {
   try {
     if (NODE_ENV == "test" || NODE_ENV == "dev" || NODE_ENV == "staging") {
+      if (NODE_ENV === "test") {
+        const { resetRateLimitState } = await import(
+          "../middlewares/rateLimit.js"
+        );
+        resetRateLimitState();
+      }
       //Stage 1
       //Creates the skeleton
       console.log("creating skeleton ⌛");

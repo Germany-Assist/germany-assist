@@ -229,6 +229,7 @@ export default function ClientMessages() {
   const textareaRef = useRef(null);
   const fileInputRef = useRef(null);
   const orderResolvedRef = useRef("");
+  const autoOpenedQueryRef = useRef("");
   const threadRequestRef = useRef(0);
 
   const pickFiles = (event) => {
@@ -296,8 +297,14 @@ export default function ClientMessages() {
   // once conversations are loaded. Order links always open the order thread,
   // creating it on the server the first time.
   useEffect(() => {
+    if (!requestedConversation && !requestedWith && !requestedOrder) {
+      autoOpenedQueryRef.current = "";
+      return;
+    }
     if (selectedId) return;
     if (listLoading) return;
+    const queryKey = `${requestedConversation}|${requestedWith}|${requestedOrder}`;
+    if (autoOpenedQueryRef.current === queryKey) return;
 
     let match = null;
     if (requestedConversation) {
@@ -328,12 +335,14 @@ export default function ClientMessages() {
       }
     }
     if (match) {
+      autoOpenedQueryRef.current = queryKey;
       setWithNotice("");
       setSelectedId(match.id);
       return;
     }
     if (requestedOrder && orderResolvedRef.current !== requestedOrder) {
       orderResolvedRef.current = requestedOrder;
+      autoOpenedQueryRef.current = queryKey;
       (async () => {
         try {
           const conversation = await startOrderConversation(requestedOrder);
@@ -341,6 +350,7 @@ export default function ClientMessages() {
           setSelectedId(conversation.id);
         } catch (err) {
           orderResolvedRef.current = "";
+          autoOpenedQueryRef.current = "";
           setWithNotice(errorText(err, t("client.messages.loadError"), t));
         }
       })();

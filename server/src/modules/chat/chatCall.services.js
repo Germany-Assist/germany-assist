@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { v4 as uuidv4 } from "uuid";
 import { Op, QueryTypes } from "sequelize";
 import { GetObjectCommand } from "@aws-sdk/client-s3";
@@ -13,13 +14,15 @@ import s3Utils, {
 import {
   CALL_RING_TIMEOUT_MS,
   CALL_STUN_URLS,
-  CALL_TURN_CREDENTIAL,
+  CALL_TURN_SHARED_SECRET,
+  CALL_TURN_TTL_SECONDS,
   CALL_TURN_URLS,
-  CALL_TURN_USERNAME,
 } from "../../configs/serverConfig.js";
 import {
   fetchOrderContexts,
   publicAssetUrl,
+  getLiveChatMemberIds,
+  syncTimelineParticipants,
 } from "./chat.services.js";
 
 const PROVIDER_ROLES = ["service_provider_root", "service_provider_rep"];
@@ -59,10 +62,11 @@ function requireParticipant(call, userId) {
   return call;
 }
 
-function chatParticipantIds(chat) {
-  return Object.keys(chat?.participants || {})
-    .map(toId)
-    .filter(Boolean);
+function resolveUserId(userOrId) {
+  if (userOrId && typeof userOrId === "object") {
+    return toId(userOrId.id ?? userOrId.userId);
+  }
+  return toId(userOrId);
 }
 
 async function loadChat(chatId) {
@@ -71,6 +75,46 @@ async function loadChat(chatId) {
     throw new AppError(404, "Conversation not found", true, "Conversation not found");
   }
   return chat;
+}
+
+async function loadChatForCall(call) {
+  if (!call?.chatId) return null;
+  return db.Chat.findOne({ where: { id: call.chatId } });
+}
+
+/**
+ * A call is accessible only to someone who was on the call AND is still a live
+ * member of the conversation: enrolled timeline member / active provider team
+ * for timeline threads, buyer / current provider team for order threads, or a
+ * stored participant on general threads.
+ */
+async function requireCallAccess(call, userOrId) {
+  if (!call) {
+    throw new AppError(404, "Call not found", true, "Call not found");
+  }
+  const userId = resolveUserId(userOrId);
+  if (!userId || !isCallParticipant(call, userId)) {
+    throw new AppError(403, "Forbidden", true, "Forbidden");
+  }
+  const chat = await loadChatForCall(call);
+  if (!chat) {
+    throw new AppError(403, "Forbidden", true, "Forbidden");
+  }
+  const memberIds = await getLiveChatMemberIds(chat);
+  if (!memberIds.includes(userId)) {
+    throw new AppError(403, "Forbidden", true, "Forbidden");
+  }
+  return call;
+}
+
+export async function getLiveCallParticipantIds(call) {
+  if (!call) return [];
+  const chat = await loadChatForCall(call);
+  if (!chat) return [];
+  const liveIds = new Set(
+    (await getLiveChatMemberIds(chat)).map((id) => String(id)),
+  );
+  return participantIds(call).filter((id) => liveIds.has(String(id)));
 }
 
 async function loadProfiles(ids = []) {
@@ -167,17 +211,74 @@ export async function serializeCall(call, options = {}) {
   };
 }
 
-export async function getIceServers() {
+const DEFAULT_TURN_TTL_SECONDS = 3600;
+
+function normalizeTurnTtlSeconds(value) {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    return DEFAULT_TURN_TTL_SECONDS;
+  }
+  return Math.max(60, Math.floor(parsed));
+}
+
+/**
+ * Generate short-lived TURN REST API credentials compatible with coturn's
+ * `use-auth-secret` / `static-auth-secret` mode: the username begins with the
+ * unix expiry timestamp and the credential is base64(HMAC-SHA1(secret, user)).
+ */
+export function buildTurnRestCredentials({
+  userId,
+  secret = CALL_TURN_SHARED_SECRET,
+  ttlSeconds = CALL_TURN_TTL_SECONDS,
+  now = Date.now(),
+} = {}) {
+  const id = toId(userId);
+  if (!id || typeof secret !== "string" || !secret) return null;
+  const ttl = normalizeTurnTtlSeconds(ttlSeconds);
+  const nowMs = Number(now);
+  if (!Number.isFinite(nowMs)) return null;
+  const expiresAt = Math.floor(nowMs / 1000) + ttl;
+  const nonce = crypto.randomBytes(6).toString("hex");
+  const username = `${expiresAt}:u${id}-${nonce}`;
+  const credential = crypto
+    .createHmac("sha1", secret)
+    .update(username)
+    .digest("base64");
+  return { username, credential, expiresAt, ttlSeconds: ttl };
+}
+
+export function buildIceServers({
+  userId,
+  stunUrls = CALL_STUN_URLS,
+  turnUrls = CALL_TURN_URLS,
+  turnSecret = CALL_TURN_SHARED_SECRET,
+  ttlSeconds = CALL_TURN_TTL_SECONDS,
+  now = Date.now(),
+} = {}) {
   const iceServers = [];
-  if (CALL_STUN_URLS.length) iceServers.push({ urls: CALL_STUN_URLS });
-  if (CALL_TURN_URLS.length) {
-    iceServers.push({
-      urls: CALL_TURN_URLS,
-      ...(CALL_TURN_USERNAME ? { username: CALL_TURN_USERNAME } : {}),
-      ...(CALL_TURN_CREDENTIAL ? { credential: CALL_TURN_CREDENTIAL } : {}),
+  if (Array.isArray(stunUrls) && stunUrls.length) {
+    iceServers.push({ urls: stunUrls });
+  }
+  if (Array.isArray(turnUrls) && turnUrls.length) {
+    const credentials = buildTurnRestCredentials({
+      userId,
+      secret: turnSecret,
+      ttlSeconds,
+      now,
     });
+    if (credentials) {
+      iceServers.push({
+        urls: turnUrls,
+        username: credentials.username,
+        credential: credentials.credential,
+      });
+    }
   }
   return { iceServers, ringTimeoutMs: CALL_RING_TIMEOUT_MS };
+}
+
+export async function getIceServers(userId, options = {}) {
+  return buildIceServers({ userId, ...options });
 }
 
 /**
@@ -188,7 +289,10 @@ export async function createCall(userId, chatId, metadata = {}) {
   const callerId = toId(userId);
   if (!callerId) throw new AppError(401, "Unauthorized", true, "Unauthorized");
   const chat = await loadChat(chatId);
-  const ids = chatParticipantIds(chat);
+  if (chat.context === "timeline") {
+    await syncTimelineParticipants(chat);
+  }
+  const ids = await getLiveChatMemberIds(chat);
   if (!ids.includes(callerId)) {
     throw new AppError(403, "Forbidden", true, "Forbidden");
   }
@@ -253,14 +357,14 @@ export async function createCall(userId, chatId, metadata = {}) {
 export async function getCall(callId, userId, { allowAdmin = false } = {}) {
   const call = await db.Call.findByPk(callId);
   if (!call) throw new AppError(404, "Call not found", true, "Call not found");
-  if (!allowAdmin) requireParticipant(call, userId);
+  if (!allowAdmin) await requireCallAccess(call, userId);
   return call;
 }
 
 export async function acceptCall(callId, userId) {
   const calleeId = toId(userId);
   const call = await db.Call.findByPk(callId);
-  requireParticipant(call, calleeId);
+  await requireCallAccess(call, calleeId);
   if (Number(call.initiatedBy) === calleeId) {
     throw new AppError(403, "Forbidden", true, "Forbidden");
   }
@@ -301,9 +405,14 @@ async function transitionTo(
   reason,
   extra = {},
   allowedStatuses = OPEN_STATUSES,
+  { enforceLive = true } = {},
 ) {
   const call = await db.Call.findByPk(callId);
-  requireParticipant(call, userId);
+  if (enforceLive) {
+    await requireCallAccess(call, userId);
+  } else {
+    requireParticipant(call, userId);
+  }
   if (TERMINAL_STATUSES.includes(call.status)) return { call, changed: false };
   const endedAt = new Date();
   const answeredAt = call.answeredAt ? new Date(call.answeredAt) : null;
@@ -343,7 +452,9 @@ export async function cancelCall(callId, userId) {
 }
 
 export async function markMissed(callId, userId) {
-  return transitionTo(callId, userId, "missed", "timeout", {}, ["ringing"]);
+  return transitionTo(callId, userId, "missed", "timeout", {}, ["ringing"], {
+    enforceLive: false,
+  });
 }
 
 export async function failCall(callId, userId, reason = "failed") {
@@ -404,7 +515,11 @@ async function appendCallMessage(call) {
 
 export async function listConversationCalls(chatId, userId) {
   const chat = await loadChat(chatId);
-  if (!chatParticipantIds(chat).includes(toId(userId))) {
+  if (chat.context === "timeline") {
+    await syncTimelineParticipants(chat);
+  }
+  const memberIds = await getLiveChatMemberIds(chat);
+  if (!memberIds.includes(toId(userId))) {
     throw new AppError(403, "Forbidden", true, "Forbidden");
   }
   const calls = await db.Call.findAll({
@@ -558,10 +673,10 @@ function recordingExtension(mimeType) {
   return ".webm";
 }
 
-export async function saveRecording(callId, userId, file, durationMs = 0) {
+export async function assertRecordingUploadAllowed(callId, userId) {
   const uploaderId = toId(userId);
   const call = await db.Call.findByPk(callId);
-  requireParticipant(call, uploaderId);
+  await requireCallAccess(call, uploaderId);
   if (call.status !== "ended") {
     throw new AppError(
       409,
@@ -581,7 +696,16 @@ export async function saveRecording(callId, userId, file, durationMs = 0) {
       "Recording consent missing",
     );
   }
-  if (!file?.buffer || !file.size) {
+  return call;
+}
+
+export async function saveRecording(callId, userId, file, durationMs = 0) {
+  const uploaderId = toId(userId);
+  const call = await assertRecordingUploadAllowed(callId, uploaderId);
+  const hasBuffer = Buffer.isBuffer(file?.buffer) && file.buffer.length > 0;
+  const hasPath = typeof file?.path === "string" && file.path.length > 0;
+  const fileSize = Number(file?.size) || (hasBuffer ? file.buffer.length : 0);
+  if ((!hasBuffer && !hasPath) || !fileSize) {
     throw new AppError(
       422,
       "A recording file is required",
@@ -589,7 +713,7 @@ export async function saveRecording(callId, userId, file, durationMs = 0) {
       "A recording file is required",
     );
   }
-  if (Number(file.size) > MAX_RECORDING_BYTES) {
+  if (fileSize > MAX_RECORDING_BYTES) {
     throw new AppError(
       413,
       "The recording is too large",
@@ -616,9 +740,9 @@ export async function saveRecording(callId, userId, file, durationMs = 0) {
   await s3Utils.uploadFilesToS3([
     {
       key,
-      buffer: file.buffer,
+      ...(hasBuffer ? { buffer: file.buffer } : { path: file.path }),
       mimetype: mimeType,
-      size: Number(file.size),
+      size: fileSize,
     },
   ]);
 
@@ -630,7 +754,7 @@ export async function saveRecording(callId, userId, file, durationMs = 0) {
     await existing.update({
       key,
       mimeType,
-      size: Number(file.size),
+      size: fileSize,
       durationMs: Math.max(0, Number(durationMs) || 0),
       status: "stored",
     });
@@ -646,7 +770,7 @@ export async function saveRecording(callId, userId, file, durationMs = 0) {
     userId: uploaderId,
     key,
     mimeType,
-    size: Number(file.size),
+    size: fileSize,
     durationMs: Math.max(0, Number(durationMs) || 0),
     status: "stored",
   });
@@ -655,7 +779,7 @@ export async function saveRecording(callId, userId, file, durationMs = 0) {
 
 export async function getCallRecordings(callId, user) {
   const call = await db.Call.findByPk(callId);
-  requireParticipant(call, user.id);
+  await requireCallAccess(call, user?.id ?? user);
   const recordings = await db.CallRecording.findAll({
     where: { callId: call.id },
     order: [["createdAt", "ASC"]],
@@ -678,7 +802,7 @@ async function assertRecordingAccess(recording, user) {
     (await db.UserRole.findOne({ where: { userId: user.id } }))?.role;
   if (!ADMIN_ROLES.includes(role)) {
     const call = await db.Call.findByPk(recording.callId);
-    requireParticipant(call, user.id);
+    await requireCallAccess(call, user?.id ?? user);
   }
   return recording;
 }
@@ -765,7 +889,7 @@ export async function getCallForUser(callId, user) {
     ],
   });
   const role = user?.role || (await db.UserRole.findOne({ where: { userId: user.id } }))?.role;
-  if (!ADMIN_ROLES.includes(role)) requireParticipant(call, user.id);
+  if (!ADMIN_ROLES.includes(role)) await requireCallAccess(call, user?.id ?? user);
   const orderMap = await fetchOrderContexts([call.orderId]);
   return serializeCall(call, { orderMap });
 }
@@ -782,12 +906,16 @@ export default {
   listConversationCalls,
   listAdminCalls,
   serializeCall,
+  assertRecordingUploadAllowed,
   saveRecording,
   getCallRecordings,
   getRecordingDownloadUrl,
   getRecordingStream,
   getCallForUser,
   getIceServers,
+  buildIceServers,
+  buildTurnRestCredentials,
   participantIds,
   isCallParticipant,
+  getLiveCallParticipantIds,
 };

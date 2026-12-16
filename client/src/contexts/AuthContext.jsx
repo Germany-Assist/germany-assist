@@ -19,6 +19,7 @@ import {
   googleLoginRequest,
 } from "../api/authService";
 import { useNavigate } from "react-router-dom";
+import { safeReturnTo } from "../utils/safeUrl";
 
 const AuthContext = createContext(null);
 
@@ -128,12 +129,6 @@ export const AuthProvider = ({ children }) => {
     return "/";
   };
 
-  const safeReturnTo = (returnTo) => {
-    if (typeof returnTo !== "string") return null;
-    if (!returnTo.startsWith("/") || returnTo.startsWith("//")) return null;
-    return returnTo;
-  };
-
   const commitSession = (nextUser, nextToken) => {
     // The private-route guard runs during the same tick as navigate(); commit
     // the session first so it never sees a half-applied login and bounces the
@@ -181,13 +176,15 @@ export const AuthProvider = ({ children }) => {
   };
 
   const googleLogin = async (payload, options = {}) => {
-    const { user, accessToken } = await googleLoginRequest(payload);
+    const result = await googleLoginRequest(payload);
+    if (result?.requires2fa) return result;
+    const { user, accessToken } = result;
     commitSession(user, accessToken);
     scheduleRefresh(accessToken);
     navigate(safeReturnTo(options.returnTo) || landingFor(user), {
       replace: true,
     });
-    return { user, accessToken };
+    return result;
   };
 
   return (

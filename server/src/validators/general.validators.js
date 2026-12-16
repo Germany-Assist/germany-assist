@@ -15,7 +15,8 @@ export const passwordValidator = [
     .withMessage("Password must contain at least one number")
     .matches(/[^a-zA-Z0-9]/)
     .withMessage("Password must contain at least one special character")
-    .escape(),
+    .escape()
+    .hide(),
 ];
 
 // Validation for ID-based routes

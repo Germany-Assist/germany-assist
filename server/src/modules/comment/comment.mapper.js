@@ -30,7 +30,6 @@ const sanitizeComment = async (comment) => {
       id: hashIdUtil.hashIdEncode(comment.user.id),
       firstName: comment.user.firstName,
       lastName: comment.user.lastName,
-      email: comment.user.email,
       role: comment.user.UserRole?.role || null,
     },
     assets: await sanitizeAssets(comment.assets || []),

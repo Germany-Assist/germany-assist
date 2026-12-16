@@ -45,7 +45,8 @@ const passwordChain = () =>
     .matches(/[0-9]/)
     .withMessage("Password must contain at least one number")
     .matches(/[^a-zA-Z0-9]/)
-    .withMessage("Password must contain at least one special character");
+    .withMessage("Password must contain at least one special character")
+    .hide();
 
 // Super admins create admin accounts with only the identity + login fields.
 // The public client/provider signup forms keep the stricter full profile
@@ -122,7 +123,8 @@ export const createUserValidators = [
     .matches(/[0-9]/)
     .withMessage("Password must contain at least one number")
     .matches(/[^a-zA-Z0-9]/)
-    .withMessage("Password must contain at least one special character"),
+    .withMessage("Password must contain at least one special character")
+    .hide(),
 
   body("DOB")
     .optional({ checkFalsy: true })

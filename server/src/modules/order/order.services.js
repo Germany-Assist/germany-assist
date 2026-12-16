@@ -4,6 +4,7 @@ import hashIdUtil from "../../utils/hashId.util.js";
 import stripeUtils from "../../utils/stripe.util.js";
 import orderRepository from "./order.repository.js";
 import { v4 as uuidv4 } from "uuid";
+import { createHash } from "node:crypto";
 import ordersMapper from "./order.mapper.js";
 import { Sequelize, Op } from "sequelize";
 import { sequelize } from "../../configs/database.js";
@@ -237,36 +238,27 @@ async function checkIfUserBoughtService(data) {
   if (!bought || bought.length < 1) return false;
   return bought.map((i) => hashIdUtil.hashIdEncode(i.relatedId));
 }
-export async function payOrder(req) {
-  const serviceId = hashIdUtil.hashIdDecode(req.query.serviceId);
-  const optionId = hashIdUtil.hashIdDecode(req.query.optionId);
-  const type = req.query.type;
-  const idempotencyKey =
-    req.get?.("idempotency-key") || req.headers?.["idempotency-key"];
-  const { service, option } = await assertCanEnroll({
+function toAmount(value) {
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric)) return 0;
+  return Math.round(numeric * 100) / 100;
+}
+
+function deterministicIntentId(prefix, userId, idempotencyKey) {
+  const digest = createHash("sha256")
+    .update(`${userId}:${idempotencyKey}`)
+    .digest("hex")
+    .slice(0, 32);
+  return `${prefix}_${digest}`;
+}
+
+function checkoutSnapshot({ service, serviceId, optionId, type, fullPrice, option }) {
+  return {
     serviceId,
     optionId,
-    type,
-    userId: req.auth.id,
-  });
-  const fullPrice = Math.max(Number(option.price) || 0, 0);
-  const balance = Math.max(
-    Number(await ledgerService.getClientBalance(req.auth.id)) || 0,
-    0,
-  );
-  const creditApplied = Math.min(balance, fullPrice);
-  const amountDue = Math.max(
-    Math.round((fullPrice - creditApplied) * 100) / 100,
-    0,
-  );
-  const metadata = {
-    serviceId,
-    userId: req.auth.id,
-    serviceProviderId: service.serviceProviderId,
     relatedType: type,
-    relatedId: optionId,
+    serviceProviderId: service.serviceProviderId,
     orderAmountEuros: fullPrice,
-    creditAppliedEuros: creditApplied,
     deliveryDays:
       type === "oneTime" ? Number(option.deliveryTime) || 0 : undefined,
     timelineEndDate:
@@ -274,102 +266,474 @@ export async function payOrder(req) {
         ? new Date(option.endDate).toISOString()
         : undefined,
   };
-  // // in the future subscription may go here
-  if (fullPrice === 0) {
-    const t = await sequelize.transaction();
-    try {
-      const now = new Date();
-      // Free services still go through provider acceptance.
-      const orderData = {
-        amount: 0,
-        status: "pending_acceptance",
-        acceptanceDeadline: acceptanceDeadline(now),
-        dueAt: enrollmentDeadline(type, option, now),
-        userId: metadata.userId,
-        serviceId: metadata.serviceId,
-        serviceProviderId: service.serviceProviderId,
-        relatedType: type,
-        relatedId: optionId,
-        stripePaymentIntentId: uuidv4(),
-        currency: "eur",
-      };
-      const order = await orderRepository.createOrder(orderData, t);
-      await ledgerService.recordCheckout({ order }, t);
-      const logData = {
-        orderId: order.id,
-        action: AUDIT_LOGS_CONSTANTS.ORDER_CREATE,
-        reason: "free service",
-        newValue: order.toJSON(),
-        actorType: AUDIT_LOGS_CONSTANTS.ACTOR_SYSTEM,
-      };
-      await auditLogsRepository.createNewLogRecord(logData, t);
-      await t.commit();
-      await queueOrderActiveNotification(order);
-    } catch (error) {
-      if (!t.finished) await t.rollback();
-      throw error;
-    }
+}
 
-    return { success: true };
+function snapshotMatchesCheckout(snapshot, { service, serviceId, optionId, type, fullPrice }) {
+  if (!snapshot) return false;
+  return (
+    Number(snapshot.serviceId) === Number(serviceId) &&
+    Number(snapshot.optionId) === Number(optionId) &&
+    snapshot.relatedType === type &&
+    Number(snapshot.serviceProviderId) === Number(service.serviceProviderId) &&
+    Math.abs(Number(snapshot.orderAmountEuros) - fullPrice) <= 0.005
+  );
+}
+
+function buildCheckoutMetadata(userId, snapshot, creditApplied, reservationRef) {
+  return {
+    serviceId: snapshot.serviceId,
+    userId,
+    serviceProviderId: snapshot.serviceProviderId,
+    relatedType: snapshot.relatedType,
+    relatedId: snapshot.optionId,
+    orderAmountEuros: snapshot.orderAmountEuros,
+    creditAppliedEuros: creditApplied,
+    creditReservationRef: reservationRef || undefined,
+    deliveryDays: snapshot.deliveryDays,
+    timelineEndDate: snapshot.timelineEndDate,
+  };
+}
+
+/**
+ * Creates an order without an immediate card charge (free or fully credited)
+ * inside the caller's user-locked transaction and makes it idempotent when the
+ * client supplied an idempotency key.
+ */
+async function createImmediateOrder({
+  transaction,
+  userId,
+  service,
+  serviceId,
+  optionId,
+  type,
+  option,
+  fullPrice,
+  snapshot,
+  idempotencyKey,
+  kind,
+  reusableReservation = null,
+}) {
+  const intentId =
+    kind === "free"
+      ? idempotencyKey
+        ? deterministicIntentId("free", userId, idempotencyKey)
+        : uuidv4()
+      : idempotencyKey
+        ? deterministicIntentId("credit", userId, idempotencyKey)
+        : `credit_${uuidv4()}`;
+
+  const existingOrder = await orderRepository.findOrderByPaymentIntentId(
+    intentId,
+    transaction,
+  );
+  if (existingOrder) {
+    if (kind === "free") {
+      return { order: existingOrder, creditApplied: 0, idempotentReplay: true };
+    }
+    const existingEntry = await db.LedgerEntry.findOne({
+      where: { orderId: existingOrder.id, kind: "credit_applied" },
+      transaction,
+    });
+    return {
+      order: existingOrder,
+      creditApplied: existingEntry
+        ? toAmount(Math.abs(Number(existingEntry.amount)))
+        : 0,
+      idempotentReplay: true,
+    };
   }
 
-  if (amountDue === 0) {
-    // Credit covers the whole order: create it without a card charge, but keep
-    // the full price on the order so payout and invoice math stay correct.
-    const t = await sequelize.transaction();
-    try {
-      const now = new Date();
-      const order = await orderRepository.createOrder(
-        {
+  const now = new Date();
+  const orderData =
+    kind === "free"
+      ? {
+          amount: 0,
+          status: "pending_acceptance",
+          acceptanceDeadline: acceptanceDeadline(now),
+          dueAt: enrollmentDeadline(type, option, now),
+          userId,
+          serviceId,
+          serviceProviderId: service.serviceProviderId,
+          relatedType: type,
+          relatedId: optionId,
+          stripePaymentIntentId: intentId,
+          currency: "eur",
+        }
+      : {
           amount: Math.round(fullPrice * 100),
           status: "pending_acceptance",
           acceptanceDeadline: acceptanceDeadline(now),
           dueAt: enrollmentDeadline(type, option, now),
-          userId: metadata.userId,
-          serviceId: metadata.serviceId,
+          userId,
+          serviceId,
           serviceProviderId: service.serviceProviderId,
           relatedType: type,
           relatedId: optionId,
-          stripePaymentIntentId: `credit_${uuidv4()}`,
+          stripePaymentIntentId: intentId,
           currency: "eur",
-        },
-        t,
-      );
-      await ledgerService.recordCheckout(
-        { order, cashCents: 0, creditAppliedEuros: creditApplied },
-        t,
-      );
-      await auditLogsRepository.createNewLogRecord(
-        {
-          orderId: order.id,
-          action: AUDIT_LOGS_CONSTANTS.ORDER_CREATE,
-          reason: "paid with account credit",
-          newValue: order.toJSON(),
-          actorType: AUDIT_LOGS_CONSTANTS.ACTOR_CLIENT,
-        },
-        t,
-      );
-      await t.commit();
-      await queueOrderActiveNotification(order);
-      return { success: true, creditApplied };
-    } catch (error) {
-      if (!t.finished) await t.rollback();
-      throw error;
+        };
+
+  let reservation = reusableReservation;
+  if (!reservation) {
+    if (kind === "credit") {
+      reservation = await ledgerService.reserveCredit({
+        userId,
+        amountEuros: fullPrice,
+        reference: `checkout:${intentId}:credit`,
+        idempotencyKey: idempotencyKey || null,
+        metadata: { checkout: { ...snapshot, kind } },
+        transaction,
+      });
+    } else if (idempotencyKey) {
+      reservation = await ledgerService.reserveCredit({
+        userId,
+        amountEuros: 0,
+        reference: `checkout:${intentId}:free`,
+        idempotencyKey,
+        metadata: { checkout: { ...snapshot, kind } },
+        transaction,
+      });
     }
   }
 
-  {
-    //paid service
-    const pi = await stripeUtils.createPaymentIntent({
-      amount: amountDue,
-      metadata,
-      idempotencyKey,
+  const creditApplied =
+    kind === "credit"
+      ? reusableReservation
+        ? toAmount(reservation.amountEuros)
+        : fullPrice
+      : 0;
+  const order = await orderRepository.createOrder(orderData, transaction);
+  if (reservation) {
+    await ledgerService.markCreditReservationConsumed(reservation, {
+      transaction,
+      orderId: order.id,
     });
-    return {
-      clientSecret: pi.client_secret,
+  }
+  await ledgerService.recordCheckout(
+    kind === "credit"
+      ? {
+          order,
+          cashCents: 0,
+          creditAppliedEuros: creditApplied,
+          reservation,
+        }
+      : { order },
+    transaction,
+  );
+  await auditLogsRepository.createNewLogRecord(
+    {
+      orderId: order.id,
+      action: AUDIT_LOGS_CONSTANTS.ORDER_CREATE,
+      reason: kind === "free" ? "free service" : "paid with account credit",
+      newValue: order.toJSON(),
+      actorType:
+        kind === "free"
+          ? AUDIT_LOGS_CONSTANTS.ACTOR_SYSTEM
+          : AUDIT_LOGS_CONSTANTS.ACTOR_CLIENT,
+    },
+    transaction,
+  );
+  return {
+    order,
+    creditApplied,
+    idempotentReplay: false,
+  };
+}
+
+export async function payOrder(req) {
+  const serviceId = hashIdUtil.hashIdDecode(req.query.serviceId);
+  const optionId = hashIdUtil.hashIdDecode(req.query.optionId);
+  const type = req.query.type;
+  const rawIdempotencyKey =
+    req.get?.("idempotency-key") || req.headers?.["idempotency-key"];
+  const idempotencyKey =
+    typeof rawIdempotencyKey === "string" && rawIdempotencyKey.trim()
+      ? rawIdempotencyKey.trim().slice(0, 255)
+      : null;
+  const userId = req.auth.id;
+  const { service, option } = await assertCanEnroll({
+    serviceId,
+    optionId,
+    type,
+    userId,
+  });
+  const fullPrice = Math.max(Number(option.price) || 0, 0);
+  const snapshot = checkoutSnapshot({
+    service,
+    serviceId,
+    optionId,
+    type,
+    fullPrice,
+    option,
+  });
+  let cardCheckout = null;
+  const t = await sequelize.transaction();
+  try {
+    // Serialise every checkout attempt for this user so credit cannot be read
+    // twice by concurrent requests.
+    await ledgerService.lockUserForCredit(userId, t);
+    await ledgerService.releaseExpiredCreditReservations(userId, t);
+
+    let existingReservation = null;
+    if (idempotencyKey) {
+      existingReservation = await db.CreditReservation.findOne({
+        where: { userId, idempotencyKey },
+        transaction: t,
+        lock: t.LOCK.UPDATE,
+      });
+    }
+    if (existingReservation) {
+      const storedSnapshot = existingReservation.metadata?.checkout || null;
+      if (
+        !snapshotMatchesCheckout(storedSnapshot, {
+          service,
+          serviceId,
+          optionId,
+          type,
+          fullPrice,
+        })
+      ) {
+        throw new AppError(
+          409,
+          "This idempotency key was already used for a different checkout",
+          true,
+          "Idempotency key reused",
+        );
+      }
+      if (existingReservation.status === "released") {
+        throw new AppError(
+          409,
+          "This checkout attempt has expired; please start again",
+          true,
+          "Checkout attempt expired",
+        );
+      }
+      if (existingReservation.status === "consumed") {
+        const reservedCredit = toAmount(existingReservation.amountEuros);
+        const existingOrder = existingReservation.orderId
+          ? await db.Order.findByPk(existingReservation.orderId, {
+              transaction: t,
+            })
+          : null;
+        await t.commit();
+        if (fullPrice === 0) return { success: true };
+        const piId = String(
+          existingOrder?.stripePaymentIntentId ||
+            existingReservation.paymentIntentId ||
+            "",
+        );
+        if (/^pi_/.test(piId)) {
+          return {
+            success: true,
+            alreadyProcessed: true,
+            creditApplied: reservedCredit,
+            amountDue: toAmount(Math.max(fullPrice - reservedCredit, 0)),
+          };
+        }
+        return { success: true, creditApplied: reservedCredit };
+      }
+      // Active reservation from an in-flight card checkout: reuse it and ask
+      // Stripe for the same idempotent PaymentIntent again.
+      const reservedCredit = toAmount(existingReservation.amountEuros);
+      const due = toAmount(
+        Math.max(Math.round((fullPrice - reservedCredit) * 100) / 100, 0),
+      );
+      if (due > 0) {
+        cardCheckout = {
+          reservation: existingReservation,
+          creditApplied: reservedCredit,
+          amountDue: due,
+          metadata: buildCheckoutMetadata(
+            userId,
+            storedSnapshot,
+            reservedCredit,
+            existingReservation.reference,
+          ),
+          createdNewReservation: false,
+        };
+        await t.commit();
+        return await submitCardCheckout(cardCheckout, idempotencyKey, userId);
+      }
+      // A reserved hold that covers the full price is consumed below like a
+      // credit-only order.
+      const result = await createImmediateOrder({
+        transaction: t,
+        userId,
+        service,
+        serviceId,
+        optionId,
+        type,
+        option,
+        fullPrice,
+        snapshot,
+        idempotencyKey,
+        kind: "credit",
+        reusableReservation: existingReservation,
+      });
+      if (result.idempotentReplay) {
+        await t.commit();
+        return { success: true, creditApplied: result.creditApplied };
+      }
+      await t.commit();
+      await queueOrderActiveNotification(result.order);
+      return { success: true, creditApplied: result.creditApplied };
+    }
+
+    if (fullPrice === 0) {
+      const result = await createImmediateOrder({
+        transaction: t,
+        userId,
+        service,
+        serviceId,
+        optionId,
+        type,
+        option,
+        fullPrice,
+        snapshot,
+        idempotencyKey,
+        kind: "free",
+      });
+      await t.commit();
+      if (!result.idempotentReplay) {
+        await queueOrderActiveNotification(result.order);
+      }
+      return { success: true };
+    }
+
+    const balance = Math.max(
+      toAmount(await ledgerService.getClientBalance(userId, t)),
+      0,
+    );
+    const creditApplied = toAmount(Math.min(balance, fullPrice));
+    const amountDue = toAmount(
+      Math.max(Math.round((fullPrice - creditApplied) * 100) / 100, 0),
+    );
+
+    if (amountDue === 0) {
+      // Credit covers the whole order: create it without a card charge, but
+      // keep the full price on the order so payout/invoice math stay correct.
+      const result = await createImmediateOrder({
+        transaction: t,
+        userId,
+        service,
+        serviceId,
+        optionId,
+        type,
+        option,
+        fullPrice,
+        snapshot,
+        idempotencyKey,
+        kind: "credit",
+      });
+      await t.commit();
+      if (!result.idempotentReplay) {
+        await queueOrderActiveNotification(result.order);
+      }
+      return { success: true, creditApplied: result.creditApplied };
+    }
+
+    // Paid service: hold the credit portion before creating the PaymentIntent.
+    const reservation = await ledgerService.reserveCredit({
+      userId,
+      amountEuros: creditApplied,
+      reference: `checkout:${uuidv4()}`,
+      idempotencyKey,
+      metadata: { checkout: snapshot },
+      transaction: t,
+    });
+    cardCheckout = {
+      reservation,
       creditApplied,
       amountDue,
+      metadata: buildCheckoutMetadata(
+        userId,
+        snapshot,
+        creditApplied,
+        reservation.reference,
+      ),
+      createdNewReservation: true,
     };
+    await t.commit();
+  } catch (error) {
+    if (!t.finished) await t.rollback();
+    throw error;
+  }
+
+  if (!cardCheckout) {
+    // Unreachable: every branch above returns or populates cardCheckout.
+    throw new AppError(500, "Checkout could not be initialised", false);
+  }
+  return await submitCardCheckout(cardCheckout, idempotencyKey, userId);
+}
+
+async function submitCardCheckout(checkout, idempotencyKey, userId) {
+  try {
+    const pi = await stripeUtils.createPaymentIntent({
+      amount: checkout.amountDue,
+      metadata: checkout.metadata,
+      idempotencyKey,
+    });
+    if (pi?.id) {
+      await db.CreditReservation.update(
+        { paymentIntentId: pi.id },
+        {
+          where: {
+            id: checkout.reservation.id,
+            paymentIntentId: null,
+          },
+        },
+      ).catch((error) =>
+        errorLogger("Failed to store PaymentIntent id on reservation:", error),
+      );
+    }
+    return {
+      clientSecret: pi.client_secret,
+      creditApplied: checkout.creditApplied,
+      amountDue: checkout.amountDue,
+    };
+  } catch (error) {
+    if (checkout.createdNewReservation) {
+      const releaseTx = await sequelize.transaction();
+      try {
+        await ledgerService.releaseCreditReservation({
+          reservationId: checkout.reservation.id,
+          userId,
+          reason: "stripe_intent_failed",
+          transaction: releaseTx,
+        });
+        await releaseTx.commit();
+      } catch (releaseError) {
+        if (!releaseTx.finished) await releaseTx.rollback();
+        errorLogger("Failed to release credit reservation:", releaseError);
+      }
+    }
+    throw error;
+  }
+}
+
+async function assertOrderHasNoRefundState(order, transaction, message) {
+  if (order.refundedAt || order.cancelledAt) {
+    throw new AppError(
+      409,
+      message || "This order has already been cancelled or refunded",
+      true,
+      "Order already refunded or cancelled",
+    );
+  }
+  const refundEntry = await db.LedgerEntry.findOne({
+    where: {
+      orderId: order.id,
+      kind: { [Op.in]: ["refund", "refund_card"] },
+    },
+    transaction,
+  });
+  if (refundEntry) {
+    throw new AppError(
+      409,
+      message || "This order has already been cancelled or refunded",
+      true,
+      "Order already refunded or cancelled",
+    );
   }
 }
 
@@ -379,6 +743,9 @@ export async function serviceProviderCloseOrder({
   user,
   transaction,
 }) {
+  // serviceProviderFindOrder locks the order row (FOR UPDATE) and requires
+  // status='active', so a concurrent cancel/refund cannot be overwritten by a
+  // stale read here.
   const order = await orderRepository.serviceProviderFindOrder({
     orderId,
     SPID: auth.relatedId,
@@ -386,16 +753,30 @@ export async function serviceProviderCloseOrder({
   });
   if (!order)
     throw new AppError(404, "order not found", false, "something went wrong");
-  const logData = {
-    orderId: order.id,
-    action: AUDIT_LOGS_CONSTANTS.ORDER_UPDATE,
-    reason: "Order was closed by the service provider",
-    actorSnapshot: user,
-    oldValue: order.toJSON(),
-    newValue: { ...order.toJSON(), status: "pending_completion" },
-    actorType: AUDIT_LOGS_CONSTANTS.ACTOR_PROVIDER,
-  };
+  if (order.status !== "active") {
+    throw new AppError(
+      409,
+      "Only active orders can be delivered",
+      true,
+      "Order is not active",
+    );
+  }
+  await assertOrderHasNoRefundState(
+    order,
+    transaction,
+    "A cancelled or refunded order cannot be marked as delivered",
+  );
   const now = new Date();
+  const oldValue = order.toJSON();
+  const newValue = {
+    ...oldValue,
+    status: "pending_completion",
+    deliveredAt: now,
+    reviewEndsAt: addDays(now, ESCROW_HOLD_DAYS),
+    cancellationRequestedAt: null,
+    cancellationRequestedBy: null,
+    cancellationReason: null,
+  };
   await order.update(
     {
       status: "pending_completion",
@@ -407,8 +788,19 @@ export async function serviceProviderCloseOrder({
     },
     { transaction },
   );
-  await auditLogsRepository.createNewLogRecord(logData, transaction);
-  return;
+  await auditLogsRepository.createNewLogRecord(
+    {
+      orderId: order.id,
+      action: AUDIT_LOGS_CONSTANTS.ORDER_UPDATE,
+      reason: "Order was closed by the service provider",
+      actorSnapshot: user,
+      oldValue,
+      newValue,
+      actorType: AUDIT_LOGS_CONSTANTS.ACTOR_PROVIDER,
+    },
+    transaction,
+  );
+  return order;
 }
 
 /**

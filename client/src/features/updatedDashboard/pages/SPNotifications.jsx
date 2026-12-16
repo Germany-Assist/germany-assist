@@ -34,6 +34,10 @@ import {
 import { useT } from "../../../i18n";
 import { useProfile } from "../../../contexts/ProfileContext";
 import {
+  isExternalHttpUrl,
+  safeNotificationUrl,
+} from "../../../utils/safeUrl";
+import {
   PageHeader,
   Card,
   CardHeader,
@@ -182,16 +186,10 @@ const tagLabel = (t, tag) => t(`common.notif.tag.${tag}`, humanize(tag));
 const channelLabel = (t, channel) =>
   t(`common.notif.channel.${channel}`, humanize(channel));
 
-const safeLink = (value) => {
-  if (typeof value !== "string" || !value.trim()) return null;
-  const link = value.trim();
-  if (link.startsWith("/") && !link.startsWith("//")) return link;
-  if (/^https?:\/\//i.test(link)) return link;
-  return null;
-};
-
 const notificationTarget = (notification) =>
-  safeLink(notification.link) || safeLink(notification.url) || null;
+  safeNotificationUrl(notification.link) ||
+  safeNotificationUrl(notification.url) ||
+  null;
 
 const categoryFromLink = (linkType) => {
   if (linkType === "finance") return "finance";
@@ -682,7 +680,7 @@ export default function SPNotifications() {
     const link = notificationTarget(notification);
     if (link) {
       if (!notification.isRead) await setReadState(notification, true);
-      if (/^https?:\/\//i.test(link)) {
+      if (isExternalHttpUrl(link)) {
         window.open(link, "_blank", "noopener,noreferrer");
       } else {
         navigate(link);
@@ -700,9 +698,9 @@ export default function SPNotifications() {
     event.preventDefault();
     event.stopPropagation();
     if (!notification.isRead) await setReadState(notification, true);
-    const link = safeLink(action.link);
+    const link = safeNotificationUrl(action.link);
     if (!link) return;
-    if (action.external || /^https?:\/\//i.test(link)) {
+    if (action.external || isExternalHttpUrl(link)) {
       window.open(link, "_blank", "noopener,noreferrer");
     } else {
       navigate(link);

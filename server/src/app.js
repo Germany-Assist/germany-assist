@@ -204,9 +204,9 @@ async function serviceSharePreview(req, res, next) {
 
     html = html.replace(
       /<title>[\s\S]*?<\/title>/i,
-      `<title>${escapeHtml(title)}</title>`,
+      () => `<title>${escapeHtml(title)}</title>`,
     );
-    html = html.replace("</head>", `    ${tags}\n  </head>`);
+    html = html.replace("</head>", () => `    ${tags}\n  </head>`);
     res.status(200).type("html").send(html);
   } catch {
     next();
@@ -215,12 +215,31 @@ async function serviceSharePreview(req, res, next) {
 
 app.get("/service/:id", serviceSharePreview);
 
+// Only public image prefixes may be served without authentication. Timeline
+// cohort attachments (images/post/attachments, images/comments/attachments),
+// videos, documents and verification files remain behind /api/media or the
+// authenticated download endpoints.
+export const PUBLIC_MEDIA_PREFIXES = [
+  "images/users/",
+  "images/serviceProviders/",
+  "images/services/",
+  "images/events/",
+];
+
+const PUBLIC_IMAGE_CONTENT_TYPES = new Set([
+  "image/webp",
+  "image/png",
+  "image/jpeg",
+  "image/gif",
+]);
+
 /**
  * Staging stores uploaded files in LocalStack, whose hostname is only
  * resolvable inside the compose network. Signed URLs are rewritten to
  * /media/<bucket>/<key> through S3_EXTERNAL_ENDPOINT so the browser can load
- * public images. Only image assets are exposed; verification documents stay
- * behind the authenticated download endpoints.
+ * public images. Only explicit public image prefixes are exposed;
+ * verification documents and cohort attachments stay behind authenticated
+ * endpoints.
  */
 async function servePublicMedia(req, res) {
   try {
@@ -228,13 +247,30 @@ async function servePublicMedia(req, res) {
     const key = objectKeyFromUrl(
       requested.startsWith("/") ? requested : `/${requested}`,
     );
-    if (!key.startsWith("images/") || key.includes("..")) {
+    const allowed =
+      !key.includes("..") &&
+      !key.includes("\\") &&
+      PUBLIC_MEDIA_PREFIXES.some((prefix) => key.startsWith(prefix));
+    if (!allowed) {
       return res.status(404).end();
     }
 
     const object = await getObjectFromS3(key);
-    if (object.ContentType) {
-      res.setHeader("Content-Type", object.ContentType);
+    const contentType = String(object.ContentType || "")
+      .split(";")[0]
+      .trim()
+      .toLowerCase();
+    const safeImage = PUBLIC_IMAGE_CONTENT_TYPES.has(contentType);
+    res.setHeader(
+      "Content-Type",
+      safeImage ? contentType : "application/octet-stream",
+    );
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    if (!safeImage) {
+      res.setHeader(
+        "Content-Disposition",
+        'attachment; filename="media.bin"',
+      );
     }
     if (object.ContentLength) {
       res.setHeader("Content-Length", object.ContentLength);

@@ -168,15 +168,28 @@ decision is reversed.
 
 ## Test data and accounts
 
-- Staging was initialized with `migrateAndSeed.js` and
-  `runTestDataSeed.js`; dev accounts live in
-  `server/src/database/seeds/devAccounts.seed.js`.
-- Never run `migrateAndSeed.js` against production: it force-syncs and reseeds.
+- Dev accounts live in `server/src/database/seeds/devAccounts.seed.js` and
+  contain no stored passwords. Local `seed:test` generates random passwords
+  printed once to the local terminal, or accepts `DEV_SEED_PASSWORD` /
+  `DEV_SEED_PASSWORD_<ACCOUNT>` overrides. The seed refuses production; staging
+  requires explicit `DEV_SEED_LOCAL_TOOL=true` and env-supplied passwords and
+  never prints them.
+- Never run `migrateAndSeed.js` or the dev-account seed against production:
+  `migrateAndSeed.js` force-syncs/reseeds and the dev seed is refused there.
+  Do not put shared demo credentials in docs, repo files or chat.
+- Staging was originally initialized with `migrateAndSeed.js` and
+  `runTestDataSeed.js`; internet-exposed staging must not keep known demo
+  passwords. Remove/disable demo accounts or re-seed with env-supplied random
+  passwords as an operator task.
 - Production legacy demo/test accounts were locked on 2026-12-16 (311 accounts,
   random passwords + inactive roles) and old JWT secrets rotated. A single
   active super-admin account was created: `admin@germany-assist.com`; its
   temporary password is in root-only
   `/root/germany-assist-admin-credentials.txt`. Change it after first login.
+- Secrets stay in untracked local `.env` / `server/dev.env` (never committed).
+  CI and `.githooks/pre-push` run `node scripts/security/secret-scan.mjs` over
+  tracked files; `.security/` and the audit plan are never tracked or scanned.
+  Never add `.security/` or audit contents to the repo, changelog or CI logs.
 
 ## Security hardening
 
@@ -184,10 +197,15 @@ decision is reversed.
   with hashed keys and a bounded memory fallback; defaults cover login, 2FA,
   refresh, password reset, verification, email check, Google sign-in and
   signup. `AUTH_RATE_LIMIT_ENABLED=false` disables them in an emergency.
-- Upload routes are rate-limited before multer (`uploadRateLimit.js`); the
-  200 MB call-recording memory buffer remains a documented follow-up.
-- CSP (`server/src/configs/securityHeaders.js`) has no `unsafe-eval`; staging
-  and production send `upgrade-insecure-requests`. nginx owns HSTS.
+- Upload routes are rate-limited before multer (`uploadRateLimit.js`) and use
+  bounded per-route uploaders; auth/ownership checks run before parsing. Upload
+  content is validated by extension/MIME/magic bytes and served with safe
+  attachment headers. Call recordings stream through mode-0700 temp files to S3
+  with cleanup instead of buffering 200 MB in heap.
+- CSP (`server/src/configs/securityHeaders.js`) has neither `unsafe-eval` nor
+  `unsafe-inline` in `script-src` (the pre-paint scripts are served from
+  `/theme-init.js`), sets COOP/CORP, and sends `upgrade-insecure-requests` in
+  staging/production. nginx owns HSTS.
 - Admin/super_admin TOTP 2FA is managed from Dashboard → Profile and uses
   `user_two_factor_settings` (migration `0010_user_two_factor_settings`).
   Production has only one active super-admin (`admin@germany-assist.com`).
@@ -200,5 +218,14 @@ decision is reversed.
   key is retained as an accepted risk; logs were audited clean.
 - Monitoring (`SENTRY_DSN`), TURN, and the Google OAuth staging redirect URI
   are configured via the GitHub environment when their accounts are available.
+- TURN (when provisioned): configure coturn with `use-auth-secret` and
+  `static-auth-secret`, then set the matching value in the existing
+  `CALL_TURN_CREDENTIAL` secret plus `CALL_TURN_URLS` as a variable (optionally
+  `CALL_TURN_SHARED_SECRET` as an explicit override if the workflow env list is
+  updated). `CALL_TURN_USERNAME` is no longer used for ICE credentials. The
+  ICE endpoint generates per-user HMAC-SHA1 credentials valid for
+  `CALL_TURN_TTL_SECONDS` (default 3600); rotate by updating coturn and the
+  app secret together and redeploying — no client rebuild is required. See
+  `docs/voice-calls.md`.
 - Staging stronger access control (Basic Auth/IP allowlist) awaits the owner's
   `HUMAN-STAGING-ACCESS` decision; local fail2ban and health alerts are active.

@@ -329,7 +329,7 @@ export async function register(req, res, next) {
       req.body,
       req.auth,
     );
-    res.status(result.alreadyRegistered ? 200 : 201).json(result);
+    res.status(201).json(result);
   } catch (error) {
     next(error);
   }

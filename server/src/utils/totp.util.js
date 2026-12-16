@@ -49,17 +49,19 @@ export function generateRecoveryCodes() {
   });
 }
 
-export function hashRecoveryCodes(codes) {
-  return codes.map((code) =>
-    bcryptUtil.hashPassword(normalizeRecoveryCode(code)),
+export async function hashRecoveryCodes(codes) {
+  return Promise.all(
+    codes.map((code) =>
+      bcryptUtil.hashPasswordAsync(normalizeRecoveryCode(code)),
+    ),
   );
 }
 
-export function matchRecoveryCode(hashedCodes, code) {
+export async function matchRecoveryCode(hashedCodes, code) {
   const normalized = normalizeRecoveryCode(code);
   if (!normalized || !Array.isArray(hashedCodes)) return { index: -1 };
   for (let index = 0; index < hashedCodes.length; index += 1) {
-    if (bcryptUtil.hashCompare(normalized, hashedCodes[index])) {
+    if (await bcryptUtil.hashCompareAsync(normalized, hashedCodes[index])) {
       return { index };
     }
   }

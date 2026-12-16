@@ -10,14 +10,14 @@ import { useT } from "../../../i18n";
 import BrandLogo from "../../../components/ui/BrandLogo";
 import ThemeToggle from "../../../components/ui/ThemeToggle";
 
-const CODE_LENGTH = 8;
+const TOKEN_LENGTH = 32;
 
 const ForgotPasswordPage = () => {
   const t = useT();
   const [step, setStep] = useState(1);
   const [email, setEmail] = useState("");
   const [resetToken, setResetToken] = useState("");
-  const [code, setCode] = useState(Array(CODE_LENGTH).fill(""));
+  const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
@@ -27,7 +27,6 @@ const ForgotPasswordPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const codeInputs = useRef([]);
   const mountedRef = useRef(true);
   const navigate = useNavigate();
 
@@ -78,60 +77,18 @@ const ForgotPasswordPage = () => {
     }
   };
 
-  const fillCode = (rawValue) => {
-    const digits = String(rawValue)
-      .replace(/[^a-zA-Z0-9]/g, "")
-      .slice(0, CODE_LENGTH);
-    if (!digits) return;
-    const nextCode = Array(CODE_LENGTH).fill("");
-    digits.split("").forEach((char, index) => {
-      nextCode[index] = char;
-    });
-    setCode(nextCode);
+  const handleCodeChange = (value) => {
+    setCode(
+      String(value || "")
+        .replace(/[^a-zA-Z0-9]/g, "")
+        .slice(0, TOKEN_LENGTH),
+    );
     setError("");
-    codeInputs.current[Math.min(digits.length, CODE_LENGTH - 1)]?.focus();
-  };
-
-  const handleCodeChange = (index, value) => {
-    if (value.length > 1) {
-      fillCode(value);
-      return;
-    }
-    const char = value.replace(/[^a-zA-Z0-9]/g, "");
-    const newCode = [...code];
-    newCode[index] = char;
-    setCode(newCode);
-    setError("");
-    if (char && index < CODE_LENGTH - 1) {
-      codeInputs.current[index + 1]?.focus();
-    }
-  };
-
-  const handleCodeKeyDown = (e, index) => {
-    if (e.key === "Backspace" && !code[index] && index > 0) {
-      codeInputs.current[index - 1]?.focus();
-    }
-    if (e.key === "ArrowLeft" && index > 0) {
-      e.preventDefault();
-      codeInputs.current[index - 1]?.focus();
-    }
-    if (e.key === "ArrowRight" && index < CODE_LENGTH - 1) {
-      e.preventDefault();
-      codeInputs.current[index + 1]?.focus();
-    }
-  };
-
-  const handleCodePaste = (e) => {
-    const pasted = e.clipboardData?.getData("text") || "";
-    if (pasted) {
-      e.preventDefault();
-      fillCode(pasted);
-    }
   };
 
   const handleVerifyCode = async () => {
-    const codeStr = code.join("");
-    if (codeStr.length < CODE_LENGTH) {
+    const codeStr = code.trim();
+    if (!/^[a-fA-F0-9]{32}$/.test(codeStr)) {
       setError(t("auth.forgot.codeRequired"));
       return;
     }
@@ -253,7 +210,7 @@ const ForgotPasswordPage = () => {
   const strengthInfo =
     strengthLevel[Math.max(0, strength - 1)] || strengthLevel[0];
 
-  const isCodeComplete = code.every(Boolean);
+  const isCodeComplete = /^[a-fA-F0-9]{32}$/.test(code.trim());
 
   return (
     <div className="min-h-screen bg-paper font-sans text-ink-950">
@@ -447,42 +404,34 @@ const ForgotPasswordPage = () => {
                 )}
 
                 <div className="mb-4">
-                  <span
-                    id="forgot-code-label"
+                  <label
+                    htmlFor="forgot-code"
                     className="block text-sm font-medium text-[rgb(var(--ink-900))] mb-1.5"
                   >
                     {t("auth.verify.label")}
-                  </span>
-                  <div
-                    role="group"
-                    aria-labelledby="forgot-code-label"
-                    className="grid grid-cols-8 gap-1 sm:gap-2"
-                  >
-                    {code.map((c, i) => (
-                      <input
-                        key={i}
-                        ref={(el) => (codeInputs.current[i] = el)}
-                        type="text"
-                        inputMode="text"
-                        autoComplete={i === 0 ? "one-time-code" : "off"}
-                        pattern="[A-Za-z0-9]*"
-                        maxLength={1}
-                        value={c}
-                        autoFocus={i === 0}
-                        onChange={(e) => handleCodeChange(i, e.target.value)}
-                        onKeyDown={(e) => handleCodeKeyDown(e, i)}
-                        onPaste={handleCodePaste}
-                        onFocus={(e) => e.target.select()}
-                        aria-label={`${t("auth.verify.charLabel")} ${i + 1} / ${CODE_LENGTH}`}
-                        aria-invalid={error ? "true" : "false"}
-                        className={`w-full min-w-0 h-11 sm:h-14 border-2 rounded-lg sm:rounded-xl text-center text-base sm:text-xl font-bold text-[rgb(var(--ink-900))] bg-white outline-none transition-all ${
-                          c
-                            ? "border-[rgb(var(--ink-900))] bg-[rgb(var(--paper-muted))]"
-                            : "border-[rgb(var(--paper-line))] focus:border-[rgb(var(--c-green-700))] focus:shadow-[0_0_0_3px_rgb(var(--ink-900)_/_0.1)]"
-                        } ${error ? "border-red-500 bg-[rgb(var(--c-red-50))]" : ""}`}
-                      />
-                    ))}
-                  </div>
+                  </label>
+                  <input
+                    id="forgot-code"
+                    type="text"
+                    inputMode="text"
+                    autoComplete="one-time-code"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    maxLength={TOKEN_LENGTH}
+                    value={code}
+                    autoFocus
+                    onChange={(e) => handleCodeChange(e.target.value)}
+                    onKeyDown={(e) =>
+                      e.key === "Enter" && handleVerifyCode()
+                    }
+                    aria-invalid={error ? "true" : "false"}
+                    className={`w-full min-h-11 py-2.5 px-3 border-2 rounded-xl text-center font-mono tracking-[0.08em] text-sm text-[rgb(var(--ink-900))] bg-white outline-none transition-all ${
+                      error
+                        ? "border-red-500 bg-[rgb(var(--c-red-50))]"
+                        : "border-[rgb(var(--paper-line))] focus:border-[rgb(var(--c-green-700))] focus:shadow-[0_0_0_3px_rgb(var(--ink-900)_/_0.1)]"
+                    }`}
+                  />
                 </div>
 
                 <div className="flex items-center justify-between mb-4 gap-2">
@@ -517,7 +466,7 @@ const ForgotPasswordPage = () => {
                     type="button"
                     onClick={() => {
                       setStep(1);
-                      setCode(Array(CODE_LENGTH).fill(""));
+                      setCode("");
                       setError("");
                       setSuccessMsg("");
                     }}

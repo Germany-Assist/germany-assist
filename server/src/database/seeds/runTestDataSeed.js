@@ -1,7 +1,7 @@
 import { sequelize } from "../../configs/database.js";
 import { NODE_ENV } from "../../configs/serverConfig.js";
 import seedTestData from "./testData.seed.js";
-import seedDevAccounts from "./devAccounts.seed.js";
+import seedDevAccounts, { assertDevSeedEnvironment } from "./devAccounts.seed.js";
 import { backfillServiceImages } from "./backfillServiceImages.js";
 import { applyProviderEventMigrations } from "../migrations/providerEventMigrations.js";
 import { applyProviderSettingMigrations } from "../migrations/providerSettingMigrations.js";
@@ -12,6 +12,7 @@ async function runSeed() {
     if (NODE_ENV === "production") {
       throw new Error("Cannot run test data seed in production environment");
     }
+    assertDevSeedEnvironment();
 
     console.log("🚀 Starting test data seed script...");
     console.log(`📝 Environment: ${NODE_ENV || "dev"}\n`);

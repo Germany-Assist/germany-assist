@@ -16,13 +16,19 @@ environment.
 
 ## Test accounts
 
-| Role | Email | Password |
-|---|---|---|
-| Client | `client@germanyassist.dev` | `Client@2026` |
-| Provider (Berlin) | `provider@germanyassist.dev` | `Provider@2026` |
-| Provider (Munich) | `provider2@germanyassist.dev` | `Provider2@2026` |
-| Admin | `admin@germanyassist.dev` | `Admin@2026` |
-| Super admin | `druid@germanyassist.dev` | `Druid@2026` |
+Use the locally generated credentials printed by `npm run seed:test` in your
+terminal, or supply your own local values with `DEV_SEED_PASSWORD` /
+`DEV_SEED_PASSWORD_<ACCOUNT>` before seeding. Passwords are never stored in
+this runbook or the repository, and deployed environments must not reuse local
+demo credentials.
+
+| Role | Email |
+|---|---|
+| Client | `client@germanyassist.dev` |
+| Provider (Berlin) | `provider@germanyassist.dev` |
+| Provider (Munich) | `provider2@germanyassist.dev` |
+| Admin | `admin@germanyassist.dev` |
+| Super admin | `druid@germanyassist.dev` |
 
 Some services belong to the Munich provider (`relatedId 145`); use
 `provider2@germanyassist.dev` for the CV / career services.

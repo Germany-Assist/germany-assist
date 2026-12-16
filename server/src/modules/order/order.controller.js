@@ -74,16 +74,18 @@ export async function serviceProviderCloseOrder(req, res, next) {
       user,
       transaction,
     });
-    await notificationQueue.add(NOTIFICATION_EVENTS.ORDER.CLOSED, {
-      orderId: hashIdUtil.hashIdDecode(orderId),
-    });
     await transaction.commit();
+    await notificationQueue
+      .add(NOTIFICATION_EVENTS.ORDER.CLOSED, {
+        orderId: hashIdUtil.hashIdDecode(orderId),
+      })
+      .catch(() => {});
     res.send({
       success: true,
       message: `The order was closed successfully and enters the ${ESCROW_HOLD_DAYS}-day escrow review window`,
     });
   } catch (err) {
-    await transaction.rollback();
+    if (!transaction.finished) await transaction.rollback();
     next(err);
   }
 }

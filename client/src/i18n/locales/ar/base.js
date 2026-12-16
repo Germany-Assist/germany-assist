@@ -204,7 +204,7 @@ const messages = {
 
   "auth.verify.title": "أكّد بريدك الإلكتروني",
   "auth.verify.subtitle":
-    "أرسلنا رمزًا مكوّنًا من 8 أحرف إلى بريدك. أدخله أدناه لتنشيط حسابك.",
+    "أرسلنا رمز تحقق إلى بريدك الإلكتروني. الصقه أدناه لتنشيط حسابك.",
   "auth.verify.label": "رمز التحقق",
   "auth.verify.charLabel": "حرف من رمز التحقق",
   "auth.verify.submit": "تحقق وفعّل",
@@ -221,7 +221,7 @@ const messages = {
   "auth.forgot.send": "إرسال رمز إعادة التعيين",
   "auth.forgot.sending": "جارٍ الإرسال…",
   "auth.forgot.checkEmail": "تحقق من بريدك الإلكتروني",
-  "auth.forgot.sentTo": "أرسلنا رمزًا من 8 أحرف إلى",
+  "auth.forgot.sentTo": "أرسلنا رمز تحقق إلى",
   "auth.forgot.verify": "تحقق من الرمز",
   "auth.forgot.verifying": "جارٍ التحقق…",
   "auth.forgot.newPassword": "إنشاء كلمة مرور جديدة",
@@ -238,7 +238,7 @@ const messages = {
     "تم تحديث كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.",
   "auth.forgot.goSignIn": "الذهاب إلى تسجيل الدخول",
   "auth.forgot.newCodeSent": "تم إرسال رمز جديد! تحقق من بريدك.",
-  "auth.forgot.codeRequired": "يرجى إدخال الرمز المكوّن من 8 أحرف.",
+  "auth.forgot.codeRequired": "يرجى إدخال رمز التحقق.",
 
   "legal.templateTitle": "قالب — يلزم مراجعة قانونية",
   "legal.templateNotice":

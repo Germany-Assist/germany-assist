@@ -874,16 +874,22 @@ export async function registerForEvent(eventId, payload = {}, authUser = null) {
       }
     }
 
+    const attendeeLimit = effectiveEventCapacity(event.capacity);
+    // Check capacity before the duplicate lookup so a full event returns the
+    // same response whether or not an email is already registered.
+    if (Number(event.registeredCount) >= attendeeLimit) {
+      throw new AppError(409, "This event is full", true, "This event is full");
+    }
+
     const existing = await db.EventRegistration.findOne({
       where: { eventId, email },
       transaction,
     });
-    const attendeeLimit = effectiveEventCapacity(event.capacity);
+    let registration;
+    let shouldSendEmail = false;
+
     if (existing) {
       if (existing.status === "cancelled") {
-        if (Number(event.registeredCount) >= attendeeLimit) {
-          throw new AppError(409, "This event is full", true, "This event is full");
-        }
         await existing.update(
           {
             name,
@@ -900,83 +906,39 @@ export async function registerForEvent(eventId, payload = {}, authUser = null) {
           { registeredCount: Number(event.registeredCount) + 1 },
           { transaction },
         );
-        await transaction.commit();
-        const emailQueued =
-          await eventEmailService.sendRegistrationConfirmation(event, existing);
-        return {
-          success: true,
-          alreadyRegistered: false,
-          reRegistered: true,
+        shouldSendEmail = true;
+      } else {
+        shouldSendEmail = !existing.confirmationSentAt;
+      }
+      registration = existing;
+    } else {
+      registration = await db.EventRegistration.create(
+        {
+          eventId,
+          userId,
+          name,
           email,
-          emailAttempted: true,
-          emailQueued,
-          registration: {
-            id: hashIdUtil.hashIdEncode(existing.id),
-            name: existing.name,
-            email: existing.email,
-            profession: existing.profession,
-          },
-        };
-      }
-      await transaction.commit();
-      let emailQueued = false;
-      let emailAttempted = false;
-      if (!existing.confirmationSentAt) {
-        emailAttempted = true;
-        emailQueued = await eventEmailService.sendRegistrationConfirmation(
-          event,
-          existing,
-        );
-      }
-      // Never echo the stored registrant's personal details back to a
-      // caller who only supplied the email address.
-      return {
-        success: true,
-        alreadyRegistered: true,
-        email,
-        emailAttempted,
-        emailQueued,
-      };
+          profession,
+          status: "confirmed",
+        },
+        { transaction },
+      );
+      await event.update(
+        { registeredCount: Number(event.registeredCount) + 1 },
+        { transaction },
+      );
+      shouldSendEmail = true;
     }
 
-    if (Number(event.registeredCount) >= attendeeLimit) {
-      throw new AppError(409, "This event is full", true, "This event is full");
-    }
-
-    const registration = await db.EventRegistration.create(
-      {
-        eventId,
-        userId,
-        name,
-        email,
-        profession,
-        status: "confirmed",
-      },
-      { transaction },
-    );
-    await event.update(
-      { registeredCount: Number(event.registeredCount) + 1 },
-      { transaction },
-    );
     await transaction.commit();
 
-    const emailQueued = await eventEmailService.sendRegistrationConfirmation(
-      event,
-      registration,
-    );
-    return {
-      success: true,
-      alreadyRegistered: false,
-      email,
-      emailAttempted: true,
-      emailQueued,
-      registration: {
-        id: hashIdUtil.hashIdEncode(registration.id),
-        name: registration.name,
-        email: registration.email,
-        profession: registration.profession,
-      },
-    };
+    if (shouldSendEmail) {
+      await eventEmailService.sendRegistrationConfirmation(event, registration);
+    }
+
+    // Identical success payload for new and existing emails: the public
+    // endpoint must not reveal whether an address is already registered.
+    return { success: true, email };
   } catch (error) {
     if (!transaction.finished) await transaction.rollback();
     throw error;

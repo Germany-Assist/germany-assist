@@ -2,6 +2,72 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "security-audit-remediation",
+      "date": "2026-12-16",
+      "type": "fix",
+      "title": "Security hardening across sign-in, payments, uploads and access controls",
+      "summary": "Completed a platform-wide security remediation covering authentication, sessions, uploads, payment integrity, access checks, logging and dependency supply chain without changing normal user workflows.",
+      "highlights": [
+        "Sign-in now enforces verified Google emails, two-factor challenges for enrolled providers and admins, 128-bit one-time codes, rate limits and refresh-token revocation after password changes or logout.",
+        "Uploads are validated by real file content, served with safe download headers, bounded per route and rate-limited; call recordings stream through private temporary files instead of buffering in memory.",
+        "Checkout and order state changes are serialized, account credit is reserved before payment, and cancelled or refunded orders can no longer be paid out.",
+        "Cohort calls, comments and event registration enforce live membership and role checks plus abuse limits, and transactional emails escape dynamic content.",
+        "Logs and error reporting redact credentials and tokens, client redirects reject off-site targets, and dependencies, container images and deploy actions are patched and pinned."
+      ],
+      "where": [
+        { "label": "Changelog", "to": "/dashboard/changelog" }
+      ],
+      "actors": [
+        "admin",
+        "super_admin",
+        "client",
+        "service_provider",
+        "service_provider_root",
+        "service_provider_rep",
+        "guest"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Authentication and session service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/auth/auth.service.js"
+        },
+        {
+          "label": "Upload validation",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/utils/uploadValidation.util.js"
+        },
+        {
+          "label": "Ledger credit reservations",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/services/ledger.service.js"
+        },
+        {
+          "label": "Order lifecycle services",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/order/order.services.js"
+        },
+        {
+          "label": "Chat and call access",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/chat/chatCall.services.js"
+        },
+        {
+          "label": "Security headers",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/configs/securityHeaders.js"
+        },
+        {
+          "label": "Log redaction",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/utils/logSanitizer.js"
+        },
+        {
+          "label": "Safe client URLs",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/utils/safeUrl.js"
+        }
+      ]
+    },
+    {
       "id": "adrs-untracked-local-only",
       "date": "2026-12-16",
       "type": "maintenance",
@@ -25,7 +91,6 @@
           "url": "https://github.com/Germany-Assist"
         }
       ],
-      "commit": "44097a6",
       "sourceLinks": [
         {
           "label": "Git ignore rules",
@@ -2739,12 +2804,12 @@
           "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/Team.jsx"
         },
         {
-          "label": "Client invite service",
-          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/clients/client.services.js"
+          "label": "Provider team invite service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/providerTeam/team.services.js"
         },
         {
-          "label": "Client invite controller",
-          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/clients/client.controller.js"
+          "label": "Provider team routes",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/providerTeam/team.routes.js"
         }
       ]
     },

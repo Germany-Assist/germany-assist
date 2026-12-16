@@ -75,7 +75,7 @@ export async function enableTwoFactor(userId, code) {
   await setting.update({
     twoFactorEnabled: true,
     twoFactorMethod: "authenticator",
-    twoFactorRecoveryCodes: totpUtil.hashRecoveryCodes(recoveryCodes),
+    twoFactorRecoveryCodes: await totpUtil.hashRecoveryCodes(recoveryCodes),
   });
 
   return { success: true, recoveryCodes };
@@ -146,7 +146,7 @@ export async function verifySecondFactor(
   }
   if (totpUtil.verifyCode(setting.twoFactorSecret, code)) return true;
 
-  const { index } = totpUtil.matchRecoveryCode(
+  const { index } = await totpUtil.matchRecoveryCode(
     setting.twoFactorRecoveryCodes,
     code,
   );

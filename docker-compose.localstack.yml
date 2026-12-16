@@ -19,7 +19,7 @@ services:
         condition: service_completed_successfully
 
   localstack:
-    image: gresau/localstack-persist:4
+    image: gresau/localstack-persist:4@sha256:02045e045f1f3868c3cadef78de2a7c048840f48ffd506babf4a36f42a4845ba
     container_name: "${STACK_PREFIX:?STACK_PREFIX is required}-localstack"
     environment:
       - SERVICES=s3
@@ -36,7 +36,7 @@ services:
     restart: unless-stopped
 
   s3-init:
-    image: amazon/aws-cli:latest
+    image: amazon/aws-cli:latest@sha256:376715c9991e3370ee6580edaf4eaf488a4d9a04274b35bd9db76771f9e0d959
     container_name: "${STACK_PREFIX:?STACK_PREFIX is required}-s3-init"
     depends_on:
       - localstack

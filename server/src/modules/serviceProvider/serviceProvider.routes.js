@@ -8,7 +8,11 @@ import {
   createCompanyValidator,
 } from "./serviceProvider.validators.js";
 import { idIntParamValidator } from "../../validators/general.validators.js";
-import multerUpload from "../../configs/multer.config.js";
+import {
+  multerServiceProviderProfileUpload,
+  multerServiceProviderSignupUpload,
+  serviceProviderSignupFields,
+} from "../../configs/multer.config.js";
 import { signupRateLimit } from "../../middlewares/authRateLimit.js";
 import { uploadRateLimit } from "../../middlewares/uploadRateLimit.js";
 const serviceProviderRouter = express.Router();
@@ -26,13 +30,7 @@ serviceProviderRouter.post(
   "/freelancer/signup",
   signupRateLimit,
   uploadRateLimit,
-  multerUpload.fields([
-    { name: "profileImage", maxCount: 1 },
-    { name: "idDocument", maxCount: 1 },
-    { name: "proofOfResidence", maxCount: 1 },
-    { name: "businessRegistration", maxCount: 1 },
-    { name: "categoryFiles", maxCount: 24 },
-  ]),
+  multerServiceProviderSignupUpload.fields(serviceProviderSignupFields),
   createFreelancerValidator,
   validateExpress,
   // categoryEntries is sent as text field alongside categoryFiles
@@ -43,13 +41,7 @@ serviceProviderRouter.post(
   "/company/signup",
   signupRateLimit,
   uploadRateLimit,
-  multerUpload.fields([
-    { name: "profileImage", maxCount: 1 },
-    { name: "idDocument", maxCount: 1 },
-    { name: "proofOfResidence", maxCount: 1 },
-    { name: "businessRegistration", maxCount: 1 },
-    { name: "categoryFiles", maxCount: 24 },
-  ]),
+  multerServiceProviderSignupUpload.fields(serviceProviderSignupFields),
   createCompanyValidator,
   validateExpress,
   // categoryEntries is sent as text field alongside categoryFiles
@@ -88,7 +80,7 @@ serviceProviderRouter.put(
   "/",
   jwt.authenticateJwt,
   uploadRateLimit,
-  multerUpload.single("profileImage"),
+  multerServiceProviderProfileUpload.single("profileImage"),
   updateServiceProviderValidator,
   validateExpress,
   serviceProviderController.updateServiceProvider,

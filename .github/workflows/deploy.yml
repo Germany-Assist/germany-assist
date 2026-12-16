@@ -11,25 +11,44 @@ concurrency:
   group: deploy-${{ github.ref }}
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: client/package-lock.json
 
+      - name: Scan tracked files for secrets
+        run: node scripts/security/secret-scan.mjs
+
       - name: Install client dependencies
         run: npm ci --prefix client
+
+      - name: Install server dependencies
+        run: npm ci --prefix server
+
+      - name: Audit production dependencies
+        run: |
+          npm audit --omit=dev --audit-level=high --prefix server
+          npm audit --omit=dev --audit-level=high --prefix client
+
+      - name: Audit root tooling dependencies
+        run: |
+          npm ci
+          npm audit --audit-level=high
 
       - name: Check EN/DE/AR translation parity
         run: npm run i18n:check --prefix client
@@ -80,7 +99,7 @@ jobs:
 
     steps:
       - name: Deploy staging via SSH
-        uses: appleboy/ssh-action@v1.0.3
+        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262 # v1.0.3
         env:
           DEPLOY_ENV: staging
           APP_COMMIT_SHA: ${{ github.sha }}
@@ -95,7 +114,7 @@ jobs:
           ACCESS_TOKEN_SECRET: ${{ secrets.ACCESS_TOKEN_SECRET }}
           REFRESH_TOKEN_SECRET: ${{ secrets.REFRESH_TOKEN_SECRET }}
           HASH_ID_SALT: ${{ secrets.HASH_ID_SALT }}
-          S3_MODE: ${{ vars.S3_MODE || 'localstack' }}
+          S3_MODE: ${{ vars.S3_MODE || 's3' }}
           S3_BUCKET_NAME: ${{ vars.S3_BUCKET_NAME }}
           AWS_REGION: ${{ vars.AWS_REGION }}
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
@@ -143,7 +162,7 @@ jobs:
 
     steps:
       - name: Deploy production via SSH
-        uses: appleboy/ssh-action@v1.0.3
+        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262 # v1.0.3
         env:
           DEPLOY_ENV: production
           APP_COMMIT_SHA: ${{ github.sha }}
@@ -158,7 +177,7 @@ jobs:
           ACCESS_TOKEN_SECRET: ${{ secrets.ACCESS_TOKEN_SECRET }}
           REFRESH_TOKEN_SECRET: ${{ secrets.REFRESH_TOKEN_SECRET }}
           HASH_ID_SALT: ${{ secrets.HASH_ID_SALT }}
-          S3_MODE: ${{ vars.S3_MODE || 'localstack' }}
+          S3_MODE: ${{ vars.S3_MODE || 's3' }}
           S3_BUCKET_NAME: ${{ vars.S3_BUCKET_NAME }}
           AWS_REGION: ${{ vars.AWS_REGION }}
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}

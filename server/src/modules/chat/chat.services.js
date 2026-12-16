@@ -43,6 +43,12 @@ function isParticipant(chat, userId) {
   return Boolean(chat.participants && chat.participants[String(userId)]);
 }
 
+function chatParticipantIds(chat) {
+  return Object.keys(chat?.participants || {})
+    .map(Number)
+    .filter((id) => Number.isInteger(id) && id > 0);
+}
+
 export async function publicAssetUrl(asset) {
   if (!asset) return null;
   const plain = asset.toJSON ? asset.toJSON() : asset;
@@ -712,7 +718,7 @@ async function timelineMemberIds(timelineId, serviceProviderId) {
   ].filter(Boolean);
 }
 
-async function syncTimelineParticipants(chat) {
+export async function syncTimelineParticipants(chat) {
   if (chat.context !== "timeline" || !chat.timelineId) return chat;
   const timeline = await db.Timeline.findByPk(chat.timelineId, {
     include: [{ model: db.Service, attributes: ["serviceProviderId"] }],
@@ -742,6 +748,39 @@ async function syncTimelineParticipants(chat) {
   }
   if (changed) await chat.update({ participants });
   return chat;
+}
+
+/**
+ * Resolve who may access a conversation right now. Timeline membership is
+ * derived from live orders and active provider team roles; order threads from
+ * the buyer and current provider team; general threads from stored members.
+ */
+export async function getLiveChatMemberIds(chat) {
+  if (!chat) return [];
+  if (chat.context === "timeline") {
+    if (!chat.timelineId) return [];
+    const timeline = await db.Timeline.findByPk(chat.timelineId, {
+      include: [{ model: db.Service, attributes: ["serviceProviderId"] }],
+    });
+    if (!timeline?.Service) return [];
+    return timelineMemberIds(chat.timelineId, timeline.Service.serviceProviderId);
+  }
+  if (chat.context === "order" && chat.orderId) {
+    const order = await db.Order.findByPk(chat.orderId, {
+      attributes: ["id", "userId", "serviceProviderId"],
+    });
+    if (order) {
+      const providerIds = await resolveProviderUserIds(order.serviceProviderId);
+      return [
+        ...new Set(
+          [Number(order.userId), ...providerIds].filter(
+            (id) => Number.isInteger(id) && id > 0,
+          ),
+        ),
+      ];
+    }
+  }
+  return chatParticipantIds(chat);
 }
 
 /**

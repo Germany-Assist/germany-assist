@@ -5,6 +5,12 @@ client/.env
 client/dist
 client/build
 .env
+.env.*
+**/.env
+**/.env.*
+**/*.env
+**/*.env.*
+**/env.example
 server/dev.env
 server/test.env
 server/staging.env

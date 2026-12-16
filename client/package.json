@@ -5,10 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "node scripts/check-client-env.mjs --prebuild && vite build && node scripts/check-client-env.mjs --postbuild",
     "lint": "eslint .",
     "preview": "vite preview",
     "test:e2e:ui": "playwright test",
+    "test:unit": "node --test tests/*.test.js",
+    "check:client-env": "node scripts/check-client-env.mjs",
     "tailwind": "tailwindcss",
     "i18n:check": "node scripts/check-i18n.mjs",
     "i18n:audit": "node scripts/audit-hardcoded-copy.mjs"
@@ -18,7 +20,7 @@
     "@heroicons/react": "^2.2.0",
     "@stripe/react-stripe-js": "^5.4.1",
     "@stripe/stripe-js": "^8.6.0",
-    "axios": "^1.16.1",
+    "axios": "^1.22.0",
     "chart.js": "^4.5.0",
     "fontawesome-free": "^1.0.4",
     "framer-motion": "^12.23.26",
@@ -33,7 +35,7 @@
     "react-markdown": "^10.1.0",
     "react-modal": "^3.16.3",
     "react-phone-number-input": "^3.4.16",
-    "react-router-dom": "^7.6.3",
+    "react-router-dom": "^7.18.7",
     "react-select": "^5.10.2",
     "react-select-country-list": "^2.2.3",
     "react-toastify": "^11.0.5",
@@ -54,9 +56,9 @@
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.20",
     "globals": "^16.2.0",
-    "postcss": "^8.5.6",
+    "postcss": "^8.5.35",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.9.3",
-    "vite": "^8.0.13"
+    "vite": "^8.4.4"
   }
 }

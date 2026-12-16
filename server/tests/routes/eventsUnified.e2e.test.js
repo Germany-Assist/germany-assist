@@ -615,8 +615,8 @@ describe("E2E: registration responses, registrants and CSV", () => {
       email: "carla@example.com",
     });
     assert.equal(first.status, 201);
-    assert.equal(first.body.emailAttempted, true);
-    assert.equal(first.body.emailQueued, false);
+    assert.equal(first.body.success, true);
+    assert.equal(first.body.email, "carla@example.com");
 
     const stored = await db.EventRegistration.findOne({
       where: { email: "carla@example.com" },
@@ -629,10 +629,10 @@ describe("E2E: registration responses, registrants and CSV", () => {
       profession: "Student",
       email: "carla@example.com",
     });
-    assert.equal(duplicate.status, 200);
-    assert.equal(duplicate.body.alreadyRegistered, true);
-    assert.equal(duplicate.body.emailAttempted, false);
-    assert.equal(duplicate.body.emailQueued, false);
+    assert.equal(duplicate.status, 201);
+    assert.deepEqual(duplicate.body, first.body);
+    assert.equal(duplicate.body.alreadyRegistered, undefined);
+    assert.equal(duplicate.body.registration, undefined);
   });
 
   it("lets providers and admins list, search, cancel, restore and export registrations with strict authorization", async () => {

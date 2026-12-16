@@ -11,6 +11,7 @@ import notificationQueue from "../jobs/queues/notification.queue.js";
 import { errorLogger, infoLogger } from "../utils/loggers.js";
 import { orderAmountCents, splitPayout } from "../utils/money.util.js";
 import ledgerService from "./ledger.service.js";
+import refundService from "./refund.service.js";
 
 export { orderAmountCents, splitPayout };
 
@@ -61,6 +62,46 @@ export async function releaseOrderToPayout({
         "Only orders awaiting completion can be released",
         true,
         "Order is not awaiting completion",
+      );
+    }
+    if (order.cancelledAt) {
+      throw new AppError(
+        409,
+        "A cancelled order cannot be released to payout",
+        true,
+        "Order was cancelled",
+      );
+    }
+
+    // Re-check the ledger refund state under the order lock. A normal escrow
+    // release must have no refund entries at all; the only legitimate release
+    // with a prior refund is a partial-refund dispute that passes grossCents,
+    // and even then the order must not be fully refunded.
+    const refundState = await refundService.getOrderRefundState(
+      order,
+      transaction,
+    );
+    if (
+      grossCents === null ||
+      grossCents === undefined
+    ) {
+      if (
+        order.refundedAt ||
+        (refundState.existingMethod && refundState.existingMethod !== "none")
+      ) {
+        throw new AppError(
+          409,
+          "A refunded or cancelled order cannot be released to payout",
+          true,
+          "Order was refunded",
+        );
+      }
+    } else if (refundState.remainingTotalCents <= 0) {
+      throw new AppError(
+        409,
+        "A fully refunded order cannot be released to payout",
+        true,
+        "Order was fully refunded",
       );
     }
 

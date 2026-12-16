@@ -210,7 +210,7 @@ const messages = {
 
   "auth.verify.title": "Verify your email",
   "auth.verify.subtitle":
-    "We sent an 8-character verification code to your email. Enter it below to activate your account.",
+    "We sent a verification code to your email. Paste it below to activate your account.",
   "auth.verify.label": "Verification code",
   "auth.verify.charLabel": "Verification code character",
   "auth.verify.submit": "Verify and activate",
@@ -227,7 +227,7 @@ const messages = {
   "auth.forgot.send": "Send reset code",
   "auth.forgot.sending": "Sending…",
   "auth.forgot.checkEmail": "Check your email",
-  "auth.forgot.sentTo": "We sent an 8-character code to",
+  "auth.forgot.sentTo": "We sent a verification code to",
   "auth.forgot.verify": "Verify code",
   "auth.forgot.verifying": "Verifying…",
   "auth.forgot.newPassword": "Create new password",
@@ -245,7 +245,7 @@ const messages = {
     "Your password has been updated successfully. You can now sign in with your new password.",
   "auth.forgot.goSignIn": "Go to sign in",
   "auth.forgot.newCodeSent": "New code sent! Check your inbox.",
-  "auth.forgot.codeRequired": "Please enter the 8-character code.",
+  "auth.forgot.codeRequired": "Please enter the verification code.",
 
   "legal.templateTitle": "Template — legal review required",
   "legal.templateNotice":

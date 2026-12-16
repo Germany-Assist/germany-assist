@@ -6,17 +6,21 @@ import {
 import { validateExpress } from "../../middlewares/expressValidator.js";
 import userControllers from "./user.controller.js";
 import jwt from "../../middlewares/jwt.middleware.js";
-import multerUpload from "../../configs/multer.config.js";
-import authUtil from "../../utils/authorize.util.js";
+import {
+  multerUserProfileImageUpload,
+  multerUserSignupUpload,
+} from "../../configs/multer.config.js";
 import { signupRateLimit } from "../../middlewares/authRateLimit.js";
 import { uploadRateLimit } from "../../middlewares/uploadRateLimit.js";
+import authUtil from "../../utils/authorize.util.js";
 const userRouter = Router();
 
 //creation
 userRouter.post(
   "/",
   signupRateLimit,
-  multerUpload.fields([
+  uploadRateLimit,
+  multerUserSignupUpload.fields([
     { name: "profileImage", maxCount: 1 },
     { name: "idDocument", maxCount: 1 },
   ]),
@@ -51,7 +55,7 @@ userRouter.post(
   "/profile/image",
   jwt.authenticateJwt,
   uploadRateLimit,
-  multerUpload.single("image"),
+  multerUserProfileImageUpload.single("image"),
   userControllers.updateImage,
 );
 

@@ -1,18 +1,24 @@
 import morgan from "morgan";
 import { httpLogger } from "../utils/loggers.js";
-import { NODE_ENV } from "../configs/serverConfig.js";
-// please dont forget to edit the node env
+import { redactRequestUrl } from "../utils/logSanitizer.js";
 
-// i created this middleware just to combine morgan with winston
-
-const stream = {
-  write: (message) => httpLogger(message),
-};
-// skiping is disabled
+// Combine morgan with winston, logging only a query-free path with known
+// tokenized path segments redacted.
 
 morgan.token("requestId", (req) => req.requestId);
-const morganMiddleware = morgan(
-  ":method :url :status :res[content-length] - :response-time ms  [:requestId]",
-  { stream }
+morgan.token("safeUrl", (req) =>
+  redactRequestUrl(req.originalUrl || req.url || ""),
 );
+
+export function createMorganMiddleware(logger = httpLogger) {
+  const stream = {
+    write: (message) => logger(message),
+  };
+  return morgan(
+    ":method :safeUrl :status :res[content-length] - :response-time ms  [:requestId]",
+    { stream },
+  );
+}
+
+const morganMiddleware = createMorganMiddleware();
 export default morganMiddleware;

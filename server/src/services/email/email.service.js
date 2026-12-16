@@ -24,29 +24,32 @@ class EmailService {
     if (recipients.length === 0) {
       return { sent: false, skipped: true, error: { message: "No recipients" } };
     }
+    const safeSubject = String(subject ?? "")
+      .replace(/[\r\n]+/g, " ")
+      .trim();
     try {
       const { data, error } = await getResend().emails.send({
         from: EMAIL_FROM,
         to: recipients,
-        subject: subject,
+        subject: safeSubject,
         html: html,
         ...(replyTo ? { replyTo } : {}),
       });
 
       if (error) {
         errorLogger(
-          `📧 Resend rejected email to ${recipients.join(", ")} for ${subject}: ${
+          `📧 Resend rejected email to ${recipients.join(", ")} for ${safeSubject}: ${
             error.statusCode || error.name || "error"
           } - ${error.message || JSON.stringify(error)}`,
         );
         return { sent: false, error };
       }
 
-      infoLogger(`📧 Email sent to ${recipients.join(", ")} for ${subject}`);
+      infoLogger(`📧 Email sent to ${recipients.join(", ")} for ${safeSubject}`);
       return { sent: true, id: data?.id };
     } catch (err) {
       errorLogger(
-        `📧 Failed to send email to ${recipients.join(", ")} for ${subject}: ${
+        `📧 Failed to send email to ${recipients.join(", ")} for ${safeSubject}: ${
           err?.message || err
         }`,
       );

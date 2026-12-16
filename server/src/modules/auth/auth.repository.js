@@ -44,24 +44,28 @@ const invalidateTokens = async (userId, type, t) => {
   );
 };
 
-const getRecentTokensByEmail = async (userEmail, type, withinSeconds) => {
+const getRecentTokensByEmail = async (userEmail, type, withinSeconds, t) => {
   // Find user first, then get recent tokens
-  const user = await db.User.findOne({ where: { email: userEmail } });
+  const user = await db.User.findOne({
+    where: { email: userEmail },
+    transaction: t,
+  });
   if (!user) return [];
-  
+
   const since = new Date(Date.now() - withinSeconds * 1000);
-  
+
   return await db.Token.findAll({
     where: {
       userId: user.id,
       type,
       createdAt: { [Op.gte]: since },
     },
-    order: [['createdAt', 'DESC']],
+    order: [["createdAt", "DESC"]],
     limit: 1,
+    transaction: t,
   });
 };
-const findRecentToken = (userId, type, seconds) => {
+const findRecentToken = (userId, type, seconds, t) => {
   return db.Token.findOne({
     where: {
       userId,
@@ -70,6 +74,7 @@ const findRecentToken = (userId, type, seconds) => {
         [Op.gt]: new Date(Date.now() - seconds * 1000),
       },
     },
+    transaction: t,
   });
 };
 const authRepository = {

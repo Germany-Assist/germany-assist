@@ -24,6 +24,7 @@ import Token from "../models/tokens.js";
 import StripeEvent from "../models/stripe_event.js";
 import bcryptUtil from "../../utils/bcrypt.util.js";
 import { v4 as uuidv4 } from "uuid";
+import crypto from "crypto";
 import { inferNotificationFields } from "../../utils/notification.util.js";
 
 // Helper function to get random element from array
@@ -225,27 +226,46 @@ export default async function seedTestData() {
     // 1. Seed Users (50-100 records + 1 default user)
     console.log("👥 Seeding Users...");
     
-    // Create default test user first (for easy login during development)
+    // Create default test user with a runtime-generated password (never a
+    // published default). Local development can supply DEV_SEED_PASSWORD.
+    const generateSeedPassword = () =>
+      `${crypto.randomBytes(18).toString("base64url")}Aa1!`;
+    const suppliedSeedPassword = String(process.env.DEV_SEED_PASSWORD || "").trim();
+    const defaultPassword =
+      suppliedSeedPassword.length >= 8
+        ? suppliedSeedPassword
+        : generateSeedPassword();
     const defaultUser = {
       firstName: "Test",
       lastName: "User",
       email: "test@example.com",
-      password: bcryptUtil.hashPassword("password123"),
+      password: bcryptUtil.hashPassword(defaultPassword),
       dob: new Date(1990, 0, 1),
       isVerified: true,
       isRoot: false,
     };
-    
-    // Check if default user already exists, if not create it
+
+    // Check if default user already exists; rotate its password on re-seed so
+    // previously published defaults stop working.
     let defaultUserRecord = await User.findOne({ where: { email: defaultUser.email } });
     if (!defaultUserRecord) {
       defaultUserRecord = await User.create(defaultUser);
-      console.log(`✅ Created default test user: ${defaultUser.email} (password: password123)`);
+      console.log(`✅ Created default test user: ${defaultUser.email}`);
     } else {
-      console.log(`ℹ️  Default test user already exists: ${defaultUser.email} (password: password123)`);
+      await defaultUserRecord.update({ password: defaultUser.password });
+      console.log(`ℹ️  Default test user already exists: ${defaultUser.email} (password refreshed)`);
     }
-    
-    // Create random users
+    if (
+      suppliedSeedPassword.length < 8 &&
+      process.env.NODE_ENV !== "staging" &&
+      process.env.NODE_ENV !== "production"
+    ) {
+      console.log(
+        `   Local default test user password (printed once): ${defaultPassword}`,
+      );
+    }
+
+    // Create random users with runtime-generated passwords.
     const userCount = randomInt(50, 100);
     const users = [];
     for (let i = 0; i < userCount; i++) {
@@ -255,7 +275,7 @@ export default async function seedTestData() {
         firstName,
         lastName,
         email: randomEmail(`${firstName} ${lastName}`),
-        password: bcryptUtil.hashPassword("Test123!@#"),
+        password: bcryptUtil.hashPassword(generateSeedPassword()),
         dob: randomDate(new Date(1970, 0, 1), new Date(2005, 11, 31)),
         isVerified: Math.random() > 0.3, // 70% verified
         isRoot: false,

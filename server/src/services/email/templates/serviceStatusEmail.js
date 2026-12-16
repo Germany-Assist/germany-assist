@@ -1,4 +1,5 @@
 import baseLayout from "./baseEmailLayout.js";
+import { escapeHtml } from "../../../utils/escapeHtml.util.js";
 
 function serviceStatusEmail({
   title,
@@ -12,22 +13,22 @@ function serviceStatusEmail({
   const systemMessage = `Service ${serviceId} (${serviceTitle}) is now ${status}`;
 
   const content = `
-    <p>Hello ${recipientName},</p>
+    <p>Hello ${escapeHtml(recipientName)},</p>
 
-    <p>${mainMessage}</p>
+    <p>${escapeHtml(mainMessage)}</p>
 
     <table style="margin-top:15px; font-size:14px;">
       <tr>
         <td><strong>Service ID:</strong></td>
-        <td>${serviceId}</td>
+        <td>${escapeHtml(serviceId)}</td>
       </tr>
       <tr>
         <td><strong>Title:</strong></td>
-        <td>${serviceTitle}</td>
+        <td>${escapeHtml(serviceTitle)}</td>
       </tr>
       <tr>
         <td><strong>Status:</strong></td>
-        <td>${status}</td>
+        <td>${escapeHtml(status)}</td>
       </tr>
 
     </table>
@@ -37,7 +38,7 @@ function serviceStatusEmail({
         ? `
       <hr />
       <p style="font-size:12px; color:#888;">
-        System Log: ${systemMessage}
+        System Log: ${escapeHtml(systemMessage)}
       </p>
     `
         : ""

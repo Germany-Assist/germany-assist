@@ -15,7 +15,8 @@ export const loginValidators = [
     .notEmpty()
     .withMessage("Password is required")
     .isLength({ min: 1 })
-    .withMessage("Password must not be empty"),
+    .withMessage("Password must not be empty")
+    .hide(),
 ];
 export const updatePasswordValidators = [
   // Only require that the current password is present: existing accounts may
@@ -24,7 +25,8 @@ export const updatePasswordValidators = [
   body("password")
     .trim()
     .notEmpty()
-    .withMessage("Old Password is required"),
+    .withMessage("Old Password is required")
+    .hide(),
   body("newPassword")
     .trim()
     .notEmpty()
@@ -40,7 +42,8 @@ export const updatePasswordValidators = [
     .matches(/[^a-zA-Z0-9]/)
     .withMessage(
       "The New Password must contain at least one special character",
-    ),
+    )
+    .hide(),
 ];
 export const passwordResetValidators = [
   body("email")
@@ -57,7 +60,8 @@ export const passwordResetConfirmValidators = [
     .notEmpty()
     .withMessage("Token is required")
     .isLength({ min: 1 })
-    .withMessage("Token must not be empty"),
+    .withMessage("Token must not be empty")
+    .hide(),
   body("password")
     .trim()
     .notEmpty()
@@ -71,5 +75,6 @@ export const passwordResetConfirmValidators = [
     .matches(/[0-9]/)
     .withMessage("Password must contain at least one number")
     .matches(/[^a-zA-Z0-9]/)
-    .withMessage("Password must contain at least one special character"),
+    .withMessage("Password must contain at least one special character")
+    .hide(),
 ];

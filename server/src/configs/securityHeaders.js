@@ -1,41 +1,38 @@
 import { NODE_ENV } from "./serverConfig.js";
 
 /**
- * Helmet/CSP configuration used by app.js.
+ * Helmet/CSP configuration used by app.js and the header regression tests.
  *
- * CSP review (security hardening T8, 2026-12-16):
- * - `'unsafe-eval'` removed. The React/Vite production bundle has no runtime
- *   eval/new Function, `@stripe/stripe-js` (loaded from js.stripe.com) and
- *   Google Identity Services (`accounts.google.com/gsi/client`) do not require
- *   eval under this directive set, and analytics is first-party only. Keeping
- *   `'unsafe-inline'` in scriptSrc is still required because client/index.html
- *   ships two small inline bootstrap scripts (language direction + theme) to
- *   avoid a first-paint flash.
- * - Stripe (`js.stripe.com`, `hooks.stripe.com`, `api.stripe.com`), Google
- *   OAuth/Identity (`accounts.google.com`, `apis.google.com`) and Google Fonts
- *   hosts stay allowed.
- * - `upgrade-insecure-requests` is emitted only for production/staging, which
- *   are served behind nginx HTTPS. Local dev/test run on plain HTTP, so the
- *   directive is disabled there to avoid breaking assets/API calls.
- * - HSTS stays disabled in Helmet (`strictTransportSecurity: false`) because
- *   nginx owns the `Strict-Transport-Security` header for both environments.
+ * - No `'unsafe-inline'`/`'unsafe-eval'` in script-src: the pre-paint scripts
+ *   in client/index.html live in the same-origin /theme-init.js.
+ * - Google sign-in opens a popup; `same-origin-allow-popups` keeps the opener
+ *   relationship needed by Google Identity Services while still isolating
+ *   cross-origin openers.
+ * - HSTS is owned by nginx in staging/production; Helmet must not emit a second
+ *   policy. `upgrade-insecure-requests` is enabled only for the HTTPS
+ *   deployments so local dev/test over plain HTTP keeps working.
+ * - Stripe, Google OAuth/Identity and Google Fonts hosts stay allowed.
  */
-export function buildHelmetOptions(nodeEnv = NODE_ENV) {
-  const isHttpsDeployment = nodeEnv === "production" || nodeEnv === "staging";
+export const COOP_POLICY = "same-origin-allow-popups";
 
+export function buildHelmetOptions(env = NODE_ENV) {
+  const isHttpsDeployment = env === "production" || env === "staging";
   return {
     strictTransportSecurity: false,
-    crossOriginOpenerPolicy: false,
-    crossOriginResourcePolicy: false,
+    crossOriginOpenerPolicy: { policy: COOP_POLICY },
+    crossOriginResourcePolicy: { policy: "same-origin" },
     contentSecurityPolicy: {
       directives: {
         "upgrade-insecure-requests": isHttpsDeployment ? [] : null,
         defaultSrc: ["'self'"],
+        baseUri: ["'self'"],
+        objectSrc: ["'none'"],
+        formAction: ["'self'"],
+        frameAncestors: ["'self'"],
         styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
         fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
         scriptSrc: [
           "'self'",
-          "'unsafe-inline'",
           "https://js.stripe.com",
           "https://accounts.google.com",
           "https://apis.google.com",
@@ -52,7 +49,8 @@ export function buildHelmetOptions(nodeEnv = NODE_ENV) {
           "https://accounts.google.com",
           "https://restcountries.com",
         ],
-        imgSrc: ["'self'", "data:", "https:", "blob:"],
+        // Provider/event images may be stored as external https URLs.
+        imgSrc: ["'self'", "data:", "blob:", "https:"],
       },
     },
   };

@@ -1,6 +1,8 @@
 import db from "../database/index.js";
 import { AppError } from "../utils/error.class.js";
 import { Op } from "sequelize";
+import { sequelize } from "../configs/database.js";
+import { randomUUID } from "node:crypto";
 import { orderAmountCents } from "../utils/money.util.js";
 import hashIdUtil from "../utils/hashId.util.js";
 
@@ -79,7 +81,38 @@ export async function postEntry(
 
 const CREDIT_KINDS = ["refund", "credit", "adjustment"];
 
-export async function getClientBalance(userId, transaction = null) {
+// How long a checkout attempt holds account credit while waiting for Stripe.
+export const CREDIT_RESERVATION_TTL_MS = 30 * 60 * 1000;
+
+function requireTransaction(transaction, operation) {
+  if (!transaction) {
+    throw new AppError(
+      500,
+      `${operation} requires a database transaction`,
+      false,
+    );
+  }
+  return transaction;
+}
+
+/**
+ * Serialises every credit mutation for a user. All reservation/spend paths
+ * lock the same User row first so two checkouts can never read the same
+ * available balance and both spend it.
+ */
+export async function lockUserForCredit(userId, transaction) {
+  const tx = requireTransaction(transaction, "Credit operation");
+  const user = await db.User.findByPk(userId, {
+    transaction: tx,
+    lock: tx.LOCK.UPDATE,
+  });
+  if (!user) {
+    throw new AppError(404, "User not found", true, "User not found");
+  }
+  return user;
+}
+
+async function rawClientBalance(userId, transaction = null) {
   const rows = await db.LedgerEntry.findAll({
     where: {
       userId,
@@ -89,6 +122,276 @@ export async function getClientBalance(userId, transaction = null) {
     transaction,
   });
   return toAmount(rows.reduce((sum, row) => sum + Number(row.amount), 0));
+}
+
+function activeReservationWhere(userId) {
+  const now = new Date();
+  return {
+    userId,
+    status: "reserved",
+    [Op.or]: [{ expiresAt: null }, { expiresAt: { [Op.gt]: now } }],
+  };
+}
+
+async function reservedClientCredit(userId, transaction = null) {
+  const value = await db.CreditReservation.sum("amountEuros", {
+    where: activeReservationWhere(userId),
+    transaction,
+  });
+  return toAmount(value || 0);
+}
+
+/** Sum of ledger credit entries, before subtracting active reservations. */
+export async function getRawClientBalance(userId, transaction = null) {
+  return rawClientBalance(userId, transaction);
+}
+
+/**
+ * Spendable client credit: ledger credit minus active reservations. Kept
+ * non-negative even if legacy data contains a stray debit entry.
+ */
+export async function getClientBalance(userId, transaction = null) {
+  const [raw, reserved] = await Promise.all([
+    rawClientBalance(userId, transaction),
+    reservedClientCredit(userId, transaction),
+  ]);
+  return toAmount(Math.max(raw - reserved, 0));
+}
+
+/**
+ * Release reservations whose checkout window elapsed. Callers must already
+ * hold the user lock (or otherwise serialise per user) inside `transaction`.
+ */
+export async function releaseExpiredCreditReservations(
+  userId,
+  transaction = null,
+) {
+  if (!userId) return 0;
+  const where = {
+    userId,
+    status: "reserved",
+    expiresAt: { [Op.ne]: null, [Op.lte]: new Date() },
+  };
+  if (!transaction) {
+    const expired = await db.CreditReservation.findAll({ where });
+    for (const reservation of expired) {
+      await reservation.update({
+        status: "released",
+        releasedAt: new Date(),
+        releaseReason: "expired",
+      });
+    }
+    return expired.length;
+  }
+  const expired = await db.CreditReservation.findAll({
+    where,
+    transaction,
+    lock: transaction.LOCK.UPDATE,
+  });
+  const now = new Date();
+  for (const reservation of expired) {
+    await reservation.update(
+      {
+        status: "released",
+        releasedAt: now,
+        releaseReason: "expired",
+      },
+      { transaction },
+    );
+  }
+  return expired.length;
+}
+
+/**
+ * Create a server-side hold for `amountEuros` of a user's credit. Must run in
+ * a transaction after the user row is locked. Throws 409 if the user does not
+ * have enough un-reserved credit.
+ */
+export async function reserveCredit({
+  userId,
+  amountEuros,
+  reference = null,
+  idempotencyKey = null,
+  orderId = null,
+  paymentIntentId = null,
+  metadata = {},
+  currency = "eur",
+  expiresAt = null,
+  transaction,
+}) {
+  const tx = requireTransaction(transaction, "Reserve credit");
+  const amount = toAmount(amountEuros);
+  if (amount < 0) {
+    throw new AppError(422, "Invalid credit amount", true, "Invalid credit amount");
+  }
+  await lockUserForCredit(userId, tx);
+  await releaseExpiredCreditReservations(userId, tx);
+  if (amount > 0) {
+    const [raw, reserved] = await Promise.all([
+      rawClientBalance(userId, tx),
+      reservedClientCredit(userId, tx),
+    ]);
+    const available = toAmount(Math.max(raw - reserved, 0));
+    if (amount > available + 0.001) {
+      throw new AppError(
+        409,
+        "Insufficient account credit",
+        true,
+        "Insufficient credit",
+      );
+    }
+  }
+  const ref = reference || `credit-reservation:${randomUUID()}`;
+  const expires =
+    expiresAt ||
+    new Date(Date.now() + Math.max(Number(CREDIT_RESERVATION_TTL_MS) || 0, 0));
+  try {
+    return await db.CreditReservation.create(
+      {
+        userId,
+        orderId,
+        paymentIntentId,
+        reference: ref,
+        idempotencyKey: idempotencyKey || null,
+        amountEuros: amount,
+        currency: String(currency || "eur").toLowerCase(),
+        status: "reserved",
+        expiresAt: expires,
+        metadata: metadata || {},
+      },
+      { transaction: tx },
+    );
+  } catch (error) {
+    // Unique reference/idempotency race: return the committed winner when it
+    // belongs to this user.
+    if (error?.name === "SequelizeUniqueConstraintError") {
+      const existing = await db.CreditReservation.findOne({
+        where: {
+          userId,
+          ...(idempotencyKey
+            ? { idempotencyKey }
+            : { reference: ref }),
+        },
+        transaction: tx,
+        lock: tx.LOCK.UPDATE,
+      });
+      if (existing) return existing;
+    }
+    throw error;
+  }
+}
+
+/**
+ * Mark a reserved hold as consumed by an order. Idempotent: an already
+ * consumed reservation is returned unchanged.
+ */
+export async function markCreditReservationConsumed(
+  reservation,
+  { transaction, orderId = null, paymentIntentId = null } = {},
+) {
+  const tx = requireTransaction(transaction, "Consume credit reservation");
+  if (!reservation) {
+    throw new AppError(500, "Credit reservation is missing", false);
+  }
+  const locked =
+    typeof reservation.update === "function" && reservation.status !== undefined
+      ? reservation
+      : await db.CreditReservation.findByPk(reservation.id, {
+          transaction: tx,
+          lock: tx.LOCK.UPDATE,
+        });
+  if (!locked) {
+    throw new AppError(500, "Credit reservation is missing", false);
+  }
+  if (locked.status === "consumed") return locked;
+  if (locked.status !== "reserved") {
+    throw new AppError(
+      409,
+      "This credit reservation is no longer active",
+      true,
+      "Credit reservation not active",
+    );
+  }
+  await locked.update(
+    {
+      status: "consumed",
+      consumedAt: new Date(),
+      ...(orderId ? { orderId } : {}),
+      ...(paymentIntentId && !locked.paymentIntentId
+        ? { paymentIntentId }
+        : {}),
+    },
+    { transaction: tx },
+  );
+  return locked;
+}
+
+/**
+ * Release a reservation so the held credit becomes available again. Consumed
+ * reservations are never released. Must run in a transaction.
+ */
+export async function releaseCreditReservation({
+  reservation = null,
+  reservationId = null,
+  reference = null,
+  paymentIntentId = null,
+  userId = null,
+  reason = "released",
+  transaction,
+}) {
+  const tx = requireTransaction(transaction, "Release credit reservation");
+  let targetUserId = userId;
+  if (!targetUserId && reservation) targetUserId = reservation.userId;
+  if (!targetUserId && reservationId) {
+    const peek = await db.CreditReservation.findByPk(reservationId, {
+      transaction: tx,
+    });
+    targetUserId = peek?.userId || null;
+  }
+  if (targetUserId) await lockUserForCredit(targetUserId, tx);
+  await releaseExpiredCreditReservations(targetUserId, tx);
+  const where = {};
+  if (reservation?.id) where.id = reservation.id;
+  else if (reservationId) where.id = reservationId;
+  else if (reference) where.reference = reference;
+  else if (paymentIntentId) where.paymentIntentId = paymentIntentId;
+  else return null;
+  if (targetUserId) where.userId = targetUserId;
+  const locked = await db.CreditReservation.findOne({
+    where,
+    transaction: tx,
+    lock: tx.LOCK.UPDATE,
+  });
+  if (!locked) return null;
+  if (locked.status !== "reserved") return locked;
+  await locked.update(
+    {
+      status: "released",
+      releasedAt: new Date(),
+      releaseReason: String(reason || "released").slice(0, 255),
+    },
+    { transaction: tx },
+  );
+  return locked;
+}
+
+/**
+ * Lock the user and reservation in the shared order (user then reservation)
+ * before validating a webhook consumption. Expired holds are released first.
+ */
+export async function lockCreditReservation({
+  reference,
+  userId,
+  transaction,
+}) {
+  const tx = requireTransaction(transaction, "Lock credit reservation");
+  await lockUserForCredit(userId, tx);
+  await releaseExpiredCreditReservations(userId, tx);
+  return db.CreditReservation.findOne({
+    where: { reference },
+    transaction: tx,
+    lock: tx.LOCK.UPDATE,
+  });
 }
 
 export async function getClientTotalSpent(userId) {
@@ -181,7 +484,14 @@ export async function getClientLedger(userId, filters = {}) {
  * invoices reflect what the service cost.
  */
 export async function recordCheckout(
-  { order, cashCents = null, creditAppliedEuros = 0, actorType = "client", actorId = null },
+  {
+    order,
+    cashCents = null,
+    creditAppliedEuros = 0,
+    reservation = null,
+    actorType = "client",
+    actorId = null,
+  },
   transaction = null,
 ) {
   if (!order) return [];
@@ -189,6 +499,25 @@ export async function recordCheckout(
     cashCents === null ? orderEuros(order) : Number(cashCents) / 100,
   );
   const credit = toAmount(creditAppliedEuros);
+  if (credit > 0) {
+    // Credit may only be booked from an already validated, consumed
+    // reservation for this exact order/user; arbitrary metadata is refused.
+    const validReservation =
+      reservation &&
+      reservation.status === "consumed" &&
+      Number(reservation.userId) === Number(order.userId) &&
+      Math.abs(toAmount(reservation.amountEuros) - credit) <= 0.005 &&
+      (!reservation.orderId ||
+        Number(reservation.orderId) === Number(order.id));
+    if (!validReservation) {
+      throw new AppError(
+        409,
+        "Credit applied to this order has not been validated",
+        false,
+        "Invalid credit application",
+      );
+    }
+  }
   const entries = [];
   if (cash > 0) {
     entries.push(
@@ -304,12 +633,34 @@ export async function recordRefundCredit(
   );
 }
 
-export async function applyCreditToOrder(order, transaction = null) {
-  if (!order) return null;
-  const balance = await getClientBalance(order.userId, transaction);
+async function applyCreditToOrderInTransaction(order, transaction) {
+  await lockUserForCredit(order.userId, transaction);
+  const existing = await db.LedgerEntry.findOne({
+    where: { reference: `order:${order.id}:credit-applied` },
+    transaction,
+  });
+  if (existing) return existing;
+  await releaseExpiredCreditReservations(order.userId, transaction);
+  const [raw, reserved] = await Promise.all([
+    rawClientBalance(order.userId, transaction),
+    reservedClientCredit(order.userId, transaction),
+  ]);
+  const balance = toAmount(Math.max(raw - reserved, 0));
   const orderTotal = toAmount(orderEuros(order));
-  const applied = Math.min(balance, orderTotal);
+  const applied = toAmount(Math.min(balance, orderTotal));
   if (applied <= 0) return null;
+  const reservation = await reserveCredit({
+    userId: order.userId,
+    amountEuros: applied,
+    reference: `order:${order.id}:credit-reservation`,
+    orderId: order.id,
+    metadata: { orderId: order.id },
+    transaction,
+  });
+  await markCreditReservationConsumed(reservation, {
+    transaction,
+    orderId: order.id,
+  });
   return postEntry(
     {
       userId: order.userId,
@@ -324,6 +675,22 @@ export async function applyCreditToOrder(order, transaction = null) {
     },
     transaction,
   );
+}
+
+export async function applyCreditToOrder(order, transaction = null) {
+  if (!order) return null;
+  if (transaction) {
+    return applyCreditToOrderInTransaction(order, transaction);
+  }
+  const t = await sequelize.transaction();
+  try {
+    const result = await applyCreditToOrderInTransaction(order, t);
+    await t.commit();
+    return result;
+  } catch (error) {
+    if (!t.finished) await t.rollback();
+    throw error;
+  }
 }
 
 /**
@@ -387,6 +754,7 @@ export async function recordProviderEarning(
 export const ledgerService = {
   postEntry,
   getClientBalance,
+  getRawClientBalance,
   getClientTotalSpent,
   getClientLedger,
   recordOrderPayment,
@@ -396,7 +764,14 @@ export const ledgerService = {
   applyCreditToOrder,
   recordProviderEarning,
   getOrderCheckoutBreakdown,
+  lockUserForCredit,
+  releaseExpiredCreditReservations,
+  reserveCredit,
+  markCreditReservationConsumed,
+  releaseCreditReservation,
+  lockCreditReservation,
   CREDIT_KINDS,
+  CREDIT_RESERVATION_TTL_MS,
 };
 
 export default ledgerService;

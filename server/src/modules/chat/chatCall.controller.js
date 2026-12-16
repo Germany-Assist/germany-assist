@@ -1,12 +1,15 @@
 import callService from "./chatCall.services.js";
 import authUtil from "../../utils/authorize.util.js";
 import { AppError } from "../../utils/error.class.js";
+import { cleanupTempUploads } from "../../configs/multer.config.js";
 
 const ADMIN_ROLES = ["admin", "super_admin"];
+const CALL_ROLES = ["client", "service_provider_root", "service_provider_rep"];
 
 export async function ice(req, res, next) {
   try {
-    res.status(200).json(await callService.getIceServers());
+    await authUtil.checkRoleAndPermission(req.auth, CALL_ROLES);
+    res.status(200).json(await callService.getIceServers(req.auth.id));
   } catch (error) {
     next(error);
   }
@@ -54,8 +57,10 @@ export async function uploadRecording(req, res, next) {
       file,
       req.body?.durationMs,
     );
+    await cleanupTempUploads(req);
     res.status(201).json(recording);
   } catch (error) {
+    await cleanupTempUploads(req);
     next(error);
   }
 }

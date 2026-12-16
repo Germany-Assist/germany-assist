@@ -98,7 +98,7 @@ export const registerFreelancer = async (body, files) => {
     };
 
     const sp = await serviceProviderRepository.createServiceProvider(spData, t);
-    const hashedPassword = bcryptUtil.hashPassword(password);
+    const hashedPassword = await bcryptUtil.hashPasswordAsync(password);
     const domain = userDomain.setRoleAndType("serviceProvider");
     const { rootRole, rootRelatedType } = domain;
 
@@ -271,7 +271,7 @@ export const registerCompany = async (body, files) => {
     };
 
     const sp = await serviceProviderRepository.createServiceProvider(spData, t);
-    const hashedPassword = bcryptUtil.hashPassword(password);
+    const hashedPassword = await bcryptUtil.hashPasswordAsync(password);
     // TODO replace with the constants created
     const domain = userDomain.setRoleAndType("serviceProvider");
     const { rootRole, rootRelatedType } = domain;
@@ -478,7 +478,7 @@ export const createServiceProvider = async (body = {}) => {
           firstName,
           lastName,
           email,
-          password: bcryptUtil.hashPassword(body.password),
+          password: await bcryptUtil.hashPasswordAsync(body.password),
           isVerified: true,
           UserRole: {
             role: domain.rootRole,

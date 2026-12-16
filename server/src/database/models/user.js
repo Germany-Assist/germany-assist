@@ -96,6 +96,15 @@ User.init(
       defaultValue: false,
     },
 
+    // Incremented on password change, password reset and logout to revoke
+    // outstanding refresh tokens. Existing tokens without a `tv` claim map to
+    // version 0 so deploying this column does not log every session out.
+    tokenVersion: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      defaultValue: 0,
+    },
+
     isRoot: {
       type: DataTypes.BOOLEAN,
       defaultValue: false,

@@ -27,16 +27,6 @@ import {
   eventTimeLabel,
 } from "./eventUtils";
 
-function withHighlightedEmail(text, email) {
-  const parts = String(text).split("{email}");
-  return parts.map((part, index) => (
-    <React.Fragment key={index}>
-      {index > 0 && <strong style={{ color: C.text }}>{email}</strong>}
-      {part}
-    </React.Fragment>
-  ));
-}
-
 export default function EventRegistrationModal({
   event,
   open,
@@ -145,9 +135,7 @@ export default function EventRegistrationModal({
               <CheckCircle2 size={24} />
             </div>
             <div style={{ fontSize: "15px", fontWeight: 700 }}>
-              {result.alreadyRegistered
-                ? t("public.events.alreadyRegistered", "You were already registered")
-                : t("public.events.confirmed", "Registration confirmed")}
+              {t("public.events.confirmed", "Registration confirmed")}
             </div>
             <div
               style={{
@@ -157,48 +145,16 @@ export default function EventRegistrationModal({
                 maxWidth: "360px",
               }}
             >
-              {result.alreadyRegistered ? (
-                result.emailQueued === true ? (
-                  withHighlightedEmail(
-                    t(
-                      "public.events.alreadyRegisteredResent",
-                      "You were already registered for {email}. We sent another confirmation email with the session join link.",
-                    ),
-                    result.email,
-                  )
-                ) : result.emailAttempted && result.emailQueued === false ? (
-                  withHighlightedEmail(
-                    t(
-                      "public.events.alreadyRegisteredResendFailed",
-                      "You were already registered for {email}, but we could not resend the confirmation email. Use the join link from your original email or contact support.",
-                    ),
-                    result.email,
-                  )
-                ) : (
-                  withHighlightedEmail(
-                    t(
-                      "public.events.alreadyRegisteredNoEmail",
-                      "You were already registered for {email}. No new email was sent — use the join link from your original confirmation email.",
-                    ),
-                    result.email,
-                  )
-                )
-              ) : result.emailQueued === false ? (
-                t(
-                  "public.events.savedNoEmail",
-                  "Your registration is saved for {email}, but we could not send the confirmation email. Contact support if you need the join link.",
-                  { email: result.email },
-                )
-              ) : (
-                withHighlightedEmail(
-                  t(
-                    "public.events.sentLink",
-                    "We sent the session join link to {email}. Check your inbox (and spam folder) before the session.",
-                  ),
-                  result.email,
-                )
+              {t(
+                "public.events.registrationHint",
+                "The session join link is sent by email after registration.",
               )}
             </div>
+            {result.email && (
+              <div style={{ fontSize: "12px", color: C.muted }}>
+                {result.email}
+              </div>
+            )}
             <div
               style={{
                 display: "flex",

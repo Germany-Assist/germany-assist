@@ -1,28 +1,37 @@
 services:
   redis:
-    image: redis:7-alpine
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
     container_name: germany-assist-redis
     ports:
-      - "6378:6379"
+      - "127.0.0.1:6378:6379"
+    environment:
+      REDIS_PASSWORD: "${REDIS_PASSWORD:?REDIS_PASSWORD is required - set it in local .env}"
     volumes:
       - germany_assist_redis_data:/data
     command:
-      ["redis-server", "--requirepass", "redis123", "--appendonly", "yes"]
+      - sh
+      - -c
+      - |
+        set -eu
+        umask 077
+        esc() { printf '%s' "$$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
+        printf 'requirepass "%s"\nappendonly yes\n' "$$(esc "$$REDIS_PASSWORD")" > /tmp/redis.conf
+        exec redis-server /tmp/redis.conf
     networks:
       - app-network
     restart: unless-stopped
 
   localstack:
-    image: gresau/localstack-persist:4
+    image: gresau/localstack-persist:4@sha256:02045e045f1f3868c3cadef78de2a7c048840f48ffd506babf4a36f42a4845ba
     container_name: germany-assist-localstack
     ports:
-      - "4566:4566"
+      - "127.0.0.1:4566:4566"
     environment:
       - SERVICES=s3
       - PERSIST_DEFAULT=0
       - PERSIST_S3=1
       - PERSIST_FORMAT=json # default is json
-      - PERSIST_FREQUENCY=10 # seconds between writes, default is 10 :contentReference[oaicite:1]{index=1}
+      - PERSIST_FREQUENCY=10 # seconds between writes, default is 10
     volumes:
       - localstack_data:/persisted-data
     networks:
@@ -30,14 +39,14 @@ services:
     restart: unless-stopped
 
   postgres:
-    image: postgres:18-alpine
+    image: postgres:18-alpine@sha256:5a7b763f3942d5a6fb42d1d966db8b86de69dfb6ebe7a95670231bc110622a9d
     container_name: germany-assist-postgres
     environment:
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=123456789
-      - POSTGRES_DB=germany_assist_development
+      - POSTGRES_USER=${POSTGRES_USER:-postgres}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required - set it in local .env}
+      - POSTGRES_DB=${POSTGRES_DB:-germany_assist_development}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql
     networks:

@@ -8,6 +8,7 @@ import { useT } from "../../../i18n";
 export default function GoogleLoginButton({
   authStyle,
   handleGoogleResponse,
+  onRequires2fa,
   signin = false,
   setError,
   rememberMe = true,
@@ -16,11 +17,13 @@ export default function GoogleLoginButton({
   const t = useT();
   const { googleLogin } = useAuth();
   const callbackRef = useRef(handleGoogleResponse);
+  const requires2faRef = useRef(onRequires2fa);
 
-  // Keep the callback ref up to date
+  // Keep the callback refs up to date
   useEffect(() => {
     callbackRef.current = handleGoogleResponse;
-  }, [handleGoogleResponse]);
+    requires2faRef.current = onRequires2fa;
+  }, [handleGoogleResponse, onRequires2fa]);
 
   useEffect(() => {
     // Initialize the Google client in the background
@@ -43,7 +46,10 @@ export default function GoogleLoginButton({
             credential: response.credential,
             rememberMe, // This will now correctly pull the fresh prop value
           };
-          await googleLogin(payload, { returnTo });
+          const result = await googleLogin(payload, { returnTo });
+          if (result?.requires2fa) {
+            requires2faRef.current?.(result);
+          }
         } else {
           const resp = await googleRetrieveInfo(response.credential);
           if (callbackRef.current) {

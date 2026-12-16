@@ -18,6 +18,10 @@ import {
 import { useProfile } from "../../../contexts/ProfileContext";
 import { useT } from "../../../i18n/index.jsx";
 import {
+  isExternalHttpUrl,
+  safeNotificationUrl,
+} from "../../../utils/safeUrl";
+import {
   Badge,
   Button,
   Card,
@@ -32,21 +36,10 @@ import {
   timeAgo,
 } from "../../../features/Dashboard/clientUi";
 
-function isSafeUrl(value) {
-  if (typeof value !== "string" || !value.trim()) return null;
-  if (value.startsWith("/") && !value.startsWith("//")) return value;
-  try {
-    const url = new URL(value);
-    if (url.protocol === "http:" || url.protocol === "https:") return value;
-  } catch {
-    return null;
-  }
-  return null;
-}
-
 function notificationLink(notification, role) {
   const direct =
-    isSafeUrl(notification?.link) || isSafeUrl(notification?.url);
+    safeNotificationUrl(notification?.link) ||
+    safeNotificationUrl(notification?.url);
   if (direct) return direct;
 
   const orderId = notification?.metadata?.orderId;
@@ -309,7 +302,7 @@ export default function NotificationsPage({ role = "client" }) {
                 notification,
                 profile?.role || role,
               );
-              const externalLink = Boolean(link && /^https?:\/\//i.test(link));
+              const externalLink = Boolean(link && isExternalHttpUrl(link));
               const busy = markingId === notification.id;
               const tag = notification.tag || notification.category;
               const hasDistinctTitle = Boolean(
@@ -386,7 +379,7 @@ export default function NotificationsPage({ role = "client" }) {
                               <a
                                 href={link}
                                 target="_blank"
-                                rel="noreferrer"
+                                rel="noopener noreferrer"
                                 onClick={() => {
                                   if (!notification.isRead) {
                                     handleMarkRead(notification);

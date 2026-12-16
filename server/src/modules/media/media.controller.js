@@ -15,6 +15,54 @@ import { AppError } from "../../utils/error.class.js";
 
 const ATTACHMENT_PREFIXES = ["chat/", "disputes/"];
 
+const SAFE_IMAGE_TYPES = new Set([
+  "image/webp",
+  "image/png",
+  "image/jpeg",
+  "image/jpg",
+  "image/gif",
+]);
+const SAFE_VIDEO_TYPES = new Set(["video/mp4", "video/webm"]);
+const SAFE_AUDIO_TYPES = new Set([
+  "audio/webm",
+  "audio/ogg",
+  "audio/mpeg",
+  "audio/wav",
+  "audio/mp4",
+  "audio/aac",
+]);
+const SAFE_IMAGE_EXTENSIONS = new Set([".webp", ".png", ".jpg", ".jpeg", ".gif"]);
+const SAFE_DOCUMENT_TYPES_BY_EXT = {
+  ".pdf": "application/pdf",
+};
+
+const MEDIA_CSP = "default-src 'none'; sandbox";
+
+function normalizeContentType(value) {
+  return String(value || "")
+    .split(";")[0]
+    .trim()
+    .toLowerCase();
+}
+
+function keyExtension(key) {
+  const base = String(key || "").split("/").pop() || "";
+  const index = base.lastIndexOf(".");
+  return index >= 0 ? base.slice(index).toLowerCase() : "";
+}
+
+function fileNameFor(name, key) {
+  const baseName = String(key || "").split("/").pop() || "attachment";
+  let nameValue = String(name || baseName).trim() || baseName;
+  const ext = keyExtension(key);
+  if (ext && !nameValue.toLowerCase().includes(ext)) {
+    // Asset names are opaque ids without the file extension; keep the
+    // download filename aligned with the stored object.
+    nameValue = `${nameValue}${ext}`;
+  }
+  return nameValue;
+}
+
 function contentDisposition(filename, disposition = "attachment") {
   const name = String(filename || "attachment")
     .replace(/[\r\n"]/g, "_")
@@ -23,18 +71,49 @@ function contentDisposition(filename, disposition = "attachment") {
   return `${disposition}; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(name)}`;
 }
 
-const fallbackContentType = (mediaType) => {
-  switch (mediaType) {
-    case "image":
-      return "image/webp";
-    case "video":
-      return "video/mp4";
-    case "audio":
-      return "audio/mpeg";
-    default:
-      return "application/octet-stream";
+function safeMediaType(mediaType, objectContentType, key) {
+  const declared = normalizeContentType(objectContentType);
+  const kind = String(mediaType || "").toLowerCase();
+  if (kind === "image") {
+    const ext = keyExtension(key);
+    if (!SAFE_IMAGE_EXTENSIONS.has(ext) || !SAFE_IMAGE_TYPES.has(declared)) {
+      return {
+        contentType: "application/octet-stream",
+        disposition: "attachment",
+      };
+    }
+    return { contentType: declared, disposition: "inline" };
   }
-};
+  if (kind === "video") {
+    return {
+      contentType: SAFE_VIDEO_TYPES.has(declared) ? declared : "video/mp4",
+      disposition: "inline",
+    };
+  }
+  if (kind === "audio") {
+    return {
+      contentType: SAFE_AUDIO_TYPES.has(declared) ? declared : "audio/mpeg",
+      disposition: "inline",
+    };
+  }
+  // Documents (and any unknown media type) are always served as an
+  // attachment. Only a verified PDF pair gets application/pdf; everything
+  // else (including legacy objects with attacker-controlled Content-Type)
+  // falls back to application/octet-stream.
+  const expected = SAFE_DOCUMENT_TYPES_BY_EXT[keyExtension(key)];
+  return {
+    contentType:
+      expected && expected === declared ? expected : "application/octet-stream",
+    disposition: "attachment",
+  };
+}
+
+function setMediaSecurityHeaders(res, { contentType, disposition, filename }) {
+  res.setHeader("Content-Type", contentType);
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Content-Security-Policy", MEDIA_CSP);
+  res.setHeader("Content-Disposition", contentDisposition(filename, disposition));
+}
 
 async function getMedia(req, res, next) {
   try {
@@ -65,10 +144,11 @@ async function getMedia(req, res, next) {
       }),
     );
 
-    res.setHeader(
-      "Content-Type",
-      object.ContentType || fallbackContentType(asset.mediaType),
-    );
+    const safe = safeMediaType(asset.mediaType, object.ContentType, key);
+    setMediaSecurityHeaders(res, {
+      ...safe,
+      filename: fileNameFor(asset.name, key),
+    });
     if (object.ContentLength !== undefined) {
       res.setHeader("Content-Length", object.ContentLength);
     }
@@ -106,19 +186,20 @@ async function getAttachment(req, res, next) {
     }
 
     const object = await getObjectFromS3(key);
-    const inline = token.mediaType === "image";
-    res.setHeader(
-      "Content-Type",
-      object.ContentType || token.mimeType || "application/octet-stream",
-    );
+    const safe = safeMediaType(token.mediaType, object.ContentType, key);
+    // Only raster images may be shown inline; anything else is downloaded.
+    const disposition =
+      token.mediaType === "image" && SAFE_IMAGE_TYPES.has(safe.contentType)
+        ? "inline"
+        : "attachment";
+    setMediaSecurityHeaders(res, {
+      contentType: safe.contentType,
+      disposition,
+      filename: fileNameFor(token.name, key),
+    });
     if (object.ContentLength !== undefined) {
       res.setHeader("Content-Length", object.ContentLength);
     }
-    res.setHeader(
-      "Content-Disposition",
-      contentDisposition(token.name, inline ? "inline" : "attachment"),
-    );
-    res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Cache-Control", "private, max-age=300");
 
     if (object.Body?.pipe) {

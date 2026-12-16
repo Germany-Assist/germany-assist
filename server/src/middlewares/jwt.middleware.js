@@ -124,9 +124,14 @@ function generateAccessToken(user) {
 function generateRefreshToken(user) {
   const { id } = user;
   const { role, relatedType, relatedId } = user.UserRole;
-  return jwt.sign({ id, role, relatedType, relatedId }, REFRESH_TOKEN_SECRET, {
-    expiresIn: REFRESH_TOKEN_EXPIRE_DURATION,
-  });
+  const tokenVersion = Number(user.tokenVersion ?? 0);
+  return jwt.sign(
+    { id, role, relatedType, relatedId, tv: tokenVersion },
+    REFRESH_TOKEN_SECRET,
+    {
+      expiresIn: REFRESH_TOKEN_EXPIRE_DURATION,
+    },
+  );
 }
 
 function generateTokens(user) {

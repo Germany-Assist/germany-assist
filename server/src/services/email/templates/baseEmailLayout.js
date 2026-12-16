@@ -1,5 +1,8 @@
+import { escapeHtml } from "../../../utils/escapeHtml.util.js";
+
 export default function baseLayout({ title, content }) {
   const year = new Date().getFullYear();
+  const safeTitle = escapeHtml(title);
 
   return `
   <!DOCTYPE html>
@@ -7,7 +10,7 @@ export default function baseLayout({ title, content }) {
     <head>
       <meta charset="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <title>${title}</title>
+      <title>${safeTitle}</title>
     </head>
     <body style="margin:0; padding:0; background:#f9f9f9;">
       <table width="100%" cellpadding="0" cellspacing="0" style="background:#f9f9f9; padding:20px 0;">
@@ -16,7 +19,7 @@ export default function baseLayout({ title, content }) {
             <table width="600" cellpadding="0" cellspacing="0" style="background:#ffffff; padding:20px;">
               <tr>
                 <td>
-                  <h2 style="color:#333; margin-top:0;">${title}</h2>
+                  <h2 style="color:#333; margin-top:0;">${safeTitle}</h2>
                   <div style="color:#555; font-size:14px; line-height:1.6;">
                     ${content}
                   </div>

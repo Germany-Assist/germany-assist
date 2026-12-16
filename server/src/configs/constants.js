@@ -4,6 +4,7 @@ export const STRIPE_EVENTS = {
   PAYMENT_SUCCESS: "payment_intent.succeeded",
   PAYMENT_CREATED: "payment_intent.created",
   PAYMENT_FAILED: "payment_intent.payment_failed",
+  PAYMENT_CANCELED: "payment_intent.canceled",
 };
 
 export const NOTIFICATION_EVENTS = {

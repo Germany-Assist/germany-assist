@@ -1,6 +1,11 @@
 import { NODE_ENV } from "../../configs/serverConfig.js";
 import emailQueue from "../../jobs/queues/email.queue.js";
 import { errorLogger } from "../../utils/loggers.js";
+import {
+  consumeFixedWindow,
+  hashRateLimitPart,
+  normalizeEmail,
+} from "../../middlewares/rateLimit.js";
 import eventRegistrationTemplate from "../../services/email/templates/eventRegistrationTemplate.js";
 import eventCancellationTemplate from "../../services/email/templates/eventCancellationTemplate.js";
 import eventUpdateTemplate from "../../services/email/templates/eventUpdateTemplate.js";
@@ -41,12 +46,33 @@ function scheduleFields(event) {
   };
 }
 
+async function withinEventEmailBudget(scope, identifier, limit, windowMs) {
+  const result = await consumeFixedWindow({
+    key: `${scope}:${limit}:${windowMs}:${hashRateLimitPart(identifier)}`,
+    limit,
+    windowMs,
+  });
+  return result.allowed;
+}
+
+/**
+ * Confirmation emails are deduped per event/email for a short window in
+ * addition to the persisted confirmationSentAt marker, so repeated/anonymous
+ * registration bursts cannot spam one inbox.
+ */
 export async function sendRegistrationConfirmation(
   event,
   registration,
   options = {},
 ) {
   if (!event || !registration?.email) return false;
+  const allowed = await withinEventEmailBudget(
+    "event-confirmation",
+    `${event.id}:${normalizeEmail(registration.email)}`,
+    1,
+    60 * 1000,
+  );
+  if (!allowed) return false;
   const schedule = scheduleFields(event);
   const html = eventRegistrationTemplate({
     name: registration.name,
@@ -92,6 +118,16 @@ export async function notifyEventCancelled(
   const schedule = scheduleFields(event);
   let queued = 0;
   for (const registration of recipients) {
+    if (
+      !(await withinEventEmailBudget(
+        "event-cancelled",
+        `${event?.id}:${normalizeEmail(registration.email)}`,
+        3,
+        15 * 60 * 1000,
+      ))
+    ) {
+      continue;
+    }
     const html = eventCancellationTemplate({
       name: registration.name,
       eventTitle: event.title,
@@ -123,6 +159,16 @@ export async function notifyEventUpdated(
   const schedule = scheduleFields(event);
   let queued = 0;
   for (const registration of recipients) {
+    if (
+      !(await withinEventEmailBudget(
+        "event-updated",
+        `${event?.id}:${normalizeEmail(registration.email)}`,
+        3,
+        15 * 60 * 1000,
+      ))
+    ) {
+      continue;
+    }
     const html = eventUpdateTemplate({
       name: registration.name,
       eventTitle: event.title,
@@ -157,6 +203,16 @@ export async function notifyRecordingPublished(
   const schedule = scheduleFields(event);
   let queued = 0;
   for (const registration of recipients) {
+    if (
+      !(await withinEventEmailBudget(
+        "event-recording",
+        `${event?.id}:${normalizeEmail(registration.email)}`,
+        3,
+        15 * 60 * 1000,
+      ))
+    ) {
+      continue;
+    }
     const html = eventRecordingTemplate({
       name: registration.name,
       eventTitle: event.title,

@@ -5,8 +5,14 @@ export const validateExpress = (req, res, next) => {
   try {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      const err = new AppError(422, JSON.stringify(errors.array()), true, {
-        errors: errors.array(),
+      const safeErrors = errors.array().map(({ type, msg, path, location }) => ({
+        type,
+        msg,
+        path,
+        location,
+      }));
+      const err = new AppError(422, "Validation failed", true, {
+        errors: safeErrors,
       });
       err.appendTrace(req.requestId);
       throw err;

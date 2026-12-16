@@ -217,6 +217,7 @@ export async function serviceProviderFindOrder({ orderId, SPID, transaction }) {
       serviceProviderId: SPID,
     },
     transaction,
+    ...(transaction ? { lock: transaction.LOCK.UPDATE } : {}),
   });
 }
 

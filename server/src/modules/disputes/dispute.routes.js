@@ -2,9 +2,8 @@ import express from "express";
 import disputeController from "./dispute.controllers.js";
 import jwtUtils from "../../middlewares/jwt.middleware.js";
 import { validateExpress } from "../../middlewares/expressValidator.js";
-import multerUpload from "../../configs/multer.config.js";
+import { multerDisputeAttachmentUpload } from "../../configs/multer.config.js";
 import { uploadRateLimit } from "../../middlewares/uploadRateLimit.js";
-import { AppError } from "../../utils/error.class.js";
 import {
   openDisputeValidator,
   providerResponseValidator,
@@ -14,35 +13,7 @@ import {
 
 const router = express.Router();
 
-const uploadDisputeFiles = (req, res, next) => {
-  multerUpload.array("files", 5)(req, res, (error) => {
-    if (!error) return next();
-    if (error.code === "LIMIT_FILE_SIZE") {
-      return next(
-        new AppError(
-          413,
-          "Each attachment must be 10 MB or smaller",
-          true,
-          "Each attachment must be 10 MB or smaller",
-        ),
-      );
-    }
-    if (
-      error.code === "LIMIT_FILE_COUNT" ||
-      error.code === "LIMIT_UNEXPECTED_FILE"
-    ) {
-      return next(
-        new AppError(
-          422,
-          "A submission can include at most 5 files",
-          true,
-          "A submission can include at most 5 files",
-        ),
-      );
-    }
-    return next(error);
-  });
-};
+const uploadDisputeFiles = multerDisputeAttachmentUpload.array("files", 5);
 
 // Kept for backwards compatibility with older clients.
 router.post(

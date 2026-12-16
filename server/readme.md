@@ -146,7 +146,7 @@ npm run dbInit
 ⚠️ Deletes existing data; only use in dev or test.
 
 - super important since it seeds the categories and the permissions and creates the root account
-- root account password is in the seed file
+- the root account is seeded from a hash; do not rely on default credentials in deployed environments
 
 ### Testing
 
@@ -182,7 +182,8 @@ npm run seed:test
 
 **Note:**
 
-- All other test users have the password: `Test123!@#`
+- Test users are created with random runtime-generated passwords (never published defaults); the default test user password is printed once to local terminals only.
+- The seed refuses production and requires explicit local tool mode in staging (see root `readme.md`).
 - Data is randomly generated but respects foreign key relationships
 - Service-related data is emphasized as requested
 - This script is safe to run multiple times (it will add more data each time, but the default user will only be created once)

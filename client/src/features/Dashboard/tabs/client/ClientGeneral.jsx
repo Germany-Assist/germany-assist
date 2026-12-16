@@ -25,6 +25,10 @@ import {
 import { useT } from "../../../../i18n/index.jsx";
 import { getOrderDeadlines } from "../../../../utils/orderDeadline";
 import {
+  isExternalHttpUrl,
+  safeNotificationUrl,
+} from "../../../../utils/safeUrl";
+import {
   Badge,
   Card,
   CardHeader,
@@ -516,7 +520,7 @@ export default function ClientGeneral() {
               <ul className="divide-y divide-ink-100">
                 {notifications.map((notification) => {
                   const link = notificationLink(notification);
-                  const external = Boolean(link && /^https?:\/\//i.test(link));
+                  const external = Boolean(link && isExternalHttpUrl(link));
                   const content = (
                     <>
                       <span className="block text-sm font-medium text-ink-900">
@@ -540,7 +544,7 @@ export default function ClientGeneral() {
                         <a
                           href={link}
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                           className={className}
                         >
                           {content}
@@ -640,21 +644,17 @@ export default function ClientGeneral() {
 }
 
 function notificationLink(notification) {
-  const safe = (value) => {
-    if (typeof value !== "string" || !value.trim()) return null;
-    if (value.startsWith("/") && !value.startsWith("//")) return value;
-    return /^https?:\/\//i.test(value) ? value : null;
-  };
   // The server returns a normalized dashboard link; fall back to safe legacy
   // URLs/metadata only when it is absent.
-  if (safe(notification.link)) return notification.link;
+  const direct = safeNotificationUrl(notification.link);
+  if (direct) return direct;
   const orderId = notification.metadata?.orderId;
   if (orderId) return `/dashboard/orders/${orderId}`;
   if (notification.metadata?.disputeId) return "/dashboard/disputes";
   const serviceId = notification.metadata?.serviceId;
   if (serviceId) return `/service/${serviceId}`;
   if (notification.url && !String(notification.url).startsWith("/")) {
-    const legacy = safe(notification.url);
+    const legacy = safeNotificationUrl(notification.url);
     if (legacy) return legacy;
   }
   return null;

@@ -2911,10 +2911,7 @@ export async function installApiMocks(page, options = {}) {
     if (path.startsWith("/events/") && path.endsWith("/register")) {
       return json(route, {
         success: true,
-        alreadyRegistered: false,
         email: profile.email,
-        emailAttempted: true,
-        emailQueued: true,
       });
     }
 

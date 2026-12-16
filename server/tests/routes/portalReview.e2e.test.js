@@ -762,8 +762,9 @@ describe("Portal review: client workflows", () => {
     const repeat = await request(app)
       .post(`/api/events/${created.body.id}/register`)
       .send(payload);
-    assert.equal(repeat.status, 200);
-    assert.equal(repeat.body.alreadyRegistered, true);
+    assert.equal(repeat.status, 201);
+    assert.deepEqual(repeat.body, first.body);
+    assert.equal(repeat.body.alreadyRegistered, undefined);
     assert.equal(repeat.body.registration, undefined);
   });
 

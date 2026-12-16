@@ -1,64 +1,37 @@
 import { Router } from "express";
 import jwtUtils from "../../middlewares/jwt.middleware.js";
-import multerUpload, {
+import {
+  multerChatAttachmentUpload,
   multerRecordingUpload,
 } from "../../configs/multer.config.js";
-import { AppError } from "../../utils/error.class.js";
 import {
   recordingUploadRateLimit,
   uploadRateLimit,
 } from "../../middlewares/uploadRateLimit.js";
+import callIceRateLimit from "../../middlewares/callIceRateLimit.js";
 import chatController from "./chat.controller.js";
 import chatCallController from "./chatCall.controller.js";
+import callService from "./chatCall.services.js";
 
 const chatRouter = Router();
 
-const uploadChatFiles = (req, res, next) => {
-  multerUpload.array("files", 5)(req, res, (error) => {
-    if (!error) return next();
-    if (error.code === "LIMIT_FILE_SIZE") {
-      return next(
-        new AppError(
-          413,
-          "Each attachment must be 10 MB or smaller",
-          true,
-          "Each attachment must be 10 MB or smaller",
-        ),
-      );
-    }
-    if (
-      error.code === "LIMIT_FILE_COUNT" ||
-      error.code === "LIMIT_UNEXPECTED_FILE"
-    ) {
-      return next(
-        new AppError(
-          422,
-          "A message can include at most 5 files",
-          true,
-          "A message can include at most 5 files",
-        ),
-      );
-    }
-    return next(error);
-  });
+const uploadChatFiles = multerChatAttachmentUpload.array("files", 5);
+
+// Refuse to buffer a recording before checking that the call exists, has
+// ended, the caller participated and every participant consented.
+const authorizeRecordingUpload = async (req, res, next) => {
+  try {
+    await callService.assertRecordingUploadAllowed(
+      req.params.callId,
+      req.auth.id,
+    );
+    next();
+  } catch (error) {
+    next(error);
+  }
 };
 
-const uploadRecordingFile = (req, res, next) => {
-  multerRecordingUpload.single("recording")(req, res, (error) => {
-    if (!error) return next();
-    if (error.code === "LIMIT_FILE_SIZE") {
-      return next(
-        new AppError(
-          413,
-          "The recording is too large",
-          true,
-          "The recording is too large",
-        ),
-      );
-    }
-    return next(error);
-  });
-};
+const uploadRecordingFile = multerRecordingUpload.single("recording");
 
 chatRouter.get("/conversations", jwtUtils.authenticateJwt, chatController.list);
 chatRouter.post("/conversations", jwtUtils.authenticateJwt, chatController.start);
@@ -109,6 +82,7 @@ chatRouter.post(
 chatRouter.get(
   "/calls/ice",
   jwtUtils.authenticateJwt,
+  callIceRateLimit,
   chatCallController.ice,
 );
 chatRouter.get(
@@ -135,6 +109,7 @@ chatRouter.post(
   "/calls/:callId/recordings",
   jwtUtils.authenticateJwt,
   recordingUploadRateLimit,
+  authorizeRecordingUpload,
   uploadRecordingFile,
   chatCallController.uploadRecording,
 );

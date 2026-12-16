@@ -14,7 +14,7 @@ const isProvider = (auth) => PROVIDER_ROLES.includes(auth?.role);
 const authorInclude = {
   model: db.User,
   as: "user",
-  attributes: ["id", "firstName", "lastName", "email"],
+  attributes: ["id", "firstName", "lastName"],
   include: [{ model: db.UserRole, attributes: ["role"] }],
 };
 

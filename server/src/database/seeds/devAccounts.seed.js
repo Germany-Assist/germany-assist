@@ -5,46 +5,50 @@ import { v4 as uuidv4 } from "uuid";
 import crypto from "crypto";
 import { Op } from "sequelize";
 import { roleTemplates } from "../templates.js";
+import { NODE_ENV } from "../../configs/serverConfig.js";
 
 /**
  * Deterministic development accounts and the data linked to them.
  * Runs after the random test data seed so every dashboard has content.
  *
  * The seed is idempotent: re-running it updates the same rows instead of
- * creating duplicates, so it is safe to run against staging.
- *
- * Accounts (all verified, safe to log in with):
- *   druid@germanyassist.dev        / Druid@2026       -> super_admin
- *   admin@germanyassist.dev        / Admin@2026       -> admin
- *   client@germanyassist.dev       / Client@2026      -> client (has orders, chats, disputes)
- *   student@germanyassist.dev      / Student@2026     -> client (active student)
- *   student2@germanyassist.dev     / Student2@2026    -> client (active student)
- *   student3@germanyassist.dev     / Student3@2026    -> client (active student)
- *   provider@germanyassist.dev     / Provider@2026    -> service_provider_root (Berlin Relocation Experts)
- *   provider.rep@germanyassist.dev / ProviderRep@2026 -> service_provider_rep (same provider)
- *   provider2@germanyassist.dev    / Provider2@2026   -> service_provider_root (Munich Career Studio)
- *   employer@germanyassist.dev     / Employer@2026    -> employer_root
- *   employer.rep@germanyassist.dev / EmployerRep@2026 -> employer_rep
+ * creating duplicates. Demo credentials are never stored in the repository:
+ * local runs generate random passwords (printed once to the local terminal)
+ * or use DEV_SEED_PASSWORD / DEV_SEED_PASSWORD_<ACCOUNT> overrides. Staging
+ * runs additionally require explicit DEV_SEED_LOCAL_TOOL=true and
+ * env-supplied passwords. Production is always refused.
  */
+
+export function assertDevSeedEnvironment() {
+  if (NODE_ENV === "production") {
+    throw new Error(
+      "Refusing to run the dev accounts seed in production. Use a real admin workflow.",
+    );
+  }
+  if (NODE_ENV === "staging" && process.env.DEV_SEED_LOCAL_TOOL !== "true") {
+    throw new Error(
+      "Refusing to run the dev accounts seed in staging without explicit DEV_SEED_LOCAL_TOOL=true.",
+    );
+  }
+}
+
+const isLocalSeedEnvironment = NODE_ENV !== "staging" && NODE_ENV !== "production";
 
 const ACCOUNTS = {
   druid: {
     email: "druid@germanyassist.dev",
-    password: "Druid@2026",
     firstName: "Druid",
     lastName: "Dev",
     role: "super_admin",
   },
   admin: {
     email: "admin@germanyassist.dev",
-    password: "Admin@2026",
     firstName: "Anna",
     lastName: "Admin",
     role: "admin",
   },
   client: {
     email: "client@germanyassist.dev",
-    password: "Client@2026",
     firstName: "Max",
     lastName: "Mustermann",
     role: "client",
@@ -53,7 +57,6 @@ const ACCOUNTS = {
   },
   student: {
     email: "student@germanyassist.dev",
-    password: "Student@2026",
     firstName: "Aisha",
     lastName: "Karim",
     role: "client",
@@ -62,7 +65,6 @@ const ACCOUNTS = {
   },
   student2: {
     email: "student2@germanyassist.dev",
-    password: "Student2@2026",
     firstName: "Omar",
     lastName: "Haddad",
     role: "client",
@@ -71,7 +73,6 @@ const ACCOUNTS = {
   },
   student3: {
     email: "student3@germanyassist.dev",
-    password: "Student3@2026",
     firstName: "Sofia",
     lastName: "Rossi",
     role: "client",
@@ -80,40 +81,77 @@ const ACCOUNTS = {
   },
   provider: {
     email: "provider@germanyassist.dev",
-    password: "Provider@2026",
     firstName: "Lena",
     lastName: "Schneider",
     role: "service_provider_root",
   },
   providerRep: {
     email: "provider.rep@germanyassist.dev",
-    password: "ProviderRep@2026",
     firstName: "Jonas",
     lastName: "Rep",
     role: "service_provider_rep",
   },
   providerTwo: {
     email: "provider2@germanyassist.dev",
-    password: "Provider2@2026",
     firstName: "Ravi",
     lastName: "Kumar",
     role: "service_provider_root",
   },
   employer: {
     email: "employer@germanyassist.dev",
-    password: "Employer@2026",
     firstName: "Stefan",
     lastName: "Wagner",
     role: "employer_root",
   },
   employerRep: {
     email: "employer.rep@germanyassist.dev",
-    password: "EmployerRep@2026",
     firstName: "Nina",
     lastName: "Rep",
     role: "employer_rep",
   },
 };
+
+const seedCredentials = {};
+
+const passwordEnvKey = (accountKey) =>
+  `DEV_SEED_PASSWORD_${accountKey
+    .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+    .toUpperCase()}`;
+
+const generateSeedPassword = () =>
+  `${crypto.randomBytes(18).toString("base64url")}Aa1!`;
+
+function resolveSeedCredentials() {
+  for (const key of Object.keys(ACCOUNTS)) {
+    const accountEnvKey = passwordEnvKey(key);
+    const specific = String(process.env[accountEnvKey] || "").trim();
+    const shared = String(process.env.DEV_SEED_PASSWORD || "").trim();
+    const supplied = specific || shared;
+    if (supplied) {
+      if (supplied.length < 8) {
+        throw new Error(
+          `${specific ? accountEnvKey : "DEV_SEED_PASSWORD"} must be at least 8 characters`,
+        );
+      }
+      seedCredentials[key] = {
+        password: supplied,
+        source: specific ? accountEnvKey : "DEV_SEED_PASSWORD",
+        generated: false,
+      };
+      continue;
+    }
+    if (!isLocalSeedEnvironment) {
+      throw new Error(
+        `Refusing to generate random demo credentials in ${NODE_ENV}. Set DEV_SEED_PASSWORD or ${accountEnvKey}.`,
+      );
+    }
+    seedCredentials[key] = {
+      password: generateSeedPassword(),
+      source: "generated",
+      generated: true,
+    };
+  }
+}
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -129,16 +167,20 @@ const minutesAgo = (minutes) => String(Date.now() - minutes * 60 * 1000);
 
 async function upsertUser({ email, password, firstName, lastName, dob }) {
   let user = await db.User.findOne({ where: { email } });
+  const passwordHash = bcryptUtil.hashPassword(password);
   if (!user) {
     user = await db.User.create({
       email,
-      password: bcryptUtil.hashPassword(password),
+      password: passwordHash,
       firstName,
       lastName,
       dob,
       isVerified: true,
       isRoot: false,
     });
+  } else {
+    // Replace any previously published/default demo password on re-seed.
+    await user.update({ password: passwordHash, isVerified: true });
   }
   return user;
 }
@@ -464,12 +506,15 @@ async function ensurePayout(order, { amount, ratio = 0.9, status }) {
 }
 
 export default async function seedDevAccounts() {
+  assertDevSeedEnvironment();
+  resolveSeedCredentials();
   console.log("👤 Seeding deterministic dev accounts...");
 
   const accounts = {};
   for (const [key, account] of Object.entries(ACCOUNTS)) {
     accounts[key] = await upsertUser({
       ...account,
+      password: seedCredentials[key].password,
       dob: new Date(1990, 0, 1),
     });
     await ensureRolePermissions(accounts[key], account.role);
@@ -1600,28 +1645,24 @@ export default async function seedDevAccounts() {
   }
 
   // Provider team: the Berlin account is a company with an active operations
-  // representative (provider.rep@germanyassist.dev) and one pending staff
-  // invitation for manual join-page testing. The raw demo token is intentionally
-  // documented only in development seeds; production creates random tokens.
-  const demoTeamToken = "d".repeat(64);
-  const demoTeamTokenHash = crypto
-    .createHash("sha256")
-    .update(demoTeamToken)
-    .digest("hex");
+  // representative (provider.rep@germanyassist.dev) and two pending staff
+  // invitations for manual join-page testing. Tokens are generated per run
+  // and only printed by local dev seeds; they are never stored in the repo.
+  const hashTeamToken = (token) =>
+    crypto.createHash("sha256").update(token).digest("hex");
+  const newStaffInviteToken = crypto.randomBytes(32).toString("hex");
+  const financeStaffInviteToken = crypto.randomBytes(32).toString("hex");
   const teamInviteDefs = [
     {
       email: "new.staff@germanyassist.dev",
       accessLevel: "operations",
-      tokenHash: demoTeamTokenHash,
+      tokenHash: hashTeamToken(newStaffInviteToken),
       status: "pending",
     },
     {
       email: "finance.staff@germanyassist.dev",
       accessLevel: "operations_finance",
-      tokenHash: crypto
-        .createHash("sha256")
-        .update("d".repeat(63) + "f")
-        .digest("hex"),
+      tokenHash: hashTeamToken(financeStaffInviteToken),
       status: "pending",
     },
   ];
@@ -2169,9 +2210,11 @@ export default async function seedDevAccounts() {
     `   Portal seeds: ${eventCount} events, ${teamInviteCount} team invites, ` +
       `${withdrawalCount} withdrawals, ${settingCount} settings`,
   );
-  console.log(
-    `   Team join demo link: /join/team/${demoTeamToken} (new.staff@germanyassist.dev)`,
-  );
+  if (isLocalSeedEnvironment) {
+    console.log(
+      `   Team join demo link: /join/team/${newStaffInviteToken} (new.staff@germanyassist.dev)`,
+    );
+  }
   console.log(
     `   Marketplace seeds: ${serviceByTitle.size} services, ` +
       `${Object.keys(orders).length} orders, ${disputeDefs.length} disputes, ` +
@@ -2180,6 +2223,18 @@ export default async function seedDevAccounts() {
 
   console.log("✅ Dev accounts ready:");
   for (const [key, account] of Object.entries(ACCOUNTS)) {
-    console.log(`   ${account.email} / ${account.password} (${account.role})`);
+    const credential = seedCredentials[key];
+    if (isLocalSeedEnvironment && credential.generated) {
+      console.log(`   ${account.email} / ${credential.password} (${account.role})`);
+    } else {
+      console.log(
+        `   ${account.email} (${account.role}) — password from ${credential.source}`,
+      );
+    }
+  }
+  if (!isLocalSeedEnvironment) {
+    console.log(
+      "   Demo passwords were supplied through the environment and are not printed.",
+    );
   }
 }

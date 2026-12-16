@@ -72,15 +72,31 @@ checks `/ready` and `/health` over HTTPS.
 - **Uploads:** every multipart route has an upload rate limit before multer
   (general 120/hour per account + 240/hour per IP; call recordings 20/hour per
   account + 40/hour per IP; `UPLOAD_RATE_LIMIT_ENABLED=false` kill switch) and
-  Multer limit errors map to 413/422 JSON. Recording uploads still use
-  200 MB memory storage (residual OOM risk); the recommended streaming /
-  presigned multipart S3 design is documented in
-  `server/src/configs/multer.config.js` as a follow-up.
-- **CSP/Helmet:** `server/src/configs/securityHeaders.js` removes
-  `'unsafe-eval'` (production bundle and Stripe/Google scripts do not need it),
-  keeps the required Stripe/Google/font origins and `'unsafe-inline'` for the
-  two bootstrap scripts in `client/index.html`, enables
+  Multer limit errors map to 413/422 JSON. Each route uses a bounded uploader
+  (file-count, per-file and total-size ceilings) and auth/ownership/role checks
+  run before parsing. Content is validated by extension, declared MIME and
+  magic bytes; documents/videos are stored with canonical server MIME types and
+  served as attachments with `nosniff`. Call recordings stream through
+  mode-0700 temporary disk files to S3 and are cleaned up on completion/error
+  (bounded 200 MB cap, disk-backed rather than buffered in heap).
+- **CSP/Helmet:** `server/src/configs/securityHeaders.js` removes both
+  `'unsafe-eval'` and `'unsafe-inline'` from `script-src` (the two pre-paint
+  bootstrap scripts live in the same-origin `/theme-init.js`), keeps the
+  required Stripe/Google/font origins, sets COOP
+  `same-origin-allow-popups` and CORP `same-origin`, enables
   `upgrade-insecure-requests` in staging/production, and leaves HSTS to nginx.
+  Public `/media` serving is restricted to explicit public image prefixes;
+  cohort attachments and verification documents remain behind authenticated
+  endpoints.
+- **Auth/session hardening:** Google sign-in requires `email_verified` and
+  enforces provider/admin 2FA; one-time verification/reset tokens are 128-bit
+  with attempt caps; refresh tokens carry a `tokenVersion` revoked on password
+  change/reset/logout; password-reset/resend responses are generic and login
+  uses a dummy bcrypt comparison for unknown accounts.
+- **Logging/Sentry:** validation errors never include submitted values; request
+  URLs are query-free with tokenized paths redacted; Sentry runs with
+  `sendDefaultPii: false`, request-data capture disabled and a `beforeSend`
+  scrubber. CI/pre-push secret scanning runs over tracked files.
 - **Admin 2FA:** admin/super_admin accounts can enroll TOTP from Dashboard →
   Profile → Two-factor authentication (`/dashboard/profile`). Endpoints
   `GET /api/auth/admin/2fa/status`, `POST /api/auth/admin/2fa/setup|enable|disable`
@@ -218,17 +234,55 @@ Staging initial data was created once with (never on production):
 cd /var/www/germany-assist-staging
 docker compose -p germany-assist-staging -f docker-compose.staging.yml run --rm --no-deps app \
   node src/database/migrateAndSeed.js
-docker compose -p germany-assist-staging -f docker-compose.staging.yml run --rm --no-deps app \
+# Only with explicit local tool mode and env-supplied passwords; never store
+# credentials in the repo or logs:
+docker compose -p germany-assist-staging -f docker-compose.staging.yml run --rm --no-deps \
+  -e DEV_SEED_LOCAL_TOOL=true -e DEV_SEED_PASSWORD=... app \
   node src/database/seeds/runTestDataSeed.js
 ```
+
+The dev/test data seed refuses production unconditionally and refuses staging
+unless `DEV_SEED_LOCAL_TOOL=true`. In staging it requires `DEV_SEED_PASSWORD`
+(or per-account `DEV_SEED_PASSWORD_<ACCOUNT>`) and does not print passwords;
+never reuse local/demo credentials in staged or production data.
 
 ## Secrets and validation
 
 Staging and production run with `NODE_ENV=staging` / `production`, which enables
 strict env validation (`server/src/configs/envValidation.js`) and rejects
-missing or committed placeholder secrets. Cookies use `Secure` in both modes.
-DB TLS is controlled explicitly by `DB_SSL` (false for the local compose
-Postgres, true for managed Postgres).
+missing or committed placeholder secrets. `server/src/configs/serverConfig.js`
+fails closed when token secrets are missing outside tests (tests use
+`server/test.env`); there is no `"fallback"` JWT secret. Cookies use `Secure`
+in both modes. DB TLS is controlled explicitly by `DB_SSL` (false for the
+local compose Postgres, true for managed Postgres).
+
+Runtime secrets live only in the GitHub environment and the gitignored server
+`.env` (`chmod 600`). Never commit local `.env` / `server/dev.env` files, log
+them, or paste them into docs/chat. CI and the local pre-push hook run
+`node scripts/security/secret-scan.mjs` over tracked files (placeholder
+templates are explicitly allowlisted; `.security/` is always skipped). The
+deploy workflow defaults `S3_MODE` to `s3` when the environment variable is
+unset.
+
+## Container hardening
+
+The app image runs as the non-root `node` user with `/app/logs` owned by it.
+Production/staging Compose services use immutable image digests, a read-only
+root filesystem with tmpfs for `/tmp` and `/app/logs`, `cap_drop: [ALL]`,
+`no-new-privileges`, resource limits, localhost-bound ports, and a Redis
+config file generated from the environment instead of `--requirepass` CLI
+arguments. The dev Compose stack requires local `POSTGRES_PASSWORD` /
+`REDIS_PASSWORD` values (see `readme.md`) and binds its ports to `127.0.0.1`.
+
+## Demo account seed safety
+
+`server/src/database/seeds/devAccounts.seed.js` contains no stored passwords.
+Local `npm run seed:test` runs generate random passwords printed once locally
+(or use `DEV_SEED_PASSWORD` / `DEV_SEED_PASSWORD_<ACCOUNT>`). The seed always
+refuses production; staging requires `DEV_SEED_LOCAL_TOOL=true` and
+env-supplied passwords and does not print them. Production/staging cleanup of
+legacy demo accounts and the temporary admin password rotation remain manual
+operator tasks.
 
 ## Remaining operational follow-ups
 

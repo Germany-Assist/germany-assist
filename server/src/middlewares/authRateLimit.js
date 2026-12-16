@@ -310,6 +310,62 @@ export const googleSigninRateLimit = createRateLimitMiddleware({
   ],
 });
 
+export const googleRetrieveRateLimit = createRateLimitMiddleware({
+  action: "google_retrieve_info",
+  message: "Too many sign-in attempts. Please try again later.",
+  enabled: authEnabled,
+  rules: [
+    rule(
+      "ip",
+      "AUTH_RL_GOOGLE_RETRIEVE_LIMIT",
+      60,
+      "AUTH_RL_GOOGLE_RETRIEVE_WINDOW_SECONDS",
+      900,
+    ),
+  ],
+});
+
+export const verifyAccountLinkRateLimit = createRateLimitMiddleware({
+  action: "verify_account_link",
+  message: "Too many verification attempts. Please try again later.",
+  enabled: authEnabled,
+  rules: [
+    rule(
+      "ip",
+      "AUTH_RL_VERIFY_LINK_LIMIT",
+      60,
+      "AUTH_RL_VERIFY_LINK_WINDOW_SECONDS",
+      900,
+    ),
+  ],
+});
+
+export const changePasswordRateLimit = createRateLimitMiddleware({
+  action: "change_password",
+  message: "Too many password change attempts. Please try again later.",
+  enabled: authEnabled,
+  rules: [
+    rule(
+      "ip",
+      "AUTH_RL_CHANGE_PASSWORD_IP_LIMIT",
+      30,
+      "AUTH_RL_CHANGE_PASSWORD_WINDOW_SECONDS",
+      900,
+    ),
+    rule(
+      "account",
+      "AUTH_RL_CHANGE_PASSWORD_ACCOUNT_LIMIT",
+      10,
+      "AUTH_RL_CHANGE_PASSWORD_WINDOW_SECONDS",
+      900,
+    ),
+  ],
+  resolveAccount: (req) =>
+    req.auth?.id !== undefined && req.auth?.id !== null
+      ? `user:${req.auth.id}`
+      : null,
+});
+
 export const signupRateLimit = createRateLimitMiddleware({
   action: "signup",
   message: "Too many signup attempts. Please try again later.",
@@ -336,6 +392,9 @@ const authRateLimit = {
   verifyAccountRateLimit,
   checkEmailRateLimit,
   googleSigninRateLimit,
+  googleRetrieveRateLimit,
+  verifyAccountLinkRateLimit,
+  changePasswordRateLimit,
   signupRateLimit,
 };
 

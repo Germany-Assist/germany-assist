@@ -215,7 +215,7 @@ const messages = {
 
   "auth.verify.title": "E-Mail bestätigen",
   "auth.verify.subtitle":
-    "Wir haben einen 8-stelligen Code an deine E-Mail gesendet. Gib ihn unten ein, um dein Konto zu aktivieren.",
+    "Wir haben einen Bestätigungscode an deine E-Mail gesendet. Füge ihn unten ein, um dein Konto zu aktivieren.",
   "auth.verify.label": "Bestätigungscode",
   "auth.verify.charLabel": "Zeichen des Bestätigungscodes",
   "auth.verify.submit": "Bestätigen und aktivieren",
@@ -233,7 +233,7 @@ const messages = {
   "auth.forgot.send": "Reset-Code senden",
   "auth.forgot.sending": "Wird gesendet…",
   "auth.forgot.checkEmail": "Prüfe deine E-Mails",
-  "auth.forgot.sentTo": "Wir haben einen 8-stelligen Code gesendet an",
+  "auth.forgot.sentTo": "Wir haben einen Bestätigungscode gesendet an",
   "auth.forgot.verify": "Code bestätigen",
   "auth.forgot.verifying": "Wird geprüft…",
   "auth.forgot.newPassword": "Neues Passwort erstellen",
@@ -251,7 +251,7 @@ const messages = {
     "Dein Passwort wurde erfolgreich geändert. Du kannst dich jetzt mit dem neuen Passwort anmelden.",
   "auth.forgot.goSignIn": "Zur Anmeldung",
   "auth.forgot.newCodeSent": "Neuer Code gesendet! Prüfe deinen Posteingang.",
-  "auth.forgot.codeRequired": "Bitte gib den 8-stelligen Code ein.",
+  "auth.forgot.codeRequired": "Bitte gib den Bestätigungscode ein.",
 
   "legal.templateTitle": "Vorlage — rechtliche Prüfung erforderlich",
   "legal.templateNotice":

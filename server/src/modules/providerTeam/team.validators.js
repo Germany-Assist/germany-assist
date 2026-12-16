@@ -62,7 +62,8 @@ const passwordChain = () =>
     .matches(/[0-9]/)
     .withMessage("Password must contain at least one number")
     .matches(/[^a-zA-Z0-9]/)
-    .withMessage("Password must contain at least one special character");
+    .withMessage("Password must contain at least one special character")
+    .hide();
 
 export const registerTeamMemberValidators = [
   firstNameChain(),
@@ -76,5 +77,6 @@ export const acceptTeamInviteValidators = [
     .notEmpty()
     .withMessage("Invitation token is required")
     .isLength({ min: 32, max: 128 })
-    .withMessage("Invalid invitation token"),
+    .withMessage("Invalid invitation token")
+    .hide(),
 ];

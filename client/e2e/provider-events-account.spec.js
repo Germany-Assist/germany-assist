@@ -308,7 +308,7 @@ test("profile and settings share one saved timezone across both saves", async ({
   await page.getByRole("button", { name: /save timezone/i }).click();
   const settingsPayload = (await settingsPut).postDataJSON();
   expect(settingsPayload.timezone).toBe("Europe/Paris");
-  expect(state.provider.timezone).toBe("Europe/Paris");
+  await expect.poll(() => state.provider.timezone).toBe("Europe/Paris");
 
   await page.goto("/dashboard/profile");
   await expect(page.getByText("Europe/Paris").first()).toBeVisible();

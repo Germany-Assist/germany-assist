@@ -7,17 +7,33 @@ import {
   pinPostValidator,
 } from "./post.validator.js";
 import { validateExpress } from "../../middlewares/expressValidator.js";
-import multerUpload from "../../configs/multer.config.js";
+import { multerPostAttachmentUpload } from "../../configs/multer.config.js";
 import { uploadRateLimit } from "../../middlewares/uploadRateLimit.js";
+import authUtil from "../../utils/authorize.util.js";
 const postRouter = Router();
+
+const requirePostCreatorRole = async (req, res, next) => {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, [
+      "service_provider_rep",
+      "service_provider_root",
+    ]);
+    next();
+  } catch (error) {
+    next(error);
+  }
+};
 
 postRouter.use("/comment", commentRouter);
 
 postRouter.post(
   "/createNewPost",
   jwtUtils.authenticateJwt,
+  requirePostCreatorRole,
   uploadRateLimit,
-  multerUpload.fields([{ name: "attachments", maxCount: 12 }]),
+  multerPostAttachmentUpload.fields([
+    { name: "attachments", maxCount: 11 },
+  ]),
   createPostValidator,
   validateExpress,
   postController.createNewPost,

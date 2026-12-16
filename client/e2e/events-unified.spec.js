@@ -732,7 +732,7 @@ test("client events hub has upcoming, my registrations and past recordings with 
   await expect(page.getByText(/Create a free account/i)).toHaveCount(0);
 });
 
-test("duplicate registration does not claim a new email was sent", async ({
+test("duplicate registration returns the same generic confirmation", async ({
   page,
 }) => {
   await installApiMocks(page, { role: "guest" });
@@ -740,10 +740,7 @@ test("duplicate registration does not claim a new email was sent", async ({
     if (route.request().method() !== "POST") return route.fallback();
     return json(route, {
       success: true,
-      alreadyRegistered: true,
       email: "carla@example.com",
-      emailAttempted: false,
-      emailQueued: false,
     });
   });
 
@@ -755,9 +752,11 @@ test("duplicate registration does not claim a new email was sent", async ({
   await dialog.getByLabel(/email/i).fill("carla@example.com");
   await dialog.getByRole("button", { name: /^register free$/i }).click();
 
-  await expect(dialog.getByText(/You were already registered for/i)).toBeVisible();
-  await expect(dialog.getByText(/No new email was sent/i)).toBeVisible();
-  await expect(dialog.getByText(/We sent the session join link/i)).toHaveCount(0);
+  await expect(dialog.getByText(/Registration confirmed/i)).toBeVisible();
+  await expect(
+    dialog.getByText(/The session join link is sent by email after registration/i),
+  ).toBeVisible();
+  await expect(dialog.getByText(/already registered/i)).toHaveCount(0);
   await expect(dialog.getByText(/Google Meet/i)).toHaveCount(0);
 });
 

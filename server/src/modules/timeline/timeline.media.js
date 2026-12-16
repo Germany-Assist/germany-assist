@@ -1,5 +1,6 @@
 import { AppError } from "../../utils/error.class.js";
 import AssetService from "../../services/assts.services.js";
+import { detectUploadMediaKind } from "../../utils/uploadValidation.util.js";
 
 const TYPE_KEYS = {
   post: {
@@ -14,12 +15,9 @@ const TYPE_KEYS = {
   },
 };
 
-const mediaKind = (file) => {
-  const mime = String(file?.mimetype || "");
-  if (mime.startsWith("image/")) return "image";
-  if (mime.startsWith("video/")) return "video";
-  return "document";
-};
+// Classification is based on the file's magic bytes and extension rather
+// than the client-declared Content-Type, which is attacker controlled.
+const mediaKind = (file) => detectUploadMediaKind(file);
 
 /**
  * Uploads the files attached to a timeline post or comment and links them to

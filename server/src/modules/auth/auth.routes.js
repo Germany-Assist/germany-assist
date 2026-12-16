@@ -8,17 +8,18 @@ import {
 } from "./auth.validators.js";
 import { validateExpress } from "../../middlewares/expressValidator.js";
 import jwtUtils from "../../middlewares/jwt.middleware.js";
-import authDomain from "./auth.domain.js";
-import { auth } from "google-auth-library";
 import {
   checkEmailRateLimit,
+  changePasswordRateLimit,
   googleSigninRateLimit,
+  googleRetrieveRateLimit,
   loginRateLimit,
   passwordResetConfirmRateLimit,
   passwordResetRateLimit,
   refreshTokenRateLimit,
   resendVerificationRateLimit,
   twoFactorRateLimit,
+  verifyAccountLinkRateLimit,
   verifyAccountRateLimit,
   verifyResetCodeRateLimit,
 } from "../../middlewares/authRateLimit.js";
@@ -30,7 +31,11 @@ authRouter.post(
   googleSigninRateLimit,
   authController.googleAuthSignin,
 );
-authRouter.post("/google/retrieveInfo", authController.googleAuthRetrieveInfo);
+authRouter.post(
+  "/google/retrieveInfo",
+  googleRetrieveRateLimit,
+  authController.googleAuthRetrieveInfo,
+);
 
 // Check if email already exists
 authRouter.post(
@@ -44,7 +49,11 @@ authRouter.post(
   verifyAccountRateLimit,
   authController.verifyAccountByDigits,
 );
-authRouter.get("/verifyAccount", authController.verifyAccountByLink);
+authRouter.get(
+  "/verifyAccount",
+  verifyAccountLinkRateLimit,
+  authController.verifyAccountByLink,
+);
 authRouter.post(
   "/resendVerificationEmail",
   resendVerificationRateLimit,
@@ -73,10 +82,7 @@ authRouter.post(
   refreshTokenRateLimit,
   authController.refreshUserToken,
 );
-authRouter.get("/logout", (req, res, next) => {
-  res.clearCookie("refreshToken", authDomain.cookieOptions);
-  res.sendStatus(200);
-});
+authRouter.get("/logout", authController.logout);
 authRouter.get(
   "/admin/verify/:id",
   jwtUtils.authenticateJwt,
@@ -108,6 +114,7 @@ authRouter.post(
 authRouter.put(
   "/changePassword",
   jwtUtils.authenticateJwt,
+  changePasswordRateLimit,
   updatePasswordValidators,
   validateExpress,
   authController.updatePassword,

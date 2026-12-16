@@ -297,3 +297,116 @@ export function resetRateLimitMemoryStore() {
 }
 
 export const RATE_LIMIT_FIXED_WINDOW_SCRIPT = FIXED_WINDOW_SCRIPT;
+
+/**
+ * Counter helpers used by auth token/2FA attempt caps and event-email
+ * throttling. They share the same Redis/memory store as the route limiters so
+ * resetRateLimitMemoryStore()/resetRateLimitState() clear everything in tests.
+ */
+export const hashRateLimitPart = hashRateLimitValue;
+export const normalizeEmail = normalizeAccountIdentifier;
+export const clientIpKey = resolveClientIp;
+
+export async function consumeFixedWindow({ key, limit, windowMs }) {
+  const windowLength = Math.max(1, Math.floor(Number(windowMs) || 1));
+  const max = Number(limit);
+  const entry = await consumeCounter(key, windowLength, {
+    redisClient: redis,
+    now: Date.now(),
+  });
+  return {
+    allowed: entry.count <= max,
+    count: entry.count,
+    remaining: Math.max(max - entry.count, 0),
+    retryAfterSeconds: Math.max(1, Math.ceil(entry.ttlMs / 1000)),
+  };
+}
+
+export async function incrementCounter(key, windowMs) {
+  return consumeFixedWindow({
+    key,
+    limit: Number.MAX_SAFE_INTEGER,
+    windowMs,
+  });
+}
+
+export async function getCounter(key) {
+  if (
+    redis &&
+    redis.fake !== true &&
+    redis.status === "ready" &&
+    typeof redis.get === "function"
+  ) {
+    try {
+      const value = await withTimeout(redis.get(key), redisTimeoutMs());
+      const count = Number(value || 0);
+      if (Number.isFinite(count)) return count;
+    } catch {
+      // Fall back to the in-memory table.
+    }
+  }
+  const entry = memoryWindows.get(key);
+  if (!entry || entry.resetAt <= Date.now()) return 0;
+  return entry.count;
+}
+
+export async function clearCounter(key) {
+  memoryWindows.delete(key);
+  if (
+    redis &&
+    redis.fake !== true &&
+    redis.status === "ready" &&
+    typeof redis.del === "function"
+  ) {
+    try {
+      await withTimeout(redis.del(key), redisTimeoutMs());
+    } catch {
+      // Best effort; TTL expiry still removes the key.
+    }
+  }
+}
+
+export function resetRateLimitState() {
+  resetRateLimitMemoryStore();
+}
+
+/**
+ * Generic multi-rule limiter used by public event registration and other
+ * non-auth endpoints that need per-email/per-event budgets in addition to IP.
+ * Each rule: { key(req), limit, windowMs, message?, name?, skip? }.
+ */
+export function createRateLimit(rules, options = {}) {
+  const list = Array.isArray(rules) ? rules : [rules];
+  return async function rateLimitMiddleware(req, res, next) {
+    try {
+      for (const rule of list) {
+        if (rule.skip?.(req)) continue;
+        const identifier = rule.key?.(req);
+        if (!identifier) continue;
+        const name = rule.name || "limit";
+        const limit =
+          typeof rule.limit === "function" ? rule.limit() : rule.limit;
+        const windowMs =
+          typeof rule.windowMs === "function" ? rule.windowMs() : rule.windowMs;
+        const result = await consumeFixedWindow({
+          key: `${name}:${limit}:${windowMs}:${hashRateLimitPart(identifier)}`,
+          limit,
+          windowMs,
+        });
+        if (!result.allowed) {
+          res.setHeader("Retry-After", String(result.retryAfterSeconds));
+          return res.status(rule.statusCode || 429).json({
+            success: false,
+            message:
+              rule.message ||
+              options.message ||
+              "Too many requests. Please try again later.",
+          });
+        }
+      }
+      return next();
+    } catch (error) {
+      return next(error);
+    }
+  };
+}

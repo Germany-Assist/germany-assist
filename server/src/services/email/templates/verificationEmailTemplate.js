@@ -1,4 +1,9 @@
-const verificationEmailTemplate = (verificationLink, token) => `
+import { escapeHtml } from "../../../utils/escapeHtml.util.js";
+
+const verificationEmailTemplate = (verificationLink, token) => {
+  const safeLink = escapeHtml(verificationLink);
+  const safeToken = escapeHtml(token);
+  return `
 <!DOCTYPE html>
 <html>
 <head>
@@ -49,10 +54,10 @@ const verificationEmailTemplate = (verificationLink, token) => `
   <div class="container">
     <h1>Verify Your Email</h1>
     <p>Thanks for registering! Please click the button below to verify your email address:</p>
-    <p style="font-size:0.7rem;color:#9CA3AF;margin-bottom:2px;">use code <b style="color:var(--blue);">${token}</b></p>
-    <a href="${verificationLink}" class="button">Verify Email</a>
+    <p style="font-size:0.7rem;color:#9CA3AF;margin-bottom:2px;">use code <b style="color:var(--blue);">${safeToken}</b></p>
+    <a href="${safeLink}" class="button">Verify Email</a>
     <p>If the button doesn’t work, copy and paste this link into your browser:</p>
-    <p><a href="${verificationLink}">${verificationLink}</a></p>
+    <p><a href="${safeLink}">${safeLink}</a></p>
     <div class="footer">
       <p>If you didn’t create an account, you can safely ignore this email.</p>
     </div>
@@ -60,5 +65,6 @@ const verificationEmailTemplate = (verificationLink, token) => `
 </body>
 </html>
 `;
+};
 
 export default verificationEmailTemplate;

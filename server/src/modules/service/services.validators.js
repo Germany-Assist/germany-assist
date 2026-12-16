@@ -10,8 +10,21 @@ import { buildVariantsValidator } from "../variant/variant.validator.js";
  * One-time services are package based and have no session calendar. Course
  * cohorts carry their own timetable, validated by the timeline rules below.
  */
+const optionalHashedId = (message) =>
+  body("subcategoryId")
+    .customSanitizer((value) => (value === "" ? undefined : value))
+    .optional()
+    .custom((value) => {
+      if (!hashIdUtil.hashIdDecode(value)) throw new Error(message);
+      return true;
+    });
+
 // Validation for creating a new service
 export const createServiceValidator = [
+  body("serviceId")
+    .not()
+    .exists()
+    .withMessage("serviceId cannot be provided on service payloads"),
   body("title")
     .isString()
     .withMessage("Title must be a string")
@@ -56,6 +69,10 @@ export const updateServiceValidator = [
       if (!unHashed) throw new Error("Service ID is invalid");
       return true;
     }),
+  body("serviceId")
+    .not()
+    .exists()
+    .withMessage("serviceId cannot be changed on service updates"),
   body("title")
     .optional()
     .isString()
@@ -68,6 +85,11 @@ export const updateServiceValidator = [
     .withMessage("Description must be a string")
     .isLength({ min: 10, max: 5000 })
     .withMessage("Description must be between 10 and 5000 characters"),
+  body("type")
+    .optional()
+    .isIn([SERVICE_TYPES.oneTime, SERVICE_TYPES.timeline])
+    .withMessage("Type must be either one time or timeline"),
+  optionalHashedId("Subcategory ID is invalid"),
   body("deliveryMode")
     .customSanitizer((value) => (value === "" ? undefined : value))
     .optional()
@@ -78,6 +100,16 @@ export const updateServiceValidator = [
     .optional()
     .isURL()
     .withMessage("Image must be a valid URL"),
+  body("variants")
+    .if((value, { req }) => value !== undefined && req.body.type === undefined)
+    .custom(() => {
+      throw new Error("Service type is required when updating packages");
+    }),
+  body("timelines")
+    .if((value, { req }) => value !== undefined && req.body.type === undefined)
+    .custom(() => {
+      throw new Error("Service type is required when updating cohorts");
+    }),
   ...buildTimelinesValidator(
     (req) => req.body.type === SERVICE_TYPES.timeline,
   ),

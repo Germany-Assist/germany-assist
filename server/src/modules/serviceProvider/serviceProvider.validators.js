@@ -42,7 +42,8 @@ export const createFreelancerValidator = [
     .matches(/[0-9]/)
     .withMessage("Password must contain at least one number")
     .matches(/[^a-zA-Z0-9]/)
-    .withMessage("Password must contain at least one special character"),
+    .withMessage("Password must contain at least one special character")
+    .hide(),
 
   body("nationality").trim().notEmpty().withMessage("Nationality is required"),
 
@@ -108,7 +109,8 @@ export const createCompanyValidator = [
     .matches(/[0-9]/)
     .withMessage("Password must contain at least one number")
     .matches(/[^a-zA-Z0-9]/)
-    .withMessage("Password must contain at least one special character"),
+    .withMessage("Password must contain at least one special character")
+    .hide(),
 
   body("nationality").trim().notEmpty().withMessage("Nationality is required"),
 

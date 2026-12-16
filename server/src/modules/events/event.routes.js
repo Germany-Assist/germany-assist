@@ -2,50 +2,26 @@ import { Router } from "express";
 import jwtUtils from "../../middlewares/jwt.middleware.js";
 import { validateExpress } from "../../middlewares/expressValidator.js";
 import { idHashedParamValidator } from "../../validators/general.validators.js";
-import multerUpload from "../../configs/multer.config.js";
+import { multerEventThumbnailUpload } from "../../configs/multer.config.js";
 import { uploadRateLimit } from "../../middlewares/uploadRateLimit.js";
-import { AppError } from "../../utils/error.class.js";
 import eventController from "./event.controller.js";
 import {
   createEventValidator,
   updateEventValidator,
   eventStatusValidator,
 } from "./event.validator.js";
+import { eventRegistrationRateLimit } from "./event.rateLimits.js";
 
 const eventRouter = Router();
 
-const uploadThumbnailImage = (req, res, next) => {
-  multerUpload.single("image")(req, res, (error) => {
-    if (!error) return next();
-    if (error.code === "LIMIT_FILE_SIZE") {
-      return next(
-        new AppError(
-          413,
-          "Event image must be 5 MB or smaller",
-          true,
-          "Event image must be 5 MB or smaller",
-        ),
-      );
-    }
-    if (error.code === "LIMIT_UNEXPECTED_FILE") {
-      return next(
-        new AppError(
-          422,
-          "Upload a single image in the image field",
-          true,
-          "Upload a single image in the image field",
-        ),
-      );
-    }
-    return next(error);
-  });
-};
+const uploadThumbnailImage = multerEventThumbnailUpload.single("image");
 
 /* Public */
 eventRouter.get("/", eventController.listPublic);
 eventRouter.post(
   "/:id/register",
   jwtUtils.optionalAuthenticateJwt,
+  eventRegistrationRateLimit,
   idHashedParamValidator,
   validateExpress,
   eventController.register,

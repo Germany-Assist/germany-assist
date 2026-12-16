@@ -1,4 +1,9 @@
-const passwordResetTemplate = ({ resetLink, token }) => `
+import { escapeHtml } from "../../../utils/escapeHtml.util.js";
+
+const passwordResetTemplate = ({ resetLink, token }) => {
+  const safeLink = escapeHtml(resetLink);
+  const safeToken = escapeHtml(token);
+  return `
 <!DOCTYPE html>
 <html>
 <head>
@@ -61,13 +66,13 @@ const passwordResetTemplate = ({ resetLink, token }) => `
     <p>You requested to reset your password.</p>
 
     <p>Use the token below if prompted:</p>
-    <div class="token-box">${token}</div>
+    <div class="token-box">${safeToken}</div>
 
     <p>Or click the button below to reset your password directly:</p>
-    <a href="${resetLink}" class="button">Reset Password</a>
+    <a href="${safeLink}" class="button">Reset Password</a>
 
     <p>If the button doesn’t work, copy and paste this link into your browser:</p>
-    <p><a href="${resetLink}">${resetLink}</a></p>
+    <p><a href="${safeLink}">${safeLink}</a></p>
 
     <div class="footer">
       <p>If you didn’t request a password reset, you can safely ignore this email.</p>
@@ -76,5 +81,6 @@ const passwordResetTemplate = ({ resetLink, token }) => `
 </body>
 </html>
 `;
+};
 
 export default passwordResetTemplate;

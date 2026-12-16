@@ -1,10 +1,24 @@
 export const SERVER_PORT = parseInt(process.env.SERVER_PORT);
 export const NODE_ENV = process.env.NODE_ENV;
 export const LOG_LEVEL = NODE_ENV === "dev" ? "debug" : "http";
-export const ACCESS_TOKEN_SECRET =
-  process.env.ACCESS_TOKEN_SECRET || "fallback";
-export const REFRESH_TOKEN_SECRET =
-  process.env.REFRESH_TOKEN_SECRET || "fallback";
+
+const requireTokenSecret = (name, testFallback) => {
+  const value = process.env[name];
+  if (typeof value === "string" && value.trim()) return value;
+  if (NODE_ENV === "test") return testFallback;
+  throw new Error(
+    `${name} must be set in the environment; refusing to start with a fallback secret`,
+  );
+};
+
+export const ACCESS_TOKEN_SECRET = requireTokenSecret(
+  "ACCESS_TOKEN_SECRET",
+  "test-access-token-secret",
+);
+export const REFRESH_TOKEN_SECRET = requireTokenSecret(
+  "REFRESH_TOKEN_SECRET",
+  "test-refresh-token-secret",
+);
 export const ACCESS_TOKEN_EXPIRE_DURATION =
   process.env.ACCESS_TOKEN_EXPIRE_DURATION;
 export const REFRESH_TOKEN_EXPIRE_DURATION =
@@ -49,8 +63,22 @@ export const CALL_TURN_URLS = (process.env.CALL_TURN_URLS || "")
   .split(",")
   .map((url) => url.trim())
   .filter(Boolean);
-export const CALL_TURN_USERNAME = process.env.CALL_TURN_USERNAME || "";
-export const CALL_TURN_CREDENTIAL = process.env.CALL_TURN_CREDENTIAL || "";
+// TURN REST credentials are derived with HMAC from a shared secret. Prefer the
+// explicit secret name; fall back to the existing deployment secret env name so
+// no deploy workflow change is required. The legacy static username/credential
+// pair is never sent to clients.
+export const CALL_TURN_SHARED_SECRET =
+  process.env.CALL_TURN_SHARED_SECRET || process.env.CALL_TURN_CREDENTIAL || "";
+function positiveInteger(value, fallback) {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed > 0
+    ? Math.floor(parsed)
+    : fallback;
+}
+export const CALL_TURN_TTL_SECONDS = Math.max(
+  60,
+  positiveInteger(process.env.CALL_TURN_TTL_SECONDS, 3600),
+);
 export const CALL_RING_TIMEOUT_MS = Number(
   process.env.CALL_RING_TIMEOUT_MS || 45000,
 );

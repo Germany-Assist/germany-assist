@@ -4,20 +4,23 @@ import authServices from "./auth.service.js";
 import { AppError } from "../../utils/error.class.js";
 import authUtil from "../../utils/authorize.util.js";
 import authDomain from "./auth.domain.js";
-import { sequelize } from "../../configs/database.js";
-import userRepository from "../user/user.repository.js";
 import adminTwoFactorService, {
   ADMIN_ROLES,
 } from "./adminTwoFactor.service.js";
 
+function handleAuthError(res, next, error) {
+  if (error?.retryAfterSeconds) {
+    res.setHeader("Retry-After", String(error.retryAfterSeconds));
+  }
+  next(error);
+}
+
 async function checkEmailExists(req, res, next) {
   try {
-    const { email } = req.body;
-    if (!email) {
-      throw new AppError(400, "Email is required");
-    }
-    const user = await userRepository.getUserByEmail(email);
-    res.status(200).json({ exists: !!user });
+    // The client keeps calling this for compatibility, but a public endpoint
+    // must not confirm whether an arbitrary email has an account. Duplicate
+    // addresses are still rejected with a generic conflict at signup.
+    res.status(200).json({ exists: false });
   } catch (error) {
     next(error);
   }
@@ -28,30 +31,47 @@ async function googleAuthRetrieveInfo(req, res, next) {
     const user = await authServices.googleAuthRetrieveInfo(req.body);
     res.status(200).json(user);
   } catch (error) {
-    next(error);
+    handleAuthError(res, next, error);
   }
 }
 async function googleAuthSignin(req, res, next) {
   try {
-    const result = await authServices.googleAuthSignin(req.body.payload);
-    const rememberMe = req.body.payload.rememberMe;
-    const { refreshToken, accessToken, user, status } = result;
-    if (rememberMe) {
-      res
-        .cookie("refreshToken", refreshToken, authDomain.cookieOptions)
-        .status(status)
-        .json({ accessToken, user });
-      return;
-    } else {
-      console.log("im going to forget him");
-      res
-        .cookie("refreshToken", refreshToken, authDomain.forgetMeCookieOptions)
-        .status(status)
-        .json({ accessToken, user });
+    const payload = req.body?.payload;
+    if (
+      !payload ||
+      typeof payload !== "object" ||
+      Array.isArray(payload) ||
+      typeof payload.credential !== "string" ||
+      !payload.credential.trim()
+    ) {
+      throw new AppError(
+        422,
+        "Google credential is required",
+        true,
+        "Google credential is required",
+      );
+    }
+    const result = await authServices.googleAuthSignin(payload);
+    if (result.requires2fa) {
+      // Same contract as password login: no access token or refresh cookie
+      // until the provider completes the second factor.
+      res.status(200).json(result);
       return;
     }
+    const rememberMe = Boolean(payload.rememberMe);
+    const { refreshToken, accessToken, user, status } = result;
+    res
+      .cookie(
+        "refreshToken",
+        refreshToken,
+        rememberMe
+          ? authDomain.cookieOptions
+          : authDomain.forgetMeCookieOptions,
+      )
+      .status(status || 200)
+      .json({ accessToken, user });
   } catch (error) {
-    next(error);
+    handleAuthError(res, next, error);
   }
 }
 
@@ -111,14 +131,10 @@ export async function verifyAccountByLink(req, res) {
 export async function resendVerificationEmail(req, res, next) {
   try {
     const email = req.body.email;
-    const success = await authServices.resendVerificationEmail(email);
-    if (!success)
-      return res
-        .status(400)
-        .json({ success: false, message: "Ops, something went wrong" });
+    await authServices.resendVerificationEmail(email);
     res.status(200).json({ success: true, message: "Email sent" });
   } catch (error) {
-    next(error);
+    handleAuthError(res, next, error);
   }
 }
 export async function login(req, res, next) {
@@ -146,7 +162,7 @@ export async function login(req, res, next) {
       return;
     }
   } catch (error) {
-    next(error);
+    handleAuthError(res, next, error);
   }
 }
 export async function loginWith2fa(req, res, next) {
@@ -166,7 +182,7 @@ export async function loginWith2fa(req, res, next) {
       .status(200)
       .json({ accessToken, user });
   } catch (error) {
-    next(error);
+    handleAuthError(res, next, error);
   }
 }
 export async function loginToken(req, res, next) {
@@ -254,7 +270,7 @@ export async function refreshUserToken(req, res, next) {
     const accessToken = await authServices.refreshUserToken(refreshToken);
     res.send({ success: true, accessToken });
   } catch (error) {
-    next(error);
+    handleAuthError(res, next, error);
   }
 }
 export async function getUserProfile(req, res, next) {
@@ -274,15 +290,24 @@ export async function updatePassword(req, res, next) {
     });
     res.sendStatus(200);
   } catch (error) {
-    next(error);
+    handleAuthError(res, next, error);
   }
+}
+export async function logout(req, res, next) {
+  try {
+    await authServices.logout(req.cookies?.refreshToken);
+  } catch {
+    // Clearing the cookie is still a successful client logout.
+  }
+  res.clearCookie("refreshToken", authDomain.cookieOptions);
+  res.sendStatus(200);
 }
 export async function passwordReset(req, res, next) {
   try {
-    await authServices.passwordReset(req.body.email);
-    res.sendStatus(200);
+    const result = await authServices.passwordReset(req.body.email);
+    res.status(200).json(result);
   } catch (error) {
-    next(error);
+    handleAuthError(res, next, error);
   }
 }
 export async function passwordResetConfirm(req, res, next) {
@@ -290,7 +315,7 @@ export async function passwordResetConfirm(req, res, next) {
     await authServices.passwordResetConfirm(req.body);
     res.sendStatus(200);
   } catch (error) {
-    next(error);
+    handleAuthError(res, next, error);
   }
 }
 export async function verifyResetCode(req, res, next) {
@@ -298,7 +323,7 @@ export async function verifyResetCode(req, res, next) {
     const result = await authServices.verifyResetCode(req.body);
     res.status(200).json(result);
   } catch (error) {
-    next(error);
+    handleAuthError(res, next, error);
   }
 }
 const authController = {
@@ -319,6 +344,7 @@ const authController = {
   verifyUserManual,
   refreshUserToken,
   updatePassword,
+  logout,
   passwordReset,
   passwordResetConfirm,
   verifyResetCode,

@@ -1,4 +1,5 @@
 import baseLayout from "./baseEmailLayout.js";
+import { escapeHtml } from "../../../utils/escapeHtml.util.js";
 
 export function disputeEmail({
   title,
@@ -8,13 +9,13 @@ export function disputeEmail({
   orderId,
 }) {
   const content = `
-    <p>Hello ${recipientName},</p>
+    <p>Hello ${escapeHtml(recipientName)},</p>
 
-    <p>${message}</p>
+    <p>${escapeHtml(message)}</p>
 
     <p style="margin-top:15px; font-size:14px;">
-      <strong>Dispute ID:</strong> ${disputeId}<br/>
-      <strong>Order ID:</strong> ${orderId}
+      <strong>Dispute ID:</strong> ${escapeHtml(disputeId)}<br/>
+      <strong>Order ID:</strong> ${escapeHtml(orderId)}
     </p>
   `;
 

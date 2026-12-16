@@ -9,13 +9,80 @@ import { validateExpress } from "../../middlewares/expressValidator.js";
 import {
   createServiceValidator,
   pauseResumeServiceValidator,
+  updateServiceValidator,
 } from "./services.validators.js";
 import timelineRouter from "../timeline/timeline.routes.js";
 import variantRouter from "../variant/variant.routes.js";
-import multerUpload from "../../configs/multer.config.js";
+import { multerServiceUpload } from "../../configs/multer.config.js";
 import { uploadRateLimit } from "../../middlewares/uploadRateLimit.js";
+import authUtils from "../../utils/authorize.util.js";
+import db from "../../database/index.js";
+import hashIdUtil from "../../utils/hashId.util.js";
+import { AppError } from "../../utils/error.class.js";
+import { SERVICES_STATUS } from "../../configs/constants.js";
 
 const serviceRouter = express.Router();
+
+const SERVICE_PROVIDER_ROLES = [
+  "service_provider_root",
+  "service_provider_rep",
+];
+const EDITABLE_SERVICE_STATUSES = [
+  SERVICES_STATUS.draft,
+  SERVICES_STATUS.rejected,
+  SERVICES_STATUS.approved,
+];
+
+async function assertCanCreateService(req, res, next) {
+  try {
+    await authUtils.checkRoleAndPermission(
+      req.auth,
+      SERVICE_PROVIDER_ROLES,
+      true,
+      "service",
+      "create",
+    );
+    next();
+  } catch (error) {
+    next(error);
+  }
+}
+
+// Runs before multer so an authenticated provider cannot make the server
+// buffer uploads for a service owned by another provider (or a locked one).
+async function assertCanUpdateService(req, res, next) {
+  try {
+    await authUtils.checkRoleAndPermission(
+      req.auth,
+      SERVICE_PROVIDER_ROLES,
+      true,
+      "service",
+      "update",
+    );
+    const serviceId = hashIdUtil.hashIdDecode(req.params.id);
+    if (!serviceId) {
+      throw new AppError(422, "Service ID is invalid", true, "invalid id");
+    }
+    const service = await db.Service.findOne({
+      where: { id: serviceId, serviceProviderId: req.auth.relatedId },
+      attributes: ["id", "status"],
+    });
+    if (!service) {
+      throw new AppError(400, "Service not found", false, "Service not found");
+    }
+    if (!EDITABLE_SERVICE_STATUSES.includes(service.status)) {
+      throw new AppError(
+        400,
+        "service is not editable",
+        false,
+        "service is not editable",
+      );
+    }
+    next();
+  } catch (error) {
+    next(error);
+  }
+}
 
 serviceRouter.use("/timeline", timelineRouter);
 serviceRouter.use("/variant", variantRouter);
@@ -28,8 +95,9 @@ serviceRouter.get("/", serviceController.getAllServices);
 serviceRouter.post(
   "/provider",
   jwt.authenticateJwt,
+  assertCanCreateService,
   uploadRateLimit,
-  multerUpload.array("images", 12),
+  multerServiceUpload.array("images", 7),
   createServiceValidator,
   validateExpress,
   serviceController.createService,
@@ -54,6 +122,7 @@ serviceRouter.put(
   "/provider/services/patch/:id",
   jwt.authenticateJwt,
   idHashedBodyValidator,
+  updateServiceValidator,
   validateExpress,
   serviceController.updateService,
 );
@@ -61,9 +130,11 @@ serviceRouter.put(
 serviceRouter.put(
   "/provider/services/update/:id",
   jwt.authenticateJwt,
-  uploadRateLimit,
-  multerUpload.array("images", 12),
   idHashedParamValidator,
+  validateExpress,
+  assertCanUpdateService,
+  uploadRateLimit,
+  multerServiceUpload.array("images", 7),
   createServiceValidator,
   validateExpress,
   serviceController.updateService,

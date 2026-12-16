@@ -50,6 +50,97 @@ function parseCheckoutMetadata(metadata, eventId) {
   return parsed;
 }
 
+function toAmount(value) {
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric)) return 0;
+  return Math.round(numeric * 100) / 100;
+}
+
+async function refundUnavailablePayment(pi, { reasonKey, metadataReason }) {
+  try {
+    await stripeUtils.createRefund({
+      paymentIntentId: pi.id,
+      reason: "requested_by_customer",
+      metadata: { reason: metadataReason },
+      idempotencyKey: `${reasonKey}-${pi.id}-refund`,
+    });
+  } catch (refundError) {
+    errorLogger(`Automatic refund failed for ${pi.id}:`, refundError);
+  }
+}
+
+function validateCreditReservation(reservation, { ids, pi, metadata, creditApplied }) {
+  if (!reservation) return { ok: false, reason: "missing_reservation" };
+  if (Number(reservation.userId) !== Number(ids.userId)) {
+    return { ok: false, reason: "reservation_user_mismatch" };
+  }
+  if (reservation.status !== "reserved") {
+    return { ok: false, reason: `reservation_${reservation.status}` };
+  }
+  if (
+    reservation.expiresAt &&
+    new Date(reservation.expiresAt).getTime() <= Date.now()
+  ) {
+    return { ok: false, reason: "reservation_expired" };
+  }
+  if (reservation.paymentIntentId && reservation.paymentIntentId !== pi.id) {
+    return { ok: false, reason: "reservation_payment_intent_mismatch" };
+  }
+  const snapshot = reservation.metadata?.checkout || {};
+  if (
+    Number(snapshot.serviceId) !== Number(ids.serviceId) ||
+    Number(snapshot.optionId) !== Number(ids.relatedId) ||
+    snapshot.relatedType !== ids.relatedType ||
+    Number(snapshot.serviceProviderId) !== Number(ids.serviceProviderId)
+  ) {
+    return { ok: false, reason: "reservation_checkout_mismatch" };
+  }
+  const reservedAmount = toAmount(reservation.amountEuros);
+  if (Math.abs(reservedAmount - creditApplied) > 0.005) {
+    return { ok: false, reason: "reservation_amount_mismatch" };
+  }
+  const fullPrice = Number(snapshot.orderAmountEuros);
+  if (!Number.isFinite(fullPrice) || fullPrice < 0) {
+    return { ok: false, reason: "reservation_order_amount_invalid" };
+  }
+  const expectedOrderCents = Math.round(fullPrice * 100);
+  if (
+    metadata.orderAmountEuros !== undefined &&
+    Math.round(Number(metadata.orderAmountEuros) * 100) !== expectedOrderCents
+  ) {
+    return { ok: false, reason: "order_amount_mismatch" };
+  }
+  const expectedCashCents = Math.max(
+    expectedOrderCents - Math.round(reservedAmount * 100),
+    0,
+  );
+  if (Number(pi.amount) !== expectedCashCents) {
+    return { ok: false, reason: "payment_amount_mismatch" };
+  }
+  return { ok: true };
+}
+
+async function releaseReservationFromEvent(metadata, transaction, reason) {
+  const reference = metadata?.creditReservationRef
+    ? String(metadata.creditReservationRef)
+    : null;
+  const userId = toPositiveInt(metadata?.userId);
+  if (!reference || !userId) return null;
+  const reservation = await ledgerService.lockCreditReservation({
+    reference,
+    userId,
+    transaction,
+  });
+  if (!reservation) return null;
+  if (reservation.status !== "reserved") return reservation;
+  return ledgerService.releaseCreditReservation({
+    reservation,
+    userId,
+    reason,
+    transaction,
+  });
+}
+
 function orderNotificationPayload(order) {
   return {
     orderId: order.id,
@@ -99,7 +190,7 @@ export async function stripeProcessor(job) {
           break;
         }
         case STRIPE_EVENTS.PAYMENT_SUCCESS: {
-          const pi = event.data.object;
+          const pi = event.data.object || {};
           if (!metadata) {
             throw new Error(`Missing metadata for Stripe event: ${event.id}`);
           }
@@ -115,31 +206,118 @@ export async function stripeProcessor(job) {
           // Re-check capacity/deadline under the transaction: a cohort can sell
           // out between intent creation and webhook confirmation. If it fails,
           // refund the card instead of taking money without an order.
+          let service;
           try {
-            await orderService.assertCanEnroll({
+            const enrollment = await orderService.assertCanEnroll({
               serviceId: ids.serviceId,
               optionId: ids.relatedId,
               type: ids.relatedType,
               userId: ids.userId,
               transaction: t,
             });
+            service = enrollment.service;
           } catch (error) {
             errorLogger(
               `Enrollment check failed after payment for ${pi.id}; refunding`,
               error,
             );
-            try {
-              await stripeUtils.createRefund({
-                paymentIntentId: pi.id,
-                reason: "requested_by_customer",
-                metadata: { reason: "enrollment_unavailable" },
-                idempotencyKey: `enrollment-${pi.id}-refund`,
-              });
-            } catch (refundError) {
-              errorLogger(`Automatic refund failed for ${pi.id}:`, refundError);
-            }
+            await refundUnavailablePayment(pi, {
+              reasonKey: "enrollment",
+              metadataReason: "enrollment_unavailable",
+            });
             break;
           }
+          if (
+            service &&
+            Number(service.serviceProviderId) !== Number(ids.serviceProviderId)
+          ) {
+            errorLogger(
+              `Checkout metadata provider mismatch for ${pi.id}; refunding`,
+            );
+            await refundUnavailablePayment(pi, {
+              reasonKey: "checkout-metadata",
+              metadataReason: "checkout_metadata_invalid",
+            });
+            break;
+          }
+
+          const requestedCredit = toAmount(metadata.creditAppliedEuros);
+          const reservationRef = metadata.creditReservationRef
+            ? String(metadata.creditReservationRef)
+            : null;
+          let reservation = null;
+          let creditApplied = 0;
+          if (requestedCredit > 0 || reservationRef) {
+            if (!reservationRef) {
+              errorLogger(
+                `PaymentIntent ${pi.id} claims credit without a server reservation; refunding`,
+              );
+              await refundUnavailablePayment(pi, {
+                reasonKey: "credit-reservation",
+                metadataReason: "credit_unavailable",
+              });
+              break;
+            }
+            reservation = await ledgerService.lockCreditReservation({
+              reference: reservationRef,
+              userId: ids.userId,
+              transaction: t,
+            });
+            const validation = validateCreditReservation(reservation, {
+              ids,
+              pi,
+              metadata,
+              creditApplied: requestedCredit,
+            });
+            if (!validation.ok) {
+              errorLogger(
+                `Credit reservation rejected for ${pi.id}: ${validation.reason}`,
+              );
+              if (
+                reservation &&
+                Number(reservation.userId) === Number(ids.userId) &&
+                reservation.status === "reserved"
+              ) {
+                await ledgerService.releaseCreditReservation({
+                  reservation,
+                  userId: ids.userId,
+                  reason: `invalid:${validation.reason}`,
+                  transaction: t,
+                });
+              }
+              await refundUnavailablePayment(pi, {
+                reasonKey: "credit-reservation",
+                metadataReason: "credit_unavailable",
+              });
+              break;
+            }
+            creditApplied = toAmount(reservation.amountEuros);
+            if (creditApplied > 0) {
+              // Final guard: even if something debited the ledger outside the
+              // reservation flow, never book a negative client balance.
+              const rawBalance = await ledgerService.getRawClientBalance(
+                ids.userId,
+                t,
+              );
+              if (rawBalance + 0.005 < creditApplied) {
+                errorLogger(
+                  `Insufficient ledger credit for reservation ${reservation.reference}`,
+                );
+                await ledgerService.releaseCreditReservation({
+                  reservation,
+                  userId: ids.userId,
+                  reason: "insufficient_credit",
+                  transaction: t,
+                });
+                await refundUnavailablePayment(pi, {
+                  reasonKey: "credit-reservation",
+                  metadataReason: "credit_unavailable",
+                });
+                break;
+              }
+            }
+          }
+
           const now = new Date();
           const dueAt =
             ids.relatedType === "timeline" && metadata.timelineEndDate
@@ -147,11 +325,17 @@ export async function stripeProcessor(job) {
               : metadata.deliveryDays !== undefined
                 ? addDays(now, Number(metadata.deliveryDays) || 0)
                 : null;
+          const reservationOrderEuros = reservation
+            ? Number(reservation.metadata?.checkout?.orderAmountEuros)
+            : null;
           const orderData = {
             amount:
-              metadata.orderAmountEuros !== undefined
-                ? Math.round(Number(metadata.orderAmountEuros) * 100)
-                : pi.amount,
+              reservation &&
+              Number.isFinite(reservationOrderEuros)
+                ? Math.round(reservationOrderEuros * 100)
+                : metadata.orderAmountEuros !== undefined
+                  ? Math.round(Number(metadata.orderAmountEuros) * 100)
+                  : pi.amount,
             status: "pending_acceptance",
             acceptanceDeadline: addDays(now, ACCEPTANCE_WINDOW_DAYS),
             dueAt,
@@ -164,11 +348,19 @@ export async function stripeProcessor(job) {
             currency: "eur",
           };
           const order = await orderRepository.createOrder(orderData, t);
+          if (reservation) {
+            await ledgerService.markCreditReservationConsumed(reservation, {
+              transaction: t,
+              orderId: order.id,
+              paymentIntentId: pi.id,
+            });
+          }
           await ledgerService.recordCheckout(
             {
               order,
               cashCents: pi.amount,
-              creditAppliedEuros: Number(metadata.creditAppliedEuros) || 0,
+              creditAppliedEuros: creditApplied,
+              reservation,
             },
             t,
           );
@@ -185,6 +377,12 @@ export async function stripeProcessor(job) {
         }
         case STRIPE_EVENTS.PAYMENT_FAILED: {
           debugLogger(`Payment Failed: ${event.id}`);
+          await releaseReservationFromEvent(metadata, t, "payment_failed");
+          break;
+        }
+        case STRIPE_EVENTS.PAYMENT_CANCELED: {
+          debugLogger(`Payment Canceled: ${event.id}`);
+          await releaseReservationFromEvent(metadata, t, "payment_canceled");
           break;
         }
         default:

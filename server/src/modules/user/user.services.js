@@ -57,7 +57,7 @@ export const registerClient = async (body, files) => {
       countryOfResidence,
       bio,
     } = body;
-    const password = bcryptUtil.hashPassword(body.password);
+    const password = await bcryptUtil.hashPasswordAsync(body.password);
     const userData = {
       firstName,
       lastName,
@@ -167,7 +167,7 @@ export async function registerRep(body, auth) {
         "Email already in use",
       );
     }
-    const password = bcryptUtil.hashPassword(body.password);
+    const password = await bcryptUtil.hashPasswordAsync(body.password);
     const user = await userRepository.createUser(
       {
         firstName,
@@ -219,7 +219,7 @@ export async function registerAdmin(body, auth) {
         "Email already in use",
       );
     }
-    const password = bcryptUtil.hashPassword(body.password);
+    const password = await bcryptUtil.hashPasswordAsync(body.password);
     const user = await userRepository.createUser(
       {
         firstName,

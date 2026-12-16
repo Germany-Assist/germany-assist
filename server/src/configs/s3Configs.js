@@ -1,3 +1,4 @@
+import { createReadStream } from "node:fs";
 import {
   GetObjectCommand,
   PutObjectCommand,
@@ -68,14 +69,25 @@ async function uploadFilesToS3(files) {
   await ensureBucketExists(S3_BUCKET_NAME);
 
   const uploads = files.map(async (file) => {
-    if (!file.buffer) {
-      throw new Error(`Missing buffer for file ${file.key}`);
+    let body;
+    let contentLength;
+    if (file.buffer) {
+      body = file.buffer;
+      contentLength = file.buffer.length;
+    } else if (file.path) {
+      // Large binaries (call recordings) live in a temp file and are streamed
+      // to S3 so the whole payload never occupies the JS heap.
+      body = createReadStream(file.path);
+      contentLength = Number(file.size) || undefined;
+    } else {
+      throw new Error(`Missing file content for ${file.key}`);
     }
     return s3.send(
       new PutObjectCommand({
         Bucket: S3_BUCKET_NAME,
         Key: file.key,
-        Body: file.buffer,
+        Body: body,
+        ...(contentLength ? { ContentLength: contentLength } : {}),
         ContentType:
           file.contentType || file.mimetype || "application/octet-stream",
       }),

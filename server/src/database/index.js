@@ -51,6 +51,7 @@ import AnalyticsDailyMetric from "./models/analyticsDailyMetric.js";
 import AnalyticsConsent from "./models/analyticsConsent.js";
 import PathProgress from "./models/pathProgress.js";
 import LedgerEntry from "./models/ledgerEntry.js";
+import CreditReservation from "./models/creditReservation.js";
 import Invoice from "./models/invoice.js";
 import Badge from "./models/badge.js";
 import ProviderBadge from "./models/providerBadge.js";
@@ -426,6 +427,10 @@ export const defineConstrains = () => {
   LedgerEntry.belongsTo(User, { foreignKey: "userId" });
   LedgerEntry.belongsTo(ServiceProvider, { foreignKey: "serviceProviderId" });
   Order.hasMany(LedgerEntry, { foreignKey: "orderId", as: "ledgerEntries" });
+  CreditReservation.belongsTo(User, { foreignKey: "userId" });
+  CreditReservation.belongsTo(Order, { foreignKey: "orderId" });
+  User.hasMany(CreditReservation, { foreignKey: "userId", as: "creditReservations" });
+  Order.hasMany(CreditReservation, { foreignKey: "orderId", as: "creditReservations" });
   Invoice.belongsTo(Order, { foreignKey: "orderId" });
   Invoice.belongsTo(User, { foreignKey: "userId" });
   Invoice.belongsTo(ServiceProvider, { foreignKey: "serviceProviderId" });
@@ -521,6 +526,7 @@ const db = {
   AnalyticsConsent,
   PathProgress,
   LedgerEntry,
+  CreditReservation,
   Invoice,
   Badge,
   ProviderBadge,

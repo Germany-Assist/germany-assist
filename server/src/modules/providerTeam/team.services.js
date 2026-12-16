@@ -707,7 +707,7 @@ export async function registerViaTeamInvite(rawInviteToken, body = {}) {
       include: [{ model: db.UserRole }],
       transaction,
     });
-    const password = bcryptUtil.hashPassword(body.password);
+    const password = await bcryptUtil.hashPasswordAsync(body.password);
     const extras = financialExtras(invite.accessLevel);
 
     if (existingUser) {
