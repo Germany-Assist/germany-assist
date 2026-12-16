@@ -14,14 +14,14 @@ const TRUST_ITEMS = [
       "Every listed service is reviewed before it goes live.",
   },
   {
-    id: "escrow",
+    id: "protected",
     icon: LockKeyhole,
     number: "02",
-    titleKey: "public.trust.escrowTitle",
-    titleFallback: "Escrow-protected orders",
-    descriptionKey: "public.trust.escrowBody",
+    titleKey: "public.trust.protectedTitle",
+    titleFallback: "Protected payments",
+    descriptionKey: "public.trust.protectedBody",
     descriptionFallback:
-      "Your payment is held until the agreed work is delivered.",
+      "Your payment is protected until you confirm the work is delivered. If no dispute is raised, it is released after the 14-day review window.",
   },
   {
     id: "events",
@@ -31,7 +31,7 @@ const TRUST_ITEMS = [
     titleFallback: "Free live events",
     descriptionKey: "public.trust.eventsBody",
     descriptionFallback:
-      "Join free webinars and Q&A sessions, and find past events in your library.",
+      "Join free webinars and Q&A sessions, and browse upcoming and past sessions.",
   },
 ];
 
@@ -63,7 +63,7 @@ export default function PartnerMarquee() {
                 </span>
                 <span className="min-w-0">
                   <span className="flex items-baseline gap-2">
-                    <span className="font-mono text-[10px] tracking-[0.12em] text-brand-800">
+                    <span className="font-mono text-[11px] tracking-[0.12em] text-brand-800">
                       {item.number}
                     </span>
                     <span className="block text-sm font-medium text-ink-900">

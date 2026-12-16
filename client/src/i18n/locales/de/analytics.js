@@ -147,6 +147,8 @@ const analytics = {
   "analytics.consent.title": "Analyse-Cookies",
   "analytics.consent.body":
     "Wir nutzen datenschutzfreundliche First-Party-Analyse, um zu verstehen, aus welchen Ländern Besucher kommen und wie sie Hilfe finden. Vor Ihrer Zustimmung wird nichts erfasst.",
+  "analytics.consent.bodyShort":
+    "Nichts wird erfasst, bevor du zustimmst.",
   "analytics.consent.accept": "Analyse akzeptieren",
   "analytics.consent.decline": "Ablehnen",
 

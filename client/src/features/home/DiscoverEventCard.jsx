@@ -10,9 +10,6 @@ export default function DiscoverEventCard({ event }) {
   return (
     <Link
       to={event?.id ? `/events/${event.id}` : "/events"}
-      aria-label={t("public.discover.openEventAria", "Open {title}", {
-        title: event.title,
-      })}
       className="group flex h-full flex-col overflow-hidden rounded-2xl border border-paper-line bg-white transition-colors hover:border-ink-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
     >
       <div className="relative h-32 w-full overflow-hidden border-b border-paper-line bg-paper-subtle">
@@ -28,13 +25,13 @@ export default function DiscoverEventCard({ event }) {
             <CalendarDays className="h-8 w-8" strokeWidth={1.25} aria-hidden="true" />
           </span>
         )}
-        <span className="absolute left-3 top-3 rounded-full bg-fixed-brand px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.12em] text-fixed-white">
+        <span className="absolute left-3 top-3 rounded-full bg-fixed-brand px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-fixed-white">
           {t("public.events.free", "Free")}
         </span>
       </div>
 
       <div className="flex flex-1 flex-col p-4">
-        <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-brand-800">
+        <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-brand-800">
           {formatEventDate(event.eventDate)}
           {event.startTime ? ` · ${event.startTime}` : ""}
         </p>
@@ -47,7 +44,7 @@ export default function DiscoverEventCard({ event }) {
           </p>
         )}
 
-        <div className="mt-2.5 flex items-center gap-1.5 font-mono text-[10px] text-ink-500">
+        <div className="mt-2.5 flex items-center gap-1.5 font-mono text-[11px] text-ink-500">
           <Users className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           {t("public.events.registered", "{registered} / {capacity} registered", {
             registered: Number(event.registeredCount) || 0,

@@ -17,7 +17,7 @@ const messages = {
   "public.hero.proofVerified": "مزوّدون موثّقون",
   "public.hero.proofCurrency": "الأسعار باليورو",
   "public.hero.proofTracking": "طلبات متتبَّعة",
-  "public.hero.escrowShort": "مدفوعات محمية بالضمان",
+  "public.hero.paymentProtectedShort": "الدفع محمي",
   "public.hero.verifiedBadge": "مزوّد موثّق",
   "public.serviceGrid.eyebrow": "الكتالوج",
   "public.serviceGrid.label": "مزوّدون موثّقون",
@@ -34,17 +34,18 @@ const messages = {
   "public.hero.stateDone": "مكتمل",
   "public.hero.stateInProgress": "قيد التقدم",
   "public.hero.stateNext": "التالي",
-  "public.hero.escrow": "مدفوعات محمية بالضمان",
+  "public.hero.paymentProtected": "مدفوعات محمية",
 
   // Trust strip / partner marquee
   "public.trust.title": "لماذا يثق الناس بـ Germany Assist",
   "public.trust.reviewedTitle": "خدمات مراجَعة",
   "public.trust.reviewedBody": "تُراجع كل خدمة مدرجة قبل نشرها.",
-  "public.trust.escrowTitle": "طلبات محمية بالضمان",
-  "public.trust.escrowBody": "يُحتجز مبلغ الدفع حتى تسليم العمل المتفق عليه.",
+  "public.trust.protectedTitle": "مدفوعات محمية",
+  "public.trust.protectedBody":
+    "تبقى دفعتك محمية حتى تؤكد التسليم. وإذا لم يُفتح نزاع، تُفرج عنها بعد فترة المراجعة البالغة 14 يومًا.",
   "public.trust.eventsTitle": "فعاليات مباشرة مجانية",
   "public.trust.eventsBody":
-    "انضم إلى ندوات وجلسات أسئلة وأجوبة مجانية، واعثر على الفعاليات السابقة في مكتبتك.",
+    "انضم إلى ندوات وجلسات أسئلة وأجوبة مجانية، وتصفّح الجلسات القادمة والسابقة.",
 
   // Home service grid
   "public.serviceGrid.viewAll": "عرض كل الخدمات",
@@ -59,13 +60,15 @@ const messages = {
   "public.discover.eyebrow": "اكتشف",
   "public.discover.title": "اعثر على خطوتك التالية في ألمانيا",
   "public.discover.subtitle":
-    "تصفّح حسب الفئة، وشاهد أحدث الخدمات، وانضم إلى جلسة مباشرة قادمة. كل خدمة يقدّمها مزوّد موثّق.",
+    "تصفّح حسب الفئة، وشاهد أحدث الخدمات، وانضم إلى جلسة مباشرة قادمة.",
   "public.discover.railAria": "تصفية حسب الفئة",
+  "public.discover.railPrev": "تمرير الفئات إلى الخلف",
+  "public.discover.railNext": "تمرير الفئات إلى الأمام",
   "public.discover.all": "الكل",
   "public.discover.events": "الفعاليات",
   "public.discover.newBadge": "خدمة جديدة",
   "public.discover.latestBadge": "أحدث خدمة",
-  "public.discover.offerLabel": "عرض خدمة",
+  "public.discover.spotlightLabel": "خدمة إضافية",
   "public.discover.eventLabel": "الجلسة المباشرة القادمة",
   "public.discover.eventEmptyTitle": "لا توجد جلسات مجدولة",
   "public.discover.eventEmptyBody":
@@ -74,14 +77,19 @@ const messages = {
   "public.discover.browseEvents": "تصفّح الفعاليات",
   "public.discover.browseTitle": "اطّلع على كل الخدمات الموثّقة",
   "public.discover.eventsError": "تعذّر تحميل الفعاليات الآن.",
+  "public.discover.eventsUnavailable": "الفعاليات غير متاحة",
   "public.discover.eventsEmptyTitle": "لا توجد فعاليات قادمة",
   "public.discover.eventsEmptyBody":
     "تُنشر جلسات مجانية جديدة بانتظام. تصفّح كتالوج الخدمات في هذه الأثناء.",
   "public.discover.eventsCountOne": "فعالية قادمة واحدة",
   "public.discover.eventsCountMany": "{count} فعاليات قادمة",
   "public.discover.servicesErrorTitle": "تعذّر تحميل الخدمات",
+  "public.discover.servicesUnavailable": "الخدمات غير متاحة",
   "public.discover.servicesErrorBody":
     "تحقّق من اتصالك وحاول مرة أخرى.",
+  "public.discover.viewAllCategory": "عرض كل خدمات {category} ({count})",
+  "public.discover.viewAllEvents": "عرض كل الفعاليات",
+  "public.discover.viewAllTotal": "عرض كل الخدمات ({count})",
   "public.discover.emptyFilteredTitle": "لا توجد خدمات في هذه الفئة بعد",
   "public.discover.emptyFilteredBody":
     "جرّب فئة أخرى أو تصفّح الكتالوج الكامل.",
@@ -91,7 +99,6 @@ const messages = {
   "public.discover.free": "مجانًا",
   "public.discover.resultAllOne": "عرض {shown} من {total} خدمة",
   "public.discover.resultAllMany": "عرض {shown} من {total} خدمة",
-  "public.discover.openEventAria": "افتح {title}",
 
   // Client home — current services
   "public.clientServices.eyebrow": "خدماتك",
@@ -259,10 +266,8 @@ const messages = {
   "public.services.resultAvailableOne": "عرض {from} من {count} خدمة متاحة",
   "public.services.resultAvailableMany":
     "عرض {from} من {count} خدمات متاحة",
-  "public.services.resultMatchOne":
-    "عرض {from} من {count} خدمة تطابق عوامل التصفية",
-  "public.services.resultMatchMany":
-    "عرض {from} من {count} خدمات تطابق عوامل التصفية",
+  "public.services.resultMatchOne": "عرض {from} من {count} خدمة مطابقة",
+  "public.services.resultMatchMany": "عرض {from} من {count} خدمة مطابقة",
   "public.services.clear": "مسح عوامل التصفية",
   "public.services.activeFilters": "عوامل التصفية النشطة",
   "public.services.removeFilter": "إزالة عامل التصفية",

@@ -99,8 +99,11 @@
   }
 }
 
+/* No fill-mode retention: after the entrance the element must return to its
+   natural `transform: none` so wrappers never become fixed-position containing
+   blocks. */
 .animate-fade-up {
-  animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Page-level entrance for dashboard routes. Never use fill-mode `both` here:

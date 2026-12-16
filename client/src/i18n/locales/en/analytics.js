@@ -147,6 +147,8 @@ const analytics = {
   "analytics.consent.title": "Analytics cookies",
   "analytics.consent.body":
     "We use privacy-friendly, first-party analytics to understand which countries visit us and how people find help. Nothing is tracked until you accept.",
+  "analytics.consent.bodyShort":
+    "Nothing is tracked until you accept.",
   "analytics.consent.accept": "Accept analytics",
   "analytics.consent.decline": "Decline",
 

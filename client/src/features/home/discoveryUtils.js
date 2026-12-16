@@ -1,14 +1,9 @@
+import { formatEuro } from "../service/serviceCatalogUtils";
+
 const NEW_LISTING_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
 
-export const formatEuro = (value) => {
-  const amount = Number(value);
-  if (!Number.isFinite(amount)) return null;
-  const formatted = amount.toLocaleString("de-DE", {
-    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
-    maximumFractionDigits: 2,
-  });
-  return `€${formatted}`;
-};
+// Product-wide canonical EUR format (e.g. "100,00 €") shared with ServiceCard.
+export { formatEuro };
 
 export const servicePrice = (service) => {
   const source = service?.variants || service?.timelines;

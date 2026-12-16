@@ -30,7 +30,7 @@ export default function LanguageSwitcher({
       </label>
       <Languages
         aria-hidden="true"
-        className={`ml-3 h-3.5 w-3.5 shrink-0 ${
+        className={`ms-3 h-3.5 w-3.5 shrink-0 ${
           isDarkSurface ? "text-fixed-white/70" : "text-ink-500"
         }`}
       />
@@ -40,7 +40,7 @@ export default function LanguageSwitcher({
         value={language}
         onChange={(event) => setLanguage(event.target.value)}
         aria-label={resolvedLabel}
-        className={`h-10 cursor-pointer rounded-full bg-transparent pr-2 font-mono text-[11px] font-medium uppercase tracking-[0.08em] outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
+        className={`h-11 cursor-pointer rounded-full bg-transparent pe-2 font-mono text-[11px] font-medium uppercase tracking-[0.08em] outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
           isDarkSurface
             ? "text-fixed-white focus-visible:outline-fixed-white"
             : "text-ink-600 focus-visible:outline-ink-900"

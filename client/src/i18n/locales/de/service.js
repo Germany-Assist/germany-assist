@@ -512,7 +512,7 @@ const messages = {
   "service.paths.spotlight.body":
     "Wähle Beruf und Staatsangehörigkeit. Du erhältst einen Schritt-für-Schritt-Umzugsplan für deinen Deutschlandumzug mit XP, Badges, Dokumenten-Checklisten und einem Link zur offiziellen Quelle hinter jedem Schritt.",
   "service.paths.spotlight.meta":
-    "{count} Schritte · {xp} XP · in deinem Konto oder auf diesem Gerät gespeichert",
+    "{count} Schritte · {xp} XP · im Konto oder auf diesem Gerät",
   "service.paths.spotlight.cta": "Meinen Plan ansehen",
   "service.paths.spotlight.sample": "Beispielplan",
   "service.paths.spotlight.more": "+{count} weitere",

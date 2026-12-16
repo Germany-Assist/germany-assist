@@ -128,9 +128,12 @@ happens to handle relocation.
 - **Type behaviour:** headings are tight (`tracking-[-0.01em]`) and deep
   green-black;
   body is `text-[15px]`/`16px` with `leading-relaxed` in `ink-500`/`ink-600`.
-  Micro-labels appear once per block, never on every line. Compose sections as
-  `eyebrow → display heading → one paragraph → action`, separated by
-  `border-paper-line`.
+  Micro-labels appear once per block, never on every line. **Type floor:** no
+  functional or content-bearing UI text below **11px** — eyebrows, badges,
+  provider chips, statuses, table labels, dates and price metadata are
+  `11px`–`12px`, and helper/metadata labels are `12px` where practical.
+  Compose sections as `eyebrow → display heading → one paragraph → action`,
+  separated by `border-paper-line`.
 - **Colour:**
   - Primary action: **forest green** (`bg-solid text-on-solid`, green-800 on
     light / green-200 on dark) with hover `solid-hover`. Secondary: white with
@@ -283,11 +286,20 @@ dark; both are loaded before the app mounts.
     filters"). Never render a decorative empty card when the page already says
     the same thing. Loading uses skeletons that match the final layout, not a
     full-page spinner on a content page.
-12. **The mobile header stays learnable.** Below `lg` the nav is a sticky
+12. **The mobile header stays learnable.** On the public header the permanent
+    desktop nav starts at **`xl` (1280px)**; below `xl` the nav is a sticky
     `h-16` white bar with a 44px menu button that has `aria-expanded`,
-    `aria-controls`, and a changing `aria-label`. The account entry (avatar or
-    Log in / Sign up) is always visible and never scrolls away. The open menu
-    closes on link click, Escape, and outside interaction.
+    `aria-controls`, and a changing `aria-label`. Dashboard shells keep their
+    own breakpoints. The account entry (avatar or Log in / Sign up) is always
+    visible and never scrolls away. The open menu closes on link click, Escape,
+    and outside interaction. The header is a three-part flex/grid row (logo,
+    nav centered in the space in between, controls) — never absolutely center
+    the nav over the controls, and check 1024/1180/1280/1440 in EN/DE/AR for
+    overlap. The guest header "Get started" is a quiet underlined link with a
+    44px hit area, not a second filled primary; on the guest home only
+    "Explore services" is filled. Logo links (header and footer), the theme
+    toggle, language select, guest CTA and footer links are all at least 44px
+    tall (44×44 for icon/logo controls).
 13. **Role-aware means honest.** Never show an action the current role cannot
     perform. Hide role tabs and route guards together. A client should not see
     "Manage timelines", and an unverified provider should see the verification
@@ -297,12 +309,26 @@ dark; both are loaded before the app mounts.
     currency. Order, payment, dispute, and verification labels map to backend
     enum values; do not invent intermediate states. Never claim escrow,
     instant approval, or guaranteed timelines that the system does not
-    implement.
+    implement. Funds settle to the platform Stripe balance and provider payouts
+    are an internal ledger plus manual admin transfer, so guest-facing copy
+    says the payment is **protected until delivery is confirmed** (released
+    after the 14-day review window if no dispute is raised) — never "escrow",
+    "Treuhand" or custody wording. Public/legal copy beyond the guest home is a
+    separate product/legal follow-up.
 15. **Accessibility floor:** one `<h1>` per page, a skip link on long pages,
     landmark elements (`header`/`nav`/`main`/`footer`), labelled form controls,
     `aria-hidden` on decorative icons, `aria-live` for dynamic counts,
     colour never as the only signal (pair status dots with text), and visible
-    focus order that matches reading order.
+    focus order that matches reading order. Logo/icon links, theme toggle,
+    language select, consent buttons and footer links meet the 44px target
+    floor; no functional UI text is below 11px.
+16. **First-visit consent stays out of the way.** The analytics consent surface
+    is a compact card inset 12px from the bottom and sides on phones and a
+    24rem bottom-right card from `sm`; it must not intersect the hero primary
+    CTA or the hero signup link at 320×780 / 390×844 and must clear the plan
+    card at 1440×900. Accept, Decline and Close stay ≥44px and equally
+    reachable; Privacy is linked; tracking remains off until acceptance and the
+    decision persists in `ga:analytics:consent:v1`.
 
 ## Verified product rules (November 2026)
 
@@ -468,17 +494,39 @@ Rules for new pages:
 ## Page patterns
 
 - **Guest home (`/`)** — three sections. Hero: mono eyebrow pill, a
-  `display-xl` serif headline with an italic `ink-500` clause, one-sentence
-  explanation, green pill CTA + green underlined text link, a mono proof row, and
-  the relocation plan panel on the right over a masked dot grid. Then the
-  trust strip (three hairline-divided numbered columns). Then the discovery
-  section: a horizontal category rail (real catalogue categories plus All and
-  Events), a compact three-card spotlight row (latest/new listing, service
-  offer, next live session; a swipeable rail on phones, three-up from `md`), the
-  filtered service or event grid, and the path spotlight below it. Category
-  selection updates `?category=<title>` on `/`; `?category=events` switches the
-  grid to upcoming events. Keep the hero honest and scannable; no autoplay
-  carousel, no video, no second marketing section.
+  `display-xl` serif headline with an italic `ink-500` clause (fluid
+  `clamp(...)` sizing so the German headline keeps the primary CTA inside
+  1440×900), one-sentence explanation, green pill CTA + green underlined text
+  link, a mono proof row, and the relocation plan panel on the right over a
+  masked dot grid. On phones the hero and plan card use compact spacing (plan
+  footer hidden below `sm`) to keep discovery within reach. Then the trust
+  strip (three hairline-divided numbered columns: reviewed services, protected
+  payments, free live events). Then the discovery section: a horizontal
+  category rail (real catalogue categories plus All and Events; fixed ~100px
+  tiles whose labels wrap onto two lines, 4px inset so focus rings are not
+  clipped, and visible 44px prev/next chevrons only when the rail overflows),
+  a compact three-card spotlight row (latest/new listing, **service
+  spotlight** — neutral wording, never "service offer" — and next live
+  session; a swipeable rail on phones, three-up from `md`), the filtered
+  service or event grid, and the path spotlight below it. The event spotlight
+  renders a skeleton while events load and an explicit "Events unavailable" +
+  Retry / Browse events state on failure; "No sessions scheduled" appears only
+  after a successful empty response. Service counts report the unique rendered
+  cards (spotlights + grid, never duplicated); the discovery header link keeps
+  the active category (`/services?category=<title>`) and the Events view links
+  "View all events" to `/events`. The services error status line is "Services
+  unavailable" while the alert panel owns the title/body/retry. On phones
+  (`<sm`) the grid is capped at **4 unique cards** followed by a full-width
+  "View all {count} services" CTA (filtered variant keeps the category); tablet
+  and desktop keep up to 8. Category selection updates `?category=<title>` on
+  `/`; `?category=events` switches the grid to upcoming events. The path
+  spotlight uses condensed select labels (profession, country, goal short
+  labels) with the goal description rendered as helper text linked through
+  `aria-describedby`. Keep the hero honest and scannable; no autoplay carousel,
+  no video, no second marketing section. Hero, trust strip and discovery copy
+  use payment-protection wording from the copy contract — no escrow, no
+  "library" for guests; event-card accessible names come from visible card
+  content (title, date/time, Free, host), not a title-only `aria-label`.
 - **Client home (`/`)** — no dashboard panels. It opens with
   `ClientServicesSection`: a compact "Your current services" row of active
   orders (title, status, amount, booked date) with a "View all orders" link and
@@ -560,7 +608,16 @@ Rules for new pages:
 - **Icons:** `lucide-react` first, `size`/`strokeWidth` explicit (1.5 on
   editorial surfaces, 2 in dense app chrome), decorative icons
   `aria-hidden="true"`. No emoji in UI chrome. Every icon-only button needs an
-  `aria-label` and a `title` is not a substitute.
+  `aria-label` and a `title` is not a substitute. Forward-navigation
+  `ArrowRight` icons flip in RTL (`rtl:rotate-180`); diagonal `ArrowUpRight`
+  icons stay deliberate. Use logical `ms-`/`me-`/`ps-`/`pe-`/`start-`/`end-`
+  utilities instead of physical left/right margins and paddings.
+- **Money in RTL:** format with the single canonical helper
+  `serviceCatalogUtils.formatEuro` (`Intl.NumberFormat("de-DE", { style:
+  "currency", currency: "EUR" })`, e.g. `49,00 €`) everywhere — spotlights,
+  cards and catalogue — with no separate `EUR` suffix appended. Wrap formatted
+  amounts in `<bdi dir="ltr">` when they sit in RTL copy and use logical
+  spacing around them.
 - **Links and buttons:** React Router `Link` for internal navigation; anchors
   with `rel="noopener noreferrer"` for external. Do not use a clickable `div`
   for navigation — the service card currently does and should be fixed when

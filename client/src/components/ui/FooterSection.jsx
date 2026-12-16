@@ -38,12 +38,12 @@ function FooterSection() {
           <div className="md:col-span-6">
             <Link
               to="/"
-              className="inline-flex items-center rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink-900"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink-900 sm:min-w-0 sm:justify-start"
               aria-label={t("public.nav.homeAria", "Germany Assist home")}
             >
               <BrandLogo size="lg" />
             </Link>
-            <p className="mt-5 max-w-sm text-sm leading-relaxed text-ink-500">
+            <p className="mt-5 max-w-sm text-pretty text-sm leading-relaxed text-ink-500">
               {t(
                 "public.footer.tagline",
                 "A relocation marketplace connecting you with verified specialists for visas, housing, jobs, and everyday life in Germany.",
@@ -64,11 +64,11 @@ function FooterSection() {
                     <li key={link.key}>
                       <Link
                         to={link.to}
-                        className="inline-flex min-h-10 items-center gap-2 rounded text-sm text-ink-600 transition-colors hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                        className="inline-flex min-h-11 items-center gap-2 rounded text-sm text-ink-600 transition-colors hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                       >
                         {t(link.key, link.fallback)}
                         {link.noteKey && (
-                          <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-500">
+                          <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-500">
                             {t(link.noteKey)}
                           </span>
                         )}

@@ -2,6 +2,88 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "guest-homepage-hardening",
+      "date": "2026-12-16",
+      "type": "fix",
+      "title": "Guest homepage: truthful payment wording, accessible controls and faster discovery",
+      "summary": "The public homepage now describes payment protection honestly, keeps the hero visible on first visit and on phones, and fixes header overlap, touch-target and micro-type problems across English, German and Arabic. Discovery shows accurate counts and prices, handles event loading and failures explicitly, and keeps category filters when visitors open the full catalogue.",
+      "highlights": [
+        "Guest homepage hero, trust strip and plan panel no longer claim escrow; they explain that payment is protected until delivery is confirmed and released after the 14-day review window. Events copy no longer mentions a guest library.",
+        "The public desktop navigation starts at 1280px and never overlaps header controls at 1024–1440px in EN, DE and AR; header/footer links, logos, theme toggle, language select and consent buttons are at least 44px tall, and functional labels are at least 11px.",
+        "The first-visit analytics consent bar is compact: it leaves both hero CTAs unobscured at 320×780 and 390×844 and clears the plan card at 1440×900, while Accept, Decline and Close persist the decision as before.",
+        "German hero copy keeps the primary CTA above the fold at 1440×900; on phones the discovery grid caps at four service cards plus a View all CTA, bringing the first service link and grid card well above the fold target.",
+        "Event spotlight shows a loading skeleton and an explicit Events unavailable state with Retry instead of a false No sessions scheduled message; discovery counts unique rendered service cards and no longer duplicates spotlight listings in the grid.",
+        "Spotlights use one EUR price format (49,00 €), Arabic prices are isolated left-to-right and forward arrows flip in RTL, event cards expose date/time, Free and host to screen readers, category rail labels wrap cleanly with visible scroll chevrons, and filtered View all links keep the active category.",
+        "Path spotlight selectors use concise labels with the selected goal description linked as helper text, and the shared path page keeps working."
+      ],
+      "where": [
+        {
+          "label": "Home",
+          "to": "/"
+        },
+        {
+          "label": "Services catalogue",
+          "to": "/services"
+        },
+        {
+          "label": "Events",
+          "to": "/events"
+        }
+      ],
+      "actors": [
+        "guest",
+        "client"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Hero",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/home/Hero.jsx"
+        },
+        {
+          "label": "Discovery section",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/home/DiscoverSection.jsx"
+        },
+        {
+          "label": "Category rail",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/home/DiscoverCategoryRail.jsx"
+        },
+        {
+          "label": "Spotlights",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/home/DiscoverSpotlight.jsx"
+        },
+        {
+          "label": "Path spotlight",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/paths/components/PathSpotlight.jsx"
+        },
+        {
+          "label": "Navigation bar",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/components/ui/NavigationBar.jsx"
+        },
+        {
+          "label": "Trust strip",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/components/ui/PartnerMarquee.jsx"
+        },
+        {
+          "label": "Consent banner",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/analytics/components/ConsentBanner.jsx"
+        },
+        {
+          "label": "Guest homepage copy audit spec",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/e2e/guest-home-copy.spec.js"
+        },
+        {
+          "label": "Site design playbook",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/.agents/skills/site-design/SKILL.md"
+        }
+      ]
+    },
+    {
       "id": "local-adr-categories-and-routing",
       "date": "2026-12-16",
       "type": "maintenance",
@@ -13,7 +95,10 @@
         "AGENTS.md, the site-design skill, the deployment skill and the deployment runbook now define the ADR routing rules: read before changing settled decisions, update the matching local folder, and never track or link ADR files in Git/GitHub."
       ],
       "where": [
-        { "label": "Changelog", "to": "/dashboard/changelog" }
+        {
+          "label": "Changelog",
+          "to": "/dashboard/changelog"
+        }
       ],
       "actors": [
         "admin",
@@ -58,7 +143,10 @@
         "Logs and error reporting redact credentials and tokens, client redirects reject off-site targets, and dependencies, container images and deploy actions are patched and pinned."
       ],
       "where": [
-        { "label": "Changelog", "to": "/dashboard/changelog" }
+        {
+          "label": "Changelog",
+          "to": "/dashboard/changelog"
+        }
       ],
       "actors": [
         "admin",
@@ -123,7 +211,10 @@
         "Changelog source links were repaired so every entry points to a file or directory that exists in the repository."
       ],
       "where": [
-        { "label": "Changelog", "to": "/dashboard/changelog" }
+        {
+          "label": "Changelog",
+          "to": "/dashboard/changelog"
+        }
       ],
       "actors": [
         "admin",
@@ -158,7 +249,10 @@
         "Deployment runbook and skill now record the accepted risk and log-hygiene rules; no credential rotation is required."
       ],
       "where": [
-        { "label": "Changelog", "to": "/dashboard/changelog" }
+        {
+          "label": "Changelog",
+          "to": "/dashboard/changelog"
+        }
       ],
       "actors": [
         "admin",
@@ -192,9 +286,18 @@
         "Staging sends noindex headers and serves a disallow-all robots.txt; fail2ban, local health/backup/TLS alerts, a restore-drill script and an updated deployment runbook are in place."
       ],
       "where": [
-        { "label": "Profile", "to": "/dashboard/profile" },
-        { "label": "Admin guide", "to": "/dashboard/documentation" },
-        { "label": "Changelog", "to": "/dashboard/changelog" }
+        {
+          "label": "Profile",
+          "to": "/dashboard/profile"
+        },
+        {
+          "label": "Admin guide",
+          "to": "/dashboard/documentation"
+        },
+        {
+          "label": "Changelog",
+          "to": "/dashboard/changelog"
+        }
       ],
       "actors": [
         "admin",
@@ -242,7 +345,10 @@
         "Includes the exact EN, DE and AR copy contract, verification matrix and out-of-scope follow-ups."
       ],
       "where": [
-        { "label": "Changelog", "to": "/dashboard/changelog" }
+        {
+          "label": "Changelog",
+          "to": "/dashboard/changelog"
+        }
       ],
       "actors": [
         "admin",
@@ -274,7 +380,10 @@
         "Each task lists dependencies, exclusive file ownership, human approval gates, exact verification commands, rollback guidance and a shared definition of done."
       ],
       "where": [
-        { "label": "Changelog", "to": "/dashboard/changelog" }
+        {
+          "label": "Changelog",
+          "to": "/dashboard/changelog"
+        }
       ],
       "actors": [
         "admin",
@@ -307,7 +416,10 @@
         "Daily production database dumps are uploaded to the separate germany-assist-backups bucket under prod/db/ with 365-day expiry, and two legacy full media URLs were normalized in the database."
       ],
       "where": [
-        { "label": "Changelog", "to": "/dashboard/changelog" }
+        {
+          "label": "Changelog",
+          "to": "/dashboard/changelog"
+        }
       ],
       "actors": [
         "admin",
@@ -417,7 +529,10 @@
         "Uploads, public media, verification documents and call recordings resolve object keys correctly for AWS S3 or LocalStack, keep private buckets behind signed or authenticated downloads, and avoid account-wide bucket listing on every upload."
       ],
       "where": [
-        { "label": "Changelog", "to": "/dashboard/changelog" }
+        {
+          "label": "Changelog",
+          "to": "/dashboard/changelog"
+        }
       ],
       "actors": [
         "admin",
@@ -601,8 +716,14 @@
         "The admin guide explains the approval requirements and the error returned when a listing is not ready."
       ],
       "where": [
-        { "label": "Admin services console", "to": "/dashboard/services" },
-        { "label": "Admin service review", "to": "/admin/service/:id" }
+        {
+          "label": "Admin services console",
+          "to": "/dashboard/services"
+        },
+        {
+          "label": "Admin service review",
+          "to": "/admin/service/:id"
+        }
       ],
       "actors": [
         "admin",
@@ -652,7 +773,10 @@
         "Category names are localized in English, German and Arabic, search now clearly covers title and description, and favourite actions preserve the catalogue URL and show inline errors and pending feedback."
       ],
       "where": [
-        { "label": "Services catalogue", "to": "/services" }
+        {
+          "label": "Services catalogue",
+          "to": "/services"
+        }
       ],
       "actors": [
         "guest",
@@ -700,10 +824,22 @@
         "Public provider profiles no longer expose the private legal name, /auth/profile includes UserProfile contact fields, stale verification category ids are suppressed, and users with legacy passwords can change them while new passwords still follow the full policy."
       ],
       "where": [
-        { "label": "Profile", "to": "/dashboard/profile" },
-        { "label": "Verification Centre", "to": "/dashboard/verification" },
-        { "label": "Settings", "to": "/dashboard/settings" },
-        { "label": "Admin documentation", "to": "/dashboard/documentation" }
+        {
+          "label": "Profile",
+          "to": "/dashboard/profile"
+        },
+        {
+          "label": "Verification Centre",
+          "to": "/dashboard/verification"
+        },
+        {
+          "label": "Settings",
+          "to": "/dashboard/settings"
+        },
+        {
+          "label": "Admin documentation",
+          "to": "/dashboard/documentation"
+        }
       ],
       "actors": [
         "client",
@@ -1378,8 +1514,8 @@
     {
       "id": "events-unified-hub-and-lifecycle",
       "date": "2026-12-15",
-            "commit": "271ac61",
-"type": "feature",
+      "commit": "271ac61",
+      "type": "feature",
       "title": "Events and Event Library are now one Events hub with recordings, reminders and registrant tools",
       "summary": "Events, past sessions and recordings live under one Events page for providers and clients, with a public session page, calendar invites, lifecycle emails, registrant management and truthful recording states.",
       "highlights": [
@@ -2070,18 +2206,54 @@
         "Docs and cleanup: the provider guide documents the new order, finance, event, verification, message, timeline and account behaviour; unused legacy provider tabs/routes, dead API helpers and the unsafe GET order-close route were removed."
       ],
       "where": [
-        { "label": "Provider dashboard", "to": "/dashboard" },
-        { "label": "Orders", "to": "/dashboard/orders" },
-        { "label": "Order detail", "to": "/dashboard/orders/:orderId" },
-        { "label": "Finance", "to": "/dashboard/finance" },
-        { "label": "Verification Centre", "to": "/dashboard/verification" },
-        { "label": "Messages", "to": "/dashboard/messages" },
-        { "label": "Service timelines", "to": "/dashboard/services/:serviceId/timelines" },
-        { "label": "Timeline workspace", "to": "/dashboard/services/:serviceId/timelines/:timelineId" },
-        { "label": "Events", "to": "/dashboard/events" },
-        { "label": "Profile", "to": "/dashboard/profile" },
-        { "label": "Settings", "to": "/dashboard/settings" },
-        { "label": "Provider guide", "to": "/dashboard/guide" }
+        {
+          "label": "Provider dashboard",
+          "to": "/dashboard"
+        },
+        {
+          "label": "Orders",
+          "to": "/dashboard/orders"
+        },
+        {
+          "label": "Order detail",
+          "to": "/dashboard/orders/:orderId"
+        },
+        {
+          "label": "Finance",
+          "to": "/dashboard/finance"
+        },
+        {
+          "label": "Verification Centre",
+          "to": "/dashboard/verification"
+        },
+        {
+          "label": "Messages",
+          "to": "/dashboard/messages"
+        },
+        {
+          "label": "Service timelines",
+          "to": "/dashboard/services/:serviceId/timelines"
+        },
+        {
+          "label": "Timeline workspace",
+          "to": "/dashboard/services/:serviceId/timelines/:timelineId"
+        },
+        {
+          "label": "Events",
+          "to": "/dashboard/events"
+        },
+        {
+          "label": "Profile",
+          "to": "/dashboard/profile"
+        },
+        {
+          "label": "Settings",
+          "to": "/dashboard/settings"
+        },
+        {
+          "label": "Provider guide",
+          "to": "/dashboard/guide"
+        }
       ],
       "actors": [
         "service_provider_root",
@@ -2144,10 +2316,19 @@
         "Delivery deadline, course price and participant fields in the same service form accept empty input while editing and still validate before continuing."
       ],
       "where": [
-        { "label": "New Service", "to": "/dashboard/services/new" },
-        { "label": "Edit Service", "to": "/dashboard/services/:serviceId/edit" }
+        {
+          "label": "New Service",
+          "to": "/dashboard/services/new"
+        },
+        {
+          "label": "Edit Service",
+          "to": "/dashboard/services/:serviceId/edit"
+        }
       ],
-      "actors": ["service_provider_root", "service_provider_rep"],
+      "actors": [
+        "service_provider_root",
+        "service_provider_rep"
+      ],
       "authors": [
         {
           "name": "Germany Assist team",
@@ -2181,24 +2362,78 @@
         "The provider guide now documents notifications, the service workspace, the Event Library and problem reporting, with extra steps for order details, timeline members, finance permissions, profile badges and settings security."
       ],
       "where": [
-        { "label": "Provider dashboard", "to": "/dashboard" },
-        { "label": "Notifications", "to": "/dashboard/notifications" },
-        { "label": "Orders", "to": "/dashboard/orders" },
-        { "label": "Order detail", "to": "/dashboard/orders/:orderId" },
-        { "label": "My Services", "to": "/dashboard/services" },
-        { "label": "Service editor", "to": "/dashboard/services/:serviceId/edit" },
-        { "label": "Service timelines", "to": "/dashboard/services/:serviceId/timelines" },
-        { "label": "Timeline workspace", "to": "/dashboard/services/:serviceId/timelines/:timelineId" },
-        { "label": "Disputes", "to": "/dashboard/disputes" },
-        { "label": "Clients", "to": "/dashboard/clients" },
-        { "label": "Events", "to": "/dashboard/events" },
-        { "label": "Event Library", "to": "/dashboard/event-library" },
-        { "label": "Finance", "to": "/dashboard/finance" },
-        { "label": "Profile", "to": "/dashboard/profile" },
-        { "label": "Verification Centre", "to": "/dashboard/verification" },
-        { "label": "Settings", "to": "/dashboard/settings" },
-        { "label": "Messages", "to": "/dashboard/messages" },
-        { "label": "Provider guide", "to": "/dashboard/guide" }
+        {
+          "label": "Provider dashboard",
+          "to": "/dashboard"
+        },
+        {
+          "label": "Notifications",
+          "to": "/dashboard/notifications"
+        },
+        {
+          "label": "Orders",
+          "to": "/dashboard/orders"
+        },
+        {
+          "label": "Order detail",
+          "to": "/dashboard/orders/:orderId"
+        },
+        {
+          "label": "My Services",
+          "to": "/dashboard/services"
+        },
+        {
+          "label": "Service editor",
+          "to": "/dashboard/services/:serviceId/edit"
+        },
+        {
+          "label": "Service timelines",
+          "to": "/dashboard/services/:serviceId/timelines"
+        },
+        {
+          "label": "Timeline workspace",
+          "to": "/dashboard/services/:serviceId/timelines/:timelineId"
+        },
+        {
+          "label": "Disputes",
+          "to": "/dashboard/disputes"
+        },
+        {
+          "label": "Clients",
+          "to": "/dashboard/clients"
+        },
+        {
+          "label": "Events",
+          "to": "/dashboard/events"
+        },
+        {
+          "label": "Event Library",
+          "to": "/dashboard/event-library"
+        },
+        {
+          "label": "Finance",
+          "to": "/dashboard/finance"
+        },
+        {
+          "label": "Profile",
+          "to": "/dashboard/profile"
+        },
+        {
+          "label": "Verification Centre",
+          "to": "/dashboard/verification"
+        },
+        {
+          "label": "Settings",
+          "to": "/dashboard/settings"
+        },
+        {
+          "label": "Messages",
+          "to": "/dashboard/messages"
+        },
+        {
+          "label": "Provider guide",
+          "to": "/dashboard/guide"
+        }
       ],
       "actors": [
         "service_provider_root",
@@ -2272,24 +2507,75 @@
         "Events can save a recording URL and reactivate archived sessions; verification filters include legacy badge requests, analytics charts fit small screens, and admins regain access to their notifications feed."
       ],
       "where": [
-        { "label": "Admin overview", "to": "/dashboard" },
-        { "label": "Users", "to": "/dashboard/users" },
-        { "label": "Create new admin", "to": "/dashboard/users/create" },
-        { "label": "Service Providers", "to": "/dashboard/service-providers" },
-        { "label": "New Service Provider", "to": "/dashboard/service-providers/new" },
-        { "label": "Verification Requests", "to": "/dashboard/service-providers/verification" },
-        { "label": "Services", "to": "/dashboard/services" },
-        { "label": "Orders", "to": "/dashboard/orders" },
-        { "label": "Finance", "to": "/dashboard/finance" },
-        { "label": "Withdrawals", "to": "/dashboard/withdrawals" },
-        { "label": "Disputes", "to": "/dashboard/disputes" },
-        { "label": "Events", "to": "/dashboard/events" },
-        { "label": "Calls", "to": "/dashboard/calls" },
-        { "label": "Notifications", "to": "/dashboard/notifications" },
-        { "label": "Analytics", "to": "/dashboard/analytics" },
-        { "label": "Profile", "to": "/dashboard/profile" }
+        {
+          "label": "Admin overview",
+          "to": "/dashboard"
+        },
+        {
+          "label": "Users",
+          "to": "/dashboard/users"
+        },
+        {
+          "label": "Create new admin",
+          "to": "/dashboard/users/create"
+        },
+        {
+          "label": "Service Providers",
+          "to": "/dashboard/service-providers"
+        },
+        {
+          "label": "New Service Provider",
+          "to": "/dashboard/service-providers/new"
+        },
+        {
+          "label": "Verification Requests",
+          "to": "/dashboard/service-providers/verification"
+        },
+        {
+          "label": "Services",
+          "to": "/dashboard/services"
+        },
+        {
+          "label": "Orders",
+          "to": "/dashboard/orders"
+        },
+        {
+          "label": "Finance",
+          "to": "/dashboard/finance"
+        },
+        {
+          "label": "Withdrawals",
+          "to": "/dashboard/withdrawals"
+        },
+        {
+          "label": "Disputes",
+          "to": "/dashboard/disputes"
+        },
+        {
+          "label": "Events",
+          "to": "/dashboard/events"
+        },
+        {
+          "label": "Calls",
+          "to": "/dashboard/calls"
+        },
+        {
+          "label": "Notifications",
+          "to": "/dashboard/notifications"
+        },
+        {
+          "label": "Analytics",
+          "to": "/dashboard/analytics"
+        },
+        {
+          "label": "Profile",
+          "to": "/dashboard/profile"
+        }
       ],
-      "actors": ["admin", "super_admin"],
+      "actors": [
+        "admin",
+        "super_admin"
+      ],
       "authors": [
         {
           "name": "Germany Assist team",
@@ -2344,7 +2630,7 @@
       "summary": "Destructive provider actions now ask for confirmation, long lists use real server pagination instead of stopping at 100 rows, and provider verification, messages and forms are fully localized and accessible.",
       "highlights": [
         "Cancelling a withdrawal and replacing a signup link, generating a new client code or revoking an invite now open a confirmation dialog that names the record and keeps server errors inside the dialog.",
-        "Provider lists \u2014 clients, disputes, events, event library, services, notifications, withdrawal requests and timeline members \u2014 request server pages, keep totals and tab counts accurate, and let providers page through every record.",
+        "Provider lists — clients, disputes, events, event library, services, notifications, withdrawal requests and timeline members — request server pages, keep totals and tab counts accurate, and let providers page through every record.",
         "Verification category selection now matches category ids correctly and shows the credential picker with translated credential names in English, German and Arabic; message cards localize order statuses and client/provider roles.",
         "Form labels are associated with their controls even inside wrappers, error boxes announce with role=alert, and overlapping provider requests no longer overwrite newer pages or search results."
       ],

@@ -136,7 +136,7 @@ test("catalogue filters, history, sort state, description search and keyboard me
     page.getByRole("button", { name: /category: relocation/i }),
   ).toBeVisible();
   await expect(
-    page.getByText(/showing 1 of 1 service matches your filters/i),
+    page.getByText(/showing 1 of 1 matching service/i),
   ).toBeVisible();
   await expect(page.locator("article")).toHaveCount(1);
 
@@ -213,7 +213,7 @@ test("catalogue filters, history, sort state, description search and keyboard me
   await page.getByLabel(/search services/i).fill("Blue Card");
   await expect(page).toHaveURL(/q=Blue(\+|%20)Card/);
   await expect(
-    page.getByText(/showing 1 of 1 service matches your filters/i),
+    page.getByText(/showing 1 of 1 matching service/i),
   ).toBeVisible();
   await expect(page.locator("article")).toHaveCount(1);
   await expect(page.locator("article").first()).toContainText(

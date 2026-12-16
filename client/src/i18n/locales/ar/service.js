@@ -490,7 +490,7 @@ const messages = {
   "service.paths.spotlight.body":
     "اختر مهنتك وجنسيتك. احصل على خطة انتقال إلى ألمانيا خطوة بخطوة مع نقاط الخبرة والشارات وقوائم المستندات ورابط إلى المصدر الرسمي لكل خطوة.",
   "service.paths.spotlight.meta":
-    "{count} خطوات · {xp} XP · تُحفظ في حسابك أو على هذا الجهاز",
+    "{count} خطوات · {xp} XP · تُحفظ في الحساب أو على الجهاز",
   "service.paths.spotlight.cta": "معاينة خطتي",
   "service.paths.spotlight.sample": "خطة تجريبية",
   "service.paths.spotlight.more": "+{count} أخرى",

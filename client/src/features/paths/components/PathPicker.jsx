@@ -37,76 +37,91 @@ export default function PathPicker({
       .sort((a, b) => a.label.localeCompare(b.label));
   }, [language]);
 
+  const selectedGoal = showGoal
+    ? localizeGoal(GOALS.find((item) => item.id === goal) || null, t)
+    : null;
+  const goalDescriptionId = selectedGoal
+    ? `${idPrefix}-goal-description`
+    : undefined;
+
   return (
-    <div
-      className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${
-        showGoal ? "lg:grid-cols-3" : ""
-      } ${className}`}
-    >
-      <div>
-        <label htmlFor={`${idPrefix}-profession`} className={labelClass}>
-          {t("service.paths.picker.profession")}
-        </label>
-        <select
-          id={`${idPrefix}-profession`}
-          className={selectClass}
-          value={profession}
-          onChange={(event) => onChange("profession", event.target.value)}
-        >
-          {PROFESSIONS.map((item) => (
-            <option key={item.id} value={item.id}>
-              {localizeProfession(item, t).label}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      <div>
-        <label htmlFor={`${idPrefix}-country`} className={labelClass}>
-          {t("service.paths.picker.country")}
-        </label>
-        <select
-          id={`${idPrefix}-country`}
-          className={selectClass}
-          value={country}
-          onChange={(event) => onChange("country", event.target.value)}
-        >
-          {countries.map((item) => (
-            <option key={item.value} value={item.value}>
-              {item.label}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      {showGoal && (
+    <div className={className}>
+      <div
+        className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${
+          showGoal ? "lg:grid-cols-3" : ""
+        }`}
+      >
         <div>
-          <label htmlFor={`${idPrefix}-goal`} className={labelClass}>
-            {t("service.paths.picker.goal")}
+          <label htmlFor={`${idPrefix}-profession`} className={labelClass}>
+            {t("service.paths.picker.profession")}
           </label>
           <select
-            id={`${idPrefix}-goal`}
+            id={`${idPrefix}-profession`}
             className={selectClass}
-            value={goal}
-            onChange={(event) => onChange("goal", event.target.value)}
+            value={profession}
+            onChange={(event) => onChange("profession", event.target.value)}
           >
-            {GOALS.map((item) => {
-              const localized = localizeGoal(item, t);
+            {PROFESSIONS.map((item) => {
+              const localized = localizeProfession(item, t);
               return (
                 <option key={item.id} value={item.id}>
-                  {t(
-                    "service.paths.picker.goalOption",
-                    "{goal} — {description}",
-                    {
-                      goal: localized.shortLabel,
-                      description: localized.description,
-                    },
-                  )}
+                  {localized.shortLabel || localized.label}
                 </option>
               );
             })}
           </select>
         </div>
+
+        <div>
+          <label htmlFor={`${idPrefix}-country`} className={labelClass}>
+            {t("service.paths.picker.country")}
+          </label>
+          <select
+            id={`${idPrefix}-country`}
+            className={selectClass}
+            value={country}
+            onChange={(event) => onChange("country", event.target.value)}
+          >
+            {countries.map((item) => (
+              <option key={item.value} value={item.value}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {showGoal && (
+          <div>
+            <label htmlFor={`${idPrefix}-goal`} className={labelClass}>
+              {t("service.paths.picker.goal")}
+            </label>
+            <select
+              id={`${idPrefix}-goal`}
+              className={selectClass}
+              value={goal}
+              aria-describedby={goalDescriptionId}
+              onChange={(event) => onChange("goal", event.target.value)}
+            >
+              {GOALS.map((item) => {
+                const localized = localizeGoal(item, t);
+                return (
+                  <option key={item.id} value={item.id}>
+                    {localized.shortLabel || localized.label}
+                  </option>
+                );
+              })}
+            </select>
+          </div>
+        )}
+      </div>
+
+      {selectedGoal && (
+        <p
+          id={goalDescriptionId}
+          className="mt-2 text-[13px] leading-relaxed text-ink-500 text-pretty"
+        >
+          {selectedGoal.description}
+        </p>
       )}
     </div>
   );

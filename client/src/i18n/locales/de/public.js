@@ -18,7 +18,7 @@ const messages = {
   "public.hero.proofVerified": "Geprüfte Anbieter",
   "public.hero.proofCurrency": "Preise in EUR",
   "public.hero.proofTracking": "Nachverfolgte Aufträge",
-  "public.hero.escrowShort": "Treuhandgeschützt",
+  "public.hero.paymentProtectedShort": "Zahlung geschützt",
   "public.hero.verifiedBadge": "Geprüfter Anbieter",
   "public.serviceGrid.eyebrow": "Katalog",
   "public.serviceGrid.label": "Geprüfte Anbieter",
@@ -35,19 +35,19 @@ const messages = {
   "public.hero.stateDone": "Erledigt",
   "public.hero.stateInProgress": "Läuft",
   "public.hero.stateNext": "Als Nächstes",
-  "public.hero.escrow": "Treuhandgeschützte Zahlungen",
+  "public.hero.paymentProtected": "Geschützte Zahlungen",
 
   // Trust strip / partner marquee
   "public.trust.title": "Warum Menschen Germany Assist vertrauen",
   "public.trust.reviewedTitle": "Geprüfte Leistungen",
   "public.trust.reviewedBody":
     "Jede gelistete Leistung wird geprüft, bevor sie live geht.",
-  "public.trust.escrowTitle": "Treuhandgeschützte Bestellungen",
-  "public.trust.escrowBody":
-    "Deine Zahlung wird zurückgehalten, bis die vereinbarte Arbeit geliefert ist.",
+  "public.trust.protectedTitle": "Geschützte Zahlungen",
+  "public.trust.protectedBody":
+    "Deine Zahlung ist geschützt, bis du die Lieferung bestätigst. Wird kein Streitfall eröffnet, wird sie nach der 14-tägigen Prüfungsfrist freigegeben.",
   "public.trust.eventsTitle": "Kostenlose Live-Events",
   "public.trust.eventsBody":
-    "Nimm an kostenlosen Webinaren und Q&A-Sitzungen teil und finde vergangene Events in deiner Bibliothek.",
+    "Nimm an kostenlosen Webinaren und Q&A-Sitzungen teil und stöbere in kommenden und vergangenen Sitzungen.",
 
   // Home service grid
   "public.serviceGrid.viewAll": "Alle Leistungen ansehen",
@@ -64,13 +64,15 @@ const messages = {
   "public.discover.eyebrow": "Entdecken",
   "public.discover.title": "Finde deinen nächsten Schritt in Deutschland",
   "public.discover.subtitle":
-    "Stöbere nach Kategorie, sieh dir Neues an und nimm an einer kommenden Live-Sitzung teil. Jede Leistung stammt von einem geprüften Anbieter.",
+    "Stöbere nach Kategorie, sieh dir Neues an und nimm an einer kommenden Live-Sitzung teil.",
   "public.discover.railAria": "Nach Kategorie filtern",
+  "public.discover.railPrev": "Kategorien zurückblättern",
+  "public.discover.railNext": "Kategorien weiterblättern",
   "public.discover.all": "Alle",
   "public.discover.events": "Events",
   "public.discover.newBadge": "Neue Leistung",
   "public.discover.latestBadge": "Neueste Leistung",
-  "public.discover.offerLabel": "Leistungsangebot",
+  "public.discover.spotlightLabel": "Weitere Leistung",
   "public.discover.eventLabel": "Nächste Live-Sitzung",
   "public.discover.eventEmptyTitle": "Keine Sitzungen geplant",
   "public.discover.eventEmptyBody":
@@ -79,6 +81,7 @@ const messages = {
   "public.discover.browseEvents": "Events ansehen",
   "public.discover.browseTitle": "Alle geprüften Leistungen ansehen",
   "public.discover.eventsError": "Events konnten gerade nicht geladen werden.",
+  "public.discover.eventsUnavailable": "Events nicht verfügbar",
   "public.discover.eventsEmptyTitle": "Keine kommenden Events",
   "public.discover.eventsEmptyBody":
     "Neue kostenlose Sitzungen werden regelmäßig veröffentlicht. Sieh dir in der Zwischenzeit den Leistungskatalog an.",
@@ -86,8 +89,13 @@ const messages = {
   "public.discover.eventsCountMany": "{count} kommende Events",
   "public.discover.servicesErrorTitle":
     "Leistungen konnten nicht geladen werden",
+  "public.discover.servicesUnavailable": "Leistungen nicht verfügbar",
   "public.discover.servicesErrorBody":
     "Prüfe deine Verbindung und versuche es erneut.",
+  "public.discover.viewAllCategory":
+    "Alle Leistungen in {category} ansehen ({count})",
+  "public.discover.viewAllEvents": "Alle Events ansehen",
+  "public.discover.viewAllTotal": "Alle {count} Leistungen ansehen",
   "public.discover.emptyFilteredTitle":
     "Noch keine Leistungen in dieser Kategorie",
   "public.discover.emptyFilteredBody":
@@ -100,8 +108,6 @@ const messages = {
     "{shown} von {total} Leistung wird angezeigt",
   "public.discover.resultAllMany":
     "{shown} von {total} Leistungen werden angezeigt",
-  "public.discover.openEventAria":
-    "{title} öffnen",
 
   // Client home — current services
   "public.clientServices.eyebrow": "Deine Leistungen",
@@ -275,9 +281,9 @@ const messages = {
   "public.services.resultAvailableMany":
     "{from} von {count} Leistungen werden angezeigt",
   "public.services.resultMatchOne":
-    "{from} von {count} Leistung passt zu deinen Filtern",
+    "{from} von {count} passender Leistung wird angezeigt",
   "public.services.resultMatchMany":
-    "{from} von {count} Leistungen passen zu deinen Filtern",
+    "{from} von {count} passenden Leistungen werden angezeigt",
   "public.services.clear": "Filter zurücksetzen",
   "public.services.activeFilters": "Aktive Filter",
   "public.services.removeFilter": "Filter entfernen",

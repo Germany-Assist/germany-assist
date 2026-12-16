@@ -13,13 +13,13 @@ test("guest home shows real services and honest copy", async ({ page }) => {
   ).toBeVisible();
   await expect(page.getByRole("link", { name: /explore services/i })).toBeVisible();
   await expect(
-    page.getByRole("link", { name: /view relocation package from pia provider/i }),
+    page.getByRole("link", { name: /relocation package/i }).first(),
   ).toBeVisible();
   await expect(page.getByText(/42 new roles/i)).toHaveCount(0);
   await expect(page.getByText(/match rate/i)).toHaveCount(0);
 });
 
-test("guest home discovery filters categories and surfaces new services, offers, and events", async ({
+test("guest home discovery filters categories and surfaces new services, spotlights, and events", async ({
   page,
 }) => {
   await page.goto("/");
@@ -31,33 +31,40 @@ test("guest home discovery filters categories and surfaces new services, offers,
     page.getByRole("button", { name: /^all$/i }),
   ).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText(/new listing/i)).toBeVisible();
-  await expect(page.getByText(/service offer/i)).toBeVisible();
+  await expect(page.getByText(/service spotlight/i)).toBeVisible();
   await expect(
     page.getByRole("link", { name: /view session/i }),
   ).toBeVisible();
   await expect(page.getByText(/blue card q&a/i).first()).toBeVisible();
 
-  const categoryRequest = page.waitForRequest(
-    (request) =>
-      request.url().includes("/api/service?") &&
-      request.url().includes("category=visa"),
+  const categoryResponse = page.waitForResponse(
+    (response) =>
+      response.url().includes("/api/service?") &&
+      response.url().includes("category=visa"),
   );
   await page.getByRole("button", { name: /^visa$/i }).click();
-  await categoryRequest;
+  await categoryResponse;
 
   await expect(page).toHaveURL(/category=visa/);
   await expect(
     page.getByRole("button", { name: /^visa$/i }),
   ).toHaveAttribute("aria-pressed", "true");
   await expect(
-    page.getByText(/service(?:s)? match(?:es)? your filters/i),
+    page.getByText(/showing 1 of 1 matching service/i),
   ).toBeVisible();
+  const filteredLink = page.getByRole("link", {
+    name: /view all visa services/i,
+  });
+  await expect(filteredLink).toHaveAttribute("href", "/services?category=visa");
 
   await page.getByRole("button", { name: /^events$/i }).click();
   await expect(page).toHaveURL(/category=events/);
   await expect(page.getByText(/1 upcoming event/i)).toBeVisible();
   await expect(
-    page.getByRole("link", { name: /open blue card q&a/i }),
+    page.getByRole("link", { name: /view all events/i }),
+  ).toHaveAttribute("href", "/events");
+  await expect(
+    page.getByRole("link", { name: /blue card q&a/i }),
   ).toBeVisible();
 });
 
@@ -211,7 +218,7 @@ test("events page renders live events", async ({ page }) => {
 
 test("mobile navigation opens, navigates, and closes", async ({ page }) => {
   const viewport = page.viewportSize();
-  test.skip(viewport.width >= 1024, "desktop layout has a permanent nav");
+  test.skip(viewport.width >= 1280, "desktop layout has a permanent nav");
 
   await page.goto("/");
   const trigger = page.getByRole("button", { name: /open navigation menu/i });

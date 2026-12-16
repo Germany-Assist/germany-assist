@@ -53,7 +53,7 @@ export default function Hero() {
         }}
       />
 
-      <div className="relative mx-auto grid max-w-[1240px] items-center gap-14 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-28">
+      <div className="relative mx-auto grid max-w-[1240px] items-center gap-8 px-4 pb-8 pt-6 sm:gap-10 sm:px-6 sm:py-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-24">
         <div className="animate-fade-up">
           <p className="inline-flex items-center gap-2.5 rounded-full border border-brand-200 bg-brand-50 py-1.5 pl-2 pr-4 text-[11px] font-medium uppercase tracking-[0.14em] text-brand-800">
             <span className="flex h-5 w-5 items-center justify-center rounded-full bg-solid">
@@ -67,7 +67,7 @@ export default function Hero() {
 
           <h1
             id="hero-title"
-            className="display-xl mt-7 max-w-[13ch] text-balance"
+            className="display-xl mt-4 max-w-[15ch] text-balance [font-size:clamp(2.35rem,7vw,2.9rem)] sm:mt-6 sm:[font-size:clamp(2.9rem,5.8vw,4.9rem)]"
           >
             {t("public.hero.titleLead", "Find the right specialist for your")}{" "}
             <span className="italic text-brand-700">
@@ -75,20 +75,23 @@ export default function Hero() {
             </span>
           </h1>
 
-          <p className="mt-7 max-w-lg text-[17px] leading-[1.65] text-ink-500">
+          <p className="mt-4 max-w-lg text-base leading-[1.65] text-ink-500 sm:mt-7 sm:text-[17px]">
             {t(
               "public.hero.subtitle",
               "Compare verified providers for visas, housing, jobs, and the paperwork in between. Clear services, prices in euros, and support at every step.",
             )}
           </p>
 
-          <div className="mt-9 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+          <div className="mt-6 flex flex-col items-start gap-3 sm:mt-9 sm:flex-row sm:items-center">
             <Link
               to="/services"
               className="btn-primary min-h-12 px-6 text-[15px]"
             >
               {t("public.hero.explore", "Explore services")}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRight
+                className="h-4 w-4 rtl:rotate-180"
+                aria-hidden="true"
+              />
             </Link>
             <Link
               to="/signup"
@@ -98,7 +101,7 @@ export default function Hero() {
             </Link>
           </div>
 
-          <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-paper-line pt-5 font-mono text-[11px] uppercase tracking-[0.1em] text-ink-500">
+          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-paper-line pt-5 font-mono text-[11px] uppercase tracking-[0.1em] text-ink-500 sm:mt-10">
             <span>
               {t("public.hero.proofVerified", "Verified specialists")}
             </span>
@@ -117,7 +120,7 @@ export default function Hero() {
 
         <div className="relative mx-auto w-full max-w-md animate-fade-in lg:max-w-[460px]">
           <div className="relative overflow-hidden rounded-2xl border border-paper-line bg-white shadow-soft">
-            <div className="flex items-center justify-between border-b border-paper-line px-5 py-3.5">
+            <div className="flex items-center justify-between border-b border-paper-line px-4 py-3 sm:px-5 sm:py-3.5">
               <div className="flex items-center gap-2">
                 <span
                   className="h-2 w-2 rounded-full bg-ink-200"
@@ -135,22 +138,22 @@ export default function Hero() {
                   relocation.plan
                 </span>
               </div>
-              <span className="rounded-full border border-brand-200 bg-brand-50 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-brand-800">
+              <span className="rounded-full border border-brand-200 bg-brand-50 px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-[0.1em] text-brand-800 sm:py-1">
                 {t("public.hero.onTrack", "On track")}
               </span>
             </div>
 
-            <div className="px-5 pb-5 pt-5">
+            <div className="px-4 pb-4 pt-4 sm:px-5 sm:pb-5 sm:pt-5">
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="eyebrow">
                     {t("public.hero.examplePlan", "Example plan")}
                   </p>
-                  <p className="mt-2 font-display text-[28px] leading-none tracking-[-0.01em] text-ink-900">
+                  <p className="mt-1.5 font-display text-[24px] leading-none tracking-[-0.01em] text-ink-900 sm:mt-2 sm:text-[28px]">
                     {t("public.hero.planTitle", "Your relocation plan")}
                   </p>
                 </div>
-                <div className="flex h-10 w-10 items-center justify-center rounded-full border border-paper-line">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full border border-paper-line sm:h-10 sm:w-10">
                   <ShieldCheck
                     className="h-4 w-4 text-brand-700"
                     strokeWidth={1.5}
@@ -160,17 +163,17 @@ export default function Hero() {
               </div>
 
               <div
-                className="mt-5 h-1 w-full overflow-hidden rounded-full bg-ink-100"
+                className="mt-4 h-1 w-full overflow-hidden rounded-full bg-ink-100 sm:mt-5"
                 aria-hidden="true"
               >
                 <div className="h-full w-[62%] rounded-full bg-solid" />
               </div>
 
-              <ul className="mt-5">
+              <ul className="mt-3 sm:mt-5">
                 {EXAMPLE_STEPS.map((step, index) => (
                   <li
                     key={step.id}
-                    className={`flex items-center gap-3 py-3.5 ${
+                    className={`flex items-center gap-3 py-2.5 sm:py-3.5 ${
                       index < EXAMPLE_STEPS.length - 1
                         ? "border-b border-paper-line"
                         : ""
@@ -203,7 +206,7 @@ export default function Hero() {
                       </span>
                     )}
                     <span
-                      className={`flex-1 text-sm ${
+                      className={`flex-1 text-[13px] sm:text-sm ${
                         step.state === "upcoming"
                           ? "text-ink-500"
                           : "text-ink-800"
@@ -212,7 +215,7 @@ export default function Hero() {
                       {t(step.labelKey, step.labelFallback)}
                     </span>
                     <span
-                      className={`font-mono text-[10px] uppercase tracking-[0.1em] ${
+                      className={`font-mono text-[11px] uppercase tracking-[0.1em] ${
                         step.state === "current"
                           ? "text-ink-900"
                           : "text-ink-500"
@@ -224,12 +227,12 @@ export default function Hero() {
                 ))}
               </ul>
 
-              <div className="mt-4 flex items-center justify-between gap-3 rounded-lg bg-paper-subtle px-3.5 py-3">
-                <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-500">
-                  {t("public.hero.escrowShort", "Escrow protected")}
-                </span>
-                <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-500">
-                  EUR
+              <div className="mt-4 hidden items-center rounded-lg bg-paper-subtle px-3.5 py-2.5 sm:flex">
+                <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-500">
+                  {t(
+                    "public.hero.paymentProtectedShort",
+                    "Payment protected",
+                  )}
                 </span>
               </div>
             </div>

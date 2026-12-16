@@ -6,7 +6,7 @@ import PathSpotlight from "../paths/components/PathSpotlight";
 import DiscoverCategoryRail from "./DiscoverCategoryRail";
 import {
   EventSpotlight,
-  OfferSpotlight,
+  PickSpotlight,
   ServiceSpotlight,
 } from "./DiscoverSpotlight";
 import DiscoverEventCard from "./DiscoverEventCard";
@@ -20,6 +20,28 @@ import { useT } from "../../i18n";
 const EVENTS_FILTER = "events";
 const FETCH_LIMIT = 10;
 const GRID_LIMIT = 8;
+const PHONE_GRID_LIMIT = 4;
+const PHONE_MEDIA = "(max-width: 639px)";
+
+function useIsPhone() {
+  const [isPhone, setIsPhone] = useState(() =>
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function"
+      ? window.matchMedia(PHONE_MEDIA).matches
+      : false,
+  );
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return undefined;
+    const mediaQuery = window.matchMedia(PHONE_MEDIA);
+    const handleChange = () => setIsPhone(mediaQuery.matches);
+    handleChange();
+    mediaQuery.addEventListener?.("change", handleChange);
+    return () => mediaQuery.removeEventListener?.("change", handleChange);
+  }, []);
+
+  return isPhone;
+}
 
 function ServiceSkeleton() {
   return (
@@ -72,7 +94,7 @@ function BrowseSpotlight({ t }) {
       to="/services"
       className="group flex h-full min-h-[196px] flex-col justify-between rounded-2xl border border-paper-line bg-white p-4 transition-colors hover:border-brand-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 sm:min-h-[210px] sm:p-5"
     >
-      <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-brand-800">
+      <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-brand-800">
         {t("public.serviceGrid.eyebrow", "Catalogue")}
       </span>
       <span className="mt-4">
@@ -82,7 +104,7 @@ function BrowseSpotlight({ t }) {
         <span className="mt-2 inline-flex items-center gap-2 text-[12px] font-medium text-ink-900">
           {t("public.serviceGrid.viewAll", "View all services")}
           <ArrowRight
-            className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+            className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:rotate-180"
             aria-hidden="true"
           />
         </span>
@@ -98,6 +120,7 @@ export default function DiscoverSection({ signedIn = false }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const activeFilter = searchParams.get("category") || "";
   const eventsView = activeFilter === EVENTS_FILTER;
+  const isPhone = useIsPhone();
 
   const [services, setServices] = useState([]);
   const [servicesTotal, setServicesTotal] = useState(0);
@@ -185,35 +208,34 @@ export default function DiscoverSection({ signedIn = false }) {
 
   const spotlights = useMemo(() => {
     if (activeFilter || services.length === 0) {
-      return { newest: null, offer: null };
+      return { newest: null, spotlight: null };
     }
     const [newest, ...rest] = services;
-    const offer =
+    const spotlight =
       rest.find((service) => servicePrice(service).state !== "none") ||
       rest[0] ||
       null;
-    return { newest, offer };
+    return { newest, spotlight };
   }, [activeFilter, services]);
 
   const gridServices = useMemo(() => {
     if (activeFilter) return services.slice(0, GRID_LIMIT);
     const spotlightIds = new Set(
-      [spotlights.newest?.id, spotlights.offer?.id].filter(Boolean),
+      [spotlights.newest?.id, spotlights.spotlight?.id].filter(Boolean),
     );
-    const remaining = services.filter(
-      (service) => !spotlightIds.has(service.id),
-    );
-    // With a very small catalogue, keep every service in the grid instead of
-    // leaving an empty results block under the spotlight cards.
-    const source = remaining.length >= 3 ? remaining : services;
-    return source.slice(0, GRID_LIMIT);
+    return services
+      .filter((service) => !spotlightIds.has(service.id))
+      .slice(0, GRID_LIMIT);
   }, [activeFilter, services, spotlights]);
+
+  const visibleGridServices = isPhone
+    ? gridServices.slice(0, PHONE_GRID_LIMIT)
+    : gridServices;
 
   const showMosaic =
     !activeFilter && !servicesLoading && !servicesError && Boolean(spotlights.newest);
   const showServiceSkeletons =
-    (servicesLoading && !activeFilter) ||
-    (servicesLoading && activeFilter && !eventsView);
+    (servicesLoading && !activeFilter) || (servicesLoading && activeFilter && !eventsView);
   const showEventSkeletons = eventsLoading && eventsView;
 
   const categoryLabel = useMemo(() => {
@@ -224,10 +246,40 @@ export default function DiscoverSection({ signedIn = false }) {
     return match?.label || activeFilter;
   }, [activeFilter, eventsView, meta?.categories]);
 
+  const shownSpotlightCount = showMosaic
+    ? [spotlights.newest, spotlights.spotlight].filter(Boolean).length
+    : 0;
+  const shownCount = activeFilter
+    ? visibleGridServices.length
+    : shownSpotlightCount + visibleGridServices.length;
+
+  const servicesHref = activeFilter
+    ? `/services?category=${encodeURIComponent(activeFilter)}`
+    : "/services";
+  const sectionLink = eventsView
+    ? {
+        to: "/events",
+        label: t("public.discover.viewAllEvents", "View all events"),
+      }
+    : activeFilter
+      ? {
+          to: servicesHref,
+          label: t(
+            "public.discover.viewAllCategory",
+            "View all {category} services ({count})",
+            { category: categoryLabel || activeFilter, count: servicesTotal },
+          ),
+        }
+      : {
+          to: "/services",
+          label: t("public.serviceGrid.viewAll", "View all services"),
+        };
+
   const resultLabel = (() => {
     if (eventsView) {
       if (eventsLoading) return t("public.events.loading", "Loading events…");
-      if (eventsError) return t("public.discover.eventsError", "We couldn't load events right now.");
+      if (eventsError)
+        return t("public.discover.eventsUnavailable", "Events unavailable");
       return t(
         upcomingEvents.length === 1
           ? "public.discover.eventsCountOne"
@@ -244,23 +296,22 @@ export default function DiscoverSection({ signedIn = false }) {
     }
     if (servicesError) {
       return t(
-        "public.discover.servicesErrorTitle",
-        "We couldn't load services",
+        "public.discover.servicesUnavailable",
+        "Services unavailable",
       );
     }
     if (activeFilter) {
-      const shown = gridServices.length;
       return t(
         servicesTotal === 1
           ? "public.services.resultMatchOne"
           : "public.services.resultMatchMany",
         servicesTotal === 1
-          ? "Showing {from} of {count} service matches your filters"
-          : "Showing {from} of {count} services match your filters",
-        { from: shown, count: servicesTotal },
+          ? "Showing {from} of {count} matching service"
+          : "Showing {from} of {count} matching services",
+        { from: shownCount, count: servicesTotal },
       );
     }
-    const total = Math.max(servicesTotal, gridServices.length);
+    const total = Math.max(servicesTotal, shownCount);
     return t(
       total === 1
         ? "public.discover.resultAllOne"
@@ -268,7 +319,7 @@ export default function DiscoverSection({ signedIn = false }) {
       total === 1
         ? "Showing {shown} of {total} service"
         : "Showing {shown} of {total} services",
-      { shown: gridServices.length, total },
+      { shown: shownCount, total },
     );
   })();
 
@@ -287,7 +338,27 @@ export default function DiscoverSection({ signedIn = false }) {
 
   const showEmpty = eventsView
     ? !eventsLoading && !eventsError && upcomingEvents.length === 0
-    : !servicesLoading && !servicesError && gridServices.length === 0;
+    : !servicesLoading &&
+      !servicesError &&
+      (activeFilter ? visibleGridServices.length === 0 : services.length === 0);
+
+  const showMobileViewAll =
+    isPhone &&
+    !servicesLoading &&
+    !servicesError &&
+    (activeFilter
+      ? servicesTotal > visibleGridServices.length
+      : servicesTotal > shownCount);
+
+  const mobileViewAllLabel = activeFilter
+    ? t(
+        "public.discover.viewAllCategory",
+        "View all {category} services ({count})",
+        { category: categoryLabel || activeFilter, count: servicesTotal },
+      )
+    : t("public.discover.viewAllTotal", "View all {count} services", {
+        count: servicesTotal,
+      });
 
   return (
     <section
@@ -299,11 +370,7 @@ export default function DiscoverSection({ signedIn = false }) {
       <div className="flex flex-col gap-6 border-b border-paper-line pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="eyebrow">
-            {t("public.discover.eyebrow", "Discover")}{" "}
-            <span className="text-ink-300" aria-hidden="true">
-              /
-            </span>{" "}
-            {t("public.serviceGrid.label", "Verified providers")}
+            {t("public.discover.eyebrow", "Discover")}
           </p>
           <h2
             id="home-services-title"
@@ -324,16 +391,19 @@ export default function DiscoverSection({ signedIn = false }) {
                 )
               : t(
                   "public.discover.subtitle",
-                  "Browse by category, see what is new, and join an upcoming live session. Every service comes from a reviewed provider.",
+                  "Browse by category, see what is new, and join an upcoming live session.",
                 )}
           </p>
         </div>
         <Link
-          to="/services"
+          to={sectionLink.to}
           className="inline-flex min-h-11 shrink-0 items-center gap-2 text-sm font-medium text-ink-900 underline decoration-ink-300 underline-offset-[6px] transition-colors hover:decoration-ink-900"
         >
-          {t("public.serviceGrid.viewAll", "View all services")}
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          {sectionLink.label}
+          <ArrowRight
+            className="h-4 w-4 rtl:rotate-180"
+            aria-hidden="true"
+          />
         </Link>
       </div>
 
@@ -351,14 +421,20 @@ export default function DiscoverSection({ signedIn = false }) {
             <ServiceSpotlight service={spotlights.newest} t={t} />
           </div>
           <div className="w-[85%] shrink-0 snap-start md:w-auto">
-            {spotlights.offer ? (
-              <OfferSpotlight service={spotlights.offer} t={t} />
+            {spotlights.spotlight ? (
+              <PickSpotlight service={spotlights.spotlight} t={t} />
             ) : (
               <BrowseSpotlight t={t} />
             )}
           </div>
           <div className="w-[85%] shrink-0 snap-start md:w-auto">
-            <EventSpotlight event={nextEvent} t={t} />
+            <EventSpotlight
+              event={nextEvent}
+              t={t}
+              loading={eventsLoading}
+              error={eventsError}
+              onRetry={loadEvents}
+            />
           </div>
         </div>
       )}
@@ -476,7 +552,10 @@ export default function DiscoverSection({ signedIn = false }) {
             </p>
             <Link to="/services" className="btn-primary mt-6">
               {t("home.browseServices", "Browse services")}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRight
+                className="h-4 w-4 rtl:rotate-180"
+                aria-hidden="true"
+              />
             </Link>
           </div>
         ) : eventsView ? (
@@ -486,22 +565,40 @@ export default function DiscoverSection({ signedIn = false }) {
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {gridServices.map((service) => (
-              <ServiceCard
-                key={service.id}
-                data={service}
-                favorite={isInFavorite(service.id)}
-                onFavoriteClick={() =>
-                  toggleFavorite({
-                    id: service.id,
-                    title: service.title,
-                    description: service.description,
-                  })
-                }
-              />
-            ))}
-          </div>
+          <>
+            {visibleGridServices.length > 0 && (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {visibleGridServices.map((service) => (
+                  <ServiceCard
+                    key={service.id}
+                    data={service}
+                    favorite={isInFavorite(service.id)}
+                    onFavoriteClick={() =>
+                      toggleFavorite({
+                        id: service.id,
+                        title: service.title,
+                        description: service.description,
+                      })
+                    }
+                  />
+                ))}
+              </div>
+            )}
+            {showMobileViewAll && (
+              <div className="mt-5 sm:hidden">
+                <Link
+                  to={servicesHref}
+                  className="btn-secondary min-h-11 w-full"
+                >
+                  {mobileViewAllLabel}
+                  <ArrowRight
+                    className="h-4 w-4 rtl:rotate-180"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </div>
+            )}
+          </>
         )}
       </div>
 

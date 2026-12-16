@@ -25,7 +25,7 @@ export default function ThemeToggle({ className = "", compact = false }) {
       title={label}
       data-theme-toggle="true"
       className={`inline-flex shrink-0 items-center justify-center rounded-full border border-paper-line bg-white text-ink-600 transition-colors hover:border-ink-300 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 ${
-        compact ? "h-10 w-10" : "h-11 w-11"
+        compact ? "h-11 w-11" : "h-11 w-11"
       } ${className}`}
     >
       {isDark ? (

@@ -102,7 +102,7 @@ const NavigationBar = () => {
     >
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-solid focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[60] focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-full focus:bg-solid focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
       >
         {t("common.skipToContent")}
       </a>
@@ -110,7 +110,7 @@ const NavigationBar = () => {
       <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-3 px-4 sm:px-6 lg:h-[72px]">
         <Link
           to="/"
-          className="flex shrink-0 items-center rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink-900"
+          className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink-900 sm:min-w-0 sm:justify-start"
           aria-label={t("public.nav.homeAria", "Germany Assist home")}
         >
           <BrandLogo />
@@ -118,7 +118,7 @@ const NavigationBar = () => {
 
         <nav
           aria-label={t("public.nav.primary", "Primary navigation")}
-          className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 lg:flex"
+          className="hidden min-w-0 flex-1 items-center justify-center gap-1 xl:flex"
         >
           {renderNavLink({ to: "/", key: "nav.home" })}
           {navItems.map(renderNavLink)}
@@ -129,14 +129,14 @@ const NavigationBar = () => {
               aria-current={isActivePath("/jobs") ? "page" : undefined}
             >
               {t("nav.jobs")}
-              <span className="ml-2 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500">
+              <span className="ms-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-500">
                 {t("public.nav.soon", "Soon")}
               </span>
             </Link>
           )}
         </nav>
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <LanguageSwitcher className="hidden md:inline-flex" compact />
           <ThemeToggle compact />
 
@@ -155,7 +155,7 @@ const NavigationBar = () => {
               </Link>
               <Link
                 to="/signup"
-                className="btn-primary min-h-10 px-4 text-[13px]"
+                className="inline-flex min-h-11 items-center rounded-full px-2 text-sm font-medium text-brand-800 underline decoration-brand-300 underline-offset-[6px] transition-colors hover:decoration-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
               >
                 {t("nav.signup")}
               </Link>
@@ -173,7 +173,7 @@ const NavigationBar = () => {
                 ? t("public.nav.closeMenu", "Close navigation menu")
                 : t("public.nav.openMenu", "Open navigation menu")
             }
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-paper-line text-ink-700 transition-colors hover:border-ink-300 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-paper-line text-ink-700 transition-colors hover:border-ink-300 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 xl:hidden"
           >
             {menuOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -189,7 +189,7 @@ const NavigationBar = () => {
         aria-label={t("public.nav.mobile", "Mobile navigation")}
         className={`${
           menuOpen ? "block" : "hidden"
-        } absolute inset-x-0 top-full border-b border-ink-200 bg-white lg:hidden`}
+        } absolute inset-x-0 top-full border-b border-ink-200 bg-white xl:hidden`}
       >
         <div className="mx-auto max-w-[1240px] px-4 py-4 sm:px-6">
           <div className="flex flex-col">
@@ -211,7 +211,7 @@ const NavigationBar = () => {
                 className={`${getLinkStyles("/jobs")} w-full justify-between rounded-none border-b border-ink-200/70 px-1`}
               >
                 {t("nav.jobs")}
-                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500">
+                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-500">
                   {t("public.nav.soon", "Soon")}
                 </span>
               </Link>

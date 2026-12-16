@@ -519,7 +519,7 @@ const messages = {
   "service.paths.spotlight.body":
     "Pick your profession and nationality. Get a step-by-step German relocation plan with XP, badges, document checklists, and a link to the official source behind every step.",
   "service.paths.spotlight.meta":
-    "{count} steps · {xp} XP · saved to your account or this device",
+    "{count} steps · {xp} XP · saved on device or account",
   "service.paths.spotlight.cta": "Preview my plan",
   "service.paths.spotlight.sample": "Sample plan",
   "service.paths.spotlight.more": "+{count} more",

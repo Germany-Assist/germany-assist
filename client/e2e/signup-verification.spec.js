@@ -24,7 +24,10 @@ async function fillBasicInfo(page, { email, companyName } = {}) {
 
   await page.getByLabel(/^password/i).fill("Frida@2026");
   await page.getByLabel(/^confirm password/i).fill("Frida@2026");
-  await page.getByRole("checkbox").check({ force: true });
+  await page
+    .locator('label:has(input[type="checkbox"])')
+    .click({ position: { x: 20, y: 20 } });
+  await expect(page.getByRole("checkbox")).toBeChecked();
 
   await page.getByRole("button", { name: /^continue\s*→$/i }).click();
   await page.getByRole("button", { name: /yes, add details/i }).click();

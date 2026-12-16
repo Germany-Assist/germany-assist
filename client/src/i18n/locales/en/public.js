@@ -17,7 +17,7 @@ const messages = {
   "public.hero.proofVerified": "Verified specialists",
   "public.hero.proofCurrency": "Prices in EUR",
   "public.hero.proofTracking": "Tracked orders",
-  "public.hero.escrowShort": "Escrow protected",
+  "public.hero.paymentProtectedShort": "Payment protected",
   "public.hero.verifiedBadge": "Verified specialist",
   "public.serviceGrid.eyebrow": "Catalogue",
   "public.serviceGrid.label": "Verified providers",
@@ -34,19 +34,19 @@ const messages = {
   "public.hero.stateDone": "Done",
   "public.hero.stateInProgress": "In progress",
   "public.hero.stateNext": "Next",
-  "public.hero.escrow": "Escrow-protected payments",
+  "public.hero.paymentProtected": "Protected payments",
 
   // Trust strip / partner marquee
   "public.trust.title": "Why people trust Germany Assist",
   "public.trust.reviewedTitle": "Reviewed services",
   "public.trust.reviewedBody":
     "Every listed service is reviewed before it goes live.",
-  "public.trust.escrowTitle": "Escrow-protected orders",
-  "public.trust.escrowBody":
-    "Your payment is held until the agreed work is delivered.",
+  "public.trust.protectedTitle": "Protected payments",
+  "public.trust.protectedBody":
+    "Your payment is protected until you confirm the work is delivered. If no dispute is raised, it is released after the 14-day review window.",
   "public.trust.eventsTitle": "Free live events",
   "public.trust.eventsBody":
-    "Join free webinars and Q&A sessions, and find past events in your library.",
+    "Join free webinars and Q&A sessions, and browse upcoming and past sessions.",
 
   // Home service grid
   "public.serviceGrid.viewAll": "View all services",
@@ -61,13 +61,15 @@ const messages = {
   "public.discover.eyebrow": "Discover",
   "public.discover.title": "Find your next step in Germany",
   "public.discover.subtitle":
-    "Browse by category, see what is new, and join an upcoming live session. Every service comes from a reviewed provider.",
+    "Browse by category, see what is new, and join an upcoming live session.",
   "public.discover.railAria": "Filter by category",
+  "public.discover.railPrev": "Scroll categories back",
+  "public.discover.railNext": "Scroll categories forward",
   "public.discover.all": "All",
   "public.discover.events": "Events",
   "public.discover.newBadge": "New listing",
   "public.discover.latestBadge": "Latest listing",
-  "public.discover.offerLabel": "Service offer",
+  "public.discover.spotlightLabel": "Service spotlight",
   "public.discover.eventLabel": "Next live session",
   "public.discover.eventEmptyTitle": "No sessions scheduled",
   "public.discover.eventEmptyBody":
@@ -76,14 +78,19 @@ const messages = {
   "public.discover.browseEvents": "Browse events",
   "public.discover.browseTitle": "See every verified service",
   "public.discover.eventsError": "We couldn't load events right now.",
+  "public.discover.eventsUnavailable": "Events unavailable",
   "public.discover.eventsEmptyTitle": "No upcoming events",
   "public.discover.eventsEmptyBody":
     "New free sessions are published regularly. Browse the service catalogue in the meantime.",
   "public.discover.eventsCountOne": "1 upcoming event",
   "public.discover.eventsCountMany": "{count} upcoming events",
   "public.discover.servicesErrorTitle": "We couldn't load services",
+  "public.discover.servicesUnavailable": "Services unavailable",
   "public.discover.servicesErrorBody":
     "Check your connection and try again.",
+  "public.discover.viewAllCategory": "View all {category} services ({count})",
+  "public.discover.viewAllEvents": "View all events",
+  "public.discover.viewAllTotal": "View all {count} services",
   "public.discover.emptyFilteredTitle":
     "No services in this category yet",
   "public.discover.emptyFilteredBody":
@@ -94,7 +101,6 @@ const messages = {
   "public.discover.free": "Free",
   "public.discover.resultAllOne": "Showing {shown} of {total} service",
   "public.discover.resultAllMany": "Showing {shown} of {total} services",
-  "public.discover.openEventAria": "Open {title}",
 
   // Client home — current services
   "public.clientServices.eyebrow": "Your services",
@@ -266,9 +272,9 @@ const messages = {
   "public.services.resultAvailableMany":
     "Showing {from} of {count} services available",
   "public.services.resultMatchOne":
-    "Showing {from} of {count} service matches your filters",
+    "Showing {from} of {count} matching service",
   "public.services.resultMatchMany":
-    "Showing {from} of {count} services match your filters",
+    "Showing {from} of {count} matching services",
   "public.services.clear": "Clear filters",
   "public.services.activeFilters": "Active filters",
   "public.services.removeFilter": "Remove filter",

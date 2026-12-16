@@ -146,6 +146,8 @@ const analytics = {
   "analytics.consent.title": "ملفات تعريف الارتباط التحليلية",
   "analytics.consent.body":
     "نستخدم تحليلات خاصة بطرف أول تحترم الخصوصية لفهم الدول التي يزورنا منها الناس وكيف يجدون المساعدة. لا يتم تتبّع أي شيء قبل موافقتك.",
+  "analytics.consent.bodyShort":
+    "لا يتم تتبّع أي شيء قبل موافقتك.",
   "analytics.consent.accept": "قبول التحليلات",
   "analytics.consent.decline": "رفض",
 

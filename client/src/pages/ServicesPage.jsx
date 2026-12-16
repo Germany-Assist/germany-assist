@@ -358,8 +358,8 @@ const ServicesPage = () => {
               ? "public.services.resultMatchOne"
               : "public.services.resultMatchMany",
             resultMeta.total === 1
-              ? "Showing {from} of {count} service matches your filters"
-              : "Showing {from} of {count} services match your filters",
+              ? "Showing {from} of {count} matching service"
+              : "Showing {from} of {count} matching services",
             { from: rangeLabel, count: resultMeta.total },
           )
         : t(
