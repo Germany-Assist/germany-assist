@@ -64,7 +64,8 @@
           "label": "Email delivery runbook",
           "href": "https://github.com/Germany-Assist/germany-assist/blob/main/docs/deployment.md"
         }
-      ]
+      ],
+      "commit": "5a5459e"
     },
     {
       "id": "consistent-account-menu-across-dashboards",
