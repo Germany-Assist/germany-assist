@@ -1,18 +1,20 @@
-import { sequelize } from "../configs/database.js";
+import { sequelize, DB_NAME } from "../configs/database.js";
 import { connectRedis } from "../configs/redis.js";
 import { infoLogger } from "../utils/loggers.js";
-import { DB_NAME } from "../configs/database.js";
-import { applyProviderEventMigrations } from "../database/migrations/providerEventMigrations.js";
-import { applyProviderSettingMigrations } from "../database/migrations/providerSettingMigrations.js";
-import { applyPaymentFinanceMigrations } from "../database/migrations/paymentFinanceMigrations.js";
-import { applyTimelineMediaMigrations } from "../database/migrations/timelineMediaMigrations.js";
-import { applyNotificationTypeMigrations } from "../database/migrations/notificationTypeMigrations.js";
-import { applyProfileImageMigrations } from "../database/migrations/profileImageMigrations.js";
-import { applySpecMigrations, applySpecEnums } from "../database/migrations/specMigrations.js";
-import { applyChatServiceMigrations } from "../database/migrations/chatServiceMigrations.js";
-import { applyTimelineSessionsMigrations } from "../database/migrations/timelineSessionsMigrations.js";
-import badgeService from "../services/badge.service.js";
 import { validateRuntimeEnv } from "../configs/envValidation.js";
+
+/**
+ * Schema changes are managed by versioned migrations
+ * (`server/src/database/migrations/migrate.js`, run by the `migrate` service).
+ * `sequelize.sync({ alter: true })` is only available in dev/test when
+ * explicitly opted into with DB_SYNC_ALTER=true; it is never enabled in
+ * staging or production.
+ */
+export function shouldAlterSchema(env = process.env) {
+  const nodeEnv = env.NODE_ENV;
+  if (nodeEnv !== "dev" && nodeEnv !== "test") return false;
+  return String(env.DB_SYNC_ALTER || "").toLowerCase() === "true";
+}
 
 export async function startup() {
   infoLogger("🚀 Starting application...");
@@ -21,22 +23,18 @@ export async function startup() {
   // DB
   await sequelize.authenticate();
   await import("../database/index.js");
-  // Enum values must exist before sync({ alter }) rebuilds enum columns.
-  await applySpecEnums();
-  await sequelize.sync({ alter: true });
-  await applyProviderEventMigrations();
-  await applyProviderSettingMigrations();
-  await applyPaymentFinanceMigrations();
-  await applyTimelineMediaMigrations();
-  await applyNotificationTypeMigrations();
-  await applyProfileImageMigrations();
-  await applySpecMigrations();
-  await applyChatServiceMigrations();
-  await applyTimelineSessionsMigrations();
-  await badgeService.ensureBadgeCatalog();
-  // Award qualification badges for credentials approved before the badge
-  // catalogue existed (or while the server was down). No provider action needed.
-  await badgeService.backfillQualificationBadges();
+
+  if (shouldAlterSchema()) {
+    infoLogger(
+      "⚠️ DB_SYNC_ALTER=true: running sequelize.sync({ alter: true }) (dev/test only).",
+    );
+    await sequelize.sync({ alter: true });
+  } else if (String(process.env.DB_SYNC_ALTER || "").toLowerCase() === "true") {
+    infoLogger(
+      "⚠️ DB_SYNC_ALTER=true is ignored outside dev/test; schema changes run through versioned migrations.",
+    );
+  }
+
   infoLogger(`✅ Database connected (${DB_NAME})`);
 
   // Redis

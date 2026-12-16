@@ -10,6 +10,12 @@ services:
       S3_ENDPOINT: "http://localstack:4566"
       S3_EXTERNAL_ENDPOINT: "${APP_ORIGIN:?APP_ORIGIN is required}/media"
     depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
       localstack:
         condition: service_started
       s3-init:

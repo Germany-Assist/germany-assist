@@ -43,7 +43,7 @@ export async function applySpecEnums() {
 export async function applySpecMigrations() {
   // Order lifecycle
   await sequelize.query(
-    `ALTER TABLE IF EXISTS "Orders"
+    `ALTER TABLE IF EXISTS orders
        ADD COLUMN IF NOT EXISTS acceptance_deadline TIMESTAMPTZ,
        ADD COLUMN IF NOT EXISTS accepted_at TIMESTAMPTZ,
        ADD COLUMN IF NOT EXISTS declined_at TIMESTAMPTZ,
@@ -60,13 +60,13 @@ export async function applySpecMigrations() {
 
   // Users / profiles
   await sequelize.query(
-    `ALTER TABLE IF EXISTS "Users"
+    `ALTER TABLE IF EXISTS users
        ADD COLUMN IF NOT EXISTS identity_verified BOOLEAN NOT NULL DEFAULT false,
        ADD COLUMN IF NOT EXISTS identity_verified_at TIMESTAMPTZ,
        ADD COLUMN IF NOT EXISTS onboarding_completed_at TIMESTAMPTZ`,
   );
   await sequelize.query(
-    `ALTER TABLE IF EXISTS "UserProfiles"
+    `ALTER TABLE IF EXISTS user_profiles
        ADD COLUMN IF NOT EXISTS background VARCHAR(24),
        ADD COLUMN IF NOT EXISTS objective VARCHAR(24),
        ADD COLUMN IF NOT EXISTS readiness VARCHAR(24),
@@ -77,7 +77,7 @@ export async function applySpecMigrations() {
 
   // Providers
   await sequelize.query(
-    `ALTER TABLE IF EXISTS "ServiceProviders"
+    `ALTER TABLE IF EXISTS service_providers
        ADD COLUMN IF NOT EXISTS legal_name VARCHAR(200),
        ADD COLUMN IF NOT EXISTS registration_number VARCHAR(80),
        ADD COLUMN IF NOT EXISTS vat_id VARCHAR(40),
@@ -89,7 +89,7 @@ export async function applySpecMigrations() {
 
   // Chat routing
   await sequelize.query(
-    `ALTER TABLE IF EXISTS "Chats"
+    `ALTER TABLE IF EXISTS chats
        ADD COLUMN IF NOT EXISTS context VARCHAR(16) NOT NULL DEFAULT 'general',
        ADD COLUMN IF NOT EXISTS timeline_id INTEGER`,
   );
@@ -115,11 +115,11 @@ export async function applySpecMigrations() {
 
   // Event comments
   await sequelize.query(
-    `ALTER TABLE IF EXISTS "Comments"
+    `ALTER TABLE IF EXISTS comments
        ALTER COLUMN post_id DROP NOT NULL`,
   );
   await sequelize.query(
-    `ALTER TABLE IF EXISTS "Comments"
+    `ALTER TABLE IF EXISTS comments
        ADD COLUMN IF NOT EXISTS event_id INTEGER`,
   );
 
@@ -132,7 +132,7 @@ export async function applySpecMigrations() {
 
   // Provider team membership state and invitation hashing.
   await sequelize.query(
-    `ALTER TABLE IF EXISTS "UserRoles"
+    `ALTER TABLE IF EXISTS user_roles
        ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT true,
        ADD COLUMN IF NOT EXISTS deactivated_at TIMESTAMPTZ`,
   );

@@ -86,12 +86,32 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
     ports:
       - "127.0.0.1:3003:3000"
     logging: *default-logging
     restart: unless-stopped
+
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VITE_NODE_ENV: "staging"
+        VITE_GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-}"
+        VITE_STRIPE_PUBLISHABLE_KEY: "${STRIPE_PUBLISHABLE_KEY:-}"
+    container_name: ga-staging-migrate
+    environment:
+      <<: *app-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["node", "src/database/migrations/migrate.js"]
+    logging: *default-logging
+    restart: "no"
 
   db-init:
     build:

@@ -1,0 +1,218 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { sequelize } from "../../configs/database.js";
+
+/**
+ * Versioned, idempotent database migration runner.
+ *
+ * Migration files live in `./versions/` and are discovered in filename order.
+ * Each file must default-export `{ id, name, up }`, where `up` receives
+ * `{ sequelize, queryInterface }`. Applied ids are recorded in
+ * `schema_migrations`; re-running only executes pending migrations.
+ *
+ * Usage:
+ *   node src/database/migrations/migrate.js             # apply pending
+ *   node src/database/migrations/migrate.js --dry-run   # list would-apply
+ *   node src/database/migrations/migrate.js --status    # show full status
+ */
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+export const VERSIONS_DIR = path.join(__dirname, "versions");
+
+const MIGRATIONS_TABLE = "schema_migrations";
+
+export function parseArgs(argv) {
+  const args = { dryRun: false, status: false, help: false };
+  for (const arg of argv) {
+    if (arg === "--dry-run") args.dryRun = true;
+    else if (arg === "--status") args.status = true;
+    else if (arg === "--help" || arg === "-h") args.help = true;
+    else throw new Error(`Unknown argument: ${arg}`);
+  }
+  return args;
+}
+
+export function printHelp() {
+  console.log(`Usage: migrate.js [--dry-run] [--status]
+
+  (no flag)  Apply pending migrations and record them in schema_migrations.
+  --dry-run  List migrations that would be applied without changing the DB.
+  --status   Show every discovered migration as applied or pending.
+  --help     Show this message.`);
+}
+
+async function migrationsTableExists() {
+  const [rows] = await sequelize.query(
+    `SELECT EXISTS (
+       SELECT 1
+         FROM information_schema.tables
+        WHERE table_schema = 'public'
+          AND table_name = '${MIGRATIONS_TABLE}'
+     ) AS "exists"`,
+  );
+  return Boolean(rows?.[0]?.exists);
+}
+
+async function ensureMigrationsTable() {
+  await sequelize.query(
+    `CREATE TABLE IF NOT EXISTS ${MIGRATIONS_TABLE} (
+       id VARCHAR(255) PRIMARY KEY,
+       name VARCHAR(255) NOT NULL,
+       applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+     )`,
+  );
+}
+
+async function readAppliedMigrations() {
+  if (!(await migrationsTableExists())) return new Map();
+  const [rows] = await sequelize.query(
+    `SELECT id, name, applied_at
+       FROM ${MIGRATIONS_TABLE}
+      ORDER BY applied_at ASC, id ASC`,
+  );
+  return new Map(rows.map((row) => [String(row.id), row]));
+}
+
+export async function loadMigrations(versionsDir = VERSIONS_DIR) {
+  if (!fs.existsSync(versionsDir)) {
+    throw new Error(`Migrations directory not found: ${versionsDir}`);
+  }
+
+  const files = fs
+    .readdirSync(versionsDir)
+    .filter((file) => file.endsWith(".js"))
+    .sort();
+
+  const migrations = [];
+  const seenIds = new Set();
+
+  for (const file of files) {
+    const url = pathToFileURL(path.join(versionsDir, file)).href;
+    const mod = await import(url);
+    const migration = mod.default;
+
+    if (!migration || typeof migration !== "object") {
+      throw new Error(`${file} must default-export { id, name, up }`);
+    }
+    if (migration.id === undefined || migration.id === null || String(migration.id).trim() === "") {
+      throw new Error(`${file} is missing a migration id`);
+    }
+    if (typeof migration.name !== "string" || !migration.name.trim()) {
+      throw new Error(`${file} is missing a migration name`);
+    }
+    if (typeof migration.up !== "function") {
+      throw new Error(`${file} must export an up({ sequelize, queryInterface }) function`);
+    }
+
+    const id = String(migration.id).trim();
+    if (seenIds.has(id)) {
+      throw new Error(`Duplicate migration id "${id}" (${file})`);
+    }
+    seenIds.add(id);
+
+    migrations.push({ ...migration, id, file });
+  }
+
+  return migrations;
+}
+
+function formatAppliedAt(value) {
+  if (!value) return "-";
+  if (value instanceof Date) return value.toISOString();
+  return String(value);
+}
+
+export async function runMigrations({
+  dryRun = false,
+  statusOnly = false,
+  versionsDir = VERSIONS_DIR,
+  log = console.log,
+} = {}) {
+  const migrations = await loadMigrations(versionsDir);
+  const appliedRows = await readAppliedMigrations();
+  const pending = migrations.filter((m) => !appliedRows.has(m.id));
+
+  if (statusOnly) {
+    log(`[migrate] Migration status (${migrations.length} discovered, ${appliedRows.size} recorded):`);
+    for (const migration of migrations) {
+      const applied = appliedRows.get(migration.id);
+      if (applied) {
+        log(`  [applied] ${migration.id} — ${migration.name} (${formatAppliedAt(applied.applied_at)})`);
+      } else {
+        log(`  [pending] ${migration.id} — ${migration.name}`);
+      }
+    }
+    return { applied: [], pending: pending.map((m) => m.id), total: migrations.length };
+  }
+
+  if (dryRun) {
+    if (pending.length === 0) {
+      log(`[migrate] No pending migrations (dry run; ${migrations.length} already applied).`);
+    } else {
+      log(`[migrate] Dry run — would apply ${pending.length} migration(s):`);
+      for (const migration of pending) {
+        log(`  [would apply] ${migration.id} — ${migration.name}`);
+      }
+    }
+    return { applied: [], pending: pending.map((m) => m.id), total: migrations.length };
+  }
+
+  if (pending.length === 0) {
+    log(`[migrate] No pending migrations (${appliedRows.size} already applied).`);
+    return { applied: [], pending: [], total: migrations.length };
+  }
+
+  await ensureMigrationsTable();
+
+  const queryInterface = sequelize.getQueryInterface();
+  const appliedNow = [];
+
+  for (const migration of pending) {
+    log(`[migrate] Applying ${migration.id} — ${migration.name}`);
+    try {
+      await migration.up({ sequelize, queryInterface });
+      await sequelize.query(
+        `INSERT INTO ${MIGRATIONS_TABLE} (id, name, applied_at)
+         VALUES ($1, $2, NOW())
+         ON CONFLICT (id) DO NOTHING`,
+        { bind: [migration.id, migration.name] },
+      );
+    } catch (error) {
+      throw new Error(
+        `Migration ${migration.id} (${migration.file}) failed: ${error?.message || error}`,
+        { cause: error },
+      );
+    }
+    appliedNow.push(migration.id);
+  }
+
+  log(
+    `[migrate] Applied ${appliedNow.length} migration(s); ${appliedRows.size + appliedNow.length} total recorded.`,
+  );
+  return { applied: appliedNow, pending: [], total: migrations.length };
+}
+
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
+  if (args.help) {
+    printHelp();
+    return;
+  }
+
+  try {
+    await sequelize.authenticate();
+    await runMigrations({ dryRun: args.dryRun, statusOnly: args.status });
+  } finally {
+    await sequelize.close();
+  }
+}
+
+const invokedPath = process.argv[1] ? pathToFileURL(path.resolve(process.argv[1])).href : "";
+if (invokedPath === import.meta.url) {
+  main().catch((error) => {
+    console.error(`[migrate] FAILED: ${error?.message || error}`);
+    process.exitCode = 1;
+  });
+}
