@@ -27,6 +27,9 @@ export const clientProfile = {
   role: "client",
   relatedId: null,
   relatedType: "client",
+  dob: "1990-01-01T00:00:00.000Z",
+  createdAt: "2026-01-15T09:00:00.000Z",
+  phoneNumber: "+49 30 1234567",
   image: null,
   isVerified: true,
   unReadNotifications: 2,
@@ -146,6 +149,9 @@ export const adminProfile = {
   role: "admin",
   relatedId: null,
   relatedType: "admin",
+  dob: "1990-01-01T00:00:00.000Z",
+  createdAt: "2026-01-15T09:00:00.000Z",
+  identityVerified: true,
   image: null,
   isVerified: true,
   unReadNotifications: 0,
@@ -160,6 +166,9 @@ export const superAdminProfile = {
   role: "super_admin",
   relatedId: null,
   relatedType: "admin",
+  dob: "1988-05-12T00:00:00.000Z",
+  createdAt: "2026-01-10T09:00:00.000Z",
+  identityVerified: true,
   image: null,
   isVerified: true,
   unReadNotifications: 0,
@@ -3164,6 +3173,41 @@ export async function installApiMocks(page, options = {}) {
     }
     if (path === "/requests/provider/profile") {
       return json(route, { success: true, data: [] });
+    }
+    if (path === "/user/onboarding" && method === "GET") {
+      return json(route, {
+        completed: true,
+        completedAt: "2026-11-20T10:00:00.000Z",
+        answers: {
+          background: "skilled_worker",
+          objective: "work",
+          readiness: "ready_to_apply",
+          germanLevel: "b1",
+          englishLevel: "c1",
+          city: "Berlin",
+          nationality: null,
+          countryOfResidence: null,
+        },
+      });
+    }
+    if (
+      path === "/verification-requests/client/profile" &&
+      method === "GET"
+    ) {
+      return json(route, {
+        success: true,
+        data: [
+          {
+            id: "req_client_identity",
+            type: "identity",
+            status: "pending",
+            adminNote: null,
+            assets: [],
+            createdAt: "2026-11-25T10:00:00.000Z",
+            updatedAt: "2026-11-25T10:00:00.000Z",
+          },
+        ],
+      });
     }
     if (path === "/chat/conversations" && method === "GET") {
       return json(route, {

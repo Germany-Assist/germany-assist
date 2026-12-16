@@ -47,7 +47,7 @@ test.describe("platform documentation", () => {
       }),
     ).toHaveCount(0);
     await expect(
-      page.getByRole("status").filter({ hasText: /1 of 10 guides match/i }),
+      page.getByRole("status").filter({ hasText: /1 of 11 guides match/i }),
     ).toBeVisible();
 
     await page.getByLabel(/search the guide/i).fill("no-such-action");

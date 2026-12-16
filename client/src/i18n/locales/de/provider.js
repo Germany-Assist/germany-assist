@@ -731,8 +731,7 @@ const messages = {
 
   // Profile
   "provider.profile.title": "Mein Profil",
-  "provider.profile.subtitle":
-    "Verwalte dein öffentliches Profil und deine privaten Geschäftsdaten. Kunden sehen deinen Namen, deine Bio, Badges und Leistungen.",
+  "provider.profile.subtitle": "Dein öffentliches Geschäftsprofil und die privaten Angaben, die Germany Assist für Rechnungen und Auszahlungen nutzt. Konto, Passwort und Benachrichtigungen liegen in den Einstellungen.",
   "provider.profile.viewPublic": "Öffentliches Profil ansehen",
   "provider.profile.privateDetails":
     "Private Geschäftsdaten – nicht öffentlich sichtbar",
@@ -779,7 +778,7 @@ const messages = {
   "provider.profile.noServices": "Noch keine Leistungen.",
   "provider.profile.createFirst": "Erstelle deine erste Leistung",
   "provider.profile.editHint":
-    "Änderungen sind für Kunden sofort sichtbar.",
+    "Öffentliche Änderungen sind für Kunden sofort sichtbar; rechtliche Angaben bleiben privat.",
   "provider.profile.nameRequired": "Dein Anzeigename ist erforderlich.",
   "provider.profile.updated": "Profil aktualisiert.",
   "provider.profile.linkUnavailable":
@@ -1121,17 +1120,13 @@ const messages = {
   "provider.docs.profile.title": "Vervollständige dein Profil",
   "provider.docs.profile.summary":
     "Kunden sehen den öffentlichen Teil dieser Seite vor der Buchung – halte Bio und Geschäftsdaten aktuell und nutze „Öffentliches Profil ansehen“ zur Vorschau.",
-  "provider.docs.profile.s1Title": "Bearbeite das Wesentliche.",
-  "provider.docs.profile.s1Text":
-    "Wähle „Profil bearbeiten“, füge ein Profilfoto hinzu oder ändere es und aktualisiere Anzeigename, Bio, Anbietertyp sowie geschäftliche E-Mail und Telefon. Geschäftliche E-Mail und Telefon sind private Geschäftsdaten und werden nicht im öffentlichen Profil angezeigt; die geschäftliche E-Mail ist nicht die Anmelde-E-Mail, die du nur über die Kontoeinstellungen änderst. Leerst du ein optionales öffentliches Feld, wird es aus deinem öffentlichen Profil entfernt.",
-  "provider.docs.profile.s2Title": "Vervollständige die Rechtseinheit.",
-  "provider.docs.profile.s2Text":
-    "Ergänze eingetragenen Firmennamen, Registernummer, USt-IdNr., Stadt, Land, Zeitzone und eingetragene Adresse. Die Rechtseinheits-Felder sind private Geschäftsdaten und nicht öffentlich sichtbar; Stadt, Land und Zeitzone erscheinen in deinem öffentlichen Profil. Die Zeitzone ist dieselbe gemeinsame Einstellung wie unter Einstellungen → Sprache & Region; Speichern auf einer Seite aktualisiert beide, und eine eigene IANA-Zeitzone bleibt gewählt, bis du sie änderst.",
-  "provider.docs.profile.s3Title": "Vorschau, teilen und Vollständigkeit prüfen.",
-  "provider.docs.profile.s3Text":
-    "„Öffentliches Profil ansehen“ öffnet die öffentliche Seite, die Kunden sehen. „Profil teilen“ kopiert deinen öffentlichen Link. Die Checkliste zeigt, was noch fehlt.",
-  "provider.docs.profile.note":
-    "Nur das Inhaberkonto kann Profiländerungen speichern; Teammitglieder können das Profil ansehen. Das Leeren des Zeitzonenfelds löscht die gespeicherte eigene Zeitzone nicht.",
+  "provider.docs.profile.s1Title": "Bearbeite die wichtigsten Angaben.",
+  "provider.docs.profile.s1Text": "Wähle Profil bearbeiten, um Foto, Anzeigename, Bio, Dienstleistertyp, Stadt und Land zu ändern. Das Foto muss ein JPEG-, PNG- oder WebP-Bild bis 5 MB sein; die Bio muss 10–600 Zeichen lang sein, wenn du sie ausfüllst.",
+  "provider.docs.profile.s2Title": "Ergänze Kontakt und Rechtliches.",
+  "provider.docs.profile.s2Text": "Füge geschäftliche E-Mail und Telefon hinzu und vervollständige die privaten rechtlichen Angaben: eingetragener Firmenname, Registernummer, USt-IdNr. und eingetragene Adresse. Geschäftliche E-Mail und Telefon sind privat und nicht im öffentlichen Profil sichtbar. Die geschäftliche E-Mail ist unabhängig von deiner Anmelde-E-Mail; nur das Inhaberkonto kann Änderungen speichern.",
+  "provider.docs.profile.s3Title": "Vorschau, Teilen und Einrichtung prüfen.",
+  "provider.docs.profile.s3Text": "Nutze Öffentliches Profil ansehen, Profil teilen oder Link kopieren, um deine öffentliche Seite zu prüfen und zu teilen. Profil einrichten zeigt einen Fortschritt mit 5 Teilen und Links zu fehlenden Angaben. Teamvertretungen sehen dasselbe Profil mit einem Hinweis auf Nur-Lesen und ohne Bearbeiten-Aktion.",
+  "provider.docs.profile.note": "Private rechtliche Angaben werden nie über den öffentlichen Dienstleister-Endpunkt geliefert. Die Zeitzone wird mit Einstellungen → Sprache & Region geteilt; Speichern auf einer Seite aktualisiert beide. Anmelde-E-Mail, Passwort, Zwei-Faktor-Authentifizierung und Benachrichtigungen werden in den Einstellungen verwaltet, nicht im Profil. Der Leistungen-Tab wurde entfernt — verwalte Angebote unter Meine Leistungen.",
 
   "provider.docs.settings.title": "Konto sichern und einrichten",
   "provider.docs.settings.summary":
@@ -1292,8 +1287,7 @@ const messages = {
   "provider.orderDetail.deliveredAt": "Geliefert",
   "provider.orderDetail.completionDeadline": "Fertigstellungsfrist",
   "provider.orderDetail.acceptanceDeadline": "Annehmen bis",
-  "provider.dashboard.noBadges":
-    "Noch keine Badges — schließe die Verifizierung ab, um Qualifikations-Badges zu erhalten",
+  "provider.dashboard.noBadges": "Noch keine Qualifikations-Badges. Füge Nachweise im Verifizierungszentrum hinzu, um Qualifikations-Badges zu erhalten.",
   "provider.profile.badgesTitle": "Badges",
   "provider.profile.badgesHint":
     "Qualifikations-Badges bleiben aktiv, solange der Nachweis gültig ist; Leistungs-Badges werden regelmäßig neu bewertet.",
@@ -1581,8 +1575,7 @@ const messages = {
   "provider.docs.finance.s5Text":
     "Bestellungen nach Status zeigt Anzahl und Beträge für ausstehende Einnahmen, strittige Einnahmen, Gesamteinnahmen und jeden weiteren Bestellstatus. Ausstehende Einnahmen werden netto nach der Germany-Assist-Provision angezeigt; der beim Erstellen einer Leistung angezeigte Provisionssatz gilt auch hier.",
   "provider.docs.profile.s4Title": "Badges und verifizierte Kategorien prüfen.",
-  "provider.docs.profile.s4Text":
-    "Das Profil zeigt deine aktiven Qualifikations- und Leistungs-Badges sowie die im Verifizierungszentrum freigegebenen Kategorien. Qualifikations-Badges werden automatisch vergeben, sobald der passende Nachweis freigegeben ist.",
+  "provider.docs.profile.s4Text": "Verifizierung & Badges zeigt deinen Identitätsstatus, freigegebene Verifizierungskategorien und aktive Qualifikations- oder Leistungs-Badges. Nicht auflösbare Kategorieanfragen werden ausgeblendet, statt Platzhalter anzuzeigen. Qualifikations-Badges werden automatisch vergeben, sobald der passende Nachweis freigegeben ist; füge Nachweise im Verifizierungszentrum hinzu.",
 
   "provider.docs.settings.s4Title": "Dein Passwort ändern.",
   "provider.docs.settings.s4Text":
@@ -1626,9 +1619,9 @@ const messages = {
   "provider.events.platformCompleted": "Abgeschlossene Plattform-Events",
   "provider.events.statusConfirmBodyImmediate": "Status von {title} aktualisieren? Die Änderung wird sofort wirksam.",
   "provider.profile.businessEmail": "Geschäftliche E-Mail",
-  "provider.profile.businessEmailHint": "Wird in deinem öffentlichen Profil angezeigt und für geschäftliche Anfragen genutzt. Dies ist nicht die E-Mail, mit der du dich anmeldest.",
+  "provider.profile.businessEmailHint": "Wird für geschäftliche Kontakte und Rechnungen verwendet. Sie ist unabhängig von der E-Mail, mit der du dich anmeldest; deine Anmelde-E-Mail wird in den Einstellungen verwaltet.",
   "provider.profile.businessEmailInvalid": "Gib eine gültige geschäftliche E-Mail-Adresse ein.",
-  "provider.profile.timezoneSharedHint": "IANA-Name, z. B. Europe/Berlin. Dies ist dieselbe Zeitzone, die in den Einstellungen gespeichert ist.",
+  "provider.profile.timezoneSharedHint": "Wird auch für Benachrichtigungen und Terminplanung in den Einstellungen verwendet.",
   "provider.settings.loginEmail": "Anmelde-E-Mail",
   "provider.settings.loginEmailHint": "Mit dieser E-Mail meldest du dich an. Sie wird von deinem Konto verwaltet und kann hier nicht bearbeitet werden; deine öffentliche geschäftliche E-Mail bearbeitest du auf der Profilseite.",
   "provider.settings.timezoneHint": "Wird für Zeitpläne und Fristen verwendet. Profil und Einstellungen nutzen diese gespeicherte Zeitzone gemeinsam.",
@@ -1817,6 +1810,49 @@ const messages = {
   "provider.events.registrations.keep": "Behalten",
   "provider.events.registrations.cancelledNotice": "Anmeldung storniert und der Platz ist wieder frei.",
   "provider.events.registrations.exported": "Anmeldungen als CSV exportiert.",
+  "provider.profile.accountSecurityLink": "Konto & Sicherheit",
+  "provider.profile.businessProfileNote": "Dies ist dein öffentliches Geschäftsprofil. Anmelde-E-Mail, Passwort und Benachrichtigungen werden in den Einstellungen verwaltet.",
+  "provider.profile.readOnlyRep": "Du bist als Teamvertretung angemeldet. Nur das Inhaberkonto kann dieses Geschäftsprofil bearbeiten.",
+  "provider.profile.verificationBadgesTitle": "Verifizierung & Badges",
+  "provider.profile.identityVerifiedHint": "Deine Geschäftsidentität ist verifiziert. Kunden sehen das Verifizierungssignal in deinem öffentlichen Profil.",
+  "provider.profile.identityNotVerifiedHint": "Schließe die Verifizierung ab, damit Kunden sehen, dass deine Geschäftsidentität bestätigt ist.",
+  "provider.profile.completeVerification": "Verifizierung abschließen",
+  "provider.profile.openVerificationCentre": "Verifizierungszentrum öffnen",
+  "provider.profile.openVerification": "Verifizierungszentrum öffnen",
+  "provider.profile.noBadgesCta": "Noch keine Qualifikations-Badges. Füge Nachweise im Verifizierungszentrum hinzu, um Qualifikations-Badges zu erhalten.",
+  "provider.profile.badgesHintShort": "Qualifikations-Badges folgen freigegebenen Nachweisen; Leistungs-Badges werden regelmäßig neu bewertet.",
+  "provider.profile.badgesLoadError": "Deine Badges konnten gerade nicht geladen werden.",
+  "provider.profile.verificationLoadError": "Deine Verifizierungskategorien konnten gerade nicht geladen werden.",
+  "provider.profile.servicesLoadError": "Die Anzahl deiner Leistungen konnte gerade nicht geladen werden.",
+  "provider.profile.loadError": "Dein Profil konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+  "provider.profile.noProviderBody": "Wir konnten das mit diesem Konto verknüpfte Geschäftsprofil nicht finden.",
+  "provider.profile.noReviews": "Noch keine Bewertungen",
+  "provider.profile.ofTotalListings": "({total} gesamt)",
+  "provider.profile.publicUrlLabel": "Öffentlicher Profil-Link",
+  "provider.profile.copyLink": "Link kopieren",
+  "provider.profile.copyPublicLink": "Öffentlichen Profil-Link kopieren",
+  "provider.profile.ownerChip": "Inhaber",
+  "provider.profile.repChip": "Teamvertretung",
+  "provider.profile.addBio": "Bio hinzufügen",
+  "provider.profile.setupTitle": "Profil einrichten",
+  "provider.profile.setupCount": "{done} von {total} erledigt",
+  "provider.profile.setupProgress": "Fortschritt der Profileinrichtung",
+  "provider.profile.setupComplete": "Profil vollständig",
+  "provider.profile.setupCompleteHint": "Alle wichtigen Teile deines Geschäftsprofils sind vorhanden.",
+  "provider.profile.loginEmailVerified": "Anmelde-E-Mail verifiziert",
+  "provider.profile.businessIdentityVerified": "Geschäftsidentität verifiziert",
+  "provider.profile.openSettings": "Einstellungen öffnen",
+  "provider.profile.createService": "Leistung erstellen",
+  "provider.profile.phoneHint": "Gib die Ländervorwahl an, zum Beispiel +49 30 1234567.",
+  "provider.profile.phoneInvalid": "Gib eine gültige Telefonnummer ein, zum Beispiel +49 30 1234567.",
+  "provider.profile.sectionPublic": "Öffentliches Profil",
+  "provider.profile.sectionContactLegal": "Kontakt & Rechtliches",
+  "provider.profile.legalPrivateHint": "Rechtliche Angaben bleiben privat. Sie werden nie in deinem öffentlichen Profil angezeigt.",
+  "provider.profile.discardChanges": "Nicht gespeicherte Profiländerungen verwerfen?",
+  "provider.profile.discardConfirm": "Änderungen verwerfen",
+  "provider.profile.keepEditing": "Weiter bearbeiten",
+  "provider.profile.updateError": "Dein Profil konnte nicht aktualisiert werden. Versuche es erneut.",
+  "provider.profile.saving": "Wird gespeichert…",
 };
 
 export default messages;

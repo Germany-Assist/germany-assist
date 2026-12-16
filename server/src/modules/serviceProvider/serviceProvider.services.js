@@ -560,7 +560,6 @@ export const getServiceProviderById = async (
     "city",
     "country",
     "timezone",
-    "legalName",
   ];
   const profile = await db.ServiceProvider.findByPk(id, {
     attributes: includeContact

@@ -18,20 +18,13 @@ export const loginValidators = [
     .withMessage("Password must not be empty"),
 ];
 export const updatePasswordValidators = [
+  // Only require that the current password is present: existing accounts may
+  // have been created under an older, weaker password policy, and the stored
+  // hash is the source of truth for whether it matches.
   body("password")
     .trim()
     .notEmpty()
-    .withMessage("Old Password is required")
-    .isLength({ min: 8 })
-    .withMessage("Old Password must be at least 8 characters long")
-    .matches(/[A-Z]/)
-    .withMessage("Old Password must contain at least one uppercase letter")
-    .matches(/[a-z]/)
-    .withMessage("Old Password must contain at least one lowercase letter")
-    .matches(/[0-9]/)
-    .withMessage("Old Password must contain at least one number")
-    .matches(/[^a-zA-Z0-9]/)
-    .withMessage("Old Password must contain at least one special character"),
+    .withMessage("Old Password is required"),
   body("newPassword")
     .trim()
     .notEmpty()

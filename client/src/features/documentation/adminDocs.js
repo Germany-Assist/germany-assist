@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   ShieldCheck,
   ShoppingBag,
+  UserRound,
   Users,
   Wallet,
 } from "lucide-react";
@@ -74,6 +75,31 @@ export const adminDocsConfig = {
           ],
           link: { to: "/dashboard/changelog" },
           noteKey: "admin.docs.changelog.note",
+        },
+        {
+          id: "profile",
+          icon: UserRound,
+          titleKey: "admin.docs.profile.title",
+          summaryKey: "admin.docs.profile.summary",
+          steps: [
+            step(
+              "profile-1",
+              "admin.docs.profile.s1Title",
+              "admin.docs.profile.s1Text",
+            ),
+            step(
+              "profile-2",
+              "admin.docs.profile.s2Title",
+              "admin.docs.profile.s2Text",
+            ),
+            step(
+              "profile-3",
+              "admin.docs.profile.s3Title",
+              "admin.docs.profile.s3Text",
+            ),
+          ],
+          link: { to: "/dashboard/profile" },
+          noteKey: "admin.docs.profile.note",
         },
       ],
     },

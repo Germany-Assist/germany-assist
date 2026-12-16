@@ -508,9 +508,9 @@ export default function ChangelogPage() {
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
           <div className="min-w-0">
             <p className="eyebrow">{t("admin.changelog.eyebrow")}</p>
-            <h2 className="mt-2 font-display text-[32px] leading-[1.05] tracking-[-0.01em] text-ink-950 sm:text-[40px]">
+            <h1 className="mt-2 font-display text-[32px] leading-[1.05] tracking-[-0.01em] text-ink-950 sm:text-[40px]">
               {t("admin.changelog.title")}
-            </h2>
+            </h1>
             <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-ink-600">
               {t("admin.changelog.summary")}
             </p>

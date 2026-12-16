@@ -105,3 +105,11 @@ export const resetPassword = async ({ token, password }) => {
   );
   return res.data;
 };
+
+export const changePassword = async ({ password, newPassword }) => {
+  const res = await api.put("/auth/changePassword", {
+    password,
+    newPassword,
+  });
+  return res.data;
+};

@@ -382,6 +382,118 @@ describe("Portal review: verification and profile fixes", () => {
     assert.equal(publicProfile.body.phoneNumber, undefined);
   });
 
+  it("returns profile contact fields and keeps legal name off the public provider endpoint", async () => {
+    const provider = await createProvider({
+      email: "legal-privacy@portal-review.test",
+    });
+    await provider.provider.update({ legalName: "Private Legal GmbH" });
+    const client = await createClient({ email: "profile-fields@portal-review.test" });
+    await db.UserProfile.create({
+      userId: client.user.id,
+      phoneNumber: "+49 30 7654321",
+      nationality: "India",
+      countryOfResidence: "India",
+      city: "Berlin",
+    });
+
+    const ownProfile = await request(app)
+      .get("/api/auth/profile")
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(ownProfile.status, 200);
+    assert.equal(ownProfile.body.phoneNumber, "+49 30 7654321");
+    assert.equal(ownProfile.body.nationality, "India");
+    assert.equal(ownProfile.body.countryOfResidence, "India");
+    assert.equal(ownProfile.body.city, "Berlin");
+
+    const publicProfile = await request(app).get(
+      `/api/serviceProvider/${provider.provider.id}`,
+    );
+    assert.equal(publicProfile.status, 200);
+    assert.equal(publicProfile.body.email, undefined);
+    assert.equal(publicProfile.body.phoneNumber, undefined);
+    assert.equal(publicProfile.body.legalName, undefined);
+
+    const privateProfile = await request(app)
+      .get("/api/serviceProvider/me/profile")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(privateProfile.status, 200);
+    assert.equal(privateProfile.body.legalName, "Private Legal GmbH");
+  });
+
+  it("resolves provider verification category labels and tolerates stale ids", async () => {
+    const provider = await createProvider({
+      email: "category-labels@portal-review.test",
+    });
+    const subcategory = await firstSubcategory();
+    const category = await db.Category.findByPk(subcategory.categoryId);
+    await db.VerificationRequest.create({
+      userId: provider.user.id,
+      serviceProviderId: provider.provider.id,
+      type: "category",
+      relatedId: subcategory.categoryId,
+      status: "approved",
+    });
+    await db.VerificationRequest.create({
+      userId: provider.user.id,
+      serviceProviderId: provider.provider.id,
+      type: "category",
+      relatedId: 999999,
+      status: "approved",
+    });
+
+    const res = await request(app)
+      .get("/api/verification-requests/provider/profile")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(res.status, 200);
+    assert.equal(res.body.data.length, 2);
+    const validRow = res.body.data.find(
+      (row) =>
+        row.relatedId === hashIdUtil.hashIdEncode(subcategory.categoryId),
+    );
+    const staleRow = res.body.data.find(
+      (row) => row.relatedId === hashIdUtil.hashIdEncode(999999),
+    );
+    assert.ok(validRow);
+    assert.ok(validRow.categoryLabel);
+    assert.ok(
+      [category.label, category.title].includes(validRow.categoryLabel),
+    );
+    assert.ok(staleRow);
+    assert.equal(staleRow.categoryLabel, null);
+  });
+
+  it("allows a legacy weak current password and enforces the policy on the new one", async () => {
+    const client = await createClient({
+      email: "legacy-password@portal-review.test",
+    });
+    await client.user.update({
+      password: bcryptUtil.hashPassword("weakpass"),
+    });
+
+    const mismatch = await request(app)
+      .put("/api/auth/changePassword")
+      .set("Authorization", `Bearer ${client.token}`)
+      .send({ password: "wrongpass", newPassword: "NewPass@2026" });
+    assert.equal(mismatch.status, 401);
+
+    const weakNew = await request(app)
+      .put("/api/auth/changePassword")
+      .set("Authorization", `Bearer ${client.token}`)
+      .send({ password: "weakpass", newPassword: "weak" });
+    assert.equal(weakNew.status, 422);
+
+    const changed = await request(app)
+      .put("/api/auth/changePassword")
+      .set("Authorization", `Bearer ${client.token}`)
+      .send({ password: "weakpass", newPassword: "NewPass@2026" });
+    assert.equal(changed.status, 200, JSON.stringify(changed.body));
+    await client.user.reload();
+    assert.equal(
+      bcryptUtil.hashCompare("NewPass@2026", client.user.password),
+      true,
+    );
+  });
+
   it("lets provider reps create and archive timelines", async () => {
     const root = await createProvider({ email: "timeline-root@portal-review.test" });
     const rep = await createProvider({

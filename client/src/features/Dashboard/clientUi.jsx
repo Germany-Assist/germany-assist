@@ -72,7 +72,7 @@ export function LinkButton({
 export function PageHeader({ title, description, actions }) {
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1">
         <h1 className="text-2xl font-medium tracking-[-0.02em] text-ink-950 sm:text-3xl">
           {title}
         </h1>
@@ -82,7 +82,11 @@ export function PageHeader({ title, description, actions }) {
           </p>
         )}
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {actions && (
+        <div className="flex flex-wrap gap-2 sm:max-w-full sm:shrink-0">
+          {actions}
+        </div>
+      )}
     </div>
   );
 }
@@ -130,7 +134,7 @@ export function Badge({ tone = "slate", children, className = "" }) {
   return (
     <span
       className={cx(
-        "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.06em]",
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.05em]",
         TONES[tone] || TONES.slate,
         className,
       )}
@@ -448,15 +452,20 @@ export function Field({
   children,
   className = "",
 }) {
-  const id = useId();
-  const child =
-    React.isValidElement(children) && !children.props.id
-      ? React.cloneElement(children, {
-          id,
-          "aria-describedby": hint || error ? `${id}-hint` : undefined,
-          "aria-invalid": error ? true : undefined,
-        })
-      : children;
+  const generatedId = useId();
+  const id =
+    (React.isValidElement(children) && children.props.id) || generatedId;
+  const hintId = hint ? `${id}-hint` : undefined;
+  const errorId = error ? `${id}-error` : undefined;
+  const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
+  const child = React.isValidElement(children)
+    ? React.cloneElement(children, {
+        id,
+        "aria-describedby": describedBy,
+        "aria-invalid": error ? true : undefined,
+        "aria-required": required || undefined,
+      })
+    : children;
 
   return (
     <div className={cx("space-y-1.5", className)}>
@@ -474,15 +483,18 @@ export function Field({
         </label>
       )}
       {child}
-      {(hint || error) && (
+      {hint && (
+        <p id={hintId} className="text-xs leading-5 text-ink-500">
+          {hint}
+        </p>
+      )}
+      {error && (
         <p
-          id={`${id}-hint`}
-          className={cx(
-            "text-xs leading-5",
-            error ? "text-rose-700" : "text-ink-500",
-          )}
+          id={errorId}
+          role="alert"
+          className="text-xs font-medium leading-5 text-rose-700"
         >
-          {error || hint}
+          {error}
         </p>
       )}
     </div>
@@ -514,7 +526,7 @@ export function Textarea({ className = "", rows = 4, ...props }) {
   );
 }
 
-export function Avatar({ src, name = "", size = "md", className = "" }) {
+export function Avatar({ src, name = "", size = "md", className = "", alt }) {
   const t = useT();
   const [failed, setFailed] = useState(false);
   const sizes = {
@@ -543,9 +555,10 @@ export function Avatar({ src, name = "", size = "md", className = "" }) {
         <img
           src={src}
           alt={
-            name
+            alt ||
+            (name
               ? t("client.ui.avatarAlt", null, { name })
-              : t("client.ui.profilePhoto")
+              : t("client.ui.profilePhoto"))
           }
           className="h-full w-full object-cover"
           onError={() => setFailed(true)}

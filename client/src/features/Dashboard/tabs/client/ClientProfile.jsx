@@ -1,39 +1,247 @@
-import React, { useRef, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   BadgeCheck,
   CalendarDays,
-  Camera,
-  CheckCircle2,
-  Heart,
+  Clock3,
+  Compass,
+  Info,
   Mail,
   MailWarning,
+  Pencil,
   RefreshCw,
+  ShieldAlert,
   ShieldCheck,
-  ShoppingBag,
-  Sparkles,
-  UserRound,
 } from "lucide-react";
 import { useProfile } from "../../../../contexts/ProfileContext";
 import { uploadProfileImage } from "../../../../api/profile";
-import { resendVerificationEmail } from "../../../../api/authService";
+import {
+  changePassword,
+  resendVerificationEmail,
+} from "../../../../api/authService";
+import {
+  fetchClientVerification,
+  fetchOnboarding,
+} from "../../../../api/clientUserApis";
 import { useT } from "../../../../i18n/index.jsx";
 import {
   Avatar,
   Badge,
   Button,
   Card,
-  CardHeader,
   EmptyState,
   ErrorState,
+  Field,
   InlineNotice,
+  Input,
   LinkButton,
-  LoadingState,
   PageHeader,
+  Skeleton,
   errorText,
   formatDate,
   roleLabel,
 } from "../../clientUi";
+import {
+  ProfileField,
+  ProfileFieldList,
+  ProfileIdentityCard,
+  ProfilePhotoButton,
+  ProfileSection,
+} from "../../../profile/profileUi";
+
+const VERIFICATION_STATUS = {
+  approved: {
+    tone: "green",
+    Icon: ShieldCheck,
+    labelKey: "client.verification.status.approved",
+    helpKey: "client.verification.panel.approvedHelp",
+  },
+  pending: {
+    tone: "amber",
+    Icon: Clock3,
+    labelKey: "client.verification.status.pending",
+    helpKey: "client.verification.panel.pendingHelp",
+  },
+  rejected: {
+    tone: "red",
+    Icon: ShieldAlert,
+    labelKey: "client.verification.status.rejected",
+    helpKey: "client.verification.panel.rejectedHelp",
+  },
+  adminRequest: {
+    tone: "indigo",
+    Icon: ShieldAlert,
+    labelKey: "client.verification.status.adminRequest",
+    helpKey: "client.verification.panel.adminRequestHelp",
+  },
+  none: {
+    tone: "slate",
+    Icon: ShieldCheck,
+    labelKey: "client.verification.status.notStarted",
+    helpKey: "client.verification.panel.notStartedHelp",
+  },
+};
+
+const ONBOARDING_FIELDS = [
+  {
+    key: "background",
+    type: "background",
+    labelKey: "client.onboarding.step.background",
+  },
+  {
+    key: "objective",
+    type: "objective",
+    labelKey: "client.onboarding.step.objective",
+  },
+  {
+    key: "readiness",
+    type: "readiness",
+    labelKey: "client.onboarding.step.readiness",
+  },
+  {
+    key: "germanLevel",
+    type: "level",
+    labelKey: "client.onboarding.step.german",
+  },
+  {
+    key: "englishLevel",
+    type: "level",
+    labelKey: "client.onboarding.step.english",
+  },
+  {
+    key: "city",
+    type: "text",
+    labelKey: "client.onboarding.step.city",
+  },
+  {
+    key: "nationality",
+    type: "text",
+    labelKey: "client.profile.nationality",
+  },
+  {
+    key: "countryOfResidence",
+    type: "text",
+    labelKey: "client.profile.countryOfResidence",
+  },
+];
+
+const BACKGROUND_KEYS = {
+  student: "client.onboarding.background.student",
+  job_seeker: "client.onboarding.background.jobSeeker",
+  skilled_worker: "client.onboarding.background.skilledWorker",
+  ausbildung: "client.onboarding.background.ausbildung",
+  other: "client.onboarding.background.other",
+};
+
+const OBJECTIVE_KEYS = {
+  study: "client.onboarding.objective.study",
+  work: "client.onboarding.objective.work",
+  ausbildung: "client.onboarding.objective.ausbildung",
+  relocation: "client.onboarding.objective.relocation",
+};
+
+const READINESS_KEYS = {
+  exploring: "client.onboarding.readiness.exploring",
+  preparing: "client.onboarding.readiness.preparing",
+  ready_to_apply: "client.onboarding.readiness.readyToApply",
+  already_moving: "client.onboarding.readiness.alreadyMoving",
+};
+
+const LEVEL_KEYS = {
+  none: "client.onboarding.level.none",
+  native: "client.onboarding.level.native",
+};
+
+function onboardingLabel(field, value, t) {
+  if (!value) return t("client.onboarding.notSet");
+  if (field.type === "background") {
+    return t(BACKGROUND_KEYS[value] || value);
+  }
+  if (field.type === "objective") {
+    return t(OBJECTIVE_KEYS[value] || value);
+  }
+  if (field.type === "readiness") {
+    return t(READINESS_KEYS[value] || value);
+  }
+  if (field.type === "level") {
+    const key = LEVEL_KEYS[value];
+    return key ? t(key) : String(value).toUpperCase();
+  }
+  return String(value);
+}
+
+function ClientProfileSkeleton({ t }) {
+  return (
+    <div className="space-y-5" role="status" aria-live="polite" aria-busy="true">
+      <span className="sr-only">{t("client.profile.loading")}</span>
+      <PageHeader
+        title={t("client.profile.title")}
+        description={t("client.profile.description")}
+      />
+      <Card>
+        <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
+          <Skeleton className="h-[88px] w-[88px] rounded-full" />
+          <div className="min-w-0 flex-1 space-y-3">
+            <Skeleton className="h-6 w-48 max-w-full" />
+            <Skeleton className="h-4 w-64 max-w-full" />
+            <div className="flex gap-2">
+              <Skeleton className="h-6 w-20 rounded-full" />
+              <Skeleton className="h-6 w-28 rounded-full" />
+            </div>
+          </div>
+          <Skeleton className="h-11 w-32 rounded-full" />
+        </div>
+      </Card>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+        <div className="space-y-4">
+          <Card>
+            <div className="space-y-4 p-5 sm:p-6">
+              <Skeleton className="h-5 w-40" />
+              <div className="grid gap-4 sm:grid-cols-2">
+                {Array.from({ length: 4 }).map((_, index) => (
+                  <div key={index} className="space-y-2">
+                    <Skeleton className="h-3 w-20" />
+                    <Skeleton className="h-4 w-32 max-w-full" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Card>
+          <Card>
+            <div className="space-y-4 p-5 sm:p-6">
+              <Skeleton className="h-5 w-36" />
+              <div className="grid gap-4 sm:grid-cols-2">
+                {Array.from({ length: 4 }).map((_, index) => (
+                  <div key={index} className="space-y-2">
+                    <Skeleton className="h-3 w-20" />
+                    <Skeleton className="h-4 w-36 max-w-full" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Card>
+        </div>
+        <div className="space-y-4">
+          <Card>
+            <div className="space-y-3 p-5 sm:p-6">
+              <Skeleton className="h-5 w-40" />
+              <Skeleton className="h-4 w-28 rounded-full" />
+              <Skeleton className="h-11 w-44 rounded-full" />
+            </div>
+          </Card>
+          <Card>
+            <div className="space-y-4 p-5 sm:p-6">
+              <Skeleton className="h-5 w-40" />
+              <Skeleton className="h-4 w-48 max-w-full" />
+              <Skeleton className="h-11 w-full rounded-lg" />
+              <Skeleton className="h-11 w-full rounded-lg" />
+            </div>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function ClientProfile() {
   const t = useT();
@@ -45,23 +253,79 @@ export default function ClientProfile() {
     message: "",
     tone: "success",
   });
-  const fileInputRef = useRef(null);
+  const [onboarding, setOnboarding] = useState({
+    status: "loading",
+    data: null,
+  });
+  const [identity, setIdentity] = useState({
+    status: "loading",
+    latest: null,
+  });
+  const [passwordForm, setPasswordForm] = useState({
+    current: "",
+    next: "",
+    confirm: "",
+  });
+  const [passwordErrors, setPasswordErrors] = useState({});
+  const [passwordSaving, setPasswordSaving] = useState(false);
+  const [passwordNotice, setPasswordNotice] = useState(null);
 
-  const handleImageChange = async (event) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
+  const loadOnboarding = useCallback(async () => {
+    setOnboarding({ status: "loading", data: null });
+    try {
+      const response = await fetchOnboarding();
+      const answers =
+        response && typeof response.answers === "object" && response.answers
+          ? response.answers
+          : {};
+      setOnboarding({
+        status: "ready",
+        data: {
+          completed: Boolean(response?.completed),
+          completedAt: response?.completedAt || null,
+          answers,
+        },
+      });
+    } catch {
+      setOnboarding({ status: "error", data: null });
+    }
+  }, []);
+
+  const loadIdentityVerification = useCallback(async () => {
+    setIdentity({ status: "loading", latest: null });
+    try {
+      const response = await fetchClientVerification();
+      const requests = Array.isArray(response?.data)
+        ? response.data
+        : Array.isArray(response)
+          ? response
+          : [];
+      const latest =
+        requests
+          .filter((request) => request?.type === "identity")
+          .sort((left, right) => {
+            const leftDate = new Date(
+              left.updatedAt || left.createdAt || 0,
+            ).getTime();
+            const rightDate = new Date(
+              right.updatedAt || right.createdAt || 0,
+            ).getTime();
+            return rightDate - leftDate;
+          })[0] || null;
+      setIdentity({ status: "ready", latest });
+    } catch {
+      setIdentity({ status: "error", latest: null });
+    }
+  }, []);
+
+  useEffect(() => {
+    loadOnboarding();
+    loadIdentityVerification();
+  }, [loadOnboarding, loadIdentityVerification]);
+
+  const handleImageChange = async (file) => {
     if (!file || uploading) return;
     setUploadError("");
-
-    if (!file.type.startsWith("image/")) {
-      setUploadError(t("client.profile.imageTypeError"));
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      setUploadError(t("client.profile.imageSizeError"));
-      return;
-    }
-
     const formData = new FormData();
     formData.append("image", file);
     setUploading(true);
@@ -103,22 +367,68 @@ export default function ClientProfile() {
     }
   };
 
+  const handlePasswordChange = async (event) => {
+    event.preventDefault();
+    if (passwordSaving) return;
+    const errors = {};
+    if (!passwordForm.current) {
+      errors.current = t("client.profile.currentPasswordRequired");
+    }
+    if (!passwordForm.next) {
+      errors.next = t("client.profile.newPasswordRequired");
+    } else if (
+      !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/.test(
+        passwordForm.next,
+      )
+    ) {
+      errors.next = t("client.profile.passwordPolicyError");
+    }
+    if (!passwordForm.confirm) {
+      errors.confirm = t("client.profile.confirmPasswordRequired");
+    } else if (passwordForm.next !== passwordForm.confirm) {
+      errors.confirm = t("client.profile.passwordMismatch");
+    }
+    setPasswordErrors(errors);
+    setPasswordNotice(null);
+    if (Object.keys(errors).length > 0) return;
+
+    setPasswordSaving(true);
+    try {
+      await changePassword({
+        password: passwordForm.current,
+        newPassword: passwordForm.next,
+      });
+      setPasswordForm({ current: "", next: "", confirm: "" });
+      setPasswordErrors({});
+      setPasswordNotice({
+        tone: "success",
+        message: t("client.profile.passwordUpdated"),
+      });
+    } catch (err) {
+      const status = err?.response?.status;
+      setPasswordNotice({
+        tone: "error",
+        message:
+          status === 401
+            ? t("client.profile.currentPasswordWrong")
+            : errorText(err, t("client.profile.passwordError"), t),
+      });
+    } finally {
+      setPasswordSaving(false);
+    }
+  };
+
   if (loading && !profile) {
-    return (
-      <div className="space-y-5">
-        <PageHeader
-          title={t("client.profile.title")}
-          description={t("client.profile.loadingDescription")}
-        />
-        <LoadingState label={t("client.profile.loading")} rows={3} />
-      </div>
-    );
+    return <ClientProfileSkeleton t={t} />;
   }
 
   if (error && !profile) {
     return (
       <div className="space-y-5">
-        <PageHeader title={t("client.profile.title")} />
+        <PageHeader
+          title={t("client.profile.title")}
+          description={t("client.profile.description")}
+        />
         <ErrorState
           title={t("client.profile.unavailable")}
           message={errorText(error, t("client.profile.loadError"), t)}
@@ -131,10 +441,13 @@ export default function ClientProfile() {
   if (!profile) {
     return (
       <div className="space-y-5">
-        <PageHeader title={t("client.profile.title")} />
+        <PageHeader
+          title={t("client.profile.title")}
+          description={t("client.profile.description")}
+        />
         <Card>
           <EmptyState
-            icon={UserRound}
+            icon={Compass}
             title={t("client.profile.noDataTitle")}
             description={t("client.profile.noDataBody")}
             action={
@@ -155,23 +468,18 @@ export default function ClientProfile() {
   const fullName =
     [profile.firstName, profile.lastName].filter(Boolean).join(" ") ||
     t("client.profile.yourAccount");
-  const favorites = Array.isArray(profile.favorites) ? profile.favorites : [];
+  const verificationStatus = identity.latest?.status || "none";
+  const verificationConfig =
+    VERIFICATION_STATUS[verificationStatus] || VERIFICATION_STATUS.none;
+  const VerificationIcon = verificationConfig.Icon;
+  const answers = onboarding.data?.answers || {};
+  const hasOnboardingAnswers = Object.values(answers).some(Boolean);
 
   return (
     <div className="space-y-5">
       <PageHeader
         title={t("client.profile.title")}
         description={t("client.profile.description")}
-        actions={
-          <Button
-            variant="secondary"
-            icon={RefreshCw}
-            loading={loading}
-            onClick={fetchProfile}
-          >
-            {t("client.common.refresh")}
-          </Button>
-        }
       />
 
       {error && (
@@ -186,260 +494,422 @@ export default function ClientProfile() {
         </InlineNotice>
       )}
 
-      <Card>
-        <div className="flex flex-col gap-6 p-5 sm:flex-row sm:items-center sm:p-6">
-          <div className="flex flex-col items-center gap-3 sm:items-start">
-            <Avatar
-              src={profile.image}
-              name={fullName}
-              size="lg"
-              className="h-24 w-24 text-2xl"
-            />
-            <div>
-              <input
-                ref={fileInputRef}
-                id="profile-photo"
-                type="file"
-                accept="image/*"
-                disabled={uploading}
-                className="peer sr-only"
-                onChange={handleImageChange}
-                aria-describedby={
-                  uploadError ? "profile-photo-error" : "profile-photo-hint"
-                }
-              />
-              <label
-                htmlFor="profile-photo"
-                className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-ink-300 bg-white px-4 py-2.5 text-sm font-semibold text-ink-700 transition hover:border-ink-500 hover:text-ink-900 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink-900 ${
-                  uploading ? "pointer-events-none opacity-60" : ""
-                }`}
-              >
-                {uploading ? (
-                  <RefreshCw
-                    size={16}
-                    className="animate-spin"
-                    aria-hidden="true"
-                  />
-                ) : (
-                  <Camera size={16} aria-hidden="true" />
-                )}
-                {uploading
-                  ? t("client.profile.uploading")
-                  : t("client.profile.changePhoto")}
-              </label>
-              <p
-                id="profile-photo-hint"
-                className="mt-1.5 text-center text-xs text-ink-500 sm:text-left"
-              >
-                {t("client.profile.photoHint")}
-              </p>
-              {uploadError && (
-                <p
-                  id="profile-photo-error"
-                  role="alert"
-                  className="mt-1.5 text-center text-xs text-rose-700 sm:text-left"
-                >
-                  {uploadError}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <h1 className="text-2xl font-bold tracking-tight text-ink-950">
-              {fullName}
-            </h1>
-            <p className="mt-1 flex items-center gap-2 text-sm text-ink-500">
-              <Mail size={15} aria-hidden="true" />
+      <ProfileIdentityCard
+        avatar={
+          <Avatar
+            src={profile.image}
+            name={fullName}
+            size="lg"
+            className="h-[88px] w-[88px] text-2xl"
+          />
+        }
+        name={fullName}
+        meta={
+          <p className="flex min-w-0 items-center gap-2 text-sm text-ink-500">
+            <Mail size={15} className="shrink-0" aria-hidden="true" />
+            <span className="break-all">
               {profile.email || t("client.profile.noEmail")}
-            </p>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <Badge tone="slate">
-                {profile.role
-                  ? roleLabel(profile.role, t)
-                  : t("client.sidebar.member")}
+            </span>
+          </p>
+        }
+        badges={
+          <>
+            <Badge tone="slate">
+              {profile.role
+                ? roleLabel(profile.role, t)
+                : t("client.sidebar.member")}
+            </Badge>
+            {profile.isVerified ? (
+              <Badge tone="green">
+                <BadgeCheck size={13} aria-hidden="true" />
+                {t("client.profile.emailVerified")}
               </Badge>
-              {profile.isVerified ? (
-                <Badge tone="green">
-                  <BadgeCheck size={13} aria-hidden="true" />
-                  {t("client.profile.emailVerified")}
-                </Badge>
+            ) : (
+              <Badge tone="amber">
+                <MailWarning size={13} aria-hidden="true" />
+                {t("client.profile.emailNotVerified")}
+              </Badge>
+            )}
+          </>
+        }
+        actions={
+          <ProfilePhotoButton
+            id="profile-photo"
+            onFile={handleImageChange}
+            onError={setUploadError}
+            uploading={uploading}
+            label={t("client.profile.changePhoto")}
+            uploadingLabel={t("client.profile.uploading")}
+            hint={t("client.profile.photoHint")}
+            error={uploadError}
+            typeError={t("client.profile.imageTypeError")}
+            sizeError={t("client.profile.imageSizeError")}
+            className="sm:items-end"
+          />
+        }
+        footer={
+          !profile.isVerified ? (
+            <div className="flex flex-col gap-3 border-t border-amber-200 bg-amber-50/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+              <div className="flex items-start gap-3 text-sm text-amber-900">
+                <ShieldCheck
+                  size={18}
+                  className="mt-0.5 shrink-0"
+                  aria-hidden="true"
+                />
+                <p>{t("client.profile.verifyPrompt")}</p>
+              </div>
+              <Button
+                variant="secondary"
+                loading={verificationState.loading}
+                onClick={handleResendVerification}
+                disabled={!profile.email}
+              >
+                {t("client.profile.resend")}
+              </Button>
+            </div>
+          ) : null
+        }
+      />
+
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start">
+        <div className="min-w-0 space-y-4">
+          <ProfileSection
+            title={t("client.profile.relocationProfile")}
+            description={t("client.profile.relocationDescription")}
+            actions={
+              hasOnboardingAnswers ? (
+                <LinkButton
+                  to="/onboarding"
+                  variant="secondary"
+                  icon={Pencil}
+                >
+                  {t("client.profile.editAnswers")}
+                </LinkButton>
+              ) : null
+            }
+          >
+            {onboarding.status === "loading" ? (
+              <div
+                className="grid gap-4 p-5 sm:grid-cols-2 sm:p-6"
+                role="status"
+                aria-live="polite"
+              >
+                <span className="sr-only">
+                  {t("client.onboarding.loading")}
+                </span>
+                {Array.from({ length: 6 }).map((_, index) => (
+                  <div key={index} className="space-y-2">
+                    <Skeleton className="h-3 w-20" />
+                    <Skeleton className="h-4 w-32 max-w-full" />
+                  </div>
+                ))}
+              </div>
+            ) : onboarding.status === "error" ? (
+              <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                <p className="text-sm text-ink-600">
+                  {t("client.profile.relocationLoadError")}
+                </p>
+                <Button
+                  variant="secondary"
+                  icon={RefreshCw}
+                  onClick={loadOnboarding}
+                >
+                  {t("common.retry")}
+                </Button>
+              </div>
+            ) : !hasOnboardingAnswers ? (
+              <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                <p className="max-w-xl text-sm leading-6 text-ink-600">
+                  {t("client.profile.relocationEmpty")}
+                </p>
+                <LinkButton to="/onboarding" variant="primary">
+                  {t("client.onboarding.promptAction")}
+                </LinkButton>
+              </div>
+            ) : (
+              <ProfileFieldList className="sm:grid-cols-2">
+                {ONBOARDING_FIELDS.map((field) => {
+                  const value = answers[field.key];
+                  if (
+                    !value &&
+                    (field.key === "nationality" ||
+                      field.key === "countryOfResidence")
+                  ) {
+                    return null;
+                  }
+                  return (
+                    <ProfileField
+                      key={field.key}
+                      label={t(field.labelKey)}
+                      value={onboardingLabel(field, value, t)}
+                    />
+                  );
+                })}
+              </ProfileFieldList>
+            )}
+          </ProfileSection>
+
+          <ProfileSection title={t("client.profile.accountDetails")}>
+            <ProfileFieldList>
+              <ProfileField
+                label={t("common.firstName")}
+                value={profile.firstName}
+                fallback={t("client.common.notProvided")}
+              />
+              <ProfileField
+                label={t("common.lastName")}
+                value={profile.lastName}
+                fallback={t("client.common.notProvided")}
+              />
+              <ProfileField
+                label={t("common.email")}
+                value={profile.email}
+                fallback={t("client.common.notProvided")}
+                icon={Mail}
+                className="sm:col-span-2"
+              />
+              <ProfileField
+                label={t("client.profile.dob")}
+                value={
+                  profile.dob
+                    ? formatDate(profile.dob, t("client.common.notProvided"))
+                    : ""
+                }
+                fallback={t("client.common.notProvided")}
+                icon={CalendarDays}
+              />
+              <ProfileField
+                label={t("client.profile.memberSince")}
+                value={
+                  profile.createdAt
+                    ? formatDate(
+                        profile.createdAt,
+                        t("client.common.notProvided"),
+                      )
+                    : ""
+                }
+                fallback={t("client.common.notProvided")}
+              />
+              {profile.phoneNumber && (
+                <ProfileField
+                  label={t("client.profile.phone")}
+                  value={profile.phoneNumber}
+                  fallback={t("client.common.notProvided")}
+                />
+              )}
+            </ProfileFieldList>
+            <div className="flex items-start gap-2.5 border-t border-paper-line bg-paper-subtle px-5 py-4 text-[13px] leading-5 text-ink-600 sm:px-6">
+              <Info size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+              <p>
+                {t("client.profile.legalDetailsNote")}{" "}
+                <Link
+                  to="/dashboard/report"
+                  className="inline-flex min-h-9 items-center font-medium text-brand-800 underline underline-offset-4 hover:text-brand-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                >
+                  {t("client.profile.contactSupport")}
+                </Link>
+              </p>
+            </div>
+          </ProfileSection>
+        </div>
+
+        <div className="min-w-0 space-y-4">
+          <ProfileSection title={t("client.verification.title")}>
+            <div className="space-y-4 p-5 sm:p-6">
+              {identity.status === "loading" ? (
+                <div
+                  className="space-y-3"
+                  role="status"
+                  aria-live="polite"
+                >
+                  <span className="sr-only">
+                    {t("client.verification.loading")}
+                  </span>
+                  <Skeleton className="h-6 w-32 rounded-full" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-11 w-44 rounded-full" />
+                </div>
+              ) : identity.status === "error" ? (
+                <div className="space-y-3">
+                  <p className="text-sm text-ink-600">
+                    {t("client.profile.verificationUnavailable")}
+                  </p>
+                  <Button
+                    variant="secondary"
+                    icon={RefreshCw}
+                    onClick={loadIdentityVerification}
+                  >
+                    {t("common.retry")}
+                  </Button>
+                </div>
               ) : (
-                <Badge tone="amber">
-                  <MailWarning size={13} aria-hidden="true" />
-                  {t("client.profile.emailNotVerified")}
-                </Badge>
+                <>
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-paper-line bg-paper-subtle text-ink-700">
+                      <VerificationIcon size={19} aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <Badge tone={verificationConfig.tone}>
+                        {t(verificationConfig.labelKey)}
+                      </Badge>
+                      <p className="mt-2 text-sm leading-6 text-ink-600">
+                        {t(verificationConfig.helpKey)}
+                      </p>
+                    </div>
+                  </div>
+                  <LinkButton
+                    to="/dashboard/verification"
+                    variant="secondary"
+                    className="w-full"
+                  >
+                    {t("client.profile.openVerification")}
+                  </LinkButton>
+                </>
               )}
             </div>
-          </div>
-        </div>
+          </ProfileSection>
 
-        {!profile.isVerified && (
-          <div className="flex flex-col gap-3 border-t border-ink-100 bg-amber-50/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3 text-sm text-amber-900">
-              <ShieldCheck
-                size={18}
-                className="mt-0.5 shrink-0"
-                aria-hidden="true"
-              />
-              <p>{t("client.profile.verifyPrompt")}</p>
-            </div>
-            <Button
-              variant="secondary"
-              loading={verificationState.loading}
-              onClick={handleResendVerification}
-              disabled={!profile.email}
-            >
-              {t("client.profile.resend")}
-            </Button>
-          </div>
-        )}
-      </Card>
+          <ProfileSection title={t("client.profile.accountSecurity")}>
+            <div className="space-y-5 p-5 sm:p-6">
+              <div>
+                <p className="text-[12px] font-medium text-ink-500">
+                  {t("client.profile.loginEmail")}
+                </p>
+                <p className="mt-1 break-all text-sm font-medium text-ink-900">
+                  {profile.email || t("client.profile.noEmail")}
+                </p>
+                <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                  {profile.isVerified ? (
+                    <Badge tone="green">
+                      <BadgeCheck size={13} aria-hidden="true" />
+                      {t("client.profile.emailVerified")}
+                    </Badge>
+                  ) : (
+                    <>
+                      <Badge tone="amber">
+                        <MailWarning size={13} aria-hidden="true" />
+                        {t("client.profile.emailNotVerified")}
+                      </Badge>
+                      <Button
+                        variant="secondary"
+                        loading={verificationState.loading}
+                        onClick={handleResendVerification}
+                        disabled={!profile.email}
+                      >
+                        {t("client.profile.resend")}
+                      </Button>
+                    </>
+                  )}
+                </div>
+              </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader title={t("client.profile.accountDetails")} />
-          <dl className="grid gap-5 p-5 sm:grid-cols-2">
-            <Detail label={t("common.firstName")} value={profile.firstName} />
-            <Detail label={t("common.lastName")} value={profile.lastName} />
-            <Detail label={t("common.email")} value={profile.email} />
-            <Detail
-              label={t("client.profile.dob")}
-              value={profile.dob ? formatDate(profile.dob) : null}
-              icon={CalendarDays}
-            />
-            <Detail
-              label={t("client.profile.accountType")}
-              value={
-                profile.relatedType ? roleLabel(profile.relatedType, t) : null
-              }
-            />
-            <Detail
-              label={t("client.profile.emailVerification")}
-              value={
-                profile.isVerified
-                  ? t("home.verified")
-                  : t("client.profile.notVerified")
-              }
-            />
-          </dl>
-        </Card>
-
-        <Card>
-          <CardHeader
-            title={t("client.profile.savedServicesCount", null, {
-              count: favorites.length,
-            })}
-            actions={
-              <Link
-                to="/dashboard/favorite"
-                className="inline-flex min-h-11 items-center text-sm font-semibold text-ink-900 hover:text-ink-950"
+              <form
+                className="space-y-4 border-t border-paper-line pt-5"
+                onSubmit={handlePasswordChange}
+                noValidate
               >
-                {t("client.profile.manage")}
-              </Link>
-            }
-          />
-          {favorites.length === 0 ? (
-            <EmptyState
-              icon={Heart}
-              title={t("client.profile.nothingSaved")}
-              description={t("client.profile.nothingSavedBody")}
-              action={
-                <LinkButton to="/services" variant="secondary" icon={Sparkles}>
-                  {t("home.browseServices")}
-                </LinkButton>
-              }
-            />
-          ) : (
-            <ul className="divide-y divide-ink-100">
-              {favorites.slice(0, 4).map((favorite) => (
-                <li key={favorite.id || favorite.service?.id}>
-                  <Link
-                    to={
-                      favorite.service?.id
-                        ? `/service/${favorite.service.id}`
-                        : "/services"
-                    }
-                    className="block px-5 py-3 transition hover:bg-ink-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ink-900"
-                  >
-                    <span className="block truncate text-sm font-semibold text-ink-950">
-                      {favorite.service?.title ||
-                        t("client.favorites.savedService")}
-                    </span>
-                    {favorite.service?.description && (
-                      <span className="mt-0.5 line-clamp-1 block text-sm text-ink-500">
-                        {favorite.service.description}
-                      </span>
-                    )}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-      </div>
+                <div>
+                  <h3 className="text-[14px] font-semibold text-ink-950">
+                    {t("client.profile.changePassword")}
+                  </h3>
+                  <p className="mt-1 text-xs leading-5 text-ink-500">
+                    {t("client.profile.passwordHint")}
+                  </p>
+                </div>
 
-      <Card>
-        <CardHeader
-          title={t("client.profile.usefulLinks")}
-          description={t("client.profile.usefulLinksDescription")}
-        />
-        <div className="grid gap-2 p-4 sm:grid-cols-2 lg:grid-cols-4">
-          <QuickLink
-            to="/dashboard/orders"
-            icon={ShoppingBag}
-            label={t("client.orders.title")}
-          />
-          <QuickLink
-            to="/dashboard/favorite"
-            icon={Heart}
-            label={t("home.savedServices")}
-          />
-          <QuickLink
-            to="/dashboard/disputes"
-            icon={ShieldCheck}
-            label={t("client.common.disputeCentre")}
-          />
-          <QuickLink
-            to="/services"
-            icon={Sparkles}
-            label={t("home.browseServices")}
-          />
+                {passwordNotice && (
+                  <InlineNotice tone={passwordNotice.tone}>
+                    {passwordNotice.message}
+                  </InlineNotice>
+                )}
+
+                <Field
+                  label={t("client.profile.currentPassword")}
+                  required
+                  error={passwordErrors.current}
+                >
+                  <Input
+                    type="password"
+                    name="current-password"
+                    autoComplete="current-password"
+                    value={passwordForm.current}
+                    onChange={(event) => {
+                      setPasswordForm({
+                        ...passwordForm,
+                        current: event.target.value,
+                      });
+                      if (passwordErrors.current) {
+                        setPasswordErrors({
+                          ...passwordErrors,
+                          current: "",
+                        });
+                      }
+                    }}
+                  />
+                </Field>
+                <Field
+                  label={t("client.profile.newPassword")}
+                  required
+                  error={passwordErrors.next}
+                >
+                  <Input
+                    type="password"
+                    name="new-password"
+                    autoComplete="new-password"
+                    value={passwordForm.next}
+                    onChange={(event) => {
+                      setPasswordForm({
+                        ...passwordForm,
+                        next: event.target.value,
+                      });
+                      if (passwordErrors.next) {
+                        setPasswordErrors({
+                          ...passwordErrors,
+                          next: "",
+                        });
+                      }
+                    }}
+                  />
+                </Field>
+                <Field
+                  label={t("client.profile.confirmPassword")}
+                  required
+                  error={passwordErrors.confirm}
+                >
+                  <Input
+                    type="password"
+                    name="confirm-password"
+                    autoComplete="new-password"
+                    value={passwordForm.confirm}
+                    onChange={(event) => {
+                      setPasswordForm({
+                        ...passwordForm,
+                        confirm: event.target.value,
+                      });
+                      if (passwordErrors.confirm) {
+                        setPasswordErrors({
+                          ...passwordErrors,
+                          confirm: "",
+                        });
+                      }
+                    }}
+                  />
+                </Field>
+                <Button
+                  type="submit"
+                  variant="secondary"
+                  loading={passwordSaving}
+                  className="w-full"
+                >
+                  {passwordSaving
+                    ? t("client.profile.passwordSaving")
+                    : t("client.profile.updatePassword")}
+                </Button>
+              </form>
+            </div>
+          </ProfileSection>
         </div>
-      </Card>
-
-      <div className="flex items-center gap-2 text-sm text-ink-500">
-        <CheckCircle2 size={16} aria-hidden="true" />
-        {t("client.profile.managedBySupport")}
       </div>
     </div>
-  );
-}
-
-function Detail({ label, value, icon: Icon }) {
-  const t = useT();
-  return (
-    <div>
-      <dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">
-        {label}
-      </dt>
-      <dd className="mt-1 flex items-center gap-2 text-sm font-medium text-ink-900">
-        {Icon && <Icon size={15} className="text-ink-500" aria-hidden="true" />}
-        {value || t("client.common.notProvided")}
-      </dd>
-    </div>
-  );
-}
-
-function QuickLink({ to, icon, label }) {
-  const Icon = icon;
-  return (
-    <Link
-      to={to}
-      className="flex min-h-12 items-center gap-3 rounded-xl border border-ink-200 px-4 py-3 text-sm font-semibold text-ink-700 transition hover:border-ink-300 hover:bg-ink-50 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
-    >
-      <Icon size={17} className="text-ink-900" aria-hidden="true" />
-      {label}
-    </Link>
   );
 }

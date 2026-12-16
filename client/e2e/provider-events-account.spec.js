@@ -279,7 +279,7 @@ test("profile and settings share one saved timezone across both saves", async ({
   await page.getByRole("button", { name: /edit profile/i }).click();
   const editDialog = page.getByRole("dialog");
   await expect(editDialog.getByLabel(/^timezone/i)).toHaveValue("Asia/Tokyo");
-  await editDialog.getByLabel(/^timezone/i).fill("America/New_York");
+  await editDialog.getByLabel(/^timezone/i).selectOption("America/New_York");
 
   const profilePut = page.waitForRequest(
     (request) =>

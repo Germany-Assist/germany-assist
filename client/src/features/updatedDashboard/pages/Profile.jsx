@@ -1,19 +1,21 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  UserCircle,
-  MapPin,
-  BadgeCheck,
-  Star,
-  Pencil,
-  Share2,
-  ExternalLink,
-  Briefcase,
-  ShieldCheck,
-  RefreshCw,
+  ArrowRight,
   Award,
+  BadgeCheck,
+  CheckCircle2,
+  Circle,
+  Copy,
+  ExternalLink,
   Globe2,
-  Camera,
+  Info,
+  MapPin,
+  Pencil,
+  RefreshCw,
+  Share2,
+  ShieldCheck,
+  Star,
 } from "lucide-react";
 import { useProfile } from "../../../contexts/ProfileContext";
 import { useMeta } from "../../../contexts/MetadataContext";
@@ -23,53 +25,102 @@ import {
   getMyProviderProfile,
   getProviderSettings,
   getVerificationProfile,
-  updateProviderProfile,
 } from "../../../api/providerPortalApi";
 import { getAllServices } from "../../../api/serviceProviderApis";
 import { localizeProviderBadge } from "../../badges/providerBadgeCopy";
 import {
-  PageHeader,
-  Card,
-  CardHeader,
   Badge,
   Button,
-  Input,
-  Textarea,
-  Select,
-  Field,
-  Tabs,
-  Loading,
-  ErrorBox,
-  Modal,
-  formatDate,
-  useSnack,
+  Card,
+  EmptyState,
+  ErrorState,
+  InlineNotice,
+  LinkButton,
+  PageHeader,
+  Skeleton,
   errorText,
-  C,
-} from "../ui";
+  formatDate,
+  cx,
+} from "../../Dashboard/clientUi";
+import {
+  ProfileField,
+  ProfileFieldList,
+  ProfileIdentityCard,
+  ProfileSection,
+  initialsOf,
+} from "../../profile/profileUi";
+import ProviderEditModal from "../../profile/ProviderEditModal";
+import { useSnack } from "../ui";
 
-const serviceStatusKey = (status) =>
-  ({
-    approved: "provider.status.approved",
-    pending: "provider.status.underReview",
-    rejected: "provider.status.rejected",
-    draft: "provider.status.draft",
-    archived: "provider.status.archived",
-  })[status] || status;
+function providerTypeLabel(type, t) {
+  if (type === "company") {
+    return t("provider.profile.registeredCompany", "Company");
+  }
+  if (type === "school") {
+    return t("provider.profile.school", "School");
+  }
+  return t("provider.profile.freelancer", "Freelancer");
+}
 
-const EMPTY_FORM = {
-  name: "",
-  about: "",
-  phoneNumber: "",
-  email: "",
-  type: "freelancer",
-  legalName: "",
-  registrationNumber: "",
-  vatId: "",
-  legalAddress: "",
-  city: "",
-  country: "",
-  timezone: "",
-};
+function badgeIcon(badge) {
+  if (badge?.kind === "performance") return BadgeCheck;
+  if (badge?.kind === "qualification") return Award;
+  return ShieldCheck;
+}
+
+function ProfileSkeleton({ t }) {
+  return (
+    <div className="space-y-5" role="status" aria-live="polite" aria-busy="true">
+      <span className="sr-only">{t("provider.profile.loading")}</span>
+      <PageHeader
+        title={t("provider.profile.title")}
+        description={t("provider.profile.subtitle")}
+      />
+      <Card>
+        <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:p-6">
+          <Skeleton className="h-[72px] w-[72px] rounded-2xl" />
+          <div className="min-w-0 flex-1 space-y-3">
+            <Skeleton className="h-6 w-56 max-w-full" />
+            <div className="flex gap-2">
+              <Skeleton className="h-6 w-24 rounded-full" />
+              <Skeleton className="h-6 w-32 rounded-full" />
+            </div>
+            <Skeleton className="h-4 w-72 max-w-full" />
+            <Skeleton className="h-12 w-full max-w-md rounded-xl" />
+          </div>
+        </div>
+      </Card>
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <div className="space-y-4">
+          {Array.from({ length: 2 }).map((_, index) => (
+            <Card key={index}>
+              <div className="space-y-4 p-5 sm:p-6">
+                <Skeleton className="h-5 w-40" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-5/6" />
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Skeleton className="h-4 w-32" />
+                  <Skeleton className="h-4 w-40" />
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+        <div className="space-y-4">
+          {Array.from({ length: 2 }).map((_, index) => (
+            <Card key={index}>
+              <div className="space-y-4 p-5 sm:p-6">
+                <Skeleton className="h-5 w-36" />
+                <Skeleton className="h-4 w-48 max-w-full" />
+                <Skeleton className="h-4 w-40 max-w-full" />
+              </div>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function Profile() {
   const t = useT();
@@ -77,20 +128,15 @@ export default function Profile() {
   const { categories } = useMeta();
   const { snack, showSnack } = useSnack();
   const [provider, setProvider] = useState(null);
-  const [services, setServices] = useState([]);
   const [badges, setBadges] = useState([]);
+  const [badgesError, setBadgesError] = useState("");
   const [verification, setVerification] = useState([]);
-  const [tab, setTab] = useState("general");
+  const [verificationError, setVerificationError] = useState("");
+  const [serviceStats, setServiceStats] = useState(null);
+  const [servicesError, setServicesError] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [editOpen, setEditOpen] = useState(false);
-  const [form, setForm] = useState(EMPTY_FORM);
-  const [saving, setSaving] = useState(false);
-  const [formError, setFormError] = useState("");
-  const [photoFile, setPhotoFile] = useState(null);
-  const [photoPreview, setPhotoPreview] = useState("");
-  const [photoError, setPhotoError] = useState("");
-  const photoInputRef = useRef(null);
   const loadRequestRef = useRef(0);
 
   const load = useCallback(async () => {
@@ -111,7 +157,7 @@ export default function Profile() {
       ] = await Promise.allSettled([
         getMyProviderProfile(),
         getProviderSettings(),
-        getAllServices({ limit: 100, page: 1 }),
+        getAllServices({ limit: 1, page: 1 }),
         getMyBadges(),
         getVerificationProfile(),
       ]);
@@ -120,50 +166,71 @@ export default function Profile() {
         throw providerResult.reason;
       }
       const providerData = providerResult.value;
-      // Settings holds the shared timezone preference; fall back to the
-      // profile value when the settings request is unavailable.
       const sharedTimezone =
         (settingsResult.status === "fulfilled" &&
           settingsResult.value?.timezone) ||
         providerData.timezone ||
         "";
-      const hydratedProvider = {
-        ...providerData,
-        timezone: sharedTimezone,
-      };
-      setProvider(hydratedProvider);
-      setServices(
-        serviceResult.status === "fulfilled"
-          ? serviceResult.value.data || []
-          : [],
-      );
-      setBadges(
-        badgeResult.status === "fulfilled"
-          ? badgeResult.value?.data || []
-          : [],
-      );
-      setVerification(
-        verificationResult.status === "fulfilled"
-          ? verificationResult.value?.data || []
-          : [],
-      );
-      setForm({
-        name: providerData.name || "",
-        about: providerData.about || "",
-        phoneNumber: providerData.phoneNumber || "",
-        email: providerData.email || "",
-        type: providerData.type || "freelancer",
-        legalName: providerData.legalName || "",
-        registrationNumber: providerData.registrationNumber || "",
-        vatId: providerData.vatId || "",
-        legalAddress: providerData.legalAddress || "",
-        city: providerData.city || "",
-        country: providerData.country || "",
-        timezone: sharedTimezone,
-      });
+      setProvider({ ...providerData, timezone: sharedTimezone });
+
+      if (badgeResult.status === "fulfilled") {
+        setBadges(badgeResult.value?.data || []);
+        setBadgesError("");
+      } else {
+        setBadges([]);
+        setBadgesError(
+          errorText(
+            badgeResult.reason,
+            t("provider.profile.badgesLoadError"),
+            t,
+          ),
+        );
+      }
+
+      if (verificationResult.status === "fulfilled") {
+        setVerification(verificationResult.value?.data || []);
+        setVerificationError("");
+      } else {
+        setVerification([]);
+        setVerificationError(
+          errorText(
+            verificationResult.reason,
+            t("provider.profile.verificationLoadError"),
+            t,
+          ),
+        );
+      }
+
+      if (serviceResult.status === "fulfilled") {
+        const value = serviceResult.value || {};
+        const counts = value.counts;
+        const rows = Array.isArray(value.data) ? value.data : [];
+        const total =
+          counts?.all ?? value.total ?? (rows.length > 0 ? rows.length : null);
+        const live = counts
+          ? Number(counts.approved) || 0
+          : rows.filter(
+              (service) =>
+                service.status === "approved" && !service.isPaused,
+            ).length;
+        setServiceStats({
+          live,
+          total: total === null || total === undefined ? null : Number(total),
+        });
+        setServicesError("");
+      } else {
+        setServiceStats(null);
+        setServicesError(
+          errorText(
+            serviceResult.reason,
+            t("provider.profile.servicesLoadError"),
+            t,
+          ),
+        );
+      }
     } catch (err) {
       if (requestId !== loadRequestRef.current) return;
-      setError(errorText(err, t));
+      setError(errorText(err, t("provider.profile.loadError"), t));
     } finally {
       if (requestId === loadRequestRef.current) setLoading(false);
     }
@@ -173,129 +240,81 @@ export default function Profile() {
     load();
   }, [load]);
 
-  useEffect(() => {
-    if (!photoPreview) return undefined;
-    return () => URL.revokeObjectURL(photoPreview);
-  }, [photoPreview]);
-
-  const resetFormFromProvider = () => {
-    setForm({
-      name: provider?.name || "",
-      about: provider?.about || "",
-      phoneNumber: provider?.phoneNumber || "",
-      email: provider?.email || "",
-      type: provider?.type || "freelancer",
-      legalName: provider?.legalName || "",
-      registrationNumber: provider?.registrationNumber || "",
-      vatId: provider?.vatId || "",
-      legalAddress: provider?.legalAddress || "",
-      city: provider?.city || "",
-      country: provider?.country || "",
-      timezone: provider?.timezone || "",
-    });
-  };
-
-  const openEdit = () => {
-    resetFormFromProvider();
-    setPhotoFile(null);
-    setPhotoPreview("");
-    setPhotoError("");
-    setFormError("");
-    setEditOpen(true);
-  };
-
-  const closeEdit = () => {
-    setEditOpen(false);
-    resetFormFromProvider();
-    setPhotoFile(null);
-    setPhotoPreview("");
-    setPhotoError("");
-    setFormError("");
-  };
-
-  const handlePhotoChange = (event) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-
-    setPhotoError("");
-    if (!file.type.startsWith("image/")) {
-      setPhotoError(t("provider.profile.photoTypeError"));
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      setPhotoError(t("provider.profile.photoSizeError"));
-      return;
-    }
-
-    setPhotoFile(file);
-    setPhotoPreview(URL.createObjectURL(file));
-  };
-
-  const save = async () => {
-    if (!form.name.trim()) {
-      setFormError(t("provider.profile.nameRequired"));
-      return;
-    }
-    const email = String(form.email || "").trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setFormError(
-        t(
-          "provider.profile.businessEmailInvalid",
-          "Enter a valid business email address.",
-        ),
-      );
-      return;
-    }
-    const bio = String(form.about || "").trim();
-    if (bio && (bio.length < 10 || bio.length > 600)) {
-      setFormError(
-        t(
-          "provider.profile.bioLength",
-          "Bio must be between 10 and 600 characters.",
-        ),
-      );
-      return;
-    }
-    setSaving(true);
-    setFormError("");
-    try {
-      const payload = {
-        ...form,
-        email,
-        timezone: String(form.timezone || "").trim(),
-      };
-      const updated = await updateProviderProfile(payload, photoFile);
-      closeEdit();
-      if (updated?.image) {
-        setProfile((current) =>
-          current ? { ...current, image: updated.image } : current,
+  const categoryRows = useMemo(() => {
+    const seen = new Set();
+    return verification
+      .filter(
+        (request) =>
+          request.type === "category" && request.status === "approved",
+      )
+      .map((request) => {
+        const match = (categories || []).find(
+          (category) => category.id === request.relatedId,
         );
-      }
-      await load();
-      showSnack(t("provider.profile.updated"));
-    } catch (err) {
-      setFormError(errorText(err, t));
-    } finally {
-      setSaving(false);
+        const label =
+          request.categoryLabel ||
+          match?.label ||
+          match?.title ||
+          "";
+        return { ...request, label };
+      })
+      .filter((request) => {
+        if (!request.label) return false;
+        const key = String(request.label).toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+  }, [verification, categories]);
+
+  const closeEdit = () => setEditOpen(false);
+
+  const handleSaved = async (updated) => {
+    setEditOpen(false);
+    if (updated?.image) {
+      setProfile((current) =>
+        current ? { ...current, image: updated.image } : current,
+      );
+    }
+    await load();
+    showSnack(t("provider.profile.updated"));
+  };
+
+  const publicPath =
+    profile?.relatedId != null
+      ? `/service-provider/${profile.relatedId}`
+      : "";
+  const publicUrl = publicPath
+    ? `${window.location.origin}${publicPath}`
+    : "";
+
+  const copyPublicLink = async () => {
+    if (!publicUrl) {
+      showSnack(t("provider.profile.linkUnavailable"), "error");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(publicUrl);
+      showSnack(t("provider.profile.linkCopied"));
+    } catch {
+      showSnack(t("provider.profile.copyFailed"), "error");
     }
   };
 
   const share = async () => {
-    if (!profile?.relatedId) {
+    if (!publicUrl) {
       showSnack(t("provider.profile.linkUnavailable"), "error");
       return;
     }
-    const url = `${window.location.origin}/service-provider/${profile?.relatedId}`;
     try {
       if (navigator.share) {
         await navigator.share({
           title: provider?.name || t("provider.profile.yourBusiness"),
-          url,
+          url: publicUrl,
         });
         return;
       }
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(publicUrl);
       showSnack(t("provider.profile.linkCopied"));
     } catch (error) {
       if (error?.name === "AbortError") return;
@@ -303,25 +322,40 @@ export default function Profile() {
     }
   };
 
-  if (loading) return <Loading label={t("provider.profile.loading")} />;
+  if (loading && !provider) {
+    return <ProfileSkeleton t={t} />;
+  }
 
   if (!provider && error) {
     return (
-      <div className="ga-page-enter">
+      <div className="space-y-5">
         {snack}
         <PageHeader
           title={t("provider.profile.title")}
-          subtitle={t("provider.profile.subtitle")}
-          actions={
-            <Button variant="secondary" icon={RefreshCw} onClick={load}>
-              {t("provider.common.refresh")}
-            </Button>
-          }
+          description={t("provider.profile.subtitle")}
+        />
+        <ErrorState
+          title={t("provider.profile.loadErrorTitle", "Profile unavailable")}
+          message={error}
+          onRetry={load}
+        />
+      </div>
+    );
+  }
+
+  if (!provider) {
+    return (
+      <div className="space-y-5">
+        {snack}
+        <PageHeader
+          title={t("provider.profile.title")}
+          description={t("provider.profile.subtitle")}
         />
         <Card>
           <EmptyState
+            icon={Info}
             title={t("provider.profile.loadErrorTitle", "Profile unavailable")}
-            text={error}
+            description={t("provider.profile.noProviderBody")}
             action={
               <Button variant="secondary" icon={RefreshCw} onClick={load}>
                 {t("common.retry")}
@@ -333,63 +367,80 @@ export default function Profile() {
     );
   }
 
-  const initials = (provider?.name || "GA")
-    .split(" ")
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-  const photoSrc = photoPreview || provider?.image || "";
-
-  const activeServices = services.filter(
-    (service) => service.status === "approved" && !service.isPaused,
-  );
-
-  const categoryRows = verification
-    .filter(
-      (request) =>
-        request.type === "category" && request.status === "approved",
-    )
-    .map((request) => {
-      const match = (categories || []).find(
-        (category) => category.id === request.relatedId,
-      );
-      return {
-        ...request,
-        label:
-          match?.label ||
-          match?.title ||
-          t("provider.profile.unknownCategory", "Category"),
-      };
-    });
-
-  const locationLine = [provider?.city, provider?.country]
+  const initials = initialsOf(provider.name || "GA");
+  const canManageProfile = profile?.role === "service_provider_root";
+  const locationLine = [provider.city, provider.country]
     .filter(Boolean)
     .join(", ");
-  const canManageProfile = profile?.role === "service_provider_root";
+  const reviewCount = Number(provider.totalReviews) || 0;
+  const rating = Number(provider.rating) || 0;
+  const hasReviews = reviewCount > 0 || rating > 0;
+  const liveCount = serviceStats ? serviceStats.live : null;
+  const totalListings = serviceStats ? serviceStats.total : null;
+
+  const checklist = [
+    {
+      key: "photo",
+      done: Boolean(provider.image),
+      label: t("provider.profile.photo"),
+      action: "edit",
+    },
+    {
+      key: "bio",
+      done: Boolean(provider.about),
+      label: t("provider.profile.bioLabel"),
+      action: "edit",
+    },
+    {
+      key: "loginEmail",
+      done: Boolean(profile?.isVerified),
+      label: t("provider.profile.loginEmailVerified"),
+      to: "/dashboard/settings",
+      actionLabel: t("provider.profile.openSettings"),
+    },
+    {
+      key: "identity",
+      done: Boolean(provider.isVerified),
+      label: t("provider.profile.businessIdentityVerified"),
+      to: "/dashboard/verification",
+      actionLabel: t("provider.profile.openVerification"),
+    },
+    {
+      key: "liveService",
+      done: liveCount === null ? false : liveCount > 0,
+      label: t("provider.profile.oneLiveService"),
+      to: "/dashboard/services/new",
+      actionLabel: t("provider.profile.createService"),
+    },
+  ];
+  const completedCount = checklist.filter((item) => item.done).length;
+  const missingItems = checklist.filter((item) => !item.done);
+  const completionPct = Math.round(
+    (completedCount / checklist.length) * 100,
+  );
 
   return (
-    <div className="ga-page-enter">
+    <div className="ga-page-enter space-y-5">
       {snack}
       <PageHeader
         title={t("provider.profile.title")}
-        subtitle={t("provider.profile.subtitle")}
+        description={t("provider.profile.subtitle")}
         actions={
           <>
-            {profile?.relatedId && (
-              <Button
+            {publicPath && (
+              <LinkButton
+                to={publicPath}
                 variant="secondary"
                 icon={ExternalLink}
-                to={`/service-provider/${profile.relatedId}`}
               >
                 {t("provider.profile.viewPublic", "View public profile")}
-              </Button>
+              </LinkButton>
             )}
             <Button variant="secondary" icon={Share2} onClick={share}>
               {t("provider.profile.share")}
             </Button>
             {canManageProfile && (
-              <Button icon={Pencil} onClick={openEdit}>
+              <Button icon={Pencil} onClick={() => setEditOpen(true)}>
                 {t("provider.profile.edit")}
               </Button>
             )}
@@ -397,994 +448,496 @@ export default function Profile() {
         }
       />
 
-      <ErrorBox>{error}</ErrorBox>
-
-      <Card style={{ overflow: "hidden", marginBottom: "16px" }}>
-        <div
-          style={{
-            height: "128px",
-            background:
-              "linear-gradient(120deg, rgb(var(--ink-900) / 0.16), rgb(var(--ink-400) / 0.24))",
-          }}
-        />
-        <div style={{ padding: "0 20px 20px" }}>
-          <div className="flex flex-wrap items-end gap-4">
-            <div
-              aria-hidden="true"
-              style={{
-                width: "92px",
-                height: "92px",
-                borderRadius: "18px",
-                background: provider?.image
-                  ? `url(${provider.image}) center/cover`
-                  : C.blue,
-                color: "rgb(var(--paper))",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: "30px",
-                fontWeight: 700,
-                border: "4px solid rgb(var(--paper))",
-                marginTop: "-42px",
-                flexShrink: 0,
-              }}
-            >
-              {!provider?.image && initials}
-            </div>
-            <div className="min-w-0 flex-1 basis-[220px] pb-0.5">
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "8px",
-                  flexWrap: "wrap",
-                }}
-              >
-                <span
-                  style={{
-                    fontSize: "25px",
-                    fontWeight: 800,
-                    lineHeight: 1.2,
-                    color: C.text,
-                    overflowWrap: "anywhere",
-                  }}
-                >
-                  {provider?.name || t("provider.profile.yourBusiness")}
-                </span>
-                {provider?.isVerified && (
-                  <Badge tone="green">
-                    <BadgeCheck size={11} /> {t("home.verified")}
-                  </Badge>
-                )}
-                <Badge tone="blue">
-                  {provider?.type === "company"
-                    ? t("provider.profile.registeredCompany", "Company")
-                    : provider?.type === "school"
-                      ? t("provider.profile.school", "School")
-                      : t("provider.profile.freelancer", "Freelance")}
-                </Badge>
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  gap: "14px",
-                  flexWrap: "wrap",
-                  marginTop: "6px",
-                  fontSize: "12.5px",
-                  color: C.muted,
-                }}
-              >
-                {locationLine && (
-                  <span
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: "4px",
-                    }}
-                  >
-                    <MapPin size={13} aria-hidden="true" /> {locationLine}
-                  </span>
-                )}
-                {provider?.timezone && (
-                  <span
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: "4px",
-                    }}
-                  >
-                    <Globe2 size={13} aria-hidden="true" />{" "}
-                    {provider.timezone}
-                  </span>
-                )}
-                <span
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "4px",
-                  }}
-                >
-                  <Star
-                    size={13}
-                    color="rgb(var(--c-amber-600))"
-                    aria-hidden="true"
-                  />
-                  {provider?.rating
-                    ? Number(provider.rating).toFixed(1)
-                    : "—"}{" "}
-                  (
-                  {t("provider.profile.reviews", {
-                    count: provider?.totalReviews || 0,
-                  })}
-                  )
-                </span>
-              </div>
-            </div>
-            <div className="ml-auto flex w-full items-center gap-2 border-t border-paper-line pt-2 sm:w-auto sm:flex-col sm:items-end sm:gap-0 sm:border-t-0 sm:pt-0 sm:pb-0.5 sm:text-right">
-              <span
-                style={{
-                  fontSize: "18px",
-                  fontWeight: 700,
-                  lineHeight: 1.2,
-                  color: C.text,
-                }}
-              >
-                {activeServices.length}
-              </span>
-              <span style={{ fontSize: "10.5px", color: C.muted }}>
-                {t("provider.profile.liveServices")}
-              </span>
-            </div>
-          </div>
-        </div>
-      </Card>
-
-      <Tabs
-        items={[
-          { value: "general", label: t("provider.profile.tabGeneral") },
-          {
-            value: "services",
-            label: t("home.services"),
-            count: services.length,
-          },
-        ]}
-        value={tab}
-        onChange={setTab}
-      />
-
-      {tab === "general" ? (
-        <div
-          className="ga-grid-2"
-          style={{
-            display: "grid",
-            gridTemplateColumns: "1.4fr 1fr",
-            gap: "12px",
-          }}
+      <div className="-mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-ink-600">
+        <p className="flex items-start gap-2">
+          <Info size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
+          <span>{t("provider.profile.businessProfileNote")}</span>
+        </p>
+        <Link
+          to="/dashboard/settings"
+          className="inline-flex min-h-11 items-center gap-1 font-medium text-brand-800 underline underline-offset-4 hover:text-brand-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
         >
-          <div style={{ display: "grid", gap: "12px", alignContent: "start" }}>
-            <Card>
-              <CardHeader
-                title={t("provider.profile.aboutTitle")}
-                subtitle={t("provider.profile.aboutHint")}
-              />
-              <div
-                style={{
-                  padding: "14px 16px",
-                  display: "grid",
-                  gap: "12px",
-                  fontSize: "12.5px",
-                }}
-              >
-                <div>
-                  <div
-                    style={{
-                      fontSize: "10px",
-                      fontWeight: 700,
-                      color: C.muted,
-                      textTransform: "uppercase",
-                      letterSpacing: "0.06em",
-                      marginBottom: "3px",
-                    }}
-                  >
-                    {t("provider.profile.bio")}
-                  </div>
-                  <div style={{ lineHeight: 1.6, color: C.text }}>
-                    {provider?.about || t("provider.profile.bioPlaceholder")}
-                  </div>
-                </div>
-                <div
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
-                    gap: "10px",
-                  }}
-                >
-                  <InfoRow
-                    label={t("provider.profile.providerType")}
-                    value={
-                      provider?.type === "company"
-                        ? t("provider.profile.registeredCompany", "Company")
-                        : provider?.type === "school"
-                          ? t("provider.profile.school", "School")
-                          : t("provider.profile.freelancer", "Freelance")
-                    }
-                  />
-                  <InfoRow
-                    label={t("home.verification")}
-                    value={
-                      provider?.isVerified
-                        ? t("home.verified")
-                        : t("provider.profile.notVerified")
-                    }
-                  />
-                  {provider?.city && (
-                    <InfoRow
-                      label={t("provider.profile.city", "City")}
-                      value={provider.city}
-                    />
-                  )}
-                  {provider?.country && (
-                    <InfoRow
-                      label={t("provider.profile.country", "Country")}
-                      value={provider.country}
-                    />
-                  )}
-                  {provider?.timezone && (
-                    <InfoRow
-                      label={t("provider.profile.timezone", "Timezone")}
-                      value={provider.timezone}
-                    />
-                  )}
-                </div>
-              </div>
-            </Card>
+          {t("provider.profile.accountSecurityLink")}
+          <ArrowRight size={14} aria-hidden="true" />
+        </Link>
+      </div>
 
-            <Card>
-              <CardHeader
-                title={t(
-                  "provider.profile.privateDetails",
-                  "Private business details — not shown publicly",
-                )}
-              />
-              <div
-                style={{
-                  padding: "14px 16px",
-                  display: "grid",
-                  gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
-                  gap: "10px",
-                  fontSize: "12.5px",
-                }}
-              >
-                <InfoRow
-                  label={t("provider.profile.businessEmail", "Business email")}
-                  value={provider?.email || "—"}
-                />
-                <InfoRow
-                  label={t("provider.profile.phone")}
-                  value={
-                    provider?.phoneNumber || t("provider.common.notProvided")
-                  }
-                />
-                {provider?.legalName && (
-                  <InfoRow
-                    label={t(
-                      "provider.profile.legalName",
-                      "Registered legal name",
-                    )}
-                    value={provider.legalName}
-                  />
-                )}
-                {provider?.registrationNumber && (
-                  <InfoRow
-                    label={t(
-                      "provider.profile.registrationNumber",
-                      "Registration number",
-                    )}
-                    value={provider.registrationNumber}
-                  />
-                )}
-                {provider?.vatId && (
-                  <InfoRow
-                    label={t("provider.profile.vatId", "VAT ID")}
-                    value={provider.vatId}
-                  />
-                )}
-                {provider?.legalAddress && (
-                  <InfoRow
-                    label={t(
-                      "provider.profile.legalAddress",
-                      "Registered address",
-                    )}
-                    value={provider.legalAddress}
-                  />
-                )}
-              </div>
-            </Card>
-          </div>
-
-          <div style={{ display: "grid", gap: "12px" }}>
-            <Card>
-              <CardHeader title={t("provider.profile.completeness")} />
-              <div
-                style={{ padding: "13px 16px", display: "grid", gap: "9px" }}
-              >
-                <ProgressRow
-                  label={t("provider.profile.photo")}
-                  done={Boolean(provider?.image)}
-                />
-                <ProgressRow
-                  label={t("provider.profile.bioLabel")}
-                  done={Boolean(provider?.about)}
-                />
-                <ProgressRow
-                  label={t("provider.profile.emailVerified")}
-                  done={Boolean(profile?.isVerified)}
-                />
-                <ProgressRow
-                  label={t("provider.profile.identityVerified")}
-                  done={Boolean(provider?.isVerified)}
-                />
-                <ProgressRow
-                  label={t("provider.profile.oneLiveService")}
-                  done={activeServices.length > 0}
-                />
-              </div>
-            </Card>
-            <Card>
-              <CardHeader
-                title={t("provider.profile.badgesTitle", "Badges")}
-                subtitle={t(
-                  "provider.profile.badgesHint",
-                  "Qualification badges stay active while the credential is valid; performance badges are re-evaluated regularly.",
-                )}
-              />
-              <div
-                style={{
-                  padding: "13px 16px",
-                  display: "grid",
-                  gap: "10px",
-                }}
-              >
-                {badges.length === 0 ? (
-                  <div style={{ fontSize: "12px", color: C.muted, lineHeight: 1.5 }}>
-                    {t(
-                      "provider.dashboard.noBadges",
-                      "No badges yet — complete verification to earn qualification badges",
-                    )}
-                  </div>
-                ) : (
-                  badges.map((rawBadge) => {
-                    const badge = localizeProviderBadge(rawBadge, t);
-                    return (
-                    <div
-                      key={badge.id || badge.key || badge.name}
-                      style={{
-                        display: "flex",
-                        gap: "9px",
-                        alignItems: "flex-start",
-                      }}
-                    >
-                      <span
-                        aria-hidden="true"
-                        style={{
-                          width: "28px",
-                          height: "28px",
-                          borderRadius: "8px",
-                          background: C.soft,
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          fontSize: "14px",
-                          flexShrink: 0,
-                        }}
-                      >
-                        {badge.icon || "🏅"}
-                      </span>
-                      <div style={{ minWidth: 0 }}>
-                        <div
-                          style={{
-                            display: "flex",
-                            gap: "6px",
-                            alignItems: "center",
-                            flexWrap: "wrap",
-                          }}
-                        >
-                          <span style={{ fontSize: "12.5px", fontWeight: 600 }}>
-                            {badge.name || badge.key}
-                          </span>
-                          <Badge
-                            tone={
-                              badge.kind === "performance" ? "warn" : "green"
-                            }
-                          >
-                            {badge.kind === "performance"
-                              ? t(
-                                  "provider.profile.performanceBadge",
-                                  "Performance",
-                                )
-                              : t(
-                                  "provider.profile.qualificationBadge",
-                                  "Qualification",
-                                )}
-                          </Badge>
-                        </div>
-                        {badge.description && (
-                          <div
-                            style={{
-                              fontSize: "11px",
-                              color: C.muted,
-                              lineHeight: 1.5,
-                              marginTop: "2px",
-                            }}
-                          >
-                            {badge.description}
-                          </div>
-                        )}
-                        <div
-                          style={{
-                            fontSize: "10.5px",
-                            color: C.muted,
-                            marginTop: "3px",
-                          }}
-                        >
-                          {badge.awardedAt &&
-                            t(
-                              "provider.profile.badgeAwarded",
-                              "Awarded {date}",
-                              { date: formatDate(badge.awardedAt) },
-                            )}
-                          {badge.awardedAt && badge.expiresAt ? " · " : ""}
-                          {badge.expiresAt &&
-                            t("provider.profile.badgeExpires", "Expires {date}", {
-                              date: formatDate(badge.expiresAt),
-                            })}
-                        </div>
-                      </div>
-                    </div>
-                    );
-                  })
-                )}
-              </div>
-            </Card>
-
-            <Card>
-              <CardHeader
-                title={t(
-                  "provider.profile.categoriesTitle",
-                  "Verification categories",
-                )}
-                subtitle={t(
-                  "provider.profile.categoriesHint",
-                  "Approved categories you are verified for. Your primary category is shown first.",
-                )}
-              />
-              <div
-                style={{
-                  padding: "13px 16px",
-                  display: "grid",
-                  gap: "8px",
-                }}
-              >
-                {categoryRows.length === 0 ? (
-                  <div style={{ fontSize: "12px", color: C.muted }}>
-                    {t(
-                      "provider.profile.noCategories",
-                      "No approved categories yet.",
-                    )}{" "}
-                    <Link
-                      to="/dashboard/verification"
-                      style={{ color: C.blue }}
-                    >
-                      {t(
-                        "provider.profile.startVerification",
-                        "Start verification",
-                      )}{" "}
-                      →
-                    </Link>
-                  </div>
-                ) : (
-                  categoryRows.map((request) => (
-                    <div
-                      key={request.id}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        gap: "8px",
-                        flexWrap: "wrap",
-                        fontSize: "12.5px",
-                      }}
-                    >
-                      <span style={{ fontWeight: 600 }}>{request.label}</span>
-                    </div>
-                  ))
-                )}
-              </div>
-            </Card>
-
-            <Card>
-              <CardHeader title={t("provider.profile.trustTitle")} />
-              <div
-                style={{
-                  padding: "13px 16px",
-                  display: "grid",
-                  gap: "8px",
-                  fontSize: "12px",
-                  color: C.muted,
-                }}
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    gap: "7px",
-                    alignItems: "flex-start",
-                  }}
-                >
-                  <ShieldCheck
-                    size={14}
-                    color={C.green}
-                    style={{ marginTop: "1px" }}
-                  />
-                  {t("provider.profile.trustEscrow")}
-                </div>
-                <div
-                  style={{
-                    display: "flex",
-                    gap: "7px",
-                    alignItems: "flex-start",
-                  }}
-                >
-                  <MapPin
-                    size={14}
-                    color={C.blue}
-                    style={{ marginTop: "1px" }}
-                  />
-                  {t("provider.profile.trustContact")}
-                </div>
-              </div>
-            </Card>
-          </div>
+      {!canManageProfile && (
+        <div
+          role="status"
+          className="flex items-start gap-2.5 rounded-xl border border-paper-line bg-paper-subtle px-4 py-3 text-[13px] leading-5 text-ink-700"
+        >
+          <Info size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+          <p>{t("provider.profile.readOnlyRep")}</p>
         </div>
-      ) : (
-        <Card>
-          <CardHeader
-            title={t("provider.profile.servicesTitle")}
-            subtitle={t("provider.profile.servicesHint")}
-          />
-          {services.length === 0 ? (
-            <div
-              style={{
-                padding: "28px",
-                textAlign: "center",
-                fontSize: "12.5px",
-                color: C.muted,
-              }}
-            >
-              {t("provider.profile.noServices")}{" "}
-              <Link
-                to="/dashboard/services/new"
-                style={{ color: C.blue }}
-              >
-                {t("provider.profile.createFirst")} →
-              </Link>
-            </div>
-          ) : (
-            <div>
-              {services.map((service) => (
-                <div
-                  key={service.id}
-                  className="ga-row"
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "10px",
-                    padding: "11px 16px",
-                    borderBottom: `1px solid rgb(var(--ink-900) / 0.06)`,
-                  }}
-                >
-                  <div
-                    style={{
-                      width: "30px",
-                      height: "30px",
-                      borderRadius: "8px",
-                      background: C.soft,
-                      color: C.blue,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      flexShrink: 0,
-                    }}
-                  >
-                    <Briefcase size={14} />
-                  </div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: "12.5px", fontWeight: 600 }}>
-                      {service.title}
-                    </div>
-                    <div style={{ fontSize: "10.5px", color: C.muted }}>
-                      {service.type === "timeline"
-                        ? t("provider.type.course")
-                        : t("provider.type.oneTimeShort")}{" "}
-                      · {t(serviceStatusKey(service.status))}
-                    </div>
-                  </div>
-                  <Badge
-                    tone={
-                      service.status === "approved"
-                        ? "green"
-                        : service.status === "pending"
-                          ? "warn"
-                          : "gray"
-                    }
-                  >
-                    {t(serviceStatusKey(service.status))}
-                  </Badge>
-                  <Button to={`/dashboard/services/${service.id}`}
-                      variant="ghost"
-                      icon={ExternalLink}
-                      style={{ padding: "5px 8px", fontSize: "11px" }}
-                    >
-                      {t("provider.common.view")}
-                    </Button>
-                </div>
-              ))}
-            </div>
-          )}
-        </Card>
       )}
 
-      <Modal
-        open={editOpen}
-        onClose={closeEdit}
-        preventClose={saving}
-        title={t("provider.profile.edit")}
-        subtitle={t("provider.profile.editHint")}
-        width={520}
+      {error && <InlineNotice tone="error">{error}</InlineNotice>}
+      {servicesError && (
+        <InlineNotice tone="error">{servicesError}</InlineNotice>
+      )}
+
+      <ProfileIdentityCard
+        nameTag="p"
+        className="ga-card !rounded-2xl !bg-white"
+        avatar={
+          <span className="flex h-[72px] w-[72px] shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-solid text-xl font-semibold text-white">
+            {provider.image ? (
+              <img
+                src={provider.image}
+                alt={provider.name || t("provider.profile.yourBusiness")}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <span aria-hidden="true">{initials}</span>
+            )}
+          </span>
+        }
+        name={provider.name || t("provider.profile.yourBusiness")}
+        meta={
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-ink-600">
+            {locationLine && (
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin size={14} className="shrink-0" aria-hidden="true" />
+                {locationLine}
+              </span>
+            )}
+            {provider.timezone && (
+              <span className="inline-flex items-center gap-1.5">
+                <Globe2 size={14} className="shrink-0" aria-hidden="true" />
+                {provider.timezone}
+              </span>
+            )}
+            <span className="inline-flex items-center gap-1.5">
+              <Star
+                size={14}
+                className="shrink-0 text-amber-600"
+                aria-hidden="true"
+              />
+              {hasReviews
+                ? `${rating.toFixed(1)} (${t("provider.profile.reviews", {
+                    count: reviewCount,
+                  })})`
+                : t("provider.profile.noReviews")}
+            </span>
+            <Link
+              to="/dashboard/services"
+              className="inline-flex min-h-11 items-center gap-1.5 font-medium text-brand-800 hover:text-brand-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+            >
+              <span>{t("provider.profile.liveServices")}</span>
+              <span className="font-semibold text-ink-950">
+                {liveCount === null ? "—" : liveCount}
+              </span>
+              {totalListings !== null && (
+                <span className="text-xs font-normal text-ink-500">
+                  {t("provider.profile.ofTotalListings", null, {
+                    total: totalListings,
+                  })}
+                </span>
+              )}
+            </Link>
+          </div>
+        }
+        badges={
+          <>
+            <Link
+              to="/dashboard/verification"
+              className={cx(
+                "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 font-mono text-[11px] uppercase tracking-[0.05em] transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900",
+                provider.isVerified
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-800 hover:border-emerald-300"
+                  : "border-amber-200 bg-amber-50 text-amber-800 hover:border-amber-300",
+              )}
+            >
+              {provider.isVerified ? (
+                <BadgeCheck size={14} aria-hidden="true" />
+              ) : (
+                <ShieldCheck size={14} aria-hidden="true" />
+              )}
+              {provider.isVerified
+                ? t("home.verified")
+                : t("provider.profile.completeVerification")}
+            </Link>
+            <Badge tone="slate">{providerTypeLabel(provider.type, t)}</Badge>
+            <Badge tone="slate">
+              {canManageProfile
+                ? t("provider.profile.ownerChip")
+                : t("provider.profile.repChip")}
+            </Badge>
+          </>
+        }
       >
-        <ErrorBox>{formError}</ErrorBox>
-        <div style={{ display: "grid", gap: "11px" }}>
-          <div
-            style={{
-              display: "flex",
-              gap: "12px",
-              alignItems: "center",
-              padding: "12px",
-              border: `1px solid ${C.border}`,
-              borderRadius: "12px",
-              background: C.soft,
-            }}
-          >
-            <div
-              aria-hidden="true"
-              style={{
-                width: "64px",
-                height: "64px",
-                borderRadius: "14px",
-                background: photoSrc
-                  ? `url(${photoSrc}) center/cover`
-                  : C.blue,
-                color: "rgb(var(--paper))",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: "20px",
-                fontWeight: 700,
-                flexShrink: 0,
-              }}
-            >
-              {!photoSrc && initials}
-            </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: "12.5px", fontWeight: 600 }}>
-                {t("provider.profile.photoLabel")}
-              </div>
-              <p
-                id="provider-photo-hint"
-                style={{
-                  fontSize: "11px",
-                  color: C.muted,
-                  margin: "2px 0 0",
-                  lineHeight: 1.5,
-                }}
-              >
-                {t("provider.profile.photoHint")}
+        {publicPath && (
+          <div className="mt-4 flex flex-col gap-2 rounded-xl border border-paper-line bg-paper-subtle px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium text-ink-500">
+                {t("provider.profile.publicUrlLabel")}
               </p>
-              <input
-                ref={photoInputRef}
-                id="provider-profile-photo"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                className="peer sr-only"
-                onChange={handlePhotoChange}
-                aria-describedby={
-                  photoError ? "provider-photo-error" : "provider-photo-hint"
-                }
-              />
-              <label
-                htmlFor="provider-profile-photo"
-                className="mt-2 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-ink-300 bg-white px-3 py-1.5 text-xs font-semibold text-ink-700 transition hover:border-ink-500 hover:text-ink-900 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink-900"
-              >
-                <Camera size={13} aria-hidden="true" />
-                {photoFile
-                  ? t("provider.profile.changePhoto")
-                  : t("provider.profile.uploadPhoto")}
-              </label>
-              {photoError && (
-                <p
-                  id="provider-photo-error"
-                  role="alert"
-                  style={{
-                    fontSize: "11px",
-                    color: "rgb(var(--c-rose-700))",
-                    margin: "4px 0 0",
-                  }}
-                >
-                  {photoError}
+              <p className="mt-0.5 break-all font-mono text-[11.5px] text-ink-700">
+                {publicPath}
+              </p>
+            </div>
+            <Button
+              variant="ghost"
+              icon={Copy}
+              onClick={copyPublicLink}
+              aria-label={t("provider.profile.copyPublicLink")}
+              className="shrink-0 self-start sm:self-center"
+            >
+              {t("provider.profile.copyLink")}
+            </Button>
+          </div>
+        )}
+      </ProfileIdentityCard>
+
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] xl:items-start">
+        <div className="min-w-0 space-y-4">
+          <ProfileSection
+            title={t("provider.profile.aboutTitle")}
+            description={t("provider.profile.aboutHint")}
+            className="ga-card !rounded-2xl !bg-white"
+          >
+            <div className="p-5 sm:p-6">
+              {provider.about ? (
+                <p className="whitespace-pre-line text-[14px] leading-6 text-ink-700">
+                  {provider.about}
                 </p>
+              ) : (
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="max-w-xl text-sm leading-6 text-ink-500">
+                    {t("provider.profile.bioPlaceholder")}
+                  </p>
+                  {canManageProfile && (
+                    <Button
+                      variant="secondary"
+                      icon={Pencil}
+                      onClick={() => setEditOpen(true)}
+                    >
+                      {t("provider.profile.addBio")}
+                    </Button>
+                  )}
+                </div>
               )}
             </div>
-          </div>
-          <Field label={t("provider.profile.displayName")} required>
-            <Input
-              value={form.name}
-              onChange={(event) =>
-                setForm({ ...form, name: event.target.value })
-              }
-              maxLength={200}
-            />
-          </Field>
-          <Field
-            label={t("provider.profile.bioLabel")}
-            hint={t("provider.profile.bioHint")}
+          </ProfileSection>
+
+          <ProfileSection
+            title={t("provider.profile.privateDetails")}
+            className="ga-card !rounded-2xl !bg-white"
           >
-            <Textarea
-              value={form.about}
-              onChange={(event) =>
-                setForm({ ...form, about: event.target.value })
-              }
-              maxLength={600}
-              rows={4}
-            />
-          </Field>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: "10px",
-            }}
-          >
-            <Field
-              label={t("provider.profile.businessEmail", "Business email")}
-              required
-              hint={t(
-                "provider.profile.businessEmailHint",
-                "Shown on your public profile and used for business contact. This is separate from the email you sign in with.",
-              )}
-            >
-              <Input
-                type="email"
-                value={form.email}
-                required
-                onChange={(event) =>
-                  setForm({ ...form, email: event.target.value })
-                }
+            <ProfileFieldList>
+              <ProfileField
+                label={t("provider.profile.businessEmail", "Business email")}
+                value={provider.email}
+                fallback={t("provider.common.notProvided")}
               />
-            </Field>
-            <Field label={t("provider.profile.phone")}>
-              <Input
-                value={form.phoneNumber}
-                onChange={(event) =>
-                  setForm({ ...form, phoneNumber: event.target.value })
-                }
+              <ProfileField
+                label={t("provider.profile.phone")}
+                value={provider.phoneNumber}
+                fallback={t("provider.common.notProvided")}
               />
-            </Field>
-          </div>
-          <div
-            style={{
-              borderTop: `1px solid ${C.border}`,
-              paddingTop: "11px",
-              display: "grid",
-              gap: "10px",
-            }}
-          >
-            <div
-              style={{
-                fontSize: "10px",
-                fontWeight: 700,
-                color: C.muted,
-                textTransform: "uppercase",
-                letterSpacing: "0.06em",
-              }}
-            >
-              {t("provider.profile.legalEntity", "Legal entity & location")}
-            </div>
-            <Field
-              label={t("provider.profile.providerType", "Provider type")}
-            >
-              <Select
-                value={form.type}
-                onChange={(event) =>
-                  setForm({ ...form, type: event.target.value })
-                }
-              >
-                <option value="freelancer">
-                  {t("provider.profile.freelancer", "Freelance")}
-                </option>
-                <option value="company">
-                  {t("provider.profile.registeredCompany", "Company")}
-                </option>
-                <option value="school">
-                  {t("provider.profile.school", "School")}
-                </option>
-              </Select>
-            </Field>
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
-                gap: "10px",
-              }}
-            >
-              <Field
+              <ProfileField
                 label={t(
                   "provider.profile.legalName",
                   "Registered legal name",
                 )}
-              >
-                <Input
-                  value={form.legalName}
-                  maxLength={200}
-                  onChange={(event) =>
-                    setForm({ ...form, legalName: event.target.value })
-                  }
-                />
-              </Field>
-              <Field
+                value={provider.legalName}
+                fallback={t("provider.common.notProvided")}
+              />
+              <ProfileField
                 label={t(
                   "provider.profile.registrationNumber",
                   "Registration number",
                 )}
-              >
-                <Input
-                  value={form.registrationNumber}
-                  maxLength={80}
-                  onChange={(event) =>
-                    setForm({ ...form, registrationNumber: event.target.value })
-                  }
-                />
-              </Field>
-              <Field label={t("provider.profile.vatId", "VAT ID")}>
-                <Input
-                  value={form.vatId}
-                  maxLength={40}
-                  onChange={(event) =>
-                    setForm({ ...form, vatId: event.target.value })
-                  }
-                />
-              </Field>
-              <Field label={t("provider.profile.city", "City")}>
-                <Input
-                  value={form.city}
-                  maxLength={120}
-                  onChange={(event) =>
-                    setForm({ ...form, city: event.target.value })
-                  }
-                />
-              </Field>
-              <Field label={t("provider.profile.country", "Country")}>
-                <Input
-                  value={form.country}
-                  maxLength={80}
-                  onChange={(event) =>
-                    setForm({ ...form, country: event.target.value })
-                  }
-                />
-              </Field>
-              <Field
-                label={t("provider.profile.timezone", "Timezone")}
-                hint={t(
-                  "provider.profile.timezoneSharedHint",
-                  "IANA name, e.g. Europe/Berlin. This is the same timezone saved in Settings.",
-                )}
-              >
-                <Input
-                  value={form.timezone}
-                  maxLength={64}
-                  placeholder="Europe/Berlin"
-                  onChange={(event) =>
-                    setForm({ ...form, timezone: event.target.value })
-                  }
-                />
-              </Field>
-            </div>
-            <Field
-              label={t("provider.profile.legalAddress", "Registered address")}
-            >
-              <Input
-                value={form.legalAddress}
-                maxLength={255}
-                onChange={(event) =>
-                  setForm({ ...form, legalAddress: event.target.value })
-                }
+                value={provider.registrationNumber}
+                fallback={t("provider.common.notProvided")}
               />
-            </Field>
-          </div>
+              <ProfileField
+                label={t("provider.profile.vatId", "VAT ID")}
+                value={provider.vatId}
+                fallback={t("provider.common.notProvided")}
+              />
+              <ProfileField
+                label={t(
+                  "provider.profile.legalAddress",
+                  "Registered address",
+                )}
+                value={provider.legalAddress}
+                fallback={t("provider.common.notProvided")}
+                className="sm:col-span-2"
+              />
+            </ProfileFieldList>
+          </ProfileSection>
         </div>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "flex-end",
-            gap: "8px",
-            marginTop: "16px",
-          }}
-        >
-          <Button variant="secondary" onClick={closeEdit}>
-            {t("common.cancel")}
-          </Button>
-          <Button loading={saving} onClick={save}>
-            {t("common.save")}
-          </Button>
+
+        <div className="min-w-0 space-y-4">
+          <ProfileSection
+            title={t("provider.profile.verificationBadgesTitle")}
+            className="ga-card !rounded-2xl !bg-white"
+          >
+            <div className="divide-y divide-paper-line">
+              <div className="space-y-3 p-5 sm:p-6">
+                <div className="flex items-start gap-3">
+                  <span
+                    className={cx(
+                      "flex h-10 w-10 shrink-0 items-center justify-center rounded-full border",
+                      provider.isVerified
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                        : "border-amber-200 bg-amber-50 text-amber-700",
+                    )}
+                  >
+                    <ShieldCheck size={19} aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-ink-950">
+                      {provider.isVerified
+                        ? t("provider.profile.identityVerified")
+                        : t("provider.profile.notVerified")}
+                    </p>
+                    <p className="mt-1 text-[13px] leading-5 text-ink-500">
+                      {provider.isVerified
+                        ? t("provider.profile.identityVerifiedHint")
+                        : t("provider.profile.identityNotVerifiedHint")}
+                    </p>
+                  </div>
+                </div>
+                <Link
+                  to="/dashboard/verification"
+                  className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-brand-800 hover:text-brand-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                >
+                  {t("provider.profile.openVerificationCentre")}
+                  <ArrowRight size={14} aria-hidden="true" />
+                </Link>
+              </div>
+
+              <div className="space-y-3 p-5 sm:p-6">
+                <h3 className="text-[13px] font-semibold text-ink-950">
+                  {t("provider.profile.categoriesTitle")}
+                </h3>
+                {verificationError ? (
+                  <div className="space-y-2">
+                    <p className="text-[13px] leading-5 text-rose-700">
+                      {verificationError}
+                    </p>
+                    <Button
+                      variant="secondary"
+                      icon={RefreshCw}
+                      onClick={load}
+                    >
+                      {t("common.retry")}
+                    </Button>
+                  </div>
+                ) : categoryRows.length === 0 ? (
+                  <div className="space-y-2">
+                    <p className="text-[13px] leading-5 text-ink-500">
+                      {t("provider.profile.noCategories")}
+                    </p>
+                    <Link
+                      to="/dashboard/verification"
+                      className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-brand-800 hover:text-brand-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                    >
+                      {t("provider.profile.startVerification")}
+                      <ArrowRight size={14} aria-hidden="true" />
+                    </Link>
+                  </div>
+                ) : (
+                  <ul className="flex flex-wrap gap-2">
+                    {categoryRows.map((request) => (
+                      <li key={request.id || request.relatedId}>
+                        <Badge tone="slate">{request.label}</Badge>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <div className="space-y-3 p-5 sm:p-6">
+                <h3 className="text-[13px] font-semibold text-ink-950">
+                  {t("provider.profile.badgesTitle", "Badges")}
+                </h3>
+                {badgesError ? (
+                  <div className="space-y-2">
+                    <p className="text-[13px] leading-5 text-rose-700">
+                      {badgesError}
+                    </p>
+                    <Button
+                      variant="secondary"
+                      icon={RefreshCw}
+                      onClick={load}
+                    >
+                      {t("common.retry")}
+                    </Button>
+                  </div>
+                ) : badges.length === 0 ? (
+                  <div className="space-y-2">
+                    <p className="text-[13px] leading-5 text-ink-500">
+                      {t("provider.profile.noBadgesCta")}
+                    </p>
+                    <Link
+                      to="/dashboard/verification"
+                      className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-brand-800 hover:text-brand-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                    >
+                      {t("provider.profile.startVerification")}
+                      <ArrowRight size={14} aria-hidden="true" />
+                    </Link>
+                  </div>
+                ) : (
+                  <ul className="space-y-4">
+                    {badges.map((rawBadge) => {
+                      const badge = localizeProviderBadge(rawBadge, t);
+                      const Icon = badgeIcon(badge);
+                      return (
+                        <li
+                          key={badge.id || badge.key || badge.name}
+                          className="flex items-start gap-3"
+                        >
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-paper-line bg-paper-subtle text-brand-800">
+                            <Icon size={18} aria-hidden="true" />
+                          </span>
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-[13px] font-semibold text-ink-950">
+                                {badge.name || badge.key}
+                              </span>
+                              <Badge
+                                tone={
+                                  badge.kind === "performance"
+                                    ? "amber"
+                                    : "green"
+                                }
+                              >
+                                {badge.kind === "performance"
+                                  ? t("provider.profile.performanceBadge")
+                                  : t("provider.profile.qualificationBadge")}
+                              </Badge>
+                            </div>
+                            {badge.description && (
+                              <p className="mt-1 text-[12.5px] leading-5 text-ink-500">
+                                {badge.description}
+                              </p>
+                            )}
+                            {(badge.awardedAt || badge.expiresAt) && (
+                              <p className="mt-1 text-[11px] text-ink-500">
+                                {badge.awardedAt &&
+                                  t(
+                                    "provider.profile.badgeAwarded",
+                                    "Awarded {date}",
+                                    { date: formatDate(badge.awardedAt) },
+                                  )}
+                                {badge.awardedAt && badge.expiresAt ? " · " : ""}
+                                {badge.expiresAt &&
+                                  t(
+                                    "provider.profile.badgeExpires",
+                                    "Expires {date}",
+                                    { date: formatDate(badge.expiresAt) },
+                                  )}
+                              </p>
+                            )}
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+                <p className="text-[12px] leading-5 text-ink-500">
+                  {t("provider.profile.badgesHintShort")}
+                </p>
+              </div>
+            </div>
+          </ProfileSection>
+
+          {canManageProfile &&
+            (completedCount === checklist.length ? (
+              <ProfileSection
+                title={t("provider.profile.setupTitle")}
+                className="ga-card !rounded-2xl !bg-white"
+              >
+                <div className="flex items-start gap-3 p-5 sm:p-6">
+                  <CheckCircle2
+                    size={18}
+                    className="mt-0.5 shrink-0 text-emerald-600"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <p className="text-sm font-medium text-ink-950">
+                      {t("provider.profile.setupComplete")}
+                    </p>
+                    <p className="mt-1 text-[13px] leading-5 text-ink-500">
+                      {t("provider.profile.setupCompleteHint")}
+                    </p>
+                  </div>
+                </div>
+              </ProfileSection>
+            ) : (
+              <ProfileSection
+                title={t("provider.profile.setupTitle")}
+                description={t("provider.profile.setupCount", null, {
+                  done: completedCount,
+                  total: checklist.length,
+                })}
+                className="ga-card !rounded-2xl !bg-white"
+              >
+                <div className="space-y-4 p-5 sm:p-6">
+                  <div
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={checklist.length}
+                    aria-valuenow={completedCount}
+                    aria-label={t("provider.profile.setupProgress")}
+                    className="h-1.5 w-full overflow-hidden rounded-full bg-paper-subtle"
+                  >
+                    <div
+                      className="h-full rounded-full bg-solid transition-[width]"
+                      style={{ width: `${completionPct}%` }}
+                    />
+                  </div>
+                  <ul className="space-y-2">
+                    {missingItems.map((item) => (
+                      <li
+                        key={item.key}
+                        className="flex flex-wrap items-center justify-between gap-2 text-[13px]"
+                      >
+                        <span className="flex min-w-0 items-center gap-2 text-ink-700">
+                          <Circle
+                            size={14}
+                            className="shrink-0 text-ink-400"
+                            aria-hidden="true"
+                          />
+                          <span>{item.label}</span>
+                        </span>
+                        {item.action === "edit" ? (
+                          <Button
+                            variant="ghost"
+                            icon={Pencil}
+                            onClick={() => setEditOpen(true)}
+                            className="px-2 text-[12.5px]"
+                          >
+                            {t("provider.common.edit")}
+                          </Button>
+                        ) : item.to ? (
+                          <Link
+                            to={item.to}
+                            className="inline-flex min-h-11 items-center gap-1.5 px-2 text-[12.5px] font-medium text-brand-800 hover:text-brand-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                          >
+                            {item.actionLabel}
+                            <ArrowRight size={13} aria-hidden="true" />
+                          </Link>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </ProfileSection>
+            ))}
         </div>
-      </Modal>
-    </div>
-  );
-}
-
-function InfoRow({ label, value }) {
-  return (
-    <div>
-      <div
-        style={{
-          fontSize: "10px",
-          fontWeight: 700,
-          color: C.muted,
-          textTransform: "uppercase",
-          letterSpacing: "0.06em",
-        }}
-      >
-        {label}
       </div>
-      <div
-        style={{
-          fontSize: "12.5px",
-          marginTop: "2px",
-          wordBreak: "break-word",
-        }}
-      >
-        {value || "—"}
-      </div>
-    </div>
-  );
-}
 
-function ProgressRow({ label, done }) {
-  return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: "8px",
-        fontSize: "12px",
-      }}
-    >
-      <span
-        style={{
-          width: "16px",
-          height: "16px",
-          borderRadius: "50%",
-          background: done ? "rgb(var(--c-emerald-600) / 0.12)" : "rgb(var(--ink-400) / 0.12)",
-          color: done ? C.green : C.muted,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          fontSize: "9px",
-          fontWeight: 700,
-          flexShrink: 0,
-        }}
-      >
-        {done ? "✓" : "—"}
-      </span>
-      <span style={{ color: done ? C.text : C.muted }}>{label}</span>
+      <ProviderEditModal
+        open={editOpen}
+        provider={provider}
+        onClose={closeEdit}
+        onSaved={handleSaved}
+      />
     </div>
   );
 }

@@ -712,8 +712,7 @@ const messages = {
 
   // Profile
   "provider.profile.title": "ملفي الشخصي",
-  "provider.profile.subtitle":
-    "أدر ملفك العام وبياناتك التجارية الخاصة. يرى العملاء اسمك ونبذتك وشاراتك وخدماتك.",
+  "provider.profile.subtitle": "ملف نشاطك التجاري العام والتفاصيل الخاصة التي تستخدمها Germany Assist للفواتير والمدفوعات. الحساب وكلمة المرور والإشعارات في الإعدادات.",
   "provider.profile.viewPublic": "عرض الملف العام",
   "provider.profile.privateDetails":
     "بيانات تجارية خاصة — لا تظهر للعامة",
@@ -758,7 +757,7 @@ const messages = {
   "provider.profile.servicesHint": "الخدمات العامة في ملفك",
   "provider.profile.noServices": "لا توجد خدمات بعد.",
   "provider.profile.createFirst": "أنشئ خدمتك الأولى",
-  "provider.profile.editHint": "التغييرات مرئية للعملاء فورًا.",
+  "provider.profile.editHint": "تظهر التغييرات العامة للعملاء فورًا؛ وتبقى البيانات القانونية خاصة.",
   "provider.profile.nameRequired": "اسم العرض مطلوب.",
   "provider.profile.updated": "تم تحديث الملف.",
   "provider.profile.linkUnavailable":
@@ -1095,17 +1094,13 @@ const messages = {
   "provider.docs.profile.title": "أكمل ملفك",
   "provider.docs.profile.summary":
     "يرى العملاء الجزء العام من هذه الصفحة قبل الحجز، لذا أبقِ نبذتك وبيانات نشاطك محدّثة واستخدم «عرض الملف العام» للمعاينة.",
-  "provider.docs.profile.s1Title": "حرّر الأساسيات.",
-  "provider.docs.profile.s1Text":
-    "اختر «تعديل الملف»، وأضف أو غيّر صورة الملف، وحدّث الاسم الظاهر والنبذة ونوع المزوّد وبريد العمل والهاتف. بريد العمل والهاتف من البيانات التجارية الخاصة ولا يظهران في ملفك العام؛ بريد العمل منفصل عن بريد تسجيل الدخول الذي تغيّره فقط من إعدادات الحساب. حذف محتوى حقل عام اختياري يزيله من ملفك العام.",
-  "provider.docs.profile.s2Title": "أكمل الكيان القانوني.",
-  "provider.docs.profile.s2Text":
-    "أضف الاسم القانوني المسجّل ورقم التسجيل والرقم الضريبي والمدينة والبلد والمنطقة الزمنية والعنوان المسجّل. حقول الكيان القانوني بيانات تجارية خاصة لا تظهر للعامة؛ أما المدينة والبلد والمنطقة الزمنية فتظهر في ملفك العام. المنطقة الزمنية هي التفضيل المشترك نفسه في الإعدادات ← اللغة والمنطقة؛ حفظها في أي صفحة يحدّث الاثنتين، وتبقى المنطقة الزمنية المخصصة بصيغة IANA مختارة حتى تغيّرها.",
-  "provider.docs.profile.s3Title": "المعاينة والمشاركة والتحقق من الاكتمال.",
-  "provider.docs.profile.s3Text":
-    "«عرض الملف العام» يفتح الصفحة العامة التي يراها العملاء. «مشاركة الملف» تنسخ رابطك العام. تعرض قائمة الاكتمال ما لا يزال ناقصًا.",
-  "provider.docs.profile.note":
-    "حساب المالك فقط يمكنه حفظ تغييرات الملف؛ يمكن لأعضاء الفريق عرض الملف. مسح حقل المنطقة الزمنية لا يمحو المنطقة الزمنية المخصصة المحفوظة.",
+  "provider.docs.profile.s1Title": "عدّل البيانات الأساسية.",
+  "provider.docs.profile.s1Text": "اختر تعديل الملف لتغيير الصورة والاسم المعروض والنبذة ونوع المزوّد والمدينة والبلد. يجب أن تكون الصورة JPEG أو PNG أو WebP بحجم لا يتجاوز 5 ميغابايت، وأن تكون النبذة بين 10 و600 حرف عند إضافتها.",
+  "provider.docs.profile.s2Title": "أكمل بيانات التواصل والقانونية.",
+  "provider.docs.profile.s2Text": "أضف البريد التجاري والهاتف وأكمل البيانات القانونية الخاصة: الاسم القانوني المسجل ورقم التسجيل والرقم الضريبي والعنوان المسجل. البريد التجاري والهاتف خاصان ولا يظهران في الملف العام. البريد التجاري منفصل عن بريد تسجيل الدخول؛ ويمكن لحساب المالك فقط حفظ التغييرات.",
+  "provider.docs.profile.s3Title": "عاين وشارك وتحقّق من الإعداد.",
+  "provider.docs.profile.s3Text": "استخدم عرض الملف العام أو مشاركة الملف أو نسخ الرابط لمعاينة صفحتك العامة ومشاركتها. يعرض إعداد الملف تقدّمًا من 5 أجزاء وروابط لما ينقص. يرى ممثلو الفريق الملف نفسه مع إشعار للقراءة فقط ودون زر التعديل.",
+  "provider.docs.profile.note": "لا تُعاد البيانات القانونية الخاصة أبدًا عبر واجهة المزوّد العامة. تُشارك المنطقة الزمنية مع الإعدادات → اللغة والمنطقة؛ والحفظ في أي منهما يحدّث الآخر. يُدار بريد تسجيل الدخول وكلمة المرور والمصادقة الثنائية والإشعارات في الإعدادات وليس في الملف الشخصي. أُزيل تبويب الخدمات — أدِر إعلاناتك من خدماتي.",
 
   "provider.docs.settings.title": "أمّن حسابك واضبطه",
   "provider.docs.settings.summary":
@@ -1263,8 +1258,7 @@ const messages = {
   "provider.orderDetail.deliveredAt": "تم التسليم",
   "provider.orderDetail.completionDeadline": "موعد الإكمال",
   "provider.orderDetail.acceptanceDeadline": "اقبل بحلول",
-  "provider.dashboard.noBadges":
-    "لا شارات بعد — أكمل التحقق للحصول على شارات المؤهلات",
+  "provider.dashboard.noBadges": "لا توجد شارات مؤهلات بعد. أضف المستندات في مركز التحقق للحصول على شارات المؤهلات.",
   "provider.profile.badgesTitle": "الشارات",
   "provider.profile.badgesHint":
     "تبقى شارات المؤهل نشطة ما دام المستند صالحًا؛ وتُعاد تقييم شارات الأداء بانتظام.",
@@ -1549,9 +1543,8 @@ const messages = {
   "provider.docs.finance.s5Title": "اعرف موقع كل طلب.",
   "provider.docs.finance.s5Text":
     "يعرض «الطلبات حسب الحالة» العدد والمبالغ للأرباح المعلّقة والأرباح المتنازع عليها وإجمالي الأرباح وكل حالة طلب أخرى. تُعرض الأرباح المعلّقة صافية بعد عمولة Germany Assist، ونسبة العمولة الظاهرة عند إنشاء الخدمة هي نفسها المطبقة هنا.",
-  "provider.docs.profile.s4Title": "التحقق من الشارات والفئات المعتمدة.",
-  "provider.docs.profile.s4Text":
-    "يعرض الملف شارات المؤهل والأداء النشطة والفئات المعتمدة في مركز التحقق. تُمنح شارات المؤهل تلقائيًا عند اعتماد الشهادة المطابقة.",
+  "provider.docs.profile.s4Title": "تحقّق من الشارات والفئات الموثّقة.",
+  "provider.docs.profile.s4Text": "يعرض قسم التحقق والشارات حالة التحقق من الهوية وفئات التحقق المعتمدة وشارات المؤهلات أو الأداء النشطة. تُخفى طلبات الفئات التي لا يمكن مطابقتها بدلًا من عرض تسميات مؤقتة. تُمنح شارات المؤهلات تلقائيًا عند اعتماد المستند المطابق؛ أضف المستندات في مركز التحقق.",
 
   "provider.docs.settings.s4Title": "تغيير كلمة المرور.",
   "provider.docs.settings.s4Text":
@@ -1595,9 +1588,9 @@ const messages = {
   "provider.events.platformCompleted": "فعاليات المنصة المكتملة",
   "provider.events.statusConfirmBodyImmediate": "هل تريد تحديث حالة {title}؟ يسري هذا فورًا.",
   "provider.profile.businessEmail": "بريد العمل الإلكتروني",
-  "provider.profile.businessEmailHint": "يظهر في ملفك العام ويُستخدم للتواصل التجاري. وهو منفصل عن البريد الإلكتروني الذي تسجل الدخول به.",
+  "provider.profile.businessEmailHint": "يُستخدم للتواصل التجاري والفواتير. وهو منفصل عن البريد الذي تسجّل الدخول به؛ يُدار بريد تسجيل الدخول في الإعدادات.",
   "provider.profile.businessEmailInvalid": "أدخل عنوان بريد عمل إلكتروني صالحًا.",
-  "provider.profile.timezoneSharedHint": "اسم IANA، مثل Europe/Berlin. هذه هي المنطقة الزمنية نفسها المحفوظة في الإعدادات.",
+  "provider.profile.timezoneSharedHint": "يُستخدم أيضًا للإشعارات والجدولة في الإعدادات.",
   "provider.settings.loginEmail": "بريد تسجيل الدخول",
   "provider.settings.loginEmailHint": "استخدم هذا البريد لتسجيل الدخول. يديره حسابك ولا يمكن تعديله هنا؛ أما بريد العمل العام فتعديله من صفحة الملف الشخصي.",
   "provider.settings.timezoneHint": "يُستخدم للجداول والمواعيد النهائية. يتشارك الملف الشخصي والإعدادات هذه المنطقة الزمنية المحفوظة.",
@@ -1786,6 +1779,49 @@ const messages = {
   "provider.events.registrations.keep": "إبقاء",
   "provider.events.registrations.cancelledNotice": "أُلغي التسجيل وأصبح المقعد متاحًا مجددًا.",
   "provider.events.registrations.exported": "تم تصدير التسجيلات بصيغة CSV.",
+  "provider.profile.accountSecurityLink": "الحساب والأمان",
+  "provider.profile.businessProfileNote": "هذا ملف نشاطك التجاري العام. يُدار بريد تسجيل الدخول وكلمة المرور والإشعارات في الإعدادات.",
+  "provider.profile.readOnlyRep": "أنت مسجّل الدخول بصفتك ممثلًا للفريق. يمكن لحساب المالك فقط تعديل ملف النشاط التجاري هذا.",
+  "provider.profile.verificationBadgesTitle": "التحقق والشارات",
+  "provider.profile.identityVerifiedHint": "تم التحقق من هوية نشاطك التجاري. يرى العملاء إشارة التحقق في ملفك العام.",
+  "provider.profile.identityNotVerifiedHint": "أكمل التحقق لتُظهر للعملاء أن هوية نشاطك التجاري مؤكدة.",
+  "provider.profile.completeVerification": "أكمل التحقق",
+  "provider.profile.openVerificationCentre": "فتح مركز التحقق",
+  "provider.profile.openVerification": "فتح مركز التحقق",
+  "provider.profile.noBadgesCta": "لا توجد شارات مؤهلات بعد. أضف المستندات في مركز التحقق للحصول على شارات المؤهلات.",
+  "provider.profile.badgesHintShort": "تتبع شارات المؤهلات المستندات المعتمدة؛ وتُعاد تقييم شارات الأداء بانتظام.",
+  "provider.profile.badgesLoadError": "تعذّر تحميل شاراتك الآن.",
+  "provider.profile.verificationLoadError": "تعذّر تحميل فئات التحقق الآن.",
+  "provider.profile.servicesLoadError": "تعذّر تحميل عدد خدماتك الآن.",
+  "provider.profile.loadError": "تعذّر تحميل ملفك. تحقّق من اتصالك وحاول مرة أخرى.",
+  "provider.profile.noProviderBody": "تعذّر العثور على ملف النشاط التجاري المرتبط بهذا الحساب.",
+  "provider.profile.noReviews": "لا توجد تقييمات بعد",
+  "provider.profile.ofTotalListings": "({total} إجمالًا)",
+  "provider.profile.publicUrlLabel": "رابط الملف العام",
+  "provider.profile.copyLink": "نسخ الرابط",
+  "provider.profile.copyPublicLink": "نسخ رابط الملف العام",
+  "provider.profile.ownerChip": "المالك",
+  "provider.profile.repChip": "ممثل الفريق",
+  "provider.profile.addBio": "إضافة نبذة",
+  "provider.profile.setupTitle": "إعداد الملف",
+  "provider.profile.setupCount": "{done} من {total} مكتمل",
+  "provider.profile.setupProgress": "تقدّم إعداد الملف",
+  "provider.profile.setupComplete": "الملف مكتمل",
+  "provider.profile.setupCompleteHint": "جميع الأجزاء المهمة في ملف نشاطك التجاري جاهزة.",
+  "provider.profile.loginEmailVerified": "بريد تسجيل الدخول موثّق",
+  "provider.profile.businessIdentityVerified": "هوية النشاط التجاري موثّقة",
+  "provider.profile.openSettings": "فتح الإعدادات",
+  "provider.profile.createService": "إنشاء خدمة",
+  "provider.profile.phoneHint": "أدخل رمز الدولة، مثل ‎+49 30 1234567.",
+  "provider.profile.phoneInvalid": "أدخل رقم هاتف صالحًا، مثل ‎+49 30 1234567.",
+  "provider.profile.sectionPublic": "الملف العام",
+  "provider.profile.sectionContactLegal": "التواصل والبيانات القانونية",
+  "provider.profile.legalPrivateHint": "تبقى البيانات القانونية خاصة، ولا تظهر أبدًا في ملفك العام.",
+  "provider.profile.discardChanges": "هل تريد تجاهل تغييرات الملف غير المحفوظة؟",
+  "provider.profile.discardConfirm": "تجاهل التغييرات",
+  "provider.profile.keepEditing": "متابعة التعديل",
+  "provider.profile.updateError": "تعذّر تحديث ملفك. حاول مرة أخرى.",
+  "provider.profile.saving": "جارٍ الحفظ…",
 };
 
 export default messages;

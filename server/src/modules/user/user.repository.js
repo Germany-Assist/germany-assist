@@ -155,6 +155,7 @@ export const getUserProfile = async (id) => {
     attributes: { exclude: ["password"] },
     include: [
       { model: db.UserRole },
+      { model: db.UserProfile, required: false },
       { model: db.Asset, as: "profilePicture", required: false },
       {
         model: db.Favorite,

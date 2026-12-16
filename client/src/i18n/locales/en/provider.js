@@ -712,8 +712,7 @@ const messages = {
 
   // Profile
   "provider.profile.title": "My Profile",
-  "provider.profile.subtitle":
-    "Manage your public profile and private business details. Clients see your name, bio, badges and services.",
+  "provider.profile.subtitle": "Your public business profile and the private details Germany Assist uses for invoices and payouts. Account, password and notifications live in Settings.",
   "provider.profile.viewPublic": "View public profile",
   "provider.profile.privateDetails":
     "Private business details — not shown publicly",
@@ -759,7 +758,7 @@ const messages = {
   "provider.profile.noServices": "No services yet.",
   "provider.profile.createFirst": "Create your first listing",
   "provider.profile.editHint":
-    "Changes are visible to clients immediately.",
+    "Public changes are visible to clients immediately; legal entity fields stay private.",
   "provider.profile.nameRequired": "Your display name is required.",
   "provider.profile.updated": "Profile updated.",
   "provider.profile.linkUnavailable":
@@ -1100,16 +1099,12 @@ const messages = {
   "provider.docs.profile.summary":
     "Clients see the public part of this page before they book, so keep your bio and business details current and use View public profile to preview it.",
   "provider.docs.profile.s1Title": "Edit the essentials.",
-  "provider.docs.profile.s1Text":
-    "Select Edit profile, add or change your profile photo, and update display name, bio, provider type, business email and phone. Business email and phone are private business details and are not shown on your public profile; the business email is separate from the email you sign in with, which you can change only through account settings. Clearing an optional public field removes it from your public profile.",
+  "provider.docs.profile.s1Text": "Select Edit profile to change your photo, display name, bio, provider type, city and country. The photo must be a JPEG, PNG or WebP image up to 5 MB; the bio must be 10–600 characters if you add one.",
   "provider.docs.profile.s2Title": "Complete the legal entity.",
-  "provider.docs.profile.s2Text":
-    "Add registered legal name, registration number, VAT ID, city, country, timezone and registered address. The legal entity fields are private business details and are not shown publicly; city, country and timezone appear on your public profile. The timezone is the same shared preference used in Settings → Language & Region; saving it on either page updates both, and a custom IANA timezone stays selected until you change it.",
-  "provider.docs.profile.s3Title": "Preview, share and check completeness.",
-  "provider.docs.profile.s3Text":
-    "View public profile opens the public page clients see. Share profile copies your public link. The completeness checklist shows what is still missing.",
-  "provider.docs.profile.note":
-    "Only the owner account can save profile changes; team representatives can view the profile. Clearing the timezone field does not erase the saved custom timezone.",
+  "provider.docs.profile.s2Text": "Add business email and phone, then complete the private legal details: registered legal name, registration number, VAT ID and registered address. Business email and phone are private and are not shown on the public profile. The business email is separate from your login email; only the owner account can save changes.",
+  "provider.docs.profile.s3Title": "Preview, share and check setup.",
+  "provider.docs.profile.s3Text": "Use View public profile, Share profile or Copy link to preview and share your public page. Profile setup shows a 5-part progress count and links to what is still missing. Team representatives see the same profile with a read-only notice and no Edit action.",
+  "provider.docs.profile.note": "Private legal details are never returned on the public provider endpoint. The timezone is shared with Settings → Language & Region; saving it on either page updates both. Login email, password, two-factor authentication and notifications are managed in Settings, not on Profile. The Services tab was removed — manage listings from My Services.",
 
   "provider.docs.settings.title": "Secure and configure your account",
   "provider.docs.settings.summary":
@@ -1266,8 +1261,7 @@ const messages = {
   "provider.orderDetail.deliveredAt": "Delivered",
   "provider.orderDetail.completionDeadline": "Completion deadline",
   "provider.orderDetail.acceptanceDeadline": "Accept by",
-  "provider.dashboard.noBadges":
-    "No badges yet — complete verification to earn qualification badges",
+  "provider.dashboard.noBadges": "No qualification badges yet. Add credentials in Verification Centre to earn qualification badges.",
   "provider.profile.badgesTitle": "Badges",
   "provider.profile.badgesHint":
     "Qualification badges stay active while the credential is valid; performance badges are re-evaluated regularly.",
@@ -1555,8 +1549,7 @@ const messages = {
   "provider.docs.finance.s5Text":
     "Orders by state shows the count and amounts for pending earnings, disputed earnings, total earnings and every other order state. Pending earnings are shown net of the Germany Assist commission; the commission percentage displayed during service creation is the same rate applied here.",
   "provider.docs.profile.s4Title": "Check badges and verified categories.",
-  "provider.docs.profile.s4Text":
-    "The profile shows your active qualification and performance badges and the categories approved in Verification Centre. Qualification badges are awarded automatically when the matching credential is approved.",
+  "provider.docs.profile.s4Text": "Verification & badges shows your identity verification status, approved verification categories and active qualification or performance badges. Unresolved category requests are hidden instead of showing placeholder labels. Qualification badges are awarded automatically when the matching credential is approved; add credentials in Verification Centre.",
 
   "provider.docs.settings.s4Title": "Change your password.",
   "provider.docs.settings.s4Text":
@@ -1600,9 +1593,9 @@ const messages = {
   "provider.events.platformCompleted": "Platform completed events",
   "provider.events.statusConfirmBodyImmediate": "Update the status of {title}? This takes effect immediately.",
   "provider.profile.businessEmail": "Business email",
-  "provider.profile.businessEmailHint": "Shown on your public profile and used for business contact. This is separate from the email you sign in with.",
+  "provider.profile.businessEmailHint": "Used for business contact and invoices. This is separate from the email you sign in with; your login email is managed in Settings.",
   "provider.profile.businessEmailInvalid": "Enter a valid business email address.",
-  "provider.profile.timezoneSharedHint": "IANA name, e.g. Europe/Berlin. This is the same timezone saved in Settings.",
+  "provider.profile.timezoneSharedHint": "Also used for notifications and scheduling in Settings.",
   "provider.settings.loginEmail": "Login email",
   "provider.settings.loginEmailHint": "Use this email to sign in. It is managed by your account and cannot be edited here; your public business email is edited on the Profile page.",
   "provider.settings.timezoneHint": "Used for schedules and deadlines. Profile and Settings share this saved timezone.",
@@ -1791,6 +1784,49 @@ const messages = {
   "provider.events.registrations.keep": "Keep",
   "provider.events.registrations.cancelledNotice": "Registration cancelled and the seat is free again.",
   "provider.events.registrations.exported": "Registrations exported as CSV.",
+  "provider.profile.accountSecurityLink": "Account & security",
+  "provider.profile.businessProfileNote": "This is your public business profile. Login email, password and notifications are managed in Settings.",
+  "provider.profile.readOnlyRep": "You are signed in as a team representative. Only the owner account can edit this business profile.",
+  "provider.profile.verificationBadgesTitle": "Verification & badges",
+  "provider.profile.identityVerifiedHint": "Your business identity is verified. Clients see the verified signal on your public profile.",
+  "provider.profile.identityNotVerifiedHint": "Complete verification to show clients that your business identity is confirmed.",
+  "provider.profile.completeVerification": "Complete verification",
+  "provider.profile.openVerificationCentre": "Open Verification Centre",
+  "provider.profile.openVerification": "Open Verification Centre",
+  "provider.profile.noBadgesCta": "No qualification badges yet. Add credentials in Verification Centre to earn qualification badges.",
+  "provider.profile.badgesHintShort": "Qualification badges follow approved credentials; performance badges are re-evaluated regularly.",
+  "provider.profile.badgesLoadError": "Could not load your badges right now.",
+  "provider.profile.verificationLoadError": "Could not load your verification categories right now.",
+  "provider.profile.servicesLoadError": "Could not load your services count right now.",
+  "provider.profile.loadError": "Could not load your profile. Check your connection and try again.",
+  "provider.profile.noProviderBody": "We could not find the business profile linked to this account.",
+  "provider.profile.noReviews": "No reviews yet",
+  "provider.profile.ofTotalListings": "({total} total)",
+  "provider.profile.publicUrlLabel": "Public profile link",
+  "provider.profile.copyLink": "Copy link",
+  "provider.profile.copyPublicLink": "Copy public profile link",
+  "provider.profile.ownerChip": "Owner",
+  "provider.profile.repChip": "Team representative",
+  "provider.profile.addBio": "Add bio",
+  "provider.profile.setupTitle": "Profile setup",
+  "provider.profile.setupCount": "{done} of {total} complete",
+  "provider.profile.setupProgress": "Profile setup progress",
+  "provider.profile.setupComplete": "Profile complete",
+  "provider.profile.setupCompleteHint": "Every required part of your business profile is in place.",
+  "provider.profile.loginEmailVerified": "Login email verified",
+  "provider.profile.businessIdentityVerified": "Business identity verified",
+  "provider.profile.openSettings": "Open Settings",
+  "provider.profile.createService": "Create a service",
+  "provider.profile.phoneHint": "Include your country code, for example +49 30 1234567.",
+  "provider.profile.phoneInvalid": "Enter a valid phone number, for example +49 30 1234567.",
+  "provider.profile.sectionPublic": "Public profile",
+  "provider.profile.sectionContactLegal": "Contact & legal",
+  "provider.profile.legalPrivateHint": "Legal entity fields stay private. They are never shown on your public profile.",
+  "provider.profile.discardChanges": "Discard your unsaved profile changes?",
+  "provider.profile.discardConfirm": "Discard changes",
+  "provider.profile.keepEditing": "Keep editing",
+  "provider.profile.updateError": "Could not update your profile. Try again.",
+  "provider.profile.saving": "Saving…",
 };
 
 export default messages;

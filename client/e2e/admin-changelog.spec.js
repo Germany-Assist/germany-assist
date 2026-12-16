@@ -10,11 +10,8 @@ test.describe("admin changelog", () => {
     await page.goto("/dashboard/changelog");
 
     await expect(
-      page.getByRole("heading", { level: 1, name: /changelog/i }),
-    ).toBeVisible();
-    await expect(
       page.getByRole("heading", {
-        level: 2,
+        level: 1,
         name: /every platform change, in plain language/i,
       }),
     ).toBeVisible();
@@ -120,7 +117,7 @@ test.describe("admin changelog", () => {
 
     await expect(
       page.getByRole("heading", {
-        level: 2,
+        level: 1,
         name: /jede plattformänderung, verständlich erklärt/i,
       }),
     ).toBeVisible();
@@ -133,7 +130,7 @@ test.describe("admin changelog", () => {
     await page.reload();
     await expect(
       page.getByRole("heading", {
-        level: 2,
+        level: 1,
         name: /كل تغيير في المنصة بلغة واضحة/i,
       }),
     ).toBeVisible();

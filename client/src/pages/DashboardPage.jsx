@@ -151,9 +151,9 @@ export default function DashboardPage() {
               <p className="hidden text-xs font-medium uppercase tracking-wide text-ink-500 sm:block">
                 {t("client.dashboard.eyebrow")}
               </p>
-              <h1 className="truncate text-lg font-semibold text-ink-950 sm:text-xl">
+              <p className="truncate text-lg font-semibold text-ink-950 sm:text-xl">
                 {t(labelKey, label)}
-              </h1>
+              </p>
             </div>
 
             {role === "client" && (

@@ -244,9 +244,41 @@ async function createClient({ auth, files = {}, t }) {
 async function getAllProvider(providerId) {
   const requests =
     await verificationRequestRepository.getAllProvider(providerId);
-  if (requests)
-    return await verificationRequestMappers.multiRequestMapper(requests);
-  return null;
+  if (!requests) return null;
+  const mapped = await verificationRequestMappers.multiRequestMapper(requests);
+  const categoryIds = [
+    ...new Set(
+      requests
+        .filter(
+          (request) =>
+            request.type === "category" && request.relatedId != null,
+        )
+        .map((request) => request.relatedId),
+    ),
+  ];
+  if (categoryIds.length === 0) return mapped;
+  const categories = await db.Category.findAll({
+    where: { id: categoryIds },
+    attributes: ["id", "label", "title"],
+    paranoid: false,
+  });
+  const labels = new Map(
+    categories.map((category) => [
+      Number(category.id),
+      category.label || category.title || null,
+    ]),
+  );
+  return mapped.map((row, index) => {
+    const source = requests[index];
+    if (!source || source.type !== "category") return row;
+    return {
+      ...row,
+      categoryLabel:
+        source.relatedId != null
+          ? labels.get(Number(source.relatedId)) || null
+          : null,
+    };
+  });
 }
 async function updateProvider({
   auth,

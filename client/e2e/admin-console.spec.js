@@ -898,18 +898,16 @@ test.describe("admin calls, profile and notifications", () => {
     await page.goto("/dashboard/profile");
 
     await expect(page.getByText("Ada Admin").first()).toBeVisible();
-    const fileInput = page.locator('input[type="file"]');
+    const fileInput = page.getByLabel(/change profile photo/i);
     await fileInput.setInputFiles({
       name: "avatar.png",
       mimeType: "image/png",
       buffer: PNG,
     });
     await expect(page.getByText(/profile photo updated/i)).toBeVisible();
-    await expect(page.locator('img[alt="Profile"]').first()).toBeVisible();
-    await expect(page.locator('img[alt="Profile"]').first()).toHaveAttribute(
-      "src",
-      /^data:image\/svg\+xml/,
-    );
+    const profilePhoto = page.locator('img[alt="Ada Admin profile photo"]');
+    await expect(profilePhoto).toBeVisible();
+    await expect(profilePhoto).toHaveAttribute("src", /^data:image\/svg\+xml/);
   });
 
   test("admin sees notifications and can mark one as read", async ({ page }) => {

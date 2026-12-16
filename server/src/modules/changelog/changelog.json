@@ -2,6 +2,78 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "profile-ux-rebuild",
+      "date": "2026-12-16",
+      "type": "improvement",
+      "title": "Every role gets a rebuilt, truthful profile page",
+      "summary": "Clients, providers and admins now share one credential-sheet profile design that shows real account data, honest empty states and clear paths to act. The rebuild removes duplicated navigation, misleading service lists, ghost category rows and off-brand legacy chrome.",
+      "highlights": [
+        "Clients get a relocation profile card from onboarding, identity verification status, an account and security card with a working password change form, and a contact support link instead of a dead-end note.",
+        "Providers get a compact identity card with a copyable public link, owner or team representative context, a read-only notice for representatives, resolved verification categories, badge links to Verification Centre and a Profile setup progress card.",
+        "The provider profile Services tab, gradient cover, Trust & safety filler and emoji icons are removed; the Edit profile dialog now keeps its Save changes footer in view with field-level errors, a bio counter, timezone select and discard confirmation.",
+        "Admins and super admins get accessible Change profile photo controls, localized roles, formatted dates, verification badges and real loading, empty and error states instead of the legacy card.",
+        "Public provider profiles no longer expose the private legal name, /auth/profile includes UserProfile contact fields, stale verification category ids are suppressed, and users with legacy passwords can change them while new passwords still follow the full policy."
+      ],
+      "where": [
+        { "label": "Profile", "to": "/dashboard/profile" },
+        { "label": "Verification Centre", "to": "/dashboard/verification" },
+        { "label": "Settings", "to": "/dashboard/settings" },
+        { "label": "Admin documentation", "to": "/dashboard/documentation" }
+      ],
+      "actors": [
+        "client",
+        "service_provider",
+        "service_provider_root",
+        "service_provider_rep",
+        "admin",
+        "super_admin"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Client profile",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/client/ClientProfile.jsx"
+        },
+        {
+          "label": "Provider profile",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/Profile.jsx"
+        },
+        {
+          "label": "Provider edit modal",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/profile/ProviderEditModal.jsx"
+        },
+        {
+          "label": "Admin profile",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/admin/AdminProfile.jsx"
+        },
+        {
+          "label": "Shared profile primitives",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/profile/profileUi.jsx"
+        },
+        {
+          "label": "Admin guide",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/documentation/adminDocs.js"
+        },
+        {
+          "label": "Provider public attributes",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/serviceProvider/serviceProvider.services.js"
+        },
+        {
+          "label": "Verification category labels",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/verificationRequests/verificationRequest.services.js"
+        },
+        {
+          "label": "Profile browser tests",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/e2e/profile.spec.js"
+        }
+      ]
+    },
+    {
       "id": "modal-viewport-scroll-fix",
       "date": "2026-12-16",
       "type": "fix",
