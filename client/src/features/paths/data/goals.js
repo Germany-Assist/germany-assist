@@ -62,6 +62,7 @@ export const localizeGoal = (goal, t) => {
   };
 };
 
-export const getGoal = (id) => GOALS_BY_ID[id] || null;
+export const getGoal = (id) =>
+  Object.prototype.hasOwnProperty.call(GOALS_BY_ID, id) ? GOALS_BY_ID[id] : null;
 
 export const GOAL_IDS = Object.freeze(Object.keys(GOALS_BY_ID));

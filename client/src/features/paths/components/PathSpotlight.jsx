@@ -10,7 +10,7 @@ export default function PathSpotlight() {
   const { language } = useLanguage();
   const [selection, setSelection] = useState({
     profession: "software-engineer",
-    country: "IN",
+    country: "EG",
     goal: "work",
   });
 
@@ -26,7 +26,7 @@ export default function PathSpotlight() {
       built ||
       buildPath({
         professionId: "general",
-        countryCode: "ZZ",
+        countryCode: "EG",
         t,
         language,
       })

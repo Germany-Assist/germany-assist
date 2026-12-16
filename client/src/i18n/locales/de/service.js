@@ -756,44 +756,32 @@ const messages = {
     "Stellenangebot, Zulassungsbescheid oder Ausbildungsvertrag",
 
   /* ---------- Spielerische Wege: Länder ---------- */
-  "service.paths.country.IN.label": "Indien",
-  "service.paths.country.IN.labelDative": "Indien",
-  "service.paths.country.IN.note":
-    "Bewerber aus Indien brauchen für ein Studium und viele Visumwege normalerweise ein APS-Zertifikat. Die APS prüft deine akademischen Unterlagen und muss beantragt werden, bevor die deutsche Auslandsvertretung den Antrag bearbeitet.",
-  "service.paths.country.CN.label": "China",
-  "service.paths.country.CN.labelDative": "China",
-  "service.paths.country.CN.note":
-    "Bewerber aus China brauchen normalerweise ein APS-Zertifikat. Die APS prüft deine akademischen Unterlagen und stellt das Zertifikat aus, das deutsche Hochschulen und Auslandsvertretungen nutzen.",
-  "service.paths.country.VN.label": "Vietnam",
-  "service.paths.country.VN.labelDative": "Vietnam",
-  "service.paths.country.VN.note":
-    "Bewerber aus Vietnam brauchen normalerweise ein APS-Zertifikat der deutschen Botschaft in Hanoi. Buche die Dokumentenprüfung früh; Interviewtermine sind begrenzt.",
-  "service.paths.country.PH.label": "Philippinen",
-  "service.paths.country.PH.labelDative": "den Philippinen",
-  "service.paths.country.PH.note":
-    "Öffentliche Dokumente können in der Regel vom Department of Foreign Affairs mit einer Apostille versehen werden. Bestätige die genaue Dokumentenliste mit Arbeitgeber, Hochschule oder Anerkennungsbehörde.",
-  "service.paths.country.TR.label": "Türkei",
-  "service.paths.country.TR.labelDative": "der Türkei",
-  "service.paths.country.TR.note":
-    "Türkische öffentliche Dokumente können in der Regel mit einer Apostille versehen werden. Einige private Dokumente müssen vor der Apostille noch notariell beglaubigt werden.",
-  "service.paths.country.BR.label": "Brasilien",
-  "service.paths.country.BR.labelDative": "Brasilien",
-  "service.paths.country.BR.note":
-    "Brasilianische öffentliche Dokumente können in der Regel über das zuständige Cartório mit einer Apostille versehen werden. Prüfe, ob dein Dokument zusätzlich eine beglaubigte deutsche Übersetzung braucht.",
-  "service.paths.country.NG.label": "Nigeria",
-  "service.paths.country.NG.labelDative": "Nigeria",
-  "service.paths.country.NG.note":
-    "Kläre mit der deutschen Auslandsvertretung, ob deine Dokumente eine konsularische Legalisation statt einer Apostille brauchen. Nigerianische Dokumente brauchen oft zusätzlich beglaubigte deutsche Übersetzungen.",
-  "service.paths.country.PK.label": "Pakistan",
-  "service.paths.country.PK.labelDative": "Pakistan",
-  "service.paths.country.PK.note":
-    "Prüfe die Dokumentenliste der deutschen Auslandsvertretung. Pakistanische Dokumente brauchen möglicherweise eine Beglaubigung und konsularische Legalisation, gefolgt von beglaubigten deutschen Übersetzungen.",
   "service.paths.country.EG.label": "Ägypten",
   "service.paths.country.EG.labelDative": "Ägypten",
+  "service.paths.country.EG.note":
+    "Ägypten ist kein Vertragsstaat des Haager Apostille-Übereinkommens; ägyptische öffentliche Urkunden müssen daher in der Regel durch die Deutsche Botschaft Kairo legalisiert werden. Üblich sind eine Vorbeglaubigung durch das ägyptische Außenministerium, eine deutsche Übersetzung durch eine von der Botschaft anerkannte Übersetzerin bzw. einen anerkannten Übersetzer oder durch eine in Deutschland vereidigte Übersetzerin bzw. einen vereidigten Übersetzer und anschließend die Legalisation durch die Botschaft. Kläre die genaue Dokumentenliste, die Übersetzungsanforderungen und die Terminvergabe mit der Behörde, die deine Dokumente entgegennimmt, und mit der Deutschen Botschaft Kairo, bevor du für Übersetzungen oder die Legalisation zahlst.",
+  "service.paths.country.SY.label": "Syrien",
+  "service.paths.country.SY.labelDative": "Syrien",
+  "service.paths.country.SY.note":
+    "Syrien ist kein Vertragsstaat des Apostille-Übereinkommens, daher brauchen syrische öffentliche Dokumente in der Regel eine konsularische Legalisation statt einer Apostille. Die Deutsche Botschaft Beirut legalisiert derzeit nur bestimmte syrische Personenstandsurkunden und verlangt dafür eine Vorbeglaubigung durch das syrische Außenministerium sowie eine deutsche Übersetzung; Universitätsdiplome und andere Zeugnisse werden dort nicht legalisiert. Kläre die genaue Dokumentenliste mit der Empfängerbehörde und der deutschen Auslandsvertretung, bevor du für Übersetzungen oder die Legalisation zahlst.",
+  "service.paths.country.MA.label": "Marokko",
+  "service.paths.country.MA.labelDative": "Marokko",
+  "service.paths.country.MA.note":
+    "Deutschland hat gegen den Beitritt Marokkos zum Haager Apostille-Übereinkommen Einspruch eingelegt; eine marokkanische Apostille ersetzt für deutsche Behörden keine Legalisation. Marokkanische Urkunden müssen in der Regel zunächst durch marokkanische Behörden vorbeglaubigt und dann von der Deutschen Botschaft in Rabat legalisiert werden; manche einfache Bescheinigungen werden nicht legalisiert. Kläre die genaue Dokumentenliste und die nötigen Übersetzungen mit der Behörde, die deine Dokumente entgegennimmt, und mit der deutschen Auslandsvertretung.",
+  "service.paths.country.TN.label": "Tunesien",
+  "service.paths.country.TN.labelDative": "Tunesien",
+  "service.paths.country.TN.note":
+    "Tunesien ist dem Apostille-Übereinkommen beigetreten, Deutschland hat jedoch Einspruch gegen den Beitritt eingelegt; das Übereinkommen gilt daher nicht zwischen Deutschland und Tunesien. Tunesische öffentliche Urkunden für den Gebrauch in Deutschland müssen in der Regel von der Deutschen Botschaft in Tunis legalisiert werden, meist nach Vorbeglaubigung durch die zuständigen tunesischen Stellen. Kläre mit der deutschen Behörde, die deine Dokumente entgegennimmt, welche Dokumente sie genau verlangt, ob für deinen Zweck eine Legalisation nötig ist und welche Übersetzungen verlangt werden.",
+  "service.paths.country.DZ.label": "Algerien",
+  "service.paths.country.DZ.labelDative": "Algerien",
+  "service.paths.country.DZ.note":
+    "Deutschland hat gegen den Beitritt Algeriens zum Apostille-Übereinkommen Einspruch eingelegt, sodass das Übereinkommen zwischen beiden Staaten keine Anwendung findet; plane daher mit einer konsularischen Legalisation statt einer Apostille. Algerische Personenstandsurkunden müssen in der Regel zuerst vom algerischen Außenministerium vorbeglaubigt und anschließend von der Deutschen Botschaft in Algier legalisiert werden. Sie müssen als vollständige französischsprachige Abschriften aus dem Personenstandsregister vorliegen; algerische Schul- und Hochschulzeugnisse sowie Übersetzungen legalisiert die Botschaft nicht. Kläre die genaue Dokumentenliste mit der deutschen Behörde, die deine Dokumente entgegennimmt, und mit der Botschaft, bevor du Übersetzungen in Auftrag gibst oder Zahlungen leistest.",
+  "service.paths.country.LB.label": "Libanon",
+  "service.paths.country.LB.labelDative": "dem Libanon",
+  "service.paths.country.LB.note":
+    "Der Libanon ist nicht Vertragspartei des Haager Apostille-Übereinkommens; Dokumente aus dem Libanon müssen daher in der Regel durch die Deutsche Botschaft Beirut legalisiert werden, statt eine Apostille zu erhalten. Viele Urkunden müssen zuvor von der zuständigen libanesischen Behörde und dem Außenministerium vorbeglaubigt werden, und meist ist zusätzlich eine deutsche Übersetzung erforderlich. Kläre mit der deutschen Behörde, die deine Dokumente entgegennimmt, oder mit der Botschaft, welche Dokumente und Übersetzungen genau erforderlich sind.",
   "service.paths.country.unknownLabel": "dein Land",
   "service.paths.country.unknownDative": "deinem Land",
-  "service.paths.country.EG.note":
-    "Prüfe die HCCH-Statustabelle und die Dokumentenliste der deutschen Auslandsvertretung, bevor du für eine Legalisation zahlst. Anforderungen können sich ändern.",
   "service.paths.country.default.note":
     "Prüfe in der HCCH-Statustabelle, ob dein Land Apostillen ausstellt oder ob die deutsche Auslandsvertretung eine konsularische Legalisation verlangt. Die Anforderungen hängen vom Dokument und von der anfragenden Behörde ab.",
 
@@ -807,16 +795,16 @@ const messages = {
     "Ich möchte zuerst ankommen und dann Arbeit suchen",
   "service.paths.goal.jobseeker.shortLabel": "Jobsuche",
   "service.paths.goal.jobseeker.description":
-    "Du möchtest mit der Chancenkarte oder einem anderen Jobsuche-Weg eine qualifizierte Stelle in Deutschland suchen.",
+    "Du möchtest mit der Chancenkarte oder einem anderen Weg für die Jobsuche eine qualifizierte Stelle in Deutschland suchen.",
   "service.paths.goal.study.label":
     "Ich möchte an einer deutschen Hochschule studieren",
   "service.paths.goal.study.shortLabel": "Studium",
   "service.paths.goal.study.description":
-    "Du möchtest eine Zulassung an einer deutschen Hochschule und ein Studentenvisum.",
+    "Du möchtest an einer deutschen Hochschule zugelassen werden und ein Studentenvisum beantragen.",
   "service.paths.goal.vocational.label": "Ich möchte eine Ausbildung beginnen",
   "service.paths.goal.vocational.shortLabel": "Ausbildung",
   "service.paths.goal.vocational.description":
-    "Du möchtest einen dualen oder schulischen Ausbildungsplatz und das passende Visum.",
+    "Du möchtest einen dualen oder schulischen Ausbildungsplatz finden und das passende Visum beantragen.",
 
   /* ---------- Spielerische Wege: offizielle Quellen ---------- */
   "service.paths.source.miigHome.label":
@@ -850,12 +838,20 @@ const messages = {
     "Auswärtiges Amt — deutsche Auslandsvertretungen",
   "service.paths.source.hcchApostille.label":
     "HCCH — Statustabelle des Apostille-Übereinkommens",
-  "service.paths.source.apsIndia.label":
-    "APS India — Akademische Prüfstelle New Delhi",
-  "service.paths.source.apsChina.label":
-    "APS China — Akademische Prüfstelle Peking",
-  "service.paths.source.apsVietnam.label":
-    "APS Vietnam — Deutsche Botschaft Hanoi",
+  "service.paths.source.aaApostilleConvention.label":
+    "Auswärtiges Amt — Haager Apostille-Übereinkommen und deutsche Einsprüche",
+  "service.paths.source.missionEgypt.label":
+    "Deutsche Botschaft Kairo — Legalisation",
+  "service.paths.source.missionSyria.label":
+    "Deutsche Botschaft Beirut — Legalisation syrischer Urkunden",
+  "service.paths.source.missionMorocco.label":
+    "Deutsche Botschaft Rabat — Legalisation marokkanischer Urkunden",
+  "service.paths.source.missionTunisia.label":
+    "Deutsche Botschaft Tunis — Legalisation tunesischer Urkunden",
+  "service.paths.source.missionAlgeria.label":
+    "Deutsche Botschaft Algier — Legalisation",
+  "service.paths.source.missionLebanon.label":
+    "Deutsche Botschaft Beirut — Legalisation libanesischer Urkunden",
   "service.paths.source.arbeitsagentur.label":
     "Bundesagentur für Arbeit — Jobsuche",
   "service.paths.source.daad.label":
@@ -934,11 +930,11 @@ const messages = {
   "service.paths.step.legalise-documents.title":
     "Lass deine Dokumente bei der deutschen Auslandsvertretung legalisieren",
   "service.paths.step.legalise-documents.body":
-    "{note} Die konsularische Legalisation unterscheidet sich von einer Apostille: Die deutsche Auslandsvertretung bestätigt die Dokumentenkette. Buche den Termin und frage nach der genauen Dokumentenliste, bevor du für Übersetzungen zahlst.",
+    "{note} Die deutsche Auslandsvertretung bestätigt die Echtheit der vorangehenden Unterschriften und Siegel. Buche den Termin bei der Auslandsvertretung und bezahle Übersetzungen erst, wenn die benötigte Dokumentenliste geklärt ist.",
   "service.paths.step.legalise-documents.document.0":
     "Originaldokumente und Kopien",
   "service.paths.step.legalise-documents.document.1":
-    "Beglaubigte deutsche Übersetzungen",
+    "Deutsche Übersetzungen nach den Vorgaben der Auslandsvertretung (beglaubigt oder beeidigt, falls verlangt)",
   "service.paths.step.legalise-documents.document.2":
     "Terminbestätigung der deutschen Auslandsvertretung",
   "service.paths.step.check-document-authentication.title":

@@ -760,44 +760,32 @@ const messages = {
     "Job offer, admission letter, or training contract",
 
   /* ---------- Gamified paths: countries ---------- */
-  "service.paths.country.IN.label": "India",
-  "service.paths.country.IN.labelDative": "India",
-  "service.paths.country.IN.note":
-    "Applicants from India normally need an APS certificate for study and for many visa routes. The APS verifies your academic documents and must be requested before the German mission processes the application.",
-  "service.paths.country.CN.label": "China",
-  "service.paths.country.CN.labelDative": "China",
-  "service.paths.country.CN.note":
-    "Applicants from China normally need an APS certificate. The APS checks your academic documents and issues the certificate used by German universities and missions.",
-  "service.paths.country.VN.label": "Vietnam",
-  "service.paths.country.VN.labelDative": "Vietnam",
-  "service.paths.country.VN.note":
-    "Applicants from Vietnam normally need an APS certificate from the German Embassy in Hanoi. Book the document check early; interview slots are limited.",
-  "service.paths.country.PH.label": "Philippines",
-  "service.paths.country.PH.labelDative": "Philippines",
-  "service.paths.country.PH.note":
-    "Public documents can usually be apostilled by the Department of Foreign Affairs. Confirm the exact document list with your employer, university, or recognition authority.",
-  "service.paths.country.TR.label": "Turkey",
-  "service.paths.country.TR.labelDative": "Turkey",
-  "service.paths.country.TR.note":
-    "Turkish public documents can usually be apostilled. Some private documents still need notarisation before the apostille.",
-  "service.paths.country.BR.label": "Brazil",
-  "service.paths.country.BR.labelDative": "Brazil",
-  "service.paths.country.BR.note":
-    "Brazilian public documents can usually be apostilled through the competent cartório. Check whether your document needs a certified German translation as well.",
-  "service.paths.country.NG.label": "Nigeria",
-  "service.paths.country.NG.labelDative": "Nigeria",
-  "service.paths.country.NG.note":
-    "Check with the German mission whether your documents need consular legalisation rather than an apostille. Nigerian documents often also need certified German translations.",
-  "service.paths.country.PK.label": "Pakistan",
-  "service.paths.country.PK.labelDative": "Pakistan",
-  "service.paths.country.PK.note":
-    "Check the German mission's document list. Pakistani documents may need attestation and consular legalisation, followed by certified German translations.",
   "service.paths.country.EG.label": "Egypt",
   "service.paths.country.EG.labelDative": "Egypt",
+  "service.paths.country.EG.note":
+    "Egypt is not a Contracting Party to the HCCH Apostille Convention, so Egyptian public documents generally need consular legalisation by the German Embassy in Cairo. The usual route is pre-authentication by the Egyptian Ministry of Foreign Affairs, a German translation by a translator recognised by the embassy (or by a translator sworn in Germany), and then legalisation by the embassy. Confirm the exact document list, translation requirements and appointment route with the receiving authority and the German Embassy in Cairo before paying for translations or legalisation.",
+  "service.paths.country.SY.label": "Syria",
+  "service.paths.country.SY.labelDative": "Syria",
+  "service.paths.country.SY.note":
+    "Syria is not a party to the Apostille Convention, so Syrian public documents generally need consular legalisation rather than an apostille. The German Embassy Beirut currently legalises only certain Syrian civil-status documents and requires pre-certification by the Syrian Ministry of Foreign Affairs and a German translation; university diplomas and other certificates are not legalised there. Confirm the exact document list with the receiving authority and the German mission before paying for translations or legalisation.",
+  "service.paths.country.MA.label": "Morocco",
+  "service.paths.country.MA.labelDative": "Morocco",
+  "service.paths.country.MA.note":
+    "Germany objected to Morocco's accession to the Apostille Convention, so a Moroccan apostille does not replace legalisation for German authorities. Moroccan documents usually need prior certification by Moroccan authorities and then consular legalisation by the German Embassy in Rabat; some simple certificates are not legalised. Confirm the exact document list and translation requirements with the receiving authority and the German mission.",
+  "service.paths.country.TN.label": "Tunisia",
+  "service.paths.country.TN.labelDative": "Tunisia",
+  "service.paths.country.TN.note":
+    "Tunisia is a party to the Apostille Convention, but Germany objected to its accession, so the Convention does not apply between Germany and Tunisia. Tunisian public documents for use in Germany generally need to be legalised by the German Embassy in Tunis, usually after prior authentication by the responsible Tunisian authorities. Confirm the exact document list, whether legalisation is required for your purpose, and any translation requirements with the German authority receiving your documents.",
+  "service.paths.country.DZ.label": "Algeria",
+  "service.paths.country.DZ.labelDative": "Algeria",
+  "service.paths.country.DZ.note":
+    "Germany has objected to Algeria's accession to the Apostille Convention, so the Convention does not apply between the two countries; plan for consular legalisation rather than an apostille. Algerian civil-status documents must generally be pre-certified by the Algerian Foreign Ministry and then legalised by the German Embassy in Algiers as complete French-language civil-registry copies; the embassy does not legalise Algerian school or university certificates or translations. Confirm the exact document list with the receiving German authority and the embassy before ordering translations or making payments.",
+  "service.paths.country.LB.label": "Lebanon",
+  "service.paths.country.LB.labelDative": "Lebanon",
+  "service.paths.country.LB.note":
+    "Lebanon is not a party to the Apostille Convention, so documents from Lebanon generally need consular legalisation by the German Embassy in Beirut rather than an apostille. Many documents must first be certified by the responsible Lebanese authority and the Ministry of Foreign Affairs, and a German translation is usually also required. Confirm with the receiving German authority or the embassy exactly which documents and translations are needed.",
   "service.paths.country.unknownLabel": "your country",
   "service.paths.country.unknownDative": "your country",
-  "service.paths.country.EG.note":
-    "Check the HCCH status table and the German mission's document list before paying for legalisation. Requirements can change.",
   "service.paths.country.default.note":
     "Check the HCCH status table to see whether your country issues apostilles, or whether the German mission needs consular legalisation. Requirements depend on the document and the authority asking for it.",
 
@@ -853,11 +841,20 @@ const messages = {
     "Federal Foreign Office — German missions abroad",
   "service.paths.source.hcchApostille.label":
     "HCCH — Apostille Convention status table",
-  "service.paths.source.apsIndia.label":
-    "APS India — Akademische Prüfstelle New Delhi",
-  "service.paths.source.apsChina.label":
-    "APS China — Akademische Prüfstelle Beijing",
-  "service.paths.source.apsVietnam.label": "APS Vietnam — German Embassy Hanoi",
+  "service.paths.source.aaApostilleConvention.label":
+    "Federal Foreign Office — Hague Apostille Convention and German objections",
+  "service.paths.source.missionEgypt.label":
+    "German Embassy Cairo — Legalisation of Egyptian documents",
+  "service.paths.source.missionSyria.label":
+    "German Embassy Beirut — Legalisation of Syrian documents",
+  "service.paths.source.missionMorocco.label":
+    "German Embassy Rabat — Legalisation of Moroccan documents",
+  "service.paths.source.missionTunisia.label":
+    "German Embassy Tunis — Legalisation of Tunisian documents",
+  "service.paths.source.missionAlgeria.label":
+    "German Embassy Algiers — Legalisation of Algerian documents",
+  "service.paths.source.missionLebanon.label":
+    "German Embassy Beirut — Legalisation of Lebanese documents",
   "service.paths.source.arbeitsagentur.label":
     "Bundesagentur für Arbeit — Job search",
   "service.paths.source.daad.label": "DAAD — Study and research in Germany",
@@ -934,11 +931,11 @@ const messages = {
   "service.paths.step.legalise-documents.title":
     "Legalise your documents at the German mission",
   "service.paths.step.legalise-documents.body":
-    "{note} Consular legalisation is different from an apostille: the German mission confirms the document chain. Book the appointment and ask for the exact document list before you pay for translations.",
+    "{note} The German mission checks the full chain of prior certifications before it legalises a document. Book the appointment only after the mission confirms it can legalise your documents.",
   "service.paths.step.legalise-documents.document.0":
     "Original documents and copies",
   "service.paths.step.legalise-documents.document.1":
-    "Certified German translations",
+    "German translations prepared as the mission requires (certified or sworn where requested)",
   "service.paths.step.legalise-documents.document.2":
     "German mission appointment confirmation",
   "service.paths.step.check-document-authentication.title":

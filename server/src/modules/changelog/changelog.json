@@ -2,6 +2,115 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "self-evolving-eval-builder",
+      "date": "2026-12-16",
+      "type": "maintenance",
+      "title": "Every change now grows the standards eval suite",
+      "summary": "The project keeps a living standards knowledge base built from past fixes, sessions and local ADRs, and runs it as an eval gate before any feature or fix reaches staging.",
+      "highlights": [
+        "A new eval builder reads redacted notes from local OpenCode sessions, local ADRs, the platform changelog and past fixes into scripts/evals/knowledge, and generates a STANDARDS.md digest agents read before starting work.",
+        "Every new non-maintenance changelog entry and new local ADR becomes a gated lesson that must be linked to an active standard or dismissed with a reason, so the eval suite evolves with every change.",
+        "New automated standards cover staging-first deployment, the changelog gate, secret scanning, log redaction, safe redirects, security headers, upload validation, contact masking, versioned migrations, auth rate limits, admin 2FA, provider team access, truthful payment copy, accessibility guards, event limits, translations and dashboard guides.",
+        "npm run eval now runs changelog, service-creation and standards evals; the main pre-push hook and the CI verify job run them before deploying staging."
+      ],
+      "where": [
+        {
+          "label": "Changelog",
+          "to": "/dashboard/changelog"
+        }
+      ],
+      "actors": [
+        "admin",
+        "super_admin"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Eval builder",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/scripts/evals/builder.mjs"
+        },
+        {
+          "label": "Standards eval",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/scripts/evals/standards.eval.mjs"
+        },
+        {
+          "label": "Standards registry",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/scripts/evals/knowledge/standards.json"
+        },
+        {
+          "label": "Generated standards digest",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/scripts/evals/knowledge/STANDARDS.md"
+        },
+        {
+          "label": "Evals workflow skill",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/.agents/skills/evals/SKILL.md"
+        },
+        {
+          "label": "Eval documentation",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/docs/evals.md"
+        }
+      ]
+    },
+    {
+      "id": "relocation-plans-six-country-focus",
+      "date": "2026-12-16",
+      "type": "improvement",
+      "title": "Relocation plans focus on Egypt, Syria, Morocco, Tunisia, Algeria and Lebanon",
+      "summary": "The relocation plan picker, examples and country rules now cover only the six focus countries, with official consular legalisation guidance, German mission sources and translations in English, German and Arabic.",
+      "highlights": [
+        "The nationality picker lists only Egypt, Syria, Morocco, Tunisia, Algeria and Lebanon; links for other countries show the plan not-available state.",
+        "Each country path explains the consular legalisation route verified against the HCCH status table and the German mission, including Germany's objections to Morocco, Tunisia and Algeria's Apostille accessions; no path requests an APS certificate.",
+        "The /paths examples cover all six countries across work, job search, study and vocational training, backed by a new full-matrix validation suite in EN, DE and AR."
+      ],
+      "where": [
+        {
+          "label": "Relocation plans",
+          "to": "/paths"
+        }
+      ],
+      "actors": [
+        "guest",
+        "client"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Country rules",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/paths/data/countries.js"
+        },
+        {
+          "label": "Official sources",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/paths/data/sources.js"
+        },
+        {
+          "label": "Relocation plan picker",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/paths/components/PathPicker.jsx"
+        },
+        {
+          "label": "Relocation plans page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/pages/PathsPage.jsx"
+        },
+        {
+          "label": "Path validation tests",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/tests/paths.test.js"
+        },
+        {
+          "label": "Path browser tests",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/e2e/paths.spec.js"
+        }
+      ]
+    },
+    {
       "id": "staging-first-deployment-workflow",
       "date": "2026-12-16",
       "type": "maintenance",

@@ -284,6 +284,9 @@ export const localizeProfession = (profession, t) => {
   };
 };
 
-export const getProfession = (id) => PROFESSIONS_BY_ID[id] || null;
+export const getProfession = (id) =>
+  Object.prototype.hasOwnProperty.call(PROFESSIONS_BY_ID, id)
+    ? PROFESSIONS_BY_ID[id]
+    : null;
 
 export const PROFESSION_IDS = Object.freeze(Object.keys(PROFESSIONS_BY_ID));

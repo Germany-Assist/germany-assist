@@ -139,11 +139,11 @@ test("shared path page still works with condensed picker labels", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/paths/software-engineer/IN?goal=work");
+  await page.goto("/paths/software-engineer/EG?goal=work");
   await page.waitForLoadState("networkidle");
 
   await expect(
-    page.getByRole("heading", { level: 1, name: /software engineer.*india/i }),
+    page.getByRole("heading", { level: 1, name: /software engineer.*egypt/i }),
   ).toBeVisible();
   await expect(
     page.locator("#path-detail-goal"),

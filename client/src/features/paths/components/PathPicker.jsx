@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import countryList from "react-select-country-list";
+import { COUNTRY_CODES, getCountryLabel } from "../data/countries.js";
 import { PROFESSIONS, localizeProfession } from "../data/professions.js";
 import { GOALS, localizeGoal } from "../data/goals.js";
 import { useLanguage, useT } from "../../../i18n/index.jsx";
@@ -21,21 +21,14 @@ export default function PathPicker({
 }) {
   const t = useT();
   const { language } = useLanguage();
-  const countries = useMemo(() => {
-    let displayNames = null;
-    try {
-      displayNames = new Intl.DisplayNames([language], { type: "region" });
-    } catch {
-      displayNames = null;
-    }
-    return countryList()
-      .getData()
-      .map((country) => ({
-        ...country,
-        label: displayNames?.of(country.value) || country.label,
-      }))
-      .sort((a, b) => a.label.localeCompare(b.label));
-  }, [language]);
+  const countries = useMemo(
+    () =>
+      COUNTRY_CODES.map((code) => ({
+        value: code,
+        label: getCountryLabel(code, { t, language }),
+      })).sort((a, b) => a.label.localeCompare(b.label, language)),
+    [t, language],
+  );
 
   const selectedGoal = showGoal
     ? localizeGoal(GOALS.find((item) => item.id === goal) || null, t)

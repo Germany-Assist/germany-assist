@@ -120,19 +120,35 @@ Step ids are stable and unique within a path; progress keys rely on that.
 2. Say whether it is a shortage occupation and Blue-Card-eligible. Do not
    duplicate the salary numbers — reference the claim ids.
 3. Add the icon to `components/icons.js`.
-4. Add an accuracy test once a runner exists (there is no eval suite on `main`
-   yet — see Evals).
-5. Run `npm run lint --prefix client` and `npm run build --prefix client`.
+4. Add the profession to the matrix test in `client/tests/paths.test.js`.
+5. Run `npm run lint --prefix client`, `npm run test:unit --prefix client`, and
+   `npm run build --prefix client`.
 
 ### Adding a country rule
 
-1. Add the ISO-3166 alpha-2 code to `COUNTRIES`.
-2. Set `aps` when the country has an Akademische Prüfstelle (currently India,
-   China, Vietnam) and link the official APS source.
-3. Set `authentication` to `apostille`, `legalisation`, or `check`. When
-   unsure, use `check` and point to the HCCH Apostille status table. Never guess
-   that a country issues apostilles.
-4. Add the scenario to the accuracy checks/tests once a runner exists.
+The relocation plans deliberately focus on six countries: **Egypt (EG), Syria
+(SY), Morocco (MA), Tunisia (TN), Algeria (DZ) and Lebanon (LB)**. The picker
+only lists `COUNTRY_CODES`, and `buildPath()` rejects every other country code.
+Do not widen the list without a product decision.
+
+1. Add or update the ISO-3166 alpha-2 code in `COUNTRIES` (only after a product
+   decision to widen the list).
+2. Set `aps` only when the country has an Akademische Prüfstelle, and link the
+   official APS source. None of the six focus countries currently uses APS.
+3. Set `authentication` to `apostille`, `legalisation`, or `check`. Verified
+   against the HCCH Apostille status table and the Federal Foreign Office
+   objection list: all six focus countries use **consular legalisation**.
+   Egypt, Syria and Lebanon are not Contracting Parties; Morocco, Tunisia and
+   Algeria are Contracting Parties, but Germany objected to their accession, so
+   the Convention does not apply between them and Germany. When unsure, use
+   `check` and point to the HCCH Apostille status table. Never guess that a
+   country issues apostilles.
+4. Add the EN, DE and AR `service.paths.country.<CODE>.label`,
+   `labelDative` and `note` keys. Remove obsolete country keys in all three
+   locales.
+5. Update the focus country fixtures and matrix assertions in
+   `client/tests/paths.test.js` (plus e2e examples when the default scenario
+   changes).
 
 ### Adding a goal
 
@@ -185,29 +201,37 @@ arrival, Anmeldung, residence permit, admin setup, and starting life.
 7. Update `sources.js` `verifiedOn` and `claims.js` windows and values in the
    same commit. If the current date is outside a claim's window, the UI must
    show the fallback wording, not the old number.
-8. Run `npm run lint --prefix client` and `npm run build --prefix client`
-   (there is no eval/test runner on `main` yet).
+8. Run `npm run lint --prefix client`, `npm run test:unit --prefix client`,
+   and `npm run build --prefix client`.
 
 Re-verify on every quarter, and immediately when a new year starts (salary
 thresholds and blocked-account amounts are usually updated on 1 January).
 
 ## Evals
 
-There is still no unit or eval runner for the paths module, but the browser
-suite now covers the feature: `client/e2e/paths.spec.js` asserts the index
-(spotlight, six real scenarios, badge list), opens a path, checks a step, and
-verifies XP, the "First move" badge, localStorage persistence after reload, and
-no horizontal scroll. Run it with `npm run test:e2e:ui --prefix client` after
-`npm run build --prefix client`. Review the matrix below by hand until a
-dedicated unit runner exists.
+The paths module now has a Node unit suite at `client/tests/paths.test.js`,
+run with `npm run test:unit --prefix client`. It validates the six focus
+countries (and rejects other codes), builds the full profession × country × goal
+matrix in EN/DE/AR, checks authentication steps, sources, claims, banned copy,
+profession rules and gamification math. The browser suite
+`client/e2e/paths.spec.js` asserts the index (spotlight, six real scenarios
+covering all six countries, badge list, picker limited to six countries), opens
+a path, checks a step, and verifies XP, the "First move" badge, localStorage
+persistence after reload, and no horizontal scroll. Run it with
+`npm run test:e2e:ui --prefix client` after `npm run build --prefix client`.
 
-When adding the suite, it must check:
+The suite must keep checking:
 
-- Golden profession + country + goal scenarios (India/software, Philippines/
-  nurse, Turkey/doctor, Nigeria/student, Brazil/chef looking for work,
-  Egypt/electrician vocational).
-- APS is present only for APS countries; apostille/legalisation is present for
-  the others.
+- Golden profession + country + goal scenarios across the six focus countries
+  (Egypt/software engineer, Syria/nurse, Morocco/doctor,
+  Tunisia/general student, Algeria/chef looking for work,
+  Lebanon/electrician vocational).
+- Every path uses consular legalisation and cites its German mission source
+  and the HCCH status table; no path asks for an APS certificate or an
+  apostille (Germany objected to Morocco, Tunisia and Algeria; Egypt, Syria and
+  Lebanon are not Convention Parties).
+- Unsupported countries such as India or the Philippines do not build a plan
+  and never appear in the picker.
 - Regulated professions include recognition, language, and the correct visa
   route; non-regulated professions do not pretend recognition is mandatory.
 - Study paths include admission, proof of funds, and a student visa; work paths

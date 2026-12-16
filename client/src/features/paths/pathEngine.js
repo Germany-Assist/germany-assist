@@ -103,7 +103,12 @@ const originDocumentsStep = (country, countryLabel, countryDativeLabel) => {
         "Police or other certificates requested by the authority",
         "Certified German translations where required",
       ],
-      sourceIds: ["hcchApostille", "miigVisaTypes"],
+      sourceIds: [
+        country.sourceId,
+        "hcchApostille",
+        "aaApostilleConvention",
+        "miigVisaTypes",
+      ].filter(Boolean),
       xp: 50,
       tags: ["documents", "country"],
       serviceCategory: "translation",
@@ -115,17 +120,22 @@ const originDocumentsStep = (country, countryLabel, countryDativeLabel) => {
       id: "legalise-documents",
       phase: "prepare",
       title: "Legalise your documents at the German mission",
-      body: `${country.note} Consular legalisation is different from an apostille: the German mission confirms the document chain. Book the appointment and ask for the exact document list before you pay for translations.`,
+      body: `${country.note} The German mission checks the full chain of prior certifications before it legalises a document. Book the appointment only after the mission confirms it can legalise your documents.`,
       keyBase: "service.paths.step.legalise-documents",
       bodyParams: {
         note: { key: `${base}.note`, fallback: country.note },
       },
       documents: [
         "Original documents and copies",
-        "Certified German translations",
+        "German translations prepared as the mission requires (certified or sworn where requested)",
         "German mission appointment confirmation",
       ],
-      sourceIds: ["hcchApostille", "auswaertigesAmt"],
+      sourceIds: [
+        country.sourceId,
+        "hcchApostille",
+        "aaApostilleConvention",
+        "auswaertigesAmt",
+      ].filter(Boolean),
       xp: 60,
       tags: ["documents", "country"],
       serviceCategory: "translation",
@@ -146,7 +156,9 @@ const originDocumentsStep = (country, countryLabel, countryDativeLabel) => {
       "Passport copy",
       "German mission checklist",
     ],
-    sourceIds: ["hcchApostille", "auswaertigesAmt"],
+    sourceIds: [country.sourceId, "hcchApostille", "auswaertigesAmt"].filter(
+      Boolean,
+    ),
     xp: 40,
     tags: ["documents", "country"],
     serviceCategory: "visa-paperwork",
@@ -618,6 +630,9 @@ export function buildPath({
   }
 
   const country = getCountry(countryCode);
+  if (!country) {
+    throw new PathBuildError(`Unsupported country "${countryCode}"`);
+  }
   const countryLabel = getCountryLabel(country.code);
   const countryDativeLabel = getCountryDativeLabel(country.code);
   const goal = getGoal(goalId) || getGoal("work");
@@ -674,7 +689,7 @@ export function buildPath({
     totalXp: steps.reduce((sum, step) => sum + step.xp, 0),
     claims,
     sources,
-    lastReviewed: "2026-11-20",
+    lastReviewed: "2026-12-16",
     reviewCadenceDays: 90,
     disclaimer: PATH_DISCLAIMER,
   };

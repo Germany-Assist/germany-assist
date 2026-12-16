@@ -10,12 +10,12 @@ import { buildPath } from "../features/paths/pathEngine";
 import { useLanguage, useT } from "../i18n";
 
 const EXAMPLES = [
-  { professionId: "software-engineer", countryCode: "IN", goal: "work" },
-  { professionId: "nurse", countryCode: "PH", goal: "work" },
-  { professionId: "doctor", countryCode: "TR", goal: "work" },
-  { professionId: "general", countryCode: "NG", goal: "study" },
-  { professionId: "chef", countryCode: "BR", goal: "jobseeker" },
-  { professionId: "electrician", countryCode: "EG", goal: "vocational" },
+  { professionId: "software-engineer", countryCode: "EG", goal: "work" },
+  { professionId: "nurse", countryCode: "SY", goal: "work" },
+  { professionId: "doctor", countryCode: "MA", goal: "work" },
+  { professionId: "general", countryCode: "TN", goal: "study" },
+  { professionId: "chef", countryCode: "DZ", goal: "jobseeker" },
+  { professionId: "electrician", countryCode: "LB", goal: "vocational" },
 ];
 
 export default function PathsPage() {

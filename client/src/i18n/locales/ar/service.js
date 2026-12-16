@@ -717,44 +717,32 @@ const messages = {
     "عرض عمل أو خطاب قبول أو عقد تدريب",
 
   /* ---------- المسارات التفاعلية: البلدان ---------- */
-  "service.paths.country.IN.label": "الهند",
-  "service.paths.country.IN.labelDative": "الهند",
-  "service.paths.country.IN.note":
-    "يحتاج المتقدمون من الهند عادةً إلى شهادة APS للدراسة وللعديد من مسارات التأشيرة. تتحقق APS من مستنداتك الأكاديمية ويجب طلبها قبل أن تعالج البعثة الألمانية الطلب.",
-  "service.paths.country.CN.label": "الصين",
-  "service.paths.country.CN.labelDative": "الصين",
-  "service.paths.country.CN.note":
-    "يحتاج المتقدمون من الصين عادةً إلى شهادة APS. تتحقق APS من مستنداتك الأكاديمية وتصدر الشهادة التي تستخدمها الجامعات والبعثات الألمانية.",
-  "service.paths.country.VN.label": "فيتنام",
-  "service.paths.country.VN.labelDative": "فيتنام",
-  "service.paths.country.VN.note":
-    "يحتاج المتقدمون من فيتنام عادةً إلى شهادة APS من السفارة الألمانية في هانوي. احجز فحص المستندات مبكرًا؛ مواعيد المقابلات محدودة.",
-  "service.paths.country.PH.label": "الفلبين",
-  "service.paths.country.PH.labelDative": "الفلبين",
-  "service.paths.country.PH.note":
-    "يمكن عادةً تصديق الوثائق العامة (Apostille) من وزارة الخارجية. تأكد من قائمة المستندات الدقيقة لدى صاحب العمل أو الجامعة أو سلطة الاعتراف.",
-  "service.paths.country.TR.label": "تركيا",
-  "service.paths.country.TR.labelDative": "تركيا",
-  "service.paths.country.TR.note":
-    "يمكن عادةً تصديق الوثائق التركية العامة (Apostille). بعض الوثائق الخاصة تحتاج إلى تصديق كاتب العدل قبل Apostille.",
-  "service.paths.country.BR.label": "البرازيل",
-  "service.paths.country.BR.labelDative": "البرازيل",
-  "service.paths.country.BR.note":
-    "يمكن عادةً تصديق الوثائق البرازيلية العامة (Apostille) عبر مكتب التوثيق المختص (Cartório). تحقق مما إذا كانت وثيقتك تحتاج أيضًا إلى ترجمة ألمانية معتمدة.",
-  "service.paths.country.NG.label": "نيجيريا",
-  "service.paths.country.NG.labelDative": "نيجيريا",
-  "service.paths.country.NG.note":
-    "تحقق مع البعثة الألمانية مما إذا كانت مستنداتك تحتاج إلى تصديق قنصلي بدلًا من Apostille. غالبًا ما تحتاج الوثائق النيجيرية أيضًا إلى ترجمات ألمانية معتمدة.",
-  "service.paths.country.PK.label": "باكستان",
-  "service.paths.country.PK.labelDative": "باكستان",
-  "service.paths.country.PK.note":
-    "راجع قائمة مستندات البعثة الألمانية. قد تحتاج الوثائق الباكستانية إلى تصديق واعتماد قنصلي، ثم ترجمات ألمانية معتمدة.",
   "service.paths.country.EG.label": "مصر",
   "service.paths.country.EG.labelDative": "مصر",
+  "service.paths.country.EG.note":
+    "مصر ليست طرفًا في اتفاقية لاهاي بشأن Apostille، لذلك تحتاج الوثائق الرسمية المصرية عادةً إلى تصديق قنصلي من السفارة الألمانية في القاهرة. الإجراء المعتاد هو تصديق مسبق من وزارة الخارجية المصرية، ثم ترجمة ألمانية من مترجم معتمد لدى السفارة (أو من مترجم محلف في ألمانيا)، ثم تصديق السفارة. تأكد من قائمة المستندات الدقيقة ومتطلبات الترجمة وطريقة حجز الموعد لدى الجهة المستلمة ومع السفارة الألمانية في القاهرة قبل دفع تكاليف الترجمة أو التوثيق.",
+  "service.paths.country.SY.label": "سوريا",
+  "service.paths.country.SY.labelDative": "سوريا",
+  "service.paths.country.SY.note":
+    "سوريا ليست طرفًا في اتفاقية لاهاي بشأن Apostille، لذلك تحتاج الوثائق العامة السورية عادةً إلى تصديق قنصلي بدلًا من Apostille. لا تصدّق السفارة الألمانية في بيروت حاليًا سوى بعض وثائق الأحوال المدنية السورية، وتشترط لذلك تصديقًا مسبقًا من وزارة الخارجية السورية وترجمة ألمانية؛ أما الشهادات الجامعية والشهادات الأخرى فلا تصدّقها هناك. تأكد من قائمة المستندات الدقيقة لدى الجهة المستلمة ومع البعثة الألمانية قبل الدفع مقابل الترجمة أو التصديق.",
+  "service.paths.country.MA.label": "المغرب",
+  "service.paths.country.MA.labelDative": "المغرب",
+  "service.paths.country.MA.note":
+    "اعترضت ألمانيا على انضمام المغرب إلى اتفاقية لاهاي بشأن Apostille، لذا لا تُغني شهادة Apostille المغربية عن التصديق القنصلي أمام السلطات الألمانية. تحتاج الوثائق المغربية عادةً إلى تصديق مسبق من السلطات المغربية ثم إلى تصديق قنصلي من السفارة الألمانية في الرباط، وبعض الشهادات البسيطة لا تُصدَّق. تحقق من قائمة الوثائق الدقيقة ومتطلبات الترجمة مع الجهة المستلمة والبعثة الألمانية.",
+  "service.paths.country.TN.label": "تونس",
+  "service.paths.country.TN.labelDative": "تونس",
+  "service.paths.country.TN.note":
+    "تونس طرف في اتفاقية لاهاي بشأن Apostille، لكن ألمانيا اعترضت على انضمامها، لذا لا تنطبق الاتفاقية بين ألمانيا وتونس. تحتاج الوثائق التونسية العامة المخصصة للاستخدام في ألمانيا عادةً إلى تصديق قنصلي من السفارة الألمانية في تونس، وغالبًا بعد تصديق مسبق من السلطات التونسية المختصة. أكّد قائمة المستندات الدقيقة وما إذا كان التصديق مطلوبًا للغرض الذي تستخدم وثائقك من أجله وما هي متطلبات الترجمة مع الجهة الألمانية التي ستستلم مستنداتك.",
+  "service.paths.country.DZ.label": "الجزائر",
+  "service.paths.country.DZ.labelDative": "الجزائر",
+  "service.paths.country.DZ.note":
+    "اعترضت ألمانيا على انضمام الجزائر إلى اتفاقية لاهاي بشأن Apostille، لذلك لا تنطبق الاتفاقية بين البلدين؛ خطط للتصديق القنصلي بدلًا من Apostille. يجب عادةً الحصول على تصديق مسبق لوثائق الأحوال المدنية الجزائرية من وزارة الخارجية الجزائرية، ثم تصديقها من السفارة الألمانية في الجزائر العاصمة كنسخ كاملة من سجلات الأحوال المدنية باللغة الفرنسية؛ ولا تصدّق السفارة الشهادات المدرسية أو الجامعية الجزائرية ولا الترجمات. تأكد من قائمة المستندات الدقيقة لدى الجهة الألمانية المستقبِلة والسفارة قبل طلب الترجمات أو دفع أي مبالغ.",
+  "service.paths.country.LB.label": "لبنان",
+  "service.paths.country.LB.labelDative": "لبنان",
+  "service.paths.country.LB.note":
+    "لبنان ليس طرفًا في اتفاقية لاهاي بشأن Apostille، لذلك تحتاج الوثائق الصادرة من لبنان عادةً إلى تصديق قنصلي من السفارة الألمانية في بيروت بدلًا من Apostille. تحتاج كثير من الوثائق غالبًا إلى تصديق مسبق من الجهة اللبنانية المختصة ومن وزارة الخارجية، كما يلزم عادةً تقديم ترجمة ألمانية. تأكد مع الجهة الألمانية التي ستستلم الوثائق أو مع السفارة من الوثائق والترجمات المطلوبة تحديدًا.",
   "service.paths.country.unknownLabel": "بلدك",
   "service.paths.country.unknownDative": "بلدك",
-  "service.paths.country.EG.note":
-    "تحقق من جدول حالة HCCH وقائمة مستندات البعثة الألمانية قبل الدفع مقابل الاعتماد. قد تتغير المتطلبات.",
   "service.paths.country.default.note":
     "تحقق من جدول حالة HCCH لمعرفة ما إذا كان بلدك يصدر Apostille، أو ما إذا كانت البعثة الألمانية تحتاج إلى اعتماد قنصلي. تعتمد المتطلبات على الوثيقة والسلطة الطالبة.",
 
@@ -807,12 +795,20 @@ const messages = {
     "وزارة الخارجية الاتحادية — البعثات الألمانية في الخارج",
   "service.paths.source.hcchApostille.label":
     "HCCH — جدول حالة اتفاقية Apostille",
-  "service.paths.source.apsIndia.label":
-    "APS الهند — Akademische Prüfstelle نيودلهي",
-  "service.paths.source.apsChina.label":
-    "APS الصين — Akademische Prüfstelle بكين",
-  "service.paths.source.apsVietnam.label":
-    "APS فيتنام — السفارة الألمانية في هانوي",
+  "service.paths.source.aaApostilleConvention.label":
+    "وزارة الخارجية الاتحادية — اتفاقية لاهاي بشأن Apostille والاعتراضات الألمانية",
+  "service.paths.source.missionEgypt.label":
+    "السفارة الألمانية في القاهرة — التوثيق",
+  "service.paths.source.missionSyria.label":
+    "السفارة الألمانية في بيروت — توثيق الوثائق السورية",
+  "service.paths.source.missionMorocco.label":
+    "السفارة الألمانية في الرباط — توثيق الوثائق المغربية",
+  "service.paths.source.missionTunisia.label":
+    "السفارة الألمانية في تونس — توثيق الوثائق التونسية",
+  "service.paths.source.missionAlgeria.label":
+    "السفارة الألمانية في الجزائر العاصمة — التوثيق",
+  "service.paths.source.missionLebanon.label":
+    "السفارة الألمانية في بيروت — توثيق الوثائق اللبنانية",
   "service.paths.source.arbeitsagentur.label":
     "Bundesagentur für Arbeit — البحث عن عمل",
   "service.paths.source.daad.label": "DAAD — الدراسة والبحث في ألمانيا",
@@ -886,12 +882,13 @@ const messages = {
   "service.paths.step.apostille-documents.document.3":
     "ترجمات ألمانية معتمدة عند الحاجة",
   "service.paths.step.legalise-documents.title":
-    "اعتمد مستنداتك لدى البعثة الألمانية",
+    "صدّق مستنداتك قنصليًا لدى البعثة الألمانية",
   "service.paths.step.legalise-documents.body":
-    "{note} يختلف الاعتماد القنصلي عن Apostille: تؤكد البعثة الألمانية سلسلة الوثائق. احجز الموعد واطلب قائمة المستندات الدقيقة قبل الدفع مقابل الترجمات.",
+    "{note} تؤكد البعثة الألمانية سلسلة الوثائق كاملة. احجز الموعد واطلب قائمة المستندات الدقيقة قبل الدفع مقابل الترجمات.",
   "service.paths.step.legalise-documents.document.0":
     "المستندات الأصلية ونسخ منها",
-  "service.paths.step.legalise-documents.document.1": "ترجمات ألمانية معتمدة",
+  "service.paths.step.legalise-documents.document.1":
+    "ترجمات ألمانية وفق متطلبات البعثة (معتمدة أو محلَّفة عند الطلب)",
   "service.paths.step.legalise-documents.document.2":
     "تأكيد موعد البعثة الألمانية",
   "service.paths.step.check-document-authentication.title":
