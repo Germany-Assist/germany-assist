@@ -12,8 +12,14 @@ set -euo pipefail
 : "${APP_ORIGIN:?APP_ORIGIN is required}"
 
 case "$DEPLOY_ENV" in
-  staging) APP_PORT=3003 ;;
-  production) APP_PORT=3002 ;;
+  staging)
+    APP_PORT=3003
+    COMPOSE_SUFFIX=staging
+    ;;
+  production)
+    APP_PORT=3002
+    COMPOSE_SUFFIX=prod
+    ;;
   *) echo "Unknown DEPLOY_ENV: $DEPLOY_ENV" >&2; exit 1 ;;
 esac
 
@@ -112,7 +118,7 @@ printf 'APP_BUILD_TIME="%s"\n' "$APP_BUILD_TIME" >> "$tmp_env"
 mv "$tmp_env" "$DEPLOY_PATH/.env"
 chmod 600 "$DEPLOY_PATH/.env"
 
-compose_args=(-f "docker-compose.${DEPLOY_ENV}.yml")
+compose_args=(-f "docker-compose.${COMPOSE_SUFFIX}.yml")
 if [ "$S3_MODE" = "localstack" ]; then
   if ! docker volume inspect "$LOCALSTACK_VOLUME_NAME" >/dev/null 2>&1; then
     docker volume create "$LOCALSTACK_VOLUME_NAME" >/dev/null
