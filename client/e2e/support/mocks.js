@@ -970,6 +970,7 @@ export const adminServices = [
     views: 12,
     rating: 0,
     totalReviews: 0,
+    assets: [{ url: mockImage("e7e7e7"), mediaType: "image", thumb: false }],
     variants: {
       variants: [
         { id: "var_a1", label: "Basic", price: 79, deliveryTime: 5 },
@@ -993,6 +994,7 @@ export const adminServices = [
     views: 120,
     rating: 4.8,
     totalReviews: 12,
+    assets: [{ url: mockImage("d4d4d4"), mediaType: "image", thumb: false }],
     timelines: {
       timelines: [
         {
@@ -1020,6 +1022,7 @@ export const adminServices = [
     views: 5,
     rating: 0,
     totalReviews: 0,
+    assets: [{ url: mockImage("c2c2c2"), mediaType: "image", thumb: false }],
     variants: {
       variants: [{ id: "var_a3", label: "Clinic", price: 39, deliveryTime: 7 }],
       minPrice: 39,
@@ -1598,6 +1601,69 @@ const json = (route, body, status = 200) =>
     body: JSON.stringify(body),
   });
 
+const mockApprovalCoverPresent = (service) =>
+  Array.isArray(service?.assets) &&
+  service.assets.some(
+    (asset) =>
+      asset &&
+      asset.thumb !== true &&
+      String(asset.mediaType || "").toLowerCase() === "image",
+  );
+
+const mockLowQualityText = (value) => {
+  const text = String(value || "").replace(/\s+/g, " ").trim();
+  if (text.length < 20 && /[.!?]/.test(text) === false) return true;
+  if (text.length < 20) return true;
+  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length < 4) return true;
+  const lower = text.toLowerCase();
+  if (/\b(lorem ipsum|placeholder|this is a test|test service|testing service)\b/i.test(lower)) {
+    return true;
+  }
+  const placeholder = new Set([
+    "test", "testing", "asdf", "qwerty", "asdfghjkl", "lorem", "ipsum",
+    "placeholder", "dummy", "untitled", "sdsd", "fdfd", "abcde", "xxxx", "xxx",
+  ]);
+  const tokens = lower.split(/[^a-z0-9]+/).filter(Boolean);
+  if (tokens.length === 1 && placeholder.has(tokens[0])) return true;
+  if (tokens.some((token) => placeholder.has(token) && token !== "test" && token !== "testing")) {
+    return true;
+  }
+  for (const token of tokens) {
+    if (token.length >= 10) {
+      for (let unit = 1; unit <= Math.min(8, Math.floor(token.length / 3)); unit += 1) {
+        if (token.length % unit === 0 && token.slice(0, unit).repeat(token.length / unit) === token) {
+          return true;
+        }
+      }
+    }
+    if (token.length >= 8 && new Set(token).size / token.length < 0.25) return true;
+    if (/([a-z0-9])\1{5,}/.test(token)) return true;
+  }
+  return false;
+};
+
+const mockApprovalProblems = (service) => {
+  const problems = [];
+  if (!mockApprovalCoverPresent(service)) {
+    problems.push("A cover image is required before approval.");
+  }
+  const title = String(service?.title || "").replace(/\s+/g, " ").trim();
+  const description = String(service?.description || "").replace(/\s+/g, " ").trim();
+  const titleWords = title.toLowerCase().split(/\s+/).filter(Boolean);
+  const titleBad =
+    title.length < 3 ||
+    titleWords.length === 0 ||
+    (titleWords.length === 1 &&
+      new Set(["test", "testing", "asdf", "qwerty", "lorem", "ipsum", "placeholder", "dummy"]).has(titleWords[0]));
+  if (titleBad || mockLowQualityText(description)) {
+    problems.push(
+      "The title or description looks like placeholder or repeated text. Ask the provider to rewrite it before approval.",
+    );
+  }
+  return problems;
+};
+
 /**
  * Deterministic API mock for browser E2E. Unknown routes return a safe empty
  * envelope so no test ever touches the real backend.
@@ -1689,6 +1755,9 @@ export async function installApiMocks(page, options = {}) {
   const adminUsersData = clone(adminUsers);
   const adminProvidersData = clone(adminProviders);
   const adminServicesData = clone(adminServices);
+  if (Array.isArray(options.extraAdminServices)) {
+    adminServicesData.unshift(...clone(options.extraAdminServices));
+  }
   const adminEventsData = clone(adminEvents);
   const pastRecordingsData = [clone(pastRecordingEvent)];
   const eventCommentsState = {};
@@ -2091,6 +2160,16 @@ export async function installApiMocks(page, options = {}) {
       if (payload.status === "rejected" && !String(payload.rejectionReason || "").trim()) {
         return json(route, { message: "rejection reason is required" }, 400);
       }
+      if (payload.status === "approved" && target.status !== "approved") {
+        const problems = mockApprovalProblems(target);
+        if (problems.length > 0) {
+          return json(
+            route,
+            { success: false, message: `This service can't be approved yet. ${problems.join(" ")}` },
+            422,
+          );
+        }
+      }
       if (payload.status) {
         target.status = payload.status;
         target.rejectionReason =
@@ -2117,6 +2196,16 @@ export async function installApiMocks(page, options = {}) {
     ) {
       const id = decodeURIComponent(path.split("/")[4]);
       const target = adminServicesData.find((service) => service.id === id);
+      if (target && (target.status === "archived" || target.status === "rejected")) {
+        const problems = mockApprovalProblems(target);
+        if (problems.length > 0) {
+          return json(
+            route,
+            { success: false, message: `This service can't be approved yet. ${problems.join(" ")}` },
+            422,
+          );
+        }
+      }
       if (target) target.status = "approved";
       return json(route, { success: true, message: "Service Restored Successfully" });
     }
@@ -2141,6 +2230,7 @@ export async function installApiMocks(page, options = {}) {
           ...baseDetail.serviceProvider,
           name: target?.serviceProvider || baseDetail.serviceProvider.name,
         },
+        assets: target?.assets ?? baseDetail.assets,
         variants:
           target?.variants?.variants?.map((variant) => ({ ...variant })) ||
           baseDetail.variants,

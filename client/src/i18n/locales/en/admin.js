@@ -590,7 +590,7 @@ const messages = {
     "Select View to open the admin profile with provider, pricing, description and media. The provider name opens the public provider profile in a new tab. Approve, reject, pause, resume and restore from the review panel on that page, or from the list actions.",
   "admin.docs.services.s3Title": "Approve it.",
   "admin.docs.services.s3Text":
-    "Select Approve, then Confirm Approval. The listing becomes live for clients.",
+    "Select Approve, then Confirm Approval. The listing becomes live for clients only when it has a cover image and a clear, non-placeholder title and description; otherwise approval is refused and the dialog names what the provider must fix.",
   "admin.docs.services.s4Title": "Or reject it with a reason.",
   "admin.docs.services.s4Text":
     "Select Reject and write what the provider must fix. The reason stays in History for the next review.",

@@ -16,6 +16,7 @@ import AssetRepository from "../assets/assets.repository.js";
 import timelineRepository from "../timeline/timeline.repository.js";
 import VariantRepository from "../variant/variant.repository.js";
 import qualityGateService from "../../services/qualityGate.service.js";
+import { assertServiceReadyForApproval } from "./serviceApproval.validation.js";
 import badgeService from "../../services/badge.service.js";
 import { startOfUtcDay } from "../../utils/date.util.js";
 
@@ -1185,13 +1186,21 @@ async function restoreService(id) {
   const service = await db.Service.findOne({
     where: { id },
     paranoid: false,
+    include: [
+      {
+        model: db.Asset,
+        as: "assets",
+        attributes: ["id", "mediaType", "key", "url", "thumb"],
+      },
+    ],
   });
   if (!service) throw new AppError(404, "Service not found", true, "Service not found");
-  if (service.deletedAt) await service.restore();
-  if (
+  const willApprove =
     service.status === SERVICES_STATUS.archived ||
-    service.status === SERVICES_STATUS.rejected
-  ) {
+    service.status === SERVICES_STATUS.rejected;
+  if (willApprove) assertServiceReadyForApproval(service);
+  if (service.deletedAt) await service.restore();
+  if (willApprove) {
     service.status = SERVICES_STATUS.approved;
     service.isPaused = false;
     await service.save();
@@ -1200,7 +1209,15 @@ async function restoreService(id) {
 }
 
 async function alterServiceStatus({ id, status, rejectionReason, isPaused }) {
-  const service = await serviceRepository.findByPk(id);
+  const service = await serviceRepository.findByPk(id, {
+    include: [
+      {
+        model: db.Asset,
+        as: "assets",
+        attributes: ["id", "mediaType", "key", "url", "thumb"],
+      },
+    ],
+  });
   if (!service) throw new AppError(400, "failed to find service");
   if (service.status === SERVICES_STATUS.draft)
     throw new AppError(400, "service is in draft");
@@ -1212,6 +1229,9 @@ async function alterServiceStatus({ id, status, rejectionReason, isPaused }) {
 
   let event = null;
   if (status === SERVICES_STATUS.approved) {
+    if (service.status !== SERVICES_STATUS.approved) {
+      assertServiceReadyForApproval(service);
+    }
     service.status = SERVICES_STATUS.approved;
     event = NOTIFICATION_EVENTS.SERVICE.APPROVED;
   } else if (status === SERVICES_STATUS.rejected) {

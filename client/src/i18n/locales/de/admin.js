@@ -612,7 +612,7 @@ const messages = {
     "Wähle Ansehen, um das Admin-Profil mit Dienstleister, Preis, Beschreibung und Medien zu öffnen. Der Name des Dienstleisters öffnet dessen öffentliches Profil in einem neuen Tab. Freigeben, Ablehnen, Pausieren, Fortsetzen und Wiederherstellen kannst du direkt im Prüfbereich dieser Seite oder über die Aktionen in der Liste.",
   "admin.docs.services.s3Title": "Gib sie frei.",
   "admin.docs.services.s3Text":
-    "Wähle Freigeben und dann Freigabe bestätigen. Die Leistung wird für Kunden sichtbar.",
+    "Wähle Freigeben und dann Freigabe bestätigen. Die Leistung wird nur für Kunden sichtbar, wenn sie ein Titelbild und einen klaren Titel sowie eine klare Beschreibung ohne Platzhaltertext hat; andernfalls wird die Freigabe abgelehnt und der Dialog nennt, was der Dienstleister korrigieren muss.",
   "admin.docs.services.s4Title": "Oder lehne sie mit Grund ab.",
   "admin.docs.services.s4Text":
     "Wähle Ablehnen und schreibe, was der Dienstleister korrigieren muss. Der Grund bleibt unter Verlauf für die nächste Prüfung.",

@@ -1,5 +1,6 @@
 import { describe, it, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import request from "supertest";
 import sinon from "sinon";
 
@@ -530,6 +531,21 @@ describe("E2E: create and publish a service", () => {
       subcategory,
     });
     const serviceId = created.body.data.id;
+    const cover = await db.Asset.create({
+      name: randomUUID(),
+      mediaType: "image",
+      userId: provider.user.id,
+      isLocal: false,
+      key: "serviceProfileImage",
+      confirmed: true,
+      size: 1024,
+      url: "https://example.com/core-flows-cover.webp",
+      thumb: false,
+    });
+    await db.ServiceAsset.create({
+      serviceId: hashIdUtil.hashIdDecode(serviceId),
+      assetId: cover.id,
+    });
 
     const approve = await request(app)
       .put(`/api/service/admin/services/status/${serviceId}`)

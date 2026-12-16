@@ -1,5 +1,6 @@
 import { describe, it, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import request from "supertest";
 
 import { app } from "../../src/app.js";
@@ -129,6 +130,21 @@ async function seedService(provider, overrides = {}) {
     price: 25,
     deliveryTime: 3,
     label: "Standard",
+  });
+  const asset = await db.Asset.create({
+    name: randomUUID(),
+    mediaType: "image",
+    userId: provider.user.id,
+    isLocal: false,
+    key: "serviceProfileImage",
+    confirmed: true,
+    size: 1024,
+    url: "https://example.com/admin-console-cover.webp",
+    thumb: false,
+  });
+  await db.ServiceAsset.create({
+    serviceId: service.id,
+    assetId: asset.id,
   });
   return { service, variant, subcategory };
 }

@@ -2,6 +2,54 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "service-approval-quality-gate",
+      "date": "2026-12-16",
+      "type": "improvement",
+      "title": "Service approvals require a cover image and clear listing copy",
+      "summary": "Admins can no longer approve or restore a listing that has no cover image or uses placeholder or repeated text in its title or description. Existing listings stay untouched until an admin approves or restores them.",
+      "highlights": [
+        "Approving a pending listing now returns a clear validation message unless the listing has at least one image cover.",
+        "Approval also rejects clearly low-quality listings whose title or description is placeholder text, keyboard mashing or a repeated pattern; the admin dialog names what the provider must fix.",
+        "Restoring an archived or rejected listing runs the same quality gate, while pause, resume and reject keep working on existing approved listings without re-validation.",
+        "The admin guide explains the approval requirements and the error returned when a listing is not ready."
+      ],
+      "where": [
+        { "label": "Admin services console", "to": "/dashboard/services" },
+        { "label": "Admin service review", "to": "/admin/service/:id" }
+      ],
+      "actors": [
+        "admin",
+        "super_admin",
+        "service_provider",
+        "service_provider_root",
+        "service_provider_rep"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Approval quality validation",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/service/serviceApproval.validation.js"
+        },
+        {
+          "label": "Service approval and restore flow",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/service/service.services.js"
+        },
+        {
+          "label": "Server approval gate E2E tests",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/tests/routes/serviceApprovalGate.e2e.test.js"
+        },
+        {
+          "label": "Browser approval gate tests",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/e2e/service-approval-gates.spec.js"
+        }
+      ]
+    },
+    {
       "id": "services-catalogue-ux",
       "date": "2026-12-16",
       "type": "improvement",
