@@ -1,6 +1,6 @@
 import "./utils/loggers.js";
 import "./jobs/index.js";
-import { server, io } from "./server.js";
+import { server, io, app } from "./server.js";
 import { startup } from "./bootstrap/startup.js";
 import { shutdown } from "./bootstrap/shutdown.js";
 import {
@@ -16,6 +16,7 @@ if (NODE_ENV !== "test") {
       if (!ENV_IS_LOADED) throw new Error("Env not loaded");
 
       await startup();
+      app.locals.startupComplete = true;
 
       infoLogger(`🚀 Server running on port ${SERVER_PORT}`);
       infoLogger(`🏗️  Mode: ${NODE_ENV}`);

@@ -1,131 +1,148 @@
----
-name: deployment
-description: Deploy, operate, seed, or troubleshoot the Germany Assist staging server. Use for anything involving the Hetzner box, the Docker Compose stack, GitHub Actions, nginx routing, the staging database, or the test accounts.
----
+# Skill: deployment
 
-# Staging deployment and operations
+# Staging and production deployment
 
-## Branch policy
+## Topology
 
-- `main` is the deploy branch. It intentionally contains **`f650557` application
-  logic plus two runtime guards**:
-  - no `testdouble` import in `server/src/sockets/services/notificationService.js`
-    (dev-only dependency, absent from the production image);
-  - lazy `Resend` initialisation in `server/src/services/email/email.service.js`
-    (a missing `RESEND_API_KEY` must not crash the process on import).
-- The previous upstream line (new home page, dashboard rewrite, Vitest suite) is
-  preserved at `archive/main-27c6fa1`. Do not merge it into `main` unless that is
-  an explicit product decision: merging brings that feature logic back.
-- Deploy by pushing to `main`. `.github/workflows/deploy.yml` runs:
-  1. `staging` — builds the compose stack and curls `/health` (blocking gate);
-  2. `deploy-droplet` — SSH to the server, `git reset --hard origin/main`,
-     rebuilds and restarts the compose stack.
+Both environments run on the same Hetzner host (`167.233.108.26`) as isolated
+Docker Compose stacks with separate directories, ports, networks, Redis
+instances and Postgres databases.
 
-## Server
+| | Production | Staging |
+|---|---|---|
+| URL | `https://germany-assist.com` | `https://staging.germany-assist.com` |
+| App directory | `/var/www/germany-assist` | `/var/www/germany-assist-staging` |
+| Compose file | `docker-compose.prod.yml` | `docker-compose.staging.yml` |
+| Compose project | `germany-assist-production` | `germany-assist-staging` |
+| Host port | `127.0.0.1:3002:3000` | `127.0.0.1:3003:3000` |
+| App container | `ga-prod-app` | `ga-staging-app` |
+| Postgres | `ga-prod-postgres` / `ga_prod_pgdata` | `ga-staging-postgres` / `ga_staging_pgdata` |
+| Database | `germany_assist_prod` (`ga_prod`) | `germany_assist_staging` (`ga_staging`) |
+| Redis | `ga-prod-redis` | `ga-staging-redis` |
+| Network | `ga-prod-network` | `ga-staging-network` |
+| `NODE_ENV` | `production` | `staging` |
 
-- Host: **`167.233.108.26`** (Hetzner). App dir: `/var/www/germany-assist`.
-- SSH: user `deploy`, key `~/.ssh/germany-assist-deploy` (this is the key in the
-  `DEPLOY_KEY` secret of the `production` environment). Root is only needed for
-  nginx and is a local-only key.
-- GitHub environment `production` holds:
-  - variable `SERVER_DOMAIN=167.233.108.26`
-  - secret `DEPLOY_KEY` (the private deploy key above)
-  - secret `RESEND_API_KEY` (send-only key)
-  - secret `STRIPE_SK` (Stripe **test-mode** secret key)
-  - secret `STRIPE_WEBHOOK_SECRET` (signing secret for
-    `https://germany-assist.com/payments/webhook`)
-  - variable `STRIPE_PUBLISHABLE_KEY` (`pk_test_…`; baked into the client bundle)
-  - variable `SEND_EMAILS=true`
-  - variable `EMAIL_FROM=Germany Assist <no-reply@germany-assist.com>`
-    (`germany-assist.com` is verified in Resend)
-- The deploy workflow writes `RESEND_API_KEY`, `SEND_EMAILS`, `EMAIL_FROM`,
-  `STRIPE_SK`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PUBLISHABLE_KEY` and
-  `STRIPE_MODE` into `/var/www/germany-assist/.env` on every deploy and fails if
-  any required Stripe or Resend value is missing. New hosts therefore receive
-  the email and Stripe configuration automatically once the GitHub environment
-  is set. `STRIPE_PUBLISHABLE_KEY` is also passed to the Docker build as
-  `VITE_STRIPE_PUBLISHABLE_KEY`.
-- Stripe webhook endpoint: `https://germany-assist.com/payments/webhook`
-  (test mode, 15 events including payment intents, refunds, disputes, transfers,
-  payouts and Connect account updates). Use the Stripe test dashboard, never
-  live keys, and never expose `STRIPE_SK` through a `VITE_*` variable.
-- **Domain**: `germany-assist.com` and `www.germany-assist.com` resolve to
-  `167.233.108.26` via **Namecheap BasicDNS**
-  (`dns1/dns2.registrar-servers.com`). The registrar account username is
-  `amrgermanyassist`; the domain was registered 2026-01-15 and must be renewed
-  at Namecheap (auto-renew on). The old DigitalOcean zone is orphaned — it still
-  answers on DO's nameservers from another account, but it is no longer in the
-  resolution path and should be ignored.
-- **TLS**: the certbot certificate `germany-assist.com` covers apex + `www`,
-  expires 2027-02-28 and renews via the systemd timer (`certbot.timer`, runs
-  twice daily at ~02:30/14:30 UTC with a randomised delay; renews at 30 days
-  left). Account email `amrdruid@gmail.com`. Vhost:
-  `/etc/nginx/sites-available/germany-assist.com` (www → 301 apex; websocket map
-  in `/etc/nginx/conf.d/websocket-upgrade.conf`).
-  `/etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh` (`nginx -t` +
-  `systemctl reload nginx`) reloads nginx after every successful renewal;
-  verify with `certbot renew --dry-run --cert-name germany-assist.com`.
-- `STAGING_ORIGIN=https://germany-assist.com` is set in the server `.env` and
-  feeds `FRONTEND_URL` (CORS + socket.io origin) and `APP_DOMAIN` (email links).
-- `SERVER_DOMAIN` may stay `167.233.108.26` (recommended — deploys then don't
-  depend on DNS) or be switched to `germany-assist.com` now that it resolves.
-  Never use `www`: it 301-redirects to the apex.
+The third Postgres container `abcgerman-db` and the app on port 3000 belong to
+an unrelated project. Never touch them.
 
-## Runtime layout
+## Deployment flow
 
-- Compose file: `docker-compose.staging.yml` (app, postgres, redis, localstack,
-  s3-init, mailhog). Containers are named `germany-assist-staging-*`.
-- The app publishes **`127.0.0.1:3002`**, not 3000. Port 3000 belongs to the
-  unrelated `abcgerman-app` on the same host. Do not stop or rebind it.
-- nginx: `/etc/nginx/sites-available/germany-assist-staging` is the port-80
-  `default_server` and proxies to `127.0.0.1:3002`; the domain vhost
-  `/etc/nginx/sites-available/germany-assist.com` handles
-  `germany-assist.com` / `www` (TLS + www redirect); `abcgerman.de` keeps its own
-  server block. Backups live at `/root/germany-assist-staging.bak.*`.
-- Useful commands (on the server, as `deploy`):
+`.github/workflows/deploy.yml` runs on pushes to `main`, pull requests and
+manual `workflow_dispatch`:
 
-```bash
-cd /var/www/germany-assist
-docker compose -f docker-compose.staging.yml ps
-docker compose -f docker-compose.staging.yml logs -f app
-docker compose -f docker-compose.staging.yml up --build -d --wait app
-docker compose -f docker-compose.staging.yml exec -T app node src/database/seeds/runTestDataSeed.js
-```
+1. `verify` — i18n parity, client lint, changelog eval on pushes, and a Docker
+   smoke test of the staging stack with LocalStack.
+2. `deploy-staging` — GitHub environment `staging`, SSH to
+   `/var/www/germany-assist-staging`, runs `scripts/ops/deploy-stack.sh`, then
+   checks `https://staging.germany-assist.com/ready` and `/health`.
+3. `deploy-production` — depends on staging, GitHub environment `production`,
+   runs the same script in `/var/www/germany-assist` after taking a pre-deploy
+   Postgres dump into `/home/deploy/backups/germany-assist-production`, then
+   checks `https://germany-assist.com/ready` and `/health`.
 
-- `npm run dbInit` / the compose `db-init` profile is **destructive** (force
-  sync + reseed). Never run it on staging unless wiping data is intended.
+The script writes the gitignored `.env` from per-environment GitHub
+variables/secrets, resets to the exact pushed commit, and rebuilds with
+`docker compose -p germany-assist-<env> -f docker-compose.<env>.yml up --build -d --wait app`.
+Rollback: reset to the previous commit and rerun the compose command; restore a
+pre-deploy dump only if a schema/data migration requires it.
 
-## Test data
+## GitHub environments
 
-- `server/src/database/seeds/runTestDataSeed.js` seeds realistic data across
-  users, providers, employers, services, timelines, variants, orders, reviews,
-  favorites, disputes, payouts, verification requests, chats, subscribers,
-  notifications, posts, comments, events, coupons, assets, tokens and Stripe
-  events.
-- It then runs `devAccounts.seed.js`, which creates one verified account per
-  role. The credentials live in that file (client, provider root/rep, employer
-  root/rep, admin, super_admin) — read them there rather than duplicating them
-  here.
-- App URL: <https://germany-assist.com/> (also <http://167.233.108.26/>, the
-  nginx catch-all → port 3002).
-- Login endpoint: `POST /api/auth/login` with `{ "email", "password" }`.
-- Email: the app sends through Resend when `SEND_EMAILS=true` and
-  `RESEND_API_KEY` is set. `EMAIL_FROM` is
-  `Germany Assist <no-reply@germany-assist.com>`; `germany-assist.com` is
-  verified in Resend, so all recipients receive mail. `germany-assist.de` is
-  **not** verified — do not use it as the from domain.
+Each of `staging` and `production` has its own values; never share secrets
+between them.
 
-## Known issues
+- Variables: `SERVER_DOMAIN` (`167.233.108.26`), `DEPLOY_PATH`,
+  `STACK_PREFIX`, `APP_ORIGIN`, `DB_USERNAME`, `DB_NAME`, `DB_SSL`, `S3_MODE`,
+  `S3_BUCKET_NAME`, `AWS_REGION`, `LOCALSTACK_VOLUME_NAME`,
+  `STRIPE_MODE`, `STRIPE_PUBLISHABLE_KEY`, `SEND_EMAILS`, `EMAIL_FROM`, etc.
+- Secrets: `DEPLOY_KEY`, `DB_PASSWORD`, `REDIS_PASSWORD`,
+  `ACCESS_TOKEN_SECRET`, `REFRESH_TOKEN_SECRET`, `HASH_ID_SALT`, Stripe keys,
+  `RESEND_API_KEY`, and AWS/Sentry/Google/TURN secrets when configured.
+- Staging has its own deploy SSH key; its public key is the second key in
+  `/home/deploy/.ssh/authorized_keys` (`github-actions-staging@germany-assist`).
+- Staging `SEND_EMAILS=false` so it never emails customers. It has its own
+  Stripe test-mode webhook endpoint at
+  `https://staging.germany-assist.com/payments/webhook` with its own signing
+  secret.
 
-- The old `f650557` auth bug (`results` vs `result`, login 500) no longer
-  reproduces on `main`: `POST /api/auth/login` returns 200 with an access token
-  and a `refreshToken` cookie (verified 2026-11-30 over HTTPS).
-- `/health` is registered after the SPA catch-all in this snapshot. It returns
-  200 but serves `index.html`, not a JSON health payload, so the healthcheck and
-  CI gate pass on the SPA fallback.
-- The DigitalOcean account still shows a phantom `do:domain:germany-assist.com`
-  resource in the "Germany Assist" project, but `/v2/domains` returns 0 zones and
-  the zone endpoint is 404. Harmless: DNS is at Namecheap. A DO support ticket
-  can clear the orphaned project resource.
-- Client and server lockfiles were refreshed for cross-platform optional deps so
-  `npm ci` works in the image. Do not regenerate them with an old npm.
+## Object storage (S3)
+
+The app supports AWS S3 and S3-compatible LocalStack through env vars:
+
+- Real AWS: `S3_MODE=s3`, leave `S3_ENDPOINT` and `S3_EXTERNAL_ENDPOINT`
+  empty, set `AWS_REGION=eu-central-1`, per-environment IAM keys (least
+  privilege on that environment's bucket only), and `S3_BUCKET_NAME`
+  (`germany-assist-prod-media` / `germany-assist-staging-media`). Buckets stay
+  private (Block Public Access on, versioning + SSE enabled). Public `images/`
+  objects are served via `<APP_ORIGIN>/media/<bucket>/<key>`; private documents
+  and call recordings use authenticated endpoints or presigned S3 URLs.
+- Temporary local bridge while AWS credentials are pending: `S3_MODE=localstack`
+  adds `docker-compose.localstack.yml` to the compose command.
+  - Production replays the existing LocalStack volume
+    `germany-assist_staging_localstack_data` (bucket `germany-assist-staging`
+    until the media migration to real S3 is run).
+  - Staging has its own external volume `ga_staging_localstack_data` and bucket
+    `germany-assist-staging-media`.
+- `server/src/configs/s3Configs.js` uses `HeadBucketCommand` (cached) instead
+  of `ListBuckets`, resolves keys from bare keys, `/media/...` paths and both
+  path-style/virtual-hosted S3 URLs, and only rewrites presigned URLs when both
+  `S3_ENDPOINT` and `S3_EXTERNAL_ENDPOINT` are set. `S3_LEGACY_BUCKET_NAMES` is
+  a comma-separated list of old bucket names accepted during migration.
+
+When real S3 credentials arrive: create both buckets + IAM users, copy prod
+LocalStack objects `s3://germany-assist-staging` into
+`s3://germany-assist-prod-media`, normalize any stored full LocalStack URLs in
+`assets`/event rows to bare keys, set `S3_MODE=s3`, bucket, region and keys in
+each GitHub environment, then deploy. Remove the LocalStack volume only after
+production media is verified.
+
+## DNS and nginx
+
+- Namecheap BasicDNS is authoritative: apex, `www` and `staging` A records point
+  to `167.233.108.26`.
+- TLS certificates:
+  - `germany-assist.com` covers apex + `www` (certbot, renews via timer).
+  - `staging.germany-assist.com` is a separate certbot cert using webroot
+    `/var/www/html`; its port-80 vhost keeps the `/.well-known/acme-challenge/`
+    location for renewals. Verify with
+    `certbot renew --dry-run --cert-name staging.germany-assist.com`.
+- Vhosts:
+  - `/etc/nginx/sites-available/germany-assist.com` → `127.0.0.1:3002`
+  - `/etc/nginx/sites-available/staging.germany-assist.com` → `127.0.0.1:3003`
+  - `/etc/nginx/sites-available/germany-assist-staging` is the port-80
+    default_server catch-all → `127.0.0.1:3002` (production). Do not confuse it
+    with the staging domain vhost.
+- Both HTTPS vhosts set `client_max_body_size 250m`, websocket upgrade headers,
+  long proxy timeouts and HSTS.
+
+## Server access
+
+- SSH: user `deploy`, key `~/.ssh/germany-assist-deploy` (GitHub
+  `DEPLOY_KEY` production secret); staging has its own deploy key secret.
+- Root: `root@167.233.108.26` with local-only `~/.ssh/id_ed25519` for nginx,
+  certbot, Docker host admin. Never put root keys in GitHub.
+- App logs: `docker compose -p germany-assist-production -f docker-compose.prod.yml logs -f app`
+  (or `germany-assist-staging` / `docker-compose.staging.yml` in the staging dir).
+- Health: `GET /health` returns JSON liveness with env/commit; `GET /ready`
+  checks startup completion, Postgres and Redis and returns 503 until ready.
+- Backups: production deploy writes a pre-deploy dump to
+  `/home/deploy/backups/germany-assist-production`; DB/Redis env credentials
+  live only in the GitHub environment and each server `.env` (`chmod 600`).
+
+## Test data and accounts
+
+- Staging was initialized with `migrateAndSeed.js` and
+  `runTestDataSeed.js`; dev accounts live in
+  `server/src/database/seeds/devAccounts.seed.js`.
+- Never run `migrateAndSeed.js` against production: it force-syncs and reseeds.
+- Production still contains legacy seeded accounts from before the split;
+  clean them up with a reviewed admin/data script, never with `dbInit`.
+
+## Known remaining external setup
+
+- Stripe is still in test mode on production (`STRIPE_MODE=test`, `sk_test_`).
+- Real AWS S3 credentials/buckets are pending; both stacks currently run
+  through the per-stack LocalStack bridge.
+- Monitoring (`SENTRY_DSN`), TURN, Google OAuth staging redirect URI, and
+  off-site backup upload to S3 are configured via the GitHub environment when
+  their credentials/accounts are available.

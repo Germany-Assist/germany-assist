@@ -4,3 +4,4 @@ import { app } from "./app.js";
 
 export const server = createServer(app);
 export const io = createSocketServer(server);
+export { app };

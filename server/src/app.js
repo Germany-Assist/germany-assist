@@ -102,6 +102,15 @@ app.get("/health", (_, res) => {
 });
 
 app.get("/ready", async (_, res) => {
+  if (!app.locals.startupComplete) {
+    return res.status(503).json({
+      status: "starting",
+      env: NODE_ENV || "unknown",
+      commit: process.env.APP_COMMIT_SHA || null,
+      timestamp: new Date().toISOString(),
+    });
+  }
+
   const checks = { database: false, redis: false };
 
   try {
