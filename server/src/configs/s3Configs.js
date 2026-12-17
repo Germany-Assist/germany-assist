@@ -3,6 +3,8 @@ import {
   GetObjectCommand,
   PutObjectCommand,
   ListObjectsV2Command,
+  ListObjectVersionsCommand,
+  DeleteObjectsCommand,
   HeadBucketCommand,
   DeleteObjectCommand,
   S3Client,
@@ -212,6 +214,90 @@ export const deleteFromS3 = async (key) => {
   );
 };
 
+const MAX_DELETE_OBJECTS_BATCH = 1000;
+
+/**
+ * Erasure helper: delete an object and every stored version / delete marker.
+ *
+ * Buckets with versioning keep noncurrent versions (configured with a 180-day
+ * lifecycle) which would otherwise resurrect a "deleted" private document or
+ * recording. `DeleteObjectCommand` only adds a delete marker, so erasure must
+ * enumerate `ListObjectVersions` and remove every version explicitly. Falls
+ * back to a plain delete for buckets without versioning.
+ */
+export const deleteFromS3WithVersions = async (keyOrUrl) => {
+  const key = objectKeyFromUrl(keyOrUrl);
+  if (!key) return { key: "", deleted: 0 };
+
+  const versions = [];
+  let keyMarker;
+  let versionIdMarker;
+  let truncated = false;
+
+  do {
+    const response = await s3.send(
+      new ListObjectVersionsCommand({
+        Bucket: S3_BUCKET_NAME,
+        Prefix: key,
+        ...(keyMarker ? { KeyMarker: keyMarker } : {}),
+        ...(versionIdMarker ? { VersionIdMarker: versionIdMarker } : {}),
+      }),
+    );
+    for (const version of response.Versions || []) {
+      if (version.Key === key) {
+        versions.push({ Key: version.Key, VersionId: version.VersionId });
+      }
+    }
+    for (const marker of response.DeleteMarkers || []) {
+      if (marker.Key === key) {
+        versions.push({ Key: marker.Key, VersionId: marker.VersionId });
+      }
+    }
+    truncated = Boolean(response.IsTruncated);
+    keyMarker = response.NextKeyMarker;
+    versionIdMarker = response.NextVersionIdMarker;
+  } while (truncated && (keyMarker || versionIdMarker));
+
+  if (versions.length === 0) {
+    await deleteFromS3(key);
+    return { key, deleted: 1 };
+  }
+
+  // An unversioned bucket reports a single "null" version; a plain delete is
+  // the portable operation there.
+  const onlyNullVersion =
+    versions.length === 1 &&
+    (!versions[0].VersionId || versions[0].VersionId === "null");
+  if (onlyNullVersion) {
+    await deleteFromS3(key);
+    return { key, deleted: 1 };
+  }
+
+  let deleted = 0;
+  for (let index = 0; index < versions.length; index += MAX_DELETE_OBJECTS_BATCH) {
+    const batch = versions.slice(index, index + MAX_DELETE_OBJECTS_BATCH);
+    const result = await s3.send(
+      new DeleteObjectsCommand({
+        Bucket: S3_BUCKET_NAME,
+        Delete: {
+          Quiet: true,
+          Objects: batch.map((version) => ({
+            Key: version.Key,
+            ...(version.VersionId ? { VersionId: version.VersionId } : {}),
+          })),
+        },
+      }),
+    );
+    if (Array.isArray(result?.Errors) && result.Errors.length > 0) {
+      throw new Error(
+        `Failed to delete ${result.Errors.length} S3 object version(s) for erasure`,
+      );
+    }
+    deleted += batch.length;
+  }
+  return { key, deleted };
+};
+
 export default {
   uploadFilesToS3,
   generateDownloadUrl,
@@ -220,6 +306,7 @@ export default {
   publicMediaUrl,
   listS3Assets,
   deleteFromS3,
+  deleteFromS3WithVersions,
   S3_BUCKET_NAME,
   S3_ENDPOINT,
 };

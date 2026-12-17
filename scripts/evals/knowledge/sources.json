@@ -536,7 +536,7 @@
     "account-deletion-grace-period": {
       "date": "2026-12-17",
       "type": "feature",
-      "hash": "a4c5b73afafa8003",
+      "hash": "deb9b3384b05c9ca",
       "baseline": false
     }
   },
