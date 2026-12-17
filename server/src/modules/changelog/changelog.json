@@ -96,6 +96,7 @@
     {
       "id": "privacy-consent-and-recorded-call-controls",
       "date": "2026-12-17",
+      "commit": "c15c9f7",
       "type": "feature",
       "title": "Privacy settings give people real control over analytics and call recording",
       "summary": "Visitors and signed-in users can accept, decline or withdraw analytics consent from any screen, and voice calls are no longer recorded by default — recording only starts when both participants explicitly opt in. Analytics paths never store query strings or tokens, and fonts/Google sign-in scripts no longer load from third-party hosts on every page.",
@@ -180,6 +181,7 @@
     {
       "id": "signup-terms-and-age-evidence",
       "date": "2026-12-17",
+      "commit": "c15c9f7",
       "type": "improvement",
       "title": "Signup now requires and records Terms, Privacy and 18+ confirmation",
       "summary": "Clients and providers must accept the Terms and Privacy Policy and confirm they are 18 or older before creating an account. The server validates the acceptance, stores the versions and timestamp, and rejects stale or missing confirmations.",
@@ -248,6 +250,7 @@
     {
       "id": "retention-cleanup-and-privacy-gate",
       "date": "2026-12-17",
+      "commit": "c15c9f7",
       "type": "maintenance",
       "title": "Automatic data clean-up, minimised Stripe payloads and a privacy-by-design review gate",
       "summary": "Old expired tokens, notifications, analytics rows, path progress, team invites and raw Stripe webhook payloads are now purged on a schedule, while sensitive categories run dry-run-only until legal retention sign-off. A tracked privacy-by-design checklist and eval gate now require every personal-data, vendor, tracking, retention or automated-decision change to be reviewed.",
