@@ -604,7 +604,7 @@ const messages = {
   "admin.docs.overview.s4Text":
     "Wähle das Profilbild in der oberen Leiste des Dashboards oder im Header der Hauptseite, um dasselbe Kontomenü wie alle Rollen zu öffnen. Es führt zu Profil, Dashboard und Startseite und enthält Abmelden.",
   "admin.docs.overview.note":
-    "Die Glocke oben sammelt dieselben Freigabe-Links, du kannst also auch von einer Benachrichtigung aus starten.",
+    "Die Glocke oben sammelt dieselben Freigabe-Links, du kannst also auch von einer Benachrichtigung aus starten. Die Schaltfläche Datenschutzeinstellungen im Seitenleisten-Footer öffnet die Auswahl zur Analyse-Einwilligung, in der du die Speicherung jederzeit akzeptieren, ablehnen oder widerrufen kannst.",
 
   "admin.docs.users.title": "Konto finden und verifizieren",
   "admin.docs.users.summary":

@@ -287,4 +287,134 @@ export const designChecks = {
       "the design playbook must keep the shared-account-menu rule",
     );
   },
+
+  async "dashboard-privacy-entry-no-overlap"(repoRoot) {
+    const files = [
+      "client/src/features/analytics/components/ConsentBanner.jsx",
+      "client/src/features/dashboard-shell/DashboardSidebar.jsx",
+      "client/src/pages/DashboardPage.jsx",
+      "client/src/features/updatedDashboard/UpdatedDashboardLayout.jsx",
+      "client/e2e/dashboard-privacy-settings.spec.js",
+    ];
+    assertFilesExist(repoRoot, files, "dashboard privacy settings surfaces");
+
+    const banner = readText(repoRoot, files[0]);
+    assert.match(
+      banner,
+      /sidebarOwnsPrivacySettings\s*=\s*\/\^\\\/dashboard/,
+      "ConsentBanner must recognise routes that own Privacy settings in the dashboard sidebar",
+    );
+    assert.match(
+      banner,
+      /floatingTriggerVisible\s*=\s*[\s\S]{0,160}&&\s*!sidebarOwnsPrivacySettings/,
+      "ConsentBanner must suppress its floating Privacy settings trigger on dashboard routes",
+    );
+    assert.doesNotMatch(
+      banner,
+      /needsFloatingTrigger/,
+      "ConsentBanner must not bring back the old trigger condition that ignored dashboard chrome",
+    );
+    assert.match(
+      banner,
+      /!bannerVisible\s*&&\s*floatingTriggerVisible\s*&&/,
+      "ConsentBanner must render the floating trigger only when floatingTriggerVisible is true",
+    );
+
+    const sidebar = readText(repoRoot, files[1]);
+    assert.match(
+      sidebar,
+      /import\s*\{[^}]*openPrivacySettings[^}]*\}\s*from\s*["']\.\.\/analytics\/components\/consentSettingsBus["']/,
+      "DashboardSidebar must open the shared analytics privacy settings dialog",
+    );
+    const marker = sidebar.indexOf("analytics.consent.settingsEntry");
+    assert.ok(
+      marker !== -1,
+      "DashboardSidebar footer must render the localized Privacy settings label",
+    );
+    const openTag = sidebar.lastIndexOf("<button", marker);
+    const closeTag = sidebar.indexOf("</button>", marker);
+    assert.ok(
+      openTag !== -1 && closeTag > marker,
+      "DashboardSidebar footer must expose Privacy settings as a real button",
+    );
+    const privacyButton = sidebar.slice(openTag, closeTag + "</button>".length);
+    assert.match(
+      privacyButton,
+      /openPrivacySettings\(\)/,
+      "DashboardSidebar Privacy settings button must call openPrivacySettings",
+    );
+    assert.match(
+      privacyButton,
+      /\bmin-h-11\b/,
+      "DashboardSidebar Privacy settings button must keep a 44px target",
+    );
+
+    const clientShell = readText(repoRoot, files[2]);
+    assert.match(
+      clientShell,
+      /<DashboardSidebar\b/,
+      "the client/admin dashboard shell must render the shared DashboardSidebar",
+    );
+    const providerShell = readText(repoRoot, files[3]);
+    assert.match(
+      providerShell,
+      /<DashboardSidebar\b/,
+      "the service provider dashboard shell must render the shared DashboardSidebar",
+    );
+
+    const spec = readText(repoRoot, files[4]);
+    for (const actor of [
+      "client",
+      "admin",
+      "super_admin",
+      "service_provider_root",
+      "service_provider_rep",
+    ]) {
+      assert.match(
+        spec,
+        new RegExp(`actor:\\s*["']${actor}["']`),
+        `dashboard privacy settings E2E must cover ${actor}`,
+      );
+    }
+    for (const mockRole of [
+      "client",
+      "admin",
+      "super_admin",
+      "provider",
+      "provider_rep",
+    ]) {
+      assert.match(
+        spec,
+        new RegExp(`role:\\s*["']${mockRole}["']`),
+        `dashboard privacy settings E2E must run the ${mockRole} mock session`,
+      );
+    }
+    assert.match(
+      spec,
+      /elementFromPoint/,
+      "dashboard privacy settings E2E must hit-test sidebar controls for overlap",
+    );
+    assert.match(
+      spec,
+      /floatingPrivacy/,
+      "dashboard privacy settings E2E must assert no floating Privacy settings overlay",
+    );
+    assert.match(
+      spec,
+      /footerControls/,
+      "dashboard privacy settings E2E must check the shared sidebar footer controls",
+    );
+    assert.match(
+      spec,
+      /setViewportSize/,
+      "dashboard privacy settings E2E must cover desktop and narrow viewports",
+    );
+
+    const playbook = readText(repoRoot, ".agents/skills/site-design/SKILL.md");
+    assert.match(
+      playbook,
+      /Privacy settings[\s\S]{0,220}sidebar|sidebar[\s\S]{0,220}Privacy settings/,
+      "the design playbook must keep the dashboard Privacy settings sidebar rule",
+    );
+  },
 };

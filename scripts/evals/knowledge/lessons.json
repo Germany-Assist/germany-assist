@@ -311,6 +311,28 @@
       ]
     },
     {
+      "id": "change-dashboard-privacy-settings-no-overlap",
+      "kind": "change",
+      "category": "accessibility",
+      "statement": "Privacy settings no longer cover dashboard sidebar controls",
+      "details": [
+        "The Privacy settings entry now lives in the shared dashboard sidebar footer for every signed-in role and opens the analytics consent dialog, instead of floating over the sidebar footer controls.",
+        "The floating Privacy settings button is removed from /dashboard for client, admin, super_admin, service_provider_root and service_provider_rep; the sidebar button opens the same consent dialog on desktop and in the…",
+        "The shared sidebar footer keeps a 44px Privacy settings control, and the admin operations guide and provider guide document where to find it."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "dashboard-privacy-entry-no-overlap",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "dashboard-privacy-settings-no-overlap",
+          "date": "2026-12-17"
+        }
+      ]
+    },
+    {
       "id": "change-dispute-case-history-evidence-resolution",
       "kind": "change",
       "category": "orders",
@@ -1985,6 +2007,28 @@
         {
           "kind": "local-adr",
           "ref": "design/0008-google-signup-role-chooser.md",
+          "date": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "id": "adr-design-0009-dashboard-privacy-settings-sidebar-entry",
+      "kind": "adr",
+      "category": "quality",
+      "statement": "ADR: 0009 — Dashboard Privacy settings live in the shared sidebar footer",
+      "details": [
+        "The shared DashboardSidebar footer renders a 44px \"Privacy settings\" button (localized analytics.consent.settingsEntry) next to Home, Help and Sign out. It calls the existing openPrivacySettings() bus event and closes…",
+        "ConsentBanner no longer renders the floating trigger on /dashboard routes (sidebarOwnsPrivacySettings). The compact trigger remains only on other footerless routes that do not have the shared dashboard rail (auth,…",
+        "client/e2e/dashboard-privacy-settings.spec.js walks all five dashboard roles at desktop and 320px, opens the mobile drawer where needed, hit-tests every footer control with elementFromPoint, asserts no floating Privacy…"
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "dashboard-privacy-entry-no-overlap",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "design/0009-dashboard-privacy-settings-sidebar-entry.md",
           "date": "2026-12-17"
         }
       ]

@@ -550,6 +550,12 @@
       "type": "fix",
       "hash": "e1229ff34be44bd0",
       "baseline": false
+    },
+    "dashboard-privacy-settings-no-overlap": {
+      "date": "2026-12-17",
+      "type": "fix",
+      "hash": "b96cb9073984a898",
+      "baseline": false
     }
   },
   "adrs": {
@@ -733,6 +739,13 @@
       "title": "Local security record",
       "date": "2026-12-17",
       "category": "security",
+      "baseline": false
+    },
+    "docs/adr/design/0009-dashboard-privacy-settings-sidebar-entry.md": {
+      "sha": "b81edef0353f84bf",
+      "title": "0009 — Dashboard Privacy settings live in the shared sidebar footer",
+      "date": "2026-12-17",
+      "category": "quality",
       "baseline": false
     }
   }

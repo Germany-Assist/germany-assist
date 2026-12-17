@@ -1331,6 +1331,37 @@
         }
       ],
       "since": "2026-12-17"
+    },
+    {
+      "id": "dashboard-privacy-entry-no-overlap",
+      "title": "Dashboard Privacy settings live in the shared sidebar footer without covering controls for any role",
+      "category": "accessibility",
+      "severity": "error",
+      "status": "active",
+      "statement": "On /dashboard routes the persistent Privacy settings entry is a 44px button in the shared DashboardSidebar footer used by client, admin, super_admin, service_provider_root and service_provider_rep; ConsentBanner suppresses its floating Privacy settings trigger on dashboard routes (keeping it only on other footerless routes), and client/e2e/dashboard-privacy-settings.spec.js verifies at desktop and 320px that the dialog opens for every role and no sidebar footer control is covered by another element.",
+      "rationale": "The privacy consent release added a fixed bottom-left Privacy settings pill for footerless routes, including dashboards, where it sat over the shared sidebar footer controls for every signed-in role. Guest-home and service-profile consent specs did not test dashboard chrome, so this contract plus the all-role browser matrix keeps the overlay from returning.",
+      "enforcement": {
+        "type": "automated",
+        "check": "dashboard-privacy-entry-no-overlap"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "dashboard-privacy-settings-no-overlap",
+          "date": "2026-12-17"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/0009-dashboard-privacy-settings-sidebar-entry.md",
+          "date": "2026-12-17"
+        },
+        {
+          "kind": "test",
+          "ref": "client/e2e/dashboard-privacy-settings.spec.js",
+          "date": "2026-12-17"
+        }
+      ],
+      "since": "2026-12-17"
     }
   ]
 }

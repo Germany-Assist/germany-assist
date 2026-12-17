@@ -1090,7 +1090,7 @@ const messages = {
   "provider.docs.dashboard.s4Title": "Open the account menu from your avatar.",
   "provider.docs.dashboard.s4Text": "Select the avatar in the dashboard top bar or the main site header to open the same account menu. It links to Profile, Dashboard and Home, and includes Sign out.",
   "provider.docs.dashboard.note":
-    "The verification centre badge appears when a document or category needs attention.",
+    "The verification centre badge appears when a document or category needs attention. The Privacy settings button in the sidebar footer opens analytics consent choices, where you can accept, decline or withdraw storage at any time.",
 
   "provider.docs.verification.title": "Get verified",
   "provider.docs.verification.summary":

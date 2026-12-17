@@ -30,8 +30,9 @@ const NO_FOOTER_ROUTES = [
  * - Banner is rendered on every route where collection can occur until the
  *   visitor makes a choice; declining persists and is not re-prompted.
  * - A persistent "Privacy settings" entry point is available from the public
- *   footer and, on routes without the public footer (auth, dashboard, portal,
- *   join, timeline), from a compact fixed trigger rendered here.
+ *   footer and from every dashboard sidebar footer. Other routes without the
+ *   public footer (auth, legacy admin/provider views, join, timeline, jobs,
+ *   onboarding) use a compact fixed trigger rendered here.
  * - The settings dialog reopens with the current choice, offers an analytics
  *   toggle, records a new consent row on change and clears local identifiers
  *   on withdrawal.
@@ -65,14 +66,20 @@ export default function AnalyticsConsentBanner() {
   }, []);
 
   const isServiceRoute = /^\/service\/[^/]+\/?$/.test(location.pathname);
-  const needsFloatingTrigger = NO_FOOTER_ROUTES.some((pattern) =>
+  const isFooterlessRoute = NO_FOOTER_ROUTES.some((pattern) =>
     pattern.test(location.pathname),
   );
+  const sidebarOwnsPrivacySettings = /^\/dashboard(\/|$)/.test(
+    location.pathname,
+  );
   // Private/auth routes have no public footer, so the full banner would cover
-  // forms and dashboard actions. Keep them unobstructed with the compact
-  // persistent "Privacy settings" trigger instead; public routes keep the
-  // first-visit banner.
-  const bannerVisible = !currentDecision && !needsFloatingTrigger;
+  // forms and dashboard actions. Keep them unobstructed with a compact
+  // persistent "Privacy settings" entry instead; public routes keep the
+  // first-visit banner. Dashboard routes render that entry in the shared
+  // sidebar footer so it never floats over the sidebar controls.
+  const bannerVisible = !currentDecision && !isFooterlessRoute;
+  const floatingTriggerVisible =
+    isFooterlessRoute && !sidebarOwnsPrivacySettings;
 
   const openSettings = () => {
     const stored = readConsent();
@@ -169,7 +176,7 @@ export default function AnalyticsConsentBanner() {
         </div>
       )}
 
-      {!bannerVisible && needsFloatingTrigger && (
+      {!bannerVisible && floatingTriggerVisible && (
         <button
           type="button"
           onClick={openSettings}

@@ -1518,11 +1518,43 @@
       "userMessages": 1
     },
     {
+      "id": "ses_d7b880441ffeW7cN1VGS6Klmtp",
+      "date": "2026-12-17",
+      "updatedDate": "2026-12-17",
+      "topic": "Privacy Settings button overlap across user types",
+      "fingerprint": "2a20a9d952b8551eccae",
+      "categories": [
+        "quality",
+        "truthfulness"
+      ],
+      "requirements": [
+        "Fix this issue in all different user types",
+        "See why this happened and update the evals so a mistake like this never happens again in the UI"
+      ],
+      "outcome": null,
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d7c498405ffeg4Z6U4KrihkEZS",
+      "date": "2026-12-17",
+      "updatedDate": "2026-12-17",
+      "topic": "Update production to current version",
+      "fingerprint": "48588d929e2e86a12a32",
+      "categories": [
+        "deployment"
+      ],
+      "requirements": [
+        "Update prod with the existing current version"
+      ],
+      "outcome": "Production is updated to the existing current main version (5fa1c6f).",
+      "userMessages": 1
+    },
+    {
       "id": "ses_d7c7759edffeTOZO4ihZe7va1M",
       "date": "2026-12-17",
       "updatedDate": "2026-12-17",
       "topic": "Act on ADR 0003-google-signup-ticket-privacy",
-      "fingerprint": "fc75a743fae4a962170a",
+      "fingerprint": "02217f2cfdb1aaa3cb51",
       "categories": [
         "deployment",
         "truthfulness"
@@ -1533,7 +1565,7 @@
         "If you cannot complete it, mark it failed with a short reason:",
         "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
       ],
-      "outcome": "The ADR implementation is shipped and verified on staging (d776354, /health healthy, home 200), CI verify + deploy-staging succeeded, working tree is clean, npm run eval and secret scan pass.",
+      "outcome": "ADR docs/adr/security/0003-google-signup-ticket-privacy.md is implemented, verified, shipped to staging, and marked **acted**.",
       "userMessages": 1
     },
     {
@@ -1541,7 +1573,7 @@
       "date": "2026-12-17",
       "updatedDate": "2026-12-17",
       "topic": "Act on ADR 0008-google-signup-role-selection",
-      "fingerprint": "86861d7842e4233110ba",
+      "fingerprint": "8210779180b1288cdf87",
       "categories": [
         "deployment",
         "security"
@@ -1552,7 +1584,7 @@
         "If you cannot complete it, mark it failed with a short reason:",
         "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
       ],
-      "outcome": "The shared changes (including the backend role-validation fix, OpenAPI ref fix, and the concurrent security ADR work) have been committed and pushed as 1f7fa1c with the changelog link d776354, CI is green, and staging is healthy at d776354.",
+      "outcome": "ADR 0008 is implemented, verified, deployed to staging, and marked acted.",
       "userMessages": 1
     },
     {

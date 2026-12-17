@@ -1117,7 +1117,7 @@ const messages = {
   "provider.docs.dashboard.s4Title": "Öffne das Kontomenü über dein Profilbild.",
   "provider.docs.dashboard.s4Text": "Wähle das Profilbild in der oberen Leiste des Dashboards oder im Header der Hauptseite, um dasselbe Kontomenü zu öffnen. Es führt zu Profil, Dashboard und Startseite und enthält Abmelden.",
   "provider.docs.dashboard.note":
-    "Das Abzeichen im Verifizierungszentrum erscheint, wenn ein Dokument oder eine Kategorie Aufmerksamkeit braucht.",
+    "Das Abzeichen im Verifizierungszentrum erscheint, wenn ein Dokument oder eine Kategorie Aufmerksamkeit braucht. Die Schaltfläche Datenschutzeinstellungen im Seitenleisten-Footer öffnet die Auswahl zur Analyse-Einwilligung, in der du die Speicherung jederzeit akzeptieren, ablehnen oder widerrufen kannst.",
 
   "provider.docs.verification.title": "Lass dich verifizieren",
   "provider.docs.verification.summary":

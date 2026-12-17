@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { ChevronRight, HelpCircle, Home, LogOut, X } from "lucide-react";
+import { ChevronRight, HelpCircle, Home, LogOut, ShieldCheck, X } from "lucide-react";
 import { useProfile } from "../../contexts/ProfileContext";
+import { openPrivacySettings } from "../analytics/components/consentSettingsBus";
 import { getVerificationProfile } from "../../api/providerPortalApi";
 import LanguageSwitcher from "../../components/ui/LanguageSwitcher";
 import ThemeToggle from "../../components/ui/ThemeToggle";
@@ -433,6 +434,20 @@ export default function DashboardSidebar({
                 </span>
               </NavLink>
             )}
+
+            <button
+              type="button"
+              onClick={() => {
+                onClose?.();
+                openPrivacySettings();
+              }}
+              className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2 text-[13px] font-medium text-ink-600 transition-colors hover:bg-paper-muted hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+            >
+              <ShieldCheck size={17} strokeWidth={1.75} aria-hidden="true" />
+              <span className="truncate">
+                {t("analytics.consent.settingsEntry", "Privacy settings")}
+              </span>
+            </button>
 
             {onLogOut && (
               <button

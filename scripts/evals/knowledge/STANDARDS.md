@@ -14,9 +14,9 @@
 
 ## Summary
 
-- Active standards: **39** (35 automated, 4 manual)
-- Captured lessons: **105** (0 awaiting triage)
-- Session notes: **115**
+- Active standards: **40** (36 automated, 4 manual)
+- Captured lessons: **107** (0 awaiting triage)
+- Session notes: **117**
 
 ## Active standards
 
@@ -221,6 +221,14 @@
 - **Enforced by:** automated check `light-mode-contract`
 - **Why:** The light-mode design ADR found collapsed near-white surfaces, invisible 1.5:1 control borders, 24-45% mono micro-labels and 189 sub-11px text classes. A source contract plus rendered Playwright audit (client/e2e/light-mode.spec.js) keep the palette, tokens, type floor and dark freeze from regressing.
 - **Evidence:** changelog:light-mode-sage-surfaces-instrument-type 2026-12-16, adr:design/0001-light-mode-surface-palette-and-typography.md 2026-12-16
+
+#### `dashboard-privacy-entry-no-overlap` — Dashboard Privacy settings live in the shared sidebar footer without covering controls for any role
+
+- **Statement:** On /dashboard routes the persistent Privacy settings entry is a 44px button in the shared DashboardSidebar footer used by client, admin, super_admin, service_provider_root and service_provider_rep; ConsentBanner suppresses its floating Privacy settings trigger on dashboard routes (keeping it only on other footerless routes), and client/e2e/dashboard-privacy-settings.spec.js verifies at desktop and 320px that the dialog opens for every role and no sidebar footer control is covered by another element.
+- **Severity:** error
+- **Enforced by:** automated check `dashboard-privacy-entry-no-overlap`
+- **Why:** The privacy consent release added a fixed bottom-left Privacy settings pill for footerless routes, including dashboards, where it sat over the shared sidebar footer controls for every signed-in role. Guest-home and service-profile consent specs did not test dashboard chrome, so this contract plus the all-role browser matrix keeps the overlay from returning.
+- **Evidence:** changelog:dashboard-privacy-settings-no-overlap 2026-12-17, adr:design/0009-dashboard-privacy-settings-sidebar-entry.md 2026-12-17, test:client/e2e/dashboard-privacy-settings.spec.js 2026-12-17
 
 ### i18n
 
@@ -485,6 +493,10 @@
 
 ### accessibility
 
+- [linked] → `dashboard-privacy-entry-no-overlap` **change-dashboard-privacy-settings-no-overlap** — Privacy settings no longer cover dashboard sidebar controls
+  - The Privacy settings entry now lives in the shared dashboard sidebar footer for every signed-in role and opens the analytics consent dialog, instead of floating over the sidebar footer controls.
+  - The floating Privacy settings button is removed from /dashboard for client, admin, super_admin, service_provider_root and service_provider_rep; the sidebar button opens the same consent dialog on desktop and in the…
+  - The shared sidebar footer keeps a 44px Privacy settings control, and the admin operations guide and provider guide document where to find it.
 - [linked] → `light-mode-surface-and-type-contract` **change-light-mode-sage-surfaces-instrument-type** — Light mode now uses sage paper, chalk cards and a unified Instrument type system
   - The light theme has a clearer surface hierarchy, readable borders and stronger contrast across public pages and all dashboards, while dark mode stays unchanged.
   - The page canvas is now deep sage (#DCE6D7) with chalk cards (#FBFCF6), darker section bands (#CBDAC8) and visible paper-line structural borders; unfilled controls use ink-300 borders at 3:1 or better and placeholder…
@@ -774,6 +786,10 @@
   - Clicking the reset button in a password reset email now opens the forgot-password page, verifies the link once and lets the user choose a new password instead of landing on a nonexistent route.
   - Password reset emails now link to /forgot-password with the reset token, and the page exchanges that token once before opening the new-password step.
   - Expired, invalid or already-used reset links explain the problem and leave the normal email and code request step available; pasting the full email link into the code field also works.
+- [linked] → `dashboard-privacy-entry-no-overlap` **adr-design-0009-dashboard-privacy-settings-sidebar-entry** — ADR: 0009 — Dashboard Privacy settings live in the shared sidebar footer
+  - The shared DashboardSidebar footer renders a 44px "Privacy settings" button (localized analytics.consent.settingsEntry) next to Home, Help and Sign out. It calls the existing openPrivacySettings() bus event and closes…
+  - ConsentBanner no longer renders the floating trigger on /dashboard routes (sidebarOwnsPrivacySettings). The compact trigger remains only on other footerless routes that do not have the shared dashboard rail (auth,…
+  - client/e2e/dashboard-privacy-settings.spec.js walks all five dashboard roles at desktop and 320px, opens the mobile drawer where needed, hit-tests every footer control with elementFromPoint, asserts no floating Privacy…
 - [captured] **adr-engineering-0004-self-evolving-evals** — ADR: Self-evolving eval builder and standards gate
   - Collectors ingest redacted notes from local OpenCode sessions, local ADR markdown files, the platform changelog and the curated standards registry. Raw transcripts never enter the repository; messages containing…
 
@@ -828,6 +844,8 @@
 
 ## Session notes
 
+- **2026-12-17** · Privacy Settings button overlap across user types · _quality, truthfulness_ — Fix this issue in all different user types; See why this happened and update the evals so a mistake like this never happens again in the UI
+- **2026-12-17** · Update production to current version · _deployment_ — Update prod with the existing current version
 - **2026-12-17** · Act on ADR 0003-google-signup-ticket-privacy · _deployment, truthfulness_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
 - **2026-12-17** · Act on ADR 0008-google-signup-role-selection · _deployment, security_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
 - **2026-12-17** · Act on ADR 0008-google-signup-role-chooser · _deployment, security_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
@@ -946,7 +964,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 79
-- Local ADRs indexed: 26
-- Lessons: 105
-- Session notes: 115
+- Changelog entries indexed: 80
+- Local ADRs indexed: 27
+- Lessons: 107
+- Session notes: 117

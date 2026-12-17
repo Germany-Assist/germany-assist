@@ -365,9 +365,13 @@ dark; both are loaded before the app mounts.
     CTA or the hero signup link at 320×780 / 390×844 and must clear the plan
     card at 1440×900. On `/service/:serviceId` below `lg` it is offset above
     the sticky booking bar (71px + 12px + safe-area) so both stay reachable;
-    the offset is scoped to that route only. Accept, Decline and Close stay
-    ≥44px and equally reachable; Privacy is linked; tracking remains off until
-    acceptance and the decision persists in `ga:analytics:consent:v1`.
+    the offset is scoped to that route only. On `/dashboard` routes the
+    persistent Privacy settings entry lives in the shared `DashboardSidebar`
+    footer (44px, opens the same dialog) for every role; the consent component
+    renders no floating trigger there so it never covers sidebar or page
+    controls. Accept, Decline and Close stay ≥44px and equally reachable;
+    Privacy is linked; tracking remains off until acceptance and the decision
+    persists in `ga:analytics:consent:v1`.
 
 ## Verified product rules (November 2026)
 
@@ -673,8 +677,10 @@ Rules for new pages:
   roles share one rail (`features/dashboard-shell/DashboardSidebar.jsx`, rows
   from `navConfig.js`): the signed-in account switcher at the top, icon + label
   rows in unlabelled groups divided by hairlines, the active row a rounded
-  `paper-muted`/`brand-50` pill, and a quiet icon footer (home, help, sign out,
-  language). Both dashboard topbars mount the shared `AccountMenu` on the
+  `paper-muted`/`brand-50` pill, and a quiet icon footer (home, help, Privacy
+  settings, sign out, language, theme). Privacy settings opens the analytics
+  consent dialog; never render a floating consent trigger over dashboard
+  chrome. Both dashboard topbars mount the shared `AccountMenu` on the
   right for every role. There is no collapse control; the mobile drawer keeps
   labels, closes on link click, Escape and overlay, and the language switcher
   stays reachable. Tables use `MultiUseTable`/`DynamicTable` with a sticky header, a

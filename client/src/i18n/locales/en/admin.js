@@ -583,7 +583,7 @@ const messages = {
   "admin.docs.overview.s4Text":
     "Select the avatar in the dashboard top bar or the main site header to open the same account menu used by every role. It links to Profile, Dashboard and Home, and includes Sign out.",
   "admin.docs.overview.note":
-    "The bell in the top bar collects the same approval links, so you can start from a notification instead.",
+    "The bell in the top bar collects the same approval links, so you can start from a notification instead. The Privacy settings button in the sidebar footer opens analytics consent choices, where you can accept, decline or withdraw storage at any time.",
 
   "admin.docs.users.title": "Find and verify an account",
   "admin.docs.users.summary":
