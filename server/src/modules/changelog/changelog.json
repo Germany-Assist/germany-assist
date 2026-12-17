@@ -135,7 +135,8 @@
           "label": "Deployment runbook migration rules",
           "href": "https://github.com/Germany-Assist/germany-assist/blob/main/docs/deployment.md"
         }
-      ]
+      ],
+      "commit": "b8ff631"
     },
     {
       "id": "dashboard-privacy-settings-no-overlap",
