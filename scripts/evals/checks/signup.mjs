@@ -118,6 +118,28 @@ export const signupChecks = {
     );
     assert.match(googleSignupIntent, /signupTicket/);
     assert.match(googleSignupIntent, /sessionStorage/);
+    assert.match(
+      googleSignupIntent,
+      /ga:google-signup:v1/,
+      "pending Google signup must use the versioned sessionStorage key",
+    );
+
+    const indexHtml = readText(repoRoot, "client/index.html");
+    assert.ok(
+      !/accounts\.google\.com\/gsi\/client|gsi\/client/.test(indexHtml),
+      "index.html must not load Google Identity Services globally",
+    );
+    const googleButton = readText(
+      repoRoot,
+      "client/src/features/auth/components/GoogleLoginButton.jsx",
+    );
+    assert.match(
+      googleButton,
+      /accounts\.google\.com\/gsi\/client/,
+      "GoogleLoginButton must load Google Identity Services on demand",
+    );
+    assert.match(googleButton, /document\.createElement\(["']script["']\)/);
+    assert.match(googleButton, /document\.head\.appendChild\(script\)/);
 
     const googleService = readText(
       repoRoot,
@@ -126,6 +148,37 @@ export const signupChecks = {
     assert.match(googleService, /needsSignup/);
     assert.match(googleService, /generateGoogleSignupTicket/);
     assert.match(googleService, /resolveGoogleSignupIdentity/);
+    assert.match(
+      googleService,
+      /verifyIdToken\(\{[\s\S]{0,160}?audience:\s*googleOAuthConfig\.clientId/,
+      "Google ID tokens must be verified with the configured client ID audience",
+    );
+    assert.match(
+      googleService,
+      /payload\.email_verified\s*!==\s*true/,
+      "Google sign-in must require an email_verified: true claim",
+    );
+    assert.match(
+      googleService,
+      /This email is linked to a different Google account\./,
+      "linking must reject a different Google account on an already linked email",
+    );
+    assert.match(
+      googleService,
+      /This Google account is already linked to another account\./,
+      "signup and sign-in must reject an already-bound Google account",
+    );
+    assert.match(
+      googleService,
+      /where:\s*\{\s*googleId:\s*profile\.sub\s*\}/,
+      "linking must check for conflicting googleId bindings",
+    );
+    assert.match(googleService, /updates\.password\s*=\s*null/);
+    assert.match(
+      googleService,
+      /updates\.tokenVersion\s*=\s*Number\(user\.tokenVersion\s*\?\?\s*0\)\s*\+\s*1/,
+      "linking an unverified account must bump tokenVersion to revoke old sessions",
+    );
 
     const userServices = readText(
       repoRoot,
@@ -134,12 +187,66 @@ export const signupChecks = {
     assert.match(userServices, /resolveGoogleSignupIdentity/);
     assert.match(userServices, /isVerified: Boolean\(googleIdentity\)/);
 
+    const providerServices = readText(
+      repoRoot,
+      "server/src/modules/serviceProvider/serviceProvider.services.js",
+    );
+    for (const [label, source] of [
+      ["client signup", userServices],
+      ["provider signup", providerServices],
+    ]) {
+      assert.match(
+        source,
+        /Google account already linked/,
+        `${label} must reject an already-bound googleId`,
+      );
+      assert.match(
+        source,
+        /where:\s*\{\s*googleId:\s*googleIdentity\.googleId\s*\}/,
+        `${label} must check for an existing googleId binding`,
+      );
+      assert.match(
+        source,
+        /!\s*googleIdentity\s*&&\s*profileImageUrl/,
+        `${label} must skip profile-image downloads for Google signup tickets`,
+      );
+      assert.ok(
+        !/else if \(\s*profileImageUrl\s*\)/.test(source),
+        `${label} must guard profile-image asset fetch behind the Google ticket check`,
+      );
+    }
+
     const jwtMiddleware = readText(
       repoRoot,
       "server/src/middlewares/jwt.middleware.js",
     );
     assert.match(jwtMiddleware, /google_signup/);
     assert.match(jwtMiddleware, /User role is required/);
+    assert.match(
+      jwtMiddleware,
+      /function generateGoogleSignupTicket[\s\S]*?expiresIn:\s*["']15m["']/,
+      "Google signup tickets must expire after 15 minutes",
+    );
+    assert.match(
+      jwtMiddleware,
+      /function verifyRefreshToken[\s\S]*?decode\?\.type === "google_signup"/,
+      "refresh token validation must reject Google signup tickets",
+    );
+    assert.match(
+      jwtMiddleware,
+      /function verifyAccessToken[\s\S]*?decode\?\.type === "google_signup"[\s\S]*?google signup ticket cannot be used as an access token/,
+      "access token validation must reject Google signup tickets",
+    );
+
+    const anonymize = readText(
+      repoRoot,
+      "server/src/modules/accountDeletion/accountDeletion.anonymize.js",
+    );
+    assert.match(
+      anonymize,
+      /googleId:\s*null/,
+      "account anonymisation must clear googleId",
+    );
 
     const draft = readText(
       repoRoot,
@@ -204,5 +311,25 @@ export const signupChecks = {
     );
     assert.match(providerGuide, /gettingStarted\.s1Text/);
     assert.match(providerGuide, /verification link/i);
+
+    const providerGuideRequirements = {
+      en: [/Terms of Service and Privacy Policy/, /18 or older/],
+      de: [/Nutzungsbedingungen und die Datenschutzerklärung/, /18 Jahre/],
+      ar: [/شروط الخدمة وسياسة الخصوصية/, /18/],
+    };
+    for (const [locale, patterns] of Object.entries(providerGuideRequirements)) {
+      const guide = readText(
+        repoRoot,
+        `client/src/i18n/locales/${locale}/provider.js`,
+      );
+      assert.match(guide, /gettingStarted\.s1Text/);
+      for (const pattern of patterns) {
+        assert.match(
+          guide,
+          pattern,
+          `${locale} provider Getting started guide must state the Google signup Terms/Privacy and 18+ requirements`,
+        );
+      }
+    }
   },
 };

@@ -18,6 +18,7 @@ import authServices from "../../src/modules/auth/auth.service.js";
 import authRepository from "../../src/modules/auth/auth.repository.js";
 import { SIGNUP_LEGAL_VERSIONS } from "../../src/modules/auth/signupLegal.js";
 import { AppError } from "../../src/utils/error.class.js";
+import AssetService from "../../src/services/assts.services.js";
 
 const CLIENT_PASSWORD = "Client@2026";
 const PROVIDER_PASSWORD = "Provider@2026";
@@ -369,6 +370,98 @@ describe("Google signup role selection and account linking", () => {
     assert.ok(user.UserRole.relatedId);
   });
 
+  it("creates a company Google signup without downloading a profile image", async () => {
+    const fetchStub = sinon
+      .stub(AssetService, "createAssetFromUrl")
+      .rejects(new Error("Google signup must not fetch a profile image"));
+    const ticket = jwtUtils.generateGoogleSignupTicket({
+      sub: "google-sub-company",
+      email: "google-company@hardening.test",
+      firstName: "Greta",
+      lastName: "Company",
+      picture: "https://example.com/greta.png",
+    });
+
+    const signup = await request(app)
+      .post("/api/serviceProvider/company/signup")
+      .field("firstName", "Greta")
+      .field("lastName", "Company")
+      .field("companyName", "Greta GmbH")
+      .field("email", "google-company@hardening.test")
+      .field("phone", "+4915112345678")
+      .field("nationality", "Germany")
+      .field("countryOfResidence", "Germany")
+      .field("profileImageUrl", "https://example.com/greta.png")
+      .field("termsAccepted", "true")
+      .field("ageConfirmed", "true")
+      .field("termsVersion", SIGNUP_LEGAL_VERSIONS.termsVersion)
+      .field("privacyVersion", SIGNUP_LEGAL_VERSIONS.privacyVersion)
+      .field("googleSignupTicket", ticket);
+
+    assert.equal(signup.status, 201, JSON.stringify(signup.body));
+    assert.equal(signup.body.user.role, "service_provider_root");
+    assert.equal(signup.body.user.isVerified, true);
+    assert.ok(signup.body.accessToken);
+    assert.ok(refreshCookieFrom(signup));
+    assert.equal(emailStub.callCount, 0);
+    assert.equal(fetchStub.callCount, 0);
+
+    const user = await db.User.findOne({
+      where: { email: "google-company@hardening.test" },
+      include: [db.UserRole],
+    });
+    assert.equal(user.googleId, "google-sub-company");
+    assert.equal(user.password, null);
+    assert.equal(user.isVerified, true);
+    assert.equal(user.UserRole.role, "service_provider_root");
+    assert.ok(user.UserRole.relatedId);
+  });
+
+  it("creates a client Google signup without downloading a profile image", async () => {
+    const fetchStub = sinon
+      .stub(AssetService, "createAssetFromUrl")
+      .rejects(new Error("Google signup must not fetch a profile image"));
+    const ticket = jwtUtils.generateGoogleSignupTicket({
+      sub: "google-sub-client-image",
+      email: "google-client-image@hardening.test",
+      firstName: "Greta",
+      lastName: "Client",
+      picture: "https://example.com/greta.png",
+    });
+
+    const signup = await request(app)
+      .post("/api/user/")
+      .field("firstName", "Greta")
+      .field("lastName", "Client")
+      .field("email", "google-client-image@hardening.test")
+      .field("phone", "+4915112345678")
+      .field("nationality", "Germany")
+      .field("countryOfResidence", "Germany")
+      .field("profileImageUrl", "https://example.com/greta.png")
+      .field("termsAccepted", "true")
+      .field("ageConfirmed", "true")
+      .field("termsVersion", SIGNUP_LEGAL_VERSIONS.termsVersion)
+      .field("privacyVersion", SIGNUP_LEGAL_VERSIONS.privacyVersion)
+      .field("googleSignupTicket", ticket);
+
+    assert.equal(signup.status, 201, JSON.stringify(signup.body));
+    assert.equal(signup.body.user.role, "client");
+    assert.equal(signup.body.user.isVerified, true);
+    assert.ok(signup.body.accessToken);
+    assert.ok(refreshCookieFrom(signup));
+    assert.equal(emailStub.callCount, 0);
+    assert.equal(fetchStub.callCount, 0);
+
+    const user = await db.User.findOne({
+      where: { email: "google-client-image@hardening.test" },
+      include: [db.UserRole],
+    });
+    assert.equal(user.googleId, "google-sub-client-image");
+    assert.equal(user.password, null);
+    assert.equal(user.isVerified, true);
+    assert.equal(user.UserRole.role, "client");
+  });
+
   it("rejects missing or invalid Google signup tickets and still requires passwords otherwise", async () => {
     const fields = {
       firstName: "Greta",
@@ -399,6 +492,148 @@ describe("Google signup role selection and account linking", () => {
     assert.equal(
       await db.User.findOne({
         where: { email: "google-invalid@hardening.test" },
+      }),
+      null,
+    );
+  });
+
+  it("rejects a Google signup ticket that would duplicate an existing email", async () => {
+    const existing = await createClient({
+      email: "google-duplicate@hardening.test",
+    });
+    const ticket = jwtUtils.generateGoogleSignupTicket({
+      sub: "google-sub-duplicate",
+      email: existing.user.email,
+      firstName: "Greta",
+      lastName: "Google",
+      picture: null,
+    });
+
+    const signup = await request(app)
+      .post("/api/user/")
+      .field("firstName", "Greta")
+      .field("lastName", "Google")
+      .field("email", existing.user.email)
+      .field("phone", "+4915112345678")
+      .field("nationality", "Germany")
+      .field("countryOfResidence", "Germany")
+      .field("termsAccepted", "true")
+      .field("ageConfirmed", "true")
+      .field("termsVersion", SIGNUP_LEGAL_VERSIONS.termsVersion)
+      .field("privacyVersion", SIGNUP_LEGAL_VERSIONS.privacyVersion)
+      .field("googleSignupTicket", ticket);
+
+    assert.equal(signup.status, 409, JSON.stringify(signup.body));
+    assert.equal(emailStub.callCount, 0);
+  });
+
+  it("rejects a client Google signup ticket whose subject is already bound to another account", async () => {
+    const owner = await createClient({
+      email: "google-sub-owner@hardening.test",
+    });
+    await owner.user.update({ googleId: "google-sub-bound-client" });
+    const ticket = jwtUtils.generateGoogleSignupTicket({
+      sub: "google-sub-bound-client",
+      email: "google-bound-client-new@hardening.test",
+      firstName: "Greta",
+      lastName: "Google",
+      picture: null,
+    });
+
+    const signup = await request(app)
+      .post("/api/user/")
+      .field("firstName", "Greta")
+      .field("lastName", "Google")
+      .field("email", "google-bound-client-new@hardening.test")
+      .field("phone", "+4915112345678")
+      .field("nationality", "Germany")
+      .field("countryOfResidence", "Germany")
+      .field("termsAccepted", "true")
+      .field("ageConfirmed", "true")
+      .field("termsVersion", SIGNUP_LEGAL_VERSIONS.termsVersion)
+      .field("privacyVersion", SIGNUP_LEGAL_VERSIONS.privacyVersion)
+      .field("googleSignupTicket", ticket);
+
+    assert.equal(signup.status, 409, JSON.stringify(signup.body));
+    assert.equal(
+      await db.User.findOne({
+        where: { email: "google-bound-client-new@hardening.test" },
+      }),
+      null,
+    );
+    assert.equal(emailStub.callCount, 0);
+  });
+
+  it("rejects a provider Google signup ticket whose subject is already bound to another account", async () => {
+    const owner = await createClient({
+      email: "google-sub-provider-owner@hardening.test",
+    });
+    await owner.user.update({ googleId: "google-sub-bound-provider" });
+    const ticket = jwtUtils.generateGoogleSignupTicket({
+      sub: "google-sub-bound-provider",
+      email: "google-bound-provider-new@hardening.test",
+      firstName: "Greta",
+      lastName: "Freelance",
+      picture: null,
+    });
+
+    const signup = await request(app)
+      .post("/api/serviceProvider/freelancer/signup")
+      .field("firstName", "Greta")
+      .field("lastName", "Freelance")
+      .field("email", "google-bound-provider-new@hardening.test")
+      .field("phone", "+4915112345678")
+      .field("nationality", "Germany")
+      .field("countryOfResidence", "Germany")
+      .field("termsAccepted", "true")
+      .field("ageConfirmed", "true")
+      .field("termsVersion", SIGNUP_LEGAL_VERSIONS.termsVersion)
+      .field("privacyVersion", SIGNUP_LEGAL_VERSIONS.privacyVersion)
+      .field("googleSignupTicket", ticket);
+
+    assert.equal(signup.status, 409, JSON.stringify(signup.body));
+    assert.equal(
+      await db.User.findOne({
+        where: { email: "google-bound-provider-new@hardening.test" },
+      }),
+      null,
+    );
+    assert.equal(
+      await db.ServiceProvider.findOne({
+        where: { email: "google-bound-provider-new@hardening.test" },
+      }),
+      null,
+    );
+    assert.equal(emailStub.callCount, 0);
+  });
+
+  it("rejects an access token supplied as a Google signup ticket", async () => {
+    const client = await createClient({
+      email: "google-ticket-type@hardening.test",
+    });
+    const accessToken = jwtUtils.generateAccessToken({
+      id: client.user.id,
+      UserRole: { role: "client", relatedType: "client", relatedId: null },
+    });
+
+    const signup = await request(app)
+      .post("/api/user/")
+      .field("firstName", "Greta")
+      .field("lastName", "Google")
+      .field("email", "google-type-new@hardening.test")
+      .field("phone", "+4915112345678")
+      .field("nationality", "Germany")
+      .field("countryOfResidence", "Germany")
+      .field("termsAccepted", "true")
+      .field("ageConfirmed", "true")
+      .field("termsVersion", SIGNUP_LEGAL_VERSIONS.termsVersion)
+      .field("privacyVersion", SIGNUP_LEGAL_VERSIONS.privacyVersion)
+      .field("googleSignupTicket", accessToken);
+
+    assert.equal(signup.status, 401, JSON.stringify(signup.body));
+    assert.equal(
+      await db.User.findOne({
+        where: { email: "google-type-new@hardening.test" },
       }),
       null,
     );
@@ -438,6 +673,34 @@ describe("Google signup role selection and account linking", () => {
     assert.equal(passwordLogin.status, 401);
   });
 
+  it("binds Google to an existing verified account without clearing its password", async () => {
+    const client = await createClient({
+      email: "google-verified-link@hardening.test",
+    });
+    const passwordHash = client.user.password;
+    sinon
+      .stub(OAuth2Client.prototype, "verifyIdToken")
+      .resolves({
+        getPayload: () => ({
+          email: client.user.email,
+          email_verified: true,
+          sub: "google-sub-verified-link",
+        }),
+      });
+
+    const login = await request(app)
+      .post("/api/auth/google/signin")
+      .send({ payload: { credential: "google-id-token" } });
+    assert.equal(login.status, 200, JSON.stringify(login.body));
+    assert.ok(login.body.accessToken);
+
+    await client.user.reload();
+    assert.equal(client.user.googleId, "google-sub-verified-link");
+    assert.equal(client.user.isVerified, true);
+    assert.equal(client.user.password, passwordHash);
+    assert.equal(Number(client.user.tokenVersion ?? 0), 0);
+  });
+
   it("rejects a Google account whose subject conflicts with an existing binding", async () => {
     const client = await createClient({ email: "google-conflict@hardening.test" });
     await client.user.update({ googleId: "google-sub-original" });
@@ -457,6 +720,43 @@ describe("Google signup role selection and account linking", () => {
     assert.equal(res.status, 409);
     await client.user.reload();
     assert.equal(client.user.googleId, "google-sub-original");
+  });
+
+  it("rejects Google sign-in when the subject is already bound to a different account", async () => {
+    const target = await createClient({
+      email: "google-bound-target@hardening.test",
+      isVerified: false,
+    });
+    const targetPasswordHash = target.user.password;
+    const owner = await createClient({
+      email: "google-bound-owner@hardening.test",
+    });
+    await owner.user.update({ googleId: "google-sub-bound-elsewhere" });
+    sinon
+      .stub(OAuth2Client.prototype, "verifyIdToken")
+      .resolves({
+        getPayload: () => ({
+          email: target.user.email,
+          email_verified: true,
+          sub: "google-sub-bound-elsewhere",
+        }),
+      });
+
+    const res = await request(app)
+      .post("/api/auth/google/signin")
+      .send({ payload: { credential: "google-id-token" } });
+    assert.equal(res.status, 409, JSON.stringify(res.body));
+    assert.equal(res.headers["set-cookie"], undefined);
+    assert.equal(res.body.accessToken, undefined);
+
+    await target.user.reload();
+    assert.equal(target.user.googleId, null);
+    assert.equal(target.user.isVerified, false);
+    assert.equal(target.user.password, targetPasswordHash);
+    assert.equal(Number(target.user.tokenVersion ?? 0), 0);
+
+    await owner.user.reload();
+    assert.equal(owner.user.googleId, "google-sub-bound-elsewhere");
   });
 });
 

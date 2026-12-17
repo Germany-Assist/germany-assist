@@ -125,8 +125,10 @@ paths:
     $ref: "../modules/service/service.swagger.yaml#/~1service~1client~1favorite~1{id}"
   /service/client/services:
     $ref: "../modules/service/service.swagger.yaml#/~1service~1client~1services"
-  /auth/google:
-    $ref: "../modules/auth/auth.swagger.yaml#/~1auth~1google"
+  /auth/google/signin:
+    $ref: "../modules/auth/auth.swagger.yaml#/~1auth~1google~1signin"
+  /auth/google/retrieveInfo:
+    $ref: "../modules/auth/auth.swagger.yaml#/~1auth~1google~1retrieveInfo"
   /auth/verifyAccount:
     $ref: "../modules/auth/auth.swagger.yaml#/~1auth~1verifyAccount"
   /auth/login:

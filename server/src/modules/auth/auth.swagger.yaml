@@ -1,23 +1,68 @@
 # Auth Module - Handles Google OAuth, Login, and Session Management
-/auth/google:
+/auth/google/signin:
   post:
     tags: [Authentication]
-    summary: Google OAuth Login
-    description: Exchange a Google Credential token for a session. Sets a refreshToken cookie.
+    summary: Google sign-in and signup entry
+    description: >-
+      Verifies a Google ID token with a verified email. An existing account
+      completes 2FA or returns a session and sets the refreshToken cookie. An
+      unknown email returns { needsSignup: true, signupTicket, profile } with
+      no user row, session or cookie until a role is chosen on /signup.
     requestBody:
       required: true
       content:
         application/json:
           schema:
             type: object
+            required: [payload]
+            properties:
+              payload:
+                type: object
+                required: [credential]
+                properties:
+                  credential:
+                    { type: string, description: "The ID token from Google" }
+                  rememberMe:
+                    { type: boolean, description: "Long-lived refresh cookie" }
+    responses:
+      200:
+        description: >-
+          Access token and user data, a 2FA challenge, or a pending signup
+          ticket and public Google profile.
+      401:
+        description: Invalid token or unverified Google email
+      409:
+        description: Conflicting Google account binding
+      422:
+        description: Missing Google credential
+      429:
+        description: Too many Google sign-in attempts
+
+/auth/google/retrieveInfo:
+  post:
+    tags: [Authentication]
+    summary: Google signup profile lookup
+    description: >-
+      Verifies a Google ID token and returns a signup ticket plus public
+      profile for unknown emails. Never creates an account or session. The
+      credential is sent at the top level, not wrapped in a payload object.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [credential]
             properties:
               credential:
                 { type: string, description: "The ID token from Google" }
     responses:
       200:
-        description: Success - Returns access token and user data.
-      201:
-        description: Created - New user registered via Google.
+        description: Signup ticket and public profile, or success false when the email exists.
+      401:
+        description: Invalid token or unverified Google email
+      422:
+        description: Missing Google credential
 
 /auth/verifyAccount:
   get:

@@ -524,7 +524,7 @@
     "google-signup-role-chooser-verified-account": {
       "date": "2026-12-17",
       "type": "fix",
-      "hash": "41bf93c8b2de757e",
+      "hash": "8907790941000607",
       "baseline": false
     },
     "privacy-consent-and-recorded-call-controls": {
@@ -543,6 +543,12 @@
       "date": "2026-12-17",
       "type": "maintenance",
       "hash": "765ef339fa8f1bd9",
+      "baseline": false
+    },
+    "google-signup-ticket-privacy-safeguards": {
+      "date": "2026-12-17",
+      "type": "fix",
+      "hash": "821c0bf48bfc82fc",
       "baseline": false
     }
   },
@@ -695,7 +701,7 @@
       "baseline": false
     },
     "docs/adr/security/0001-gdpr-compliance-gap-assessment.md": {
-      "sha": "afd5e955bdfe1067",
+      "sha": "567eec61173dcbcb",
       "title": "Local security record",
       "date": "2026-12-17",
       "category": "security",

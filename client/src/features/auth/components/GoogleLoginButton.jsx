@@ -90,6 +90,7 @@ export default function GoogleLoginButton({
   const t = useT();
   const { googleLogin } = useAuth();
   const requires2faRef = useRef(onRequires2fa);
+  const initializeRef = useRef(null);
 
   useEffect(() => {
     requires2faRef.current = onRequires2fa;
@@ -99,6 +100,7 @@ export default function GoogleLoginButton({
     let cancelled = false;
 
     const handleCredentialResponse = async (response) => {
+      setError?.("");
       try {
         const result = await googleLogin(
           {
@@ -125,6 +127,7 @@ export default function GoogleLoginButton({
         context: signin ? "signin" : "signup",
       });
     };
+    initializeRef.current = initializeGoogle;
 
     loadGoogleIdentityScript()
       .then(initializeGoogle)
@@ -135,13 +138,16 @@ export default function GoogleLoginButton({
 
     return () => {
       cancelled = true;
+      initializeRef.current = null;
     };
   }, [signin, googleLogin, rememberMe, returnTo, setError, t]);
 
   const handleCustomClick = async () => {
+    let loadedOnClick = false;
     if (!window.google?.accounts?.id) {
       try {
         await loadGoogleIdentityScript();
+        loadedOnClick = Boolean(window.google?.accounts?.id);
       } catch {
         // Reported as unavailable below.
       }
@@ -150,6 +156,16 @@ export default function GoogleLoginButton({
     if (!googleId || typeof googleId.renderButton !== "function") {
       setError?.(t("auth.google.unavailable"));
       return;
+    }
+    if (loadedOnClick) {
+      // The mount-time load failed (ad blocker/offline) but the retry in this
+      // click succeeded, so configure GIS with the credential callback now.
+      try {
+        initializeRef.current?.();
+      } catch {
+        setError?.(t("auth.google.unavailable"));
+        return;
+      }
     }
     const hiddenDiv = document.createElement("div");
     hiddenDiv.setAttribute("aria-hidden", "true");

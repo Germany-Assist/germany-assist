@@ -169,6 +169,134 @@ test("Google sign-in completes provider 2FA without creating a session early", a
   });
 });
 
+test("an invalid Google credential shows the real error without creating a session", async ({
+  page,
+}) => {
+  await installApiMocks(page, {
+    role: "guest",
+    authenticated: false,
+    googleLoginError: "Google sign-in failed",
+    googleLoginErrorStatus: 401,
+  });
+  await page.addInitScript(() => {
+    window.google = {
+      accounts: {
+        id: {
+          initialize: (config) => {
+            window.__googleCallback = config.callback;
+          },
+          renderButton: (container) => {
+            const button = document.createElement("div");
+            button.setAttribute("role", "button");
+            button.textContent = "Google";
+            button.addEventListener("click", () =>
+              window.__googleCallback({ credential: "bad-google-token" }),
+            );
+            container.appendChild(button);
+          },
+          prompt: () => {},
+        },
+      },
+    };
+  });
+
+  await page.goto("/signin");
+  await page
+    .getByRole("button", { name: /sign in with google/i })
+    .click();
+
+  await expect(page).toHaveURL(/\/signin$/);
+  const alert = page.getByRole("alert");
+  await expect(alert).toContainText(/google sign-in failed/i);
+  await expect(alert).not.toContainText(/no session/i);
+  expect(
+    await page.evaluate(() => sessionStorage.getItem("ga:session-hint")),
+  ).toBeNull();
+  await expect(
+    page.getByRole("heading", { name: /sign in to your account/i }),
+  ).toBeVisible();
+});
+
+test("Google Identity Services loads only when a Google button mounts", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "guest" });
+  await page.route("https://accounts.google.com/**", (route) => route.abort());
+  const gsiRequests = [];
+  page.on("request", (request) => {
+    if (request.url().startsWith("https://accounts.google.com/gsi/client")) {
+      gsiRequests.push(request.url());
+    }
+  });
+
+  await page.goto("/");
+  await expect(page.locator("main h1").first()).toBeVisible();
+  await page.waitForTimeout(200);
+  expect(gsiRequests).toHaveLength(0);
+  await expect(
+    page.locator('script[src*="accounts.google.com/gsi/client"]'),
+  ).toHaveCount(0);
+
+  await page.goto("/services");
+  await expect(page.locator("main")).toBeVisible();
+  await page.waitForTimeout(200);
+  expect(gsiRequests).toHaveLength(0);
+  await expect(
+    page.locator('script[src*="accounts.google.com/gsi/client"]'),
+  ).toHaveCount(0);
+
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  await page.goto("/signin");
+  await expect(
+    page.getByRole("heading", { name: /sign in to your account/i }),
+  ).toBeVisible();
+  await expect
+    .poll(() => gsiRequests.length, { timeout: 5000 })
+    .toBeGreaterThan(0);
+
+  // An ad blocker/offline abort of the GIS script still yields an inline
+  // unavailable alert instead of an uncaught error.
+  await page
+    .getByRole("button", { name: /sign in with google/i })
+    .click();
+  await expect(page.getByRole("alert")).toContainText(
+    /google sign-in is unavailable/i,
+  );
+  expect(pageErrors).toEqual([]);
+});
+
+test("signing out clears a pending Google signup ticket", async ({ page }) => {
+  await installApiMocks(page, { role: "client" });
+  await page.addInitScript(() => {
+    sessionStorage.setItem(
+      "ga:google-signup:v1",
+      JSON.stringify({
+        signupTicket: "pending-ticket",
+        profile: {
+          email: "pending.google@example.com",
+          firstName: "Pending",
+          lastName: "Google",
+          profilePicture: { url: null },
+        },
+      }),
+    );
+  });
+  await page.goto("/");
+
+  await page
+    .getByRole("button", { name: /open account menu/i })
+    .click();
+  await page.getByRole("menuitem", { name: /^sign out$/i }).click();
+
+  await expect(page).toHaveURL(/\/$/);
+  await expect
+    .poll(() =>
+      page.evaluate(() => sessionStorage.getItem("ga:google-signup:v1")),
+    )
+    .toBeNull();
+});
+
 test("Google sign-in for a new account opens the role chooser without a session", async ({
   page,
 }) => {

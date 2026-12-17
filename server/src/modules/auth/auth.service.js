@@ -161,10 +161,20 @@ function extractVerifiedGoogleProfile(payload) {
 
 async function verifyGoogleProfileFromBody(body) {
   const credential = validateGoogleCredentialBody(body);
-  const ticket = await client.verifyIdToken({
-    idToken: credential,
-    audience: googleOAuthConfig.clientId,
-  });
+  let ticket;
+  try {
+    ticket = await client.verifyIdToken({
+      idToken: credential,
+      audience: googleOAuthConfig.clientId,
+    });
+  } catch {
+    throw new AppError(
+      401,
+      "invalid google credential",
+      true,
+      "Google sign-in failed",
+    );
+  }
   return extractVerifiedGoogleProfile(ticket.getPayload());
 }
 
@@ -187,6 +197,20 @@ async function linkGoogleAccount(user, profile) {
       true,
       "This email is linked to a different Google account.",
     );
+  }
+  if (!user.googleId) {
+    const otherAccount = await db.User.findOne({
+      where: { googleId: profile.sub },
+      attributes: ["id"],
+    });
+    if (otherAccount && Number(otherAccount.id) !== Number(user.id)) {
+      throw new AppError(
+        409,
+        "Google account already linked",
+        true,
+        "This Google account is already linked to another account.",
+      );
+    }
   }
   const needsGoogleId = !user.googleId;
   // Google has proven the email is verified. For a legacy unverified

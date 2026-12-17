@@ -506,6 +506,19 @@ test.describe("signup journey", () => {
       }),
     ).toBeVisible();
 
+    // The pending ticket lives only in sessionStorage, never localStorage.
+    const pendingStorage = await page.evaluate(() => ({
+      googleIntent: sessionStorage.getItem("ga:google-signup:v1"),
+      localGoogle: localStorage.getItem("ga:google-signup:v1"),
+      localDump: JSON.stringify(localStorage),
+    }));
+    expect(JSON.parse(pendingStorage.googleIntent)).toMatchObject({
+      signupTicket: "mock-google-signup-ticket",
+      profile: { email: "greta.google@example.com" },
+    });
+    expect(pendingStorage.localGoogle).toBeNull();
+    expect(pendingStorage.localDump).not.toContain("mock-google-signup-ticket");
+
     // The identity card can be dismissed before choosing a role.
     await page
       .getByRole("button", { name: /^change google account$/i })
@@ -514,15 +527,30 @@ test.describe("signup journey", () => {
     await expect(
       page.getByRole("button", { name: /^continue with google$/i }),
     ).toBeVisible();
+    const afterChangeAccount = await page.evaluate(() => ({
+      googleIntent: sessionStorage.getItem("ga:google-signup:v1"),
+      localGoogle: localStorage.getItem("ga:google-signup:v1"),
+    }));
+    expect(afterChangeAccount.googleIntent).toBeNull();
+    expect(afterChangeAccount.localGoogle).toBeNull();
     await page
       .getByRole("button", { name: /^continue with google$/i })
       .click();
     await expect(page.getByText("greta.google@example.com")).toBeVisible();
 
-    // No session exists yet: a private route returns to the role chooser.
+    // No session exists yet: a private route returns to the role chooser and
+    // the pending ticket is never sent as a bearer token.
+    const pendingAuthHeaders = [];
+    const trackPendingHeaders = (request) => {
+      const authorization = request.headers()["authorization"];
+      if (authorization) pendingAuthHeaders.push(authorization);
+    };
+    page.on("request", trackPendingHeaders);
     await page.goto("/dashboard");
     await expect(page).toHaveURL(/\/signup$/);
+    page.off("request", trackPendingHeaders);
     await expect(page.getByText(/continuing with google/i)).toBeVisible();
+    expect(pendingAuthHeaders).toEqual([]);
 
     await page.locator('main a[href="/signup/client"]').click();
     await expect(page).toHaveURL(/\/signup\/client$/);
@@ -550,6 +578,12 @@ test.describe("signup journey", () => {
     await page
       .getByRole("textbox", { name: /^phone number/i })
       .fill("+4915112345678");
+    const draftWithGoogle = await page.evaluate(() =>
+      sessionStorage.getItem("ga:signup-draft:v1"),
+    );
+    expect(draftWithGoogle).toContain("greta.google@example.com");
+    expect(draftWithGoogle).not.toContain("googleSignupTicket");
+    expect(draftWithGoogle).not.toContain("mock-google-signup-ticket");
     await acceptRequiredCheckboxes(page);
     await submitAccount(page);
 
@@ -566,11 +600,16 @@ test.describe("signup journey", () => {
     expect(signupLog[0].raw).toContain('name="termsVersion"');
     expect(signupLog[0].raw).toContain('name="privacyVersion"');
     expect(signupLog[0].raw).not.toContain('name="password"');
-    expect(
-      await page.evaluate(() =>
-        sessionStorage.getItem("ga:google-signup:v1"),
-      ),
-    ).toBeNull();
+    const clearedStorage = await page.evaluate(() => ({
+      googleIntent: sessionStorage.getItem("ga:google-signup:v1"),
+      draft: sessionStorage.getItem("ga:signup-draft:v1"),
+      localGoogle: localStorage.getItem("ga:google-signup:v1"),
+      localDump: JSON.stringify(localStorage),
+    }));
+    expect(clearedStorage.googleIntent).toBeNull();
+    expect(clearedStorage.draft).toBeNull();
+    expect(clearedStorage.localGoogle).toBeNull();
+    expect(clearedStorage.localDump).not.toContain("mock-google-signup-ticket");
   });
 
   test("Google signup role form lets the user switch back to email and password", async ({
@@ -622,6 +661,125 @@ test.describe("signup journey", () => {
         sessionStorage.getItem("ga:google-signup:v1"),
       ),
     ).toBeNull();
+  });
+
+  test("Google signup still requires Terms and 18+ confirmation", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const signupLog = [];
+    await installApiMocks(page, { role: "guest", signupLog });
+    await page.addInitScript(() => {
+      window.google = {
+        accounts: {
+          id: {
+            initialize: (config) => {
+              window.__googleCallback = config.callback;
+            },
+            renderButton: (container) => {
+              const button = document.createElement("div");
+              button.setAttribute("role", "button");
+              button.textContent = "Google";
+              button.addEventListener("click", () =>
+                window.__googleCallback({ credential: "google-token" }),
+              );
+              container.appendChild(button);
+            },
+            prompt: () => {},
+          },
+        },
+      };
+    });
+
+    await page.goto("/signup");
+    await page
+      .getByRole("button", { name: /^continue with google$/i })
+      .click();
+    await page.locator('main a[href="/signup/client"]').click();
+    await expect(page).toHaveURL(/\/signup\/client$/);
+    await chooseCountry(page, /^nationality/i, "Germany");
+    await chooseCountry(page, /^country of residence/i, "Germany");
+    await page
+      .getByRole("textbox", { name: /^phone number/i })
+      .fill("+4915112345678");
+    await submitAccount(page);
+
+    await expect(page).toHaveURL(/\/signup\/client$/);
+    await expect(
+      page.getByText(/you must agree to the terms of service/i),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/you must confirm that you are 18 or older/i),
+    ).toBeVisible();
+    expect(signupLog).toHaveLength(0);
+  });
+
+  test("an expired Google signup ticket shows the real error and creates no session", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const signupLog = [];
+    await installApiMocks(page, {
+      role: "guest",
+      signupLog,
+      signupError: "Google sign-up expired. Continue with Google again.",
+      signupErrorStatus: 401,
+    });
+    await page.addInitScript(() => {
+      window.google = {
+        accounts: {
+          id: {
+            initialize: (config) => {
+              window.__googleCallback = config.callback;
+            },
+            renderButton: (container) => {
+              const button = document.createElement("div");
+              button.setAttribute("role", "button");
+              button.textContent = "Google";
+              button.addEventListener("click", () =>
+                window.__googleCallback({ credential: "google-token" }),
+              );
+              container.appendChild(button);
+            },
+            prompt: () => {},
+          },
+        },
+      };
+    });
+
+    await page.goto("/signup");
+    await page
+      .getByRole("button", { name: /^continue with google$/i })
+      .click();
+    await page.locator('main a[href="/signup/client"]').click();
+    await expect(page).toHaveURL(/\/signup\/client$/);
+    await chooseCountry(page, /^nationality/i, "Germany");
+    await chooseCountry(page, /^country of residence/i, "Germany");
+    await page
+      .getByRole("textbox", { name: /^phone number/i })
+      .fill("+4915112345678");
+    await acceptRequiredCheckboxes(page);
+    await submitAccount(page);
+
+    await expect(page).toHaveURL(/\/signup\/client$/);
+    const errorAlert = page
+      .getByRole("alert")
+      .filter({ hasText: /google sign-up expired/i });
+    await expect(errorAlert).toBeVisible();
+    await expect(errorAlert).toContainText(
+      /continue with google again/i,
+    );
+    expect(signupLog).toHaveLength(1);
+    expect(signupLog[0].raw).toContain('name="googleSignupTicket"');
+    expect(
+      await page.evaluate(() =>
+        sessionStorage.getItem("ga:session-hint"),
+      ),
+    ).toBeNull();
+
+    // Still no session: a private route returns to the role chooser.
+    await page.goto("/dashboard");
+    await expect(page).toHaveURL(/\/signup$/);
   });
 
   test("Continue with Google can create a freelancer account after choosing that role", async ({

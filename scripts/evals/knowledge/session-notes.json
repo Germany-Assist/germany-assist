@@ -1518,11 +1518,31 @@
       "userMessages": 1
     },
     {
-      "id": "ses_d7c9bfa1effeOl7P3D2zIau7Iw",
+      "id": "ses_d7c7759edffeTOZO4ihZe7va1M",
       "date": "2026-12-17",
       "updatedDate": "2026-12-17",
-      "topic": "Act on ADR 0008-google-signup-role-chooser",
-      "fingerprint": "0b8e5f5cd62b2d1df1da",
+      "topic": "Act on ADR 0003-google-signup-ticket-privacy",
+      "fingerprint": "ee98bd8cd034cf755d16",
+      "categories": [
+        "deployment",
+        "quality",
+        "truthfulness"
+      ],
+      "requirements": [
+        "Reconcile their work, run the required checks, and",
+        "complete the repository workflow required by AGENTS.md.",
+        "If you cannot complete it, mark it failed with a short reason:",
+        "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
+      ],
+      "outcome": "Launched three parallel slices (server hardening/tests, client privacy/e2e, changelog/evals/guide).",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d7c7bee33ffeH5o6gPVLDoBbm9",
+      "date": "2026-12-17",
+      "updatedDate": "2026-12-17",
+      "topic": "Act on ADR 0008-google-signup-role-selection",
+      "fingerprint": "0fabb5a2e91665497138",
       "categories": [
         "deployment",
         "security"
@@ -1533,7 +1553,27 @@
         "If you cannot complete it, mark it failed with a short reason:",
         "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
       ],
-      "outcome": null,
+      "outcome": "The frontend audit passed with no new gaps.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d7c9bfa1effeOl7P3D2zIau7Iw",
+      "date": "2026-12-17",
+      "updatedDate": "2026-12-17",
+      "topic": "Act on ADR 0008-google-signup-role-chooser",
+      "fingerprint": "eb8e13a4bb6b9e9a7def",
+      "categories": [
+        "deployment",
+        "security",
+        "verification"
+      ],
+      "requirements": [
+        "Reconcile their work, run the required checks, and",
+        "complete the repository workflow required by AGENTS.md.",
+        "If you cannot complete it, mark it failed with a short reason:",
+        "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
+      ],
+      "outcome": "Verification is still running in the background (full Playwright suite and independent ADR review).",
       "userMessages": 1
     },
     {
@@ -1595,10 +1635,9 @@
       "date": "2026-12-17",
       "updatedDate": "2026-12-17",
       "topic": "Act on ADR 0001-gdpr-compliance-gap-assessment",
-      "fingerprint": "c11bdf9aa8b6ca372911",
+      "fingerprint": "8379e9c079fe24ece9e3",
       "categories": [
-        "deployment",
-        "quality"
+        "deployment"
       ],
       "requirements": [
         "Reconcile their work, run the required checks, and",
@@ -1606,7 +1645,7 @@
         "If you cannot complete it, mark it failed with a short reason:",
         "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
       ],
-      "outcome": "Server verification is green again after the final integration details: 95/95 route e2e tests, 48/48 unit tests, all changed JS files pass node --check, and npm run eval passes.",
+      "outcome": "Implemented and shipped the GDPR gap-assessment remediation wave to **staging** (main → 2f0f715), with production untouched.",
       "userMessages": 1
     },
     {

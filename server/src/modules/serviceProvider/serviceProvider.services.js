@@ -90,6 +90,20 @@ export const registerFreelancer = async (body, files) => {
         "Email already in use",
       );
     }
+    if (googleIdentity) {
+      const linkedAccount = await db.User.findOne({
+        where: { googleId: googleIdentity.googleId },
+        attributes: ["id"],
+      });
+      if (linkedAccount) {
+        throw new AppError(
+          409,
+          "Google account already linked",
+          true,
+          "This Google account is already linked to another account.",
+        );
+      }
+    }
 
     const spData = {
       name: firstName + " " + lastName,
@@ -144,7 +158,8 @@ export const registerFreelancer = async (body, files) => {
         userId: user.id,
         transaction: t,
       });
-    } else if (profileImageUrl) {
+    } else if (!googleIdentity && profileImageUrl) {
+      // Google signup tickets must not trigger a third-party image fetch.
       await AssetService.createAssetFromUrl({
         url: profileImageUrl,
         ownerId: user.id,
@@ -270,6 +285,20 @@ export const registerCompany = async (body, files) => {
         "Email already in use",
       );
     }
+    if (googleIdentity) {
+      const linkedAccount = await db.User.findOne({
+        where: { googleId: googleIdentity.googleId },
+        attributes: ["id"],
+      });
+      if (linkedAccount) {
+        throw new AppError(
+          409,
+          "Google account already linked",
+          true,
+          "This Google account is already linked to another account.",
+        );
+      }
+    }
 
     const spData = {
       name: companyName,
@@ -326,7 +355,8 @@ export const registerCompany = async (body, files) => {
         userId: user.id,
         transaction: t,
       });
-    } else if (profileImageUrl) {
+    } else if (!googleIdentity && profileImageUrl) {
+      // Google signup tickets must not trigger a third-party image fetch.
       await AssetService.createAssetFromUrl({
         url: profileImageUrl,
         ownerId: user.id,

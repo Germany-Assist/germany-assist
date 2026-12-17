@@ -69,7 +69,7 @@ const rejectTwoFactorChallenge = (req, res, next) => {
       ),
     );
   }
-  if (!req.auth.role) {
+  if (!req.auth.role || !VALID_ACCOUNT_ROLES.has(req.auth.role)) {
     return next(
       new AppError(
         403,
@@ -213,6 +213,9 @@ const optionalAuthenticateJwt = [
 function verifyRefreshToken(token) {
   try {
     const decode = jwt.verify(token, REFRESH_TOKEN_SECRET);
+    if (decode?.type === "2fa" || decode?.type === "google_signup") {
+      throw new AppError(401, "invalid token", true, "invalid token");
+    }
     return decode;
   } catch (error) {
     throw new AppError(401, "invalid token", true, "invalid token");
@@ -235,6 +238,17 @@ function verifyAccessToken(token) {
         "google signup ticket cannot be used as an access token",
         true,
         "Choose an account role to finish signing up.",
+      );
+    }
+    if (
+      typeof decode?.role !== "string" ||
+      !VALID_ACCOUNT_ROLES.has(decode.role)
+    ) {
+      throw new AppError(
+        401,
+        "account role is required",
+        true,
+        "invalid token",
       );
     }
     return decode;
@@ -294,7 +308,9 @@ function verifyTwoFactorChallengeToken(token) {
 }
 
 function generateGoogleSignupTicket(profile) {
-  if (!profile?.sub || !profile?.email) {
+  const sub = typeof profile?.sub === "string" ? profile.sub.trim() : "";
+  const email = typeof profile?.email === "string" ? profile.email.trim() : "";
+  if (!sub || !email) {
     throw new AppError(
       401,
       "Google account email is not verified",
@@ -305,8 +321,8 @@ function generateGoogleSignupTicket(profile) {
   return jwt.sign(
     {
       type: "google_signup",
-      sub: profile.sub,
-      email: profile.email,
+      sub,
+      email,
       firstName: profile.firstName || null,
       lastName: profile.lastName || null,
       picture: profile.picture || null,

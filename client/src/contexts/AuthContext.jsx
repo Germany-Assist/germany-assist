@@ -16,7 +16,6 @@ import {
   refreshTokenRequest,
   logoutRequest,
   signUpClient,
-  googleLoginRequest,
 } from "../api/authService";
 import { useNavigate } from "react-router-dom";
 import { safeReturnTo } from "../utils/safeUrl";
@@ -250,7 +249,15 @@ export const AuthProvider = ({ children }) => {
   };
 
   const googleLogin = async (payload, options = {}) => {
-    const result = await googleLoginRequest(payload);
+    // Google sign-in is an unauthenticated auth attempt. Skip the
+    // session-refresh interceptor so invalid credentials/Google tickets (401)
+    // surface their real error instead of being retried as an expired session.
+    const res = await api.post(
+      "/auth/google/signin",
+      { payload },
+      { skipAuthRefresh: true },
+    );
+    const result = res.data;
     if (result?.requires2fa) return result;
     if (result?.needsSignup) {
       // Google proves the email, but no session exists until the person

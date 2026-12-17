@@ -9,6 +9,7 @@ import {
   verifyAccountConfirmResponse,
   resendVerificationEmail,
 } from "../../../api/authService";
+import { api } from "../../../api/client";
 import { getErrorMessage } from "../../../api/errorMessages";
 import { useT } from "../../../i18n";
 import {
@@ -21,6 +22,11 @@ import {
   saveSignupDraft,
   clearSignupDraft,
 } from "../utils/signupDraft";
+
+const signupEndpointFor = (roleConfig) =>
+  roleConfig.id === "client"
+    ? "/user/"
+    : `/serviceProvider/${roleConfig.subRole}/signup`;
 
 const SignupRolePage = () => {
   const t = useT();
@@ -129,7 +135,13 @@ const SignupRolePage = () => {
         },
       );
 
-      const result = await roleConfig.signup(formData);
+      // Signup is an unauthenticated form submission. Skip the session-refresh
+      // interceptor so an expired/invalid Google signup ticket (401) surfaces
+      // its real error instead of being treated as an expired session.
+      const res = await api.post(signupEndpointFor(roleConfig), formData, {
+        skipAuthRefresh: true,
+      });
+      const result = res.data;
       if (result?.accessToken) {
         adoptSession(result.user, result.accessToken);
       }

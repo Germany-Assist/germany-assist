@@ -1117,8 +1117,8 @@
       "category": "product",
       "severity": "error",
       "status": "active",
-      "statement": "/signup is a one-screen role chooser that routes to client, freelancer or company accounts; Google sign-up verifies the Google email server-side, returns only a short-lived signup ticket and requires an explicit role choice before creating an email-verified account without a password; platform tokens require a role and signup tickets are rejected as bearer tokens; account submission creates the session, verification accepts a pasted link or 32-character code and continues to /onboarding or /dashboard, sensitive documents move to the dashboard, non-sensitive draft fields survive refresh/back without passwords, role-specific signup copy carries no escrow/ranking/legacy claims, the verification email is brand green with a readable code, and name validation is Unicode-aware across UI, API and models.",
-      "rationale": "The signup journey review found a four-screen interview and interstitial, documents collected before email verification, a forced re-login, escrow and ranking claims, wrong role copy, an RTL drawer leak, low-contrast/undersized text and Arabic names rejected by the API; later the Google button only pre-filled the form while unknown Google sign-ins returned 404 and unverified accounts reached a broken session. The source contract check plus client/e2e/signup.spec.js and signup-verification.spec.js keep the collapsed role-first flow, explicit Google role selection, truthful copy, draft security, RTL/accessibility and validation parity from regressing.",
+      "statement": "/signup is a one-screen role chooser that routes to client, freelancer or company accounts; Google sign-up verifies the ID token audience and email_verified === true server-side, returns only a 15-minute signup ticket stored in sessionStorage (ga:google-signup:v1), requires an explicit role choice plus Terms/Privacy and 18+ acceptance recorded server-side before creating an email-verified account without a password, rejects duplicate or conflicting Google bindings, skips Google profile-image downloads, and links legacy unverified accounts by clearing the unproven password and bumping tokenVersion; platform tokens require a role and Google signup tickets are rejected by access/refresh validation and bearer routes; account anonymisation clears googleId; account submission creates the session, verification accepts a pasted link or 32-character code and continues to /onboarding or /dashboard, sensitive documents move to the dashboard, non-sensitive draft fields survive refresh/back without passwords, role-specific signup copy carries no escrow/ranking/legacy claims, the verification email is brand green with a readable code, Google Identity Services loads only with the Google button and not globally, and name validation is Unicode-aware across UI, API and models.",
+      "rationale": "The signup journey review found a four-screen interview and interstitial, documents collected before email verification, a forced re-login, escrow and ranking claims, wrong role copy, an RTL drawer leak, low-contrast/undersized text and Arabic names rejected by the API; later the Google button only pre-filled the form while unknown Google sign-ins returned 404 and unverified accounts reached a broken session. The Google signup privacy hardening also added token audience and verified-email checks, duplicate-binding rejection, password clearing and session revocation on linking, no signup profile-image fetch, sessionStorage-only 15-minute tickets rejected as session tokens, on-demand Google script loading, mandatory Terms/Privacy and 18+ confirmation on Google role signup, and googleId clearing on anonymisation. The source contract check plus client/e2e/signup.spec.js and signup-verification.spec.js keep the collapsed role-first flow, explicit Google role selection, truthful copy, draft security, RTL/accessibility, validation parity and these privacy safeguards from regressing.",
       "enforcement": {
         "type": "automated",
         "check": "signup-journey-contract"
@@ -1132,6 +1132,11 @@
         {
           "kind": "changelog",
           "ref": "google-signup-role-chooser-verified-account",
+          "date": "2026-12-17"
+        },
+        {
+          "kind": "changelog",
+          "ref": "google-signup-ticket-privacy-safeguards",
           "date": "2026-12-17"
         },
         {

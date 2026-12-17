@@ -487,6 +487,28 @@
       ]
     },
     {
+      "id": "change-google-signup-ticket-privacy-safeguards",
+      "kind": "change",
+      "category": "security",
+      "statement": "Google sign-up and account linking now reject duplicate links and protect signup tickets",
+      "details": [
+        "Google sign-up and sign-in reject conflicting or duplicate Google account bindings, verify the Google token and email server-side, keep the short-lived signup ticket in the browser tab only, and stop downloading Google…",
+        "Signup and sign-in reject a Google account that is already linked to another Germany Assist account, and reject a different Google account on an email that is already linked.",
+        "Google ID tokens are verified with the configured client ID and a required verified email; Google profile images are not downloaded during signup, and users can upload a photo from Profile later."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "signup-journey-truthful-and-accessible",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "google-signup-ticket-privacy-safeguards",
+          "date": "2026-12-17"
+        }
+      ]
+    },
+    {
       "id": "change-guest-homepage-hardening",
       "kind": "change",
       "category": "truthfulness",

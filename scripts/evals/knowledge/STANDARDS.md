@@ -15,8 +15,8 @@
 ## Summary
 
 - Active standards: **39** (35 automated, 4 manual)
-- Captured lessons: **104** (0 awaiting triage)
-- Session notes: **113**
+- Captured lessons: **105** (0 awaiting triage)
+- Session notes: **115**
 
 ## Active standards
 
@@ -344,11 +344,11 @@
 
 #### `signup-journey-truthful-and-accessible` — Signup is a role-first, account-first, truthful and accessible journey
 
-- **Statement:** /signup is a one-screen role chooser that routes to client, freelancer or company accounts; Google sign-up verifies the Google email server-side, returns only a short-lived signup ticket and requires an explicit role choice before creating an email-verified account without a password; platform tokens require a role and signup tickets are rejected as bearer tokens; account submission creates the session, verification accepts a pasted link or 32-character code and continues to /onboarding or /dashboard, sensitive documents move to the dashboard, non-sensitive draft fields survive refresh/back without passwords, role-specific signup copy carries no escrow/ranking/legacy claims, the verification email is brand green with a readable code, and name validation is Unicode-aware across UI, API and models.
+- **Statement:** /signup is a one-screen role chooser that routes to client, freelancer or company accounts; Google sign-up verifies the ID token audience and email_verified === true server-side, returns only a 15-minute signup ticket stored in sessionStorage (ga:google-signup:v1), requires an explicit role choice plus Terms/Privacy and 18+ acceptance recorded server-side before creating an email-verified account without a password, rejects duplicate or conflicting Google bindings, skips Google profile-image downloads, and links legacy unverified accounts by clearing the unproven password and bumping tokenVersion; platform tokens require a role and Google signup tickets are rejected by access/refresh validation and bearer routes; account anonymisation clears googleId; account submission creates the session, verification accepts a pasted link or 32-character code and continues to /onboarding or /dashboard, sensitive documents move to the dashboard, non-sensitive draft fields survive refresh/back without passwords, role-specific signup copy carries no escrow/ranking/legacy claims, the verification email is brand green with a readable code, Google Identity Services loads only with the Google button and not globally, and name validation is Unicode-aware across UI, API and models.
 - **Severity:** error
 - **Enforced by:** automated check `signup-journey-contract`
-- **Why:** The signup journey review found a four-screen interview and interstitial, documents collected before email verification, a forced re-login, escrow and ranking claims, wrong role copy, an RTL drawer leak, low-contrast/undersized text and Arabic names rejected by the API; later the Google button only pre-filled the form while unknown Google sign-ins returned 404 and unverified accounts reached a broken session. The source contract check plus client/e2e/signup.spec.js and signup-verification.spec.js keep the collapsed role-first flow, explicit Google role selection, truthful copy, draft security, RTL/accessibility and validation parity from regressing.
-- **Evidence:** changelog:signup-journey-role-first-verification-truthful 2026-12-16, changelog:google-signup-role-chooser-verified-account 2026-12-17, adr:design/0002-signup-journey-ux-review.md 2026-12-16, adr:design/0008-google-signup-role-chooser.md 2026-12-17, adr:engineering/0008-google-signup-role-selection.md 2026-12-17, adr:security/0003-google-signup-ticket-privacy.md 2026-12-17
+- **Why:** The signup journey review found a four-screen interview and interstitial, documents collected before email verification, a forced re-login, escrow and ranking claims, wrong role copy, an RTL drawer leak, low-contrast/undersized text and Arabic names rejected by the API; later the Google button only pre-filled the form while unknown Google sign-ins returned 404 and unverified accounts reached a broken session. The Google signup privacy hardening also added token audience and verified-email checks, duplicate-binding rejection, password clearing and session revocation on linking, no signup profile-image fetch, sessionStorage-only 15-minute tickets rejected as session tokens, on-demand Google script loading, mandatory Terms/Privacy and 18+ confirmation on Google role signup, and googleId clearing on anonymisation. The source contract check plus client/e2e/signup.spec.js and signup-verification.spec.js keep the collapsed role-first flow, explicit Google role selection, truthful copy, draft security, RTL/accessibility, validation parity and these privacy safeguards from regressing.
+- **Evidence:** changelog:signup-journey-role-first-verification-truthful 2026-12-16, changelog:google-signup-role-chooser-verified-account 2026-12-17, changelog:google-signup-ticket-privacy-safeguards 2026-12-17, adr:design/0002-signup-journey-ux-review.md 2026-12-16, adr:design/0008-google-signup-role-chooser.md 2026-12-17, adr:engineering/0008-google-signup-role-selection.md 2026-12-17, adr:security/0003-google-signup-ticket-privacy.md 2026-12-17
 
 ### privacy
 
@@ -427,6 +427,10 @@
   - Continuing with Google proves the Google email first, then opens the role chooser so people explicitly pick Client, Freelancer or Company before any account or session exists.
   - Google sign-up no longer pre-fills a password form or assumes a provider account: an unknown Google email receives only a short-lived signup ticket and must choose a role on /signup.
   - The role chooser shows the connected Google email, and the chosen role form pre-fills and locks that email, hides the password field, creates an email-verified account bound to the Google account, and skips the…
+- [linked] → `signup-journey-truthful-and-accessible` **change-google-signup-ticket-privacy-safeguards** — Google sign-up and account linking now reject duplicate links and protect signup tickets
+  - Google sign-up and sign-in reject conflicting or duplicate Google account bindings, verify the Google token and email server-side, keep the short-lived signup ticket in the browser tab only, and stop downloading Google…
+  - Signup and sign-in reject a Google account that is already linked to another Germany Assist account, and reject a different Google account on an email that is already linked.
+  - Google ID tokens are verified with the configured client ID and a required verified email; Google profile images are not downloaded during signup, and users can upload a photo from Profile later.
 - [linked] → `privacy-by-design-gate` **change-privacy-consent-and-recorded-call-controls** — Privacy settings give people real control over analytics and call recording
   - Visitors and signed-in users can accept, decline or withdraw analytics consent from any screen, and voice calls are no longer recorded by default — recording only starts when both participants explicitly opt in.…
   - The consent banner now appears on every route, says accurately that analytics uses browser localStorage rather than cookies, offers equal Accept/Decline choices, and opens a Privacy settings dialog from the public…
@@ -824,11 +828,13 @@
 
 ## Session notes
 
-- **2026-12-17** · Act on ADR 0008-google-signup-role-chooser · _deployment, security_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
+- **2026-12-17** · Act on ADR 0003-google-signup-ticket-privacy · _deployment, quality, truthfulness_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
+- **2026-12-17** · Act on ADR 0008-google-signup-role-selection · _deployment, security_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
+- **2026-12-17** · Act on ADR 0008-google-signup-role-chooser · _deployment, security, verification_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
 - **2026-12-17** · Google signup role selection bug · _security, deployment_ — Make sure users cannot use the platfrom until they have chosen a certain role
 - **2026-12-17** · OpenCode LSP plugin failure · _deployment_ — Error: Plugin must export a default definition with an id and an effect or setup function.; If the server logs are not accessible from this session, say so and ask for the matching log entry; do not infer the cause from the reference alone.; Inspect the relevant project and global OpenCode configuration, startup or loading behavior, required environment variables or credentials, dependencies, and logs.; Identify the root cause and recommend a fix.
 - **2026-12-17** · Act on ADR 0002-account-deletion-privacy-review · _deployment, design, truthfulness_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
-- **2026-12-17** · Act on ADR 0001-gdpr-compliance-gap-assessment · _deployment, quality_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
+- **2026-12-17** · Act on ADR 0001-gdpr-compliance-gap-assessment · _deployment_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
 - **2026-12-17** · Act on ADR 0007-account-deletion-grace-period · _deployment, profile_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
 - **2026-12-17** · GDPR compliance requirements ADR · _design_ — Make sure it goes through all the GDPR requirements and that it is thought throw
 - **2026-12-17** · 14-day account deletion workflow · _analytics, deployment, design_ — It should take 14 days until until it is deleted; Their should be safe guards so that they cannot delete the account so easily.; Admins should get notified about this and have a dashboard for this
@@ -940,7 +946,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 78
+- Changelog entries indexed: 79
 - Local ADRs indexed: 26
-- Lessons: 104
-- Session notes: 113
+- Lessons: 105
+- Session notes: 115
