@@ -2,14 +2,16 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { sequelize } from "../../configs/database.js";
+import { migrationChecksum } from "./versionChecksums.js";
 
 /**
  * Versioned, idempotent database migration runner.
  *
  * Migration files live in `./versions/` and are discovered in filename order.
  * Each file must default-export `{ id, name, up }`, where `up` receives
- * `{ sequelize, queryInterface }`. Applied ids are recorded in
- * `schema_migrations`; re-running only executes pending migrations.
+ * `{ sequelize, queryInterface }`. Applied ids and content checksums are
+ * recorded in `schema_migrations`; re-running only executes pending migrations
+ * and fails fast if an already-applied migration file was edited.
  *
  * Usage:
  *   node src/database/migrations/migrate.js             # apply pending
@@ -55,20 +57,39 @@ async function migrationsTableExists() {
   return Boolean(rows?.[0]?.exists);
 }
 
+async function migrationsTableHasChecksum() {
+  const [rows] = await sequelize.query(
+    `SELECT EXISTS (
+       SELECT 1
+         FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND table_name = '${MIGRATIONS_TABLE}'
+          AND column_name = 'checksum'
+     ) AS "exists"`,
+  );
+  return Boolean(rows?.[0]?.exists);
+}
+
 async function ensureMigrationsTable() {
   await sequelize.query(
     `CREATE TABLE IF NOT EXISTS ${MIGRATIONS_TABLE} (
        id VARCHAR(255) PRIMARY KEY,
        name VARCHAR(255) NOT NULL,
-       applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+       applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+       checksum VARCHAR(64)
      )`,
+  );
+  await sequelize.query(
+    `ALTER TABLE ${MIGRATIONS_TABLE}
+       ADD COLUMN IF NOT EXISTS checksum VARCHAR(64)`,
   );
 }
 
 async function readAppliedMigrations() {
   if (!(await migrationsTableExists())) return new Map();
+  const hasChecksum = await migrationsTableHasChecksum();
   const [rows] = await sequelize.query(
-    `SELECT id, name, applied_at
+    `SELECT id, name, applied_at${hasChecksum ? ", checksum" : ", NULL::text AS checksum"}
        FROM ${MIGRATIONS_TABLE}
       ORDER BY applied_at ASC, id ASC`,
   );
@@ -89,7 +110,8 @@ export async function loadMigrations(versionsDir = VERSIONS_DIR) {
   const seenIds = new Set();
 
   for (const file of files) {
-    const url = pathToFileURL(path.join(versionsDir, file)).href;
+    const filePath = path.join(versionsDir, file);
+    const url = pathToFileURL(filePath).href;
     const mod = await import(url);
     const migration = mod.default;
 
@@ -112,10 +134,32 @@ export async function loadMigrations(versionsDir = VERSIONS_DIR) {
     }
     seenIds.add(id);
 
-    migrations.push({ ...migration, id, file });
+    migrations.push({
+      ...migration,
+      id,
+      file,
+      checksum: migrationChecksum(filePath),
+    });
   }
 
   return migrations;
+}
+
+export function assertAppliedMigrationsUnchanged(migrations, appliedRows) {
+  const byId = new Map(migrations.map((migration) => [migration.id, migration]));
+  for (const [id, applied] of appliedRows) {
+    const migration = byId.get(id);
+    if (!migration) {
+      throw new Error(
+        `Recorded migration ${id} is missing from versions/; applied migrations must stay in place.`,
+      );
+    }
+    if (applied.checksum && applied.checksum !== migration.checksum) {
+      throw new Error(
+        `Applied migration ${id} was modified after it ran (checksum mismatch). Applied migrations are immutable; add a new numbered migration instead.`,
+      );
+    }
+  }
 }
 
 function formatAppliedAt(value) {
@@ -131,7 +175,26 @@ export async function runMigrations({
   log = console.log,
 } = {}) {
   const migrations = await loadMigrations(versionsDir);
+  const writesAllowed = !dryRun && !statusOnly;
   const appliedRows = await readAppliedMigrations();
+  assertAppliedMigrationsUnchanged(migrations, appliedRows);
+
+  if (writesAllowed) {
+    await ensureMigrationsTable();
+    for (const migration of migrations) {
+      const applied = appliedRows.get(migration.id);
+      if (applied && !applied.checksum) {
+        await sequelize.query(
+          `UPDATE ${MIGRATIONS_TABLE}
+              SET checksum = $1
+            WHERE id = $2 AND checksum IS NULL`,
+          { bind: [migration.checksum, migration.id] },
+        );
+        applied.checksum = migration.checksum;
+      }
+    }
+  }
+
   const pending = migrations.filter((m) => !appliedRows.has(m.id));
 
   if (statusOnly) {
@@ -164,8 +227,6 @@ export async function runMigrations({
     return { applied: [], pending: [], total: migrations.length };
   }
 
-  await ensureMigrationsTable();
-
   const queryInterface = sequelize.getQueryInterface();
   const appliedNow = [];
 
@@ -174,10 +235,10 @@ export async function runMigrations({
     try {
       await migration.up({ sequelize, queryInterface });
       await sequelize.query(
-        `INSERT INTO ${MIGRATIONS_TABLE} (id, name, applied_at)
-         VALUES ($1, $2, NOW())
+        `INSERT INTO ${MIGRATIONS_TABLE} (id, name, applied_at, checksum)
+         VALUES ($1, $2, NOW(), $3)
          ON CONFLICT (id) DO NOTHING`,
-        { bind: [migration.id, migration.name] },
+        { bind: [migration.id, migration.name, migration.checksum] },
       );
     } catch (error) {
       throw new Error(

@@ -71,11 +71,17 @@ The script writes the gitignored `.env` from per-environment GitHub
 variables/secrets, resets to the exact pushed commit, and rebuilds with
 `docker compose -p germany-assist-<env> -f docker-compose.<env>.yml up --build -d --wait app`.
 Both Compose files define a one-shot `migrate` service
-(`server/src/database/migrations/migrate.js`) that records applied files in
-`schema_migrations`; `app` waits for `migrate` to complete successfully, and on
-production it runs after the pre-deploy backup. Staging/production never run
-`sequelize.sync({ alter: true })`; versioned idempotent files live in
-`server/src/database/migrations/versions/`.
+(`server/src/database/migrations/migrate.js`) that records applied files and
+their SHA-256 checksums in `schema_migrations`; `app` waits for `migrate` to
+complete successfully, and on production it runs after the pre-deploy backup.
+Staging/production never run `sequelize.sync({ alter: true })`; versioned
+idempotent files live in `server/src/database/migrations/versions/`. Applied
+migrations are immutable: `versions.checksums.json` seals their hashes,
+`npm run db:seal-migrations` appends only new numbered files and refuses to
+reseal modified or removed ones, and the runner fails fast if an applied file
+changes. Add new numbered files, run `npm run db:seal-migrations`, then verify
+with `npm run eval:standards`; CI `verify` and `.githooks/pre-push` enforce the
+same manifest check.
 Rollback: reset to the previous commit and rerun the compose command; restore a
 pre-deploy dump only if a schema/data migration requires it.
 

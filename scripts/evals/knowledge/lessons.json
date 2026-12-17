@@ -1389,6 +1389,28 @@
       ]
     },
     {
+      "id": "change-service-catalogue-schema-repair",
+      "kind": "change",
+      "category": "deployment",
+      "statement": "Service listings load reliably for guests and signed-in users",
+      "details": [
+        "Homepage service discovery and the public catalogue load again after restoring a missing database column, and deployed migrations now fail fast if an already-applied file changes.",
+        "Fixed the missing service-provider column that made the homepage service section show a connection error for guests and every signed-in role.",
+        "Added a new forward migration that safely restores the column on existing staging and production databases without touching current data."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "applied-migrations-immutable",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "service-catalogue-schema-repair",
+          "date": "2026-12-17"
+        }
+      ]
+    },
+    {
       "id": "change-service-creation-commission-and-net-payout",
       "kind": "change",
       "category": "services",
@@ -2271,6 +2293,27 @@
         {
           "kind": "local-adr",
           "ref": "engineering/0008-google-signup-role-selection.md",
+          "date": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "id": "adr-engineering-0009-applied-migrations-immutable",
+      "kind": "adr",
+      "category": "deployment",
+      "statement": "ADR: 0009 — Applied migrations are immutable and checksum-guarded",
+      "details": [
+        "Applied migration files are immutable. Schema additions and repairs must ship as a new numbered, idempotent migration. 0017_service_provider_anonymization_flag.js restores service_providers.is_anonymized for…",
+        "Runtime guard. migrate.js stores a SHA-256 checksum of each migration file in schema_migrations.checksum when it applies it. On every apply run it verifies recorded checksums against the files on disk and aborts before…"
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "applied-migrations-immutable",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "engineering/0009-applied-migrations-immutable.md",
           "date": "2026-12-17"
         }
       ]

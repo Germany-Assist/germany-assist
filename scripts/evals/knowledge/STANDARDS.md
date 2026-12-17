@@ -14,9 +14,9 @@
 
 ## Summary
 
-- Active standards: **40** (36 automated, 4 manual)
-- Captured lessons: **107** (0 awaiting triage)
-- Session notes: **117**
+- Active standards: **41** (37 automated, 4 manual)
+- Captured lessons: **109** (0 awaiting triage)
+- Session notes: **118**
 
 ## Active standards
 
@@ -153,6 +153,14 @@
 - **Enforced by:** automated check `versioned-migrations`
 - **Why:** Running alter on every production boot risked silent schema changes and data loss; the audit replaced it with reviewed migrations.
 - **Evidence:** changelog:versioned-migrations-security-hardening-and-staging-ops 2026-12-16, commit:e889204, adr:engineering/0001-staging-production-separation.md 2026-12-16
+
+#### `applied-migrations-immutable` — Applied database migrations are immutable and checksum-guarded
+
+- **Statement:** Already-applied migration files in server/src/database/migrations/versions never change: their SHA-256 hashes are sealed in versions.checksums.json (verified by npm run eval:standards; new files are sealed with npm run db:seal-migrations) and recorded in schema_migrations by migrate.js, which refuses to run when a recorded checksum differs or an applied file is missing. Schema additions and repairs ship as new numbered idempotent migrations; 0017_service_provider_anonymization_flag restores service_providers.is_anonymized on databases that applied the earlier 0015 contents.
+- **Severity:** error
+- **Enforced by:** automated check `migration-immutability`
+- **Why:** Migration 0015 was edited after staging had applied it, so the runner skipped it and the missing is_anonymized column crashed every public service listing with a 500. Sealing hashes before merge and verifying recorded checksums at migrate time make silent schema drift fail fast instead of breaking user surfaces.
+- **Evidence:** changelog:service-catalogue-schema-repair 2026-12-17, adr:engineering/0009-applied-migrations-immutable.md 2026-12-17, doc:docs/deployment.md 2026-12-17, test:server/tests/migrations/runner.test.js 2026-12-17
 
 ### truthfulness
 
@@ -396,6 +404,10 @@
   - The owner chose to keep the existing S3 credentials instead of rotating them. Repository history, server, Docker, nginx, journal and recent CI logs were audited for credential values and contain none.
   - The staging and production separation S3 credential task (T1) is closed as an owner-accepted risk: the shared S3 IAM key stays in use in GitHub environment secrets and chmod-600 server files.
   - Repository history, server/Docker/nginx/compressed logs, the system journal and recent GitHub Actions logs were checked for S3 credential values and found clean.
+- [linked] → `applied-migrations-immutable` **change-service-catalogue-schema-repair** — Service listings load reliably for guests and signed-in users
+  - Homepage service discovery and the public catalogue load again after restoring a missing database column, and deployed migrations now fail fast if an already-applied file changes.
+  - Fixed the missing service-provider column that made the homepage service section show a connection error for guests and every signed-in role.
+  - Added a new forward migration that safely restores the column on existing staging and production databases without touching current data.
 - [captured] **change-staging-domain-separate-stacks-and-s3-ready-deployments** — Staging runs on its own domain, database and deployment stack
   - The platform now separates the staging and production environments so staging can be tested safely at staging.germany-assist.com without sharing production data, storage buckets or deployment credentials. Production…
   - Staging is served over HTTPS from staging.germany-assist.com with its own application stack, Postgres database, Redis instance, port and storage bucket configuration.
@@ -428,6 +440,9 @@
   - There is no separate production branch that routine work merges into. main is not treated as a production branch; production promotion is the explicit manual action.
 - [linked] → `staging-email-delivery-allowlist` **adr-engineering-0006-staging-email-allowlist** — ADR: Staging email delivery with an allowlist
   - Add EMAIL_ALLOWLIST as a comma-separated list of approved recipients. When it is non-empty, emailService.sendEmail filters every recipient case-insensitively against the allowlist and skips the email (logging only the…
+- [linked] → `applied-migrations-immutable` **adr-engineering-0009-applied-migrations-immutable** — ADR: 0009 — Applied migrations are immutable and checksum-guarded
+  - Applied migration files are immutable. Schema additions and repairs must ship as a new numbered, idempotent migration. 0017_service_provider_anonymization_flag.js restores service_providers.is_anonymized for…
+  - Runtime guard. migrate.js stores a SHA-256 checksum of each migration file in schema_migrations.checksum when it applies it. On every apply run it verifies recorded checksums against the files on disk and aborts before…
 
 ### security
 
@@ -844,6 +859,7 @@
 
 ## Session notes
 
+- **2026-12-17** · Staging services loading error · _deployment, product, quality_ — I get this error on the homepage as a guest or as any actor:; See why this issue happens, fix it, and evolve the evals so it catches it next time or prevent it or something similar from happening again
 - **2026-12-17** · Privacy Settings button overlap across user types · _quality, truthfulness_ — Fix this issue in all different user types; See why this happened and update the evals so a mistake like this never happens again in the UI
 - **2026-12-17** · Update production to current version · _deployment_ — Update prod with the existing current version
 - **2026-12-17** · Act on ADR 0003-google-signup-ticket-privacy · _deployment, truthfulness_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
@@ -964,7 +980,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 80
-- Local ADRs indexed: 27
-- Lessons: 107
-- Session notes: 117
+- Changelog entries indexed: 81
+- Local ADRs indexed: 28
+- Lessons: 109
+- Session notes: 118

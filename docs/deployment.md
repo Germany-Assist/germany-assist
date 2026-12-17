@@ -250,12 +250,22 @@ cd server && npm run migrate -- --status
 
 To add a migration, create the next numbered file under
 `server/src/database/migrations/versions/` exporting
-`{ id, name, async up({ sequelize, queryInterface }) {...} }`. Migrations must
-be idempotent (`IF NOT EXISTS`, guarded updates) so a retry after a partial
-failure is safe. For a fresh empty database, `0001_baseline_schema` creates the
-model schema with `sequelize.sync()` (without `alter`) and the later numbered
-migrations align legacy databases. Do not re-enable boot-time `alter` as a
-substitute for a migration.
+`{ id, name, async up({ sequelize, queryInterface }) {...} }`. Applied
+migrations are immutable: every versioned file's SHA-256 is sealed in
+`server/src/database/migrations/versions.checksums.json` (verified by
+`npm run eval:standards`, and the runner records the checksum in
+`schema_migrations` and refuses to continue if a recorded checksum differs).
+After adding a new file, run `npm run db:seal-migrations`; it appends missing
+files only and refuses to reseal modified or removed files, or to recreate a
+missing or malformed manifest. `npm run eval:standards`, CI `verify` and the
+`.githooks/pre-push` hook run the same check and fail when a sealed file changes
+or the manifest is stale. Never edit an already-applied migration—ship schema
+additions or repairs as a new numbered migration.
+Migrations must be idempotent (`IF NOT EXISTS`, guarded updates) so a retry
+after a partial failure is safe. For a fresh empty database,
+`0001_baseline_schema` creates the model schema with `sequelize.sync()`
+(without `alter`) and the later numbered migrations align legacy databases. Do
+not re-enable boot-time `alter` as a substitute for a migration.
 
 ## Database operations
 

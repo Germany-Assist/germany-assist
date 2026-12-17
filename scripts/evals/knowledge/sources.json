@@ -556,6 +556,12 @@
       "type": "fix",
       "hash": "b96cb9073984a898",
       "baseline": false
+    },
+    "service-catalogue-schema-repair": {
+      "date": "2026-12-17",
+      "type": "fix",
+      "hash": "c0af21687abbbfea",
+      "baseline": false
     }
   },
   "adrs": {
@@ -746,6 +752,13 @@
       "title": "0009 — Dashboard Privacy settings live in the shared sidebar footer",
       "date": "2026-12-17",
       "category": "quality",
+      "baseline": false
+    },
+    "docs/adr/engineering/0009-applied-migrations-immutable.md": {
+      "sha": "7574b09561e0263c",
+      "title": "0009 — Applied migrations are immutable and checksum-guarded",
+      "date": "2026-12-17",
+      "category": "deployment",
       "baseline": false
     }
   }

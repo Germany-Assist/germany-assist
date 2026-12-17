@@ -133,11 +133,11 @@ test(
       );
       assert.deepEqual(
         columns.rows.map((row) => row.column_name).sort(),
-        ["applied_at", "id", "name"],
+        ["applied_at", "checksum", "id", "name"],
       );
 
       const firstRows = await dbClient.query(
-        `SELECT id, name, applied_at::text AS applied_at
+        `SELECT id, name, applied_at::text AS applied_at, checksum
            FROM schema_migrations
           ORDER BY id`,
       );
@@ -149,6 +149,7 @@ test(
         assert.ok(row.id);
         assert.ok(row.name);
         assert.ok(row.applied_at);
+        assert.match(row.checksum, /^[0-9a-f]{64}$/);
       }
 
       const usersTable = await dbClient.query(
@@ -165,7 +166,7 @@ test(
       assert.match(second.stdout, /No pending migrations/);
 
       const secondRows = await dbClient.query(
-        `SELECT id, name, applied_at::text AS applied_at
+        `SELECT id, name, applied_at::text AS applied_at, checksum
            FROM schema_migrations
           ORDER BY id`,
       );
@@ -175,6 +176,45 @@ test(
       assertMigrationOk(status, "status");
       assert.match(status.stdout, /\[applied\] 0001_baseline_schema/);
       assert.doesNotMatch(status.stdout, /\[pending\]/);
+
+      const originalChecksum = firstRows.rows.find(
+        (row) => row.id === "0001_baseline_schema",
+      ).checksum;
+      await dbClient.query(
+        `UPDATE schema_migrations SET checksum = NULL WHERE id = '0001_baseline_schema'`,
+      );
+
+      const legacyStatus = runMigrate(tempDb, ["--status"]);
+      assertMigrationOk(legacyStatus, "legacy status");
+      assert.match(legacyStatus.stdout, /\[applied\] 0001_baseline_schema/);
+      const legacyDryRun = runMigrate(tempDb, ["--dry-run"]);
+      assertMigrationOk(legacyDryRun, "legacy dry-run");
+      assert.match(legacyDryRun.stdout, /No pending migrations/);
+
+      const afterReadOnly = await dbClient.query(
+        `SELECT checksum FROM schema_migrations WHERE id = '0001_baseline_schema'`,
+      );
+      assert.equal(
+        afterReadOnly.rows[0].checksum,
+        null,
+        "status and dry-run must not backfill checksums",
+      );
+
+      const backfillRun = runMigrate(tempDb);
+      assertMigrationOk(backfillRun, "legacy backfill run");
+      assert.match(backfillRun.stdout, /No pending migrations/);
+
+      const backfilledRows = await dbClient.query(
+        `SELECT id, name, applied_at::text AS applied_at, checksum
+           FROM schema_migrations
+          ORDER BY id`,
+      );
+      assert.deepEqual(backfilledRows.rows, firstRows.rows);
+      assert.equal(
+        backfilledRows.rows.find((row) => row.id === "0001_baseline_schema")
+          .checksum,
+        originalChecksum,
+      );
 
       await dbClient.end();
       dbClient = null;
@@ -195,6 +235,47 @@ test(
     }
   },
 );
+
+test("applied migration checksum changes are rejected", async () => {
+  const { assertAppliedMigrationsUnchanged } = await import(
+    "../../src/database/migrations/migrate.js"
+  );
+  const migrations = [
+    { id: "0017_example", file: "0017_example.js", checksum: "a".repeat(64) },
+  ];
+  assert.doesNotThrow(() =>
+    assertAppliedMigrationsUnchanged(
+      migrations,
+      new Map([["0017_example", { id: "0017_example", checksum: null }]]),
+    ),
+  );
+  assert.doesNotThrow(() =>
+    assertAppliedMigrationsUnchanged(
+      migrations,
+      new Map([
+        ["0017_example", { id: "0017_example", checksum: "a".repeat(64) }],
+      ]),
+    ),
+  );
+  assert.throws(
+    () =>
+      assertAppliedMigrationsUnchanged(
+        migrations,
+        new Map([
+          ["0017_example", { id: "0017_example", checksum: "b".repeat(64) }],
+        ]),
+      ),
+    /checksum mismatch/i,
+  );
+  assert.throws(
+    () =>
+      assertAppliedMigrationsUnchanged(
+        migrations,
+        new Map([["0099_missing", { id: "0099_missing", checksum: null }]]),
+      ),
+    /missing from versions/i,
+  );
+});
 
 test("startup only opts into sync({ alter: true }) for dev/test with DB_SYNC_ALTER=true", async () => {
   const { shouldAlterSchema } = await import(

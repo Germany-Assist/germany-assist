@@ -20,6 +20,7 @@
     "eval:status": "node scripts/evals/builder.mjs status",
     "eval": "npm run eval:changelog && npm run eval:services && npm run eval:standards",
     "dbInit": "node --env-file=server/dev.env  server/src/database/migrateAndSeed.js",
+    "db:seal-migrations": "node scripts/db/seal-migrations.mjs",
     "start": "npm run start --prefix server"
   },
   "keywords": [],

@@ -1362,6 +1362,42 @@
         }
       ],
       "since": "2026-12-17"
+    },
+    {
+      "id": "applied-migrations-immutable",
+      "title": "Applied database migrations are immutable and checksum-guarded",
+      "category": "data",
+      "severity": "error",
+      "status": "active",
+      "statement": "Already-applied migration files in server/src/database/migrations/versions never change: their SHA-256 hashes are sealed in versions.checksums.json (verified by npm run eval:standards; new files are sealed with npm run db:seal-migrations) and recorded in schema_migrations by migrate.js, which refuses to run when a recorded checksum differs or an applied file is missing. Schema additions and repairs ship as new numbered idempotent migrations; 0017_service_provider_anonymization_flag restores service_providers.is_anonymized on databases that applied the earlier 0015 contents.",
+      "rationale": "Migration 0015 was edited after staging had applied it, so the runner skipped it and the missing is_anonymized column crashed every public service listing with a 500. Sealing hashes before merge and verifying recorded checksums at migrate time make silent schema drift fail fast instead of breaking user surfaces.",
+      "enforcement": {
+        "type": "automated",
+        "check": "migration-immutability"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "service-catalogue-schema-repair",
+          "date": "2026-12-17"
+        },
+        {
+          "kind": "adr",
+          "ref": "engineering/0009-applied-migrations-immutable.md",
+          "date": "2026-12-17"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/deployment.md",
+          "date": "2026-12-17"
+        },
+        {
+          "kind": "test",
+          "ref": "server/tests/migrations/runner.test.js",
+          "date": "2026-12-17"
+        }
+      ],
+      "since": "2026-12-17"
     }
   ]
 }

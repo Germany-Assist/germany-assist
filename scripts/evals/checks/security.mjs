@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import {
@@ -330,6 +331,218 @@ export const securityChecks = {
         !/sequelize\.sync/.test(compose),
         `${composeFile} must not run sequelize.sync`,
       );
+    }
+  },
+
+  async "migration-immutability"(repoRoot) {
+    const manifestRel =
+      "server/src/database/migrations/versions.checksums.json";
+    const versionsRel = "server/src/database/migrations/versions";
+    const repairRel =
+      "server/src/database/migrations/versions/0017_service_provider_anonymization_flag.js";
+    assertFilesExist(
+      repoRoot,
+      [
+        manifestRel,
+        repairRel,
+        "server/src/database/migrations/versionChecksums.js",
+        "server/src/database/migrations/migrate.js",
+        "scripts/db/seal-migrations.mjs",
+        "server/tests/migrations/runner.test.js",
+        "docs/deployment.md",
+      ],
+      "migration immutability files",
+    );
+
+    const manifest = JSON.parse(readText(repoRoot, manifestRel));
+    assert.equal(manifest.schemaVersion, 1);
+    assert.ok(
+      manifest.migrations && typeof manifest.migrations === "object",
+      "checksum manifest needs a migrations map",
+    );
+    const versionsDir = path.join(repoRoot, versionsRel);
+    const files = fs
+      .readdirSync(versionsDir)
+      .filter((name) => name.endsWith(".js"))
+      .sort();
+    assert.ok(files.length >= 17, "expected at least 17 versioned migrations");
+    assert.deepEqual(
+      Object.keys(manifest.migrations).sort(),
+      files,
+      "versioned migrations and versions.checksums.json must list the same files (run npm run db:seal-migrations for new files)",
+    );
+    for (const file of files) {
+      const expected = crypto
+        .createHash("sha256")
+        .update(fs.readFileSync(path.join(versionsDir, file)))
+        .digest("hex");
+      assert.equal(
+        manifest.migrations[file],
+        expected,
+        `${file} changed after sealing; applied migrations are immutable and fixes need a new numbered migration`,
+      );
+    }
+
+    const repair = readText(repoRoot, repairRel);
+    assert.match(repair, /ALTER TABLE IF EXISTS service_providers/);
+    assert.match(repair, /ADD COLUMN IF NOT EXISTS is_anonymized/);
+
+    const migrate = readText(
+      repoRoot,
+      "server/src/database/migrations/migrate.js",
+    );
+    for (const pattern of [
+      /migrationChecksum/,
+      /checksum VARCHAR\(64\)/,
+      /ADD COLUMN IF NOT EXISTS checksum/,
+      /assertAppliedMigrationsUnchanged/,
+      /checksum mismatch/i,
+      /INSERT INTO \$\{MIGRATIONS_TABLE\} \(id, name, applied_at, checksum\)/,
+    ]) {
+      assert.match(
+        migrate,
+        pattern,
+        `migrate.js must keep the migration checksum contract (${pattern})`,
+      );
+    }
+
+    const seal = readText(repoRoot, "scripts/db/seal-migrations.mjs");
+    assert.match(seal, /Refusing to reseal modified migration/);
+    assert.match(seal, /Refusing to drop sealed migration/);
+
+    const pkg = JSON.parse(readText(repoRoot, "package.json"));
+    assert.equal(
+      pkg.scripts?.["db:seal-migrations"],
+      "node scripts/db/seal-migrations.mjs",
+    );
+    const docs = readText(repoRoot, "docs/deployment.md");
+    assert.match(docs, /versions\.checksums\.json/);
+    assert.match(docs, /npm run db:seal-migrations/);
+    assert.match(docs, /applied\s+migrations\s+are\s+immutable/i);
+
+    const { tmpdir } = await import("node:os");
+    const fixtureRoot = fs.mkdtempSync(
+      path.join(tmpdir(), "ga-migration-seal-"),
+    );
+    try {
+      const fixtureVersions = path.join(
+        fixtureRoot,
+        "server/src/database/migrations/versions",
+      );
+      const fixtureManifest = path.join(
+        fixtureRoot,
+        "server/src/database/migrations/versions.checksums.json",
+      );
+      fs.mkdirSync(fixtureVersions, { recursive: true });
+      fs.mkdirSync(path.join(fixtureRoot, "scripts/db"), { recursive: true });
+      fs.copyFileSync(
+        path.join(repoRoot, "scripts/db/seal-migrations.mjs"),
+        path.join(fixtureRoot, "scripts/db/seal-migrations.mjs"),
+      );
+      fs.copyFileSync(
+        path.join(repoRoot, "server/src/database/migrations/versionChecksums.js"),
+        path.join(
+          fixtureRoot,
+          "server/src/database/migrations/versionChecksums.js",
+        ),
+      );
+
+      const fixtureFile = path.join(fixtureVersions, "0001_fixture.js");
+      const fixtureSource = 'export default { id: "0001_fixture" };\n';
+      fs.writeFileSync(fixtureFile, fixtureSource, "utf8");
+      const fixtureHash = crypto
+        .createHash("sha256")
+        .update(fixtureSource)
+        .digest("hex");
+      fs.writeFileSync(
+        fixtureManifest,
+        `${JSON.stringify(
+          {
+            schemaVersion: 1,
+            migrations: { "0001_fixture.js": fixtureHash },
+          },
+          null,
+          2,
+        )}\n`,
+        "utf8",
+      );
+      const sealedManifest = fs.readFileSync(fixtureManifest, "utf8");
+      const runSeal = () =>
+        runNode(fixtureRoot, "scripts/db/seal-migrations.mjs");
+
+      const unchanged = runSeal();
+      assert.equal(
+        unchanged.status,
+        0,
+        `seal script failed on an unchanged tree:\n${
+          unchanged.stderr || unchanged.stdout
+        }`.trim(),
+      );
+      assert.equal(fs.readFileSync(fixtureManifest, "utf8"), sealedManifest);
+
+      fs.appendFileSync(fixtureFile, "// edited\n");
+      const modified = runSeal();
+      assert.notEqual(
+        modified.status,
+        0,
+        "seal script must reject modified migrations",
+      );
+      assert.match(modified.stderr, /Refusing to reseal modified migration/);
+      assert.equal(fs.readFileSync(fixtureManifest, "utf8"), sealedManifest);
+      fs.writeFileSync(fixtureFile, fixtureSource, "utf8");
+
+      fs.rmSync(fixtureFile);
+      const removed = runSeal();
+      assert.notEqual(
+        removed.status,
+        0,
+        "seal script must reject removed migrations",
+      );
+      assert.match(removed.stderr, /Refusing to drop sealed migration/);
+      assert.equal(fs.readFileSync(fixtureManifest, "utf8"), sealedManifest);
+      fs.writeFileSync(fixtureFile, fixtureSource, "utf8");
+
+      const addedSource = 'export default { id: "0002_fixture" };\n';
+      fs.writeFileSync(
+        path.join(fixtureVersions, "0002_fixture.js"),
+        addedSource,
+        "utf8",
+      );
+      const added = runSeal();
+      assert.equal(
+        added.status,
+        0,
+        `seal script failed to append a new migration:\n${
+          added.stderr || added.stdout
+        }`.trim(),
+      );
+      const updatedManifest = JSON.parse(
+        fs.readFileSync(fixtureManifest, "utf8"),
+      );
+      assert.deepEqual(
+        Object.keys(updatedManifest.migrations),
+        ["0001_fixture.js", "0002_fixture.js"],
+      );
+      assert.equal(updatedManifest.migrations["0001_fixture.js"], fixtureHash);
+      assert.equal(
+        updatedManifest.migrations["0002_fixture.js"],
+        crypto.createHash("sha256").update(addedSource).digest("hex"),
+      );
+
+      fs.rmSync(fixtureManifest);
+      const missingManifest = runSeal();
+      assert.notEqual(
+        missingManifest.status,
+        0,
+        "seal script must refuse to recreate a missing manifest",
+      );
+      assert.equal(
+        fs.existsSync(fixtureManifest),
+        false,
+        "seal script must not write a manifest when it is missing",
+      );
+    } finally {
+      fs.rmSync(fixtureRoot, { recursive: true, force: true });
     }
   },
 

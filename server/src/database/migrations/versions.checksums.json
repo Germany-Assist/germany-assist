@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "migrations": {
+    "0001_baseline_schema.js": "a5dfafe732481fa79d2a056080fa7eb53ea3202145b6f2d702d7305fc03bff78",
+    "0002_spec_enums.js": "275e675d5810df9c045e4eb4e9bd9f73b5ccdbe6191ea88d2ddabd4a0a4ece69",
+    "0003_provider_events_and_settings.js": "80ac0fd9d2d6d7dacae8f851962ffcabcedb28762ae173e3d80ad26f410149ad",
+    "0004_payment_finance_schema.js": "314a469b680801743521e971d847143cfd890b8d68cb2a93251f84f6420db32d",
+    "0005_typed_notifications.js": "afbb99dff2b998b23b3eacbbec979e769ef54a63d64f18299a29da48a5757b29",
+    "0006_profile_images.js": "4ffa8e057a60276751c2cfb28c9181b945f802117925df899077077948ed871b",
+    "0007_timeline_media_sessions_and_chat.js": "911fa77677eb58a5409b850e4d4c3f26d46bc4af7324ee9b20f5a3e3d5270250",
+    "0008_spec_schema.js": "afa849ca0d1ffcc3dac5311a5ee14a4a068ebafa4b31054b3848fced6b5bce07",
+    "0009_badge_catalog_and_backfill.js": "bcc7903aa0bce0e74c0f695dae2bd213a125cbfc4bcaa0d2f5c4278263f9238d",
+    "0010_user_two_factor_settings.js": "9f989ae4282cb0e87246ce3424e08e940f25b1d597fe334e1499145827e9696b",
+    "0011_auth_security_token_version.js": "65a72e9e58fba6f0c9246217541cda6ca48727a902e2a9de8bee4f7cb00f3982",
+    "0012_credit_reservations.js": "df7c8451d99d3844b85b8483b6343e7afa2620a574287c32e61df0b57be4db17",
+    "0013_recompute_service_review_aggregates.js": "b3aa9906e73b9484cf56e62adace1603b02593782353ca1caf0a1a354a432762",
+    "0014_support_reports.js": "de31328974a8d3bc0f97a2f996b0b775a8b15e2e12c8f785faedd3e13ae2320d",
+    "0015_account_deletion_requests.js": "370f7459573c8a997d2bf1f818b3773e36b2e66cd3b49d8b706157f914a0557e",
+    "0016_signup_legal_acceptance.js": "6a692c4ef2ee7e9b31d9e102fad9337dfdc1cd8f93d663aaf117d1877870684d",
+    "0017_service_provider_anonymization_flag.js": "e1ffdb17695013fd3f76795bf2ff8f6a4e1a8ab185ef23adf1029db2b204db83"
+  }
+}

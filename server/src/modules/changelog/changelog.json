@@ -2,6 +2,68 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "service-catalogue-schema-repair",
+      "date": "2026-12-17",
+      "type": "fix",
+      "title": "Service listings load reliably for guests and signed-in users",
+      "summary": "Homepage service discovery and the public catalogue load again after restoring a missing database column, and deployed migrations now fail fast if an already-applied file changes.",
+      "highlights": [
+        "Fixed the missing service-provider column that made the homepage service section show a connection error for guests and every signed-in role.",
+        "Added a new forward migration that safely restores the column on existing staging and production databases without touching current data.",
+        "Sealed every versioned migration with a SHA-256 checksum checked by CI and recorded by the migration runner, so editing an already-applied migration is blocked instead of silently leaving the database out of sync."
+      ],
+      "where": [
+        {
+          "label": "Home",
+          "to": "/"
+        },
+        {
+          "label": "Services catalogue",
+          "to": "/services"
+        }
+      ],
+      "actors": [
+        "guest",
+        "client",
+        "service_provider_root",
+        "service_provider_rep",
+        "admin",
+        "super_admin"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Service provider anonymization repair migration",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/database/migrations/versions/0017_service_provider_anonymization_flag.js"
+        },
+        {
+          "label": "Versioned migration runner with checksum guard",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/database/migrations/migrate.js"
+        },
+        {
+          "label": "Sealed migration checksum manifest",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/database/migrations/versions.checksums.json"
+        },
+        {
+          "label": "Migration immutability eval check",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/scripts/evals/checks/security.mjs"
+        },
+        {
+          "label": "Migration seal command",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/scripts/db/seal-migrations.mjs"
+        },
+        {
+          "label": "Deployment runbook migration rules",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/docs/deployment.md"
+        }
+      ]
+    },
+    {
       "id": "dashboard-privacy-settings-no-overlap",
       "date": "2026-12-17",
       "type": "fix",

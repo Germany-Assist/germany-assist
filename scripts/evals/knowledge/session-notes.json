@@ -1919,6 +1919,24 @@
       "requirements": [],
       "outcome": "The provider dashboard UX review is complete.",
       "userMessages": 0
+    },
+    {
+      "id": "ses_d7ac58b2dffeqO7FC8lSwvCFMm",
+      "date": "2026-12-17",
+      "updatedDate": "2026-12-17",
+      "topic": "Staging services loading error",
+      "fingerprint": "7da208e50ba131a215fe",
+      "categories": [
+        "deployment",
+        "product",
+        "quality"
+      ],
+      "requirements": [
+        "I get this error on the homepage as a guest or as any actor:",
+        "See why this issue happens, fix it, and evolve the evals so it catches it next time or prevent it or something similar from happening again"
+      ],
+      "outcome": "I found the staging failure: GET /api/service is returning 500 because staging's service_providers table is missing the is_anonymized column.",
+      "userMessages": 1
     }
   ]
 }
