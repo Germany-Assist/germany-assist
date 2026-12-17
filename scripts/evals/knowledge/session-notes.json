@@ -1522,7 +1522,7 @@
       "date": "2026-12-17",
       "updatedDate": "2026-12-17",
       "topic": "Act on ADR 0007-dashboard-orders-ux-review",
-      "fingerprint": "92394a84ca1503270bd3",
+      "fingerprint": "b86a40d173a935163c0a",
       "categories": [
         "deployment",
         "orders"
@@ -1533,7 +1533,7 @@
         "If you cannot complete it, mark it failed with a short reason:",
         "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
       ],
-      "outcome": "All five slices are integrated.",
+      "outcome": "ADR docs/adr/design/0007-dashboard-orders-ux-review.md is implemented, verified, shipped to staging, and marked **acted**.",
       "userMessages": 1
     },
     {
@@ -1580,11 +1580,10 @@
       "date": "2026-12-17",
       "updatedDate": "2026-12-17",
       "topic": "Act on ADR 0006-notifications-centre-ux-review",
-      "fingerprint": "8e1c38768a7a05c81cbc",
+      "fingerprint": "f325e683b892e39984d4",
       "categories": [
         "deployment",
-        "notifications",
-        "quality"
+        "notifications"
       ],
       "requirements": [
         "Reconcile their work, run the required checks, and",
@@ -1592,7 +1591,7 @@
         "If you cannot complete it, mark it failed with a short reason:",
         "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
       ],
-      "outcome": "The intervening orders/dashboard commit (0a82fa8) already includes and reconciles all shared locale/guide changes with our notification work, and its tree passes i18n:check, ESLint, build, and full npm run eval.",
+      "outcome": "Implemented and shipped the notifications centre ADR to staging only.",
       "userMessages": 1
     },
     {
